@@ -55,7 +55,8 @@ add_executable(wh40k_tests
     m100_weapon_abilities_test.cpp
     m101_indirect_precision_test.cpp
     m102_weapon_leftovers_test.cpp
-    d100_forecast_test.cpp)
+    d100_forecast_test.cpp
+    m103_unit_abilities_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)
 target_include_directories(wh40k_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
@@ -70,3 +71,9 @@ endif()
 
 include(GoogleTest)
 gtest_discover_tests(wh40k_tests DISCOVERY_MODE PRE_TEST)
+
+# M103 (D-105): tools/fetch_bsdata.py's ability name modifiers and hidden conditions (synthetic nodes; no download).
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME D105_FetchTool COMMAND Python3::Interpreter -I ${CMAKE_SOURCE_DIR}/tools/test_fetch_bsdata.py)
+endif()

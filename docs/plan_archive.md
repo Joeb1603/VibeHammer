@@ -6780,3 +6780,79 @@ WOUNDS] (D-102), and Lone Operative's limit on [INDIRECT FIRE] (24.24, with that
 - The bot rarely chooses indirect shooting: it moves to see its target instead. It does not weigh the two.
 - Lone Operative (24.24) limits [INDIRECT FIRE]; it comes with that ability.
 - The manual checks by mouse on Windows, as before: here the Precision buttons and the Indirect shot editor.
+
+## M102: the weapon leftovers (D-104) ✅ (done; the manual mouse checks open)
+
+**Effort:** high (two new rolls, a new answer to the melee declaration and a new decision of the attacker's).
+**Plan mode:** no (the batch above).
+**Scope:** what D-102 and D-103 left refused: a random X in a weapon ability ("[SUSTAINED HITS D3]" on 12 BSData
+profiles, "[RAPID FIRE D3]" on 2 and "[RAPID FIRE D6+3]" on 3), a random A on a melee weapon (the Chaos Spawn's Hideous
+mutations, D6+2: 3 profiles) and 24.23's choice for a profile with both [LETHAL HITS] and [DEVASTATING WOUNDS] (none in
+the catalogues; abilities that grant [LETHAL HITS] come in the roadmap's Phase 4). None is on the datasheets in
+`data/units/`, so shipped play does not change. After M102 no profile is refused for a core weapon ability: what is
+still refused is an ability the engine does not know (a datasheet's own weapon ability, such as "Conversion") and
+app 24.37.01's malformed [TORRENT] profiles.
+
+**Rules:** 24.36, 24.30, 24.23, 24.10, 04.01, 04.02, 04.03, 24.06, 24.11, 15.02, 01.05, and the app's 02.02.03 Random
+Characteristics and 01.05.01. Decisions: D-006, D-011, D-021, D-069, D-071, D-095, D-096, D-101, D-102, D-103, D-104.
+
+**Design** (D-104 has the full text)
+- *A random X* is held beside the fixed one (`SustainedHits::random`, `RapidFire::random`; JSON `"x": "D3"`).
+  - [RAPID FIRE D3] is rolled per weapon when its attack dice are gathered, within half range only: in the batch's
+    RandomAttacks roll, after that weapon's A, each its own roll (15.02 lists "a roll to determine the number of
+    attacks", so Command Re-roll can take it).
+  - [SUSTAINED HITS D3] is rolled per critical hit, once the batch's hit rolls stand: a new `RollDice{SustainedHits}` of
+    the attacking unit's player, before the wound rolls. 15.02 does not list it: no window.
+- *A random A on a melee weapon* is rolled after Select Weapons and before Select Targets (04.02 needs the number to
+  split, and "you cannot select more targets than that weapon's A"): the DeclareMeleeAttacks decision takes a new first
+  answer, `SelectRandomAttackWeapons` (each model's random-A melee weapon), then a `RollDice{MeleeAttacks}` (with Command
+  Re-roll's window), then the Fight declaration with the rolled A. A model that selected such a weapon declares it.
+- *24.23's choice* is a new decision of the attacking unit's player, `ChooseAutomaticWounds`, once a batch's hit rolls
+  (and its sustained hits) stand, for a profile with both abilities and at least one critical hit: how many of the
+  critical hits wound automatically (the attacks are identical, D-006), from all of them down to none.
+- *Saves and replays* stay format 5: no file written before M102 can select one of these profiles (they were refused),
+  so every old file plays as before, as M101's new decision did.
+- *Bots:* the odds mix exactly over a random X; the 24.23 answer compares one critical hit's chance to inflict damage
+  wounding automatically against rolling, and the odds follow the same choice; the bot rolls a random-A melee weapon
+  whenever it has one and plans its fight with the rolled A.
+- *Client:* labels, help and effect lines for a random X, dice cards and log lines for the new rolls, a "Roll attacks"
+  button at the melee declaration, the 24.23 choice as a row of buttons.
+
+**Acceptance**
+- [x] **A random X:** parsing and JSON; [RAPID FIRE D3] rolled within half range only, after the A, re-rollable;
+  [SUSTAINED HITS D3] rolled per critical hit after the hit rolls stand, none without a critical hit.
+  `R24_30_RapidFire`, `R24_36_SustainedHits`.
+- [x] **A random A on a melee weapon:** the selection, the roll and its window, targets and the split within the rolled
+  A, [CLEAVE] after the roll, the refusals (a random-A weapon not rolled, a rolled one not declared, too many targets).
+  `R04_02_SelectTargets`, `D104_MeleeRandomAttacks`.
+- [x] **24.23's choice:** asked only with both abilities and a critical hit; every count; the automatic wounds roll no
+  wound dice and can't be critical wounds. `R24_23_LethalHits`.
+- [x] **The refusals:** the stand-in cases of the three refusals go; the unknown-ability and [TORRENT] refusals stay.
+- [x] **Serialization:** every new field omitted when unset; the new decision, actions, events and rolls round trip.
+  `D104_Serialization`.
+- [x] **Bots:** the odds against the engine's batches; the 24.23 answer; clean games with the stand-in weapons; the
+  thirteen arena runs identical to the M101 binary. `M102_*` bot tests.
+- [x] **Client:** `M102_*` client tests.
+- [x] **A replay:** `tests/replays/m102_weapon_leftovers.json`; the older replays byte for byte.
+- [x] **Full `ctest`** green.
+
+**Results** (D-104 part 8 has them)
+- *Rules:* `tests/m102_weapon_leftovers_test.cpp`, paced and inline; the every-kind lists gained the new decision,
+  actions, events and rolls. The refusal tests of the three refusals went with them (D-101 part 8); the unknown-ability
+  and [TORRENT] refusals keep theirs.
+- *Found in passing:* a melee selection given a new target (04.03.03) keeps its rolled A.
+- *The replay:* `tests/replays/m102_weapon_leftovers.json` (seed 167). The 35 older replay files are byte for byte.
+- *The bots:* the odds within 2% of 20,000 engine batches; clean games with the stand-ins; **all thirteen arena runs**,
+  200 games each, identical to the M101 binary in every field (2,600 of 2,600 games): no datasheet in `data/units/` has
+  any of these.
+- *Tests:* the full `ctest` passes, 1,818 of 1,818.
+
+**Open items.**
+- **For the user:** D-104's own decisions (the melee A rolled before Select Targets rather than at 04.03 as the app puts
+  it; a random [SUSTAINED HITS] X per critical hit with no Command Re-roll window; a random [RAPID FIRE] X re-rollable;
+  24.23's choice as a number per batch; two instances of [SUSTAINED HITS] by their mean; the save format kept at 5).
+- The bot does not price Command Re-roll on a melee random-A roll, nor a random-A melee weapon in `best_melee` before
+  its roll (the 15.11 / 15.12 valuations).
+- Before its roll, clicking an enemy unit in the melee declaration offers no random-A weapon: the "Roll attacks" button
+  comes first.
+- The manual checks by mouse on Windows, as before: here the Roll attacks button and its card, and the 24.23 buttons.

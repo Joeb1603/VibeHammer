@@ -162,13 +162,14 @@ The order follows the roadmap (what unlocks the most datasheets first): the weap
 unit core abilities, then the rule sections 16 to 23.
 
 **The batch, in order.** Done: M99 (D-101), M100 (D-102), M101 (D-103): every weapon ability of section 24; M102
-(D-104): the weapon leftovers, so no profile is refused for a core ability. Still to do, one milestone per session (`/clear` between them). Each gets its full section here (scope, rules, design,
+(D-104): the weapon leftovers, so no profile is refused for a core ability; M103 (D-105): unit core abilities as data.
+Still to do, one milestone per session (`/clear` between them). Each gets its full section here (scope, rules, design,
 acceptance) when it starts, its decision file, tests named after its rules, a replay, the full `ctest` and the arena's
 identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbers are in `docs/rules/00_index.md`.
 1. **M102: the weapon leftovers** ✅ (D-104). A random X ("[SUSTAINED HITS D3]", "[RAPID FIRE D3]": 17 BSData profiles), a random A
    on a melee weapon (rolled before 04.02's split; 3 profiles), and the choice of 24.23 for a profile with both
    [LETHAL HITS] and [DEVASTATING WOUNDS] (D-102). After it no weapon profile is refused.
-2. **M103: unit core abilities as data.** `tools/fetch_bsdata.py` reads the X of core abilities from BSData's name
+2. **M103: unit core abilities as data** ✅ (D-105). `tools/fetch_bsdata.py` reads the X of core abilities from BSData's name
    modifiers ("Deadly Demise" + "D6", "Feel No Pain 5+", "Scouts 6\"", "Firing Deck 2", "Lone Operative"), and the
    Chameleonic Stealth condition (D-070). Core gains typed unit abilities beside the text (24.01, 24.02 Duplicated
    Abilities, the app's 24.01.01). `data/units/` regenerated from the pinned commit; no play change (identity set).
@@ -198,85 +199,70 @@ identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbe
     rules, 22.01-22.04's effect layer of Phase 4). Phase 1 is then done; the roadmap's Phase 2 (missions) follows.
 
 The order may change when a milestone finds a dependency; say so in the milestone's section. Open for the user from
-M99 to M102: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
+M99 to M103: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
 
 ---
 
-## M102: the weapon leftovers (D-104) ✅ (done; the manual mouse checks open)
+## M103: unit core abilities as data (D-105) ✅ (done; the manual mouse checks open)
 
-**Effort:** high (two new rolls, a new answer to the melee declaration and a new decision of the attacker's).
-**Plan mode:** no (the batch above).
-**Scope:** what D-102 and D-103 left refused: a random X in a weapon ability ("[SUSTAINED HITS D3]" on 12 BSData
-profiles, "[RAPID FIRE D3]" on 2 and "[RAPID FIRE D6+3]" on 3), a random A on a melee weapon (the Chaos Spawn's Hideous
-mutations, D6+2: 3 profiles) and 24.23's choice for a profile with both [LETHAL HITS] and [DEVASTATING WOUNDS] (none in
-the catalogues; abilities that grant [LETHAL HITS] come in the roadmap's Phase 4). None is on the datasheets in
-`data/units/`, so shipped play does not change. After M102 no profile is refused for a core weapon ability: what is
-still refused is an ability the engine does not know (a datasheet's own weapon ability, such as "Conversion") and
-app 24.37.01's malformed [TORRENT] profiles.
+**Effort:** medium (data and types; no rule applied). **Plan mode:** no (the batch above).
+**Scope:** the data side of the unit core abilities, before any of them is applied (Feel No Pain and Deadly Demise from
+M104). D-070 left two fetch items open: BSData's ability-name modifiers (the X of "Deadly Demise D3", "Scouts 8\"") and
+its hidden-ability conditions (the Genestealers' Stealth needs Chameleonic). No rule reads a unit ability yet, so play
+does not change.
 
-**Rules:** 24.36, 24.30, 24.23, 24.10, 04.01, 04.02, 04.03, 24.06, 24.11, 15.02, 01.05, and the app's 02.02.03 Random
-Characteristics and 01.05.01. Decisions: D-006, D-011, D-021, D-069, D-071, D-095, D-096, D-101, D-102, D-103, D-104.
+**Rules:** 24.01, 24.02 and the app's 24.01.01, with the core abilities parsed: 24.08 Deadly Demise, 24.09 Deep Strike,
+24.12 Feel No Pain, 24.13 Fights First, 24.14 Firing Deck, 24.17 Hover, 24.20 Infiltrators, 24.22 Leader, 24.24 Lone
+Operative (and the app's 24.24.01), 24.31 Scouts, 24.33 Stealth, 24.34 Support, 24.35 Super-Heavy Walker and the app's
+24.39 Damaged. Decisions: D-070, D-071, D-079, D-093, D-105.
 
-**Design** (D-104 has the full text)
-- *A random X* is held beside the fixed one (`SustainedHits::random`, `RapidFire::random`; JSON `"x": "D3"`).
-  - [RAPID FIRE D3] is rolled per weapon when its attack dice are gathered, within half range only: in the batch's
-    RandomAttacks roll, after that weapon's A, each its own roll (15.02 lists "a roll to determine the number of
-    attacks", so Command Re-roll can take it).
-  - [SUSTAINED HITS D3] is rolled per critical hit, once the batch's hit rolls stand: a new `RollDice{SustainedHits}` of
-    the attacking unit's player, before the wound rolls. 15.02 does not list it: no window.
-- *A random A on a melee weapon* is rolled after Select Weapons and before Select Targets (04.02 needs the number to
-  split, and "you cannot select more targets than that weapon's A"): the DeclareMeleeAttacks decision takes a new first
-  answer, `SelectRandomAttackWeapons` (each model's random-A melee weapon), then a `RollDice{MeleeAttacks}` (with Command
-  Re-roll's window), then the Fight declaration with the rolled A. A model that selected such a weapon declares it.
-- *24.23's choice* is a new decision of the attacking unit's player, `ChooseAutomaticWounds`, once a batch's hit rolls
-  (and its sustained hits) stand, for a profile with both abilities and at least one critical hit: how many of the
-  critical hits wound automatically (the attacks are identical, D-006), from all of them down to none.
-- *Saves and replays* stay format 5: no file written before M102 can select one of these profiles (they were refused),
-  so every old file plays as before, as M101's new decision did.
-- *Bots:* the odds mix exactly over a random X; the 24.23 answer compares one critical hit's chance to inflict damage
-  wounding automatically against rolling, and the odds follow the same choice; the bot rolls a random-A melee weapon
-  whenever it has one and plans its fight with the rolled A.
-- *Client:* labels, help and effect lines for a random X, dice cards and log lines for the new rolls, a "Roll attacks"
-  button at the melee declaration, the 24.23 choice as a row of buttons.
+**Design** (D-105 has the full text)
+- *The fetch tool:* an ability's name modifiers are applied ("Deadly Demise" + "D6"), and its hidden modifiers are
+  evaluated for the datasheet as fetched (its own selections, no attached unit, no detachment); a hidden ability is left
+  out. A condition that needs more than the datasheet is reported and the modifier not applied (the ability kept).
+- *Core:* `UnitAbility`, a variant like `WeaponAbility` with an `Unknown` fallback, parsed from the name
+  (`parse_unit_ability`) into `AbilityText::ability` beside the text. The name is the only source, so a unit file and a
+  state's JSON carry nothing new and older files read and write byte for byte.
+- *Queries* (`rules/core_abilities.hpp`): 24.01.01's "numbers are irrelevant" (`ability_name`, `same_ability`,
+  `has_core_ability`); 24.02's instances and the one that applies where one is never worse (Feel No Pain the lowest X,
+  Firing Deck, Lone Operative and Scouts the highest, Damaged the lowest; Deadly Demise left to M104); Scouts' rule per
+  model, read through its two examples.
+- *Data:* `data/units/` regenerated from `0f90355`: four files change, only in their abilities.
+- *Client:* each core ability in the datasheet window is marked "(core ability, 24.xx)"; hovering the mark shows
+  its label, rule number and plain help, marked as not applied yet.
 
 **Acceptance**
-- [x] **A random X:** parsing and JSON; [RAPID FIRE D3] rolled within half range only, after the A, re-rollable;
-  [SUSTAINED HITS D3] rolled per critical hit after the hit rolls stand, none without a critical hit.
-  `R24_30_RapidFire`, `R24_36_SustainedHits`.
-- [x] **A random A on a melee weapon:** the selection, the roll and its window, targets and the split within the rolled
-  A, [CLEAVE] after the roll, the refusals (a random-A weapon not rolled, a rolled one not declared, too many targets).
-  `R04_02_SelectTargets`, `D104_MeleeRandomAttacks`.
-- [x] **24.23's choice:** asked only with both abilities and a critical hit; every count; the automatic wounds roll no
-  wound dice and can't be critical wounds. `R24_23_LethalHits`.
-- [x] **The refusals:** the stand-in cases of the three refusals go; the unknown-ability and [TORRENT] refusals stay.
-- [x] **Serialization:** every new field omitted when unset; the new decision, actions, events and rolls round trip.
-  `D104_Serialization`.
-- [x] **Bots:** the odds against the engine's batches; the 24.23 answer; clean games with the stand-in weapons; the
-  thirteen arena runs identical to the M101 binary. `M102_*` bot tests.
-- [x] **Client:** `M102_*` client tests.
-- [x] **A replay:** `tests/replays/m102_weapon_leftovers.json`; the older replays byte for byte.
+- [x] **The fetch tool:** the X from the name modifiers; the Chameleonic Stealth condition; unknowable conditions
+  reported and not applied; all 501 datasheets of the three catalogues extract as before. `D105_FetchTool`.
+- [x] **Typed abilities:** every core ability from its datasheet name, the parse failures as `Unknown`, labels read back,
+  rule numbers. `R24_01_UnitAbilities`, `R24_08_DeadlyDemise`, `R24_12_FeelNoPain`, `R24_14_FiringDeck`,
+  `R24_31_Scouts`, `R24_24_LoneOperative`, `R24_39_Damaged`.
+- [x] **24.01.01 and 24.02:** `R24_01_01_WithTheXAbility`, `R24_02_DuplicatedAbilities` (the rule's two Scouts
+  examples).
+- [x] **Data:** the regenerated files; an old unit file reads as before. `D105_Datasheets`.
+- [x] **Serialization:** nothing new in the JSON; a state round trip; the M68 state fixture and every replay file load
+  and save byte for byte. `D105_Serialization`.
+- [x] **Client:** `M103_*` client tests.
+- [x] **No play change:** the replays that name a scenario byte for byte; the identity set (D-105 part 6).
 - [x] **Full `ctest`** green.
 
-**Results** (D-104 part 8 has them)
-- *Rules:* `tests/m102_weapon_leftovers_test.cpp`, paced and inline; the every-kind lists gained the new decision,
-  actions, events and rolls. The refusal tests of the three refusals went with them (D-101 part 8); the unknown-ability
-  and [TORRENT] refusals keep theirs.
-- *Found in passing:* a melee selection given a new target (04.03.03) keeps its rolled A.
-- *The replay:* `tests/replays/m102_weapon_leftovers.json` (seed 167). The 35 older replay files are byte for byte.
-- *The bots:* the odds within 2% of 20,000 engine batches; clean games with the stand-ins; **all thirteen arena runs**,
-  200 games each, identical to the M101 binary in every field (2,600 of 2,600 games): no datasheet in `data/units/` has
-  any of these.
-- *Tests:* the full `ctest` passes, 1,818 of 1,818.
+**Results** (D-105 part 6 has them)
+- *The data:* Hive Tyrant "Deadly Demise D3", Screamer-killer "Deadly Demise 1", Tyrannofex "Deadly Demise D6",
+  Genestealers "Scouts 8\"" and no Stealth; the other seven files byte for byte.
+- *The replays:* three embed an initial state built from `data/units/` and check that the file is what the builder
+  plays now (m90, m97, m99): regenerated on purpose, identical apart from those ability names (checked against
+  `git show HEAD:`). The other 33 are byte for byte, the seven embedded-state ones among them as old files. No M103
+  replay: nothing here is a step.
+- *The bots:* all thirteen arena runs, 200 games each, identical to the M102 binary in every field but `state` (2,600 of 2,600; the final state's JSON holds the names), and identical in every field to the M102 binary run on the M103 data. The M87, M89 and M91 bot pins re-pinned their `state` hash only.
+- *Tests:* The full `ctest` passes, 1,849 of 1,849 (Linux, Ninja/GCC).
 
 **Open items.**
-- **For the user:** D-104's own decisions (the melee A rolled before Select Targets rather than at 04.03 as the app puts
-  it; a random [SUSTAINED HITS] X per critical hit with no Command Re-roll window; a random [RAPID FIRE] X re-rollable;
-  24.23's choice as a number per batch; two instances of [SUSTAINED HITS] by their mean; the save format kept at 5).
-- The bot does not price Command Re-roll on a melee random-A roll, nor a random-A melee weapon in `best_melee` before
-  its roll (the 15.11 / 15.12 valuations).
-- Before its roll, clicking an enemy unit in the melee declaration offers no random-A weapon: the "Roll attacks" button
-  comes first.
-- The manual checks by mouse on Windows, as before: here the Roll attacks button and its card, and the 24.23 buttons.
+- **For the user:** D-105's own decisions (conditions evaluated for the bare datasheet; the typed ability read from the
+  name only; the instance that applies under 24.02; Scouts' rule read through its examples; three replays regenerated).
+- When attached units and enhancements come (M107), the fetch tool must keep a conditional ability (Stealth with
+  Chameleonic) with its condition rather than leave it out.
+- The fetch tool's list-building code fails on the Space Marine Lieutenant (D-079; before M103 too).
+- The manual checks by mouse on Windows, as before: here the core abilities' help in the datasheet window.
 
 ---
 
@@ -290,8 +276,8 @@ The long-range map from here to a full game with any army on any mission (phases
    (M71–M77). What is left of it is under item 5, "Open items carried from M71–M77".
 1. **Terrain** (13): 2D terrain is M88 (D-087–D-089), and the bot's use of it is M89 (D-090). Still to do: the z axis
    (13.06 Moving Vertically and upper surfaces, 13.11 gaps above 3", 22.05 Plunging Fire), Stealth (24.33, left out of
-   M88 by the user's choice; the Genestealers list it only because the fetch tool ignores BSData's Chameleonic
-   condition, D-070), and a terrain editor for custom battles. Left open from M89: charge odds round walls (D-090's
+   M88 by the user's choice; since M103 the Genestealers no longer list it: the fetch tool evaluates BSData's
+   Chameleonic condition, D-105), and a terrain editor for custom battles. Left open from M89: charge odds round walls (D-090's
    open list). M91 built the army plan's terrain rates and holding fire to stay hidden, both
    off by default (no measured gain, D-092); the 55% head-to-head target is open.
 2. **Objectives** (14) and a simple mission: the engine is done in M86 (D-084), the bot in M87 (D-086). This enables
@@ -334,8 +320,9 @@ The long-range map from here to a full game with any army on any mission (phases
        weapon (M60); no setting re-rolls [TWIN-LINKED] automatically (M61); at a narrow window the action bar can
        still clip a long casualty hint or the "Damage left to allocate" box (scroll the bar; M70).
      - *Engine:* the oval-against-oval turn check is conservative (M65; the rosters have one oval).
-     - *Fetch tool / datasheets:* a mixed ranged/melee weapon's profiles list under the first profile's type, and
-       ability-name modifiers (Deadly Demise X, Scouts X) and hidden-ability conditions are not evaluated (M59).
+     - *Fetch tool / datasheets:* a mixed ranged/melee weapon's profiles list under the first profile's type (M59).
+       The ability-name modifiers (Deadly Demise X, Scouts X) and hidden-ability conditions are evaluated since M103
+       (D-105).
    - **Open items carried from M71–M77** (custom battles; each where it was left):
      - *Bots, random armies:* the rates of `kMaxLoadouts` and `kMaxAdvanceSteps` were measured at M73 and not
        re-instrumented since. (M85, D-085: Hard's items there went with Hard.)

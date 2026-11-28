@@ -43,6 +43,69 @@ std::string models(std::size_t n) { return std::to_string(n) + (n == 1 ? " model
 
 }  // namespace
 
+HelpEntry unit_ability_help(const core::UnitAbility& ability) {
+    namespace ua = core::unit_ability;
+    HelpEntry h;
+    h.title = core::to_string(ability);
+    h.rule = std::string(core::rule_number(ability));
+    std::visit(
+        [&h](const auto& a) {
+            using T = std::decay_t<decltype(a)>;
+            if constexpr (std::is_same_v<T, ua::DeadlyDemise>) {
+                h.summary = "Each time a model with it is destroyed, roll a D6: on a 6 every unit within 6\" suffers " +
+                            core::to_string(a.x) + " mortal wounds" +
+                            (a.x.is_fixed() ? std::string{} : std::string{" (rolled for each unit)"}) + ".";
+            } else if constexpr (std::is_same_v<T, ua::DeepStrike>) {
+                h.summary = "When the unit arrives from Strategic Reserves (an ingress move), it can be set up "
+                            "anywhere more than 8\" horizontally from every enemy unit.";
+            } else if constexpr (std::is_same_v<T, ua::FeelNoPain>) {
+                h.summary = "Each time a model with it would lose a wound, roll a D6: on a " + std::to_string(a.x) +
+                            "+ that wound is not lost.";
+            } else if constexpr (std::is_same_v<T, ua::FightsFirst>) {
+                h.summary = "The unit fights in the Fights First step of the Fight phase (12.04).";
+            } else if constexpr (std::is_same_v<T, ua::FiringDeck>) {
+                h.summary = "When this TRANSPORT shoots, up to " + std::to_string(a.x) +
+                            " models embarked in it lend it one ranged weapon each; those units then can't shoot "
+                            "this turn.";
+            } else if constexpr (std::is_same_v<T, ua::Hover>) {
+                h.summary = "Each time the unit takes to the skies (21.03), it doesn't subtract 2\" from its maximum "
+                            "distance.";
+            } else if constexpr (std::is_same_v<T, ua::Infiltrators>) {
+                h.summary = "Can be set up anywhere more than 8\" horizontally from the enemy's deployment zone and "
+                            "every enemy unit.";
+            } else if constexpr (std::is_same_v<T, ua::Leader>) {
+                h.summary = "Can lead a bodyguard unit, forming an attached unit with it before the battle (19).";
+            } else if constexpr (std::is_same_v<T, ua::LoneOperative>) {
+                h.summary = "Unless part of an attached unit, it is not visible to enemy models more than " +
+                            std::to_string(a.distance_in()) +
+                            "\" away, and [INDIRECT FIRE] weapons can target it only from within that distance.";
+            } else if constexpr (std::is_same_v<T, ua::Scouts>) {
+                h.summary = "Before the battle, a unit wholly within its deployment zone can make a scout move of up "
+                            "to " + std::to_string(a.x_in) +
+                            "\", ending more than 8\" from every enemy unit (24.32), or set up from Strategic Reserves "
+                            "in its deployment zone.";
+            } else if constexpr (std::is_same_v<T, ua::Stealth>) {
+                h.summary = "Each time a ranged attack targets the unit, it has the benefit of cover (13.08).";
+            } else if constexpr (std::is_same_v<T, ua::Support>) {
+                h.summary = "Can be attached to a bodyguard unit before the battle, as a Leader can (19).";
+            } else if constexpr (std::is_same_v<T, ua::SuperHeavyWalker>) {
+                h.summary = "Its models move through models (not TITANIC ones) and through terrain features 4\" or "
+                            "less in height in a Normal, Advance or Fall Back move, and it can become MOBILE for a "
+                            "move at the risk of being battle-shocked.";
+            } else if constexpr (std::is_same_v<T, ua::Damaged>) {
+                h.summary = "While a model has " + std::to_string(a.x) +
+                            " or fewer wounds left, its attacks have -1 to hit (the app's 24.39).";
+            } else if constexpr (std::is_same_v<T, ua::Unknown>) {
+                h.summary = "A core ability (" + a.ability + ") whose number this game can't read.";
+            } else {
+                static_assert(sizeof(T) == 0, "unhandled UnitAbility alternative");
+            }
+        },
+        ability);
+    h.summary += " Not applied in this game yet.";
+    return h;
+}
+
 HelpEntry weapon_ability_help(const core::WeaponAbility& ability) {
     HelpEntry h;
     h.title = weapon_ability_label(ability);

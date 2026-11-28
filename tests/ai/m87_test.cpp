@@ -633,10 +633,13 @@ std::string per_game_field(const std::string& line, const std::string& key) {
 // the trace did not. M95 (D-096): each declined window is a step too, and a random D is rolled per attack, so the
 // actions hash changed again (5f61ac23ccdd1386 at M94); the states and the trace did not. M96 (D-097): the windows that
 // follow no roll are declined steps too, so it changed again (095330f5f749cd1e at M95); the states and the trace did not.
+// M103 (D-105): the regenerated datasheets name their core abilities' X ("Deadly Demise D3") and leave out the
+// Genestealers' Stealth, and the final state's JSON holds the names, so the state hashes changed (154669e688551ac1 and
+// 3301929fd89fbaf9 before); the actions and the trace did not.
 constexpr const char* kM86Actions = "e94cf3b0c903b067";
 constexpr const char* kM86Trace = "e034d41cdcc42bd7";
-constexpr const char* kM86RostersState = "154669e688551ac1";
-constexpr const char* kM86ObjectivesState = "3301929fd89fbaf9";
+constexpr const char* kM86RostersState = "960e77911a42e226";
+constexpr const char* kM86ObjectivesState = "a657f7a3d455c91e";
 
 }  // namespace
 

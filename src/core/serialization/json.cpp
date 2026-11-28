@@ -295,8 +295,8 @@ void from_json(const Json& j, Model& v) {
 
 void to_json(Json& j, const AbilityText& v) { j = Json{{"name", v.name}, {"text", v.text}}; }
 void from_json(const Json& j, AbilityText& v) {
-    j.at("name").get_to(v.name);
-    j.at("text").get_to(v.text);
+    // M103 (D-105): the typed core ability comes from the name, as the loader's does; nothing new is in the JSON.
+    v = make_ability_text(j.at("name").get<std::string>(), j.at("text").get<std::string>());
 }
 
 void to_json(Json& j, const UnitTurnFlags& v) {

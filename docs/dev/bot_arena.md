@@ -142,6 +142,10 @@ M102 (D-104) implements a random [SUSTAINED HITS] and [RAPID FIRE] X, a melee we
 [DEVASTATING WOUNDS]. No datasheet in `data/units/` has any of them, so all thirteen runs are identical to the M101
 binary in every field (2,600 of 2,600 games).
 
+M103 (D-105) makes the unit core abilities data and regenerates `data/units/`: four datasheets' ability names change
+(the X of Deadly Demise and Scouts; the Genestealers' Stealth left out). No bot code reads an ability, but the per-game
+`state` field hashes the final state's JSON, which holds the names. The proof: all thirteen runs, 200 games each, are identical to the M102 binary (on the M102 data) in every field but `state` (2,600 of 2,600; `state` the same in V1, both bot scenarios and Strike, which have none of the four datasheets), and the M102 binary run on the M103 data is identical to the M103 binary in every field (2,600 of 2,600). The M103 binary is the reference for every run.
+
 M95's head-to-head (D-092's procedure on the terrain scenario, 400 games per variant against the bot playing no
 stratagem) gave Command Re-roll +44 (222-178), Insane Bravery +8 (204-196) and both +46 (223-177). So Command Re-roll
 is on by default and the default bot's games change on purpose: the M95 binary at the defaults is the reference for

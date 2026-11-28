@@ -111,7 +111,7 @@ struct Datasheet {
     std::string source_commit;   // BSData commit the file was generated from
     std::vector<std::string> faction_keywords;  // 02.05
     std::vector<std::string> keywords;          // 02.05
-    std::vector<AbilityText> abilities;         // 02.03 (text only in V1)
+    std::vector<AbilityText> abilities;         // 02.03; core abilities typed beside the text (M103, D-105)
     int min_models = 0;                         // 02.06
     int max_models = 0;
     std::vector<ModelTypeSheet> model_types;
