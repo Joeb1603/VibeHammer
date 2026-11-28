@@ -58,8 +58,9 @@ public:
     // our turn, as a share of the OC it is ahead by, times that area's VP at the VP rate.
     // M91 (D-092): `terrain` (see ShootTerrain): its army plan with plan_terrain; with aim_terrain, reply() blends in
     // our unit's area cover and whether the target's models see it now (aim_terrain is the weight).
+    // M104 (D-106): `deadly_demise` (MoveWeights::deadly_demise): bonus() adds deadly_demise_value for each target.
     ShootingAim(analysis::OddsCache& cache, const core::GameState& state, core::Side side, double objective_fire = 0.0,
-                const ShootTerrain* terrain = nullptr);
+                const ShootTerrain* terrain = nullptr, double deadly_demise = 0.0);
     [[nodiscard]] bool active() const noexcept { return active_; }
     // The bonus of a declaration with these outcomes (unit shares; 0 when inactive).
     [[nodiscard]] double bonus(std::span<const analysis::TargetOutcome> outcomes) const;
@@ -74,6 +75,7 @@ public:
 private:
     analysis::OddsCache* cache_ = nullptr;
     const core::GameState* state_ = nullptr;
+    double deadly_demise_ = 0.0;  // M104 (D-106)
     core::Side side_ = core::Side::A;
     bool active_ = false;
     double finish_turns_ = 0.0;  // the enemy's turns left after the shooting side's turn, at most kFinishTurns
@@ -125,7 +127,8 @@ struct ShootingChoice {
                                                             const std::vector<core::GameAction>& legal,
                                                             double objective_fire = 0.0,
                                                             const ShootTerrain* terrain = nullptr,
-                                                            std::vector<core::UnitId>* held = nullptr);
+                                                            std::vector<core::UnitId>* held = nullptr,
+                                                            double deadly_demise = 0.0);  // M104 (D-106)
 
 // The value of `volley` resolved in `order` (indices into it) against `target`, in model equivalents.
 [[nodiscard]] double order_value(analysis::OddsCache& cache, std::span<const analysis::VolleyBatch> volley,

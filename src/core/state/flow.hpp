@@ -12,6 +12,8 @@
 #include <vector>
 
 #include "core/geometry/primitives.hpp"
+#include "core/model/dice_expr.hpp"
+#include "core/model/unit.hpp"
 #include "core/rules/attack_types.hpp"
 #include "core/rules/fight_types.hpp"
 #include "core/rules/move_types.hpp"
@@ -100,6 +102,10 @@ struct BatchInProgress {
     // CHARACTER model whose allocation group they selected as the current one. Both omitted from JSON when unset.
     bool precision_decided = false;
     std::optional<ModelId> precision{};
+    // M104 (D-106): 24.12 Feel No Pain: the target's D6s made so far, one per wound of each attack (or critical wound)
+    // that reached a model with the ability, in 05.04's order, while the batch's damage is resolved. Omitted from JSON
+    // when empty.
+    std::vector<int> feel_no_pain{};
     friend bool operator==(const BatchInProgress&, const BatchInProgress&) = default;
 };
 
@@ -226,6 +232,29 @@ struct FightInProgress {
     friend bool operator==(const FightInProgress&, const FightInProgress&) = default;
 };
 
+// M104 (D-106): 24.12 Feel No Pain for a set of mortal wounds outside an attack batch (06.02: a hazard roll's, a
+// stratagem's, a deadly demise's): the casualty order is given and the unit's player rolls one D6 per mortal wound, in
+// order, before they are inflicted.
+struct PendingFeelNoPain {
+    UnitId unit;
+    int mortal_wounds = 0;
+    std::vector<ModelId> priority;  // the casualty order (D-013)
+    friend bool operator==(const PendingFeelNoPain&, const PendingFeelNoPain&) = default;
+};
+
+// M104 (D-106): 24.08 Deadly Demise X for a model just destroyed, until it is resolved: its D6, and on a 6 the mortal
+// wounds on each unit within 6" of it (05.04.06: measured to where its base was).
+struct DeadlyDemiseInProgress {
+    UnitId unit;                     // the model's unit (its controlling player resolves the ability)
+    Model model;                     // the model as it was when destroyed (its position, base and facing)
+    std::optional<DiceExpr> x{};     // the instance that applies (24.02), once selected; set at once when only one
+    std::optional<int> roll{};       // the D6, once rolled
+    std::vector<UnitId> units{};     // on a 6: each unit within 6" of the model, in unit order
+    std::vector<int> mortal_wounds{};  // each unit's mortal wounds, once X is known (rolled per unit when random)
+    std::size_t next = 0;            // the next unit to suffer its mortal wounds (06.02)
+    friend bool operator==(const DeadlyDemiseInProgress&, const DeadlyDemiseInProgress&) = default;
+};
+
 struct FlowState {
     Stage stage = Stage::NotStarted;
     int battle_round = 0;   // 1-based once started
@@ -253,6 +282,13 @@ struct FlowState {
     // D-099 (M97): the effect of 15.05 Explosives or 15.06 Crushing Impact in progress, from the stratagem's use until its
     // mortal wounds are inflicted. Omitted from JSON when absent.
     std::optional<StratagemEffect> effect{};
+    // M104 (D-106): a set of mortal wounds waiting for its unit's Feel No Pain roll (24.12). Omitted from JSON when absent;
+    // never set at a decision other than its RollDice.
+    std::optional<PendingFeelNoPain> feel_no_pain{};
+    // M104 (D-106): the deadly demises to resolve (24.08), in the order their models were destroyed; those of models
+    // destroyed by an attack wait until the attacking unit's attacks are resolved (app 05.04.04). Omitted from JSON when
+    // empty.
+    std::vector<DeadlyDemiseInProgress> deadly_demises{};
     friend bool operator==(const FlowState&, const FlowState&) = default;
 };
 

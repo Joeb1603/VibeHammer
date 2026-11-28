@@ -1,5 +1,7 @@
 #include "analysis/odds.hpp"
 
+#include "core/rules/core_abilities.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -9,6 +11,7 @@
 #include "core/model/keywords.hpp"
 #include "core/rules/attack_sequence.hpp"
 #include "core/rules/attacks.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "core/rules/fight.hpp"
 #include "core/rules/mortal_wounds.hpp"
 #include "core/rules/random_characteristics.hpp"
@@ -337,6 +340,7 @@ TargetSnapshot snapshot_of(const core::Unit& target) {
     TargetSnapshot snap;
     if (target.models.empty()) return snap;
     snap.toughness = core::target_toughness(target);
+    snap.feel_no_pain = core::feel_no_pain(target.abilities).value_or(0);  // M104 (D-106): 24.12
     const std::vector<core::AllocationGroup> groups = core::create_allocation_groups(target);
     const auto orders = core::legal_allocation_orders(target, groups);
     snap.groups = orders.empty() ? groups : core::order_groups(groups, orders.front());
@@ -403,7 +407,7 @@ AttackOutcome expected_outcome(OddsCache& cache, std::span<const VolleyBatch> vo
         const double extra_dice = random_a ? pmf_mean(*a_pmf) : 0.0;
         // `mass` lands on slot s, which had w wounds left, after `d` damage: the excess is lost if it is destroyed
         // (05.04, Appendix: Destroyed).
-        const auto land = [&](std::vector<double>& to, std::size_t s, std::size_t w, int d, double mass) {
+        const auto land_lost = [&](std::vector<double>& to, std::size_t s, std::size_t w, int d, double mass) {
             const int left = static_cast<int>(w) - d;
             if (left > 0) {
                 to[s * width + static_cast<std::size_t>(left)] += mass;
@@ -412,6 +416,16 @@ AttackOutcome expected_outcome(OddsCache& cache, std::span<const VolleyBatch> vo
                 const std::size_t nw = ns < slots ? static_cast<std::size_t>(target.slots[ns].wounds_left) : 0;
                 to[ns * width + nw] += mass;
             }
+        };
+        // M104 (D-106): 24.12 Feel No Pain: each of the d wounds is lost with chance (X - 1) / 6, independently.
+        const double fnp_lost = target.feel_no_pain > 0 ? (target.feel_no_pain - 1) / static_cast<double>(kFaces) : 1.0;
+        const auto land = [&](std::vector<double>& to, std::size_t s, std::size_t w, int d, double mass) {
+            if (target.feel_no_pain <= 0) {
+                land_lost(to, s, w, d, mass);
+                return;
+            }
+            to[s * width + w] += mass * binomial(d, 0, fnp_lost);  // every wound not lost
+            for (int k = 1; k <= d; ++k) land_lost(to, s, w, k, mass * binomial(d, k, fnp_lost));
         };
         // One step that inflicts damage on slot s with chance chance[its group]: from -> to.
         const auto apply_one = [&](const std::vector<double>& from, std::vector<double>& to,
@@ -599,6 +613,10 @@ SampledOutcome sample_outcome(std::span<const VolleyBatch> volley, const core::U
         m.weapons.clear();
         m.type_name.clear();
     }
+    // M104 (D-106): 24.12 Feel No Pain is kept (resolve_attack_batch rolls it from the same dice).
+    for (const core::AbilityText& a : target.abilities) {
+        if (a.ability && std::holds_alternative<core::unit_ability::FeelNoPain>(*a.ability)) stripped.abilities.push_back(a);
+    }
     const int models_before = static_cast<int>(stripped.models.size());
     out.models_destroyed_pmf.assign(static_cast<std::size_t>(models_before) + 1, 0.0);
 
@@ -705,12 +723,25 @@ double hazard_model_equivalents(const core::Unit& firer, int rolls) {
     };
     const double before = left(stripped);
     double expected = 0.0;
+    // M104 (D-106): with Feel No Pain (24.12) each mortal wound is lost with chance (X - 1) / 6.
+    const int fnp = core::feel_no_pain(firer.abilities).value_or(0);
+    const double fnp_lost = fnp > 0 ? (fnp - 1) / static_cast<double>(kFaces) : 1.0;
     for (int k = 1; k <= rolls; ++k) {  // k failed rolls: k x per_failure mortal wounds, inflicted together (06.03)
         const double pk = binomial(rolls, k, p_fail);
         if (pk == 0.0) continue;
-        core::Unit u = stripped;
-        (void)core::inflict_mortal_wounds(u, k * per_failure, first);
-        expected += pk * (before - left(u));
+        if (fnp <= 0) {
+            core::Unit u = stripped;
+            (void)core::inflict_mortal_wounds(u, k * per_failure, first);
+            expected += pk * (before - left(u));
+            continue;
+        }
+        for (int lost = 1; lost <= k * per_failure; ++lost) {
+            const double pl = binomial(k * per_failure, lost, fnp_lost);
+            if (pl == 0.0) continue;
+            core::Unit u = stripped;
+            (void)core::inflict_mortal_wounds(u, lost, first);
+            expected += pk * pl * (before - left(u));
+        }
     }
     return expected;
 }
@@ -746,11 +777,23 @@ double mortal_wound_model_equivalents(const core::Unit& unit, std::span<const do
     };
     const double before = left(stripped);
     double expected = 0.0;
-    for (std::size_t k = 1; k < pmf.size(); ++k) {
-        if (!(pmf[k] > 0.0)) continue;
+    // M104 (D-106): with Feel No Pain (24.12) k mortal wounds lose Binomial(k, (X - 1) / 6) wounds.
+    const int fnp = core::feel_no_pain(unit.abilities).value_or(0);
+    std::vector<double> lost_pmf(pmf.begin(), pmf.end());
+    if (fnp > 0) {
+        const double p = (fnp - 1) / static_cast<double>(kFaces);
+        std::fill(lost_pmf.begin(), lost_pmf.end(), 0.0);
+        for (std::size_t k = 0; k < pmf.size(); ++k) {
+            for (std::size_t j = 0; j <= k; ++j) {
+                lost_pmf[j] += pmf[k] * binomial(static_cast<int>(k), static_cast<int>(j), p);
+            }
+        }
+    }
+    for (std::size_t k = 1; k < lost_pmf.size(); ++k) {
+        if (!(lost_pmf[k] > 0.0)) continue;
         core::Unit u = stripped;
         (void)core::inflict_mortal_wounds(u, static_cast<int>(k), first);
-        expected += pmf[k] * (before - left(u));
+        expected += lost_pmf[k] * (before - left(u));
     }
     return expected;
 }

@@ -25,6 +25,7 @@ add_library(wh40k_core STATIC
     engine/shooting.cpp
     engine/stratagems.cpp
     engine/turn_phases.cpp
+    engine/unit_abilities.cpp
     geometry/closest.cpp
     geometry/coherency.cpp
     geometry/distance.cpp

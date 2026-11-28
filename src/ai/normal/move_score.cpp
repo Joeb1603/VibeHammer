@@ -1628,12 +1628,13 @@ MoveScore refine_move_score(MoveScoreContext& ctx, const PlannedEnd& plan, const
     if (with_charge_prospect && may_charge) {
         // D-100 (M98): with the crushing_impact key on, each charge move's value counts Crushing Impact at its end.
         const bool crush = ctx.weights().crushing_impact > 0.0;
+        const bool dd = ctx.weights().deadly_demise > 0.0;  // M104 (D-106)
         if (shoot.other) {
             prospect = charge_prospect(ctx.cache(), after, ctx.unit().id, seed, shoot.other->models_destroyed,
-                                       ctx.other(shoot.other->index).id, nullptr, nullptr, crush);
+                                       ctx.other(shoot.other->index).id, nullptr, nullptr, crush, dd);
         } else {
             prospect = charge_prospect(ctx.cache(), after, ctx.unit().id, seed, shoot.models_destroyed, std::nullopt,
-                                       nullptr, nullptr, crush);
+                                       nullptr, nullptr, crush, dd);
         }
     }
     MoveScore s = score_impl(ctx, plan, shoot, prospect ? &*prospect : nullptr);

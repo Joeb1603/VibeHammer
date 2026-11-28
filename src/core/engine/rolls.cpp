@@ -9,6 +9,7 @@
 
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "core/rules/leadership.hpp"
 
 namespace wh40k::core {
@@ -62,6 +63,18 @@ void apply_details(GameState& state, Side, const action::RollDice& a, DiceSource
         case RollKind::Explosives:
         case RollKind::CrushingImpact:
             make_effect_roll(state, dice, events);  // D-099: 15.05 / 15.06 step 3
+            return;
+        case RollKind::FeelNoPain:
+            // D-106 (24.12): a set of mortal wounds' roll, or an attack's (05.04, 24.10).
+            if (state.flow.feel_no_pain) {
+                make_mortal_wounds_feel_no_pain_roll(state, dice, events);
+            } else {
+                make_attack_roll(state, a.roll, dice, events);
+            }
+            return;
+        case RollKind::DeadlyDemise:
+        case RollKind::DeadlyDemiseWounds:
+            make_deadly_demise_roll(state, a.roll, dice, events);  // D-106 (24.08)
             return;
     }
     throw std::logic_error("D-095: unknown roll");
@@ -133,6 +146,19 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
         case RollKind::Explosives:
         case RollKind::CrushingImpact:
             detail::describe_effect_roll(state, info);  // D-099: six D6, or D6 per T; each a D6
+            break;
+        case RollKind::FeelNoPain:
+            // D-106 (24.12): a D6 per wound the model would lose, each X+ not lost.
+            if (state.flow.feel_no_pain) {
+                info.dice = state.flow.feel_no_pain->mortal_wounds;
+                if (const Unit* u = state.find_unit(d.unit)) info.need = feel_no_pain(u->abilities);
+            } else {
+                detail::describe_attack_roll(state, d.roll, info);
+            }
+            break;
+        case RollKind::DeadlyDemise:
+        case RollKind::DeadlyDemiseWounds:
+            detail::describe_deadly_demise_roll(state, d.roll, info);  // D-106 (24.08)
             break;
     }
     return info;

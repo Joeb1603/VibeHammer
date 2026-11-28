@@ -255,7 +255,8 @@ TEST(R24_15_Hazardous, TheRollsAreMadeWhenTheTargetIsDestroyedBeforeEveryAttackI
     apply_action(gs, Side::A, shot);
     ASSERT_EQ(*gs.pending, (PendingDecision{Side::A, decision::SelectAttackBatch{gs.units[kHavocs].id}}));
     // Standard: S7 vs T10 wounds on 5+; AP-2 vs Sv2+ / InSv4+ (4+). Hits 4, 4; wounds 5, 6; saves 1, 1.
-    ScriptedDice dice{4, 4, 5, 6, 1, 1, 3};
+    // M104 (D-106): the Tyrant's Deadly Demise D3 (24.08) is rolled after the attacks and their hazard roll: a 2.
+    ScriptedDice dice{4, 4, 5, 6, 1, 1, 3, 2};
     const auto events = apply_action(gs, Side::A, action::SelectAttackBatch{1}, dice);
     std::vector<GameEvent> all = events;
     if (gs.pending && std::holds_alternative<decision::OrderCasualties>(gs.pending->kind)) {
@@ -271,6 +272,8 @@ TEST(R24_15_Hazardous, TheRollsAreMadeWhenTheTargetIsDestroyedBeforeEveryAttackI
     ASSERT_EQ(events_of<event::HazardRollsMade>(all).size(), 1u);
     EXPECT_EQ(events_of<event::HazardRollsMade>(all)[0].rolls.rolls, (std::vector<int>{3}));
     EXPECT_GT(index_of<event::HazardRollsMade>(all), index_of<event::AttacksLost>(all));
+    ASSERT_EQ(events_of<event::DeadlyDemiseRolled>(all).size(), 1u);  // M104: after the hazard roll (app 05.04.04)
+    EXPECT_GT(index_of<event::DeadlyDemiseRolled>(all), index_of<event::HazardRollsMade>(all));
     EXPECT_EQ(dice.remaining(), 0u);
 }
 

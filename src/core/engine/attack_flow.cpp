@@ -9,6 +9,7 @@
 #include "core/model/keywords.hpp"
 #include "core/rules/attack_sequence.hpp"
 #include "core/rules/attacks.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "core/rules/fight.hpp"
 #include "core/rules/mortal_wounds.hpp"
 #include "core/rules/random_characteristics.hpp"
@@ -168,7 +169,8 @@ bool casualty_decision_needed(const GameState& state, const AttackFlow& f) {
     Unit copy = unit_ref(state, batch.target);
     const ModelChooser first = [](const Unit&, std::span<const ModelId> options) { return options.front(); };
     const InflictDamageResult r =
-        inflict_damage(copy, allocation_groups(b), *b.save_rolls, batch.profile, first, false, damage_stand_in);
+        inflict_damage(copy, allocation_groups(b), *b.save_rolls, batch.profile, first, false, damage_stand_in,
+                       feel_no_pain_stand_in);  // D-106: any Feel No Pain rolls give the same answer
     return std::any_of(r.steps.begin(), r.steps.end(), [](const SaveStep& s) { return s.damage.has_value(); });
 }
 
@@ -280,18 +282,23 @@ ModelChooser priority_chooser(const std::vector<ModelId>& priority) {
 
 // 05.04 with the casualty priority (D-013), then the batch is done. D-069: a random D is rolled by `roll` for each
 // attack that inflicts damage, after the priority has selected its model (the order still answers every step).
+// M104 (D-106): 24.12's rolls come from `fnp` (the stored rolls), for each attack once its damage is known.
 void resolve_casualties(GameState& state, const std::vector<ModelId>& priority, const DamageRoller& roll,
-                        Events& events) {
+                        const FeelNoPainRoller& fnp, Events& events) {
     AttackFlow& f = flow_of(state);
     const BatchInProgress b = current_batch(f);
     const AttackBatch& batch = f.batches[b.batch];
     Unit& target = unit_ref(state, batch.target);
+    const Unit before = target;
     const InflictDamageResult result = inflict_damage(target, allocation_groups(b), *b.save_rolls, batch.profile,
-                                                      priority_chooser(priority), false, roll);
+                                                      priority_chooser(priority), false, roll, fnp);
     events.push_back(event::SavesResolved{target.id, result});
+    if (std::any_of(result.steps.begin(), result.steps.end(), [](const SaveStep& s) { return s.damage.has_value(); })) {
+        report_unreadable_feel_no_pain(before, events);  // D-106
+    }
     for (const SaveStep& step : result.steps) {
         if (step.damage && step.damage->destroyed) {
-            events.push_back(event::ModelDestroyed{target.id, step.damage->model});
+            model_destroyed(state, before, step.damage->model, events);  // D-106: and its deadly demise (24.08)
         }
     }
     if (is_destroyed(target)) {
@@ -304,6 +311,7 @@ void resolve_casualties(GameState& state, const std::vector<ModelId>& priority, 
         current.mortal = true;
         current.priority.reset();
         current.damage_rolls.clear();
+        current.feel_no_pain.clear();  // D-106
         return;
     }
     if (b.devastating > 0) {
@@ -317,17 +325,19 @@ void resolve_casualties(GameState& state, const std::vector<ModelId>& priority, 
 // 24.10 with 06.02 (D-101): the batch's critical wounds inflict their mortal wounds, each on one model, selected by the
 // casualty priority (D-013); then the batch is done. A random D is rolled by `roll` for each, once its model is selected.
 void resolve_devastating(GameState& state, const std::vector<ModelId>& priority, const DamageRoller& roll,
-                         Events& events) {
+                         const FeelNoPainRoller& fnp, Events& events) {
     AttackFlow& f = flow_of(state);
     const BatchInProgress b = current_batch(f);
     const AttackBatch& batch = f.batches[b.batch];
     Unit& target = unit_ref(state, batch.target);
+    const Unit before = target;
     // App 24.28.01 (D-103): first to the CHARACTER group selected for the [PRECISION] attack.
     const DevastatingWoundsResult result = inflict_devastating_wounds(
-        target, b.devastating, batch.profile.damage, priority_chooser(priority), false, roll, b.precision);
+        target, b.devastating, batch.profile.damage, priority_chooser(priority), false, roll, b.precision, fnp);
     events.push_back(event::DevastatingWoundsInflicted{f.attacker, target.id, result});
+    if (!result.steps.empty()) report_unreadable_feel_no_pain(before, events);  // D-106
     for (const DevastatingStep& step : result.steps) {
-        if (step.damage.destroyed) events.push_back(event::ModelDestroyed{target.id, step.damage.model});
+        if (step.damage.destroyed) model_destroyed(state, before, step.damage.model, events);  // D-106 (24.08)
     }
     if (is_destroyed(target)) events.push_back(event::UnitDestroyed{target.id});
     f.batch_done[b.batch] = true;
@@ -342,10 +352,26 @@ DamageRoller dice_roller(DiceSource& dice) {
 // D-096 (M95): a random D is rolled per attack that inflicts damage, each its own Damage roll. Replays 05.04 on a copy
 // of the target with the rolls made so far (BatchInProgress::damage_rolls): either every damaging attack has its roll
 // (complete), or `model` is the one the next attack's damage goes to (05.04 Select Model, by the casualty priority).
+// M104 (D-106): and 24.12's Feel No Pain roll per damaging attack (BatchInProgress::feel_no_pain), after its damage
+// roll: `roll` says which is next, `wounds` the D6s a Feel No Pain roll makes.
 struct DamagePlan {
     bool complete = false;
     ModelId model;
+    RollKind roll = RollKind::Damage;
+    int wounds = 0;
 };
+
+// The stored Feel No Pain rolls handed back in order, `wounds` D6s at a time.
+FeelNoPainRoller stored_feel_no_pain(const std::vector<int>& dice, std::size_t& next) {
+    return [&dice, &next](const Unit&, ModelId, int wounds) {
+        const auto w = static_cast<std::size_t>(wounds);
+        if (next + w > dice.size()) throw std::logic_error("D-106: a Feel No Pain roll is missing");
+        std::vector<int> out(dice.begin() + static_cast<std::ptrdiff_t>(next),
+                             dice.begin() + static_cast<std::ptrdiff_t>(next + w));
+        next += w;
+        return out;
+    };
+}
 
 DamagePlan plan_damage(const GameState& state, const AttackFlow& f) {
     const BatchInProgress& b = current_batch(f);
@@ -358,23 +384,43 @@ DamagePlan plan_damage(const GameState& state, const AttackFlow& f) {
         return *chosen;
     };
     std::size_t next = 0;
-    std::optional<ModelId> needed;
+    std::optional<DamagePlan> needed;
     const DamageRoller roll = [&](const DiceExpr& d) {
         if (next < b.damage_rolls.size()) return b.damage_rolls[next++];
-        if (!needed) needed = chosen.value();  // the first attack without a roll yet
-        return damage_stand_in(d);             // the rest of the replay is not used
+        if (!needed) needed = DamagePlan{false, chosen.value(), RollKind::Damage, 0};  // the first without a roll yet
+        return damage_stand_in(d);  // the rest of the replay is not used
+    };
+    std::size_t fnp_next = 0;
+    const FeelNoPainRoller fnp = [&](const Unit& u, ModelId m, int wounds) {
+        if (fnp_next + static_cast<std::size_t>(wounds) <= b.feel_no_pain.size()) {
+            return stored_feel_no_pain(b.feel_no_pain, fnp_next)(u, m, wounds);
+        }
+        if (fnp_next != b.feel_no_pain.size()) throw std::logic_error("D-106: Feel No Pain rolls out of step");
+        if (!needed) needed = DamagePlan{false, m, RollKind::FeelNoPain, wounds};  // D-106: 24.12 next
+        return feel_no_pain_stand_in(u, m, wounds);
     };
     Unit copy = unit_ref(state, batch.target);
     // ask_when_forced: the chooser hears every damaging step, so `chosen` is that step's model (D-051's preview does
     // the same).
     if (b.mortal) {
         // D-101: 24.10's mortal wounds, one damage roll per critical wound that reaches a model.
-        (void)inflict_devastating_wounds(copy, b.devastating, batch.profile.damage, recording, true, roll, b.precision);
+        (void)inflict_devastating_wounds(copy, b.devastating, batch.profile.damage, recording, true, roll, b.precision,
+                                         fnp);
     } else {
-        (void)inflict_damage(copy, allocation_groups(b), *b.save_rolls, batch.profile, recording, true, roll);
+        (void)inflict_damage(copy, allocation_groups(b), *b.save_rolls, batch.profile, recording, true, roll, fnp);
     }
-    if (needed) return DamagePlan{false, *needed};
+    if (needed) return *needed;
     return DamagePlan{true, ModelId{}};
+}
+
+// The pending damage-step roll's RollDice: a Damage roll is the attacking unit's player's (D-069), a Feel No Pain roll
+// the target's controlling player's (24.12).
+PendingDecision damage_step_roll(const GameState& state, const AttackFlow& f, const DamagePlan& plan) {
+    if (plan.roll == RollKind::FeelNoPain) {
+        const Unit& target = unit_ref(state, f.batches[current_batch(f).batch].target);
+        return PendingDecision{target.side, decision::RollDice{RollKind::FeelNoPain, target.id}};
+    }
+    return PendingDecision{unit_ref(state, f.attacker).side, decision::RollDice{RollKind::Damage, f.attacker}};
 }
 
 void finish_attacks(GameState& state) {
@@ -500,8 +546,9 @@ std::optional<PendingDecision> attack_decision(const GameState& state) {
             // wounds (one casualty order, D-013; always asked, D-051); then a random D waits for the attacking unit's
             // player, one Damage roll per critical wound (as D-096).
             if (!b.priority) return PendingDecision{target.side, decision::OrderCasualties{batch.target}};
-            if (plan_damage(state, f).complete) return std::nullopt;
-            return PendingDecision{unit_ref(state, f.attacker).side, decision::RollDice{RollKind::Damage, f.attacker}};
+            const DamagePlan plan = plan_damage(state, f);
+            if (plan.complete) return std::nullopt;
+            return damage_step_roll(state, f, plan);  // D-096, D-106
         }
         if (!b.precision_decided && !precision_options(state, f, b).empty()) {
             // 24.28 (M101, D-103): "at the start of the Allocation Order step" the attacking unit's player can select
@@ -523,8 +570,10 @@ std::optional<PendingDecision> attack_decision(const GameState& state) {
             // D-096 (M95, replaces D-095 part 3): with the casualty order given, each attack that inflicts damage with
             // a random D (D-069) waits for the attacking unit's player's Damage roll; with all of them made, the batch
             // resolves (attack_progress).
-            if (plan_damage(state, f).complete) return std::nullopt;
-            return PendingDecision{unit_ref(state, f.attacker).side, decision::RollDice{RollKind::Damage, f.attacker}};
+            // M104 (D-106): and each attack's Feel No Pain roll (24.12), the target's player's.
+            const DamagePlan plan = plan_damage(state, f);
+            if (plan.complete) return std::nullopt;
+            return damage_step_roll(state, f, plan);
         }
         if (casualty_decision_needed(state, f)) {
             return PendingDecision{target.side, decision::OrderCasualties{batch.target}};  // 05.04, D-013, D-051
@@ -571,12 +620,14 @@ void attack_progress(GameState& state, DiceSource& dice, Events& events) {
             // D-101: the casualty order is given and every damage roll the critical wounds need is made.
             const std::vector<ModelId> priority = b.priority.value();
             const std::vector<CharacteristicRoll> rolls = b.damage_rolls;
+            const std::vector<int> fnp_dice = b.feel_no_pain;
             std::size_t next = 0;
+            std::size_t fnp_next = 0;
             const DamageRoller stored = [&rolls, &next](const DiceExpr&) {
                 if (next >= rolls.size()) throw std::logic_error("D-101: a damage roll is missing");
                 return rolls[next++];
             };
-            resolve_devastating(state, priority, stored, events);
+            resolve_devastating(state, priority, stored, stored_feel_no_pain(fnp_dice, fnp_next), events);
             return;
         }
         if (!b.order) {
@@ -591,16 +642,18 @@ void attack_progress(GameState& state, DiceSource& dice, Events& events) {
             // D-096: every damage roll the batch needs is made; 05.04 resolves with them, in the order they were made.
             const std::vector<ModelId> priority = *b.priority;
             const std::vector<CharacteristicRoll> rolls = b.damage_rolls;
+            const std::vector<int> fnp_dice = b.feel_no_pain;
             std::size_t next = 0;
+            std::size_t fnp_next = 0;
             const DamageRoller stored = [&rolls, &next](const DiceExpr&) {
                 if (next >= rolls.size()) throw std::logic_error("D-096: a damage roll is missing");
                 return rolls[next++];
             };
-            resolve_casualties(state, priority, stored, events);
+            resolve_casualties(state, priority, stored, stored_feel_no_pain(fnp_dice, fnp_next), events);
             return;
         }
         // No save roll inflicts damage (D-051): nothing to select, any priority gives the same result.
-        resolve_casualties(state, model_ids(unit_ref(state, batch.target)), dice_roller(dice), events);
+        resolve_casualties(state, model_ids(unit_ref(state, batch.target)), dice_roller(dice), {}, events);
         return;
     }
 
@@ -665,7 +718,9 @@ void make_attack_roll(GameState& state, RollKind roll, DiceSource& dice, Events&
             // D-096: the next attack's random D (D-069), once its model is selected (05.04): then 15.02's window; the
             // batch resolves when every damaging attack has its roll.
             const DamagePlan plan = plan_damage(state, f);
-            if (plan.complete) throw std::logic_error("D-096: no attack waits for a damage roll");
+            if (plan.complete || plan.roll != RollKind::Damage) {
+                throw std::logic_error("D-096: no attack waits for a damage roll");
+            }
             const std::size_t index = f.current->batch;
             const AttackBatch& batch = f.batches[index];
             const CharacteristicRoll roll = roll_characteristic(dice, batch.profile.damage);
@@ -676,6 +731,20 @@ void make_attack_roll(GameState& state, RollKind roll, DiceSource& dice, Events&
         case RollKind::Hazard:
             make_attack_hazard_rolls(state, dice, events);  // 24.15
             return;
+        case RollKind::FeelNoPain: {
+            // D-106: 24.12 for the next damaging attack (or critical wound), a D6 per wound its model would lose, made
+            // by the target's player; 15.02 does not list it, so no window follows.
+            const DamagePlan plan = plan_damage(state, f);
+            if (plan.complete || plan.roll != RollKind::FeelNoPain) {
+                throw std::logic_error("D-106: no attack waits for a Feel No Pain roll");
+            }
+            BatchInProgress& b = f.current.value();
+            const Unit& target = unit_ref(state, f.batches[b.batch].target);
+            const std::vector<int> faces = roll_d6s(dice, plan.wounds);
+            events.push_back(event::FeelNoPainRolled{target.id, plan.model, feel_no_pain(target.abilities).value(), faces});
+            b.feel_no_pain.insert(b.feel_no_pain.end(), faces.begin(), faces.end());
+            return;
+        }
         case RollKind::SustainedHits: {
             // M102 (D-104): 24.36's random X per critical hit; 15.02 does not list it, so no window follows.
             BatchRolls& r = rolling_of(f);
@@ -692,6 +761,8 @@ void make_attack_roll(GameState& state, RollKind roll, DiceSource& dice, Events&
         case RollKind::Explosives:      // D-099: a stratagem's effect, not an attack
         case RollKind::CrushingImpact:
         case RollKind::MeleeAttacks:    // D-104: before the attacks start (fight.cpp)
+        case RollKind::DeadlyDemise:    // D-106: after the attacks (unit_abilities.cpp)
+        case RollKind::DeadlyDemiseWounds:
             break;
     }
     throw std::logic_error("attack flow: an attack makes no " + std::string(roll_kind_name(roll)) + " roll");
@@ -747,6 +818,9 @@ void apply_attack_roll(GameState& state, RollKind roll, std::size_t batch, const
         case RollKind::CrushingImpact:
         case RollKind::SustainedHits:   // D-104: no window follows it
         case RollKind::MeleeAttacks:    // D-104: fight.cpp
+        case RollKind::FeelNoPain:      // D-106: no window follows it
+        case RollKind::DeadlyDemise:
+        case RollKind::DeadlyDemiseWounds:
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll waits in a window");
@@ -789,6 +863,9 @@ event::RerolledRoll attack_roll_result(const GameState& state, RollKind roll, st
         case RollKind::CrushingImpact:
         case RollKind::SustainedHits:   // D-104: no window follows it
         case RollKind::MeleeAttacks:    // D-104: fight.cpp
+        case RollKind::FeelNoPain:      // D-106: no window follows it
+        case RollKind::DeadlyDemise:
+        case RollKind::DeadlyDemiseWounds:
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll is re-rolled here");
@@ -837,6 +914,17 @@ void describe_attack_roll(const GameState& state, RollKind roll, RollDiceInfo& i
         case RollKind::Hazard:
             info.dice = f.hazard_rolls;
             return;
+        case RollKind::FeelNoPain: {
+            // D-106: one damaging attack's (or critical wound's) wounds, for the model the casualty order selects.
+            const BatchInProgress& b = current_batch(f);
+            const DamagePlan plan = plan_damage(state, f);
+            const Unit& target = unit_ref(state, f.batches[b.batch].target);
+            info.target = target.id;
+            info.dice = plan.wounds;
+            info.model = plan.model;
+            info.need = feel_no_pain(target.abilities);
+            return;
+        }
         case RollKind::SustainedHits: {
             // M102 (D-104): one roll of X per critical hit.
             const AttackBatch& batch = f.batches[f.rolling.value().batch];
@@ -851,6 +939,8 @@ void describe_attack_roll(const GameState& state, RollKind roll, RollDiceInfo& i
         case RollKind::Explosives:      // D-099: a stratagem's effect, not an attack
         case RollKind::CrushingImpact:
         case RollKind::MeleeAttacks:    // D-104: fight.cpp
+        case RollKind::DeadlyDemise:    // D-106: unit_abilities.cpp
+        case RollKind::DeadlyDemiseWounds:
             return;
     }
 }
@@ -1167,18 +1257,21 @@ void apply_details(GameState& state, Side, const action::RetargetAttacks& a, Dic
 }
 
 void apply_details(GameState& state, Side, const action::OrderCasualties& a, DiceSource& dice, Events& events) {
-    if (state.flow.effect) {
+    if (deadly_demise_in_progress(state)) {
+        resolve_deadly_demise_casualties(state, a.target, a.priority, events);  // 06.02 (D-106: 24.08)
+    } else if (state.flow.effect) {
         resolve_effect_casualties(state, a.target, a.priority, events);  // 06.02 (D-099: 15.05, 15.06)
     } else if (state.flow.attack && state.flow.attack->pending_mortal_wounds > 0) {
         resolve_attack_mortal_wounds(state, a.priority, events);  // 06.02 ([HAZARDOUS] hazards, 24.15)
     } else if (state.flow.attack) {
         AttackFlow& f = *state.flow.attack;
         BatchInProgress& b = *f.current;
-        if (f.batches[b.batch].profile.damage.is_fixed()) {
+        // D-106: with Feel No Pain (24.12) each damaging attack waits for its roll, as a random D does.
+        if (f.batches[b.batch].profile.damage.is_fixed() && !feel_no_pain(unit_ref(state, a.target).abilities)) {
             if (b.mortal) {
-                resolve_devastating(state, a.priority, dice_roller(dice), events);  // 24.10 / 06.02 (D-101)
+                resolve_devastating(state, a.priority, dice_roller(dice), {}, events);  // 24.10 / 06.02 (D-101)
             } else {
-                resolve_casualties(state, a.priority, dice_roller(dice), events);  // 05.04
+                resolve_casualties(state, a.priority, dice_roller(dice), {}, events);  // 05.04
             }
         } else {
             b.priority = a.priority;  // D-096: each attack's random D waits for the attacker's Damage roll (D-069)

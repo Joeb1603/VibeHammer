@@ -344,14 +344,15 @@ std::optional<ShootingChoice> plan_snap_shooting(analysis::OddsCache& cache, con
 
 std::optional<ShootingChoice> choose_shooting(analysis::OddsCache& cache, const core::GameState& state,
                                               const std::vector<core::GameAction>& legal, double objective_fire,
-                                              const ShootTerrain* terrain, std::vector<core::UnitId>* held) {
+                                              const ShootTerrain* terrain, std::vector<core::UnitId>* held,
+                                              double deadly_demise) {
     // D-083 part 3 (M81): focus fire, for the side shooting.
     std::optional<ShootingAim> aim;
     for (const core::GameAction& a : legal) {
         const auto* shoot = std::get_if<core::action::Shoot>(&a);
         const core::Unit* u = shoot != nullptr ? state.find_unit(shoot->unit) : nullptr;
         if (u == nullptr) continue;
-        aim.emplace(cache, state, u->side, objective_fire, terrain);
+        aim.emplace(cache, state, u->side, objective_fire, terrain, deadly_demise);
         break;
     }
     if (aim && !aim->active()) aim.reset();
@@ -415,8 +416,8 @@ std::optional<ShootingChoice> choose_shooting(analysis::OddsCache& cache, const 
 // ---- D-083 part 3 (M81): focus fire ----
 
 ShootingAim::ShootingAim(analysis::OddsCache& cache, const core::GameState& state, core::Side side,
-                         double objective_fire, const ShootTerrain* terrain)
-    : cache_(&cache), state_(&state), side_(side) {
+                         double objective_fire, const ShootTerrain* terrain, double deadly_demise)
+    : cache_(&cache), state_(&state), deadly_demise_(deadly_demise), side_(side) {
     std::array<int, 2> units{};
     for (const core::Unit& u : state.units) {
         if (!u.models.empty()) ++units[core::side_index(u.side)];
@@ -541,6 +542,7 @@ double ShootingAim::bonus(std::span<const analysis::TargetOutcome> outcomes) con
         const double models = static_cast<double>(t->models.size());
         b += finish_turns_ * reply(o.target) * o.outcome.models_destroyed / models;
         if (focus(o.target)) b += kFocusWeight * unit_share(*state_, *t, o.outcome.model_equivalents);
+        if (deadly_demise_ > 0.0) b += deadly_demise_value(*cache_, *state_, *t, o.outcome.models_destroyed, side_);
     }
     return b + objective_bonus(outcomes);
 }

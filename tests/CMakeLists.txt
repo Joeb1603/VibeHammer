@@ -56,7 +56,8 @@ add_executable(wh40k_tests
     m101_indirect_precision_test.cpp
     m102_weapon_leftovers_test.cpp
     d100_forecast_test.cpp
-    m103_unit_abilities_test.cpp)
+    m103_unit_abilities_test.cpp
+    m104_feel_no_pain_deadly_demise_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)
 target_include_directories(wh40k_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

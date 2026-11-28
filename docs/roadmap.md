@@ -96,7 +96,7 @@ refused for a core ability now.*
 Scout move, Infiltrators, Deep Strike, Leader, Support, Firing Deck, Hover, Super-Heavy Walker. Duplicated
 Abilities (24.02) applies throughout. *M103 (D-105) made them data: the fetch tool reads their X from BSData's name
 modifiers and evaluates hidden-ability conditions, and core types each one from its name, with 24.02's instances and
-Scouts' rule as queries. None is applied yet.*
+Scouts' rule as queries. M104 (D-106) applies Feel No Pain and Deadly Demise.*
 
 **Rule sections**
 

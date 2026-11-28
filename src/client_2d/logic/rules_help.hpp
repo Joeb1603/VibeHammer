@@ -28,7 +28,8 @@ struct HelpEntry {
 
 [[nodiscard]] HelpEntry weapon_ability_help(const core::WeaponAbility& ability);
 // M103 (D-105): a unit core ability (24.08 Deadly Demise, 24.12 Feel No Pain, 24.31 Scouts, ...), titled as the datasheet
-// writes it ("Deadly Demise D6"). None is applied in this game yet, so `in_this_game` is false for every one.
+// writes it ("Deadly Demise D6"). M104 (D-106): Feel No Pain and Deadly Demise are applied (`in_this_game`); the others
+// are not yet, and their summary says so.
 [[nodiscard]] HelpEntry unit_ability_help(const core::UnitAbility& ability);
 // `faction`: a faction keyword (02.05: used when building armies).
 [[nodiscard]] HelpEntry keyword_help(std::string_view keyword, bool faction = false);

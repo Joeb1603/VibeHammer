@@ -164,6 +164,10 @@ struct MoveWeights {
     // Impact's window for it, so it never sees either.
     double explosives = 0.0;       // 15.05 Explosives
     double crushing_impact = 0.0;  // 15.06 Crushing Impact
+    // M104 (D-106): 24.08 Deadly Demise in the target and charge choices, 0 or 1: the shooting aim's bonus and each
+    // charge move's value add deadly_demise_value for the enemy units with the ability they are expected to destroy.
+    // Off until measured better (D-092's keep rule).
+    double deadly_demise = 0.0;
 };
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or

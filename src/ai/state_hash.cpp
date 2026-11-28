@@ -171,6 +171,11 @@ void add(Fnv1a& h, const core::FlowState& f) {
                 h.flag(a.current->precision.has_value());
                 if (a.current->precision) add(h, *a.current->precision);
             }
+            // M104 (D-106): only while a batch's Feel No Pain rolls are being made (24.12), so other states hash as before.
+            if (!a.current->feel_no_pain.empty()) {
+                h.u64(0x666e7062ull);  // "fnpb"
+                for (const int d : a.current->feel_no_pain) h.i32(d);
+            }
         }
         // M60 (24.15): only when set, so a state without hazard rolls hashes as before.
         if (a.hazard_rolls != 0 || a.pending_mortal_wounds != 0) {
@@ -327,6 +332,26 @@ void add(Fnv1a& h, const core::FlowState& f) {
         h.u64(e.rolled ? 1u : 0u);
         h.i32(e.enemy_mortal_wounds);
         h.i32(e.unit_mortal_wounds);
+    }
+    // M104 (D-106): 24.12's pending roll for a set of mortal wounds and the deadly demises to resolve (24.08), each only
+    // while set, behind a tag, so every other state hashes as before.
+    if (f.feel_no_pain) {
+        h.u64(0x666e7073ull);  // "fnps"
+        add(h, f.feel_no_pain->unit);
+        h.i32(f.feel_no_pain->mortal_wounds);
+        for (const core::ModelId id : f.feel_no_pain->priority) add(h, id);
+    }
+    for (const core::DeadlyDemiseInProgress& d : f.deadly_demises) {
+        h.u64(0x64646d73ull);  // "ddms"
+        add(h, d.unit);
+        add(h, d.model.id);
+        add(h, d.model.position);
+        h.f32(d.model.facing_deg);
+        h.i32(d.x ? d.x->num_dice * 1000 + d.x->sides * 10 + d.x->modifier : -1);
+        h.i32(d.roll.value_or(0));
+        for (const core::UnitId u : d.units) add(h, u);
+        for (const int w : d.mortal_wounds) h.i32(w);
+        h.u64(d.next);
     }
 }
 

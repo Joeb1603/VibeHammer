@@ -65,6 +65,19 @@ std::string ints(const std::vector<int>& v) {
     return out;
 }
 
+// M104 (D-106): 24.12: the wounds Feel No Pain kept from being lost in these damage results ("" when none rolled).
+std::string not_lost_text(const std::vector<const core::DamageResult*>& results) {
+    int lost = 0;
+    int damage = 0;
+    for (const core::DamageResult* d : results) {
+        if (d->feel_no_pain.empty()) continue;
+        damage += d->damage;
+        lost += d->wounds_lost;
+    }
+    if (damage == 0) return {};
+    return "; Feel No Pain rolled for " + std::to_string(damage) + " wound(s), " + std::to_string(lost) + " lost";
+}
+
 std::string body(const core::GameEvent& e) {
     return std::visit(
         [](const auto& x) -> std::string {
@@ -94,8 +107,10 @@ std::string body(const core::GameEvent& e) {
                 return "Hazard rolls: " + ints(x.rolls.rolls) + " -> " + std::to_string(x.rolls.mortal_wounds) +
                        " mortal wound(s)";
             } else if constexpr (std::is_same_v<T, ev::MortalWoundsInflicted>) {
+                std::vector<const core::DamageResult*> results;
+                for (const auto& d : x.result.steps) results.push_back(&d);
                 return std::to_string(x.result.steps.size()) + " mortal wound(s) on " + unit(x.unit) + ", " +
-                       std::to_string(x.result.models_destroyed) + " destroyed";
+                       std::to_string(x.result.models_destroyed) + " destroyed" + not_lost_text(results);
             } else if constexpr (std::is_same_v<T, ev::ModelMoveProposed>) {
                 // D-074 part 3: "turns 45° then moves 3.00\"" when the path turns the model (no facings: as before).
                 if (x.facings.empty()) return model(x.model) + " moves " + core::format_inches(x.distance_mm);
@@ -198,8 +213,12 @@ std::string body(const core::GameEvent& e) {
                              ints(s.damage_roll->dice) + ") on " + model(s.damage->model) +
                              (s.damage->destroyed ? " (destroyed)" : "");
                 }
+                std::vector<const core::DamageResult*> results;
+                for (const auto& s : x.result.steps) {
+                    if (s.damage) results.push_back(&*s.damage);
+                }
                 return std::to_string(failed) + " failed save(s), " + std::to_string(x.result.models_destroyed) +
-                       " destroyed" +
+                       " destroyed" + not_lost_text(results) +
                        (x.result.attacks_lost > 0 ? ", " + std::to_string(x.result.attacks_lost) + " attacks lost"
                                                   : std::string()) +
                        (rolls.empty() ? std::string() : "; damage rolls: " + rolls);
@@ -370,9 +389,44 @@ std::string body(const core::GameEvent& e) {
                              model(s.damage.model) + (s.damage.destroyed ? " (destroyed)" : "");
                 }
                 const int lost = x.result.critical_wounds_lost;
+                std::vector<const core::DamageResult*> results;
+                for (const auto& s : x.result.steps) results.push_back(&s.damage);
                 return "Devastating Wounds on " + unit(x.target) + ": " + (steps.empty() ? "none inflicted" : steps) +
                        (lost > 0 ? "; " + std::to_string(lost) + " critical wound" + (lost == 1 ? "" : "s") + " lost"
-                                 : std::string());
+                                 : std::string()) +
+                       not_lost_text(results);
+            } else if constexpr (std::is_same_v<T, ev::FeelNoPainRolled>) {
+                // M104 (D-106): "Feel No Pain 5+ for model 7 of unit 3: 2 5 6 -> 2 not lost".
+                int kept = 0;
+                for (const int d : x.dice) kept += d >= x.x ? 1 : 0;
+                return "Feel No Pain " + std::to_string(x.x) + "+ for " +
+                       (x.model ? model(*x.model) + " of " : std::string("the mortal wounds on ")) + unit(x.unit) +
+                       ": " + ints(x.dice) + " -> " + std::to_string(kept) + " not lost";
+            } else if constexpr (std::is_same_v<T, ev::DeadlyDemiseRolled>) {
+                // M104 (D-106): "Deadly Demise roll for model 9 of unit 10: 6 -> a deadly demise: unit 3, unit 4 within 6\"".
+                std::string text = "Deadly Demise roll for " + model(x.model) + " of " + unit(x.unit) + ": " +
+                                   std::to_string(x.roll) + " -> ";
+                if (x.roll < 6) return text + "no deadly demise (needs a 6)";
+                if (x.units.empty()) return text + "a deadly demise, but no unit is within 6\"";
+                std::string units;
+                for (const auto u : x.units) units += (units.empty() ? "" : ", ") + unit(u);
+                return text + "a deadly demise: " + units + " within 6\"";
+            } else if constexpr (std::is_same_v<T, ev::DeadlyDemiseSelected>) {
+                return "Deadly Demise " + core::to_string(x.x) + " applies for " + model(x.model) + " of " +
+                       unit(x.unit) + " (24.02)";
+            } else if constexpr (std::is_same_v<T, ev::DeadlyDemiseWoundsRolled>) {
+                // M104 (D-106): "Deadly demise mortal wounds (D6): unit 3 D6 -> 4 = 4; unit 4 D6 -> 2 = 2".
+                std::string rolls;
+                for (std::size_t i = 0; i < x.units.size() && i < x.rolls.size(); ++i) {
+                    rolls += (rolls.empty() ? "" : "; ") + unit(x.units[i]) + " " +
+                             characteristic_roll_text(x.x, x.rolls[i]);
+                }
+                return "Deadly demise mortal wounds (" + core::to_string(x.x) + ", one roll per unit): " + rolls;
+            } else if constexpr (std::is_same_v<T, ev::DeadlyDemiseNotResolved>) {
+                return "The deadly demise of " + model(x.model) + " of " + unit(x.unit) +
+                       " is not resolved: a side has no models left (the game ends, D-007)";
+            } else if constexpr (std::is_same_v<T, ev::UnreadableAbility>) {
+                return unit(x.unit) + "'s \"" + x.text + "\" can't be read, so it is not applied";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }
@@ -419,7 +473,9 @@ bool is_roll_event(const core::GameEvent& event) {
            std::holds_alternative<ev::BattleShockRolled>(event) || std::holds_alternative<ev::DamageRolled>(event) ||
            std::holds_alternative<ev::DiceRerolled>(event) ||
            std::holds_alternative<ev::BattleShockPassedAutomatically>(event) ||  // D-096
-           std::holds_alternative<ev::StratagemDiceRolled>(event);              // D-099
+           std::holds_alternative<ev::StratagemDiceRolled>(event) ||            // D-099
+           std::holds_alternative<ev::FeelNoPainRolled>(event) ||               // D-106
+           std::holds_alternative<ev::DeadlyDemiseRolled>(event) || std::holds_alternative<ev::DeadlyDemiseWoundsRolled>(event);
 }
 
 std::string format_event(const core::GameEvent& event) {

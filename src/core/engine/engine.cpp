@@ -79,6 +79,8 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                 return std::holds_alternative<decision::SelectPrecisionGroup>(d);  // D-103
             else if constexpr (std::is_same_v<T, action::ChooseAutomaticWounds>)
                 return std::holds_alternative<decision::ChooseAutomaticWounds>(d);  // D-104
+            else if constexpr (std::is_same_v<T, action::SelectDeadlyDemise>)
+                return std::holds_alternative<decision::SelectDeadlyDemise>(d);  // D-106
             else static_assert(sizeof(T) == 0, "unhandled action");
         },
         a);
@@ -206,6 +208,13 @@ std::optional<PendingDecision> compute_decision(const GameState& state) {
     }
     if (state.flow.window) {
         return detail::window_decision(state);  // D-096: an open window comes first
+    }
+    if (state.flow.feel_no_pain) {
+        return detail::feel_no_pain_decision(state);  // D-106: 24.12's roll for a set of mortal wounds
+    }
+    if (detail::deadly_demise_in_progress(state)) {
+        // D-106: 24.08 (a decision is always pending while one is resolved: advance ends each before it stops).
+        if (auto d = detail::deadly_demise_decision(state)) return d;
     }
     if (state.flow.snap_shooter) {
         return detail::snap_shoot_decision(state);  // D-097: Fire Overwatch's unit shoots next

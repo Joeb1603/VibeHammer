@@ -455,6 +455,7 @@ void to_json(Json& j, const BatchInProgress& v) {
     if (v.mortal) j["mortal"] = true;                          // D-101: omitted when false
     if (v.precision_decided) j["precision_decided"] = true;    // D-103 (24.28): omitted when false
     if (v.precision) j["precision"] = *v.precision;            // D-103: omitted when absent
+    if (!v.feel_no_pain.empty()) j["feel_no_pain"] = v.feel_no_pain;  // D-106 (24.12): omitted when empty
 }
 void from_json(const Json& j, BatchInProgress& v) {
     j.at("batch").get_to(v.batch);
@@ -473,6 +474,8 @@ void from_json(const Json& j, BatchInProgress& v) {
     v.precision_decided = j.contains("precision_decided") && j.at("precision_decided").get<bool>();  // D-103
     v.precision.reset();
     if (const auto it = j.find("precision"); it != j.end() && !it->is_null()) v.precision = it->get<ModelId>();
+    v.feel_no_pain.clear();
+    if (const auto it = j.find("feel_no_pain"); it != j.end()) it->get_to(v.feel_no_pain);  // D-106
 }
 
 void to_json(Json& j, const BatchRolls& v) {
@@ -593,6 +596,41 @@ void from_json(const Json& j, StratagemEffect& v) {
     }
 }
 
+// M104 (D-106): 24.12's pending roll for a set of mortal wounds, and the deadly demises to resolve (24.08).
+void to_json(Json& j, const PendingFeelNoPain& v) {
+    j = Json{{"unit", v.unit}, {"mortal_wounds", v.mortal_wounds}, {"priority", v.priority}};
+}
+void from_json(const Json& j, PendingFeelNoPain& v) {
+    j.at("unit").get_to(v.unit);
+    j.at("mortal_wounds").get_to(v.mortal_wounds);
+    j.at("priority").get_to(v.priority);
+    if (v.mortal_wounds <= 0) throw DataError("state JSON: D-106: a Feel No Pain roll needs mortal wounds: " + j.dump());
+}
+void to_json(Json& j, const DeadlyDemiseInProgress& v) {
+    j = Json{{"unit", v.unit}, {"model", v.model}};
+    if (v.x) j["x"] = *v.x;
+    if (v.roll) j["roll"] = *v.roll;
+    if (!v.units.empty()) j["units"] = v.units;
+    if (!v.mortal_wounds.empty()) j["mortal_wounds"] = v.mortal_wounds;
+    if (v.next != 0) j["next"] = v.next;
+}
+void from_json(const Json& j, DeadlyDemiseInProgress& v) {
+    j.at("unit").get_to(v.unit);
+    j.at("model").get_to(v.model);
+    v.x.reset();
+    if (const auto it = j.find("x"); it != j.end() && !it->is_null()) v.x = it->get<DiceExpr>();
+    v.roll.reset();
+    if (const auto it = j.find("roll"); it != j.end() && !it->is_null()) v.roll = it->get<int>();
+    v.units.clear();
+    if (const auto it = j.find("units"); it != j.end()) it->get_to(v.units);
+    v.mortal_wounds.clear();
+    if (const auto it = j.find("mortal_wounds"); it != j.end()) it->get_to(v.mortal_wounds);
+    v.next = j.value("next", std::size_t{0});
+    if (!v.mortal_wounds.empty() && v.mortal_wounds.size() != v.units.size()) {
+        throw DataError("state JSON: D-106: one deadly demise mortal wound count per unit: " + j.dump());
+    }
+}
+
 void to_json(Json& j, const FlowState& v) {
     j = Json{{"stage", v.stage}, {"battle_round", v.battle_round}, {"turn_in_round", v.turn_in_round}};
     put_opt(j, "activation", v.activation);
@@ -607,6 +645,8 @@ void to_json(Json& j, const FlowState& v) {
     if (v.window) j["window"] = *v.window;  // D-096; omitted when absent
     if (v.snap_shooter) j["snap_shooter"] = *v.snap_shooter;  // D-097 (15.08); omitted when absent
     if (v.effect) j["effect"] = *v.effect;  // D-099 (15.05, 15.06); omitted when absent
+    if (v.feel_no_pain) j["feel_no_pain"] = *v.feel_no_pain;  // D-106 (24.12); omitted when absent
+    if (!v.deadly_demises.empty()) j["deadly_demises"] = v.deadly_demises;  // D-106 (24.08); omitted when empty
 }
 void from_json(const Json& j, FlowState& v) {
     j.at("stage").get_to(v.stage);
@@ -628,6 +668,12 @@ void from_json(const Json& j, FlowState& v) {
     if (const auto it = j.find("snap_shooter"); it != j.end() && !it->is_null()) v.snap_shooter = it->get<UnitId>();
     v.effect.reset();
     if (const auto it = j.find("effect"); it != j.end() && !it->is_null()) v.effect = it->get<StratagemEffect>();
+    v.feel_no_pain.reset();
+    if (const auto it = j.find("feel_no_pain"); it != j.end() && !it->is_null()) {
+        v.feel_no_pain = it->get<PendingFeelNoPain>();
+    }
+    v.deadly_demises.clear();
+    if (const auto it = j.find("deadly_demises"); it != j.end()) it->get_to(v.deadly_demises);
 }
 
 // D-076 (M67): the exact totals (numerators over the common denominator) and their display forms.
@@ -688,7 +734,8 @@ void to_json(Json& j, const PendingDecision& v) {
             if constexpr (std::is_same_v<T, decision::MoveModels> || std::is_same_v<T, decision::SelectChargeTargets> ||
                           std::is_same_v<T, decision::OverrunPileIn> ||
                           std::is_same_v<T, decision::DeclareMeleeAttacks> ||
-                          std::is_same_v<T, decision::RestoreCoherency>) {
+                          std::is_same_v<T, decision::RestoreCoherency> ||
+                          std::is_same_v<T, decision::SelectDeadlyDemise>) {
                 j["unit"] = k.unit;
             } else if constexpr (std::is_same_v<T, decision::SelectAttackBatch> ||
                                  std::is_same_v<T, decision::RerollWoundRolls> ||
@@ -749,6 +796,8 @@ void from_json(const Json& j, PendingDecision& v) {
         v.kind = decision::SelectPrecisionGroup{j.at("attacker").get<UnitId>(), j.at("target").get<UnitId>()};  // D-103
     } else if (kind == "ChooseAutomaticWounds") {
         v.kind = decision::ChooseAutomaticWounds{j.at("attacker").get<UnitId>()};  // D-104
+    } else if (kind == "SelectDeadlyDemise") {
+        v.kind = decision::SelectDeadlyDemise{j.at("unit").get<UnitId>()};  // D-106
     } else bad_enum("PendingDecision", j);
 }
 

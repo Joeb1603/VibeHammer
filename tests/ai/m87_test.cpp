@@ -636,10 +636,15 @@ std::string per_game_field(const std::string& line, const std::string& key) {
 // M103 (D-105): the regenerated datasheets name their core abilities' X ("Deadly Demise D3") and leave out the
 // Genestealers' Stealth, and the final state's JSON holds the names, so the state hashes changed (154669e688551ac1 and
 // 3301929fd89fbaf9 before); the actions and the trace did not.
-constexpr const char* kM86Actions = "e94cf3b0c903b067";
-constexpr const char* kM86Trace = "e034d41cdcc42bd7";
-constexpr const char* kM86RostersState = "960e77911a42e226";
-constexpr const char* kM86ObjectivesState = "a657f7a3d455c91e";
+// M104 (D-106): 24.08 Deadly Demise is resolved, so each game rolls one once a Tyranid MONSTER is destroyed and goes on
+// differently from there (both games had the actions e94cf3b0c903b067 and the trace e034d41cdcc42bd7 before, the states
+// 960e77911a42e226 and a657f7a3d455c91e): the two games no longer share their actions and trace.
+constexpr const char* kM86RostersActions = "c5bf25f16112d124";
+constexpr const char* kM86RostersTrace = "ff0b0b64eeb2e2bf";
+constexpr const char* kM86RostersState = "dfa1c51035cd0c65";
+constexpr const char* kM86ObjectivesActions = "e1ee9e1a1f059042";
+constexpr const char* kM86ObjectivesTrace = "28e30f84fa166867";
+constexpr const char* kM86ObjectivesState = "e3035385eb91d07b";
 
 }  // namespace
 
@@ -649,23 +654,23 @@ TEST(M87_Regression, TheRostersAndTheObjectiveScenarioWithoutObjectiveWeightsPla
     const BotConfig m86_rosters = wh40k::test::without_stratagems();
     const PerGameReport rosters = run_per_game(wh40k::test::load_rosters_scenario(), 1, 1, m86_rosters, m86_rosters);
     EXPECT_TRUE(rosters.clean);
-    EXPECT_EQ(per_game_field(rosters.text, "actions"), kM86Actions);
+    EXPECT_EQ(per_game_field(rosters.text, "actions"), kM86RostersActions);
     EXPECT_EQ(per_game_field(rosters.text, "state"), kM86RostersState);
-    EXPECT_EQ(per_game_field(rosters.text, "trace"), kM86Trace);
+    EXPECT_EQ(per_game_field(rosters.text, "trace"), kM86RostersTrace);
     BotConfig m86;
     m86.move = zero_objectives();
     m86 = wh40k::test::without_stratagems(m86);
     const PerGameReport mission = run_per_game(m86_objectives(), 1, 1, m86, m86);
     EXPECT_TRUE(mission.clean);
-    EXPECT_EQ(per_game_field(mission.text, "actions"), kM86Actions);
+    EXPECT_EQ(per_game_field(mission.text, "actions"), kM86ObjectivesActions);
     EXPECT_EQ(per_game_field(mission.text, "state"), kM86ObjectivesState);
-    EXPECT_EQ(per_game_field(mission.text, "trace"), kM86Trace);
+    EXPECT_EQ(per_game_field(mission.text, "trace"), kM86ObjectivesTrace);
 }
 
 TEST(M87_Regression, TheDefaultWeightsPlayTheObjectiveScenarioDifferently) {
     const PerGameReport mission = run_per_game(m86_objectives(), 1, 1, BotConfig{}, BotConfig{});
     EXPECT_TRUE(mission.clean);
-    EXPECT_NE(per_game_field(mission.text, "actions"), kM86Actions);
+    EXPECT_NE(per_game_field(mission.text, "actions"), kM86ObjectivesActions);
 }
 
 // ==== The bot ====

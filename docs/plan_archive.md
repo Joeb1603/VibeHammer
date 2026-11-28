@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M103, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -6856,3 +6856,64 @@ Characteristics and 01.05.01. Decisions: D-006, D-011, D-021, D-069, D-071, D-09
 - Before its roll, clicking an enemy unit in the melee declaration offers no random-A weapon: the "Roll attacks" button
   comes first.
 - The manual checks by mouse on Windows, as before: here the Roll attacks button and its card, and the 24.23 buttons.
+
+## M103: unit core abilities as data (D-105) ✅ (done; the manual mouse checks open)
+
+**Effort:** medium (data and types; no rule applied). **Plan mode:** no (the batch above).
+**Scope:** the data side of the unit core abilities, before any of them is applied (Feel No Pain and Deadly Demise from
+M104). D-070 left two fetch items open: BSData's ability-name modifiers (the X of "Deadly Demise D3", "Scouts 8\"") and
+its hidden-ability conditions (the Genestealers' Stealth needs Chameleonic). No rule reads a unit ability yet, so play
+does not change.
+
+**Rules:** 24.01, 24.02 and the app's 24.01.01, with the core abilities parsed: 24.08 Deadly Demise, 24.09 Deep Strike,
+24.12 Feel No Pain, 24.13 Fights First, 24.14 Firing Deck, 24.17 Hover, 24.20 Infiltrators, 24.22 Leader, 24.24 Lone
+Operative (and the app's 24.24.01), 24.31 Scouts, 24.33 Stealth, 24.34 Support, 24.35 Super-Heavy Walker and the app's
+24.39 Damaged. Decisions: D-070, D-071, D-079, D-093, D-105.
+
+**Design** (D-105 has the full text)
+- *The fetch tool:* an ability's name modifiers are applied ("Deadly Demise" + "D6"), and its hidden modifiers are
+  evaluated for the datasheet as fetched (its own selections, no attached unit, no detachment); a hidden ability is left
+  out. A condition that needs more than the datasheet is reported and the modifier not applied (the ability kept).
+- *Core:* `UnitAbility`, a variant like `WeaponAbility` with an `Unknown` fallback, parsed from the name
+  (`parse_unit_ability`) into `AbilityText::ability` beside the text. The name is the only source, so a unit file and a
+  state's JSON carry nothing new and older files read and write byte for byte.
+- *Queries* (`rules/core_abilities.hpp`): 24.01.01's "numbers are irrelevant" (`ability_name`, `same_ability`,
+  `has_core_ability`); 24.02's instances and the one that applies where one is never worse (Feel No Pain the lowest X,
+  Firing Deck, Lone Operative and Scouts the highest, Damaged the lowest; Deadly Demise left to M104); Scouts' rule per
+  model, read through its two examples.
+- *Data:* `data/units/` regenerated from `0f90355`: four files change, only in their abilities.
+- *Client:* each core ability in the datasheet window is marked "(core ability, 24.xx)"; hovering the mark shows
+  its label, rule number and plain help, marked as not applied yet.
+
+**Acceptance**
+- [x] **The fetch tool:** the X from the name modifiers; the Chameleonic Stealth condition; unknowable conditions
+  reported and not applied; all 501 datasheets of the three catalogues extract as before. `D105_FetchTool`.
+- [x] **Typed abilities:** every core ability from its datasheet name, the parse failures as `Unknown`, labels read back,
+  rule numbers. `R24_01_UnitAbilities`, `R24_08_DeadlyDemise`, `R24_12_FeelNoPain`, `R24_14_FiringDeck`,
+  `R24_31_Scouts`, `R24_24_LoneOperative`, `R24_39_Damaged`.
+- [x] **24.01.01 and 24.02:** `R24_01_01_WithTheXAbility`, `R24_02_DuplicatedAbilities` (the rule's two Scouts
+  examples).
+- [x] **Data:** the regenerated files; an old unit file reads as before. `D105_Datasheets`.
+- [x] **Serialization:** nothing new in the JSON; a state round trip; the M68 state fixture and every replay file load
+  and save byte for byte. `D105_Serialization`.
+- [x] **Client:** `M103_*` client tests.
+- [x] **No play change:** the replays that name a scenario byte for byte; the identity set (D-105 part 6).
+- [x] **Full `ctest`** green.
+
+**Results** (D-105 part 6 has them)
+- *The data:* Hive Tyrant "Deadly Demise D3", Screamer-killer "Deadly Demise 1", Tyrannofex "Deadly Demise D6",
+  Genestealers "Scouts 8\"" and no Stealth; the other seven files byte for byte.
+- *The replays:* three embed an initial state built from `data/units/` and check that the file is what the builder
+  plays now (m90, m97, m99): regenerated on purpose, identical apart from those ability names (checked against
+  `git show HEAD:`). The other 33 are byte for byte, the seven embedded-state ones among them as old files. No M103
+  replay: nothing here is a step.
+- *The bots:* all thirteen arena runs, 200 games each, identical to the M102 binary in every field but `state` (2,600 of 2,600; the final state's JSON holds the names), and identical in every field to the M102 binary run on the M103 data. The M87, M89 and M91 bot pins re-pinned their `state` hash only.
+- *Tests:* The full `ctest` passes, 1,849 of 1,849 (Linux, Ninja/GCC).
+
+**Open items.**
+- **For the user:** D-105's own decisions (conditions evaluated for the bare datasheet; the typed ability read from the
+  name only; the instance that applies under 24.02; Scouts' rule read through its examples; three replays regenerated).
+- When attached units and enhancements come (M107), the fetch tool must keep a conditional ability (Stealth with
+  Chameleonic) with its condition rather than leave it out.
+- The fetch tool's list-building code fails on the Space Marine Lieutenant (D-079; before M103 too).
+- The manual checks by mouse on Windows, as before: here the core abilities' help in the datasheet window.

@@ -339,6 +339,31 @@ std::optional<PolicyResult> select_precision_group(const GameState& gs, const st
                         {}};
 }
 
+// 24.02 for 24.08 (M104, D-106): the instance with the most mortal wounds on average when more enemy units than
+// friendly ones are within 6" of the model, else the fewest.
+std::optional<PolicyResult> select_deadly_demise(const GameState& gs, core::Side side) {
+    const std::vector<core::DiceExpr> choices = core::deadly_demise_choices(gs);
+    if (choices.empty() || gs.flow.deadly_demises.empty()) return std::nullopt;
+    int balance = 0;
+    for (const core::UnitId id : gs.flow.deadly_demises.front().units) {
+        const core::Unit* u = gs.find_unit(id);
+        if (u != nullptr) balance += u->side == side ? -1 : 1;
+    }
+    const auto average = [](const core::DiceExpr& x) {
+        return x.num_dice * (x.sides + 1) / 2.0 + x.modifier;
+    };
+    std::size_t best = 0;
+    for (std::size_t i = 1; i < choices.size(); ++i) {
+        const bool better = balance > 0 ? average(choices[i]) > average(choices[best])
+                                        : average(choices[i]) < average(choices[best]);
+        if (better) best = i;
+    }
+    return PolicyResult{core::action::SelectDeadlyDemise{best},
+                        "Deadly Demise " + core::to_string(choices[best]) +
+                            (balance > 0 ? " (more enemy units within 6\")" : " (fewer friendly mortal wounds)"),
+                        {}};
+}
+
 PolicyResult default_answer(const GameState& gs, core::Side side, const std::vector<GameAction>& legal,
                             std::uint64_t seed) {
     using namespace core;
@@ -349,6 +374,9 @@ PolicyResult default_answer(const GameState& gs, core::Side side, const std::vec
     }
     if (std::holds_alternative<decision::ChooseAutomaticWounds>(kind)) {
         if (auto r = choose_automatic_wounds(gs)) return std::move(*r);  // 24.23 (M102, D-104)
+    }
+    if (std::holds_alternative<decision::SelectDeadlyDemise>(kind)) {
+        if (auto r = select_deadly_demise(gs, side)) return std::move(*r);  // 24.02 for 24.08 (M104, D-106)
     }
     if (std::holds_alternative<decision::RerollWoundRolls>(kind)) {
         // 24.38 (M61, D-072): every failed wound roll is re-rolled and no other (no critical-wound effect is in the

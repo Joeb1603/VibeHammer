@@ -7,6 +7,7 @@
 #include <variant>
 #include <vector>
 
+#include "core/engine/engine.hpp"
 #include "core/engine/movement.hpp"
 #include "core/rules/attack_sequence.hpp"
 #include "core/rules/fight_types.hpp"
@@ -52,6 +53,9 @@ std::string roll_label(core::RollKind roll) {
         case core::RollKind::CrushingImpact: return "Crushing Impact dice";  // D-099 (15.06)
         case core::RollKind::SustainedHits: return "Sustained hits";        // D-104 (24.36)
         case core::RollKind::MeleeAttacks: return "Attack dice";            // D-104 (04.02)
+        case core::RollKind::FeelNoPain: return "Feel No Pain rolls";       // D-106 (24.12)
+        case core::RollKind::DeadlyDemise: return "Deadly Demise roll";     // D-106 (24.08)
+        case core::RollKind::DeadlyDemiseWounds: return "Deadly demise mortal wounds";  // D-106 (24.08)
     }
     return "Roll";
 }
@@ -246,6 +250,11 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                     if (names[i].second > 1) s += " x" + std::to_string(names[i].second);
                 }
                 return s;
+            } else if constexpr (std::is_same_v<T, a::SelectDeadlyDemise>) {
+                // 24.02 for 24.08 (M104, D-106): "Deadly Demise D6 applies".
+                const std::vector<core::DiceExpr> choices = core::deadly_demise_choices(state);
+                if (x.instance < choices.size()) return "Deadly Demise " + core::to_string(choices[x.instance]) + " applies";
+                return "Deadly Demise instance " + std::to_string(x.instance + 1);
             } else {
                 static_assert(sizeof(T) == 0, "unhandled action");
             }

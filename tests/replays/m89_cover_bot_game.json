@@ -74,102 +74,95 @@
         "y_mm": 124.20372009277344
       },
       {
-        "model": 11,
-        "unit": 2,
-        "wounds_remaining": 5,
-        "x_mm": 673.7471313476563,
-        "y_mm": 153.0042266845703
-      },
-      {
         "model": 14,
         "unit": 3,
         "wounds_remaining": 2,
-        "x_mm": 500.56890869140625,
-        "y_mm": 185.399169921875
+        "x_mm": 362.1655578613281,
+        "y_mm": 157.86904907226563
       },
       {
         "model": 15,
         "unit": 3,
         "wounds_remaining": 3,
-        "x_mm": 540.5689086914063,
-        "y_mm": 185.399169921875
+        "x_mm": 402.1655578613281,
+        "y_mm": 157.86904907226563
       },
       {
         "model": 16,
         "unit": 3,
         "wounds_remaining": 3,
-        "x_mm": 580.56884765625,
-        "y_mm": 185.399169921875
+        "x_mm": 442.16552734375,
+        "y_mm": 157.86904907226563
       },
       {
         "model": 17,
         "unit": 3,
         "wounds_remaining": 3,
-        "x_mm": 420.56890869140625,
-        "y_mm": 145.399169921875
+        "x_mm": 282.1655578613281,
+        "y_mm": 117.8690414428711
       },
       {
         "model": 18,
         "unit": 3,
         "wounds_remaining": 3,
-        "x_mm": 460.56890869140625,
-        "y_mm": 145.399169921875
+        "x_mm": 322.1655578613281,
+        "y_mm": 117.8690414428711
       },
       {
         "model": 19,
         "unit": 3,
         "wounds_remaining": 3,
-        "x_mm": 500.56890869140625,
-        "y_mm": 145.399169921875
+        "x_mm": 362.1655578613281,
+        "y_mm": 117.8690414428711
       },
       {
         "model": 20,
         "unit": 3,
         "wounds_remaining": 3,
-        "x_mm": 540.5689086914063,
-        "y_mm": 145.399169921875
+        "x_mm": 402.1655578613281,
+        "y_mm": 117.8690414428711
       },
       {
         "model": 21,
         "unit": 3,
         "wounds_remaining": 3,
-        "x_mm": 580.56884765625,
-        "y_mm": 145.399169921875
+        "x_mm": 442.16552734375,
+        "y_mm": 117.8690414428711
       },
       {
         "model": 22,
         "unit": 4,
         "wounds_remaining": 3,
-        "x_mm": 733.4381713867188,
-        "y_mm": 69.5382080078125
+        "x_mm": 489.10546875,
+        "y_mm": 118.13900756835938
       },
       {
         "model": 23,
         "unit": 4,
         "wounds_remaining": 3,
-        "x_mm": 773.4381713867188,
-        "y_mm": 69.5382080078125
+        "x_mm": 529.10546875,
+        "y_mm": 118.13900756835938
       },
       {
         "model": 24,
         "unit": 4,
         "wounds_remaining": 3,
-        "x_mm": 813.4381713867188,
-        "y_mm": 69.5382080078125
+        "x_mm": 569.10546875,
+        "y_mm": 118.13900756835938
       },
       {
         "model": 25,
         "unit": 4,
         "wounds_remaining": 3,
-        "x_mm": 853.4381713867188,
-        "y_mm": 69.5382080078125
+        "x_mm": 609.10546875,
+        "y_mm": 118.13900756835938
       },
       {
         "model": 26,
         "unit": 4,
         "wounds_remaining": 3,
-        "x_mm": 893.4381713867188,
-        "y_mm": 69.5382080078125
+        "x_mm": 649.10546875,
+        "y_mm": 118.13900756835938
       },
       {
         "model": 34,
@@ -196,71 +189,71 @@
         "model": 37,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 18.229537963867188,
-        "y_mm": 1481.1650390625
+        "x_mm": 63.33103942871094,
+        "y_mm": 1481.22265625
       },
       {
         "model": 38,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 46.72953796386719,
-        "y_mm": 1481.1650390625
+        "x_mm": 91.83103942871094,
+        "y_mm": 1481.22265625
       },
       {
         "model": 39,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 75.22953796386719,
-        "y_mm": 1481.1650390625
+        "x_mm": 120.33103942871094,
+        "y_mm": 1481.22265625
       },
       {
         "model": 40,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 103.72956848144531,
-        "y_mm": 1481.1650390625
+        "x_mm": 148.83106994628906,
+        "y_mm": 1481.22265625
       },
       {
         "model": 41,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 132.2295684814453,
-        "y_mm": 1481.1650390625
+        "x_mm": 177.33106994628906,
+        "y_mm": 1481.22265625
       },
       {
         "model": 42,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 18.229537963867188,
-        "y_mm": 1509.6650390625
+        "x_mm": 63.33103942871094,
+        "y_mm": 1509.72265625
       },
       {
         "model": 43,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 46.72953796386719,
-        "y_mm": 1509.6650390625
+        "x_mm": 91.83103942871094,
+        "y_mm": 1509.72265625
       },
       {
         "model": 44,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 75.22953796386719,
-        "y_mm": 1509.6650390625
+        "x_mm": 120.33103942871094,
+        "y_mm": 1509.72265625
       },
       {
         "model": 45,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 103.72956848144531,
-        "y_mm": 1509.6650390625
+        "x_mm": 148.83106994628906,
+        "y_mm": 1509.72265625
       },
       {
         "model": 46,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 132.2295684814453,
-        "y_mm": 1509.6650390625
+        "x_mm": 177.33106994628906,
+        "y_mm": 1509.72265625
       },
       {
         "model": 47,
@@ -286,121 +279,121 @@
       {
         "model": 50,
         "unit": 7,
-        "wounds_remaining": 2,
-        "x_mm": 1007.148193359375,
-        "y_mm": 453.1744384765625
-      },
-      {
-        "model": 51,
-        "unit": 7,
         "wounds_remaining": 1,
-        "x_mm": 1039.148193359375,
+        "x_mm": 1007.148193359375,
         "y_mm": 453.1744384765625
       },
       {
         "model": 53,
         "unit": 9,
         "wounds_remaining": 4,
-        "x_mm": 649.4580078125,
-        "y_mm": 1410.7177734375
+        "x_mm": 610.577392578125,
+        "y_mm": 941.386962890625
       },
       {
         "model": 54,
         "unit": 9,
         "wounds_remaining": 4,
-        "x_mm": 699.4580078125,
-        "y_mm": 1410.7177734375
+        "x_mm": 660.577392578125,
+        "y_mm": 941.386962890625
       },
       {
         "model": 55,
         "unit": 9,
         "wounds_remaining": 4,
-        "x_mm": 749.4580078125,
-        "y_mm": 1410.7177734375
+        "x_mm": 710.577392578125,
+        "y_mm": 941.386962890625
       },
       {
         "model": 56,
         "unit": 10,
         "wounds_remaining": 10,
-        "x_mm": 344.5135498046875,
-        "y_mm": 628.60595703125
+        "x_mm": 389.5463562011719,
+        "y_mm": 636.5224609375
       },
       {
         "model": 57,
         "unit": 11,
         "wounds_remaining": 5,
-        "x_mm": 470.3653564453125,
-        "y_mm": 837.169189453125
+        "x_mm": 774.4523315429688,
+        "y_mm": 698.601806640625
       },
       {
         "model": 58,
         "unit": 12,
-        "wounds_remaining": 6,
-        "x_mm": 550.904296875,
-        "y_mm": 743.5369873046875
+        "wounds_remaining": 10,
+        "x_mm": 512.35791015625,
+        "y_mm": 743.5291137695313
+      },
+      {
+        "model": 62,
+        "unit": 13,
+        "wounds_remaining": 1,
+        "x_mm": 760.5386352539063,
+        "y_mm": 524.0169677734375
       },
       {
         "model": 63,
         "unit": 13,
         "wounds_remaining": 2,
         "x_mm": 792.5386352539063,
-        "y_mm": 1002.8466186523438
+        "y_mm": 524.0169677734375
       },
       {
         "model": 64,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 372.5877685546875,
-        "y_mm": 1504.27734375
+        "x_mm": 435.08233642578125,
+        "y_mm": 1507.3306884765625
       },
       {
         "model": 65,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 430.56689453125,
-        "y_mm": 1505.8323974609375
+        "x_mm": 492.8851318359375,
+        "y_mm": 1502.5521240234375
       },
       {
         "model": 66,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 488.5460510253906,
-        "y_mm": 1507.387451171875
+        "x_mm": 550.6879272460938,
+        "y_mm": 1497.7734375
       },
       {
         "model": 69,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 401.57733154296875,
-        "y_mm": 1505.0548095703125
+        "x_mm": 406.180908203125,
+        "y_mm": 1509.719970703125
       },
       {
         "model": 70,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 459.5564880371094,
-        "y_mm": 1506.60986328125
+        "x_mm": 463.9837341308594,
+        "y_mm": 1504.94140625
       },
       {
         "model": 71,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 517.53564453125,
-        "y_mm": 1508.1649169921875
+        "x_mm": 521.7865600585938,
+        "y_mm": 1500.1627197265625
       },
       {
         "model": 72,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 546.5252075195313,
-        "y_mm": 1508.9425048828125
+        "x_mm": 579.58935546875,
+        "y_mm": 1495.3841552734375
       },
       {
         "model": 73,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 575.5147705078125,
-        "y_mm": 1509.719970703125
+        "x_mm": 608.4907836914063,
+        "y_mm": 1492.994873046875
       }
     ],
     "result": {
@@ -408,30 +401,30 @@
         "battle_round": 5,
         "denominator": 240,
         "destroyed": [
-          88890,
-          50960
+          78690,
+          73760
         ],
         "display": [
-          "370.38",
-          "212.33"
+          "327.88",
+          "307.33"
         ]
       },
-      "reason": "D-084: battle round 5 has ended with both sides on the battlefield; victory points: Side A 30 (16 objectives + 14 kills), Side B 27 (19 objectives + 8 kills); Side A wins on victory points",
+      "reason": "D-084: battle round 5 has ended with both sides on the battlefield; victory points: Side A 29 (16 objectives + 13 kills), Side B 31 (19 objectives + 12 kills); Side B wins on victory points",
       "vp": {
         "kills": [
-          14,
-          8
+          13,
+          12
         ],
         "objectives": [
           16,
           19
         ],
         "total": [
-          30,
-          27
+          29,
+          31
         ]
       },
-      "winner": "A"
+      "winner": "B"
     },
     "stage": "GameOver"
   },
@@ -6409,6 +6402,14 @@
     },
     {
       "action": {
+        "kind": "RollDice",
+        "roll": "DeadlyDemise",
+        "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
         "kind": "Shoot",
         "shots": [
           {
@@ -6657,8 +6658,8 @@
         "model": 56,
         "path": [
           {
-            "x": 164.90841674804688,
-            "y": 808.2110595703125,
+            "x": 492.5357666015625,
+            "y": 886.98095703125,
             "z": 0.0
           }
         ]
@@ -6674,22 +6675,8 @@
     {
       "action": {
         "kind": "StartMove",
-        "move_type": "Advance",
+        "move_type": "Normal",
         "unit": 11
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Advance",
-        "unit": 11
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
       },
       "side": "B"
     },
@@ -6699,8 +6686,8 @@
         "model": 57,
         "path": [
           {
-            "x": 686.9708862304688,
-            "y": 898.1920776367188,
+            "x": 774.4523315429688,
+            "y": 774.8018188476563,
             "z": 0.0
           }
         ]
@@ -6839,22 +6826,8 @@
         "model": 42,
         "path": [
           {
-            "x": 83.49888610839844,
-            "y": 1352.0909423828125,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 37,
-        "path": [
-          {
-            "x": 83.49888610839844,
-            "y": 1323.5909423828125,
+            "x": 201.82342529296875,
+            "y": 1371.230224609375,
             "z": 0.0
           }
         ]
@@ -6867,22 +6840,8 @@
         "model": 43,
         "path": [
           {
-            "x": 111.99888610839844,
-            "y": 1352.0909423828125,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 38,
-        "path": [
-          {
-            "x": 111.99888610839844,
-            "y": 1323.5909423828125,
+            "x": 230.32342529296875,
+            "y": 1371.230224609375,
             "z": 0.0
           }
         ]
@@ -6895,8 +6854,8 @@
         "model": 44,
         "path": [
           {
-            "x": 140.49888610839844,
-            "y": 1352.0909423828125,
+            "x": 258.82342529296875,
+            "y": 1371.230224609375,
             "z": 0.0
           }
         ]
@@ -6906,11 +6865,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 39,
+        "model": 37,
         "path": [
           {
-            "x": 140.49888610839844,
-            "y": 1323.5909423828125,
+            "x": 201.82342529296875,
+            "y": 1342.730224609375,
             "z": 0.0
           }
         ]
@@ -6923,8 +6882,8 @@
         "model": 45,
         "path": [
           {
-            "x": 168.99891662597656,
-            "y": 1352.0909423828125,
+            "x": 287.3234558105469,
+            "y": 1371.230224609375,
             "z": 0.0
           }
         ]
@@ -6934,11 +6893,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 40,
+        "model": 38,
         "path": [
           {
-            "x": 168.99891662597656,
-            "y": 1323.5909423828125,
+            "x": 230.32342529296875,
+            "y": 1342.730224609375,
             "z": 0.0
           }
         ]
@@ -6951,8 +6910,36 @@
         "model": 46,
         "path": [
           {
-            "x": 197.49891662597656,
-            "y": 1352.0909423828125,
+            "x": 315.8234558105469,
+            "y": 1371.230224609375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 39,
+        "path": [
+          {
+            "x": 258.82342529296875,
+            "y": 1342.730224609375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 40,
+        "path": [
+          {
+            "x": 287.3234558105469,
+            "y": 1342.730224609375,
             "z": 0.0
           }
         ]
@@ -6965,8 +6952,8 @@
         "model": 41,
         "path": [
           {
-            "x": 197.49891662597656,
-            "y": 1323.5909423828125,
+            "x": 315.8234558105469,
+            "y": 1342.730224609375,
             "z": 0.0
           }
         ]
@@ -6982,22 +6969,8 @@
     {
       "action": {
         "kind": "StartMove",
-        "move_type": "Advance",
+        "move_type": "Normal",
         "unit": 9
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Advance",
-        "unit": 9
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
       },
       "side": "B"
     },
@@ -7456,39 +7429,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 26,
+        "model": 22,
         "path": [
           {
-            "x": 893.4381713867188,
-            "y": 69.5382080078125,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 25,
-        "path": [
-          {
-            "x": 853.4381713867188,
-            "y": 69.5382080078125,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 24,
-        "path": [
-          {
-            "x": 813.4381713867188,
-            "y": 69.5382080078125,
+            "x": 489.10546875,
+            "y": 118.13900756835938,
             "z": 0.0
           }
         ]
@@ -7501,8 +7446,8 @@
         "model": 23,
         "path": [
           {
-            "x": 773.4381713867188,
-            "y": 69.5382080078125,
+            "x": 529.10546875,
+            "y": 118.13900756835938,
             "z": 0.0
           }
         ]
@@ -7512,11 +7457,39 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 22,
+        "model": 24,
         "path": [
           {
-            "x": 733.4381713867188,
-            "y": 69.5382080078125,
+            "x": 569.10546875,
+            "y": 118.13900756835938,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 25,
+        "path": [
+          {
+            "x": 609.10546875,
+            "y": 118.13900756835938,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 26,
+        "path": [
+          {
+            "x": 649.10546875,
+            "y": 118.13900756835938,
             "z": 0.0
           }
         ]
@@ -7540,25 +7513,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 16,
+        "model": 17,
         "path": [
           {
-            "x": 580.56884765625,
-            "y": 185.399169921875,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 15,
-        "path": [
-          {
-            "x": 540.5689086914063,
-            "y": 185.399169921875,
+            "x": 282.1655578613281,
+            "y": 117.8690414428711,
             "z": 0.0
           }
         ]
@@ -7571,50 +7530,8 @@
         "model": 14,
         "path": [
           {
-            "x": 500.56890869140625,
-            "y": 185.399169921875,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 21,
-        "path": [
-          {
-            "x": 580.56884765625,
-            "y": 145.399169921875,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 20,
-        "path": [
-          {
-            "x": 540.5689086914063,
-            "y": 145.399169921875,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 19,
-        "path": [
-          {
-            "x": 500.56890869140625,
-            "y": 145.399169921875,
+            "x": 362.1655578613281,
+            "y": 157.86904907226563,
             "z": 0.0
           }
         ]
@@ -7627,8 +7544,8 @@
         "model": 18,
         "path": [
           {
-            "x": 460.56890869140625,
-            "y": 145.399169921875,
+            "x": 322.1655578613281,
+            "y": 117.8690414428711,
             "z": 0.0
           }
         ]
@@ -7638,11 +7555,67 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 17,
+        "model": 15,
         "path": [
           {
-            "x": 420.56890869140625,
-            "y": 145.399169921875,
+            "x": 402.1655578613281,
+            "y": 157.86904907226563,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 19,
+        "path": [
+          {
+            "x": 362.1655578613281,
+            "y": 117.8690414428711,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 16,
+        "path": [
+          {
+            "x": 442.16552734375,
+            "y": 157.86904907226563,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 20,
+        "path": [
+          {
+            "x": 402.1655578613281,
+            "y": 117.8690414428711,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 21,
+        "path": [
+          {
+            "x": 442.16552734375,
+            "y": 117.8690414428711,
             "z": 0.0
           }
         ]
@@ -7660,56 +7633,45 @@
         "kind": "Shoot",
         "shots": [
           {
-            "model": 14,
+            "model": 22,
+            "profile_index": 1,
+            "target": 13,
+            "weapon_index": 0
+          },
+          {
+            "model": 23,
             "profile_index": 0,
             "target": 13,
             "weapon_index": 0
           },
           {
-            "model": 15,
+            "model": 24,
             "profile_index": 0,
             "target": 13,
             "weapon_index": 0
           },
           {
-            "model": 16,
+            "model": 25,
             "profile_index": 0,
             "target": 13,
             "weapon_index": 0
           },
           {
-            "model": 17,
-            "profile_index": 0,
-            "target": 13,
-            "weapon_index": 0
-          },
-          {
-            "model": 18,
-            "profile_index": 0,
-            "target": 13,
-            "weapon_index": 0
-          },
-          {
-            "model": 19,
-            "profile_index": 0,
-            "target": 13,
-            "weapon_index": 0
-          },
-          {
-            "model": 20,
-            "profile_index": 0,
-            "target": 13,
-            "weapon_index": 0
-          },
-          {
-            "model": 21,
+            "model": 26,
             "profile_index": 0,
             "target": 13,
             "weapon_index": 0
           }
         ],
         "type": "Normal",
-        "unit": 3
+        "unit": 4
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "batch": 0,
+        "kind": "SelectAttackBatch"
       },
       "side": "A"
     },
@@ -7717,7 +7679,21 @@
       "action": {
         "kind": "RollDice",
         "roll": "Hit",
-        "unit": 3
+        "unit": 4
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 4
       },
       "side": "A"
     },
@@ -7731,7 +7707,7 @@
       "action": {
         "kind": "RollDice",
         "roll": "Wound",
-        "unit": 3
+        "unit": 4
       },
       "side": "A"
     },
@@ -7768,6 +7744,48 @@
         "target": 13
       },
       "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Damage",
+        "unit": 4
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Damage",
+        "unit": 4
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hazard",
+        "unit": 4
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
     },
     {
       "action": {
@@ -7835,6 +7853,20 @@
     {
       "action": {
         "kind": "RollDice",
+        "roll": "Save",
+        "unit": 7
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
         "roll": "Hit",
         "unit": 5
       },
@@ -7893,14 +7925,20 @@
         "kind": "Shoot",
         "shots": [
           {
-            "model": 26,
+            "model": 15,
             "profile_index": 0,
-            "target": 12,
+            "target": 13,
+            "weapon_index": 0
+          },
+          {
+            "model": 16,
+            "profile_index": 0,
+            "target": 13,
             "weapon_index": 0
           }
         ],
         "type": "Normal",
-        "unit": 4
+        "unit": 3
       },
       "side": "A"
     },
@@ -7908,7 +7946,7 @@
       "action": {
         "kind": "RollDice",
         "roll": "Hit",
-        "unit": 4
+        "unit": 3
       },
       "side": "A"
     },
@@ -7922,7 +7960,7 @@
       "action": {
         "kind": "RollDice",
         "roll": "Wound",
-        "unit": 4
+        "unit": 3
       },
       "side": "A"
     },
@@ -7936,7 +7974,7 @@
       "action": {
         "kind": "RollDice",
         "roll": "Save",
-        "unit": 12
+        "unit": 13
       },
       "side": "B"
     },
@@ -7950,25 +7988,13 @@
       "action": {
         "kind": "OrderCasualties",
         "priority": [
-          58
+          61,
+          62,
+          63
         ],
-        "target": 12
+        "target": 13
       },
       "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Damage",
-        "unit": 4
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "A"
     },
     {
       "action": {
@@ -7981,12 +8007,6 @@
         "kind": "EndChargeStep"
       },
       "side": "A"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "B"
     },
     {
       "action": {
@@ -8076,12 +8096,40 @@
     },
     {
       "action": {
+        "kind": "CommitUnitMove"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "StartMove",
+        "move_type": "Normal",
+        "unit": 13
+      },
+      "side": "B"
+    },
+    {
+      "action": {
         "kind": "ProposeModelMove",
-        "model": 51,
+        "model": 62,
         "path": [
           {
-            "x": 1039.148193359375,
-            "y": 453.1744384765625,
+            "x": 760.5386352539063,
+            "y": 524.0169677734375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 63,
+        "path": [
+          {
+            "x": 792.5386352539063,
+            "y": 524.0169677734375,
             "z": 0.0
           }
         ]
@@ -8097,33 +8145,19 @@
     {
       "action": {
         "kind": "StartMove",
-        "move_type": "Advance",
-        "unit": 13
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Advance",
-        "unit": 13
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
+        "move_type": "Normal",
+        "unit": 11
       },
       "side": "B"
     },
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 63,
+        "model": 57,
         "path": [
           {
-            "x": 792.5386352539063,
-            "y": 1002.8466186523438,
+            "x": 774.4523315429688,
+            "y": 698.601806640625,
             "z": 0.0
           }
         ]
@@ -8150,55 +8184,8 @@
         "model": 58,
         "path": [
           {
-            "x": 550.904296875,
-            "y": 743.5369873046875,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "CommitUnitMove"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "StartMove",
-        "move_type": "Advance",
-        "unit": 11
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Advance",
-        "unit": 11
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 57,
-        "path": [
-          {
-            "x": 465.77996826171875,
-            "y": 905.8200073242188,
-            "z": 0.0
-          },
-          {
-            "x": 470.3653564453125,
-            "y": 837.169189453125,
+            "x": 512.35791015625,
+            "y": 743.5291137695313,
             "z": 0.0
           }
         ]
@@ -8239,8 +8226,13 @@
         "model": 56,
         "path": [
           {
-            "x": 344.5135498046875,
-            "y": 628.60595703125,
+            "x": 394.17999267578125,
+            "y": 825.0199584960938,
+            "z": 0.0
+          },
+          {
+            "x": 389.5463562011719,
+            "y": 636.5224609375,
             "z": 0.0
           }
         ]
@@ -8281,8 +8273,8 @@
         "model": 55,
         "path": [
           {
-            "x": 749.4580078125,
-            "y": 1410.7177734375,
+            "x": 710.577392578125,
+            "y": 941.386962890625,
             "z": 0.0
           }
         ]
@@ -8295,8 +8287,8 @@
         "model": 54,
         "path": [
           {
-            "x": 699.4580078125,
-            "y": 1410.7177734375,
+            "x": 660.577392578125,
+            "y": 941.386962890625,
             "z": 0.0
           }
         ]
@@ -8309,8 +8301,8 @@
         "model": 53,
         "path": [
           {
-            "x": 649.4580078125,
-            "y": 1410.7177734375,
+            "x": 610.577392578125,
+            "y": 941.386962890625,
             "z": 0.0
           }
         ]
@@ -8351,36 +8343,8 @@
         "model": 42,
         "path": [
           {
-            "x": 18.229537963867188,
-            "y": 1509.6650390625,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 43,
-        "path": [
-          {
-            "x": 46.72953796386719,
-            "y": 1509.6650390625,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 44,
-        "path": [
-          {
-            "x": 75.22953796386719,
-            "y": 1509.6650390625,
+            "x": 63.33103942871094,
+            "y": 1509.72265625,
             "z": 0.0
           }
         ]
@@ -8393,8 +8357,8 @@
         "model": 37,
         "path": [
           {
-            "x": 18.229537963867188,
-            "y": 1481.1650390625,
+            "x": 63.33103942871094,
+            "y": 1481.22265625,
             "z": 0.0
           }
         ]
@@ -8404,11 +8368,25 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 45,
+        "model": 43,
         "path": [
           {
-            "x": 103.72956848144531,
-            "y": 1509.6650390625,
+            "x": 91.83103942871094,
+            "y": 1509.72265625,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 44,
+        "path": [
+          {
+            "x": 120.33103942871094,
+            "y": 1509.72265625,
             "z": 0.0
           }
         ]
@@ -8421,8 +8399,8 @@
         "model": 38,
         "path": [
           {
-            "x": 46.72953796386719,
-            "y": 1481.1650390625,
+            "x": 91.83103942871094,
+            "y": 1481.22265625,
             "z": 0.0
           }
         ]
@@ -8432,11 +8410,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 46,
+        "model": 45,
         "path": [
           {
-            "x": 132.2295684814453,
-            "y": 1509.6650390625,
+            "x": 148.83106994628906,
+            "y": 1509.72265625,
             "z": 0.0
           }
         ]
@@ -8449,8 +8427,8 @@
         "model": 39,
         "path": [
           {
-            "x": 75.22953796386719,
-            "y": 1481.1650390625,
+            "x": 120.33103942871094,
+            "y": 1481.22265625,
             "z": 0.0
           }
         ]
@@ -8463,8 +8441,22 @@
         "model": 40,
         "path": [
           {
-            "x": 103.72956848144531,
-            "y": 1481.1650390625,
+            "x": 148.83106994628906,
+            "y": 1481.22265625,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 46,
+        "path": [
+          {
+            "x": 177.33106994628906,
+            "y": 1509.72265625,
             "z": 0.0
           }
         ]
@@ -8477,8 +8469,8 @@
         "model": 41,
         "path": [
           {
-            "x": 132.2295684814453,
-            "y": 1481.1650390625,
+            "x": 177.33106994628906,
+            "y": 1481.22265625,
             "z": 0.0
           }
         ]
@@ -8502,39 +8494,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 69,
+        "model": 73,
         "path": [
           {
-            "x": 401.57733154296875,
-            "y": 1505.0548095703125,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 70,
-        "path": [
-          {
-            "x": 459.5564880371094,
-            "y": 1506.60986328125,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 71,
-        "path": [
-          {
-            "x": 517.53564453125,
-            "y": 1508.1649169921875,
+            "x": 608.4907836914063,
+            "y": 1492.994873046875,
             "z": 0.0
           }
         ]
@@ -8547,8 +8511,8 @@
         "model": 72,
         "path": [
           {
-            "x": 546.5252075195313,
-            "y": 1508.9425048828125,
+            "x": 579.58935546875,
+            "y": 1495.3841552734375,
             "z": 0.0
           }
         ]
@@ -8558,39 +8522,39 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 73,
+        "model": 71,
         "path": [
           {
-            "x": 575.5147705078125,
+            "x": 521.7865600585938,
+            "y": 1500.1627197265625,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 70,
+        "path": [
+          {
+            "x": 463.9837341308594,
+            "y": 1504.94140625,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 69,
+        "path": [
+          {
+            "x": 406.180908203125,
             "y": 1509.719970703125,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 64,
-        "path": [
-          {
-            "x": 372.5877685546875,
-            "y": 1504.27734375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 65,
-        "path": [
-          {
-            "x": 430.56689453125,
-            "y": 1505.8323974609375,
             "z": 0.0
           }
         ]
@@ -8603,8 +8567,36 @@
         "model": 66,
         "path": [
           {
-            "x": 488.5460510253906,
-            "y": 1507.387451171875,
+            "x": 550.6879272460938,
+            "y": 1497.7734375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 65,
+        "path": [
+          {
+            "x": 492.8851318359375,
+            "y": 1502.5521240234375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 64,
+        "path": [
+          {
+            "x": 435.08233642578125,
+            "y": 1507.3306884765625,
             "z": 0.0
           }
         ]
@@ -8620,6 +8612,158 @@
     {
       "action": {
         "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "Shoot",
+        "shots": [
+          {
+            "model": 57,
+            "profile_index": 0,
+            "target": 2,
+            "weapon_index": 1
+          },
+          {
+            "model": 57,
+            "profile_index": 0,
+            "target": 2,
+            "weapon_index": 2
+          }
+        ],
+        "type": "Normal",
+        "unit": 11
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "batch": 0,
+        "kind": "SelectAttackBatch"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 11
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 11
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 2
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          11
+        ],
+        "target": 2
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 11
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 11
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "indices": [
+          2,
+          4,
+          5,
+          6,
+          7,
+          9,
+          10,
+          13,
+          18,
+          20,
+          22
+        ],
+        "kind": "RerollWoundRolls"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 2
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          11
+        ],
+        "target": 2
       },
       "side": "A"
     },
@@ -8647,6 +8791,21 @@
     {
       "action": {
         "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclareCharge",
+        "unit": 13
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Charge",
+        "unit": 13
       },
       "side": "B"
     },

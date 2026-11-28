@@ -41,6 +41,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D103_Replay.DISABLED_RegenerateM101Replay
 # and m102_weapon_leftovers.json ([RAPID FIRE D3], [SUSTAINED HITS D3], a D3 melee A, 24.23's choice, seed 167) (M102):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D104_Replay.DISABLED_RegenerateM102Replay
+# and m104_feel_no_pain_deadly_demise.json (Feel No Pain 5+ and Deadly Demise 1 as stand-ins on V1, seed 13) (M104):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D106_Replay.DISABLED_RegenerateM104Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -197,3 +199,14 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   m60, m61, m62, m63, m65, m72) have no such check and were kept byte for byte as older files; regenerating them changes
   only those names. Every replay that names a scenario stayed byte-identical. `D105_Serialization` checks that every
   replay file loads and saves byte for byte.
+- M104 (D-106): 24.08 Deadly Demise is resolved, so every game in which a Hive Tyrant, Screamer-killer or Tyrannofex
+  is destroyed rolls for it and goes on differently from there. No format bump (D-106 part 5): the new steps are
+  `RollDice` (FeelNoPain, DeadlyDemise, DeadlyDemiseWounds), `OrderCasualties` and `SelectDeadlyDemise`, and an older
+  file that meets one can't be converted (its later dice would differ). Four bot-game replays meet one and were
+  regenerated on purpose with their generators: `m68_rosters_normal_bot_game.json`, `m87_objectives_bot_game.json`,
+  `m89_cover_bot_game.json` and `m91_bot_game.json`. A script checked each against `git show HEAD:`: the same
+  description, format and initial state, and the same steps up to the first `RollDice{DeadlyDemise}` (steps 413, 367,
+  557 and 570), where the files diverge (the dice from there on differ). Every other replay stayed byte-identical (m73,
+  m77, m90, m97 and m99 have the datasheets but destroy none of them; the seven older embedded-state replays write
+  "Deadly Demise" without its X, which is reported, not resolved). New: `m104_feel_no_pain_deadly_demise.json`
+  (`D106_Replay`, seed 13), with the abilities as stand-ins on V1.

@@ -35,6 +35,14 @@ namespace wh40k::ai::normal {
 // `model_equivalents` of `unit` as a share of its starting strength, times its share_weight (D-077).
 [[nodiscard]] double unit_share(const core::GameState& state, const core::Unit& unit, double model_equivalents);
 
+// M104 (D-106): 24.08 Deadly Demise, valued for `side` when `expected_deaths` models of `enemy` (an enemy unit with the
+// ability) are destroyed: each rolls a 6 one time in six, and then every unit within 6" of it suffers X mortal wounds
+// (measured to the unit here: its models stand together). Enemy units hit count for `side`, friendly ones against it,
+// in unit shares (unit_share of the mortal wounds' model equivalents). 0 without the ability. Used behind the
+// deadly_demise key (MoveWeights) in the shooting aim and the charge planning.
+[[nodiscard]] double deadly_demise_value(analysis::OddsCache& cache, const core::GameState& state,
+                                         const core::Unit& enemy, double expected_deaths, core::Side side);
+
 // The unit's models still on the battlefield, as a share of its starting strength (times its share_weight).
 [[nodiscard]] double alive_share(const core::GameState& state, const core::Unit& unit);
 

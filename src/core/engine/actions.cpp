@@ -41,6 +41,7 @@ std::string_view action_name(const GameAction& a) {
             else if constexpr (std::is_same_v<T, action::SelectPrecisionGroup>) return "SelectPrecisionGroup";
             else if constexpr (std::is_same_v<T, action::ChooseAutomaticWounds>) return "ChooseAutomaticWounds";
             else if constexpr (std::is_same_v<T, action::SelectRandomAttackWeapons>) return "SelectRandomAttackWeapons";
+            else if constexpr (std::is_same_v<T, action::SelectDeadlyDemise>) return "SelectDeadlyDemise";
             else static_assert(sizeof(T) == 0, "unhandled action");
         },
         a);
@@ -83,6 +84,7 @@ std::string_view action_rule(const GameAction& a) {
             else if constexpr (std::is_same_v<T, action::SelectPrecisionGroup>) return "24.28";  // D-103
             else if constexpr (std::is_same_v<T, action::ChooseAutomaticWounds>) return "24.23";  // D-104
             else if constexpr (std::is_same_v<T, action::SelectRandomAttackWeapons>) return "04.01";  // D-104
+            else if constexpr (std::is_same_v<T, action::SelectDeadlyDemise>) return "24.02";  // D-106 (24.08)
             else static_assert(sizeof(T) == 0, "unhandled action");
         },
         a);

@@ -398,6 +398,57 @@ struct StratagemDiceRolled {
     int unit_mortal_wounds = 0;
     friend bool operator==(const StratagemDiceRolled&, const StratagemDiceRolled&) = default;
 };
+// M104 (D-106): 24.12 Feel No Pain X+: the D6s for the wounds a model would lose, each X+ not lost. For an attack (05.04)
+// or a critical wound (24.10) they are one model's (`model`); for a set of mortal wounds (06.02) one per mortal wound,
+// in order, for the models the casualty order selects (`model` absent). Who lost what is in the damage that follows.
+struct FeelNoPainRolled {
+    UnitId unit;
+    std::optional<ModelId> model;
+    int x = 0;
+    std::vector<int> dice;
+    friend bool operator==(const FeelNoPainRolled&, const FeelNoPainRolled&) = default;
+};
+// M104 (D-106): 24.08 Deadly Demise: the D6 for a destroyed model; on a 6 it suffers a deadly demise, and `units` are the
+// units within 6" of it (empty on anything else, or when none is within 6").
+struct DeadlyDemiseRolled {
+    UnitId unit;
+    ModelId model;
+    int roll = 0;
+    std::vector<UnitId> units;
+    friend bool operator==(const DeadlyDemiseRolled&, const DeadlyDemiseRolled&) = default;
+};
+// M104 (D-106): 24.02 for 24.08: the controlling player selected the instance that applies (or it was the only one).
+struct DeadlyDemiseSelected {
+    UnitId unit;
+    ModelId model;
+    DiceExpr x;
+    friend bool operator==(const DeadlyDemiseSelected&, const DeadlyDemiseSelected&) = default;
+};
+// M104 (D-106): 24.08 with a random X: "roll separately for each unit within 6"" (one roll per unit, in order).
+struct DeadlyDemiseWoundsRolled {
+    UnitId unit;
+    ModelId model;
+    DiceExpr x;
+    std::vector<UnitId> units;
+    std::vector<CharacteristicRoll> rolls;  // one per unit
+    friend bool operator==(const DeadlyDemiseWoundsRolled&, const DeadlyDemiseWoundsRolled&) = default;
+};
+// M104 (D-106): a deadly demise not resolved, because a side has no models left on the battlefield and the game ends
+// (D-007, as D-071 and D-099 section 6). `units`: those whose mortal wounds lapse (empty before its D6).
+struct DeadlyDemiseNotResolved {
+    UnitId unit;
+    ModelId model;
+    std::vector<UnitId> units;
+    friend bool operator==(const DeadlyDemiseNotResolved&, const DeadlyDemiseNotResolved&) = default;
+};
+// M104 (D-106): a core ability the engine needs here and can't read (unit_ability::Unknown: "Deadly Demise" without its
+// X in a state saved before M103), so nothing of it is applied. `rule` is the ability's ("24.08", "24.12").
+struct UnreadableAbility {
+    UnitId unit;
+    std::string text;
+    std::string rule;
+    friend bool operator==(const UnreadableAbility&, const UnreadableAbility&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -419,7 +470,9 @@ using GameEvent =
                  event::StratagemUsed, event::DiceRerolled, event::BattleShockPassedAutomatically,
                  event::ModelAndEnemySelected, event::StratagemDiceRolled, event::DevastatingWoundsInflicted,
                  event::PrecisionGroupSelected, event::SustainedHitsRolled, event::AutomaticWoundsChosen,
-                 event::MeleeAttacksRolled>;
+                 event::MeleeAttacksRolled, event::FeelNoPainRolled, event::DeadlyDemiseRolled,
+                 event::DeadlyDemiseSelected, event::DeadlyDemiseWoundsRolled, event::DeadlyDemiseNotResolved,
+                 event::UnreadableAbility>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

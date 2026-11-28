@@ -52,6 +52,7 @@ add_executable(wh40k_client_tests
     m101_test.cpp
     m102_test.cpp
     m103_test.cpp
+    m104_test.cpp
     client_logic_test.cpp)
 
 target_link_libraries(wh40k_client_tests PRIVATE wh40k_client_logic GTest::gtest_main)
