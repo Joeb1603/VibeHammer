@@ -35,6 +35,8 @@ struct DatasheetWeaponRow {
 struct DatasheetAbility {
     std::string name;
     std::string text;  // cleaned (clean_ability_text)
+    // M103 (D-105): a core ability's help (24.xx), shown when its name is hovered; nullopt for a datasheet's own.
+    std::optional<HelpEntry> help;
 };
 
 struct DatasheetView {

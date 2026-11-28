@@ -37,6 +37,9 @@ the attacker's at the start of the Allocation Order step (D-103); with it every 
 M102 took the weapon leftovers (D-104): a random X ([SUSTAINED HITS D3] rolled per critical hit once the hit rolls stand,
 [RAPID FIRE D3] per weapon with its A), a melee weapon's random A rolled after Select Weapons and before Select Targets,
 and 24.23's choice with [DEVASTATING WOUNDS] as a decision of the attacker's; no profile is refused for a core ability.
+M103 made the unit core abilities data (D-105): the fetch tool reads their X from BSData's name modifiers ("Deadly
+Demise D3", "Scouts 8\"") and drops an ability hidden for the bare datasheet (Chameleonic Stealth), and core parses each
+core ability's name into a typed ability beside its text, with 24.02's duplicated abilities as queries; none is applied.
 The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -49,7 +52,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M101, verbatim
+docs/plan_archive.md      the finished milestones M0–M102, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (tracked: private repo only)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -68,6 +71,7 @@ data/factions.json        the custom battles' factions and their datasheets (D-0
 data/armies/*.json        the factions' stock army lists for custom battles (units and loadouts only; D-079)
 tools/extract_rules.py    PDF -> docs/rules/   (needs pdftotext on PATH)
 tools/fetch_bsdata.py     BSData wh40k-11e -> data/units/
+tools/test_fetch_bsdata.py  its unit tests on synthetic BSData nodes (CTest D105_FetchTool, when Python 3 is found)
 tools/fetch_wahapedia.py  Wahapedia's 11th ed data export -> docs/wahapedia/
 tools/package.ps1         Release build -> VibeHammer.zip for sending the game to someone
 src/core/                 wh40k_core: headless rules library
@@ -202,6 +206,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 - No globals or singletons in core.
 - Keep functions small and rule-shaped: one function per rule step where practical (`make_hit_rolls`, `make_wound_rolls`, `create_allocation_groups` ...).
 - Unit-specific abilities (Bolter Discipline, Synapse, etc.) are **out of scope for V1**. Load them, display their text, and don't implement them.
+- Unit core abilities (24.08 Deadly Demise, 24.12 Feel No Pain, 24.31 Scouts, ...) are typed from their names since M103
+  (`AbilityText::ability`, `model/unit_ability.hpp`; queries in `rules/core_abilities.hpp`; D-105). None is applied yet;
+  a rule that needs one must refuse an unreadable instance (`unit_ability::Unknown`) rather than ignore it.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97). Epic Challenge, Rapid Ingress and

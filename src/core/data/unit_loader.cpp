@@ -441,8 +441,8 @@ Datasheet parse_datasheet_impl(const Json& j) {
 
     if (j.contains("abilities")) {
         for (const Json& a : j.at("abilities")) {
-            ds.abilities.push_back(
-                AbilityText{require_string(a, "name", where), require_string(a, "text", where)});
+            // M103 (D-105): a core ability's name ("Deadly Demise D6") gives its typed ability; "core" is not read.
+            ds.abilities.push_back(make_ability_text(require_string(a, "name", where), require_string(a, "text", where)));
         }
     }
 

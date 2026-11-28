@@ -430,9 +430,11 @@ std::string per_game_field(const std::string& line, const std::string& key) {
 // actions hash changed again (3de2a3dc77197f59 at M94); the final state and the trace did not. M96 (D-097): the windows
 // that follow no roll are declined steps too, so it changed again (dd1d45f3a5aae08b at M95); the final state and the
 // trace did not. M97 (D-099): Crushing Impact's windows after a MONSTER's charge are declined steps too, so it changed
-// again (950d6286341219ea at M96); the final state and the trace did not.
+// again (950d6286341219ea at M96); the final state and the trace did not. M103 (D-105): the final state's JSON holds the
+// regenerated datasheets' ability names ("Deadly Demise D3"; no Stealth for the Genestealers), so the state hash changed
+// (873846eb3d40fa93 before); the actions and the trace did not.
 constexpr const char* kM88Actions = "255d5b98ec13992c";
-constexpr const char* kM88State = "873846eb3d40fa93";
+constexpr const char* kM88State = "41044242d11e6e02";
 constexpr const char* kM88Trace = "69714275291ebb7f";
 
 }  // namespace

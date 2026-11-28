@@ -1880,10 +1880,15 @@ private:
         ImGui::TextDisabled("Hover a weapon ability or keyword to see what it does.");
         weapon_table("Ranged weapons", "BS", v.ranged);
         weapon_table("Melee weapons", "WS", v.melee);
-        ImGui::SeparatorText("Abilities (shown only: not applied in V1)");
+        ImGui::SeparatorText("Abilities (shown only: not applied yet)");
         ImGui::PushTextWrapPos(0.0f);
         for (const DatasheetAbility& a : v.abilities) {
             ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.4f, 1.0f), "%s", a.name.c_str());
+            if (a.help) {  // M103 (D-105): a core ability; hovering the note shows its rule
+                ImGui::SameLine();
+                ImGui::TextDisabled("(core ability, %s)", a.help->rule.c_str());
+                help_tooltip_for_last_item({*a.help});
+            }
             ImGui::TextUnformatted(a.text.c_str());
             ImGui::Spacing();
         }

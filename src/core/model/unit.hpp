@@ -6,6 +6,7 @@
 
 #include "core/geometry/primitives.hpp"
 #include "core/model/characteristics.hpp"
+#include "core/model/unit_ability.hpp"
 #include "core/model/weapon.hpp"
 #include "core/types/ids.hpp"
 
@@ -28,11 +29,16 @@ struct Model {
 };
 
 // 02.03: datasheet abilities. Loaded and displayed; unit-specific abilities are out of scope in V1.
+// M103 (D-105): `ability` is the core ability the name names (24.01; parse_unit_ability), beside the text; nullopt for a
+// datasheet's own ability. It is a function of the name, so it is not in the JSON: every way of making one goes
+// through make_ability_text (the loader, from_json), and a state's JSON reads and writes as before. None is applied yet.
 struct AbilityText {
     std::string name;
     std::string text;
+    std::optional<UnitAbility> ability;
     friend bool operator==(const AbilityText&, const AbilityText&) = default;
 };
+[[nodiscard]] AbilityText make_ability_text(std::string name, std::string text);
 
 // Per-turn movement flags consumed by later phases (M7+). Reset at the start of each turn.
 struct UnitTurnFlags {

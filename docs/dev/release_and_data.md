@@ -29,4 +29,7 @@ name and the output file in the same way.
 Each unit JSON records the BSData commit it came from in `source.commit` (all of them at `0f9035541630...` today). Pin to that sha unless you are deliberately updating the data.
 Pass `--fetched <YYYY-MM-DD>` to keep a file's existing `source.fetched` date when regenerating it. Since M71 the tool
 also writes a `list_building` block (points by unit size, wargear slots, costs and limits, copy limits; D-079) for the
-nine roster datasheets and Termagants.
+nine roster datasheets and Termagants. Since M103 (D-105) it applies an ability's name modifiers ("Deadly Demise D3")
+and leaves out an ability BSData hides for the bare datasheet (the Genestealers' Stealth without Chameleonic); a
+condition it can't evaluate is printed as a warning and the ability kept. `python tools/test_fetch_bsdata.py` runs its
+unit tests (no download).

@@ -36,9 +36,11 @@ add_library(wh40k_core STATIC
     geometry/visibility_oval.cpp
     model/dice_expr.cpp
     model/keywords.cpp
+    model/unit_ability.cpp
     model/weapon.cpp
     rules/attack_sequence.cpp
     rules/attacks.cpp
+    rules/core_abilities.cpp
     rules/random_characteristics.cpp
     rules/charge.cpp
     rules/fight.cpp

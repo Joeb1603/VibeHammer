@@ -224,7 +224,9 @@ DatasheetView datasheet_view(const core::Unit& unit) {
     }
 
     for (const core::AbilityText& a : unit.abilities) {
-        v.abilities.push_back({clean_ability_text(a.name), clean_ability_text(a.text)});
+        DatasheetAbility row{clean_ability_text(a.name), clean_ability_text(a.text), std::nullopt};
+        if (a.ability) row.help = unit_ability_help(*a.ability);  // M103 (D-105)
+        v.abilities.push_back(std::move(row));
     }
     v.keywords = join(unit.keywords, ", ");
     v.faction_keywords = join(unit.faction_keywords, ", ");

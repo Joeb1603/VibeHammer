@@ -17,6 +17,10 @@ own ranged/melee type; default weapons from min-1 entries and required groups' d
 "AxBmm" oval bases (null with a warning for anything else); "Hunter: ..." profiles marked with a
 "condition"; and characteristic modifiers that depend only on the unit's or model's own identity.
 
+D-105 (M103): an ability's name modifiers ("Deadly Demise" + "D6", "Scouts" + '8"') are applied, and an ability
+hidden for the datasheet as fetched (no attached unit, no detachment, its own selections only; e.g. the
+Genestealers' Stealth without Chameleonic) is left out. A condition that needs more than the datasheet is reported.
+
 D-079 adds a "list_building" block after "weapons": points by unit size, the copy surcharge, the copy
 limits (default and at Incursion), each model type's fixed weapons, wargear slots (min 1 / max 1
 groups, nested ones flattened into composite options) with option points, and the limits per model
@@ -374,6 +378,97 @@ def find_models(idx: Index, node: dict, out: list[dict]) -> None:
             find_models(idx, g, out)
 
 
+# ---------------------------------------------------------------------------------------------------
+# D-105 (M103): an ability's name modifiers and hidden modifiers. BSData writes a core ability's X as a
+# modifier of the rule link's name ("Deadly Demise" + append "D6", "Scouts" + append '8"'), and hides some
+# abilities unless a condition holds (the Genestealers' Stealth needs the Chameleonic enhancement and an attached
+# leader). Conditions are evaluated for the datasheet as fetched: its own selections, no attached unit, no
+# detachment or army. A modifier whose conditions can't be evaluated that way is reported and not applied.
+# ---------------------------------------------------------------------------------------------------
+
+COMPARISONS = {
+    "lessThan": lambda n, v: n < v, "greaterThan": lambda n, v: n > v,
+    "atLeast": lambda n, v: n >= v, "atMost": lambda n, v: n <= v,
+    "equalTo": lambda n, v: n == v, "notEqualTo": lambda n, v: n != v,
+}
+
+
+def subtree_ids(idx: Index, node: dict, seen: set[str] | None = None) -> set[str]:
+    """Every id and link target in a unit's own entry tree (through entryLinks), for 'is this entry in it at all'."""
+    seen = set() if seen is None else seen
+    for k in ("id", "targetId", "_link_id"):
+        if node.get(k):
+            seen.add(node[k])
+    for c in children(idx, node, "selectionEntries") + children(idx, node, "selectionEntryGroups"):
+        if c.get("id") not in seen or c.get("_link_id") not in seen:
+            subtree_ids(idx, c, seen)
+    return seen
+
+
+def eval_condition(c: dict, unit: dict, idx: Index) -> bool | None:
+    """One condition on the datasheet as fetched; None when that can't be known from the datasheet alone."""
+    kind, scope, field, child = c.get("type"), c.get("scope"), c.get("field"), c.get("childId")
+    if child in OTHER_FORCES and kind in ("instanceOf", "notInstanceOf"):
+        return kind == "notInstanceOf"  # D-079: Boarding Actions and Crusade forces are other game modes
+    if scope not in ("self", "parent"):  # the force, the roster, a detachment: not known for a datasheet
+        return None
+    if kind in ("instanceOf", "notInstanceOf"):
+        hit = child in ancestry_of(unit)
+        return hit if kind == "instanceOf" else not hit
+    if kind not in COMPARISONS:
+        return None
+    if field == "associations":
+        count = 0  # D-105: no unit is attached to a datasheet (19)
+    elif field == "selections":
+        if child in subtree_ids(idx, unit):
+            return None  # an entry the datasheet can take: its count depends on the loadout
+        count = 0  # e.g. an enhancement (Chameleonic) that is no part of the unit's own entries
+    else:
+        return None
+    return COMPARISONS[kind](count, float(c.get("value", 0)))
+
+
+def eval_group(conds: list[dict], groups: list[dict], how: str, unit: dict, idx: Index) -> bool | None:
+    vals = [eval_condition(c, unit, idx) for c in conds]
+    vals += [eval_group(g.get("conditions", []), g.get("conditionGroups", []), g.get("type", "and"), unit, idx)
+             for g in groups]
+    if how == "or":
+        return True if any(v is True for v in vals) else (None if any(v is None for v in vals) else False)
+    return False if any(v is False for v in vals) else (None if any(v is None for v in vals) else True)
+
+
+def ability_name(node: dict, name: str, unit: dict, idx: Index, unit_name: str) -> str | None:
+    """D-105: the ability's name after its name modifiers, or None when it is hidden for this datasheet."""
+    where = f"'{unit_name}' ability '{name}'"
+    hidden = bool(node.get("hidden"))
+    if node.get("modifierGroups"):
+        print(f"warning: {where}: modifier groups not evaluated", file=sys.stderr)
+    for m in node.get("modifiers", []):
+        if m.get("field") not in ("name", "hidden"):
+            continue
+        applies = eval_group(m.get("conditions", []), m.get("conditionGroups", []), "and", unit, idx)
+        if m.get("repeats"):
+            applies = None
+        if applies is None:
+            print(f"warning: {where}: '{m.get('field')}' modifier not applied (its conditions depend on more than "
+                  f"the datasheet): {m}", file=sys.stderr)
+            continue
+        if not applies:
+            continue
+        if m["field"] == "hidden" and m.get("type") == "set":
+            hidden = str(m.get("value")).lower() == "true"
+        elif m["field"] == "name" and m.get("type") == "append":
+            name = f"{name} {m.get('value')}"
+        elif m["field"] == "name" and m.get("type") == "set":
+            name = str(m.get("value"))
+        else:
+            print(f"warning: {where}: '{m.get('type')}' modifier of '{m['field']}' not applied", file=sys.stderr)
+    if hidden:
+        print(f"note: {where} is hidden for this datasheet (D-105) and left out", file=sys.stderr)
+        return None
+    return name
+
+
 def extract(unit_name: str, cats: list[dict], idx: Index) -> dict:
     unit = None
     for c in cats:
@@ -397,13 +492,18 @@ def extract(unit_name: str, cats: list[dict], idx: Index) -> dict:
     abilities = []
     for p in unit.get("profiles", []):
         if p.get("typeName") == "Abilities":
-            abilities.append({"name": p["name"], "text": chars(p).get("Description", "")})
+            name = ability_name(p, p["name"], unit, idx, unit_name)
+            if name is not None:
+                abilities.append({"name": name, "text": chars(p).get("Description", "")})
     for link in unit.get("infoLinks", []):
         tgt = idx.deref(link)
         # D-070: an infoLink to an Abilities profile (e.g. "Damaged: 1-5 Wounds Remaining") keeps its
         # text in the profile's Description characteristic, not in a rule's description.
         text = tgt.get("description") or chars(tgt).get("Description", "")
-        abilities.append({"name": tgt.get("name", link.get("name")), "text": text, "core": True})
+        # D-105 (M103): the link's modifiers give a core ability its X ("Deadly Demise" + "D6") or hide it.
+        name = ability_name(link, tgt.get("name", link.get("name")), unit, idx, unit_name)
+        if name is not None:
+            abilities.append({"name": name, "text": text, "core": True})
 
     weapons: dict[str, dict] = {}
     model_nodes: list[dict] = []

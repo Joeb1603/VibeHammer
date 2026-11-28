@@ -189,3 +189,11 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   new windows' declines. `D095_Closure.EverySavedReplayPlaysTheSamePacedAndInline` checks the three stratagem replays
   paced only. The M96 and M97 `DISABLED_DumpReplayEvents` dumps of the 31 older replays are byte-identical with no
   filter: declining a window emits nothing.
+- M103 (D-105): the regenerated `data/units/` changed four datasheets' ability names (the X of Deadly Demise and Scouts,
+  the Genestealers' hidden Stealth left out). `m90_objective_consolidation.json`, `m97_stratagems.json` and
+  `m99_critical_wounds.json` embed an initial state built from those files and check that the file is what the builder
+  plays now, so they were regenerated on purpose: a script checked each against `git show HEAD:`, identical once each
+  embedded unit's `abilities` is removed. The seven other embedded-state replays built from the same datasheets (m59,
+  m60, m61, m62, m63, m65, m72) have no such check and were kept byte for byte as older files; regenerating them changes
+  only those names. Every replay that names a scenario stayed byte-identical. `D105_Serialization` checks that every
+  replay file loads and saves byte for byte.
