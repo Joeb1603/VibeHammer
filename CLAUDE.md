@@ -40,7 +40,10 @@ and 24.23's choice with [DEVASTATING WOUNDS] as a decision of the attacker's; no
 M103 made the unit core abilities data (D-105): the fetch tool reads their X from BSData's name modifiers ("Deadly
 Demise D3", "Scouts 8\"") and drops an ability hidden for the bare datasheet (Chameleonic Stealth), and core parses each
 core ability's name into a typed ability beside its text, with 24.02's duplicated abilities as queries; none is applied.
-The finished milestones are in `docs/plan_archive.md`.
+M104 applied the first two (D-106): Feel No Pain (24.12), a D6 per wound a model would lose as its player's RollDice
+step, and Deadly Demise (24.08), a destroyed model's D6 once the attacking unit's attacks are resolved (app 05.04.04)
+and on a 6 the mortal wounds on every unit within 6"; an unreadable instance is refused at load. Saves and replays keep
+format 5. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -52,7 +55,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M102, verbatim
+docs/plan_archive.md      the finished milestones M0–M103, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (tracked: private repo only)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -207,8 +210,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 - Keep functions small and rule-shaped: one function per rule step where practical (`make_hit_rolls`, `make_wound_rolls`, `create_allocation_groups` ...).
 - Unit-specific abilities (Bolter Discipline, Synapse, etc.) are **out of scope for V1**. Load them, display their text, and don't implement them.
 - Unit core abilities (24.08 Deadly Demise, 24.12 Feel No Pain, 24.31 Scouts, ...) are typed from their names since M103
-  (`AbilityText::ability`, `model/unit_ability.hpp`; queries in `rules/core_abilities.hpp`; D-105). None is applied yet;
-  a rule that needs one must refuse an unreadable instance (`unit_ability::Unknown`) rather than ignore it.
+  (`AbilityText::ability`, `model/unit_ability.hpp`; queries in `rules/core_abilities.hpp`; D-105). Feel No Pain and
+  Deadly Demise are applied since M104 (D-106; `engine/unit_abilities.cpp`), the others not yet; a rule that needs one
+  must refuse an unreadable instance (`unit_ability::Unknown`) rather than ignore it.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97). Epic Challenge, Rapid Ingress and

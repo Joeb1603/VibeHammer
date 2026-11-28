@@ -4,6 +4,8 @@
 #include <variant>
 
 #include "core/model/keywords.hpp"
+#include "core/engine/internal.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "core/rules/mortal_wounds.hpp"
 #include "core/rules/random_characteristics.hpp"
 
@@ -69,7 +71,7 @@ std::optional<CasualtyPreview> preview_attack(const GameState& state, std::span<
     // 24.28 (M101, D-103): the group selected for a [PRECISION] attack is the current one first.
     const InflictDamageResult r =
         inflict_damage(copy, with_precision_group_first(order_groups(b.groups, *b.order), b.precision), *b.save_rolls,
-                       batch.profile, chooser, true, damage_stand_in);
+                       batch.profile, chooser, true, damage_stand_in, feel_no_pain_stand_in);  // D-106: every wound lost
     if (!replay.valid()) return std::nullopt;
 
     CasualtyPreview out;
@@ -92,6 +94,7 @@ std::optional<CasualtyPreview> preview_attack(const GameState& state, std::span<
     }
     if (!stopped) out.attacks_lost = r.attacks_lost;
     if (out.random_damage && !out.results.empty()) out.provisional_from = 1;  // after the first random roll
+    if (feel_no_pain(target->abilities) && !out.results.empty()) out.provisional_from = 1;  // D-106: likewise 24.12
     return out;
 }
 
@@ -107,7 +110,8 @@ std::optional<CasualtyPreview> preview_devastating(const GameState& state, std::
     const ModelChooser chooser = [&replay](const Unit&, std::span<const ModelId> options) { return replay(options); };
     // D-069: a random D takes its maximum and rolls nothing (damage_stand_in).
     const DevastatingWoundsResult r = inflict_devastating_wounds(copy, b.devastating, batch.profile.damage, chooser, true,
-                                                                 damage_stand_in, b.precision);  // app 24.28.01
+                                                                 damage_stand_in, b.precision,  // app 24.28.01
+                                                                 feel_no_pain_stand_in);       // D-106: every wound lost
     if (!replay.valid()) return std::nullopt;
 
     CasualtyPreview out;
@@ -123,6 +127,7 @@ std::optional<CasualtyPreview> preview_devastating(const GameState& state, std::
     }
     out.attacks_lost = r.critical_wounds_lost;
     if (out.random_damage && !out.results.empty()) out.provisional_from = 1;  // after the first random roll
+    if (feel_no_pain(target->abilities) && !out.results.empty()) out.provisional_from = 1;  // D-106 (24.12)
     return out;
 }
 
@@ -134,7 +139,9 @@ std::optional<CasualtyPreview> preview_mortal_wounds(const GameState& state, Uni
     Unit copy = *unit;
     PickReplay replay(picks);
     const ModelChooser chooser = [&replay](const Unit&, std::span<const ModelId> options) { return replay(options); };
-    const MortalWoundsResult r = inflict_mortal_wounds(copy, count, chooser, true);
+    // D-106: with Feel No Pain (24.12) every mortal wound is taken as lost ("up to"), and the picks after the first are
+    // provisional (a wound not lost leaves its model for the next mortal wound).
+    const MortalWoundsResult r = inflict_mortal_wounds(copy, count, chooser, true, feel_no_pain_stand_in);
     if (!replay.valid()) return std::nullopt;
 
     CasualtyPreview out;
@@ -143,11 +150,13 @@ std::optional<CasualtyPreview> preview_mortal_wounds(const GameState& state, Uni
             out.options = replay.options();
             out.next_damage = 1;  // 06.02: each mortal wound is 1 damage
             out.damage_left = static_cast<int>(r.steps.size() - i);
+            if (feel_no_pain(unit->abilities) && !out.results.empty()) out.provisional_from = 1;  // D-106
             return out;
         }
         out.results.push_back(r.steps[i]);
     }
     out.attacks_lost = r.not_inflicted;
+    if (feel_no_pain(unit->abilities) && !out.results.empty()) out.provisional_from = 1;  // D-106
     return out;
 }
 
@@ -158,6 +167,11 @@ std::optional<CasualtyPreview> preview_casualties(const GameState& state, std::s
         return std::nullopt;
     }
     // As OrderCasualties' apply (attack_flow.cpp) tells them apart.
+    if (!state.flow.deadly_demises.empty() && !state.flow.attack) {
+        // D-106 (24.08): a deadly demise's mortal wounds on the next unit within 6".
+        const UnitId target = std::get<decision::OrderCasualties>(state.pending->kind).target;
+        return preview_mortal_wounds(state, target, detail::deadly_demise_mortal_wounds_owed(state, target), picks);
+    }
     if (state.flow.effect) {
         // D-099 (M97): 15.05 / 15.06's mortal wounds on the enemy unit, then Crushing Impact's on its own unit.
         const StratagemEffect& e = *state.flow.effect;

@@ -76,6 +76,12 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::SustainedHitsRolled>) return {"SustainedHitsRolled", "24.36"};  // D-104
     else if constexpr (std::is_same_v<T, event::AutomaticWoundsChosen>) return {"AutomaticWoundsChosen", "24.23"};
     else if constexpr (std::is_same_v<T, event::MeleeAttacksRolled>) return {"MeleeAttacksRolled", "04.02"};
+    else if constexpr (std::is_same_v<T, event::FeelNoPainRolled>) return {"FeelNoPainRolled", "24.12"};  // D-106
+    else if constexpr (std::is_same_v<T, event::DeadlyDemiseRolled>) return {"DeadlyDemiseRolled", "24.08"};
+    else if constexpr (std::is_same_v<T, event::DeadlyDemiseSelected>) return {"DeadlyDemiseSelected", "24.02"};
+    else if constexpr (std::is_same_v<T, event::DeadlyDemiseWoundsRolled>) return {"DeadlyDemiseWoundsRolled", "24.08"};
+    else if constexpr (std::is_same_v<T, event::DeadlyDemiseNotResolved>) return {"DeadlyDemiseNotResolved", "D-106"};
+    else if constexpr (std::is_same_v<T, event::UnreadableAbility>) return {"UnreadableAbility", "24.01"};
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 
@@ -100,6 +106,7 @@ std::string_view event_rule(const GameEvent& e) {
                           std::is_same_v<T, event::StratagemDiceRolled>) {
                 return stratagem_rule(x.stratagem);
             }
+            if constexpr (std::is_same_v<T, event::UnreadableAbility>) return x.rule;  // D-106: the ability's rule
             return name_rule<T>().rule;
         },
         e);

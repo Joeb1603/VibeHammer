@@ -387,10 +387,10 @@ TEST(M91_Regression, TheNewKeysAtZeroPlayTheTerrainAndObjectiveScenariosAsM90) {
         const char* actions;
         const char* state;
         const char* trace;
-    } pins[] = {{kTerrainScenario, "14b0b35639105408", "6f3cc2199906f1c1", "54c0dfee123ead1b"},
+    } pins[] = {{kTerrainScenario, "e3ccfce3ea3284f1", "8579428bf9b38de7", "1d36bca544e99b70"},
                 // M93 (D-094): the objective scenario's objectives are markers (14.01.01), so its game is pinned under
                 // M93's rules (M90's pins: 0f541058be8987ce, 7d146f09e35eecf6, a4954478d7e5ca05).
-                {kObjectiveScenario, "cf67a8a2342b8257", "9a7423f1b283366e", "1991fde7d6fe9d5c"}};
+                {kObjectiveScenario, "d64ba47e6a118648", "7d9134cb99f716bb", "74ddad59a65e01fe"}};
     // M94 (D-095): each roll is a step of its own, so the actions hashes changed (dd02111be5230c80 and
     // ab644a7bf2f340a3 before); the states and the traces did not. M95 (D-096): each declined window is a step too, and
     // a random D is rolled per attack, so they changed again (bb8f3dbb43e36153 and d8f001f46a0e9dd8 at M94); the states
@@ -400,7 +400,9 @@ TEST(M91_Regression, TheNewKeysAtZeroPlayTheTerrainAndObjectiveScenariosAsM90) {
     // (8507c4b7457ea109 at M96; the terrain scenario's game has no such window); the states and the traces did not.
     // M103 (D-105): the final states' JSON holds the regenerated datasheets' ability names ("Deadly Demise D3"; no
     // Stealth for the Genestealers), so the state hashes changed (e3f0d22c61823516 and a72929b923c9055d before); the
-    // actions and the traces did not.
+    // actions and the traces did not. M104 (D-106): 24.08 Deadly Demise is resolved, so each game rolls one once a Tyranid
+    // MONSTER is destroyed and goes on differently from there (the terrain scenario's 14b0b35639105408, 6f3cc2199906f1c1
+    // and 54c0dfee123ead1b before; the objective scenario's cf67a8a2342b8257, 9a7423f1b283366e and 1991fde7d6fe9d5c).
     for (const auto& pin : pins) {
         SCOPED_TRACE(pin.scenario);
         const GameState scenario = load_scenario(repo_root() / pin.scenario, repo_root());

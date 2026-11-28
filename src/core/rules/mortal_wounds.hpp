@@ -29,8 +29,9 @@ struct MortalWoundsResult {
 // all are inflicted or the unit is destroyed. `choose` is called only when there is more than one
 // candidate (the controlling player's choice; M5 makes it a PendingDecision), or for every wound when
 // `ask_when_forced` (D-051's preview, which follows each step).
+// M104 (D-106): with Feel No Pain (24.12) each mortal wound's D6 comes from `fnp` (wounds = 1), in order.
 [[nodiscard]] MortalWoundsResult inflict_mortal_wounds(Unit& unit, int count, const ModelChooser& choose,
-                                                       bool ask_when_forced = false);
+                                                       bool ask_when_forced = false, const FeelNoPainRoller& fnp = {});
 
 // ---- 06.03 Hazard Rolls ----
 

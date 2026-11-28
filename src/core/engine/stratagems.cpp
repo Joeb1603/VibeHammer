@@ -436,6 +436,9 @@ void apply_roll(GameState& state, const StratagemWindow& w, Events& events) {
         case RollKind::Explosives:      // D-099: 15.02 lists neither stratagem's roll
         case RollKind::CrushingImpact:
         case RollKind::SustainedHits:   // D-104: nor this one
+        case RollKind::FeelNoPain:      // D-106: nor these (24.12, 24.08)
+        case RollKind::DeadlyDemise:
+        case RollKind::DeadlyDemiseWounds:
             break;
     }
     throw std::logic_error("D-096: a " + std::string(roll_kind_name(roll)) + " roll has no window after it");
@@ -463,6 +466,9 @@ event::RerolledRoll rerolled_result(const GameState& state, const StratagemWindo
         case RollKind::Explosives:  // D-099: never re-rolled (15.02)
         case RollKind::CrushingImpact:
         case RollKind::SustainedHits:  // D-104
+        case RollKind::FeelNoPain:     // D-106
+        case RollKind::DeadlyDemise:
+        case RollKind::DeadlyDemiseWounds:
             break;
     }
     throw std::logic_error("D-096: a battle-shock, Explosives or Crushing Impact roll is not re-rolled");

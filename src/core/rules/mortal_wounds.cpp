@@ -28,7 +28,8 @@ std::vector<ModelId> mortal_wound_candidates(const Unit& unit) {
     return character;
 }
 
-MortalWoundsResult inflict_mortal_wounds(Unit& unit, int count, const ModelChooser& choose, bool ask_when_forced) {
+MortalWoundsResult inflict_mortal_wounds(Unit& unit, int count, const ModelChooser& choose, bool ask_when_forced,
+                                         const FeelNoPainRoller& fnp) {
     MortalWoundsResult out;
     for (int i = 0; i < count; ++i) {
         const std::vector<ModelId> options = mortal_wound_candidates(unit);
@@ -44,7 +45,7 @@ MortalWoundsResult inflict_mortal_wounds(Unit& unit, int count, const ModelChoos
                                        " is not a legal choice");
             }
         }
-        const DamageResult d = resolve_damage(unit, chosen, 1);  // 06.02 Resolve Damage: loses 1 wound
+        const DamageResult d = resolve_damage(unit, chosen, 1, fnp);  // 06.02 Resolve Damage: loses 1 wound (24.12)
         out.models_destroyed += d.destroyed ? 1 : 0;
         out.steps.push_back(d);
     }

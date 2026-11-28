@@ -7,316 +7,302 @@
         "model": 5,
         "unit": 1,
         "wounds_remaining": 2,
-        "x_mm": 162.00927734375,
-        "y_mm": 47.32270812988281
-      },
-      {
-        "model": 6,
-        "unit": 1,
-        "wounds_remaining": 2,
-        "x_mm": 58.17181396484375,
-        "y_mm": 125.53898620605469
+        "x_mm": 464.90167236328125,
+        "y_mm": 256.5335693359375
       },
       {
         "model": 7,
         "unit": 1,
         "wounds_remaining": 2,
-        "x_mm": 84.13116455078125,
-        "y_mm": 105.98490905761719
-      },
-      {
-        "model": 8,
-        "unit": 1,
-        "wounds_remaining": 2,
-        "x_mm": 110.09054565429688,
-        "y_mm": 86.43084716796875
+        "x_mm": 387.0235595703125,
+        "y_mm": 315.19580078125
       },
       {
         "model": 9,
         "unit": 1,
         "wounds_remaining": 2,
-        "x_mm": 136.04989624023438,
-        "y_mm": 66.87677001953125
+        "x_mm": 438.9422912597656,
+        "y_mm": 276.087646484375
       },
       {
         "model": 10,
         "unit": 1,
         "wounds_remaining": 2,
-        "x_mm": 187.9686279296875,
-        "y_mm": 27.768630981445313
+        "x_mm": 490.86102294921875,
+        "y_mm": 236.97952270507813
       },
       {
         "model": 11,
         "unit": 2,
         "wounds_remaining": 3,
-        "x_mm": 36.47801971435547,
-        "y_mm": 38.171104431152344
+        "x_mm": 20.060989379882813,
+        "y_mm": 21.754074096679688
       },
       {
-        "model": 31,
-        "unit": 5,
-        "wounds_remaining": 2,
-        "x_mm": 1081.269775390625,
-        "y_mm": 211.09130859375
+        "model": 24,
+        "unit": 4,
+        "wounds_remaining": 1,
+        "x_mm": 797.9007568359375,
+        "y_mm": 218.26727294921875
       },
       {
-        "model": 35,
-        "unit": 5,
-        "wounds_remaining": 2,
-        "x_mm": 1049.269775390625,
-        "y_mm": 179.09130859375
+        "model": 25,
+        "unit": 4,
+        "wounds_remaining": 3,
+        "x_mm": 837.9007568359375,
+        "y_mm": 218.26727294921875
       },
       {
-        "model": 36,
-        "unit": 5,
-        "wounds_remaining": 2,
-        "x_mm": 1081.269775390625,
-        "y_mm": 179.09130859375
+        "model": 26,
+        "unit": 4,
+        "wounds_remaining": 3,
+        "x_mm": 877.9007568359375,
+        "y_mm": 218.26727294921875
       },
       {
         "model": 37,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 295.93402099609375,
-        "y_mm": 1379.273681640625
+        "x_mm": 310.70965576171875,
+        "y_mm": 1026.6712646484375
       },
       {
         "model": 38,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 324.43402099609375,
-        "y_mm": 1379.273681640625
+        "x_mm": 339.20965576171875,
+        "y_mm": 1026.6712646484375
       },
       {
         "model": 39,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 352.93402099609375,
-        "y_mm": 1379.273681640625
+        "x_mm": 367.70965576171875,
+        "y_mm": 1026.6712646484375
       },
       {
         "model": 40,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 381.43402099609375,
-        "y_mm": 1379.273681640625
+        "x_mm": 396.20965576171875,
+        "y_mm": 1026.6712646484375
       },
       {
         "model": 41,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 409.93402099609375,
-        "y_mm": 1379.273681640625
+        "x_mm": 424.70965576171875,
+        "y_mm": 1026.6712646484375
       },
       {
         "model": 42,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 295.93402099609375,
-        "y_mm": 1407.773681640625
+        "x_mm": 310.70965576171875,
+        "y_mm": 1055.1712646484375
       },
       {
         "model": 43,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 324.43402099609375,
-        "y_mm": 1407.773681640625
+        "x_mm": 339.20965576171875,
+        "y_mm": 1055.1712646484375
       },
       {
         "model": 44,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 352.93402099609375,
-        "y_mm": 1407.773681640625
+        "x_mm": 367.70965576171875,
+        "y_mm": 1055.1712646484375
       },
       {
         "model": 45,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 381.43402099609375,
-        "y_mm": 1407.773681640625
+        "x_mm": 396.20965576171875,
+        "y_mm": 1055.1712646484375
       },
       {
         "model": 46,
         "unit": 6,
         "wounds_remaining": 1,
-        "x_mm": 409.93402099609375,
-        "y_mm": 1407.773681640625
+        "x_mm": 424.70965576171875,
+        "y_mm": 1055.1712646484375
       },
       {
         "model": 47,
         "unit": 7,
         "wounds_remaining": 2,
-        "x_mm": 326.9639892578125,
-        "y_mm": 1297.47216796875
+        "x_mm": 340.2265625,
+        "y_mm": 1085.42041015625
       },
       {
         "model": 48,
         "unit": 7,
         "wounds_remaining": 2,
-        "x_mm": 358.9639892578125,
-        "y_mm": 1297.47216796875
+        "x_mm": 372.2265625,
+        "y_mm": 1085.42041015625
       },
       {
         "model": 49,
         "unit": 7,
         "wounds_remaining": 2,
-        "x_mm": 390.9639892578125,
-        "y_mm": 1297.47216796875
+        "x_mm": 404.2265625,
+        "y_mm": 1085.42041015625
       },
       {
         "model": 50,
         "unit": 7,
         "wounds_remaining": 2,
-        "x_mm": 422.9639892578125,
-        "y_mm": 1297.47216796875
+        "x_mm": 436.2265625,
+        "y_mm": 1085.42041015625
       },
       {
         "model": 51,
         "unit": 7,
         "wounds_remaining": 2,
-        "x_mm": 454.9639892578125,
-        "y_mm": 1297.47216796875
+        "x_mm": 468.2265625,
+        "y_mm": 1085.42041015625
       },
       {
         "model": 52,
         "unit": 8,
-        "wounds_remaining": 3,
-        "x_mm": 772.0081787109375,
-        "y_mm": 277.88824462890625
+        "wounds_remaining": 7,
+        "x_mm": 672.5764770507813,
+        "y_mm": 590.8723754882813
       },
       {
         "model": 53,
         "unit": 9,
         "wounds_remaining": 4,
-        "x_mm": 140.18136596679688,
-        "y_mm": 1177.3739013671875
+        "x_mm": 217.08395385742188,
+        "y_mm": 1219.667724609375
       },
       {
         "model": 54,
         "unit": 9,
         "wounds_remaining": 4,
-        "x_mm": 188.49517822265625,
-        "y_mm": 1192.0716552734375
+        "x_mm": 267.0839538574219,
+        "y_mm": 1219.667724609375
       },
       {
         "model": 55,
         "unit": 9,
         "wounds_remaining": 4,
-        "x_mm": 236.80899047851563,
-        "y_mm": 1206.7694091796875
+        "x_mm": 317.08392333984375,
+        "y_mm": 1219.667724609375
       },
       {
         "model": 57,
         "unit": 11,
-        "wounds_remaining": 14,
-        "x_mm": 729.550048828125,
-        "y_mm": 801.6846313476563
+        "wounds_remaining": 10,
+        "x_mm": 702.8113403320313,
+        "y_mm": 692.21484375
       },
       {
         "model": 59,
         "unit": 13,
         "wounds_remaining": 2,
-        "x_mm": 794.3840942382813,
-        "y_mm": 1316.615966796875
+        "x_mm": 803.3643798828125,
+        "y_mm": 1028.23583984375
       },
       {
         "model": 60,
         "unit": 13,
         "wounds_remaining": 2,
-        "x_mm": 826.3840942382813,
-        "y_mm": 1316.615966796875
+        "x_mm": 835.3643798828125,
+        "y_mm": 1028.23583984375
       },
       {
         "model": 61,
         "unit": 13,
         "wounds_remaining": 2,
-        "x_mm": 858.3840942382813,
-        "y_mm": 1316.615966796875
+        "x_mm": 867.3643798828125,
+        "y_mm": 1028.23583984375
       },
       {
         "model": 62,
         "unit": 13,
         "wounds_remaining": 2,
-        "x_mm": 890.3840942382813,
-        "y_mm": 1316.615966796875
+        "x_mm": 899.3643798828125,
+        "y_mm": 1028.23583984375
       },
       {
         "model": 63,
         "unit": 13,
         "wounds_remaining": 2,
-        "x_mm": 922.3840942382813,
-        "y_mm": 1316.615966796875
+        "x_mm": 931.3643798828125,
+        "y_mm": 1028.23583984375
       },
       {
         "model": 64,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 461.2856750488281,
-        "y_mm": 1446.974365234375
+        "x_mm": 509.239501953125,
+        "y_mm": 1073.6104736328125
       },
       {
         "model": 65,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 489.7856750488281,
-        "y_mm": 1446.974365234375
+        "x_mm": 537.739501953125,
+        "y_mm": 1073.6104736328125
       },
       {
         "model": 66,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 518.28564453125,
-        "y_mm": 1446.974365234375
+        "x_mm": 566.239501953125,
+        "y_mm": 1073.6104736328125
       },
       {
         "model": 67,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 546.78564453125,
-        "y_mm": 1446.974365234375
+        "x_mm": 594.739501953125,
+        "y_mm": 1073.6104736328125
       },
       {
         "model": 68,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 575.28564453125,
-        "y_mm": 1446.974365234375
+        "x_mm": 623.239501953125,
+        "y_mm": 1073.6104736328125
       },
       {
         "model": 69,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 461.2856750488281,
-        "y_mm": 1475.474365234375
+        "x_mm": 509.239501953125,
+        "y_mm": 1102.1104736328125
       },
       {
         "model": 70,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 489.7856750488281,
-        "y_mm": 1475.474365234375
+        "x_mm": 537.739501953125,
+        "y_mm": 1102.1104736328125
       },
       {
         "model": 71,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 518.28564453125,
-        "y_mm": 1475.474365234375
+        "x_mm": 566.239501953125,
+        "y_mm": 1102.1104736328125
       },
       {
         "model": 72,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 546.78564453125,
-        "y_mm": 1475.474365234375
+        "x_mm": 594.739501953125,
+        "y_mm": 1102.1104736328125
       },
       {
         "model": 73,
         "unit": 14,
         "wounds_remaining": 1,
-        "x_mm": 575.28564453125,
-        "y_mm": 1475.474365234375
+        "x_mm": 623.239501953125,
+        "y_mm": 1102.1104736328125
       }
     ],
     "result": {
@@ -324,15 +310,15 @@
         "battle_round": 5,
         "denominator": 240,
         "destroyed": [
-          102900,
-          177840
+          101100,
+          184320
         ],
         "display": [
-          "428.75",
-          "741"
+          "421.25",
+          "768"
         ]
       },
-      "reason": "D-076: battle round 5 has ended with both sides on the battlefield; points destroyed: Side A 428.75, Side B 741; Side B wins on points destroyed",
+      "reason": "D-076: battle round 5 has ended with both sides on the battlefield; points destroyed: Side A 421.25, Side B 768; Side B wins on points destroyed",
       "winner": "B"
     },
     "stage": "GameOver"
@@ -4907,6 +4893,14 @@
     },
     {
       "action": {
+        "kind": "RollDice",
+        "roll": "DeadlyDemise",
+        "unit": 12
+      },
+      "side": "B"
+    },
+    {
+      "action": {
         "kind": "EndShootStep"
       },
       "side": "A"
@@ -5036,7 +5030,7 @@
         "path": [
           {
             "x": 20.72026824951172,
-            "y": 1274.3360595703125,
+            "y": 1248.93603515625,
             "z": 0.0
           }
         ]
@@ -5050,7 +5044,7 @@
         "path": [
           {
             "x": 49.22026824951172,
-            "y": 1274.3360595703125,
+            "y": 1248.93603515625,
             "z": 0.0
           }
         ]
@@ -5064,7 +5058,7 @@
         "path": [
           {
             "x": 77.72026824951172,
-            "y": 1274.3360595703125,
+            "y": 1248.93603515625,
             "z": 0.0
           }
         ]
@@ -5078,7 +5072,7 @@
         "path": [
           {
             "x": 106.22026824951172,
-            "y": 1274.3360595703125,
+            "y": 1248.93603515625,
             "z": 0.0
           }
         ]
@@ -5092,7 +5086,7 @@
         "path": [
           {
             "x": 134.72027587890625,
-            "y": 1274.3360595703125,
+            "y": 1248.93603515625,
             "z": 0.0
           }
         ]
@@ -5106,7 +5100,7 @@
         "path": [
           {
             "x": 20.72026824951172,
-            "y": 1245.8360595703125,
+            "y": 1220.43603515625,
             "z": 0.0
           }
         ]
@@ -5120,7 +5114,7 @@
         "path": [
           {
             "x": 49.22026824951172,
-            "y": 1245.8360595703125,
+            "y": 1220.43603515625,
             "z": 0.0
           }
         ]
@@ -5134,7 +5128,7 @@
         "path": [
           {
             "x": 77.72026824951172,
-            "y": 1245.8360595703125,
+            "y": 1220.43603515625,
             "z": 0.0
           }
         ]
@@ -5148,7 +5142,7 @@
         "path": [
           {
             "x": 106.22026824951172,
-            "y": 1245.8360595703125,
+            "y": 1220.43603515625,
             "z": 0.0
           }
         ]
@@ -5162,7 +5156,7 @@
         "path": [
           {
             "x": 134.72027587890625,
-            "y": 1245.8360595703125,
+            "y": 1220.43603515625,
             "z": 0.0
           }
         ]
@@ -5301,8 +5295,8 @@
         "model": 53,
         "path": [
           {
-            "x": 267.1813659667969,
-            "y": 1355.1739501953125,
+            "x": 134.4626007080078,
+            "y": 1348.733642578125,
             "z": 0.0
           }
         ]
@@ -5315,8 +5309,8 @@
         "model": 54,
         "path": [
           {
-            "x": 315.49517822265625,
-            "y": 1369.8717041015625,
+            "x": 184.4626007080078,
+            "y": 1348.733642578125,
             "z": 0.0
           }
         ]
@@ -5329,8 +5323,8 @@
         "model": 55,
         "path": [
           {
-            "x": 363.8089904785156,
-            "y": 1384.5694580078125,
+            "x": 234.4625701904297,
+            "y": 1348.733642578125,
             "z": 0.0
           }
         ]
@@ -5455,7 +5449,7 @@
         "model": 64,
         "path": [
           {
-            "x": 402.9647216796875,
+            "x": 401.4764404296875,
             "y": 1359.173583984375,
             "z": 0.0
           }
@@ -5469,7 +5463,7 @@
         "model": 69,
         "path": [
           {
-            "x": 402.9647216796875,
+            "x": 401.4764404296875,
             "y": 1387.673583984375,
             "z": 0.0
           }
@@ -5483,7 +5477,7 @@
         "model": 65,
         "path": [
           {
-            "x": 431.4647216796875,
+            "x": 429.9764404296875,
             "y": 1359.173583984375,
             "z": 0.0
           }
@@ -5497,7 +5491,7 @@
         "model": 70,
         "path": [
           {
-            "x": 431.4647216796875,
+            "x": 429.9764404296875,
             "y": 1387.673583984375,
             "z": 0.0
           }
@@ -5511,7 +5505,7 @@
         "model": 66,
         "path": [
           {
-            "x": 459.9647216796875,
+            "x": 458.4764404296875,
             "y": 1359.173583984375,
             "z": 0.0
           }
@@ -5525,7 +5519,7 @@
         "model": 71,
         "path": [
           {
-            "x": 459.9647216796875,
+            "x": 458.4764404296875,
             "y": 1387.673583984375,
             "z": 0.0
           }
@@ -5539,7 +5533,7 @@
         "model": 67,
         "path": [
           {
-            "x": 488.4647216796875,
+            "x": 486.9764404296875,
             "y": 1359.173583984375,
             "z": 0.0
           }
@@ -5553,7 +5547,7 @@
         "model": 72,
         "path": [
           {
-            "x": 488.4647216796875,
+            "x": 486.9764404296875,
             "y": 1387.673583984375,
             "z": 0.0
           }
@@ -5567,7 +5561,7 @@
         "model": 68,
         "path": [
           {
-            "x": 516.9647216796875,
+            "x": 515.4764404296875,
             "y": 1359.173583984375,
             "z": 0.0
           }
@@ -5581,7 +5575,7 @@
         "model": 73,
         "path": [
           {
-            "x": 516.9647216796875,
+            "x": 515.4764404296875,
             "y": 1387.673583984375,
             "z": 0.0
           }
@@ -5765,25 +5759,6 @@
     },
     {
       "action": {
-        "kind": "OrderCasualties",
-        "priority": [
-          28,
-          32,
-          27,
-          33,
-          29,
-          34,
-          30,
-          35,
-          31,
-          36
-        ],
-        "target": 5
-      },
-      "side": "A"
-    },
-    {
-      "action": {
         "kind": "RollDice",
         "roll": "Hit",
         "unit": 11
@@ -5808,12 +5783,12 @@
       "action": {
         "indices": [
           0,
-          1,
+          2,
           3,
-          4,
           5,
           6,
-          12,
+          7,
+          8,
           14
         ],
         "kind": "RerollWoundRolls"
@@ -5903,7 +5878,7 @@
         "path": [
           {
             "x": 636.7691650390625,
-            "y": 565.7247314453125,
+            "y": 565.7247924804688,
             "z": 0.0
           }
         ]
@@ -5972,7 +5947,7 @@
         "path": [
           {
             "x": 619.6664428710938,
-            "y": 518.7354125976563,
+            "y": 518.7354736328125,
             "z": 0.0
           }
         ]
@@ -5986,7 +5961,7 @@
         "path": [
           {
             "x": 590.570556640625,
-            "y": 546.588623046875,
+            "y": 546.5886840820313,
             "z": 0.0
           }
         ]
@@ -6000,7 +5975,7 @@
         "path": [
           {
             "x": 685.0703125,
-            "y": 552.782470703125,
+            "y": 552.7825317382813,
             "z": 0.0
           }
         ]
@@ -6229,8 +6204,7 @@
     {
       "action": {
         "indices": [
-          3,
-          4
+          2
         ],
         "kind": "RerollWoundRolls"
       },
@@ -6315,17 +6289,6 @@
           },
           {
             "model": 15,
-            "profile_index": 0,
-            "targets": [
-              {
-                "attacks": 4,
-                "unit": 10
-              }
-            ],
-            "weapon_index": 1
-          },
-          {
-            "model": 18,
             "profile_index": 0,
             "targets": [
               {
@@ -6445,25 +6408,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 18,
+        "model": 20,
         "path": [
           {
-            "x": 591.44921875,
-            "y": 586.8577880859375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 13,
-        "path": [
-          {
-            "x": 606.3823852539063,
-            "y": 624.1618041992188,
+            "x": 659.85888671875,
+            "y": 521.3698120117188,
             "z": 0.0
           }
         ]
@@ -6487,11 +6436,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 20,
+        "model": 13,
         "path": [
           {
-            "x": 659.85888671875,
-            "y": 521.3697509765625,
+            "x": 591.44921875,
+            "y": 586.8578491210938,
             "z": 0.0
           }
         ]
@@ -6585,120 +6534,22 @@
     {
       "action": {
         "kind": "StartMove",
-        "move_type": "Advance",
-        "unit": 1
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Advance",
-        "unit": 1
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 10,
-        "path": [
-          {
-            "x": 399.16748046875,
-            "y": 115.25006103515625,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 8,
-        "path": [
-          {
-            "x": 321.2893981933594,
-            "y": 173.9122772216797,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 7,
-        "path": [
-          {
-            "x": 295.33001708984375,
-            "y": 193.46633911132813,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 6,
-        "path": [
-          {
-            "x": 269.37066650390625,
-            "y": 213.02041625976563,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 9,
-        "path": [
-          {
-            "x": 347.2487487792969,
-            "y": 154.3582000732422,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 5,
-        "path": [
-          {
-            "x": 373.2081298828125,
-            "y": 134.80413818359375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "CommitUnitMove"
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "StartMove",
         "move_type": "Normal",
         "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 27,
+        "path": [
+          {
+            "x": 865.788330078125,
+            "y": 422.2901611328125,
+            "z": 0.0
+          }
+        ]
       },
       "side": "A"
     },
@@ -6794,6 +6645,118 @@
           {
             "x": 993.788330078125,
             "y": 390.2901611328125,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "CommitUnitMove"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "StartMove",
+        "move_type": "Advance",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Advance",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 10,
+        "path": [
+          {
+            "x": 399.16748046875,
+            "y": 115.25006866455078,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 8,
+        "path": [
+          {
+            "x": 321.2893981933594,
+            "y": 173.9122772216797,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 7,
+        "path": [
+          {
+            "x": 295.33001708984375,
+            "y": 193.46633911132813,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 6,
+        "path": [
+          {
+            "x": 269.37066650390625,
+            "y": 213.02041625976563,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 9,
+        "path": [
+          {
+            "x": 347.2487487792969,
+            "y": 154.3582000732422,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 5,
+        "path": [
+          {
+            "x": 373.2081298828125,
+            "y": 134.80413818359375,
             "z": 0.0
           }
         ]
@@ -6977,64 +6940,12 @@
     },
     {
       "action": {
-        "kind": "RollDice",
-        "roll": "Wound",
-        "unit": 4
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Save",
-        "unit": 8
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "OrderCasualties",
-        "priority": [
-          52
-        ],
-        "target": 8
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Damage",
-        "unit": 4
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "A"
-    },
-    {
-      "action": {
         "kind": "Shoot",
         "shots": [
           {
             "model": 29,
             "profile_index": 0,
-            "target": 11,
+            "target": 8,
             "weapon_index": 0
           },
           {
@@ -7058,13 +6969,13 @@
           {
             "model": 34,
             "profile_index": 0,
-            "target": 11,
+            "target": 8,
             "weapon_index": 0
           },
           {
             "model": 35,
             "profile_index": 0,
-            "target": 11,
+            "target": 8,
             "weapon_index": 0
           },
           {
@@ -7081,7 +6992,7 @@
     },
     {
       "action": {
-        "batch": 1,
+        "batch": 0,
         "kind": "SelectAttackBatch"
       },
       "side": "A"
@@ -7168,20 +7079,6 @@
     },
     {
       "action": {
-        "kind": "RollDice",
-        "roll": "Save",
-        "unit": 11
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
         "kind": "EndShootStep"
       },
       "side": "A"
@@ -7230,6 +7127,134 @@
     },
     {
       "action": {
+        "kind": "StartChargeMove",
+        "targets": [
+          10
+        ],
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 27,
+        "path": [
+          {
+            "x": 705.5430908203125,
+            "y": 584.1527099609375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 29,
+        "path": [
+          {
+            "x": 731.8236083984375,
+            "y": 536.5851440429688,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 30,
+        "path": [
+          {
+            "x": 763.8236083984375,
+            "y": 536.5851440429688,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 31,
+        "path": [
+          {
+            "x": 795.8236083984375,
+            "y": 536.5851440429688,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 33,
+        "path": [
+          {
+            "x": 699.8236083984375,
+            "y": 504.58514404296875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 34,
+        "path": [
+          {
+            "x": 731.8236083984375,
+            "y": 504.58514404296875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 35,
+        "path": [
+          {
+            "x": 763.8236083984375,
+            "y": 504.58514404296875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 36,
+        "path": [
+          {
+            "x": 795.8236083984375,
+            "y": 504.58514404296875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "CommitUnitMove"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
         "kind": "EndChargeStep"
       },
       "side": "A"
@@ -7246,18 +7271,18 @@
         "targets": [
           10
         ],
-        "unit": 3
+        "unit": 5
       },
       "side": "A"
     },
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 13,
+        "model": 27,
         "path": [
           {
-            "x": 621.7323608398438,
-            "y": 613.4153442382813,
+            "x": 676.6106567382813,
+            "y": 588.727294921875,
             "z": 0.0
           }
         ]
@@ -7267,11 +7292,95 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 19,
+        "model": 33,
         "path": [
           {
-            "x": 642.0302734375,
-            "y": 485.4837341308594,
+            "x": 696.2001342773438,
+            "y": 518.1080932617188,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 29,
+        "path": [
+          {
+            "x": 708.57958984375,
+            "y": 586.4320678710938,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 34,
+        "path": [
+          {
+            "x": 659.379150390625,
+            "y": 485.1737060546875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 30,
+        "path": [
+          {
+            "x": 721.2271728515625,
+            "y": 556.4481811523438,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 35,
+        "path": [
+          {
+            "x": 691.379150390625,
+            "y": 485.1737060546875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 31,
+        "path": [
+          {
+            "x": 727.8718872070313,
+            "y": 524.6033935546875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 36,
+        "path": [
+          {
+            "x": 722.9478149414063,
+            "y": 491.73516845703125,
             "z": 0.0
           }
         ]
@@ -7288,7 +7397,309 @@
       "action": {
         "kind": "EndPileIns"
       },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "EndPileIns"
+      },
       "side": "B"
+    },
+    {
+      "action": {
+        "kind": "SelectToFight",
+        "type": "Normal",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "declarations": [
+          {
+            "model": 27,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 4,
+                "unit": 10
+              }
+            ],
+            "weapon_index": 1
+          },
+          {
+            "model": 29,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 3,
+                "unit": 10
+              }
+            ],
+            "weapon_index": 2
+          },
+          {
+            "model": 30,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 3,
+                "unit": 10
+              }
+            ],
+            "weapon_index": 2
+          },
+          {
+            "model": 33,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 3,
+                "unit": 10
+              }
+            ],
+            "weapon_index": 2
+          },
+          {
+            "model": 34,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 3,
+                "unit": 10
+              }
+            ],
+            "weapon_index": 2
+          }
+        ],
+        "kind": "Fight",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "batch": 0,
+        "kind": "SelectAttackBatch"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "SelectToFight",
+        "type": "Normal",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "declarations": [
+          {
+            "model": 56,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 6,
+                "unit": 3
+              }
+            ],
+            "weapon_index": 0
+          },
+          {
+            "model": 56,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 4,
+                "unit": 3
+              }
+            ],
+            "weapon_index": 1
+          }
+        ],
+        "kind": "Fight",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "batch": 0,
+        "kind": "SelectAttackBatch"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "indices": [
+          0,
+          2,
+          4
+        ],
+        "kind": "RerollWoundRolls"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
     },
     {
       "action": {
@@ -7325,17 +7736,6 @@
           },
           {
             "model": 15,
-            "profile_index": 0,
-            "targets": [
-              {
-                "attacks": 4,
-                "unit": 10
-              }
-            ],
-            "weapon_index": 1
-          },
-          {
-            "model": 18,
             "profile_index": 0,
             "targets": [
               {
@@ -7438,183 +7838,106 @@
     },
     {
       "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "SelectToFight",
-        "type": "Normal",
-        "unit": 10
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "declarations": [
-          {
-            "model": 56,
-            "profile_index": 0,
-            "targets": [
-              {
-                "attacks": 6,
-                "unit": 3
-              }
-            ],
-            "weapon_index": 0
-          },
-          {
-            "model": 56,
-            "profile_index": 0,
-            "targets": [
-              {
-                "attacks": 4,
-                "unit": 3
-              }
-            ],
-            "weapon_index": 1
-          }
-        ],
-        "kind": "Fight",
-        "unit": 10
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "batch": 0,
-        "kind": "SelectAttackBatch"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Hit",
-        "unit": 10
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Wound",
-        "unit": 10
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "indices": [
-          4
-        ],
-        "kind": "RerollWoundRolls"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Save",
-        "unit": 3
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "OrderCasualties",
-        "priority": [
-          15,
-          20,
-          13,
-          14,
-          21,
-          18,
-          19
-        ],
-        "target": 3
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Hit",
-        "unit": 10
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Wound",
-        "unit": 10
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Save",
-        "unit": 3
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "A"
-    },
-    {
-      "action": {
         "kind": "StartConsolidation",
         "targets": [
           10
         ],
-        "unit": 3
+        "unit": 5
       },
       "side": "A"
     },
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 19,
+        "model": 29,
         "path": [
           {
-            "x": 640.0404663085938,
-            "y": 515.8318481445313,
+            "x": 654.2011108398438,
+            "y": 611.7891845703125,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 33,
+        "path": [
+          {
+            "x": 708.7028198242188,
+            "y": 589.0142822265625,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 34,
+        "path": [
+          {
+            "x": 641.9924926757813,
+            "y": 489.83245849609375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 30,
+        "path": [
+          {
+            "x": 692.9117431640625,
+            "y": 617.1707763671875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 35,
+        "path": [
+          {
+            "x": 696.7622680664063,
+            "y": 515.7027587890625,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 31,
+        "path": [
+          {
+            "x": 721.794189453125,
+            "y": 559.0716552734375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 36,
+        "path": [
+          {
+            "x": 674.13427734375,
+            "y": 487.46453857421875,
             "z": 0.0
           }
         ]
@@ -7624,6 +7947,12 @@
     {
       "action": {
         "kind": "CommitUnitMove"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "EndConsolidations"
       },
       "side": "A"
     },
@@ -7643,7 +7972,7 @@
       "action": {
         "kind": "RollDice",
         "roll": "BattleShock",
-        "unit": 8
+        "unit": 10
       },
       "side": "B"
     },
@@ -7714,61 +8043,19 @@
     {
       "action": {
         "kind": "StartMove",
-        "move_type": "Advance",
+        "move_type": "Normal",
         "unit": 7
       },
       "side": "B"
     },
     {
       "action": {
-        "kind": "RollDice",
-        "roll": "Advance",
-        "unit": 7
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
         "kind": "ProposeModelMove",
-        "model": 51,
+        "model": 47,
         "path": [
           {
-            "x": 571.6058959960938,
-            "y": 1015.873779296875,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 50,
-        "path": [
-          {
-            "x": 539.6058959960938,
-            "y": 1015.873779296875,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 49,
-        "path": [
-          {
-            "x": 507.60589599609375,
-            "y": 1015.873779296875,
+            "x": 151.64117431640625,
+            "y": 1274.0057373046875,
             "z": 0.0
           }
         ]
@@ -7781,8 +8068,8 @@
         "model": 48,
         "path": [
           {
-            "x": 475.60589599609375,
-            "y": 1015.873779296875,
+            "x": 183.64117431640625,
+            "y": 1274.0057373046875,
             "z": 0.0
           }
         ]
@@ -7792,11 +8079,123 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 47,
+        "model": 49,
         "path": [
           {
-            "x": 443.60589599609375,
-            "y": 1015.873779296875,
+            "x": 215.64117431640625,
+            "y": 1274.0057373046875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 50,
+        "path": [
+          {
+            "x": 247.64117431640625,
+            "y": 1274.0057373046875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 51,
+        "path": [
+          {
+            "x": 279.64117431640625,
+            "y": 1274.0057373046875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "CommitUnitMove"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "StartMove",
+        "move_type": "Normal",
+        "unit": 13
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 63,
+        "path": [
+          {
+            "x": 931.3643798828125,
+            "y": 1333.0357666015625,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 62,
+        "path": [
+          {
+            "x": 899.3643798828125,
+            "y": 1333.0357666015625,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 61,
+        "path": [
+          {
+            "x": 867.3643798828125,
+            "y": 1333.0357666015625,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 60,
+        "path": [
+          {
+            "x": 835.3643798828125,
+            "y": 1333.0357666015625,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 59,
+        "path": [
+          {
+            "x": 803.3643798828125,
+            "y": 1333.0357666015625,
             "z": 0.0
           }
         ]
@@ -7837,36 +8236,8 @@
         "model": 68,
         "path": [
           {
-            "x": 575.28564453125,
-            "y": 1218.3743896484375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 67,
-        "path": [
-          {
-            "x": 546.78564453125,
-            "y": 1218.3743896484375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 66,
-        "path": [
-          {
-            "x": 518.28564453125,
-            "y": 1218.3743896484375,
+            "x": 623.239501953125,
+            "y": 1251.4105224609375,
             "z": 0.0
           }
         ]
@@ -7879,8 +8250,8 @@
         "model": 73,
         "path": [
           {
-            "x": 575.28564453125,
-            "y": 1246.8743896484375,
+            "x": 623.239501953125,
+            "y": 1279.9105224609375,
             "z": 0.0
           }
         ]
@@ -7890,11 +8261,25 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 65,
+        "model": 67,
         "path": [
           {
-            "x": 489.7856750488281,
-            "y": 1218.3743896484375,
+            "x": 594.739501953125,
+            "y": 1251.4105224609375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 66,
+        "path": [
+          {
+            "x": 566.239501953125,
+            "y": 1251.4105224609375,
             "z": 0.0
           }
         ]
@@ -7907,8 +8292,8 @@
         "model": 72,
         "path": [
           {
-            "x": 546.78564453125,
-            "y": 1246.8743896484375,
+            "x": 594.739501953125,
+            "y": 1279.9105224609375,
             "z": 0.0
           }
         ]
@@ -7918,11 +8303,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 64,
+        "model": 65,
         "path": [
           {
-            "x": 461.2856750488281,
-            "y": 1218.3743896484375,
+            "x": 537.739501953125,
+            "y": 1251.4105224609375,
             "z": 0.0
           }
         ]
@@ -7935,8 +8320,22 @@
         "model": 71,
         "path": [
           {
-            "x": 518.28564453125,
-            "y": 1246.8743896484375,
+            "x": 566.239501953125,
+            "y": 1279.9105224609375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 64,
+        "path": [
+          {
+            "x": 509.239501953125,
+            "y": 1251.4105224609375,
             "z": 0.0
           }
         ]
@@ -7949,8 +8348,8 @@
         "model": 70,
         "path": [
           {
-            "x": 489.7856750488281,
-            "y": 1246.8743896484375,
+            "x": 537.739501953125,
+            "y": 1279.9105224609375,
             "z": 0.0
           }
         ]
@@ -7963,106 +8362,8 @@
         "model": 69,
         "path": [
           {
-            "x": 461.2856750488281,
-            "y": 1246.8743896484375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "CommitUnitMove"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "StartMove",
-        "move_type": "Advance",
-        "unit": 13
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Advance",
-        "unit": 13
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 59,
-        "path": [
-          {
-            "x": 794.3840942382813,
-            "y": 1088.0159912109375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 60,
-        "path": [
-          {
-            "x": 826.3840942382813,
-            "y": 1088.0159912109375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 61,
-        "path": [
-          {
-            "x": 858.3840942382813,
-            "y": 1088.0159912109375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 62,
-        "path": [
-          {
-            "x": 890.3840942382813,
-            "y": 1088.0159912109375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 63,
-        "path": [
-          {
-            "x": 922.3840942382813,
-            "y": 1088.0159912109375,
+            "x": 509.239501953125,
+            "y": 1279.9105224609375,
             "z": 0.0
           }
         ]
@@ -8103,8 +8404,8 @@
         "model": 41,
         "path": [
           {
-            "x": 322.45257568359375,
-            "y": 1168.0748291015625,
+            "x": 298.9860534667969,
+            "y": 1152.3948974609375,
             "z": 0.0
           }
         ]
@@ -8117,8 +8418,8 @@
         "model": 46,
         "path": [
           {
-            "x": 322.45257568359375,
-            "y": 1196.5748291015625,
+            "x": 298.9860534667969,
+            "y": 1180.8948974609375,
             "z": 0.0
           }
         ]
@@ -8131,8 +8432,8 @@
         "model": 40,
         "path": [
           {
-            "x": 293.95257568359375,
-            "y": 1168.0748291015625,
+            "x": 270.4860534667969,
+            "y": 1152.3948974609375,
             "z": 0.0
           }
         ]
@@ -8145,8 +8446,8 @@
         "model": 45,
         "path": [
           {
-            "x": 293.95257568359375,
-            "y": 1196.5748291015625,
+            "x": 270.4860534667969,
+            "y": 1180.8948974609375,
             "z": 0.0
           }
         ]
@@ -8159,8 +8460,8 @@
         "model": 39,
         "path": [
           {
-            "x": 265.45257568359375,
-            "y": 1168.0748291015625,
+            "x": 241.98605346679688,
+            "y": 1152.3948974609375,
             "z": 0.0
           }
         ]
@@ -8173,8 +8474,8 @@
         "model": 44,
         "path": [
           {
-            "x": 265.45257568359375,
-            "y": 1196.5748291015625,
+            "x": 241.98605346679688,
+            "y": 1180.8948974609375,
             "z": 0.0
           }
         ]
@@ -8187,8 +8488,8 @@
         "model": 38,
         "path": [
           {
-            "x": 236.95257568359375,
-            "y": 1168.0748291015625,
+            "x": 213.48605346679688,
+            "y": 1152.3948974609375,
             "z": 0.0
           }
         ]
@@ -8201,8 +8502,8 @@
         "model": 43,
         "path": [
           {
-            "x": 236.95257568359375,
-            "y": 1196.5748291015625,
+            "x": 213.48605346679688,
+            "y": 1180.8948974609375,
             "z": 0.0
           }
         ]
@@ -8215,8 +8516,8 @@
         "model": 37,
         "path": [
           {
-            "x": 208.45257568359375,
-            "y": 1168.0748291015625,
+            "x": 184.98605346679688,
+            "y": 1152.3948974609375,
             "z": 0.0
           }
         ]
@@ -8229,8 +8530,8 @@
         "model": 42,
         "path": [
           {
-            "x": 208.45257568359375,
-            "y": 1196.5748291015625,
+            "x": 184.98605346679688,
+            "y": 1180.8948974609375,
             "z": 0.0
           }
         ]
@@ -8254,11 +8555,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 53,
+        "model": 55,
         "path": [
           {
-            "x": 140.18136596679688,
-            "y": 1355.1739501953125,
+            "x": 249.04281616210938,
+            "y": 1383.9334716796875,
             "z": 0.0
           }
         ]
@@ -8271,8 +8572,8 @@
         "model": 54,
         "path": [
           {
-            "x": 188.49517822265625,
-            "y": 1369.8717041015625,
+            "x": 199.0428466796875,
+            "y": 1383.9334716796875,
             "z": 0.0
           }
         ]
@@ -8282,11 +8583,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 55,
+        "model": 53,
         "path": [
           {
-            "x": 236.80899047851563,
-            "y": 1384.5694580078125,
+            "x": 149.0428466796875,
+            "y": 1383.9334716796875,
             "z": 0.0
           }
         ]
@@ -8401,14 +8702,17 @@
     {
       "action": {
         "indices": [
-          2,
+          4,
+          5,
+          6,
           7,
           8,
           9,
-          10,
           11,
-          12,
-          14
+          14,
+          15,
+          16,
+          17
         ],
         "kind": "RerollWoundRolls"
       },
@@ -8454,7 +8758,7 @@
           {
             "model": 52,
             "profile_index": 0,
-            "target": 4,
+            "target": 1,
             "weapon_index": 0
           }
         ],
@@ -8473,9 +8777,21 @@
     },
     {
       "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
         "kind": "RollDice",
         "roll": "Hit",
         "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
       },
       "side": "B"
     },
@@ -8489,9 +8805,15 @@
     },
     {
       "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
         "kind": "RollDice",
         "roll": "Save",
-        "unit": 4
+        "unit": 1
       },
       "side": "A"
     },
@@ -8505,12 +8827,14 @@
       "action": {
         "kind": "OrderCasualties",
         "priority": [
-          23,
-          24,
-          25,
-          26
+          6,
+          7,
+          8,
+          9,
+          5,
+          10
         ],
-        "target": 4
+        "target": 1
       },
       "side": "A"
     },
@@ -8537,6 +8861,12 @@
     },
     {
       "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
         "kind": "StartChargeMove",
         "targets": [
           3
@@ -8551,8 +8881,8 @@
         "model": 52,
         "path": [
           {
-            "x": 531.7713623046875,
-            "y": 612.632080078125,
+            "x": 530.2888793945313,
+            "y": 608.868896484375,
             "z": 0.0
           }
         ]
@@ -8562,6 +8892,69 @@
     {
       "action": {
         "kind": "CommitUnitMove"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclareCharge",
+        "unit": 11
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Charge",
+        "unit": 11
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "StartChargeMove",
+        "targets": [
+          5
+        ],
+        "unit": 11
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 57,
+        "path": [
+          {
+            "x": 702.8113403320313,
+            "y": 692.21484375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "CommitUnitMove"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
       },
       "side": "B"
     },
@@ -8582,6 +8975,93 @@
         "kind": "EndPileIns"
       },
       "side": "B"
+    },
+    {
+      "action": {
+        "kind": "StartPileIn",
+        "targets": [
+          10,
+          11
+        ],
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 29,
+        "path": [
+          {
+            "x": 650.9244995117188,
+            "y": 609.494873046875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 33,
+        "path": [
+          {
+            "x": 724.1296997070313,
+            "y": 607.3993530273438,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 35,
+        "path": [
+          {
+            "x": 695.7622680664063,
+            "y": 517.434814453125,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 31,
+        "path": [
+          {
+            "x": 710.794189453125,
+            "y": 578.1242065429688,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 36,
+        "path": [
+          {
+            "x": 674.39306640625,
+            "y": 488.4304504394531,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "CommitUnitMove"
+      },
+      "side": "A"
     },
     {
       "action": {
@@ -8627,9 +9107,21 @@
     },
     {
       "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
         "kind": "RollDice",
         "roll": "Wound",
         "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
       },
       "side": "B"
     },
@@ -8651,10 +9143,12 @@
       "action": {
         "kind": "OrderCasualties",
         "priority": [
-          14,
-          18,
           19,
-          21
+          21,
+          14,
+          15,
+          20,
+          13
         ],
         "target": 3
       },
@@ -8662,9 +9156,735 @@
     },
     {
       "action": {
-        "kind": "PassFight"
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "SelectToFight",
+        "type": "Normal",
+        "unit": 11
       },
       "side": "B"
+    },
+    {
+      "action": {
+        "declarations": [
+          {
+            "model": 57,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 4,
+                "unit": 5
+              }
+            ],
+            "weapon_index": 0
+          }
+        ],
+        "kind": "Fight",
+        "unit": 11
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 11
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 11
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          27,
+          36,
+          35,
+          34,
+          31,
+          33,
+          30,
+          29
+        ],
+        "target": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "SelectToFight",
+        "type": "Normal",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "declarations": [
+          {
+            "model": 13,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 4,
+                "unit": 8
+              }
+            ],
+            "weapon_index": 1
+          },
+          {
+            "model": 15,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 4,
+                "unit": 10
+              }
+            ],
+            "weapon_index": 1
+          },
+          {
+            "model": 20,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 4,
+                "unit": 10
+              }
+            ],
+            "weapon_index": 1
+          }
+        ],
+        "kind": "Fight",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "batch": 1,
+        "kind": "SelectAttackBatch"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "SelectToFight",
+        "type": "Normal",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "declarations": [
+          {
+            "model": 56,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 4,
+                "unit": 3
+              },
+              {
+                "attacks": 2,
+                "unit": 5
+              }
+            ],
+            "weapon_index": 0
+          },
+          {
+            "model": 56,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 4,
+                "unit": 3
+              }
+            ],
+            "weapon_index": 1
+          }
+        ],
+        "kind": "Fight",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "batch": 0,
+        "kind": "SelectAttackBatch"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "indices": [
+          0
+        ],
+        "kind": "RerollWoundRolls"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          13,
+          15,
+          20
+        ],
+        "target": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          20
+        ],
+        "target": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "indices": [
+          0
+        ],
+        "kind": "RerollWoundRolls"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          36,
+          35,
+          34,
+          31,
+          33,
+          30,
+          29
+        ],
+        "target": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "SelectToFight",
+        "type": "Normal",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "declarations": [
+          {
+            "model": 29,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 3,
+                "unit": 10
+              }
+            ],
+            "weapon_index": 2
+          },
+          {
+            "model": 30,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 3,
+                "unit": 10
+              }
+            ],
+            "weapon_index": 2
+          },
+          {
+            "model": 31,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 3,
+                "unit": 10
+              }
+            ],
+            "weapon_index": 2
+          },
+          {
+            "model": 33,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 3,
+                "unit": 10
+              }
+            ],
+            "weapon_index": 2
+          },
+          {
+            "model": 34,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 3,
+                "unit": 10
+              }
+            ],
+            "weapon_index": 2
+          },
+          {
+            "model": 35,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 3,
+                "unit": 10
+              }
+            ],
+            "weapon_index": 2
+          }
+        ],
+        "kind": "Fight",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          56
+        ],
+        "target": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "StartConsolidation",
+        "targets": [
+          5
+        ],
+        "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 52,
+        "path": [
+          {
+            "x": 593.5985717773438,
+            "y": 630.3598022460938,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "CommitUnitMove"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "EndConsolidations"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "StartConsolidation",
+        "targets": [
+          8,
+          10,
+          11
+        ],
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 35,
+        "path": [
+          {
+            "x": 680.6448974609375,
+            "y": 551.8908081054688,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 34,
+        "path": [
+          {
+            "x": 622.9351806640625,
+            "y": 521.8490600585938,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 31,
+        "path": [
+          {
+            "x": 678.4638671875,
+            "y": 585.1673583984375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 33,
+        "path": [
+          {
+            "x": 723.7070922851563,
+            "y": 608.3056640625,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "CommitUnitMove"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "EndConsolidations"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "BattleShock",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "StartMove",
+        "move_type": "RemainStationary",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "fall_back_mode": "DesperateEscape",
+        "kind": "StartMove",
+        "move_type": "FallBack",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hazard",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 20,
+        "path": [
+          {
+            "x": 708.4596557617188,
+            "y": 404.037109375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "CommitUnitMove"
+      },
+      "side": "A"
     },
     {
       "action": {
@@ -8718,20 +9938,6 @@
     },
     {
       "action": {
-        "kind": "ProposeModelMove",
-        "model": 23,
-        "path": [
-          {
-            "x": 757.9007568359375,
-            "y": 218.26727294921875,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
         "kind": "CommitUnitMove"
       },
       "side": "A"
@@ -8739,148 +9945,22 @@
     {
       "action": {
         "kind": "StartMove",
-        "move_type": "Advance",
-        "unit": 5
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Advance",
-        "unit": 5
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 36,
-        "path": [
-          {
-            "x": 1081.269775390625,
-            "y": 179.09130859375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 35,
-        "path": [
-          {
-            "x": 1049.269775390625,
-            "y": 179.09130859375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 34,
-        "path": [
-          {
-            "x": 1017.269775390625,
-            "y": 179.09130859375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 31,
-        "path": [
-          {
-            "x": 1081.269775390625,
-            "y": 211.09130859375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 33,
-        "path": [
-          {
-            "x": 985.269775390625,
-            "y": 179.09130859375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 30,
-        "path": [
-          {
-            "x": 1049.269775390625,
-            "y": 211.09130859375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 29,
-        "path": [
-          {
-            "x": 1017.269775390625,
-            "y": 211.09130859375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "CommitUnitMove"
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "StartMove",
-        "move_type": "Advance",
+        "move_type": "Normal",
         "unit": 1
       },
       "side": "A"
     },
     {
       "action": {
-        "kind": "RollDice",
-        "roll": "Advance",
-        "unit": 1
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
+        "kind": "ProposeModelMove",
+        "model": 5,
+        "path": [
+          {
+            "x": 464.90167236328125,
+            "y": 256.5335693359375,
+            "z": 0.0
+          }
+        ]
       },
       "side": "A"
     },
@@ -8890,8 +9970,8 @@
         "model": 6,
         "path": [
           {
-            "x": 58.17181396484375,
-            "y": 125.53898620605469,
+            "x": 361.064208984375,
+            "y": 334.7498474121094,
             "z": 0.0
           }
         ]
@@ -8904,8 +9984,8 @@
         "model": 7,
         "path": [
           {
-            "x": 84.13116455078125,
-            "y": 105.98490905761719,
+            "x": 387.0235595703125,
+            "y": 315.19580078125,
             "z": 0.0
           }
         ]
@@ -8918,8 +9998,8 @@
         "model": 8,
         "path": [
           {
-            "x": 110.09054565429688,
-            "y": 86.43084716796875,
+            "x": 412.9829406738281,
+            "y": 295.6417236328125,
             "z": 0.0
           }
         ]
@@ -8932,22 +10012,8 @@
         "model": 9,
         "path": [
           {
-            "x": 136.04989624023438,
-            "y": 66.87677001953125,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 5,
-        "path": [
-          {
-            "x": 162.00927734375,
-            "y": 47.32270812988281,
+            "x": 438.9422912597656,
+            "y": 276.087646484375,
             "z": 0.0
           }
         ]
@@ -8960,8 +10026,8 @@
         "model": 10,
         "path": [
           {
-            "x": 187.9686279296875,
-            "y": 27.768630981445313,
+            "x": 490.86102294921875,
+            "y": 236.97952270507813,
             "z": 0.0
           }
         ]
@@ -8977,8 +10043,22 @@
     {
       "action": {
         "kind": "StartMove",
-        "move_type": "Normal",
+        "move_type": "Advance",
         "unit": 2
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Advance",
+        "unit": 2
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
       },
       "side": "A"
     },
@@ -8988,8 +10068,8 @@
         "model": 11,
         "path": [
           {
-            "x": 36.47801971435547,
-            "y": 38.171104431152344,
+            "x": 20.060989379882813,
+            "y": 21.754074096679688,
             "z": 0.0
           }
         ]
@@ -9004,20 +10084,8 @@
     },
     {
       "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
         "kind": "Shoot",
         "shots": [
-          {
-            "model": 23,
-            "profile_index": 0,
-            "target": 10,
-            "weapon_index": 0
-          },
           {
             "model": 24,
             "profile_index": 0,
@@ -9080,12 +10148,6 @@
     },
     {
       "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
         "kind": "OrderCasualties",
         "priority": [
           56
@@ -9111,8 +10173,109 @@
     {
       "action": {
         "kind": "RollDice",
-        "roll": "Damage",
-        "unit": 4
+        "roll": "DeadlyDemise",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "DeadlyDemiseWounds",
+        "unit": 10
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          20
+        ],
+        "target": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          34,
+          35,
+          31,
+          33,
+          30,
+          29
+        ],
+        "target": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          52
+        ],
+        "target": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          57
+        ],
+        "target": 11
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "Shoot",
+        "shots": [
+          {
+            "model": 29,
+            "profile_index": 0,
+            "target": 8,
+            "weapon_index": 1
+          },
+          {
+            "model": 30,
+            "profile_index": 0,
+            "target": 8,
+            "weapon_index": 1
+          },
+          {
+            "model": 31,
+            "profile_index": 0,
+            "target": 8,
+            "weapon_index": 1
+          },
+          {
+            "model": 33,
+            "profile_index": 0,
+            "target": 8,
+            "weapon_index": 1
+          },
+          {
+            "model": 35,
+            "profile_index": 0,
+            "target": 8,
+            "weapon_index": 1
+          }
+        ],
+        "type": "CloseQuarters",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 5
       },
       "side": "A"
     },
@@ -9121,6 +10284,34 @@
         "kind": "DeclineStratagems"
       },
       "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
     },
     {
       "action": {
@@ -9136,16 +10327,415 @@
     },
     {
       "action": {
+        "kind": "StartPileIn",
+        "targets": [
+          8,
+          11
+        ],
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 33,
+        "path": [
+          {
+            "x": 725.4083251953125,
+            "y": 621.3748779296875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 31,
+        "path": [
+          {
+            "x": 656.6797485351563,
+            "y": 641.2543334960938,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 35,
+        "path": [
+          {
+            "x": 631.43603515625,
+            "y": 582.5065307617188,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "CommitUnitMove"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "EndPileIns"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "SelectToFight",
+        "type": "Normal",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "declarations": [
+          {
+            "model": 29,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 3,
+                "unit": 8
+              }
+            ],
+            "weapon_index": 2
+          },
+          {
+            "model": 30,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 3,
+                "unit": 8
+              }
+            ],
+            "weapon_index": 2
+          },
+          {
+            "model": 31,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 3,
+                "unit": 8
+              }
+            ],
+            "weapon_index": 2
+          },
+          {
+            "model": 33,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 3,
+                "unit": 11
+              }
+            ],
+            "weapon_index": 2
+          },
+          {
+            "model": 35,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 3,
+                "unit": 8
+              }
+            ],
+            "weapon_index": 2
+          }
+        ],
+        "kind": "Fight",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "batch": 0,
+        "kind": "SelectAttackBatch"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
         "kind": "RollDice",
-        "roll": "BattleShock",
+        "roll": "Hit",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
         "unit": 8
       },
       "side": "B"
     },
     {
       "action": {
-        "kind": "StartMove",
-        "move_type": "Normal",
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 11
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "SelectToFight",
+        "type": "Normal",
+        "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "declarations": [
+          {
+            "model": 52,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 10,
+                "unit": 5
+              }
+            ],
+            "weapon_index": 1
+          }
+        ],
+        "kind": "Fight",
+        "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          35,
+          29,
+          30,
+          31,
+          33
+        ],
+        "target": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "SelectToFight",
+        "type": "Normal",
+        "unit": 11
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "declarations": [
+          {
+            "model": 57,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 4,
+                "unit": 5
+              }
+            ],
+            "weapon_index": 0
+          }
+        ],
+        "kind": "Fight",
+        "unit": 11
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 11
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 11
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          31,
+          33
+        ],
+        "target": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "EndConsolidations"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "StartConsolidation",
+        "targets": [
+          5
+        ],
         "unit": 8
       },
       "side": "B"
@@ -9156,8 +10746,8 @@
         "model": 52,
         "path": [
           {
-            "x": 609.5326538085938,
-            "y": 424.8997802734375,
+            "x": 659.759033203125,
+            "y": 599.5086669921875,
             "z": 0.0
           }
         ]
@@ -9172,20 +10762,182 @@
     },
     {
       "action": {
+        "kind": "EndConsolidations"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
         "kind": "StartMove",
-        "move_type": "Normal",
+        "move_type": "RemainStationary",
         "unit": 11
       },
       "side": "B"
     },
     {
       "action": {
+        "kind": "StartMove",
+        "move_type": "RemainStationary",
+        "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "StartMove",
+        "move_type": "Advance",
+        "unit": 14
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Advance",
+        "unit": 14
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
         "kind": "ProposeModelMove",
-        "model": 57,
+        "model": 64,
         "path": [
           {
-            "x": 729.550048828125,
-            "y": 801.6846313476563,
+            "x": 509.239501953125,
+            "y": 1073.6104736328125,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 65,
+        "path": [
+          {
+            "x": 537.739501953125,
+            "y": 1073.6104736328125,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 66,
+        "path": [
+          {
+            "x": 566.239501953125,
+            "y": 1073.6104736328125,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 67,
+        "path": [
+          {
+            "x": 594.739501953125,
+            "y": 1073.6104736328125,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 68,
+        "path": [
+          {
+            "x": 623.239501953125,
+            "y": 1073.6104736328125,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 69,
+        "path": [
+          {
+            "x": 509.239501953125,
+            "y": 1102.1104736328125,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 70,
+        "path": [
+          {
+            "x": 537.739501953125,
+            "y": 1102.1104736328125,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 71,
+        "path": [
+          {
+            "x": 566.239501953125,
+            "y": 1102.1104736328125,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 72,
+        "path": [
+          {
+            "x": 594.739501953125,
+            "y": 1102.1104736328125,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 73,
+        "path": [
+          {
+            "x": 623.239501953125,
+            "y": 1102.1104736328125,
             "z": 0.0
           }
         ]
@@ -9202,7 +10954,7 @@
       "action": {
         "kind": "StartMove",
         "move_type": "Advance",
-        "unit": 7
+        "unit": 6
       },
       "side": "B"
     },
@@ -9210,7 +10962,7 @@
       "action": {
         "kind": "RollDice",
         "roll": "Advance",
-        "unit": 7
+        "unit": 6
       },
       "side": "B"
     },
@@ -9223,11 +10975,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 47,
+        "model": 41,
         "path": [
           {
-            "x": 326.9639892578125,
-            "y": 1297.47216796875,
+            "x": 424.70965576171875,
+            "y": 1026.6712646484375,
             "z": 0.0
           }
         ]
@@ -9237,11 +10989,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 48,
+        "model": 40,
         "path": [
           {
-            "x": 358.9639892578125,
-            "y": 1297.47216796875,
+            "x": 396.20965576171875,
+            "y": 1026.6712646484375,
             "z": 0.0
           }
         ]
@@ -9251,11 +11003,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 49,
+        "model": 46,
         "path": [
           {
-            "x": 390.9639892578125,
-            "y": 1297.47216796875,
+            "x": 424.70965576171875,
+            "y": 1055.1712646484375,
             "z": 0.0
           }
         ]
@@ -9265,11 +11017,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 50,
+        "model": 39,
         "path": [
           {
-            "x": 422.9639892578125,
-            "y": 1297.47216796875,
+            "x": 367.70965576171875,
+            "y": 1026.6712646484375,
             "z": 0.0
           }
         ]
@@ -9279,11 +11031,81 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 51,
+        "model": 45,
         "path": [
           {
-            "x": 454.9639892578125,
-            "y": 1297.47216796875,
+            "x": 396.20965576171875,
+            "y": 1055.1712646484375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 38,
+        "path": [
+          {
+            "x": 339.20965576171875,
+            "y": 1026.6712646484375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 44,
+        "path": [
+          {
+            "x": 367.70965576171875,
+            "y": 1055.1712646484375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 37,
+        "path": [
+          {
+            "x": 310.70965576171875,
+            "y": 1026.6712646484375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 43,
+        "path": [
+          {
+            "x": 339.20965576171875,
+            "y": 1055.1712646484375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 42,
+        "path": [
+          {
+            "x": 310.70965576171875,
+            "y": 1055.1712646484375,
             "z": 0.0
           }
         ]
@@ -9324,8 +11146,8 @@
         "model": 59,
         "path": [
           {
-            "x": 794.3840942382813,
-            "y": 1316.615966796875,
+            "x": 803.3643798828125,
+            "y": 1028.23583984375,
             "z": 0.0
           }
         ]
@@ -9338,8 +11160,8 @@
         "model": 60,
         "path": [
           {
-            "x": 826.3840942382813,
-            "y": 1316.615966796875,
+            "x": 835.3643798828125,
+            "y": 1028.23583984375,
             "z": 0.0
           }
         ]
@@ -9352,8 +11174,8 @@
         "model": 61,
         "path": [
           {
-            "x": 858.3840942382813,
-            "y": 1316.615966796875,
+            "x": 867.3643798828125,
+            "y": 1028.23583984375,
             "z": 0.0
           }
         ]
@@ -9366,8 +11188,8 @@
         "model": 62,
         "path": [
           {
-            "x": 890.3840942382813,
-            "y": 1316.615966796875,
+            "x": 899.3643798828125,
+            "y": 1028.23583984375,
             "z": 0.0
           }
         ]
@@ -9380,8 +11202,8 @@
         "model": 63,
         "path": [
           {
-            "x": 922.3840942382813,
-            "y": 1316.615966796875,
+            "x": 931.3643798828125,
+            "y": 1028.23583984375,
             "z": 0.0
           }
         ]
@@ -9398,7 +11220,7 @@
       "action": {
         "kind": "StartMove",
         "move_type": "Advance",
-        "unit": 14
+        "unit": 7
       },
       "side": "B"
     },
@@ -9406,7 +11228,7 @@
       "action": {
         "kind": "RollDice",
         "roll": "Advance",
-        "unit": 14
+        "unit": 7
       },
       "side": "B"
     },
@@ -9419,11 +11241,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 69,
+        "model": 51,
         "path": [
           {
-            "x": 461.2856750488281,
-            "y": 1475.474365234375,
+            "x": 468.2265625,
+            "y": 1085.42041015625,
             "z": 0.0
           }
         ]
@@ -9433,11 +11255,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 70,
+        "model": 50,
         "path": [
           {
-            "x": 489.7856750488281,
-            "y": 1475.474365234375,
+            "x": 436.2265625,
+            "y": 1085.42041015625,
             "z": 0.0
           }
         ]
@@ -9447,11 +11269,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 71,
+        "model": 49,
         "path": [
           {
-            "x": 518.28564453125,
-            "y": 1475.474365234375,
+            "x": 404.2265625,
+            "y": 1085.42041015625,
             "z": 0.0
           }
         ]
@@ -9461,11 +11283,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 72,
+        "model": 48,
         "path": [
           {
-            "x": 546.78564453125,
-            "y": 1475.474365234375,
+            "x": 372.2265625,
+            "y": 1085.42041015625,
             "z": 0.0
           }
         ]
@@ -9475,249 +11297,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 73,
+        "model": 47,
         "path": [
           {
-            "x": 575.28564453125,
-            "y": 1475.474365234375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 64,
-        "path": [
-          {
-            "x": 461.2856750488281,
-            "y": 1446.974365234375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 65,
-        "path": [
-          {
-            "x": 489.7856750488281,
-            "y": 1446.974365234375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 66,
-        "path": [
-          {
-            "x": 518.28564453125,
-            "y": 1446.974365234375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 67,
-        "path": [
-          {
-            "x": 546.78564453125,
-            "y": 1446.974365234375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 68,
-        "path": [
-          {
-            "x": 575.28564453125,
-            "y": 1446.974365234375,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "CommitUnitMove"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "StartMove",
-        "move_type": "Advance",
-        "unit": 6
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Advance",
-        "unit": 6
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 46,
-        "path": [
-          {
-            "x": 409.93402099609375,
-            "y": 1407.773681640625,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 45,
-        "path": [
-          {
-            "x": 381.43402099609375,
-            "y": 1407.773681640625,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 44,
-        "path": [
-          {
-            "x": 352.93402099609375,
-            "y": 1407.773681640625,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 41,
-        "path": [
-          {
-            "x": 409.93402099609375,
-            "y": 1379.273681640625,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 43,
-        "path": [
-          {
-            "x": 324.43402099609375,
-            "y": 1407.773681640625,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 40,
-        "path": [
-          {
-            "x": 381.43402099609375,
-            "y": 1379.273681640625,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 42,
-        "path": [
-          {
-            "x": 295.93402099609375,
-            "y": 1407.773681640625,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 39,
-        "path": [
-          {
-            "x": 352.93402099609375,
-            "y": 1379.273681640625,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 38,
-        "path": [
-          {
-            "x": 324.43402099609375,
-            "y": 1379.273681640625,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 37,
-        "path": [
-          {
-            "x": 295.93402099609375,
-            "y": 1379.273681640625,
+            "x": 340.2265625,
+            "y": 1085.42041015625,
             "z": 0.0
           }
         ]
@@ -9755,11 +11339,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 53,
+        "model": 55,
         "path": [
           {
-            "x": 140.18136596679688,
-            "y": 1177.3739013671875,
+            "x": 317.08392333984375,
+            "y": 1219.667724609375,
             "z": 0.0
           }
         ]
@@ -9772,8 +11356,8 @@
         "model": 54,
         "path": [
           {
-            "x": 188.49517822265625,
-            "y": 1192.0716552734375,
+            "x": 267.0839538574219,
+            "y": 1219.667724609375,
             "z": 0.0
           }
         ]
@@ -9783,11 +11367,11 @@
     {
       "action": {
         "kind": "ProposeModelMove",
-        "model": 55,
+        "model": 53,
         "path": [
           {
-            "x": 236.80899047851563,
-            "y": 1206.7694091796875,
+            "x": 217.08395385742188,
+            "y": 1219.667724609375,
             "z": 0.0
           }
         ]
@@ -9802,28 +11386,22 @@
     },
     {
       "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "A"
-    },
-    {
-      "action": {
         "kind": "Shoot",
         "shots": [
           {
             "model": 57,
             "profile_index": 0,
-            "target": 5,
+            "target": 1,
             "weapon_index": 1
           },
           {
             "model": 57,
             "profile_index": 0,
-            "target": 5,
+            "target": 1,
             "weapon_index": 2
           }
         ],
-        "type": "Normal",
+        "type": "CloseQuarters",
         "unit": 11
       },
       "side": "B"
@@ -9867,29 +11445,13 @@
       "action": {
         "kind": "RollDice",
         "roll": "Save",
-        "unit": 5
+        "unit": 1
       },
       "side": "A"
     },
     {
       "action": {
         "kind": "DeclineStratagems"
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "OrderCasualties",
-        "priority": [
-          33,
-          29,
-          34,
-          30,
-          35,
-          31,
-          36
-        ],
-        "target": 5
       },
       "side": "A"
     },
@@ -9918,17 +11480,240 @@
     {
       "action": {
         "indices": [
+          0,
+          1,
           2,
-          3,
-          4,
+          5,
           6,
-          8,
-          12,
-          14,
-          18,
-          19
+          7,
+          9
         ],
         "kind": "RerollWoundRolls"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          6,
+          8,
+          9,
+          7,
+          5,
+          10
+        ],
+        "target": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "Shoot",
+        "shots": [
+          {
+            "model": 52,
+            "profile_index": 0,
+            "target": 1,
+            "weapon_index": 0
+          }
+        ],
+        "type": "CloseQuarters",
+        "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "RandomAttacks",
+        "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          8,
+          9,
+          7,
+          5,
+          10
+        ],
+        "target": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "EndShootStep"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "EndChargeStep"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "StartPileIn",
+        "targets": [
+          5
+        ],
+        "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 52,
+        "path": [
+          {
+            "x": 672.5764770507813,
+            "y": 590.8723754882813,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "CommitUnitMove"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "EndPileIns"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "EndPileIns"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "SelectToFight",
+        "type": "Normal",
+        "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "declarations": [
+          {
+            "model": 52,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 10,
+                "unit": 5
+              }
+            ],
+            "weapon_index": 1
+          }
+        ],
+        "kind": "Fight",
+        "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 8
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 8
       },
       "side": "B"
     },
@@ -9956,12 +11741,7 @@
       "action": {
         "kind": "OrderCasualties",
         "priority": [
-          29,
-          34,
-          30,
-          35,
-          31,
-          36
+          33
         ],
         "target": 5
       },
@@ -9969,253 +11749,9 @@
     },
     {
       "action": {
-        "kind": "Shoot",
-        "shots": [
-          {
-            "model": 52,
-            "profile_index": 0,
-            "target": 4,
-            "weapon_index": 0
-          }
-        ],
-        "type": "Normal",
-        "unit": 8
+        "kind": "PassFight"
       },
       "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "RandomAttacks",
-        "unit": 8
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Hit",
-        "unit": 8
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Wound",
-        "unit": 8
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Save",
-        "unit": 4
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "OrderCasualties",
-        "priority": [
-          23,
-          24,
-          25,
-          26
-        ],
-        "target": 4
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "EndShootStep"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "DeclareCharge",
-        "unit": 8
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Charge",
-        "unit": 8
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "StartChargeMove",
-        "targets": [
-          4
-        ],
-        "unit": 8
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 52,
-        "path": [
-          {
-            "x": 772.0081787109375,
-            "y": 277.88824462890625,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "CommitUnitMove"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "EndChargeStep"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "EndPileIns"
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "StartPileIn",
-        "targets": [
-          8
-        ],
-        "unit": 4
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 25,
-        "path": [
-          {
-            "x": 828.3041381835938,
-            "y": 245.3857421875,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "ProposeModelMove",
-        "model": 26,
-        "path": [
-          {
-            "x": 839.9007568359375,
-            "y": 284.085205078125,
-            "z": 0.0
-          }
-        ]
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "CommitUnitMove"
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "SelectToFight",
-        "type": "Normal",
-        "unit": 8
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "declarations": [
-          {
-            "model": 52,
-            "profile_index": 0,
-            "targets": [
-              {
-                "attacks": 10,
-                "unit": 4
-              }
-            ],
-            "weapon_index": 1
-          }
-        ],
-        "kind": "Fight",
-        "unit": 8
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Hit",
-        "unit": 8
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Wound",
-        "unit": 8
-      },
-      "side": "B"
-    },
-    {
-      "action": {
-        "kind": "RollDice",
-        "roll": "Save",
-        "unit": 4
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "A"
-    },
-    {
-      "action": {
-        "kind": "OrderCasualties",
-        "priority": [
-          24,
-          26,
-          25
-        ],
-        "target": 4
-      },
-      "side": "A"
     }
   ]
 }

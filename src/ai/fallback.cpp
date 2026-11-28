@@ -108,6 +108,8 @@ std::optional<core::GameAction> preferred(const core::GameState& state, const st
     if (std::holds_alternative<decision::UseStratagems>(kind)) return action::DeclineStratagems{};  // M95 (D-096)
     // M97 (D-099): 15.05 / 15.06's selection: the first legal pair (model order, then unit order).
     if (std::holds_alternative<decision::SelectModelAndEnemy>(kind)) return first_of<action::SelectModelAndEnemy>(legal);
+    // M104 (D-106): 24.02 for 24.08: the first Deadly Demise instance (datasheet order).
+    if (std::holds_alternative<decision::SelectDeadlyDemise>(kind)) return first_of<action::SelectDeadlyDemise>(legal);
     return std::nullopt;
 }
 

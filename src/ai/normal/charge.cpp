@@ -1,6 +1,8 @@
 #include "unit_style.hpp"
 #include "normal/charge.hpp"
 
+#include "core/rules/core_abilities.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -634,10 +636,26 @@ std::optional<ChargeCredit> charge_credit(const core::GameState& state, core::Un
     return out;
 }
 
+double charge_deadly_demise_value(analysis::OddsCache& cache, const core::GameState& after, core::UnitId unit,
+                                  std::span<const core::UnitId> targets) {
+    const core::Unit* u = after.find_unit(unit);
+    if (u == nullptr) return 0.0;
+    double total = 0.0;
+    for (const core::UnitId t : targets) {
+        const core::Unit* enemy = after.find_unit(t);
+        if (enemy == nullptr || enemy->models.empty() || core::deadly_demise(enemy->abilities).empty()) continue;
+        const std::optional<analysis::MeleePlanValue> melee = analysis::best_melee(cache, after, unit, t);
+        if (!melee) continue;
+        total += deadly_demise_value(cache, after, *enemy, melee->outcome.models_destroyed, u->side);
+    }
+    return total;
+}
+
 std::optional<ChargeProspect> charge_prospect(analysis::OddsCache& cache, const core::GameState& state,
                                               core::UnitId unit, std::uint64_t seed, double enemy_losses,
                                               std::optional<core::UnitId> losses_from, const ArmyPlan* plan,
-                                              const ChargeObjectives* objectives, bool crushing_impact) {
+                                              const ChargeObjectives* objectives, bool crushing_impact,
+                                              bool deadly_demise) {
     const core::Unit* u0 = state.find_unit(unit);
     if (u0 == nullptr || u0->models.empty()) return std::nullopt;
     const core::Side side = u0->side;
@@ -693,6 +711,7 @@ std::optional<ChargeProspect> charge_prospect(analysis::OddsCache& cache, const 
             if (!move) return false;
             value[r] = charged_value(cache, move->after, id, t, turns, credit ? &*credit : nullptr, objectives);
             if (crushing_impact) value[r] += crushing_impact_value(move->after, id);  // D-100 (M98)
+            if (deadly_demise) value[r] += charge_deadly_demise_value(cache, move->after, id, t);  // D-106 (M104)
             eng[r] = move->score.engaged;
             if (move->score.engaged == static_cast<int>(u.models.size())) full_roll = *roll;
             return true;
@@ -765,7 +784,8 @@ std::optional<PolicyResult> decide_charge(analysis::OddsCache& cache, const core
         if (u == nullptr || u->side != side) continue;
         std::optional<ChargeProspect> p =
             charge_prospect(cache, state, d->unit, seed, 0.0, std::nullopt, plan ? &*plan : nullptr,
-                            objectives ? &*objectives : nullptr, weights.crushing_impact > 0.0);
+                            objectives ? &*objectives : nullptr, weights.crushing_impact > 0.0,
+                            weights.deadly_demise > 0.0);
         if (!p) continue;
         if (plan && p->gain > kBetter) gaining.push_back(*p);
         if (!best || p->gain > best->gain + kBetter) best = std::move(p);
@@ -857,6 +877,8 @@ std::optional<PolicyResult> decide_charge_targets(analysis::OddsCache& cache, co
         // D-100 (M98): what Crushing Impact is expected to gain at the move's end, with its key on.
         const double crush = weights.crushing_impact > 0.0 ? crushing_impact_value(plan->after, d.unit) : 0.0;
         if (crush > 0.0) v += crush;
+        // M104 (D-106): 24.08's value at the targets, with its key on.
+        if (weights.deadly_demise > 0.0) v += charge_deadly_demise_value(cache, plan->after, d.unit, s->targets);
         if (!best || v > best_value + kBetter) {
             best_value = v;
             best_reason = client::unit_display_name(state, u->id) + ": charge move into " + names_of(state, s->targets) + " (roll " +

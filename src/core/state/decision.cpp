@@ -27,6 +27,9 @@ std::string_view roll_noun(RollKind roll) {
         case RollKind::CrushingImpact: return "the Crushing Impact roll";    // D-099 (15.06)
         case RollKind::SustainedHits: return "the sustained hits rolls";    // D-104 (24.36)
         case RollKind::MeleeAttacks: return "the random attacks";           // D-104 (04.02)
+        case RollKind::FeelNoPain: return "the Feel No Pain rolls";          // D-106 (24.12)
+        case RollKind::DeadlyDemise: return "the Deadly Demise roll";        // D-106 (24.08)
+        case RollKind::DeadlyDemiseWounds: return "the deadly demise's mortal wounds";  // D-106 (24.08)
     }
     return "the roll";
 }
@@ -48,6 +51,9 @@ std::string_view roll_kind_name(RollKind roll) {
         case RollKind::CrushingImpact: return "CrushingImpact";  // D-099
         case RollKind::SustainedHits: return "SustainedHits";    // D-104
         case RollKind::MeleeAttacks: return "MeleeAttacks";      // D-104
+        case RollKind::FeelNoPain: return "FeelNoPain";          // D-106
+        case RollKind::DeadlyDemise: return "DeadlyDemise";      // D-106
+        case RollKind::DeadlyDemiseWounds: return "DeadlyDemiseWounds";  // D-106
     }
     return "?";
 }
@@ -56,7 +62,8 @@ std::optional<RollKind> roll_kind_from_name(std::string_view name) {
     for (const RollKind r : {RollKind::Advance, RollKind::Charge, RollKind::BattleShock, RollKind::Hazard,
                              RollKind::RandomAttacks, RollKind::Hit, RollKind::Wound, RollKind::Save,
                              RollKind::Damage, RollKind::Explosives, RollKind::CrushingImpact,
-                             RollKind::SustainedHits, RollKind::MeleeAttacks}) {
+                             RollKind::SustainedHits, RollKind::MeleeAttacks, RollKind::FeelNoPain,
+                             RollKind::DeadlyDemise, RollKind::DeadlyDemiseWounds}) {
         if (roll_kind_name(r) == name) return r;
     }
     return std::nullopt;
@@ -77,6 +84,9 @@ std::string_view roll_rule(RollKind roll) {
         case RollKind::CrushingImpact: return "15.06";  // D-099
         case RollKind::SustainedHits: return "24.36";   // D-104
         case RollKind::MeleeAttacks: return "04.02";    // D-104: rolled before Select Targets
+        case RollKind::FeelNoPain: return "24.12";      // D-106
+        case RollKind::DeadlyDemise: return "24.08";    // D-106
+        case RollKind::DeadlyDemiseWounds: return "24.08";  // D-106
     }
     return "?";
 }
@@ -128,6 +138,7 @@ std::string_view decision_rule(const PendingDecision& d) {
             else if constexpr (std::is_same_v<T, decision::SelectModelAndEnemy>) return stratagem_rule(k.stratagem);
             else if constexpr (std::is_same_v<T, decision::SelectPrecisionGroup>) return "24.28";  // D-103
             else if constexpr (std::is_same_v<T, decision::ChooseAutomaticWounds>) return "24.23";  // D-104
+            else if constexpr (std::is_same_v<T, decision::SelectDeadlyDemise>) return "24.02";  // D-106 (24.08)
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         d.kind);
@@ -161,6 +172,7 @@ std::string_view decision_name(const DecisionKind& kind) {
             else if constexpr (std::is_same_v<T, decision::SelectModelAndEnemy>) return "SelectModelAndEnemy";
             else if constexpr (std::is_same_v<T, decision::SelectPrecisionGroup>) return "SelectPrecisionGroup";
             else if constexpr (std::is_same_v<T, decision::ChooseAutomaticWounds>) return "ChooseAutomaticWounds";
+            else if constexpr (std::is_same_v<T, decision::SelectDeadlyDemise>) return "SelectDeadlyDemise";
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         kind);
@@ -243,6 +255,9 @@ std::string what_to_do(const PendingDecision& d) {
                 // D-104: 24.23 with [DEVASTATING WOUNDS], once the hit rolls stand.
                 return "choose how many critical hits of unit " + std::to_string(k.attacker.v) +
                        " wound automatically ([LETHAL HITS])";
+            } else if constexpr (std::is_same_v<T, decision::SelectDeadlyDemise>) {
+                // D-106: 24.02 for 24.08, once the model has suffered a deadly demise.
+                return "select the Deadly Demise instance that applies for unit " + std::to_string(k.unit.v);
             } else {
                 static_assert(sizeof(T) == 0, "unhandled decision");
             }

@@ -37,6 +37,8 @@ void end_game(GameState& state, std::optional<Side> winner, std::string reason, 
     state.flow.window.reset();              // D-096
     state.flow.snap_shooter.reset();        // D-097
     state.flow.effect.reset();              // D-099
+    state.flow.feel_no_pain.reset();        // D-106
+    state.flow.deadly_demises.clear();      // D-106
     state.pending.reset();
     events.push_back(event::GameOver{winner, std::move(reason), std::move(points), vp});
 }
@@ -177,6 +179,20 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             // D-096: an open window waits for its side first; nothing else moves on until it closes.
             state.pending = window_decision(state);
             return;
+        }
+        if (state.flow.feel_no_pain) {
+            // D-106: 24.12 for a set of mortal wounds: its roll comes before anything else moves on.
+            state.pending = feel_no_pain_decision(state);
+            return;
+        }
+        if (deadly_demise_in_progress(state)) {
+            // D-106: 24.08, once the attacking unit's attacks (if any) are resolved (app 05.04.04); then D-007 (below).
+            if (auto d = deadly_demise_decision(state)) {
+                state.pending = std::move(d);
+                return;
+            }
+            deadly_demise_progress(state, events);
+            continue;
         }
         if (state.flow.snap_shooter) {
             // D-097: 15.08 Fire Overwatch's unit now shoots using snap shooting (15.09).

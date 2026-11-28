@@ -146,6 +146,17 @@ M103 (D-105) makes the unit core abilities data and regenerates `data/units/`: f
 (the X of Deadly Demise and Scouts; the Genestealers' Stealth left out). No bot code reads an ability, but the per-game
 `state` field hashes the final state's JSON, which holds the names. The proof: all thirteen runs, 200 games each, are identical to the M102 binary (on the M102 data) in every field but `state` (2,600 of 2,600; `state` the same in V1, both bot scenarios and Strike, which have none of the four datasheets), and the M102 binary run on the M103 data is identical to the M103 binary in every field (2,600 of 2,600). The M103 binary is the reference for every run.
 
+M104 (D-106) resolves 24.12 Feel No Pain and 24.08 Deadly Demise. No datasheet has Feel No Pain; the Hive Tyrant,
+Screamer-killer and Tyrannofex have Deadly Demise, so every game where one is destroyed rolls for it and plays on
+differently. The proof that nothing else changed: V1, both bot scenarios and Strike (none of the three datasheets) are
+identical to the M103 binary in every field (800 of 800 games). The nine runs with Tyranid MONSTERs change on purpose
+and are clean (1,800 of 1,800: no rejection, revert, fallback or unfinished game); the M104 binary is their reference:
+the games that change, of 200: rosters 192, objectives 189, terrain 166 and 163 (Side A, B first), random armies
+75 and 83 (auto, by hand), with `--terrain` 51 and 53, the M73 lists 53.
+The M87, M89 and M91 pins were re-pinned (all three fields). The `deadly_demise` key (0 or 1, default 0: 24.08's value
+in the shooting aim and the charge planning) measured +4 in D-092's head-to-head on the terrain scenario (202 of 400),
+under one standard deviation, so it stays off.
+
 M95's head-to-head (D-092's procedure on the terrain scenario, 400 games per variant against the bot playing no
 stratagem) gave Command Re-roll +44 (222-178), Insane Bravery +8 (204-196) and both +46 (223-177). So Command Re-roll
 is on by default and the default bot's games change on purpose: the M95 binary at the defaults is the reference for

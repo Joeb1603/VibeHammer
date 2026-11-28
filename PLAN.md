@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M101 are done. Their full text (prompts, acceptance checks, results and open
+V1 (M0–M13) and the post-V1 milestones M14–M103 are done. Their full text (prompts, acceptance checks, results and open
 items) is in `docs/plan_archive.md`; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -144,6 +144,8 @@ Open items still carried are listed under "Later" below.
 | M99 | [ANTI-X Y+], [DEVASTATING WOUNDS], [MELTA X] and [LANCE] (open items, one for the user) |
 | M100 | [LETHAL HITS], [PSYCHIC], [CLEAVE X], [ONE SHOT] and the keyword-conditioned abilities (open items) |
 | M101 | [INDIRECT FIRE] with Indirect Shooting, and [PRECISION] (open items) |
+| M102 | The weapon leftovers: a random X, a melee weapon's random A, 24.23's choice (open items) |
+| M103 | Unit core abilities as data (open items) |
 
 ---
 
@@ -162,10 +164,10 @@ The order follows the roadmap (what unlocks the most datasheets first): the weap
 unit core abilities, then the rule sections 16 to 23.
 
 **The batch, in order.** Done: M99 (D-101), M100 (D-102), M101 (D-103): every weapon ability of section 24; M102
-(D-104): the weapon leftovers, so no profile is refused for a core ability; M103 (D-105): unit core abilities as data.
-Still to do, one milestone per session (`/clear` between them). Each gets its full section here (scope, rules, design,
-acceptance) when it starts, its decision file, tests named after its rules, a replay, the full `ctest` and the arena's
-identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbers are in `docs/rules/00_index.md`.
+(D-104): the weapon leftovers, so no profile is refused for a core ability; M103 (D-105): unit core abilities as data;
+M104 (D-106): Feel No Pain and Deadly Demise. Still to do, one milestone per session (`/clear` between them). Each gets
+its full section here (scope, rules, design, acceptance) when it starts, its decision file, tests named after its
+rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbers are in `docs/rules/00_index.md`.
 1. **M102: the weapon leftovers** ✅ (D-104). A random X ("[SUSTAINED HITS D3]", "[RAPID FIRE D3]": 17 BSData profiles), a random A
    on a melee weapon (rolled before 04.02's split; 3 profiles), and the choice of 24.23 for a profile with both
    [LETHAL HITS] and [DEVASTATING WOUNDS] (D-102). After it no weapon profile is refused.
@@ -173,7 +175,7 @@ identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbe
    modifiers ("Deadly Demise" + "D6", "Feel No Pain 5+", "Scouts 6\"", "Firing Deck 2", "Lone Operative"), and the
    Chameleonic Stealth condition (D-070). Core gains typed unit abilities beside the text (24.01, 24.02 Duplicated
    Abilities, the app's 24.01.01). `data/units/` regenerated from the pinned commit; no play change (identity set).
-3. **M104: Feel No Pain (24.12) and Deadly Demise (24.08).** A roll per wound that would be lost (a RollDice step and
+3. **M104: Feel No Pain (24.12) and Deadly Demise (24.08)** ✅ (D-106). A roll per wound that would be lost (a RollDice step and
    Command Re-roll's window); Deadly Demise's roll when a model is destroyed and its mortal wounds on every unit within
    6" (06.02, app 05.04.04: after the attacking unit's attacks).
 4. **M105: Stealth (24.33), Lone Operative (24.24) and Fights First as a datasheet ability (24.13, 12.04).**
@@ -199,70 +201,85 @@ identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbe
     rules, 22.01-22.04's effect layer of Phase 4). Phase 1 is then done; the roadmap's Phase 2 (missions) follows.
 
 The order may change when a milestone finds a dependency; say so in the milestone's section. Open for the user from
-M99 to M103: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
+M99 to M104: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
 
 ---
 
-## M103: unit core abilities as data (D-105) ✅ (done; the manual mouse checks open)
+## M104: Feel No Pain (24.12) and Deadly Demise (24.08) (D-106) ✅ (done; the manual mouse checks open)
 
-**Effort:** medium (data and types; no rule applied). **Plan mode:** no (the batch above).
-**Scope:** the data side of the unit core abilities, before any of them is applied (Feel No Pain and Deadly Demise from
-M104). D-070 left two fetch items open: BSData's ability-name modifiers (the X of "Deadly Demise D3", "Scouts 8\"") and
-its hidden-ability conditions (the Genestealers' Stealth needs Chameleonic). No rule reads a unit ability yet, so play
-does not change.
+**Effort:** high (two abilities on every path that loses wounds, new roll steps, a queue after the attacks).
+**Plan mode:** no (the batch above).
+**Scope:** the first unit core abilities applied (D-105 made them data). Feel No Pain on every wound a model would lose
+(normal damage, a critical wound's mortal wounds, every other mortal wound); Deadly Demise when a model with it is
+destroyed. Not here: 18.05's emergency disembark (transports, M111), Feel No Pain "against" something (datasheet
+abilities). Our datasheets: the Hive Tyrant (Deadly Demise D3), the Screamer-killer (1) and the Tyrannofex (D6); none has
+Feel No Pain, so it is tested on stand-ins.
 
-**Rules:** 24.01, 24.02 and the app's 24.01.01, with the core abilities parsed: 24.08 Deadly Demise, 24.09 Deep Strike,
-24.12 Feel No Pain, 24.13 Fights First, 24.14 Firing Deck, 24.17 Hover, 24.20 Infiltrators, 24.22 Leader, 24.24 Lone
-Operative (and the app's 24.24.01), 24.31 Scouts, 24.33 Stealth, 24.34 Support, 24.35 Super-Heavy Walker and the app's
-24.39 Damaged. Decisions: D-070, D-071, D-079, D-093, D-105.
+**Rules:** 24.12, 24.08, 24.02 (the instance that applies), 05.04 Resolve Damage, 06.02, the app's 05.04.04 Destroyed
+(rules triggered by a destruction resolved after the attacking unit's attacks), 05.04.06 (measuring to a destroyed
+model), 01.03.02 Rules Sequencing, 15.02's list of rolls, FAQ Q37 (Feel No Pain in the Resolve Damage step) and Q20.
+Decisions: D-013, D-051, D-069, D-071, D-095, D-096, D-099, D-101, D-105, D-106.
 
-**Design** (D-105 has the full text)
-- *The fetch tool:* an ability's name modifiers are applied ("Deadly Demise" + "D6"), and its hidden modifiers are
-  evaluated for the datasheet as fetched (its own selections, no attached unit, no detachment); a hidden ability is left
-  out. A condition that needs more than the datasheet is reported and the modifier not applied (the ability kept).
-- *Core:* `UnitAbility`, a variant like `WeaponAbility` with an `Unknown` fallback, parsed from the name
-  (`parse_unit_ability`) into `AbilityText::ability` beside the text. The name is the only source, so a unit file and a
-  state's JSON carry nothing new and older files read and write byte for byte.
-- *Queries* (`rules/core_abilities.hpp`): 24.01.01's "numbers are irrelevant" (`ability_name`, `same_ability`,
-  `has_core_ability`); 24.02's instances and the one that applies where one is never worse (Feel No Pain the lowest X,
-  Firing Deck, Lone Operative and Scouts the highest, Damaged the lowest; Deadly Demise left to M104); Scouts' rule per
-  model, read through its two examples.
-- *Data:* `data/units/` regenerated from `0f90355`: four files change, only in their abilities.
-- *Client:* each core ability in the datasheet window is marked "(core ability, 24.xx)"; hovering the mark shows
-  its label, rule number and plain help, marked as not applied yet.
+**Design** (D-106 has the full text)
+- *Feel No Pain:* one D6 per wound of the damage, rolled by the model's player (05.04: the model "loses a number of
+  wounds equal to that attack's D"; 0 or fewer destroys it). In an attack, a `RollDice{FeelNoPain}` per damaging attack
+  (and per critical wound of [DEVASTATING WOUNDS]) after the casualty order, once its model is selected and its random D
+  rolled (D-096's damage plan); for any other set of mortal wounds, one `RollDice{FeelNoPain}` after its casualty order
+  with a die per mortal wound, used in order (`FlowState::feel_no_pain`). No window: 15.02 does not list the roll. The
+  lowest X applies (24.02, D-105). The casualty preview counts every die a failure ("up to").
+- *Deadly Demise:* a destroyed model with it is queued (`FlowState::deadly_demises`, with a copy of the model). Destroyed
+  by an attack it waits until the attacking unit's attacks (and their hazard rolls) are resolved; otherwise it is
+  resolved once the mortal wounds that destroyed it are inflicted. Each: its player's D6 (`RollDice{DeadlyDemise}`); on
+  a 6, the instance (`SelectDeadlyDemise`, only when the unit's instances differ), the units within 6" (friend and foe,
+  in unit order), X per unit (`RollDice{DeadlyDemiseWounds}` when random), then each unit's 06.02 with its player's
+  casualty order. First destroyed, first resolved; one set off meanwhile goes to the back (01.03.02). Once a side has
+  no models nothing more is resolved and the game ends (D-007, as D-071 and D-099).
+- *Unreadable instances:* refused when a battle is built (`build_game_state`, 24.12 / 24.08); reported in play
+  (`UnreadableAbility`) for an older state that has one ("Deadly Demise" without its X).
+- *Saves and replays:* no format bump. The new steps are ordinary decisions, and no conversion could keep an older file
+  that meets one (its later dice would all differ); a file that meets none plays as before.
+- *Bots:* the odds price Feel No Pain exactly (each wound lost with chance (X - 1) / 6). The `deadly_demise` key (0 or 1)
+  adds 24.08's value to the shooting aim and the charge planning; it is off (measured, D-106 part 7).
+- *Client:* dice cards (face down and rolled) and log lines for the three rolls and the new events, the instance as
+  buttons, the abilities' help marked as in the game.
 
 **Acceptance**
-- [x] **The fetch tool:** the X from the name modifiers; the Chameleonic Stealth condition; unknowable conditions
-  reported and not applied; all 501 datasheets of the three catalogues extract as before. `D105_FetchTool`.
-- [x] **Typed abilities:** every core ability from its datasheet name, the parse failures as `Unknown`, labels read back,
-  rule numbers. `R24_01_UnitAbilities`, `R24_08_DeadlyDemise`, `R24_12_FeelNoPain`, `R24_14_FiringDeck`,
-  `R24_31_Scouts`, `R24_24_LoneOperative`, `R24_39_Damaged`.
-- [x] **24.01.01 and 24.02:** `R24_01_01_WithTheXAbility`, `R24_02_DuplicatedAbilities` (the rule's two Scouts
-  examples).
-- [x] **Data:** the regenerated files; an old unit file reads as before. `D105_Datasheets`.
-- [x] **Serialization:** nothing new in the JSON; a state round trip; the M68 state fixture and every replay file load
-  and save byte for byte. `D105_Serialization`.
-- [x] **Client:** `M103_*` client tests.
-- [x] **No play change:** the replays that name a scenario byte for byte; the identity set (D-105 part 6).
+- [x] **Feel No Pain:** a D6 per wound and X+ not lost, a roller required, the lowest X, mortal wounds one die each in
+  order, `resolve_attack_batch` from its dice; in the engine paced and inline, after a random D, per critical wound,
+  for a set of mortal wounds, no window, unreadable reported and refused at load. `R24_12_FeelNoPain`.
+- [x] **Deadly Demise:** after the attacks, the D6 and its units within 6", the casualty order (06.02), a random X per
+  unit, inline equals paced, chained ones in order, 24.02's choice, a wiped-out side, Feel No Pain on its mortal wounds,
+  unreadable reported, the datasheets' instances. `R24_08_DeadlyDemise`; `R24_15_Hazardous` (the hazard roll first).
+- [x] **Serialization:** the new fields, events, action and decision round trip, omitted when empty.
+  `D106_Serialization`, `Serialization.*`.
+- [x] **Client:** `M104_*` client tests; M103's help test updated (the two abilities are in the game now).
+- [x] **Replay:** `m104_feel_no_pain_deadly_demise.json` (`D106_Replay`).
+- [x] **Play changes on purpose:** m68, m87, m89 and m91 regenerated, each identical to its `git show HEAD:` file up to
+  its first Deadly Demise roll; the M87, M89 and M91 pins re-pinned. V1, both bot scenarios and Strike identical to the
+  M103 binary (800 of 800 games).
 - [x] **Full `ctest`** green.
 
-**Results** (D-105 part 6 has them)
-- *The data:* Hive Tyrant "Deadly Demise D3", Screamer-killer "Deadly Demise 1", Tyrannofex "Deadly Demise D6",
-  Genestealers "Scouts 8\"" and no Stealth; the other seven files byte for byte.
-- *The replays:* three embed an initial state built from `data/units/` and check that the file is what the builder
-  plays now (m90, m97, m99): regenerated on purpose, identical apart from those ability names (checked against
-  `git show HEAD:`). The other 33 are byte for byte, the seven embedded-state ones among them as old files. No M103
-  replay: nothing here is a step.
-- *The bots:* all thirteen arena runs, 200 games each, identical to the M102 binary in every field but `state` (2,600 of 2,600; the final state's JSON holds the names), and identical in every field to the M102 binary run on the M103 data. The M87, M89 and M91 bot pins re-pinned their `state` hash only.
-- *Tests:* The full `ctest` passes, 1,849 of 1,849 (Linux, Ninja/GCC).
+**Results** (D-106 part 7 has them)
+- *Rules and client:* `R24_12_FeelNoPain` (10 tests), `R24_08_DeadlyDemise` (8), `D106_*`, `M104_*` (5 client tests).
+- *The replays:* m68, m87, m89 and m91 regenerated, each identical to its `git show HEAD:` file up to its first
+  `RollDice{DeadlyDemise}` (steps 413, 367, 557, 570); m87 and m89 change winner. New `m104_feel_no_pain_deadly_demise.json`
+  (seed 13: 7 Deadly Demise rolls, one a 6; 2 Feel No Pain rolls). Every other replay byte for byte; format 5.
+- *The bots:* V1, both bot scenarios and Strike identical to the M103 binary in every field (800 of 800 games); the
+  nine runs with Tyranid MONSTERs change on purpose and are clean (1,800 of 1,800). `deadly_demise` measured +4 (202 of
+  400), so it is off. The M87, M89 and M91 pins re-pinned.
+- *Tests:* The full `ctest` passes, 1,874 of 1,874 (Linux, Ninja/GCC).
 
 **Open items.**
-- **For the user:** D-105's own decisions (conditions evaluated for the bare datasheet; the typed ability read from the
-  name only; the instance that applies under 24.02; Scouts' rule read through its examples; three replays regenerated).
-- When attached units and enhancements come (M107), the fetch tool must keep a conditional ability (Stealth with
-  Chameleonic) with its condition rather than leave it out.
-- The fetch tool's list-building code fails on the Space Marine Lieutenant (D-079; before M103 too).
-- The manual checks by mouse on Windows, as before: here the core abilities' help in the datasheet window.
+- **For the user:** D-106's own decisions (a D6 per wound of the damage; one roll per set of mortal wounds; no Command
+  Re-roll; the model removed at once, its copy kept; the queue's order and the units' order; nothing resolved once a
+  side is wiped out; when 24.02 is asked; no format bump; four replays regenerated).
+- A destroyed model's base no longer blocks visibility for a later check in the same attacks (04.03.03's new target,
+  24.28's visible CHARACTER), though 05.04.04 keeps it on the battlefield until its deadly demise is resolved.
+- 01.03.02 lets a player order their own several deadly demises; the engine takes them in the order destroyed.
+- The bot's `deadly_demise` key stays off (part 7); emergency disembarks before a deadly demise come with transports
+  (M111).
+- The manual checks by mouse on Windows, as before: here the Feel No Pain and Deadly Demise cards and the instance
+  buttons.
 
 ---
 

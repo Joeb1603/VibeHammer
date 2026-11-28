@@ -7,6 +7,7 @@
 #include "analysis/threat.hpp"
 #include "core/geometry/distance.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::ai::normal {
@@ -71,6 +72,24 @@ double unit_share(const core::GameState& state, const core::Unit& unit, double m
     const double share = model_equivalents / static_cast<double>(strength_of(unit));
     const double w = share_weight(state, unit);
     return w == 1.0 ? share : share * w;  // D-077: unweighted, the M67 value exactly
+}
+
+double deadly_demise_value(analysis::OddsCache& cache, const core::GameState& state, const core::Unit& enemy,
+                           double expected_deaths, core::Side side) {
+    if (!(expected_deaths > 0.0)) return 0.0;
+    const std::vector<core::DiceExpr> instances = core::deadly_demise(enemy.abilities);
+    if (instances.empty()) return 0.0;
+    const std::vector<double>& pmf = cache.value_pmf(instances.front());  // one instance in every datasheet of ours
+    constexpr double kSix = 1.0 / 6.0;  // 24.08: "on a 6"
+    double total = 0.0;
+    for (const core::Unit& u : state.units) {
+        if (u.models.empty()) continue;
+        const std::optional<float> d = core::unit_distance(enemy, u);
+        if (u.id != enemy.id && !(d && core::within(*d, core::inches_to_mm(6.0f)))) continue;
+        const double share = unit_share(state, u, analysis::mortal_wound_model_equivalents(u, pmf));
+        total += u.side == side ? -share : share;
+    }
+    return expected_deaths * kSix * total;
 }
 
 double alive_share(const core::GameState& state, const core::Unit& unit) {

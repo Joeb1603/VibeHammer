@@ -39,8 +39,9 @@ const Unit& unit_named(const GameState& gs, std::string_view name) {
 
 }  // namespace
 
+// M104 (D-106): Feel No Pain and Deadly Demise are applied since M104 (M104_UnitAbilityHelp); the others are not yet.
 TEST(M103_UnitAbilityHelp, EveryCoreAbilityHasPlainHelpWithItsRuleAndIsNotInTheGameYet) {
-    for (const char* name : {"Deadly Demise D6", "Deadly Demise 1", "Deep Strike", "Feel No Pain 5+", "Fights First",
+    for (const char* name : {"Deep Strike", "Fights First",
                              "Firing Deck 2", "Hover", "Infiltrators", "Leader", "Lone Operative",
                              "Lone Operative 18\"", "Scouts 8\"", "Stealth", "Support", "Super-Heavy Walker",
                              "Damaged 4", "Feel No Pain 5+*", "Deadly Demise"}) {
@@ -62,7 +63,7 @@ TEST(M103_UnitAbilityHelp, TheHelpUsesTheAbilitysNumber) {
     EXPECT_NE(unit_ability_help(*parse_unit_ability("Deadly Demise D3")).summary.find("D3 mortal wounds (rolled for each "
                                                                                      "unit)"),
               std::string::npos);
-    EXPECT_NE(unit_ability_help(*parse_unit_ability("Deadly Demise 1")).summary.find("1 mortal wounds."),
+    EXPECT_NE(unit_ability_help(*parse_unit_ability("Deadly Demise 1")).summary.find("1 mortal wounds,"),
               std::string::npos);
     EXPECT_NE(unit_ability_help(*parse_unit_ability("Lone Operative")).summary.find("more than 12\""),
               std::string::npos);

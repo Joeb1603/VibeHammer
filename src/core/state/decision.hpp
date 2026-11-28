@@ -29,6 +29,9 @@ enum class RollKind : std::uint8_t {
     CrushingImpact, // D-099: 15.06 Crushing Impact's D6 per T of the model (each 5+ and each 1 a mortal wound)
     SustainedHits,  // M102 (D-104): 24.36 with a random X: one roll of X per critical hit, once the hit rolls stand
     MeleeAttacks,   // M102 (D-104): a melee weapon's random A, after Select Weapons and before Select Targets (04.02)
+    FeelNoPain,     // M104 (D-106): 24.12, one D6 per wound a model with the ability would lose (its player's)
+    DeadlyDemise,   // M104 (D-106): 24.08's D6 for a model destroyed (on a 6 it suffers a deadly demise)
+    DeadlyDemiseWounds,  // M104 (D-106): 24.08's random X, rolled separately for each unit within 6"
 };
 
 [[nodiscard]] std::string_view roll_kind_name(RollKind roll);  // "Hit"; also the JSON name
@@ -183,6 +186,13 @@ struct SelectModelAndEnemy {
     UnitId unit;
     friend bool operator==(const SelectModelAndEnemy&, const SelectModelAndEnemy&) = default;
 };
+// M104 (D-106): 24.02 Duplicated Abilities for 24.08: a model with more than one Deadly Demise instance has suffered a
+// deadly demise, and its controlling player selects the instance that applies. Its answers are
+// action::SelectDeadlyDemise, one per distinct instance.
+struct SelectDeadlyDemise {
+    UnitId unit;
+    friend bool operator==(const SelectDeadlyDemise&, const SelectDeadlyDemise&) = default;
+};
 }  // namespace decision
 
 // Appended at the end only: the bots' state_hash hashes the index (D-054).
@@ -194,7 +204,8 @@ using DecisionKind = std::variant<decision::MoveUnits, decision::MoveModels, dec
                                   decision::OrderCasualties, decision::RerollWoundRolls, decision::DeployUnits,
                                   decision::RetargetAttacks, decision::RollDice, decision::UseStratagems,
                                   decision::SnapShoot, decision::SelectModelAndEnemy,
-                                  decision::SelectPrecisionGroup, decision::ChooseAutomaticWounds>;
+                                  decision::SelectPrecisionGroup, decision::ChooseAutomaticWounds,
+                                  decision::SelectDeadlyDemise>;
 
 struct PendingDecision {
     Side side = Side::A;  // the player who must act (not necessarily the active player, 01.03)

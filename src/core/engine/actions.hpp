@@ -194,6 +194,12 @@ struct SelectRandomAttackWeapons {
     std::vector<MeleeWeaponChoice> weapons;
     friend bool operator==(const SelectRandomAttackWeapons&, const SelectRandomAttackWeapons&) = default;
 };
+// M104 (D-106): 24.02 for 24.08: the Deadly Demise instance that applies (an index into the unit's instances,
+// deadly_demise in core_abilities.hpp). Never a template.
+struct SelectDeadlyDemise {
+    std::size_t instance = 0;
+    friend bool operator==(const SelectDeadlyDemise&, const SelectDeadlyDemise&) = default;
+};
 // 03.02 / D-081 (M74): set up this unit, every one of its models placed exactly once (any order). An empty `models`
 // is the template legal_actions returns (D-004); legal_actions also gives the unit's proposal (propose_set_up) filled.
 struct DeployUnit {
@@ -259,7 +265,7 @@ using GameAction = std::variant<action::StartMove, action::ProposeModelMove, act
                                 action::CannotSetUp, action::RetargetAttacks, action::RollDice,
                                 action::UseStratagem, action::DeclineStratagems, action::SelectModelAndEnemy,
                                 action::SelectPrecisionGroup, action::ChooseAutomaticWounds,
-                                action::SelectRandomAttackWeapons>;
+                                action::SelectRandomAttackWeapons, action::SelectDeadlyDemise>;
 
 [[nodiscard]] std::string_view action_name(const GameAction& a);  // also the JSON "kind"
 [[nodiscard]] std::string_view action_rule(const GameAction& a);  // e.g. "09.02"

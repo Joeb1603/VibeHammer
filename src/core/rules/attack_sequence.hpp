@@ -152,13 +152,27 @@ struct DamageResult {
     int damage = 0;        // D of the attack (or 1 for a mortal wound)
     int wounds_lost = 0;   // min(damage, wounds the model had); the rest is lost (no spill-over)
     bool destroyed = false;
+    // M104 (D-106): 24.12 Feel No Pain: one D6 per wound the model would lose (`damage`), each X+ a wound not lost;
+    // wounds_lost then counts the others. Empty without the ability; omitted from JSON then.
+    std::vector<int> feel_no_pain{};
     friend bool operator==(const DamageResult&, const DamageResult&) = default;
 };
 
+// M104 (D-106): 24.12 Feel No Pain: the D6s for `wounds` wounds that model `model` of `unit` would lose, one per wound,
+// in order. Called only when the unit has a readable Feel No Pain (feel_no_pain, core_abilities.hpp). The engine rolls
+// them from its dice or hands back the rolls a RollDice{FeelNoPain} made; a preview passes feel_no_pain_stand_in.
+using FeelNoPainRoller = std::function<std::vector<int>(const Unit& unit, ModelId model, int wounds)>;
+// The preview's stand-in (as damage_stand_in for a random D): every die a 1, so every wound is lost ("up to").
+[[nodiscard]] std::vector<int> feel_no_pain_stand_in(const Unit& unit, ModelId model, int wounds);
+// 24.12: how many of `dice` are a wound not lost (X+), for Feel No Pain X+.
+[[nodiscard]] int wounds_not_lost(int x, std::span<const int> dice);
+
 // 05.04 Resolve Damage / 06.02 Resolve Damage: the model loses `damage` wounds; at 0 or fewer it is
-// destroyed and removed from the unit (Rules Appendix, Destroyed: V1 has no rules triggered on
-// destruction, so removal is immediate). Throws std::logic_error if the model is not in the unit.
-DamageResult resolve_damage(Unit& target, ModelId model, int damage);
+// destroyed and removed from the unit (the engine keeps a copy for the rules triggered by its destruction: 24.08,
+// M104). Throws std::logic_error if the model is not in the unit. M104 (D-106): with Feel No Pain X+ (24.12) one D6 is
+// rolled by `fnp` per wound it would lose and each X+ is not lost; a unit with the ability and no roller is a
+// programmer error (std::logic_error: the ability is never ignored).
+DamageResult resolve_damage(Unit& target, ModelId model, int damage, const FeelNoPainRoller& fnp = {});
 
 // The opposing player's choices, as inputs (M5 turns them into PendingDecisions). They are only
 // called when there is more than one legal option; the returned choice must be one of the options
@@ -205,7 +219,8 @@ struct InflictDamageResult {
 [[nodiscard]] InflictDamageResult inflict_damage(Unit& target, std::span<const AllocationGroup> ordered_groups,
                                                  std::span<const int> save_rolls,
                                                  const AttackProfile& profile, const ModelChooser& choose_model,
-                                                 bool ask_when_forced = false, const DamageRoller& roll_damage = {});
+                                                 bool ask_when_forced = false, const DamageRoller& roll_damage = {},
+                                                 const FeelNoPainRoller& fnp = {});
 
 // ---- One batch, 05.01 to 05.04 ----
 
@@ -246,7 +261,8 @@ struct DevastatingWoundsResult {
                                                                  const DiceExpr& damage, const ModelChooser& choose,
                                                                  bool ask_when_forced = false,
                                                                  const DamageRoller& roll_damage = {},
-                                                                 std::optional<ModelId> first_to = std::nullopt);
+                                                                 std::optional<ModelId> first_to = std::nullopt,
+                                                                 const FeelNoPainRoller& fnp = {});
 
 // ---- 24.28 [PRECISION] (M101, D-103) ----
 
@@ -277,6 +293,8 @@ struct BatchResult {
 // `choose_rerolls` is called only when a wound roll failed, and is required then), save rolls, then a random D for
 // each attack that inflicts damage (D-069, 05.04). M99 (D-101): the critical wounds of a [DEVASTATING WOUNDS] batch
 // make no save roll; their mortal wounds follow the normal damage (`choose_model` selects their models too, 06.02).
+// M104 (D-106): 24.12 Feel No Pain's D6s are rolled from `dice` for each model that would lose wounds, just after its
+// damage is known (the engine's order).
 // Precondition: the target still has models ("Target No Longer Eligible or Viable" is an app-only rule
 // not yet supplied; std::logic_error otherwise).
 [[nodiscard]] BatchResult resolve_attack_batch(DiceSource& dice, Unit& target, const AttackBatch& batch,

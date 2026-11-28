@@ -165,7 +165,8 @@ void move_progress(GameState& state, DiceSource& dice, Events& events);
 void resolve_move_mortal_wounds(GameState& state, const std::vector<ModelId>& priority, Events& events);
 // 06.02: `count` mortal wounds on `unit`, each Select Model step taking the first legal model in `priority`
 // (D-013), with the MortalWoundsInflicted / ModelDestroyed / UnitDestroyed events. Shared by Desperate Escape
-// (09.07) and [HAZARDOUS] (24.15).
+// (09.07), [HAZARDOUS] (24.15), the stratagems' effects (D-099) and deadly demises (24.08). M104 (D-106): for a unit
+// with Feel No Pain the set waits for its roll first (FlowState::feel_no_pain); unit_abilities.cpp.
 void inflict_mortal_wounds_by_priority(GameState& state, Unit& unit, int count, const std::vector<ModelId>& priority,
                                        Events& events);
 
@@ -321,6 +322,31 @@ void resolve_effect_casualties(GameState& state, UnitId target, const std::vecto
                                                 const action::SelectModelAndEnemy& a);
 void apply_details(GameState& state, Side side, const action::SelectModelAndEnemy& a, DiceSource& dice,
                    Events& events);
+
+// ---- unit_abilities.cpp: M104 (D-106) 24.12 Feel No Pain and 24.08 Deadly Demise ----
+
+// A model of `before` (the unit as it was before the damage) is destroyed: ModelDestroyed, and its deadly demise queued
+// (FlowState::deadly_demises) if the unit has the ability (an unreadable one is reported: UnreadableAbility).
+void model_destroyed(GameState& state, const Unit& before, ModelId model, Events& events);
+// UnreadableAbility for a unit whose only Feel No Pain can't be read, once it has had wounds to lose.
+void report_unreadable_feel_no_pain(const Unit& unit, Events& events);
+// 06.02 with 24.12: a set of mortal wounds outside an attack batch waits for its Feel No Pain roll first.
+[[nodiscard]] std::optional<PendingDecision> feel_no_pain_decision(const GameState& state);
+void make_mortal_wounds_feel_no_pain_roll(GameState& state, DiceSource& dice, Events& events);
+// 24.08: whether the front deadly demise is being resolved now (none waits for an attack in progress: app 05.04.04).
+[[nodiscard]] bool deadly_demise_in_progress(const GameState& state);
+[[nodiscard]] std::optional<PendingDecision> deadly_demise_decision(const GameState& state);
+// Ends the front deadly demise (or every one, once a side has no models: D-007).
+void deadly_demise_progress(GameState& state, Events& events);
+void make_deadly_demise_roll(GameState& state, RollKind roll, DiceSource& dice, Events& events);
+void describe_deadly_demise_roll(const GameState& state, RollKind roll, RollDiceInfo& info);
+// The mortal wounds the front deadly demise owes `target` now (for the casualty preview), 0 if none.
+[[nodiscard]] int deadly_demise_mortal_wounds_owed(const GameState& state, UnitId target);
+void resolve_deadly_demise_casualties(GameState& state, UnitId target, const std::vector<ModelId>& priority,
+                                      Events& events);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::SelectDeadlyDemise& d);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::SelectDeadlyDemise& a);
+void apply_details(GameState& state, Side side, const action::SelectDeadlyDemise& a, DiceSource& dice, Events& events);
 
 // ---- helpers ----
 // Every non-empty subset of `ids` (at most 2^10 - 1), in bit order: the target sets legal_actions lists

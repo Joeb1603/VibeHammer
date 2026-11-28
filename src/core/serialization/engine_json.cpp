@@ -158,12 +158,14 @@ void from_json(const Json& j, SaveCheck& v) {
 
 void to_json(Json& j, const DamageResult& v) {
     j = Json{{"model", v.model}, {"damage", v.damage}, {"wounds_lost", v.wounds_lost}, {"destroyed", v.destroyed}};
+    if (!v.feel_no_pain.empty()) j["feel_no_pain"] = v.feel_no_pain;  // M104 (D-106): omitted when empty
 }
 void from_json(const Json& j, DamageResult& v) {
     j.at("model").get_to(v.model);
     j.at("damage").get_to(v.damage);
     j.at("wounds_lost").get_to(v.wounds_lost);
     j.at("destroyed").get_to(v.destroyed);
+    v.feel_no_pain = j.contains("feel_no_pain") ? j.at("feel_no_pain").get<std::vector<int>>() : std::vector<int>{};
 }
 
 void to_json(Json& j, const SaveStep& v) {
@@ -329,6 +331,8 @@ void to_json(Json& j, const GameAction& v) {
             } else if constexpr (std::is_same_v<T, SelectRandomAttackWeapons>) {
                 j["unit"] = a.unit;  // D-104 (04.01)
                 j["weapons"] = a.weapons;
+            } else if constexpr (std::is_same_v<T, SelectDeadlyDemise>) {
+                j["instance"] = a.instance;  // D-106 (24.02, 24.08)
             }
         },
         v);
@@ -415,6 +419,8 @@ void from_json(const Json& j, GameAction& v) {
     } else if (kind == "SelectRandomAttackWeapons") {
         v = SelectRandomAttackWeapons{j.at("unit").get<UnitId>(),
                                       j.at("weapons").get<std::vector<MeleeWeaponChoice>>()};  // D-104
+    } else if (kind == "SelectDeadlyDemise") {
+        v = SelectDeadlyDemise{j.at("instance").get<std::size_t>()};  // D-106
     } else {
         bad_enum("GameAction", j);
     }
@@ -636,6 +642,34 @@ void to_json(Json& j, const GameEvent& v) {
                 j["attacker"] = e.attacker;  // 24.10 (D-101)
                 j["target"] = e.target;
                 j["result"] = e.result;
+            } else if constexpr (std::is_same_v<T, FeelNoPainRolled>) {
+                j["unit"] = e.unit;  // 24.12 (D-106)
+                if (e.model) j["model"] = *e.model;
+                j["x"] = e.x;
+                j["dice"] = e.dice;
+            } else if constexpr (std::is_same_v<T, DeadlyDemiseRolled>) {
+                j["unit"] = e.unit;  // 24.08 (D-106)
+                j["model"] = e.model;
+                j["roll"] = e.roll;
+                j["units"] = e.units;
+            } else if constexpr (std::is_same_v<T, DeadlyDemiseSelected>) {
+                j["unit"] = e.unit;  // 24.02 (D-106)
+                j["model"] = e.model;
+                j["x"] = e.x;
+            } else if constexpr (std::is_same_v<T, DeadlyDemiseWoundsRolled>) {
+                j["unit"] = e.unit;  // 24.08 (D-106)
+                j["model"] = e.model;
+                j["x"] = e.x;
+                j["units"] = e.units;
+                j["rolls"] = e.rolls;
+            } else if constexpr (std::is_same_v<T, DeadlyDemiseNotResolved>) {
+                j["unit"] = e.unit;  // D-106
+                j["model"] = e.model;
+                j["units"] = e.units;
+            } else if constexpr (std::is_same_v<T, UnreadableAbility>) {
+                j["unit"] = e.unit;  // D-106
+                j["text"] = e.text;
+                j["rule"] = e.rule;
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }
@@ -833,6 +867,27 @@ void from_json(const Json& j, GameEvent& v) {
     } else if (kind == "DevastatingWoundsInflicted") {
         v = DevastatingWoundsInflicted{j.at("attacker").get<UnitId>(), j.at("target").get<UnitId>(),
                                        j.at("result").get<DevastatingWoundsResult>()};  // D-101
+    } else if (kind == "FeelNoPainRolled") {
+        FeelNoPainRolled e{j.at("unit").get<UnitId>(), std::nullopt, j.at("x").get<int>(),
+                           j.at("dice").get<std::vector<int>>()};  // D-106
+        if (const auto it = j.find("model"); it != j.end() && !it->is_null()) e.model = it->get<ModelId>();
+        v = e;
+    } else if (kind == "DeadlyDemiseRolled") {
+        v = DeadlyDemiseRolled{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(), j.at("roll").get<int>(),
+                               j.at("units").get<std::vector<UnitId>>()};  // D-106
+    } else if (kind == "DeadlyDemiseSelected") {
+        v = DeadlyDemiseSelected{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(),
+                                 j.at("x").get<DiceExpr>()};  // D-106
+    } else if (kind == "DeadlyDemiseWoundsRolled") {
+        v = DeadlyDemiseWoundsRolled{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(), j.at("x").get<DiceExpr>(),
+                                     j.at("units").get<std::vector<UnitId>>(),
+                                     j.at("rolls").get<std::vector<CharacteristicRoll>>()};  // D-106
+    } else if (kind == "DeadlyDemiseNotResolved") {
+        v = DeadlyDemiseNotResolved{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(),
+                                    j.at("units").get<std::vector<UnitId>>()};  // D-106
+    } else if (kind == "UnreadableAbility") {
+        v = UnreadableAbility{j.at("unit").get<UnitId>(), j.at("text").get<std::string>(),
+                              j.at("rule").get<std::string>()};  // D-106
     } else {
         bad_enum("GameEvent", j);
     }

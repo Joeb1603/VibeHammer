@@ -54,13 +54,17 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
             if constexpr (std::is_same_v<T, ua::DeadlyDemise>) {
                 h.summary = "Each time a model with it is destroyed, roll a D6: on a 6 every unit within 6\" suffers " +
                             core::to_string(a.x) + " mortal wounds" +
-                            (a.x.is_fixed() ? std::string{} : std::string{" (rolled for each unit)"}) + ".";
+                            (a.x.is_fixed() ? std::string{} : std::string{" (rolled for each unit)"}) +
+                            ", friend and foe alike. A model destroyed by an attack rolls once the attacking unit's "
+                            "attacks are resolved.";
+                h.in_this_game = true;  // M104 (D-106)
             } else if constexpr (std::is_same_v<T, ua::DeepStrike>) {
                 h.summary = "When the unit arrives from Strategic Reserves (an ingress move), it can be set up "
                             "anywhere more than 8\" horizontally from every enemy unit.";
             } else if constexpr (std::is_same_v<T, ua::FeelNoPain>) {
                 h.summary = "Each time a model with it would lose a wound, roll a D6: on a " + std::to_string(a.x) +
-                            "+ that wound is not lost.";
+                            "+ that wound is not lost (normal damage and mortal wounds alike).";
+                h.in_this_game = true;  // M104 (D-106)
             } else if constexpr (std::is_same_v<T, ua::FightsFirst>) {
                 h.summary = "The unit fights in the Fights First step of the Fight phase (12.04).";
             } else if constexpr (std::is_same_v<T, ua::FiringDeck>) {
@@ -102,7 +106,7 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
             }
         },
         ability);
-    h.summary += " Not applied in this game yet.";
+    if (!h.in_this_game) h.summary += " Not applied in this game yet.";
     return h;
 }
 

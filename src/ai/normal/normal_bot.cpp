@@ -65,7 +65,8 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
         std::optional<normal::ShootTerrain> terrain;
         if (normal::cover_on(gs, weights)) terrain = normal::ShootTerrain{std::make_shared<analysis::TerrainSight>(gs), weights};
         std::vector<UnitId> held;
-        if (const auto c = normal::choose_shooting(cache, gs, legal, fire, terrain ? &*terrain : nullptr, &held)) {
+        if (const auto c = normal::choose_shooting(cache, gs, legal, fire, terrain ? &*terrain : nullptr, &held,
+                                                           weights.deadly_demise)) {
             return single(action::Shoot{c->unit, c->type, c->shots}, normal::describe_shooting(gs, *c));
         }
         if (!held.empty()) {

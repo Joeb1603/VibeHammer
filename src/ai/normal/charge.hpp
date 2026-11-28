@@ -154,7 +154,11 @@ struct ChargeProspect {
                                                             std::optional<core::UnitId> losses_from = std::nullopt,
                                                             const ArmyPlan* plan = nullptr,
                                                             const ChargeObjectives* objectives = nullptr,
-                                                            bool crushing_impact = false);
+                                                            bool crushing_impact = false, bool deadly_demise = false);
+// M104 (D-106): with the deadly_demise key on, a charge move's value adds 24.08's value (deadly_demise_value) for each
+// charge target with the ability, at the models `unit`'s best melee attacks on it are expected to destroy.
+[[nodiscard]] double charge_deadly_demise_value(analysis::OddsCache& cache, const core::GameState& after,
+                                                core::UnitId unit, std::span<const core::UnitId> targets);
 
 // The decisions (nullopt: no answer of the Normal level's own; the caller uses the defaults', normal/defaults.hpp).
 // M91 (D-092): `weights`, for plan_terrain (their army plan) and objective_charge. D-100 (M98): and crushing_impact

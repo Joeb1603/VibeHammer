@@ -432,10 +432,12 @@ std::string per_game_field(const std::string& line, const std::string& key) {
 // trace did not. M97 (D-099): Crushing Impact's windows after a MONSTER's charge are declined steps too, so it changed
 // again (950d6286341219ea at M96); the final state and the trace did not. M103 (D-105): the final state's JSON holds the
 // regenerated datasheets' ability names ("Deadly Demise D3"; no Stealth for the Genestealers), so the state hash changed
-// (873846eb3d40fa93 before); the actions and the trace did not.
-constexpr const char* kM88Actions = "255d5b98ec13992c";
-constexpr const char* kM88State = "41044242d11e6e02";
-constexpr const char* kM88Trace = "69714275291ebb7f";
+// (873846eb3d40fa93 before); the actions and the trace did not. M104 (D-106): 24.08 Deadly Demise is resolved, so the
+// game rolls one once a Tyranid MONSTER is destroyed and goes on differently from there (255d5b98ec13992c,
+// 41044242d11e6e02 and 69714275291ebb7f before).
+constexpr const char* kM88Actions = "30cff3dbbede7306";
+constexpr const char* kM88State = "f3c4e4007fad11bd";
+constexpr const char* kM88Trace = "5a2d6396cac1b689";
 
 }  // namespace
 

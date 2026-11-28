@@ -79,6 +79,10 @@ struct RollDiceInfo {
 };
 [[nodiscard]] std::optional<RollDiceInfo> roll_dice_info(const GameState& state);
 
+// M104 (D-106): 24.02 for 24.08: the Deadly Demise instances a SelectDeadlyDemise answer picks from (its `instance`
+// indexes them); empty when no deadly demise is being resolved.
+[[nodiscard]] std::vector<DiceExpr> deadly_demise_choices(const GameState& state);
+
 // D-096 (M95): whether the pending decision is a reaction window (UseStratagems).
 [[nodiscard]] bool window_pending(const GameState& state);
 

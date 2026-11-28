@@ -1,5 +1,7 @@
 #include "core/data/scenario_loader.hpp"
 
+#include "core/rules/core_abilities.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -186,11 +188,29 @@ void check_unengaged(const GameState& gs) {
 
 GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& resolve);
 
+// M104 (D-106): a core ability the engine applies must be readable: a unit whose Feel No Pain (24.12) or Deadly Demise
+// (24.08) is an unreadable instance (unit_ability::Unknown, e.g. "Feel No Pain 5+*", "Deadly Demise" without its X) is
+// refused, never played with the ability ignored.
+void check_applied_abilities_readable(const GameState& state) {
+    const auto check = [](const Unit& u) {
+        for (const unit_ability::Unknown& a : unreadable_core_abilities(u.abilities)) {
+            const char* rule = a.ability == "Feel No Pain" ? "24.12" : a.ability == "Deadly Demise" ? "24.08" : nullptr;
+            if (rule == nullptr) continue;  // not applied yet: shown only (D-105)
+            throw DataError(std::string(rule) + ": unit '" + u.name + "' has \"" + a.text + "\", whose " + a.ability +
+                            " can't be read; the engine applies " + a.ability + ", so the unit is refused (D-106)");
+        }
+    };
+    for (const Unit& u : state.units) check(u);
+    for (const Unit& u : state.undeployed) check(u);
+}
+
 }  // namespace
 
 GameState build_game_state(const Json& scenario, const DatasheetResolver& resolve) {
     try {
-        return build_game_state_impl(scenario, resolve);
+        GameState state = build_game_state_impl(scenario, resolve);
+        check_applied_abilities_readable(state);
+        return state;
     } catch (const Json::exception& e) {
         // Wrong JSON types etc. are corrupt data too.
         throw DataError(std::string("scenario: ") + e.what());

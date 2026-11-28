@@ -1,0 +1,314 @@
+// M104 (D-106): the first unit core abilities applied: 24.12 Feel No Pain and 24.08 Deadly Demise.
+//
+// Feel No Pain X+ (24.12) is rolled by the model's controlling player, one D6 per wound it would lose:
+// - for an attack (05.04) and a critical wound's mortal wounds (24.10) in the attack flow, one RollDice{FeelNoPain} per
+//   attack once its model is selected and its damage known (attack_flow.cpp, as D-096's damage rolls);
+// - for any other set of mortal wounds (06.02: a hazard roll's, a stratagem's, a deadly demise's), one RollDice for the
+//   whole set once its casualty order is given, a D6 per mortal wound used in order (FlowState::feel_no_pain, here).
+// Deadly Demise X (24.08): each model with it that is destroyed queues a FlowState::deadly_demises entry. Those of models
+// destroyed by an attack wait until the attacking unit's attacks are resolved (app 05.04.04); the others are resolved as
+// soon as the mortal wounds that destroyed the model are inflicted. Each entry: the D6 (its player's RollDice), on a 6
+// the instance that applies (24.02, its player's choice when they differ), the units within 6" of the model, X per unit
+// (rolled per unit when random), then each unit's 06.02 in unit order, with its player's casualty order. Once a side has
+// no models on the battlefield nothing more of any deadly demise is resolved: the game ends (D-007, as D-071 and D-099).
+
+#include <algorithm>
+#include <stdexcept>
+#include <string>
+
+#include "core/engine/internal.hpp"
+#include "core/geometry/distance.hpp"
+#include "core/geometry/units.hpp"
+#include "core/model/keywords.hpp"
+#include "core/rules/core_abilities.hpp"
+#include "core/rules/mortal_wounds.hpp"
+#include "core/rules/random_characteristics.hpp"
+#include "core/state/queries.hpp"
+
+namespace wh40k::core::detail {
+
+namespace {
+
+constexpr int kDeadlyDemiseSuccess = 6;      // 24.08: "on a 6, that model suffers a deadly demise"
+constexpr float kDeadlyDemiseRangeIn = 6.0f;  // 24.08: "each unit within 6" of that model"
+
+bool side_has_models_left(const GameState& state, Side side) {
+    return std::any_of(state.units.begin(), state.units.end(),
+                       [side](const Unit& u) { return u.side == side && !is_destroyed(u); });
+}
+
+bool both_sides_have_models(const GameState& state) {
+    return side_has_models_left(state, Side::A) && side_has_models_left(state, Side::B);
+}
+
+const Unit& unit_of(const GameState& state, UnitId id) {
+    const Unit* u = state.find_unit(id);
+    if (u == nullptr) throw std::logic_error("D-106: unknown " + unit_label(id));
+    return *u;
+}
+
+// The text of the unit's unreadable instance of `ability` ("Deadly Demise", "Feel No Pain"), when it has no readable
+// one: the engine reports it rather than ignoring it.
+std::optional<std::string> unreadable_only(const Unit& unit, std::string_view ability, bool readable) {
+    if (readable) return std::nullopt;
+    for (const unit_ability::Unknown& u : unreadable_core_abilities(unit.abilities)) {
+        if (u.ability == ability) return u.text;
+    }
+    return std::nullopt;
+}
+
+// The distinct instances of Deadly Demise, in datasheet order (24.02: the player selects among different ones).
+std::vector<DiceExpr> distinct_instances(const Unit& unit) {
+    std::vector<DiceExpr> out;
+    for (const DiceExpr& x : deadly_demise(unit.abilities)) {
+        if (std::find(out.begin(), out.end(), x) == out.end()) out.push_back(x);
+    }
+    return out;
+}
+
+// 24.08 / D-009: the units within 6" of the destroyed model, measured to where its base was (app 05.04.06), in unit
+// order: friend and foe alike, its own unit too while it has models.
+std::vector<UnitId> units_within_six(const GameState& state, const Model& model) {
+    std::vector<UnitId> out;
+    for (const Unit& u : state.units) {
+        if (is_destroyed(u)) continue;
+        const std::optional<float> d = model_distance_to_unit(pose_of(model), u);
+        if (d && within(*d, inches_to_mm(kDeadlyDemiseRangeIn))) out.push_back(u.id);
+    }
+    return out;
+}
+
+void fill_fixed_mortal_wounds(DeadlyDemiseInProgress& e) {
+    if (e.x && e.x->is_fixed()) e.mortal_wounds.assign(e.units.size(), e.x->fixed_value());
+}
+
+// The next unit of the entry to suffer mortal wounds: from `next`, one still on the battlefield with some owed.
+std::optional<std::size_t> next_unit(const GameState& state, const DeadlyDemiseInProgress& e) {
+    for (std::size_t i = e.next; i < e.units.size() && i < e.mortal_wounds.size(); ++i) {
+        const Unit* u = state.find_unit(e.units[i]);
+        if (u != nullptr && !is_destroyed(*u) && e.mortal_wounds[i] > 0) return i;
+    }
+    return std::nullopt;
+}
+
+DeadlyDemiseInProgress& front_of(GameState& state) {
+    if (state.flow.deadly_demises.empty()) throw std::logic_error("D-106: no deadly demise is being resolved");
+    return state.flow.deadly_demises.front();
+}
+const DeadlyDemiseInProgress& front_of(const GameState& state) {
+    if (state.flow.deadly_demises.empty()) throw std::logic_error("D-106: no deadly demise is being resolved");
+    return state.flow.deadly_demises.front();
+}
+
+ModelChooser priority_chooser(const std::vector<ModelId>& priority) {
+    return [&priority](const Unit&, std::span<const ModelId> options) {
+        for (const ModelId id : priority) {
+            if (std::find(options.begin(), options.end(), id) != options.end()) return id;
+        }
+        throw std::logic_error("06.02: the casualty order has no legal model");
+    };
+}
+
+// 06.02 for `count` mortal wounds with the casualty priority; `fnp_dice` are 24.12's D6s, one per mortal wound in order
+// (empty without the ability).
+void inflict_now(GameState& state, Unit& u, int count, const std::vector<ModelId>& priority,
+                 const std::vector<int>& fnp_dice, Events& events) {
+    const Unit before = u;
+    std::size_t next = 0;
+    const FeelNoPainRoller roller = [&fnp_dice, &next](const Unit&, ModelId, int wounds) {
+        if (next + static_cast<std::size_t>(wounds) > fnp_dice.size()) {
+            throw std::logic_error("24.12: a Feel No Pain roll is missing");
+        }
+        std::vector<int> out(fnp_dice.begin() + static_cast<std::ptrdiff_t>(next),
+                             fnp_dice.begin() + static_cast<std::ptrdiff_t>(next + static_cast<std::size_t>(wounds)));
+        next += static_cast<std::size_t>(wounds);
+        return out;
+    };
+    const MortalWoundsResult result = inflict_mortal_wounds(u, count, priority_chooser(priority), false,
+                                                            fnp_dice.empty() ? FeelNoPainRoller{} : roller);
+    events.push_back(event::MortalWoundsInflicted{u.id, result});
+    if (!result.steps.empty()) report_unreadable_feel_no_pain(u, events);
+    for (const DamageResult& d : result.steps) {
+        if (d.destroyed) model_destroyed(state, before, d.model, events);
+    }
+    if (is_destroyed(u)) events.push_back(event::UnitDestroyed{u.id});
+}
+
+}  // namespace
+
+// ---- 24.12 Feel No Pain ----
+
+void report_unreadable_feel_no_pain(const Unit& unit, Events& events) {
+    if (auto text = unreadable_only(unit, "Feel No Pain", feel_no_pain(unit.abilities).has_value())) {
+        events.push_back(event::UnreadableAbility{unit.id, *text, "24.12"});
+    }
+}
+
+void inflict_mortal_wounds_by_priority(GameState& state, Unit& u, int count, const std::vector<ModelId>& priority,
+                                       Events& events) {
+    if (count > 0 && feel_no_pain(u.abilities)) {
+        // 24.12 (D-106): the unit's player rolls a D6 per mortal wound first (feel_no_pain_decision).
+        state.flow.feel_no_pain = PendingFeelNoPain{u.id, count, priority};
+        return;
+    }
+    inflict_now(state, u, count, priority, {}, events);
+}
+
+std::optional<PendingDecision> feel_no_pain_decision(const GameState& state) {
+    const PendingFeelNoPain& p = state.flow.feel_no_pain.value();
+    return PendingDecision{unit_of(state, p.unit).side, decision::RollDice{RollKind::FeelNoPain, p.unit}};
+}
+
+void make_mortal_wounds_feel_no_pain_roll(GameState& state, DiceSource& dice, Events& events) {
+    const PendingFeelNoPain p = state.flow.feel_no_pain.value();
+    state.flow.feel_no_pain.reset();
+    Unit* u = state.find_unit(p.unit);
+    if (u == nullptr) throw std::logic_error("D-106: unknown " + unit_label(p.unit));
+    const std::vector<int> faces = roll_d6s(dice, p.mortal_wounds);
+    events.push_back(event::FeelNoPainRolled{p.unit, std::nullopt, feel_no_pain(u->abilities).value(), faces});
+    inflict_now(state, *u, p.mortal_wounds, p.priority, faces, events);  // 06.02, each mortal wound its D6 in order
+}
+
+// ---- 24.08 Deadly Demise ----
+
+void model_destroyed(GameState& state, const Unit& before, ModelId model, Events& events) {
+    events.push_back(event::ModelDestroyed{before.id, model});
+    const Model* m = find_model(before, model);
+    if (m == nullptr) return;
+    const std::vector<DiceExpr> instances = distinct_instances(before);
+    if (instances.empty()) {
+        if (auto text = unreadable_only(before, "Deadly Demise", false)) {
+            events.push_back(event::UnreadableAbility{before.id, *text, "24.08"});
+        }
+        return;
+    }
+    DeadlyDemiseInProgress e{before.id, *m};
+    if (instances.size() == 1) e.x = instances.front();  // otherwise selected on a 6 (24.02)
+    state.flow.deadly_demises.push_back(std::move(e));
+}
+
+bool deadly_demise_in_progress(const GameState& state) {
+    return !state.flow.deadly_demises.empty() && !state.flow.attack;  // app 05.04.04: after the attacks
+}
+
+std::optional<PendingDecision> deadly_demise_decision(const GameState& state) {
+    if (!both_sides_have_models(state)) return std::nullopt;  // the game ends (deadly_demise_progress)
+    const DeadlyDemiseInProgress& e = front_of(state);
+    const Side side = unit_of(state, e.unit).side;
+    if (!e.roll) return PendingDecision{side, decision::RollDice{RollKind::DeadlyDemise, e.unit}};
+    if (*e.roll < kDeadlyDemiseSuccess || e.units.empty()) return std::nullopt;
+    if (!e.x) return PendingDecision{side, decision::SelectDeadlyDemise{e.unit}};  // 24.02
+    if (e.mortal_wounds.empty()) return PendingDecision{side, decision::RollDice{RollKind::DeadlyDemiseWounds, e.unit}};
+    if (const std::optional<std::size_t> i = next_unit(state, e)) {
+        // 06.02: the unit's controlling player selects the models (D-013), always asked (D-051).
+        const Unit& target = unit_of(state, e.units[*i]);
+        return PendingDecision{target.side, decision::OrderCasualties{target.id}};
+    }
+    return std::nullopt;
+}
+
+void deadly_demise_progress(GameState& state, Events& events) {
+    if (!both_sides_have_models(state)) {
+        // D-106 (as D-071, D-099 section 6): a side has no models left, so the game ends (D-007); nothing more is resolved.
+        for (const DeadlyDemiseInProgress& e : state.flow.deadly_demises) {
+            std::vector<UnitId> lapsed;
+            for (std::size_t i = e.next; i < e.units.size(); ++i) lapsed.push_back(e.units[i]);
+            events.push_back(event::DeadlyDemiseNotResolved{e.unit, e.model.id, std::move(lapsed)});
+        }
+        state.flow.deadly_demises.clear();
+        return;
+    }
+    // The front entry is done: no deadly demise, no unit within 6", or every unit has suffered its mortal wounds.
+    state.flow.deadly_demises.erase(state.flow.deadly_demises.begin());
+}
+
+void make_deadly_demise_roll(GameState& state, RollKind roll, DiceSource& dice, Events& events) {
+    DeadlyDemiseInProgress& e = front_of(state);
+    if (roll == RollKind::DeadlyDemise) {
+        e.roll = roll_d6s(dice, 1).front();
+        if (*e.roll >= kDeadlyDemiseSuccess) {
+            e.units = units_within_six(state, e.model);
+            fill_fixed_mortal_wounds(e);
+        }
+        events.push_back(event::DeadlyDemiseRolled{e.unit, e.model.id, *e.roll, e.units});
+        return;
+    }
+    if (roll == RollKind::DeadlyDemiseWounds) {
+        // 24.08: "if this is a random number, roll separately for each unit within 6"".
+        std::vector<CharacteristicRoll> rolls;
+        for (std::size_t i = 0; i < e.units.size(); ++i) rolls.push_back(roll_characteristic(dice, e.x.value()));
+        e.mortal_wounds.clear();
+        for (const CharacteristicRoll& r : rolls) e.mortal_wounds.push_back(r.value);
+        events.push_back(event::DeadlyDemiseWoundsRolled{e.unit, e.model.id, *e.x, e.units, std::move(rolls)});
+        return;
+    }
+    throw std::logic_error("D-106: a deadly demise makes no " + std::string(roll_kind_name(roll)) + " roll");
+}
+
+void describe_deadly_demise_roll(const GameState& state, RollKind roll, RollDiceInfo& info) {
+    const DeadlyDemiseInProgress& e = front_of(state);
+    info.model = e.model.id;
+    if (roll == RollKind::DeadlyDemise) {
+        info.dice = 1;
+        info.need = kDeadlyDemiseSuccess;
+        return;
+    }
+    info.dice = e.x.value().num_dice * static_cast<int>(e.units.size());
+    info.expression = to_string(*e.x);
+}
+
+int deadly_demise_mortal_wounds_owed(const GameState& state, UnitId target) {
+    if (!deadly_demise_in_progress(state)) return 0;
+    const DeadlyDemiseInProgress& e = front_of(state);
+    const std::optional<std::size_t> i = next_unit(state, e);
+    return i && e.units[*i] == target ? e.mortal_wounds[*i] : 0;
+}
+
+void resolve_deadly_demise_casualties(GameState& state, UnitId target, const std::vector<ModelId>& priority,
+                                      Events& events) {
+    DeadlyDemiseInProgress& e = front_of(state);
+    const std::optional<std::size_t> i = next_unit(state, e);
+    if (!i || e.units[*i] != target) throw std::logic_error("D-106: no deadly demise mortal wounds are owed by " +
+                                                            unit_label(target));
+    const int count = e.mortal_wounds[*i];
+    e.mortal_wounds[*i] = 0;
+    e.next = *i + 1;
+    // `e` is not used past here: the infliction may queue more deadly demises.
+    inflict_mortal_wounds_by_priority(state, *state.find_unit(target), count, priority, events);  // 06.02
+}
+
+// ---- 24.02 SelectDeadlyDemise ----
+
+std::vector<GameAction> legal_for(const GameState& state, const decision::SelectDeadlyDemise&) {
+    std::vector<GameAction> out;
+    const std::size_t n = distinct_instances(unit_of(state, front_of(state).unit)).size();
+    for (std::size_t i = 0; i < n; ++i) out.push_back(action::SelectDeadlyDemise{i});
+    return out;
+}
+
+ValidationResult validate_details(const GameState& state, Side, const action::SelectDeadlyDemise& a) {
+    const std::size_t n = distinct_instances(unit_of(state, front_of(state).unit)).size();
+    if (a.instance >= n) {
+        return ValidationResult::failure("24.02: " + unit_label(front_of(state).unit) + " has " + std::to_string(n) +
+                                         " Deadly Demise instances, not one numbered " + std::to_string(a.instance));
+    }
+    return ValidationResult::success();
+}
+
+void apply_details(GameState& state, Side, const action::SelectDeadlyDemise& a, DiceSource&, Events& events) {
+    DeadlyDemiseInProgress& e = front_of(state);
+    e.x = distinct_instances(unit_of(state, e.unit)).at(a.instance);
+    fill_fixed_mortal_wounds(e);
+    events.push_back(event::DeadlyDemiseSelected{e.unit, e.model.id, *e.x});
+}
+
+}  // namespace wh40k::core::detail
+
+namespace wh40k::core {
+
+std::vector<DiceExpr> deadly_demise_choices(const GameState& state) {
+    if (!detail::deadly_demise_in_progress(state)) return {};
+    return detail::distinct_instances(detail::unit_of(state, detail::front_of(state).unit));
+}
+
+}  // namespace wh40k::core

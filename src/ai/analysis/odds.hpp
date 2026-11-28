@@ -113,6 +113,8 @@ struct TargetSnapshot {
     int toughness = 0;
     std::vector<core::AllocationGroup> groups;
     std::vector<Slot> slots;
+    // M104 (D-106): 24.12 Feel No Pain X+ (0: none): each wound of the damage is lost with chance (X - 1) / 6.
+    int feel_no_pain = 0;
 
     [[nodiscard]] int models() const noexcept { return static_cast<int>(slots.size()); }
     [[nodiscard]] int wounds_left() const noexcept;

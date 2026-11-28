@@ -585,6 +585,63 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                         }
                         identify(card, explosives ? core::RollKind::Explosives : core::RollKind::CrushingImpact, e.unit);
                         cards.push_back(card);
+                    } else if constexpr (std::is_same_v<T, ev::FeelNoPainRolled>) {
+                        if (!show) return;
+                        // M104 (D-106): 24.12, one D6 per wound the model would lose; each X+ is not lost.
+                        const std::string who = e.model ? "Model " + std::to_string(e.model->v) + " of " +
+                                                              unit_name(state, e.unit)
+                                                        : "The mortal wounds on " + unit_name(state, e.unit);
+                        DiceCard card{roll_label(core::RollKind::FeelNoPain), who,
+                                      "Each " + std::to_string(e.x) + "+ is a wound not lost (Feel No Pain " +
+                                          std::to_string(e.x) + "+)",
+                                      "", "24.12", side_of(state, e.unit, core::Side::A), {}};
+                        int kept = 0;
+                        for (const int r : e.dice) {
+                            card.dice.push_back(DieFace{r, r >= e.x, false, false});
+                            kept += r >= e.x ? 1 : 0;
+                        }
+                        card.result = plural(kept, "wound", "wounds") + " not lost, " +
+                                      plural(static_cast<int>(e.dice.size()) - kept, "wound", "wounds") + " lost";
+                        identify(card, core::RollKind::FeelNoPain, e.unit);
+                        cards.push_back(card);
+                    } else if constexpr (std::is_same_v<T, ev::DeadlyDemiseRolled>) {
+                        if (!show) return;
+                        // M104 (D-106): 24.08's D6 for a destroyed model: on a 6, each unit within 6" suffers X.
+                        DiceCard card{roll_label(core::RollKind::DeadlyDemise),
+                                      "Model " + std::to_string(e.model.v) + " of " + unit_name(state, e.unit) +
+                                          " is destroyed",
+                                      "On a 6, each unit within 6\" suffers its Deadly Demise mortal wounds", "",
+                                      "24.08", side_of(state, e.unit, core::Side::A),
+                                      {DieFace{e.roll, e.roll >= 6, false, false}}};
+                        if (e.roll < 6) {
+                            card.result = "No deadly demise";
+                        } else if (e.units.empty()) {
+                            card.result = "A deadly demise, but no unit is within 6\"";
+                        } else {
+                            std::string names;
+                            for (const core::UnitId u : e.units) names += (names.empty() ? "" : ", ") + unit_name(state, u);
+                            card.result = "A deadly demise: " + names;
+                        }
+                        identify(card, core::RollKind::DeadlyDemise, e.unit);
+                        cards.push_back(card);
+                    } else if constexpr (std::is_same_v<T, ev::DeadlyDemiseWoundsRolled>) {
+                        if (!show) return;
+                        // M104 (D-106): 24.08's random X, rolled separately for each unit within 6".
+                        DiceCard card{roll_label(core::RollKind::DeadlyDemiseWounds),
+                                      "Deadly Demise " + core::to_string(e.x) + " of " + unit_name(state, e.unit),
+                                      "One roll of " + core::to_string(e.x) + " per unit within 6\": its mortal wounds",
+                                      "", "24.08", side_of(state, e.unit, core::Side::A), {}};
+                        std::string result;
+                        for (std::size_t i = 0; i < e.rolls.size(); ++i) {
+                            for (const int face : e.rolls[i].dice) card.dice.push_back(DieFace{face, true, false, true});
+                            if (i < e.units.size()) {
+                                result += (result.empty() ? "" : ", ") + unit_name(state, e.units[i]) + " " +
+                                          plural(e.rolls[i].value, "mortal wound", "mortal wounds");
+                            }
+                        }
+                        card.result = result;
+                        identify(card, core::RollKind::DeadlyDemiseWounds, e.unit);
+                        cards.push_back(card);
                     } else if constexpr (std::is_same_v<T, ev::DiceRerolled>) {
                         // 15.02 (D-096): the roll's card again, from the rebuilt roll event (which also updates the
                         // attack context, as the first roll did).
@@ -695,6 +752,20 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
                         ", each 1 is 1 on " + unit + " (at most 6 each)";
             break;
         }
+        case core::RollKind::FeelNoPain:  // M104 (D-106): 24.12
+            card.purpose = info->model ? "Model " + std::to_string(info->model->v) + " of " + unit
+                                       : "The mortal wounds on " + unit;
+            card.need = "One D6 per wound it would lose: each " + need + " is not lost (Feel No Pain " + need + ")";
+            break;
+        case core::RollKind::DeadlyDemise:  // M104 (D-106): 24.08
+            card.purpose = (info->model ? "Model " + std::to_string(info->model->v) + " of " : std::string()) + unit +
+                           " is destroyed";
+            card.need = "On a 6, each unit within 6\" suffers its Deadly Demise mortal wounds";
+            break;
+        case core::RollKind::DeadlyDemiseWounds:  // M104 (D-106): 24.08's random X
+            card.purpose = "Deadly Demise " + info->expression + " of " + unit;
+            card.need = "One roll of " + info->expression + " per unit within 6\": its mortal wounds";
+            break;
     }
     return card;
 }
