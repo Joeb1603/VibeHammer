@@ -108,10 +108,13 @@ void from_json(const Json& j, HitRoll& v) {
 void to_json(Json& j, const HitRolls& v) {
     j = Json{{"rolls", v.rolls}};
     if (v.sustained_hits != 0) j["sustained_hits"] = v.sustained_hits;  // 24.36; omitted when 0
+    if (!v.sustained_rolls.empty()) j["sustained_rolls"] = v.sustained_rolls;  // D-104; omitted when empty
 }
 void from_json(const Json& j, HitRolls& v) {
     j.at("rolls").get_to(v.rolls);
     v.sustained_hits = j.value("sustained_hits", 0);
+    v.sustained_rolls.clear();
+    if (j.contains("sustained_rolls")) j.at("sustained_rolls").get_to(v.sustained_rolls);  // D-104
 }
 
 void to_json(Json& j, const WoundRoll& v) {
@@ -320,6 +323,12 @@ void to_json(Json& j, const GameAction& v) {
                 j["enemy"] = a.enemy;
             } else if constexpr (std::is_same_v<T, SelectPrecisionGroup>) {
                 if (a.character) j["character"] = *a.character;  // D-103 (24.28): omitted for "none"
+            } else if constexpr (std::is_same_v<T, ChooseAutomaticWounds>) {
+                j["attacker"] = a.attacker;  // D-104 (24.23)
+                j["automatic"] = a.automatic;
+            } else if constexpr (std::is_same_v<T, SelectRandomAttackWeapons>) {
+                j["unit"] = a.unit;  // D-104 (04.01)
+                j["weapons"] = a.weapons;
             }
         },
         v);
@@ -401,6 +410,11 @@ void from_json(const Json& j, GameAction& v) {
         SelectPrecisionGroup a;  // D-103
         if (const auto it = j.find("character"); it != j.end() && !it->is_null()) a.character = it->get<ModelId>();
         v = a;
+    } else if (kind == "ChooseAutomaticWounds") {
+        v = ChooseAutomaticWounds{j.at("attacker").get<UnitId>(), j.at("automatic").get<int>()};  // D-104
+    } else if (kind == "SelectRandomAttackWeapons") {
+        v = SelectRandomAttackWeapons{j.at("unit").get<UnitId>(),
+                                      j.at("weapons").get<std::vector<MeleeWeaponChoice>>()};  // D-104
     } else {
         bad_enum("GameAction", j);
     }
@@ -605,6 +619,19 @@ void to_json(Json& j, const GameEvent& v) {
                 j["attacker"] = e.attacker;  // 24.28 (D-103)
                 j["target"] = e.target;
                 if (e.character) j["character"] = *e.character;
+            } else if constexpr (std::is_same_v<T, SustainedHitsRolled>) {
+                j["batch"] = e.batch;  // 24.36 (D-104)
+                j["x"] = e.x;
+                j["rolls"] = e.rolls;
+                j["sustained_hits"] = e.sustained_hits;
+            } else if constexpr (std::is_same_v<T, AutomaticWoundsChosen>) {
+                j["attacker"] = e.attacker;  // 24.23 (D-104)
+                j["batch"] = e.batch;
+                j["automatic"] = e.automatic;
+                j["critical_hits"] = e.critical_hits;
+            } else if constexpr (std::is_same_v<T, MeleeAttacksRolled>) {
+                j["unit"] = e.unit;  // 04.02 (D-104)
+                j["rolls"] = e.rolls;
             } else if constexpr (std::is_same_v<T, DevastatingWoundsInflicted>) {
                 j["attacker"] = e.attacker;  // 24.10 (D-101)
                 j["target"] = e.target;
@@ -770,7 +797,8 @@ void from_json(const Json& j, GameEvent& v) {
                               (std::is_same_v<R, AdvanceRolled> || std::is_same_v<R, ChargeRolled> ||
                                std::is_same_v<R, HazardRollsMade> || std::is_same_v<R, AttackDiceRolled> ||
                                std::is_same_v<R, HitRollsMade> || std::is_same_v<R, WoundRollsMade> ||
-                               std::is_same_v<R, SaveRollsMade> || std::is_same_v<R, DamageRolled>)) {
+                               std::is_same_v<R, SaveRollsMade> || std::is_same_v<R, DamageRolled> ||
+                               std::is_same_v<R, MeleeAttacksRolled>)) {
                     return r;
                 } else {
                     bad_enum("DiceRerolled result", j);
@@ -792,6 +820,16 @@ void from_json(const Json& j, GameEvent& v) {
         PrecisionGroupSelected e{j.at("attacker").get<UnitId>(), j.at("target").get<UnitId>(), std::nullopt};  // D-103
         if (const auto it = j.find("character"); it != j.end() && !it->is_null()) e.character = it->get<ModelId>();
         v = e;
+    } else if (kind == "SustainedHitsRolled") {
+        v = SustainedHitsRolled{j.at("batch").get<std::size_t>(), j.at("x").get<DiceExpr>(),
+                                j.at("rolls").get<std::vector<CharacteristicRoll>>(),
+                                j.at("sustained_hits").get<int>()};  // D-104
+    } else if (kind == "AutomaticWoundsChosen") {
+        v = AutomaticWoundsChosen{j.at("attacker").get<UnitId>(), j.at("batch").get<std::size_t>(),
+                                  j.at("automatic").get<int>(), j.at("critical_hits").get<int>()};  // D-104
+    } else if (kind == "MeleeAttacksRolled") {
+        v = MeleeAttacksRolled{j.at("unit").get<UnitId>(),
+                               j.at("rolls").get<std::vector<MeleeRandomAttacks>>()};  // D-104
     } else if (kind == "DevastatingWoundsInflicted") {
         v = DevastatingWoundsInflicted{j.at("attacker").get<UnitId>(), j.at("target").get<UnitId>(),
                                        j.at("result").get<DevastatingWoundsResult>()};  // D-101

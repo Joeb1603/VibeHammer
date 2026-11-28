@@ -113,11 +113,14 @@ bool any_retarget_option(const GameState& state, const AttackFlow& f) {
 }
 
 // 04.03.03 (D-093): `old` with its new target, the Select Targets facts recorded now (24.05, 24.30, 10.06, 17.03,
-// 13.08), as a fresh selection would record them. A melee selection keeps its declared attacks (04.02 splitting).
+// 13.08), as a fresh selection would record them. A melee selection keeps its declared attacks (04.02 splitting) and its
+// rolled A (D-104).
 WeaponSelection retargeted(const GameState& state, const AttackFlow& f, const WeaponSelection& old, UnitId target) {
     if (f.context.type == AttackType::Fighting) {
-        return select_weapon_target(state, old.attacker, old.weapon_index, old.profile_index, target,
-                                    old.declared_attacks);
+        WeaponSelection sel = select_weapon_target(state, old.attacker, old.weapon_index, old.profile_index, target,
+                                                   old.declared_attacks);
+        sel.rolled_attacks = old.rolled_attacks;  // M102 (D-104): and its A, rolled before Select Targets
+        return sel;
     }
     const ShotDeclaration shot{old.attacker, old.weapon_index, old.profile_index, target};
     return make_weapon_selections(state, unit_ref(state, f.attacker), f.shooting_type,
@@ -464,8 +467,17 @@ std::optional<PendingDecision> attack_decision(const GameState& state) {
             if (!hit_rolls_need_dice(batch)) return std::nullopt;
             return PendingDecision{side, decision::RollDice{RollKind::Hit, f.attacker}};  // 05.01
         }
+        const HitRolls& hits = *f.rolling->hits;
+        // M102 (D-104): 24.36's random X, one roll per critical hit, once the hit rolls stand.
+        if (random_sustained_dice(batch.profile, hits) > 0 && hits.sustained_rolls.empty()) {
+            return PendingDecision{side, decision::RollDice{RollKind::SustainedHits, f.attacker}};
+        }
+        // M102 (D-104): 24.23 with [DEVASTATING WOUNDS]: the attacker chooses the critical hits that wound automatically.
+        if (lethal_choice_needed(batch.profile, hits) && !f.rolling->lethal_chosen) {
+            return PendingDecision{side, decision::ChooseAutomaticWounds{f.attacker}};
+        }
         // 24.23 (D-102): with every hit an automatic wound there are no wound dice either.
-        if (f.rolling->hits->hits() - f.automatic_wounds == 0) return std::nullopt;
+        if (hits.hits() - f.automatic_wounds == 0) return std::nullopt;
         return PendingDecision{side, decision::RollDice{RollKind::Wound, f.attacker}};  // 05.02
     }
     if (f.wound_rerolls) {
@@ -664,11 +676,22 @@ void make_attack_roll(GameState& state, RollKind roll, DiceSource& dice, Events&
         case RollKind::Hazard:
             make_attack_hazard_rolls(state, dice, events);  // 24.15
             return;
+        case RollKind::SustainedHits: {
+            // M102 (D-104): 24.36's random X per critical hit; 15.02 does not list it, so no window follows.
+            BatchRolls& r = rolling_of(f);
+            const AttackProfile& profile = f.batches[r.batch].profile;
+            HitRolls& hits = r.hits.value();
+            apply_random_sustained_hits(profile, hits, roll_d6s(dice, random_sustained_dice(profile, hits)));
+            events.push_back(event::SustainedHitsRolled{r.batch, random_sustained_hits(profile).value(),
+                                                        hits.sustained_rolls, hits.sustained_hits});
+            return;
+        }
         case RollKind::Advance:
         case RollKind::Charge:
         case RollKind::BattleShock:
         case RollKind::Explosives:      // D-099: a stratagem's effect, not an attack
         case RollKind::CrushingImpact:
+        case RollKind::MeleeAttacks:    // D-104: before the attacks start (fight.cpp)
             break;
     }
     throw std::logic_error("attack flow: an attack makes no " + std::string(roll_kind_name(roll)) + " roll");
@@ -722,6 +745,8 @@ void apply_attack_roll(GameState& state, RollKind roll, std::size_t batch, const
         case RollKind::BattleShock:
         case RollKind::Explosives:      // D-099: a stratagem's effect, not an attack
         case RollKind::CrushingImpact:
+        case RollKind::SustainedHits:   // D-104: no window follows it
+        case RollKind::MeleeAttacks:    // D-104: fight.cpp
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll waits in a window");
@@ -762,6 +787,8 @@ event::RerolledRoll attack_roll_result(const GameState& state, RollKind roll, st
         case RollKind::BattleShock:
         case RollKind::Explosives:      // D-099: a stratagem's effect, not an attack
         case RollKind::CrushingImpact:
+        case RollKind::SustainedHits:   // D-104: no window follows it
+        case RollKind::MeleeAttacks:    // D-104: fight.cpp
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll is re-rolled here");
@@ -776,9 +803,12 @@ void describe_attack_roll(const GameState& state, RollKind roll, RollDiceInfo& i
             const AttackBatch& batch = f.batches[f.rolling.value().batch];
             info.target = batch.target;
             if (roll == RollKind::RandomAttacks) {
-                info.dice = 0;
-                for (const RandomAttackDice& r : batch.random_attacks) info.dice += r.attacks.num_dice;
-                if (!batch.random_attacks.empty()) info.expression = to_string(batch.random_attacks.front().attacks);
+                info.dice = random_attack_dice_count(batch.random_attacks);  // M102 (D-104): with [RAPID FIRE]'s X
+                if (!batch.random_attacks.empty()) {
+                    const RandomAttackDice& first = batch.random_attacks.front();
+                    info.expression = to_string(first.attacks.is_fixed() && first.rapid_fire ? *first.rapid_fire
+                                                                                              : first.attacks);
+                }
             } else if (roll == RollKind::Hit) {
                 info.dice = batch.attack_dice;
                 info.need = batch.profile.skill;  // 05.01: BS or WS
@@ -807,11 +837,20 @@ void describe_attack_roll(const GameState& state, RollKind roll, RollDiceInfo& i
         case RollKind::Hazard:
             info.dice = f.hazard_rolls;
             return;
+        case RollKind::SustainedHits: {
+            // M102 (D-104): one roll of X per critical hit.
+            const AttackBatch& batch = f.batches[f.rolling.value().batch];
+            info.target = batch.target;
+            info.dice = random_sustained_dice(batch.profile, f.rolling->hits.value());
+            info.expression = to_string(random_sustained_hits(batch.profile).value());
+            return;
+        }
         case RollKind::Advance:
         case RollKind::Charge:
         case RollKind::BattleShock:
         case RollKind::Explosives:      // D-099: a stratagem's effect, not an attack
         case RollKind::CrushingImpact:
+        case RollKind::MeleeAttacks:    // D-104: fight.cpp
             return;
     }
 }
@@ -994,6 +1033,41 @@ void apply_details(GameState& state, Side, const action::SelectPrecisionGroup& a
     b.precision_decided = true;
     b.precision = a.character;
     events.push_back(event::PrecisionGroupSelected{f.attacker, f.batches[b.batch].target, a.character});
+}
+
+// ---- 24.23 ChooseAutomaticWounds (M102, D-104) ----
+
+std::vector<GameAction> legal_for(const GameState& state, const decision::ChooseAutomaticWounds& d) {
+    // Every count, from all of the critical hits down to none.
+    const AttackFlow& f = flow_of(state);
+    std::vector<GameAction> out;
+    for (int n = f.rolling.value().hits.value().critical_hits(); n >= 0; --n) {
+        out.push_back(action::ChooseAutomaticWounds{d.attacker, n});
+    }
+    return out;
+}
+
+ValidationResult validate_details(const GameState& state, Side, const action::ChooseAutomaticWounds& a) {
+    const AttackFlow& f = flow_of(state);
+    if (a.attacker != f.attacker) {
+        return ValidationResult::failure("24.23: the attacking unit is " + unit_label(f.attacker) + ", not " +
+                                         unit_label(a.attacker));
+    }
+    const int critical = f.rolling.value().hits.value().critical_hits();
+    if (a.automatic < 0 || a.automatic > critical) {
+        return ValidationResult::failure("24.23: the batch scored " + std::to_string(critical) +
+                                         " critical hits, so 0 to " + std::to_string(critical) +
+                                         " of them can wound automatically, not " + std::to_string(a.automatic));
+    }
+    return ValidationResult::success();
+}
+
+void apply_details(GameState& state, Side, const action::ChooseAutomaticWounds& a, DiceSource&, Events& events) {
+    AttackFlow& f = flow_of(state);
+    BatchRolls& r = rolling_of(f);
+    r.lethal_chosen = true;
+    f.automatic_wounds = a.automatic;  // 24.23: no wound roll is made for them
+    events.push_back(event::AutomaticWoundsChosen{f.attacker, r.batch, a.automatic, r.hits.value().critical_hits()});
 }
 
 // ---- 04.03.03 RetargetAttacks (D-093) ----

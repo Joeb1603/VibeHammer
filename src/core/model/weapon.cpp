@@ -3,6 +3,7 @@
 #include <cctype>
 #include <algorithm>
 #include <charconv>
+#include <exception>
 #include <type_traits>
 #include <utility>
 
@@ -113,13 +114,33 @@ std::optional<ability::Anti> parse_anti(const std::string& norm) {
     return out;
 }
 
+// M102 (D-104): "sustained hits d3", "rapid fire d6+3" with prefix "sustained hits" -> D3, D6+3: a random X. nullopt for
+// a fixed or missing X, or anything else.
+std::optional<DiceExpr> parse_suffix_dice(const std::string& norm, std::string_view prefix) {
+    if (norm.size() <= prefix.size() + 1 || norm.compare(0, prefix.size(), prefix) != 0 || norm[prefix.size()] != ' ') {
+        return std::nullopt;
+    }
+    std::string rest = norm.substr(prefix.size() + 1);
+    for (char& c : rest) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));  // "d3" -> "D3"
+    try {
+        const DiceExpr e = parse_dice_expr(rest);
+        if (e.is_fixed() || e.modifier < 0) return std::nullopt;
+        return e;
+    } catch (const std::exception&) {
+        return std::nullopt;  // not dice notation: unknown text (D-071)
+    }
+}
+
 // The abilities that can be followed by keywords (24.01; M100, D-102): those that act from the hit roll on. nullopt for
 // any other text.
 std::optional<WeaponAbility> parse_conditionable(const std::string& n) {
     if (n == "lethal hits") return ability::LethalHits{};
     if (n == "devastating wounds") return ability::DevastatingWounds{};
     if (const auto x = parse_suffix_int(n, "sustained hits", std::nullopt)) {
-        return ability::SustainedHits{*x, {}};  // 24.36: always [SUSTAINED HITS X]; a random X stays Unknown
+        return ability::SustainedHits{*x, {}};  // 24.36: always [SUSTAINED HITS X]
+    }
+    if (const auto x = parse_suffix_dice(n, "sustained hits")) {
+        return ability::SustainedHits{0, {}, *x};  // M102 (D-104): a random X
     }
     return std::nullopt;
 }
@@ -167,6 +188,7 @@ WeaponAbility parse_weapon_ability(std::string_view text) {
     if (const auto x = parse_suffix_int(n, "rapid fire", std::nullopt)) {
         return ability::RapidFire{*x};  // 24.30: always [RAPID FIRE X]
     }
+    if (const auto x = parse_suffix_dice(n, "rapid fire")) return ability::RapidFire{0, *x};  // M102 (D-104)
     if (const auto x = parse_suffix_int(n, "blast", 1)) {
         return ability::Blast{*x};  // 24.05: [BLAST] adds 1 per five models
     }

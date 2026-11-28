@@ -349,6 +349,50 @@ DiceCard attack_dice_card(const core::GameState& state, const AttackContext& c, 
 }
 
 // D-096 (M95): one attack's random D (D-069), rolled once its model was selected (05.04): one card per Damage roll.
+// M102 (D-104): 24.36's random X, one roll per critical hit.
+constexpr const char* kSustainedNeed = "One roll of X per critical hit: that many additional hits (24.36)";
+
+DiceCard sustained_hits_card(const core::GameState& state, const AttackContext& c,
+                             const core::event::SustainedHitsRolled& e) {
+    DiceCard card;
+    card.title = "Sustained hits";
+    card.purpose = attack_purpose(state, c);
+    card.need = kSustainedNeed;
+    card.rule = "24.36";
+    if (c.attacker) card.roller = side_of(state, *c.attacker, core::Side::A);
+    for (const core::CharacteristicRoll& r : e.rolls) {
+        for (const int face : r.dice) card.dice.push_back(DieFace{face, true, false, true});
+    }
+    card.result = std::to_string(e.sustained_hits) + " additional hit" + (e.sustained_hits == 1 ? "" : "s") + " (" +
+                  "[SUSTAINED HITS " + core::to_string(e.x) + "])";
+    card.roll = core::RollKind::SustainedHits;
+    if (c.attacker) card.unit = *c.attacker;
+    return card;
+}
+
+// M102 (D-104): a melee weapon's random A, rolled before its targets are selected (04.02).
+constexpr const char* kMeleeANeed = "Each model's random A, rolled before it selects its targets (04.02, D-104)";
+
+DiceCard melee_attacks_card(const core::GameState& state, const core::event::MeleeAttacksRolled& e) {
+    DiceCard card;
+    card.title = "Attack dice";
+    card.purpose = unit_name(state, e.unit) + " fighting";
+    card.need = kMeleeANeed;
+    card.rule = "04.02";
+    card.roller = side_of(state, e.unit, core::Side::A);
+    int total = 0;
+    for (const core::MeleeRandomAttacks& r : e.rolls) {
+        if (!r.roll) continue;
+        for (const int face : r.roll->dice) card.dice.push_back(DieFace{face, true, false, true});
+        total += r.roll->value;
+    }
+    card.result = std::to_string(total) + " attacks in all (" + std::to_string(e.rolls.size()) + " weapon" +
+                  (e.rolls.size() == 1 ? "" : "s") + ")";
+    card.roll = core::RollKind::MeleeAttacks;
+    card.unit = e.unit;
+    return card;
+}
+
 DiceCard damage_roll_card(const core::GameState& state, const AttackContext& c, const core::event::DamageRolled& e) {
     DiceCard card{roll_label(core::RollKind::Damage), attack_purpose(state, c), damage_need(c), "", "05.04",
                   side_of(state, e.attacker, core::Side::A), {}};
@@ -449,6 +493,11 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                         if (show) cards.push_back(attack_dice_card(state, c, e));
                     } else if constexpr (std::is_same_v<T, ev::DamageRolled>) {
                         if (show) cards.push_back(damage_roll_card(state, c, e));  // D-096: one card per roll
+                    } else if constexpr (std::is_same_v<T, ev::SustainedHitsRolled>) {
+                        c.batch = e.batch;  // M102 (D-104)
+                        if (show) cards.push_back(sustained_hits_card(state, c, e));
+                    } else if constexpr (std::is_same_v<T, ev::MeleeAttacksRolled>) {
+                        if (show) cards.push_back(melee_attacks_card(state, e));  // M102 (D-104)
                     } else if constexpr (std::is_same_v<T, ev::AdvanceRolled>) {
                         // D-045: a kept roll (D-005) was not rolled again, so there is nothing to roll.
                         if (!show || e.reused) return;
@@ -622,6 +671,14 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
         case core::RollKind::Damage:
             card.purpose = attack_purpose(state, c);
             card.need = damage_need(c);
+            break;
+        case core::RollKind::SustainedHits:  // M102 (D-104)
+            card.purpose = attack_purpose(state, c);
+            card.need = kSustainedNeed;
+            break;
+        case core::RollKind::MeleeAttacks:  // M102 (D-104)
+            card.purpose = unit + " fighting";
+            card.need = kMeleeANeed;
             break;
         case core::RollKind::Explosives: {
             // D-099 (M97): 15.05's six D6 at the enemy unit selected.

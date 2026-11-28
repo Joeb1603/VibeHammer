@@ -298,33 +298,10 @@ TEST(R04_03_GatherAttackDice, AFixedAIsNeverRolled) {
     EXPECT_EQ(events_of<event::AttackBatchSelected>(events).at(0).attack_dice, 3);
 }
 
-// ==== 04.02: a random A on a melee weapon stays refused (D-069) ====
-
-TEST(D069_RandomCharacteristics, AMeleeWeaponWithARandomAIsRefused) {
-    GameState gs = after_successful_charge();
-    for (Model& m : gs.units[kMarines].models) m.weapons[kKnives].profiles[0].attacks = kD3;  // stand-in
-    const WeaponProfile& knives = gs.units[kMarines].models[0].weapons[kKnives].profiles[0];
-    const auto problem = unimplemented_ability_problem(knives);
-    ASSERT_TRUE(problem.has_value());
-    EXPECT_TRUE(starts_with(*problem, "D-069: 'Knives and Fists' has a random A (D3)")) << *problem;
-    EXPECT_TRUE(is_rule_cited(*problem));
-    const Unit& marines = gs.units[kMarines];
-    EXPECT_TRUE(melee_options(gs, marines).empty());       // never offered
-    EXPECT_FALSE(can_make_melee_attacks(gs, marines));     // their only melee weapon: unable to fight (D-026)
-    const MeleeDeclaration d{marines.models[0].id, kKnives, 0, {MeleeTarget{gs.units[kGants].id, 2}}};
-    const auto problems = melee_problems(gs, marines, std::vector<MeleeDeclaration>{d});
-    ASSERT_FALSE(problems.empty());
-    EXPECT_TRUE(starts_with(problems.front(), "D-069: ")) << problems.front();
-    // The attack sequence's safety net.
-    WeaponSelection sel;
-    sel.target = gs.units[kGants].id;
-    EXPECT_THROW((void)selection_dice(knives, sel, AttackContext{AttackType::Fighting, false}), std::logic_error);
-    // A random D on a melee weapon is rolled like any other (no melee weapon in the data has one either).
-    WeaponProfile random_d = gs.units[kMarines].models[0].weapons[kKnives].profiles[0];
-    random_d.attacks = DiceExpr::fixed(3);
-    random_d.damage = kD3;
-    EXPECT_FALSE(unimplemented_ability_problem(random_d).has_value());
-}
+// ==== 04.02: a random A on a melee weapon ====
+// (D-069 refused it; since M102 (D-104) it is rolled after Select Weapons and before Select Targets:
+// R04_02_SelectTargets and D104_MeleeRandomAttacks in m102_weapon_leftovers_test.cpp, where the random D in melee of the
+// refusal test is checked too.)
 
 // ==== 05.04 Inflict Damage: a random D ====
 

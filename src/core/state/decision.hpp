@@ -27,6 +27,8 @@ enum class RollKind : std::uint8_t {
     Damage,         // 05.04 Resolve Damage: an attack batch's random D, one per attack that inflicts damage (D-069)
     Explosives,     // D-099 (M97): 15.05 Explosives' six D6 (a mortal wound on the enemy unit per 4+)
     CrushingImpact, // D-099: 15.06 Crushing Impact's D6 per T of the model (each 5+ and each 1 a mortal wound)
+    SustainedHits,  // M102 (D-104): 24.36 with a random X: one roll of X per critical hit, once the hit rolls stand
+    MeleeAttacks,   // M102 (D-104): a melee weapon's random A, after Select Weapons and before Select Targets (04.02)
 };
 
 [[nodiscard]] std::string_view roll_kind_name(RollKind roll);  // "Hit"; also the JSON name
@@ -132,6 +134,12 @@ struct SelectPrecisionGroup {
     UnitId target;
     friend bool operator==(const SelectPrecisionGroup&, const SelectPrecisionGroup&) = default;
 };
+// 24.23 [LETHAL HITS] with [DEVASTATING WOUNDS] (M102, D-104): once a batch's hit rolls stand, the attacking unit's
+// player chooses how many of its critical hits wound automatically (the rest roll to wound).
+struct ChooseAutomaticWounds {
+    UnitId attacker;
+    friend bool operator==(const ChooseAutomaticWounds&, const ChooseAutomaticWounds&) = default;
+};
 // 03.02 / D-081 (M74): set up one of your units (a deployment by hand, the sides alternating). The deciding side is
 // the one that sets up next (side_to_deploy, core/state/deployment.hpp); it may be the opposing player (01.03).
 struct DeployUnits {
@@ -186,7 +194,7 @@ using DecisionKind = std::variant<decision::MoveUnits, decision::MoveModels, dec
                                   decision::OrderCasualties, decision::RerollWoundRolls, decision::DeployUnits,
                                   decision::RetargetAttacks, decision::RollDice, decision::UseStratagems,
                                   decision::SnapShoot, decision::SelectModelAndEnemy,
-                                  decision::SelectPrecisionGroup>;
+                                  decision::SelectPrecisionGroup, decision::ChooseAutomaticWounds>;
 
 struct PendingDecision {
     Side side = Side::A;  // the player who must act (not necessarily the active player, 01.03)

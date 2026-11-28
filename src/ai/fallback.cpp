@@ -68,6 +68,8 @@ std::optional<core::GameAction> preferred(const core::GameState& state, const st
     }
     if (std::holds_alternative<decision::ForcedFight>(kind)) return first_of<action::SelectToFight>(legal);
     if (const auto* d = std::get_if<decision::DeclareMeleeAttacks>(&kind)) {
+        // M102 (D-104): a random A is rolled first (the weapons the engine offers), then the fight is declared.
+        if (auto roll = first_of<action::SelectRandomAttackWeapons>(legal)) return roll;
         return client::MeleePlan(state, d->unit).expand();
     }
     if (std::holds_alternative<decision::Consolidate>(kind)) return action::EndConsolidations{};
@@ -91,6 +93,8 @@ std::optional<core::GameAction> preferred(const core::GameState& state, const st
     if (std::holds_alternative<decision::SelectPrecisionGroup>(kind)) {
         return first_of<action::SelectPrecisionGroup>(legal);
     }
+    // 24.23 (M102, D-104): every critical hit wounds automatically (listed first).
+    if (std::holds_alternative<decision::ChooseAutomaticWounds>(kind)) return first_of<action::ChooseAutomaticWounds>(legal);
     // 04.03.03 (M92, D-093): the first offered new target (every lost weapon that can target it).
     if (std::holds_alternative<decision::RetargetAttacks>(kind)) return first_of<action::RetargetAttacks>(legal);
     // D-081 (M74): the lowest-id unit at the engine's proposal, or CannotSetUp when it has no legal spot.

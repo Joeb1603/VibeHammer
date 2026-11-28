@@ -36,9 +36,9 @@ std::vector<UnitId> enemy_units_within(const GameState& state, const Unit& unit,
 }
 
 
-// A melee profile V1 can resolve: no unimplemented ability (D-026, D-071) and a fixed A (D-069: a random A is refused
-// for melee weapons; a random D is rolled). A model whose only melee weapons fail this cannot make melee attacks in
-// V1, so it is not required to (D-021).
+// A melee profile V1 can resolve: no unimplemented ability (D-026, D-071; M102, D-104: a random A is rolled before
+// Select Targets). A model whose only melee weapons fail this cannot make melee attacks in V1, so it is not required to
+// (D-021).
 // M100 (D-102): nor a [ONE SHOT] profile of a weapon already selected this battle (24.26).
 bool usable_melee_profile(const Weapon& w, const WeaponProfile& p) {
     return p.kind == WeaponKind::Melee && !unimplemented_ability_problem(p) && !one_shot_problem(w, p);
@@ -71,6 +71,19 @@ MeleeSelectionRule selection_rule(const Model& m) {
     return r;
 }
 
+// M102 (D-104): the random-A weapons the unit fighting has selected (04.01) and rolled, if any.
+std::span<const MeleeRandomAttacks> fight_random_attacks(const GameState& state, const Unit& unit) {
+    if (!state.flow.fight || state.flow.fight->unit != unit.id) return {};
+    return state.flow.fight->random_attacks;
+}
+
+const MeleeRandomAttacks* random_entry(std::span<const MeleeRandomAttacks> entries, ModelId model, std::size_t weapon) {
+    for (const MeleeRandomAttacks& e : entries) {
+        if (e.weapon.model == model && e.weapon.weapon_index == weapon) return &e;
+    }
+    return nullptr;
+}
+
 // The checks on one model's declaration (D-021), not counting the "every able model" rule.
 std::optional<std::string> declaration_problem(const GameState& state, const Unit& unit, const MeleeDeclaration& d) {
     const Model* model = find_model(unit, d.model);
@@ -90,7 +103,18 @@ std::optional<std::string> declaration_problem(const GameState& state, const Uni
     }
     if (auto p = unimplemented_ability_problem(profile)) return p;  // D-026, D-071, D-069 (a random A)
     if (auto p = one_shot_problem(weapon, profile)) return p;       // 24.26 (M100, D-102)
-    const int a = profile.attacks.fixed_value();  // fixed: a random A is refused above (D-069)
+    int a = 0;
+    if (profile.attacks.is_fixed()) {
+        a = profile.attacks.fixed_value();
+    } else {
+        // M102 (D-104): a random A is rolled after Select Weapons, before Select Targets (04.02 needs the number).
+        const MeleeRandomAttacks* e = random_entry(fight_random_attacks(state, unit), d.model, d.weapon_index);
+        if (e == nullptr || e->weapon.profile_index != d.profile_index || !e->roll) {
+            return "04.02: '" + profile.name + "' has a random A (" + to_string(profile.attacks) + "): " +
+                   model_label(d.model) + " selects it and rolls its A before selecting its targets (D-104)";
+        }
+        a = e->roll->value;
+    }
     if (d.targets.empty()) {
         return "04.02: select one or more targets for " + model_label(d.model) + "'s '" + profile.name + "'";
     }
@@ -411,6 +435,19 @@ std::vector<std::string> melee_problems(const GameState& state, const Unit& unit
                                                           "weapon (D-021)");
             continue;
         }
+        // M102 (D-104): a random-A weapon it selected before its A was rolled is declared.
+        for (const MeleeRandomAttacks& e : fight_random_attacks(state, unit)) {
+            if (e.weapon.model != m.id) continue;
+            const bool found = std::any_of(declarations.begin(), declarations.end(), [&](const MeleeDeclaration& d) {
+                return d.model == m.id && d.weapon_index == e.weapon.weapon_index &&
+                       d.profile_index == e.weapon.profile_index;
+            });
+            if (!found) {
+                out.push_back("04.01: " + model_label(m.id) + " selected '" +
+                              m.weapons[e.weapon.weapon_index].profiles[e.weapon.profile_index].name +
+                              "' and rolled its A, so it declares it (D-104)");
+            }
+        }
         if (std::none_of(m.weapons.begin(), m.weapons.end(), is_extra_attacks_weapon)) continue;  // 04.01 alone
         const MeleeSelectionRule rule = selection_rule(m);
         if (rule.extra_attacks.empty()) continue;  // its [EXTRA ATTACKS] weapons are refused: 04.01 alone
@@ -434,17 +471,32 @@ bool can_make_melee_attacks(const GameState& state, const Unit& unit) {
 
 std::vector<MeleeDeclaration> melee_options(const GameState& state, const Unit& unit) {
     std::vector<MeleeDeclaration> out;
+    const std::span<const MeleeRandomAttacks> rolled = fight_random_attacks(state, unit);
     for (const Model& m : unit.models) {
         const auto engaged = enemy_units_engaged_with_model(state, unit, pose_of(m));
+        // M102 (D-104): a model that selected a random-A weapon other than an [EXTRA ATTACKS] one (04.01) keeps it.
+        const bool other_selected = std::any_of(rolled.begin(), rolled.end(), [&](const MeleeRandomAttacks& e) {
+            return e.weapon.model == m.id && !is_extra_attacks_weapon(m.weapons[e.weapon.weapon_index]);
+        });
         for (std::size_t w = 0; w < m.weapons.size(); ++w) {
+            const MeleeRandomAttacks* entry = random_entry(rolled, m.id, w);
+            if (other_selected && entry == nullptr && !is_extra_attacks_weapon(m.weapons[w])) continue;
             for (std::size_t p = 0; p < m.weapons[w].profiles.size(); ++p) {
                 const WeaponProfile& profile = m.weapons[w].profiles[p];
                 if (!usable_melee_profile(m.weapons[w], profile)) {
                     continue;
                 }
+                if (entry != nullptr && entry->weapon.profile_index != p) continue;  // D-104: the profile selected
+                int a = 0;
+                if (profile.attacks.is_fixed()) {
+                    a = profile.attacks.fixed_value();
+                } else if (entry != nullptr && entry->roll) {
+                    a = entry->roll->value;  // D-104: its rolled A
+                } else {
+                    continue;  // D-104: a random A is offered once it is rolled (random_attack_weapon_options)
+                }
                 for (const UnitId target : engaged) {
-                    // A fixed A: usable_melee_profile refuses a random one (D-069).
-                    out.push_back(MeleeDeclaration{m.id, w, p, {MeleeTarget{target, profile.attacks.fixed_value()}}});
+                    out.push_back(MeleeDeclaration{m.id, w, p, {MeleeTarget{target, a}}});
                 }
             }
         }
@@ -452,14 +504,82 @@ std::vector<MeleeDeclaration> melee_options(const GameState& state, const Unit& 
     return out;
 }
 
+std::vector<MeleeWeaponChoice> random_attack_weapon_options(const GameState& state, const Unit& unit) {
+    std::vector<MeleeWeaponChoice> out;
+    for (const Model& m : unit.models) {
+        if (enemy_units_engaged_with_model(state, unit, pose_of(m)).empty()) continue;  // 04.02: it has no target
+        for (std::size_t w = 0; w < m.weapons.size(); ++w) {
+            for (std::size_t p = 0; p < m.weapons[w].profiles.size(); ++p) {
+                const WeaponProfile& profile = m.weapons[w].profiles[p];
+                if (!profile.attacks.is_fixed() && usable_melee_profile(m.weapons[w], profile)) {
+                    out.push_back(MeleeWeaponChoice{m.id, w, p});
+                }
+            }
+        }
+    }
+    return out;
+}
+
+std::vector<MeleeWeaponChoice> default_random_attack_weapons(const GameState& state, const Unit& unit) {
+    std::vector<MeleeWeaponChoice> out;
+    for (const MeleeWeaponChoice& c : random_attack_weapon_options(state, unit)) {
+        const Model& m = *find_model(unit, c.model);
+        // One profile per weapon (D-001), every [EXTRA ATTACKS] weapon and one other (24.11).
+        const bool taken = std::any_of(out.begin(), out.end(), [&](const MeleeWeaponChoice& o) {
+            return o.model == c.model &&
+                   (o.weapon_index == c.weapon_index || (!is_extra_attacks_weapon(m.weapons[o.weapon_index]) &&
+                                                         !is_extra_attacks_weapon(m.weapons[c.weapon_index])));
+        });
+        if (!taken) out.push_back(c);
+    }
+    return out;
+}
+
+std::optional<std::string> random_attack_weapons_problem(const GameState& state, const Unit& unit,
+                                                         std::span<const MeleeWeaponChoice> weapons) {
+    if (!fight_random_attacks(state, unit).empty()) {
+        return "04.01: " + unit_label(unit.id) + " has already selected its random-A melee weapons (D-104)";
+    }
+    if (weapons.empty()) return "04.01: select one or more melee weapons with a random A (D-104)";
+    const std::vector<MeleeWeaponChoice> options = random_attack_weapon_options(state, unit);
+    for (std::size_t i = 0; i < weapons.size(); ++i) {
+        const MeleeWeaponChoice& c = weapons[i];
+        if (std::find(options.begin(), options.end(), c) == options.end()) {
+            return "04.01: weapon " + std::to_string(c.weapon_index) + " profile " + std::to_string(c.profile_index) +
+                   " of " + model_label(c.model) + " is not a usable melee weapon with a random A of an engaged "
+                   "model of " + unit_label(unit.id) + " (D-104)";
+        }
+        const Model& m = *find_model(unit, c.model);
+        for (std::size_t k = 0; k < i; ++k) {
+            const MeleeWeaponChoice& o = weapons[k];
+            if (o.model != c.model) continue;
+            if (o.weapon_index == c.weapon_index) {
+                return "04.01: " + model_label(c.model) + " selected weapon " + std::to_string(c.weapon_index) +
+                       " more than once";
+            }
+            if (!is_extra_attacks_weapon(m.weapons[o.weapon_index]) && !is_extra_attacks_weapon(m.weapons[c.weapon_index])) {
+                return "04.01: " + model_label(c.model) + " must select one melee weapon, not more (24.11: only "
+                       "[EXTRA ATTACKS] weapons are selected in addition to it)";
+            }
+        }
+    }
+    return std::nullopt;
+}
+
 std::vector<WeaponSelection> make_melee_selections(const GameState& state,
                                                    std::span<const MeleeDeclaration> declarations) {
     std::vector<WeaponSelection> out;
+    const std::span<const MeleeRandomAttacks> rolled =
+        state.flow.fight ? std::span<const MeleeRandomAttacks>(state.flow.fight->random_attacks)
+                         : std::span<const MeleeRandomAttacks>();
     for (const MeleeDeclaration& d : declarations) {
         const bool split = d.targets.size() > 1;
+        const MeleeRandomAttacks* entry = random_entry(rolled, d.model, d.weapon_index);
         for (const MeleeTarget& t : d.targets) {
-            out.push_back(select_weapon_target(state, d.model, d.weapon_index, d.profile_index, t.unit,
-                                               split ? std::optional<int>(t.attacks) : std::nullopt));
+            WeaponSelection sel = select_weapon_target(state, d.model, d.weapon_index, d.profile_index, t.unit,
+                                                       split ? std::optional<int>(t.attacks) : std::nullopt);
+            if (entry != nullptr && entry->roll) sel.rolled_attacks = entry->roll->value;  // M102 (D-104)
+            out.push_back(std::move(sel));
         }
     }
     return out;

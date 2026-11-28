@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M100 are done. Their full text (prompts, acceptance checks, results and open
+V1 (M0–M13) and the post-V1 milestones M14–M101 are done. Their full text (prompts, acceptance checks, results and open
 items) is in `docs/plan_archive.md`; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -143,6 +143,7 @@ Open items still carried are listed under "Later" below.
 | M98 | M97's open items: the selection on the board, Crushing Impact in the charge planning (open items) |
 | M99 | [ANTI-X Y+], [DEVASTATING WOUNDS], [MELTA X] and [LANCE] (open items, one for the user) |
 | M100 | [LETHAL HITS], [PSYCHIC], [CLEAVE X], [ONE SHOT] and the keyword-conditioned abilities (open items) |
+| M101 | [INDIRECT FIRE] with Indirect Shooting, and [PRECISION] (open items) |
 
 ---
 
@@ -160,11 +161,11 @@ that say you need it ... make a note of any decisions you make yourself". So for
 The order follows the roadmap (what unlocks the most datasheets first): the weapon abilities (M99 onwards), then the
 unit core abilities, then the rule sections 16 to 23.
 
-**The batch, in order.** Done: M99 (D-101), M100 (D-102), M101 (D-103): every weapon ability of section 24. Still to
-do, one milestone per session (`/clear` between them). Each gets its full section here (scope, rules, design,
+**The batch, in order.** Done: M99 (D-101), M100 (D-102), M101 (D-103): every weapon ability of section 24; M102
+(D-104): the weapon leftovers, so no profile is refused for a core ability. Still to do, one milestone per session (`/clear` between them). Each gets its full section here (scope, rules, design,
 acceptance) when it starts, its decision file, tests named after its rules, a replay, the full `ctest` and the arena's
 identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbers are in `docs/rules/00_index.md`.
-1. **M102: the weapon leftovers.** A random X ("[SUSTAINED HITS D3]", "[RAPID FIRE D3]": 17 BSData profiles), a random A
+1. **M102: the weapon leftovers** ✅ (D-104). A random X ("[SUSTAINED HITS D3]", "[RAPID FIRE D3]": 17 BSData profiles), a random A
    on a melee weapon (rolled before 04.02's split; 3 profiles), and the choice of 24.23 for a profile with both
    [LETHAL HITS] and [DEVASTATING WOUNDS] (D-102). After it no weapon profile is refused.
 2. **M103: unit core abilities as data.** `tools/fetch_bsdata.py` reads the X of core abilities from BSData's name
@@ -197,66 +198,85 @@ identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbe
     rules, 22.01-22.04's effect layer of Phase 4). Phase 1 is then done; the roadmap's Phase 2 (missions) follows.
 
 The order may change when a milestone finds a dependency; say so in the milestone's section. Open for the user from
-M99 to M101: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
+M99 to M102: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
 
 ---
 
-## M101: [INDIRECT FIRE] with Indirect Shooting, and [PRECISION] (D-103) ✅ (done; the manual mouse checks open)
+## M102: the weapon leftovers (D-104) ✅ (done; the manual mouse checks open)
 
-**Effort:** high (a fifth shooting type; a new decision in the attack sequence). **Plan mode:** no (the batch above).
-**Scope:** the last two weapon abilities of the roadmap's Phase 1 list. In the pinned BSData catalogues: Precision 78
-profiles, Indirect Fire 25. None is on the datasheets in `data/units/`, so shipped play does not change.
+**Effort:** high (two new rolls, a new answer to the melee declaration and a new decision of the attacker's).
+**Plan mode:** no (the batch above).
+**Scope:** what D-102 and D-103 left refused: a random X in a weapon ability ("[SUSTAINED HITS D3]" on 12 BSData
+profiles, "[RAPID FIRE D3]" on 2 and "[RAPID FIRE D6+3]" on 3), a random A on a melee weapon (the Chaos Spawn's Hideous
+mutations, D6+2: 3 profiles) and 24.23's choice for a profile with both [LETHAL HITS] and [DEVASTATING WOUNDS] (none in
+the catalogues; abilities that grant [LETHAL HITS] come in the roadmap's Phase 4). None is on the datasheets in
+`data/units/`, so shipped play does not change. After M102 no profile is refused for a core weapon ability: what is
+still refused is an ability the engine does not know (a datasheet's own weapon ability, such as "Conversion") and
+app 24.37.01's malformed [TORRENT] profiles.
 
-Left out: a random X ("[SUSTAINED HITS D3]"), a random A on a melee weapon, the choice of 24.23 with [DEVASTATING
-WOUNDS] (D-102), and Lone Operative's limit on [INDIRECT FIRE] (24.24, with that ability).
+**Rules:** 24.36, 24.30, 24.23, 24.10, 04.01, 04.02, 04.03, 24.06, 24.11, 15.02, 01.05, and the app's 02.02.03 Random
+Characteristics and 01.05.01. Decisions: D-006, D-011, D-021, D-069, D-071, D-095, D-096, D-101, D-102, D-103, D-104.
 
-**Rules:** 24.19, 10.07, 24.28, with 05.01, 05.03, 05.04.01, 06.01, 09.04, 13.08, 15.02 and the app's 24.28.01 and
-24.37.01. Decisions: D-006, D-011, D-071, D-088, D-089, D-096, D-101, D-102, D-103.
-
-**Design** (D-103 has the full text)
-- *Indirect Shooting:* `ShootingType::Indirect`, offered beside Normal shooting to an unengaged unit that did not advance
-  and has an [INDIRECT FIRE] weapon. For those weapons the visibility test is skipped. Each of their selections records
-  the benefit of cover (not with [IGNORES COVER] or [PSYCHIC]) and the unmodified hit rolls that fail: 1-5, or 1-3 when
-  the unit remained stationary this turn and a friendly unit sees the target. Their hit rolls can't be re-rolled
-  (Command Re-roll is refused).
-- *"Remained stationary this turn"* is a new turn flag, recorded only for a unit with an [INDIRECT FIRE] weapon, so every
-  other state serializes as before.
-- *[PRECISION]:* a `SelectPrecisionGroup` decision of the attacking unit's player at the start of the Allocation Order
-  step: one answer per CHARACTER model of the target that an attacking model can see, and none. The selected group is
-  the current allocation group until it is destroyed; with [DEVASTATING WOUNDS] the mortal wounds go to it first.
-- *Bots:* the Indirect type is one more shooting type in the bot's options, with the hit rule in its odds; it selects
-  the visible CHARACTER with the fewest wounds left.
-- *Client:* labels, help, effect lines, the shooting type's help; the Precision decision is a row of buttons.
+**Design** (D-104 has the full text)
+- *A random X* is held beside the fixed one (`SustainedHits::random`, `RapidFire::random`; JSON `"x": "D3"`).
+  - [RAPID FIRE D3] is rolled per weapon when its attack dice are gathered, within half range only: in the batch's
+    RandomAttacks roll, after that weapon's A, each its own roll (15.02 lists "a roll to determine the number of
+    attacks", so Command Re-roll can take it).
+  - [SUSTAINED HITS D3] is rolled per critical hit, once the batch's hit rolls stand: a new `RollDice{SustainedHits}` of
+    the attacking unit's player, before the wound rolls. 15.02 does not list it: no window.
+- *A random A on a melee weapon* is rolled after Select Weapons and before Select Targets (04.02 needs the number to
+  split, and "you cannot select more targets than that weapon's A"): the DeclareMeleeAttacks decision takes a new first
+  answer, `SelectRandomAttackWeapons` (each model's random-A melee weapon), then a `RollDice{MeleeAttacks}` (with Command
+  Re-roll's window), then the Fight declaration with the rolled A. A model that selected such a weapon declares it.
+- *24.23's choice* is a new decision of the attacking unit's player, `ChooseAutomaticWounds`, once a batch's hit rolls
+  (and its sustained hits) stand, for a profile with both abilities and at least one critical hit: how many of the
+  critical hits wound automatically (the attacks are identical, D-006), from all of them down to none.
+- *Saves and replays* stay format 5: no file written before M102 can select one of these profiles (they were refused),
+  so every old file plays as before, as M101's new decision did.
+- *Bots:* the odds mix exactly over a random X; the 24.23 answer compares one critical hit's chance to inflict damage
+  wounding automatically against rolling, and the odds follow the same choice; the bot rolls a random-A melee weapon
+  whenever it has one and plans its fight with the rolled A.
+- *Client:* labels, help and effect lines for a random X, dice cards and log lines for the new rolls, a "Roll attacks"
+  button at the melee declaration, the 24.23 choice as a row of buttons.
 
 **Acceptance**
-- [x] **Indirect Shooting:** eligibility; a target that can't be seen; cover; 1-5 and 1-3; no re-roll of the hit rolls;
-  the other weapons as in normal shooting. `R10_07_IndirectShooting`, `R24_19_IndirectFire`.
-- [x] **[PRECISION]:** asked before the order is declared, only for visible CHARACTER models, only when there is
-  something to select; the selected group first; none; with [DEVASTATING WOUNDS]. `R24_28_Precision`.
-- [x] **Serialization:** every new field omitted when unset; the new decision, action, event and shooting type round
-  trip. `D103_Serialization`.
-- [x] **Bots:** the Precision answer; clean games with the stand-in weapons; all thirteen arena runs identical to the
-  M100 binary. `M101_*` bot tests.
-- [x] **Client:** `M101_*` client tests.
-- [x] **A replay:** `tests/replays/m101_indirect_precision.json`; the older replays byte for byte.
+- [x] **A random X:** parsing and JSON; [RAPID FIRE D3] rolled within half range only, after the A, re-rollable;
+  [SUSTAINED HITS D3] rolled per critical hit after the hit rolls stand, none without a critical hit.
+  `R24_30_RapidFire`, `R24_36_SustainedHits`.
+- [x] **A random A on a melee weapon:** the selection, the roll and its window, targets and the split within the rolled
+  A, [CLEAVE] after the roll, the refusals (a random-A weapon not rolled, a rolled one not declared, too many targets).
+  `R04_02_SelectTargets`, `D104_MeleeRandomAttacks`.
+- [x] **24.23's choice:** asked only with both abilities and a critical hit; every count; the automatic wounds roll no
+  wound dice and can't be critical wounds. `R24_23_LethalHits`.
+- [x] **The refusals:** the stand-in cases of the three refusals go; the unknown-ability and [TORRENT] refusals stay.
+- [x] **Serialization:** every new field omitted when unset; the new decision, actions, events and rolls round trip.
+  `D104_Serialization`.
+- [x] **Bots:** the odds against the engine's batches; the 24.23 answer; clean games with the stand-in weapons; the
+  thirteen arena runs identical to the M101 binary. `M102_*` bot tests.
+- [x] **Client:** `M102_*` client tests.
+- [x] **A replay:** `tests/replays/m102_weapon_leftovers.json`; the older replays byte for byte.
 - [x] **Full `ctest`** green.
 
-**Results** (D-103 part 4 has them)
-- *Rules:* `tests/m101_indirect_precision_test.cpp`, paced and inline; the older every-kind lists gained the new
-  decision, action, event and abilities.
-- *The replay:* `tests/replays/m101_indirect_precision.json` (seed 1). The 34 older replay files are byte for byte.
-- *The bots:* the Precision answer and clean games with the stand-in weapons; **all thirteen arena runs** (the nine fixed
-  ones and the four random-armies ones), 200 games each, are identical to the M100 binary in every field (2,600 of
-  2,600 games): no datasheet in `data/units/` has either ability.
-- *Tests:* the full `ctest` passes, 1,786 of 1,786.
+**Results** (D-104 part 8 has them)
+- *Rules:* `tests/m102_weapon_leftovers_test.cpp`, paced and inline; the every-kind lists gained the new decision,
+  actions, events and rolls. The refusal tests of the three refusals went with them (D-101 part 8); the unknown-ability
+  and [TORRENT] refusals keep theirs.
+- *Found in passing:* a melee selection given a new target (04.03.03) keeps its rolled A.
+- *The replay:* `tests/replays/m102_weapon_leftovers.json` (seed 167). The 35 older replay files are byte for byte.
+- *The bots:* the odds within 2% of 20,000 engine batches; clean games with the stand-ins; **all thirteen arena runs**,
+  200 games each, identical to the M101 binary in every field (2,600 of 2,600 games): no datasheet in `data/units/` has
+  any of these.
+- *Tests:* the full `ctest` passes, 1,818 of 1,818.
 
 **Open items.**
-- **For the user:** D-103's own decisions (the flag for "remained stationary" kept only where a rule reads it; [PRECISION]
-  against a CHARACTER unit of several models until attached units exist; no selection when every wound is a devastating
-  critical wound; a [TORRENT] profile with either ability refused).
-- The bot rarely chooses indirect shooting: it moves to see its target instead. It does not weigh the two.
-- Lone Operative (24.24) limits [INDIRECT FIRE]; it comes with that ability.
-- The manual checks by mouse on Windows, as before: here the Precision buttons and the Indirect shot editor.
+- **For the user:** D-104's own decisions (the melee A rolled before Select Targets rather than at 04.03 as the app puts
+  it; a random [SUSTAINED HITS] X per critical hit with no Command Re-roll window; a random [RAPID FIRE] X re-rollable;
+  24.23's choice as a number per batch; two instances of [SUSTAINED HITS] by their mean; the save format kept at 5).
+- The bot does not price Command Re-roll on a melee random-A roll, nor a random-A melee weapon in `best_melee` before
+  its roll (the 15.11 / 15.12 valuations).
+- Before its roll, clicking an enemy unit in the melee declaration offers no random-A weapon: the "Roll attacks" button
+  comes first.
+- The manual checks by mouse on Windows, as before: here the Roll attacks button and its card, and the 24.23 buttons.
 
 ---
 

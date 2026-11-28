@@ -6723,3 +6723,60 @@ profiles) and a random A on a melee weapon (3 of 655 melee profiles).
 - A random X, and a random A on a melee weapon (20 profiles in the catalogues).
 - The bot fires a [ONE SHOT] weapon as soon as it is worth firing.
 - The manual checks by mouse on Windows, as before.
+
+## M101: [INDIRECT FIRE] with Indirect Shooting, and [PRECISION] (D-103) ✅ (done; the manual mouse checks open)
+
+**Effort:** high (a fifth shooting type; a new decision in the attack sequence). **Plan mode:** no (the batch above).
+**Scope:** the last two weapon abilities of the roadmap's Phase 1 list. In the pinned BSData catalogues: Precision 78
+profiles, Indirect Fire 25. None is on the datasheets in `data/units/`, so shipped play does not change.
+
+Left out: a random X ("[SUSTAINED HITS D3]"), a random A on a melee weapon, the choice of 24.23 with [DEVASTATING
+WOUNDS] (D-102), and Lone Operative's limit on [INDIRECT FIRE] (24.24, with that ability).
+
+**Rules:** 24.19, 10.07, 24.28, with 05.01, 05.03, 05.04.01, 06.01, 09.04, 13.08, 15.02 and the app's 24.28.01 and
+24.37.01. Decisions: D-006, D-011, D-071, D-088, D-089, D-096, D-101, D-102, D-103.
+
+**Design** (D-103 has the full text)
+- *Indirect Shooting:* `ShootingType::Indirect`, offered beside Normal shooting to an unengaged unit that did not advance
+  and has an [INDIRECT FIRE] weapon. For those weapons the visibility test is skipped. Each of their selections records
+  the benefit of cover (not with [IGNORES COVER] or [PSYCHIC]) and the unmodified hit rolls that fail: 1-5, or 1-3 when
+  the unit remained stationary this turn and a friendly unit sees the target. Their hit rolls can't be re-rolled
+  (Command Re-roll is refused).
+- *"Remained stationary this turn"* is a new turn flag, recorded only for a unit with an [INDIRECT FIRE] weapon, so every
+  other state serializes as before.
+- *[PRECISION]:* a `SelectPrecisionGroup` decision of the attacking unit's player at the start of the Allocation Order
+  step: one answer per CHARACTER model of the target that an attacking model can see, and none. The selected group is
+  the current allocation group until it is destroyed; with [DEVASTATING WOUNDS] the mortal wounds go to it first.
+- *Bots:* the Indirect type is one more shooting type in the bot's options, with the hit rule in its odds; it selects
+  the visible CHARACTER with the fewest wounds left.
+- *Client:* labels, help, effect lines, the shooting type's help; the Precision decision is a row of buttons.
+
+**Acceptance**
+- [x] **Indirect Shooting:** eligibility; a target that can't be seen; cover; 1-5 and 1-3; no re-roll of the hit rolls;
+  the other weapons as in normal shooting. `R10_07_IndirectShooting`, `R24_19_IndirectFire`.
+- [x] **[PRECISION]:** asked before the order is declared, only for visible CHARACTER models, only when there is
+  something to select; the selected group first; none; with [DEVASTATING WOUNDS]. `R24_28_Precision`.
+- [x] **Serialization:** every new field omitted when unset; the new decision, action, event and shooting type round
+  trip. `D103_Serialization`.
+- [x] **Bots:** the Precision answer; clean games with the stand-in weapons; all thirteen arena runs identical to the
+  M100 binary. `M101_*` bot tests.
+- [x] **Client:** `M101_*` client tests.
+- [x] **A replay:** `tests/replays/m101_indirect_precision.json`; the older replays byte for byte.
+- [x] **Full `ctest`** green.
+
+**Results** (D-103 part 4 has them)
+- *Rules:* `tests/m101_indirect_precision_test.cpp`, paced and inline; the older every-kind lists gained the new
+  decision, action, event and abilities.
+- *The replay:* `tests/replays/m101_indirect_precision.json` (seed 1). The 34 older replay files are byte for byte.
+- *The bots:* the Precision answer and clean games with the stand-in weapons; **all thirteen arena runs** (the nine fixed
+  ones and the four random-armies ones), 200 games each, are identical to the M100 binary in every field (2,600 of
+  2,600 games): no datasheet in `data/units/` has either ability.
+- *Tests:* the full `ctest` passes, 1,786 of 1,786.
+
+**Open items.**
+- **For the user:** D-103's own decisions (the flag for "remained stationary" kept only where a rule reads it; [PRECISION]
+  against a CHARACTER unit of several models until attached units exist; no selection when every wound is a devastating
+  critical wound; a [TORRENT] profile with either ability refused).
+- The bot rarely chooses indirect shooting: it moves to see its target instead. It does not weigh the two.
+- Lone Operative (24.24) limits [INDIRECT FIRE]; it comes with that ability.
+- The manual checks by mouse on Windows, as before: here the Precision buttons and the Indirect shot editor.

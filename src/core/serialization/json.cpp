@@ -8,6 +8,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
@@ -117,6 +118,16 @@ void put_condition(Json& j, const TargetCondition& c) {
     j["against"] = c.keywords;
     if (c.non) j["non"] = true;
 }
+// M102 (D-104): an X that may be random: the number, or "D3" for a random one.
+Json x_json(int x, const std::optional<DiceExpr>& random) {
+    if (random) return Json(to_string(*random));
+    return Json(x);
+}
+std::pair<int, std::optional<DiceExpr>> get_x(const Json& j) {
+    const Json& x = j.at("x");
+    if (x.is_string()) return {0, parse_dice_expr(x.get<std::string>())};
+    return {x.get<int>(), std::nullopt};
+}
 TargetCondition get_condition(const Json& j) {
     TargetCondition c;
     if (j.contains("against")) j.at("against").get_to(c.keywords);
@@ -132,7 +143,7 @@ void to_json(Json& j, const WeaponAbility& v) {
             if constexpr (std::is_same_v<T, Assault>) j = Json{{"kind", "Assault"}};
             else if constexpr (std::is_same_v<T, Heavy>) j = Json{{"kind", "Heavy"}};
             else if constexpr (std::is_same_v<T, CloseQuarters>) j = Json{{"kind", "CloseQuarters"}};
-            else if constexpr (std::is_same_v<T, RapidFire>) j = Json{{"kind", "RapidFire"}, {"x", a.x}};
+            else if constexpr (std::is_same_v<T, RapidFire>) j = Json{{"kind", "RapidFire"}, {"x", x_json(a.x, a.random)}};
             else if constexpr (std::is_same_v<T, Blast>) j = Json{{"kind", "Blast"}, {"x", a.x}};
             else if constexpr (std::is_same_v<T, TwinLinked>) j = Json{{"kind", "TwinLinked"}};
             else if constexpr (std::is_same_v<T, Torrent>) j = Json{{"kind", "Torrent"}};
@@ -141,7 +152,7 @@ void to_json(Json& j, const WeaponAbility& v) {
                 j = Json{{"kind", "DevastatingWounds"}};
                 put_condition(j, a.only_against);
             } else if constexpr (std::is_same_v<T, SustainedHits>) {
-                j = Json{{"kind", "SustainedHits"}, {"x", a.x}};
+                j = Json{{"kind", "SustainedHits"}, {"x", x_json(a.x, a.random)}};
                 put_condition(j, a.only_against);
             } else if constexpr (std::is_same_v<T, LethalHits>) {
                 j = Json{{"kind", "LethalHits"}};
@@ -169,13 +180,19 @@ void from_json(const Json& j, WeaponAbility& v) {
     if (kind == "Assault") v = Assault{};
     else if (kind == "Heavy") v = Heavy{};
     else if (kind == "CloseQuarters") v = CloseQuarters{};
-    else if (kind == "RapidFire") v = RapidFire{j.at("x").get<int>()};
+    else if (kind == "RapidFire") {
+        auto [x, random] = get_x(j);
+        v = RapidFire{x, random};
+    }
     else if (kind == "Blast") v = Blast{j.at("x").get<int>()};
     else if (kind == "TwinLinked") v = TwinLinked{};
     else if (kind == "Torrent") v = Torrent{};
     else if (kind == "Hazardous") v = Hazardous{};
     else if (kind == "DevastatingWounds") v = DevastatingWounds{get_condition(j)};
-    else if (kind == "SustainedHits") v = SustainedHits{j.at("x").get<int>(), get_condition(j)};
+    else if (kind == "SustainedHits") {
+        auto [x, random] = get_x(j);
+        v = SustainedHits{x, get_condition(j), random};
+    }
     else if (kind == "LethalHits") v = LethalHits{get_condition(j)};
     else if (kind == "Psychic") v = Psychic{};
     else if (kind == "Cleave") v = Cleave{j.at("x").get<int>()};

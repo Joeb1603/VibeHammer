@@ -64,6 +64,9 @@ struct WeaponSelection {
     // M101 (D-103): 10.07: the highest unmodified hit roll that fails whatever the BS: 1 (05.01), or 5 or 3 for an
     // [INDIRECT FIRE] weapon in indirect shooting (decided at Select Targets). Omitted from JSON when 1.
     int hit_fails_to = 1;
+    // M102 (D-104): a melee weapon's random A, rolled after Select Weapons and before Select Targets (04.02 needs it):
+    // the weapon's A for this selection. Omitted from JSON when absent (a fixed A, or a ranged weapon).
+    std::optional<int> rolled_attacks{};
     friend bool operator==(const WeaponSelection&, const WeaponSelection&) = default;
 };
 
@@ -121,6 +124,9 @@ struct RandomAttackDice {
     ModelId model;              // the selection's attacker
     DiceExpr attacks;           // the weapon's A, e.g. D6+3
     int bonus = 0;              // 24.05 [BLAST] and 24.30 [RAPID FIRE] dice, added after the roll
+    // M102 (D-104): 24.30 [RAPID FIRE X] with a random X, within half range: rolled after the A (a fixed A rolls no
+    // dice). Omitted from JSON when absent.
+    std::optional<DiceExpr> rapid_fire{};
     friend bool operator==(const RandomAttackDice&, const RandomAttackDice&) = default;
 };
 
@@ -129,9 +135,11 @@ struct AttackDiceRoll {
     std::size_t selection = 0;
     ModelId model;
     DiceExpr attacks;
-    CharacteristicRoll roll;  // the A rolled
+    CharacteristicRoll roll;  // the A rolled (no dice for a fixed A)
     int bonus = 0;            // added after the roll
-    [[nodiscard]] int total() const noexcept { return roll.value + bonus; }
+    // M102 (D-104): the random X of 24.30 [RAPID FIRE X], rolled after the A. Omitted from JSON when absent.
+    std::optional<CharacteristicRoll> rapid_fire{};
+    [[nodiscard]] int total() const noexcept { return roll.value + bonus + (rapid_fire ? rapid_fire->value : 0); }
     friend bool operator==(const AttackDiceRoll&, const AttackDiceRoll&) = default;
 };
 
@@ -166,6 +174,9 @@ struct HitRolls {
     // 24.36 [SUSTAINED HITS X]: the additional hits scored by critical hits (X each). They are hits, not
     // critical hits (D-071), and have no roll of their own.
     int sustained_hits = 0;
+    // M102 (D-104): with a random X, one roll per critical hit (made once the hit rolls stand); `sustained_hits` is
+    // their sum. Omitted from JSON when empty.
+    std::vector<CharacteristicRoll> sustained_rolls{};
     [[nodiscard]] int hits() const;  // every hit scored: rolls that hit (critical and automatic included) plus sustained
     [[nodiscard]] int rolled_hits() const;  // the rolls (or automatic hits) that hit, without the sustained hits
     [[nodiscard]] int critical_hits() const;

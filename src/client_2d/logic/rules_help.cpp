@@ -67,6 +67,11 @@ HelpEntry weapon_ability_help(const core::WeaponAbility& ability) {
             } else if constexpr (std::is_same_v<T, ab::RapidFire>) {
                 h.summary = "+" + std::to_string(a.x) + (a.x == 1 ? " attack" : " attacks") +
                             " when the target is within half the weapon's range.";
+                if (a.random) {  // M102 (D-104)
+                    h.summary = "+" + core::to_string(*a.random) + " attacks when the target is within half the "
+                                "weapon's range: rolled for each model's weapon with its attack dice, after a random A "
+                                "(D-104).";
+                }
                 h.rule = "24.30";
                 h.in_this_game = true;
             } else if constexpr (std::is_same_v<T, ab::Blast>) {
@@ -113,7 +118,8 @@ HelpEntry weapon_ability_help(const core::WeaponAbility& ability) {
                 h.in_this_game = true;
             } else if constexpr (std::is_same_v<T, ab::LethalHits>) {
                 h.summary = "Each critical hit (an unmodified 6 to hit) wounds automatically: no wound roll is made for "
-                            "it, and it is not a critical wound.";
+                            "it, and it is not a critical wound. With [DEVASTATING WOUNDS] too, the attacker chooses "
+                            "how many critical hits wound automatically; the rest roll to wound (D-104).";
                 h.rule = "24.23";
                 h.in_this_game = true;
             } else if constexpr (std::is_same_v<T, ab::Psychic>) {
@@ -147,6 +153,11 @@ HelpEntry weapon_ability_help(const core::WeaponAbility& ability) {
                 h.summary = "Each critical hit (an unmodified 6 to hit) scores " + std::to_string(a.x) +
                             (a.x == 1 ? " extra hit" : " extra hits") + " on the target. The extra hits are not "
                             "critical hits.";
+                if (a.random) {  // M102 (D-104)
+                    h.summary = "Each critical hit (an unmodified 6 to hit) scores " + core::to_string(*a.random) +
+                                " extra hits on the target, rolled for each critical hit once the hit rolls stand "
+                                "(D-104). The extra hits are not critical hits.";
+                }
                 h.rule = "24.36";
                 h.in_this_game = true;
             } else if constexpr (std::is_same_v<T, ab::ExtraAttacks>) {
@@ -328,12 +339,15 @@ std::vector<EffectLine> effect_lines(const core::WeaponProfile& weapon,
         EffectLine line;
         if (const auto* rf = std::get_if<ab::RapidFire>(&a)) {
             const std::string half = weapon.range_mm ? inches(*weapon.range_mm / 2.0f) : std::string("?");
-            line.text = "Rapid Fire " + std::to_string(rf->x) + ": ";
+            const std::string x = rf->random ? core::to_string(*rf->random) : std::to_string(rf->x);  // M102 (D-104)
+            line.text = "Rapid Fire " + x + ": ";
             if (active == 0) {
                 line.text += "no extra attacks (target beyond half range, " + half + ")";
                 line.kind = EffectKind::Inactive;
             } else {
-                line.text += attacks(extra) + " (";
+                // M102 (D-104): a random X is rolled per model's weapon with the attack dice.
+                line.text += rf->random ? "+" + x + " attack dice per model, rolled with the attack dice ("
+                                        : attacks(extra) + " (";
                 line.text += active == n ? "target within half range, " + half
                                          : std::to_string(active) + " of " + models(n) + " within half range, " + half;
                 line.text += ")";
@@ -364,17 +378,22 @@ std::vector<EffectLine> effect_lines(const core::WeaponProfile& weapon,
             line.text = "Torrent: hits automatically";
             line.kind = EffectKind::Active;
         } else if (const auto* sh = std::get_if<ab::SustainedHits>(&a)) {
-            line.text = "Sustained Hits " + std::to_string(sh->x) + ": each critical hit scores " +
-                        std::to_string(sh->x) + (sh->x == 1 ? " extra hit" : " extra hits");
+            const std::string x = sh->random ? core::to_string(*sh->random) : std::to_string(sh->x);  // M102 (D-104)
+            line.text = "Sustained Hits " + x + ": each critical hit scores " + x +
+                        (sh->x == 1 && !sh->random ? " extra hit" : " extra hits") +
+                        (sh->random ? " (rolled for each critical hit)" : "");
             line.kind = EffectKind::Active;
             if (unmet) {  // 24.01 (M100)
-                line.text = "Sustained Hits " + std::to_string(sh->x) + ": no effect (the target doesn't have the keyword)";
+                line.text = "Sustained Hits " + x + ": no effect (the target doesn't have the keyword)";
                 line.kind = EffectKind::Inactive;
             }
         } else if (std::holds_alternative<ab::LethalHits>(a)) {
             // 24.23 (M100, D-102)
             line.text = unmet ? "Lethal Hits: no effect (the target doesn't have the keyword)"
-                              : "Lethal Hits: each critical hit wounds automatically";
+                        : weapon.has<ab::DevastatingWounds>()
+                            ? "Lethal Hits: you choose how many critical hits wound automatically (the rest roll to "
+                              "wound for Devastating Wounds)"  // M102 (D-104)
+                            : "Lethal Hits: each critical hit wounds automatically";
             line.kind = unmet ? EffectKind::Inactive : EffectKind::Active;
         } else if (std::holds_alternative<ab::Psychic>(a)) {
             line.text = "Psychic: penalties to hit and to BS/WS are ignored";  // 24.29
@@ -498,8 +517,12 @@ std::optional<HelpEntry> random_attacks_help(const core::WeaponProfile& weapon) 
     h.title = "Random A (" + core::to_string(weapon.attacks) + ")";
     h.rule = "D-069";
     if (weapon.kind == core::WeaponKind::Melee) {
-        h.summary = "Random Characteristics: a melee weapon with a random A is not in this game yet, so it can't be "
-                    "selected.";
+        // M102 (D-104): rolled before the targets, since they split the weapon's attacks (04.02).
+        h.summary = "Random Characteristics: a melee weapon's random A is rolled for each model after it selects the "
+                    "weapon and before it selects its targets (they can't be more than its A, and its attacks are "
+                    "split between them), with the Roll attacks button (D-104).";
+        h.rule = "D-104";
+        h.in_this_game = true;
         return h;
     }
     h.summary = "Random Characteristics: rolled for each model and weapon when its attacks are resolved, before the hit "
@@ -525,6 +548,11 @@ std::vector<EffectLine> random_characteristic_lines(const core::WeaponProfile& w
     if (!weapon.attacks.is_fixed() && weapon.kind == core::WeaponKind::Ranged) {
         out.push_back({"Attacks " + core::to_string(weapon.attacks) +
                            " per model, rolled when the attacks are resolved (D-069)",
+                       EffectKind::Info});
+    }
+    if (!weapon.attacks.is_fixed() && weapon.kind == core::WeaponKind::Melee) {  // M102 (D-104)
+        out.push_back({"Attacks " + core::to_string(weapon.attacks) +
+                           " per model, rolled before its targets are selected (D-104)",
                        EffectKind::Info});
     }
     if (!weapon.damage.is_fixed()) {

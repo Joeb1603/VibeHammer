@@ -34,6 +34,9 @@ struct CloseQuarters {  // 24.07; [PISTOL] is identical (24.27)
 };
 struct RapidFire {  // 24.30 [RAPID FIRE X]
     int x = 1;
+    // M102 (D-104): a random X ("[RAPID FIRE D3]"), rolled per weapon when its attack dice are gathered within half
+    // range; `x` is then 0. JSON "x": "D3".
+    std::optional<DiceExpr> random{};
     friend bool operator==(const RapidFire&, const RapidFire&) = default;
 };
 struct Blast {  // 24.05; [BLAST] == [BLAST 1]
@@ -56,6 +59,9 @@ struct DevastatingWounds {  // 24.10
 struct SustainedHits {  // 24.36 [SUSTAINED HITS X]
     int x = 1;
     TargetCondition only_against{};  // 24.01 (M100)
+    // M102 (D-104): a random X ("[SUSTAINED HITS D3]"), rolled per critical hit once the hit rolls stand; `x` is then 0.
+    // JSON "x": "D3".
+    std::optional<DiceExpr> random{};
     friend bool operator==(const SustainedHits&, const SustainedHits&) = default;
 };
 struct ExtraAttacks {  // 24.11

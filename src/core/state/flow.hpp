@@ -108,6 +108,9 @@ struct BatchInProgress {
 struct BatchRolls {
     std::size_t batch = 0;         // index into AttackFlow::batches
     std::optional<HitRolls> hits;  // 05.01, once made
+    // M102 (D-104): 24.23 with [DEVASTATING WOUNDS]: the attacker has chosen how many critical hits wound automatically
+    // (AttackFlow::automatic_wounds). Omitted from JSON when false.
+    bool lethal_chosen = false;
     friend bool operator==(const BatchRolls&, const BatchRolls&) = default;
 };
 
@@ -217,6 +220,9 @@ struct FightInProgress {
     bool overrun_pile_in_pending = false;  // 12.06: the additional pile-in move not yet made or skipped
     bool attacks_started = false;          // 04.03: its attacks are being (or have been) resolved
     bool forced = false;                   // 12.08 Engaging Consolidation: selected by the opponent's move
+    // M102 (D-104): the melee weapons with a random A its models selected (04.01), each with its A once rolled, before
+    // the Fight declaration (04.02). Omitted from JSON when empty.
+    std::vector<MeleeRandomAttacks> random_attacks{};
     friend bool operator==(const FightInProgress&, const FightInProgress&) = default;
 };
 

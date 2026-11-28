@@ -48,10 +48,9 @@ TEST(R24_36_SustainedHits, ParsesSustainedHitsX) {
     // M60: 24.36 "always takes the form [SUSTAINED HITS X]".
     EXPECT_EQ(parse_weapon_ability("Sustained Hits 1"), WeaponAbility{ability::SustainedHits{1}});
     EXPECT_EQ(parse_weapon_ability("[SUSTAINED HITS 2]"), WeaponAbility{ability::SustainedHits{2}});
-    // No X or a random X is not implemented: it stays Unknown (refused, D-071).
-    for (const char* s : {"Sustained Hits", "Sustained Hits D3"}) {
-        EXPECT_EQ(parse_weapon_ability(s), WeaponAbility{ability::Unknown{s}}) << s;
-    }
+    // No X stays Unknown (refused, D-071). M102 (D-104): a random X is read (R24_36_SustainedHits.ParsesARandomX).
+    EXPECT_EQ(parse_weapon_ability("Sustained Hits"), WeaponAbility{ability::Unknown{"Sustained Hits"}});
+    EXPECT_EQ(parse_weapon_ability("Sustained Hits D3"), (WeaponAbility{ability::SustainedHits{0, {}, DiceExpr{1, 3, 0}}}));
     // M100 (D-102): a keyword condition (24.01) is read (R24_01_ConditionedAbilities).
     EXPECT_EQ(parse_weapon_ability("Sustained Hits 1: Infantry"),
               (WeaponAbility{ability::SustainedHits{1, ability::TargetCondition{{"infantry"}, false}}}));

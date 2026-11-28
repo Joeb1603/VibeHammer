@@ -117,29 +117,18 @@ WeaponSelection select_weapon_target(const GameState& state, ModelId attacker, s
 }
 
 std::optional<std::string> unimplemented_ability_problem(const WeaponProfile& weapon) {
-    // D-069: a random A on a melee weapon is not implemented (04.02 splits a known number of attacks; no melee profile
-    // in the data has one). A random A or D is rolled otherwise.
-    if (weapon.kind == WeaponKind::Melee && !weapon.attacks.is_fixed()) {
-        return "D-069: '" + weapon.name + "' has a random A (" + to_string(weapon.attacks) +
-               "), which the engine does not implement for melee weapons (none in the data); it can't be selected";
-    }
-    // [TWIN-LINKED] (24.38) is implemented since M61 (D-072); [DEVASTATING WOUNDS] (24.10), [ANTI-X Y+] (24.03),
-    // [MELTA X] (24.25) and [LANCE] (24.21) since M99 (D-101).
-    // 24.23 (M100, D-102): "you can choose for that attack to automatically wound": the choice only matters when a
-    // critical wound does more than wound, i.e. with [DEVASTATING WOUNDS]. The engine takes the automatic wound without
-    // asking, so a profile with both is refused rather than resolved without the choice.
-    if (weapon.has<ability::LethalHits>() && weapon.has<ability::DevastatingWounds>()) {
-        return "24.23: '" + weapon.name + "' has both [LETHAL HITS] and [DEVASTATING WOUNDS]; the choice between an "
-               "automatic wound and a wound roll is not implemented yet (D-102), so it can't be selected";
-    }
+    // D-069: a random A or D is rolled; M102 (D-104): a random A on a melee weapon too, after Select Weapons and before
+    // Select Targets. [TWIN-LINKED] (24.38) is implemented since M61 (D-072); [DEVASTATING WOUNDS] (24.10), [ANTI-X Y+]
+    // (24.03), [MELTA X] (24.25) and [LANCE] (24.21) since M99 (D-101); M102 (D-104): 24.23's choice with [DEVASTATING
+    // WOUNDS] is the attacker's decision, and a random X of [SUSTAINED HITS] and [RAPID FIRE] is rolled.
     // App 24.37.01 (M101, D-103): "[TORRENT] weapons cannot have [INDIRECT FIRE] or [PRECISION]": such a profile is
     // malformed data, refused rather than resolved.
     if (weapon.has<ability::Torrent>() && (weapon.has<ability::IndirectFire>() || weapon.has<ability::Precision>())) {
         return "24.37: '" + weapon.name + "' is a [TORRENT] weapon with [INDIRECT FIRE] or [PRECISION], which a "
                "[TORRENT] weapon cannot have (D-103); it can't be selected";
     }
-    // D-071: an ability the engine does not recognise (a random X, a made-up name, ...) is refused, rather than
-    // ignored.
+    // D-071: an ability the engine does not recognise (a datasheet's own weapon ability, a random X on another ability,
+    // ...) is refused, rather than ignored.
     if (const auto* unknown = weapon.get<ability::Unknown>()) {
         return "D-071: '" + weapon.name + "' has [" + upper_ascii(unknown->text) +
                "], which the engine does not implement yet; weapons with it can't be selected";
@@ -147,12 +136,35 @@ std::optional<std::string> unimplemented_ability_problem(const WeaponProfile& we
     return std::nullopt;
 }
 
-int sustained_hits(const AttackProfile& profile) {
-    int x = 0;
+namespace {
+// 24.02 Duplicated Abilities (the controlling player selects one instance): D-071 took the highest fixed X; M102 (D-104,
+// own decision): with a random X among them, the instance with the higher mean, a fixed one on a tie.
+const ability::SustainedHits* chosen_sustained(const AttackProfile& profile) {
+    const ability::SustainedHits* best = nullptr;
+    const auto mean2 = [](const ability::SustainedHits& s) {  // twice the mean, in whole numbers: D3 is 4, D6 is 7
+        if (!s.random) return 2 * s.x;
+        return s.random->num_dice * (s.random->sides + 1) + 2 * s.random->modifier;
+    };
     for (const WeaponAbility& a : profile.attack_time_abilities) {
-        if (const auto* s = std::get_if<ability::SustainedHits>(&a)) x = std::max(x, s->x);  // D-071 (24.02)
+        const auto* s = std::get_if<ability::SustainedHits>(&a);
+        if (s == nullptr) continue;
+        if (best == nullptr || mean2(*s) > mean2(*best) || (mean2(*s) == mean2(*best) && best->random && !s->random)) {
+            best = s;
+        }
     }
-    return x;
+    return best;
+}
+}  // namespace
+
+int sustained_hits(const AttackProfile& profile) {
+    const ability::SustainedHits* s = chosen_sustained(profile);
+    return s == nullptr || s->random ? 0 : s->x;  // D-071 (24.02)
+}
+
+std::optional<DiceExpr> random_sustained_hits(const AttackProfile& profile) {
+    const ability::SustainedHits* s = chosen_sustained(profile);
+    if (s == nullptr || !s->random) return std::nullopt;
+    return s->random;
 }
 
 bool lethal_hits(const AttackProfile& profile) {
@@ -309,18 +321,17 @@ SelectionDice selection_dice(const WeaponProfile& weapon, const WeaponSelection&
     if (weapon.kind != expected) {
         throw std::logic_error("04.01: profile '" + weapon.name + "' cannot be used for this attack type");
     }
-    const bool random = !weapon.attacks.is_fixed();
-    if (random && weapon.kind == WeaponKind::Melee) {
-        // D-069: refused when selected (unimplemented_ability_problem); this is the safety net.
-        throw std::logic_error("D-069: '" + weapon.name + "' has a random A, which is not implemented for melee weapons");
-    }
+    // M102 (D-104): a melee weapon's random A is rolled before Select Targets; the selection then carries it.
+    const bool rolled = weapon.kind == WeaponKind::Melee && selection.rolled_attacks.has_value();
+    const bool random = !weapon.attacks.is_fixed() && !rolled;
     SelectionDice out;
     if (selection.declared_attacks) {
-        const int a = weapon.attacks.fixed_value();
         // 04.02 Splitting Melee Attacks: gather only the attacks declared against this target.
         if (context.type != AttackType::Fighting) {
             throw std::logic_error("04.02: only melee attacks can be split between targets");
         }
+        if (random) throw std::logic_error("D-104: a melee weapon's random A is rolled before its attacks are split");
+        const int a = rolled ? *selection.rolled_attacks : weapon.attacks.fixed_value();
         if (*selection.declared_attacks < 1 || *selection.declared_attacks > a) {
             throw std::logic_error("04.02: declared attacks must be between 1 and the weapon's A");
         }
@@ -329,8 +340,13 @@ SelectionDice selection_dice(const WeaponProfile& weapon, const WeaponSelection&
     }
 
     int bonus = 0;
+    std::optional<DiceExpr> rapid_fire;  // M102 (D-104): a random X, rolled after the A
     if (const auto* rf = weapon.get<ability::RapidFire>(); rf != nullptr && selection.target_within_half_range) {
-        bonus += rf->x;  // 24.30
+        if (rf->random) {
+            rapid_fire = rf->random;
+        } else {
+            bonus += rf->x;  // 24.30
+        }
     }
     if (const auto* blast = weapon.get<ability::Blast>(); blast != nullptr) {
         bonus += blast->x * (selection.target_models_at_selection / 5);  // 24.05, rounding down
@@ -340,11 +356,14 @@ SelectionDice selection_dice(const WeaponProfile& weapon, const WeaponSelection&
     if (const auto* cleave = weapon.get<ability::Cleave>(); cleave != nullptr) {
         bonus += cleave->x * (selection.target_models_at_selection / 5);
     }
-    if (random) {
-        out.random = weapon.attacks;  // D-069: rolled for this model and weapon when its batch is resolved
-        out.bonus = bonus;            // added after the roll
+    if (random || rapid_fire) {
+        // D-069: rolled for this model and weapon when its batch is resolved (a fixed A with a random [RAPID FIRE] X
+        // rolls only the X, D-104); a melee weapon's random A not rolled yet only in the bots' hypothetical volleys.
+        out.random = weapon.attacks;
+        out.rapid_fire = rapid_fire;
+        out.bonus = bonus;  // added after the roll
     } else {
-        out.dice = weapon.attacks.fixed_value() + bonus;
+        out.dice = (rolled ? *selection.rolled_attacks : weapon.attacks.fixed_value()) + bonus;
     }
     return out;
 }
@@ -352,7 +371,7 @@ SelectionDice selection_dice(const WeaponProfile& weapon, const WeaponSelection&
 int gather_attack_dice(const WeaponProfile& weapon, const WeaponSelection& selection, const AttackContext& context) {
     const SelectionDice d = selection_dice(weapon, selection, context);
     if (d.random) {
-        throw std::logic_error("D-069: '" + weapon.name + "' has a random A (" + to_string(*d.random) +
+        throw std::logic_error("D-069: '" + weapon.name + "' has a random A or [RAPID FIRE] X (" + to_string(*d.random) +
                                "), which is rolled when its batch is resolved (selection_dice)");
     }
     return d.dice;
@@ -366,7 +385,10 @@ std::vector<AbilityEffect> ability_effects(const WeaponProfile& weapon, const We
         AbilityEffect e;
         e.ability = a;
         if (const auto* rf = std::get_if<ability::RapidFire>(&a)) {
-            if (!split && selection.target_within_half_range) e.extra_attack_dice = rf->x;  // 24.30
+            if (!split && selection.target_within_half_range) {
+                e.extra_attack_dice = rf->x;  // 24.30
+                e.random_extra_dice = rf->random;  // M102 (D-104): rolled with the batch's attack dice
+            }
         } else if (const auto* blast = std::get_if<ability::Blast>(&a)) {
             if (!split) e.extra_attack_dice = blast->x * (selection.target_models_at_selection / 5);  // 24.05
         } else if (std::holds_alternative<ability::Heavy>(a)) {
@@ -408,7 +430,7 @@ std::vector<AbilityEffect> ability_effects(const WeaponProfile& weapon, const We
         } else if (const auto* anti = std::get_if<ability::Anti>(&a)) {
             if (target != nullptr && anti_applies(*anti, *target)) e.critical_wound_on = anti->threshold;  // 24.03
         }
-        e.active = (e.active || e.extra_attack_dice > 0 || e.hit_modifier != 0 || e.wound_modifier != 0 ||
+        e.active = (e.active || e.extra_attack_dice > 0 || e.random_extra_dice.has_value() || e.hit_modifier != 0 || e.wound_modifier != 0 ||
                     e.damage_modifier != 0 || e.critical_wound_on != 0) &&
                    !e.condition_unmet;
         out.push_back(e);
@@ -449,7 +471,10 @@ std::vector<AttackBatch> gather_attack_batches(const GameState& state,
         it->selections.push_back(i);
         if (dice.random) {
             // D-069: rolled for this model and weapon when the batch is gathered for resolution (04.03).
-            it->random_attacks.push_back(RandomAttackDice{i, sel.attacker, *dice.random, dice.bonus});
+            if (context.type == AttackType::Fighting) {
+                throw std::logic_error("D-104: a melee weapon's random A is rolled before Select Targets");
+            }
+            it->random_attacks.push_back(RandomAttackDice{i, sel.attacker, *dice.random, dice.bonus, dice.rapid_fire});
         } else {
             it->attack_dice += dice.dice;
         }

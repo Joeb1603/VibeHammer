@@ -9,6 +9,7 @@
 #include <string_view>
 #include <vector>
 
+#include "core/rules/attack_types.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -39,6 +40,23 @@ struct MeleeDeclaration {
     std::size_t profile_index = 0;
     std::vector<MeleeTarget> targets;
     friend bool operator==(const MeleeDeclaration&, const MeleeDeclaration&) = default;
+};
+
+// M102 (D-104): 04.01 Select Weapons for a melee weapon with a random A: the model, the weapon and the profile, selected
+// before Select Targets so that its A can be rolled first (04.02 needs it).
+struct MeleeWeaponChoice {
+    ModelId model;
+    std::size_t weapon_index = 0;
+    std::size_t profile_index = 0;
+    friend bool operator==(const MeleeWeaponChoice&, const MeleeWeaponChoice&) = default;
+};
+
+// M102 (D-104): one selected random-A melee weapon of the unit fighting, and its A once rolled (01.05).
+struct MeleeRandomAttacks {
+    MeleeWeaponChoice weapon;
+    DiceExpr attacks;                        // the profile's A, e.g. D6+2
+    std::optional<CharacteristicRoll> roll;  // once rolled
+    friend bool operator==(const MeleeRandomAttacks&, const MeleeRandomAttacks&) = default;
 };
 
 }  // namespace wh40k::core

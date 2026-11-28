@@ -123,6 +123,12 @@ void add(Fnv1a& h, const core::FlowState& f) {
                     h.i32(r.attacks.sides);
                     h.i32(r.attacks.modifier);
                     h.i32(r.bonus);
+                    if (r.rapid_fire) {  // M102 (D-104): only with a random [RAPID FIRE] X
+                        h.u64(0x72666978ull);  // "rfix"
+                        h.i32(r.rapid_fire->num_dice);
+                        h.i32(r.rapid_fire->sides);
+                        h.i32(r.rapid_fire->modifier);
+                    }
                 }
             }
         }
@@ -192,7 +198,14 @@ void add(Fnv1a& h, const core::FlowState& f) {
                 h.u64(a.rolling->hits->rolls.size());
                 for (const core::HitRoll& r : a.rolling->hits->rolls) h.i32(r.unmodified.value_or(0));
                 h.i32(a.rolling->hits->sustained_hits);
+                // M102 (D-104): only once a random [SUSTAINED HITS] X is rolled (24.36), so other states hash as before.
+                if (!a.rolling->hits->sustained_rolls.empty()) {
+                    h.u64(0x73757374ull);  // "sust"
+                    h.u64(a.rolling->hits->sustained_rolls.size());
+                }
             }
+            // M102 (D-104): only once 24.23's choice is answered, so other states hash as before.
+            if (a.rolling->lethal_chosen) h.u64(0x6c636873ull);  // "lchs"
         }
         // M96 (D-097): 15.09 snap shooting only when set, behind a tag, so every other state hashes as before.
         if (a.context.snap_shooting) h.u64(0x736e6170ull);  // "snap"
@@ -257,6 +270,16 @@ void add(Fnv1a& h, const core::FlowState& f) {
         h.flag(f.fight->overrun_pile_in_pending);
         h.flag(f.fight->attacks_started);
         h.flag(f.fight->forced);
+        // M102 (D-104): only while melee weapons with a random A are selected (04.01), so other states hash as before.
+        if (!f.fight->random_attacks.empty()) {
+            h.u64(0x6d726e64ull);  // "mrnd"
+            for (const core::MeleeRandomAttacks& r : f.fight->random_attacks) {
+                add(h, r.weapon.model);
+                h.u64(r.weapon.weapon_index);
+                h.u64(r.weapon.profile_index);
+                h.i32(r.roll ? r.roll->value : -1);
+            }
+        }
     }
     h.u64(f.forced_fights.size());
     for (const core::UnitId u : f.forced_fights) add(h, u);

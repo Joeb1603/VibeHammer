@@ -149,7 +149,32 @@ WoundRoll wound_roll_result(int unmodified, int modifier, int required, int crit
 }
 
 int automatic_wounds(const AttackProfile& profile, const HitRolls& hits) {
-    return lethal_hits(profile) ? hits.critical_hits() : 0;  // 24.23
+    // 24.23; M102 (D-104): with [DEVASTATING WOUNDS] too the attacker chooses (lethal_choice_needed), so none here.
+    return lethal_hits(profile) && !devastating_wounds(profile) ? hits.critical_hits() : 0;
+}
+
+bool lethal_choice_needed(const AttackProfile& profile, const HitRolls& hits) {
+    return lethal_hits(profile) && devastating_wounds(profile) && hits.critical_hits() > 0;
+}
+
+int random_sustained_dice(const AttackProfile& profile, const HitRolls& hits) {
+    const std::optional<DiceExpr> x = random_sustained_hits(profile);
+    return x ? hits.critical_hits() * x->num_dice : 0;
+}
+
+void apply_random_sustained_hits(const AttackProfile& profile, HitRolls& hits, std::span<const int> faces) {
+    const std::optional<DiceExpr> x = random_sustained_hits(profile);
+    if (!x) throw std::logic_error("D-104: the profile has no random [SUSTAINED HITS] X");
+    if (static_cast<int>(faces.size()) != random_sustained_dice(profile, hits)) {
+        throw std::logic_error("D-104: the wrong number of dice for the random [SUSTAINED HITS] X");
+    }
+    hits.sustained_rolls.clear();
+    hits.sustained_hits = 0;
+    const auto n = static_cast<std::size_t>(x->num_dice);
+    for (std::size_t i = 0; i + n <= faces.size() && n > 0; i += n) {
+        hits.sustained_rolls.push_back(characteristic_from_faces(*x, faces.subspan(i, n)));
+        hits.sustained_hits += hits.sustained_rolls.back().value;  // 24.36: X additional hits on the target
+    }
 }
 
 WoundRolls judge_wound_rolls(const AttackProfile& profile, int toughness, std::span<const int> faces, int automatic) {
@@ -499,7 +524,7 @@ DevastatingWoundsResult inflict_devastating_wounds(Unit& target, int critical_wo
 
 BatchResult resolve_attack_batch(DiceSource& dice, Unit& target, const AttackBatch& batch,
                                  const AllocationOrderChooser& choose_order, const ModelChooser& choose_model,
-                                 const WoundRerollChooser& choose_rerolls) {
+                                 const WoundRerollChooser& choose_rerolls, const AutomaticWoundChooser& choose_automatic) {
     if (target.models.empty()) {
         throw std::logic_error("resolve_attack_batch: target unit '" + target.name +
                                "' is destroyed (Target No Longer Eligible or Viable is not implemented)");
@@ -509,8 +534,16 @@ BatchResult resolve_attack_batch(DiceSource& dice, Unit& target, const AttackBat
     r.attack_dice = batch.attack_dice;
     for (const AttackDiceRoll& a : r.attack_rolls) r.attack_dice += a.total();
     r.hits = make_hit_rolls(dice, batch.profile, r.attack_dice);                               // 05.01
-    r.wounds = make_wound_rolls(dice, batch.profile, r.hits.hits(), target_toughness(target),
-                                automatic_wounds(batch.profile, r.hits));  // 05.02, 24.23
+    if (const int n = random_sustained_dice(batch.profile, r.hits); n > 0) {
+        apply_random_sustained_hits(batch.profile, r.hits, roll_d6s(dice, n));  // M102 (D-104): 24.36's random X
+    }
+    int automatic = automatic_wounds(batch.profile, r.hits);  // 24.23
+    if (lethal_choice_needed(batch.profile, r.hits)) {
+        // M102 (D-104): with [DEVASTATING WOUNDS] the attacker chooses how many critical hits wound automatically.
+        if (!choose_automatic) throw std::logic_error("24.23: the batch needs the attacker's choice of automatic wounds");
+        automatic = std::clamp(choose_automatic(r.hits), 0, r.hits.critical_hits());
+    }
+    r.wounds = make_wound_rolls(dice, batch.profile, r.hits.hits(), target_toughness(target), automatic);  // 05.02
     if (twin_linked(batch.profile) && !failed_wound_rolls(r.wounds).empty()) {
         // 24.38 (D-072): the attacker picks the wound rolls to re-roll, as the engine asks.
         if (!choose_rerolls) {

@@ -250,20 +250,8 @@ TEST(R24_23_LethalHits, TheBatchResolvedAsOneFunctionAgreesWithTheEngine) {
     EXPECT_EQ(target.models, gs.units[kMarines].models);
 }
 
-TEST(R24_23_LethalHits, AProfileWithDevastatingWoundsTooIsRefused) {
-    // D-102: the choice between the automatic wound and a wound roll matters only with [DEVASTATING WOUNDS]; the engine
-    // doesn't ask it yet, so such a profile is refused rather than resolved without the choice.
-    WeaponProfile both = roster_profile("termagants", "Fleshborer");
-    both.abilities = {ability::LethalHits{}, ability::DevastatingWounds{}};
-    const auto problem = unimplemented_ability_problem(both);
-    ASSERT_TRUE(problem.has_value());
-    EXPECT_EQ(problem->rfind("24.23: ", 0), 0u) << *problem;
-    both.abilities = {ability::LethalHits{}, ability::Anti{{"infantry"}, 4, false}};
-    EXPECT_FALSE(unimplemented_ability_problem(both).has_value());  // a critical wound alone does nothing more
-    GameState gs = gants_shoot({ability::LethalHits{}, ability::DevastatingWounds{}});
-    EXPECT_TRUE(shot_options(gs, gs.units[kGants], ShootingType::Normal).empty());
-    EXPECT_EQ(rejection(gs, Side::B, fleshborers(gs, 1)).at(0).rfind("24.23: ", 0), 0u);
-}
+// (AProfileWithDevastatingWoundsTooIsRefused went with the refusal in M102: 24.23's choice with [DEVASTATING WOUNDS] is
+// the attacker's decision, D-104; R24_23_LethalHits in m102_weapon_leftovers_test.cpp.)
 
 // ==== 24.01: abilities followed by keywords ====
 

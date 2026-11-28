@@ -236,7 +236,11 @@ TEST(M62_RulesHelp, RandomCharacteristicsHaveHelpCitingD069) {
     EXPECT_FALSE(random_attacks_help(lascannon));
     WeaponProfile melee = havocs.find_weapon("Astartes chainsword")->profiles.at(0);
     melee.attacks = DiceExpr{1, 3, 0};
-    EXPECT_FALSE(random_attacks_help(melee)->in_this_game);  // refused for melee weapons (D-069)
+    // M102 (D-104): no longer refused for melee weapons (D-069 refused it): rolled before the targets are selected.
+    EXPECT_TRUE(random_attacks_help(melee)->in_this_game);
+    EXPECT_EQ(random_attacks_help(melee)->rule, "D-104");
+    EXPECT_EQ(random_characteristic_lines(melee),
+              (std::vector<EffectLine>{{"Attacks D3 per model, rolled before its targets are selected (D-104)", EffectKind::Info}}));
     EXPECT_EQ(random_characteristic_lines(scream),
               (std::vector<EffectLine>{{"Attacks D6+3 per model, rolled when the attacks are resolved (D-069)", EffectKind::Info}}));
     EXPECT_EQ(random_characteristic_lines(lascannon),

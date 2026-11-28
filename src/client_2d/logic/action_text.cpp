@@ -1,7 +1,9 @@
 #include "action_text.hpp"
 
 #include <algorithm>
+#include <string>
 #include <type_traits>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -48,6 +50,8 @@ std::string roll_label(core::RollKind roll) {
         case core::RollKind::Damage: return "Damage roll";  // D-096: one attack's D
         case core::RollKind::Explosives: return "Explosives dice";           // D-099 (15.05)
         case core::RollKind::CrushingImpact: return "Crushing Impact dice";  // D-099 (15.06)
+        case core::RollKind::SustainedHits: return "Sustained hits";        // D-104 (24.36)
+        case core::RollKind::MeleeAttacks: return "Attack dice";            // D-104 (04.02)
     }
     return "Roll";
 }
@@ -211,6 +215,35 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 if (const core::Model* m = core::find_model(state, *x.character)) {
                     s += " (" + std::to_string(m->wounds_remaining) + (m->wounds_remaining == 1 ? " wound" : " wounds") +
                          " left)";
+                }
+                return s;
+            } else if constexpr (std::is_same_v<T, a::ChooseAutomaticWounds>) {
+                // 24.23 (M102, D-104): "Lethal hits: 2 wound automatically" / "Lethal hits: roll to wound for all".
+                if (x.automatic == 0) return "Lethal hits: roll to wound for all";
+                return "Lethal hits: " + std::to_string(x.automatic) + " wound" + (x.automatic == 1 ? "s" : "") +
+                       " automatically";
+            } else if constexpr (std::is_same_v<T, a::SelectRandomAttackWeapons>) {
+                // 04.01 (M102, D-104): "Roll attacks: Hideous mutations (D6+2) x3".
+                std::vector<std::pair<std::string, int>> names;
+                for (const core::MeleeWeaponChoice& c : x.weapons) {
+                    const core::Model* m = core::find_model(state, c.model);
+                    if (m == nullptr || c.weapon_index >= m->weapons.size() ||
+                        c.profile_index >= m->weapons[c.weapon_index].profiles.size()) {
+                        continue;
+                    }
+                    const core::WeaponProfile& p = m->weapons[c.weapon_index].profiles[c.profile_index];
+                    const std::string name = p.name + " (" + core::to_string(p.attacks) + ")";
+                    auto it = std::find_if(names.begin(), names.end(), [&](const auto& n) { return n.first == name; });
+                    if (it == names.end()) {
+                        names.emplace_back(name, 1);
+                    } else {
+                        ++it->second;
+                    }
+                }
+                std::string s = "Roll attacks:";
+                for (std::size_t i = 0; i < names.size(); ++i) {
+                    s += (i == 0 ? " " : ", ") + names[i].first;
+                    if (names[i].second > 1) s += " x" + std::to_string(names[i].second);
                 }
                 return s;
             } else {

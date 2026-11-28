@@ -32,6 +32,11 @@ namespace wh40k::ai::normal {
 [[nodiscard]] std::optional<PolicyResult> select_precision_group(const core::GameState& gs,
                                                                  const std::vector<core::GameAction>& legal);
 
+// 24.23 (M102, D-104): the answer to a pending ChooseAutomaticWounds: every critical hit wounds automatically when a
+// wound gets past the target's save at least as often as rolling inflicts damage (analysis::lethal_automatic_better),
+// else none (nullopt for any other decision).
+[[nodiscard]] std::optional<PolicyResult> choose_automatic_wounds(const core::GameState& gs);
+
 // 24.38 (D-072): the answer to a pending RerollWoundRolls: every failed wound roll (nullopt for any other decision).
 [[nodiscard]] std::optional<PolicyResult> reroll_failed_wound_rolls(const core::GameState& state);
 

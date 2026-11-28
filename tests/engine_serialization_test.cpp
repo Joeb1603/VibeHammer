@@ -82,16 +82,18 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
         {Side::B, decision::SnapShoot{UnitId{2}}},                               // M96 (D-097)
         {Side::A, decision::SelectModelAndEnemy{Stratagem::Explosives, UnitId{1}}},  // M97 (D-099)
         {Side::B, decision::SelectPrecisionGroup{UnitId{2}, UnitId{1}}},              // M101 (D-103)
+        {Side::A, decision::ChooseAutomaticWounds{UnitId{1}}},                         // M102 (D-104)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<DecisionKind>);
     for (const auto& d : all) {
         EXPECT_EQ(round_trip(d), d) << describe(d);
     }
     // M94 (D-095): every roll kind, by its JSON name.
-    // M97 (D-099): Explosives and CrushingImpact too.
+    // M97 (D-099): Explosives and CrushingImpact too. M102 (D-104): SustainedHits and MeleeAttacks.
     for (const RollKind r : {RollKind::Advance, RollKind::Charge, RollKind::BattleShock, RollKind::Hazard,
                              RollKind::RandomAttacks, RollKind::Hit, RollKind::Wound, RollKind::Save, RollKind::Damage,
-                             RollKind::Explosives, RollKind::CrushingImpact}) {
+                             RollKind::Explosives, RollKind::CrushingImpact, RollKind::SustainedHits,
+                             RollKind::MeleeAttacks}) {
         const PendingDecision d{Side::A, decision::RollDice{r, UnitId{3}}};
         EXPECT_EQ(round_trip(d), d) << describe(d);
         EXPECT_EQ(Json(d).at("roll").get<std::string>(), roll_kind_name(r));
@@ -270,6 +272,8 @@ TEST(Serialization, EveryActionKindRoundTrips) {
         action::DeclineStratagems{},                                                              // M95 (D-096)
         action::SelectModelAndEnemy{ModelId{4}, UnitId{7}},                                       // M97 (D-099)
         action::SelectPrecisionGroup{ModelId{4}},                                                 // M101 (D-103)
+        action::ChooseAutomaticWounds{UnitId{1}, 2},                                              // M102 (D-104)
+        action::SelectRandomAttackWeapons{UnitId{1}, {MeleeWeaponChoice{ModelId{3}, 2, 0}}},      // M102 (D-104)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameAction>);
     for (const auto& a : all) {
@@ -398,6 +402,10 @@ TEST(Serialization, EveryEventKindRoundTrips) {
                                      DevastatingStep{DamageResult{ModelId{8}, 2, 2, false}, std::nullopt}},
                                     1, 1}},                                                                     // M99
         event::PrecisionGroupSelected{UnitId{1}, UnitId{2}, ModelId{7}},                                       // M101
+        event::SustainedHitsRolled{0, DiceExpr{1, 3, 0}, {CharacteristicRoll{{6}, 3}}, 3},                      // M102
+        event::AutomaticWoundsChosen{UnitId{1}, 0, 1, 2},                                                      // M102
+        event::MeleeAttacksRolled{UnitId{1}, {MeleeRandomAttacks{MeleeWeaponChoice{ModelId{3}, 2, 0}, DiceExpr{1, 6, 2},
+                                                                 CharacteristicRoll{{4}, 6}}}},                // M102
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

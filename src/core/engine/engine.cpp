@@ -47,8 +47,8 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                        std::holds_alternative<decision::ForcedFight>(d);
             else if constexpr (std::is_same_v<T, action::PassFight>)
                 return std::holds_alternative<decision::SelectUnitToFight>(d);
-            else if constexpr (std::is_same_v<T, action::Fight>)
-                return std::holds_alternative<decision::DeclareMeleeAttacks>(d);
+            else if constexpr (std::is_same_v<T, action::Fight> || std::is_same_v<T, action::SelectRandomAttackWeapons>)
+                return std::holds_alternative<decision::DeclareMeleeAttacks>(d);  // D-104: the random A first
             else if constexpr (std::is_same_v<T, action::RemoveModelForCoherency>)
                 return std::holds_alternative<decision::RestoreCoherency>(d);
             else if constexpr (std::is_same_v<T, action::StartConsolidation> ||
@@ -77,6 +77,8 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                 return std::holds_alternative<decision::SelectModelAndEnemy>(d);  // D-099
             else if constexpr (std::is_same_v<T, action::SelectPrecisionGroup>)
                 return std::holds_alternative<decision::SelectPrecisionGroup>(d);  // D-103
+            else if constexpr (std::is_same_v<T, action::ChooseAutomaticWounds>)
+                return std::holds_alternative<decision::ChooseAutomaticWounds>(d);  // D-104
             else static_assert(sizeof(T) == 0, "unhandled action");
         },
         a);

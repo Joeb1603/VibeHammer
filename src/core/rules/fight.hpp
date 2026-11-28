@@ -137,6 +137,17 @@ inline constexpr float kPassRangeInches = 5.0f;              // Appendix: Eligib
 // weapons, plus one option of one other weapon if it is offered one (24.11).
 [[nodiscard]] std::vector<MeleeDeclaration> melee_options(const GameState& state, const Unit& unit);
 
+// M102 (D-104): 04.01 Select Weapons for melee weapons with a random A, whose A is rolled before Select Targets (04.02):
+// every (model, weapon, profile) of an engaged model of `unit` with a usable melee profile with a random A, in model
+// order; the template the engine offers (each model's [EXTRA ATTACKS] ones and its first other one, one profile per
+// weapon); and why `weapons` is not a valid selection (rule-cited), or nullopt. Once the unit fighting has selected and
+// rolled them (FightInProgress::random_attacks), melee_options offers each with its rolled A and keeps a model that
+// selected one other than an [EXTRA ATTACKS] weapon to it.
+[[nodiscard]] std::vector<MeleeWeaponChoice> random_attack_weapon_options(const GameState& state, const Unit& unit);
+[[nodiscard]] std::vector<MeleeWeaponChoice> default_random_attack_weapons(const GameState& state, const Unit& unit);
+[[nodiscard]] std::optional<std::string> random_attack_weapons_problem(const GameState& state, const Unit& unit,
+                                                                       std::span<const MeleeWeaponChoice> weapons);
+
 // 04.02 Select Targets: the WeaponSelections for valid declarations (one per target; split attacks
 // recorded as declared_attacks). Precondition: melee_problems is empty.
 [[nodiscard]] std::vector<WeaponSelection> make_melee_selections(const GameState& state,

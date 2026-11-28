@@ -163,6 +163,25 @@ void from_json(const Json& j, MeleeDeclaration& v) {
     j.at("profile_index").get_to(v.profile_index);
     j.at("targets").get_to(v.targets);
 }
+// M102 (D-104): a random-A melee weapon selected before Select Targets, and its roll once made (omitted until then).
+void to_json(Json& j, const MeleeWeaponChoice& v) {
+    j = Json{{"model", v.model}, {"weapon_index", v.weapon_index}, {"profile_index", v.profile_index}};
+}
+void from_json(const Json& j, MeleeWeaponChoice& v) {
+    j.at("model").get_to(v.model);
+    j.at("weapon_index").get_to(v.weapon_index);
+    j.at("profile_index").get_to(v.profile_index);
+}
+void to_json(Json& j, const MeleeRandomAttacks& v) {
+    j = Json{{"weapon", v.weapon}, {"A", v.attacks}};
+    if (v.roll) j["roll"] = *v.roll;
+}
+void from_json(const Json& j, MeleeRandomAttacks& v) {
+    j.at("weapon").get_to(v.weapon);
+    j.at("A").get_to(v.attacks);
+    v.roll.reset();
+    if (const auto it = j.find("roll"); it != j.end() && !it->is_null()) v.roll = it->get<CharacteristicRoll>();
+}
 void to_json(Json& j, FightSubStep v) { j = (v == FightSubStep::FightsFirst) ? "FightsFirst" : "Remaining"; }
 void from_json(const Json& j, FightSubStep& v) {
     const auto s = j.get<std::string>();
@@ -188,6 +207,7 @@ void to_json(Json& j, const FightInProgress& v) {
              {"overrun_pile_in_pending", v.overrun_pile_in_pending},
              {"attacks_started", v.attacks_started},
              {"forced", v.forced}};
+    if (!v.random_attacks.empty()) j["random_attacks"] = v.random_attacks;  // D-104: omitted when empty
 }
 void from_json(const Json& j, FightInProgress& v) {
     j.at("unit").get_to(v.unit);
@@ -195,6 +215,8 @@ void from_json(const Json& j, FightInProgress& v) {
     j.at("overrun_pile_in_pending").get_to(v.overrun_pile_in_pending);
     j.at("attacks_started").get_to(v.attacks_started);
     j.at("forced").get_to(v.forced);
+    v.random_attacks.clear();
+    if (j.contains("random_attacks")) j.at("random_attacks").get_to(v.random_attacks);  // D-104
 }
 void to_json(Json& j, const ChargeInProgress& v) {
     j = Json{{"unit", v.unit}};
@@ -265,6 +287,7 @@ void to_json(Json& j, const WeaponSelection& v) {
     if (!v.hit_modifier_rules.empty()) j["hit_modifier_rules"] = v.hit_modifier_rules;  // D-073
     if (v.benefit_of_cover) j["benefit_of_cover"] = true;  // D-089 (M88): omitted when false
     if (v.hit_fails_to != 1) j["hit_fails_to"] = v.hit_fails_to;  // D-103 (10.07): omitted when 1
+    if (v.rolled_attacks) j["rolled_attacks"] = *v.rolled_attacks;  // D-104: omitted when absent
 }
 void from_json(const Json& j, WeaponSelection& v) {
     j.at("attacker").get_to(v.attacker);
@@ -279,6 +302,8 @@ void from_json(const Json& j, WeaponSelection& v) {
     if (j.contains("hit_modifier_rules")) j.at("hit_modifier_rules").get_to(v.hit_modifier_rules);  // D-073
     v.benefit_of_cover = j.contains("benefit_of_cover") && j.at("benefit_of_cover").get<bool>();  // D-089
     v.hit_fails_to = j.contains("hit_fails_to") ? j.at("hit_fails_to").get<int>() : 1;            // D-103
+    v.rolled_attacks.reset();
+    if (const auto it = j.find("rolled_attacks"); it != j.end() && !it->is_null()) v.rolled_attacks = it->get<int>();
 }
 
 void to_json(Json& j, const AttackProfile& v) {
@@ -319,17 +344,21 @@ void from_json(const Json& j, CharacteristicRoll& v) {
 
 void to_json(Json& j, const RandomAttackDice& v) {
     j = Json{{"selection", v.selection}, {"model", v.model}, {"A", v.attacks}, {"bonus", v.bonus}};
+    if (v.rapid_fire) j["rapid_fire"] = *v.rapid_fire;  // D-104: omitted when absent
 }
 void from_json(const Json& j, RandomAttackDice& v) {
     j.at("selection").get_to(v.selection);
     j.at("model").get_to(v.model);
     j.at("A").get_to(v.attacks);
     j.at("bonus").get_to(v.bonus);
+    v.rapid_fire.reset();
+    if (const auto it = j.find("rapid_fire"); it != j.end() && !it->is_null()) v.rapid_fire = it->get<DiceExpr>();
 }
 
 void to_json(Json& j, const AttackDiceRoll& v) {
     j = Json{{"selection", v.selection}, {"model", v.model}, {"A", v.attacks},
              {"dice", v.roll.dice},      {"value", v.roll.value}, {"bonus", v.bonus}};
+    if (v.rapid_fire) j["rapid_fire"] = *v.rapid_fire;  // D-104: omitted when absent
 }
 void from_json(const Json& j, AttackDiceRoll& v) {
     j.at("selection").get_to(v.selection);
@@ -338,6 +367,10 @@ void from_json(const Json& j, AttackDiceRoll& v) {
     j.at("dice").get_to(v.roll.dice);
     j.at("value").get_to(v.roll.value);
     j.at("bonus").get_to(v.bonus);
+    v.rapid_fire.reset();
+    if (const auto it = j.find("rapid_fire"); it != j.end() && !it->is_null()) {
+        v.rapid_fire = it->get<CharacteristicRoll>();  // D-104
+    }
 }
 
 void to_json(Json& j, const AttackRetarget& v) { j = Json{{"selection", v.selection}, {"target", v.target}}; }
@@ -445,11 +478,13 @@ void from_json(const Json& j, BatchInProgress& v) {
 void to_json(Json& j, const BatchRolls& v) {
     j = Json{{"batch", v.batch}};
     if (v.hits) j["hits"] = *v.hits;  // 05.01, once made
+    if (v.lethal_chosen) j["lethal_chosen"] = true;  // D-104 (24.23): omitted when false
 }
 void from_json(const Json& j, BatchRolls& v) {
     j.at("batch").get_to(v.batch);
     v.hits.reset();
     if (const auto it = j.find("hits"); it != j.end() && !it->is_null()) v.hits = it->get<HitRolls>();
+    v.lethal_chosen = j.contains("lethal_chosen") && j.at("lethal_chosen").get<bool>();  // D-104
 }
 
 void to_json(Json& j, const PendingWoundRerolls& v) { j = Json{{"batch", v.batch}, {"rolls", v.rolls}}; }
@@ -657,7 +692,8 @@ void to_json(Json& j, const PendingDecision& v) {
                 j["unit"] = k.unit;
             } else if constexpr (std::is_same_v<T, decision::SelectAttackBatch> ||
                                  std::is_same_v<T, decision::RerollWoundRolls> ||
-                                 std::is_same_v<T, decision::RetargetAttacks>) {
+                                 std::is_same_v<T, decision::RetargetAttacks> ||
+                                 std::is_same_v<T, decision::ChooseAutomaticWounds>) {
                 j["attacker"] = k.attacker;
             } else if constexpr (std::is_same_v<T, decision::DeclareAllocationOrder> ||
                                  std::is_same_v<T, decision::OrderCasualties>) {
@@ -711,6 +747,8 @@ void from_json(const Json& j, PendingDecision& v) {
         v.kind = decision::SelectModelAndEnemy{j.at("stratagem").get<Stratagem>(), j.at("unit").get<UnitId>()};  // D-099
     } else if (kind == "SelectPrecisionGroup") {
         v.kind = decision::SelectPrecisionGroup{j.at("attacker").get<UnitId>(), j.at("target").get<UnitId>()};  // D-103
+    } else if (kind == "ChooseAutomaticWounds") {
+        v.kind = decision::ChooseAutomaticWounds{j.at("attacker").get<UnitId>()};  // D-104
     } else bad_enum("PendingDecision", j);
 }
 

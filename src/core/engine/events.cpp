@@ -73,6 +73,9 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::StratagemDiceRolled>) return {"StratagemDiceRolled", "15.05"};
     else if constexpr (std::is_same_v<T, event::DevastatingWoundsInflicted>) return {"DevastatingWoundsInflicted", "24.10"};
     else if constexpr (std::is_same_v<T, event::PrecisionGroupSelected>) return {"PrecisionGroupSelected", "24.28"};
+    else if constexpr (std::is_same_v<T, event::SustainedHitsRolled>) return {"SustainedHitsRolled", "24.36"};  // D-104
+    else if constexpr (std::is_same_v<T, event::AutomaticWoundsChosen>) return {"AutomaticWoundsChosen", "24.23"};
+    else if constexpr (std::is_same_v<T, event::MeleeAttacksRolled>) return {"MeleeAttacksRolled", "04.02"};
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 

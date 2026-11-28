@@ -539,6 +539,8 @@ std::optional<RerollPick> best_command_reroll(analysis::OddsCache& cache, const 
         case core::RollKind::BattleShock:
         case core::RollKind::Explosives:      // M97 (D-099): no window follows either (15.02 lists neither)
         case core::RollKind::CrushingImpact:
+        case core::RollKind::SustainedHits:   // M102 (D-104): no window follows it
+        case core::RollKind::MeleeAttacks:    // M102 (D-104): not priced; the bot keeps the roll
             break;
     }
     return std::nullopt;

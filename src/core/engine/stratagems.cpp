@@ -96,11 +96,25 @@ std::pair<std::size_t, std::size_t> reroll_group(const GameState& state, const S
         case RollKind::Damage:  // one attack's D (D-069): its dice are added together
             return {0, w.faces.size()};
         case RollKind::RandomAttacks: {
-            // One roll per selection (D-069), each its expression's dice, in order.
+            // One roll per selection (D-069), each its expression's dice, in order; M102 (D-104): then its random
+            // [RAPID FIRE] X, a roll of its own.
             const AttackBatch& batch = state.flow.attack.value().batches.at(w.batch);
             std::size_t first = 0;
             for (const RandomAttackDice& r : batch.random_attacks) {
-                const std::size_t last = first + static_cast<std::size_t>(r.attacks.num_dice);
+                for (const DiceExpr* e : {&r.attacks, r.rapid_fire ? &*r.rapid_fire : nullptr}) {
+                    if (e == nullptr || e->num_dice == 0) continue;
+                    const std::size_t last = first + static_cast<std::size_t>(e->num_dice);
+                    if (die < last) return {first, last};
+                    first = last;
+                }
+            }
+            return {die, die + 1};
+        }
+        case RollKind::MeleeAttacks: {
+            // M102 (D-104): one roll per selected weapon, each its expression's dice, in order.
+            std::size_t first = 0;
+            for (const MeleeRandomAttacks& e : state.flow.fight.value().random_attacks) {
+                const std::size_t last = first + static_cast<std::size_t>(e.attacks.num_dice);
                 if (die < last) return {first, last};
                 first = last;
             }
@@ -415,9 +429,13 @@ void apply_roll(GameState& state, const StratagemWindow& w, Events& events) {
         case RollKind::Damage:
             apply_attack_roll(state, roll, w.batch, w.faces, events);
             return;
+        case RollKind::MeleeAttacks:  // M102 (D-104)
+            apply_melee_attacks_roll(state, w.faces);
+            return;
         case RollKind::BattleShock:
         case RollKind::Explosives:      // D-099: 15.02 lists neither stratagem's roll
         case RollKind::CrushingImpact:
+        case RollKind::SustainedHits:   // D-104: nor this one
             break;
     }
     throw std::logic_error("D-096: a " + std::string(roll_kind_name(roll)) + " roll has no window after it");
@@ -439,9 +457,12 @@ event::RerolledRoll rerolled_result(const GameState& state, const StratagemWindo
         case RollKind::Save:
         case RollKind::Damage:
             return attack_roll_result(state, roll_of(w), w.batch, w.faces);
+        case RollKind::MeleeAttacks:  // M102 (D-104)
+            return melee_attacks_roll_result(state, w.faces);
         case RollKind::BattleShock:
         case RollKind::Explosives:  // D-099: never re-rolled (15.02)
         case RollKind::CrushingImpact:
+        case RollKind::SustainedHits:  // D-104
             break;
     }
     throw std::logic_error("D-096: a battle-shock, Explosives or Crushing Impact roll is not re-rolled");

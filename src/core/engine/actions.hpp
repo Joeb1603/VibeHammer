@@ -179,6 +179,21 @@ struct SelectPrecisionGroup {
     std::optional<ModelId> character;
     friend bool operator==(const SelectPrecisionGroup&, const SelectPrecisionGroup&) = default;
 };
+// 24.23 (M102, D-104): this many of the batch's critical hits wound automatically (0 to all of them); the other hits
+// roll to wound. Never a template.
+struct ChooseAutomaticWounds {
+    UnitId attacker;
+    int automatic = 0;
+    friend bool operator==(const ChooseAutomaticWounds&, const ChooseAutomaticWounds&) = default;
+};
+// 04.01 Select Weapons (M102, D-104): answers DeclareMeleeAttacks first: these models select these melee weapons with a
+// random A (at most one per weapon), whose A is then rolled (RollDice MeleeAttacks) before the Fight declaration selects
+// their targets (04.02). Never a template (legal_actions offers every model's random-A weapons filled in).
+struct SelectRandomAttackWeapons {
+    UnitId unit;
+    std::vector<MeleeWeaponChoice> weapons;
+    friend bool operator==(const SelectRandomAttackWeapons&, const SelectRandomAttackWeapons&) = default;
+};
 // 03.02 / D-081 (M74): set up this unit, every one of its models placed exactly once (any order). An empty `models`
 // is the template legal_actions returns (D-004); legal_actions also gives the unit's proposal (propose_set_up) filled.
 struct DeployUnit {
@@ -243,7 +258,8 @@ using GameAction = std::variant<action::StartMove, action::ProposeModelMove, act
                                 action::OrderCasualties, action::RerollWoundRolls, action::DeployUnit,
                                 action::CannotSetUp, action::RetargetAttacks, action::RollDice,
                                 action::UseStratagem, action::DeclineStratagems, action::SelectModelAndEnemy,
-                                action::SelectPrecisionGroup>;
+                                action::SelectPrecisionGroup, action::ChooseAutomaticWounds,
+                                action::SelectRandomAttackWeapons>;
 
 [[nodiscard]] std::string_view action_name(const GameAction& a);  // also the JSON "kind"
 [[nodiscard]] std::string_view action_rule(const GameAction& a);  // e.g. "09.02"
