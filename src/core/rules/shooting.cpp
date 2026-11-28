@@ -15,6 +15,7 @@
 #include "core/geometry/visibility.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/attacks.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "core/rules/terrain.hpp"
 #include "core/state/queries.hpp"
 
@@ -115,6 +116,7 @@ bool visible_past(TerrainView& view, const Model& observer, const Unit& target, 
 class TargetFacts {
 public:
     TargetFacts(const GameState& state, const Unit& unit) : state_(state), unit_(unit) {}
+    [[nodiscard]] const GameState& state() const noexcept { return state_; }
 
     // engaged_with(state, unit, target)
     bool engaged_with_us(UnitId target) {
@@ -140,7 +142,9 @@ public:
         auto b = blockers_.find(bkey);
         if (b == blockers_.end()) b = blockers_.emplace(bkey, visibility_blockers(state_, own, target)).first;
         bool v = false;
-        if (state_.terrain.empty()) {
+        if (beyond_lone_operative(state_, model, target)) {
+            v = false;  // 24.24 (M105, D-107): not visible to enemy models more than X" away
+        } else if (state_.terrain.empty()) {
             v = visible_past(model, target, b->second);
         } else {
             if (!terrain_) terrain_.emplace(state_);  // M88: shared by every declaration of this unit
@@ -152,6 +156,7 @@ public:
     // The 06.01 reason `target` can't be selected by `model` (only when it isn't visible). M88 (D-088): with terrain,
     // visibility_problem's (13.09, 13.10 / 13.11 or 06.01).
     std::string not_visible_reason(const Model& model, const Unit& target) const {
+        if (beyond_lone_operative(state_, model, target)) return lone_operative_visibility_text(model, target);
         if (state_.terrain.empty()) {
             return "06.01: " + unit_label(target.id) + " is not visible to " + model_label(model.id);
         }
@@ -219,6 +224,11 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
         return "17.03: '" + profile.name + "' is a [BLAST] weapon and cannot target " + unit_label(target.id) +
                ", an engaged MONSTER/VEHICLE unit (Rules Appendix FAQ)";
     }
+    // 24.24 (M105, D-107): a Lone Operative unit "cannot be targeted by [INDIRECT FIRE] weapons unless the attacking
+    // model is within X" of this unit", in any shooting type.
+    if (profile.has<ability::IndirectFire>() && beyond_lone_operative(facts.state(), model, target)) {
+        return lone_operative_indirect_text(model, target, profile.name);
+    }
     // 10.07 (M101, D-103): "[INDIRECT FIRE] weapons in your unit can target units that are not visible to the attacking
     // model" in indirect shooting; every other weapon needs visibility as usual.
     if (!indirect_at(type, profile) && !facts.visible(model, target)) {
@@ -251,6 +261,8 @@ bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profil
     if (profile.has<ability::Blast>() && facts.target_engaged(target) && unit_is_monster_or_vehicle(target)) {
         return false;  // 17.03, Rules Appendix FAQ (D-073)
     }
+    // 24.24 (M105, D-107): no [INDIRECT FIRE] weapon from more than a Lone Operative's X" away.
+    if (profile.has<ability::IndirectFire>() && beyond_lone_operative(facts.state(), model, target)) return false;
     // 04.02, 06.01 (10.07: not for an [INDIRECT FIRE] weapon in indirect shooting)
     return target_within_range(model, profile, target) && (indirect_at(type, profile) || facts.visible(model, target));
 }
@@ -410,6 +422,7 @@ std::vector<ShootingType> eligible_shooting_types(const GameState& state, const 
 
 bool model_visible_to_model(const GameState& state, const Model& observer, const Unit& observed_unit,
                             const Model& observed) {
+    if (beyond_lone_operative(state, observer, observed_unit)) return false;  // 24.24 (M105, D-107)
     const std::vector<PosedModel> blockers =
         visibility_blockers(state, find_unit_of_model(state, observer.id), observed_unit);
     if (state.terrain.empty()) return has_line_of_sight(posed_of(observer), posed_of(observed), blockers);
@@ -432,6 +445,7 @@ bool unit_visible_to_side(const GameState& state, Side side, const Unit& target)
 }
 
 bool unit_visible_to_model(const GameState& state, const Model& observer, const Unit& target) {
+    if (beyond_lone_operative(state, observer, target)) return false;  // 24.24 (M105, D-107)
     const std::vector<PosedModel> blockers = visibility_blockers(state, find_unit_of_model(state, observer.id), target);
     if (state.terrain.empty()) return visible_past(observer, target, blockers);
     TerrainView view(state);  // M88 (D-088)
@@ -586,6 +600,13 @@ std::vector<WeaponSelection> make_weapon_selections(const GameState& state, cons
                 seen = seen_by_side.emplace(s.target.v, unit_visible_to_side(state, unit.side, *target)).first;
             }
             sel.hit_fails_to = unit.turn_flags.remained_stationary && seen->second ? 3 : 5;
+        }
+        // 24.33 Stealth (M105, D-107): "each time a ranged attack targets that unit, that unit has the benefit of cover
+        // against that attack", terrain or not; not against [IGNORES COVER] (24.18: "including from rules that give a
+        // model or unit the benefit of cover (e.g. Stealth)"), and a [PSYCHIC] weapon ignores the worsened BS (24.29).
+        if (penalties && !sel.benefit_of_cover && target != nullptr && has_stealth(*target) &&
+            !profile.has<ability::IgnoresCover>()) {
+            sel.benefit_of_cover = true;
         }
         // 24.18 (M90, D-091): the target can't have the benefit of cover against an [IGNORES COVER] weapon's attacks.
         if (penalties && !sel.benefit_of_cover && !state.terrain.empty() && target != nullptr &&

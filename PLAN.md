@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M103 are done. Their full text (prompts, acceptance checks, results and open
+V1 (M0–M13) and the post-V1 milestones M14–M104 are done. Their full text (prompts, acceptance checks, results and open
 items) is in `docs/plan_archive.md`; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -146,6 +146,7 @@ Open items still carried are listed under "Later" below.
 | M101 | [INDIRECT FIRE] with Indirect Shooting, and [PRECISION] (open items) |
 | M102 | The weapon leftovers: a random X, a melee weapon's random A, 24.23's choice (open items) |
 | M103 | Unit core abilities as data (open items) |
+| M104 | Feel No Pain and Deadly Demise (open items) |
 
 ---
 
@@ -165,7 +166,7 @@ unit core abilities, then the rule sections 16 to 23.
 
 **The batch, in order.** Done: M99 (D-101), M100 (D-102), M101 (D-103): every weapon ability of section 24; M102
 (D-104): the weapon leftovers, so no profile is refused for a core ability; M103 (D-105): unit core abilities as data;
-M104 (D-106): Feel No Pain and Deadly Demise. Still to do, one milestone per session (`/clear` between them). Each gets
+M104 (D-106): Feel No Pain and Deadly Demise; M105 (D-107): Stealth, Lone Operative and Fights First. Still to do, one milestone per session (`/clear` between them). Each gets
 its full section here (scope, rules, design, acceptance) when it starts, its decision file, tests named after its
 rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbers are in `docs/rules/00_index.md`.
 1. **M102: the weapon leftovers** ✅ (D-104). A random X ("[SUSTAINED HITS D3]", "[RAPID FIRE D3]": 17 BSData profiles), a random A
@@ -178,7 +179,7 @@ rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_ar
 3. **M104: Feel No Pain (24.12) and Deadly Demise (24.08)** ✅ (D-106). A roll per wound that would be lost (a RollDice step and
    Command Re-roll's window); Deadly Demise's roll when a model is destroyed and its mortal wounds on every unit within
    6" (06.02, app 05.04.04: after the attacking unit's attacks).
-4. **M105: Stealth (24.33), Lone Operative (24.24) and Fights First as a datasheet ability (24.13, 12.04).**
+4. **M105: Stealth (24.33), Lone Operative (24.24) and Fights First as a datasheet ability (24.13, 12.04)** ✅ (D-107).
 5. **M106: Scouts and the Scout move (24.31, 24.32) and Infiltrators (24.20):** the Resolve Pre-battle Abilities step
    after deployment (D-081), for the engine, the client's hand set-up and the bot.
 6. **M107: Leader, Support and Attached Units (19, 24.22, 24.34):** forming them in the army builder and at set-up,
@@ -201,85 +202,88 @@ rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_ar
     rules, 22.01-22.04's effect layer of Phase 4). Phase 1 is then done; the roadmap's Phase 2 (missions) follows.
 
 The order may change when a milestone finds a dependency; say so in the milestone's section. Open for the user from
-M99 to M104: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
+M99 to M105: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
 
 ---
 
-## M104: Feel No Pain (24.12) and Deadly Demise (24.08) (D-106) ✅ (done; the manual mouse checks open)
+## M105: Stealth (24.33), Lone Operative (24.24) and Fights First as a datasheet ability (24.13, 12.04) (D-107) ✅ (done; the manual mouse checks open)
 
-**Effort:** high (two abilities on every path that loses wounds, new roll steps, a queue after the attacks).
+**Effort:** high (three abilities across visibility, targeting, cover and the fight sequence; no new step).
 **Plan mode:** no (the batch above).
-**Scope:** the first unit core abilities applied (D-105 made them data). Feel No Pain on every wound a model would lose
-(normal damage, a critical wound's mortal wounds, every other mortal wound); Deadly Demise when a model with it is
-destroyed. Not here: 18.05's emergency disembark (transports, M111), Feel No Pain "against" something (datasheet
-abilities). Our datasheets: the Hive Tyrant (Deadly Demise D3), the Screamer-killer (1) and the Tyrannofex (D6); none has
-Feel No Pain, so it is tested on stand-ins.
+**Scope:** three more unit core abilities applied (D-105 made them data): Stealth's benefit of cover against every
+ranged attack; Lone Operative's limits on visibility and on [INDIRECT FIRE] targets (24.19, D-103), with the app's
+24.24.01 (the highest X) and 02.02.01 (9" to 30"); Fights First from a datasheet in 12.04's Resolve Fights First Combats
+step with a charger's (11.04) and Counteroffensive's (15.12). Not here: "unless part of an attached unit" (no attached
+units until M107: `TODO(M107)`). Our datasheets have none of the three (the Genestealers' Stealth is hidden without
+Chameleonic, D-105), so they are tested on stand-ins.
 
-**Rules:** 24.12, 24.08, 24.02 (the instance that applies), 05.04 Resolve Damage, 06.02, the app's 05.04.04 Destroyed
-(rules triggered by a destruction resolved after the attacking unit's attacks), 05.04.06 (measuring to a destroyed
-model), 01.03.02 Rules Sequencing, 15.02's list of rolls, FAQ Q37 (Feel No Pain in the Resolve Damage step) and Q20.
-Decisions: D-013, D-051, D-069, D-071, D-095, D-096, D-099, D-101, D-105, D-106.
+**Rules:** 24.33, 24.24 (and the app's 24.24.01), 24.13, 12.04, 11.04, 13.08 Benefit of Cover, 13.09 Hidden, 06.01
+Visibility, 24.19 / 10.07 Indirect Shooting, 24.18 [IGNORES COVER] (names Stealth), 24.29 [PSYCHIC], the app's 02.02.01
+Other Modified Rules, FAQ Q73. Decisions: D-009, D-020, D-024, D-087-D-089, D-091, D-093, D-097, D-103, D-105, D-106,
+D-107.
 
-**Design** (D-106 has the full text)
-- *Feel No Pain:* one D6 per wound of the damage, rolled by the model's player (05.04: the model "loses a number of
-  wounds equal to that attack's D"; 0 or fewer destroys it). In an attack, a `RollDice{FeelNoPain}` per damaging attack
-  (and per critical wound of [DEVASTATING WOUNDS]) after the casualty order, once its model is selected and its random D
-  rolled (D-096's damage plan); for any other set of mortal wounds, one `RollDice{FeelNoPain}` after its casualty order
-  with a die per mortal wound, used in order (`FlowState::feel_no_pain`). No window: 15.02 does not list the roll. The
-  lowest X applies (24.02, D-105). The casualty preview counts every die a failure ("up to").
-- *Deadly Demise:* a destroyed model with it is queued (`FlowState::deadly_demises`, with a copy of the model). Destroyed
-  by an attack it waits until the attacking unit's attacks (and their hazard rolls) are resolved; otherwise it is
-  resolved once the mortal wounds that destroyed it are inflicted. Each: its player's D6 (`RollDice{DeadlyDemise}`); on
-  a 6, the instance (`SelectDeadlyDemise`, only when the unit's instances differ), the units within 6" (friend and foe,
-  in unit order), X per unit (`RollDice{DeadlyDemiseWounds}` when random), then each unit's 06.02 with its player's
-  casualty order. First destroyed, first resolved; one set off meanwhile goes to the back (01.03.02). Once a side has
-  no models nothing more is resolved and the game ends (D-007, as D-071 and D-099).
-- *Unreadable instances:* refused when a battle is built (`build_game_state`, 24.12 / 24.08); reported in play
-  (`UnreadableAbility`) for an older state that has one ("Deadly Demise" without its X).
-- *Saves and replays:* no format bump. The new steps are ordinary decisions, and no conversion could keep an older file
-  that meets one (its later dice would all differ); a file that meets none plays as before.
-- *Bots:* the odds price Feel No Pain exactly (each wound lost with chance (X - 1) / 6). The `deadly_demise` key (0 or 1)
-  adds 24.08's value to the shooting aim and the charge planning; it is off (measured, D-106 part 7).
-- *Client:* dice cards (face down and rolled) and log lines for the three rolls and the new events, the instance as
-  buttons, the abilities' help marked as in the game.
+**Design** (D-107 has the full text)
+- *Stealth:* `has_stealth` (abilities are per unit, D-105). `make_weapon_selections` records the benefit of cover for
+  every ranged attack at the unit (any shooting type, terrain or not), unless [IGNORES COVER] or [PSYCHIC]; the BS is
+  worsened by 1 once, whatever else gives cover (D-089).
+- *Lone Operative:* `lone_operative_mm` (the highest X, bounded to 9"-30"; own decision: the app's bound applies to the
+  X too) and `beyond_lone_operative` (an enemy observer more than X" from every model of the unit, D-009). Applied first
+  in every visibility query (`model_visible`, `unit_visible_to_model`, `model_visible_to_model`, the shooting rules'
+  cache), so targets, Explosives, [PRECISION] and 10.07's spotter all see it; `visibility_problem` gains the kind
+  `LoneOperative`. An [INDIRECT FIRE] profile can't target it from beyond X" in any shooting type (24.24's own reason).
+  Each model is judged where it stands; models of the unit's own side are never kept away.
+- *Fights First:* `has_fights_first`, read by `is_fights_first_unit`: the unit is selected in Resolve Fights First
+  Combats with the chargers, alternating from the turn player (D-020 unchanged). Engaged from an earlier turn, the other
+  player's Fights First unit now fights before the turn player's units.
+- *Unreadable instances:* refused at load (`build_game_state`, 24.13 / 24.24 / 24.33, as D-106), reported in play
+  (`UnreadableAbility`) when the unit is shot at or the Fight step begins.
+- *Saves and replays:* no format bump (nothing is a step; an older file with none of the three plays as before). The
+  one replay whose state has one of them (m59: the Genestealers' pre-M103 "Stealth") was regenerated with its
+  generator: the same steps, only the embedded ability names change.
+- *Bots:* the hypothetical volleys see both through core's queries (`unit_ranged_volley`: Stealth's cover, no volley
+  beyond a Lone Operative's X); the fight exchanges of the charge planning and the move score take 12.04's order for a
+  datasheet Fights First unit (`analysis::other_fights_first`). Rules knowledge, always on: no datasheet has them, so
+  nothing to measure behind a key.
+- *Client:* the three abilities' help marked as in the game; the cover line names Stealth ("Benefit of cover
+  (Stealth): BS 3+ worsened to 4+ (24.33, 13.08)") with Stealth's help in the shot menu; the shot editor's refusal is
+  core's 24.24 reason. `core/rules/core_abilities.hpp` joins the client's allowed read-only rule headers (D-024).
 
 **Acceptance**
-- [x] **Feel No Pain:** a D6 per wound and X+ not lost, a roller required, the lowest X, mortal wounds one die each in
-  order, `resolve_attack_batch` from its dice; in the engine paced and inline, after a random D, per critical wound,
-  for a set of mortal wounds, no window, unreadable reported and refused at load. `R24_12_FeelNoPain`.
-- [x] **Deadly Demise:** after the attacks, the D6 and its units within 6", the casualty order (06.02), a random X per
-  unit, inline equals paced, chained ones in order, 24.02's choice, a wiped-out side, Feel No Pain on its mortal wounds,
-  unreadable reported, the datasheets' instances. `R24_08_DeadlyDemise`; `R24_15_Hazardous` (the hazard roll first).
-- [x] **Serialization:** the new fields, events, action and decision round trip, omitted when empty.
-  `D106_Serialization`, `Serialization.*`.
-- [x] **Client:** `M104_*` client tests; M103's help test updated (the two abilities are in the game now).
-- [x] **Replay:** `m104_feel_no_pain_deadly_demise.json` (`D106_Replay`).
-- [x] **Play changes on purpose:** m68, m87, m89 and m91 regenerated, each identical to its `git show HEAD:` file up to
-  its first Deadly Demise roll; the M87, M89 and M91 pins re-pinned. V1, both bot scenarios and Strike identical to the
-  M103 binary (800 of 800 games).
+- [x] **Stealth:** cover without terrain, the worsened BS rolled, not against [IGNORES COVER] or [PSYCHIC], one benefit
+  with terrain or [INDIRECT FIRE], unreadable reported and refused. `R24_33_Stealth`.
+- [x] **Lone Operative:** not visible beyond 12", per model, X" and the highest instance, 9"-30", friendly models not
+  kept away, the visibility problem's kind, [INDIRECT FIRE] in Indirect and Normal shooting, unreadable reported and
+  refused. `R24_24_LoneOperative`.
+- [x] **Fights First:** the datasheet ability makes a Fights First unit, the other player's unit fights first, a
+  charger's and a datasheet's share the step from the turn player, only Fights First units in that step, unreadable
+  reported and refused. `R24_13_FightsFirst`, `R12_04_Fight`.
+- [x] **Serialization:** nothing new is written; the abilities round trip as names. `D107_Serialization`.
+- [x] **Client:** `M105_*` client tests; M103's help test updated (the three abilities are in the game now).
+- [x] **Bots:** `M105_*` ai tests (the volleys, the fight order, clean games with all three).
+- [x] **Replay:** `m105_stealth_fights_first.json` (`D107_Replay`); m59 regenerated on purpose.
+- [x] **Identity set:** all thirteen arena runs identical to the M104 binary.
 - [x] **Full `ctest`** green.
 
-**Results** (D-106 part 7 has them)
-- *Rules and client:* `R24_12_FeelNoPain` (10 tests), `R24_08_DeadlyDemise` (8), `D106_*`, `M104_*` (5 client tests).
-- *The replays:* m68, m87, m89 and m91 regenerated, each identical to its `git show HEAD:` file up to its first
-  `RollDice{DeadlyDemise}` (steps 413, 367, 557, 570); m87 and m89 change winner. New `m104_feel_no_pain_deadly_demise.json`
-  (seed 13: 7 Deadly Demise rolls, one a 6; 2 Feel No Pain rolls). Every other replay byte for byte; format 5.
-- *The bots:* V1, both bot scenarios and Strike identical to the M103 binary in every field (800 of 800 games); the
-  nine runs with Tyranid MONSTERs change on purpose and are clean (1,800 of 1,800). `deadly_demise` measured +4 (202 of
-  400), so it is off. The M87, M89 and M91 pins re-pinned.
-- *Tests:* The full `ctest` passes, 1,874 of 1,874 (Linux, Ninja/GCC).
+**Results** (D-107 part 6 has them)
+- *Rules and client:* `R24_33_Stealth` (5 tests), `R24_24_LoneOperative` (9), `R24_13_FightsFirst` (2),
+  `R12_04_Fight` (3), `D107_*`; `M105_*` (3 client tests, 4 bot tests).
+- *The replays:* new `m105_stealth_fights_first.json` (seed 555, 87 steps: Stealth's cover in Normal and close-quarters
+  shooting, a charger's and a datasheet's Fights First in one step, then the Termagants fighting first in round 2).
+  `m59_rosters_fixture_round1.json` regenerated on purpose: its pre-M103 state gave the Genestealers Stealth; now the
+  same steps and expectation, only the embedded ability names changed. Every other replay byte for byte; format 5.
+- *The bots:* all thirteen arena runs identical to the M104 binary in every field (2,600 of 2,600 games), all clean;
+  the bot pins stand.
+- *Tests:* The full `ctest` passes, 1,901 of 1,901 (Linux, Ninja/GCC).
 
 **Open items.**
-- **For the user:** D-106's own decisions (a D6 per wound of the damage; one roll per set of mortal wounds; no Command
-  Re-roll; the model removed at once, its copy kept; the queue's order and the units' order; nothing resolved once a
-  side is wiped out; when 24.02 is asked; no format bump; four replays regenerated).
-- A destroyed model's base no longer blocks visibility for a later check in the same attacks (04.03.03's new target,
-  24.28's visible CHARACTER), though 05.04.04 keeps it on the battlefield until its deadly demise is resolved.
-- 01.03.02 lets a player order their own several deadly demises; the engine takes them in the order destroyed.
-- The bot's `deadly_demise` key stays off (part 7); emergency disembarks before a deadly demise come with transports
-  (M111).
-- The manual checks by mouse on Windows, as before: here the Feel No Pain and Deadly Demise cards and the instance
-  buttons.
+- **For the user:** D-107's own decisions (app 02.02.01's bound applied to the X; Lone Operative refusing [INDIRECT
+  FIRE] in every shooting type; the reports of unreadable instances; no format bump; m59 regenerated, the M68 state
+  fixture kept).
+- "Unless part of an attached unit" and the rest of the app's 24.24.01 come with attached units (M107).
+- The bot's other exchanges (the army plan's shooting aims, the defensive reply) assume the turn player fights first
+  unless a unit charged, as before; only the charge planning and the move score take a datasheet Fights First unit.
+- The manual checks by mouse on Windows, as before: here the Stealth cover line and the Lone Operative refusal in the
+  shot menu.
 
 ---
 

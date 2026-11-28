@@ -8,10 +8,12 @@
 
 #include <optional>
 #include <span>
+#include <string>
 #include <variant>
 #include <vector>
 
 #include "core/model/unit.hpp"
+#include "core/state/game_state.hpp"
 
 namespace wh40k::core {
 
@@ -62,5 +64,38 @@ template <typename T>
 [[nodiscard]] std::optional<int> scouts_inches(std::span<const std::vector<AbilityText>> per_model);
 // 24.08 Deadly Demise X: every instance (the selection among several is left to the milestone that resolves it, M104).
 [[nodiscard]] std::vector<DiceExpr> deadly_demise(const std::vector<AbilityText>& abilities);
+
+// ---- The rules of M105 (D-107): Stealth, Lone Operative and Fights First, applied ----
+
+// 24.33 Stealth: "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has
+// the benefit of cover against that attack (13.08)." Abilities are per unit (D-105), so the unit has it or not.
+[[nodiscard]] bool has_stealth(const Unit& unit);
+
+// 24.13 Fights First as a datasheet ability: "While every model in a unit has this ability, that unit is a Fights First
+// unit" (12.04). The charge's Fights First (11.04) and Counteroffensive's (15.12) are flags: is_fights_first_unit.
+[[nodiscard]] bool has_fights_first(const Unit& unit);
+
+// App 02.02.01 Other Modified Rules: "Detection range and Lone Operative cannot be better than 9" or worse than 30""
+// (D-107, own decision: applied to the ability's X as well as to modifiers, of which the game has none).
+inline constexpr int kLoneOperativeMinInches = 9;
+inline constexpr int kLoneOperativeMaxInches = 30;
+
+// 24.24 Lone Operative X": the distance in mm, nullopt when the unit doesn't have it. Of several instances the highest
+// (24.02, D-105; the app's 24.24.01 takes the highest among a unit's models), bounded by app 02.02.01 (9" to 30").
+// TODO(M107): "unless part of an attached unit" (the app's 24.24.01: an attached unit whose every model has it, or
+// whose remaining models all have it once below starting strength, has it). No unit is attached before M107.
+[[nodiscard]] std::optional<float> lone_operative_mm(const Unit& unit);
+
+// 24.24: `observer`, a model of an enemy unit of `target`, is more than `target`'s Lone Operative distance from every
+// model of `target` (D-009: within is edge to edge, EPS_MM), so `target` is not visible to it ("this unit is not
+// visible to enemy models unless they are within X" of this unit") and its [INDIRECT FIRE] weapons can't target it
+// ("unless the attacking model is within X" of this unit"). False without the ability, for a friendly observer, or for
+// a target with no models.
+[[nodiscard]] bool beyond_lone_operative(const GameState& state, const Model& observer, const Unit& target);
+
+// The rule-cited reasons for the two refusals of beyond_lone_operative (the observer's distance to the unit in them).
+[[nodiscard]] std::string lone_operative_visibility_text(const Model& observer, const Unit& target);
+[[nodiscard]] std::string lone_operative_indirect_text(const Model& observer, const Unit& target,
+                                                       const std::string& profile);
 
 }  // namespace wh40k::core

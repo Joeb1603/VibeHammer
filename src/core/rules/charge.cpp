@@ -6,6 +6,7 @@
 #include "core/geometry/distance.hpp"
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::core {
@@ -125,7 +126,10 @@ std::vector<std::string> charge_after_moving_problems(const GameState& state, co
 
 // 24.13: a charge move's Fights First lasts the turn (11.04); D-097: 15.12 Counteroffensive's lasts the phase.
 bool is_fights_first_unit(const Unit& unit) {
-    return !is_destroyed(unit) && (unit.turn_flags.fights_first || unit.phase_flags.fights_first);
+    // M105 (D-107): 24.13 from the datasheet too ("while every model in a unit has this ability"), in the same Resolve
+    // Fights First Combats step as a charge's (11.04) and Counteroffensive's (15.12).
+    return !is_destroyed(unit) &&
+           (unit.turn_flags.fights_first || unit.phase_flags.fights_first || has_fights_first(unit));
 }
 
 }  // namespace wh40k::core

@@ -5,6 +5,7 @@
 #include <stdexcept>
 
 #include "analysis/charge_odds.hpp"
+#include "analysis/fight_order.hpp"
 #include "bounds.hpp"
 #include "core/engine/engine.hpp"
 #include "core/geometry/distance.hpp"
@@ -1130,8 +1131,11 @@ double MoveScoreContext::enemy_turn_from(const ScoreLine& line, float from_mm, f
         c.next_half_turn();
         if (supported()) c.allies_hit(team_->support_next);  // D-083 part 2: our partners' volleys
         c.we_hit(close_quarters_rate(true));
+        // M105 (D-107): 12.04: they strike first when only they are a Fights First unit by their datasheet.
+        const bool theirs_first = enemy_ && analysis::other_fights_first(us_, *enemy_);
+        if (theirs_first) c.they_hit(melee_rate(false));
         c.we_hit(melee_rate(true));
-        c.they_hit(melee_rate(false));
+        if (!theirs_first) c.they_hit(melee_rate(false));
     }
     const double charge_survive = shot_survive * (1.0 - enemy_melee_wipe());
     const double charged = c.value() + w * charge_survive;
@@ -1289,15 +1293,21 @@ double MoveScoreContext::engaged_line(const ScoreLine& line, double our_fighters
     stay.they_hit(close_quarters_rate(false));
     // D-066: the other enemy units can't shoot us while we are engaged (04.02); they may charge (or fight) us.
     if (others != nullptr) stay.others_hit(others->engaged);
+    // M105 (D-107): 12.04: in their Fight phase we strike first when only we are a Fights First unit by our datasheet,
+    // and in ours they do when only they are.
+    const bool ours_first = analysis::other_fights_first(*enemy_, us_);
+    const bool theirs_first = analysis::other_fights_first(us_, *enemy_);
+    if (ours_first) stay.we_hit(melee_rate(true));
     stay.they_hit(melee_rate(false));
-    stay.we_hit(melee_rate(true));
+    if (!ours_first) stay.we_hit(melee_rate(true));
     const double stay_left = stay.us();  // M87 (D-086): after their turn
     if (turns_ >= 2) {
         stay.next_half_turn();
         if (supported()) stay.allies_hit(team_->support_next);  // D-083 part 2: our partners' volleys
         stay.we_hit(close_quarters_rate(true));
+        if (theirs_first) stay.they_hit(melee_rate(false));
         stay.we_hit(melee_rate(true));
-        stay.they_hit(melee_rate(false));
+        if (!theirs_first) stay.they_hit(melee_rate(false));
     }
     double on_survive = now_survive * (1.0 - enemy_engaged_wipe());
     double away_survive = now_survive;

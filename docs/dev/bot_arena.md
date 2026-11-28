@@ -157,6 +157,11 @@ The M87, M89 and M91 pins were re-pinned (all three fields). The `deadly_demise`
 in the shooting aim and the charge planning) measured +4 in D-092's head-to-head on the terrain scenario (202 of 400),
 under one standard deviation, so it stays off.
 
+M105 (D-107) applies 24.33 Stealth, 24.24 Lone Operative and 24.13 Fights First as a datasheet ability, and the bot's
+volleys and fight exchanges see them through core's queries (rules knowledge, no key). No datasheet in `data/units/`
+has any of the three, so all thirteen runs, 200 games each, are identical to the M104 binary in every field (2,600 of
+2,600 games), all clean. The M105 binary is the reference for every run.
+
 M95's head-to-head (D-092's procedure on the terrain scenario, 400 games per variant against the bot playing no
 stratagem) gave Command Re-roll +44 (222-178), Insane Bravery +8 (204-196) and both +46 (223-177). So Command Re-roll
 is on by default and the default bot's games change on purpose: the M95 binary at the defaults is the reference for
