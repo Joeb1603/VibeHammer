@@ -1003,6 +1003,13 @@ Volley unit_ranged_volley(OddsCache& cache, const core::Unit& attacker, const co
                           const ShotContext& context) {
     Volley volley;
     if (target.models.empty() || !context.visible) return volley;  // M89 (D-090): 13.09-13.11, not visible
+    // M105 (D-107): 24.24 Lone Operative, through core's query: no enemy model more than X" from the unit can see it, or
+    // target it with an [INDIRECT FIRE] weapon (the gap is the closest models', as core measures each observer's).
+    if (const std::optional<float> lone = core::lone_operative_mm(target); lone && core::more_than(context.gap_mm, *lone)) {
+        return volley;
+    }
+    // M105 (D-107): 24.33 Stealth: every ranged attack at the unit has the benefit of cover, terrain or not.
+    const bool target_cover = context.target_cover || core::has_stealth(target);
     // D-077 (M68): who is engaged (04.02, 10.06, 17.03). With the default context (an unengaged target, close-quarters
     // shooting at the unit engaged with) and no MONSTER/VEHICLE on either side nothing below changes the M67 volley.
     const EngagementFacts facts = facts_of(context, target);
@@ -1039,7 +1046,7 @@ Volley unit_ranged_volley(OddsCache& cache, const core::Unit& attacker, const co
                 if (penalties) ap.hit_modifier += hit_modifier_of(facts, mv_model, p);
                 // M89 (D-090): 13.08 Benefit of Cover worsens the BS by 1 (D-089, as gather_attack_batches); not
                 // against an [IGNORES COVER] weapon (24.18, M90, D-091: the engine records no cover for it).
-                if (penalties && context.target_cover && ap.skill && !p.has<core::ability::IgnoresCover>()) *ap.skill += 1;
+                if (penalties && target_cover && ap.skill && !p.has<core::ability::IgnoresCover>()) *ap.skill += 1;
                 const core::SelectionDice sd = core::selection_dice(p, sel, attack);
                 std::vector<core::DiceExpr> random;
                 int dice = sd.dice + sd.bonus;

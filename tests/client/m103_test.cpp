@@ -39,12 +39,11 @@ const Unit& unit_named(const GameState& gs, std::string_view name) {
 
 }  // namespace
 
-// M104 (D-106): Feel No Pain and Deadly Demise are applied since M104 (M104_UnitAbilityHelp); the others are not yet.
+// M104 (D-106): Feel No Pain and Deadly Demise are applied since M104 (M104_UnitAbilityHelp); M105 (D-107): Fights
+// First, Lone Operative and Stealth since M105 (M105_UnitAbilityHelp); the others are not yet.
 TEST(M103_UnitAbilityHelp, EveryCoreAbilityHasPlainHelpWithItsRuleAndIsNotInTheGameYet) {
-    for (const char* name : {"Deep Strike", "Fights First",
-                             "Firing Deck 2", "Hover", "Infiltrators", "Leader", "Lone Operative",
-                             "Lone Operative 18\"", "Scouts 8\"", "Stealth", "Support", "Super-Heavy Walker",
-                             "Damaged 4", "Feel No Pain 5+*", "Deadly Demise"}) {
+    for (const char* name : {"Deep Strike", "Firing Deck 2", "Hover", "Infiltrators", "Leader", "Scouts 8\"", "Support",
+                             "Super-Heavy Walker", "Damaged 4", "Feel No Pain 5+*", "Deadly Demise"}) {
         const std::optional<UnitAbility> a = parse_unit_ability(name);
         ASSERT_TRUE(a.has_value()) << name;
         const HelpEntry h = unit_ability_help(*a);

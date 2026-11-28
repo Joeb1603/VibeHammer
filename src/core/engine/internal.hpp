@@ -330,6 +330,13 @@ void apply_details(GameState& state, Side side, const action::SelectModelAndEnem
 void model_destroyed(GameState& state, const Unit& before, ModelId model, Events& events);
 // UnreadableAbility for a unit whose only Feel No Pain can't be read, once it has had wounds to lose.
 void report_unreadable_feel_no_pain(const Unit& unit, Events& events);
+// M105 (D-107): UnreadableAbility for each target of `selections` whose only Stealth (24.33) or Lone Operative (24.24)
+// can't be read (once per unit and ability), as the attacks are declared; nothing of it is applied.
+void report_unreadable_target_abilities(const GameState& state, const std::vector<WeaponSelection>& selections,
+                                        Events& events);
+// M105 (D-107): UnreadableAbility for each unit on the battlefield whose only Fights First (24.13) can't be read, as the
+// Fight step begins; it is no Fights First unit by it.
+void report_unreadable_fights_first(const GameState& state, Events& events);
 // 06.02 with 24.12: a set of mortal wounds outside an attack batch waits for its Feel No Pain roll first.
 [[nodiscard]] std::optional<PendingDecision> feel_no_pain_decision(const GameState& state);
 void make_mortal_wounds_feel_no_pain_roll(GameState& state, DiceSource& dice, Events& events);

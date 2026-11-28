@@ -6,6 +6,7 @@
 #include "core/geometry/oval.hpp"
 #include "core/geometry/visibility.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::core {
@@ -199,6 +200,8 @@ float TerrainView::detection_range_mm(const Model& observer, const Unit& observe
 
 bool model_visible(TerrainView& view, const Model& observer, const Unit& observed_unit, const Model& observed,
                    std::span<const PosedModel> blockers) {
+    // 24.24 Lone Operative (M105, D-107): not visible to enemy models more than X" from the unit.
+    if (beyond_lone_operative(view.state(), observer, observed_unit)) return false;
     const PosedModel from = posed_of(observer);
     const PosedModel to = posed_of(observed);
     if (view.empty()) return has_line_of_sight(from, to, blockers);
@@ -213,6 +216,9 @@ bool model_visible(TerrainView& view, const Model& observer, const Unit& observe
 }
 
 VisibilityProblem visibility_problem(const GameState& state, const Model& observer, const Unit& target) {
+    if (beyond_lone_operative(state, observer, target)) {  // 24.24 (M105, D-107), before any line of sight
+        return {VisibilityProblemKind::LoneOperative, lone_operative_visibility_text(observer, target)};
+    }
     const Unit* own = find_unit_of_model(state, observer.id);
     const std::vector<PosedModel> blockers = model_blockers(state, own, target);
     TerrainView view(state);

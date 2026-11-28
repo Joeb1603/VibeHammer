@@ -143,7 +143,7 @@ std::vector<std::vector<UnitId>> nonempty_subsets(const std::vector<UnitId>& ids
 
 // ---- stage entry, decisions and automatic progress ----
 
-void on_enter_fight_stage(GameState& state, Events&) {
+void on_enter_fight_stage(GameState& state, Events& events) {
     switch (state.flow.stage) {
         case Stage::StartOfFightPhase:
             for (Unit& u : state.units) {
@@ -165,6 +165,7 @@ void on_enter_fight_stage(GameState& state, Events&) {
                 u.phase_flags.engaged_at_fight_step_start = !is_destroyed(u) && is_engaged(state, u);
             }
             refresh_fight_eligibility(state);
+            report_unreadable_fights_first(state, events);  // M105 (D-107): 24.13 that can't be read, not applied
             // 12.04 Resolve Fights First Combats, starting with the player whose turn it is.
             state.flow.fight_sequence = FightSequence{FightSubStep::FightsFirst, turn_side(state), std::nullopt};
             break;

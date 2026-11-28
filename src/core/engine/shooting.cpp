@@ -89,6 +89,7 @@ void apply_details(GameState& state, Side, const action::Shoot& a, DiceSource&, 
     // 10.04-10.06 After Shooting (not eligible to start an action) is not tracked: actions (16) are not
     // in V1.
     events.push_back(event::ShootingStarted{a.unit, a.type, selections});
+    report_unreadable_target_abilities(state, selections, events);  // M105 (D-107): 24.33 / 24.24 not applied
     start_attacks(state, a.unit, context, std::move(selections), events, a.type);  // 04.03; apply_action advances
 }
 

@@ -12,6 +12,7 @@
 #include <variant>
 
 #include "analysis/charge_odds.hpp"
+#include "analysis/fight_order.hpp"
 #include "analysis/threat.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/movement.hpp"
@@ -184,11 +185,20 @@ ChargedValue charged_parts_shared(analysis::OddsCache& cache, const core::GameSt
         out.targets_left.push_back(UnitShare{ts[t]->id, them[t] > 0.0 ? x.them(t) / them[t] : 0.0});
     }
     if (turns >= 1) {  // their turn, engaged: close-quarters shooting, then they fight first
+        // M105 (D-107): unless ours is a Fights First unit by its datasheet and theirs are not (12.04).
+        const bool ours_first = std::all_of(ts.begin(), ts.end(), [&u](const core::Unit* t) {
+            return analysis::other_fights_first(*t, u);
+        });
         for (std::size_t t = 0; t < ts.size(); ++t) x.they_hit(t, ranged_share(cache, state, *ts[t], u, 0.0f, true));
+        if (ours_first) {
+            for (std::size_t t = 0; t < ts.size(); ++t) x.we_hit(t, melee_share(cache, state, mine[t], *ts[t]));
+        }
         for (std::size_t t = 0; t < ts.size(); ++t) x.they_hit(t, melee_share(cache, state, *ts[t], u));
         x.we_lose(others_loss);
         out.us_left = x.us();
-        for (std::size_t t = 0; t < ts.size(); ++t) x.we_hit(t, melee_share(cache, state, mine[t], *ts[t]));
+        if (!ours_first) {
+            for (std::size_t t = 0; t < ts.size(); ++t) x.we_hit(t, melee_share(cache, state, mine[t], *ts[t]));
+        }
     } else {
         out.us_left = x.us();
     }
@@ -196,8 +206,14 @@ ChargedValue charged_parts_shared(analysis::OddsCache& cache, const core::GameSt
         for (std::size_t t = 0; t < ts.size(); ++t) {
             x.we_hit(t, ranged_share(cache, state, mine[t], *ts[t], 0.0f, true));
         }
+        // M105 (D-107): a target that is a Fights First unit by its datasheet, ours not, strikes first (12.04).
+        for (std::size_t t = 0; t < ts.size(); ++t) {
+            if (analysis::other_fights_first(u, *ts[t])) x.they_hit(t, melee_share(cache, state, *ts[t], u));
+        }
         for (std::size_t t = 0; t < ts.size(); ++t) x.we_hit(t, melee_share(cache, state, mine[t], *ts[t]));
-        for (std::size_t t = 0; t < ts.size(); ++t) x.they_hit(t, melee_share(cache, state, *ts[t], u));
+        for (std::size_t t = 0; t < ts.size(); ++t) {
+            if (!analysis::other_fights_first(u, *ts[t])) x.they_hit(t, melee_share(cache, state, *ts[t], u));
+        }
     }
     out.total = x.value();
     return out;
@@ -286,19 +302,25 @@ ChargedValue group_fight(const core::GameState& after, const core::Unit* u, cons
     if (turns >= 1) {  // their turn, engaged: close-quarters shooting, then it fights first; we strike back
         if (c) g.they_hit(*c, theirs.cq);
         for (std::size_t i = 0; i < members.size(); ++i) g.they_hit(idx[i], members[i].their_cq);
+        // M105 (D-107): the charger strikes first when it is a Fights First unit by its datasheet and the target not.
+        const bool ours_first = u != nullptr && analysis::other_fights_first(e, *u);
+        if (c && ours_first) g.we_hit(*c, ours.melee);
         if (c) g.they_hit(*c, theirs.melee);
         for (std::size_t i = 0; i < members.size(); ++i) g.they_hit(idx[i], members[i].their_melee);
         if (c) g.we_lose(*c, others_loss);
         if (c) out.us_left = g.us(*c);
-        if (c) g.we_hit(*c, ours.melee);
+        if (c && !ours_first) g.we_hit(*c, ours.melee);
         for (std::size_t i = 0; i < members.size(); ++i) g.we_hit(idx[i], members[i].melee);
     }
     if (turns >= 2) {  // our turn, engaged
         if (c) g.we_hit(*c, ours.cq);
         for (std::size_t i = 0; i < members.size(); ++i) g.we_hit(idx[i], members[i].cq);
+        // M105 (D-107): the target strikes first at the charger when only it is a Fights First unit by its datasheet.
+        const bool theirs_first = u != nullptr && analysis::other_fights_first(*u, e);
+        if (c && theirs_first) g.they_hit(*c, theirs.melee);
         if (c) g.we_hit(*c, ours.melee);
         for (std::size_t i = 0; i < members.size(); ++i) g.we_hit(idx[i], members[i].melee);
-        if (c) g.they_hit(*c, theirs.melee);
+        if (c && !theirs_first) g.they_hit(*c, theirs.melee);
         for (std::size_t i = 0; i < members.size(); ++i) g.they_hit(idx[i], members[i].their_melee);
     }
     if (turns < 1 && c) out.us_left = g.us(*c);
@@ -378,18 +400,23 @@ ChargedValue charged_parts(analysis::OddsCache& cache, const core::GameState& af
         const double e0 = alive(after, *e);
         out.targets_left.push_back(UnitShare{e->id, e0 > 0.0 ? x.them() / e0 : 0.0});
         if (turns >= 1) {  // their turn, engaged: close-quarters shooting, then they fight first
+            // M105 (D-107): unless ours is a Fights First unit by its datasheet and theirs not (12.04).
+            const bool ours_first = analysis::other_fights_first(*e, *u);
             x.they_hit(theirs.cq);
+            if (ours_first) x.we_hit(ours.melee);
             x.they_hit(theirs.melee);
             if (others) x.we_lose(others_loss);  // D-066
             out.us_left = x.us();
-            x.we_hit(ours.melee);
+            if (!ours_first) x.we_hit(ours.melee);
         } else {
             out.us_left = x.us();
         }
         if (turns >= 2) {  // our turn, engaged
+            const bool theirs_first = analysis::other_fights_first(*u, *e);  // M105 (D-107), as above
             x.we_hit(ours.cq);
+            if (theirs_first) x.they_hit(theirs.melee);
             x.we_hit(ours.melee);
-            x.they_hit(theirs.melee);
+            if (!theirs_first) x.they_hit(theirs.melee);
         }
         out.total += x.value();
     }

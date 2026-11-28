@@ -50,8 +50,8 @@ inline constexpr float kChargeRangeInches = 12.0f;
 [[nodiscard]] std::vector<std::string> charge_after_moving_problems(const GameState& state, const Unit& unit,
                                                                    std::span<const UnitId> targets);
 
-// 24.13: a unit is a Fights First unit while every model in it has Fights First. In V1 the only
-// source is a charge move this turn (11.04 After Moving), which gives it to every model.
+// 24.13: a unit is a Fights First unit while every model in it has Fights First: from a charge move this turn (11.04
+// After Moving), Counteroffensive this phase (15.12, D-097), or its datasheet (M105, D-107: has_fights_first).
 [[nodiscard]] bool is_fights_first_unit(const Unit& unit);
 
 }  // namespace wh40k::core

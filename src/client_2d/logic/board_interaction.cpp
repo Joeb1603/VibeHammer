@@ -8,6 +8,7 @@
 #include "casualty_plan.hpp"
 #include "core/engine/movement.hpp"
 #include "core/rules/attacks.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "core/rules/fight.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/state/queries.hpp"
@@ -89,10 +90,16 @@ void describe(const core::GameState& state, const a::Shoot& shoot, MenuEntry& en
             entry.help.push_back(engaged_monster_target_help());
         }
         // M88 (D-089): 13.08, as the selections the engine would make record it.
-        const std::vector<EffectLine> cover = cover_lines(selections, p->has<core::ability::Torrent>() ? std::nullopt : p->skill);
+        const core::Unit* target = state.find_unit(first.target);
+        const std::vector<EffectLine> cover =
+            cover_lines(selections, p->has<core::ability::Torrent>() ? std::nullopt : p->skill, target);
         if (!cover.empty()) {
             for (const EffectLine& line : cover) entry.effects.push_back(line);
             entry.help.push_back(benefit_of_cover_help());
+            // M105 (D-107): 24.33 Stealth's own help when it is the target's.
+            if (target != nullptr && core::has_stealth(*target)) {
+                entry.help.push_back(unit_ability_help(core::UnitAbility{core::unit_ability::Stealth{}}));
+            }
         }
     }
     for (EffectLine& line : random_characteristic_lines(*p)) entry.effects.push_back(std::move(line));  // D-069

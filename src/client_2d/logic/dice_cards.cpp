@@ -101,7 +101,9 @@ std::vector<EffectLine> attack_notes(const core::GameState& state, const AttackC
     for (EffectLine& line : hit_modifier_lines(sels, batch->profile.hit_modifier)) notes.push_back(std::move(line));
     // M88 (D-089): 13.08 (the batch's skill already has it: one less is the weapon's).
     if (batch->profile.skill && !sels.empty() && sels.front().benefit_of_cover) {
-        for (EffectLine& line : cover_lines(sels, *batch->profile.skill - 1)) notes.push_back(std::move(line));
+        for (EffectLine& line : cover_lines(sels, *batch->profile.skill - 1, state.find_unit(batch->target))) {
+            notes.push_back(std::move(line));
+        }
     }
     return notes;
 }

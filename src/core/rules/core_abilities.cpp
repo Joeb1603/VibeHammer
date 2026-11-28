@@ -2,6 +2,10 @@
 
 #include <algorithm>
 
+#include "core/geometry/distance.hpp"
+#include "core/geometry/units.hpp"
+#include "core/state/queries.hpp"
+
 namespace wh40k::core {
 
 namespace {
@@ -22,6 +26,9 @@ std::vector<int> numbers(const std::vector<AbilityText>& abilities, F number) {
     for (const T& t : core_ability_instances<T>(abilities)) out.push_back(number(t));
     return out;
 }
+
+std::string unit_text(UnitId id) { return "unit " + std::to_string(id.v); }
+std::string model_text(ModelId id) { return "model " + std::to_string(id.v); }
 
 }  // namespace
 
@@ -63,6 +70,42 @@ std::vector<DiceExpr> deadly_demise(const std::vector<AbilityText>& abilities) {
     std::vector<DiceExpr> out;
     for (const auto& a : core_ability_instances<unit_ability::DeadlyDemise>(abilities)) out.push_back(a.x);
     return out;
+}
+
+bool has_stealth(const Unit& unit) { return has_core_ability<unit_ability::Stealth>(unit.abilities); }
+
+bool has_fights_first(const Unit& unit) { return has_core_ability<unit_ability::FightsFirst>(unit.abilities); }
+
+std::optional<float> lone_operative_mm(const Unit& unit) {
+    const std::optional<int> x = lone_operative_inches(unit.abilities);
+    if (!x) return std::nullopt;
+    // App 02.02.01 (D-107): no better than 9", no worse than 30".
+    return inches_to_mm(static_cast<float>(std::clamp(*x, kLoneOperativeMinInches, kLoneOperativeMaxInches)));
+}
+
+bool beyond_lone_operative(const GameState& state, const Model& observer, const Unit& target) {
+    const std::optional<float> x = lone_operative_mm(target);
+    if (!x) return false;
+    const std::optional<float> d = model_distance_to_unit(observer, observer.position, target);
+    if (!d || within(*d, *x)) return false;  // D-009: within X" of the unit, edge to edge
+    // "Enemy models": a model of the target's own side is no observer the ability hides from.
+    const Unit* own = find_unit_of_model(state, observer.id);
+    return own == nullptr || own->side != target.side;
+}
+
+std::string lone_operative_visibility_text(const Model& observer, const Unit& target) {
+    const float x = lone_operative_mm(target).value_or(0.0f);
+    const float d = model_distance_to_unit(observer, observer.position, target).value_or(0.0f);
+    return "24.24: " + unit_text(target.id) + " has Lone Operative: it is not visible to enemy models more than " +
+           format_inches(x) + " away (" + model_text(observer.id) + " is " + format_inches(d) + " from it)";
+}
+
+std::string lone_operative_indirect_text(const Model& observer, const Unit& target, const std::string& profile) {
+    const float x = lone_operative_mm(target).value_or(0.0f);
+    const float d = model_distance_to_unit(observer, observer.position, target).value_or(0.0f);
+    return "24.24: " + unit_text(target.id) + " has Lone Operative: [INDIRECT FIRE] weapons ('" + profile +
+           "') can target it only from within " + format_inches(x) + " (" + model_text(observer.id) + " is " +
+           format_inches(d) + " from it)";
 }
 
 }  // namespace wh40k::core

@@ -144,6 +144,34 @@ void report_unreadable_feel_no_pain(const Unit& unit, Events& events) {
     }
 }
 
+// ---- M105 (D-107): 24.33 Stealth, 24.24 Lone Operative and 24.13 Fights First, unreadable ----
+
+void report_unreadable_target_abilities(const GameState& state, const std::vector<WeaponSelection>& selections,
+                                        Events& events) {
+    std::vector<UnitId> seen;
+    for (const WeaponSelection& sel : selections) {
+        if (std::find(seen.begin(), seen.end(), sel.target) != seen.end()) continue;
+        seen.push_back(sel.target);
+        const Unit* t = state.find_unit(sel.target);
+        if (t == nullptr) continue;
+        if (auto text = unreadable_only(*t, "Stealth", has_stealth(*t))) {
+            events.push_back(event::UnreadableAbility{t->id, *text, "24.33"});
+        }
+        if (auto text = unreadable_only(*t, "Lone Operative", lone_operative_mm(*t).has_value())) {
+            events.push_back(event::UnreadableAbility{t->id, *text, "24.24"});
+        }
+    }
+}
+
+void report_unreadable_fights_first(const GameState& state, Events& events) {
+    for (const Unit& u : state.units) {
+        if (is_destroyed(u)) continue;
+        if (auto text = unreadable_only(u, "Fights First", has_fights_first(u))) {
+            events.push_back(event::UnreadableAbility{u.id, *text, "24.13"});
+        }
+    }
+}
+
 void inflict_mortal_wounds_by_priority(GameState& state, Unit& u, int count, const std::vector<ModelId>& priority,
                                        Events& events) {
     if (count > 0 && feel_no_pain(u.abilities)) {

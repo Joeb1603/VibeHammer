@@ -43,6 +43,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D104_Replay.DISABLED_RegenerateM102Replay
 # and m104_feel_no_pain_deadly_demise.json (Feel No Pain 5+ and Deadly Demise 1 as stand-ins on V1, seed 13) (M104):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D106_Replay.DISABLED_RegenerateM104Replay
+# and m105_stealth_fights_first.json (Stealth and Fights First as stand-ins on V1's Termagants, seed 555) (M105):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D107_Replay.DISABLED_RegenerateM105Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -210,3 +212,13 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   m77, m90, m97 and m99 have the datasheets but destroy none of them; the seven older embedded-state replays write
   "Deadly Demise" without its X, which is reported, not resolved). New: `m104_feel_no_pain_deadly_demise.json`
   (`D106_Replay`, seed 13), with the abilities as stand-ins on V1.
+- M105 (D-107): 24.33 Stealth, 24.24 Lone Operative and 24.13 Fights First are applied. No format bump (D-107 part 5):
+  nothing is a step. No datasheet in `data/units/` has any of the three, but `m59_rosters_fixture_round1.json` embeds a
+  state built before M103, whose Genestealers still list the "Stealth" BSData hides without Chameleonic (D-105): under
+  M105 their cover changed the game at its round 2 volley (step 121). It was regenerated on purpose with its generator
+  (`Replay.DISABLED_RegenerateReplays`), whose state now comes from the current `data/units/`: a script checked it
+  against `git show HEAD:`, the same steps and expectation, the only difference the embedded ability names ("Stealth"
+  gone, the X of Deadly Demise and Scouts in). The generator rewrites the other six older embedded-state replays (m60,
+  m61, m62, m63, m65, m72) with their new names too; they were restored from git and kept byte for byte, as M103 did
+  (none of them has one of the three). Every other replay stayed byte-identical. New: `m105_stealth_fights_first.json`
+  (`D107_Replay`, seed 555), with Stealth and Fights First as stand-ins on V1's Termagants.

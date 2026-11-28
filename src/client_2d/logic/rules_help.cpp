@@ -11,6 +11,7 @@
 #include "core/geometry/units.hpp"
 #include "core/model/dice_expr.hpp"
 #include "core/rules/attacks.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "datasheet_view.hpp"
 
 namespace wh40k::client {
@@ -66,7 +67,9 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
                             "+ that wound is not lost (normal damage and mortal wounds alike).";
                 h.in_this_game = true;  // M104 (D-106)
             } else if constexpr (std::is_same_v<T, ua::FightsFirst>) {
-                h.summary = "The unit fights in the Fights First step of the Fight phase (12.04).";
+                h.summary = "While every model in the unit has it, the unit fights in the Fights First step of the Fight "
+                            "phase (12.04), as a unit that charged does.";
+                h.in_this_game = true;  // M105 (D-107)
             } else if constexpr (std::is_same_v<T, ua::FiringDeck>) {
                 h.summary = "When this TRANSPORT shoots, up to " + std::to_string(a.x) +
                             " models embarked in it lend it one ranged weapon each; those units then can't shoot "
@@ -81,15 +84,19 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
                 h.summary = "Can lead a bodyguard unit, forming an attached unit with it before the battle (19).";
             } else if constexpr (std::is_same_v<T, ua::LoneOperative>) {
                 h.summary = "Unless part of an attached unit, it is not visible to enemy models more than " +
-                            std::to_string(a.distance_in()) +
+                            std::to_string(std::clamp(a.distance_in(), core::kLoneOperativeMinInches,
+                                                      core::kLoneOperativeMaxInches)) +
                             "\" away, and [INDIRECT FIRE] weapons can target it only from within that distance.";
+                h.in_this_game = true;  // M105 (D-107)
             } else if constexpr (std::is_same_v<T, ua::Scouts>) {
                 h.summary = "Before the battle, a unit wholly within its deployment zone can make a scout move of up "
                             "to " + std::to_string(a.x_in) +
                             "\", ending more than 8\" from every enemy unit (24.32), or set up from Strategic Reserves "
                             "in its deployment zone.";
             } else if constexpr (std::is_same_v<T, ua::Stealth>) {
-                h.summary = "Each time a ranged attack targets the unit, it has the benefit of cover (13.08).";
+                h.summary = "Each time a ranged attack targets the unit, it has the benefit of cover (13.08): the "
+                            "attack's BS is worsened by 1, terrain or not (not against [IGNORES COVER]).";
+                h.in_this_game = true;  // M105 (D-107)
             } else if constexpr (std::is_same_v<T, ua::Support>) {
                 h.summary = "Can be attached to a bodyguard unit before the battle, as a Leader can (19).";
             } else if constexpr (std::is_same_v<T, ua::SuperHeavyWalker>) {
@@ -344,13 +351,16 @@ std::vector<EffectLine> hit_modifier_lines(std::span<const core::WeaponSelection
     return out;
 }
 
-std::vector<EffectLine> cover_lines(std::span<const core::WeaponSelection> selections, std::optional<int> skill) {
+std::vector<EffectLine> cover_lines(std::span<const core::WeaponSelection> selections, std::optional<int> skill,
+                                    const core::Unit* target) {
     if (!skill) return {};  // [TORRENT]: no hit roll, no BS (24.37)
     const std::size_t n = static_cast<std::size_t>(std::count_if(
         selections.begin(), selections.end(), [](const core::WeaponSelection& s) { return s.benefit_of_cover; }));
     if (n == 0) return {};
-    std::string text = "Benefit of cover: BS " + std::to_string(*skill) + "+ worsened to " + std::to_string(*skill + 1) +
-                       "+ (13.08)";
+    const bool stealth = target != nullptr && core::has_stealth(*target);  // M105 (D-107): 24.33
+    std::string text = std::string(stealth ? "Benefit of cover (Stealth): BS " : "Benefit of cover: BS ") +
+                       std::to_string(*skill) + "+ worsened to " + std::to_string(*skill + 1) +
+                       (stealth ? "+ (24.33, 13.08)" : "+ (13.08)");
     if (n != selections.size()) text += " (" + std::to_string(n) + " of " + models(selections.size()) + ")";
     return {EffectLine{text, EffectKind::Active}};
 }

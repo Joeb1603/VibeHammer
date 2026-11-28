@@ -111,7 +111,8 @@ private:
     std::optional<std::vector<const TerrainShape*>> dense_features_;
 };
 
-// 06.01 with 13.09-13.11 (D-088): `observer` can see `observed` (a model of `observed_unit`) past the model
+// 06.01 with 13.09-13.11 (D-088) and 24.24 Lone Operative (M105, D-107: no enemy observer more than X" from the unit):
+// `observer` can see `observed` (a model of `observed_unit`) past the model
 // `blockers` (06.01: not those of the two units) and the terrain: a hidden model is visible only within 15" (edge to
 // edge, D-009; 12" while it has gone to ground, 13.11.01, D-093), and then only with a line of sight past the
 // sight_blockers. Without terrain: has_line_of_sight.
@@ -121,6 +122,7 @@ private:
 // Why `target` (an enemy unit) is not visible to `observer`, for the reasons the engine gives and the client shows.
 enum class VisibilityProblemKind : std::uint8_t {
     None,     // visible
+    LoneOperative,  // 24.24 (M105, D-107): the target has Lone Operative and the observer is more than X" from it
     Hidden,   // 13.09: every model of the target is hidden and further than 15" from the observer
     Terrain,  // 13.10 / 13.11: a line of sight would exist without terrain
     Models,   // 06.01: other models block every line of sight

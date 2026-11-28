@@ -130,9 +130,10 @@ that model first), or use its button. With "Offer stratagems" off you are never 
     objectives in charges, pile-ins and consolidations. The arena's `--weights` switches them on
     (`docs/dev/bot_arena.md`).
 
-**Not yet:** terrain heights (floors, climbing, Plunging Fire) and Stealth, missions
+**Not yet:** terrain heights (floors, climbing, Plunging Fire), missions
 beyond the one objective mission, the other core stratagems, unit abilities (including
-Leader; Feel No Pain and Deadly Demise are in since M104), the weapon abilities listed above as refused, and other unit types.
+Leader; Feel No Pain and Deadly Demise are in since M104, Stealth, Lone Operative and Fights First since M105), the
+weapon abilities listed above as refused, and other unit types.
 `PLAN.md` lists what comes next.
 
 ## Building from source
