@@ -81,3 +81,9 @@ M101 (D-103): Indirect shooting is one more shooting type in the Shoot step (its
 shooting for a unit with an [INDIRECT FIRE] weapon), and the [PRECISION] decision is a row of buttons in the action bar
 ("Precision: model N (W wounds left)" for each CHARACTER an attacking model can see, then "No Precision target"). No new
 flag.
+
+M102 (D-104): a melee weapon's random A is rolled before its targets: at the melee declaration the action bar shows a
+"Roll attacks: <weapon> (<A>) xN" button (the engine's offer of every engaged model's random-A weapons); its roll has a
+dice card ("Attack dice", 04.02), and the declaration then offers each weapon with its rolled A. A random [SUSTAINED HITS]
+X has its own card ("Sustained hits", 24.36) after the hit rolls. 24.23's choice is a row of buttons ("Lethal hits: N
+wound automatically" down to "Lethal hits: roll to wound for all"). No new flag.

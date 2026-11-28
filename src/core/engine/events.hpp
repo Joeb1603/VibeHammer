@@ -332,9 +332,32 @@ struct StratagemUsed {
     std::optional<StratagemMode> mode{};  // D-097: Heroic Intervention's mode
     friend bool operator==(const StratagemUsed&, const StratagemUsed&) = default;
 };
+// M102 (D-104): 24.36 with a random X: one roll of X per critical hit of the batch, made once its hit rolls stand.
+struct SustainedHitsRolled {
+    std::size_t batch = 0;
+    DiceExpr x;
+    std::vector<CharacteristicRoll> rolls;  // one per critical hit
+    int sustained_hits = 0;                 // their sum: the additional hits
+    friend bool operator==(const SustainedHitsRolled&, const SustainedHitsRolled&) = default;
+};
+// M102 (D-104): 24.23 with [DEVASTATING WOUNDS]: the attacker's choice of how many critical hits wound automatically.
+struct AutomaticWoundsChosen {
+    UnitId attacker;
+    std::size_t batch = 0;
+    int automatic = 0;
+    int critical_hits = 0;
+    friend bool operator==(const AutomaticWoundsChosen&, const AutomaticWoundsChosen&) = default;
+};
+// M102 (D-104): the random A of the melee weapons selected (04.01), rolled before Select Targets (04.02), per model and
+// weapon in order.
+struct MeleeAttacksRolled {
+    UnitId unit;
+    std::vector<MeleeRandomAttacks> rolls;  // each with its roll
+    friend bool operator==(const MeleeAttacksRolled&, const MeleeAttacksRolled&) = default;
+};
 // D-096 (M95): what a re-rolled roll is now: the roll's own event, rebuilt from its dice after the re-roll.
 using RerolledRoll = std::variant<AdvanceRolled, ChargeRolled, HazardRollsMade, AttackDiceRolled, HitRollsMade,
-                                  WoundRollsMade, SaveRollsMade, DamageRolled>;
+                                  WoundRollsMade, SaveRollsMade, DamageRolled, MeleeAttacksRolled>;
 // D-096 (M95): 15.02 Command Re-roll: the roll's dice before and after (01.05.02: a die is re-rolled once, before
 // modifiers), and the roll as it now stands.
 struct DiceRerolled {
@@ -395,7 +418,8 @@ using GameEvent =
                  event::VictoryPointsScored, event::AttacksRetargeted, event::DamageRolled,
                  event::StratagemUsed, event::DiceRerolled, event::BattleShockPassedAutomatically,
                  event::ModelAndEnemySelected, event::StratagemDiceRolled, event::DevastatingWoundsInflicted,
-                 event::PrecisionGroupSelected>;
+                 event::PrecisionGroupSelected, event::SustainedHitsRolled, event::AutomaticWoundsChosen,
+                 event::MeleeAttacksRolled>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

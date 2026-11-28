@@ -34,6 +34,9 @@ M100 added [LETHAL HITS], [PSYCHIC], [CLEAVE X], [ONE SHOT] (a model's own weapo
 keyword-conditioned abilities of 24.01 (D-102); no weapon on the datasheets in `data/units/` is refused any more.
 M101 added Indirect Shooting (10.07) for [INDIRECT FIRE] weapons, a fifth shooting type, and [PRECISION], a decision of
 the attacker's at the start of the Allocation Order step (D-103); with it every weapon ability of section 24 is in.
+M102 took the weapon leftovers (D-104): a random X ([SUSTAINED HITS D3] rolled per critical hit once the hit rolls stand,
+[RAPID FIRE D3] per weapon with its A), a melee weapon's random A rolled after Select Weapons and before Select Targets,
+and 24.23's choice with [DEVASTATING WOUNDS] as a decision of the attacker's; no profile is refused for a core ability.
 The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -46,7 +49,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M100, verbatim
+docs/plan_archive.md      the finished milestones M0–M101, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (tracked: private repo only)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -155,7 +158,9 @@ std::optional<RollDiceInfo> roll_dice_info(const GameState&);                   
 // answers the Shoot decision (15.05 Explosives, after the Shoot templates), and an AfterChargeMove window offers 15.06
 // Crushing Impact; each starts FlowState::effect: SelectModelAndEnemy, its RollDice, then OrderCasualties (06.02).
 // D-103 (M101): SelectPrecisionGroup is the attacker's decision at the start of 05.03 for a [PRECISION] batch; a Shoot
-// of type Indirect is 10.07.
+// of type Indirect is 10.07. D-104 (M102): ChooseAutomaticWounds is the attacker's 24.23 choice ([LETHAL HITS] with
+// [DEVASTATING WOUNDS]); SelectRandomAttackWeapons answers DeclareMeleeAttacks first, then RollDice{MeleeAttacks} rolls
+// a melee weapon's random A before the Fight declaration; RollDice{SustainedHits} rolls a random [SUSTAINED HITS] X.
 bool                    window_pending(const GameState&);                           // a window is pending
 std::optional<WindowInfo> window_info(const GameState&);                            // what it offers, for display and the bot
 std::optional<std::string> forecast_stratagem_problem(const GameState&, Side, Stratagem, WindowTiming,
@@ -205,9 +210,10 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   rule-cited reason (D-026, D-071). Implemented: Assault, Heavy, Pistol, Rapid Fire, Blast, Torrent, Hazardous,
   Sustained Hits, Extra Attacks, Twin-linked, Ignores Cover (D-091), Anti, Devastating Wounds, Melta, Lance (D-101),
   Lethal Hits, Psychic, Cleave, One Shot and the keyword-conditioned forms of Lethal Hits, Sustained Hits and
-  Devastating Wounds (D-102), Indirect Fire and Precision (D-103), and random A/D (except random A on melee weapons).
-  Still refused: a random X ("[SUSTAINED HITS D3]"), and Lethal Hits together with Devastating Wounds (its choice is not
-  built). The tests of the refusal run on stand-in data (D-101 part 8).
+  Devastating Wounds (D-102), Indirect Fire and Precision (D-103), random A/D (a melee weapon's A rolled before its
+  targets), a random X of Sustained Hits and Rapid Fire, and Lethal Hits with Devastating Wounds (the attacker's choice,
+  D-104). Still refused: an ability the engine does not know (a datasheet's own weapon ability, such as "Conversion")
+  and app 24.37.01's malformed [TORRENT] profiles. The tests of the refusal run on stand-in data (D-101 part 8).
 
 ## Tests
 

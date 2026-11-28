@@ -5,6 +5,7 @@
 // movement sub-machine (engine/movement.cpp).
 
 #include <algorithm>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -15,6 +16,7 @@
 #include "core/model/keywords.hpp"
 #include "core/rules/charge.hpp"
 #include "core/rules/fight.hpp"
+#include "core/rules/random_characteristics.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::core::detail {
@@ -426,6 +428,10 @@ std::optional<PendingDecision> fight_decision(const GameState& state) {
         }
         return std::nullopt;
     }
+    // M102 (D-104): the random A of the melee weapons selected waits for its roll, before Select Targets (04.02).
+    const bool unrolled = std::any_of(f.random_attacks.begin(), f.random_attacks.end(),
+                                      [](const MeleeRandomAttacks& e) { return !e.roll; });
+    if (unrolled) return PendingDecision{u.side, decision::RollDice{RollKind::MeleeAttacks, u.id}};
     if (can_make_melee_attacks(state, u)) return PendingDecision{u.side, decision::DeclareMeleeAttacks{u.id}};
     return std::nullopt;
 }
@@ -442,8 +448,80 @@ void fight_progress(GameState& state, Events& events) {
     }
 }
 
-std::vector<GameAction> legal_for(const GameState&, const decision::DeclareMeleeAttacks& d) {
-    return {action::Fight{d.unit, {}}};  // template: the declarations are open (D-021)
+std::vector<GameAction> legal_for(const GameState& state, const decision::DeclareMeleeAttacks& d) {
+    std::vector<GameAction> out{action::Fight{d.unit, {}}};  // template: the declarations are open (D-021)
+    // M102 (D-104): a random A is rolled after Select Weapons, before Select Targets: its weapons are selected first.
+    const Unit& u = *state.find_unit(d.unit);
+    if (state.flow.fight && state.flow.fight->random_attacks.empty()) {
+        std::vector<MeleeWeaponChoice> weapons = default_random_attack_weapons(state, u);
+        if (!weapons.empty()) out.push_back(action::SelectRandomAttackWeapons{d.unit, std::move(weapons)});
+    }
+    return out;
+}
+
+ValidationResult validate_details(const GameState& state, Side, const action::SelectRandomAttackWeapons& a) {
+    const auto& d = std::get<decision::DeclareMeleeAttacks>(state.pending->kind);
+    if (a.unit != d.unit) {
+        return ValidationResult::failure("04.01: the unit fighting is " + unit_label(d.unit) + ", not " +
+                                         unit_label(a.unit));
+    }
+    if (auto p = random_attack_weapons_problem(state, *state.find_unit(a.unit), a.weapons)) {
+        return ValidationResult::failure(std::move(*p));
+    }
+    return ValidationResult::success();
+}
+
+void apply_details(GameState& state, Side, const action::SelectRandomAttackWeapons& a, DiceSource&, Events&) {
+    // M102 (D-104): 04.01 for these weapons; their A waits for its roll (fight_decision).
+    const Unit& u = *state.find_unit(a.unit);
+    for (const MeleeWeaponChoice& c : a.weapons) {
+        const WeaponProfile& p = find_model(u, c.model)->weapons[c.weapon_index].profiles[c.profile_index];
+        state.flow.fight->random_attacks.push_back(MeleeRandomAttacks{c, p.attacks, std::nullopt});
+    }
+}
+
+namespace {
+// The dice of the fight's random-A rolls: each its expression's, in order.
+std::vector<CharacteristicRoll> melee_rolls_from_faces(const std::vector<MeleeRandomAttacks>& entries,
+                                                       const std::vector<int>& faces) {
+    std::vector<CharacteristicRoll> out;
+    std::size_t next = 0;
+    for (const MeleeRandomAttacks& e : entries) {
+        const auto n = static_cast<std::size_t>(e.attacks.num_dice);
+        if (next + n > faces.size()) throw std::logic_error("D-104: too few dice for the melee random attacks");
+        out.push_back(characteristic_from_faces(e.attacks, std::span<const int>(faces).subspan(next, n)));
+        next += n;
+    }
+    if (next != faces.size()) throw std::logic_error("D-104: too many dice for the melee random attacks");
+    return out;
+}
+}  // namespace
+
+int melee_attacks_dice(const GameState& state) {
+    int n = 0;
+    for (const MeleeRandomAttacks& e : state.flow.fight.value().random_attacks) n += e.attacks.num_dice;
+    return n;
+}
+
+void make_melee_attacks_roll(GameState& state, DiceSource& dice, Events& events) {
+    const FightInProgress& f = state.flow.fight.value();
+    const std::vector<int> faces = roll_d6s(dice, melee_attacks_dice(state));
+    events.push_back(melee_attacks_roll_result(state, faces));
+    after_roll(state, RollKind::MeleeAttacks, f.unit, 0, faces, {}, events);  // D-096: 15.02's window
+}
+
+void apply_melee_attacks_roll(GameState& state, const std::vector<int>& faces) {
+    FightInProgress& f = state.flow.fight.value();
+    const std::vector<CharacteristicRoll> rolls = melee_rolls_from_faces(f.random_attacks, faces);
+    for (std::size_t i = 0; i < rolls.size(); ++i) f.random_attacks[i].roll = rolls[i];
+}
+
+event::MeleeAttacksRolled melee_attacks_roll_result(const GameState& state, const std::vector<int>& faces) {
+    const FightInProgress& f = state.flow.fight.value();
+    event::MeleeAttacksRolled e{f.unit, f.random_attacks};
+    const std::vector<CharacteristicRoll> rolls = melee_rolls_from_faces(f.random_attacks, faces);
+    for (std::size_t i = 0; i < rolls.size(); ++i) e.rolls[i].roll = rolls[i];
+    return e;
 }
 
 ValidationResult validate_details(const GameState& state, Side, const action::Fight& a) {

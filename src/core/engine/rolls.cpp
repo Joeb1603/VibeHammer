@@ -53,7 +53,11 @@ void apply_details(GameState& state, Side, const action::RollDice& a, DiceSource
         case RollKind::Wound:
         case RollKind::Save:
         case RollKind::Damage:
+        case RollKind::SustainedHits:  // M102 (D-104)
             make_attack_roll(state, a.roll, dice, events);
+            return;
+        case RollKind::MeleeAttacks:  // M102 (D-104): before the Fight declaration (fight.cpp)
+            make_melee_attacks_roll(state, dice, events);
             return;
         case RollKind::Explosives:
         case RollKind::CrushingImpact:
@@ -117,7 +121,14 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
         case RollKind::Wound:
         case RollKind::Save:
         case RollKind::Damage:
+        case RollKind::SustainedHits:  // M102 (D-104)
             detail::describe_attack_roll(state, d.roll, info);
+            break;
+        case RollKind::MeleeAttacks:  // M102 (D-104): each selected weapon's A, in order
+            info.dice = detail::melee_attacks_dice(state);
+            if (state.flow.fight && !state.flow.fight->random_attacks.empty()) {
+                info.expression = to_string(state.flow.fight->random_attacks.front().attacks);
+            }
             break;
         case RollKind::Explosives:
         case RollKind::CrushingImpact:

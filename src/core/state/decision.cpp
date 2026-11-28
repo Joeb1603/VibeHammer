@@ -25,6 +25,8 @@ std::string_view roll_noun(RollKind roll) {
         case RollKind::Damage: return "the damage rolls";
         case RollKind::Explosives: return "the Explosives roll";             // D-099 (15.05)
         case RollKind::CrushingImpact: return "the Crushing Impact roll";    // D-099 (15.06)
+        case RollKind::SustainedHits: return "the sustained hits rolls";    // D-104 (24.36)
+        case RollKind::MeleeAttacks: return "the random attacks";           // D-104 (04.02)
     }
     return "the roll";
 }
@@ -44,6 +46,8 @@ std::string_view roll_kind_name(RollKind roll) {
         case RollKind::Damage: return "Damage";
         case RollKind::Explosives: return "Explosives";          // D-099
         case RollKind::CrushingImpact: return "CrushingImpact";  // D-099
+        case RollKind::SustainedHits: return "SustainedHits";    // D-104
+        case RollKind::MeleeAttacks: return "MeleeAttacks";      // D-104
     }
     return "?";
 }
@@ -51,7 +55,8 @@ std::string_view roll_kind_name(RollKind roll) {
 std::optional<RollKind> roll_kind_from_name(std::string_view name) {
     for (const RollKind r : {RollKind::Advance, RollKind::Charge, RollKind::BattleShock, RollKind::Hazard,
                              RollKind::RandomAttacks, RollKind::Hit, RollKind::Wound, RollKind::Save,
-                             RollKind::Damage, RollKind::Explosives, RollKind::CrushingImpact}) {
+                             RollKind::Damage, RollKind::Explosives, RollKind::CrushingImpact,
+                             RollKind::SustainedHits, RollKind::MeleeAttacks}) {
         if (roll_kind_name(r) == name) return r;
     }
     return std::nullopt;
@@ -70,6 +75,8 @@ std::string_view roll_rule(RollKind roll) {
         case RollKind::Damage: return "05.04";  // D-069
         case RollKind::Explosives: return "15.05";      // D-099
         case RollKind::CrushingImpact: return "15.06";  // D-099
+        case RollKind::SustainedHits: return "24.36";   // D-104
+        case RollKind::MeleeAttacks: return "04.02";    // D-104: rolled before Select Targets
     }
     return "?";
 }
@@ -120,6 +127,7 @@ std::string_view decision_rule(const PendingDecision& d) {
             else if constexpr (std::is_same_v<T, decision::SnapShoot>) return "15.09";      // D-097
             else if constexpr (std::is_same_v<T, decision::SelectModelAndEnemy>) return stratagem_rule(k.stratagem);
             else if constexpr (std::is_same_v<T, decision::SelectPrecisionGroup>) return "24.28";  // D-103
+            else if constexpr (std::is_same_v<T, decision::ChooseAutomaticWounds>) return "24.23";  // D-104
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         d.kind);
@@ -152,6 +160,7 @@ std::string_view decision_name(const DecisionKind& kind) {
             else if constexpr (std::is_same_v<T, decision::SnapShoot>) return "SnapShoot";
             else if constexpr (std::is_same_v<T, decision::SelectModelAndEnemy>) return "SelectModelAndEnemy";
             else if constexpr (std::is_same_v<T, decision::SelectPrecisionGroup>) return "SelectPrecisionGroup";
+            else if constexpr (std::is_same_v<T, decision::ChooseAutomaticWounds>) return "ChooseAutomaticWounds";
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         kind);
@@ -230,6 +239,10 @@ std::string what_to_do(const PendingDecision& d) {
                 // D-103: 24.28, at the start of the Allocation Order step.
                 return "select a CHARACTER of unit " + std::to_string(k.target.v) + " for unit " +
                        std::to_string(k.attacker.v) + "'s [PRECISION] attacks, or none";
+            } else if constexpr (std::is_same_v<T, decision::ChooseAutomaticWounds>) {
+                // D-104: 24.23 with [DEVASTATING WOUNDS], once the hit rolls stand.
+                return "choose how many critical hits of unit " + std::to_string(k.attacker.v) +
+                       " wound automatically ([LETHAL HITS])";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled decision");
             }

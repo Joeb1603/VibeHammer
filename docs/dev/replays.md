@@ -39,6 +39,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D102_Replay.DISABLED_RegenerateM100Replay
 # and m101_indirect_precision.json (indirect shooting over a barricade area, then [PRECISION], seed 1) (M101):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D103_Replay.DISABLED_RegenerateM101Replay
+# and m102_weapon_leftovers.json ([RAPID FIRE D3], [SUSTAINED HITS D3], a D3 melee A, 24.23's choice, seed 167) (M102):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D104_Replay.DISABLED_RegenerateM102Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files

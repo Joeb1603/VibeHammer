@@ -54,6 +54,7 @@ add_executable(wh40k_tests
     m99_critical_wounds_test.cpp
     m100_weapon_abilities_test.cpp
     m101_indirect_precision_test.cpp
+    m102_weapon_leftovers_test.cpp
     d100_forecast_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)

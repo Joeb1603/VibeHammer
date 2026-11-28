@@ -58,6 +58,9 @@ struct HitWoundOdds {
     // `wound` and `critical_wound` stay the chances of a hit that rolls to wound; expected_outcome mixes the critical
     // hits in.
     bool lethal = false;
+    // M102 (D-104): 24.36 with a random X (`sustained` is then 0): each critical hit scores 1 + X hits, X rolled per
+    // critical hit; expected_outcome mixes over its values exactly.
+    std::optional<core::DiceExpr> sustained_random{};
 };
 
 // Per-die chances, computed once per key. Lookups are deterministic and the values do not depend on what else is
@@ -82,7 +85,8 @@ private:
     // (skill or -1, torrent, strength, hit modifier, wound modifier, toughness, [SUSTAINED HITS] X, [TWIN-LINKED], M96
     // (D-097): 15.09 snap shooting, M99 (D-101): the critical wound threshold (24.03) and [DEVASTATING WOUNDS] (24.10),
     // M100 (D-102): [LETHAL HITS] (24.23), M101 (D-103): 10.07's unmodified hit rolls that fail)
-    using HitWoundKey = std::tuple<int, bool, int, int, int, int, int, bool, bool, int, bool, bool, int>;
+    // M102 (D-104): and a random [SUSTAINED HITS] X (0 without one).
+    using HitWoundKey = std::tuple<int, bool, int, int, int, int, int, bool, bool, int, bool, bool, int, int>;
     // (AP, Sv or -1, InSv or -1)
     using SaveKey = std::tuple<int, int, int>;
     // (dice, sides, modifier)
@@ -178,10 +182,19 @@ struct SampledOutcome {
 [[nodiscard]] SampledOutcome sample_outcome(std::span<const VolleyBatch> volley, const core::Unit& target,
                                             std::uint64_t seed, int samples);
 
+// ---- 24.23 with [DEVASTATING WOUNDS] (M102, D-104) ----
+
+// The bot's choice for a profile with [LETHAL HITS] and [DEVASTATING WOUNDS]: true when one critical hit wounding
+// automatically gets past the save of the target's first allocation group (as snapshot_of orders it) at least as often
+// as rolling to wound inflicts damage (a critical wound always, a normal wound past the save): u >= c + (w - c) u.
+// expected_outcome and sample_outcome make the same choice.
+[[nodiscard]] bool lethal_automatic_better(OddsCache& cache, const core::AttackProfile& profile, const core::Unit& target);
+[[nodiscard]] bool lethal_automatic_better(const HitWoundOdds& hw, double unsaved);
+
 // ---- profiles ----
 
-// D-026 / D-071: can the engine resolve this profile (no unimplemented ability)? D-069: a random A or D is rolled, but
-// a random A on a melee profile is refused (unimplemented_ability_problem).
+// D-026 / D-071: can the engine resolve this profile (no unimplemented ability)? D-069: a random A or D is rolled
+// (M102, D-104: a melee weapon's random A too).
 [[nodiscard]] bool profile_supported(const core::WeaponProfile& profile);
 // M100 (D-102): the same for a model's own weapon: nor a [ONE SHOT] profile of a weapon already selected this battle
 // (24.26, core::one_shot_problem).

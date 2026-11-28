@@ -59,7 +59,7 @@ void expect_matches_samples(OddsCache& cache, const Volley& v, const Unit& targe
 
 }  // namespace
 
-TEST(M62_Odds, ProfileSupportedLetsARandomAOrDThroughButNotARandomAMeleeWeapon) {
+TEST(M62_Odds, ProfileSupportedLetsARandomAOrDThrough) {
     EXPECT_TRUE(profile_supported(weapon_profile("havocs", "Havoc lascannon")));            // D D6+1
     EXPECT_TRUE(profile_supported(weapon_profile("screamer_killer", "Bio-plasmic scream")));  // A D6+3
     EXPECT_TRUE(profile_supported(weapon_profile("hive_tyrant", "Heavy venom cannon")));     // A D3
@@ -69,7 +69,7 @@ TEST(M62_Odds, ProfileSupportedLetsARandomAOrDThroughButNotARandomAMeleeWeapon) 
     melee.damage = DiceExpr{1, 3, 0};
     EXPECT_TRUE(profile_supported(melee));  // a random D is rolled in melee too
     melee.attacks = DiceExpr{1, 3, 0};
-    EXPECT_FALSE(profile_supported(melee));  // D-069: a random A on a melee weapon is refused
+    EXPECT_TRUE(profile_supported(melee));  // M102 (D-104): a random A on a melee weapon is rolled before its targets
 }
 
 TEST(M62_Odds, TheDistributionsComeFromCoresRoll) {

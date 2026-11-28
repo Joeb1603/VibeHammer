@@ -252,8 +252,16 @@ std::string body(const core::GameEvent& e) {
                 // 04.03, D-069: each model's random A, its bonus dice added after.
                 std::string rolls;
                 for (const core::AttackDiceRoll& r : x.rolls) {
-                    rolls += (rolls.empty() ? "" : "; ") + model(r.model) + " " + characteristic_roll_text(r.attacks, r.roll);
-                    if (r.bonus > 0) rolls += ", +" + std::to_string(r.bonus) + " = " + std::to_string(r.total());
+                    rolls += (rolls.empty() ? "" : "; ") + model(r.model) + " " +
+                             (r.attacks.is_fixed() ? "A " + std::to_string(r.roll.value)
+                                                   : characteristic_roll_text(r.attacks, r.roll));
+                    // M102 (D-104): a random [RAPID FIRE] X, "[RAPID FIRE] rolled 3 -> +2".
+                    if (r.rapid_fire) {
+                        rolls += ", [RAPID FIRE] rolled " + ints(r.rapid_fire->dice) + " -> +" +
+                                 std::to_string(r.rapid_fire->value);
+                    }
+                    if (r.bonus > 0) rolls += ", +" + std::to_string(r.bonus);
+                    if (r.bonus > 0 || r.rapid_fire) rolls += " = " + std::to_string(r.total());
                 }
                 return "Attack dice (batch " + std::to_string(x.batch) + ", random A): " + rolls + " -> " +
                        std::to_string(x.attack_dice) + " attack dice";
@@ -328,6 +336,29 @@ std::string body(const core::GameEvent& e) {
                 // M101 (D-103): "Precision: unit 1 selects model 12 of unit 4" / "... selects no CHARACTER of unit 4".
                 if (!x.character) return "Precision: " + unit(x.attacker) + " selects no CHARACTER of " + unit(x.target);
                 return "Precision: " + unit(x.attacker) + " selects " + model(*x.character) + " of " + unit(x.target);
+            } else if constexpr (std::is_same_v<T, ev::SustainedHitsRolled>) {
+                // M102 (D-104): "Sustained hits (batch 0, [SUSTAINED HITS D3]): 2[3], 3[6] -> 5 additional hits".
+                std::string rolls;
+                for (const core::CharacteristicRoll& r : x.rolls) {
+                    std::string one = characteristic_roll_text(x.x, r);
+                    rolls += (rolls.empty() ? "" : "; ") + one.substr(one.find("-> ") + 3);
+                }
+                return "Sustained hits (batch " + std::to_string(x.batch) + ", [SUSTAINED HITS " +
+                       core::to_string(x.x) + "]): " + rolls + " -> " + std::to_string(x.sustained_hits) +
+                       " additional hit" + (x.sustained_hits == 1 ? "" : "s");
+            } else if constexpr (std::is_same_v<T, ev::AutomaticWoundsChosen>) {
+                // M102 (D-104): "Lethal Hits: unit 2 takes 1 of 2 critical hits as automatic wounds".
+                return "Lethal Hits: " + unit(x.attacker) + " takes " + std::to_string(x.automatic) + " of " +
+                       std::to_string(x.critical_hits) + " critical hit" + (x.critical_hits == 1 ? "" : "s") +
+                       " as automatic wounds (the rest roll to wound)";
+            } else if constexpr (std::is_same_v<T, ev::MeleeAttacksRolled>) {
+                // M102 (D-104): "Attack dice (random A, before targets): model 3 Hideous mutations D6+2 -> 4+2 = 6".
+                std::string rolls;
+                for (const core::MeleeRandomAttacks& r : x.rolls) {
+                    rolls += (rolls.empty() ? "" : "; ") + model(r.weapon.model) + " " +
+                             (r.roll ? characteristic_roll_text(r.attacks, *r.roll) : core::to_string(r.attacks));
+                }
+                return "Attack dice of " + unit(x.unit) + " (random A, before selecting targets): " + rolls;
             } else if constexpr (std::is_same_v<T, ev::DevastatingWoundsInflicted>) {
                 // M99 (D-101): "Devastating Wounds on unit 2: 3 mortal wounds on model 7 (destroyed); 1 critical wound
                 // lost".
@@ -364,15 +395,23 @@ std::string characteristic_roll_text(const core::DiceExpr& expr, const core::Cha
 
 std::string attack_count_text(int attack_dice, const std::vector<core::RandomAttackDice>& random) {
     int known = attack_dice;
-    for (const core::RandomAttackDice& r : random) known += r.bonus;
+    // M102 (D-104): a fixed A with a random [RAPID FIRE] X counts its A as known.
+    for (const core::RandomAttackDice& r : random) known += r.bonus + (r.attacks.is_fixed() ? r.attacks.modifier : 0);
     std::string out = random.empty() || known > 0 ? std::to_string(known) : std::string();
-    for (const core::RandomAttackDice& r : random) out += (out.empty() ? "" : " + ") + core::to_string(r.attacks);
+    for (const core::RandomAttackDice& r : random) {
+        if (!r.attacks.is_fixed()) out += (out.empty() ? "" : " + ") + core::to_string(r.attacks);
+        if (r.rapid_fire) out += (out.empty() ? "" : " + ") + core::to_string(*r.rapid_fire);  // 24.30's random X
+    }
     return out;
 }
 
 bool is_roll_event(const core::GameEvent& event) {
     if (const auto* r = std::get_if<ev::WoundRollsRerolled>(&event)) return !r->rerolls.empty();  // 24.38: dice re-rolled
     if (std::holds_alternative<ev::AttackDiceRolled>(event)) return true;  // D-069: a random A
+    // M102 (D-104): a random [SUSTAINED HITS] X and a melee weapon's random A.
+    if (std::holds_alternative<ev::SustainedHitsRolled>(event) || std::holds_alternative<ev::MeleeAttacksRolled>(event)) {
+        return true;
+    }
     // D-096: a random D's damage rolls are DamageRolled events, one per attack (SavesResolved repeats them).
     return std::holds_alternative<ev::HitRollsMade>(event) || std::holds_alternative<ev::WoundRollsMade>(event) ||
            std::holds_alternative<ev::SaveRollsMade>(event) || std::holds_alternative<ev::AdvanceRolled>(event) ||

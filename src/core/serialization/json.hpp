@@ -112,6 +112,10 @@ void to_json(Json& j, const MeleeTarget& v);
 void from_json(const Json& j, MeleeTarget& v);
 void to_json(Json& j, const MeleeDeclaration& v);
 void from_json(const Json& j, MeleeDeclaration& v);
+void to_json(Json& j, const MeleeWeaponChoice& v);  // D-104
+void from_json(const Json& j, MeleeWeaponChoice& v);
+void to_json(Json& j, const MeleeRandomAttacks& v);  // D-104
+void from_json(const Json& j, MeleeRandomAttacks& v);
 void to_json(Json& j, FightSubStep v);
 void from_json(const Json& j, FightSubStep& v);
 void to_json(Json& j, const FightSequence& v);

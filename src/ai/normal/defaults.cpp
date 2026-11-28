@@ -23,6 +23,7 @@
 #include "decision_view.hpp"
 #include "fight_move_skip.hpp"
 #include "melee_plan.hpp"
+#include "analysis/odds.hpp"
 #include "analysis/threat.hpp"
 #include "normal/fight.hpp"
 #include "normal/value.hpp"
@@ -295,6 +296,26 @@ std::optional<PolicyResult> reroll_failed_wound_rolls(const GameState& gs) {
                         {}};
 }
 
+std::optional<PolicyResult> choose_automatic_wounds(const GameState& gs) {
+    if (!gs.pending || !std::holds_alternative<core::decision::ChooseAutomaticWounds>(gs.pending->kind) ||
+        !gs.flow.attack || !gs.flow.attack->rolling || !gs.flow.attack->rolling->hits) {
+        return std::nullopt;
+    }
+    const core::AttackFlow& f = *gs.flow.attack;
+    const core::AttackBatch& batch = f.batches.at(f.rolling->batch);
+    const core::Unit* target = gs.find_unit(batch.target);
+    if (target == nullptr || target->models.empty()) return std::nullopt;
+    analysis::OddsCache cache;
+    const int critical = f.rolling->hits->critical_hits();
+    const bool automatic = analysis::lethal_automatic_better(cache, batch.profile, *target);
+    return PolicyResult{core::action::ChooseAutomaticWounds{f.attacker, automatic ? critical : 0},
+                        automatic ? "Every critical hit wounds automatically: a wound past the save is likelier than a "
+                                    "critical wound from rolling (24.23, D-104)"
+                                  : "Every critical hit rolls to wound: a critical wound's mortal wounds are worth more "
+                                    "than an automatic wound against this save (24.23, D-104)",
+                        {}};
+}
+
 std::optional<PolicyResult> select_precision_group(const GameState& gs, const std::vector<GameAction>& legal) {
     if (!gs.pending || !std::holds_alternative<core::decision::SelectPrecisionGroup>(gs.pending->kind)) {
         return std::nullopt;
@@ -325,6 +346,9 @@ PolicyResult default_answer(const GameState& gs, core::Side side, const std::vec
     const DecisionKind& kind = gs.pending->kind;
     if (std::holds_alternative<decision::SelectPrecisionGroup>(kind)) {
         if (auto r = select_precision_group(gs, legal)) return std::move(*r);  // 24.28 (M101, D-103)
+    }
+    if (std::holds_alternative<decision::ChooseAutomaticWounds>(kind)) {
+        if (auto r = choose_automatic_wounds(gs)) return std::move(*r);  // 24.23 (M102, D-104)
     }
     if (std::holds_alternative<decision::RerollWoundRolls>(kind)) {
         // 24.38 (M61, D-072): every failed wound roll is re-rolled and no other (no critical-wound effect is in the

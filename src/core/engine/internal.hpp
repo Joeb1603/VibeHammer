@@ -134,6 +134,16 @@ void apply_details(GameState& state, Side side, const action::EndPileIns& a, Dic
 void apply_details(GameState& state, Side side, const action::SelectToFight& a, DiceSource& dice, Events& events);
 void apply_details(GameState& state, Side side, const action::PassFight& a, DiceSource& dice, Events& events);
 void apply_details(GameState& state, Side side, const action::Fight& a, DiceSource& dice, Events& events);
+// M102 (D-104): 04.01 for melee weapons with a random A, then their roll (RollDice MeleeAttacks, with 15.02's window),
+// before the Fight declaration (04.02).
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side,
+                                                const action::SelectRandomAttackWeapons& a);
+void apply_details(GameState& state, Side side, const action::SelectRandomAttackWeapons& a, DiceSource& dice,
+                   Events& events);
+[[nodiscard]] int melee_attacks_dice(const GameState& state);
+void make_melee_attacks_roll(GameState& state, DiceSource& dice, Events& events);
+void apply_melee_attacks_roll(GameState& state, const std::vector<int>& faces);
+[[nodiscard]] event::MeleeAttacksRolled melee_attacks_roll_result(const GameState& state, const std::vector<int>& faces);
 void apply_details(GameState& state, Side side, const action::StartConsolidation& a, DiceSource& dice,
                    Events& events);
 void apply_details(GameState& state, Side side, const action::EndConsolidations& a, DiceSource& dice,
@@ -187,6 +197,7 @@ void start_attacks(GameState& state, UnitId attacker, const AttackContext& conte
 [[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::RerollWoundRolls& d);
 [[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::RetargetAttacks& d);
 [[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::SelectPrecisionGroup& d);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::ChooseAutomaticWounds& d);
 
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::SelectAttackBatch& a);
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side,
@@ -196,6 +207,8 @@ void start_attacks(GameState& state, UnitId attacker, const AttackContext& conte
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::RetargetAttacks& a);
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side,
                                                 const action::SelectPrecisionGroup& a);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side,
+                                                const action::ChooseAutomaticWounds& a);
 
 void apply_details(GameState& state, Side side, const action::SelectAttackBatch& a, DiceSource& dice, Events& events);
 void apply_details(GameState& state, Side side, const action::DeclareAllocationOrder& a, DiceSource& dice,
@@ -204,6 +217,8 @@ void apply_details(GameState& state, Side side, const action::OrderCasualties& a
 void apply_details(GameState& state, Side side, const action::RerollWoundRolls& a, DiceSource& dice, Events& events);
 void apply_details(GameState& state, Side side, const action::RetargetAttacks& a, DiceSource& dice, Events& events);
 void apply_details(GameState& state, Side side, const action::SelectPrecisionGroup& a, DiceSource& dice,
+                   Events& events);
+void apply_details(GameState& state, Side side, const action::ChooseAutomaticWounds& a, DiceSource& dice,
                    Events& events);
 
 // ---- deployment.cpp: D-081 deployment by hand (03.02) ----

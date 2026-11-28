@@ -109,7 +109,10 @@ std::string weapon_ability_label(const core::WeaponAbility& ability) {
             if constexpr (std::is_same_v<T, ab::Assault>) return "[ASSAULT]";
             else if constexpr (std::is_same_v<T, ab::Heavy>) return "[HEAVY]";
             else if constexpr (std::is_same_v<T, ab::CloseQuarters>) return "[CLOSE-QUARTERS]";
-            else if constexpr (std::is_same_v<T, ab::RapidFire>) return "[RAPID FIRE " + std::to_string(a.x) + "]";
+            else if constexpr (std::is_same_v<T, ab::RapidFire>) {
+                // M102 (D-104): a random X, "[RAPID FIRE D3]".
+                return "[RAPID FIRE " + (a.random ? core::to_string(*a.random) : std::to_string(a.x)) + "]";
+            }
             else if constexpr (std::is_same_v<T, ab::Blast>) return "[BLAST " + std::to_string(a.x) + "]";
             else if constexpr (std::is_same_v<T, ab::TwinLinked>) return "[TWIN-LINKED]";
             else if constexpr (std::is_same_v<T, ab::Torrent>) return "[TORRENT]";
@@ -117,7 +120,8 @@ std::string weapon_ability_label(const core::WeaponAbility& ability) {
             else if constexpr (std::is_same_v<T, ab::DevastatingWounds>) {
                 return "[DEVASTATING WOUNDS" + condition_suffix(a.only_against) + "]";
             } else if constexpr (std::is_same_v<T, ab::SustainedHits>) {
-                return "[SUSTAINED HITS " + std::to_string(a.x) + condition_suffix(a.only_against) + "]";
+                return "[SUSTAINED HITS " + (a.random ? core::to_string(*a.random) : std::to_string(a.x)) +
+                       condition_suffix(a.only_against) + "]";  // M102 (D-104): a random X
             } else if constexpr (std::is_same_v<T, ab::LethalHits>) {
                 return "[LETHAL HITS" + condition_suffix(a.only_against) + "]";  // 24.23 (M100)
             } else if constexpr (std::is_same_v<T, ab::Psychic>) return "[PSYCHIC]";

@@ -112,7 +112,15 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
     if (std::holds_alternative<decision::SelectUnitToFight>(kind) || std::holds_alternative<decision::ForcedFight>(kind)) {
         return normal::decide_fight_selection(cache, gs, side, legal, seed, weights);
     }
-    if (const auto* d = std::get_if<decision::DeclareMeleeAttacks>(&kind)) return normal::decide_melee(cache, gs, d->unit);
+    if (const auto* d = std::get_if<decision::DeclareMeleeAttacks>(&kind)) {
+        // M102 (D-104): the bot rolls its random-A melee weapons first (the engine's offer), then plans with the A.
+        for (const GameAction& a : legal) {
+            if (std::holds_alternative<action::SelectRandomAttackWeapons>(a)) {
+                return single(a, "Roll the random A of the melee weapons first, before selecting targets (04.02, D-104)");
+            }
+        }
+        return normal::decide_melee(cache, gs, d->unit);
+    }
     if (std::holds_alternative<decision::PileIn>(kind)) return normal::decide_pile_in(cache, gs, side, legal, seed, weights);
     if (std::holds_alternative<decision::OverrunPileIn>(kind)) {
         return normal::decide_overrun_pile_in(cache, gs, side, legal, seed, weights);

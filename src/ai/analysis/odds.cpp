@@ -40,6 +40,7 @@ HitWoundOdds derive_hit_wound(const core::AttackProfile& profile, int toughness)
     o.wound /= kFaces;
     o.critical_wound /= kFaces;
     o.sustained = core::sustained_hits(profile);
+    o.sustained_random = core::random_sustained_hits(profile);  // M102 (D-104)
     o.devastating = core::devastating_wounds(profile);  // 24.10 (M99)
     o.lethal = core::lethal_hits(profile);              // 24.23 (M100)
     if (core::twin_linked(profile)) {
@@ -81,6 +82,11 @@ double binomial(int n, int k, double p) {
 }
 
 int opt_or(const std::optional<int>& v) { return v ? *v : -1; }
+
+// M102 (D-104): a random X in a cache key: 0 for none.
+int random_x_key(const std::optional<core::DiceExpr>& x) {
+    return x ? 1 + x->num_dice * 1000 + x->sides * 100 + x->modifier : 0;
+}
 
 bool is_close_quarters(const core::WeaponProfile& p) { return p.has<core::ability::CloseQuarters>(); }
 
@@ -222,7 +228,7 @@ const HitWoundOdds& OddsCache::hit_wound(const core::AttackProfile& profile, int
                           profile.wound_modifier,  toughness, core::sustained_hits(profile),
                           core::twin_linked(profile), profile.snap_shooting, profile.critical_wound_on,
                           core::devastating_wounds(profile), core::lethal_hits(profile),
-                          profile.unmodified_hit_fails_to};
+                          profile.unmodified_hit_fails_to, random_x_key(core::random_sustained_hits(profile))};
     auto it = hit_wound_.find(key);
     if (it == hit_wound_.end()) {
         ++computed_;
@@ -297,9 +303,26 @@ VolleyBatch volley_batch(const core::AttackBatch& batch) {
     VolleyBatch v{batch.profile, batch.attack_dice, {}};
     for (const core::RandomAttackDice& r : batch.random_attacks) {
         v.attack_dice += r.bonus;  // D-069: added after the roll; the same count either way
-        v.random_attacks.push_back(r.attacks);
+        // M102 (D-104): a fixed A rolled only for its random [RAPID FIRE] X is known; the X is one more expression.
+        if (r.attacks.is_fixed()) {
+            v.attack_dice += r.attacks.modifier;
+        } else {
+            v.random_attacks.push_back(r.attacks);
+        }
+        if (r.rapid_fire) v.random_attacks.push_back(*r.rapid_fire);
     }
     return v;
+}
+
+bool lethal_automatic_better(const HitWoundOdds& hw, double unsaved) {
+    return unsaved >= hw.critical_wound + (hw.wound - hw.critical_wound) * unsaved;
+}
+
+bool lethal_automatic_better(OddsCache& cache, const core::AttackProfile& profile, const core::Unit& target) {
+    if (target.models.empty()) return true;
+    const TargetSnapshot snap = snapshot_of(target);
+    const HitWoundOdds& hw = cache.hit_wound(profile, snap.toughness);
+    return lethal_automatic_better(hw, cache.unsaved(snap.groups[snap.slots[0].group], profile.armour_penetration));
 }
 
 // ---- TargetSnapshot ----
@@ -365,6 +388,12 @@ AttackOutcome expected_outcome(OddsCache& cache, std::span<const VolleyBatch> vo
         const bool random_a = !batch.random_attacks.empty();  // D-069
         if (batch.attack_dice <= 0 && !random_a) continue;
         const HitWoundOdds& hw = cache.hit_wound(batch.profile, target.toughness);
+        // M102 (D-104): with [DEVASTATING WOUNDS] too, the critical hits wound automatically only when the bot would
+        // choose it (lethal_automatic_better, against the front model's group).
+        const bool lethal =
+            hw.lethal && (!hw.devastating ||
+                          lethal_automatic_better(hw, cache.unsaved(target.groups[target.slots[0].group],
+                                                                    batch.profile.armour_penetration)));
         // D-069: a random D branches over its values; a fixed one takes the single transition it always did.
         const bool random_d = !batch.profile.damage.is_fixed();
         const int damage = random_d ? 0 : batch.profile.damage.fixed_value();
@@ -420,16 +449,28 @@ AttackOutcome expected_outcome(OddsCache& cache, std::span<const VolleyBatch> vo
             }
             dist.swap(mix);
         };
-        if (hw.sustained > 0) {
+        if (hw.sustained > 0 || hw.sustained_random) {
             // 24.36 (M60): a die scores 0, 1 or 1 + X hits; each hit wounds and gets past the save independently.
             // P(k wounds from one die), then k one-wound steps (the front model can change between them).
-            const int x = hw.sustained;
+            // M102 (D-104): a random X mixes over its values (rolled per critical hit).
+            const std::vector<double>* x_pmf = hw.sustained_random ? &cache.value_pmf(*hw.sustained_random) : nullptr;
+            const int x = x_pmf != nullptr ? static_cast<int>(x_pmf->size()) - 1 : hw.sustained;
             const double normal = hw.hit - hw.critical_hit;
             std::vector<double> pk(static_cast<std::size_t>(x) + 2, 0.0);
             pk[0] = 1.0 - hw.hit;
             for (int k = 0; k <= x + 1; ++k) {
                 // 24.23 (M100): a lethal critical hit is one automatic wound and X hits that roll to wound.
-                const double critical = hw.lethal ? binomial(x, k - 1, hw.wound) : binomial(x + 1, k, hw.wound);
+                double critical = 0.0;
+                if (x_pmf == nullptr) {
+                    critical = lethal ? binomial(x, k - 1, hw.wound) : binomial(x + 1, k, hw.wound);
+                } else {
+                    for (std::size_t v = 0; v < x_pmf->size(); ++v) {
+                        const double p = (*x_pmf)[v];
+                        if (p == 0.0) continue;
+                        const int xv = static_cast<int>(v);
+                        critical += p * (lethal ? binomial(xv, k - 1, hw.wound) : binomial(xv + 1, k, hw.wound));
+                    }
+                }
                 pk[static_cast<std::size_t>(k)] += normal * binomial(1, k, hw.wound) + hw.critical_hit * critical;
             }
             std::vector<double> u(target.groups.size(), 0.0);  // P(one wound gets past the save | group)
@@ -441,10 +482,11 @@ AttackOutcome expected_outcome(OddsCache& cache, std::span<const VolleyBatch> vo
                     u[g] = ((hw.wound - hw.critical_wound) * u[g] + hw.critical_wound) / hw.wound;
                 }
             }
-            const double hits_per_die = hw.hit + x * hw.critical_hit;
+            const double hits_per_die =
+                x_pmf != nullptr ? hw.hit + pmf_mean(*x_pmf) * hw.critical_hit : hw.hit + x * hw.critical_hit;
             // 24.23 (M100): the wounds of one die; a lethal critical hit's own hit wounds without a roll.
             const double wounds_per_die =
-                hw.lethal ? (hits_per_die - hw.critical_hit) * hw.wound + hw.critical_hit : hits_per_die * hw.wound;
+                lethal ? (hits_per_die - hw.critical_hit) * hw.wound + hw.critical_hit : hits_per_die * hw.wound;
             out.attack_dice += batch.attack_dice;
             out.hits += batch.attack_dice * hits_per_die;
             out.wounds += batch.attack_dice * wounds_per_die;
@@ -480,15 +522,20 @@ AttackOutcome expected_outcome(OddsCache& cache, std::span<const VolleyBatch> vo
                                          cache.unsaved(target.groups[g], batch.profile.armour_penetration) +
                                      hw.critical_wound);
                 }
-                // 24.23 (M100): a critical hit wounds without a roll; the other hits roll as before. (A profile with
-                // both abilities is refused, D-102.)
-                if (hw.lethal) {
+                // 24.23 (M100): a critical hit wounds without a roll; the other hits roll as before.
+                if (lethal && !hw.devastating) {
                     q[g] = ((hw.hit - hw.critical_hit) * hw.wound + hw.critical_hit) *
                            cache.unsaved(target.groups[g], batch.profile.armour_penetration);
                 }
+                // M102 (D-104): with [DEVASTATING WOUNDS] too, the other hits can still be critical wounds.
+                if (lethal && hw.devastating) {
+                    const double u = cache.unsaved(target.groups[g], batch.profile.armour_penetration);
+                    q[g] = (hw.hit - hw.critical_hit) * ((hw.wound - hw.critical_wound) * u + hw.critical_wound) +
+                           hw.critical_hit * u;
+                }
             }
             const double wounds_per_die =
-                hw.lethal ? (hw.hit - hw.critical_hit) * hw.wound + hw.critical_hit : hw.hit * hw.wound;
+                lethal ? (hw.hit - hw.critical_hit) * hw.wound + hw.critical_hit : hw.hit * hw.wound;
             out.attack_dice += batch.attack_dice;
             out.hits += batch.attack_dice * hw.hit;
             out.wounds += batch.attack_dice * wounds_per_die;
@@ -570,6 +617,7 @@ SampledOutcome sample_outcome(std::span<const VolleyBatch> volley, const core::U
     };
     // 24.38 (D-072): the attacker re-rolls every failed wound roll, as the bots do.
     const core::WoundRerollChooser all_failed = [](const core::WoundRolls& w) { return core::failed_wound_rolls(w); };
+    OddsCache odds;  // M102 (D-104): for 24.23's choice
     double sum_d = 0.0;
     double sum_d2 = 0.0;
     double sum_m = 0.0;
@@ -581,8 +629,12 @@ SampledOutcome sample_outcome(std::span<const VolleyBatch> volley, const core::U
             const VolleyBatch& vb = volley[b];
             if (unit.models.empty()) break;  // the rest of the volley has nothing to attack
             const core::AttackBatch batch{unit.id, vb.profile, {}, vb.attack_dice, random[b]};
+            // 24.23 (M102, D-104): with [DEVASTATING WOUNDS] too, the bot's choice (lethal_automatic_better).
+            const core::AutomaticWoundChooser automatic = [&](const core::HitRolls& hits) {
+                return lethal_automatic_better(odds, vb.profile, unit) ? hits.critical_hits() : 0;
+            };
             const core::BatchResult r =
-                core::resolve_attack_batch(dice, unit, batch, first_order, first_model, all_failed);
+                core::resolve_attack_batch(dice, unit, batch, first_order, first_model, all_failed, automatic);
             for (const core::SaveStep& step : r.damage.steps) {
                 if (step.damage) damage += step.damage->wounds_lost;
             }
@@ -609,8 +661,7 @@ SampledOutcome sample_outcome(std::span<const VolleyBatch> volley, const core::U
 // ---- profiles ----
 
 bool profile_supported(const core::WeaponProfile& profile) {
-    // D-026 / D-071 ([TWIN-LINKED] is resolved, D-072). D-069: a random A or D is rolled; a random-A melee profile is
-    // refused by the same check.
+    // D-026 / D-071 ([TWIN-LINKED] is resolved, D-072). D-069: a random A or D is rolled; M102 (D-104): in melee too.
     return !core::unimplemented_ability_problem(profile);
 }
 
@@ -948,8 +999,15 @@ Volley unit_ranged_volley(OddsCache& cache, const core::Unit& attacker, const co
                 if (penalties && context.target_cover && ap.skill && !p.has<core::ability::IgnoresCover>()) *ap.skill += 1;
                 const core::SelectionDice sd = core::selection_dice(p, sel, attack);
                 std::vector<core::DiceExpr> random;
-                if (sd.random) random.push_back(*sd.random);  // D-069
-                const int dice = sd.dice + sd.bonus;
+                int dice = sd.dice + sd.bonus;
+                if (sd.random) {  // D-069; M102 (D-104): a fixed A rolled only for its random [RAPID FIRE] X is known
+                    if (sd.random->is_fixed()) {
+                        dice += sd.random->modifier;
+                    } else {
+                        random.push_back(*sd.random);
+                    }
+                }
+                if (sd.rapid_fire) random.push_back(*sd.rapid_fire);  // M102 (D-104)
                 const VolleyBatch one[] = {VolleyBatch{ap, dice, random}};
                 double value = expected_outcome(cache, one, snap).model_equivalents;
                 if (context.hazard_rate > 0.0 && p.has<core::ability::Hazardous>()) {
@@ -997,7 +1055,11 @@ Volley unit_melee_volley(OddsCache& cache, const core::Unit& attacker, const cor
                 sel.target = target.id;
                 core::AttackProfile ap = core::make_attack_profile(p, attack);
                 core::apply_target_abilities(ap, p, sel, target);  // M99 (D-101): [ANTI] against the target's keywords
-                const VolleyBatch one{ap, core::gather_attack_dice(p, sel, attack)};
+                // M102 (D-104): a random A (rolled before Select Targets in a fight) counts as its expression here.
+                const core::SelectionDice sd = core::selection_dice(p, sel, attack);
+                std::vector<core::DiceExpr> random;
+                if (sd.random) random.push_back(*sd.random);
+                const VolleyBatch one{ap, sd.dice + sd.bonus, random};
                 double value = expected_outcome(cache, std::span<const VolleyBatch>(&one, 1), snap).model_equivalents;
                 if (hazard_rate > 0.0 && p.has<core::ability::Hazardous>()) {
                     if (!hazard) hazard = hazard_model_equivalents(attacker, 1);
@@ -1011,7 +1073,7 @@ Volley unit_melee_volley(OddsCache& cache, const core::Unit& attacker, const cor
             }
         }
         if (!best) continue;
-        add_to_volley(volley, best->profile, best->attack_dice);  // D-021: one melee weapon per model
+        add_to_volley(volley, best->profile, best->attack_dice, best->random_attacks);  // D-021: one melee weapon per model
         for (std::size_t wi = 0; wi < model.weapons.size(); ++wi) {
             const core::Weapon& weapon = model.weapons[wi];
             if (wi == best_weapon || !core::is_extra_attacks_weapon(weapon)) continue;
@@ -1021,7 +1083,10 @@ Volley unit_melee_volley(OddsCache& cache, const core::Unit& attacker, const cor
                 sel.target = target.id;
                 core::AttackProfile ap = core::make_attack_profile(p, attack);
                 core::apply_target_abilities(ap, p, sel, target);  // M99 (D-101)
-                add_to_volley(volley, ap, core::gather_attack_dice(p, sel, attack));
+                const core::SelectionDice sd = core::selection_dice(p, sel, attack);  // M102 (D-104): a random A too
+                std::vector<core::DiceExpr> random;
+                if (sd.random) random.push_back(*sd.random);
+                add_to_volley(volley, ap, sd.dice + sd.bonus, random);
                 break;
             }
         }

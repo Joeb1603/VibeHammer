@@ -76,16 +76,17 @@ void spend_one_shot_weapons(GameState& state, std::span<const WeaponSelection> s
 // inflicts the weapon's D in mortal wounds)?
 [[nodiscard]] bool devastating_wounds(const AttackProfile& profile);
 
-// D-026 / D-071: the engine rejects weapons with an ability it does not recognise (ability::Unknown, e.g. [LETHAL HITS]
-// or [PRECISION]) when they are selected. [TWIN-LINKED] (24.38) is implemented since M61 (D-072); [DEVASTATING WOUNDS]
-// (24.10), [ANTI-X Y+] (24.03), [MELTA X] (24.25) and [LANCE] (24.21) since M99 (D-101). D-069: a random A or D is rolled (M62), except a random A on
-// a melee profile, which is refused here too (04.02 splits a known number of attacks; none in the data). Rule-cited
-// reason, or nullopt if the profile can be used.
+// D-026 / D-071: the engine rejects weapons with an ability it does not recognise (ability::Unknown, e.g. a datasheet's
+// own weapon ability) when they are selected, and (D-103) app 24.37.01's malformed [TORRENT] profiles. Every core weapon
+// ability is implemented since M102 (D-104), a random A on a melee weapon and a random X included. Rule-cited reason,
+// or nullopt if the profile can be used.
 [[nodiscard]] std::optional<std::string> unimplemented_ability_problem(const WeaponProfile& weapon);
 
 // 24.36 [SUSTAINED HITS X]: the X of an attack profile, 0 without the ability. D-071: with two instances
 // (24.02 Duplicated Abilities, the controlling player selects one) the highest is used.
+// M102 (D-104): 0 when the instance used has a random X; random_sustained_hits gives it (rolled per critical hit).
 [[nodiscard]] int sustained_hits(const AttackProfile& profile);
+[[nodiscard]] std::optional<DiceExpr> random_sustained_hits(const AttackProfile& profile);
 
 // 24.11: is `weapon` an [EXTRA ATTACKS] weapon (one of its melee profiles has the ability; D-071)?
 [[nodiscard]] bool is_extra_attacks_weapon(const Weapon& weapon);
@@ -102,10 +103,14 @@ struct SelectionDice {
     int dice = 0;                    // the dice known now: a fixed A with its bonus dice; 0 for a random A
     std::optional<DiceExpr> random;  // D-069: a random A, rolled when the batch is gathered for resolution
     int bonus = 0;                   // D-069: with a random A, its [RAPID FIRE] / [BLAST] dice, added after the roll
+    // M102 (D-104): a random [RAPID FIRE] X within half range, rolled after the A. With it `random` is the weapon's A
+    // even when fixed (rolling no dice).
+    std::optional<DiceExpr> rapid_fire{};
     friend bool operator==(const SelectionDice&, const SelectionDice&) = default;
 };
-// Throws std::logic_error on a weapon type that doesn't match the context, an invalid split, or a random A on a melee
-// weapon (refused when selected, D-069).
+// Throws std::logic_error on a weapon type that doesn't match the context or an invalid split. M102 (D-104): a melee
+// selection with `rolled_attacks` gathers that A; without it a random melee A is returned as `random` (the bots'
+// hypothetical volleys; the engine rolls it before Select Targets).
 [[nodiscard]] SelectionDice selection_dice(const WeaponProfile& weapon, const WeaponSelection& selection,
                                            const AttackContext& context);
 // The same for a weapon with a fixed A: selection_dice(...).dice. Precondition (std::logic_error otherwise): the A is
@@ -132,6 +137,7 @@ struct AbilityEffect {
     // abilities never act, so they are never active here.
     bool active = false;
     int extra_attack_dice = 0;  // 24.30 [RAPID FIRE X] within half range; 24.05 [BLAST X] per five models
+    std::optional<DiceExpr> random_extra_dice{};  // M102 (D-104): a random [RAPID FIRE] X within half range
     int hit_modifier = 0;       // 24.16 [HEAVY]: +1 when its conditions apply
     // M99 (D-101):
     int wound_modifier = 0;     // 24.21 [LANCE]: +1 when the unit made a charge move this turn

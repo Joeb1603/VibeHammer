@@ -56,8 +56,17 @@ namespace wh40k::core {
                                            int automatic = 0);
 
 // 24.23 [LETHAL HITS] (M100, D-102): the hits that wound automatically: every critical hit of a profile with the
-// ability, none without it.
+// ability, none without it. M102 (D-104): none with [DEVASTATING WOUNDS] too, where the attacker chooses.
 [[nodiscard]] int automatic_wounds(const AttackProfile& profile, const HitRolls& hits);
+// M102 (D-104): 24.23's choice is the attacker's: the profile has [LETHAL HITS] and [DEVASTATING WOUNDS] and the hit rolls
+// scored a critical hit.
+[[nodiscard]] bool lethal_choice_needed(const AttackProfile& profile, const HitRolls& hits);
+
+// M102 (D-104): 24.36 with a random X (random_sustained_hits): the D6 to roll once the hit rolls stand, one roll of X
+// per critical hit (0 without a random X or a critical hit); and the hits those dice give (in roll order), stored in
+// `hits` (sustained_rolls, sustained_hits). Precondition: exactly that many faces.
+[[nodiscard]] int random_sustained_dice(const AttackProfile& profile, const HitRolls& hits);
+void apply_random_sustained_hits(const AttackProfile& profile, HitRolls& hits, std::span<const int> faces);
 
 // 05.02 for one die: the first row of the table that applies to `unmodified`, with the (already capped, D-011)
 // wound modifier, against the required result. make_wound_rolls and reroll_wound_rolls both use it.
@@ -161,6 +170,9 @@ using AllocationOrderChooser = std::function<std::vector<std::size_t>(
 // 24.38 (D-072): the attacker's choice of a [TWIN-LINKED] batch's wound rolls to re-roll (indices into
 // rolls.rolls), asked only when at least one of them failed, as the engine asks.
 using WoundRerollChooser = std::function<std::vector<std::size_t>(const WoundRolls& rolls)>;
+// 24.23 (M102, D-104): the attacker's choice of how many critical hits wound automatically, for a profile with
+// [LETHAL HITS] and [DEVASTATING WOUNDS] (asked only when it scored one).
+using AutomaticWoundChooser = std::function<int(const HitRolls& hits)>;
 // D-069: rolls a random D (the profile's) for one attack that inflicts damage, after its model is selected (05.04).
 // Never called for a fixed D. The engine rolls from its DiceSource; the casualty check and preview use
 // damage_stand_in (random_characteristics.hpp), which rolls nothing.
@@ -270,6 +282,7 @@ struct BatchResult {
 [[nodiscard]] BatchResult resolve_attack_batch(DiceSource& dice, Unit& target, const AttackBatch& batch,
                                                const AllocationOrderChooser& choose_order,
                                                const ModelChooser& choose_model,
-                                               const WoundRerollChooser& choose_rerolls = {});
+                                               const WoundRerollChooser& choose_rerolls = {},
+                                               const AutomaticWoundChooser& choose_automatic = {});
 
 }  // namespace wh40k::core
