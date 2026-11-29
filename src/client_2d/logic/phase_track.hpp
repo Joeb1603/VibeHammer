@@ -66,9 +66,21 @@ struct ObjectiveMark {
     bool secured = false;                // 14.03
     bool consolidating = false;          // M90 (D-091): the objective of the Objective Consolidation in progress
     float marker_radius_mm = 0.0f;       // M93 (D-094): an objective marker's own radius (20 mm); 0 for an area
-    std::string label;
+    std::string label;                   // M109 (D-111): "Centre 1/1 secured" while secured
 };
 [[nodiscard]] std::vector<ObjectiveMark> objective_marks(const core::GameState& state);
+
+// M109 (D-111): the hover text over `p` (mm): one line per objective `p` is within range of, "Centre: Side A controls
+// it, secured (14.03)" / "Centre: not controlled". Empty without a mission or when `p` is near no objective.
+[[nodiscard]] std::vector<std::string> objective_tooltip(const core::GameState& state, const core::Position& p);
+
+// M109 (D-111): the Game panel's line naming the secured objectives, "Secured: Centre (Side A), B home (Side B)";
+// nullopt while none is.
+[[nodiscard]] std::optional<std::string> secured_objectives_text(const core::GameState& state);
+
+// M109 (D-111): the unit's rules that secure objectives, for its hover box: "Secures objectives: Test Hold (at the end
+// of your Movement phase, 14.03)"; nullopt when it has none.
+[[nodiscard]] std::optional<std::string> secure_rules_text(const core::GameState& state, const core::Unit& unit);
 
 // "MoveUnits" -> "Move Units".
 [[nodiscard]] std::string spaced(std::string_view camel_case);

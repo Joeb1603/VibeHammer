@@ -41,6 +41,10 @@ void update_objective_control(GameState& state, bool end_of_phase, Events& event
 // D-084: the turn's player scores each objective they control, in their Command phase from the first scoring round;
 // a VictoryPointsScored event for each. No-op without a mission.
 void score_objectives(GameState& state, Side side, Events& events);
+// M109 (D-111): 14.03: at the end of `phase` of the turn's player, just after that phase's control check (14.02.01;
+// FAQ Q19), each objective a rule of a unit controlling it secures (objectives_to_secure) is secured by its army
+// (ObjectiveSecured). Nothing without secure rules.
+void secure_objectives(GameState& state, Phase phase, Events& events);
 
 [[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::MoveUnits& d);
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::StartMove& a);

@@ -446,6 +446,17 @@ std::string body(const core::GameEvent& e) {
             } else if constexpr (std::is_same_v<T, ev::ActionNotCompleted>) {
                 // "unit 1 does not complete the action Test Beacon (16.01: unit 1 made a move (Normal))".
                 return unit(x.unit) + " does not complete the action " + x.name + " (" + x.reason + ")";
+            } else if constexpr (std::is_same_v<T, ev::ObjectiveSecured>) {
+                // M109 (D-111): "Side A secures Centre (Test Hold: unit 1 is controlling it)".
+                return side(x.side) + " secures " + x.name + " (" + x.rule_name + ": " + unit(x.unit) +
+                       " is controlling it); it stays under " + side(x.side) +
+                       "'s control until the opponent's level of control is greater at the end of a phase";
+            } else if constexpr (std::is_same_v<T, ev::SecuredObjectiveLost>) {
+                // M109 (D-111): "Centre is no longer secured by Side A (Side B's level of control is greater, OC 3 to 1)".
+                const std::size_t w = core::side_index(x.side);
+                return x.name + " is no longer secured by " + side(x.side) + " (" + side(core::opponent(x.side)) +
+                       "'s level of control is greater, OC " + std::to_string(x.levels[1 - w]) + " to " +
+                       std::to_string(x.levels[w]) + ")";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }

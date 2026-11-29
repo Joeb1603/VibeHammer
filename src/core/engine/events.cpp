@@ -88,6 +88,8 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::ActionStarted>) return {"ActionStarted", "16.01"};  // D-110
     else if constexpr (std::is_same_v<T, event::ActionCompleted>) return {"ActionCompleted", "16.01"};
     else if constexpr (std::is_same_v<T, event::ActionNotCompleted>) return {"ActionNotCompleted", "16.01"};
+    else if constexpr (std::is_same_v<T, event::ObjectiveSecured>) return {"ObjectiveSecured", "14.03"};  // D-111
+    else if constexpr (std::is_same_v<T, event::SecuredObjectiveLost>) return {"SecuredObjectiveLost", "14.03"};
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 

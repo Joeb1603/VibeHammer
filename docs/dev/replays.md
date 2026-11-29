@@ -51,6 +51,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D109_Replay.DISABLED_RegenerateM107Replay
 # and m108_actions.json (an action started at the Shoot step and completed at the end of the turn, seed 108) (M108):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D110_Replay.DISABLED_RegenerateM108Replay
+# and m109_secure.json (South secured at the end of a Movement phase and held with nobody there, seed 109) (M109):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D111_Replay.DISABLED_RegenerateM109Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -261,3 +263,9 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   format 6) from `tests/data/scenarios/m108_actions_24x24.json`: the Intercessors start Test Beacon at the Shoot step
   and complete it in the End of Turn step; the Termagants shoot (then not eligible to start an action); to Side B's
   Shoot step after their attacks.
+- M109 (D-111): **no format bump.** Rules that secure objectives (14.03) come from a state's `"secure_rules"` (a
+  scenario's block), which no older file has, so nothing is ever secured in an older game and no new event appears:
+  every replay stays byte for byte. New: `m109_secure.json` (`D111_Replay`, seed 109; format 6) from
+  `tests/data/scenarios/m109_secure_24x24.json`: the Intercessors secure South at the end of their Movement phase
+  (Test Hold), score it in battle round 2 and move off it onto Centre, which they take and secure (FAQ Q19) while South
+  stays theirs; to Side A's Shoot step in battle round 2.

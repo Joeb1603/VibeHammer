@@ -164,6 +164,8 @@ void to_json(Json& j, const TerrainArea& v);
 void from_json(const Json& j, TerrainArea& v);
 void to_json(Json& j, const ActionDefinition& v);  // D-110 (M108)
 void from_json(const Json& j, ActionDefinition& v);
+void to_json(Json& j, const SecureRule& v);  // D-111 (M109)
+void from_json(const Json& j, SecureRule& v);
 void to_json(Json& j, const PerformingAction& v);
 void from_json(const Json& j, PerformingAction& v);
 void to_json(Json& j, const ActionRecord& v);

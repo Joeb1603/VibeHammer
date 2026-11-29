@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "core/model/attached.hpp"
+#include "core/rules/securing.hpp"
 #include "core/rules/unit_actions.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
@@ -645,6 +646,50 @@ void read_action(const Json& j, ActionDefinition& v) {
 }
 
 }  // namespace
+// ---- M109 (D-111): rules that secure objectives (14.03) ----
+void to_json(Json& j, const SecureRule& v) {
+    j = Json{{"name", v.name}, {"at_end_of", v.at_end_of}, {"keywords", v.keywords}, {"text", v.text}};
+    if (v.side) j["side"] = *v.side;  // omitted for both armies
+}
+namespace {
+
+void read_secure_rule(const Json& j, SecureRule& v) {
+    if (!j.is_object()) throw DataError("D-111: a secure rule is an object: " + j.dump());
+    static constexpr std::string_view kKeys[] = {"name", "at_end_of", "keywords", "side", "text"};
+    for (const auto& [key, value] : j.items()) {
+        if (std::find(std::begin(kKeys), std::end(kKeys), key) == std::end(kKeys)) {
+            throw DataError("D-111: unknown field '" + key + "' in a secure rule");
+        }
+    }
+    v = SecureRule{};
+    j.at("name").get_to(v.name);
+    if (const auto it = j.find("at_end_of"); it != j.end()) {
+        const std::optional<Phase> p = phase_from_name(it->get<std::string>());
+        if (!p || *p == Phase::None) {
+            throw DataError("D-111: unknown phase " + it->dump() +
+                            " (\"Command\", \"Movement\", \"Shooting\", \"Charge\" or \"Fight\")");
+        }
+        v.at_end_of = *p;
+    }
+    if (const auto it = j.find("keywords"); it != j.end()) it->get_to(v.keywords);
+    if (const auto it = j.find("side"); it != j.end()) {
+        if (!it->is_string() || (it->get<std::string>() != "A" && it->get<std::string>() != "B")) {
+            throw DataError("D-111: a secure rule's side is \"A\" or \"B\", not " + it->dump());
+        }
+        v.side = it->get<Side>();
+    }
+    if (const auto it = j.find("text"); it != j.end()) it->get_to(v.text);
+}
+
+}  // namespace
+// Every field but "name" may be left out (its default): the scenario's "secure_rules" block reads the same way.
+void from_json(const Json& j, SecureRule& v) {
+    try {
+        read_secure_rule(j, v);
+    } catch (const nlohmann::json::exception& e) {
+        throw DataError(std::string("D-111: a bad secure rule: ") + e.what() + ": " + j.dump());
+    }
+}
 void to_json(Json& j, const PerformingAction& v) { j = Json{{"action", v.action}}; }
 void from_json(const Json& j, PerformingAction& v) { j.at("action").get_to(v.action); }
 void to_json(Json& j, const ActionRecord& v) {
@@ -687,6 +732,7 @@ void to_json(Json& j, const GameState& v) {
     // D-110 (M108): omitted without actions / while no side has started one, so older files are unchanged.
     if (!v.actions.empty()) j["actions"] = v.actions;
     if (!v.action_records[0].empty() || !v.action_records[1].empty()) j["action_records"] = v.action_records;
+    if (!v.secure_rules.empty()) j["secure_rules"] = v.secure_rules;  // D-111 (M109): omitted without them
 }
 void from_json(const Json& j, GameState& v) {
     j.at("scenario_name").get_to(v.scenario_name);
@@ -735,6 +781,9 @@ void from_json(const Json& j, GameState& v) {
     v.action_records = {};
     if (j.contains("action_records")) j.at("action_records").get_to(v.action_records);
     check_actions_data(v, "state JSON");
+    v.secure_rules.clear();
+    if (j.contains("secure_rules")) j.at("secure_rules").get_to(v.secure_rules);  // D-111 (M109)
+    check_secure_rules_data(v, "state JSON");
 }
 
 }  // namespace wh40k::core

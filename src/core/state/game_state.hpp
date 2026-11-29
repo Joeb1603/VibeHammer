@@ -13,6 +13,7 @@
 #include "core/state/decision.hpp"
 #include "core/state/flow.hpp"
 #include "core/state/mission.hpp"
+#include "core/state/securing.hpp"
 #include "core/state/stratagems.hpp"
 #include "core/state/terrain.hpp"
 #include "core/state/unit_actions.hpp"
@@ -86,6 +87,10 @@ struct GameState {
     // M108 (D-110): each side's starts and completions of them, indexed by side_index. JSON "action_records", omitted
     // while both are empty.
     std::array<ActionRecord, 2> action_records{};
+    // M109 (D-111): the rules that secure objectives (14.03), in file order (a scenario's "secure_rules" block; no
+    // shipped scenario has one). JSON "secure_rules", omitted when empty, so every older file loads and saves unchanged.
+    // Fixed for the game; only with a mission.
+    std::vector<SecureRule> secure_rules;
 
     [[nodiscard]] const SideInfo& side(Side s) const { return sides[side_index(s)]; }
     [[nodiscard]] const Unit* find_unit(UnitId id) const;

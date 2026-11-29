@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M107, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M108, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -7270,3 +7270,72 @@ D-076, D-079, D-081, D-082, D-084, D-092, D-103, D-105-D-108, D-109.
   and revived models wait for the data or rules that need them.
 - The bot attaches by points only; the shipped rosters' formations have no room for an attached Hive Tyrant.
 - The manual checks by mouse on Windows: the builder's "Attached to" combo, a custom battle with attached units.
+
+---
+
+## M108: Actions (16) (D-110) ✅ (done; the manual mouse checks open)
+
+**Effort:** high (one rule section with clear text; its hooks reach the Shooting and Charge phases, moves, battle-shock
+and the End of Turn step).
+**Plan mode:** no (the batch above).
+**Scope:** 16.01 Performing Actions, with no mission using one yet (tested with test-only actions):
+- **An action as data:** its card (STARTS, UNITS, USE LIMIT, COMPLETES, EFFECT) in `GameState::actions`, a scenario's
+  `"actions"` block: STARTS "your Shooting phase" (from a battle round), UNITS by keywords and "within range of an
+  objective", USE LIMIT once per turn or unlimited, COMPLETES immediately or at the end of the turn, the EFFECT as text
+  with the completion recorded per side (`action_records`).
+- **Starting one:** a decision of its player's at the Shoot step (10.02): `StartAction` beside the Shoot templates and
+  Explosives; 16.01's eligibility (not on the battlefield, AIRCRAFT/FORTIFICATION, battle-shocked 01.07, OC 0 or '-',
+  engaged unless TITANIC, an advance or fall-back move this turn 09.06 / 09.07, another action this turn), 10.04-10.07
+  and 15.09 After Shooting (not eligible until the end of the phase), the card's STARTS, UNITS and USE LIMIT. Then,
+  until the end of the turn, not eligible to shoot (unless TITANIC) nor to declare a charge.
+- **Completing it:** immediately, or in the End of Turn step (after 03.03); not completed when the unit makes a move
+  (excluding pile-in and consolidation moves), leaves the battlefield or is battle-shocked (01.07, FAQ Q16).
+- **Attached units (D-109):** one unit performing one action; keywords and OC through its models.
+- **Saves and replays:** format 6 kept (no older file has an action).
+- **Bots:** perform no action (no shipped scenario has one, so no key can be measured); the identity set unchanged.
+- **Client:** the Start action buttons with the card on hover, log lines, the performing unit's hover line, the
+  shooting types' help.
+Not here: the missions' own clauses (a different objective per unit, completion conditions, markers, VP), FAQ Q17's
+exception: Phase 2.
+
+**Rules:** 16.01 (the PDF and the app), 10.02, 10.04-10.07, 15.08, 15.09, 09.04, 09.06, 09.07, 11.02, 12.03, 12.08,
+01.03, 01.07, 03.03, 07.02, 14.01, the app's 02.05.01, 14.02.01, FAQ Q2, Q16, Q17. Decisions: D-016, D-084, D-088,
+D-093, D-094, D-095-D-097, D-099, D-108, D-109, D-110.
+
+**Design** (D-110 has the full text)
+- *Data:* `core/state/unit_actions.hpp` (`ActionDefinition`, `PerformingAction`, `ActionRecord`), `GameState::actions`
+  and `action_records`, `Unit::performing`, `UnitTurnFlags::started_action`, `UnitPhaseFlags::cannot_start_action`
+  (set only with actions), each omitted from JSON at its default; `check_actions_data`.
+- *Queries:* `core/rules/unit_actions.hpp`: `start_action_eligibility_problem`, `start_action_problem`,
+  `startable_actions`, `move_ends_action`, `action_bars_shooting`, `action_bars_charge`.
+- *Engine:* `engine/unit_actions.cpp`: the Shoot decision's starts, `StartAction`'s validation and application, the
+  ends after a move and a battle-shock roll, the End of Turn completions; events `ActionStarted`, `ActionCompleted`,
+  `ActionNotCompleted`.
+
+**Acceptance**
+- [x] **Starting:** offered at the Shoot step after the templates, every eligibility reason rule-cited, STARTS, UNITS,
+  USE LIMIT, not eligible to shoot (TITANIC excepted) or charge. `R16_01_PerformingActions`.
+- [x] **Completing:** immediately; at the end of the turn; not after a move (pile-in, consolidation and Remain
+  Stationary excluded), leaving the battlefield or battle-shock. `R16_01_CompletingAnAction`.
+- [x] **After Shooting:** `R10_04_NormalShooting`, `R10_07_IndirectShooting`, `R15_09_SnapShooting`.
+- [x] **Data and serialization:** the fixture's actions, refusals, every new field and the action and events round
+  trip, a state without actions unchanged. `D110_Data`, `D110_Serialization`.
+- [x] **Client:** `M108_*` client tests (the button label, log lines, help, the hover line).
+- [x] **Bots:** `M108_*` ai tests (no start taken; a clean game with actions).
+- [x] **Replay:** `m108_actions.json` (`D110_Replay`).
+- [x] **Identity set:** every run identical to the M107 binary.
+- [x] **Full `ctest`** green.
+
+**Results** (D-110 part 8 has them)
+- *Rules and client:* `R16_01_PerformingActions` (12 tests), `R16_01_CompletingAnAction` (6), `R10_04_NormalShooting` (2),
+  `R10_07_IndirectShooting` (1), `R15_09_SnapShooting` (1), `D110_*` (7); `M108_*` (4 client tests, 2 bot tests).
+- *Replays:* no existing file changed (no format bump). New `m108_actions.json` (format 6, seed 108, 14 steps).
+- *The bots:* all thirteen arena runs (2,600 games) identical to the M107 binary in every field, all clean.
+- *Tests:* The full `ctest` passes, 2,026 of 2,026 (Linux, Ninja/GCC).
+
+**Open items.**
+- **For the user:** D-110's own decisions (the card's form; the EFFECT as the completion record; OC 0 as "no model above
+  0"; offered at the Shoot step only; completion after 03.03; Remain Stationary not a move; the bot performing none).
+- Phase 2: the missions' actions (a different objective per unit, completion conditions, markers, VP), FAQ Q17, a bot
+  key once a mission has actions.
+- The manual checks by mouse on Windows: the Start action button and its card, a game with the fixture's actions.

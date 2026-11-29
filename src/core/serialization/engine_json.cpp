@@ -695,6 +695,18 @@ void to_json(Json& j, const GameEvent& v) {
                 j["action"] = e.action;
                 j["name"] = e.name;
                 j["reason"] = e.reason;
+            } else if constexpr (std::is_same_v<T, ObjectiveSecured>) {
+                j["objective"] = e.objective;  // D-111 (14.03)
+                j["name"] = e.name;
+                j["side"] = e.side;
+                j["unit"] = e.unit;
+                j["secure_rule"] = e.rule;  // "rule" is the event's rule number
+                j["rule_name"] = e.rule_name;
+            } else if constexpr (std::is_same_v<T, SecuredObjectiveLost>) {
+                j["objective"] = e.objective;  // D-111 (14.03)
+                j["name"] = e.name;
+                j["side"] = e.side;
+                j["levels"] = e.levels;
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }
@@ -928,6 +940,13 @@ void from_json(const Json& j, GameEvent& v) {
     } else if (kind == "ActionNotCompleted") {
         v = ActionNotCompleted{j.at("unit").get<UnitId>(), j.at("action").get<std::size_t>(),
                                j.at("name").get<std::string>(), j.at("reason").get<std::string>()};  // D-110
+    } else if (kind == "ObjectiveSecured") {
+        v = ObjectiveSecured{j.at("objective").get<std::size_t>(), j.at("name").get<std::string>(),
+                             j.at("side").get<Side>(),             j.at("unit").get<UnitId>(),
+                             j.at("secure_rule").get<std::size_t>(), j.at("rule_name").get<std::string>()};  // D-111
+    } else if (kind == "SecuredObjectiveLost") {
+        v = SecuredObjectiveLost{j.at("objective").get<std::size_t>(), j.at("name").get<std::string>(),
+                                 j.at("side").get<Side>(), j.at("levels").get<std::array<int, 2>>()};  // D-111
     } else {
         bad_enum("GameEvent", j);
     }

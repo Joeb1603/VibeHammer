@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M107 are done. Their full text (prompts, acceptance checks, results and open
+V1 (M0–M13) and the post-V1 milestones M14–M108 are done. Their full text (prompts, acceptance checks, results and open
 items) is in `docs/plan_archive.md`; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -150,6 +150,7 @@ Open items still carried are listed under "Later" below.
 | M105 | Stealth, Lone Operative and Fights First (open items) |
 | M106 | Scouts and the scout move, Infiltrators (open items) |
 | M107 | Leader, Support and attached units (open items) |
+| M108 | Actions (open items) |
 
 ---
 
@@ -171,7 +172,7 @@ unit core abilities, then the rule sections 16 to 23.
 (D-104): the weapon leftovers, so no profile is refused for a core ability; M103 (D-105): unit core abilities as data;
 M104 (D-106): Feel No Pain and Deadly Demise; M105 (D-107): Stealth, Lone Operative and Fights First; M106 (D-108):
 Scouts with the Resolve Pre-battle Abilities step, and Infiltrators; M107 (D-109): Leader, Support and attached units;
-M108 (D-110): actions.
+M108 (D-110): actions; M109 (D-111): secured objectives.
 Still to do, one milestone per session (`/clear` between them). Each gets
 its full section here (scope, rules, design, acceptance) when it starts, its decision file, tests named after its
 rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbers are in `docs/rules/00_index.md`.
@@ -195,7 +196,8 @@ rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_ar
 7. **M108: Actions (16)** ✅ (D-110): an action as data, started at the Shoot step, completed immediately or at the end
    of the turn, not completed after a move, leaving the battlefield or battle-shock; "not eligible to start an action"
    after shooting (10.04-10.07, 15.09). No mission uses one yet: tested with test-only actions.
-8. **M109: Secured objectives (14.03)** beyond state: what secures and what loses it.
+8. **M109: Secured objectives (14.03)** ✅ (D-111): a rule that secures as data, applied after the end-of-phase
+   control check (FAQ Q19); lost when the opponent's level is greater at the end of a phase; the bot's `secured` key.
 9. **M110: Strategic Reserves (20) with Deep Strike (24.09) and Rapid Ingress (15.07):** placing units in reserve at
     set-up, arriving from battle round 2, the ingress move; Scouts' reserve option (24.31).
 10. **M111: Transports (18) with Firing Deck (24.14):** capacity, embarking, disembarking and its moves, the emergency
@@ -210,76 +212,75 @@ rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_ar
     rules, 22.01-22.04's effect layer of Phase 4). Phase 1 is then done; the roadmap's Phase 2 (missions) follows.
 
 The order may change when a milestone finds a dependency; say so in the milestone's section. Open for the user from
-M99 to M108: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
+M99 to M109: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
 
 ---
 
-## M108: Actions (16) (D-110) ✅ (done; the manual mouse checks open)
+## M109: Secured objectives (14.03) beyond state (D-111) ✅ (done; the manual mouse checks open)
 
-**Effort:** high (one rule section with clear text; its hooks reach the Shooting and Charge phases, moves, battle-shock
-and the End of Turn step).
+**Effort:** high (one rule with clear text; its hooks are the end-of-phase control check, the events, the client's
+objective display and the bot's objective terms).
 **Plan mode:** no (the batch above).
-**Scope:** 16.01 Performing Actions, with no mission using one yet (tested with test-only actions):
-- **An action as data:** its card (STARTS, UNITS, USE LIMIT, COMPLETES, EFFECT) in `GameState::actions`, a scenario's
-  `"actions"` block: STARTS "your Shooting phase" (from a battle round), UNITS by keywords and "within range of an
-  objective", USE LIMIT once per turn or unlimited, COMPLETES immediately or at the end of the turn, the EFFECT as text
-  with the completion recorded per side (`action_records`).
-- **Starting one:** a decision of its player's at the Shoot step (10.02): `StartAction` beside the Shoot templates and
-  Explosives; 16.01's eligibility (not on the battlefield, AIRCRAFT/FORTIFICATION, battle-shocked 01.07, OC 0 or '-',
-  engaged unless TITANIC, an advance or fall-back move this turn 09.06 / 09.07, another action this turn), 10.04-10.07
-  and 15.09 After Shooting (not eligible until the end of the phase), the card's STARTS, UNITS and USE LIMIT. Then,
-  until the end of the turn, not eligible to shoot (unless TITANIC) nor to declare a charge.
-- **Completing it:** immediately, or in the End of Turn step (after 03.03); not completed when the unit makes a move
-  (excluding pile-in and consolidation moves), leaves the battlefield or is battle-shocked (01.07, FAQ Q16).
-- **Attached units (D-109):** one unit performing one action; keywords and OC through its models.
-- **Saves and replays:** format 6 kept (no older file has an action).
-- **Bots:** perform no action (no shipped scenario has one, so no key can be measured); the identity set unchanged.
-- **Client:** the Start action buttons with the card on hover, log lines, the performing unit's hover line, the
-  shooting types' help.
-Not here: the missions' own clauses (a different objective per unit, completion conditions, markers, VP), FAQ Q17's
-exception: Phase 2.
+**Scope:** 14.03 Secured Objectives: what secures an objective and what loses it. Before M109 the state existed (D-084:
+`ObjectiveArea::secured_by`, kept on equal levels, lost at the end of a phase) but nothing set it. No datasheet or
+scenario of ours secures objectives, so, as M108 made actions data, a rule that secures is data, tested with test-only
+rules:
+- **A rule that secures, as data:** `SecureRule` in `GameState::secure_rules` (a scenario's `"secure_rules"` block):
+  the app's form "At the end of your <phase> phase, if this unit is controlling an objective, that objective is
+  secured", timed at the end of one of the unit's player's phases (Command to Fight), for units with one of its
+  keywords (or every unit), of one army or both; only with a mission.
+- **Securing:** on entering each End of Phase step, just after 14.02.01's control check (so an objective taken there
+  counts, FAQ Q19) and before the end-of-phase window: each objective the turn's player controls and hasn't secured,
+  with a controlling unit (14.02) that has a rule timed then, is secured (`ObjectiveSecured`).
+- **Losing it:** the opponent's level of control greater at the end of a phase (14.03): `SecuredObjectiveLost`, then
+  the new controller; not on equal levels, with nobody there, or at the end of a turn alone (D-084).
+- **Saves and replays:** format 6 kept (no older file has a rule, so nothing in it is ever secured).
+- **Bots:** the move score's objective terms read secured objectives behind a key (`secured`), on only if measured
+  better; the identity set unchanged (no shipped mission secures objectives).
+- **Client:** log lines, the board's label and hover text for a secured objective, the Game panel's line and the
+  rules' help, a unit's hover line.
+Not here: the factions' securing rules (stratagems that select one objective, end-of-turn timings, rules that unsecure
+an objective, "Hold at all costs" triggers): Phase 3.
 
-**Rules:** 16.01 (the PDF and the app), 10.02, 10.04-10.07, 15.08, 15.09, 09.04, 09.06, 09.07, 11.02, 12.03, 12.08,
-01.03, 01.07, 03.03, 07.02, 14.01, the app's 02.05.01, 14.02.01, FAQ Q2, Q16, Q17. Decisions: D-016, D-084, D-088,
-D-093, D-094, D-095-D-097, D-099, D-108, D-109, D-110.
+**Rules:** 14.01, 14.01.01, 14.02, 14.02.01 (app), 14.03, 01.07, 02.05.01 (app), FAQ Q19. Decisions: D-084, D-086,
+D-092, D-093, D-094, D-097, D-109, D-110, D-111.
 
-**Design** (D-110 has the full text)
-- *Data:* `core/state/unit_actions.hpp` (`ActionDefinition`, `PerformingAction`, `ActionRecord`), `GameState::actions`
-  and `action_records`, `Unit::performing`, `UnitTurnFlags::started_action`, `UnitPhaseFlags::cannot_start_action`
-  (set only with actions), each omitted from JSON at its default; `check_actions_data`.
-- *Queries:* `core/rules/unit_actions.hpp`: `start_action_eligibility_problem`, `start_action_problem`,
-  `startable_actions`, `move_ends_action`, `action_bars_shooting`, `action_bars_charge`.
-- *Engine:* `engine/unit_actions.cpp`: the Shoot decision's starts, `StartAction`'s validation and application, the
-  ends after a move and a battle-shock roll, the End of Turn completions; events `ActionStarted`, `ActionCompleted`,
-  `ActionNotCompleted`.
+**Design** (D-111 has the full text)
+- *Data:* `core/state/securing.hpp` (`SecureRule`), `GameState::secure_rules` (JSON `"secure_rules"`, omitted when
+  empty), `check_secure_rules_data`.
+- *Queries:* `core/rules/securing.hpp`: `unit_has_secure_rule`, `unit_secure_rules`, `objectives_to_secure`.
+- *Engine:* `engine/objectives.cpp`: `secure_objectives` after the end-of-phase control check (`turn_phases.cpp`), the
+  loss event in `update_objective_control`; events `ObjectiveSecured`, `SecuredObjectiveLost`.
+- *Bot:* `MoveWeights::secured`, `ObjectiveOutlook::secured` / `we_secure`, `objective_terms`.
 
 **Acceptance**
-- [x] **Starting:** offered at the Shoot step after the templates, every eligibility reason rule-cited, STARTS, UNITS,
-  USE LIMIT, not eligible to shoot (TITANIC excepted) or charge. `R16_01_PerformingActions`.
-- [x] **Completing:** immediately; at the end of the turn; not after a move (pile-in, consolidation and Remain
-  Stationary excluded), leaving the battlefield or battle-shock. `R16_01_CompletingAnAction`.
-- [x] **After Shooting:** `R10_04_NormalShooting`, `R10_07_IndirectShooting`, `R15_09_SnapShooting`.
-- [x] **Data and serialization:** the fixture's actions, refusals, every new field and the action and events round
-  trip, a state without actions unchanged. `D110_Data`, `D110_Serialization`.
-- [x] **Client:** `M108_*` client tests (the button label, log lines, help, the hover line).
-- [x] **Bots:** `M108_*` ai tests (no start taken; a clean game with actions).
-- [x] **Replay:** `m108_actions.json` (`D110_Replay`).
-- [x] **Identity set:** every run identical to the M107 binary.
+- [x] **Securing:** at the end of the rule's phase of its player's turn, by a controlling unit with the rule (keywords,
+  side), an objective taken in that check included (FAQ Q19); not by a battle-shocked unit, one without the rule, at
+  another phase or in the opponent's turn; not again once secured. `R14_03_SecuredObjectives`.
+- [x] **Losing it:** kept with nobody there and on equal levels; lost (event, then the new controller) when the
+  opponent's level is greater at the end of a phase; the mission scores a secured objective. `R14_03_SecuredObjectives`.
+- [x] **Data and serialization:** the fixture's rules, every refusal, the rules, a secured objective and the events
+  round trip, a state without rules unchanged. `D111_Data`, `D111_Serialization`.
+- [x] **Client:** `M109_*` client tests (log lines, the label and hover, the panel line, the help, a unit's line, a
+  save and load).
+- [x] **Bots:** `M109_*` ai tests (the terms with and without the key, `we_secure`, the default, clean games).
+- [x] **Replay:** `m109_secure.json` (`D111_Replay`).
+- [x] **Identity set:** every run identical to the M108 binary.
 - [x] **Full `ctest`** green.
 
-**Results** (D-110 part 8 has them)
-- *Rules and client:* `R16_01_PerformingActions` (12 tests), `R16_01_CompletingAnAction` (6), `R10_04_NormalShooting` (2),
-  `R10_07_IndirectShooting` (1), `R15_09_SnapShooting` (1), `D110_*` (7); `M108_*` (4 client tests, 2 bot tests).
-- *Replays:* no existing file changed (no format bump). New `m108_actions.json` (format 6, seed 108, 14 steps).
-- *The bots:* all thirteen arena runs (2,600 games) identical to the M107 binary in every field, all clean.
-- *Tests:* The full `ctest` passes, 2,026 of 2,026 (Linux, Ninja/GCC).
+**Results** (D-111 part 8 has them)
+- *Rules and client:* `R14_03_SecuredObjectives` (11 tests), `D111_*` (5); `M109_*` (5 client tests, 5 bot tests).
+- *Replays:* no existing file changed (no format bump). New `m109_secure.json` (format 6, seed 109, 16 steps).
+- *The key:* `secured` measured -2 games in 400 (199-201) on the test-only objective scenario with a BATTLELINE rule:
+  off.
+- *The bots:* all thirteen arena runs (2,600 games) identical to the M108 binary in every field, all clean.
+- *Tests:* The full `ctest` passes, 2,052 of 2,052 (Linux, Ninja/GCC).
 
 **Open items.**
-- **For the user:** D-110's own decisions (the card's form; the EFFECT as the completion record; OC 0 as "no model above
-  0"; offered at the Shoot step only; completion after 03.03; Remain Stationary not a move; the bot performing none).
-- Phase 2: the missions' actions (a different objective per unit, completion conditions, markers, VP), FAQ Q17, a bot
-  key once a mission has actions.
-- The manual checks by mouse on Windows: the Start action button and its card, a game with the fixture's actions.
+- **For the user:** D-111's own decisions (the rule's form; every objective a unit controls secured; securing before
+  the end-of-phase window; nothing else unsecures one; the bot key's default).
+- Phase 3: the factions' securing rules and a fetch-tool reading of them.
+- The manual checks by mouse on Windows: a secured objective on the board, its hover text and the Game panel's line.
 
 ---
 

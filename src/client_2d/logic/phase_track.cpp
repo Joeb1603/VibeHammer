@@ -3,6 +3,7 @@
 #include <cctype>
 
 #include "core/engine/engine.hpp"
+#include "core/rules/securing.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
 
@@ -115,9 +116,62 @@ std::vector<ObjectiveMark> objective_marks(const core::GameState& state) {
         m.controller = a.controller;
         m.secured = a.secured_by.has_value();
         m.label = a.name + " " + std::to_string(a.vp[0]) + "/" + std::to_string(a.vp[1]);
+        if (m.secured) m.label += " secured";  // M109 (D-111): 14.03
         out.push_back(std::move(m));
     }
     return out;
+}
+
+namespace {
+
+std::string side_label(core::Side s) { return s == core::Side::A ? "Side A" : "Side B"; }
+
+}  // namespace
+
+std::vector<std::string> objective_tooltip(const core::GameState& state, const core::Position& p) {
+    std::vector<std::string> out;
+    if (!state.mission) return out;
+    for (const core::ObjectiveArea& a : state.mission->objectives) {
+        const float dx = p.x - a.centre.x;
+        const float dy = p.y - a.centre.y;
+        const float r = a.diameter_mm * 0.5f;
+        if (dx * dx + dy * dy > r * r) continue;
+        std::string line = a.name + ": ";
+        if (!a.controller) {
+            line += "not controlled";
+        } else {
+            line += side_label(*a.controller) + " controls it";
+            if (a.secured_by) {
+                line += ", secured by " + side_label(*a.secured_by) + " (14.03: until " +
+                        side_label(core::opponent(*a.secured_by)) +
+                        "'s level of control is greater at the end of a phase)";
+            }
+        }
+        out.push_back(std::move(line));
+    }
+    return out;
+}
+
+std::optional<std::string> secured_objectives_text(const core::GameState& state) {
+    if (!state.mission) return std::nullopt;
+    std::string text;
+    for (const core::ObjectiveArea& a : state.mission->objectives) {
+        if (!a.secured_by) continue;
+        text += (text.empty() ? "Secured: " : ", ") + a.name + " (" + side_label(*a.secured_by) + ")";
+    }
+    if (text.empty()) return std::nullopt;
+    return text;
+}
+
+std::optional<std::string> secure_rules_text(const core::GameState& state, const core::Unit& unit) {
+    const std::vector<std::size_t> rules = core::unit_secure_rules(state, unit);
+    if (rules.empty()) return std::nullopt;
+    std::string text = "Secures objectives: ";
+    for (std::size_t i = 0; i < rules.size(); ++i) {
+        const core::SecureRule& r = state.secure_rules[rules[i]];
+        text += (i == 0 ? "" : "; ") + r.name + " (at " + core::secure_rule_timing_text(r) + ")";
+    }
+    return text + " (14.03)";
 }
 
 }  // namespace wh40k::client
