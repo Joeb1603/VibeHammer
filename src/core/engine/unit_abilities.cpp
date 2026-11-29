@@ -49,18 +49,28 @@ const Unit& unit_of(const GameState& state, UnitId id) {
 
 // The text of the unit's unreadable instance of `ability` ("Deadly Demise", "Feel No Pain"), when it has no readable
 // one: the engine reports it rather than ignoring it.
+// D-109 (M107): every part's abilities (an attached unit's leader's too).
 std::optional<std::string> unreadable_only(const Unit& unit, std::string_view ability, bool readable) {
     if (readable) return std::nullopt;
-    for (const unit_ability::Unknown& u : unreadable_core_abilities(unit.abilities)) {
+    for (const unit_ability::Unknown& u : unreadable_core_abilities(all_part_abilities(unit))) {
+        if (u.ability == ability) return u.text;
+    }
+    return std::nullopt;
+}
+
+// The model's own part's unreadable instance of `ability` (D-109: 24.08 is per model).
+std::optional<std::string> unreadable_model_only(const Unit& unit, const Model& model, std::string_view ability) {
+    for (const unit_ability::Unknown& u : unreadable_core_abilities(model_abilities(unit, model))) {
         if (u.ability == ability) return u.text;
     }
     return std::nullopt;
 }
 
 // The distinct instances of Deadly Demise, in datasheet order (24.02: the player selects among different ones).
-std::vector<DiceExpr> distinct_instances(const Unit& unit) {
+// D-109 (M107): 24.08 "Each time a model with this ability is destroyed": the model's own datasheet's (19.04).
+std::vector<DiceExpr> distinct_instances(const Unit& unit, const Model& model) {
     std::vector<DiceExpr> out;
-    for (const DiceExpr& x : deadly_demise(unit.abilities)) {
+    for (const DiceExpr& x : deadly_demise(model_abilities(unit, model))) {
         if (std::find(out.begin(), out.end(), x) == out.end()) out.push_back(x);
     }
     return out;
@@ -139,7 +149,7 @@ void inflict_now(GameState& state, Unit& u, int count, const std::vector<ModelId
 // ---- 24.12 Feel No Pain ----
 
 void report_unreadable_feel_no_pain(const Unit& unit, Events& events) {
-    if (auto text = unreadable_only(unit, "Feel No Pain", feel_no_pain(unit.abilities).has_value())) {
+    if (auto text = unreadable_only(unit, "Feel No Pain", unit_feel_no_pain(unit).has_value())) {
         events.push_back(event::UnreadableAbility{unit.id, *text, "24.12"});
     }
 }
@@ -191,8 +201,10 @@ void report_unreadable_fights_first(const GameState& state, Events& events) {
 
 void inflict_mortal_wounds_by_priority(GameState& state, Unit& u, int count, const std::vector<ModelId>& priority,
                                        Events& events) {
-    if (count > 0 && feel_no_pain(u.abilities)) {
-        // 24.12 (D-106): the unit's player rolls a D6 per mortal wound first (feel_no_pain_decision).
+    if (count > 0 && unit_feel_no_pain(u)) {
+        // 24.12 (D-106): the unit's player rolls a D6 per mortal wound first (feel_no_pain_decision). D-109 (M107): in
+        // an attached unit each D6 is read against the X of the model that would lose that wound, and a model without
+        // the ability uses none (resolve_damage).
         state.flow.feel_no_pain = PendingFeelNoPain{u.id, count, priority};
         return;
     }
@@ -210,19 +222,37 @@ void make_mortal_wounds_feel_no_pain_roll(GameState& state, DiceSource& dice, Ev
     Unit* u = state.find_unit(p.unit);
     if (u == nullptr) throw std::logic_error("D-106: unknown " + unit_label(p.unit));
     const std::vector<int> faces = roll_d6s(dice, p.mortal_wounds);
-    events.push_back(event::FeelNoPainRolled{p.unit, std::nullopt, feel_no_pain(u->abilities).value(), faces});
+    events.push_back(event::FeelNoPainRolled{p.unit, std::nullopt, unit_feel_no_pain(*u).value(), faces});
     inflict_now(state, *u, p.mortal_wounds, p.priority, faces, events);  // 06.02, each mortal wound its D6 in order
 }
 
 // ---- 24.08 Deadly Demise ----
 
+// D-109 (M107): once, for the last model of an attached unit's part destroyed while the unit has models left: the last
+// of the part's models in `before` (the unit before the step) when none of them is left now.
+void report_part_destroyed(const GameState& state, const Unit& before, ModelId model, Events& events) {
+    if (before.attached.empty()) return;
+    const Unit* now = state.find_unit(before.id);
+    if (now == nullptr || now->models.empty()) return;  // UnitDestroyed says so
+    const AttachedUnit* part = attached_part_of(before, model);
+    const auto same_part = [&before, part](ModelId id) { return attached_part_of(before, id) == part; };
+    if (std::any_of(now->models.begin(), now->models.end(), [&](const Model& m) { return same_part(m.id); })) return;
+    std::optional<ModelId> last;
+    for (const Model& m : before.models) {
+        if (same_part(m.id)) last = m.id;
+    }
+    if (last != model) return;
+    events.push_back(event::AttachedPartDestroyed{before.id, part != nullptr ? part->name : before.name, part == nullptr});
+}
+
 void model_destroyed(GameState& state, const Unit& before, ModelId model, Events& events) {
     events.push_back(event::ModelDestroyed{before.id, model});
+    report_part_destroyed(state, before, model, events);
     const Model* m = find_model(before, model);
     if (m == nullptr) return;
-    const std::vector<DiceExpr> instances = distinct_instances(before);
+    const std::vector<DiceExpr> instances = distinct_instances(before, *m);
     if (instances.empty()) {
-        if (auto text = unreadable_only(before, "Deadly Demise", false)) {
+        if (auto text = unreadable_model_only(before, *m, "Deadly Demise")) {
             events.push_back(event::UnreadableAbility{before.id, *text, "24.08"});
         }
         return;
@@ -326,13 +356,13 @@ void resolve_deadly_demise_casualties(GameState& state, UnitId target, const std
 
 std::vector<GameAction> legal_for(const GameState& state, const decision::SelectDeadlyDemise&) {
     std::vector<GameAction> out;
-    const std::size_t n = distinct_instances(unit_of(state, front_of(state).unit)).size();
+    const std::size_t n = distinct_instances(unit_of(state, front_of(state).unit), front_of(state).model).size();
     for (std::size_t i = 0; i < n; ++i) out.push_back(action::SelectDeadlyDemise{i});
     return out;
 }
 
 ValidationResult validate_details(const GameState& state, Side, const action::SelectDeadlyDemise& a) {
-    const std::size_t n = distinct_instances(unit_of(state, front_of(state).unit)).size();
+    const std::size_t n = distinct_instances(unit_of(state, front_of(state).unit), front_of(state).model).size();
     if (a.instance >= n) {
         return ValidationResult::failure("24.02: " + unit_label(front_of(state).unit) + " has " + std::to_string(n) +
                                          " Deadly Demise instances, not one numbered " + std::to_string(a.instance));
@@ -342,7 +372,7 @@ ValidationResult validate_details(const GameState& state, Side, const action::Se
 
 void apply_details(GameState& state, Side, const action::SelectDeadlyDemise& a, DiceSource&, Events& events) {
     DeadlyDemiseInProgress& e = front_of(state);
-    e.x = distinct_instances(unit_of(state, e.unit)).at(a.instance);
+    e.x = distinct_instances(unit_of(state, e.unit), e.model).at(a.instance);
     fill_fixed_mortal_wounds(e);
     events.push_back(event::DeadlyDemiseSelected{e.unit, e.model.id, *e.x});
 }
@@ -353,7 +383,7 @@ namespace wh40k::core {
 
 std::vector<DiceExpr> deadly_demise_choices(const GameState& state) {
     if (!detail::deadly_demise_in_progress(state)) return {};
-    return detail::distinct_instances(detail::unit_of(state, detail::front_of(state).unit));
+    return detail::distinct_instances(detail::unit_of(state, detail::front_of(state).unit), detail::front_of(state).model);
 }
 
 }  // namespace wh40k::core

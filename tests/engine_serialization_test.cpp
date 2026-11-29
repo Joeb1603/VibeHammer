@@ -423,6 +423,7 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::UnreadableAbility{UnitId{2}, "Deadly Demise", "24.08"},                                         // M104
         event::PreBattleStarted{Side::B},                                                                      // M106
         event::ScoutMoveSkipped{UnitId{7}, Side::B},                                                           // M106
+        event::AttachedPartDestroyed{UnitId{3}, "Chaos Lord", false},                                          // M107
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

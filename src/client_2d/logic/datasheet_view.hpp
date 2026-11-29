@@ -40,15 +40,18 @@ struct DatasheetAbility {
 };
 
 struct DatasheetView {
-    std::string name;
+    std::string name;        // M107 (D-109): an attached unit's "Legionaries + Chaos Lord"
+    // M107 (D-109): an attached unit's parts (19.01): "Legionaries (bodyguard unit): 10 of 10 models", "Chaos Lord
+    // (leader unit): 1 of 1 model"; empty for a unit that isn't attached.
+    std::vector<std::string> parts;
     std::string side;        // "Side A"
     std::string models;      // "5/5 models"
     bool battle_shocked = false;
     std::vector<DatasheetStatRow> stats;
     std::vector<DatasheetWeaponRow> ranged;
     std::vector<DatasheetWeaponRow> melee;
-    std::vector<DatasheetAbility> abilities;
-    std::string keywords;          // comma-separated
+    std::vector<DatasheetAbility> abilities;  // M107 (D-109): an attached unit's leading parts' after "Chaos Lord: "
+    std::string keywords;          // comma-separated; D-109: every part's (19.03), each once
     std::string faction_keywords;  // comma-separated
     std::vector<HelpEntry> keyword_help;          // D-037: one per keyword
     std::vector<HelpEntry> faction_keyword_help;

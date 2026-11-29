@@ -8,6 +8,7 @@
 #include "core/data/load_error.hpp"
 #include "core/geometry/units.hpp"
 #include "core/model/dice_expr.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "core/state/points_destroyed.hpp"
 
 namespace wh40k::core {
@@ -444,6 +445,13 @@ Datasheet parse_datasheet_impl(const Json& j) {
             // M103 (D-105): a core ability's name ("Deadly Demise D6") gives its typed ability; "core" is not read.
             ds.abilities.push_back(make_ability_text(require_string(a, "name", where), require_string(a, "text", where)));
         }
+    }
+
+    // D-109 (M107): 19.01's bodyguard datasheets. A list without Leader (24.22) or Support (24.34) is corrupt data.
+    ds.bodyguards = string_list(j, "bodyguards", where);
+    if (!ds.bodyguards.empty() && !has_core_ability<unit_ability::Leader>(ds.abilities) &&
+        !has_core_ability<unit_ability::Support>(ds.abilities)) {
+        fail(where, "19.01 (D-109): the datasheet lists bodyguards but has neither Leader (24.22) nor Support (24.34)");
     }
 
     const Json& comp = require(j, "composition", where);

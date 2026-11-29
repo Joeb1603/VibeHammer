@@ -433,6 +433,10 @@ std::string body(const core::GameEvent& e) {
                        " resolves first, then the sides alternate (scout moves)";
             } else if constexpr (std::is_same_v<T, ev::ScoutMoveSkipped>) {
                 return side(x.side) + " makes no scout move with " + unit(x.unit);  // 24.31 (D-108)
+            } else if constexpr (std::is_same_v<T, ev::AttachedPartDestroyed>) {
+                // M107 (D-109): "The Chaos Lord leading Legionaries 1 is destroyed (19.04)".
+                return x.bodyguard ? "Every " + x.name + " model of " + unit(x.unit) + " is destroyed (19.04)"
+                                   : "The " + x.name + " of " + unit(x.unit) + " is destroyed (19.04)";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }

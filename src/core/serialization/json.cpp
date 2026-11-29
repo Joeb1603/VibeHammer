@@ -10,6 +10,7 @@
 #include <type_traits>
 #include <utility>
 
+#include "core/model/attached.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
 #include "core/serialization/json_util.hpp"
@@ -316,6 +317,32 @@ void from_json(const Json& j, UnitTurnFlags& v) {
     v.remained_stationary = j.contains("remained_stationary") && j.at("remained_stationary").get<bool>();  // D-103
 }
 
+// D-109 (M107): an attached unit's leader or support part.
+void to_json(Json& j, const AttachedUnit& v) {
+    j = Json{{"role", v.role == AttachedRole::Leader ? "leader" : "support"},
+             {"name", v.name},
+             {"faction_keywords", v.faction_keywords},
+             {"keywords", v.keywords},
+             {"abilities", v.abilities},
+             {"models", v.models}};
+    if (v.points != 0) j["points"] = v.points;  // D-076: omitted at 0, as the unit's
+    if (v.starting_wounds != 0) j["starting_wounds"] = v.starting_wounds;
+}
+void from_json(const Json& j, AttachedUnit& v) {
+    const std::string role = j.at("role").get<std::string>();
+    if (role != "leader" && role != "support") {
+        throw DataError("state JSON: D-109: an attached part's role is \"leader\" or \"support\", not \"" + role + "\"");
+    }
+    v.role = role == "leader" ? AttachedRole::Leader : AttachedRole::Support;
+    j.at("name").get_to(v.name);
+    j.at("faction_keywords").get_to(v.faction_keywords);
+    j.at("keywords").get_to(v.keywords);
+    j.at("abilities").get_to(v.abilities);
+    j.at("models").get_to(v.models);
+    v.points = j.contains("points") ? j.at("points").get<int>() : 0;
+    v.starting_wounds = j.contains("starting_wounds") ? j.at("starting_wounds").get<int>() : 0;
+}
+
 void to_json(Json& j, const Unit& v) {
     j = Json{{"id", v.id},
              {"side", v.side},
@@ -333,6 +360,7 @@ void to_json(Json& j, const Unit& v) {
     if (v.starting_wounds != 0) j["starting_wounds"] = v.starting_wounds;
     // D-088 (M88): omitted when both are false (always without terrain), so older files are unchanged.
     if (v.ranged_attacks != RangedAttackRecord{}) j["ranged_attacks"] = v.ranged_attacks;
+    if (!v.attached.empty()) j["attached"] = v.attached;  // D-109 (M107): omitted when not attached
 }
 void from_json(const Json& j, Unit& v) {
     j.at("id").get_to(v.id);
@@ -364,6 +392,9 @@ void from_json(const Json& j, Unit& v) {
     v.starting_wounds = whole("starting_wounds");
     v.ranged_attacks = RangedAttackRecord{};
     if (j.contains("ranged_attacks")) j.at("ranged_attacks").get_to(v.ranged_attacks);  // D-088
+    v.attached.clear();
+    if (j.contains("attached")) j.at("attached").get_to(v.attached);  // D-109 (M107)
+    check_attached_parts(v);
 }
 
 // ---- dice ----

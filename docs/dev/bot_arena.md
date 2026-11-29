@@ -42,7 +42,11 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   move of the Resolve Pre-battle Abilities step (24.32) with its Normal-move planner when its side takes the first
   turn; at 0, or going second, its session skips every one for it (the lowest unit id first, as an older file's
   conversion), so it never sees the step. `infiltrate` (default 0, measured -34): an Infiltrators unit that isn't a
-  long-range shooter is set up past its zone towards the enemy.
+  long-range shooter is set up past its zone towards the enemy. M107 (D-109) adds `attach` (0 or 1): the bot's Muster
+  Armies step (`ai/attach_plan.hpp`): before a custom battle (`--army-a` / `--army-b`, `--random-armies`) it attaches
+  each leader and support unit its list leaves free to the eligible bodyguard with the most points (ties: the first),
+  keeping the list legal; at 0 the list plays as given. A fixed `--scenario` has its own attachments (`"attached_to"`).
+  Default 1 (measured +52 games in 400 on the stock lists' custom battle).
 - `--stand-in <unit name>=<ability>` (M106, repeatable): every unit of that name (set up or waiting) gets that core
   ability as a stand-in, e.g. `--stand-in Genestealers=Infiltrators`, for measuring a key no datasheet exercises.
 - For custom battles instead of `--scenario` (M72, M74): `--army-a <file>` / `--army-b <file>` (army lists),
@@ -229,6 +233,13 @@ M98 (D-100) prices Crushing Impact in the charge planning only with `crushing_im
 computed: all thirteen runs (2,600 games) are identical to the M97 binary in every field, `steps` and `actions` included.
 Its head-to-head (the same procedure) gave Crushing Impact -8 (196-204) and both keys -2 (199-201), every run clean, so
 both keys stay off, and the M97 binary at the defaults is the reference for every field from here.
+
+M107 (D-109) adds attached units, formed from a list's or scenario's `"attached_to"`; no shipped scenario or stock list
+has one. With `attach` at 0 all thirteen runs are identical to the M106 binary in every field (2,600 of 2,600 games),
+all clean. `attach` measured +52 in 400 and is on by default: then the eight fixed-scenario runs are still identical
+(1,600 games), and the five custom-battle runs (the M73 lists, the four random-armies runs) change on purpose, the bot
+attaching its leaders (the M73 lists in all 200 games, each random-armies run in 171), all clean. The M107 binary at the
+defaults is the reference for every run.
 
 ## Deployment and the summary
 

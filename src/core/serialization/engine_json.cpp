@@ -677,6 +677,10 @@ void to_json(Json& j, const GameEvent& v) {
                 j["unit"] = e.unit;  // D-106
                 j["text"] = e.text;
                 j["rule"] = e.rule;
+            } else if constexpr (std::is_same_v<T, AttachedPartDestroyed>) {
+                j["unit"] = e.unit;  // D-109
+                j["name"] = e.name;
+                j["bodyguard"] = e.bodyguard;
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }
@@ -899,6 +903,9 @@ void from_json(const Json& j, GameEvent& v) {
         v = PreBattleStarted{j.at("first").get<Side>()};  // D-108
     } else if (kind == "ScoutMoveSkipped") {
         v = ScoutMoveSkipped{j.at("unit").get<UnitId>(), j.at("side").get<Side>()};  // D-108
+    } else if (kind == "AttachedPartDestroyed") {
+        v = AttachedPartDestroyed{j.at("unit").get<UnitId>(), j.at("name").get<std::string>(),
+                                  j.at("bodyguard").get<bool>()};  // D-109
     } else {
         bad_enum("GameEvent", j);
     }

@@ -178,6 +178,11 @@ struct MoveWeights {
     // by hand): -34 games (183-217), so it is off.
     double scout = 1.0;
     double infiltrate = 0.0;
+    // M107 (D-109), 0 or 1: the bot's Muster Armies step (ai/attach_plan.hpp): before a custom battle it attaches each
+    // leader and support unit its list leaves free to the eligible bodyguard with the most points (the arena's army and
+    // random-armies runs, the client's bot side). At 0 its list plays as given. Measured head-to-head (D-092's procedure,
+    // 400 games on the stock lists' custom battle): +52 games (226-174), so it is on by default.
+    double attach = 1.0;
 };
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or

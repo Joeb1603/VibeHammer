@@ -1,5 +1,7 @@
 #include "datasheet_view.hpp"
 
+#include "core/model/attached.hpp"
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -176,7 +178,21 @@ std::string clean_ability_text(std::string_view text) {
 
 DatasheetView datasheet_view(const core::Unit& unit) {
     DatasheetView v;
-    v.name = unit.name;
+    v.name = core::attached_unit_name(unit);  // D-109: "Legionaries + Chaos Lord"
+    if (!unit.attached.empty()) {
+        const auto models = [](int left, std::size_t total) {
+            return std::to_string(left) + " of " + std::to_string(total) + (total == 1 ? " model" : " models");
+        };
+        // The bodyguard's models as set up: the starting strength less the leading parts'.
+        std::size_t led = 0;
+        for (const core::AttachedUnit& p : unit.attached) led += p.models.size();
+        const auto bodyguard_total = static_cast<std::size_t>(std::max(0, unit.starting_strength - static_cast<int>(led)));
+        v.parts.push_back(unit.name + " (bodyguard unit): " + models(core::bodyguard_models_left(unit), bodyguard_total));
+        for (const core::AttachedUnit& p : unit.attached) {
+            v.parts.push_back(p.name + " (" + core::role_name(p.role) + " unit): " +
+                              models(core::models_left(unit, p), p.models.size()));
+        }
+    }
     v.side = unit.side == core::Side::A ? "Side A" : "Side B";
     v.models = std::to_string(unit.models.size()) + "/" + std::to_string(unit.starting_strength) + " models";
     v.battle_shocked = unit.battle_shocked;
@@ -228,10 +244,31 @@ DatasheetView datasheet_view(const core::Unit& unit) {
         if (a.ability) row.help = unit_ability_help(*a.ability);  // M103 (D-105)
         v.abilities.push_back(std::move(row));
     }
-    v.keywords = join(unit.keywords, ", ");
-    v.faction_keywords = join(unit.faction_keywords, ", ");
-    for (const std::string& k : unit.keywords) v.keyword_help.push_back(keyword_help(k));
-    for (const std::string& k : unit.faction_keywords) v.faction_keyword_help.push_back(keyword_help(k, true));
+    // M107 (D-109): each leading part's abilities after the bodyguard's (19.04: each model has its own datasheet's).
+    for (const core::AttachedUnit& p : unit.attached) {
+        for (const core::AbilityText& a : p.abilities) {
+            DatasheetAbility row{p.name + ": " + clean_ability_text(a.name), clean_ability_text(a.text), std::nullopt};
+            if (a.ability) row.help = unit_ability_help(*a.ability);
+            v.abilities.push_back(std::move(row));
+        }
+    }
+    // 19.03: an attached unit has every keyword of its parts (each listed once, the bodyguard's first).
+    std::vector<std::string> keywords = unit.keywords;
+    std::vector<std::string> faction_keywords = unit.faction_keywords;
+    for (const core::AttachedUnit& p : unit.attached) {
+        for (const std::string& k : p.keywords) {
+            if (std::find(keywords.begin(), keywords.end(), k) == keywords.end()) keywords.push_back(k);
+        }
+        for (const std::string& k : p.faction_keywords) {
+            if (std::find(faction_keywords.begin(), faction_keywords.end(), k) == faction_keywords.end()) {
+                faction_keywords.push_back(k);
+            }
+        }
+    }
+    v.keywords = join(keywords, ", ");
+    v.faction_keywords = join(faction_keywords, ", ");
+    for (const std::string& k : keywords) v.keyword_help.push_back(keyword_help(k));
+    for (const std::string& k : faction_keywords) v.faction_keyword_help.push_back(keyword_help(k, true));
     return v;
 }
 

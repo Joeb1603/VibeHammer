@@ -1,5 +1,7 @@
 #include "arena.hpp"
 
+#include "attach_plan.hpp"
+
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -564,8 +566,15 @@ ArmySource load_army_source(const std::filesystem::path& repo_root) {
                       std::nullopt};
 }
 
-core::GameState custom_battle_state(const ArmySource& source, const core::ArmyList& a, const core::ArmyList& b,
-                                    core::Side first_turn, core::DeploymentMode mode) {
+core::GameState custom_battle_state(const ArmySource& source, const core::ArmyList& a_list, const core::ArmyList& b_list,
+                                    core::Side first_turn, core::DeploymentMode mode, std::array<bool, 2> attach) {
+    // M107 (D-109): a bot side's Muster Armies step.
+    const auto mustered = [&source](const core::ArmyList& list, bool on) {
+        const core::Faction* f = core::find_faction(source.factions, list.faction);
+        return on && f != nullptr ? attach_leaders(list, *f, source.resolve) : list;
+    };
+    const core::ArmyList a = mustered(a_list, attach[0]);
+    const core::ArmyList b = mustered(b_list, attach[1]);
     return core::build_game_state(core::custom_battle_scenario(a, b, first_turn, source.factions, source.resolve, mode,
                                                                source.mission ? &*source.mission : nullptr,
                                                                source.terrain ? &*source.terrain : nullptr),
@@ -573,7 +582,7 @@ core::GameState custom_battle_state(const ArmySource& source, const core::ArmyLi
 }
 
 core::GameState random_armies_battle(const ArmySource& source, std::uint64_t seed, core::Side first_turn,
-                                     core::DeploymentMode mode) {
+                                     core::DeploymentMode mode, std::array<bool, 2> attach) {
     const core::Faction* csm = core::find_faction(source.factions, "chaos_space_marines");
     const core::Faction* tyranids = core::find_faction(source.factions, "tyranids");
     if (csm == nullptr || tyranids == nullptr) {
@@ -582,7 +591,7 @@ core::GameState random_armies_battle(const ArmySource& source, std::uint64_t see
     return custom_battle_state(source,
                                core::random_army(*csm, source.resolve, core::random_army_seed(core::Side::A, seed)),
                                core::random_army(*tyranids, source.resolve, core::random_army_seed(core::Side::B, seed)),
-                               first_turn, mode);
+                               first_turn, mode, attach);
 }
 
 std::string format_arena(const ArenaResult& r, const core::GameState& scenario) {

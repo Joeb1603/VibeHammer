@@ -2,9 +2,9 @@
 
 // Unit core abilities as data (M103, D-105): which a unit has (24.01, the app's 24.01.01) and which instance applies
 // when it has several (24.02 Duplicated Abilities). Read-only queries over a unit's or a datasheet's abilities, for
-// display now and for the rules of later milestones (Feel No Pain and Deadly Demise from M104). Abilities are listed
-// per unit, so every model of the unit has each of them ("if every model in a unit has this ability", 24.09, 24.13,
-// 24.20, 24.31, 24.33); the per-model form of 24.02's Scouts rule takes one list per model.
+// display now and for the rules of later milestones (Feel No Pain and Deadly Demise from M104). A datasheet lists them
+// per unit, so every model of a unit that isn't attached has each of them; in an attached unit each model has its own
+// datasheet's (D-109, M107: model_abilities, every_model_has, 24.02's per-model Scouts rule).
 
 #include <optional>
 #include <span>
@@ -12,6 +12,7 @@
 #include <variant>
 #include <vector>
 
+#include "core/model/attached.hpp"
 #include "core/model/unit.hpp"
 #include "core/state/game_state.hpp"
 
@@ -40,6 +41,19 @@ template <typename T>
     return out;
 }
 
+// D-109 (M107): "if every model in a unit has this ability" (24.09, 24.13, 24.20, 24.31, 24.33): for an attached unit,
+// every model now in it has T among its own datasheet's abilities (19.04, D-109 part 5: a leader's alone gives its unit
+// none; a lone leader left has its own). For a unit that isn't attached, its abilities (D-105: per unit).
+template <typename T>
+[[nodiscard]] bool every_model_has(const Unit& unit) {
+    if (unit.attached.empty()) return has_core_ability<T>(unit.abilities);
+    if (unit.models.empty()) return false;
+    for (const Model& m : unit.models) {
+        if (!has_core_ability<T>(model_abilities(unit, m))) return false;
+    }
+    return true;
+}
+
 // The core abilities whose names the engine can't read ("Deadly Demise" without its X, "Feel No Pain 5+*"), so that a
 // rule which needs one refuses rather than ignores it.
 [[nodiscard]] std::vector<unit_ability::Unknown> unreadable_core_abilities(const std::vector<AbilityText>& abilities);
@@ -48,6 +62,14 @@ template <typename T>
 // player, it is the one selected (D-105, own decision):
 // 24.12 Feel No Pain X+: the lowest X (a wound is not lost more often). nullopt: none.
 [[nodiscard]] std::optional<int> feel_no_pain(const std::vector<AbilityText>& abilities);
+// D-109 (M107): 24.12 "Each time a model with this ability would lose a wound": the model's own datasheet's (19.04),
+// and for the unit the lowest X among its models (nullopt when none has it). For a unit that isn't attached both are
+// feel_no_pain(unit.abilities).
+[[nodiscard]] std::optional<int> model_feel_no_pain(const Unit& unit, const Model& model);
+[[nodiscard]] std::optional<int> unit_feel_no_pain(const Unit& unit);
+// Every ability of the unit's parts: its own (the bodyguard's), then each leading part's (D-109), for the unreadable
+// checks.
+[[nodiscard]] std::vector<AbilityText> all_part_abilities(const Unit& unit);
 // 24.14 Firing Deck X: the highest X ("up to X models").
 [[nodiscard]] std::optional<int> firing_deck(const std::vector<AbilityText>& abilities);
 // 24.24 Lone Operative: the highest distance in inches (12 for the plain form; the app's 24.24.01 takes the highest
@@ -68,7 +90,7 @@ template <typename T>
 // ---- The rules of M105 (D-107): Stealth, Lone Operative and Fights First, applied ----
 
 // 24.33 Stealth: "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has
-// the benefit of cover against that attack (13.08)." Abilities are per unit (D-105), so the unit has it or not.
+// the benefit of cover against that attack (13.08)." every_model_has (D-109: per model in an attached unit).
 [[nodiscard]] bool has_stealth(const Unit& unit);
 
 // 24.13 Fights First as a datasheet ability: "While every model in a unit has this ability, that unit is a Fights First
@@ -82,8 +104,8 @@ inline constexpr int kLoneOperativeMaxInches = 30;
 
 // 24.24 Lone Operative X": the distance in mm, nullopt when the unit doesn't have it. Of several instances the highest
 // (24.02, D-105; the app's 24.24.01 takes the highest among a unit's models), bounded by app 02.02.01 (9" to 30").
-// TODO(M107): "unless part of an attached unit" (the app's 24.24.01: an attached unit whose every model has it, or
-// whose remaining models all have it once below starting strength, has it). No unit is attached before M107.
+// D-109 (M107): "unless part of an attached unit": the app's 24.24.01: an attached unit has it while every model now in
+// it has it (so also once below starting strength with only such models left), at the highest X among them.
 [[nodiscard]] std::optional<float> lone_operative_mm(const Unit& unit);
 
 // 24.24: `observer`, a model of an enemy unit of `target`, is more than `target`'s Lone Operative distance from every
@@ -101,12 +123,13 @@ inline constexpr int kLoneOperativeMaxInches = 30;
 // ---- The rules of M106 (D-108): Infiltrators and Scouts, applied ----
 
 // 24.20 Infiltrators: "During deployment, if every model in a unit has this ability, it can be set up anywhere on the
-// battlefield that is more than 8" horizontally from your opponent's deployment zone and all enemy units." Abilities
-// are per unit (D-105).
+// battlefield that is more than 8" horizontally from your opponent's deployment zone and all enemy units."
+// every_model_has (D-109: per model in an attached unit).
 [[nodiscard]] bool has_infiltrators(const Unit& unit);
 
 // 24.31 / 24.32 Scouts X": the scout move's maximum distance in mm (24.02's instance: the highest X, D-105), nullopt
-// without the ability. TODO(M107): for an attached unit, 24.02's per-model rule (scouts_inches with one list per model).
+// without the ability. D-109 (M107): for an attached unit, 24.02's per-model rule (scouts_inches with one list per
+// model).
 [[nodiscard]] std::optional<float> scout_move_mm(const Unit& unit);
 
 }  // namespace wh40k::core

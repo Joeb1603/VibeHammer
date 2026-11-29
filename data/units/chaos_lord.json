@@ -42,6 +42,12 @@
       "core": true
     }
   ],
+  "bodyguards": [
+    "Chosen",
+    "Legionaries",
+    "Nemesis Claw",
+    "Red Corsairs Raiders"
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

@@ -31,5 +31,7 @@ Pass `--fetched <YYYY-MM-DD>` to keep a file's existing `source.fetched` date wh
 also writes a `list_building` block (points by unit size, wargear slots, costs and limits, copy limits; D-079) for the
 nine roster datasheets and Termagants. Since M103 (D-105) it applies an ability's name modifiers ("Deadly Demise D3")
 and leaves out an ability BSData hides for the bare datasheet (the Genestealers' Stealth without Chameleonic); a
-condition it can't evaluate is printed as a warning and the ability kept. `python tools/test_fetch_bsdata.py` runs its
-unit tests (no download).
+condition it can't evaluate is printed as a warning and the ability kept. Since M107 (D-109) it writes a leader's or
+support's `"bodyguards"` (the datasheets it can lead, 19.01) from BSData's "Leading" / "Supporting" associations,
+evaluated with no detachment chosen (the Chaos Lord: Chosen, Legionaries, Nemesis Claw, Red Corsairs Raiders; the Hive
+Tyrant: Tyrant Guard). `python tools/test_fetch_bsdata.py` runs its unit tests (no download).

@@ -22,6 +22,39 @@ namespace wh40k::ai::analysis {
 
 namespace {
 
+// M107 (D-109): a copy of `unit` with only what the attack sequence and 06.02 read: the models (no names or weapons),
+// CHARACTER per part (05.03's groups, 06.02's order), 24.12 Feel No Pain per part when `feel_no_pain`, and the attached
+// parts themselves (19.02's T, the bodyguard models). Cheap to copy per sample.
+core::Unit stripped_for_attacks(const core::Unit& unit, bool feel_no_pain) {
+    const auto only = [feel_no_pain](const std::vector<std::string>& keywords, const std::vector<core::AbilityText>& abilities,
+                                     std::vector<std::string>& kept_keywords, std::vector<core::AbilityText>& kept_abilities) {
+        core::Unit plain;
+        plain.keywords = keywords;
+        if (core::has_keyword(plain, "Character")) kept_keywords = {"Character"};
+        if (!feel_no_pain) return;
+        for (const core::AbilityText& a : abilities) {
+            if (a.ability && std::holds_alternative<core::unit_ability::FeelNoPain>(*a.ability)) kept_abilities.push_back(a);
+        }
+    };
+    core::Unit stripped;
+    stripped.id = unit.id;
+    stripped.side = unit.side;
+    only(unit.keywords, unit.abilities, stripped.keywords, stripped.abilities);
+    for (const core::AttachedUnit& part : unit.attached) {
+        core::AttachedUnit p;
+        p.role = part.role;
+        p.models = part.models;
+        only(part.keywords, part.abilities, p.keywords, p.abilities);
+        stripped.attached.push_back(std::move(p));
+    }
+    stripped.models = unit.models;
+    for (core::Model& m : stripped.models) {
+        m.weapons.clear();
+        m.type_name.clear();
+    }
+    return stripped;
+}
+
 constexpr int kFaces = 6;  // a D6 (01.05): the faces each per-die chance is counted over
 
 // ---- per-die chances from core's roll functions ----
@@ -340,7 +373,9 @@ TargetSnapshot snapshot_of(const core::Unit& target) {
     TargetSnapshot snap;
     if (target.models.empty()) return snap;
     snap.toughness = core::target_toughness(target);
-    snap.feel_no_pain = core::feel_no_pain(target.abilities).value_or(0);  // M104 (D-106): 24.12
+    // M104 (D-106): 24.12. M107 (D-109): an attached unit's best among its models' own (an approximation for a unit
+    // whose models' Feel No Pain differ; none of our datasheets has one).
+    snap.feel_no_pain = core::unit_feel_no_pain(target).value_or(0);
     const std::vector<core::AllocationGroup> groups = core::create_allocation_groups(target);
     const auto orders = core::legal_allocation_orders(target, groups);
     snap.groups = orders.empty() ? groups : core::order_groups(groups, orders.front());
@@ -604,19 +639,8 @@ SampledOutcome sample_outcome(std::span<const VolleyBatch> volley, const core::U
     out.samples = samples;
     // Only what the attack sequence reads: CHARACTER (05.03 groups), the models' characteristics and wounds.
     // Names, other keywords, abilities and weapons are dropped so each sample's copy is cheap.
-    core::Unit stripped;
-    stripped.id = target.id;
-    stripped.side = target.side;
-    if (core::has_keyword(target, "Character")) stripped.keywords = {"Character"};
-    stripped.models = target.models;
-    for (core::Model& m : stripped.models) {
-        m.weapons.clear();
-        m.type_name.clear();
-    }
-    // M104 (D-106): 24.12 Feel No Pain is kept (resolve_attack_batch rolls it from the same dice).
-    for (const core::AbilityText& a : target.abilities) {
-        if (a.ability && std::holds_alternative<core::unit_ability::FeelNoPain>(*a.ability)) stripped.abilities.push_back(a);
-    }
+    // M104 (D-106): 24.12 Feel No Pain is kept (resolve_attack_batch rolls it from the same dice). M107 (D-109): per part.
+    core::Unit stripped = stripped_for_attacks(target, true);
     const int models_before = static_cast<int>(stripped.models.size());
     out.models_destroyed_pmf.assign(static_cast<std::size_t>(models_before) + 1, 0.0);
 
@@ -702,15 +726,7 @@ double hazard_model_equivalents(const core::Unit& firer, int rolls) {
     }
     if (!(p_fail > 0.0) || per_failure <= 0) return 0.0;
     // 06.02 reads CHARACTER and the models' wounds; the rest is dropped so the copies are cheap.
-    core::Unit stripped;
-    stripped.id = firer.id;
-    stripped.side = firer.side;
-    if (core::has_keyword(firer, "Character")) stripped.keywords = {"Character"};
-    stripped.models = firer.models;
-    for (core::Model& m : stripped.models) {
-        m.weapons.clear();
-        m.type_name.clear();
-    }
+    core::Unit stripped = stripped_for_attacks(firer, false);  // M107 (D-109): CHARACTER per part
     const auto left = [](const core::Unit& u) {  // model equivalents left: a W-wound model at w wounds counts w / W
         double total = 0.0;
         for (const core::Model& m : u.models) {
@@ -756,15 +772,7 @@ std::vector<double> capped_binomial(int n, double p, int cap) {
 double mortal_wound_model_equivalents(const core::Unit& unit, std::span<const double> pmf) {
     if (unit.models.empty()) return 0.0;
     // 06.02 reads CHARACTER and the models' wounds; the rest is dropped so the copies are cheap (as for hazards).
-    core::Unit stripped;
-    stripped.id = unit.id;
-    stripped.side = unit.side;
-    if (core::has_keyword(unit, "Character")) stripped.keywords = {"Character"};
-    stripped.models = unit.models;
-    for (core::Model& m : stripped.models) {
-        m.weapons.clear();
-        m.type_name.clear();
-    }
+    core::Unit stripped = stripped_for_attacks(unit, false);  // M107 (D-109): CHARACTER per part
     const auto left = [](const core::Unit& u) {  // model equivalents left: a W-wound model at w wounds counts w / W
         double total = 0.0;
         for (const core::Model& m : u.models) {

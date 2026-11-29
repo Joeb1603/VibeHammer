@@ -131,9 +131,9 @@ that model first), or use its button. With "Offer stratagems" off you are never 
     (`docs/dev/bot_arena.md`).
 
 **Not yet:** terrain heights (floors, climbing, Plunging Fire), missions
-beyond the one objective mission, the other core stratagems, unit abilities (including
-Leader; Feel No Pain and Deadly Demise are in since M104, Stealth, Lone Operative and Fights First since M105, Scouts
-with the Resolve Pre-battle Abilities step and Infiltrators since M106), the
+beyond the one objective mission, the other core stratagems, unit abilities (Feel No Pain and Deadly Demise are in
+since M104, Stealth, Lone Operative and Fights First since M105, Scouts with the Resolve Pre-battle Abilities step and
+Infiltrators since M106, Leader and Support with attached units, formed in the army builder, since M107), the
 weapon abilities listed above as refused, and other unit types.
 `PLAN.md` lists what comes next.
 

@@ -83,9 +83,16 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
                             "wholly within its own deployment zone.";
                 h.in_this_game = true;  // M106 (D-108)
             } else if constexpr (std::is_same_v<T, ua::Leader>) {
-                h.summary = "Can lead a bodyguard unit, forming an attached unit with it before the battle (19).";
+                h.summary = "Before the battle (in the army builder or the scenario) it can be attached to one bodyguard "
+                            "unit its datasheet lists, forming one attached unit with it (19.01): the bodyguard's "
+                            "models take attacks first (its CHARACTER models' groups come last, 05.03) and its T is "
+                            "used (19.02); each model keeps its own keywords and abilities (19.03, 19.04). Each "
+                            "bodyguard unit can have one leader and one support unit.";
+                h.in_this_game = true;  // M107 (D-109)
             } else if constexpr (std::is_same_v<T, ua::LoneOperative>) {
-                h.summary = "Unless part of an attached unit, it is not visible to enemy models more than " +
+                // M107 (D-109): an attached unit has it while every model in it has it (the app's 24.24.01).
+                h.summary = "Unless part of an attached unit (then only while every model in it has it), it is not "
+                            "visible to enemy models more than " +
                             std::to_string(std::clamp(a.distance_in(), core::kLoneOperativeMinInches,
                                                       core::kLoneOperativeMaxInches)) +
                             "\" away, and [INDIRECT FIRE] weapons can target it only from within that distance.";
@@ -101,7 +108,10 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
                             "attack's BS is worsened by 1, terrain or not (not against [IGNORES COVER]).";
                 h.in_this_game = true;  // M105 (D-107)
             } else if constexpr (std::is_same_v<T, ua::Support>) {
-                h.summary = "Can be attached to a bodyguard unit before the battle, as a Leader can (19).";
+                h.summary = "Before the battle it can be attached to one bodyguard unit its datasheet lists, as a Leader "
+                            "can (19.01), forming one attached unit with it; a support unit in an army list must be "
+                            "attached (25.04). Each bodyguard unit can have one leader and one support unit.";
+                h.in_this_game = true;  // M107 (D-109)
             } else if constexpr (std::is_same_v<T, ua::SuperHeavyWalker>) {
                 h.summary = "Its models move through models (not TITANIC ones) and through terrain features 4\" or "
                             "less in height in a Normal, Advance or Fall Back move, and it can become MOBILE for a "

@@ -9,15 +9,20 @@
 namespace wh40k::core {
 
 // 02.05: does the unit have this keyword? Case-insensitive; faction keywords count too.
+// D-109 (M107): 19.03 / app 02.05.01 / FAQ Q51: an attached unit has a keyword while one of its models has it
+// (model_has_keyword); one with no model left has every part's keywords (D-109 part 5).
 [[nodiscard]] bool has_keyword(const Unit& unit, std::string_view keyword);
+
+// D-109 (M107): 19.03 "models in an attached unit do not gain the keywords of other models in that unit": the keywords
+// of the model's own datasheet (its part's; the unit's for a bodyguard model or a unit that isn't attached).
+[[nodiscard]] bool model_has_keyword(const Unit& unit, const Model& model, std::string_view keyword);
 
 // 24.01 / app 02.05.01 (M99, D-101): does the unit have any one of these keywords (a series separated by slashes means
 // any one of them)? A keyword's singular and plural are alike ("Vehicle" / "Vehicles"), as is_explosives_or_grenades.
 [[nodiscard]] bool has_any_keyword(const Unit& unit, std::span<const std::string> keywords);
 
-// Keyword checks for one model. V1 units never mix keywords (no attached units, 19), so every model
-// has its unit's keywords. Mixed Keywords in Units (Rules Appendix) needs per-model keywords
-// post-V1; these helpers are the single place to change.
+// Keyword checks for one model (Mixed Keywords in Units, Rules Appendix; app 02.05.01): the model's own keywords
+// (model_has_keyword; D-109, M107: an attached unit's leader has its own).
 [[nodiscard]] bool is_character(const Unit& unit, const Model& model);
 [[nodiscard]] bool is_monster_or_vehicle(const Unit& unit, const Model& model);
 // D-099 (M97): 15.05's EXPLOSIVES/GRENADES model: either keyword, singular or plural alike (app 02.05.01 Using Keywords).

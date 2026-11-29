@@ -46,11 +46,15 @@ void swatch(Side side, std::size_t index, std::size_t side_units) {
 }
 
 // "Legionaries 2" (D-065's numbered name: the datasheet name and its position; the name alone for a lone unit).
-std::string unit_label(const ArmyBuilder& b, Side side, std::size_t unit) {
-    const std::optional<core::Datasheet> sheet = b.datasheet(side, unit);
-    std::string name = sheet ? sheet->name : b.list(side).units[unit].unit_file;
-    if (b.list(side).units.size() > 1) name += " " + std::to_string(unit + 1);
-    return name;
+std::string unit_label(const ArmyBuilder& b, Side side, std::size_t unit) { return b.unit_label(side, unit); }
+
+// M107 (D-109): the unit list's name, with the number of the unit an attached leader or support unit leads ("Chaos Lord
+// 2 (leads 1)"; the column is narrow).
+std::string list_label(const ArmyBuilder& b, Side side, std::size_t unit) {
+    std::string out = unit_label(b, side, unit);
+    const std::optional<std::size_t> to = b.list(side).units[unit].attached_to;
+    if (to && *to < b.list(side).units.size()) out += " (leads " + std::to_string(*to + 1) + ")";
+    return out;
 }
 
 std::string option_label(const OptionView& o) {
@@ -225,7 +229,7 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
             swatch(side, i, list.units.size());
             const std::vector<std::string> own = of_unit(problems, i);
             const bool selected = b.selected_side() == side && b.selected_unit() == i;
-            const std::string label = (own.empty() ? "" : "! ") + unit_label(b, side, i);
+            const std::string label = (own.empty() ? "" : "! ") + list_label(b, side, i);
             if (!own.empty()) ImGui::PushStyleColor(ImGuiCol_Text, kErrorColour);
             if (ImGui::Selectable(label.c_str(), selected)) action = std::pair{0, i};
             if (!own.empty()) {
@@ -357,6 +361,31 @@ void ArmyBuilderScreen::draw_editor(ArmyBuilder& b, BuilderRequest& out) {
         ImGui::TextColored(kErrorColour, "%s", plain_first(p).c_str());
     }
     ImGui::PopTextWrapPos();
+
+    // M107 (D-109): a leader or support unit's bodyguard (19.01, the Muster Armies step).
+    const std::vector<AttachOptionView> attach = b.attach_options(side, unit);
+    if (!attach.empty()) {
+        std::string preview = "Not attached";
+        for (const AttachOptionView& o : attach) {
+            if (o.chosen) preview = o.label;
+        }
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextUnformatted("Attached to");
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(em * 14.0f);
+        if (ImGui::BeginCombo("##attach", preview.c_str())) {
+            for (const AttachOptionView& o : attach) {
+                ImGui::BeginDisabled(o.refusal.has_value());
+                if (ImGui::Selectable(o.label.c_str(), o.chosen)) note(b.set_attachment(side, unit, o.bodyguard));
+                ImGui::EndDisabled();
+                if (o.refusal) ImGui::SetItemTooltip("%s", plain_first(*o.refusal).c_str());
+            }
+            ImGui::EndCombo();
+        }
+        ImGui::SetItemTooltip("Leader (24.22) / Support (24.34): before the battle this unit can lead one of the units "
+                              "its datasheet lists, forming one attached unit with it (19.01). Each bodyguard unit can "
+                              "have one leader and one support unit.");
+    }
 
     const std::optional<core::Datasheet> sheet = b.datasheet(side, unit);
     if (sheet) {

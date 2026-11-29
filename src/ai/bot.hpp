@@ -56,6 +56,9 @@ struct BotConfig {
     [[nodiscard]] bool plays_scouts(core::Side side, core::Side first_turn) const noexcept {
         return move.scout > 0.0 && side == first_turn;
     }
+    // M107 (D-109): whether the bot attaches its list's free leader and support units before a custom battle
+    // (attach_leaders), its `attach` key on.
+    [[nodiscard]] bool attaches() const noexcept { return move.attach > 0.0; }
     // D-097 (M96): the stratagems it doesn't play: its session declines a window that offers it only these
     // (GameSession::set_declined_stratagems), so the bot sees only the windows it may use a stratagem in.
     [[nodiscard]] std::vector<core::Stratagem> declined_stratagems() const {

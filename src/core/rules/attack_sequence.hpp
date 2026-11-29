@@ -39,8 +39,9 @@ namespace wh40k::core {
 // 05.02 table: the result required to wound for this Strength against this Toughness.
 [[nodiscard]] int required_wound_roll(int strength, int toughness);
 
-// 05.02 "target's Toughness". V1 units have one T; a unit with mixed T is out of scope
-// (std::logic_error). Also throws for a unit with no models.
+// 05.02 "target's Toughness". 19.02 / app 05.02.01 (D-109, M107): the highest T among an attached unit's bodyguard
+// models on the battlefield if it has any, else the highest T among the unit's models (one T for most units).
+// Throws std::logic_error for a unit with no models.
 [[nodiscard]] int target_toughness(const Unit& target);
 
 // WoundOutcome, WoundRoll and WoundRolls are in attack_types.hpp (M61: the attack flow stores a batch's wound

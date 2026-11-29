@@ -53,6 +53,9 @@
       "core": true
     }
   ],
+  "bodyguards": [
+    "Tyrant Guard"
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

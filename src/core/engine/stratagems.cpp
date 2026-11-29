@@ -579,7 +579,9 @@ std::vector<UnitId> explosives_targets(const GameState& state, Side side) {
         return out;
     }
     for (const Unit& u : state.units) {
-        if (u.side != side || is_destroyed(u) || u.models.empty() || !is_explosives_or_grenades(u, u.models.front())) {
+        // D-109 (M107): one EXPLOSIVES/GRENADES model is enough (19.03: an attached unit's models have their own).
+        if (u.side != side || is_destroyed(u) ||
+            std::none_of(u.models.begin(), u.models.end(), [&u](const Model& m) { return is_explosives_or_grenades(u, m); })) {
             continue;
         }
         if (!explosives_problem(state, side, u.id)) out.push_back(u.id);

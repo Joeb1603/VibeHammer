@@ -72,20 +72,64 @@ std::vector<DiceExpr> deadly_demise(const std::vector<AbilityText>& abilities) {
     return out;
 }
 
-bool has_stealth(const Unit& unit) { return has_core_ability<unit_ability::Stealth>(unit.abilities); }
+namespace {
 
-bool has_fights_first(const Unit& unit) { return has_core_ability<unit_ability::FightsFirst>(unit.abilities); }
+// D-109 (M107): each model's own abilities (19.04, D-109 part 5), for the per-model forms below.
+std::vector<std::vector<AbilityText>> per_model_abilities(const Unit& unit) {
+    std::vector<std::vector<AbilityText>> out;
+    out.reserve(unit.models.size());
+    for (const Model& m : unit.models) out.push_back(model_abilities(unit, m));
+    return out;
+}
 
-bool has_infiltrators(const Unit& unit) { return has_core_ability<unit_ability::Infiltrators>(unit.abilities); }
+}  // namespace
+
+std::optional<int> model_feel_no_pain(const Unit& unit, const Model& model) {
+    return feel_no_pain(model_abilities(unit, model));
+}
+
+std::optional<int> unit_feel_no_pain(const Unit& unit) {
+    if (unit.attached.empty()) return feel_no_pain(unit.abilities);
+    std::optional<int> best;
+    for (const Model& m : unit.models) {
+        const std::optional<int> x = model_feel_no_pain(unit, m);
+        if (x && (!best || *x < *best)) best = x;
+    }
+    return best;
+}
+
+std::vector<AbilityText> all_part_abilities(const Unit& unit) {
+    std::vector<AbilityText> out = unit.abilities;
+    for (const AttachedUnit& part : unit.attached) out.insert(out.end(), part.abilities.begin(), part.abilities.end());
+    return out;
+}
+
+bool has_stealth(const Unit& unit) { return every_model_has<unit_ability::Stealth>(unit); }
+
+bool has_fights_first(const Unit& unit) { return every_model_has<unit_ability::FightsFirst>(unit); }
+
+bool has_infiltrators(const Unit& unit) { return every_model_has<unit_ability::Infiltrators>(unit); }
 
 std::optional<float> scout_move_mm(const Unit& unit) {
-    const std::optional<int> x = scouts_inches(unit.abilities);
+    // D-109 (M107): an attached unit takes 24.02's per-model rule (D-105: each model's highest X, then the lowest).
+    const std::optional<int> x =
+        unit.attached.empty() ? scouts_inches(unit.abilities) : scouts_inches(per_model_abilities(unit));
     if (!x) return std::nullopt;
     return inches_to_mm(static_cast<float>(*x));
 }
 
 std::optional<float> lone_operative_mm(const Unit& unit) {
-    const std::optional<int> x = lone_operative_inches(unit.abilities);
+    std::optional<int> x;
+    if (unit.attached.empty()) {
+        x = lone_operative_inches(unit.abilities);
+    } else if (every_model_has<unit_ability::LoneOperative>(unit)) {
+        // 24.24 "unless part of an attached unit" with app 24.24.01 (D-109): an attached unit has it while every model
+        // in it has it, at the highest value among them.
+        for (const Model& m : unit.models) {
+            const std::optional<int> own = lone_operative_inches(model_abilities(unit, m));
+            if (own && (!x || *own > *x)) x = own;
+        }
+    }
     if (!x) return std::nullopt;
     // App 02.02.01 (D-107): no better than 9", no worse than 30".
     return inches_to_mm(static_cast<float>(std::clamp(*x, kLoneOperativeMinInches, kLoneOperativeMaxInches)));
