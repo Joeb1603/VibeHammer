@@ -375,6 +375,21 @@ void apply_details(GameState& state, Side side, const action::SkipScoutMove& a, 
 void report_unreadable_scouts(const GameState& state, Events& events);
 void report_unreadable_infiltrators(const Unit& unit, Events& events);
 
+// ---- unit_actions.cpp: 16.01 Performing Actions (M108, D-110) ----
+
+// The StartAction answers of the Shoot decision (10.02) for `side`, after its Shoot templates and 15.05 Explosives.
+void append_start_actions(const GameState& state, Side side, std::vector<GameAction>& out);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::StartAction& a);
+void apply_details(GameState& state, Side side, const action::StartAction& a, DiceSource& dice, Events& events);
+// 16.01: the unit stops performing its action without completing it (no-op when it performs none).
+void end_action(GameState& state, Unit& unit, std::string reason, Events& events);
+// 16.01 Completing an Action: a committed move of `type` by `unit` (excluding pile-in and consolidation moves).
+void action_after_move(GameState& state, UnitId unit, MoveType type, Events& events);
+// 01.07 / FAQ Q16: the unit has just made a battle-shock roll; battle-shocked, it stops performing its action.
+void action_after_battle_shock(GameState& state, Unit& unit, Events& events);
+// 16.01: the End of Turn step's completions (COMPLETES "end of the turn"), then the turn's USE LIMIT counts end.
+void complete_actions_at_end_of_turn(GameState& state, Events& events);
+
 // ---- helpers ----
 // Every non-empty subset of `ids` (at most 2^10 - 1), in bit order: the target sets legal_actions lists
 // for charges (11.04), pile-ins (12.03) and consolidations (12.08). Defined in fight.cpp.

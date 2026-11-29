@@ -282,6 +282,7 @@ TEST(Serialization, EveryActionKindRoundTrips) {
         action::SelectDeadlyDemise{1},                                                            // M104 (D-106)
         action::StartScoutMove{UnitId{7}},                                                        // M106 (D-108)
         action::SkipScoutMove{UnitId{8}},                                                         // M106 (D-108)
+        action::StartAction{UnitId{1}, 2},                                                        // M108 (D-110)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameAction>);
     for (const auto& a : all) {
@@ -424,6 +425,9 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::PreBattleStarted{Side::B},                                                                      // M106
         event::ScoutMoveSkipped{UnitId{7}, Side::B},                                                           // M106
         event::AttachedPartDestroyed{UnitId{3}, "Chaos Lord", false},                                          // M107
+        event::ActionStarted{UnitId{1}, 0, "Test Beacon"},                                                     // M108
+        event::ActionCompleted{UnitId{1}, 0, "Test Beacon"},                                                   // M108
+        event::ActionNotCompleted{UnitId{1}, 0, "Test Beacon", "16.01: unit 1 made a move (Normal)"},          // M108
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

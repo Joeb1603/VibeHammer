@@ -335,6 +335,9 @@ void to_json(Json& j, const GameAction& v) {
                 j["instance"] = a.instance;  // D-106 (24.02, 24.08)
             } else if constexpr (std::is_same_v<T, StartScoutMove> || std::is_same_v<T, SkipScoutMove>) {
                 j["unit"] = a.unit;  // D-108 (24.31, 24.32)
+            } else if constexpr (std::is_same_v<T, StartAction>) {
+                j["unit"] = a.unit;  // D-110 (16.01)
+                j["action"] = a.action;
             }
         },
         v);
@@ -427,6 +430,8 @@ void from_json(const Json& j, GameAction& v) {
         v = StartScoutMove{j.at("unit").get<UnitId>()};  // D-108
     } else if (kind == "SkipScoutMove") {
         v = SkipScoutMove{j.at("unit").get<UnitId>()};  // D-108
+    } else if (kind == "StartAction") {
+        v = StartAction{j.at("unit").get<UnitId>(), j.at("action").get<std::size_t>()};  // D-110
     } else {
         bad_enum("GameAction", j);
     }
@@ -681,6 +686,15 @@ void to_json(Json& j, const GameEvent& v) {
                 j["unit"] = e.unit;  // D-109
                 j["name"] = e.name;
                 j["bodyguard"] = e.bodyguard;
+            } else if constexpr (std::is_same_v<T, ActionStarted> || std::is_same_v<T, ActionCompleted>) {
+                j["unit"] = e.unit;  // D-110 (16.01)
+                j["action"] = e.action;
+                j["name"] = e.name;
+            } else if constexpr (std::is_same_v<T, ActionNotCompleted>) {
+                j["unit"] = e.unit;  // D-110 (16.01, 01.07)
+                j["action"] = e.action;
+                j["name"] = e.name;
+                j["reason"] = e.reason;
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }
@@ -906,6 +920,14 @@ void from_json(const Json& j, GameEvent& v) {
     } else if (kind == "AttachedPartDestroyed") {
         v = AttachedPartDestroyed{j.at("unit").get<UnitId>(), j.at("name").get<std::string>(),
                                   j.at("bodyguard").get<bool>()};  // D-109
+    } else if (kind == "ActionStarted") {
+        v = ActionStarted{j.at("unit").get<UnitId>(), j.at("action").get<std::size_t>(), j.at("name").get<std::string>()};  // D-110
+    } else if (kind == "ActionCompleted") {
+        v = ActionCompleted{j.at("unit").get<UnitId>(), j.at("action").get<std::size_t>(),
+                            j.at("name").get<std::string>()};  // D-110
+    } else if (kind == "ActionNotCompleted") {
+        v = ActionNotCompleted{j.at("unit").get<UnitId>(), j.at("action").get<std::size_t>(),
+                               j.at("name").get<std::string>(), j.at("reason").get<std::string>()};  // D-110
     } else {
         bad_enum("GameEvent", j);
     }

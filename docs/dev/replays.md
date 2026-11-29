@@ -49,6 +49,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D108_Replay.DISABLED_RegenerateM106Replay
 # and m107_attached_units.json (two attached units formed from a scenario; a volley at one, seed 107) (M107):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D109_Replay.DISABLED_RegenerateM107Replay
+# and m108_actions.json (an action started at the Shoot step and completed at the end of the turn, seed 108) (M108):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D110_Replay.DISABLED_RegenerateM108Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -253,3 +255,9 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   `tests/data/scenarios/m107_attached_24x24.json`: the Legionaries led by a Chaos Lord and the Tyrant Guard led by a
   Hive Tyrant, Side A's boltguns at the Tyranid unit (wounding on 5+ against the Tyrant Guard's T 8, 19.02), to Side
   B's first Move Units decision.
+- M108 (D-110): **no format bump.** Actions (16) come from a state's `"actions"` (a scenario's block), which no older
+  file has, so no older game is offered a `StartAction` and every new flag stays at its default (the After Shooting
+  flag is set only with actions): every replay stays byte for byte. New: `m108_actions.json` (`D110_Replay`, seed 108;
+  format 6) from `tests/data/scenarios/m108_actions_24x24.json`: the Intercessors start Test Beacon at the Shoot step
+  and complete it in the End of Turn step; the Termagants shoot (then not eligible to start an action); to Side B's
+  Shoot step after their attacks.

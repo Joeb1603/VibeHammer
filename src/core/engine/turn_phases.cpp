@@ -109,11 +109,15 @@ void on_leave_stage(GameState& state, Events& events) {
         if (stage == Stage::EndOfFightPhase) {
             for (Unit& u : state.units) u.phase_flags.fights_first = false;  // D-097: 15.12's "until the end of the phase"
         }
+        // M108 (D-110): 10.04-10.07 / 15.09 After Shooting: "until the end of the phase" (set only with actions).
+        for (Unit& u : state.units) u.phase_flags.cannot_start_action = false;
         events.push_back(event::PhaseEnded{phase_of(stage), side});
     }
     switch (stage) {
         case Stage::EndOfTurn:
             // 14.02's end-of-turn control was determined on entering the step (14.02.01, D-093).
+            // M108 (D-110): 16.01 COMPLETES "end of the turn", after 03.03 Regaining Coherency (own decision).
+            if (!state.actions.empty()) complete_actions_at_end_of_turn(state, events);
             for (Unit& u : state.units) {
                 u.turn_flags = UnitTurnFlags{};  // effects that last "until the end of the turn" end
                 if (!state.terrain.empty()) {

@@ -25,6 +25,8 @@
 #include "core/state/points_destroyed.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/terrain.hpp"
+#include "core/rules/unit_actions.hpp"
+#include "core/serialization/json.hpp"
 
 namespace wh40k::core {
 
@@ -400,6 +402,20 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
     }
     if (scenario.contains("mission")) gs.mission = parse_mission(scenario.at("mission"));
     if (scenario.contains("terrain")) gs.terrain = parse_terrain(scenario.at("terrain"), gs);  // D-087 (M88)
+    if (scenario.contains("actions")) {
+        // M108 (D-110): the actions the units can perform (16.01), each a card; check_actions_data checks them below.
+        const Json& acts = scenario.at("actions");
+        if (!acts.is_array()) fail("actions: D-110: a list of actions");
+        for (std::size_t i = 0; i < acts.size(); ++i) {
+            try {
+                gs.actions.push_back(acts.at(i).get<ActionDefinition>());
+            } catch (const DataError& e) {
+                fail("actions[" + std::to_string(i) + "]: " + e.what());
+            } catch (const nlohmann::json::exception& e) {
+                fail("actions[" + std::to_string(i) + "]: D-110: " + e.what());
+            }
+        }
+    }
 
     // D-081 (M74): optional; absent means the formations below (D-003). "alternating": every unit is set up by hand,
     // the sides alternating, before battle round 1 (GameState::undeployed).
@@ -561,6 +577,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
     check_points_data(gs, "scenario");  // D-076: the bound on the exact count (D-081: units to set up included)
     check_mission_data(gs, "scenario");  // D-084: the mission block and result "mission" go together, in range
     check_terrain_data(gs, "scenario");  // D-087: the terrain, and no formation on a Light or Dense feature
+    check_actions_data(gs, "scenario");  // D-110 (M108): the actions' cards
     // D-081: every unit to set up by hand has a legal spot with nothing else on the battlefield (as a formation must be
     // a legal set-up, D-008, D-064). So the side that sets up first always sets up its first unit.
     for (const Side side : {Side::A, Side::B}) {

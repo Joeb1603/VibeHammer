@@ -162,6 +162,12 @@ void to_json(Json& j, const TerrainFeature& v);
 void from_json(const Json& j, TerrainFeature& v);
 void to_json(Json& j, const TerrainArea& v);
 void from_json(const Json& j, TerrainArea& v);
+void to_json(Json& j, const ActionDefinition& v);  // D-110 (M108)
+void from_json(const Json& j, ActionDefinition& v);
+void to_json(Json& j, const PerformingAction& v);
+void from_json(const Json& j, PerformingAction& v);
+void to_json(Json& j, const ActionRecord& v);
+void from_json(const Json& j, ActionRecord& v);
 void to_json(Json& j, const RangedAttackRecord& v);  // D-088 (M88)
 void from_json(const Json& j, RangedAttackRecord& v);
 void to_json(Json& j, const VpTally& v);

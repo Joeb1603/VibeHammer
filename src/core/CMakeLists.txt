@@ -28,6 +28,7 @@ add_library(wh40k_core STATIC
     engine/stratagems.cpp
     engine/turn_phases.cpp
     engine/unit_abilities.cpp
+    engine/unit_actions.cpp
     geometry/closest.cpp
     geometry/coherency.cpp
     geometry/distance.cpp
@@ -54,6 +55,7 @@ add_library(wh40k_core STATIC
     rules/shooting.cpp
     rules/stratagem_effects.cpp
     rules/terrain.cpp
+    rules/unit_actions.cpp
     rules/unit_strength.cpp
     serialization/engine_json.cpp
     serialization/flow_json.cpp
@@ -67,7 +69,8 @@ add_library(wh40k_core STATIC
     state/pre_battle.cpp
     state/queries.cpp
     state/stratagems.cpp
-    state/terrain.cpp)
+    state/terrain.cpp
+    state/unit_actions.cpp)
 
 # Consumers include core headers as "core/....hpp".
 target_include_directories(wh40k_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)

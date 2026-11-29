@@ -15,6 +15,7 @@
 #include "core/model/weapon.hpp"
 #include "core/rules/attack_types.hpp"
 #include "core/rules/shooting_types.hpp"
+#include "core/state/unit_actions.hpp"
 
 namespace wh40k::client {
 
@@ -34,6 +35,8 @@ struct HelpEntry {
 // `faction`: a faction keyword (02.05: used when building armies).
 [[nodiscard]] HelpEntry keyword_help(std::string_view keyword, bool faction = false);
 [[nodiscard]] HelpEntry shooting_type_help(core::ShootingType type);
+// M108 (D-110): an action (16.01): its card (STARTS, UNITS, USE LIMIT, COMPLETES, EFFECT) and the rules of 16.01.
+[[nodiscard]] HelpEntry action_help(const core::ActionDefinition& action);
 
 // What one of a weapon's abilities does to a volley.
 enum class EffectKind {

@@ -310,24 +310,28 @@ HelpEntry shooting_type_help(core::ShootingType type) {
         case core::ShootingType::Normal:
             return {"Normal shooting",
                     "The unit is not engaged and did not Advance this turn. Shoots with any of its ranged "
-                    "weapons.",
+                    "weapons."
+                    " After shooting, it is not eligible to start an action (16) until the end of the phase.",
                     "10.04", true};
         case core::ShootingType::Assault:
             return {"Assault shooting",
-                    "The unit Advanced this turn and is not engaged. Only its [ASSAULT] weapons can fire.",
+                    "The unit Advanced this turn and is not engaged. Only its [ASSAULT] weapons can fire."
+                    " After shooting, it is not eligible to start an action (16) until the end of the phase.",
                     "10.05", true};
         case core::ShootingType::CloseQuarters:
             return {"Close-quarters shooting",
                     "The unit is engaged and did not Advance. Its models can only fire [CLOSE-QUARTERS] "
                     "(pistol) weapons, at enemy units they are engaged with. MONSTER and VEHICLE models can fire "
                     "any ranged weapon at any target (no [BLAST] at units they are engaged with), at -1 to hit "
-                    "unless a [CLOSE-QUARTERS] weapon targets a unit they are engaged with.",
+                    "unless a [CLOSE-QUARTERS] weapon targets a unit they are engaged with."
+                    " After shooting, it is not eligible to start an action (16) until the end of the phase.",
                     "10.06", true};
         case core::ShootingType::Snap:
             return {"Snap shooting",
                     "Only as a rule allows it (Fire Overwatch, 15.08). Every attack is at one visible, eligible enemy "
                     "unit within 24\" of the unit, and only an unmodified hit roll of 6 hits, whatever the BS and the "
-                    "modifiers (not a critical hit; [TORRENT] still hits automatically). Hit rolls can't be re-rolled.",
+                    "modifiers (not a critical hit; [TORRENT] still hits automatically). Hit rolls can't be re-rolled."
+                    " After shooting, it is not eligible to start an action (16) until the end of the phase.",
                     "15.09", true};
         case core::ShootingType::Indirect:
             return {"Indirect shooting",
@@ -335,10 +339,36 @@ HelpEntry shooting_type_help(core::ShootingType type) {
                     "target units their model can't see. Each of their attacks is at a target with the benefit of "
                     "cover, its hit roll can't be re-rolled, and an unmodified hit roll of 1-5 fails (1-3 if the unit "
                     "remained stationary this turn and a friendly unit can see the target). The unit's other weapons "
-                    "shoot as in Normal shooting.",
+                    "shoot as in Normal shooting."
+                    " After shooting, it is not eligible to start an action (16) until the end of the phase.",
                     "10.07", true};
     }
     return {};
+}
+
+HelpEntry action_help(const core::ActionDefinition& action) {
+    // M108 (D-110): 16.01's card, then the rules that go with every action.
+    HelpEntry h;
+    h.title = action.name + " (action)";
+    std::string units = "any friendly unit";
+    if (!action.keywords.empty()) {
+        units = "a friendly ";
+        for (std::size_t i = 0; i < action.keywords.size(); ++i) units += (i == 0 ? "" : "/") + upper(action.keywords[i]);
+        units += " unit";
+    }
+    if (action.within_objective_range) units += " within range of an objective";
+    h.summary = "Starts: " + std::string(core::action_starts_text(action.starts)) +
+                (action.from_battle_round > 1 ? ", from battle round " + std::to_string(action.from_battle_round) : "") +
+                ". Units: " + units + ". Use limit: " + std::string(core::action_use_limit_text(action.use_limit)) +
+                ". Completes: " + std::string(core::action_completes_text(action.completes)) + "." +
+                (action.effect.empty() ? std::string() : " Effect: " + action.effect) +
+                " A unit can't start an action while battle-shocked, engaged (unless TITANIC), with OC 0, after it "
+                "Advanced or Fell Back this turn, after it shot this phase or once it started another this turn. Once "
+                "it starts one, it can't shoot (unless TITANIC) or declare a charge this turn. It doesn't complete it "
+                "if it makes a move (not a pile-in or consolidation move), leaves the battlefield or is battle-shocked.";
+    h.rule = "16.01";
+    h.in_this_game = true;
+    return h;
 }
 
 std::vector<EffectLine> hit_modifier_lines(std::span<const core::WeaponSelection> selections, int net) {

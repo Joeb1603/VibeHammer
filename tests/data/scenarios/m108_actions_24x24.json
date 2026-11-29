@@ -1,0 +1,96 @@
+{
+  "name": "Fixture - actions (M108): V1's Intercessors vs Termagants with two test-only actions (24x24)",
+  "battlefield": {
+    "width_in": 24,
+    "depth_in": 24
+  },
+  "battle_rounds": 5,
+  "first_turn": "A",
+  "sides": {
+    "A": {
+      "name": "Space Marines",
+      "deployment_zone": {
+        "edge": "south",
+        "depth_in": 6
+      },
+      "units": [
+        {
+          "unit_file": "data/units/intercessor_squad.json",
+          "models": [
+            {
+              "type": "Intercessor Sergeant",
+              "count": 1,
+              "weapons": [
+                "Bolt Rifle",
+                "Bolt pistol",
+                "Knives and Fists"
+              ]
+            },
+            {
+              "type": "Intercessor",
+              "count": 4,
+              "weapons": [
+                "Bolt Rifle",
+                "Bolt pistol",
+                "Knives and Fists"
+              ]
+            }
+          ],
+          "formation": {
+            "ranks": 1,
+            "gap_in": 0,
+            "centre_x_in": 12,
+            "anchor": "zone_front"
+          }
+        }
+      ]
+    },
+    "B": {
+      "name": "Tyranids",
+      "deployment_zone": {
+        "edge": "north",
+        "depth_in": 6
+      },
+      "units": [
+        {
+          "unit_file": "data/units/termagants.json",
+          "models": [
+            {
+              "type": "Termagants",
+              "count": 10,
+              "weapons": [
+                "Fleshborer",
+                "Chitinous claws and teeth"
+              ]
+            }
+          ],
+          "formation": {
+            "ranks": 2,
+            "gap_in": 0,
+            "centre_x_in": 12,
+            "anchor": "zone_front"
+          }
+        }
+      ]
+    }
+  },
+  "notes": "M108 (D-110): a test-only fixture. No mission uses an action yet; these two exercise 16.01's STARTS, USE LIMIT and COMPLETES. Formation semantics: D-008 in docs/decisions.md. Unit-specific abilities (Bolter Discipline, Tactical Mainstay, Skulking Horrors, Synapse, Combat Doctrines) are present in the unit data but out of scope for V1; the engine ignores them until a milestone implements them.",
+  "actions": [
+    {
+      "name": "Test Beacon",
+      "starts": "YourShootingPhase",
+      "use_limit": "OncePerTurn",
+      "completes": "EndOfTurn",
+      "effect": "Test only (M108, D-110): the unit sets up a beacon; the completion is recorded."
+    },
+    {
+      "name": "Test Flare",
+      "use_limit": "Unlimited",
+      "completes": "Immediately",
+      "keywords": [
+        "INFANTRY"
+      ],
+      "effect": "Test only (M108, D-110): the unit fires a flare; the completion is recorded."
+    }
+  ]
+}

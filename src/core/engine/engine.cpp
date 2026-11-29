@@ -83,6 +83,8 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                 return std::holds_alternative<decision::SelectDeadlyDemise>(d);  // D-106
             else if constexpr (std::is_same_v<T, action::StartScoutMove> || std::is_same_v<T, action::SkipScoutMove>)
                 return std::holds_alternative<decision::PreBattleAbilities>(d);  // D-108
+            else if constexpr (std::is_same_v<T, action::StartAction>)
+                return std::holds_alternative<decision::Shoot>(d);  // D-110: 16.01 at the Shoot step (10.02)
             else static_assert(sizeof(T) == 0, "unhandled action");
         },
         a);

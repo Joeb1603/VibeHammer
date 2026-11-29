@@ -1,4 +1,5 @@
 #include "core/rules/shooting.hpp"
+#include "core/rules/unit_actions.hpp"
 
 #include <algorithm>
 #include <array>
@@ -364,6 +365,9 @@ std::optional<std::string> unit_shoot_problem(const GameState&, const Unit& unit
     }
     if (unit.turn_flags.fell_back) {
         return "09.07: " + unit_label(unit.id) + " made a fall-back move this turn and is not eligible to shoot";
+    }
+    if (action_bars_shooting(unit)) {  // M108 (D-110)
+        return "16.01: " + unit_label(unit.id) + " started an action this turn and is not eligible to shoot";
     }
     return std::nullopt;
 }
