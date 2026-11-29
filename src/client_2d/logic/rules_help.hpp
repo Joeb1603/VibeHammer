@@ -15,6 +15,7 @@
 #include "core/model/weapon.hpp"
 #include "core/rules/attack_types.hpp"
 #include "core/rules/shooting_types.hpp"
+#include "core/state/securing.hpp"
 #include "core/state/unit_actions.hpp"
 
 namespace wh40k::client {
@@ -37,6 +38,10 @@ struct HelpEntry {
 [[nodiscard]] HelpEntry shooting_type_help(core::ShootingType type);
 // M108 (D-110): an action (16.01): its card (STARTS, UNITS, USE LIMIT, COMPLETES, EFFECT) and the rules of 16.01.
 [[nodiscard]] HelpEntry action_help(const core::ActionDefinition& action);
+// M109 (D-111): a rule that secures objectives (14.03): its timing, its units and what securing does.
+[[nodiscard]] HelpEntry secure_rule_help(const core::SecureRule& rule);
+// M109 (D-111): 14.03 Secured Objectives, for a secured objective on the board and the Game panel.
+[[nodiscard]] HelpEntry secured_objective_help();
 
 // What one of a weapon's abilities does to a volley.
 enum class EffectKind {

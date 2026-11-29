@@ -47,6 +47,7 @@ add_library(wh40k_core STATIC
     rules/attacks.cpp
     rules/core_abilities.cpp
     rules/random_characteristics.cpp
+    rules/securing.cpp
     rules/charge.cpp
     rules/fight.cpp
     rules/leadership.cpp
@@ -68,6 +69,7 @@ add_library(wh40k_core STATIC
     state/points_destroyed.cpp
     state/pre_battle.cpp
     state/queries.cpp
+    state/securing.cpp
     state/stratagems.cpp
     state/terrain.cpp
     state/unit_actions.cpp)

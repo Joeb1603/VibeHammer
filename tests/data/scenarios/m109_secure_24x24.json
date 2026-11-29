@@ -1,0 +1,126 @@
+{
+  "name": "Fixture - secured objectives (M109): V1's Intercessors vs Termagants, two objective markers and two test-only rules that secure objectives (24x24)",
+  "battlefield": {
+    "width_in": 24,
+    "depth_in": 24
+  },
+  "battle_rounds": 5,
+  "first_turn": "A",
+  "sides": {
+    "A": {
+      "name": "Space Marines",
+      "deployment_zone": {
+        "edge": "south",
+        "depth_in": 6
+      },
+      "units": [
+        {
+          "unit_file": "data/units/intercessor_squad.json",
+          "models": [
+            {
+              "type": "Intercessor Sergeant",
+              "count": 1,
+              "weapons": [
+                "Bolt Rifle",
+                "Bolt pistol",
+                "Knives and Fists"
+              ]
+            },
+            {
+              "type": "Intercessor",
+              "count": 4,
+              "weapons": [
+                "Bolt Rifle",
+                "Bolt pistol",
+                "Knives and Fists"
+              ]
+            }
+          ],
+          "formation": {
+            "ranks": 1,
+            "gap_in": 0,
+            "centre_x_in": 12,
+            "anchor": "zone_front"
+          },
+          "points": 80
+        }
+      ]
+    },
+    "B": {
+      "name": "Tyranids",
+      "deployment_zone": {
+        "edge": "north",
+        "depth_in": 6
+      },
+      "units": [
+        {
+          "unit_file": "data/units/termagants.json",
+          "models": [
+            {
+              "type": "Termagants",
+              "count": 10,
+              "weapons": [
+                "Fleshborer",
+                "Chitinous claws and teeth"
+              ]
+            }
+          ],
+          "formation": {
+            "ranks": 2,
+            "gap_in": 0,
+            "centre_x_in": 12,
+            "anchor": "zone_front"
+          },
+          "points": 55
+        }
+      ]
+    }
+  },
+  "notes": "M109 (D-111): a test-only fixture. None of our datasheets has a rule that secures an objective (14.03), so this one gives two: Test Hold (every BATTLELINE unit, at the end of its player's Movement phase, the app's usual form) and Test Muster (Side B's army only, at the end of its Command phase). The Intercessors start within range of South. Formation semantics: D-008 in docs/decisions.md. Unit-specific abilities are present in the unit data but out of scope for V1.",
+  "result": "mission",
+  "mission": {
+    "first_scoring_round": 2,
+    "kill_vp": {
+      "points": 50,
+      "vp": 1
+    },
+    "objectives": [
+      {
+        "name": "South",
+        "x_in": 12,
+        "y_in": 4,
+        "marker": true,
+        "vp": {
+          "A": 2,
+          "B": 4
+        }
+      },
+      {
+        "name": "Centre",
+        "x_in": 12,
+        "y_in": 12,
+        "marker": true,
+        "vp": {
+          "A": 3,
+          "B": 3
+        }
+      }
+    ]
+  },
+  "secure_rules": [
+    {
+      "name": "Test Hold",
+      "at_end_of": "Movement",
+      "keywords": [
+        "Battleline"
+      ],
+      "text": "Test only (M109, D-111): at the end of your Movement phase, if this unit is controlling an objective, that objective is secured."
+    },
+    {
+      "name": "Test Muster",
+      "at_end_of": "Command",
+      "side": "B",
+      "text": "Test only (M109, D-111): Side B's army rule: at the end of your Command phase, if a unit from your army is controlling an objective, that objective is secured."
+    }
+  ]
+}

@@ -25,6 +25,7 @@
 #include "core/state/points_destroyed.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/terrain.hpp"
+#include "core/rules/securing.hpp"
 #include "core/rules/unit_actions.hpp"
 #include "core/serialization/json.hpp"
 
@@ -416,6 +417,20 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             }
         }
     }
+    if (scenario.contains("secure_rules")) {
+        // M109 (D-111): the rules that secure objectives (14.03); check_secure_rules_data checks them below.
+        const Json& rules = scenario.at("secure_rules");
+        if (!rules.is_array()) fail("secure_rules: D-111: a list of rules");
+        for (std::size_t i = 0; i < rules.size(); ++i) {
+            try {
+                gs.secure_rules.push_back(rules.at(i).get<SecureRule>());
+            } catch (const DataError& e) {
+                fail("secure_rules[" + std::to_string(i) + "]: " + e.what());
+            } catch (const nlohmann::json::exception& e) {
+                fail("secure_rules[" + std::to_string(i) + "]: D-111: " + e.what());
+            }
+        }
+    }
 
     // D-081 (M74): optional; absent means the formations below (D-003). "alternating": every unit is set up by hand,
     // the sides alternating, before battle round 1 (GameState::undeployed).
@@ -578,6 +593,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
     check_mission_data(gs, "scenario");  // D-084: the mission block and result "mission" go together, in range
     check_terrain_data(gs, "scenario");  // D-087: the terrain, and no formation on a Light or Dense feature
     check_actions_data(gs, "scenario");  // D-110 (M108): the actions' cards
+    check_secure_rules_data(gs, "scenario");  // D-111 (M109): the rules that secure objectives
     // D-081: every unit to set up by hand has a legal spot with nothing else on the battlefield (as a formation must be
     // a legal set-up, D-008, D-064). So the side that sets up first always sets up its first unit.
     for (const Side side : {Side::A, Side::B}) {

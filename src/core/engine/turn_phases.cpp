@@ -36,6 +36,9 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
         // 14.02.01 (app, D-097): at the end of each phase, objective control is determined first, before any other
         // rule there; then the end-of-phase window (15.08 Fire Overwatch, 15.11 Heroic Intervention).
         update_objective_control(state, true, events);  // 14.02 (D-084, M86)
+        // M109 (D-111): 14.03: rules "at the end of your <phase> phase" secure what their units control (FAQ Q19:
+        // control taken in this check counts), before the window (own decision: they are the active player's rules).
+        secure_objectives(state, phase_of(stage), events);
         open_window(state, WindowTiming::EndOfPhase, std::nullopt);
     }
     if (is_phase_start(stage)) {

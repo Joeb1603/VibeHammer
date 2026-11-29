@@ -82,6 +82,15 @@ struct AreaOutlook {
 struct ObjectiveOutlook {
     NextScorings next;
     std::vector<AreaOutlook> areas;  // in Mission::objectives order
+    // M109 (D-111), MoveWeights::secured above 0 (the move score sets it; false everywhere else, so the terms are as at
+    // M108): objective_terms reads secured objectives (14.03). An area the enemy has secured stays theirs at the end of
+    // our turn unless our level is greater; one we have secured stays ours through their turn unless theirs is greater;
+    // and an area the moving unit will control at the end of this Movement phase is taken as secured by it when it has
+    // a rule timed then (`we_secure`).
+    bool secured = false;
+    // M109 (D-111): the moving unit has a rule that secures what it controls at the end of this Movement phase (our
+    // Movement phase, a rule of its timed "at the end of your Movement phase"). Set by objective_outlook.
+    bool we_secure = false;
 };
 // What the areas are worth to a move of `us` (its models at the move's start) in `origin`, our turn; `turns`:
 // turns_left(origin); `weight`: MoveWeights::objective. nullopt without a mission, with weight 0, or with no scoring

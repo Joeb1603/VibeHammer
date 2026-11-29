@@ -13,7 +13,8 @@
 //   cover (M89, D-090; 0 to 1, another value exits 2; 0: a game with terrain plays exactly as before M89),
 //   plan_terrain and aim_terrain (M91, D-092; 0 to 1), hold_fire (0 or 1), objective_charge and objective_fight (0 or
 //   more); all five 0: plays exactly as M90. gone_to_ground (M93, D-094; 0 or 1, default 0): 13.11.01 in the move
-//   score's reply; 0 plays the M92 bot's estimate.
+//   score's reply; 0 plays the M92 bot's estimate. secured (M109, D-111; 0 or 1): the objective terms read secured
+//   objectives (14.03); it changes nothing in a scenario with no rule that secures objectives.
 //   --per-game 1 (M54, to show that an optimisation changes no play) prints one line per
 //   game instead of the totals: its result, its counts and FNV-1a
 //   hashes of the accepted actions, the final state (JSON) and the bot decisions' trace lines (reasons, no times),
@@ -117,6 +118,9 @@ void apply_weights(const std::string& text, wh40k::ai::normal::MoveWeights& w) {
         } else if (key == "attach") {  // M107 (D-109): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument("attach is 0 or 1");
             w.attach = d;
+        } else if (key == "secured") {  // M109 (D-111): 0 or 1
+            if (d != 0.0 && d != 1.0) throw std::invalid_argument("secured is 0 or 1");
+            w.secured = d;
         } else if (key == "gone_to_ground") {  // M93 (D-094): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument("gone_to_ground is 0 or 1");
             w.gone_to_ground = d;

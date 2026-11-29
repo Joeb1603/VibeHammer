@@ -62,7 +62,12 @@ battle by default (`attach`, it measured better). M108 added actions (16.01, D-1
 started at the Shoot step as its player's decision (`StartAction`, beside the Shoot templates), completed immediately or
 in the End of Turn step, and not completed after a move (excluding pile-in and consolidation moves), leaving the
 battlefield or battle-shock; 10.04-10.07 and 15.09 After Shooting bar starting one until the end of the phase; saves
-and replays keep format 6; the bot performs none. The finished
+and replays keep format 6; the bot performs none. M109 made 14.03 Secured Objectives more than state (D-111): a rule
+that secures is data (`GameState::secure_rules`, a scenario's `"secure_rules"` block: "at the end of your <phase>
+phase, if this unit is controlling an objective, that objective is secured", by keywords and an army's side; no shipped
+scenario has one, so the tests use test-only rules), applied just after that phase's control check (14.02.01, FAQ
+Q19), and a secured objective is lost when the opponent's level of control is greater at the end of a phase; saves and
+replays keep format 6; the bot reads secured objectives behind a key, off (`secured`). The finished
 milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -75,7 +80,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M107, verbatim
+docs/plan_archive.md      the finished milestones M0–M108, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (tracked: private repo only)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -243,6 +248,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 - Actions (16.01, M108, D-110): `core/state/unit_actions.hpp` (the card), `core/rules/unit_actions.hpp` (eligibility,
   STARTS / UNITS / USE LIMIT), `engine/unit_actions.cpp` (start, completion, the ends after a move or a battle-shock).
   Effects beyond the completion record, and the missions' own clauses, wait for Phase 2's missions.
+- Secured objectives (14.03, M109, D-111): `core/state/securing.hpp` (a rule that secures), `core/rules/securing.hpp`
+  (`objectives_to_secure`), `engine/objectives.cpp` (securing after the end-of-phase control check; the loss in
+  `update_objective_control`). The factions' own securing rules wait for Phase 3.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97). Epic Challenge, Rapid Ingress and

@@ -493,6 +493,26 @@ struct ActionNotCompleted {
     std::string reason;
     friend bool operator==(const ActionNotCompleted&, const ActionNotCompleted&) = default;
 };
+// M109 (D-111): 14.03: `side`'s army secures the objective: a rule of `unit` (an index into GameState::secure_rules),
+// which is controlling it (14.02), at the end of a phase of its player's turn.
+struct ObjectiveSecured {
+    std::size_t objective = 0;  // index into GameState::mission->objectives
+    std::string name;           // the objective's name, for the log
+    Side side = Side::A;
+    UnitId unit;
+    std::size_t rule = 0;
+    std::string rule_name;      // the rule's name (SecureRule::name), for the log
+    friend bool operator==(const ObjectiveSecured&, const ObjectiveSecured&) = default;
+};
+// M109 (D-111): 14.03: the objective `side` had secured is no longer secured: at the end of a phase its opponent's level
+// of control was greater than its own (`levels`, indexed by side_index). ObjectiveControlChanged follows.
+struct SecuredObjectiveLost {
+    std::size_t objective = 0;  // index into GameState::mission->objectives
+    std::string name;           // the objective's name, for the log
+    Side side = Side::A;        // the player that had secured it
+    std::array<int, 2> levels{};
+    friend bool operator==(const SecuredObjectiveLost&, const SecuredObjectiveLost&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -518,7 +538,7 @@ using GameEvent =
                  event::DeadlyDemiseSelected, event::DeadlyDemiseWoundsRolled, event::DeadlyDemiseNotResolved,
                  event::UnreadableAbility, event::PreBattleStarted, event::ScoutMoveSkipped,
                  event::AttachedPartDestroyed, event::ActionStarted, event::ActionCompleted,
-                 event::ActionNotCompleted>;
+                 event::ActionNotCompleted, event::ObjectiveSecured, event::SecuredObjectiveLost>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

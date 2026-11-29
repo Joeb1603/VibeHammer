@@ -47,6 +47,11 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   each leader and support unit its list leaves free to the eligible bodyguard with the most points (ties: the first),
   keeping the list legal; at 0 the list plays as given. A fixed `--scenario` has its own attachments (`"attached_to"`).
   Default 1 (measured +52 games in 400 on the stock lists' custom battle).
+  M109 (D-111) adds `secured` (0 or 1): the move score's objective terms read secured objectives (14.03) and count an
+  objective the moving unit will control at the end of its Movement phase as secured when it has a rule timed then. It
+  changes nothing in a scenario with no rule that secures objectives (every shipped one). Default 0 (measured -2 games
+  in 400 on `tests/data/scenarios/m109_secure_objectives_44x60.json`, the objective scenario with a test-only rule for
+  BATTLELINE units).
 - `--stand-in <unit name>=<ability>` (M106, repeatable): every unit of that name (set up or waiting) gets that core
   ability as a stand-in, e.g. `--stand-in Genestealers=Infiltrators`, for measuring a key no datasheet exercises.
 - For custom battles instead of `--scenario` (M72, M74): `--army-a <file>` / `--army-b <file>` (army lists),
@@ -244,6 +249,10 @@ defaults is the reference for every run.
 M108 (D-110) adds actions (16.01). No shipped scenario, stock list or random army has one, and the bot performs none,
 so all thirteen runs are identical to the M107 binary in every field (2,600 of 2,600 games, all clean). The M108 binary
 is the reference for every run.
+
+M109 (D-111) adds rules that secure objectives (14.03). No shipped scenario, stock list or random army has one, so
+nothing is ever secured and all thirteen runs are identical to the M108 binary in every field (2,600 of 2,600 games, all
+clean). The M109 binary is the reference for every run.
 
 ## Deployment and the summary
 

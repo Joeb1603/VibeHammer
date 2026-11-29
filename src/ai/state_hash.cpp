@@ -493,6 +493,21 @@ std::uint64_t state_hash(const core::GameState& state) {
             }
         }
     }
+    // M109 (D-111): the rules that secure objectives, only when there are some, behind a tag, so every other state
+    // hashes as before. Fixed for the game.
+    if (!state.secure_rules.empty()) {
+        h.u64(0x73656375ull);  // "secu"
+        h.u64(state.secure_rules.size());
+        for (const core::SecureRule& r : state.secure_rules) {
+            h.u64(static_cast<std::uint64_t>(r.at_end_of));
+            add_opt_int(h, r.side);
+            h.u64(r.keywords.size());
+            for (const std::string& k : r.keywords) {
+                h.u64(k.size());
+                h.bytes(k.data(), k.size());
+            }
+        }
+    }
     // state.dice is deliberately not hashed (D-054: the bot never peeks at the rolls to come).
     return h.value();
 }

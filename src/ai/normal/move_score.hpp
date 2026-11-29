@@ -183,6 +183,12 @@ struct MoveWeights {
     // random-armies runs, the client's bot side). At 0 its list plays as given. Measured head-to-head (D-092's procedure,
     // 400 games on the stock lists' custom battle): +52 games (226-174), so it is on by default.
     double attach = 1.0;
+    // M109 (D-111), 0 or 1: the move score's objective terms read secured objectives (14.03, ObjectiveOutlook::secured):
+    // one the enemy secured stays theirs on equal levels, one we secured stays ours, and an area the moving unit will
+    // control at the end of this Movement phase counts as secured when it has a rule timed then. Only in a game whose
+    // objectives can be secured (GameState::secure_rules; no shipped scenario has one), so at the defaults every
+    // shipped game plays as at M108. Measured on the test-only objective scenario with a BATTLELINE rule: see D-111.
+    double secured = 0.0;
 };
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or

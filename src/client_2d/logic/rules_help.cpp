@@ -371,6 +371,38 @@ HelpEntry action_help(const core::ActionDefinition& action) {
     return h;
 }
 
+HelpEntry secured_objective_help() {
+    HelpEntry h;
+    h.title = "Secured objective";
+    h.summary = "Some rules let a player's army secure an objective. A secured objective stays under that player's "
+                "control, even with none of their units within range of it and on equal levels of control, until "
+                "their opponent's level of control over it is greater than theirs at the end of a phase. Then the "
+                "opponent controls it and it is no longer secured.";
+    h.rule = "14.03";
+    h.in_this_game = true;
+    return h;
+}
+
+HelpEntry secure_rule_help(const core::SecureRule& rule) {
+    // M109 (D-111): the rule's form, then 14.03's effect.
+    HelpEntry h;
+    h.title = rule.name + " (secures objectives)";
+    std::string units = "every unit";
+    if (!rule.keywords.empty()) {
+        units = "each ";
+        for (std::size_t i = 0; i < rule.keywords.size(); ++i) units += (i == 0 ? "" : "/") + upper(rule.keywords[i]);
+        units += " unit";
+    }
+    if (rule.side) units += std::string(" of Side ") + (*rule.side == core::Side::A ? "A" : "B");
+    h.summary = "At " + core::secure_rule_timing_text(rule) + ", if this unit is controlling an objective (within "
+                "range of it, with a model with OC 1 or more, and its player controls it), that objective is secured. "
+                "Has it: " + units + "." + (rule.text.empty() ? std::string() : " " + rule.text) + " " +
+                secured_objective_help().summary;
+    h.rule = "14.03";
+    h.in_this_game = true;
+    return h;
+}
+
 std::vector<EffectLine> hit_modifier_lines(std::span<const core::WeaponSelection> selections, int net) {
     std::vector<EffectLine> out;
     const auto with = [&](core::HitModifierRule rule) {

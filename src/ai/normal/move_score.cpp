@@ -499,6 +499,7 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
         const bool on = objectives_on(origin, weights_);
         if (on) {
             objectives_ = objective_outlook(origin, us_, *plan, turns_, weights_.objective);
+            if (objectives_ && weights_.secured > 0.0) objectives_->secured = true;  // M109 (D-111)
             area_spots_ = true;
         }
         const AreaSet* area = on && weights_.objective_approach > 0.0 ? plan->area_of(us_.id) : nullptr;

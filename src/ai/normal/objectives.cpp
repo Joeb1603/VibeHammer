@@ -8,6 +8,7 @@
 #include "core/geometry/distance.hpp"
 #include "core/geometry/pose.hpp"
 #include "core/rules/leadership.hpp"
+#include "core/rules/securing.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/queries.hpp"
 #include "normal/army_plan.hpp"
@@ -146,6 +147,13 @@ std::optional<ObjectiveOutlook> objective_outlook(const core::GameState& origin,
     ObjectiveOutlook o;
     o.next = next_scorings(origin, us.side, turns);
     if (!o.next.ours && !o.next.theirs) return std::nullopt;
+    // M109 (D-111): a rule of the moving unit's that secures at the end of this, our, Movement phase.
+    if (!origin.secure_rules.empty() && core::phase_of(origin.flow.stage) == core::Phase::Movement &&
+        core::turn_side(origin) == us.side) {
+        for (const std::size_t r : core::unit_secure_rules(origin, us)) {
+            if (origin.secure_rules[r].at_end_of == core::Phase::Movement) o.we_secure = true;
+        }
+    }
     const double rate = vp_share(origin) * weight;
     if (!(rate > 0.0)) return std::nullopt;
     const std::size_t ours = core::side_index(us.side);
@@ -254,17 +262,37 @@ ObjectiveTerms objective_terms(const ObjectiveOutlook& outlook, const core::Game
     if (!origin.mission) return t;
     const double s = std::clamp(survive, 0.0, 1.0);
     for (const AreaOutlook& a : outlook.areas) {
-        const int oc = oc_within(us, ends, origin.mission->objectives[a.index]);
+        const core::ObjectiveArea& area = origin.mission->objectives[a.index];
+        const int oc = oc_within(us, ends, area);
         if (oc == 0) continue;
-        if (outlook.next.theirs && a.them_now > 0) {
-            // 14.02 at the end of our turn: they control it while their level is higher than ours.
-            const double without = a.them_now > a.others ? 1.0 : 0.0;
-            const double with = a.them_now > a.others + oc ? 1.0 : 0.0;
+        // M109 (D-111): with outlook.secured only (else as at M108).
+        const bool ours_secured = outlook.secured && area.secured_by == us.side;
+        const bool theirs_secured = outlook.secured && area.secured_by && *area.secured_by != us.side;
+        if (outlook.next.theirs && (a.them_now > 0 || theirs_secured)) {
+            // 14.02 at the end of our turn: they control it while their level is higher than ours; 14.03: while it is
+            // secured by them, unless ours is greater.
+            const bool keep_equal = theirs_secured;
+            const double without = (keep_equal ? a.them_now >= a.others : a.them_now > a.others) ? 1.0 : 0.0;
+            const double with = (keep_equal ? a.them_now >= a.others + oc : a.them_now > a.others + oc) ? 1.0 : 0.0;
             t.deny += a.value_them * (without - with);
         }
         if (outlook.next.ours) {
             const double others = static_cast<double>(a.others);
-            t.score += a.value_us * (a.reach.p_below(others + s * static_cast<double>(oc)) - a.reach.p_below(others));
+            const double mine = others + s * static_cast<double>(oc);
+            if (ours_secured) {
+                // 14.03: it stays ours through their turn unless their level is greater (a tie keeps it).
+                t.score += a.value_us * (a.reach.p_below(mine + 1.0) - a.reach.p_below(others + 1.0));
+            } else if (theirs_secured) {
+                // 14.03: we take it at the end of our turn only with a greater level, then hold it as usual.
+                const double take_with = a.others + oc > a.them_now ? 1.0 : 0.0;
+                const double take_without = a.others > a.them_now ? 1.0 : 0.0;
+                t.score += a.value_us * (take_with * a.reach.p_below(mine) - take_without * a.reach.p_below(others));
+            } else if (outlook.secured && outlook.we_secure && a.others + oc > a.them_now) {
+                // We control it at the end of this Movement phase, and our unit's rule secures it then (14.03).
+                t.score += a.value_us * (a.reach.p_below(mine + 1.0) - a.reach.p_below(others));
+            } else {
+                t.score += a.value_us * (a.reach.p_below(mine) - a.reach.p_below(others));
+            }
         }
     }
     return t;

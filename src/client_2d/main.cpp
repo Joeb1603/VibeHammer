@@ -1739,12 +1739,16 @@ private:
             if (inside && std::find(kinds.begin(), kinds.end(), c.kind) == kinds.end()) kinds.push_back(c.kind);
         }
         const std::vector<std::string> terrain = terrain_tooltip(state(), at);  // M88 (D-087)
-        if (kinds.empty() && terrain.empty()) return;
+        const std::vector<std::string> objectives = objective_tooltip(state(), at);  // M109 (D-111)
+        if (kinds.empty() && terrain.empty() && objectives.empty()) return;
         ImGui::BeginTooltip();
         ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
         for (const RingKind k : kinds) {
             ImGui::TextColored(to_imvec(ring_color(k)), "%s", std::string(ring_name(k)).c_str());
             ImGui::TextUnformatted(std::string(ring_meaning(k)).c_str());
+        }
+        for (const std::string& line : objectives) {
+            ImGui::TextColored(ImVec4(0.95f, 0.85f, 0.45f, 1.0f), "%s", line.c_str());
         }
         for (std::size_t i = 0; i < terrain.size(); ++i) {
             if (i == 0 || terrain[i].rfind("  ", 0) != 0) {
@@ -1788,6 +1792,11 @@ private:
         if (h.unit->battle_shocked) ImGui::TextColored(ImVec4(1, 0.5f, 0.3f, 1), "Battle-shocked");
         if (const std::optional<std::string> doing = performing_text(state(), *h.unit)) {  // M108 (D-110)
             ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "%s", doing->c_str());
+        }
+        if (const std::optional<std::string> secures = secure_rules_text(state(), *h.unit)) {  // M109 (D-111)
+            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
+            ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "%s", secures->c_str());
+            ImGui::PopTextWrapPos();
         }
         if (const std::optional<std::string> refused = refused_target_text(h.unit->id)) {  // M88
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
@@ -2655,6 +2664,24 @@ private:
                                   "wins; equal VP is decided on points destroyed.",
                                   s.mission->first_scoring_round, s.battle_rounds, s.mission->kill_vp,
                                   s.mission->kill_points);
+        }
+        if (const std::optional<std::string> secured = secured_objectives_text(s)) {  // M109 (D-111): 14.03
+            ImGui::TextWrapped("%s", secured->c_str());
+            const HelpEntry help = secured_objective_help();
+            ImGui::SetItemTooltip("%s (%s)", help.summary.c_str(), help.rule.c_str());
+        }
+        if (!s.secure_rules.empty()) {  // M109 (D-111): the rules that secure objectives
+            ImGui::TextDisabled("Rules that secure objectives: %zu (hover)", s.secure_rules.size());
+            if (ImGui::BeginItemTooltip()) {
+                ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
+                for (const core::SecureRule& r : s.secure_rules) {
+                    const HelpEntry help = secure_rule_help(r);
+                    ImGui::TextColored(ImVec4(0.95f, 0.85f, 0.45f, 1.0f), "%s", help.title.c_str());
+                    ImGui::TextUnformatted(help.summary.c_str());
+                }
+                ImGui::PopTextWrapPos();
+                ImGui::EndTooltip();
+            }
         }
         if (const std::optional<std::string> points = points_destroyed_text(s)) {  // D-076 (M67): the running totals
             ImGui::TextUnformatted(points->c_str());
