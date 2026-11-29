@@ -900,7 +900,9 @@ TEST(D099_Replays, AFormat4ReplayWithAMonsterChargeDeclinesItsNewWindows) {
     ASSERT_TRUE(run.ok()) << "step " << *run.failed_step << ": " << run.reasons.front();
     EXPECT_EQ(replay_expectation(run.final_state), legacy.expect);
     const Replay converted = with_roll_steps(legacy, wh40k::test::repo_root());
-    EXPECT_EQ(Json(converted).dump(2), Json(current).dump(2));
+    // M106 (D-108): both as format 6 (m60's game meets no Resolve Pre-battle Abilities step: no skip is added).
+    EXPECT_EQ(Json(converted).dump(2), Json(with_roll_steps(current, wh40k::test::repo_root())).dump(2));
+    EXPECT_EQ(converted.steps, current.steps);
     const auto added = added_steps(legacy.steps, current.steps);
     ASSERT_TRUE(added.has_value());
     ASSERT_EQ(added->size(), 1u);
@@ -1197,7 +1199,7 @@ TEST(D099_RandomPlay, GamesThatUseTheNewStratagemsStayValidAndReplay) {
                 }
             }
             const Replay replay = match.to_replay("random play with the M97 stratagems");
-            EXPECT_EQ(replay.format, kReplayFormatOwnTurnStratagems);
+            EXPECT_EQ(replay.format, kReplayFormatPreBattle);  // D-108 (M106): format 6
             const ReplayResult again = run_replay(Json(replay).get<Replay>(), wh40k::test::repo_root());
             ASSERT_TRUE(again.ok()) << "step " << *again.failed_step << ": " << again.reasons.front();
             EXPECT_EQ(again.final_state, match.state());

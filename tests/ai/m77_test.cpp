@@ -239,7 +239,13 @@ TEST(M77_BotDeploy, EverySpotIsLegalAndNothingFallsBack) {
             if (s.proposal && *a != *s.proposal) ++nudged;
         }
         EXPECT_TRUE(d.after.undeployed.empty());
-        EXPECT_EQ(d.after.flow.battle_round, 1);
+        // M106 (D-108): the Resolve Pre-battle Abilities step follows when a unit can make a scout move (the
+        // Genestealers' Scouts 8"); otherwise battle round 1 starts at once.
+        if (d.after.flow.stage == Stage::PreBattle) {
+            EXPECT_FALSE(d.after.flow.pre_battle.value().units.empty());
+        } else {
+            EXPECT_EQ(d.after.flow.battle_round, 1);
+        }
     }
     std::printf("%d set-ups, %d nudged from the proposal\n", set_ups, nudged);
     EXPECT_GT(nudged, set_ups / 4);  // the heuristic does move units
@@ -469,7 +475,7 @@ BotGame play_hand_deploy_bot_game(std::uint64_t seed = kReplaySeed) {
     // M95 (D-096): the bot as it was when the file was written (no stratagem).
     g.record = play_bot_session(session, wh40k::test::without_stratagems(), wh40k::test::without_stratagems(), 5000);
     g.replay.steps = session.history();
-    g.replay.format = kReplayFormatOwnTurnStratagems;  // M94 (D-095) to M97 (D-099): each roll and window a step
+    g.replay.format = kReplayFormatCurrent;  // M94 (D-095) to M106 (D-108): each roll, window and pre-battle answer a step
     g.replay.expect = replay_expectation(session.state());
     return g;
 }
@@ -517,6 +523,9 @@ TEST(M77_Replay, TheGameReplaysToItsResultWithCoreOnly) {
         apply_action(gs, saved.steps[i].side, saved.steps[i].action);
     }
     EXPECT_GT(nudged, 0);
+    // M106 (D-108): the Genestealers' scout moves, skipped (the file never made one), then battle round 1.
+    EXPECT_EQ(gs.flow.stage, Stage::PreBattle);
+    (void)wh40k::test::skip_scout_moves(gs);
     EXPECT_EQ(gs.flow.battle_round, 1);
 }
 

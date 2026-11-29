@@ -81,6 +81,8 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                 return std::holds_alternative<decision::ChooseAutomaticWounds>(d);  // D-104
             else if constexpr (std::is_same_v<T, action::SelectDeadlyDemise>)
                 return std::holds_alternative<decision::SelectDeadlyDemise>(d);  // D-106
+            else if constexpr (std::is_same_v<T, action::StartScoutMove> || std::is_same_v<T, action::SkipScoutMove>)
+                return std::holds_alternative<decision::PreBattleAbilities>(d);  // D-108
             else static_assert(sizeof(T) == 0, "unhandled action");
         },
         a);
@@ -95,7 +97,8 @@ std::vector<GameEvent> start_game_impl(GameState& state, DiceSource& dice) {
         // D-081 (amends D-003): units to set up by hand first; battle round 1 starts after the last one.
         detail::enter_stage(state, Stage::Deploy, dice, events);
     } else {
-        detail::start_first_battle_round(state, dice, events);  // D-003: straight into round 1
+        // D-003: straight into round 1; M106 (D-108): first the Resolve Pre-battle Abilities step if a unit can scout.
+        detail::start_pre_battle_or_first_round(state, dice, events);
     }
     detail::advance(state, dice, events);
     return events;
@@ -184,7 +187,8 @@ Side turn_side(const GameState& state) {
 Side active_side(const GameState& state) {
     switch (state.flow.stage) {
         case Stage::NotStarted:
-        case Stage::Deploy:  // D-081: setting the armies up is nobody's turn
+        case Stage::Deploy:     // D-081: setting the armies up is nobody's turn
+        case Stage::PreBattle:  // D-108: nor is the Resolve Pre-battle Abilities step (01.03's exceptions are in turns)
         case Stage::StartOfBattleRound:
         case Stage::EndOfBattleRound:
         case Stage::GameOver:

@@ -81,10 +81,13 @@ struct DeployAssessment {
 //   - Other: nearest to `enemy` in x;
 //   ties: the smaller |dx|, west before east, the smaller depth change.
 // An east or west zone (never with hand deployment, D-081): the proposal alone.
+// M106 (D-108): `beyond_front_mm`, for a 24.20 Infiltrators unit with the `infiltrate` key on: how far past the zone's
+// front line a Melee unit's formation front may go (its forward depths reach that far; core still decides).
 [[nodiscard]] std::vector<core::action::DeployUnit> deploy_candidates(const core::GameState& state,
                                                                       const core::action::DeployUnit& proposal,
                                                                       DeployRole role, float max_range_mm,
-                                                                      const core::Position& enemy);
+                                                                      const core::Position& enemy,
+                                                                      float beyond_front_mm = 0.0f);
 
 // The answer to `side`'s pending DeployUnits by the M77 heuristic (see the file comment), from `legal`
 // (legal_actions); nullopt for any other decision.
@@ -92,9 +95,13 @@ struct DeployAssessment {
 // BEASTS, SWARM) the candidates are stably sorted by their cover count first (each model within a terrain area 1, within
 // one with a Dense feature 2, 13.09), M77's order breaking ties; with no enemy unit set up yet they face the centre of
 // the enemy deployment zone. With `cover` false, or no terrain, the heuristic is M77's.
+// M106 (D-108): `infiltrate` (the key): a 24.20 Infiltrators unit that isn't a long-range shooter is placed as a Melee
+// unit with its forward depths reaching past the zone, up to 8" (and a little) short of the enemy's deployment zone
+// (deploy_candidates' beyond_front_mm), facing the centre of the enemy deployment zone while no enemy unit is set up.
+// Off: M77's (and M89's) heuristic exactly.
 [[nodiscard]] std::optional<PolicyResult> heuristic_deploy_policy(const core::GameState& state, core::Side side,
                                                                   const std::vector<core::GameAction>& legal,
-                                                                  bool cover = false);
+                                                                  bool cover = false, bool infiltrate = false);
 // M89 (D-090): the cover count of a set-up: per model within a terrain area 1, within one with a Dense feature 2 (0 for a
 // unit that doesn't take cover).
 [[nodiscard]] int deploy_cover_count(const core::GameState& state, const core::action::DeployUnit& a);

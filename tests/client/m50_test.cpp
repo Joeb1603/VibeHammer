@@ -12,7 +12,7 @@ using namespace wh40k::client;
 
 namespace {
 constexpr std::array kAllRings{RingKind::MoveRange, RingKind::Engagement, RingKind::Coherency,
-                               RingKind::WeaponRange, RingKind::ChargeDistance};
+                               RingKind::WeaponRange, RingKind::ChargeDistance, RingKind::KeepAway};  // M106
 }  // namespace
 
 TEST(M50_RingText, EveryRingHasAShortSummary) {

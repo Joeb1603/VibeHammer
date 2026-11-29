@@ -133,7 +133,7 @@ NextScorings next_scorings(const core::GameState& state, core::Side side, int tu
 bool can_still_move(const core::GameState& state, const core::Unit& unit) {
     if (unit.models.empty() || core::turn_side(state) != unit.side) return false;
     const core::Stage s = state.flow.stage;
-    if (s == core::Stage::NotStarted || s == core::Stage::Deploy || s > core::Stage::MoveUnits) return false;
+    if (core::is_before_battle(s) || s > core::Stage::MoveUnits) return false;
     const bool moving = state.flow.move && state.flow.move->unit == unit.id;
     if (s == core::Stage::MoveUnits && unit.phase_flags.selected_to_move && !moving) return false;
     return !core::is_engaged(state, unit);

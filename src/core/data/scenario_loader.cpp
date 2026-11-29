@@ -192,11 +192,13 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
 // M104 (D-106): a core ability the engine applies must be readable: a unit whose Feel No Pain (24.12) or Deadly Demise
 // (24.08) is an unreadable instance (unit_ability::Unknown, e.g. "Feel No Pain 5+*", "Deadly Demise" without its X) is
 // refused, never played with the ability ignored. M105 (D-107): Fights First (24.13), Lone Operative (24.24) and
-// Stealth (24.33) too ("Lone Operative 6" without its inch mark, "Stealth (Aura)").
+// Stealth (24.33) too ("Lone Operative 6" without its inch mark, "Stealth (Aura)"). M106 (D-108): Scouts (24.31) and
+// Infiltrators (24.20) too ("Scouts 6" without its inch mark, "Infiltrators (Aura)").
 const char* applied_ability_rule(const std::string& ability) {
     for (const auto& [name, rule] : {std::pair{"Feel No Pain", "24.12"}, std::pair{"Deadly Demise", "24.08"},
                                      std::pair{"Fights First", "24.13"}, std::pair{"Lone Operative", "24.24"},
-                                     std::pair{"Stealth", "24.33"}}) {
+                                     std::pair{"Stealth", "24.33"}, std::pair{"Scouts", "24.31"},
+                                     std::pair{"Infiltrators", "24.20"}}) {
         if (ability == name) return rule;
     }
     return nullptr;  // not applied yet: shown only (D-105)
@@ -207,7 +209,9 @@ void check_applied_abilities_readable(const GameState& state) {
         for (const unit_ability::Unknown& a : unreadable_core_abilities(u.abilities)) {
             const char* rule = applied_ability_rule(a.ability);
             if (rule == nullptr) continue;
-            const std::string decision = (a.ability == "Feel No Pain" || a.ability == "Deadly Demise") ? "D-106" : "D-107";
+            const std::string decision = (a.ability == "Feel No Pain" || a.ability == "Deadly Demise") ? "D-106"
+                                         : (a.ability == "Scouts" || a.ability == "Infiltrators")      ? "D-108"
+                                                                                                        : "D-107";
             throw DataError(std::string(rule) + ": unit '" + u.name + "' has \"" + a.text + "\", whose " + a.ability +
                             " can't be read; the engine applies " + a.ability + ", so the unit is refused (" + decision +
                             ")");

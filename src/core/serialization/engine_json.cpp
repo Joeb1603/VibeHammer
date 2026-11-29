@@ -333,6 +333,8 @@ void to_json(Json& j, const GameAction& v) {
                 j["weapons"] = a.weapons;
             } else if constexpr (std::is_same_v<T, SelectDeadlyDemise>) {
                 j["instance"] = a.instance;  // D-106 (24.02, 24.08)
+            } else if constexpr (std::is_same_v<T, StartScoutMove> || std::is_same_v<T, SkipScoutMove>) {
+                j["unit"] = a.unit;  // D-108 (24.31, 24.32)
             }
         },
         v);
@@ -421,6 +423,10 @@ void from_json(const Json& j, GameAction& v) {
                                       j.at("weapons").get<std::vector<MeleeWeaponChoice>>()};  // D-104
     } else if (kind == "SelectDeadlyDemise") {
         v = SelectDeadlyDemise{j.at("instance").get<std::size_t>()};  // D-106
+    } else if (kind == "StartScoutMove") {
+        v = StartScoutMove{j.at("unit").get<UnitId>()};  // D-108
+    } else if (kind == "SkipScoutMove") {
+        v = SkipScoutMove{j.at("unit").get<UnitId>()};  // D-108
     } else {
         bad_enum("GameAction", j);
     }
@@ -564,10 +570,11 @@ void to_json(Json& j, const GameEvent& v) {
                 j["batch"] = e.batch;  // 04.03 (D-069)
                 j["rolls"] = e.rolls;
                 j["attack_dice"] = e.attack_dice;
-            } else if constexpr (std::is_same_v<T, DeploymentStarted>) {
-                j["first"] = e.first;  // D-081
-            } else if constexpr (std::is_same_v<T, UnitSetUp> || std::is_same_v<T, UnitNotSetUp>) {
-                j["unit"] = e.unit;  // 03.02 / D-081
+            } else if constexpr (std::is_same_v<T, DeploymentStarted> || std::is_same_v<T, PreBattleStarted>) {
+                j["first"] = e.first;  // D-081, D-108
+            } else if constexpr (std::is_same_v<T, UnitSetUp> || std::is_same_v<T, UnitNotSetUp> ||
+                                 std::is_same_v<T, ScoutMoveSkipped>) {
+                j["unit"] = e.unit;  // 03.02 / D-081; D-108
                 j["side"] = e.side;
             } else if constexpr (std::is_same_v<T, ObjectiveControlChanged>) {
                 j["objective"] = e.objective;  // 14.02 (D-084)
@@ -888,6 +895,10 @@ void from_json(const Json& j, GameEvent& v) {
     } else if (kind == "UnreadableAbility") {
         v = UnreadableAbility{j.at("unit").get<UnitId>(), j.at("text").get<std::string>(),
                               j.at("rule").get<std::string>()};  // D-106
+    } else if (kind == "PreBattleStarted") {
+        v = PreBattleStarted{j.at("first").get<Side>()};  // D-108
+    } else if (kind == "ScoutMoveSkipped") {
+        v = ScoutMoveSkipped{j.at("unit").get<UnitId>(), j.at("side").get<Side>()};  // D-108
     } else {
         bad_enum("GameEvent", j);
     }

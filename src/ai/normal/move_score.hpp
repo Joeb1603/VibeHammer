@@ -168,6 +168,16 @@ struct MoveWeights {
     // charge move's value add deadly_demise_value for the enemy units with the ability they are expected to destroy.
     // Off until measured better (D-092's keep rule).
     double deadly_demise = 0.0;
+    // M106 (D-108), 0 or 1 each. `scout`: in the Resolve Pre-battle Abilities step the bot plans each of its units'
+    // scout moves (24.32) with the Normal-move planner and makes one unless staying is its best spot, when its side
+    // takes the first turn (scouting going second measured worse); at 0, or going second, its session skips every one
+    // for it (the lowest unit id first, BotConfig::plays_scouts), so it never sees the step. Measured head-to-head
+    // (D-092's procedure, 400 games on the terrain scenario): +34 games (217-183), so it is on by default.
+    // `infiltrate`: the deployment heuristic (D-081, M77) also tries spots past the zone for a 24.20 Infiltrators unit
+    // that isn't a long-range shooter; measured with the Genestealers as stand-in Infiltrators (the stock armies set up
+    // by hand): -34 games (183-217), so it is off.
+    double scout = 1.0;
+    double infiltrate = 0.0;
 };
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or

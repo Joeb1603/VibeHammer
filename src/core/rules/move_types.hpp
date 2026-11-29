@@ -15,6 +15,7 @@ enum class MoveType : std::uint8_t {
     Charge,            // 11.04 (Charge phase only; not selectable in 09.02)
     PileIn,            // 12.03 (Fight phase only)
     Consolidation,     // 12.08 (Fight phase only)
+    Scout,             // 24.32 (M106, D-108: the Resolve Pre-battle Abilities step only)
 };
 
 // 09.07 Before Moving: select fall-back mode.

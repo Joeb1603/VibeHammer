@@ -592,7 +592,7 @@ TEST(D069_RandomCharacteristics, TheRosterWeaponsWithARandomAOrDCanBeSelected) {
 
     // On the roster fixture the Havocs are offered their lascannons in their first Shooting phase.
     GameState gs = wh40k::test::load_rosters_fixture();
-    start_game(gs);
+    wh40k::test::start_game_skipping_scouts(gs);  // M106 (D-108): the Genestealers' Scouts 8"
     for (std::uint32_t id = 1; id <= 5; ++id) {
         apply_action(gs, Side::A, action::StartMove{UnitId{id}, MoveType::RemainStationary, std::nullopt});
     }

@@ -163,6 +163,23 @@ void report_unreadable_target_abilities(const GameState& state, const std::vecto
     }
 }
 
+// ---- M106 (D-108): 24.31 Scouts and 24.20 Infiltrators, unreadable ----
+
+void report_unreadable_scouts(const GameState& state, Events& events) {
+    for (const Unit& u : state.units) {
+        if (is_destroyed(u)) continue;
+        if (auto text = unreadable_only(u, "Scouts", scout_move_mm(u).has_value())) {
+            events.push_back(event::UnreadableAbility{u.id, *text, "24.31"});
+        }
+    }
+}
+
+void report_unreadable_infiltrators(const Unit& unit, Events& events) {
+    if (auto text = unreadable_only(unit, "Infiltrators", has_infiltrators(unit))) {
+        events.push_back(event::UnreadableAbility{unit.id, *text, "24.20"});
+    }
+}
+
 void report_unreadable_fights_first(const GameState& state, Events& events) {
     for (const Unit& u : state.units) {
         if (is_destroyed(u)) continue;

@@ -25,6 +25,7 @@
 #include "core/rules/mortal_wounds.hpp"
 #include "core/rules/terrain.hpp"
 #include "core/state/objectives.hpp"
+#include "core/state/pre_battle.hpp"
 #include "core/state/queries.hpp"
 #include "directions.hpp"
 #include "normal/defense.hpp"
@@ -168,6 +169,9 @@ struct MoveGeometry {
     // models can't move through (13.06). Empty without terrain, so every check below is as before.
     std::vector<core::TerrainShape> no_end;
     std::vector<core::TerrainShape> uncrossable;
+    // M106 (D-108): how far every end stays from each enemy model: out of engagement range (09.05-09.07 After Moving), or
+    // for a scout move more than 8" (24.32 After Moving).
+    float keep_away_mm = core::kEngagementRangeMm;
 };
 
 std::optional<MoveGeometry> geometry_of(const GameState& origin, const MoveTeam* team = nullptr) {
@@ -179,6 +183,7 @@ std::optional<MoveGeometry> geometry_of(const GameState& origin, const MoveTeam*
     g.unit = u->id;
     g.type = mv.type;
     g.through_enemies = mv.mode == core::FallBackMode::DesperateEscape;
+    if (mv.type == core::MoveType::Scout) g.keep_away_mm = core::kScoutKeepAwayMm;  // M106 (D-108): 24.32
     g.width = origin.battlefield.width_mm;
     g.depth = origin.battlefield.depth_mm;
     g.unit_max_mm = -1.0f;
@@ -294,7 +299,7 @@ bool ends_ok(const MoveGeometry& g, const std::vector<Position>& ends) {
         for (std::size_t k = 0; k < g.enemies.size(); ++k) {
             // avoid_gap_mm (base_distance's formula with the circumscribed radii)
             const float d = std::max(0.0f, core::centre_distance(ends[i], g.enemies[k].position) - r - g.enemy_radius[k]);
-            if (!(d > core::kEngagementRangeMm + core::EPS_MM + kEngagedMarginMm)) return false;
+            if (!(d > g.keep_away_mm + core::EPS_MM + kEngagedMarginMm)) return false;
         }
         for (std::size_t k = 0; k < g.others.size(); ++k) {
             // avoid_overlap (bases_overlap's formula with the circumscribed radii)
@@ -665,6 +670,8 @@ std::string move_type_text(core::MoveType t, std::optional<core::FallBackMode> m
         case core::MoveType::FallBack:
             return mode == core::FallBackMode::DesperateEscape ? "Fall Back (Desperate Escape)"
                                                                : "Fall Back (Ordered Retreat)";
+        case core::MoveType::Scout:
+            return "Scout move";  // M106 (D-108)
         default:
             return "move";
     }
@@ -1447,7 +1454,7 @@ std::optional<PolicyResult> continue_unit_move(analysis::OddsCache& cache, const
     if (!gs.flow.move) return std::nullopt;
     const core::MoveInProgress& mv = *gs.flow.move;
     if (mv.type != core::MoveType::Normal && mv.type != core::MoveType::Advance &&
-        mv.type != core::MoveType::FallBack) {
+        mv.type != core::MoveType::FallBack && mv.type != core::MoveType::Scout) {
         return std::nullopt;
     }
     const std::string who = name_of(gs, mv.unit);
@@ -1473,6 +1480,60 @@ std::optional<PolicyResult> continue_unit_move(analysis::OddsCache& cache, const
     }
     (void)side;
     return single(core::action::ResetUnitMove{}, who + ": the move so far would not stand; reset it (D-018)");
+}
+
+std::optional<PolicyResult> decide_pre_battle(analysis::OddsCache& cache, const GameState& gs, core::Side side,
+                                              const std::vector<GameAction>& legal, std::uint64_t seed,
+                                              const MoveWeights& weights) {
+    // The units offered, in the engine's (id) order; each has a skip.
+    std::vector<core::UnitId> offered_units;
+    for (const GameAction& a : legal) {
+        if (const auto* k = std::get_if<core::action::SkipScoutMove>(&a)) offered_units.push_back(k->unit);
+    }
+    if (offered_units.empty()) return std::nullopt;
+    if (!(weights.scout > 0.0)) {
+        // M106 (D-108): with `scout` at 0 every scout move is skipped, the lowest unit id first (an older file's order).
+        const core::UnitId u = offered_units.front();
+        return single(core::action::SkipScoutMove{u}, name_of(gs, u) + ": no scout move (24.31; the bot's scout key is 0)");
+    }
+    if (gs.first_turn != side) {
+        // M106 (D-108): only the side taking the first turn makes scout moves: going second, the forward spot meets the
+        // enemy's whole first turn (measured: the Tyranids won fewer games scouting while going second, more going
+        // first). Skipped as at 0, the lowest unit id first.
+        const core::UnitId u = offered_units.front();
+        return single(core::action::SkipScoutMove{u},
+                      name_of(gs, u) + ": no scout move (24.31): the enemy takes the first turn");
+    }
+    // The unit closest to an enemy unit first (as unit_to_move): its move matters most.
+    core::UnitId unit = offered_units.front();
+    float best_gap = std::numeric_limits<float>::max();
+    for (const core::UnitId id : offered_units) {
+        const core::Unit* u = gs.find_unit(id);
+        const core::Unit* e = u != nullptr ? closest_enemy(gs, *u) : nullptr;
+        const float gap = e != nullptr ? core::unit_distance(*u, *e).value_or(0.0f) : std::numeric_limits<float>::max();
+        if (gap < best_gap) {
+            best_gap = gap;
+            unit = id;
+        }
+    }
+    const GameAction skip = core::action::SkipScoutMove{unit};
+    const GameAction start = core::action::StartScoutMove{unit};
+    const std::string who = name_of(gs, unit);
+    if (!offered(legal, start)) return single(skip, who + ": no scout move (24.31: it can't make one)");
+    // 24.32: the scout move planned as a Normal move is, on the bot's scratch game (the engine's own answers decide).
+    Simulator sim(gs, seed);
+    if (!sim.step(side, start).ok()) return single(skip, who + ": no scout move (the engine refuses it)");
+    const std::optional<PlannedMove> pm = plan_unit_move(cache, sim.state(), nullptr, weights);
+    if (!pm || pm->candidate.proposals.empty()) {
+        return single(skip, who + ": no scout move: staying is its best spot (24.31)");
+    }
+    std::vector<PlannedStep> steps;
+    steps.push_back(PlannedStep{state_hash(gs), start, {}});
+    for (const PlannedStep& s : pm->steps) steps.push_back(s);
+    const std::string reason = who + ": Scout move " + pm->candidate.label + " - " +
+                               position_text(pm->after, unit, pm->score) + " (" + signed_value(pm->score.total) +
+                               "; 24.32)";
+    return from_steps(std::move(steps), 0, reason);
 }
 
 }  // namespace wh40k::ai::normal

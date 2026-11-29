@@ -56,9 +56,19 @@ enum class Stage : std::uint8_t {
     // state_hash hashes the integer), so it is not "the next stage" of anything: start_game enters it and next_stage
     // leaves it for battle round 1.
     Deploy,
+    // M106 (D-108): the Resolve Pre-battle Abilities step (24.31 Scouts' scout moves, 24.32), after deployment and before
+    // battle round 1. Appended after Deploy (state_hash hashes the integer): entered after the last set-up, or by
+    // start_game, when a unit can make a scout move; next_stage leaves it for battle round 1.
+    PreBattle,
 };
 
-inline constexpr std::size_t kStageCount = static_cast<std::size_t>(Stage::Deploy) + 1;
+inline constexpr std::size_t kStageCount = static_cast<std::size_t>(Stage::PreBattle) + 1;
+
+// D-081, D-108: before the battle: not started, the armies being set up (Deploy) or the Resolve Pre-battle Abilities
+// step (PreBattle). No battle round has started.
+[[nodiscard]] constexpr bool is_before_battle(Stage stage) noexcept {
+    return stage == Stage::NotStarted || stage == Stage::Deploy || stage == Stage::PreBattle;
+}
 
 [[nodiscard]] Phase phase_of(Stage stage);
 [[nodiscard]] std::string_view stage_name(Stage stage);  // "MoveUnits"; also the JSON name
@@ -255,6 +265,15 @@ struct DeadlyDemiseInProgress {
     friend bool operator==(const DeadlyDemiseInProgress&, const DeadlyDemiseInProgress&) = default;
 };
 
+// M106 (D-108): the Resolve Pre-battle Abilities step in progress: the units still to resolve their pre-battle ability
+// (24.31 Scouts' scout move, made or not), in id order, and how many each side has resolved (the players alternate from
+// the first-turn player, FAQ Q54). Set only while the stage is PreBattle.
+struct PreBattleStep {
+    std::vector<UnitId> units;
+    std::array<int, 2> resolved{};  // indexed by side_index
+    friend bool operator==(const PreBattleStep&, const PreBattleStep&) = default;
+};
+
 struct FlowState {
     Stage stage = Stage::NotStarted;
     int battle_round = 0;   // 1-based once started
@@ -289,6 +308,8 @@ struct FlowState {
     // destroyed by an attack wait until the attacking unit's attacks are resolved (app 05.04.04). Omitted from JSON when
     // empty.
     std::vector<DeadlyDemiseInProgress> deadly_demises{};
+    // M106 (D-108): the Resolve Pre-battle Abilities step, while the stage is PreBattle. Omitted from JSON when absent.
+    std::optional<PreBattleStep> pre_battle{};
     friend bool operator==(const FlowState&, const FlowState&) = default;
 };
 

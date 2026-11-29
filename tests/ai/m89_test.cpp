@@ -77,6 +77,7 @@ normal::MoveWeights m90_keys(normal::MoveWeights w = {}) {
     w.objective_fight = 0.0;
     w.command_reroll = 0.0;  // M95 (D-096): no stratagem, as the bot played then
     w.fire_overwatch = 0.0;  // M96 (D-097): on by default since M96, off for this older bot
+    w.scout = 0.0;           // M106 (D-108): on by default since M106, off for this older bot
     return w;
 }
 BotConfig m90_bot(normal::MoveWeights w = {}) {
@@ -434,8 +435,10 @@ std::string per_game_field(const std::string& line, const std::string& key) {
 // regenerated datasheets' ability names ("Deadly Demise D3"; no Stealth for the Genestealers), so the state hash changed
 // (873846eb3d40fa93 before); the actions and the trace did not. M104 (D-106): 24.08 Deadly Demise is resolved, so the
 // game rolls one once a Tyranid MONSTER is destroyed and goes on differently from there (255d5b98ec13992c,
-// 41044242d11e6e02 and 69714275291ebb7f before).
-constexpr const char* kM88Actions = "30cff3dbbede7306";
+// 41044242d11e6e02 and 69714275291ebb7f before). M106 (D-108): the Genestealers' scout moves are skipped by the bot's
+// session, each a step of its own, so the actions hash changed (30cff3dbbede7306 before); the final state and the
+// trace did not.
+constexpr const char* kM88Actions = "ca1bc1bda4c9f141";
 constexpr const char* kM88State = "f3c4e4007fad11bd";
 constexpr const char* kM88Trace = "5a2d6396cac1b689";
 
@@ -503,7 +506,7 @@ CoverGame play_cover_bot_game(std::uint64_t seed = kCoverSeed) {
     // M91 (D-092): the M89 game, pinned to the M91 keys at 0 (the saved file is the M90 bot's).
     g.record = play_bot_session(session, m90_bot(), m90_bot(), 5000);
     g.replay.steps = session.history();
-    g.replay.format = kReplayFormatOwnTurnStratagems;  // M94 (D-095) to M97 (D-099): each roll and window a step
+    g.replay.format = kReplayFormatCurrent;  // M94 (D-095) to M106 (D-108): each roll, window and pre-battle answer a step
     g.replay.expect = replay_expectation(session.state());
     for (const ReplayStep& st : g.replay.steps) {
         if (const auto* p = std::get_if<action::ProposeModelMove>(&st.action); p != nullptr && p->path.size() == 2) {

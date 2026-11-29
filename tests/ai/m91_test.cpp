@@ -78,6 +78,7 @@ normal::MoveWeights m90_weights() {
     w.gone_to_ground = 0.0;  // M93 (D-094): off by default too
     w.command_reroll = 0.0;  // M95 (D-096): no stratagem, as the M90 bot played
     w.fire_overwatch = 0.0;  // M96 (D-097): on by default since M96, off for this older bot
+    w.scout = 0.0;           // M106 (D-108): on by default since M106, off for this older bot
     return w;
 }
 
@@ -91,6 +92,7 @@ normal::MoveWeights m91_weights() {
     w.objective_fight = 1.0;
     w.command_reroll = 0.0;  // M95 (D-096): m91_bot_game.json was played without stratagems
     w.fire_overwatch = 0.0;  // M96 (D-097): on by default since M96, off for this older bot
+    w.scout = 0.0;           // M106 (D-108): on by default since M106, off for this older bot
     return w;
 }
 
@@ -387,10 +389,10 @@ TEST(M91_Regression, TheNewKeysAtZeroPlayTheTerrainAndObjectiveScenariosAsM90) {
         const char* actions;
         const char* state;
         const char* trace;
-    } pins[] = {{kTerrainScenario, "e3ccfce3ea3284f1", "8579428bf9b38de7", "1d36bca544e99b70"},
+    } pins[] = {{kTerrainScenario, "9c6b9bcb488645f6", "8579428bf9b38de7", "1d36bca544e99b70"},
                 // M93 (D-094): the objective scenario's objectives are markers (14.01.01), so its game is pinned under
                 // M93's rules (M90's pins: 0f541058be8987ce, 7d146f09e35eecf6, a4954478d7e5ca05).
-                {kObjectiveScenario, "d64ba47e6a118648", "7d9134cb99f716bb", "74ddad59a65e01fe"}};
+                {kObjectiveScenario, "81801bcdeb01f533", "7d9134cb99f716bb", "74ddad59a65e01fe"}};
     // M94 (D-095): each roll is a step of its own, so the actions hashes changed (dd02111be5230c80 and
     // ab644a7bf2f340a3 before); the states and the traces did not. M95 (D-096): each declined window is a step too, and
     // a random D is rolled per attack, so they changed again (bb8f3dbb43e36153 and d8f001f46a0e9dd8 at M94); the states
@@ -403,6 +405,9 @@ TEST(M91_Regression, TheNewKeysAtZeroPlayTheTerrainAndObjectiveScenariosAsM90) {
     // actions and the traces did not. M104 (D-106): 24.08 Deadly Demise is resolved, so each game rolls one once a Tyranid
     // MONSTER is destroyed and goes on differently from there (the terrain scenario's 14b0b35639105408, 6f3cc2199906f1c1
     // and 54c0dfee123ead1b before; the objective scenario's cf67a8a2342b8257, 9a7423f1b283366e and 1991fde7d6fe9d5c).
+    // M106 (D-108): the Genestealers' scout moves are skipped by the bots' sessions (the `scout` key is 0), each a step of
+    // its own, so the actions hashes changed (e3ccfce3ea3284f1 and d64ba47e6a118648 before); the states and the traces
+    // did not.
     for (const auto& pin : pins) {
         SCOPED_TRACE(pin.scenario);
         const GameState scenario = load_scenario(repo_root() / pin.scenario, repo_root());
@@ -464,7 +469,7 @@ M91Game play_m91_bot_game(std::uint64_t seed = kM91Seed) {
     wh40k::client::GameSession session(replay_initial_state(g.replay, repo_root()));
     g.record = play_bot_session(session, config(m91_weights()), config(m91_weights()), 5000);
     g.replay.steps = session.history();
-    g.replay.format = kReplayFormatOwnTurnStratagems;  // M94 (D-095) to M97 (D-099): each roll and window a step
+    g.replay.format = kReplayFormatCurrent;  // M94 (D-095) to M106 (D-108): each roll, window and pre-battle answer a step
     g.replay.expect = replay_expectation(session.state());
     return g;
 }

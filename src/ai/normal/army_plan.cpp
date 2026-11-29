@@ -392,7 +392,7 @@ private:
     Turn0 turn0_of(const core::Unit& u) const {
         Turn0 t;
         const core::Stage s = state_.flow.stage;
-        if (s == core::Stage::NotStarted || s == core::Stage::Deploy) return t;
+        if (core::is_before_battle(s)) return t;  // D-108: the PreBattle step too
         if (core::turn_side(state_) != side_) return t;  // the opponent's turn: our next turn, all of it
         const bool moving = state_.flow.move && state_.flow.move->unit == u.id;
         const bool moved =
@@ -416,7 +416,7 @@ private:
         our_index_ = side_ == s.first_turn ? 0 : 1;
         int round = s.flow.battle_round;
         int t = s.flow.turn_in_round;
-        if (round <= 0 || s.flow.stage == core::Stage::NotStarted || s.flow.stage == core::Stage::Deploy) {
+        if (round <= 0 || core::is_before_battle(s.flow.stage)) {
             round = 1;
             t = 0;
         }
@@ -921,14 +921,13 @@ ArmyPlan army_plan(analysis::OddsCache& cache, const core::GameState& state, cor
     // D-083 part 1: no plan before the battle, with fewer than two of our units, or with no turn left.
     if (plan.units.size() < 2) {
         // M87 (D-086): a last unit still gets an area under a mission.
-        if (gs.mission && !plan.units.empty() && gs.flow.stage != core::Stage::NotStarted &&
-            gs.flow.stage != core::Stage::Deploy) {
+        if (gs.mission && !plan.units.empty() && !core::is_before_battle(gs.flow.stage)) {
             Planner p(cache, gs, side, terrain);
             assign_areas(p, gs, side, plan);
         }
         return plan;
     }
-    if (gs.flow.stage == core::Stage::NotStarted || gs.flow.stage == core::Stage::Deploy) return plan;
+    if (core::is_before_battle(gs.flow.stage)) return plan;  // D-108: the PreBattle step too
     Planner p(cache, gs, side, terrain);
     if (p.turns() <= 0 || p.theirs().empty()) return plan;
     plan.active = true;

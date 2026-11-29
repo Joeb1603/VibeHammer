@@ -10,6 +10,7 @@
 #include "core/model/keywords.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/state/deployment.hpp"
+#include "core/state/pre_battle.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::core::detail {
@@ -90,6 +91,10 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             // D-081: the side that sets up first (the one taking the second turn, unless it has no units).
             events.push_back(event::DeploymentStarted{side_to_deploy(state).value_or(opponent(state.first_turn))});
             break;
+        case Stage::PreBattle:
+            // D-108: the side that resolves first (the one taking the first turn, unless it has no units to resolve).
+            events.push_back(event::PreBattleStarted{side_to_resolve(state).value_or(state.first_turn)});
+            break;
         default:
             break;
     }
@@ -152,6 +157,8 @@ std::optional<PendingDecision> stage_decision(const GameState& state) {
             return coherency_decision(state);  // 03.03 Regaining Coherency
         case Stage::Deploy:
             return deploy_decision(state);  // D-081: the next side sets up a unit
+        case Stage::PreBattle:
+            return pre_battle_decision(state);  // D-108: the next side resolves a pre-battle ability
         default:
             return std::nullopt;
     }

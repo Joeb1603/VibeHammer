@@ -683,7 +683,7 @@ TEST(D096_RandomPlay, GamesThatUseStratagemsStayValidAndReplay) {
             }
             // The game as a format-3 replay plays the same.
             const Replay replay = match.to_replay("random play with stratagems");
-            EXPECT_EQ(replay.format, kReplayFormatOwnTurnStratagems);  // D-097 (M96): format 4; D-099 (M97): 5
+            EXPECT_EQ(replay.format, kReplayFormatPreBattle);  // D-097 (M96): format 4; D-099 (M97): 5; D-108 (M106): 6
             const ReplayResult again = run_replay(Json(replay).get<Replay>(), repo_root());
             ASSERT_TRUE(again.ok()) << "step " << *again.failed_step << ": " << again.reasons.front();
             EXPECT_EQ(again.final_state, match.state());

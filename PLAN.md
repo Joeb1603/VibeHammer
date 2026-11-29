@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M104 are done. Their full text (prompts, acceptance checks, results and open
+V1 (M0–M13) and the post-V1 milestones M14–M105 are done. Their full text (prompts, acceptance checks, results and open
 items) is in `docs/plan_archive.md`; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -147,6 +147,7 @@ Open items still carried are listed under "Later" below.
 | M102 | The weapon leftovers: a random X, a melee weapon's random A, 24.23's choice (open items) |
 | M103 | Unit core abilities as data (open items) |
 | M104 | Feel No Pain and Deadly Demise (open items) |
+| M105 | Stealth, Lone Operative and Fights First (open items) |
 
 ---
 
@@ -166,7 +167,8 @@ unit core abilities, then the rule sections 16 to 23.
 
 **The batch, in order.** Done: M99 (D-101), M100 (D-102), M101 (D-103): every weapon ability of section 24; M102
 (D-104): the weapon leftovers, so no profile is refused for a core ability; M103 (D-105): unit core abilities as data;
-M104 (D-106): Feel No Pain and Deadly Demise; M105 (D-107): Stealth, Lone Operative and Fights First. Still to do, one milestone per session (`/clear` between them). Each gets
+M104 (D-106): Feel No Pain and Deadly Demise; M105 (D-107): Stealth, Lone Operative and Fights First; M106 (D-108):
+Scouts with the Resolve Pre-battle Abilities step, and Infiltrators. Still to do, one milestone per session (`/clear` between them). Each gets
 its full section here (scope, rules, design, acceptance) when it starts, its decision file, tests named after its
 rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbers are in `docs/rules/00_index.md`.
 1. **M102: the weapon leftovers** ✅ (D-104). A random X ("[SUSTAINED HITS D3]", "[RAPID FIRE D3]": 17 BSData profiles), a random A
@@ -180,8 +182,8 @@ rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_ar
    Command Re-roll's window); Deadly Demise's roll when a model is destroyed and its mortal wounds on every unit within
    6" (06.02, app 05.04.04: after the attacking unit's attacks).
 4. **M105: Stealth (24.33), Lone Operative (24.24) and Fights First as a datasheet ability (24.13, 12.04)** ✅ (D-107).
-5. **M106: Scouts and the Scout move (24.31, 24.32) and Infiltrators (24.20):** the Resolve Pre-battle Abilities step
-   after deployment (D-081), for the engine, the client's hand set-up and the bot.
+5. **M106: Scouts and the Scout move (24.31, 24.32) and Infiltrators (24.20)** ✅ (D-108): the Resolve Pre-battle
+   Abilities step after deployment (D-081), for the engine, the client's hand set-up and the bot; format-6 replays.
 6. **M107: Leader, Support and Attached Units (19, 24.22, 24.34):** forming them in the army builder and at set-up,
    19.02's allocation (bodyguards first, then CHARACTER groups) with [PRECISION] (D-103), 19.03 keywords per model
    (app 02.05.01), 19.04 abilities; the app's 05.02.01 (the bodyguard's T).
@@ -202,88 +204,109 @@ rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_ar
     rules, 22.01-22.04's effect layer of Phase 4). Phase 1 is then done; the roadmap's Phase 2 (missions) follows.
 
 The order may change when a milestone finds a dependency; say so in the milestone's section. Open for the user from
-M99 to M105: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
+M99 to M106: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
 
 ---
 
-## M105: Stealth (24.33), Lone Operative (24.24) and Fights First as a datasheet ability (24.13, 12.04) (D-107) ✅ (done; the manual mouse checks open)
+## M106: Scouts and the Scout move (24.31, 24.32) and Infiltrators (24.20): the Resolve Pre-battle Abilities step (D-108) ✅ (done; the manual mouse checks open)
 
-**Effort:** high (three abilities across visibility, targeting, cover and the fight sequence; no new step).
+**Effort:** xhigh (a new step between deployment and battle round 1 with alternating players, a move type, a set-up
+rule, a replay format, the bot and the client).
 **Plan mode:** no (the batch above).
-**Scope:** three more unit core abilities applied (D-105 made them data): Stealth's benefit of cover against every
-ranged attack; Lone Operative's limits on visibility and on [INDIRECT FIRE] targets (24.19, D-103), with the app's
-24.24.01 (the highest X) and 02.02.01 (9" to 30"); Fights First from a datasheet in 12.04's Resolve Fights First Combats
-step with a charger's (11.04) and Counteroffensive's (15.12). Not here: "unless part of an attached unit" (no attached
-units until M107: `TODO(M107)`). Our datasheets have none of the three (the Genestealers' Stealth is hidden without
-Chameleonic, D-105), so they are tested on stand-ins.
+**Scope:** two more unit core abilities applied (D-105 made them data):
+- **Infiltrators (24.20):** in the deployment step (D-081) a unit whose every model has it can also be set up anywhere
+  on the battlefield more than 8" horizontally from the opponent's deployment zone and every enemy unit: core's
+  validation and its proposal (the scan goes past the zone when the zone has no spot), the client's hand set-up (the
+  allowed area drawn), the bot's heuristic.
+- **Scouts X" and the scout move (24.31, 24.32):** after deployment (by hand or by formation), the Resolve Pre-battle
+  Abilities step: each unit with Scouts wholly within its deployment zone can make a scout move of up to X" (24.02's
+  instance, D-105), ending more than 8" horizontally from every enemy unit; the players alternate one unit at a time,
+  starting with the player who takes the first turn (01.03.02, the app's FAQ Q54 and the event companion's step 11).
+  The movement editor makes the move in the client, the bot plans it with its Normal-move planner.
+- Unreadable instances refused at load (as D-106 and D-107), saves and replays in a new format 6 (older files meet the
+  new step: the Genestealers have Scouts 8"), the help marked as in the game.
+Not here: Scouts' strategic reserves option (M110, `TODO(M110)`) and its DEDICATED TRANSPORT clause (M111,
+`TODO(M111)`); 03.02.03 Redeployments (no rule redeploys yet). No datasheet has Infiltrators (tested on stand-ins);
+the Genestealers have Scouts 8", so every game with them meets the new step.
 
-**Rules:** 24.33, 24.24 (and the app's 24.24.01), 24.13, 12.04, 11.04, 13.08 Benefit of Cover, 13.09 Hidden, 06.01
-Visibility, 24.19 / 10.07 Indirect Shooting, 24.18 [IGNORES COVER] (names Stealth), 24.29 [PSYCHIC], the app's 02.02.01
-Other Modified Rules, FAQ Q73. Decisions: D-009, D-020, D-024, D-087-D-089, D-091, D-093, D-097, D-103, D-105, D-106,
-D-107.
+**Rules:** 24.20, 24.31, 24.32, 24.02 (D-105's Scouts rule), 03.01 (Moving Units, Ending a Move), 03.02 (Set Up) and
+the app's 03.02.01-03.02.03, 03.03, 03.04, 01.03 and the app's 01.03.02 Rules Sequencing, 01.04 and the app's
+01.04.01 (D-009), the Rules Appendix FAQ (scout moves come after Declare Battle Formations, before Begin the Battle),
+the app's FAQ Q54, the event companion's mission sequence (`docs/gdmissions/tournament_companion.md`, steps 8 to 12),
+13 (terrain in moves, D-087), 24.16 [HEAVY]. Decisions: D-004, D-007, D-009, D-024, D-054, D-064, D-074, D-081,
+D-082, D-087, D-090, D-095-D-099, D-105-D-107, D-108.
 
-**Design** (D-107 has the full text)
-- *Stealth:* `has_stealth` (abilities are per unit, D-105). `make_weapon_selections` records the benefit of cover for
-  every ranged attack at the unit (any shooting type, terrain or not), unless [IGNORES COVER] or [PSYCHIC]; the BS is
-  worsened by 1 once, whatever else gives cover (D-089).
-- *Lone Operative:* `lone_operative_mm` (the highest X, bounded to 9"-30"; own decision: the app's bound applies to the
-  X too) and `beyond_lone_operative` (an enemy observer more than X" from every model of the unit, D-009). Applied first
-  in every visibility query (`model_visible`, `unit_visible_to_model`, `model_visible_to_model`, the shooting rules'
-  cache), so targets, Explosives, [PRECISION] and 10.07's spotter all see it; `visibility_problem` gains the kind
-  `LoneOperative`. An [INDIRECT FIRE] profile can't target it from beyond X" in any shooting type (24.24's own reason).
-  Each model is judged where it stands; models of the unit's own side are never kept away.
-- *Fights First:* `has_fights_first`, read by `is_fights_first_unit`: the unit is selected in Resolve Fights First
-  Combats with the chargers, alternating from the turn player (D-020 unchanged). Engaged from an earlier turn, the other
-  player's Fights First unit now fights before the turn player's units.
-- *Unreadable instances:* refused at load (`build_game_state`, 24.13 / 24.24 / 24.33, as D-106), reported in play
-  (`UnreadableAbility`) when the unit is shot at or the Fight step begins.
-- *Saves and replays:* no format bump (nothing is a step; an older file with none of the three plays as before). The
-  one replay whose state has one of them (m59: the Genestealers' pre-M103 "Stealth") was regenerated with its
-  generator: the same steps, only the embedded ability names change.
-- *Bots:* the hypothetical volleys see both through core's queries (`unit_ranged_volley`: Stealth's cover, no volley
-  beyond a Lone Operative's X); the fight exchanges of the charge planning and the move score take 12.04's order for a
-  datasheet Fights First unit (`analysis::other_fights_first`). Rules knowledge, always on: no datasheet has them, so
-  nothing to measure behind a key.
-- *Client:* the three abilities' help marked as in the game; the cover line names Stealth ("Benefit of cover
-  (Stealth): BS 3+ worsened to 4+ (24.33, 13.08)") with Stealth's help in the shot menu; the shot editor's refusal is
-  core's 24.24 reason. `core/rules/core_abilities.hpp` joins the client's allowed read-only rule headers (D-024).
+**Design** (D-108 has the full text)
+- *Stage and state:* `Stage::PreBattle` (appended after `Deploy`; rule 24.31; nobody's turn, so the first-turn side is
+  the active player, 01.03). Entered after the last set-up (or at `start_game` for fixed formations) when a unit can
+  make a scout move; otherwise battle round 1 starts exactly as before. `FlowState::pre_battle`: the units still to
+  resolve (id order) and each side's count resolved; omitted from JSON when absent. D-007's wipe-out check waits for
+  battle round 1, as in `Deploy`.
+- *Decision and actions:* `decision::PreBattleAbilities` for the side whose turn it is to resolve one (alternating
+  from the first-turn side, then the rest for the side with units left), answered by `action::SkipScoutMove{unit}`
+  (listed first) or `action::StartScoutMove{unit}`. A scout move is `MoveType::Scout` through the usual MoveModels
+  (ProposeModelMove, CommitUnitMove, ResetUnitMove): up to X", 03.01's limits and terrain, and on commit 03.01 Ending
+  a Move plus 24.32 After Moving (every model more than 8" from every enemy model). A reverted or reset move leaves the
+  unit to resolve (03.02.01). A committed scout move sets no turn flag (24.16 [HEAVY]'s "this turn" is a battle turn).
+- *Infiltrators:* `set_up_problems` takes a unit with the ability as set up wholly within its own zone or with every
+  model more than 8" from the opponent's zone and every enemy model (on the battlefield, unengaged, coherent, off
+  terrain as before); `propose_set_up`'s slot is the zone's, and its scan continues past the zone front for such a
+  unit. `infiltrators_area` gives the client and the bots the area.
+- *Unreadable instances:* Scouts and Infiltrators join D-106/D-107's refusal at load; a state that has one anyway
+  reports `UnreadableAbility` when the step is considered (Scouts) or the unit is set up (Infiltrators) and applies none.
+- *Saves and replays:* **format 6.** An older file (formats 1 to 5) meets the PreBattle decision it never recorded:
+  it is converted by skipping every scout move there (the deciding side's lowest unit id first), so it plays the game
+  it recorded. Files that don't meet the step are unchanged; only the replays and pins whose checks need it are
+  regenerated, each checked against `git show HEAD:`.
+- *Bots:* `scout` (0 or 1): the bot plans each scout move with its Normal-move planner (the move score at the 8"
+  limit) and makes it when it beats staying; at 0 it skips every one. `infiltrate` (0 or 1): an Infiltrators unit that
+  isn't a long-range shooter is nudged past its zone towards the enemy. Each measured by D-092's head-to-head; a key is
+  on by default only if it measures better.
+- *Client:* the PreBattle decision's buttons (Scout move / No scout move per unit) and the movement editor for the move
+  (its 8" rings round the enemy models), the phase bar ("Resolve Pre-battle Abilities (before battle round 1)"), the
+  log lines; in hand deployment an Infiltrators unit's allowed area is drawn; the help of 24.20 and 24.31 marked as in
+  the game.
 
 **Acceptance**
-- [x] **Stealth:** cover without terrain, the worsened BS rolled, not against [IGNORES COVER] or [PSYCHIC], one benefit
-  with terrain or [INDIRECT FIRE], unreadable reported and refused. `R24_33_Stealth`.
-- [x] **Lone Operative:** not visible beyond 12", per model, X" and the highest instance, 9"-30", friendly models not
-  kept away, the visibility problem's kind, [INDIRECT FIRE] in Indirect and Normal shooting, unreadable reported and
-  refused. `R24_24_LoneOperative`.
-- [x] **Fights First:** the datasheet ability makes a Fights First unit, the other player's unit fights first, a
-  charger's and a datasheet's share the step from the turn player, only Fights First units in that step, unreadable
-  reported and refused. `R24_13_FightsFirst`, `R12_04_Fight`.
-- [x] **Serialization:** nothing new is written; the abilities round trip as names. `D107_Serialization`.
-- [x] **Client:** `M105_*` client tests; M103's help test updated (the three abilities are in the game now).
-- [x] **Bots:** `M105_*` ai tests (the volleys, the fight order, clean games with all three).
-- [x] **Replay:** `m105_stealth_fights_first.json` (`D107_Replay`); m59 regenerated on purpose.
-- [x] **Identity set:** all thirteen arena runs identical to the M104 binary.
+- [x] **Infiltrators:** set up outside the zone more than 8" from the enemy zone and units, refused within 8" of
+  either, in the zone as before, the scan past the zone, unreadable refused. `R24_20_Infiltrators`.
+- [x] **Scouts:** the step after deployment and after formations, none without a Scouts unit, alternation from the
+  first-turn side, the X" limit, 8" from enemy units, wholly within the zone to be eligible, skip, reset and revert,
+  no [HEAVY] flag, terrain, unreadable refused and reported. `R24_31_Scouts`, `R24_32_ScoutMove`, `R01_03_ActivePlayer`.
+- [x] **Serialization:** the new stage, decision, actions, events, move type and `pre_battle` round trip; older files
+  load byte for byte. `D108_Serialization`.
+- [x] **Format 6:** older files converted with skips only; saves load. `D108_Replays`, `M106_ScoutMove`.
+- [x] **Client:** `M106_*` client tests (buttons, the editor's move, the area, the phase bar, the help, the session's
+  automatic skip).
+- [x] **Bots:** `M106_*` ai tests (scout moves that stand, the skip at 0, Infiltrators' placement, clean games).
+- [x] **Replay:** `m106_scouts_infiltrators.json` (`D108_Replay`).
+- [x] **Identity set:** the runs without a Scouts or Infiltrators unit identical to the M105 binary; the others
+  changed on purpose and clean.
 - [x] **Full `ctest`** green.
 
-**Results** (D-107 part 6 has them)
-- *Rules and client:* `R24_33_Stealth` (5 tests), `R24_24_LoneOperative` (9), `R24_13_FightsFirst` (2),
-  `R12_04_Fight` (3), `D107_*`; `M105_*` (3 client tests, 4 bot tests).
-- *The replays:* new `m105_stealth_fights_first.json` (seed 555, 87 steps: Stealth's cover in Normal and close-quarters
-  shooting, a charger's and a datasheet's Fights First in one step, then the Termagants fighting first in round 2).
-  `m59_rosters_fixture_round1.json` regenerated on purpose: its pre-M103 state gave the Genestealers Stealth; now the
-  same steps and expectation, only the embedded ability names changed. Every other replay byte for byte; format 5.
-- *The bots:* all thirteen arena runs identical to the M104 binary in every field (2,600 of 2,600 games), all clean;
-  the bot pins stand.
-- *Tests:* The full `ctest` passes, 1,901 of 1,901 (Linux, Ninja/GCC).
+**Results** (D-108 part 8 has them)
+- *Rules and client:* `R24_31_Scouts` (9 tests), `R24_32_ScoutMove` (7), `R01_03_ActivePlayer` (1),
+  `R24_20_Infiltrators` (6), `D108_*` (7); `M106_*` (6 client tests, 5 bot tests).
+- *Replays:* no existing file changed: every one stays byte for byte as format 5 and plays its recorded game through
+  the conversion (the scout moves skipped). New `m106_scouts_infiltrators.json` (format 6, seed 106, 29 steps).
+- *The bots:* with `scout` at 0 all thirteen arena runs (2,600 games) are identical to the M105 binary in every field
+  but `steps` and `actions`, all clean (1,360 games identical in every field; 1,240 gained one or two skip steps).
+  Head-to-heads: `scout` +22 in 400 as a plain key but worse going second, so the bot scouts only when taking the
+  first turn: +34, on by default; `infiltrate` -34, off. At the defaults twelve of the thirteen runs play as with
+  `scout` at 0; the terrain scenario with Side B first changes on purpose (the Tyranids won 118 of 200 instead of 100);
+  all clean.
+- *Tests:* The full `ctest` passes, 1,943 of 1,943 (Linux, Ninja/GCC).
 
 **Open items.**
-- **For the user:** D-107's own decisions (app 02.02.01's bound applied to the X; Lone Operative refusing [INDIRECT
-  FIRE] in every shooting type; the reports of unreadable instances; no format bump; m59 regenerated, the M68 state
-  fixture kept).
-- "Unless part of an attached unit" and the rest of the app's 24.24.01 come with attached units (M107).
-- The bot's other exchanges (the army plan's shooting aims, the defensive reply) assume the turn player fights first
-  unless a unit charged, as before; only the charge planning and the move score take a datasheet Fights First unit.
-- The manual checks by mouse on Windows, as before: here the Stealth cover line and the Lone Operative refusal in the
-  shot menu.
+- **For the user:** D-108's own decisions (the alternation from the first-turn player, FAQ Q54, over 01.03.02's
+  all-then-all; the first-turn player active throughout; no [HEAVY] flag after a scout move; D-007 waiting for battle
+  round 1; Infiltrators per unit; the scan past the zone; older files kept and converted; the session's automatic skip
+  for a bot that makes no scout move; the bot scouting only when taking the first turn, on by default).
+- The bot scouts only when taking the first turn (going second measured worse); `infiltrate` was measured on a
+  stand-in only.
+- Scouts from strategic reserves (M110), in a DEDICATED TRANSPORT (M111) and in attached units (M107); 03.02.03
+  Redeployments.
+- The manual checks by mouse on Windows: the step's buttons, a scout move by drag, the Infiltrators area by hand.
 
 ---
 

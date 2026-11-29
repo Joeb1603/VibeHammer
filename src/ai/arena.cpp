@@ -275,6 +275,13 @@ GameRecord play_bot_session(client::GameSession& session, BotConfig a, BotConfig
     session.set_auto_decline(core::Side::B, !b.plays_stratagems());
     session.set_declined_stratagems(core::Side::A, a.declined_stratagems());  // D-097: the windows it can't use
     session.set_declined_stratagems(core::Side::B, b.declined_stratagems());
+    // D-108 (M106): a bot that makes no scout move (its key at 0, or its side taking the second turn) never sees the
+    // pre-battle step: its session skips each for it (from the start too: a scenario with formations meets the step as
+    // the game starts).
+    const core::Side first_turn = session.state().first_turn;
+    session.set_auto_skip_scouts(core::Side::A, !a.plays_scouts(core::Side::A, first_turn));
+    session.set_auto_skip_scouts(core::Side::B, !b.plays_scouts(core::Side::B, first_turn));
+    (void)session.roll_automatically();
     const std::array<int, 2> wounds_at_start = wounds_left(session.state());
     std::array<Bot, 2> bots{Bot(a), Bot(b)};
     // As the client runs a bot game: skip steps with nothing to do, never auto-allocate for a bot (D-054).

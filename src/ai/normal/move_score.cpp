@@ -71,6 +71,10 @@ analysis::TurnAllowance allowance_of(const PlannedEnd& plan) {
     switch (plan.type) {
         case core::MoveType::RemainStationary:
             return analysis::allowance_after(MovePlan::RemainStationary);
+        case core::MoveType::Scout:
+            // M106 (D-108): a scout move is made before the battle and sets no turn flag, so the unit keeps what it
+            // would have standing there (its next turn's shooting and charge, [HEAVY] included).
+            return analysis::allowance_after(MovePlan::RemainStationary);
         case core::MoveType::Advance:
             return analysis::allowance_after(MovePlan::Advance);
         case core::MoveType::FallBack:

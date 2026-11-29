@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M104, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M105, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -6993,3 +6993,84 @@ Decisions: D-013, D-051, D-069, D-071, D-095, D-096, D-099, D-101, D-105, D-106.
   (M111).
 - The manual checks by mouse on Windows, as before: here the Feel No Pain and Deadly Demise cards and the instance
   buttons.
+
+---
+
+## M105: Stealth (24.33), Lone Operative (24.24) and Fights First as a datasheet ability (24.13, 12.04) (D-107) ✅ (done; the manual mouse checks open)
+
+**Effort:** high (three abilities across visibility, targeting, cover and the fight sequence; no new step).
+**Plan mode:** no (the batch above).
+**Scope:** three more unit core abilities applied (D-105 made them data): Stealth's benefit of cover against every
+ranged attack; Lone Operative's limits on visibility and on [INDIRECT FIRE] targets (24.19, D-103), with the app's
+24.24.01 (the highest X) and 02.02.01 (9" to 30"); Fights First from a datasheet in 12.04's Resolve Fights First Combats
+step with a charger's (11.04) and Counteroffensive's (15.12). Not here: "unless part of an attached unit" (no attached
+units until M107: `TODO(M107)`). Our datasheets have none of the three (the Genestealers' Stealth is hidden without
+Chameleonic, D-105), so they are tested on stand-ins.
+
+**Rules:** 24.33, 24.24 (and the app's 24.24.01), 24.13, 12.04, 11.04, 13.08 Benefit of Cover, 13.09 Hidden, 06.01
+Visibility, 24.19 / 10.07 Indirect Shooting, 24.18 [IGNORES COVER] (names Stealth), 24.29 [PSYCHIC], the app's 02.02.01
+Other Modified Rules, FAQ Q73. Decisions: D-009, D-020, D-024, D-087-D-089, D-091, D-093, D-097, D-103, D-105, D-106,
+D-107.
+
+**Design** (D-107 has the full text)
+- *Stealth:* `has_stealth` (abilities are per unit, D-105). `make_weapon_selections` records the benefit of cover for
+  every ranged attack at the unit (any shooting type, terrain or not), unless [IGNORES COVER] or [PSYCHIC]; the BS is
+  worsened by 1 once, whatever else gives cover (D-089).
+- *Lone Operative:* `lone_operative_mm` (the highest X, bounded to 9"-30"; own decision: the app's bound applies to the
+  X too) and `beyond_lone_operative` (an enemy observer more than X" from every model of the unit, D-009). Applied first
+  in every visibility query (`model_visible`, `unit_visible_to_model`, `model_visible_to_model`, the shooting rules'
+  cache), so targets, Explosives, [PRECISION] and 10.07's spotter all see it; `visibility_problem` gains the kind
+  `LoneOperative`. An [INDIRECT FIRE] profile can't target it from beyond X" in any shooting type (24.24's own reason).
+  Each model is judged where it stands; models of the unit's own side are never kept away.
+- *Fights First:* `has_fights_first`, read by `is_fights_first_unit`: the unit is selected in Resolve Fights First
+  Combats with the chargers, alternating from the turn player (D-020 unchanged). Engaged from an earlier turn, the other
+  player's Fights First unit now fights before the turn player's units.
+- *Unreadable instances:* refused at load (`build_game_state`, 24.13 / 24.24 / 24.33, as D-106), reported in play
+  (`UnreadableAbility`) when the unit is shot at or the Fight step begins.
+- *Saves and replays:* no format bump (nothing is a step; an older file with none of the three plays as before). The
+  one replay whose state has one of them (m59: the Genestealers' pre-M103 "Stealth") was regenerated with its
+  generator: the same steps, only the embedded ability names change.
+- *Bots:* the hypothetical volleys see both through core's queries (`unit_ranged_volley`: Stealth's cover, no volley
+  beyond a Lone Operative's X); the fight exchanges of the charge planning and the move score take 12.04's order for a
+  datasheet Fights First unit (`analysis::other_fights_first`). Rules knowledge, always on: no datasheet has them, so
+  nothing to measure behind a key.
+- *Client:* the three abilities' help marked as in the game; the cover line names Stealth ("Benefit of cover
+  (Stealth): BS 3+ worsened to 4+ (24.33, 13.08)") with Stealth's help in the shot menu; the shot editor's refusal is
+  core's 24.24 reason. `core/rules/core_abilities.hpp` joins the client's allowed read-only rule headers (D-024).
+
+**Acceptance**
+- [x] **Stealth:** cover without terrain, the worsened BS rolled, not against [IGNORES COVER] or [PSYCHIC], one benefit
+  with terrain or [INDIRECT FIRE], unreadable reported and refused. `R24_33_Stealth`.
+- [x] **Lone Operative:** not visible beyond 12", per model, X" and the highest instance, 9"-30", friendly models not
+  kept away, the visibility problem's kind, [INDIRECT FIRE] in Indirect and Normal shooting, unreadable reported and
+  refused. `R24_24_LoneOperative`.
+- [x] **Fights First:** the datasheet ability makes a Fights First unit, the other player's unit fights first, a
+  charger's and a datasheet's share the step from the turn player, only Fights First units in that step, unreadable
+  reported and refused. `R24_13_FightsFirst`, `R12_04_Fight`.
+- [x] **Serialization:** nothing new is written; the abilities round trip as names. `D107_Serialization`.
+- [x] **Client:** `M105_*` client tests; M103's help test updated (the three abilities are in the game now).
+- [x] **Bots:** `M105_*` ai tests (the volleys, the fight order, clean games with all three).
+- [x] **Replay:** `m105_stealth_fights_first.json` (`D107_Replay`); m59 regenerated on purpose.
+- [x] **Identity set:** all thirteen arena runs identical to the M104 binary.
+- [x] **Full `ctest`** green.
+
+**Results** (D-107 part 6 has them)
+- *Rules and client:* `R24_33_Stealth` (5 tests), `R24_24_LoneOperative` (9), `R24_13_FightsFirst` (2),
+  `R12_04_Fight` (3), `D107_*`; `M105_*` (3 client tests, 4 bot tests).
+- *The replays:* new `m105_stealth_fights_first.json` (seed 555, 87 steps: Stealth's cover in Normal and close-quarters
+  shooting, a charger's and a datasheet's Fights First in one step, then the Termagants fighting first in round 2).
+  `m59_rosters_fixture_round1.json` regenerated on purpose: its pre-M103 state gave the Genestealers Stealth; now the
+  same steps and expectation, only the embedded ability names changed. Every other replay byte for byte; format 5.
+- *The bots:* all thirteen arena runs identical to the M104 binary in every field (2,600 of 2,600 games), all clean;
+  the bot pins stand.
+- *Tests:* The full `ctest` passes, 1,901 of 1,901 (Linux, Ninja/GCC).
+
+**Open items.**
+- **For the user:** D-107's own decisions (app 02.02.01's bound applied to the X; Lone Operative refusing [INDIRECT
+  FIRE] in every shooting type; the reports of unreadable instances; no format bump; m59 regenerated, the M68 state
+  fixture kept).
+- "Unless part of an attached unit" and the rest of the app's 24.24.01 come with attached units (M107).
+- The bot's other exchanges (the army plan's shooting aims, the defensive reply) assume the turn player fights first
+  unless a unit charged, as before; only the charge planning and the move score take a datasheet Fights First unit.
+- The manual checks by mouse on Windows, as before: here the Stealth cover line and the Lone Operative refusal in the
+  shot menu.

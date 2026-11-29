@@ -32,6 +32,9 @@
 // M88 (D-087): --terrain <scenario file>, for --army-a / --army-b / --random-armies only: the scenario whose terrain
 //   block the battles are fought over (e.g. data/scenarios/incursion_terrain_44x60.json; its areas may link to the
 //   mission's objectives). Without it, a bare battlefield as before. With --scenario it exits 2.
+// M106 (D-108): --stand-in <unit name>=<ability> (repeatable): every unit of that name (set up or waiting to be) gets
+//   that core ability as a stand-in (e.g. "Genestealers=Infiltrators"), for measuring a bot key no datasheet exercises.
+//   Without it the arena runs exactly as before.
 
 #include <cstdio>
 #include <exception>
@@ -47,6 +50,7 @@
 #include "core/data/army_list.hpp"
 #include "core/data/load_error.hpp"
 #include "core/data/scenario_loader.hpp"
+#include "core/model/unit.hpp"
 
 namespace {
 
@@ -107,6 +111,9 @@ void apply_weights(const std::string& text, wh40k::ai::normal::MoveWeights& w) {
         } else if (key == "deadly_demise") {  // M104 (D-106): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument("deadly_demise is 0 or 1");
             w.deadly_demise = d;
+        } else if (key == "scout" || key == "infiltrate") {  // M106 (D-108): 0 or 1
+            if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
+            (key == "scout" ? w.scout : w.infiltrate) = d;
         } else if (key == "gone_to_ground") {  // M93 (D-094): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument("gone_to_ground is 0 or 1");
             w.gone_to_ground = d;
@@ -143,6 +150,7 @@ int main(int argc, char** argv) {
     std::optional<wh40k::core::DeploymentMode> deploy;  // M74 (D-081)
     std::optional<std::string> mission;                 // M87 (D-086)
     std::optional<std::string> terrain;                 // M88 (D-087)
+    std::vector<std::pair<std::string, std::string>> stand_ins;  // M106 (D-108): unit name, ability
     for (int i = 1; i < argc; i += 2) {
         const std::string key = argv[i];
         if (i + 1 >= argc) {
@@ -175,6 +183,10 @@ int main(int argc, char** argv) {
                 const int v = std::stoi(value);
                 if (v != 0 && v != 1) throw std::invalid_argument("not 0 or 1");
                 random_armies = v == 1;
+            } else if (key == "--stand-in") {
+                const std::size_t eq = value.find('=');
+                if (eq == std::string::npos || eq == 0 || eq + 1 == value.size()) throw std::invalid_argument("name=ability");
+                stand_ins.emplace_back(value.substr(0, eq), value.substr(eq + 1));
             } else if (key == "--seed") {
                 seed = std::stoull(value);
             } else if (key == "--trace") {
@@ -278,6 +290,21 @@ int main(int argc, char** argv) {
             wh40k::core::GameState state = wh40k::core::load_scenario(in_repo(scenario), root);
             if (first) state.first_turn = *first;
             scenario_for = [state](std::uint64_t) { return state; };
+        }
+        if (!stand_ins.empty()) {
+            // M106 (D-108): the stand-in abilities, on every unit of each name.
+            scenario_for = [inner = scenario_for, stand_ins](std::uint64_t s) {
+                wh40k::core::GameState gs = inner(s);
+                for (std::vector<wh40k::core::Unit>* list : {&gs.units, &gs.undeployed}) {
+                    for (wh40k::core::Unit& u : *list) {
+                        for (const auto& [name, ability] : stand_ins) {
+                            if (u.name == name) u.abilities.push_back(wh40k::core::make_ability_text(ability, "stand-in"));
+                        }
+                    }
+                }
+                return gs;
+            };
+            for (const auto& [name, ability] : stand_ins) scenario += ", " + name + " with " + ability + " (stand-in)";
         }
         const wh40k::core::GameState initial = scenario_for(trace ? *trace : seed);
         if (trace) {

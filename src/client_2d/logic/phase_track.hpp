@@ -26,7 +26,12 @@ struct PhaseTrack {
     std::optional<core::Side> waiting_for;    // the deciding side, when it is not the turn side
     std::optional<std::string> result;        // the game is over
     bool deploying = false;                   // D-081: the armies are being set up, before battle round 1
+    bool pre_battle = false;                  // D-108: the Resolve Pre-battle Abilities step, before battle round 1
 };
+
+// The phase bar's first words: "Battle round 2 of 5", "Deployment (before battle round 1 of 5)" (D-081), "Resolve
+// Pre-battle Abilities (before battle round 1 of 5)" (D-108).
+[[nodiscard]] std::string round_text(const PhaseTrack& t);
 
 [[nodiscard]] PhaseTrack phase_track(const core::GameState& state);
 

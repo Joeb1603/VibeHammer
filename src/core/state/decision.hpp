@@ -193,6 +193,13 @@ struct SelectDeadlyDemise {
     UnitId unit;
     friend bool operator==(const SelectDeadlyDemise&, const SelectDeadlyDemise&) = default;
 };
+// M106 (D-108): the Resolve Pre-battle Abilities step (24.31): resolve one of your units' pre-battle abilities, a scout
+// move (24.32) made or not. The players alternate one unit at a time, starting with the player who takes the first turn
+// (FAQ Q54; side_to_resolve, core/state/pre_battle.hpp). Answered by action::SkipScoutMove (listed first) and
+// action::StartScoutMove.
+struct PreBattleAbilities {
+    friend bool operator==(const PreBattleAbilities&, const PreBattleAbilities&) = default;
+};
 }  // namespace decision
 
 // Appended at the end only: the bots' state_hash hashes the index (D-054).
@@ -205,7 +212,7 @@ using DecisionKind = std::variant<decision::MoveUnits, decision::MoveModels, dec
                                   decision::RetargetAttacks, decision::RollDice, decision::UseStratagems,
                                   decision::SnapShoot, decision::SelectModelAndEnemy,
                                   decision::SelectPrecisionGroup, decision::ChooseAutomaticWounds,
-                                  decision::SelectDeadlyDemise>;
+                                  decision::SelectDeadlyDemise, decision::PreBattleAbilities>;
 
 struct PendingDecision {
     Side side = Side::A;  // the player who must act (not necessarily the active player, 01.03)

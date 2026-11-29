@@ -144,6 +144,7 @@ MoveWeights m90_keys(MoveWeights w = {}) {
     w.objective_fight = 0.0;
     w.command_reroll = 0.0;  // M95 (D-096): no stratagem, as the bot played then
     w.fire_overwatch = 0.0;  // M96 (D-097): on by default since M96, off for this older bot
+    w.scout = 0.0;           // M106 (D-108): on by default since M106, off for this older bot
     return w;
 }
 BotConfig m90_bot(MoveWeights w = {}) {
@@ -639,10 +640,13 @@ std::string per_game_field(const std::string& line, const std::string& key) {
 // M104 (D-106): 24.08 Deadly Demise is resolved, so each game rolls one once a Tyranid MONSTER is destroyed and goes on
 // differently from there (both games had the actions e94cf3b0c903b067 and the trace e034d41cdcc42bd7 before, the states
 // 960e77911a42e226 and a657f7a3d455c91e): the two games no longer share their actions and trace.
-constexpr const char* kM86RostersActions = "c5bf25f16112d124";
+// M106 (D-108): the Genestealers' Scouts 8" bring the Resolve Pre-battle Abilities step, and the bot's session skips
+// each scout move for it (its `scout` key is 0), a step of its own, so the actions hashes changed (c5bf25f16112d124 and
+// e1ee9e1a1f059042 before); the states and the traces did not.
+constexpr const char* kM86RostersActions = "0b4f3c8f0861b931";
 constexpr const char* kM86RostersTrace = "ff0b0b64eeb2e2bf";
 constexpr const char* kM86RostersState = "dfa1c51035cd0c65";
-constexpr const char* kM86ObjectivesActions = "e1ee9e1a1f059042";
+constexpr const char* kM86ObjectivesActions = "e5f9fa267b66b65d";
 constexpr const char* kM86ObjectivesTrace = "28e30f84fa166867";
 constexpr const char* kM86ObjectivesState = "e3035385eb91d07b";
 
@@ -822,7 +826,7 @@ BotGame play_objectives_bot_game(std::uint64_t seed = kObjectivesSeed) {
     // M91 (D-092): the M87 game, pinned to the M91 keys at 0 (the saved file is the M90 bot's).
     g.record = play_bot_session(session, m90_bot(), m90_bot(), 5000);
     g.replay.steps = session.history();
-    g.replay.format = kReplayFormatOwnTurnStratagems;  // M94 (D-095) to M97 (D-099): each roll and window a step
+    g.replay.format = kReplayFormatCurrent;  // M94 (D-095) to M106 (D-108): each roll, window and pre-battle answer a step
     g.replay.expect = replay_expectation(session.state());
     return g;
 }

@@ -104,6 +104,17 @@ public:
     // stratagems it doesn't play). False when no window is pending.
     [[nodiscard]] bool declines_window() const;
 
+    // ---- D-108 (M106): automatic scout-move skips ----
+    // Whether `side`'s Resolve Pre-battle Abilities decisions are answered at once by skipping the scout move of its
+    // lowest-id unit to resolve (a bot whose `scout` key is 0, as an older file's conversion does), a step of its own.
+    // Off by default (a human chooses). Kept by undo.
+    void set_auto_skip_scouts(core::Side side, bool on) noexcept { auto_skip_scouts_[core::side_index(side)] = on; }
+    [[nodiscard]] bool auto_skip_scouts(core::Side side) const noexcept {
+        return auto_skip_scouts_[core::side_index(side)];
+    }
+    // Whether the session skips the pending pre-battle decision by itself. False when none is pending.
+    [[nodiscard]] bool skips_scout_move() const;
+
     [[nodiscard]] std::uint64_t seed() const noexcept { return match_.initial_state().dice.seed; }
 
     [[nodiscard]] const core::GameState& state() const noexcept { return match_.state(); }
@@ -141,6 +152,7 @@ private:
     std::array<bool, 2> auto_roll_{true, true};
     std::array<bool, 2> auto_decline_{true, true};  // D-096
     std::array<std::vector<core::Stratagem>, 2> declined_{};  // D-097
+    std::array<bool, 2> auto_skip_scouts_{false, false};       // D-108
 };
 
 }  // namespace wh40k::client

@@ -78,8 +78,10 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
                 h.summary = "Each time the unit takes to the skies (21.03), it doesn't subtract 2\" from its maximum "
                             "distance.";
             } else if constexpr (std::is_same_v<T, ua::Infiltrators>) {
-                h.summary = "Can be set up anywhere more than 8\" horizontally from the enemy's deployment zone and "
-                            "every enemy unit.";
+                h.summary = "When the armies are set up by hand, it can be set up anywhere on the battlefield more "
+                            "than 8\" horizontally from the enemy's deployment zone and every enemy unit, as well as "
+                            "wholly within its own deployment zone.";
+                h.in_this_game = true;  // M106 (D-108)
             } else if constexpr (std::is_same_v<T, ua::Leader>) {
                 h.summary = "Can lead a bodyguard unit, forming an attached unit with it before the battle (19).";
             } else if constexpr (std::is_same_v<T, ua::LoneOperative>) {
@@ -89,10 +91,11 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
                             "\" away, and [INDIRECT FIRE] weapons can target it only from within that distance.";
                 h.in_this_game = true;  // M105 (D-107)
             } else if constexpr (std::is_same_v<T, ua::Scouts>) {
-                h.summary = "Before the battle, a unit wholly within its deployment zone can make a scout move of up "
-                            "to " + std::to_string(a.x_in) +
-                            "\", ending more than 8\" from every enemy unit (24.32), or set up from Strategic Reserves "
-                            "in its deployment zone.";
+                h.summary = "Before the battle, in the Resolve Pre-battle Abilities step, a unit wholly within its "
+                            "deployment zone can make a scout move of up to " + std::to_string(a.x_in) +
+                            "\", ending more than 8\" from every enemy unit (24.32); the players alternate, the one "
+                            "taking the first turn first. (Setting it up from Strategic Reserves comes with reserves.)";
+                h.in_this_game = true;  // M106 (D-108)
             } else if constexpr (std::is_same_v<T, ua::Stealth>) {
                 h.summary = "Each time a ranged attack targets the unit, it has the benefit of cover (13.08): the "
                             "attack's BS is worsened by 1, terrain or not (not against [IGNORES COVER]).";

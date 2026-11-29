@@ -42,11 +42,17 @@ struct ReplayInitial {
 // a heroic charge).
 // D-099 (M97): format 5 also records the answers to the windows just after a charge move (15.06 Crushing Impact) and
 // what they lead to (its selection, roll and casualties). Formats 1 to 4 are converted.
+// D-108 (M106): format 6 also records the Resolve Pre-battle Abilities step's answers (24.31: SkipScoutMove, or
+// StartScoutMove and the scout move's steps). Formats 1 to 5 never met the step: converted, each skips every scout move
+// there (the deciding side's lowest unit id first), so they play the game they recorded; where the file's next step
+// answers the step itself (a builder's format-1 inline Match records its answers like any other choice), it is played.
 inline constexpr int kReplayFormatRollsInline = 1;
 inline constexpr int kReplayFormatRollsRecorded = 2;
 inline constexpr int kReplayFormatWindowsRecorded = 3;
 inline constexpr int kReplayFormatReactionsRecorded = 4;
 inline constexpr int kReplayFormatOwnTurnStratagems = 5;
+inline constexpr int kReplayFormatPreBattle = 6;
+inline constexpr int kReplayFormatCurrent = kReplayFormatPreBattle;  // what a paced Match and a GameSession write
 
 struct Replay {
     int format = kReplayFormatRollsInline;
@@ -79,10 +85,11 @@ struct ReplayResult {
 };
 
 // Builds the initial state, starts the game if needed, then validates and applies every step: format 1 with every
-// roll made and every window declined inside its step (start_game, apply_action); format 5 stopping at each roll and
-// window for its recorded step (start_game_paced, apply_action_paced; D-095, D-096, D-097, D-099); format 4 as format 5
-// with D-099's windows (AfterChargeMove) declined; format 3 with D-097's and D-099's declined; format 2 with every
-// window declined and a batch's further Damage rolls made where it recorded one (D-096: the same game).
+// roll made and every window declined inside its step (start_game, apply_action); format 6 stopping at each roll,
+// window and pre-battle decision for its recorded step (start_game_paced, apply_action_paced; D-095, D-096, D-097,
+// D-099, D-108); format 5 as format 6 with the scout moves skipped (D-108); format 4 also with D-099's windows
+// (AfterChargeMove) declined; format 3 with D-097's and D-099's declined; format 2 with every window declined and a
+// batch's further Damage rolls made where it recorded one (D-096: the same game). Formats 1 to 5 skip every scout move.
 [[nodiscard]] ReplayResult run_replay(const Replay& replay, const std::filesystem::path& repo_root);
 
 // D-095 (M94), D-096 (M95), D-097 (M96), D-099 (M97): a format-1 step list from `initial` (started here if it hasn't
@@ -104,9 +111,19 @@ struct ReplayResult {
 // step or at the end is declined.
 [[nodiscard]] std::vector<ReplayStep> with_roll_steps_from_format4(GameState initial,
                                                                    const std::vector<ReplayStep>& steps);
-// The same for a replay: a format-5 replay is returned as it is; a format-1 to 4 one comes back as format 5, its other
-// fields unchanged (its expect block holds: the final state is the same).
+// D-108 (M106): the same from a format-5 step list: each PreBattleAbilities decision waiting before a recorded step or
+// at the end is answered by skipping the scout move of the deciding side's lowest-id unit to resolve.
+[[nodiscard]] std::vector<ReplayStep> with_roll_steps_from_format5(GameState initial,
+                                                                   const std::vector<ReplayStep>& steps);
+// The same for a replay: a format-6 replay is returned as it is; a format-1 to 5 one comes back as format 6, its other
+// fields unchanged (its expect block holds: the final state is the same). D-108: every format before 6 has the scout
+// moves skipped (none of them recorded the step).
 [[nodiscard]] Replay with_roll_steps(const Replay& replay, const std::filesystem::path& repo_root);
+
+// D-108: whether `state` waits for a PreBattleAbilities answer, and the skip an older file stands for there (the
+// deciding side's lowest-id unit to resolve).
+[[nodiscard]] bool pre_battle_decision_pending(const GameState& state);
+[[nodiscard]] std::optional<GameAction> unrecorded_pre_battle_answer(const GameState& state);
 
 // What a replay file's `expect` block records: result, stage, battle round, and every model's
 // wounds and position.
@@ -135,7 +152,7 @@ public:
     [[nodiscard]] const std::vector<GameEvent>& events() const noexcept { return events_; }
 
     // A replay of this match from its initial state, with the current state as its expectation: format 1 for an
-    // Inline match, format 5 for a Paced one (D-095, D-096, D-097, D-099).
+    // Inline match, format 6 for a Paced one (D-095, D-096, D-097, D-099, D-108).
     [[nodiscard]] Replay to_replay(std::string description) const;
 
 private:

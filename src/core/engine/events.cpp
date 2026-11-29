@@ -82,6 +82,8 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::DeadlyDemiseWoundsRolled>) return {"DeadlyDemiseWoundsRolled", "24.08"};
     else if constexpr (std::is_same_v<T, event::DeadlyDemiseNotResolved>) return {"DeadlyDemiseNotResolved", "D-106"};
     else if constexpr (std::is_same_v<T, event::UnreadableAbility>) return {"UnreadableAbility", "24.01"};
+    else if constexpr (std::is_same_v<T, event::PreBattleStarted>) return {"PreBattleStarted", "24.31"};  // D-108
+    else if constexpr (std::is_same_v<T, event::ScoutMoveSkipped>) return {"ScoutMoveSkipped", "24.31"};  // D-108
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 

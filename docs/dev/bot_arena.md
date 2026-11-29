@@ -37,7 +37,14 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   the session hides Explosives' answers from the bot (`GameSession::legal_offered`; the bot's own list leaves them out
   too) and declines Crushing Impact's window, so the bot never sees either. Both default to 0 (Explosives measured +6
   games in 400, Crushing Impact -10, both -4: not better). M98 (D-100): with `crushing_impact` at 1 the charge planning
-  also prices Crushing Impact at each planned charge move's end (measured again: -8, both -2; still 0).
+  also prices Crushing Impact at each planned charge move's end (measured again: -8, both -2; still 0). M106 (D-108)
+  adds `scout` and `infiltrate` (0 or 1 each). `scout` (default 1, measured +34 games in 400): the bot plans each scout
+  move of the Resolve Pre-battle Abilities step (24.32) with its Normal-move planner when its side takes the first
+  turn; at 0, or going second, its session skips every one for it (the lowest unit id first, as an older file's
+  conversion), so it never sees the step. `infiltrate` (default 0, measured -34): an Infiltrators unit that isn't a
+  long-range shooter is set up past its zone towards the enemy.
+- `--stand-in <unit name>=<ability>` (M106, repeatable): every unit of that name (set up or waiting) gets that core
+  ability as a stand-in, e.g. `--stand-in Genestealers=Infiltrators`, for measuring a key no datasheet exercises.
 - For custom battles instead of `--scenario` (M72, M74): `--army-a <file>` / `--army-b <file>` (army lists),
   `--random-armies 1` (a random legal army per side, drawn from each game's seed), `--first A|B` and `--deploy auto|hand`
   (hand: the bots set the units up in the deployment step).
@@ -161,6 +168,28 @@ M105 (D-107) applies 24.33 Stealth, 24.24 Lone Operative and 24.13 Fights First 
 volleys and fight exchanges see them through core's queries (rules knowledge, no key). No datasheet in `data/units/`
 has any of the three, so all thirteen runs, 200 games each, are identical to the M104 binary in every field (2,600 of
 2,600 games), all clean. The M105 binary is the reference for every run.
+
+M106 (D-108) adds the Resolve Pre-battle Abilities step after deployment (24.31 Scouts, 24.32 Scout Move): every game
+with a Scouts unit wholly within its zone (the Genestealers' Scouts 8") meets it. With `scout` at 0 a bot's session
+skips each scout move for it, a step of its own, so the proof that nothing else changed is: all thirteen runs, 200
+games each (2,600 games), with `scout` at 0, against the M105 binary: every field but `steps` and `actions` identical
+(every `state` and `trace`), all clean; V1, both bot scenarios, Strike and the M73 lists (no Genestealers: 1,000 games)
+identical in every field, and the random-armies runs in the 90 games of 200 whose Tyranids drew no Genestealers;
+1,240 games gained one or two steps (the rosters, the objective and both terrain runs 2 a game, the four random-armies
+runs 145 each), none fewer. The M87, M89 and M91 pins re-pinned `actions` only.
+
+M106's head-to-heads (D-092's procedure, 400 games each, every game clean). `scout`, first as a plain key, on the
+terrain scenario: 211-189 (+22), but the Tyranids, the side with Genestealers, won 61 of 100 instead of 67 taking the
+second turn and 64 instead of 47 taking the first, and at the defaults the identity runs where they take the second
+turn lost many more (the rosters 73 to 56 wins of 200, the objective scenario 100 to 69, the terrain scenario with
+Side A first 137 to 121). So the bot scouts only when its side takes the first turn: 217-183 (+34), on by default. At
+the defaults only the games where a Scouts unit's side takes the first turn change on purpose (of the identity set,
+the terrain scenario with Side B first: the Tyranids won 118 of 200 instead of 100; the other twelve runs play exactly
+as at `scout=0`, all 2,600 games clean); the M106 binary at the defaults is the reference for every run, and
+`--weights scout=0` plays the identity runs above. `infiltrate` on the stock armies set up by hand with
+`--stand-in Genestealers=Infiltrators` (no datasheet has the ability): 183-217 (-34; the Tyranids won 45 instead of 51
+and 57 instead of 68): off. The older bots' pins and the bot-game replays play without scout moves
+(`without_stratagems()` and the M87, M89 and M91 configs turn `scout` off too).
 
 M95's head-to-head (D-092's procedure on the terrain scenario, 400 games per variant against the bot playing no
 stratagem) gave Command Re-roll +44 (222-178), Insane Bravery +8 (204-196) and both +46 (223-177). So Command Re-roll

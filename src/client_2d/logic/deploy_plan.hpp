@@ -15,6 +15,7 @@
 #include "core/geometry/pose.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/game_state.hpp"
+#include "overlay_plan.hpp"
 
 namespace wh40k::client {
 
@@ -91,6 +92,17 @@ struct DeployChoices {
 
 // The lowest-id unit of `side` waiting to be set up (the default selection, as the bots pick, D-081), if any.
 [[nodiscard]] std::optional<core::UnitId> first_undeployed(const core::GameState& state, core::Side side);
+
+// M106 (D-108): what the board draws while a unit with 24.20 Infiltrators is placed by hand, from core's
+// infiltrators_area (D-024: the rule is core's set_up_problems): `open`, the part of the battlefield more than 8" from
+// the enemy's deployment zone (nullopt when that zone doesn't span the battlefield's width, as a north or south zone
+// does), and a KeepAway ring of 8" round every enemy model on the battlefield. nullopt for a unit without the ability.
+struct InfiltratorsView {
+    std::optional<core::Rect> open;
+    std::vector<Ring> rings;
+    friend bool operator==(const InfiltratorsView&, const InfiltratorsView&) = default;
+};
+[[nodiscard]] std::optional<InfiltratorsView> infiltrators_view(const core::GameState& state, core::UnitId unit);
 
 // "Can't be set up" with its consequence (D-081, D-076): "No legal spot is left for Termagants 2: it counts as
 // destroyed and Side A scores its 60 points (D-081, D-076)."

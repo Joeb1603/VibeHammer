@@ -427,6 +427,12 @@ std::string body(const core::GameEvent& e) {
                        " is not resolved: a side has no models left (the game ends, D-007)";
             } else if constexpr (std::is_same_v<T, ev::UnreadableAbility>) {
                 return unit(x.unit) + "'s \"" + x.text + "\" can't be read, so it is not applied";
+            } else if constexpr (std::is_same_v<T, ev::PreBattleStarted>) {
+                // M106 (D-108): "Resolve Pre-battle Abilities: Side A resolves first, then the sides alternate".
+                return "Resolve Pre-battle Abilities: " + side(x.first) +
+                       " resolves first, then the sides alternate (scout moves)";
+            } else if constexpr (std::is_same_v<T, ev::ScoutMoveSkipped>) {
+                return side(x.side) + " makes no scout move with " + unit(x.unit);  // 24.31 (D-108)
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }

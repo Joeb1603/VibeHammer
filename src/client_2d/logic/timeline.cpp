@@ -33,7 +33,8 @@ Timeline Timeline::from_replay(const core::Replay& given, const std::filesystem:
     // after a charge move declined); format 1 still plays inline.
     core::Replay replay = given;
     if (replay.format == core::kReplayFormatRollsRecorded || replay.format == core::kReplayFormatWindowsRecorded ||
-        replay.format == core::kReplayFormatReactionsRecorded) {
+        replay.format == core::kReplayFormatReactionsRecorded || replay.format == core::kReplayFormatOwnTurnStratagems) {
+        // D-108: and a format-5 one with its scout moves skipped (the Resolve Pre-battle Abilities step it never met).
         try {
             replay = core::with_roll_steps(given, repo_root);
         } catch (const core::DataError& e) {
@@ -42,9 +43,23 @@ Timeline Timeline::from_replay(const core::Replay& given, const std::filesystem:
             return t;
         }
     }
-    const bool paced = replay.format == core::kReplayFormatOwnTurnStratagems;
+    const bool paced = replay.format == core::kReplayFormatPreBattle;
     t.frames_.push_back(first_frame(core::replay_initial_state(replay, repo_root), paced));
+    // D-108: a format-1 replay plays inline and never met the Resolve Pre-battle Abilities step: each scout move is
+    // skipped there, a frame of its own.
+    const auto skip_pre_battle = [&t, paced]() {
+        if (paced) return;
+        while (const std::optional<core::GameAction> skip = core::unrecorded_pre_battle_answer(t.frames_.back().state)) {
+            Frame next;
+            next.state = t.frames_.back().state;
+            const core::Side side = next.state.pending->side;
+            next.events = core::apply_action(next.state, side, *skip);
+            next.label = "No scout move (not recorded, D-108): " + side_name(side) + " " + std::string(core::action_name(*skip));
+            t.frames_.push_back(std::move(next));
+        }
+    };
     for (std::size_t i = 0; i < replay.steps.size(); ++i) {
+        skip_pre_battle();
         const core::ReplayStep& step = replay.steps[i];
         Frame next;
         next.state = t.frames_.back().state;
@@ -59,6 +74,7 @@ Timeline Timeline::from_replay(const core::Replay& given, const std::filesystem:
                      std::string(core::action_name(step.action));
         t.frames_.push_back(std::move(next));
     }
+    if (t.error_.empty()) skip_pre_battle();
     return t;
 }
 

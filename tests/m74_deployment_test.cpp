@@ -314,15 +314,20 @@ TEST(D081_Deploy, BattleRoundOneStartsAfterTheLastUnitAsTheD003StartDoes) {
         ASSERT_EQ(steps.size(), 14u);
         GameState placed = stock_battle(first, DeploymentMode::Auto);
         const std::vector<GameEvent> d003 = start_game(placed);
-        // The same state: every unit where Auto-place puts it, battle round 1 at the same first decision.
+        // The same state: every unit where Auto-place puts it, at the same first decision. M106 (D-108): the
+        // Genestealers' Scouts 8" make it the Resolve Pre-battle Abilities step's, in both.
         EXPECT_EQ(hand, placed);
         EXPECT_TRUE(hand.undeployed.empty());
-        EXPECT_EQ(hand.flow.battle_round, 1);
+        EXPECT_EQ(hand.flow.stage, Stage::PreBattle);
         // The last set-up's events: the unit set up, then exactly start_game's events for the auto-placed battle.
         const std::vector<GameEvent>& last = steps.back();
         ASSERT_FALSE(last.empty());
         EXPECT_TRUE(std::holds_alternative<event::UnitSetUp>(last.front()));
         EXPECT_EQ(std::vector<GameEvent>(last.begin() + 1, last.end()), d003);
+        // With the scout moves skipped, battle round 1 at the same first decision, by the same events.
+        EXPECT_EQ(wh40k::test::skip_scout_moves(hand), wh40k::test::skip_scout_moves(placed));
+        EXPECT_EQ(hand, placed);
+        EXPECT_EQ(hand.flow.battle_round, 1);
     }
 }
 

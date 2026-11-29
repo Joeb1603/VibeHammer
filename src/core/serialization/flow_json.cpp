@@ -631,6 +631,21 @@ void from_json(const Json& j, DeadlyDemiseInProgress& v) {
     }
 }
 
+// M106 (D-108): the Resolve Pre-battle Abilities step: the units still to resolve and each side's count resolved.
+void to_json(Json& j, const PreBattleStep& v) { j = Json{{"units", v.units}, {"resolved", v.resolved}}; }
+void from_json(const Json& j, PreBattleStep& v) {
+    j.at("units").get_to(v.units);
+    j.at("resolved").get_to(v.resolved);
+    if (v.resolved[0] < 0 || v.resolved[1] < 0) {
+        throw DataError("state JSON: D-108: a side can't have resolved a negative number of units: " + j.dump());
+    }
+    for (std::size_t i = 1; i < v.units.size(); ++i) {
+        if (!(v.units[i - 1] < v.units[i])) {
+            throw DataError("state JSON: D-108: the units to resolve must be distinct and in id order: " + j.dump());
+        }
+    }
+}
+
 void to_json(Json& j, const FlowState& v) {
     j = Json{{"stage", v.stage}, {"battle_round", v.battle_round}, {"turn_in_round", v.turn_in_round}};
     put_opt(j, "activation", v.activation);
@@ -647,6 +662,7 @@ void to_json(Json& j, const FlowState& v) {
     if (v.effect) j["effect"] = *v.effect;  // D-099 (15.05, 15.06); omitted when absent
     if (v.feel_no_pain) j["feel_no_pain"] = *v.feel_no_pain;  // D-106 (24.12); omitted when absent
     if (!v.deadly_demises.empty()) j["deadly_demises"] = v.deadly_demises;  // D-106 (24.08); omitted when empty
+    if (v.pre_battle) j["pre_battle"] = *v.pre_battle;  // D-108 (24.31); omitted when absent
 }
 void from_json(const Json& j, FlowState& v) {
     j.at("stage").get_to(v.stage);
@@ -674,6 +690,12 @@ void from_json(const Json& j, FlowState& v) {
     }
     v.deadly_demises.clear();
     if (const auto it = j.find("deadly_demises"); it != j.end()) it->get_to(v.deadly_demises);
+    v.pre_battle.reset();
+    if (const auto it = j.find("pre_battle"); it != j.end() && !it->is_null()) v.pre_battle = it->get<PreBattleStep>();
+    // D-108: the step's state exactly while the stage is PreBattle (a conservative check: no older file has either).
+    if (v.pre_battle.has_value() != (v.stage == Stage::PreBattle)) {
+        throw DataError("state JSON: D-108: \"pre_battle\" is given exactly while the stage is PreBattle");
+    }
 }
 
 // D-076 (M67): the exact totals (numerators over the common denominator) and their display forms.
@@ -798,6 +820,8 @@ void from_json(const Json& j, PendingDecision& v) {
         v.kind = decision::ChooseAutomaticWounds{j.at("attacker").get<UnitId>()};  // D-104
     } else if (kind == "SelectDeadlyDemise") {
         v.kind = decision::SelectDeadlyDemise{j.at("unit").get<UnitId>()};  // D-106
+    } else if (kind == "PreBattleAbilities") {
+        v.kind = decision::PreBattleAbilities{};  // D-108
     } else bad_enum("PendingDecision", j);
 }
 

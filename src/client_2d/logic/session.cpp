@@ -52,7 +52,7 @@ GameSession GameSession::from_steps(core::GameState initial, const std::vector<c
 }
 
 nlohmann::json GameSession::to_save_json() const {
-    return nlohmann::json{{"format", core::kReplayFormatOwnTurnStratagems},  // D-096, D-097, D-099
+    return nlohmann::json{{"format", core::kReplayFormatCurrent},  // D-096, D-097, D-099, D-108 (format 6)
                           {"kind", "vibehammer-save"},
                           {"initial", initial()},
                           {"steps", history()},
@@ -69,9 +69,11 @@ GameSession GameSession::from_save_json(const nlohmann::json& j) {
         const bool rolls_recorded = format == core::kReplayFormatRollsRecorded;
         const bool windows_recorded = format == core::kReplayFormatWindowsRecorded;
         const bool reactions_recorded = format == core::kReplayFormatReactionsRecorded;
+        const bool own_turn = format == core::kReplayFormatOwnTurnStratagems;
         if (j.at("kind") != "vibehammer-save" || (!rolls_inline && !rolls_recorded && !windows_recorded &&
-                                                  !reactions_recorded && format != core::kReplayFormatOwnTurnStratagems)) {
-            throw core::DataError("not a VibeHammer save (format 1, 2, 3, 4 or 5)");
+                                                  !reactions_recorded && !own_turn &&
+                                                  format != core::kReplayFormatPreBattle)) {
+            throw core::DataError("not a VibeHammer save (format 1, 2, 3, 4, 5 or 6)");
         }
         const core::GameState initial = j.at("initial").get<core::GameState>();
         std::vector<core::ReplayStep> steps = j.at("steps").get<std::vector<core::ReplayStep>>();
@@ -82,6 +84,8 @@ GameSession GameSession::from_save_json(const nlohmann::json& j) {
         if (windows_recorded) steps = core::with_roll_steps_from_format3(initial, steps);
         // D-099: format 4, without the windows just after a charge move (15.06).
         if (reactions_recorded) steps = core::with_roll_steps_from_format4(initial, steps);
+        // D-108: format 5, without the Resolve Pre-battle Abilities step (every scout move skipped; formats 1 to 4 too).
+        if (own_turn) steps = core::with_roll_steps_from_format5(initial, steps);
         GameSession s = from_steps(initial, steps);
         if (!(s.state() == j.at("state").get<core::GameState>())) {
             throw core::DataError("the save's state does not match its initial state and steps");
@@ -123,20 +127,23 @@ void GameSession::truncate(std::size_t n) {
     const std::vector<core::ReplayStep>& h = history();
     if (n >= h.size()) return;
     // D-095: a roll is never taken back on its own: back to before the last step that isn't a roll. D-096: nor a
-    // declined window.
-    const auto automatic = [](const core::GameAction& a) {
-        return std::holds_alternative<core::action::RollDice>(a) ||
-               std::holds_alternative<core::action::DeclineStratagems>(a);
+    // declined window. D-108: nor a scout move the session skipped for its side.
+    const auto automatic = [this](const core::ReplayStep& step) {
+        return std::holds_alternative<core::action::RollDice>(step.action) ||
+               std::holds_alternative<core::action::DeclineStratagems>(step.action) ||
+               (std::holds_alternative<core::action::SkipScoutMove>(step.action) && auto_skip_scouts(step.side));
     };
-    while (n > 0 && automatic(h[n].action)) --n;
+    while (n > 0 && automatic(h[n])) --n;
     const std::vector<core::ReplayStep> kept(h.begin(), h.begin() + static_cast<std::ptrdiff_t>(n));
     const std::array<bool, 2> auto_roll = auto_roll_;
     const std::array<bool, 2> auto_decline = auto_decline_;
     const std::array<std::vector<core::Stratagem>, 2> declined = declined_;
+    const std::array<bool, 2> auto_skip = auto_skip_scouts_;
     *this = from_steps(initial(), kept);  // deterministic: the dice state is part of GameState
     auto_roll_ = auto_roll;
     auto_decline_ = auto_decline;
     declined_ = declined;
+    auto_skip_scouts_ = auto_skip;
     roll_automatically();
 }
 
@@ -154,6 +161,11 @@ bool GameSession::declines_window() const {
     });
 }
 
+bool GameSession::skips_scout_move() const {
+    return state().pending && auto_skip_scouts(state().pending->side) &&
+           core::unrecorded_pre_battle_answer(state()).has_value();
+}
+
 std::vector<core::GameAction> GameSession::roll_automatically() {
     std::vector<core::GameAction> made;
     while (state().pending) {
@@ -163,6 +175,8 @@ std::vector<core::GameAction> GameSession::roll_automatically() {
             answer = core::action::RollDice{d->roll, d->unit};
         } else if (declines_window()) {
             answer = core::action::DeclineStratagems{};  // D-096, D-097
+        } else if (skips_scout_move()) {
+            answer = *core::unrecorded_pre_battle_answer(state());  // D-108: the lowest-id unit's skip
         } else {
             break;
         }
@@ -207,7 +221,8 @@ core::ValidationResult GameSession::submit(const core::GameAction& action) {
     const core::ValidationResult v = submit_one(action);
     if (!v.ok()) return v;
     roll_automatically();  // D-095, D-096
-    const bool stuck = (core::roll_pending(state()) && auto_roll(state().pending->side)) || declines_window();
+    const bool stuck =
+        (core::roll_pending(state()) && auto_roll(state().pending->side)) || declines_window() || skips_scout_move();
     if (stuck) {
         // An automatic answer failed (an engine error): take the action and its answers back, as if it had been refused.
         const core::ValidationResult failed = core::ValidationResult::failure(
@@ -215,11 +230,13 @@ core::ValidationResult GameSession::submit(const core::GameAction& action) {
         const std::array<bool, 2> auto_roll = auto_roll_;
         const std::array<bool, 2> auto_decline = auto_decline_;
         const std::array<std::vector<core::Stratagem>, 2> declined = declined_;
+        const std::array<bool, 2> auto_skip = auto_skip_scouts_;
         *this = from_steps(initial(), std::vector<core::ReplayStep>(history().begin(),
                                                                     history().begin() + static_cast<std::ptrdiff_t>(before)));
         auto_roll_ = auto_roll;
         auto_decline_ = auto_decline;
         declined_ = declined;
+        auto_skip_scouts_ = auto_skip;
         return failed;
     }
     return v;

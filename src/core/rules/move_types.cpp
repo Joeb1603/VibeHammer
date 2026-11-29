@@ -13,7 +13,7 @@ struct MoveTypeInfo {
     std::string_view rule;
 };
 
-constexpr std::array<MoveTypeInfo, 7> kMoveTypes{{
+constexpr std::array<MoveTypeInfo, 8> kMoveTypes{{
     {MoveType::RemainStationary, "RemainStationary", "09.04"},
     {MoveType::Normal, "Normal", "09.05"},
     {MoveType::Advance, "Advance", "09.06"},
@@ -21,6 +21,7 @@ constexpr std::array<MoveTypeInfo, 7> kMoveTypes{{
     {MoveType::Charge, "Charge", "11.04"},
     {MoveType::PileIn, "PileIn", "12.03"},
     {MoveType::Consolidation, "Consolidation", "12.08"},
+    {MoveType::Scout, "Scout", "24.32"},  // M106 (D-108)
 }};
 
 const MoveTypeInfo& info(MoveType t) {
