@@ -23,11 +23,15 @@ inline constexpr float kInfiltratorsKeepAwayMm = 8.0f * MM_PER_INCH;
 
 // 24.31 / 24.32: the unit can make a scout move in the Resolve Pre-battle Abilities step: it has models, a readable
 // Scouts instance (every model has it: abilities are per unit, D-105), is wholly within its deployment zone, and every
-// model can move (02.02: M '-' can't). TODO(M110): Scouts' strategic reserves option; TODO(M111): a DEDICATED TRANSPORT
-// whose embarked models all have Scouts.
+// model can move (02.02: M '-' can't). TODO(M111): a DEDICATED TRANSPORT whose embarked models all have Scouts.
 [[nodiscard]] bool can_make_scout_move(const GameState& state, const Unit& unit);
 
-// The units of both sides that can make a scout move now, in id order (the step's units at its start).
+// M110 (D-112): 24.31's strategic reserves option: `unit` is in strategic reserves, has models and a readable Scouts
+// instance (every model has it), so in the Resolve Pre-battle Abilities step it can be set up wholly within its zone.
+[[nodiscard]] bool can_set_up_from_reserves(const GameState& state, const Unit& unit);
+
+// The units of both sides that can make a scout move now, or (M110) be set up from strategic reserves by 24.31, in id
+// order (the step's units at its start).
 [[nodiscard]] std::vector<UnitId> scout_move_units(const GameState& state);
 
 // D-108: the side that resolves its next pre-battle ability: while both sides have units left, the first-turn player

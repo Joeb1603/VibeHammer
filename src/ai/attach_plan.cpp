@@ -3,10 +3,12 @@
 #include <algorithm>
 #include <map>
 #include <optional>
+#include <variant>
 #include <vector>
 
 #include "core/data/attachment.hpp"
 #include "core/data/load_error.hpp"
+#include "core/model/unit_ability.hpp"
 
 namespace wh40k::ai {
 
@@ -43,6 +45,43 @@ core::ArmyList attach_leaders(const core::ArmyList& list, const core::Faction& f
                 break;
             }
         }
+    }
+    return out;
+}
+
+namespace {
+
+bool sheet_has_deep_strike(const core::Datasheet& sheet) {
+    return std::any_of(sheet.abilities.begin(), sheet.abilities.end(), [](const core::AbilityText& a) {
+        return a.ability && std::holds_alternative<core::unit_ability::DeepStrike>(*a.ability);
+    });
+}
+
+}  // namespace
+
+core::ArmyList place_reserves(const core::ArmyList& list, const core::Faction& faction,
+                              const core::DatasheetResolver& resolve) {
+    if (!core::army_problems(list, faction, resolve).empty()) return list;  // only a legal list is changed
+    std::vector<bool> deep(list.units.size(), false);
+    for (std::size_t i = 0; i < list.units.size(); ++i) {
+        try {
+            deep[i] = sheet_has_deep_strike(resolve(list.units[i].unit_file));
+        } catch (const core::DataError&) {
+            return list;
+        }
+    }
+    core::ArmyList out = list;
+    for (std::size_t i = 0; i < out.units.size(); ++i) {
+        if (out.units[i].attached_to || out.units[i].reserves || !deep[i]) continue;
+        // 24.09: every model, so every part attached to it too.
+        bool all = true;
+        for (std::size_t k = 0; k < out.units.size(); ++k) {
+            if (out.units[k].attached_to == i && !deep[k]) all = false;
+        }
+        if (!all) continue;
+        core::ArmyList trial = out;
+        trial.units[i].reserves = true;
+        if (core::army_problems(trial, faction, resolve).empty()) out = std::move(trial);
     }
     return out;
 }

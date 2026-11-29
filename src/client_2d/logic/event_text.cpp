@@ -95,6 +95,8 @@ std::string body(const core::GameEvent& e) {
             } else if constexpr (std::is_same_v<T, ev::PhaseEnded>) {
                 return std::string(core::phase_name(x.phase)) + " phase ends";
             } else if constexpr (std::is_same_v<T, ev::UnitRemainedStationary>) {
+                // M110 (D-112): app 09.02.01: a unit in strategic reserves that is not set up stays there.
+                if (x.in_reserves) return unit(x.unit) + " remains stationary: it stays in strategic reserves";
                 return unit(x.unit) + " remains stationary";
             } else if constexpr (std::is_same_v<T, ev::MoveStarted>) {
                 std::string text = unit(x.unit) + " starts a " + std::string(core::move_type_name(x.move_type)) +
@@ -457,6 +459,16 @@ std::string body(const core::GameEvent& e) {
                 return x.name + " is no longer secured by " + side(x.side) + " (" + side(core::opponent(x.side)) +
                        "'s level of control is greater, OC " + std::to_string(x.levels[1 - w]) + " to " +
                        std::to_string(x.levels[w]) + ")";
+            } else if constexpr (std::is_same_v<T, ev::UnitArrived>) {
+                // M110 (D-112): "Side A's unit 3 arrives from strategic reserves (ingress move, Deep Strike)".
+                return side(x.side) + "'s " + unit(x.unit) + " arrives from strategic reserves (ingress move" +
+                       (x.deep_strike ? ", by Deep Strike" : "") + ")";
+            } else if constexpr (std::is_same_v<T, ev::ScoutsSetUp>) {
+                return side(x.side) + " sets up " + unit(x.unit) +
+                       " from strategic reserves wholly within its deployment zone (Scouts)";  // 24.31 (D-112)
+            } else if constexpr (std::is_same_v<T, ev::ReservesDestroyed>) {
+                return side(x.side) + "'s " + unit(x.unit) +
+                       " has not arrived from strategic reserves by the end of battle round 3, so it is destroyed";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }

@@ -60,8 +60,10 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
                             "attacks are resolved.";
                 h.in_this_game = true;  // M104 (D-106)
             } else if constexpr (std::is_same_v<T, ua::DeepStrike>) {
-                h.summary = "When the unit arrives from Strategic Reserves (an ingress move), it can be set up "
-                            "anywhere more than 8\" horizontally from every enemy unit.";
+                h.summary = "When the unit arrives from Strategic Reserves (an ingress move, 20.04), if every model has "
+                            "it, it can be set up anywhere on the battlefield more than 8\" horizontally from every "
+                            "enemy unit, even within the opponent's deployment zone.";
+                h.in_this_game = true;  // M110 (D-112)
             } else if constexpr (std::is_same_v<T, ua::FeelNoPain>) {
                 h.summary = "Each time a model with it would lose a wound, roll a D6: on a " + std::to_string(a.x) +
                             "+ that wound is not lost (normal damage and mortal wounds alike).";
@@ -101,7 +103,8 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
                 h.summary = "Before the battle, in the Resolve Pre-battle Abilities step, a unit wholly within its "
                             "deployment zone can make a scout move of up to " + std::to_string(a.x_in) +
                             "\", ending more than 8\" from every enemy unit (24.32); the players alternate, the one "
-                            "taking the first turn first. (Setting it up from Strategic Reserves comes with reserves.)";
+                            "taking the first turn first. A unit in Strategic Reserves can instead be set up anywhere "
+                            "wholly within its deployment zone then (M110).";
                 h.in_this_game = true;  // M106 (D-108)
             } else if constexpr (std::is_same_v<T, ua::Stealth>) {
                 h.summary = "Each time a ranged attack targets the unit, it has the benefit of cover (13.08): the "
@@ -380,6 +383,31 @@ HelpEntry secured_objective_help() {
                 "opponent controls it and it is no longer secured.";
     h.rule = "14.03";
     h.in_this_game = true;
+    return h;
+}
+
+HelpEntry strategic_reserves_help() {
+    HelpEntry h;
+    h.title = "Strategic reserves";
+    h.summary = "Units placed in strategic reserves with the army (at most 50% of the points limit; not FORTIFICATIONS) "
+                "are not set up during deployment and are not on the battlefield. From the second battle round, in "
+                "their player's Move Units step, each one can make an ingress move: it is set up wholly within 6\" of "
+                "one or more battlefield edges and more than 8\" from every enemy unit, and before the third battle "
+                "round not within the opponent's deployment zone (Deep Strike: anywhere more than 8\" away). Or it "
+                "remains stationary and stays in reserves. Units still in reserves at the end of the third battle "
+                "round are destroyed. A unit set up this turn gets no [HEAVY] bonus.";
+    h.rule = "20.01-20.04";
+    h.in_this_game = true;  // M110 (D-112)
+    return h;
+}
+
+HelpEntry rapid_ingress_help() {
+    HelpEntry h;
+    h.title = "Rapid Ingress (1 CP)";
+    h.summary = "At the end of your opponent's Movement phase, not in the first battle round: one of your units in "
+                "strategic reserves (not AIRCRAFT) makes an ingress move now.";
+    h.rule = "15.07";
+    h.in_this_game = true;  // M110 (D-112)
     return h;
 }
 

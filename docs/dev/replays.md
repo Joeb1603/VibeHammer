@@ -53,6 +53,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D110_Replay.DISABLED_RegenerateM108Replay
 # and m109_secure.json (South secured at the end of a Movement phase and held with nobody there, seed 109) (M109):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D111_Replay.DISABLED_RegenerateM109Replay
+# and m110_reserves.json (two ingress moves, a Deep Strike and Rapid Ingress, seed 110) likewise (M110):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D112_Replay.DISABLED_RegenerateM110Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -269,3 +271,11 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   `tests/data/scenarios/m109_secure_24x24.json`: the Intercessors secure South at the end of their Movement phase
   (Test Hold), score it in battle round 2 and move off it onto Centre, which they take and secure (FAQ Q19) while South
   stays theirs; to Side A's Shoot step in battle round 2.
+- M110 (D-112): **no format bump.** Units in strategic reserves (20.01) come from a state's `"reserves"` (a scenario
+  unit's or an army list unit's `"reserves"`), which no older file has, so no older game meets an ingress move, a Rapid
+  Ingress window or a Scouts set-up from reserves, and no new event appears: every replay stays byte for byte. New:
+  `m110_reserves.json` (`D112_Replay`, seed 110; format 6, built with a paced Match) from
+  `tests/data/scenarios/m110_reserves_44x30.json`: battle round 1 with the units in reserves not asked (20.03); in battle
+  round 2 Side A's Intercessors make an ingress move along the east edge, its Chaos Terminators arrive by Deep Strike in
+  the middle of the battlefield, and at the end of Side A's Movement phase Side B's Termagants arrive by Rapid Ingress
+  (15.07); to Side A's Shoot step in battle round 2.

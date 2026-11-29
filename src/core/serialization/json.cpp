@@ -310,6 +310,7 @@ void to_json(Json& j, const UnitTurnFlags& v) {
              {"fights_first", v.fights_first}};
     if (v.remained_stationary) j["remained_stationary"] = true;  // D-103 (10.07): omitted when false
     if (v.started_action) j["started_action"] = true;  // D-110 (16.01): omitted when false
+    if (v.set_up_this_turn) j["set_up_this_turn"] = true;  // D-112 (24.16): omitted when false
 }
 void from_json(const Json& j, UnitTurnFlags& v) {
     j.at("advanced").get_to(v.advanced);
@@ -319,6 +320,7 @@ void from_json(const Json& j, UnitTurnFlags& v) {
     j.at("fights_first").get_to(v.fights_first);
     v.remained_stationary = j.contains("remained_stationary") && j.at("remained_stationary").get<bool>();  // D-103
     v.started_action = j.contains("started_action") && j.at("started_action").get<bool>();  // D-110
+    v.set_up_this_turn = j.contains("set_up_this_turn") && j.at("set_up_this_turn").get<bool>();  // D-112
 }
 
 // D-109 (M107): an attached unit's leader or support part.
@@ -496,6 +498,41 @@ void check_undeployed(const GameState& v) {
         if (u.models.empty()) {
             throw DataError("state JSON: D-081: unit " + std::to_string(u.id.v) +
                             " is waiting to be set up but has no models");
+        }
+    }
+}
+
+// M110 (D-112): the units in strategic reserves. Only checked when there are some, so no older file gets a new refusal:
+// in id order, each with its models, and every unit id and model id of the state (units, undeployed and reserves) used
+// once.
+void check_reserves(const GameState& v) {
+    if (v.reserves.empty()) return;
+    std::vector<std::uint32_t> unit_ids;
+    std::vector<std::uint32_t> model_ids;
+    for (const std::vector<Unit>* list : {&v.units, &v.undeployed, &v.reserves}) {
+        for (const Unit& u : *list) {
+            unit_ids.push_back(u.id.v);
+            for (const Model& m : u.models) model_ids.push_back(m.id.v);
+        }
+    }
+    std::sort(unit_ids.begin(), unit_ids.end());
+    std::sort(model_ids.begin(), model_ids.end());
+    if (const auto it = std::adjacent_find(unit_ids.begin(), unit_ids.end()); it != unit_ids.end()) {
+        throw DataError("state JSON: D-112: unit id " + std::to_string(*it) + " is used more than once");
+    }
+    if (const auto it = std::adjacent_find(model_ids.begin(), model_ids.end()); it != model_ids.end()) {
+        throw DataError("state JSON: D-112: model id " + std::to_string(*it) + " is used more than once");
+    }
+    for (std::size_t i = 1; i < v.reserves.size(); ++i) {
+        if (!(v.reserves[i - 1].id < v.reserves[i].id)) {
+            throw DataError("state JSON: D-112: \"reserves\" must be in unit id order (unit " +
+                            std::to_string(v.reserves[i].id.v) + " comes after unit " +
+                            std::to_string(v.reserves[i - 1].id.v) + ")");
+        }
+    }
+    for (const Unit& u : v.reserves) {
+        if (u.models.empty()) {
+            throw DataError("state JSON: D-112: unit " + std::to_string(u.id.v) + " is in strategic reserves but has no models");
         }
     }
 }
@@ -726,6 +763,7 @@ void to_json(Json& j, const GameState& v) {
     if (v.mission) j["mission"] = *v.mission;  // D-084: omitted without a mission, so older files are unchanged
     // D-081: omitted when empty (every state but a deployment by hand), so older files are unchanged.
     if (!v.undeployed.empty()) j["undeployed"] = v.undeployed;
+    if (!v.reserves.empty()) j["reserves"] = v.reserves;  // D-112 (M110): omitted when empty, so older files are unchanged
     if (!v.terrain.empty()) j["terrain"] = v.terrain;  // D-087: omitted without terrain, so older files are unchanged
     // D-096: omitted while neither side has used a stratagem, so older files are unchanged.
     if (!v.stratagems[0].empty() || !v.stratagems[1].empty()) j["stratagems"] = v.stratagems;
@@ -765,6 +803,9 @@ void from_json(const Json& j, GameState& v) {
     v.undeployed.clear();
     if (j.contains("undeployed")) j.at("undeployed").get_to(v.undeployed);  // D-081
     check_undeployed(v);
+    v.reserves.clear();
+    if (j.contains("reserves")) j.at("reserves").get_to(v.reserves);  // D-112 (M110)
+    check_reserves(v);
     check_points_data(v, "state JSON");  // D-076: the points and their bounds (undeployed units included, D-081)
     check_mission_data(v, "state JSON");  // D-084
     // M90 (D-091): an Objective Consolidation in progress names one of the mission's objectives.

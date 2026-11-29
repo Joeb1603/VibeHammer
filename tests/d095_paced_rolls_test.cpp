@@ -676,7 +676,7 @@ TEST(D095_Closure, EverySavedReplayPlaysTheSamePacedAndInline) {
         rolls += paced.steps.size() - at_once.steps.size();
     }
     EXPECT_GE(files, 32);
-    EXPECT_EQ(with_stratagems, 3);  // M97 (D-099): m97_stratagems.json too
+    EXPECT_EQ(with_stratagems, 4);  // M97 (D-099): m97_stratagems.json too; M110 (D-112): m110_reserves.json
     EXPECT_GT(rolls, 500u);  // the bot games alone roll hundreds of times
 }
 

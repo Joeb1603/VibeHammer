@@ -55,6 +55,8 @@ struct PhaseEnded {
 };
 struct UnitRemainedStationary {  // 09.04
     UnitId unit;
+    // M110 (D-112): the unit is in strategic reserves and stays there (app 09.02.01). JSON omitted when false.
+    bool in_reserves = false;
     friend bool operator==(const UnitRemainedStationary&, const UnitRemainedStationary&) = default;
 };
 struct MoveStarted {  // 09.02: the unit is selected to make this move
@@ -513,6 +515,29 @@ struct SecuredObjectiveLost {
     std::array<int, 2> levels{};
     friend bool operator==(const SecuredObjectiveLost&, const SecuredObjectiveLost&) = default;
 };
+// M110 (D-112): 20.04: the unit has made an ingress move: it is set up on the battlefield from strategic reserves (in its
+// Movement phase's Move Units step, or by 15.07 Rapid Ingress). `deep_strike`: the set-up was legal only by 24.09 Deep
+// Strike (a model is outside the 6" of the battlefield edges, or within the opponent's zone before battle round 3).
+struct UnitArrived {
+    UnitId unit;
+    Side side = Side::A;
+    bool deep_strike = false;
+    friend bool operator==(const UnitArrived&, const UnitArrived&) = default;
+};
+// M110 (D-112): 24.31: in the Resolve Pre-battle Abilities step, the Scouts unit is set up from strategic reserves wholly
+// within its deployment zone.
+struct ScoutsSetUp {
+    UnitId unit;
+    Side side = Side::A;
+    friend bool operator==(const ScoutsSetUp&, const ScoutsSetUp&) = default;
+};
+// M110 (D-112): 20.03 (app 20.01.02): the unit was still in strategic reserves at the end of battle round 3 (or of the
+// battle's last round), so it is destroyed, with no rule "when destroyed" triggered. UnitDestroyed follows.
+struct ReservesDestroyed {
+    UnitId unit;
+    Side side = Side::A;
+    friend bool operator==(const ReservesDestroyed&, const ReservesDestroyed&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -538,7 +563,8 @@ using GameEvent =
                  event::DeadlyDemiseSelected, event::DeadlyDemiseWoundsRolled, event::DeadlyDemiseNotResolved,
                  event::UnreadableAbility, event::PreBattleStarted, event::ScoutMoveSkipped,
                  event::AttachedPartDestroyed, event::ActionStarted, event::ActionCompleted,
-                 event::ActionNotCompleted, event::ObjectiveSecured, event::SecuredObjectiveLost>;
+                 event::ActionNotCompleted, event::ObjectiveSecured, event::SecuredObjectiveLost,
+                 event::UnitArrived, event::ScoutsSetUp, event::ReservesDestroyed>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

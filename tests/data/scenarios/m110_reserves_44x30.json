@@ -1,0 +1,65 @@
+{
+  "name": "M110 fixture - strategic reserves",
+  "battlefield": { "width_in": 44, "depth_in": 30 },
+  "battle_rounds": 5,
+  "first_turn": "A",
+  "points_limit": 1000,
+  "sides": {
+    "A": {
+      "name": "South",
+      "deployment_zone": { "edge": "south", "depth_in": 6 },
+      "units": [
+        {
+          "unit_file": "data/units/intercessor_squad.json",
+          "points": 90,
+          "models": [
+            { "type": "Intercessor Sergeant", "count": 1, "weapons": ["Bolt Rifle", "Bolt pistol", "Knives and Fists"] },
+            { "type": "Intercessor", "count": 4, "weapons": ["Bolt Rifle", "Bolt pistol", "Knives and Fists"] }
+          ],
+          "formation": { "ranks": 1, "gap_in": 0, "centre_x_in": 22, "anchor": "zone_front" }
+        },
+        {
+          "unit_file": "data/units/intercessor_squad.json",
+          "points": 90,
+          "reserves": true,
+          "models": [
+            { "type": "Intercessor Sergeant", "count": 1, "weapons": ["Bolt Rifle", "Bolt pistol", "Knives and Fists"] },
+            { "type": "Intercessor", "count": 4, "weapons": ["Bolt Rifle", "Bolt pistol", "Knives and Fists"] }
+          ]
+        },
+        {
+          "unit_file": "data/units/chaos_terminator_squad.json",
+          "points": 185,
+          "reserves": true,
+          "models": [
+            { "type": "Terminator Champion", "count": 1, "weapons": ["Combi-bolter", "Accursed weapon"] },
+            { "type": "Accursed weapon and combi-bolter", "count": 4, "weapons": ["Combi-bolter", "Accursed weapon"] }
+          ]
+        }
+      ]
+    },
+    "B": {
+      "name": "North",
+      "deployment_zone": { "edge": "north", "depth_in": 6 },
+      "units": [
+        {
+          "unit_file": "data/units/termagants.json",
+          "points": 55,
+          "models": [
+            { "type": "Termagants", "count": 10, "weapons": ["Fleshborer", "Chitinous claws and teeth"] }
+          ],
+          "formation": { "ranks": 2, "gap_in": 0, "centre_x_in": 22, "anchor": "zone_front" }
+        },
+        {
+          "unit_file": "data/units/termagants.json",
+          "points": 55,
+          "reserves": true,
+          "models": [
+            { "type": "Termagants", "count": 10, "weapons": ["Fleshborer", "Chitinous claws and teeth"] }
+          ]
+        }
+      ]
+    }
+  },
+  "notes": "M110 (D-112) test fixture, not in the client's list: 44\"x30\", 6\" zones south (A) and north (B). Side A has an Intercessor Squad on the battlefield and one in strategic reserves, and a Chaos Terminator Squad (24.09 Deep Strike) in reserves; Side B has Termagants on the battlefield and in reserves. 20.01: points_limit 1000, so each side may hold up to 500 points in reserves. Points as the list data gives them (R02_07); the game is a D-007 draw at the end (no \"result\"), so tests that need a points result set one."
+}

@@ -87,6 +87,7 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
         {Side::A, decision::ChooseAutomaticWounds{UnitId{1}}},                         // M102 (D-104)
         {Side::B, decision::SelectDeadlyDemise{UnitId{2}}},                            // M104 (D-106)
         {Side::A, decision::PreBattleAbilities{}},                                     // M106 (D-108)
+        {Side::B, decision::IngressMove{UnitId{5}}},                                   // M110 (D-112)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<DecisionKind>);
     for (const auto& d : all) {
@@ -312,6 +313,7 @@ TEST(Serialization, EveryActionKindRoundTrips) {
     EXPECT_EQ(stratagem_key(Stratagem::CrushingImpact), "CrushingImpact");
     EXPECT_EQ(round_trip_action(action::UseStratagem{Stratagem::Explosives, UnitId{1}, std::nullopt}),
               GameAction{(action::UseStratagem{Stratagem::Explosives, UnitId{1}, std::nullopt})});
+    EXPECT_EQ(stratagem_key(Stratagem::RapidIngress), "RapidIngress");  // M110 (D-112)
     EXPECT_EQ(stratagem_from_key("Smokescreen"), std::nullopt);
 }
 
@@ -430,6 +432,9 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::ActionNotCompleted{UnitId{1}, 0, "Test Beacon", "16.01: unit 1 made a move (Normal)"},          // M108
         event::ObjectiveSecured{0, "South", Side::A, UnitId{1}, 0, "Test Hold"},                               // M109
         event::SecuredObjectiveLost{0, "South", Side::A, {0, 2}},                                               // M109
+        event::UnitArrived{UnitId{3}, Side::A, true},                                                          // M110
+        event::ScoutsSetUp{UnitId{6}, Side::B},                                                                // M110
+        event::ReservesDestroyed{UnitId{5}, Side::B},                                                          // M110
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

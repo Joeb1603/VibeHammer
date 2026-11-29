@@ -27,6 +27,7 @@ enum class Stratagem : std::uint8_t {
     Counteroffensive,    // 15.12 Counteroffensive (2CP)
     Explosives,          // 15.05 Explosives (1CP; D-099, M97; the PDF's number, D-098)
     CrushingImpact,      // 15.06 Crushing Impact (1CP; D-099)
+    RapidIngress,        // 15.07 Rapid Ingress (1CP; D-112, M110)
 };
 
 // D-097 (M96): 15.11 Heroic Intervention's modes, selected before the charge roll (with the stratagem). Appended only.
@@ -36,10 +37,10 @@ enum class StratagemMode : std::uint8_t {
 };
 
 // Every stratagem the engine implements, in enum order (D-097: for the clients' and the bots' lists).
-inline constexpr std::array<Stratagem, 7> kAllStratagems{Stratagem::CommandReroll,      Stratagem::InsaneBravery,
+inline constexpr std::array<Stratagem, 8> kAllStratagems{Stratagem::CommandReroll,      Stratagem::InsaneBravery,
                                                          Stratagem::FireOverwatch,      Stratagem::HeroicIntervention,
                                                          Stratagem::Counteroffensive,   Stratagem::Explosives,
-                                                         Stratagem::CrushingImpact};
+                                                         Stratagem::CrushingImpact,     Stratagem::RapidIngress};
 
 [[nodiscard]] std::string_view stratagem_name(Stratagem s);  // "Command Re-roll", as the rules name it
 [[nodiscard]] std::string_view stratagem_key(Stratagem s);   // "CommandReroll"; also the JSON name

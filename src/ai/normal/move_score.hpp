@@ -189,6 +189,15 @@ struct MoveWeights {
     // objectives can be secured (GameState::secure_rules; no shipped scenario has one), so at the defaults every
     // shipped game plays as at M108. Measured on the test-only objective scenario with a BATTLELINE rule: see D-111.
     double secured = 0.0;
+    // M110 (D-112), 0 or 1 each. `reserves`: the bot's Muster step (ai/attach_plan.hpp, after `attach`) places each unit
+    // of its list whose every model has 24.09 Deep Strike in strategic reserves (20.01), in list order, while the 50%
+    // limit holds. `rapid_ingress`: in the End of Movement window it uses 15.07 Rapid Ingress on its unit in reserves
+    // whose best arrival scores highest, when that scores above 0; at 0 its session declines the window for it. Measured
+    // head-to-head on the stock lists' custom battle (D-112 part 10): `reserves` -30 games in 400; `rapid_ingress` never
+    // used at the other defaults (Fire Overwatch, checked first, takes the window) and +2 in 100 with Fire Overwatch off.
+    // So both are off. The bot brings any unit in reserves in by its ingress move whatever the keys (normal/reserves.hpp).
+    double reserves = 0.0;
+    double rapid_ingress = 0.0;
 };
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or

@@ -9,6 +9,8 @@
 #include "core/data/zone_layout.hpp"
 #include "core/geometry/oval.hpp"
 #include "core/geometry/primitives.hpp"
+#include "core/rules/core_abilities.hpp"
+#include "core/state/reserves.hpp"
 #include "unit_style.hpp"
 
 namespace wh40k::client {
@@ -23,6 +25,7 @@ float facing_for(const core::Base& base, float facing_deg) {
 
 std::optional<DeployPlan> DeployPlan::start(const core::GameState& state, core::UnitId unit) {
     const core::Unit* u = core::find_undeployed(state, unit);
+    if (u == nullptr) u = core::find_in_reserves(state, unit);  // M110 (D-112): an ingress move or 24.31's set-up
     if (u == nullptr) return std::nullopt;
     if (const std::optional<core::action::DeployUnit> proposal = core::propose_set_up(state, unit)) {
         std::optional<DeployPlan> plan = from_action(state, *proposal);
@@ -61,6 +64,7 @@ std::optional<DeployPlan> DeployPlan::start(const core::GameState& state, core::
 
 std::optional<DeployPlan> DeployPlan::from_action(const core::GameState& state, const core::action::DeployUnit& action) {
     const core::Unit* u = core::find_undeployed(state, action.unit);
+    if (u == nullptr) u = core::find_in_reserves(state, action.unit);  // M110 (D-112)
     if (u == nullptr || action.models.size() != u->models.size()) return std::nullopt;
     DeployPlan plan;
     plan.unit_ = u->id;
@@ -185,6 +189,7 @@ std::optional<core::UnitId> first_undeployed(const core::GameState& state, core:
 
 std::string cannot_set_up_text(const core::GameState& state, core::UnitId unit) {
     const core::Unit* u = core::find_undeployed(state, unit);
+    if (u == nullptr) u = core::find_in_reserves(state, unit);
     const std::string name = unit_display_name(state, unit);
     const core::Side other = u != nullptr ? core::opponent(u->side) : core::Side::A;
     const std::string scorer = other == core::Side::A ? "Side A" : "Side B";
@@ -224,6 +229,65 @@ std::optional<InfiltratorsView> infiltrators_view(const core::GameState& state, 
         v.rings.push_back(Ring{m.id, RingKind::KeepAway, area->keep_away_mm, std::nullopt});
     }
     return v;
+}
+
+std::optional<IngressView> ingress_view(const core::GameState& state, core::UnitId unit) {
+    if (state.flow.stage == core::Stage::PreBattle) return std::nullopt;
+    const std::optional<core::IngressArea> area = core::ingress_area(state, unit);
+    if (!area) return std::nullopt;
+    IngressView v;
+    v.deep_strike = area->deep_strike;
+    const core::Rect& f = area->field;
+    if (area->deep_strike) {
+        v.open.push_back(f);
+    } else {
+        const float e = area->edge_mm;
+        std::vector<core::Rect> strips{core::Rect{f.min_x, f.min_y, f.max_x, f.min_y + e},
+                                       core::Rect{f.min_x, f.max_y - e, f.max_x, f.max_y},
+                                       core::Rect{f.min_x, f.min_y, f.min_x + e, f.max_y},
+                                       core::Rect{f.max_x - e, f.min_y, f.max_x, f.max_y}};
+        const core::Rect& z = area->enemy_zone;
+        for (core::Rect r : strips) {
+            if (area->enemy_zone_barred) {
+                // A zone across the battlefield's width (north or south) cuts each strip at its front line; any other
+                // zone takes out the strips it overlaps (the drawing only: core's check is the rule).
+                const bool full_width = z.min_x <= f.min_x + core::EPS_MM && z.max_x >= f.max_x - core::EPS_MM;
+                if (full_width && z.max_y >= f.max_y - core::EPS_MM) r.max_y = std::min(r.max_y, z.min_y);
+                else if (full_width && z.min_y <= f.min_y + core::EPS_MM) r.min_y = std::max(r.min_y, z.max_y);
+                else if (r.min_x < z.max_x && z.min_x < r.max_x && r.min_y < z.max_y && z.min_y < r.max_y) continue;
+            }
+            if (r.max_x - r.min_x > core::EPS_MM && r.max_y - r.min_y > core::EPS_MM) v.open.push_back(r);
+        }
+    }
+    for (const core::PosedModel& m : area->enemy_models) {
+        v.rings.push_back(Ring{m.id, RingKind::KeepAway, area->keep_away_mm, std::nullopt});
+    }
+    return v;
+}
+
+std::vector<std::string> reserves_lines(const core::GameState& state, core::Side side) {
+    std::vector<std::string> out;
+    for (const core::Unit& u : state.reserves) {
+        if (u.side != side) continue;
+        out.push_back(unit_display_name(state, u.id) + " (" + std::to_string(u.id.v) + "): " + models_and_points_text(u) +
+                      (core::has_deep_strike(u) ? ", Deep Strike" : ""));
+    }
+    return out;
+}
+
+std::string reserves_note(const core::GameState& state) {
+    const int round = state.flow.battle_round;
+    std::string when;
+    if (round < core::kFirstIngressRound) {
+        when = "They arrive by an ingress move from battle round 2";
+    } else if (round <= core::kReservesDestroyedRound) {
+        when = "They arrive by an ingress move in their player's Move Units step";
+    } else {
+        when = "They arrive by an ingress move";
+    }
+    return when + " (20.03, 20.04): wholly within 6\" of a battlefield edge and more than 8\" from every enemy unit, not "
+                  "in the opponent's deployment zone before battle round 3 (Deep Strike: anywhere more than 8\" away). "
+                  "Units not arrived by the end of battle round 3 are destroyed.";
 }
 
 }  // namespace wh40k::client

@@ -200,6 +200,12 @@ struct SelectDeadlyDemise {
 struct PreBattleAbilities {
     friend bool operator==(const PreBattleAbilities&, const PreBattleAbilities&) = default;
 };
+// M110 (D-112): 15.07 Rapid Ingress's EFFECT: this unit, in strategic reserves, makes an ingress move (20.04): it is set
+// up (03.02). Answered by action::DeployUnit (the engine's proposal, then the template).
+struct IngressMove {
+    UnitId unit;
+    friend bool operator==(const IngressMove&, const IngressMove&) = default;
+};
 }  // namespace decision
 
 // Appended at the end only: the bots' state_hash hashes the index (D-054).
@@ -212,7 +218,8 @@ using DecisionKind = std::variant<decision::MoveUnits, decision::MoveModels, dec
                                   decision::RetargetAttacks, decision::RollDice, decision::UseStratagems,
                                   decision::SnapShoot, decision::SelectModelAndEnemy,
                                   decision::SelectPrecisionGroup, decision::ChooseAutomaticWounds,
-                                  decision::SelectDeadlyDemise, decision::PreBattleAbilities>;
+                                  decision::SelectDeadlyDemise, decision::PreBattleAbilities,
+                                  decision::IngressMove>;
 
 struct PendingDecision {
     Side side = Side::A;  // the player who must act (not necessarily the active player, 01.03)

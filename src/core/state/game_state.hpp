@@ -62,6 +62,11 @@ struct GameState {
     // and not in `units`, so no query sees them; setting one up moves it into `units` at its id position. Non-empty
     // only in Stage::NotStarted and Stage::Deploy. JSON "undeployed", omitted when empty.
     std::vector<Unit> undeployed;
+    // M110 (D-112): the units in strategic reserves (20.01), ordered by UnitId. Not on the battlefield (app 01.02.04)
+    // and not in `units`, so no query sees them; an ingress move (20.04) or 24.31's set-up moves one into `units` at its
+    // id position, and at the end of battle round 3 (20.03) every one left goes there destroyed. JSON "reserves",
+    // omitted when empty, so every older file loads and saves unchanged.
+    std::vector<Unit> reserves;
     DiceState dice;                 // production PRNG (SeededDice) seed and position
     std::array<int, 2> command_points{};  // indexed by side_index; 08.02 (D-023: both start at 0)
     // D-096 (M95): each side's record of the stratagems it has used (15.01), indexed by side_index. JSON "stratagems",

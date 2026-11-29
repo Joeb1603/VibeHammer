@@ -10,7 +10,9 @@
 #include "core/engine/internal.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/state/pre_battle.hpp"
+#include "core/state/deployment.hpp"
 #include "core/state/queries.hpp"
+#include "core/state/reserves.hpp"
 
 namespace wh40k::core::detail {
 
@@ -26,6 +28,7 @@ void resolve(GameState& state, UnitId unit, Side side) {
 // Why `side` can't resolve `unit`'s pre-battle ability now, or nullopt.
 std::optional<std::string> unit_problem(const GameState& state, Side side, UnitId id, const char* rule) {
     const Unit* u = state.find_unit(id);
+    if (u == nullptr) u = find_in_reserves(state, id);  // M110 (D-112): 24.31's strategic reserves option
     if (u == nullptr) return std::string(rule) + ": " + unit_label(id) + " does not exist";
     if (u->side != side) return std::string(rule) + ": " + unit_label(id) + " is not a friendly unit";
     if (!pre_battle_pending(state, id)) {
@@ -60,6 +63,15 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::PreBat
     std::vector<GameAction> out;
     if (!state.pending || !state.flow.pre_battle) return out;
     for (const UnitId id : state.flow.pre_battle->units) {
+        if (const Unit* r = find_in_reserves(state, id)) {
+            // M110 (D-112): 24.31's strategic reserves option: stay there (the skip), or set it up wholly within the zone
+            // (the engine's proposal, then the template).
+            if (r->side != state.pending->side) continue;
+            out.push_back(action::SkipScoutMove{id});
+            if (auto p = propose_set_up(state, id)) out.push_back(std::move(*p));
+            out.push_back(action::DeployUnit{id, {}});
+            continue;
+        }
         const Unit* u = state.find_unit(id);
         if (u == nullptr || u->side != state.pending->side) continue;
         out.push_back(action::SkipScoutMove{id});
@@ -70,6 +82,11 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::PreBat
 
 ValidationResult validate_details(const GameState& state, Side side, const action::StartScoutMove& a) {
     if (auto p = unit_problem(state, side, a.unit, "24.32")) return ValidationResult::failure(*p);
+    if (find_in_reserves(state, a.unit) != nullptr) {
+        // M110 (D-112): 24.31 "you can do one of the following": in strategic reserves, its option is the set-up.
+        return ValidationResult::failure("24.31: " + unit_label(a.unit) + " is in strategic reserves: it can be set up "
+                                         "wholly within its deployment zone (or stay there), not make a scout move");
+    }
     const Unit& u = *state.find_unit(a.unit);
     if (!wholly_within_own_deployment_zone(state, u)) {
         return ValidationResult::failure("24.32: " + unit_label(a.unit) +

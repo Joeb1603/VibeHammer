@@ -379,6 +379,32 @@ void apply_details(GameState& state, Side side, const action::SkipScoutMove& a, 
 void report_unreadable_scouts(const GameState& state, Events& events);
 void report_unreadable_infiltrators(const Unit& unit, Events& events);
 
+// ---- reserves.cpp: M110 (D-112) strategic reserves (20, 24.09, 15.07, 24.31) ----
+
+// Takes unit `id` out of `from` (GameState::undeployed or GameState::reserves) and puts it into `units` at its id
+// position (`units` stays in id order).
+Unit& move_onto_battlefield(GameState& state, std::vector<Unit>& from, UnitId id);
+// 09.02.01 / 20.03: from battle round 2 the Move Units step also waits for `side`'s units in strategic reserves that
+// have not been selected to move this phase.
+[[nodiscard]] bool reserves_to_select(const GameState& state, Side side);
+// 09.02 / 20.04: the Move Units answers for `side`'s units in strategic reserves (from battle round 2, each not selected
+// to move this phase): StartMove RemainStationary (it stays in reserves), its proposal DeployUnit, the template.
+void append_reserves_moves(const GameState& state, Side side, std::vector<GameAction>& out);
+// 09.02 / 20.03: StartMove for a unit in strategic reserves (only Remain Stationary, from battle round 2).
+[[nodiscard]] ValidationResult validate_reserves_move(const GameState& state, Side side, const Unit& unit,
+                                                      const action::StartMove& a);
+void apply_reserves_move(GameState& state, UnitId unit, Events& events);
+// D-112: a DeployUnit answering a decision other than DeployUnits (an ingress move in Move Units, 15.07's IngressMove,
+// 24.31's set-up in PreBattleAbilities), or DeployUnits for a unit in reserves (refused: 20.01).
+[[nodiscard]] ValidationResult validate_reserves_set_up(const GameState& state, Side side, const action::DeployUnit& a);
+void apply_reserves_set_up(GameState& state, Side side, const action::DeployUnit& a, Events& events);
+// 15.07 Rapid Ingress's EFFECT: its unit's IngressMove decision while FlowState::ingress is set.
+[[nodiscard]] std::optional<PendingDecision> ingress_decision(const GameState& state);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::IngressMove& d);
+// 20.03 / app 20.01.02: on entering the End of Battle Round step of battle round 3 (or of the battle's last round), each
+// unit still in strategic reserves is destroyed (ReservesDestroyed, UnitDestroyed).
+void destroy_reserves_at_end_of_round(GameState& state, Events& events);
+
 // ---- unit_actions.cpp: 16.01 Performing Actions (M108, D-110) ----
 
 // The StartAction answers of the Shoot decision (10.02) for `side`, after its Shoot templates and 15.05 Explosives.

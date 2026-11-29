@@ -12,6 +12,7 @@
 #include "core/state/deployment.hpp"
 #include "core/state/pre_battle.hpp"
 #include "core/state/queries.hpp"
+#include "core/state/reserves.hpp"
 
 namespace wh40k::core::detail {
 
@@ -67,6 +68,8 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             for (Unit& u : state.units) {
                 u.phase_flags = UnitPhaseFlags{};  // 09.02 "not been selected to move this phase"; D-005 rolls
             }
+            // M110 (D-112): 09.02 "You can select a unit on the battlefield, in strategic reserves, ..."
+            for (Unit& u : state.reserves) u.phase_flags = UnitPhaseFlags{};
             break;
         case Stage::StartOfShootingPhase:
             for (Unit& u : state.units) {
@@ -97,6 +100,11 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
         case Stage::PreBattle:
             // D-108: the side that resolves first (the one taking the first turn, unless it has no units to resolve).
             events.push_back(event::PreBattleStarted{side_to_resolve(state).value_or(state.first_turn)});
+            break;
+        case Stage::EndOfBattleRound:
+            // M110 (D-112): 20.03 "At the end of the third battle round ... are destroyed" (app 20.01.02: and at the end
+            // of the final turn).
+            destroy_reserves_at_end_of_round(state, events);
             break;
         default:
             break;
@@ -151,6 +159,8 @@ std::optional<PendingDecision> stage_decision(const GameState& state) {
                     return PendingDecision{side, decision::MoveUnits{}};
                 }
             }
+            // M110 (D-112): from battle round 2, its units in strategic reserves too (20.03, 09.02.01).
+            if (reserves_to_select(state, side)) return PendingDecision{side, decision::MoveUnits{}};
             return std::nullopt;
         case Stage::Shoot:
             return PendingDecision{side, decision::Shoot{}};  // 10.02: shooting is optional
@@ -182,10 +192,12 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::MoveUn
             out.insert(out.end(), moves.begin(), moves.end());
         }
     }
+    append_reserves_moves(state, side, out);  // M110 (D-112): an ingress move (20.04) or stay in reserves
     return out;
 }
 
 ValidationResult validate_details(const GameState& state, Side side, const action::StartMove& a) {
+    if (const Unit* r = find_in_reserves(state, a.unit)) return validate_reserves_move(state, side, *r, a);  // D-112
     const Unit* u = state.find_unit(a.unit);
     if (u == nullptr) {
         return ValidationResult::failure("09.02: " + unit_label(a.unit) + " does not exist");
@@ -205,6 +217,10 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
 }
 
 void apply_details(GameState& state, Side, const action::StartMove& a, DiceSource& dice, Events& events) {
+    if (find_in_reserves(state, a.unit) != nullptr) {
+        apply_reserves_move(state, a.unit, events);  // M110 (D-112): it remains stationary in strategic reserves
+        return;
+    }
     Unit* u = state.find_unit(a.unit);
     u->phase_flags.selected_to_move = true;  // 09.02: that unit is selected to move
     if (a.move_type == MoveType::RemainStationary) {

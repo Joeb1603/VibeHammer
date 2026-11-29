@@ -110,6 +110,8 @@ bool has_fights_first(const Unit& unit) { return every_model_has<unit_ability::F
 
 bool has_infiltrators(const Unit& unit) { return every_model_has<unit_ability::Infiltrators>(unit); }
 
+bool has_deep_strike(const Unit& unit) { return every_model_has<unit_ability::DeepStrike>(unit); }
+
 std::optional<float> scout_move_mm(const Unit& unit) {
     // D-109 (M107): an attached unit takes 24.02's per-model rule (D-105: each model's highest X, then the lowest).
     const std::optional<int> x =

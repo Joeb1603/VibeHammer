@@ -37,7 +37,7 @@ std::size_t reverts_in(const client::LogEntry& entry) {
 // other game: they have none).
 std::array<int, 2> wounds_left(const core::GameState& state) {
     std::array<int, 2> out{};
-    for (const std::vector<core::Unit>* units : {&state.units, &state.undeployed}) {
+    for (const std::vector<core::Unit>* units : {&state.units, &state.undeployed, &state.reserves}) {  // M110: reserves
         for (const core::Unit& u : *units) {
             for (const core::Model& m : u.models) out[core::side_index(u.side)] += m.wounds_remaining;
         }
@@ -567,14 +567,17 @@ ArmySource load_army_source(const std::filesystem::path& repo_root) {
 }
 
 core::GameState custom_battle_state(const ArmySource& source, const core::ArmyList& a_list, const core::ArmyList& b_list,
-                                    core::Side first_turn, core::DeploymentMode mode, std::array<bool, 2> attach) {
-    // M107 (D-109): a bot side's Muster Armies step.
-    const auto mustered = [&source](const core::ArmyList& list, bool on) {
+                                    core::Side first_turn, core::DeploymentMode mode, std::array<bool, 2> attach,
+                                    std::array<bool, 2> reserves) {
+    // M107 (D-109): a bot side's Muster Armies step; M110 (D-112): then its Declare Battle Formations choice (20.01).
+    const auto mustered = [&source](const core::ArmyList& list, bool on, bool to_reserves) {
         const core::Faction* f = core::find_faction(source.factions, list.faction);
-        return on && f != nullptr ? attach_leaders(list, *f, source.resolve) : list;
+        if (f == nullptr) return list;
+        core::ArmyList out = on ? attach_leaders(list, *f, source.resolve) : list;
+        return to_reserves ? place_reserves(out, *f, source.resolve) : out;
     };
-    const core::ArmyList a = mustered(a_list, attach[0]);
-    const core::ArmyList b = mustered(b_list, attach[1]);
+    const core::ArmyList a = mustered(a_list, attach[0], reserves[0]);
+    const core::ArmyList b = mustered(b_list, attach[1], reserves[1]);
     return core::build_game_state(core::custom_battle_scenario(a, b, first_turn, source.factions, source.resolve, mode,
                                                                source.mission ? &*source.mission : nullptr,
                                                                source.terrain ? &*source.terrain : nullptr),
@@ -582,7 +585,7 @@ core::GameState custom_battle_state(const ArmySource& source, const core::ArmyLi
 }
 
 core::GameState random_armies_battle(const ArmySource& source, std::uint64_t seed, core::Side first_turn,
-                                     core::DeploymentMode mode, std::array<bool, 2> attach) {
+                                     core::DeploymentMode mode, std::array<bool, 2> attach, std::array<bool, 2> reserves) {
     const core::Faction* csm = core::find_faction(source.factions, "chaos_space_marines");
     const core::Faction* tyranids = core::find_faction(source.factions, "tyranids");
     if (csm == nullptr || tyranids == nullptr) {
@@ -591,7 +594,7 @@ core::GameState random_armies_battle(const ArmySource& source, std::uint64_t see
     return custom_battle_state(source,
                                core::random_army(*csm, source.resolve, core::random_army_seed(core::Side::A, seed)),
                                core::random_army(*tyranids, source.resolve, core::random_army_seed(core::Side::B, seed)),
-                               first_turn, mode, attach);
+                               first_turn, mode, attach, reserves);
 }
 
 std::string format_arena(const ArenaResult& r, const core::GameState& scenario) {

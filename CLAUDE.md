@@ -67,8 +67,15 @@ that secures is data (`GameState::secure_rules`, a scenario's `"secure_rules"` b
 phase, if this unit is controlling an objective, that objective is secured", by keywords and an army's side; no shipped
 scenario has one, so the tests use test-only rules), applied just after that phase's control check (14.02.01, FAQ
 Q19), and a secured objective is lost when the opponent's level of control is greater at the end of a phase; saves and
-replays keep format 6; the bot reads secured objectives behind a key, off (`secured`). The finished
-milestones are in `docs/plan_archive.md`.
+replays keep format 6; the bot reads secured objectives behind a key, off (`secured`). M110 added strategic reserves
+(20, D-112): a scenario's or army list's unit placed in reserves with the army (`"reserves"`, at most 50% of the
+scenario's `"points_limit"`) is not on the battlefield (`GameState::reserves`) and from battle round 2 makes an ingress
+move in its player's Move Units step, a set-up (`DeployUnit`) wholly within 6" of the battlefield edges, more than 8"
+from the enemy and not in the opponent's zone before battle round 3 (24.09 Deep Strike: anywhere more than 8" away), or
+stays; those left at the end of battle round 3 are destroyed; 15.07 Rapid Ingress in the End of Movement window, 24.31
+Scouts' set-up from reserves, [HEAVY]'s set-up clause; saves and replays keep format 6. The bot brings its reserves in
+by the move score, and places Deep Strike units in reserves (`reserves`) and plays Rapid Ingress (`rapid_ingress`)
+behind keys, both off (neither measured better). The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -80,7 +87,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M108, verbatim
+docs/plan_archive.md      the finished milestones M0–M109, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (tracked: private repo only)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -241,7 +248,8 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   Deadly Demise are applied since M104 (D-106; `engine/unit_abilities.cpp`), Stealth, Lone Operative and Fights First
   since M105 (D-107; the queries in `rules/core_abilities.hpp`), Scouts and Infiltrators since M106 (D-108;
   `engine/pre_battle.cpp`, `state/pre_battle.hpp`, `state/deployment.cpp`), Leader and Support since M107 (D-109:
-  attached units, `model/attached.hpp`, `data/attachment.hpp`), the others not yet; a rule that needs one must refuse
+  attached units, `model/attached.hpp`, `data/attachment.hpp`), Deep Strike since M110 (D-112: `state/reserves.hpp`,
+  `engine/reserves.cpp`), the others not yet; a rule that needs one must refuse
   an unreadable instance (`unit_ability::Unknown`) rather than ignore it. In an attached unit each model has its own
   datasheet's keywords and core abilities (`model_has_keyword`, `model_abilities`, `every_model_has`): read them
   through those queries, never `Unit::keywords` / `Unit::abilities` alone (they are the bodyguard's).
@@ -251,10 +259,15 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 - Secured objectives (14.03, M109, D-111): `core/state/securing.hpp` (a rule that secures), `core/rules/securing.hpp`
   (`objectives_to_secure`), `engine/objectives.cpp` (securing after the end-of-phase control check; the loss in
   `update_objective_control`). The factions' own securing rules wait for Phase 3.
+- Strategic reserves (20, M110, D-112): `GameState::reserves` (not on the battlefield, as `undeployed`: no query sees
+  them; read them through `find_in_reserves`), `core/state/reserves.hpp` (the queries; the set-up's rules are
+  `set_up_problem_details`, which reads where the unit is), `engine/reserves.cpp` (the ingress move as a `DeployUnit`
+  answering Move Units or 15.07's `IngressMove`, the end of battle round 3). A scenario or list places units with
+  `"reserves"` (and `"points_limit"`); repositioned units (20.02) wait for a rule that removes a unit.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
-  step) and Crushing Impact (in a window just after a charge move) too (D-099, M97). Epic Challenge, Rapid Ingress and
-  Smokescreen are not in the game yet.
+  step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of
+  Movement window, D-112, M110). Epic Challenge and Smokescreen are not in the game yet.
 - A weapon ability the engine doesn't implement is never ignored. A profile with one is refused when selected, with a
   rule-cited reason (D-026, D-071). Implemented: Assault, Heavy, Pistol, Rapid Fire, Blast, Torrent, Hazardous,
   Sustained Hits, Extra Attacks, Twin-linked, Ignores Cover (D-091), Anti, Devastating Wounds, Melta, Lance (D-101),

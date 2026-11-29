@@ -11,6 +11,7 @@ std::string_view stratagem_name(Stratagem s) {
         case Stratagem::Counteroffensive: return "Counteroffensive";
         case Stratagem::Explosives: return "Explosives";
         case Stratagem::CrushingImpact: return "Crushing Impact";
+        case Stratagem::RapidIngress: return "Rapid Ingress";
     }
     return "?";
 }
@@ -24,6 +25,7 @@ std::string_view stratagem_key(Stratagem s) {
         case Stratagem::Counteroffensive: return "Counteroffensive";
         case Stratagem::Explosives: return "Explosives";
         case Stratagem::CrushingImpact: return "CrushingImpact";
+        case Stratagem::RapidIngress: return "RapidIngress";
     }
     return "?";
 }
@@ -44,6 +46,7 @@ std::string_view stratagem_rule(Stratagem s) {
         case Stratagem::Counteroffensive: return "15.12";
         case Stratagem::Explosives: return "15.05";      // D-098: the PDF's numbers
         case Stratagem::CrushingImpact: return "15.06";
+        case Stratagem::RapidIngress: return "15.07";
     }
     return "?";
 }
@@ -57,6 +60,7 @@ int stratagem_cost(Stratagem s) {
         case Stratagem::Counteroffensive: return 2;    // 15.12: 2CP
         case Stratagem::Explosives: return 1;          // 15.05: 1CP
         case Stratagem::CrushingImpact: return 1;      // 15.06: 1CP
+        case Stratagem::RapidIngress: return 1;        // 15.07: 1CP
     }
     return 0;
 }

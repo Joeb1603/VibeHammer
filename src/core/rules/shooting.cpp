@@ -546,11 +546,11 @@ AttackContext shooting_context(const GameState& state, const Unit& unit, Shootin
     AttackContext context;
     context.type = AttackType::Shooting;
     context.snap_shooting = type == ShootingType::Snap;  // D-097: 15.09
-    // 24.16: unengaged, not set up on the battlefield this turn (V1 has no reserves or deployment
-    // during the battle, D-003), and no model has moved more than 3" this turn. D-097: "in your Shooting phase", so
-    // never when snap shooting (07.02.01 Out of Phase Rules).
-    context.heavy_conditions_met =
-        !context.snap_shooting && !is_engaged(state, unit) && !unit.turn_flags.moved_over_3in;
+    // 24.16: unengaged, not set up on the battlefield this turn (M110, D-112: an ingress move, 20.04), and no model has
+    // moved more than 3" this turn. D-097: "in your Shooting phase", so never when snap shooting (07.02.01 Out of Phase
+    // Rules).
+    context.heavy_conditions_met = !context.snap_shooting && !is_engaged(state, unit) &&
+                                   !unit.turn_flags.set_up_this_turn && !unit.turn_flags.moved_over_3in;
     context.charged = unit.turn_flags.made_charge_move;  // 24.21 [LANCE] (M99, D-101): any weapon with the ability
     return context;
 }

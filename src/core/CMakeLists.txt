@@ -21,6 +21,7 @@ add_library(wh40k_core STATIC
     engine/fight.cpp
     engine/movement.cpp
     engine/pre_battle.cpp
+    engine/reserves.cpp
     engine/objectives.cpp
     engine/replay.cpp
     engine/rolls.cpp

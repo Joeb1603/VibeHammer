@@ -3,6 +3,7 @@
 #include <array>
 
 #include "core/state/deployment.hpp"
+#include "core/state/reserves.hpp"
 
 namespace wh40k::client {
 
@@ -52,18 +53,29 @@ Rgb side_shade(core::Side side, int index) {
 std::optional<UnitStyle> unit_style(const core::GameState& state, core::UnitId id) {
     const core::Unit* unit = state.find_unit(id);
     if (unit == nullptr) unit = core::find_undeployed(state, id);  // D-081: a unit not yet set up has its style too
+    if (unit == nullptr) unit = core::find_in_reserves(state, id);  // M110 (D-112): and a unit in strategic reserves
     if (unit == nullptr) return std::nullopt;
     UnitStyle style;
     style.side_units = 0;
     // D-065: the position among the side's units in GameState::units order. D-081: units not yet set up count at their
-    // id positions (both lists are in id order, so they are merged by id), so numbers don't shift as units are set up.
-    // With nothing undeployed this is the same loop over `units` as before.
+    // id positions (the lists are in id order, so they are merged by id), so numbers don't shift as units are set up;
+    // M110 (D-112): the units in strategic reserves too. With nothing undeployed or in reserves this is the same loop
+    // over `units` as before.
     std::size_t i = 0;
     std::size_t j = 0;
-    while (i < state.units.size() || j < state.undeployed.size()) {
-        const bool take_set_up =
-            j == state.undeployed.size() || (i < state.units.size() && state.units[i].id < state.undeployed[j].id);
-        const core::Unit& u = take_set_up ? state.units[i++] : state.undeployed[j++];
+    std::size_t k = 0;
+    while (i < state.units.size() || j < state.undeployed.size() || k < state.reserves.size()) {
+        const core::Unit* next = nullptr;
+        std::size_t* from = nullptr;
+        for (const auto& [list, at] : {std::pair{&state.units, &i}, std::pair{&state.undeployed, &j},
+                                       std::pair{&state.reserves, &k}}) {
+            if (*at < list->size() && (next == nullptr || (*list)[*at].id < next->id)) {
+                next = &(*list)[*at];
+                from = at;
+            }
+        }
+        ++*from;
+        const core::Unit& u = *next;
         if (u.side != unit->side) continue;
         ++style.side_units;
         if (u.id == id) style.index = style.side_units;

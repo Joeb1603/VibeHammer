@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M108 are done. Their full text (prompts, acceptance checks, results and open
+V1 (M0–M13) and the post-V1 milestones M14–M109 are done. Their full text (prompts, acceptance checks, results and open
 items) is in `docs/plan_archive.md`; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -151,6 +151,7 @@ Open items still carried are listed under "Later" below.
 | M106 | Scouts and the scout move, Infiltrators (open items) |
 | M107 | Leader, Support and attached units (open items) |
 | M108 | Actions (open items) |
+| M109 | Secured objectives (open items) |
 
 ---
 
@@ -172,7 +173,7 @@ unit core abilities, then the rule sections 16 to 23.
 (D-104): the weapon leftovers, so no profile is refused for a core ability; M103 (D-105): unit core abilities as data;
 M104 (D-106): Feel No Pain and Deadly Demise; M105 (D-107): Stealth, Lone Operative and Fights First; M106 (D-108):
 Scouts with the Resolve Pre-battle Abilities step, and Infiltrators; M107 (D-109): Leader, Support and attached units;
-M108 (D-110): actions; M109 (D-111): secured objectives.
+M108 (D-110): actions; M109 (D-111): secured objectives; M110 (D-112): strategic reserves.
 Still to do, one milestone per session (`/clear` between them). Each gets
 its full section here (scope, rules, design, acceptance) when it starts, its decision file, tests named after its
 rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbers are in `docs/rules/00_index.md`.
@@ -198,8 +199,9 @@ rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_ar
    after shooting (10.04-10.07, 15.09). No mission uses one yet: tested with test-only actions.
 8. **M109: Secured objectives (14.03)** ✅ (D-111): a rule that secures as data, applied after the end-of-phase
    control check (FAQ Q19); lost when the opponent's level is greater at the end of a phase; the bot's `secured` key.
-9. **M110: Strategic Reserves (20) with Deep Strike (24.09) and Rapid Ingress (15.07):** placing units in reserve at
-    set-up, arriving from battle round 2, the ingress move; Scouts' reserve option (24.31).
+9. **M110: Strategic Reserves (20) with Deep Strike (24.09) and Rapid Ingress (15.07)** ✅ (D-112): units placed in
+    reserves with the army (50% of the points limit), the ingress move in Move Units from battle round 2, destroyed at
+    the end of battle round 3; Rapid Ingress; Scouts' set-up from reserves (24.31); the bot's arrivals and two keys.
 10. **M111: Transports (18) with Firing Deck (24.14):** capacity, embarking, disembarking and its moves, the emergency
     disembark when the transport is destroyed (before Deadly Demise, 24.08's example); Scouts in a DEDICATED
     TRANSPORT (24.31).
@@ -212,75 +214,101 @@ rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_ar
     rules, 22.01-22.04's effect layer of Phase 4). Phase 1 is then done; the roadmap's Phase 2 (missions) follows.
 
 The order may change when a milestone finds a dependency; say so in the milestone's section. Open for the user from
-M99 to M109: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
+M99 to M110: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
 
 ---
 
-## M109: Secured objectives (14.03) beyond state (D-111) ✅ (done; the manual mouse checks open)
+## M110: Strategic Reserves (20) with Deep Strike (24.09) and Rapid Ingress (15.07) (D-112) ✅ (done; the manual mouse checks open)
 
-**Effort:** high (one rule with clear text; its hooks are the end-of-phase control check, the events, the client's
-objective display and the bot's objective terms).
+**Effort:** xhigh (a new place for units off the battlefield, a move type that sets a unit up, a stratagem in the
+opponent's turn, the end of battle round 3, Scouts' third option, the client's set-up and the bot's arrivals).
 **Plan mode:** no (the batch above).
-**Scope:** 14.03 Secured Objectives: what secures an objective and what loses it. Before M109 the state existed (D-084:
-`ObjectiveArea::secured_by`, kept on equal levels, lost at the end of a phase) but nothing set it. No datasheet or
-scenario of ours secures objectives, so, as M108 made actions data, a rule that secures is data, tested with test-only
-rules:
-- **A rule that secures, as data:** `SecureRule` in `GameState::secure_rules` (a scenario's `"secure_rules"` block):
-  the app's form "At the end of your <phase> phase, if this unit is controlling an objective, that objective is
-  secured", timed at the end of one of the unit's player's phases (Command to Fight), for units with one of its
-  keywords (or every unit), of one army or both; only with a mission.
-- **Securing:** on entering each End of Phase step, just after 14.02.01's control check (so an objective taken there
-  counts, FAQ Q19) and before the end-of-phase window: each objective the turn's player controls and hasn't secured,
-  with a controlling unit (14.02) that has a rule timed then, is secured (`ObjectiveSecured`).
-- **Losing it:** the opponent's level of control greater at the end of a phase (14.03): `SecuredObjectiveLost`, then
-  the new controller; not on equal levels, with nobody there, or at the end of a turn alone (D-084).
-- **Saves and replays:** format 6 kept (no older file has a rule, so nothing in it is ever secured).
-- **Bots:** the move score's objective terms read secured objectives behind a key (`secured`), on only if measured
-  better; the identity set unchanged (no shipped mission secures objectives).
-- **Client:** log lines, the board's label and hover text for a secured objective, the Game panel's line and the
-  rules' help, a unit's hover line.
-Not here: the factions' securing rules (stratagems that select one objective, end-of-turn timings, rules that unsecure
-an objective, "Hold at all costs" triggers): Phase 3.
+**Scope:** 20.01-20.04 with the app's 20.01.01, 20.01.02, 20.03.01 and 09.02.03 (the "Reinforcements step" is the Move
+Units step), 24.09 Deep Strike, 15.07 Rapid Ingress and 24.31 Scouts' strategic reserves option. The Chaos Terminator
+Squad has Deep Strike; the Genestealers have Scouts 8".
+- **Placing units in reserves (20.01):** declared with the army, before deployment (the Declare Battle Formations
+  step): a scenario unit's `"reserves": true` and an army list unit's `"reserves"` (the army builder's checkbox). Not
+  FORTIFICATIONS; an attached unit goes with its bodyguard's flag. The combined points of a side's reserves units at
+  most 50% of the scenario's `"points_limit"` (required with reserves; custom battles write 1000).
+- **Not on the battlefield (app 01.02.04):** `GameState::reserves`, as D-081's `undeployed`: no query sees them.
+- **Arriving (20.03, 20.04):** an ingress move is a move type of the Move Units step (09.02) from battle round 2: the
+  unit is set up (03.02) wholly within 6" of the battlefield edges, more than 8" from every enemy unit, and before battle
+  round 3 with no model within the opponent's deployment zone; with 24.09 Deep Strike anywhere more than 8" from every
+  enemy unit. Or it remains stationary (stays in reserves, app 09.02.01). [HEAVY]'s "set up on the battlefield this
+  turn" (24.16).
+- **Not arrived (20.03, app 20.01.02):** destroyed at the end of battle round 3 (and at the end of a shorter battle),
+  with no "when destroyed" rule; the opponent scores their points (D-076).
+- **Rapid Ingress (15.07, 1CP):** at the end of the opponent's Movement phase (the window of 15.08), not in battle
+  round 1, a unit in reserves (not AIRCRAFT) makes an ingress move.
+- **Scouts (24.31):** in the Resolve Pre-battle Abilities step a Scouts unit in reserves can be set up wholly within
+  its deployment zone (or not: it stays in reserves).
+- **Saves and replays:** no format bump (no older file has a unit in reserves, so none meets anything new).
+- **Bots:** they bring their reserves in (Move Units, from battle round 2, the best spot by the move score); placing
+  units in reserves (`reserves`) and Rapid Ingress (`rapid_ingress`) behind keys, on only if measured better.
+- **Client:** the builder's checkbox and limit, the units in reserves in the Game panel, the arrival buttons and the
+  placement editor for an ingress move (its area drawn), Rapid Ingress in the window panel, log lines, the help.
+Not here: repositioned units (20.02: no rule removes a unit yet), TRANSPORTS in reserves (M111), AIRCRAFT (M114), the
+app's large models set up touching an edge (no base of ours is wider than 6").
 
-**Rules:** 14.01, 14.01.01, 14.02, 14.02.01 (app), 14.03, 01.07, 02.05.01 (app), FAQ Q19. Decisions: D-084, D-086,
-D-092, D-093, D-094, D-097, D-109, D-110, D-111.
+**Rules:** 20.01-20.04, 24.09, 15.07, 24.31, 15.01, 03.02, 03.02.01, 09.02, 09.04, 24.16, 01.03, 01.04, app 01.02.04,
+09.02.01, 09.02.03, 20.01.01, 20.01.02, 20.03.01, FAQ Q40, Q41. Decisions: D-004, D-007, D-009, D-076, D-079, D-081,
+D-096, D-097, D-108, D-109, D-112.
 
-**Design** (D-111 has the full text)
-- *Data:* `core/state/securing.hpp` (`SecureRule`), `GameState::secure_rules` (JSON `"secure_rules"`, omitted when
-  empty), `check_secure_rules_data`.
-- *Queries:* `core/rules/securing.hpp`: `unit_has_secure_rule`, `unit_secure_rules`, `objectives_to_secure`.
-- *Engine:* `engine/objectives.cpp`: `secure_objectives` after the end-of-phase control check (`turn_phases.cpp`), the
-  loss event in `update_objective_control`; events `ObjectiveSecured`, `SecuredObjectiveLost`.
-- *Bot:* `MoveWeights::secured`, `ObjectiveOutlook::secured` / `we_secure`, `objective_terms`.
+**Design** (D-112 has the full text)
+- *State:* `GameState::reserves` (JSON `"reserves"`, omitted when empty); `UnitTurnFlags::set_up_this_turn` (omitted
+  when false); `FlowState::ingress` (Rapid Ingress' unit until its ingress move, omitted when absent).
+- *Data:* the scenario's `"points_limit"` and units' `"reserves"`; `ArmyUnit::reserves`; `reserves_problems`.
+- *Queries:* `core/state/reserves.hpp`: `find_in_reserves`, `reserves_points`, `ingress_bars_enemy_zone`,
+  `ingress_needs_deep_strike`, `propose_set_up_near`, `reserves_anchor`, `ingress_area`; `propose_set_up` and
+  `set_up_problem_details` (core/state/deployment.hpp) read where the unit is (D-081's deployment, 24.31's zone, 20.04's
+  ingress).
+- *Engine:* `engine/reserves.cpp` (the ingress move answering MoveUnits and IngressMove, the end of battle round 3);
+  Rapid Ingress in `stratagems.cpp`; Scouts' option in `pre_battle.cpp`; decision `IngressMove`; events
+  `UnitArrived`, `ScoutsSetUp`, `ReservesDestroyed`.
+- *Bot:* `normal/reserves.cpp` (arrivals); `MoveWeights::reserves`, `rapid_ingress`; the Muster step's
+  `place_reserves`.
 
 **Acceptance**
-- [x] **Securing:** at the end of the rule's phase of its player's turn, by a controlling unit with the rule (keywords,
-  side), an objective taken in that check included (FAQ Q19); not by a battle-shocked unit, one without the rule, at
-  another phase or in the opponent's turn; not again once secured. `R14_03_SecuredObjectives`.
-- [x] **Losing it:** kept with nobody there and on equal levels; lost (event, then the new controller) when the
-  opponent's level is greater at the end of a phase; the mission scores a secured objective. `R14_03_SecuredObjectives`.
-- [x] **Data and serialization:** the fixture's rules, every refusal, the rules, a secured objective and the events
-  round trip, a state without rules unchanged. `D111_Data`, `D111_Serialization`.
-- [x] **Client:** `M109_*` client tests (log lines, the label and hover, the panel line, the help, a unit's line, a
-  save and load).
-- [x] **Bots:** `M109_*` ai tests (the terms with and without the key, `we_secure`, the default, clean games).
-- [x] **Replay:** `m109_secure.json` (`D111_Replay`).
-- [x] **Identity set:** every run identical to the M108 binary.
+- [x] **Placing:** the scenario's and the list's flag, the 50% limit (and its refusals: no points limit, no points,
+  FORTIFICATIONS, an attached entry, a formation), not set up in deployment. `R20_01_PlacingUnitsInStrategicReserves`.
+- [x] **Arriving:** from battle round 2 in Move Units (not in round 1), the step waiting for each unit in reserves,
+  staying in reserves, every set-up refusal (edges, 8", the opponent's zone before round 3 and not from round 3, 03.02),
+  the proposal valid, [HEAVY]'s flag. `R20_03_ArrivingFromStrategicReserves`, `R20_04_IngressMove`, `R24_16_Heavy`.
+- [x] **Deep Strike:** anywhere more than 8" (the opponent's zone included), only when every model has it.
+  `R24_09_DeepStrike`.
+- [x] **Not arrived:** destroyed at the end of battle round 3 and of a shorter battle, points to the opponent, D-007
+  with reserves. `R20_03_ArrivingFromStrategicReserves`, `D112_GameEnd`.
+- [x] **Rapid Ingress:** offered and refused as 15.07 and 15.01 say, its ingress move. `R15_07_RapidIngress`.
+- [x] **Scouts:** the reserves option in the pre-battle step. `R24_31_Scouts`.
+- [x] **Serialization:** every new field, decision and event round trips; a state without reserves unchanged.
+  `D112_Serialization`.
+- [x] **Client:** `M110_*` client tests (log lines, the help, the builder's flag and limit, the arrival buttons and
+  editor, a session that saves and loads).
+- [x] **Bots:** `M110_*` ai tests (arrivals, the keys, clean games).
+- [x] **Replay:** `m110_reserves.json` (`D112_Replay`).
+- [x] **Identity set:** every run identical to the M109 binary (no shipped scenario or random army uses reserves).
 - [x] **Full `ctest`** green.
 
-**Results** (D-111 part 8 has them)
-- *Rules and client:* `R14_03_SecuredObjectives` (11 tests), `D111_*` (5); `M109_*` (5 client tests, 5 bot tests).
-- *Replays:* no existing file changed (no format bump). New `m109_secure.json` (format 6, seed 109, 16 steps).
-- *The key:* `secured` measured -2 games in 400 (199-201) on the test-only objective scenario with a BATTLELINE rule:
-  off.
-- *The bots:* all thirteen arena runs (2,600 games) identical to the M108 binary in every field, all clean.
-- *Tests:* The full `ctest` passes, 2,052 of 2,052 (Linux, Ninja/GCC).
+**Results** (D-112 part 10 has them)
+- *Rules and client:* `R20_01_PlacingUnitsInStrategicReserves` (6 tests), `R20_03_ArrivingFromStrategicReserves` (6),
+  `R20_04_IngressMove` (7), `R24_16_Heavy` (1 more), `R24_09_DeepStrike` (3), `R15_07_RapidIngress` (4), `R24_31_Scouts`
+  (3 more), `D112_*` (7); `M110_*` (8 client tests, 6 bot tests). Screenshots under `xvfb-run`: the Move Units bar with
+  the arrival buttons and the Game panel's reserves, the End of Movement window with Fire Overwatch and Rapid Ingress.
+- *Replays:* no existing file changed (no format bump). New `m110_reserves.json` (format 6, seed 110, 13 steps).
+- *The keys:* `reserves` measured -30 games in 400 (185-215) on the stock lists' custom battle: off. `rapid_ingress`
+  measured 0 in 400 (Fire Overwatch, checked first at that window, always pre-empted it) and +2 in 100 with
+  Fire Overwatch off: off.
+- *The bots:* all thirteen arena runs (2,600 games) identical to the M109 binary in every field, all clean.
+- *Tests:* The full `ctest` passes, 2,103 of 2,103 (Linux, Ninja/GCC).
 
 **Open items.**
-- **For the user:** D-111's own decisions (the rule's form; every objective a unit controls secured; securing before
-  the end-of-phase window; nothing else unsecures one; the bot key's default).
-- Phase 3: the factions' securing rules and a fetch-tool reading of them.
-- The manual checks by mouse on Windows: a secured objective on the board, its hover text and the Game panel's line.
+- **For the user:** D-112's own decisions (reserves declared with the army; the scenario's points limit; every unit in
+  reserves allowed within 50%; the edges' 6" read as one area; round 1 not asking; no 20.04 "no other move" flag; D-007
+  with reserves; Rapid Ingress only with a legal spot, one of it and Fire Overwatch per window; Scouts' set-up in the
+  zone alone; the bot never waiting in reserves; the keys' defaults).
+- Repositioned units (20.02), TRANSPORTS in reserves (M111), AIRCRAFT (M114), the app's large models.
+- The bot: when to arrive (it never waits), Rapid Ingress scored as its own turn, a Scouts unit's set-up from reserves.
+- The manual checks by mouse on Windows: the builder's checkbox, an ingress move by hand, Rapid Ingress's buttons.
 
 ---
 

@@ -25,6 +25,7 @@
 #include "core/state/deployment.hpp"
 #include "core/state/mission.hpp"
 #include "core/state/queries.hpp"
+#include "core/state/reserves.hpp"
 #include "test_helpers.hpp"
 
 namespace wh40k::test {
@@ -284,6 +285,7 @@ inline core::GameAction fill_template(const core::GameState& gs, const core::Gam
         // without a deployment by hand plays exactly as before.
         core::action::DeployUnit filled = *du;
         const core::Unit* unit = core::find_undeployed(gs, du->unit);
+        if (unit == nullptr) unit = core::find_in_reserves(gs, du->unit);  // M110 (D-112): an ingress move or 24.31
         if (unit == nullptr) {
             ADD_FAILURE() << "DeployUnit template for unit " << du->unit.v << ", which is not waiting to be set up";
             return tmpl;

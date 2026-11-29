@@ -38,6 +38,7 @@ struct BotConfig {
             case core::Stratagem::Counteroffensive: return move.counteroffensive > 0.0;
             case core::Stratagem::Explosives: return move.explosives > 0.0;           // M97 (D-099)
             case core::Stratagem::CrushingImpact: return move.crushing_impact > 0.0;  // M97 (D-099)
+            case core::Stratagem::RapidIngress: return move.rapid_ingress > 0.0;      // M110 (D-112)
         }
         return false;
     }
@@ -59,6 +60,9 @@ struct BotConfig {
     // M107 (D-109): whether the bot attaches its list's free leader and support units before a custom battle
     // (attach_leaders), its `attach` key on.
     [[nodiscard]] bool attaches() const noexcept { return move.attach > 0.0; }
+    // M110 (D-112): whether the bot places its Deep Strike units in strategic reserves before a custom battle
+    // (place_reserves), its `reserves` key on.
+    [[nodiscard]] bool places_reserves() const noexcept { return move.reserves > 0.0; }
     // D-097 (M96): the stratagems it doesn't play: its session declines a window that offers it only these
     // (GameSession::set_declined_stratagems), so the bot sees only the windows it may use a stratagem in.
     [[nodiscard]] std::vector<core::Stratagem> declined_stratagems() const {

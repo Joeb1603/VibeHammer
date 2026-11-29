@@ -267,6 +267,26 @@ std::optional<std::string> ArmyBuilder::set_attachment(Side side, std::size_t un
     return std::nullopt;
 }
 
+std::optional<std::string> ArmyBuilder::set_reserves(Side side, std::size_t unit, bool reserves) {
+    if (auto p = check_unit(side, unit)) return p;
+    core::ArmyUnit& u = list_mut(side).units[unit];
+    if (u.attached_to && reserves) {
+        return "20.01 (D-112): an attached unit goes into strategic reserves with its bodyguard unit: mark the bodyguard";
+    }
+    if (u.reserves == reserves) return std::nullopt;
+    u.reserves = reserves;
+    touched(side);
+    return std::nullopt;
+}
+
+bool ArmyBuilder::in_reserves(Side side, std::size_t unit) const {
+    const core::ArmyList& l = list(side);
+    if (unit >= l.units.size()) return false;
+    const core::ArmyUnit& u = l.units[unit];
+    if (u.attached_to && *u.attached_to < l.units.size()) return l.units[*u.attached_to].reserves;
+    return u.reserves;
+}
+
 std::optional<std::string> ArmyBuilder::attach_refusal(Side side, std::size_t unit, std::size_t bodyguard) const {
     // D-109: core's 19.01 / 24.22 / 24.34 rules on the list as it would be.
     core::ArmyList trial = list(side);

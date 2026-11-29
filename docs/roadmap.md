@@ -24,12 +24,12 @@ pinned data version. Legends, Crusade and the like are out for now (the user, 20
 | Area | Today | Gap to the goal |
 |---|---|---|
 | Core rules 01–14 | The turn sequence, the attack sequence, moves, charges, fights, 2D terrain, objectives; 10.07 Indirect Shooting since M101 | The z axis (13.06, 13.11, 22.05) |
-| Core rules 15–23 | 15.01, 15.02, 15.04 (M95), 15.08, 15.09, 15.11, 15.12 (M96), 15.05, 15.06 (M97), 17.01 and 17.03 | The other three core stratagems (15.03 Epic Challenge, 15.07 Rapid Ingress, 15.10 Smokescreen: each waits for its rule system or keyword), actions, FRAME, transports, attached units, reserves, flying, surging, auras, psychic, aircraft |
+| Core rules 15–23 | 15.01, 15.02, 15.04 (M95), 15.08, 15.09, 15.11, 15.12 (M96), 15.05, 15.06 (M97), 17.01 and 17.03 | The other two core stratagems (15.03 Epic Challenge, 15.10 Smokescreen: each waits for its rule system or keyword), FRAME, transports, flying, surging, auras, psychic, aircraft; done since: actions (M108), attached units (M107), reserves with 15.07 Rapid Ingress (M110) |
 | Core abilities (24) | All 21 weapon abilities and random A/D (M99: Anti, Devastating Wounds, Melta, Lance; M100: Lethal Hits, Psychic, Cleave, One Shot; M101: Indirect Fire, Precision; M102: a random X, random A in melee, 24.23's choice) | The 16 unit core abilities: see Phase 1 |
 | Missions | One house mission (D-084), scored from the scenario file | The real mission pack: 25 primaries, 18 secondaries, force dispositions, layouts |
 | Armies | 11 datasheets, 2 factions in custom battles, Incursion only | About 28 faction lists, 256 detachments, well over a thousand datasheets |
 | Unit, faction and detachment rules | Loaded and shown as text; none implemented | The largest part of the whole roadmap: Phase 4 |
-| Bot | Plays the house mission, uses cover, works as an army; Command Re-roll and Insane Bravery behind keys (M95); Fire Overwatch, Heroic Intervention and Counteroffensive behind keys (M96); Explosives and Crushing Impact behind keys (M97), Crushing Impact priced in its charge planning (M98) | Mission-generic scoring, the other stratagems, actions, reserves, transports, abilities |
+| Bot | Plays the house mission, uses cover, works as an army; Command Re-roll and Insane Bravery behind keys (M95); Fire Overwatch, Heroic Intervention and Counteroffensive behind keys (M96); Explosives and Crushing Impact behind keys (M97), Crushing Impact priced in its charge planning (M98) | Mission-generic scoring, the other stratagems, actions, when to arrive from reserves (M110 brings them in at once; placing them and Rapid Ingress behind keys, off), transports, abilities |
 | Client | Hotseat, bot, army builder, hand deployment | A screen for every new decision, a mission and layout picker, the full army builder |
 
 Sources of rules text, and their limits:
@@ -99,18 +99,18 @@ modifiers and evaluates hidden-ability conditions, and core types each one from 
 Scouts' rule as queries. M104 (D-106) applies Feel No Pain and Deadly Demise, M105 (D-107) Stealth, Lone Operative
 and Fights First, M106 (D-108) Scouts with its scout move in a Resolve Pre-battle Abilities step after deployment, and
 Infiltrators, M107 (D-109) Leader and Support: attached units (19) formed in the army list or the scenario and played
-as one unit, keywords and core abilities per model.*
+as one unit, keywords and core abilities per model, M110 (D-112) Deep Strike with strategic reserves (20).*
 
 **Rule sections**
 
 | Section | What it adds | Depends on |
 |---|---|---|
-| 15 Stratagems | CP spending, 15.01, the eleven core stratagems (M95: 15.01, Command Re-roll, Insane Bravery; M96: Fire Overwatch with Snap Shooting, Heroic Intervention, Counteroffensive; M97: Explosives, Crushing Impact) | Phase 0 items 2 and 3 |
+| 15 Stratagems | CP spending, 15.01, the eleven core stratagems (M95: 15.01, Command Re-roll, Insane Bravery; M96: Fire Overwatch with Snap Shooting, Heroic Intervention, Counteroffensive; M97: Explosives, Crushing Impact; M110: Rapid Ingress) | Phase 0 items 2 and 3 |
 | 16 Actions | Starting, completing and interrupting actions (M108, D-110: done, with test-only actions) | none; Phase 2 needs it |
 | 17.02 FRAME | Models measured to a frame, not a base | the fetch tool's "Hull" bases |
 | 19 Attached Units | Leaders and Support joined to bodyguards; 19.02 allocation, Precision | Leader, Support |
 | 18 Transports | Capacity, embarking, the disembark moves, destroyed transports | Firing Deck uses it |
-| 20 Strategic Reserves | Reserves, arriving, the ingress move; Deep Strike and Rapid Ingress | reaction windows |
+| 20 Strategic Reserves | Reserves, arriving, the ingress move; Deep Strike and Rapid Ingress (M110, D-112: done; repositioned units wait for a rule that removes a unit) | reaction windows |
 | 21 Flying and Surging | Surge moves; flying over models and terrain | partly the z axis |
 | 22 Other rules | Auras, faction abilities, psychic and wargear abilities, Plunging Fire | Phase 4's effect layer for 22.01–22.04 |
 | 23 Aircraft | Aircraft deployment, movement, shooting, fighting | reserves, Hover |

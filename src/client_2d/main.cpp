@@ -76,6 +76,7 @@
 #include "core/geometry/pose.hpp"
 #include "core/geometry/units.hpp"
 #include "core/state/deployment.hpp"
+#include "core/state/reserves.hpp"
 #include "core/state/queries.hpp"
 #include "core/version.hpp"
 #include "datasheet_view.hpp"
@@ -347,6 +348,10 @@ public:
                     const core::Faction* f = core::find_faction(builder_->factions(), list.faction);
                     if (bot_sides_[i] && driver_.config().attaches() && f != nullptr) {
                         list = ai::attach_leaders(list, *f, builder_->resolver());
+                    }
+                    // M110 (D-112): then its Deep Strike units into strategic reserves (the bot's `reserves` key).
+                    if (bot_sides_[i] && driver_.config().places_reserves() && f != nullptr) {
+                        list = ai::place_reserves(list, *f, builder_->resolver());
                     }
                 }
                 new_game();  // on failure the builder stays open with the reason
@@ -806,6 +811,16 @@ public:
             }
             if (overlays_.engagement) rings.insert(rings.end(), infiltrators->rings.begin(), infiltrators->rings.end());
         }
+        // M110 (D-112): an ingress move by hand: the 6" strips along the edges it may stand in (cut at the opponent's
+        // zone before battle round 3; the whole battlefield with Deep Strike), and 8" round each enemy model (20.04).
+        const std::optional<IngressView> ingress =
+            deploying_human() && deploy_plan_ ? ingress_view(state(), deploy_plan_->unit()) : std::nullopt;
+        if (ingress) {
+            for (const core::Rect& r : ingress->open) {
+                DrawRectangleRec(camera_.to_screen(r), ColorAlpha(side_color(session_->pending()->side), 0.10f));
+            }
+            rings.insert(rings.end(), ingress->rings.begin(), ingress->rings.end());
+        }
         ring_circles_ = ring_circles(state(), rings, drag_overrides(), drag_facings());
         // Rings stop at the battlefield edge (no model can be beyond it).
         const Rectangle field = camera_.to_screen(core::Rect{0.0f, 0.0f, state().battlefield.width_mm,
@@ -1069,8 +1084,29 @@ private:
 
     // A human sets a unit up now (not the bot's decision, nor while dice show; a replay has no editor).
     bool deploying_human() const {
-        return mode_ == Mode::Play && session_ && session_->pending() && !board_waits() &&
-               std::holds_alternative<core::decision::DeployUnits>(session_->pending()->kind);
+        if (!(mode_ == Mode::Play && session_ && session_->pending() && !board_waits())) return false;
+        const core::DecisionKind& k = session_->pending()->kind;
+        if (std::holds_alternative<core::decision::DeployUnits>(k)) return true;
+        // M110 (D-112): a unit from strategic reserves being set up by hand (its "by hand" button opened the editor): an
+        // ingress move in Move Units (20.04) or for 15.07 Rapid Ingress, or 24.31's set-up before the battle.
+        const bool reserves_decision = std::holds_alternative<core::decision::MoveUnits>(k) ||
+                                       std::holds_alternative<core::decision::IngressMove>(k) ||
+                                       std::holds_alternative<core::decision::PreBattleAbilities>(k);
+        return reserves_decision && deploy_plan_ && deploy_plan_->side() == session_->pending()->side &&
+               core::find_in_reserves(session_->state(), deploy_plan_->unit()) != nullptr;
+    }
+
+    // M110 (D-112): a "by hand" button of a unit in strategic reserves: the placement editor starts at core's proposal.
+    bool start_reserves_placement(const std::vector<core::GameAction>& actions) {
+        if (actions.size() != 1 || !session_) return false;
+        const auto* d = std::get_if<core::action::DeployUnit>(&actions.front());
+        if (d == nullptr || !d->models.empty() || core::find_in_reserves(session_->state(), d->unit) == nullptr) return false;
+        std::optional<DeployPlan> p = DeployPlan::start(session_->state(), d->unit);
+        if (!p) return false;
+        deploy_drag_.reset();
+        deploy_plan_ = std::move(p);
+        reasons_.clear();
+        return true;
     }
 
     void reset_deployment_editor() {
@@ -1086,7 +1122,8 @@ private:
     // proposal (as the bots pick, D-081).
     void sync_deploy_plan() {
         deploy_drag_.reset();
-        if (!deploying_human()) {
+        if (!deploying_human() || !std::holds_alternative<core::decision::DeployUnits>(session_->pending()->kind)) {
+            // M110 (D-112): a placement from strategic reserves ends with the decision it was opened in.
             deploy_plan_.reset();
             resume_deploy_.reset();
             return;
@@ -2035,6 +2072,7 @@ private:
     void draw_ghost_tooltip(core::ModelId id) {
         const DeployPlan::Placed* p = deploy_plan_ ? deploy_plan_->find(id) : nullptr;
         const core::Unit* u = deploy_plan_ ? core::find_undeployed(state(), deploy_plan_->unit()) : nullptr;
+        if (u == nullptr && deploy_plan_) u = core::find_in_reserves(state(), deploy_plan_->unit());  // M110 (D-112)
         if (p == nullptr || u == nullptr) return;
         std::string type;
         for (const core::Model& m : u->models) {
@@ -2721,6 +2759,21 @@ private:
         // M76 (D-082 part 2): the units not set up yet are listed, never left out: the side setting one up now first (a
         // click on one starts placing it, for a human), then the other side's, greyed.
         if (!s.undeployed.empty()) draw_not_set_up(s);
+        if (!s.reserves.empty()) {
+            // M110 (D-112): the units in strategic reserves (20.01), not on the battlefield, each side's.
+            ImGui::Spacing();
+            for (const core::Side side : {core::Side::A, core::Side::B}) {
+                const std::vector<std::string> lines = reserves_lines(s, side);
+                if (lines.empty()) continue;
+                ImGui::TextColored(to_imvec(side_color(side), 0.8f), "%s in strategic reserves:", side_name(side).c_str());
+                ImGui::SetItemTooltip("%s (%s)", strategic_reserves_help().summary.c_str(),
+                                      strategic_reserves_help().rule.c_str());
+                for (const std::string& line : lines) ImGui::BulletText("%s", line.c_str());
+            }
+            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+            ImGui::TextWrapped("%s", reserves_note(s).c_str());
+            ImGui::PopStyleColor();
+        }
         if (mode_ == Mode::Play && (bot_sides_[0] || bot_sides_[1])) {  // M48 (D-059): the bot block, near the top
             ImGui::Spacing();
             bool paused = watch_.paused();
@@ -2972,6 +3025,7 @@ private:
             undo_last();
             return;
         }
+        if (start_reserves_placement(actions)) return;  // M110 (D-112): an ingress move by hand
         if (panel_.take_cancel_request()) clear_selection();  // D-041
         // D-038: ending the Shooting phase while a unit can still shoot asks first.
         const bool ends_shooting = std::any_of(actions.begin(), actions.end(), [](const core::GameAction& a) {
@@ -3010,6 +3064,11 @@ private:
             case DecisionPanel::DeployRequest::Reset:
                 deploy_drag_.reset();
                 if (std::optional<DeployPlan> p = DeployPlan::start(session_->state(), unit)) deploy_plan_ = std::move(p);
+                reasons_.clear();
+                break;
+            case DecisionPanel::DeployRequest::Back:  // M110 (D-112): back to the decision (the unit stays in reserves)
+                deploy_drag_.reset();
+                deploy_plan_.reset();
                 reasons_.clear();
                 break;
         }

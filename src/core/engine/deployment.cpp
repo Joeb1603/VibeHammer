@@ -4,12 +4,14 @@
 
 #include <algorithm>
 #include <utility>
+#include <variant>
 
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
 #include "core/geometry/pose.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/queries.hpp"
+#include "core/state/reserves.hpp"
 
 namespace wh40k::core::detail {
 
@@ -19,17 +21,6 @@ ValidationResult from_problems(std::vector<std::string> problems) {
     ValidationResult r;
     r.reasons = std::move(problems);
     return r;
-}
-
-// Takes unit `id` out of `undeployed` and puts it into `units` at its id position (`units` stays in id order).
-Unit& move_into_units(GameState& state, UnitId id) {
-    const auto from = std::find_if(state.undeployed.begin(), state.undeployed.end(),
-                                   [id](const Unit& u) { return u.id == id; });
-    Unit unit = std::move(*from);
-    state.undeployed.erase(from);
-    const auto at = std::upper_bound(state.units.begin(), state.units.end(), id,
-                                     [](UnitId value, const Unit& u) { return value < u.id; });
-    return *state.units.insert(at, std::move(unit));
 }
 
 }  // namespace
@@ -64,6 +55,10 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::Deploy
 }
 
 ValidationResult validate_details(const GameState& state, Side side, const action::DeployUnit& a) {
+    // M110 (D-112): a unit in strategic reserves, or a set-up answering another decision (an ingress move, 24.31).
+    if (find_in_reserves(state, a.unit) != nullptr || !std::holds_alternative<decision::DeployUnits>(state.pending->kind)) {
+        return validate_reserves_set_up(state, side, a);
+    }
     return from_problems(set_up_problems(state, side, a));
 }
 
@@ -73,7 +68,11 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
 
 // 03.02: the unit's models are placed; it is on the battlefield from now on.
 void apply_details(GameState& state, Side side, const action::DeployUnit& a, DiceSource&, Events& events) {
-    Unit& unit = move_into_units(state, a.unit);
+    if (find_in_reserves(state, a.unit) != nullptr) {
+        apply_reserves_set_up(state, side, a, events);  // M110 (D-112): 20.04's ingress move or 24.31's set-up
+        return;
+    }
+    Unit& unit = move_onto_battlefield(state, state.undeployed, a.unit);
     for (const ModelPlacement& p : a.models) {
         Model* m = find_model(unit, p.model);
         m->position = p.position;
@@ -88,7 +87,7 @@ void apply_details(GameState& state, Side side, const action::DeployUnit& a, Dic
 // into `units` with no models. Its points, starting wounds and starting strength stay as built, so the opponent scores
 // its full points (D-076).
 void apply_details(GameState& state, Side side, const action::CannotSetUp& a, DiceSource&, Events& events) {
-    Unit& unit = move_into_units(state, a.unit);
+    Unit& unit = move_onto_battlefield(state, state.undeployed, a.unit);
     unit.models.clear();
     events.push_back(event::UnitNotSetUp{a.unit, side});
     events.push_back(event::UnitDestroyed{a.unit});

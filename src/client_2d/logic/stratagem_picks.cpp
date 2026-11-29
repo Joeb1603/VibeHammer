@@ -172,6 +172,11 @@ std::string StratagemPicks::headline() const {
     if (!info_) return "";
     // D-097 (M96): the windows that follow no roll, by what they offer.
     if (offers(core::Stratagem::CrushingImpact)) return "Crushing Impact? (15.06)";  // D-099 (M97)
+    // M110 (D-112): the end of the opponent's Movement phase can offer both 15.08 and 15.07 (one of them is used).
+    if (offers(core::Stratagem::FireOverwatch) && offers(core::Stratagem::RapidIngress)) {
+        return "Fire Overwatch or Rapid Ingress? (15.08, 15.07)";
+    }
+    if (offers(core::Stratagem::RapidIngress)) return "Rapid Ingress? (15.07)";
     if (offers(core::Stratagem::FireOverwatch)) return "Fire Overwatch? (15.08)";
     if (offers(core::Stratagem::HeroicIntervention)) return "Heroic Intervention? (15.11)";
     if (offers(core::Stratagem::Counteroffensive)) return "Counteroffensive? (15.12)";
@@ -186,10 +191,16 @@ std::string StratagemPicks::hint() const {
         return "You have " + cp + ". Crushing Impact: a model of your unit engaged with an enemy unit rolls a D6 per "
                "point of its T: each 5+ is a mortal wound on that enemy unit, each 1 one on your unit (at most 6 each).";
     }
+    // M110 (D-112): 15.07 Rapid Ingress.
+    const std::string rapid = "Rapid Ingress: one of your units in strategic reserves arrives now by an ingress move "
+                              "(wholly within 6\" of a battlefield edge, more than 8\" from every enemy unit, not in the "
+                              "opponent's zone before battle round 3; Deep Strike: anywhere more than 8\" away).";
     if (offers(core::Stratagem::FireOverwatch)) {
         return "You have " + cp + ". Fire Overwatch: one of your unengaged units shoots now at one visible enemy unit "
-               "within 24\" (snap shooting: only a 6 hits, and it is not critical).";
+               "within 24\" (snap shooting: only a 6 hits, and it is not critical)." +
+               (offers(core::Stratagem::RapidIngress) ? " Or " + rapid : std::string());
     }
+    if (offers(core::Stratagem::RapidIngress)) return "You have " + cp + ". " + rapid;
     if (offers(core::Stratagem::HeroicIntervention)) {
         return "You have " + cp + ". Heroic Intervention: one of your units charges now. Leap to Defend: only at an "
                "enemy unit that made a charge move this phase. Into the Fray (+1 CP): at any enemy unit within 6\", "
