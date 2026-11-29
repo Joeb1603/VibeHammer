@@ -688,7 +688,7 @@ TEST(D026_UnimplementedAbilities, RosterWeaponsTheEngineCantResolveAreRefusedWit
             if (w.name == "Havoc lascannon") w.profiles[0].abilities.push_back(ability::Unknown{"Conversion"});
         }
     }
-    start_game(gs);
+    wh40k::test::start_game_skipping_scouts(gs);  // M106 (D-108): the Genestealers' Scouts 8"
     for (std::uint32_t id = 1; id <= 5; ++id) {
         apply_action(gs, Side::A, action::StartMove{UnitId{id}, MoveType::RemainStationary, std::nullopt});
     }

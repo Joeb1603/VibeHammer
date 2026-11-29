@@ -1,7 +1,7 @@
 #pragma once
 
 // M95 (D-096): the bot as it was before Command Re-roll went on by default: it plays no stratagem (its session declines
-// every window for it). The bot-game replays written before M95 and the per-game pins of older bots are played with it,
+// every window for it). M106 (D-108): and makes no scout move (its session skips each), as before M106. The bot-game replays written before M95 and the per-game pins of older bots are played with it,
 // so they stay as they were (as M91 pinned its keys at 0).
 
 #include "bot.hpp"
@@ -16,6 +16,7 @@ inline wh40k::ai::BotConfig without_stratagems(wh40k::ai::BotConfig c = {}) {
     c.move.counteroffensive = 0.0;
     c.move.explosives = 0.0;  // M97 (D-099): the own-turn stratagems too
     c.move.crushing_impact = 0.0;
+    c.move.scout = 0.0;  // M106 (D-108): nor a scout move (on by default since M106; the older bots made none)
     return c;
 }
 

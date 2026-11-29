@@ -81,6 +81,7 @@ void apply_details(GameState& state, Side side, const action::DeployUnit& a, Dic
         m->facing_deg = m->base.shape == BaseShape::Round ? 0.0f : footprint_facing_deg(p.facing_deg);
     }
     events.push_back(event::UnitSetUp{a.unit, side});
+    report_unreadable_infiltrators(unit, events);  // D-108: an older state's unreadable 24.20, set up without it
 }
 
 // D-081: no legal spot was left, so the unit is not set up and counts as destroyed (Rules Appendix: Destroyed): it goes

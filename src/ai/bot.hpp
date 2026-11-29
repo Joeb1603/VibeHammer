@@ -49,6 +49,13 @@ struct BotConfig {
         }
         return false;
     }
+    // M106 (D-108): whether the bot answers the Resolve Pre-battle Abilities step for `side` in a game whose first turn
+    // is `first_turn`: with the `scout` key on and its side taking the first turn (normal::decide_pre_battle makes no
+    // scout move going second). If not, its session skips every scout move for it (GameSession::set_auto_skip_scouts),
+    // and the bot never sees the step.
+    [[nodiscard]] bool plays_scouts(core::Side side, core::Side first_turn) const noexcept {
+        return move.scout > 0.0 && side == first_turn;
+    }
     // D-097 (M96): the stratagems it doesn't play: its session declines a window that offers it only these
     // (GameSession::set_declined_stratagems), so the bot sees only the windows it may use a stratagem in.
     [[nodiscard]] std::vector<core::Stratagem> declined_stratagems() const {

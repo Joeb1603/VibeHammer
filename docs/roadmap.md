@@ -97,7 +97,8 @@ Scout move, Infiltrators, Deep Strike, Leader, Support, Firing Deck, Hover, Supe
 Abilities (24.02) applies throughout. *M103 (D-105) made them data: the fetch tool reads their X from BSData's name
 modifiers and evaluates hidden-ability conditions, and core types each one from its name, with 24.02's instances and
 Scouts' rule as queries. M104 (D-106) applies Feel No Pain and Deadly Demise, M105 (D-107) Stealth, Lone Operative
-and Fights First.*
+and Fights First, M106 (D-108) Scouts with its scout move in a Resolve Pre-battle Abilities step after deployment, and
+Infiltrators.*
 
 **Rule sections**
 

@@ -119,8 +119,16 @@ TEST(M74_Log, ThePhaseTrackShowsTheDeploymentBeforeBattleRoundOne) {
     while (gs.flow.stage == core::Stage::Deploy) {
         core::apply_action(gs, wh40k::test::decider(gs), core::legal_actions(gs, wh40k::test::decider(gs)).front());
     }
+    // M106 (D-108): the Genestealers' Scouts 8": the Resolve Pre-battle Abilities step comes next, nobody's turn too.
+    const PhaseTrack pre = phase_track(gs);
+    EXPECT_FALSE(pre.deploying);
+    EXPECT_TRUE(pre.pre_battle);
+    EXPECT_EQ(pre.round, 0);
+    EXPECT_FALSE(pre.turn.has_value());
+    (void)wh40k::test::skip_scout_moves(gs);
     const PhaseTrack after = phase_track(gs);
     EXPECT_FALSE(after.deploying);
+    EXPECT_FALSE(after.pre_battle);
     EXPECT_EQ(after.round, 1);
     EXPECT_EQ(after.turn, Side::A);
 }

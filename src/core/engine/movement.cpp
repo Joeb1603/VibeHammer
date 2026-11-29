@@ -21,11 +21,13 @@
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/charge.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "core/rules/fight.hpp"
 #include "core/rules/leadership.hpp"
 #include "core/rules/mortal_wounds.hpp"
 #include "core/rules/terrain.hpp"
 #include "core/state/objectives.hpp"
+#include "core/state/pre_battle.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::core {
@@ -206,6 +208,9 @@ ValidationResult validate_move_type(const GameState& state, const Unit& u, const
         case MoveType::Consolidation:
             return ValidationResult::failure("09.02: pile-in and consolidation moves are made in the Fight phase "
                                              "(12.03, 12.08)");
+        case MoveType::Scout:
+            return ValidationResult::failure("09.02: a scout move is made in the Resolve Pre-battle Abilities step "
+                                             "(24.31, 24.32)");
         case MoveType::RemainStationary:
             break;
     }
@@ -464,6 +469,14 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
     }
     const MoveInProgress mv = move_of(state);
     Unit& u = *state.find_unit(mv.unit);
+    if (mv.type == MoveType::Scout) {
+        // 24.32 (M106, D-108): the scout move stands and the unit's pre-battle ability is resolved. It is made before
+        // the battle, so no turn flag is set (24.16 [HEAVY]'s "this turn" is a battle turn; own decision).
+        events.push_back(event::UnitMoveCommitted{u.id, mv.type});
+        scout_move_committed(state, u.id);
+        finish_move(state);
+        return;
+    }
     for (const ModelPath& p : mv.paths) {
         if (more_than(path_length(p.points), inches_to_mm(3.0f))) {
             u.turn_flags.moved_over_3in = true;  // 24.16 [HEAVY]
@@ -516,6 +529,7 @@ std::optional<float> max_move_distance_mm(const GameState& state, ModelId model)
         if (!u->phase_flags.charge_roll) return std::nullopt;
         return inches_to_mm(static_cast<float>(*u->phase_flags.charge_roll));  // 11.04: the charge roll
     }
+    if (mv.type == MoveType::Scout) return scout_move_mm(*u);  // 24.32: the X" in Scouts X" (M106, D-108)
     if (mv.type == MoveType::PileIn) return inches_to_mm(kPileInDistanceInches);                // 12.03
     if (mv.type == MoveType::Consolidation) return inches_to_mm(kConsolidationDistanceInches);  // 12.08
     float max = *m->characteristics.move_mm;  // 09.05 / 09.07: M
@@ -677,7 +691,15 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
             // targets, so no model may end within their engagement range.
             const bool non_target = mv.type == MoveType::Charge && other.side != u->side &&
                                     std::find(mv.targets.begin(), mv.targets.end(), other.id) == mv.targets.end();
-            if (other.side != u->side && (reach.must_end_unengaged || non_target)) {
+            if (other.side != u->side && mv.type == MoveType::Scout) {
+                // 24.32 After Moving (M106, D-108): more than 8" from every enemy unit, so no model ends within 8" of
+                // an enemy model (EPS policy). Not an engagement range (drop_fix keeps those apart).
+                if (circle) {
+                    reach.forbidden.push_back(ReachCircle{o.position, touching + kScoutKeepAwayMm + EPS_MM, false, o.id});
+                } else {
+                    reach.forbidden_shapes.push_back(area.shape(o, kScoutKeepAwayMm + EPS_MM, false));
+                }
+            } else if (other.side != u->side && (reach.must_end_unengaged || non_target)) {
                 // 03.04: within 2" is engaged; ending more than 2" away (EPS policy) is unengaged.
                 if (circle) {
                     reach.forbidden.push_back(
@@ -895,6 +917,11 @@ std::vector<std::string> move_end_problems(const GameState& state) {
         for (std::string& p : charge_after_moving_problems(state, u, mv.targets)) {
             out.push_back(std::move(p));
         }
+        return out;
+    }
+    if (mv.type == MoveType::Scout) {
+        // 24.32 After Moving (M106, D-108): more than 8" horizontally from every enemy unit.
+        for (std::string& p : scout_move_end_problems(state, u)) out.push_back(std::move(p));
         return out;
     }
     if (mv.type == MoveType::PileIn) {

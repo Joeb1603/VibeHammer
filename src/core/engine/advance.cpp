@@ -130,7 +130,13 @@ void next_stage(GameState& state, DiceSource& dice, Events& events) {
             throw std::logic_error("next_stage: the game is not running");
         case Stage::Deploy:
             // D-081: every unit is handled; battle round 1 starts as D-003's start (Deploy is appended after GameOver,
-            // so it has no "next stage in declaration order").
+            // so it has no "next stage in declaration order"). M106 (D-108): first the Resolve Pre-battle Abilities
+            // step, if a unit can make a scout move.
+            start_pre_battle_or_first_round(state, dice, events);
+            return;
+        case Stage::PreBattle:
+            // D-108: every pre-battle ability is resolved; battle round 1 starts.
+            state.flow.pre_battle.reset();
             start_first_battle_round(state, dice, events);
             return;
         case Stage::EndOfTurn:
@@ -212,6 +218,24 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             // D-081 (amends D-007): no wipe-out check while the armies are set up (no side has all of its units on the
             // battlefield yet); it applies again from battle round 1.
             if (auto d = deploy_decision(state)) {
+                state.pending = std::move(d);
+                return;
+            }
+            next_stage(state, dice, events);
+            continue;
+        }
+        if (state.flow.stage == Stage::PreBattle) {
+            // D-108 (amends D-007 as D-081 did): no wipe-out check before battle round 1. A scout move runs through the
+            // MoveModels sub-machine; between them the next side resolves a unit's pre-battle ability.
+            if (state.flow.move) {
+                if (auto d = move_decision(state)) {
+                    state.pending = std::move(d);
+                    return;
+                }
+                move_progress(state, dice, events);
+                continue;
+            }
+            if (auto d = pre_battle_decision(state)) {
                 state.pending = std::move(d);
                 return;
             }

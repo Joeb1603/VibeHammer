@@ -138,6 +138,8 @@ void to_json(Json& j, const AttackFlow& v);
 void from_json(const Json& j, AttackFlow& v);
 void to_json(Json& j, const StratagemWindow& v);  // D-096
 void from_json(const Json& j, StratagemWindow& v);
+void to_json(Json& j, const PreBattleStep& v);  // D-108
+void from_json(const Json& j, PreBattleStep& v);
 void to_json(Json& j, const FlowState& v);
 void from_json(const Json& j, FlowState& v);
 void to_json(Json& j, const StratagemRecord& v);  // D-096

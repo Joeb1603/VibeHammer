@@ -53,6 +53,26 @@ inline bool is_rule_cited(const std::string& reason) {
 
 inline core::Side decider(const core::GameState& gs) { return gs.pending.value().side; }
 
+// M106 (D-108): every scout move of the Resolve Pre-battle Abilities step skipped (the deciding side's lowest-id unit
+// first, as an older file's conversion does), for tests of other rules on armies with a Scouts unit (the Genestealers).
+// The events of the skips.
+inline std::vector<core::GameEvent> skip_scout_moves(core::GameState& gs) {
+    std::vector<core::GameEvent> events;
+    while (const std::optional<core::GameAction> skip = core::unrecorded_pre_battle_answer(gs)) {
+        auto e = core::apply_action(gs, gs.pending->side, *skip);
+        events.insert(events.end(), e.begin(), e.end());
+    }
+    return events;
+}
+
+// start_game, then every scout move skipped: battle round 1's first decision, as start_game gave before M106.
+inline std::vector<core::GameEvent> start_game_skipping_scouts(core::GameState& gs) {
+    std::vector<core::GameEvent> events = core::start_game(gs);
+    std::vector<core::GameEvent> more = skip_scout_moves(gs);
+    events.insert(events.end(), more.begin(), more.end());
+    return events;
+}
+
 // ---- shared assertions (formerly copied into each test file) ----
 
 template <typename E>

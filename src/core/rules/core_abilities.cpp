@@ -76,6 +76,14 @@ bool has_stealth(const Unit& unit) { return has_core_ability<unit_ability::Steal
 
 bool has_fights_first(const Unit& unit) { return has_core_ability<unit_ability::FightsFirst>(unit.abilities); }
 
+bool has_infiltrators(const Unit& unit) { return has_core_ability<unit_ability::Infiltrators>(unit.abilities); }
+
+std::optional<float> scout_move_mm(const Unit& unit) {
+    const std::optional<int> x = scouts_inches(unit.abilities);
+    if (!x) return std::nullopt;
+    return inches_to_mm(static_cast<float>(*x));
+}
+
 std::optional<float> lone_operative_mm(const Unit& unit) {
     const std::optional<int> x = lone_operative_inches(unit.abilities);
     if (!x) return std::nullopt;

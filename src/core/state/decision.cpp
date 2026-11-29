@@ -139,6 +139,7 @@ std::string_view decision_rule(const PendingDecision& d) {
             else if constexpr (std::is_same_v<T, decision::SelectPrecisionGroup>) return "24.28";  // D-103
             else if constexpr (std::is_same_v<T, decision::ChooseAutomaticWounds>) return "24.23";  // D-104
             else if constexpr (std::is_same_v<T, decision::SelectDeadlyDemise>) return "24.02";  // D-106 (24.08)
+            else if constexpr (std::is_same_v<T, decision::PreBattleAbilities>) return "24.31";  // D-108
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         d.kind);
@@ -173,6 +174,7 @@ std::string_view decision_name(const DecisionKind& kind) {
             else if constexpr (std::is_same_v<T, decision::SelectPrecisionGroup>) return "SelectPrecisionGroup";
             else if constexpr (std::is_same_v<T, decision::ChooseAutomaticWounds>) return "ChooseAutomaticWounds";
             else if constexpr (std::is_same_v<T, decision::SelectDeadlyDemise>) return "SelectDeadlyDemise";
+            else if constexpr (std::is_same_v<T, decision::PreBattleAbilities>) return "PreBattleAbilities";
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         kind);
@@ -258,6 +260,9 @@ std::string what_to_do(const PendingDecision& d) {
             } else if constexpr (std::is_same_v<T, decision::SelectDeadlyDemise>) {
                 // D-106: 24.02 for 24.08, once the model has suffered a deadly demise.
                 return "select the Deadly Demise instance that applies for unit " + std::to_string(k.unit.v);
+            } else if constexpr (std::is_same_v<T, decision::PreBattleAbilities>) {
+                // D-108: one unit at a time, the players alternating.
+                return std::string("resolve a pre-battle ability: make a unit's scout move, or not");
             } else {
                 static_assert(sizeof(T) == 0, "unhandled decision");
             }

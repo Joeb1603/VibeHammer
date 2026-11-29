@@ -9,6 +9,7 @@
 #include "core/geometry/engagement.hpp"
 #include "core/geometry/pose.hpp"
 #include "core/geometry/units.hpp"
+#include "core/state/pre_battle.hpp"
 
 namespace wh40k::client {
 
@@ -50,9 +51,14 @@ std::vector<Ring> plan_overlays(const core::GameState& state, std::optional<core
                 }
             }
             if (toggles.engagement) {
+                // M106 (D-108): a scout move ends more than 8" from every enemy model (24.32): that ring instead.
+                const bool scout = state.flow.move && state.flow.move->type == core::MoveType::Scout;
                 for (const core::Unit& u : state.units) {
                     if (u.side == mover->side) continue;
-                    for (const core::Model& m : u.models) out.push_back({m.id, RingKind::Engagement, core::kEngagementRangeMm, std::nullopt});
+                    for (const core::Model& m : u.models) {
+                        out.push_back(scout ? Ring{m.id, RingKind::KeepAway, core::kScoutKeepAwayMm, std::nullopt}
+                                            : Ring{m.id, RingKind::Engagement, core::kEngagementRangeMm, std::nullopt});
+                    }
                 }
             }
             if (toggles.coherency) {
@@ -110,7 +116,7 @@ std::vector<Circle> ring_circles(const core::GameState& state, const std::vector
         // can reach all of that disc), and the bound of its other rings.
         Circle c{centre, core::circumscribed_radius(m->base) + ring.distance_mm, ring.kind, std::nullopt};
         const bool turns_with_it = ring.kind == RingKind::Engagement || ring.kind == RingKind::Coherency ||
-                                   ring.kind == RingKind::WeaponRange;
+                                   ring.kind == RingKind::WeaponRange || ring.kind == RingKind::KeepAway;
         if (m->base.shape != core::BaseShape::Round && turns_with_it && !ring.centre) {
             // D-074 part 3: the ellipse's offset outline at the model's facing (or the facing it is being turned to).
             float facing = m->facing_deg;
@@ -131,6 +137,7 @@ std::string_view ring_name(RingKind kind) {
         case RingKind::Coherency: return "Coherency";
         case RingKind::WeaponRange: return "Weapon ranges";
         case RingKind::ChargeDistance: return "Charge distance";
+        case RingKind::KeepAway: return "8\" keep-away";  // M106 (D-108)
     }
     return "";
 }
@@ -161,6 +168,10 @@ std::string_view ring_meaning(RingKind kind) {
         case RingKind::WeaponRange: return "the selected model's weapon ranges, while choosing shots";
         case RingKind::ChargeDistance:
             return "the charge roll around a unit that rolled to charge: how far it can move (11.02)";
+        case RingKind::KeepAway:
+            return "8\" around the enemy models: a scout move must end more than 8\" from every enemy unit (24.32), and "
+                   "a unit with Infiltrators set up outside its deployment zone must be more than 8\" from every enemy "
+                   "unit and the enemy's deployment zone (24.20)";
     }
     return "";
 }
@@ -174,6 +185,7 @@ std::string_view ring_summary(RingKind kind) {
         case RingKind::Coherency: return "2\" around each model of the moving unit, for unit coherency (03.03)";
         case RingKind::WeaponRange: return "the selected model's weapon ranges, while choosing shots";
         case RingKind::ChargeDistance: return "the charge roll: how far a unit that rolled to charge can move";
+        case RingKind::KeepAway: return "8\" around the enemy models, for a scout move or an Infiltrators set-up (24.32, 24.20)";
     }
     return "";
 }

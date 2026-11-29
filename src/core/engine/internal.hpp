@@ -355,6 +355,26 @@ void resolve_deadly_demise_casualties(GameState& state, UnitId target, const std
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::SelectDeadlyDemise& a);
 void apply_details(GameState& state, Side side, const action::SelectDeadlyDemise& a, DiceSource& dice, Events& events);
 
+// ---- pre_battle.cpp: M106 (D-108) the Resolve Pre-battle Abilities step (24.31, 24.32) ----
+
+// After deployment (the last set-up, or start_game with nothing to set up): the PreBattle stage when a unit can make a
+// scout move (FlowState::pre_battle), else battle round 1 as before (start_first_battle_round). The caller then
+// advances.
+void start_pre_battle_or_first_round(GameState& state, DiceSource& dice, Events& events);
+// The decision the PreBattle stage needs (pure) while no scout move is in progress: the next side's
+// PreBattleAbilities, or nullopt once every unit is resolved.
+[[nodiscard]] std::optional<PendingDecision> pre_battle_decision(const GameState& state);
+// A scout move was committed and stands: the unit's pre-battle ability is resolved.
+void scout_move_committed(GameState& state, UnitId unit);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::PreBattleAbilities& d);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::StartScoutMove& a);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::SkipScoutMove& a);
+void apply_details(GameState& state, Side side, const action::StartScoutMove& a, DiceSource& dice, Events& events);
+void apply_details(GameState& state, Side side, const action::SkipScoutMove& a, DiceSource& dice, Events& events);
+// D-108: an older state's Scouts (24.31) or Infiltrators (24.20) instance that can't be read (UnreadableAbility).
+void report_unreadable_scouts(const GameState& state, Events& events);
+void report_unreadable_infiltrators(const Unit& unit, Events& events);
+
 // ---- helpers ----
 // Every non-empty subset of `ids` (at most 2^10 - 1), in bit order: the target sets legal_actions lists
 // for charges (11.04), pile-ins (12.03) and consolidations (12.08). Defined in fight.cpp.

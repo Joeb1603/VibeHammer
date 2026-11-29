@@ -316,12 +316,13 @@ TEST(M74_StateHash, StatesWithoutUnitsWaitingHashAsBefore) {
          {wh40k::test::load_v1_scenario(), load_scenario(root / "data/scenarios/strike_44x60.json", root),
           wh40k::test::load_rosters_scenario(), stock_battle(Side::A, DeploymentMode::Auto)}) {
         for (const GameState& gs : states_from(initial, 3, 150)) {
+            if (gs.flow.pre_battle) continue;  // M106 (D-108): the step's own state is hashed since M106 (M106_StateHash)
             ASSERT_EQ(state_hash(gs), m73::m73_state_hash(gs)) << "state " << states;
             ++states;
         }
     }
     for (const GameState& gs : states_from(stock_battle(Side::B, DeploymentMode::Hand), 5, 200)) {
-        if (!gs.undeployed.empty()) continue;
+        if (!gs.undeployed.empty() || gs.flow.pre_battle) continue;
         ASSERT_EQ(state_hash(gs), m73::m73_state_hash(gs)) << "state " << states;
         ++states;
     }

@@ -29,9 +29,10 @@ PhaseTrack phase_track(const core::GameState& state) {
     }
     // D-081: the deployment step is nobody's turn either (01.03); it comes before battle round 1.
     t.deploying = stage == core::Stage::Deploy;
+    t.pre_battle = stage == core::Stage::PreBattle;  // D-108: nobody's turn either
     const bool between_turns = stage == core::Stage::NotStarted || stage == core::Stage::StartOfBattleRound ||
                                stage == core::Stage::EndOfBattleRound || stage == core::Stage::GameOver ||
-                               t.deploying;
+                               t.deploying || t.pre_battle;
     if (!between_turns) t.turn = core::turn_side(state);
     const core::Phase phase = core::phase_of(stage);
     for (std::size_t i = 0; i < kTurnPhases.size(); ++i) {
@@ -40,6 +41,13 @@ PhaseTrack phase_track(const core::GameState& state) {
     t.step = spaced(core::stage_name(stage)) + " (" + std::string(core::stage_rule(stage)) + ")";
     if (state.pending && (!t.turn || state.pending->side != *t.turn)) t.waiting_for = state.pending->side;
     return t;
+}
+
+std::string round_text(const PhaseTrack& t) {
+    const std::string of = " of " + std::to_string(t.rounds);
+    if (t.deploying) return "Deployment (before battle round 1" + of + ")";                          // D-081
+    if (t.pre_battle) return "Resolve Pre-battle Abilities (before battle round 1" + of + ")";  // D-108
+    return "Battle round " + std::to_string(t.round) + of;
 }
 
 std::optional<GameOverText> game_over_text(const core::GameState& state) {

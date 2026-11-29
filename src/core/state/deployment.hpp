@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "core/engine/actions.hpp"
+#include "core/geometry/pose.hpp"
 #include "core/state/game_state.hpp"
 #include "core/types/ids.hpp"
 
@@ -60,7 +61,9 @@ struct SetUpProblem {
 //   2. Otherwise the first legal spot of a scan: ranks from the fewest that make the formation coherent and fit the
 //      zone upward (gap 0, facing 0); the depth behind the zone's front line from 0 in 1/4" steps; the formation's
 //      centre from the battlefield's middle outward in 1/4" steps, west before east.
-// Ovals are proposed at facing 0 only. North and south zones only (no proposal otherwise).
+// Ovals are proposed at facing 0 only. North and south zones only (no proposal otherwise). M106 (D-108): for a unit with
+// 24.20 Infiltrators the scan goes on past the zone's front line (the depth from the front, towards the opponent, in
+// 1/4" steps while the formation's front is on the battlefield), so "no legal spot" means none there either.
 [[nodiscard]] std::optional<action::DeployUnit> propose_set_up(const GameState& state, UnitId unit);
 
 // D-081: propose_set_up for every unit of `side` waiting to be set up, in id order, sharing one auto-layout and one
@@ -71,5 +74,19 @@ struct SetUpProposal {
     friend bool operator==(const SetUpProposal&, const SetUpProposal&) = default;
 };
 [[nodiscard]] std::vector<SetUpProposal> deployment_proposals(const GameState& state, Side side);
+
+// M106 (D-108): 24.20 Infiltrators: for a unit waiting to be set up whose every model has the ability, where it may also
+// be set up: anywhere on the battlefield with every model more than `keep_away_mm` (8") from `enemy_zone` and from every
+// one of `enemy_models` (those on the battlefield now), as well as wholly within `own_zone` as any unit. For the
+// client's drawing and the bots; set_up_problems is the rule. nullopt for any other unit.
+struct InfiltratorsArea {
+    Side side = Side::A;
+    Rect own_zone;
+    Rect enemy_zone;
+    float keep_away_mm = 0.0f;
+    std::vector<PosedModel> enemy_models;
+    friend bool operator==(const InfiltratorsArea&, const InfiltratorsArea&) = default;
+};
+[[nodiscard]] std::optional<InfiltratorsArea> infiltrators_area(const GameState& state, UnitId unit);
 
 }  // namespace wh40k::core

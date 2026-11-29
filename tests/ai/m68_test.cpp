@@ -722,7 +722,7 @@ BotGame play_rosters_bot_game(std::uint64_t seed = kRostersSeed) {
     // M95 (D-096): the bot as it was when the file was written (no stratagem).
     g.record = play_bot_session(session, wh40k::test::without_stratagems(), wh40k::test::without_stratagems(), 5000);
     g.replay.steps = session.history();
-    g.replay.format = kReplayFormatOwnTurnStratagems;  // M94 (D-095) to M97 (D-099): each roll and window a step
+    g.replay.format = kReplayFormatCurrent;  // M94 (D-095) to M106 (D-108): each roll, window and pre-battle answer a step
     g.replay.expect = replay_expectation(session.state());
     return g;
 }

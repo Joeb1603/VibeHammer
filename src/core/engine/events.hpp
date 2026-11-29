@@ -449,6 +449,18 @@ struct UnreadableAbility {
     std::string rule;
     friend bool operator==(const UnreadableAbility&, const UnreadableAbility&) = default;
 };
+// M106 (D-108): the Resolve Pre-battle Abilities step starts (24.31): one or more units can make a scout move; the
+// players alternate, starting with `first`, the player who takes the first turn (FAQ Q54), or the only one with units.
+struct PreBattleStarted {
+    Side first = Side::A;
+    friend bool operator==(const PreBattleStarted&, const PreBattleStarted&) = default;
+};
+// M106 (D-108): 24.31 "you can": the unit makes no scout move; its pre-battle ability is resolved.
+struct ScoutMoveSkipped {
+    UnitId unit;
+    Side side = Side::A;
+    friend bool operator==(const ScoutMoveSkipped&, const ScoutMoveSkipped&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -472,7 +484,7 @@ using GameEvent =
                  event::PrecisionGroupSelected, event::SustainedHitsRolled, event::AutomaticWoundsChosen,
                  event::MeleeAttacksRolled, event::FeelNoPainRolled, event::DeadlyDemiseRolled,
                  event::DeadlyDemiseSelected, event::DeadlyDemiseWoundsRolled, event::DeadlyDemiseNotResolved,
-                 event::UnreadableAbility>;
+                 event::UnreadableAbility, event::PreBattleStarted, event::ScoutMoveSkipped>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

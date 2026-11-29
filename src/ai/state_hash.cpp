@@ -353,6 +353,14 @@ void add(Fnv1a& h, const core::FlowState& f) {
         for (const int w : d.mortal_wounds) h.i32(w);
         h.u64(d.next);
     }
+    // M106 (D-108): the Resolve Pre-battle Abilities step, only while it runs, behind a tag, so every other state hashes
+    // as before.
+    if (f.pre_battle) {
+        h.u64(0x70726562ull);  // "preb"
+        for (const core::UnitId u : f.pre_battle->units) add(h, u);
+        h.i32(f.pre_battle->resolved[0]);
+        h.i32(f.pre_battle->resolved[1]);
+    }
 }
 
 // The decision's kind and the unit it is about (every kind holds at most one id).

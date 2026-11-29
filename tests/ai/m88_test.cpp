@@ -324,7 +324,7 @@ TerrainReplay play_terrain_replay(std::uint64_t seed) {
         count();
     }
     out.replay.steps = session.history();
-    out.replay.format = kReplayFormatOwnTurnStratagems;  // M94 (D-095) to M97 (D-099): each roll and window a step
+    out.replay.format = kReplayFormatCurrent;  // M94 (D-095) to M106 (D-108): each roll, window and pre-battle answer a step
     out.replay.expect = replay_expectation(session.state());
     return out;
 }

@@ -148,8 +148,12 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
     }
     if (std::holds_alternative<decision::MoveModels>(kind) && gs.flow.move &&
         (gs.flow.move->type == MoveType::Normal || gs.flow.move->type == MoveType::Advance ||
-         gs.flow.move->type == MoveType::FallBack)) {
+         gs.flow.move->type == MoveType::FallBack || gs.flow.move->type == MoveType::Scout)) {
         return normal::continue_unit_move(cache, gs, side, weights);
+    }
+    // M106 (D-108): the Resolve Pre-battle Abilities step: a scout move (24.32) or none.
+    if (std::holds_alternative<decision::PreBattleAbilities>(kind)) {
+        return normal::decide_pre_battle(cache, gs, side, legal, seed, weights);
     }
     return std::nullopt;
 }

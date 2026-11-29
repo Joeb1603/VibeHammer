@@ -251,6 +251,18 @@ struct SelectModelAndEnemy {
     UnitId enemy;
     friend bool operator==(const SelectModelAndEnemy&, const SelectModelAndEnemy&) = default;
 };
+// M106 (D-108): 24.32: this unit makes its scout move (MoveType::Scout, up to its Scouts X"); then its models move
+// (03.01: ProposeModelMove, CommitUnitMove / ResetUnitMove). Answers PreBattleAbilities.
+struct StartScoutMove {
+    UnitId unit;
+    friend bool operator==(const StartScoutMove&, const StartScoutMove&) = default;
+};
+// M106 (D-108): 24.31 "you can": this unit makes no scout move (its pre-battle ability is resolved). Answers
+// PreBattleAbilities.
+struct SkipScoutMove {
+    UnitId unit;
+    friend bool operator==(const SkipScoutMove&, const SkipScoutMove&) = default;
+};
 }  // namespace action
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -265,7 +277,8 @@ using GameAction = std::variant<action::StartMove, action::ProposeModelMove, act
                                 action::CannotSetUp, action::RetargetAttacks, action::RollDice,
                                 action::UseStratagem, action::DeclineStratagems, action::SelectModelAndEnemy,
                                 action::SelectPrecisionGroup, action::ChooseAutomaticWounds,
-                                action::SelectRandomAttackWeapons, action::SelectDeadlyDemise>;
+                                action::SelectRandomAttackWeapons, action::SelectDeadlyDemise,
+                                action::StartScoutMove, action::SkipScoutMove>;
 
 [[nodiscard]] std::string_view action_name(const GameAction& a);  // also the JSON "kind"
 [[nodiscard]] std::string_view action_rule(const GameAction& a);  // e.g. "09.02"

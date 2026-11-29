@@ -649,7 +649,7 @@ TEST(D095_Closure, EverySavedReplayPlaysTheSamePacedAndInline) {
         ++files;
         const Replay saved = load_replay(file);
         const Replay paced = with_roll_steps(saved, repo_root());
-        EXPECT_EQ(paced.format, kReplayFormatOwnTurnStratagems);  // D-096: format 3; D-097: 4; D-099 (M97): 5
+        EXPECT_EQ(paced.format, kReplayFormatPreBattle);  // D-096: format 3; D-097: 4; D-099 (M97): 5; D-108 (M106): 6
         // D-096: inline play declines every window, so a game that uses a stratagem has no inline twin; it is checked
         // paced only (m95_stratagems.json, D096_Replay; m96_reactions.json, D097_Replay; m97_stratagems.json, D099_Replay).
         const bool uses_stratagems = std::any_of(paced.steps.begin(), paced.steps.end(), [](const ReplayStep& s) {
@@ -951,12 +951,18 @@ TEST(D095_Replay, DISABLED_RegenerateM94Replay) {
 TEST(D095_Replays, AFormatOneReplayStillRunsAndConvertsToItsFormatTwoFile) {
     // tests/data/legacy/ keeps two replays as M93 wrote them (format 1), as M94 wrote them (format 2, D-096), as M95
     // wrote them (format 3, D-097) and as M96 wrote them (format 4, D-099). Each runs as before, and with_roll_steps
-    // turns each into exactly the regenerated file (format 5 since M97).
+    // turns each into exactly the regenerated file (format 5 since M97) as format 6 (M106, D-108: neither game meets the
+    // Resolve Pre-battle Abilities step, so only the format number changes).
     for (const std::string name : {"m8_shooting", "m62_random_characteristics"}) {
         SCOPED_TRACE(name);
-        const Replay current = load_replay(kReplayDir / (name + ".json"));
-        EXPECT_EQ(current.format, kReplayFormatOwnTurnStratagems);
-        EXPECT_EQ(with_roll_steps(current, repo_root()), current);  // format 5: as it is
+        const Replay file = load_replay(kReplayDir / (name + ".json"));
+        EXPECT_EQ(file.format, kReplayFormatOwnTurnStratagems);
+        const Replay current = with_roll_steps(file, repo_root());
+        EXPECT_EQ(current.format, kReplayFormatPreBattle);
+        Replay as_format5 = current;
+        as_format5.format = kReplayFormatOwnTurnStratagems;
+        EXPECT_EQ(as_format5, file);  // the same steps: no skip added
+        EXPECT_EQ(with_roll_steps(current, repo_root()), current);  // format 6: as it is
         for (const std::string format : {"format1", "format2", "format3", "format4"}) {
             SCOPED_TRACE(format);
             const Replay legacy = load_replay(repo_root() / "tests/data/legacy" / (name + "_" + format + ".json"));
@@ -974,7 +980,7 @@ TEST(D095_Replays, AFormatOneReplayStillRunsAndConvertsToItsFormatTwoFile) {
 
 TEST(D095_Replays, AnUnknownFormatIsRefusedAndARollStepCantStandInAFormatOneReplay) {
     Json j = Json(load_replay(kReplayDir / "m8_shooting.json"));
-    j["format"] = 6;  // D-096 (M95): 3 was the current format; D-097 (M96): 4; D-099 (M97): 5 is
+    j["format"] = 7;  // D-096 (M95): 3 was the current format; D-097 (M96): 4; D-099 (M97): 5; D-108 (M106): 6 is
     EXPECT_THROW((void)j.get<Replay>(), DataError);
     // Format 1 makes every roll inside its step: a RollDice step there answers nothing (05.01: no roll is waiting).
     // D-096: it declines every window there too, so a DeclineStratagems step answers nothing either (M96: the end of

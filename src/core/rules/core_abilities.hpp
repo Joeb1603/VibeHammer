@@ -98,4 +98,15 @@ inline constexpr int kLoneOperativeMaxInches = 30;
 [[nodiscard]] std::string lone_operative_indirect_text(const Model& observer, const Unit& target,
                                                        const std::string& profile);
 
+// ---- The rules of M106 (D-108): Infiltrators and Scouts, applied ----
+
+// 24.20 Infiltrators: "During deployment, if every model in a unit has this ability, it can be set up anywhere on the
+// battlefield that is more than 8" horizontally from your opponent's deployment zone and all enemy units." Abilities
+// are per unit (D-105).
+[[nodiscard]] bool has_infiltrators(const Unit& unit);
+
+// 24.31 / 24.32 Scouts X": the scout move's maximum distance in mm (24.02's instance: the highest X, D-105), nullopt
+// without the ability. TODO(M107): for an attached unit, 24.02's per-model rule (scouts_inches with one list per model).
+[[nodiscard]] std::optional<float> scout_move_mm(const Unit& unit);
+
 }  // namespace wh40k::core

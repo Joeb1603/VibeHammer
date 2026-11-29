@@ -16,9 +16,12 @@
 #include "core/geometry/engagement.hpp"
 #include "core/geometry/oval.hpp"
 #include "core/geometry/pose.hpp"
+#include "core/geometry/terrain_shape.hpp"
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "core/rules/terrain.hpp"
+#include "core/state/pre_battle.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::core {
@@ -87,6 +90,8 @@ struct SetUpView {
     Side side = Side::A;
     Rect field;
     Rect zone;
+    // M106 (D-108): 24.20 Infiltrators: the opponent's deployment zone, as a shape to measure the 8" to.
+    TerrainShape enemy_zone;
     std::vector<OnBattlefield> units;  // the units in `units` with models, in state order
     std::vector<SolidFeature> features;  // M88: empty without terrain
 };
@@ -96,6 +101,9 @@ SetUpView make_view(const GameState& state, Side side) {
     v.side = side;
     v.field = Rect{0.0f, 0.0f, state.battlefield.width_mm, state.battlefield.depth_mm};
     v.zone = zone_rect(state.battlefield, state.side(side).deployment_zone);
+    const Rect ez = zone_rect(state.battlefield, state.side(opponent(side)).deployment_zone);
+    v.enemy_zone = polygon_shape({Position{ez.min_x, ez.min_y, 0.0f}, Position{ez.max_x, ez.min_y, 0.0f},
+                                  Position{ez.max_x, ez.max_y, 0.0f}, Position{ez.min_x, ez.max_y, 0.0f}});
     for (const Unit& u : state.units) {
         if (u.models.empty()) continue;
         OnBattlefield t;
@@ -150,8 +158,31 @@ PlacedBoxes boxes_of(const std::vector<PosedModel>& placed) {
 // on models, coherency, engagement), each with the placed models at fault (M76); without it, the first problem found
 // decides (the models on the battlefield are tried first, the cheapest test to fail where units stand). True when there
 // is none. One function for both, so a proposal found by the scan is exactly what validation accepts.
+// M106 (D-108): 24.20 Infiltrators' other place: why model `m` isn't more than 8" from the opponent's deployment zone and
+// every enemy model, or nullopt.
+std::optional<std::string> infiltrators_problem(const SetUpView& v, const PosedModel& m) {
+    const BasePose p = m.pose();
+    const std::string tail = " (Infiltrators: set it up wholly within " + side_text(v.side) +
+                             "'s deployment zone, or more than 8\" from " + side_text(opponent(v.side)) +
+                             "'s deployment zone and every enemy unit)";
+    if (!more_than(std::max(0.0f, shape_signed_distance(p, v.enemy_zone)), kInfiltratorsKeepAwayMm)) {
+        return "24.20: " + model_text(m.id) + " would be within 8\" of " + side_text(opponent(v.side)) +
+               "'s deployment zone" + tail;
+    }
+    for (const OnBattlefield& t : v.units) {
+        if (!t.enemy) continue;
+        for (std::size_t k = 0; k < t.poses.size(); ++k) {
+            if (!more_than(base_distance(p, t.poses[k]), kInfiltratorsKeepAwayMm)) {
+                return "24.20: " + model_text(m.id) + " would be within 8\" of " + model_text(t.models[k]) + " of " +
+                       unit_text(t.id) + tail;
+            }
+        }
+    }
+    return std::nullopt;
+}
+
 bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>& placed, const PlacedBoxes& boxes,
-                  std::vector<SetUpProblem>* out) {
+                  bool infiltrators, std::vector<SetUpProblem>* out) {
     std::vector<SetUpProblem> on_field;
     std::vector<SetUpProblem> on_models;
     std::vector<SetUpProblem> engaged;
@@ -203,17 +234,40 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
                                               {placed[i].id}});
         }
     }
-    // 03.02: on the battlefield; D-009: wholly within its own deployment zone.
-    for (const PosedModel& m : placed) {
-        const BasePose p = m.pose();
-        if (!wholly_within(v.field, p)) {
-            if (out == nullptr) return false;
-            on_field.push_back(SetUpProblem{"03.02: " + model_text(m.id) + " is not wholly on the battlefield", {m.id}});
-        } else if (!wholly_within(v.zone, p)) {
-            if (out == nullptr) return false;
-            on_field.push_back(SetUpProblem{"D-009: " + model_text(m.id) + " is not wholly within " + side_text(v.side) +
-                                                "'s deployment zone",
-                                            {m.id}});
+    // 03.02: on the battlefield; D-009: wholly within its own deployment zone. M106 (D-108): 24.20 Infiltrators: or,
+    // with every model more than 8" from the opponent's deployment zone and every enemy unit, anywhere on it.
+    if (!infiltrators) {
+        for (const PosedModel& m : placed) {
+            const BasePose p = m.pose();
+            if (!wholly_within(v.field, p)) {
+                if (out == nullptr) return false;
+                on_field.push_back(SetUpProblem{"03.02: " + model_text(m.id) + " is not wholly on the battlefield", {m.id}});
+            } else if (!wholly_within(v.zone, p)) {
+                if (out == nullptr) return false;
+                on_field.push_back(SetUpProblem{"D-009: " + model_text(m.id) + " is not wholly within " +
+                                                    side_text(v.side) + "'s deployment zone",
+                                                {m.id}});
+            }
+        }
+    } else {
+        bool in_zone = true;
+        for (const PosedModel& m : placed) {
+            const BasePose p = m.pose();
+            if (!wholly_within(v.field, p)) {
+                if (out == nullptr) return false;
+                on_field.push_back(SetUpProblem{"03.02: " + model_text(m.id) + " is not wholly on the battlefield", {m.id}});
+            } else if (!wholly_within(v.zone, p)) {
+                in_zone = false;
+            }
+        }
+        if (!in_zone) {
+            for (const PosedModel& m : placed) {
+                if (!wholly_within(v.field, m.pose())) continue;  // its own reason above
+                if (auto why = infiltrators_problem(v, m)) {
+                    if (out == nullptr) return false;
+                    on_field.push_back(SetUpProblem{std::move(*why), {m.id}});
+                }
+            }
         }
     }
     // 03.01 Ending a Move / D-064: no model of the unit on another of the unit.
@@ -256,9 +310,9 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
            engaged.empty();
 }
 
-bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>& placed,
+bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>& placed, bool infiltrators,
                   std::vector<SetUpProblem>* out) {
-    return check_placed(v, unit, placed, boxes_of(placed), out);
+    return check_placed(v, unit, placed, boxes_of(placed), infiltrators, out);
 }
 
 // Whether `side` may set up (or declare not set up) unit `id` at all.
@@ -345,6 +399,7 @@ Planner make_planner(const GameState& state, Side side) {
 // 1/4" steps, west before east. The first legal spot wins.
 std::optional<action::DeployUnit> scan(const Planner& p, const Unit& u) {
     const Battlefield& field = p.state->battlefield;
+    const bool infiltrators = has_infiltrators(u);  // M106 (D-108): 24.20
     std::vector<Model> models = formation_models(u);
     std::vector<Base> bases;
     for (const Model& m : models) bases.push_back(m.base);
@@ -366,9 +421,23 @@ std::optional<action::DeployUnit> scan(const Planner& p, const Unit& u) {
         const std::vector<PosedModel> pattern = posed(models);
         const PlacedBoxes pattern_boxes = boxes_of(pattern);
         PlacedBoxes boxes = pattern_boxes;
+        // M106 (D-108): after the zone's depths, an Infiltrators unit goes on past the zone's front line (negative
+        // depths, towards the opponent) while the formation's front is on the battlefield.
+        bool past_front = false;
         for (int k = 0;; ++k) {
-            const float depth = static_cast<float>(k) * kScanStepMm;
-            if (depth + block.depth_mm > p.zone.depth_mm + EPS_MM) break;
+            float depth = static_cast<float>(k) * kScanStepMm;
+            if (!past_front && depth + block.depth_mm > p.zone.depth_mm + EPS_MM) {
+                if (!infiltrators) break;
+                past_front = true;
+                k = 1;
+            }
+            if (past_front) {
+                depth = -static_cast<float>(k) * kScanStepMm;
+                const float dy_front = inward * depth;
+                const bool off = inward < 0.0f ? pattern_boxes.block.max_y + dy_front - kBoxPadMm > field.depth_mm + EPS_MM
+                                               : pattern_boxes.block.min_y + dy_front + kBoxPadMm < -EPS_MM;
+                if (off) break;
+            }
             bool west_open = true;
             bool east_open = true;
             for (int step = 0; west_open || east_open; ++step) {
@@ -391,7 +460,7 @@ std::optional<action::DeployUnit> scan(const Planner& p, const Unit& u) {
                     boxes.own[i] = moved_box(pattern_boxes.own[i], dx, dy);
                 }
                 boxes.block = moved_box(pattern_boxes.block, dx, dy);
-                if (check_placed(p.view, u.id, candidate, boxes, nullptr)) return action_of(u.id, candidate);
+                if (check_placed(p.view, u.id, candidate, boxes, infiltrators, nullptr)) return action_of(u.id, candidate);
             }
         }
     }
@@ -408,7 +477,7 @@ std::optional<action::DeployUnit> propose(const Planner& p, const Unit& u) {
             place_formation(models, slot_formation(p.layout->slots[static_cast<std::size_t>(at - p.army.begin())]),
                             p.state->battlefield, p.zone, kWhere);
             const std::vector<PosedModel> placed = posed(models);
-            if (check_placed(p.view, u.id, placed, nullptr)) return action_of(u.id, placed);
+            if (check_placed(p.view, u.id, placed, has_infiltrators(u), nullptr)) return action_of(u.id, placed);
         }
     }
     // 2. The scan.
@@ -491,7 +560,7 @@ std::vector<SetUpProblem> set_up_problem_details(const GameState& state, Side si
         const Model& m = u.models[index_of[p]];
         placed[index_of[p]] = PosedModel{m.id, a.models[p].position, m.base, stored_facing(m.base, a.models[p].facing_deg)};
     }
-    (void)check_placed(make_view(state, side), u.id, placed, &out);
+    (void)check_placed(make_view(state, side), u.id, placed, has_infiltrators(u), &out);
     return out;
 }
 
@@ -514,6 +583,21 @@ std::optional<action::DeployUnit> propose_set_up(const GameState& state, UnitId 
     const Unit* u = find_undeployed(state, unit);
     if (u == nullptr) return std::nullopt;
     return propose(make_planner(state, u->side), *u);
+}
+
+std::optional<InfiltratorsArea> infiltrators_area(const GameState& state, UnitId unit) {
+    const Unit* u = find_undeployed(state, unit);
+    if (u == nullptr || !has_infiltrators(*u)) return std::nullopt;
+    InfiltratorsArea a;
+    a.side = u->side;
+    a.own_zone = zone_rect(state.battlefield, state.side(u->side).deployment_zone);
+    a.enemy_zone = zone_rect(state.battlefield, state.side(opponent(u->side)).deployment_zone);
+    a.keep_away_mm = kInfiltratorsKeepAwayMm;
+    for (const Unit& e : state.units) {
+        if (e.side == u->side) continue;
+        for (const Model& m : e.models) a.enemy_models.push_back(posed_of(m));
+    }
+    return a;
 }
 
 std::vector<SetUpProposal> deployment_proposals(const GameState& state, Side side) {

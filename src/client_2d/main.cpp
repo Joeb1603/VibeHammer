@@ -478,12 +478,17 @@ public:
             session_->set_declined_stratagems(side, bot_sides_[core::side_index(side)]
                                                         ? driver_.config().declined_stratagems()
                                                         : std::vector<core::Stratagem>{});
+            // D-108 (M106): a bot that makes no scout move has its scout moves skipped by the session.
+            session_->set_auto_skip_scouts(side, bot_sides_[core::side_index(side)] &&
+                                                     !driver_.config().plays_scouts(side, session_->state().first_turn));
         }
         if (core::roll_pending(session_->state()) && session_->auto_roll(session_->pending()->side)) {
             const auto& d = std::get<core::decision::RollDice>(session_->pending()->kind);
             submit_one(core::action::RollDice{d.roll, d.unit});  // the session makes any that follow
         } else if (session_->declines_window()) {
             submit_one(core::action::DeclineStratagems{});
+        } else if (session_->skips_scout_move()) {
+            submit_one(*core::unrecorded_pre_battle_answer(session_->state()));  // D-108
         }
     }
 
@@ -779,8 +784,19 @@ public:
         draw_board(
             state(), camera_, [this](core::UnitId id) { return board_.greyed(id); }, emphasised, ui_scale(),
             [this](core::UnitId unit, core::ModelId model) { return board_.model_dimmed(unit, model); }, zone);
-        ring_circles_ = ring_circles(state(), plan_overlays(state(), selected_model_, overlays_), drag_overrides(),
-                                     drag_facings());
+        std::vector<Ring> rings = plan_overlays(state(), selected_model_, overlays_);
+        // M106 (D-108): placing a unit with Infiltrators by hand: the part of the battlefield more than 8" from the
+        // enemy's zone, and 8" round each enemy model (24.20).
+        const std::optional<InfiltratorsView> infiltrators =
+            deploying_human() && deploy_plan_ ? infiltrators_view(state(), deploy_plan_->unit()) : std::nullopt;
+        if (infiltrators) {
+            if (infiltrators->open) {
+                DrawRectangleRec(camera_.to_screen(*infiltrators->open),
+                                 ColorAlpha(side_color(session_->pending()->side), 0.10f));
+            }
+            if (overlays_.engagement) rings.insert(rings.end(), infiltrators->rings.begin(), infiltrators->rings.end());
+        }
+        ring_circles_ = ring_circles(state(), rings, drag_overrides(), drag_facings());
         // Rings stop at the battlefield edge (no model can be beyond it).
         const Rectangle field = camera_.to_screen(core::Rect{0.0f, 0.0f, state().battlefield.width_mm,
                                                              state().battlefield.depth_mm});
@@ -2525,11 +2541,7 @@ private:
         const PhaseTrack t = phase_track(s);
         const float gap = ImGui::GetFontSize() * 1.5f;
         ImGui::AlignTextToFramePadding();
-        if (t.deploying) {
-            ImGui::Text("Deployment (before battle round 1 of %d)", t.rounds);  // D-081
-        } else {
-            ImGui::Text("Battle round %d of %d", t.round, t.rounds);
-        }
+        ImGui::TextUnformatted(round_text(t).c_str());  // D-081, D-108
         if (t.result) {
             ImGui::SameLine(0.0f, gap);
             ImGui::TextColored(ImVec4(0.5f, 1, 0.5f, 1), "Game over: %s", t.result->c_str());

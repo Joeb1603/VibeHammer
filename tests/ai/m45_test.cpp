@@ -51,7 +51,7 @@ BotGame play_bot_game_replay() {
     const BotConfig bot = wh40k::test::without_stratagems();
     g.record = play_bot_session(session, bot, bot, 5000, nullptr, &g.trace);
     g.replay.steps = session.history();
-    g.replay.format = kReplayFormatOwnTurnStratagems;  // M94 (D-095) to M97 (D-099): each roll and window a step
+    g.replay.format = kReplayFormatCurrent;  // M94 (D-095) to M106 (D-108): each roll, window and pre-battle answer a step
     g.replay.expect = replay_expectation(session.state());
     return g;
 }

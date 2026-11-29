@@ -46,7 +46,14 @@ and on a 6 the mortal wounds on every unit within 6"; an unreadable instance is 
 format 5. M105 applied three more (D-107): Stealth (24.33, the benefit of cover against every ranged attack), Lone
 Operative (24.24, not visible to enemy models beyond X" and no [INDIRECT FIRE] target from there; the highest X, app
 24.24.01, bounded to 9"-30", app 02.02.01) and Fights First from a datasheet (24.13, in 12.04's Fights First step with
-a charger's); no datasheet of ours has any of the three. The finished milestones are in `docs/plan_archive.md`.
+a charger's); no datasheet of ours has any of the three. M106 added the Resolve Pre-battle Abilities step after
+deployment (D-108): each unit with Scouts X" (24.31) wholly within its zone can make a scout move of up to X" ending more
+than 8" from every enemy unit (24.32), the players alternating one unit at a time from the first-turn player (FAQ Q54),
+and Infiltrators (24.20) lets a unit be set up anywhere more than 8" from the enemy zone and units; the Genestealers'
+Scouts 8" meet the step, so saves and replays are format 6 (older files skip the scout moves). The bot makes scout
+moves by default when its side takes the first turn (`scout`, it measured better) and places Infiltrators behind a
+key, off (`infiltrate`). The finished
+milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -58,7 +65,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M104, verbatim
+docs/plan_archive.md      the finished milestones M0–M105, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (tracked: private repo only)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -171,6 +178,8 @@ std::optional<RollDiceInfo> roll_dice_info(const GameState&);                   
 // of type Indirect is 10.07. D-104 (M102): ChooseAutomaticWounds is the attacker's 24.23 choice ([LETHAL HITS] with
 // [DEVASTATING WOUNDS]); SelectRandomAttackWeapons answers DeclareMeleeAttacks first, then RollDice{MeleeAttacks} rolls
 // a melee weapon's random A before the Fight declaration; RollDice{SustainedHits} rolls a random [SUSTAINED HITS] X.
+// D-108 (M106): Stage::PreBattle (after deployment) holds PreBattleAbilities decisions, answered by SkipScoutMove or
+// StartScoutMove (then MoveModels with MoveType::Scout); inline play stops there too (a player's choice, not a roll).
 bool                    window_pending(const GameState&);                           // a window is pending
 std::optional<WindowInfo> window_info(const GameState&);                            // what it offers, for display and the bot
 std::optional<std::string> forecast_stratagem_problem(const GameState&, Side, Stratagem, WindowTiming,
@@ -215,8 +224,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 - Unit core abilities (24.08 Deadly Demise, 24.12 Feel No Pain, 24.31 Scouts, ...) are typed from their names since M103
   (`AbilityText::ability`, `model/unit_ability.hpp`; queries in `rules/core_abilities.hpp`; D-105). Feel No Pain and
   Deadly Demise are applied since M104 (D-106; `engine/unit_abilities.cpp`), Stealth, Lone Operative and Fights First
-  since M105 (D-107; the queries in `rules/core_abilities.hpp`), the others not yet; a rule that needs one must refuse
-  an unreadable instance (`unit_ability::Unknown`) rather than ignore it.
+  since M105 (D-107; the queries in `rules/core_abilities.hpp`), Scouts and Infiltrators since M106 (D-108;
+  `engine/pre_battle.cpp`, `state/pre_battle.hpp`, `state/deployment.cpp`), the others not yet; a rule that needs one
+  must refuse an unreadable instance (`unit_ability::Unknown`) rather than ignore it.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97). Epic Challenge, Rapid Ingress and

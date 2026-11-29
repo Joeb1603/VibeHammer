@@ -204,4 +204,26 @@ std::string models_and_points_text(const core::Unit& unit) {
     return out;
 }
 
+std::optional<InfiltratorsView> infiltrators_view(const core::GameState& state, core::UnitId unit) {
+    const std::optional<core::InfiltratorsArea> area = core::infiltrators_area(state, unit);
+    if (!area) return std::nullopt;
+    InfiltratorsView v;
+    const core::Rect& z = area->enemy_zone;
+    const float width = state.battlefield.width_mm;
+    const float depth = state.battlefield.depth_mm;
+    const bool full_width = z.min_x <= core::EPS_MM && z.max_x >= width - core::EPS_MM;
+    if (full_width && z.max_y >= depth - core::EPS_MM) {
+        // A north zone: the open part is south of its front line, 8" back.
+        const float edge = z.min_y - area->keep_away_mm;
+        if (edge > 0.0f) v.open = core::Rect{0.0f, 0.0f, width, edge};
+    } else if (full_width && z.min_y <= core::EPS_MM) {
+        const float edge = z.max_y + area->keep_away_mm;  // a south zone: north of it
+        if (edge < depth) v.open = core::Rect{0.0f, edge, width, depth};
+    }
+    for (const core::PosedModel& m : area->enemy_models) {
+        v.rings.push_back(Ring{m.id, RingKind::KeepAway, area->keep_away_mm, std::nullopt});
+    }
+    return v;
+}
+
 }  // namespace wh40k::client

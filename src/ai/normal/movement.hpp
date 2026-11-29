@@ -120,7 +120,17 @@ struct MoveTypeValues {
                                                             const ArmyPlan* plan = nullptr,
                                                             const MoveWeights& weights = MoveWeights{});
 
-// MoveModels of a Normal, Advance or Fall-back move: the rest of plan_unit_move planned from the move's start.
+// M106 (D-108): the Resolve Pre-battle Abilities step (24.31). With `scout` 0, or when the enemy takes the first turn, the
+// scout move of the lowest-id unit offered is skipped (measured: scouting going second lost games, going first won
+// them). Otherwise, for the unit offered closest to an enemy unit, its scout move is planned with plan_unit_move
+// (MoveType::Scout: up to X", every end more than 8" from the enemy models) on a scratch game and made (StartScoutMove,
+// then the plan's steps) unless staying is its best spot, when it is skipped.
+[[nodiscard]] std::optional<PolicyResult> decide_pre_battle(analysis::OddsCache& cache, const core::GameState& state,
+                                                            core::Side side, const std::vector<core::GameAction>& legal,
+                                                            std::uint64_t seed, const MoveWeights& weights = MoveWeights{});
+
+// MoveModels of a Normal, Advance, Fall-back or (M106) scout move: the rest of plan_unit_move planned from the move's
+// start.
 [[nodiscard]] std::optional<PolicyResult> continue_unit_move(analysis::OddsCache& cache, const core::GameState& state,
                                                              core::Side side,
                                                              const MoveWeights& weights = MoveWeights{});

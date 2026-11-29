@@ -10,6 +10,7 @@
 #include "core/engine/engine.hpp"
 #include "core/engine/movement.hpp"
 #include "core/rules/attack_sequence.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "core/rules/fight_types.hpp"
 #include "core/rules/move_types.hpp"
 #include "core/rules/shooting_types.hpp"
@@ -255,6 +256,15 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 const std::vector<core::DiceExpr> choices = core::deadly_demise_choices(state);
                 if (x.instance < choices.size()) return "Deadly Demise " + core::to_string(choices[x.instance]) + " applies";
                 return "Deadly Demise instance " + std::to_string(x.instance + 1);
+            } else if constexpr (std::is_same_v<T, a::StartScoutMove>) {
+                // 24.32 (M106, D-108): "Scout move: Genestealers (7) (up to 8")".
+                std::string s = "Scout move: " + unit_name(state, x.unit);
+                if (const core::Unit* u = state.find_unit(x.unit)) {
+                    if (const std::optional<float> mm = core::scout_move_mm(*u)) s += " (up to " + core::format_inches(*mm) + ")";
+                }
+                return s;
+            } else if constexpr (std::is_same_v<T, a::SkipScoutMove>) {
+                return "No scout move: " + unit_name(state, x.unit);  // 24.31 (M106, D-108)
             } else {
                 static_assert(sizeof(T) == 0, "unhandled action");
             }

@@ -78,6 +78,19 @@ void expect_replays_identically(const Match& match) {
 // committed regression replay.
 // M94 (D-095): the builders script the players' choices with every roll made inside its step (format 1); the file is
 // written as format 2, each roll a step of its own (with_roll_steps), the game unchanged.
+// M106 (D-108): the builders' games make no scout move: each pre-battle decision is answered by skipping the scout move
+// of the deciding side's lowest-id unit (what an older file's conversion does), each a recorded step, so a builder whose
+// armies have a Scouts unit (the Genestealers) plays the game its file recorded. The skips' events (battle round 1's
+// start among them) go to `events` when given.
+void skip_scout_moves(GameState& g, Replay& r, std::vector<GameEvent>* events = nullptr) {
+    while (const std::optional<GameAction> skip = unrecorded_pre_battle_answer(g)) {
+        const Side side = g.pending->side;
+        r.steps.push_back(ReplayStep{side, *skip});
+        const std::vector<GameEvent> e = apply_action(g, side, *skip);
+        if (events != nullptr) events->insert(events->end(), e.begin(), e.end());
+    }
+}
+
 void save_if_clean(const Replay& replay, const std::filesystem::path& path) {
     if (::testing::Test::HasFailure()) {
         ADD_FAILURE() << "not writing " << path << ": an earlier step failed";
@@ -682,6 +695,7 @@ Replay m67_replay(std::uint64_t seed, bool& ok, std::string& problem) {
     r.initial.seed = seed;
     GameState g = replay_initial_state(r, repo_root());
     std::vector<GameEvent> events = start_game(g);
+    skip_scout_moves(g, r, &events);  // M106 (D-108): the Genestealers' Scouts 8"
     bool failed = false;
     auto act = [&](const GameAction& a) {
         if (failed || !g.pending) {
@@ -954,6 +968,7 @@ Replay m86_replay(std::uint64_t seed, bool& ok, std::string& problem) {
     r.initial.seed = seed;
     GameState g = replay_initial_state(r, repo_root());
     std::vector<GameEvent> events = start_game(g);
+    skip_scout_moves(g, r, &events);  // M106 (D-108): the Genestealers' Scouts 8"
     bool failed = false;
     auto act = [&](const GameAction& a) {
         if (failed || !g.pending) {
@@ -1063,6 +1078,7 @@ Replay m90_replay(std::uint64_t seed, bool& ok, std::string& problem) {
     r.initial.state = init;
     GameState g = replay_initial_state(r, repo_root());
     std::vector<GameEvent> events = start_game(g);
+    skip_scout_moves(g, r, &events);  // M106 (D-108): the Genestealers' Scouts 8"
     bool failed = false;
     auto act = [&](const GameAction& a) {
         if (failed || !g.pending) {
@@ -1727,6 +1743,7 @@ TEST(Replay, DISABLED_RegenerateReplays) {
     rosters.initial.state->dice.seed = 59;
     GameState g59 = replay_initial_state(rosters, repo_root());
     start_game(g59);
+    skip_scout_moves(g59, rosters);  // M106 (D-108): the Genestealers' Scouts 8"
     auto r_act = [&](const GameAction& a) {
         const Side side = decider(g59);
         const auto v = validate_action(g59, side, a);

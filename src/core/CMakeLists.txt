@@ -19,6 +19,7 @@ add_library(wh40k_core STATIC
     engine/events.cpp
     engine/fight.cpp
     engine/movement.cpp
+    engine/pre_battle.cpp
     engine/objectives.cpp
     engine/replay.cpp
     engine/rolls.cpp
@@ -61,6 +62,7 @@ add_library(wh40k_core STATIC
     state/game_state.cpp
     state/objectives.cpp
     state/points_destroyed.cpp
+    state/pre_battle.cpp
     state/queries.cpp
     state/stratagems.cpp
     state/terrain.cpp)

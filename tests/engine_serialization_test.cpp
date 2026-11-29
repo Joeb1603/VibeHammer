@@ -50,6 +50,8 @@ TEST(Serialization, EveryStageRoundTrips) {
         f.stage = static_cast<Stage>(i);
         f.battle_round = 3;
         f.turn_in_round = 1;
+        // M106 (D-108): the Resolve Pre-battle Abilities step's state is given exactly while the stage is PreBattle.
+        if (f.stage == Stage::PreBattle) f.pre_battle = PreBattleStep{{UnitId{2}, UnitId{5}}, {1, 0}};
         EXPECT_EQ(round_trip(f), f) << stage_name(f.stage);
     }
     for (const Phase p : {Phase::None, Phase::Command, Phase::Movement, Phase::Shooting, Phase::Charge, Phase::Fight}) {
@@ -84,6 +86,7 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
         {Side::B, decision::SelectPrecisionGroup{UnitId{2}, UnitId{1}}},              // M101 (D-103)
         {Side::A, decision::ChooseAutomaticWounds{UnitId{1}}},                         // M102 (D-104)
         {Side::B, decision::SelectDeadlyDemise{UnitId{2}}},                            // M104 (D-106)
+        {Side::A, decision::PreBattleAbilities{}},                                     // M106 (D-108)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<DecisionKind>);
     for (const auto& d : all) {
@@ -277,6 +280,8 @@ TEST(Serialization, EveryActionKindRoundTrips) {
         action::ChooseAutomaticWounds{UnitId{1}, 2},                                              // M102 (D-104)
         action::SelectRandomAttackWeapons{UnitId{1}, {MeleeWeaponChoice{ModelId{3}, 2, 0}}},      // M102 (D-104)
         action::SelectDeadlyDemise{1},                                                            // M104 (D-106)
+        action::StartScoutMove{UnitId{7}},                                                        // M106 (D-108)
+        action::SkipScoutMove{UnitId{8}},                                                         // M106 (D-108)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameAction>);
     for (const auto& a : all) {
@@ -416,6 +421,8 @@ TEST(Serialization, EveryEventKindRoundTrips) {
                                         {CharacteristicRoll{{4}, 4}}},                                         // M104
         event::DeadlyDemiseNotResolved{UnitId{2}, ModelId{7}, {}},                                             // M104
         event::UnreadableAbility{UnitId{2}, "Deadly Demise", "24.08"},                                         // M104
+        event::PreBattleStarted{Side::B},                                                                      // M106
+        event::ScoutMoveSkipped{UnitId{7}, Side::B},                                                           // M106
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

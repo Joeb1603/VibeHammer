@@ -45,6 +45,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D106_Replay.DISABLED_RegenerateM104Replay
 # and m105_stealth_fights_first.json (Stealth and Fights First as stand-ins on V1's Termagants, seed 555) (M105):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D107_Replay.DISABLED_RegenerateM105Replay
+# and m106_scouts_infiltrators.json (Infiltrators and scout moves as stand-ins on V1's armies set up by hand) (M106):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D108_Replay.DISABLED_RegenerateM106Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -222,3 +224,22 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   m61, m62, m63, m65, m72) with their new names too; they were restored from git and kept byte for byte, as M103 did
   (none of them has one of the three). Every other replay stayed byte-identical. New: `m105_stealth_fights_first.json`
   (`D107_Replay`, seed 555), with Stealth and Fights First as stand-ins on V1's Termagants.
+- M106 (D-108): **format 6.** The Resolve Pre-battle Abilities step (24.31 Scouts, 24.32 Scout Move) comes after
+  deployment, and a format-6 replay records its answers (`SkipScoutMove`, or `StartScoutMove` and the scout move's
+  steps). An older file whose game has a Scouts unit wholly within its zone after deployment (any game with the
+  Genestealers' Scouts 8") meets the step it never answered, so formats 1 to 5 are converted: before each recorded step
+  and at the end, each `PreBattleAbilities` decision is answered by skipping the scout move of the deciding side's
+  lowest-id unit, unless the next recorded step answers it itself (a builder's format-1 inline Match records its own
+  answers). `run_replay`, `with_roll_steps` (`with_roll_steps_from_format5`), `Timeline` and
+  `GameSession::from_save_json` convert them; a file that never meets the step converts to itself.
+  **No existing file was regenerated** (the user's "regenerate only the replays and pins that must change"): every
+  replay stays byte for byte as format 5 and plays the game it recorded through the conversion. The checks that compare
+  a generator's game with its file compare both converted (as before); the generators write format 6
+  (`kReplayFormatCurrent`), and their bots' sessions skip the scout moves for a bot whose `scout` key is 0
+  (`GameSession::set_auto_skip_scouts`), the conversion's own answers in the same places, so the bot-game files
+  (m68, m77, m87, m88, m89, m91) match unchanged. The core builders of m59, m67, m86 and m90 skip the step themselves
+  (`skip_scout_moves`, the same answers); m74's takes the first legal action there, the same skip. New:
+  `m106_scouts_infiltrators.json` (`D108_Replay`, seed 106; format 6): V1's armies set up by hand, a Termagants unit
+  infiltrating more than 8" from Side A's zone, the Intercessors' scout move 3" north undone for 24.32, 4" east standing,
+  then the second Termagants unit's scout move; to Side A's first Move Units decision of battle round 1.
+

@@ -9,9 +9,12 @@
 
 #include "analysis/threat.hpp"
 #include "bounds.hpp"
+#include "core/geometry/oval.hpp"
 #include "core/geometry/units.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "core/rules/terrain.hpp"
 #include "core/state/deployment.hpp"
+#include "core/state/pre_battle.hpp"
 #include "simulator.hpp"
 #include "unit_style.hpp"
 
@@ -107,6 +110,16 @@ std::string inches_text(float mm) {
 }
 
 // "2" east and 1" forward of" / "at": how `chosen` stands relative to `proposal` (the same models, translated).
+// M106 (D-108): every model of the set-up `a` of `unit` wholly within the unit's own deployment zone (D-009).
+bool wholly_in_zone(const core::GameState& state, const core::Unit& unit, const core::action::DeployUnit& a) {
+    const core::Rect zone = core::zone_rect(state.battlefield, state.side(unit.side).deployment_zone);
+    for (const core::ModelPlacement& p : a.models) {
+        const core::Model* m = model_of(unit, p.model);
+        if (m == nullptr || !core::wholly_within(zone, core::BasePose{p.position, m->base, p.facing_deg})) return false;
+    }
+    return true;
+}
+
 std::string shift_text(const core::GameState& state, core::Side side, const core::action::DeployUnit& proposal,
                        const core::action::DeployUnit& chosen) {
     if (chosen == proposal || chosen.models.empty()) return "at";
@@ -182,7 +195,8 @@ std::optional<core::Position> enemy_deployed_centre(const core::GameState& state
 
 std::vector<core::action::DeployUnit> deploy_candidates(const core::GameState& state,
                                                         const core::action::DeployUnit& proposal, DeployRole role,
-                                                        float max_range_mm, const core::Position& enemy) {
+                                                        float max_range_mm, const core::Position& enemy,
+                                                        float beyond_front_mm) {
     const core::Unit* unit = core::find_undeployed(state, proposal.unit);
     if (unit == nullptr || proposal.models.empty()) return {proposal};
     const core::DeploymentZone& zone = state.side(unit->side).deployment_zone;
@@ -211,7 +225,8 @@ std::vector<core::action::DeployUnit> deploy_candidates(const core::GameState& s
     }
     const bool south = zone.edge == core::BattlefieldEdge::South;
     const float forward_sign = south ? 1.0f : -1.0f;  // toward the enemy
-    const float forward_room = std::max(0.0f, south ? zr.max_y - max_y : min_y - zr.min_y);
+    // M106 (D-108): an Infiltrators unit's front may go `beyond_front_mm` past the zone's front line (0: M77's).
+    const float forward_room = std::max(0.0f, south ? zr.max_y - max_y : min_y - zr.min_y) + beyond_front_mm;
     const float back_room = std::max(0.0f, south ? min_y - zr.min_y : zr.max_y - max_y);
     const float west_room = std::max(0.0f, min_x);
     const float east_room = std::max(0.0f, state.battlefield.width_mm - max_x);
@@ -305,7 +320,8 @@ int deploy_cover_count(const core::GameState& state, const core::action::DeployU
 }
 
 std::optional<PolicyResult> heuristic_deploy_policy(const core::GameState& state, core::Side side,
-                                                    const std::vector<core::GameAction>& legal, bool cover) {
+                                                    const std::vector<core::GameAction>& legal, bool cover,
+                                                    bool infiltrate) {
     if (!state.pending || !std::holds_alternative<core::decision::DeployUnits>(state.pending->kind)) {
         return std::nullopt;
     }
@@ -347,7 +363,18 @@ std::optional<PolicyResult> heuristic_deploy_policy(const core::GameState& state
     const core::Unit* undeployed = core::find_undeployed(state, unit);
     const bool seek_cover = cover && !state.terrain.empty() && undeployed != nullptr &&
                             core::takes_cover_and_hides(*undeployed);
-    if (!enemy && seek_cover) {
+    // M106 (D-108): 24.20 Infiltrators with the `infiltrate` key: forward past the zone, placed as a Melee unit is.
+    const bool infiltrating = infiltrate && undeployed != nullptr && core::has_infiltrators(*undeployed) &&
+                              chosen_role.role != DeployRole::LongRangeShooter;
+    float beyond_front_mm = 0.0f;
+    if (infiltrating) {
+        const core::Rect own = core::zone_rect(state.battlefield, state.side(side).deployment_zone);
+        const core::Rect theirs = core::zone_rect(state.battlefield, state.side(other(side)).deployment_zone);
+        const float keep = core::kInfiltratorsKeepAwayMm + core::inches_to_mm(0.1f);
+        const bool south = state.side(side).deployment_zone.edge == core::BattlefieldEdge::South;
+        beyond_front_mm = std::max(0.0f, south ? theirs.min_y - keep - own.max_y : own.min_y - (theirs.max_y + keep));
+    }
+    if (!enemy && (seek_cover || infiltrating)) {
         // M89 (D-090): no enemy unit set up yet: face the centre of the enemy deployment zone.
         const core::Rect zr = core::zone_rect(state.battlefield, state.side(other(side)).deployment_zone);
         enemy = core::Position{0.5f * (zr.min_x + zr.max_x), 0.5f * (zr.min_y + zr.max_y), 0.0f};
@@ -383,7 +410,8 @@ std::optional<PolicyResult> heuristic_deploy_policy(const core::GameState& state
     constexpr int kMaxRoomChecks = 3;  // nudges simulated before settling for the proposal
     int room_checks = 0;
     std::vector<core::action::DeployUnit> cands =
-        deploy_candidates(state, *proposal, chosen_role.role, chosen_role.max_range_mm, *enemy);
+        deploy_candidates(state, *proposal, infiltrating ? DeployRole::Melee : chosen_role.role,
+                          chosen_role.max_range_mm, *enemy, beyond_front_mm);
     const int proposal_cover = seek_cover ? deploy_cover_count(state, *proposal) : 0;
     if (seek_cover) {
         // M89 (D-090): the most cover first; M77's order breaks ties (a stable sort).
@@ -401,10 +429,13 @@ std::optional<PolicyResult> heuristic_deploy_policy(const core::GameState& state
         ++room_checks;
         if (!leaves_room(cand)) continue;
         const bool for_cover = seek_cover && deploy_cover_count(state, cand) > proposal_cover;
+        const bool outside = infiltrating && !wholly_in_zone(state, *undeployed, cand);
         return PolicyResult{core::GameAction{cand},
                             "D-081 (M77): set up " + name + " (" + role + ") " + shift_text(state, side, *proposal, cand) +
                                 " where Auto-place puts it, " +
-                                (for_cover ? "for cover in terrain (M89, D-090)" : "to face the enemy's set-up units"),
+                                (outside     ? "past its deployment zone (Infiltrators, 24.20; M106, D-108)"
+                                 : for_cover ? "for cover in terrain (M89, D-090)"
+                                             : "to face the enemy's set-up units"),
                             {}};
     }
     return PolicyResult{*proposal,
