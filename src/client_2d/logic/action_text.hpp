@@ -2,6 +2,7 @@
 
 // Human-readable labels for actions, for the decision panel's buttons. Formatting only.
 
+#include <optional>
 #include <string>
 
 #include "core/engine/actions.hpp"
@@ -13,5 +14,8 @@ namespace wh40k::client {
 
 // D-095 (M94): what a roll is called, as the dice pop-up's cards title it: "Hit rolls", "Charge roll", "Attack dice".
 [[nodiscard]] std::string roll_label(core::RollKind roll);
+// M108 (D-110): what the unit is doing (16.01), for its hover box: "Performing the action Test Beacon (completes at the
+// end of the turn)"; nullopt when it performs none.
+[[nodiscard]] std::optional<std::string> performing_text(const core::GameState& state, const core::Unit& unit);
 
 }  // namespace wh40k::client

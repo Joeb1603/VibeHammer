@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "core/model/attached.hpp"
+#include "core/rules/unit_actions.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
 #include "core/serialization/json_util.hpp"
@@ -307,6 +308,7 @@ void to_json(Json& j, const UnitTurnFlags& v) {
              {"made_charge_move", v.made_charge_move},
              {"fights_first", v.fights_first}};
     if (v.remained_stationary) j["remained_stationary"] = true;  // D-103 (10.07): omitted when false
+    if (v.started_action) j["started_action"] = true;  // D-110 (16.01): omitted when false
 }
 void from_json(const Json& j, UnitTurnFlags& v) {
     j.at("advanced").get_to(v.advanced);
@@ -315,6 +317,7 @@ void from_json(const Json& j, UnitTurnFlags& v) {
     j.at("made_charge_move").get_to(v.made_charge_move);
     j.at("fights_first").get_to(v.fights_first);
     v.remained_stationary = j.contains("remained_stationary") && j.at("remained_stationary").get<bool>();  // D-103
+    v.started_action = j.contains("started_action") && j.at("started_action").get<bool>();  // D-110
 }
 
 // D-109 (M107): an attached unit's leader or support part.
@@ -361,6 +364,7 @@ void to_json(Json& j, const Unit& v) {
     // D-088 (M88): omitted when both are false (always without terrain), so older files are unchanged.
     if (v.ranged_attacks != RangedAttackRecord{}) j["ranged_attacks"] = v.ranged_attacks;
     if (!v.attached.empty()) j["attached"] = v.attached;  // D-109 (M107): omitted when not attached
+    if (v.performing) j["performing"] = *v.performing;  // D-110 (M108): omitted when it performs no action
 }
 void from_json(const Json& j, Unit& v) {
     j.at("id").get_to(v.id);
@@ -395,6 +399,8 @@ void from_json(const Json& j, Unit& v) {
     v.attached.clear();
     if (j.contains("attached")) j.at("attached").get_to(v.attached);  // D-109 (M107)
     check_attached_parts(v);
+    v.performing.reset();
+    if (j.contains("performing")) v.performing = j.at("performing").get<PerformingAction>();  // D-110
 }
 
 // ---- dice ----
@@ -577,6 +583,78 @@ void from_json(const Json& j, TerrainArea& v) {
     v.objective.reset();
     if (j.contains("objective")) v.objective = j.at("objective").get<std::string>();
 }
+// ---- M108 (D-110): actions (16.01) ----
+void to_json(Json& j, const ActionDefinition& v) {
+    j = Json{{"name", v.name},
+             {"starts", std::string(action_starts_name(v.starts))},
+             {"from_battle_round", v.from_battle_round},
+             {"keywords", v.keywords},
+             {"within_objective_range", v.within_objective_range},
+             {"use_limit", std::string(action_use_limit_name(v.use_limit))},
+             {"completes", std::string(action_completes_name(v.completes))},
+             {"effect", v.effect}};
+}
+namespace {
+
+void read_action(const Json& j, ActionDefinition& v);
+
+}  // namespace
+
+// Every field but "name" may be left out (its default): the scenario's "actions" block reads the same way. A missing
+// name or a value of the wrong type is a DataError too.
+void from_json(const Json& j, ActionDefinition& v) {
+    try {
+        read_action(j, v);
+    } catch (const nlohmann::json::exception& e) {
+        throw DataError(std::string("D-110: a bad action: ") + e.what() + ": " + j.dump());
+    }
+}
+
+namespace {
+
+void read_action(const Json& j, ActionDefinition& v) {
+    if (!j.is_object()) throw DataError("D-110: an action is an object: " + j.dump());
+    static constexpr std::string_view kKeys[] = {"name",      "starts",    "from_battle_round", "keywords",
+                                                 "within_objective_range", "use_limit", "completes", "effect"};
+    for (const auto& [key, value] : j.items()) {
+        if (std::find(std::begin(kKeys), std::end(kKeys), key) == std::end(kKeys)) {
+            throw DataError("D-110: unknown field '" + key + "' in an action");
+        }
+    }
+    v = ActionDefinition{};
+    j.at("name").get_to(v.name);
+    if (const auto it = j.find("starts"); it != j.end()) {
+        const auto s = action_starts_from_name(it->get<std::string>());
+        if (!s) throw DataError("D-110: unknown STARTS " + it->dump() + " (the value is \"YourShootingPhase\")");
+        v.starts = *s;
+    }
+    if (const auto it = j.find("from_battle_round"); it != j.end()) it->get_to(v.from_battle_round);
+    if (const auto it = j.find("keywords"); it != j.end()) it->get_to(v.keywords);
+    if (const auto it = j.find("within_objective_range"); it != j.end()) it->get_to(v.within_objective_range);
+    if (const auto it = j.find("use_limit"); it != j.end()) {
+        const auto s = action_use_limit_from_name(it->get<std::string>());
+        if (!s) throw DataError("D-110: unknown USE LIMIT " + it->dump() + " (\"OncePerTurn\" or \"Unlimited\")");
+        v.use_limit = *s;
+    }
+    if (const auto it = j.find("completes"); it != j.end()) {
+        const auto s = action_completes_from_name(it->get<std::string>());
+        if (!s) throw DataError("D-110: unknown COMPLETES " + it->dump() + " (\"Immediately\" or \"EndOfTurn\")");
+        v.completes = *s;
+    }
+    if (const auto it = j.find("effect"); it != j.end()) it->get_to(v.effect);
+}
+
+}  // namespace
+void to_json(Json& j, const PerformingAction& v) { j = Json{{"action", v.action}}; }
+void from_json(const Json& j, PerformingAction& v) { j.at("action").get_to(v.action); }
+void to_json(Json& j, const ActionRecord& v) {
+    j = Json{{"started_this_turn", v.started_this_turn}, {"completed", v.completed}};
+}
+void from_json(const Json& j, ActionRecord& v) {
+    j.at("started_this_turn").get_to(v.started_this_turn);
+    j.at("completed").get_to(v.completed);
+}
+
 void to_json(Json& j, const RangedAttackRecord& v) {
     j = Json{{"this_turn", v.this_turn}, {"previous_turn", v.previous_turn}};
 }
@@ -606,6 +684,9 @@ void to_json(Json& j, const GameState& v) {
     if (!v.terrain.empty()) j["terrain"] = v.terrain;  // D-087: omitted without terrain, so older files are unchanged
     // D-096: omitted while neither side has used a stratagem, so older files are unchanged.
     if (!v.stratagems[0].empty() || !v.stratagems[1].empty()) j["stratagems"] = v.stratagems;
+    // D-110 (M108): omitted without actions / while no side has started one, so older files are unchanged.
+    if (!v.actions.empty()) j["actions"] = v.actions;
+    if (!v.action_records[0].empty() || !v.action_records[1].empty()) j["action_records"] = v.action_records;
 }
 void from_json(const Json& j, GameState& v) {
     j.at("scenario_name").get_to(v.scenario_name);
@@ -649,6 +730,11 @@ void from_json(const Json& j, GameState& v) {
     v.terrain.clear();
     if (j.contains("terrain")) j.at("terrain").get_to(v.terrain);  // D-087 (M88)
     check_terrain_data(v, "state JSON");
+    v.actions.clear();
+    if (j.contains("actions")) j.at("actions").get_to(v.actions);  // D-110 (M108)
+    v.action_records = {};
+    if (j.contains("action_records")) j.at("action_records").get_to(v.action_records);
+    check_actions_data(v, "state JSON");
 }
 
 }  // namespace wh40k::core

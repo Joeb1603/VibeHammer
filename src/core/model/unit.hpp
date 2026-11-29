@@ -9,6 +9,7 @@
 #include "core/model/characteristics.hpp"
 #include "core/model/unit_ability.hpp"
 #include "core/model/weapon.hpp"
+#include "core/state/unit_actions.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -52,6 +53,9 @@ struct UnitTurnFlags {
     // only for a unit a rule reads it for (one with an [INDIRECT FIRE] weapon), so every other state serializes as
     // before. JSON omitted when false.
     bool remained_stationary = false;
+    // M108 (D-110): 16.01 "it started another action this turn" (and so, until the end of the turn, it is not eligible
+    // to shoot, excluding TITANIC units, nor to declare a charge). JSON omitted when false.
+    bool started_action = false;
     friend bool operator==(const UnitTurnFlags&, const UnitTurnFlags&) = default;
 };
 
@@ -75,6 +79,10 @@ struct UnitPhaseFlags {
     // of Fight phase step). A charge move's Fights First lasts the turn (UnitTurnFlags::fights_first).
     bool fights_first = false;
     bool consolidated = false;                  // 12.07: one consolidation move per unit
+    // M108 (D-110): 10.04-10.07 and 15.09 AFTER SHOOTING: "until the end of the phase, your unit is not eligible to
+    // start an action". Set by a Shoot only in a game with actions (GameState::actions), so every other state reads and
+    // writes as before; cleared on leaving each End of Phase step. JSON omitted when false.
+    bool cannot_start_action = false;
     friend bool operator==(const UnitPhaseFlags&, const UnitPhaseFlags&) = default;
 };
 
@@ -132,6 +140,9 @@ struct Unit {
     // D-109 (M107): the leader and support units leading this one (19.01), leader first. JSON "attached", omitted when
     // empty, so every unit that isn't attached reads and writes as before.
     std::vector<AttachedUnit> attached;
+    // M108 (D-110): 16.01: the action the unit is performing, from its start until it completes or does not (it moved,
+    // left the battlefield or was battle-shocked). JSON "performing", omitted when absent.
+    std::optional<PerformingAction> performing;
 
     friend bool operator==(const Unit&, const Unit&) = default;
 };

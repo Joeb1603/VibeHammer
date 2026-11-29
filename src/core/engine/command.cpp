@@ -61,6 +61,7 @@ void make_owed_battle_shock_roll(GameState& state, DiceSource& dice, Events& eve
     const BattleShockRoll roll = make_battle_shock_roll(dice, u);  // one roll per unit (D-015)
     apply_battle_shock_roll(u, roll);
     events.push_back(event::BattleShockRolled{u.id, roll});
+    action_after_battle_shock(state, u, events);  // M108 (D-110): 01.07, FAQ Q16
     if (was_shocked && roll.leadership.success) {
         u.battle_shocked = false;  // 08.03: it is no longer battle-shocked
         events.push_back(event::BattleShockEnded{u.id});

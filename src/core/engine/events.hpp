@@ -470,6 +470,29 @@ struct AttachedPartDestroyed {
     bool bodyguard = false;
     friend bool operator==(const AttachedPartDestroyed&, const AttachedPartDestroyed&) = default;
 };
+// M108 (D-110): 16.01 Starting an Action: the unit starts the action (an index into GameState::actions) and performs it.
+struct ActionStarted {
+    UnitId unit;
+    std::size_t action = 0;
+    std::string name;  // the action's name (ActionDefinition::name), for the log
+    friend bool operator==(const ActionStarted&, const ActionStarted&) = default;
+};
+// M108 (D-110): 16.01 Completing an Action: the unit completes the action; its EFFECT is triggered (the side's record).
+struct ActionCompleted {
+    UnitId unit;
+    std::size_t action = 0;
+    std::string name;  // the action's name (ActionDefinition::name), for the log
+    friend bool operator==(const ActionCompleted&, const ActionCompleted&) = default;
+};
+// M108 (D-110): 16.01 / 01.07: the unit does not complete the action it was performing: `reason` says why, rule-cited
+// (it made a move, left the battlefield or became battle-shocked).
+struct ActionNotCompleted {
+    UnitId unit;
+    std::size_t action = 0;
+    std::string name;  // the action's name (ActionDefinition::name), for the log
+    std::string reason;
+    friend bool operator==(const ActionNotCompleted&, const ActionNotCompleted&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -494,7 +517,8 @@ using GameEvent =
                  event::MeleeAttacksRolled, event::FeelNoPainRolled, event::DeadlyDemiseRolled,
                  event::DeadlyDemiseSelected, event::DeadlyDemiseWoundsRolled, event::DeadlyDemiseNotResolved,
                  event::UnreadableAbility, event::PreBattleStarted, event::ScoutMoveSkipped,
-                 event::AttachedPartDestroyed>;
+                 event::AttachedPartDestroyed, event::ActionStarted, event::ActionCompleted,
+                 event::ActionNotCompleted>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

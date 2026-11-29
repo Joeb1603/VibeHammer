@@ -15,6 +15,7 @@
 #include "core/state/mission.hpp"
 #include "core/state/stratagems.hpp"
 #include "core/state/terrain.hpp"
+#include "core/state/unit_actions.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -78,6 +79,13 @@ struct GameState {
     // D-087 (M88): the terrain areas (13.01) and their features, in file order. JSON "terrain", omitted when empty, so
     // every older file loads and saves unchanged. Fixed for the game.
     std::vector<TerrainArea> terrain;
+    // M108 (D-110): the actions (16.01) the players' units can perform, in file order (a scenario's "actions" block; no
+    // shipped scenario has one). JSON "actions", omitted when empty, so every older file loads and saves unchanged.
+    // Fixed for the game.
+    std::vector<ActionDefinition> actions;
+    // M108 (D-110): each side's starts and completions of them, indexed by side_index. JSON "action_records", omitted
+    // while both are empty.
+    std::array<ActionRecord, 2> action_records{};
 
     [[nodiscard]] const SideInfo& side(Side s) const { return sides[side_index(s)]; }
     [[nodiscard]] const Unit* find_unit(UnitId id) const;

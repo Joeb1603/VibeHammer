@@ -263,6 +263,13 @@ struct SkipScoutMove {
     UnitId unit;
     friend bool operator==(const SkipScoutMove&, const SkipScoutMove&) = default;
 };
+// M108 (D-110): 16.01 Starting an Action: this unit starts this action (an index into GameState::actions). Answers the
+// Shoot decision (10.02), listed after its Shoot templates and 15.05 Explosives. Never a template.
+struct StartAction {
+    UnitId unit;
+    std::size_t action = 0;
+    friend bool operator==(const StartAction&, const StartAction&) = default;
+};
 }  // namespace action
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -278,7 +285,7 @@ using GameAction = std::variant<action::StartMove, action::ProposeModelMove, act
                                 action::UseStratagem, action::DeclineStratagems, action::SelectModelAndEnemy,
                                 action::SelectPrecisionGroup, action::ChooseAutomaticWounds,
                                 action::SelectRandomAttackWeapons, action::SelectDeadlyDemise,
-                                action::StartScoutMove, action::SkipScoutMove>;
+                                action::StartScoutMove, action::SkipScoutMove, action::StartAction>;
 
 [[nodiscard]] std::string_view action_name(const GameAction& a);  // also the JSON "kind"
 [[nodiscard]] std::string_view action_rule(const GameAction& a);  // e.g. "09.02"

@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M106 are done. Their full text (prompts, acceptance checks, results and open
+V1 (M0–M13) and the post-V1 milestones M14–M107 are done. Their full text (prompts, acceptance checks, results and open
 items) is in `docs/plan_archive.md`; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -149,6 +149,7 @@ Open items still carried are listed under "Later" below.
 | M104 | Feel No Pain and Deadly Demise (open items) |
 | M105 | Stealth, Lone Operative and Fights First (open items) |
 | M106 | Scouts and the scout move, Infiltrators (open items) |
+| M107 | Leader, Support and attached units (open items) |
 
 ---
 
@@ -211,97 +212,58 @@ M99 to M107: the M77 deployment bound (M99's open items) and each decision file'
 
 ---
 
-## M107: Leader, Support and Attached Units (19, 24.22, 24.34) (D-109) ✅ (done; the manual mouse checks open)
+## M108: Actions (16) (D-110) 🚧 (in progress)
 
-**Effort:** xhigh (a unit made of several datasheets touches the data, list building, set-up, the attack sequence, the
-keyword and ability queries, the points count, the bots and the client).
+**Effort:** high (one rule section with clear text; its hooks reach the Shooting and Charge phases, moves, battle-shock
+and the End of Turn step).
 **Plan mode:** no (the batch above).
-**Scope:** attached units, formed before the battle (the Muster Armies step, 19.01, 24.22, 24.34, 25.04) and played as
-one unit:
-- **Which datasheet can lead which:** BSData's "Leading" / "Supporting" associations, read by `tools/fetch_bsdata.py`
-  into a unit file's `"bodyguards"` (the Chaos Lord: Chosen, Legionaries, Nemesis Claw, Red Corsairs Raiders; the Hive
-  Tyrant: Tyrant Guard); the role is the datasheet's Leader or Support core ability.
-- **Forming them:** an army list's unit and a scenario's unit entry take `"attached_to"` (the bodyguard's index); one
-  leader and one support per bodyguard, no leader or support as a bodyguard, a support unit attached in a list (25.04);
-  the army builder's attach control; `build_game_state` makes one `Unit` of them (bodyguard models first), set up and
-  moving as one (a formation, the auto-layout's slot, hand deployment), its starting strength all its models.
-- **Attacking them:** 19.02's T (the app's 05.02.01: the highest T of the bodyguard models on the battlefield, else of
-  the models), 05.03's groups per model (a leader's CHARACTER group after the bodyguard's), [PRECISION] (D-103)
-  selecting it, 06.02's mortal wounds the same.
-- **Keywords and abilities per model:** 19.03 and the app's 02.05.01 (a unit has a keyword while one of its models has
-  it, FAQ Q51); 19.04 for the core abilities, each held by its own datasheet's models (24.08, 24.12 "a model with this
-  ability"; "every model" for 24.13, 24.20, 24.31, 24.33; 24.24 with the app's 24.24.01; 24.02's per-model Scouts rule):
-  D-107's and D-108's `TODO(M107)`.
-- **Destroyed:** 19.02's "last model" (the unit is destroyed with its last model), and D-076's points per part (a
-  leader, support or bodyguard part destroyed counts its full points), so kill VP too.
-- **Saves and replays:** format 6 kept (no older file can hold an attached unit; a unit without one plays as before).
-- **Bots:** `attach` (0 or 1): the bot attaches its list's free leaders and supports before a custom battle;
-  measured by D-092's head-to-head (+52 in 400: on by default). Volleys, allocation and deployment go through core's
-  queries.
-- **Client:** the builder's "Attached to" control, the attached unit named as one ("Legionaries 1 + Chaos Lord"), the
-  datasheet window listing each part, help for 24.22 and 24.34 marked as in the game.
-Not here: the datasheet abilities of 19.04 ("while this model is leading a unit", Guardian Organism: unit abilities
-stay out of scope), enhancements (the Chameleonic Stealth stays hidden: D-105), 19.01.01 (a rule splitting an attached
-unit: none in our data), revived models, Epic Challenge (M112). The shipped scenarios and stock lists stay unattached.
+**Scope:** 16.01 Performing Actions, with no mission using one yet (tested with test-only actions):
+- **An action as data:** its card (STARTS, UNITS, USE LIMIT, COMPLETES, EFFECT) in `GameState::actions`, a scenario's
+  `"actions"` block: STARTS "your Shooting phase" (from a battle round), UNITS by keywords and "within range of an
+  objective", USE LIMIT once per turn or unlimited, COMPLETES immediately or at the end of the turn, the EFFECT as text
+  with the completion recorded per side (`action_records`).
+- **Starting one:** a decision of its player's at the Shoot step (10.02): `StartAction` beside the Shoot templates and
+  Explosives; 16.01's eligibility (not on the battlefield, AIRCRAFT/FORTIFICATION, battle-shocked 01.07, OC 0 or '-',
+  engaged unless TITANIC, an advance or fall-back move this turn 09.06 / 09.07, another action this turn), 10.04-10.07
+  and 15.09 After Shooting (not eligible until the end of the phase), the card's STARTS, UNITS and USE LIMIT. Then,
+  until the end of the turn, not eligible to shoot (unless TITANIC) nor to declare a charge.
+- **Completing it:** immediately, or in the End of Turn step (after 03.03); not completed when the unit makes a move
+  (excluding pile-in and consolidation moves), leaves the battlefield or is battle-shocked (01.07, FAQ Q16).
+- **Attached units (D-109):** one unit performing one action; keywords and OC through its models.
+- **Saves and replays:** format 6 kept (no older file has an action).
+- **Bots:** perform no action (no shipped scenario has one, so no key can be measured); the identity set unchanged.
+- **Client:** the Start action buttons with the card on hover, log lines, the performing unit's hover line, the
+  shooting types' help.
+Not here: the missions' own clauses (a different objective per unit, completion conditions, markers, VP), FAQ Q17's
+exception: Phase 2.
 
-**Rules:** 19.01-19.04 and the app's 19.01.01, 24.22, 24.34, 25.04 (Attach Leaders and Support Units), the Rules
-Appendix (Starting Strength, Mixed Keywords in Units, Destroyed, Revived), 02.05 and the app's 02.01.01 and 02.05.01,
-05.02 and the app's 05.02.01, 05.03, 05.04, 06.02, 24.08, 24.12, 24.13, 24.20, 24.24 and the app's 24.24.01, 24.28
-(D-103), 24.31, 24.33, 24.02, the app's FAQ Q51 and Q64. Decisions: D-006, D-008, D-009, D-013, D-024, D-054, D-064,
-D-076, D-079, D-081, D-082, D-084, D-092, D-103, D-105-D-108, D-109.
+**Rules:** 16.01 (the PDF and the app), 10.02, 10.04-10.07, 15.08, 15.09, 09.04, 09.06, 09.07, 11.02, 12.03, 12.08,
+01.03, 01.07, 03.03, 07.02, 14.01, the app's 02.05.01, 14.02.01, FAQ Q2, Q16, Q17. Decisions: D-016, D-084, D-088,
+D-093, D-094, D-095-D-097, D-099, D-108, D-109, D-110.
 
-**Design** (D-109 has the full text)
-- *Data:* `Datasheet::bodyguards` (unit file `"bodyguards"`, omitted when empty); `leader_role(sheet)`.
-- *State:* `Unit::attached` (JSON `"attached"`, omitted when empty): each leader or support part's role, datasheet
-  name, keywords, abilities, model ids, points and starting wounds. For an attached unit `name`, `keywords` and
-  `abilities` are the bodyguard's; `models`, `starting_strength`, `points` and `starting_wounds` the whole unit's.
-- *Queries:* `attached_part_of`, `model_abilities`, per-model keywords (`is_character`, `is_monster_or_vehicle`,
-  `has_keyword(unit, model, ...)`), `every_model_has<T>`, `target_toughness`, `attached_unit_name`.
-- *Points:* `points_destroyed` and the denominator by part.
-- *Bots:* `ai::attach_leaders(list, ...)` behind `attach`; the odds' stripped copies keep the parts.
+**Design** (D-110 has the full text)
+- *Data:* `core/state/unit_actions.hpp` (`ActionDefinition`, `PerformingAction`, `ActionRecord`), `GameState::actions`
+  and `action_records`, `Unit::performing`, `UnitTurnFlags::started_action`, `UnitPhaseFlags::cannot_start_action`
+  (set only with actions), each omitted from JSON at its default; `check_actions_data`.
+- *Queries:* `core/rules/unit_actions.hpp`: `start_action_eligibility_problem`, `start_action_problem`,
+  `startable_actions`, `move_ends_action`, `action_bars_shooting`, `action_bars_charge`.
+- *Engine:* `engine/unit_actions.cpp`: the Shoot decision's starts, `StartAction`'s validation and application, the
+  ends after a move and a battle-shock roll, the End of Turn completions; events `ActionStarted`, `ActionCompleted`,
+  `ActionNotCompleted`.
 
 **Acceptance**
-- [x] **Data:** the fetch tool's `bodyguards` (synthetic nodes), the two regenerated files, the loader. `D109_Data`.
-- [x] **Forming:** lists and scenarios with `attached_to`, every 19.01 / 24.22 / 24.34 / 25.04 refusal, one unit with
-  its ids, formation, starting strength and points, hand deployment as one. `R19_01_FormingAttachedUnits`,
-  `R24_22_Leader`, `R24_34_Support`.
-- [x] **Attacks:** T, groups and order, [PRECISION], mortal wounds. `R19_02_AttackingAttachedUnits`,
-  `R05_02_01_MultipleToughness`, `R05_03_SaveRolls`, `R24_28_Precision`.
-- [x] **Keywords and abilities:** `R19_03_KeywordsInAttachedUnits`, `R19_04_AbilitiesInAttachedUnits`,
-  `R24_24_LoneOperative`, `R24_31_Scouts`.
-- [x] **Destroyed and points:** `R19_02_Destroyed`, `D109_Points`.
-- [x] **Serialization:** `Unit::attached`, the army file's `attached_to` round trip; every older file byte for byte.
-  `D109_Serialization`.
-- [x] **Client:** `M107_*` client tests (the builder's control, names, datasheet view, help).
-- [x] **Bots:** `M107_*` ai tests (the attach plan, clean games with attached units, the odds).
-- [x] **Replay:** `m107_attached_units.json` (`D109_Replay`).
-- [x] **Identity set:** every run without an attached unit identical to the M106 binary; the others changed on purpose
-  and clean.
-- [x] **Full `ctest`** green.
-
-**Results** (D-109 part 8 has them)
-- *Rules and client:* `R19_01_FormingAttachedUnits` (9 tests), `R19_02_AttackingAttachedUnits` (2),
-  `R19_03_KeywordsInAttachedUnits` (3), `R19_04_AbilitiesInAttachedUnits` (1), `R24_22_Leader` (1), `R24_34_Support` (2),
-  `R05_02_01_MultipleToughness`, `R05_03_SaveRolls`, `R06_02_MortalWounds`, `R24_08`, `R24_12`, `R24_24`, `R24_28`,
-  `R24_31` (11 more), `D109_*` (9); the fetch tool's 6 cases; `M107_*` (7 client tests, 6 bot tests). One V1 test
-  adapted (mixed T: the app's 05.02.01 instead of a refusal).
-- *Data:* `chaos_lord.json` and `hive_tyrant.json` gained `"bodyguards"`; the other nine unit files byte for byte.
-- *Replays:* no existing file changed (no format bump). New `m107_attached_units.json` (format 6, seed 107, 11 steps).
-- *The bots:* with `attach` at 0 all thirteen arena runs (2,600 games) are identical to the M106 binary in every field,
-  all clean. Head-to-head: `attach` +52 in 400 (226-174), on by default. At the defaults the eight runs on
-  fixed scenarios are identical to the M106 binary (1,600 games); the five custom-battle runs change on purpose (the
-  M73 lists in every game, each random-armies run in 171 of 200), all clean.
-- *Tests:* The full `ctest` passes, 1,993 of 1,993 (Linux, Ninja/GCC).
-
-**Open items.**
-- **For the user:** D-109's own decisions (BSData's associations read with no detachment; attachments as list and
-  scenario data, the shipped scenarios and stock lists unattached; no unit attached to another as a bodyguard; the
-  numbering; keywords and core abilities per model; a destroyed attached unit's keywords; Feel No Pain's mortal-wound
-  roll read per model; points per part; the bot's attach plan, on by default).
-- Datasheet abilities in attached units (19.04's "while leading", Guardian Organism), enhancements, the app's 19.01.01
-  and revived models wait for the data or rules that need them.
-- The bot attaches by points only; the shipped rosters' formations have no room for an attached Hive Tyrant.
-- The manual checks by mouse on Windows: the builder's "Attached to" combo, a custom battle with attached units.
+- [ ] **Starting:** offered at the Shoot step after the templates, every eligibility reason rule-cited, STARTS, UNITS,
+  USE LIMIT, not eligible to shoot (TITANIC excepted) or charge. `R16_01_PerformingActions`.
+- [ ] **Completing:** immediately; at the end of the turn; not after a move (pile-in, consolidation and Remain
+  Stationary excluded), leaving the battlefield or battle-shock. `R16_01_CompletingAnAction`.
+- [ ] **After Shooting:** `R10_04_NormalShooting`, `R10_07_IndirectShooting`, `R15_09_SnapShooting`.
+- [ ] **Data and serialization:** the fixture's actions, refusals, every new field and the action and events round
+  trip, a state without actions unchanged. `D110_Data`, `D110_Serialization`.
+- [ ] **Client:** `M108_*` client tests (the button label, log lines, help, the hover line).
+- [ ] **Bots:** `M108_*` ai tests (no start taken; a clean game with actions).
+- [ ] **Replay:** `m108_actions.json` (`D110_Replay`).
+- [ ] **Identity set:** every run identical to the M107 binary.
+- [ ] **Full `ctest`** green.
 
 ---
 

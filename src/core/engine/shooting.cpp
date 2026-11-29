@@ -31,6 +31,7 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::Shoot&
     for (const UnitId u : explosives_targets(state, side)) {
         out.push_back(action::UseStratagem{Stratagem::Explosives, u, std::nullopt});
     }
+    append_start_actions(state, side, out);  // M108 (D-110): 16.01, after them (only in a game with actions)
     return out;
 }
 
@@ -86,8 +87,9 @@ void apply_details(GameState& state, Side, const action::Shoot& a, DiceSource&, 
     u.phase_flags.selected_to_shoot = true;  // 10.02 Select Unit
     // D-088 (M88): the unit makes ranged attacks this turn (13.09 Hidden reads it; kept only with terrain).
     if (!state.terrain.empty()) u.ranged_attacks.this_turn = true;
-    // 10.04-10.06 After Shooting (not eligible to start an action) is not tracked: actions (16) are not
-    // in V1.
+    // M108 (D-110): 10.04-10.07 / 15.09 After Shooting: not eligible to start an action until the end of the phase
+    // (recorded only in a game with actions, so every other state is as before).
+    if (!state.actions.empty()) u.phase_flags.cannot_start_action = true;
     events.push_back(event::ShootingStarted{a.unit, a.type, selections});
     report_unreadable_target_abilities(state, selections, events);  // M105 (D-107): 24.33 / 24.24 not applied
     start_attacks(state, a.unit, context, std::move(selections), events, a.type);  // 04.03; apply_action advances

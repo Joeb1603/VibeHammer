@@ -437,6 +437,15 @@ std::string body(const core::GameEvent& e) {
                 // M107 (D-109): "The Chaos Lord leading Legionaries 1 is destroyed (19.04)".
                 return x.bodyguard ? "Every " + x.name + " model of " + unit(x.unit) + " is destroyed (19.04)"
                                    : "The " + x.name + " of " + unit(x.unit) + " is destroyed (19.04)";
+            } else if constexpr (std::is_same_v<T, ev::ActionStarted>) {
+                // M108 (D-110): "unit 1 starts the action Test Beacon: it can't shoot or charge this turn".
+                return unit(x.unit) + " starts the action " + x.name +
+                       ": until the end of the turn it is not eligible to shoot or declare a charge";
+            } else if constexpr (std::is_same_v<T, ev::ActionCompleted>) {
+                return unit(x.unit) + " completes the action " + x.name;  // 16.01
+            } else if constexpr (std::is_same_v<T, ev::ActionNotCompleted>) {
+                // "unit 1 does not complete the action Test Beacon (16.01: unit 1 made a move (Normal))".
+                return unit(x.unit) + " does not complete the action " + x.name + " (" + x.reason + ")";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }

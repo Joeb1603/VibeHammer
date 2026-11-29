@@ -1786,6 +1786,9 @@ private:
         ImGui::TextUnformatted(stat_line(m.characteristics).c_str());  // D-034
         ImGui::Text("Position (%.2f\", %.2f\")", core::mm_to_inches(m.position.x), core::mm_to_inches(m.position.y));
         if (h.unit->battle_shocked) ImGui::TextColored(ImVec4(1, 0.5f, 0.3f, 1), "Battle-shocked");
+        if (const std::optional<std::string> doing = performing_text(state(), *h.unit)) {  // M108 (D-110)
+            ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "%s", doing->c_str());
+        }
         if (const std::optional<std::string> refused = refused_target_text(h.unit->id)) {  // M88
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
             ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.45f, 1.0f), "%s: %s",

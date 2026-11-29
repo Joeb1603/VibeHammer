@@ -1,4 +1,5 @@
 #include "core/rules/charge.hpp"
+#include "core/rules/unit_actions.hpp"
 
 #include <algorithm>
 
@@ -36,6 +37,9 @@ std::optional<std::string> declare_charge_problem(const GameState& state, const 
     }
     if (unit.turn_flags.fell_back) {
         return "11.02: " + who + " made a fall-back move this turn and cannot declare a charge";
+    }
+    if (action_bars_charge(unit)) {  // M108 (D-110)
+        return "16.01: " + who + " started an action this turn and is not eligible to declare a charge";
     }
     for (const Unit& other : state.units) {
         if (other.side == unit.side || is_destroyed(other)) {

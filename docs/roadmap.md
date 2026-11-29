@@ -106,7 +106,7 @@ as one unit, keywords and core abilities per model.*
 | Section | What it adds | Depends on |
 |---|---|---|
 | 15 Stratagems | CP spending, 15.01, the eleven core stratagems (M95: 15.01, Command Re-roll, Insane Bravery; M96: Fire Overwatch with Snap Shooting, Heroic Intervention, Counteroffensive; M97: Explosives, Crushing Impact) | Phase 0 items 2 and 3 |
-| 16 Actions | Starting, completing and interrupting actions | none; Phase 2 needs it |
+| 16 Actions | Starting, completing and interrupting actions (M108, D-110: done, with test-only actions) | none; Phase 2 needs it |
 | 17.02 FRAME | Models measured to a frame, not a base | the fetch tool's "Hull" bases |
 | 19 Attached Units | Leaders and Support joined to bodyguards; 19.02 allocation, Precision | Leader, Support |
 | 18 Transports | Capacity, embarking, the disembark moves, destroyed transports | Firing Deck uses it |

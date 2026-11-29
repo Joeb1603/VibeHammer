@@ -67,6 +67,14 @@ void add(Fnv1a& h, const core::Unit& u) {
     // M96 (D-097): 15.12 Counteroffensive's Fights First only when set, behind a tag, so every other state hashes as
     // before.
     if (p.fights_first) h.u64(0x63666673ull);  // "cffs"
+    // M108 (D-110): a started action (16.01) only when there is one, behind tags (the bot starts none, so a bot game
+    // never has one). 10.04-10.07's cannot_start_action is not hashed: the bot never reads it, so a bot plays a game
+    // with actions exactly as the same game without them.
+    if (t.started_action) h.u64(0x73616374ull);  // "sact"
+    if (u.performing) {
+        h.u64(0x70657266ull);  // "perf"
+        h.u64(u.performing->action);
+    }
     // M67 (D-076): a unit's points and starting wounds only when it has points, behind a tag, so a state without
     // them (every scenario before M67) hashes as before.
     if (u.points != 0 || u.starting_wounds != 0) {

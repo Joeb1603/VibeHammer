@@ -265,11 +265,24 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 return s;
             } else if constexpr (std::is_same_v<T, a::SkipScoutMove>) {
                 return "No scout move: " + unit_name(state, x.unit);  // 24.31 (M106, D-108)
+            } else if constexpr (std::is_same_v<T, a::StartAction>) {
+                // 16.01 (M108, D-110): "Start action Test Beacon: Intercessor Squad (1)".
+                const std::string name = x.action < state.actions.size() ? state.actions[x.action].name
+                                                                           : "action " + std::to_string(x.action + 1);
+                return "Start action " + name + ": " + unit_name(state, x.unit);
             } else {
                 static_assert(sizeof(T) == 0, "unhandled action");
             }
         },
         action);
+}
+
+std::optional<std::string> performing_text(const core::GameState& state, const core::Unit& unit) {
+    if (!unit.performing || unit.performing->action >= state.actions.size()) return std::nullopt;
+    const core::ActionDefinition& a = state.actions[unit.performing->action];
+    return "Performing the action " + a.name + " (completes at the " +
+           (a.completes == core::ActionCompletes::EndOfTurn ? std::string("end of the turn") : std::string("start")) +
+           "; a move other than a pile-in or consolidation ends it, 16.01)";
 }
 
 }  // namespace wh40k::client

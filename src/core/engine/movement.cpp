@@ -485,6 +485,7 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
     if (mv.type == MoveType::Advance) u.turn_flags.advanced = true;   // 09.06 After Moving
     if (mv.type == MoveType::FallBack) u.turn_flags.fell_back = true;  // 09.07 After Moving
     events.push_back(event::UnitMoveCommitted{u.id, mv.type});
+    action_after_move(state, u.id, mv.type, events);  // M108 (D-110): 16.01, a move ends the action it performs
     if (mv.type == MoveType::PileIn || mv.type == MoveType::Consolidation) {
         fight_move_committed(state, mv, events);  // 12.02 / 12.06 / 12.07 / 12.08 After Moving
     }

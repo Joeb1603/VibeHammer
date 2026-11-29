@@ -55,6 +55,7 @@ void to_json(Json& j, const UnitPhaseFlags& v) {
     put_opt(j, "advance_roll", v.advance_roll);
     put_opt(j, "charge_roll", v.charge_roll);
     if (v.fights_first) j["fights_first"] = true;  // D-097 (15.12 Counteroffensive): omitted when false
+    if (v.cannot_start_action) j["cannot_start_action"] = true;  // D-110 (10.04-10.07): omitted when false
 }
 void from_json(const Json& j, UnitPhaseFlags& v) {
     j.at("selected_to_move").get_to(v.selected_to_move);
@@ -71,6 +72,7 @@ void from_json(const Json& j, UnitPhaseFlags& v) {
     j.at("consolidated").get_to(v.consolidated);
     get_opt(j, "charge_roll", v.charge_roll);
     v.fights_first = j.contains("fights_first") && j.at("fights_first").get<bool>();  // D-097
+    v.cannot_start_action = j.contains("cannot_start_action") && j.at("cannot_start_action").get<bool>();  // D-110
 }
 
 // ---- moves ----

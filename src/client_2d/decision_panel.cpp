@@ -17,6 +17,7 @@
 #include "core/state/deployment.hpp"
 #include "decision_view.hpp"
 #include "deploy_plan.hpp"
+#include "rules_help.hpp"
 
 namespace wh40k::client {
 
@@ -461,6 +462,12 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
                 ImGui::SetItemTooltip("%s", "Explosives (15.05): one model of the unit throws at an unengaged enemy "
                                             "unit within 8\" that it can see: six D6, each 4+ is a mortal wound. The "
                                             "unit can still shoot afterwards.");
+            }
+            // M108 (D-110): a Start action button at the Shoot step: its unit outlined while hovered, the card on hover.
+            if (const auto* start = std::get_if<core::action::StartAction>(&steps[i]);
+                start != nullptr && start->action < gs.actions.size()) {
+                if (ImGui::IsItemHovered()) hovered_reaction_unit_ = start->unit;
+                ImGui::SetItemTooltip("%s", action_help(gs.actions[start->action]).summary.c_str());
             }
             ImGui::PopID();
         }
