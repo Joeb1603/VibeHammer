@@ -241,6 +241,10 @@ all clean. `attach` measured +52 in 400 and is on by default: then the eight fix
 attaching its leaders (the M73 lists in all 200 games, each random-armies run in 171), all clean. The M107 binary at the
 defaults is the reference for every run.
 
+M108 (D-110) adds actions (16.01). No shipped scenario, stock list or random army has one, and the bot performs none,
+so all thirteen runs are identical to the M107 binary in every field (2,600 of 2,600 games, all clean). The M108 binary
+is the reference for every run.
+
 ## Deployment and the summary
 
 - The deployment step only exists in a scenario with `"deployment": "alternating"` (D-081). The bot sets up by M77's
