@@ -25,10 +25,14 @@ namespace wh40k::core {
 
 // ---- Keywords ----
 
-// 13.08 / 13.09: the unit has the INFANTRY, BEASTS or SWARM keyword (it takes cover within a terrain area and can be
-// hidden).
+// 13.08 / 13.09: the model has the INFANTRY, BEASTS or SWARM keyword (it takes cover within a terrain area and can be
+// hidden). D-109 (M107): the model's own keywords (19.03: an attached unit can mix them).
+[[nodiscard]] bool takes_cover_and_hides(const Unit& unit, const Model& model);
+// 13.06: INFANTRY, BEASTS, SWARM or MOBILE models move horizontally through Dense features (the model's own keywords).
+[[nodiscard]] bool moves_through_dense(const Unit& unit, const Model& model);
+// For a whole unit (the bots' estimates): every model of it does (a unit that isn't attached: its keywords, as
+// before M107; an attached unit is judged by its weakest model, D-109).
 [[nodiscard]] bool takes_cover_and_hides(const Unit& unit);
-// 13.06: INFANTRY, BEASTS, SWARM or MOBILE models move horizontally through Dense features.
 [[nodiscard]] bool moves_through_dense(const Unit& unit);
 
 // ---- Areas and features ----
@@ -40,6 +44,8 @@ namespace wh40k::core {
 // 13.06 (D-087): `unit`'s models can't move through `feature`: it is Dense and more than 2" tall, and the unit isn't
 // INFANTRY/BEASTS/SWARM/MOBILE. (Moving vertically over it is not offered in 2D. TODO(z): 13.06 Moving Vertically.)
 [[nodiscard]] bool blocks_move(const TerrainFeature& feature, const Unit& unit);
+// D-109 (M107): for one model of the unit (its own keywords).
+[[nodiscard]] bool blocks_move(const TerrainFeature& feature, const Unit& unit, const Model& model);
 // D-009 / D-088: some part of the base is within the terrain area.
 [[nodiscard]] bool model_within_area(const BasePose& pose, const TerrainArea& area);
 
@@ -65,6 +71,8 @@ struct PathFeatures {
     std::vector<PathFeature> no_end;
 };
 [[nodiscard]] PathFeatures path_features(const GameState& state, const Unit& unit);
+// D-109 (M107): the features one model of the unit can't move through (13.06 reads the model's keywords).
+[[nodiscard]] PathFeatures path_features(const GameState& state, const Unit& unit, const Model& model);
 
 // ---- Visibility (D-088) ----
 

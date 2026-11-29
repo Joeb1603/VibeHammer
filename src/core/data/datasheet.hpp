@@ -112,6 +112,9 @@ struct Datasheet {
     std::vector<std::string> faction_keywords;  // 02.05
     std::vector<std::string> keywords;          // 02.05
     std::vector<AbilityText> abilities;         // 02.03; core abilities typed beside the text (M103, D-105)
+    // D-109 (M107): 19.01 "Leader and support units can only lead specific bodyguard units": the datasheet names this
+    // leader or support datasheet can lead (unit file "bodyguards", from BSData's associations; empty: none).
+    std::vector<std::string> bodyguards;
     int min_models = 0;                         // 02.06
     int max_models = 0;
     std::vector<ModelTypeSheet> model_types;

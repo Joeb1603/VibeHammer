@@ -46,10 +46,14 @@ struct ArmyModelGroup {
 struct ArmyUnit {
     std::string unit_file;  // repo-relative, e.g. "data/units/legionaries.json"
     std::vector<ArmyModelGroup> models;
+    // D-109 (M107): 19.01: a leader or support unit attached to the bodyguard unit at this index of the list (JSON
+    // "attached_to", after "unit_file", omitted when nullopt: not attached).
+    std::optional<std::size_t> attached_to;
     friend bool operator==(const ArmyUnit&, const ArmyUnit&) = default;
 };
 
-// An army file: {"format":1,"kind":"vibehammer-army","name","faction","units":[{"unit_file","models":[...]}]}.
+// An army file: {"format":1,"kind":"vibehammer-army","name","faction","units":[{"unit_file","models":[...]}]}. D-109
+// (M107): a unit may also have "attached_to" (after "unit_file"), so every older file reads and writes as before.
 struct ArmyList {
     std::string name;
     std::string faction;  // a Faction::id
@@ -133,9 +137,16 @@ struct ArmyProblem {
 // D-079 / 02.06 / 02.07: everything that keeps `list` out of a custom battle, unit by unit, then for the army: its
 // faction, at least one unit, at least one CHARACTER (agreed with the user), the copy limits at Incursion (2, 4 for
 // Battleline), the points limit, and fitting its 44"x12" zone with the auto-layout. Empty: the list is legal.
+// D-109 (M107): and the attachments (19.01, 24.22, 24.34: attachment_problems; 25.04: every support unit attached);
+// an attached unit is laid out with its bodyguard (formed_units).
 [[nodiscard]] std::vector<ArmyProblem> army_problems(const ArmyList& list, const Faction& faction,
                                                      const DatasheetResolver& resolve,
                                                      int points_limit = kIncursionPointsLimit);
+
+// D-109 (M107): the units the list forms (19.01), in list order of their bodyguards: each the index of a unit that is
+// attached to no other, then the index of its leader, then of its support (when attached). An index out of range is
+// left out (army_problems reports it).
+[[nodiscard]] std::vector<std::vector<std::size_t>> formed_units(const ArmyList& list);
 
 // D-079: a battle needs two different factions (agreed with the user: no mirror matches).
 [[nodiscard]] std::vector<std::string> battle_problems(const ArmyList& a, const ArmyList& b);

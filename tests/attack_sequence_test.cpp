@@ -359,10 +359,12 @@ TEST(R05_02_WoundRolls, StrengthVersusToughnessTable) {
     EXPECT_EQ(required_wound_roll(3, 6), 6);
 }
 
-TEST(R05_02_WoundRolls, MixedToughnessIsOutOfScope) {
+TEST(R05_02_WoundRolls, MixedToughnessUsesTheHighest) {
+    // V1 refused a unit of mixed T (out of scope); M107 (D-109): the app's 05.02.01 takes the highest T among the
+    // unit's models (an attached unit's bodyguard models first: m107_attached_units_test.cpp).
     Unit u = test_unit({test_model(1, 1, 5), test_model(2, 1, 5)});
     u.models[1].characteristics.toughness = 5;
-    EXPECT_THROW((void)target_toughness(u), std::logic_error);
+    EXPECT_EQ(target_toughness(u), 5);  // T 4 and T 5
     EXPECT_THROW((void)target_toughness(test_unit({})), std::logic_error);
 }
 

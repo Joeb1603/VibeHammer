@@ -98,7 +98,8 @@ Abilities (24.02) applies throughout. *M103 (D-105) made them data: the fetch to
 modifiers and evaluates hidden-ability conditions, and core types each one from its name, with 24.02's instances and
 Scouts' rule as queries. M104 (D-106) applies Feel No Pain and Deadly Demise, M105 (D-107) Stealth, Lone Operative
 and Fights First, M106 (D-108) Scouts with its scout move in a Resolve Pre-battle Abilities step after deployment, and
-Infiltrators.*
+Infiltrators, M107 (D-109) Leader and Support: attached units (19) formed in the army list or the scenario and played
+as one unit, keywords and core abilities per model.*
 
 **Rule sections**
 

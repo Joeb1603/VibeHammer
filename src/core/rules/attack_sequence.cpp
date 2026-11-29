@@ -1,5 +1,7 @@
 #include "core/rules/attack_sequence.hpp"
 
+#include "core/model/attached.hpp"
+
 #include "core/rules/core_abilities.hpp"
 
 #include <algorithm>
@@ -114,11 +116,13 @@ int target_toughness(const Unit& target) {
     if (target.models.empty()) {
         throw std::logic_error("05.02: target unit '" + target.name + "' has no models");
     }
-    const int t = target.models.front().characteristics.toughness;
+    // 19.02 / app 05.02.01 (D-109, M107): an attached unit with bodyguard models on the battlefield uses the highest T
+    // among them; otherwise the highest T among the unit's models (which also settles a unit of mixed T).
+    const bool bodyguards = is_attached(target) && bodyguard_models_left(target) > 0;
+    int t = 0;
     for (const Model& m : target.models) {
-        if (m.characteristics.toughness != t) {
-            throw std::logic_error("05.02: units with mixed Toughness are out of scope in V1");
-        }
+        if (bodyguards && !is_bodyguard_model(target, m.id)) continue;
+        t = std::max(t, m.characteristics.toughness);
     }
     return t;
 }
@@ -417,7 +421,8 @@ DamageResult resolve_damage(Unit& target, ModelId model, int damage, const FeelN
     int lost = damage;
     // 24.12 Feel No Pain X+: "each time a model with this ability would lose a wound, roll one D6: on an X+, that wound
     // is not lost" (D-106: one D6 per wound of the damage, rolled together).
-    if (const std::optional<int> x = feel_no_pain(target.abilities); x && damage > 0) {
+    // D-109 (M107): the model's own datasheet's (19.04: an attached unit's models each have their own).
+    if (const std::optional<int> x = model_feel_no_pain(target, *m); x && damage > 0) {
         if (!fnp) {
             throw std::logic_error("24.12: model " + std::to_string(model.v) + " of '" + target.name +
                                    "' has Feel No Pain " + std::to_string(*x) + "+ and no roll was given");

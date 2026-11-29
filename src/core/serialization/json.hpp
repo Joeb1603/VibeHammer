@@ -58,6 +58,8 @@ void to_json(Json& j, const UnitTurnFlags& v);
 void from_json(const Json& j, UnitTurnFlags& v);
 void to_json(Json& j, const UnitPhaseFlags& v);
 void from_json(const Json& j, UnitPhaseFlags& v);
+void to_json(Json& j, const AttachedUnit& v);
+void from_json(const Json& j, AttachedUnit& v);
 void to_json(Json& j, const Unit& v);
 void from_json(const Json& j, Unit& v);
 

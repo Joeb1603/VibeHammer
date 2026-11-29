@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "core/data/load_error.hpp"
+#include "core/model/attached.hpp"
 #include "core/model/keywords.hpp"
 
 namespace wh40k::core {
@@ -18,6 +19,30 @@ namespace {
 }
 
 std::string unit_label(const Unit& u) { return "unit " + std::to_string(u.id.v) + " '" + u.name + "'"; }
+
+// D-109 (M107): an attached unit's parts each count as a unit here (D-076 per part): the bodyguard's own (the unit's
+// points and starting wounds less its leading parts'), then each leading part. A unit that isn't attached is one part.
+struct PointsPart {
+    std::string name;
+    int points = 0;
+    int starting_wounds = 0;
+    std::int64_t wounds_remaining = 0;
+    bool destroyed = false;
+};
+
+std::vector<PointsPart> points_parts(const Unit& u) {
+    PointsPart own{u.name, bodyguard_points(u), bodyguard_starting_wounds(u), 0, true};
+    std::vector<PointsPart> out;
+    for (const AttachedUnit& a : u.attached) out.push_back(PointsPart{a.name, a.points, a.starting_wounds, 0, true});
+    for (const Model& m : u.models) {
+        const AttachedUnit* part = attached_part_of(u, m.id);
+        PointsPart& p = part == nullptr ? own : out[static_cast<std::size_t>(part - u.attached.data())];
+        p.wounds_remaining += std::max(0, m.wounds_remaining);
+        p.destroyed = false;
+    }
+    out.insert(out.begin(), own);
+    return out;
+}
 
 }  // namespace
 
@@ -42,7 +67,25 @@ void check_points_data(const GameState& state, std::string_view where) {
     all.reserve(state.units.size() + state.undeployed.size());
     for (const Unit& u : state.units) all.push_back(&u);
     for (const Unit& u : state.undeployed) all.push_back(&u);
+    // D-109 (M107): an attached unit's parts each have both or neither, and count in the denominator on their own.
+    std::vector<Unit> parts;
     for (const Unit* unit : all) {
+        if (unit->attached.empty()) continue;
+        for (const PointsPart& p : points_parts(*unit)) {
+            Unit part;
+            part.id = unit->id;
+            part.name = p.name;
+            part.points = p.points;
+            part.starting_wounds = p.starting_wounds;
+            parts.push_back(std::move(part));
+        }
+    }
+    std::vector<const Unit*> checked;
+    for (const Unit* unit : all) {
+        if (unit->attached.empty()) checked.push_back(unit);
+    }
+    for (const Unit& p : parts) checked.push_back(&p);
+    for (const Unit* unit : checked) {
         const Unit& u = *unit;
         if (u.points < 0 || u.points > kMaxUnitPoints) {
             fail(where, unit_label(u) + " has points " + std::to_string(u.points) + "; points must be a positive integer of at most " +
@@ -82,8 +125,10 @@ void check_points_data(const GameState& state, std::string_view where) {
 std::int64_t points_denominator(const GameState& state) {
     std::int64_t denominator = 1;
     for (const Unit& u : state.units) {
-        if (u.points <= 0 || u.starting_wounds <= 0) continue;
-        denominator = std::lcm(denominator, std::int64_t{u.starting_wounds});
+        for (const PointsPart& p : points_parts(u)) {  // D-109: per part
+            if (p.points <= 0 || p.starting_wounds <= 0) continue;
+            denominator = std::lcm(denominator, std::int64_t{p.starting_wounds});
+        }
     }
     return denominator;
 }
@@ -93,12 +138,18 @@ PointsTally points_destroyed(const GameState& state) {
     t.denominator = points_denominator(state);
     t.battle_round = state.flow.battle_round;
     for (const Unit& u : state.units) {
-        if (u.points <= 0 || u.starting_wounds <= 0) continue;
-        // D-076: a destroyed unit counts its full points; any other unit points x wounds lost / starting wounds, here
-        // over the common denominator: points x (D / starting wounds) x wounds lost, at most points x D.
-        const std::int64_t lost = is_destroyed(u) ? std::int64_t{u.starting_wounds} : std::int64_t{wounds_lost(u)};
-        const std::int64_t scale = t.denominator / u.starting_wounds;  // exact: D is a multiple of it
-        t.destroyed[side_index(opponent(u.side))] += std::int64_t{u.points} * scale * lost;
+        // D-109 (M107): an attached unit's parts each count on their own (a slain leader its full points).
+        for (const PointsPart& p : points_parts(u)) {
+            if (p.points <= 0 || p.starting_wounds <= 0) continue;
+            // D-076: a destroyed unit counts its full points; any other unit points x wounds lost / starting wounds,
+            // here over the common denominator: points x (D / starting wounds) x wounds lost, at most points x D.
+            const std::int64_t lost =
+                p.destroyed ? std::int64_t{p.starting_wounds}
+                            : std::clamp<std::int64_t>(std::int64_t{p.starting_wounds} - p.wounds_remaining, 0,
+                                                       p.starting_wounds);
+            const std::int64_t scale = t.denominator / p.starting_wounds;  // exact: D is a multiple of it
+            t.destroyed[side_index(opponent(u.side))] += std::int64_t{p.points} * scale * lost;
+        }
     }
     t.display = points_display(t.destroyed, t.denominator);
     return t;

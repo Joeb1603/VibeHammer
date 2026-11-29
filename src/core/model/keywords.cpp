@@ -1,7 +1,11 @@
 #include "core/model/keywords.hpp"
 
+#include <algorithm>
 #include <cctype>
 #include <string>
+#include <vector>
+
+#include "core/model/attached.hpp"
 
 namespace wh40k::core {
 
@@ -19,20 +23,40 @@ bool iequals(std::string_view a, std::string_view b) {
     return true;
 }
 
-}  // namespace
-
-bool has_keyword(const Unit& unit, std::string_view keyword) {
-    for (const std::string& k : unit.keywords) {
+bool lists_have(const std::vector<std::string>& keywords, const std::vector<std::string>& faction_keywords,
+                std::string_view keyword) {
+    for (const std::string& k : keywords) {
         if (iequals(k, keyword)) {
             return true;
         }
     }
-    for (const std::string& k : unit.faction_keywords) {
+    for (const std::string& k : faction_keywords) {
         if (iequals(k, keyword)) {
             return true;
         }
     }
     return false;
+}
+
+}  // namespace
+
+bool has_keyword(const Unit& unit, std::string_view keyword) {
+    if (unit.attached.empty()) return lists_have(unit.keywords, unit.faction_keywords, keyword);
+    // D-109: 19.03 / FAQ Q51: while one of its models has it.
+    if (unit.models.empty()) {
+        if (lists_have(unit.keywords, unit.faction_keywords, keyword)) return true;
+        return std::any_of(unit.attached.begin(), unit.attached.end(), [keyword](const AttachedUnit& p) {
+            return lists_have(p.keywords, p.faction_keywords, keyword);
+        });
+    }
+    return std::any_of(unit.models.begin(), unit.models.end(),
+                       [&unit, keyword](const Model& m) { return model_has_keyword(unit, m, keyword); });
+}
+
+bool model_has_keyword(const Unit& unit, const Model& model, std::string_view keyword) {
+    const AttachedUnit* part = attached_part_of(unit, model.id);
+    return part != nullptr ? lists_have(part->keywords, part->faction_keywords, keyword)
+                           : lists_have(unit.keywords, unit.faction_keywords, keyword);
 }
 
 bool has_any_keyword(const Unit& unit, std::span<const std::string> keywords) {
@@ -45,18 +69,18 @@ bool has_any_keyword(const Unit& unit, std::span<const std::string> keywords) {
     return false;
 }
 
-bool is_character(const Unit& unit, const Model& /*model*/) {
-    return has_keyword(unit, "Character");
+bool is_character(const Unit& unit, const Model& model) {
+    return model_has_keyword(unit, model, "Character");
 }
 
-bool is_monster_or_vehicle(const Unit& unit, const Model& /*model*/) {
-    return has_keyword(unit, "Monster") || has_keyword(unit, "Vehicle");
+bool is_monster_or_vehicle(const Unit& unit, const Model& model) {
+    return model_has_keyword(unit, model, "Monster") || model_has_keyword(unit, model, "Vehicle");
 }
 
-bool is_explosives_or_grenades(const Unit& unit, const Model& /*model*/) {
+bool is_explosives_or_grenades(const Unit& unit, const Model& model) {
     // App 02.05.01: keywords separated by slashes mean any one of them; a keyword's singular and plural are alike.
     for (const std::string_view k : {"Explosives", "Explosive", "Grenades", "Grenade"}) {
-        if (has_keyword(unit, k)) return true;
+        if (model_has_keyword(unit, model, k)) return true;
     }
     return false;
 }

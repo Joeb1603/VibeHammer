@@ -74,6 +74,16 @@ void add(Fnv1a& h, const core::Unit& u) {
         h.i32(u.points);
         h.i32(u.starting_wounds);
     }
+    // M107 (D-109): an attached unit's parts (fixed for the game) only when it has some, behind a tag, so every other
+    // state hashes as before.
+    if (!u.attached.empty()) {
+        h.u64(0x61747464ull);  // "attd"
+        for (const core::AttachedUnit& part : u.attached) {
+            h.u64(static_cast<std::uint64_t>(part.role));
+            h.u64(part.models.size());
+            for (const core::ModelId m : part.models) add(h, m);
+        }
+    }
     // M88 (D-088): the ranged-attacks record (13.09 Hidden reads it) only when set, behind a tag, so a state without
     // terrain (never set) hashes as before.
     if (u.ranged_attacks != core::RangedAttackRecord{}) {

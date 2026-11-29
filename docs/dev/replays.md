@@ -47,6 +47,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D107_Replay.DISABLED_RegenerateM105Replay
 # and m106_scouts_infiltrators.json (Infiltrators and scout moves as stand-ins on V1's armies set up by hand) (M106):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D108_Replay.DISABLED_RegenerateM106Replay
+# and m107_attached_units.json (two attached units formed from a scenario; a volley at one, seed 107) (M107):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D109_Replay.DISABLED_RegenerateM107Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -242,4 +244,12 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   `m106_scouts_infiltrators.json` (`D108_Replay`, seed 106; format 6): V1's armies set up by hand, a Termagants unit
   infiltrating more than 8" from Side A's zone, the Intercessors' scout move 3" north undone for 24.32, 4" east standing,
   then the second Termagants unit's scout move; to Side A's first Move Units decision of battle round 1.
-
+- M107 (D-109): **no format bump.** Attached units (19) are formed before the battle from a scenario's or an army
+  list's `"attached_to"`, so no state before M107 holds one (its JSON `"attached"` is omitted when empty) and no older
+  file meets a new decision; every rule changed for them gives a unit that isn't attached its old answer. Every replay
+  stays byte for byte (format 6 or older, converted as before), and no generator check needed a regeneration: the two
+  regenerated unit files (`chaos_lord.json`, `hive_tyrant.json`) gained only `"bodyguards"`, a datasheet field that no
+  embedded state holds. New: `m107_attached_units.json` (`D109_Replay`, seed 107; format 6) from
+  `tests/data/scenarios/m107_attached_24x24.json`: the Legionaries led by a Chaos Lord and the Tyrant Guard led by a
+  Hive Tyrant, Side A's boltguns at the Tyranid unit (wounding on 5+ against the Tyrant Guard's T 8, 19.02), to Side
+  B's first Move Units decision.

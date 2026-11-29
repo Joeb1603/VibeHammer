@@ -95,6 +95,16 @@ struct AddUnitView {
     std::optional<std::string> refusal;  // why it can't be added now (the limit reached, no playable unit)
 };
 
+// M107 (D-109): one choice of a leader or support unit's "Attached to" control: not attached (bodyguard nullopt) or a
+// unit of the list its datasheet can lead (19.01), with why it can't be picked now (refusal: the unit leads another,
+// or already has a leader or support unit, 24.22 / 24.34).
+struct AttachOptionView {
+    std::optional<std::size_t> bodyguard;
+    std::string label;                   // "Not attached", "Legionaries 1"
+    std::optional<std::string> refusal;  // rule-cited; nullopt: pickable
+    bool chosen = false;
+};
+
 // An army file the Load combo offers.
 struct ArmyFile {
     std::string path;     // relative to the data root, generic form ("data/armies/tyranids_incursion.json")
@@ -124,8 +134,14 @@ public:
     // A new unit of the datasheet with core's playable defaults (default_unit), appended and selected. Refused for a
     // datasheet of another faction, at the copy limit, or when no playable unit can be made.
     std::optional<std::string> add_unit(core::Side side, const std::string& unit_file);
+    // M107 (D-109): a removed unit's leader and support units are no longer attached; the other attachments keep their
+    // bodyguards. A copy is not attached (one leader per bodyguard, 24.22).
     std::optional<std::string> remove_unit(core::Side side, std::size_t unit);
     std::optional<std::string> duplicate_unit(core::Side side, std::size_t unit);  // inserted after it, at the limit refused
+    // M107 (D-109): 19.01: attach a leader or support unit to a bodyguard unit of the list (nullopt: not attached).
+    // Refused for a unit with neither Leader nor Support, a unit it can't lead, one that leads another unit, or a
+    // bodyguard that already has a leader (or support) unit (core's attachment_problems).
+    std::optional<std::string> set_attachment(core::Side side, std::size_t unit, std::optional<std::size_t> bodyguard);
     // 02.06: counts stay within each model type's min..max and the datasheet's maximum unit size. The unit may drop
     // below its minimum size while edited (so a model type can be swapped for another); that is a problem until fixed.
     std::optional<std::string> set_count(core::Side side, std::size_t unit, std::size_t group, int count);
@@ -186,6 +202,12 @@ public:
     [[nodiscard]] std::vector<GroupView> groups(core::Side side, std::size_t unit) const;
     [[nodiscard]] std::vector<ModelTypeView> model_types(core::Side side, std::size_t unit) const;
     [[nodiscard]] std::vector<AddUnitView> add_list(core::Side side) const;
+    // M107 (D-109): the "Attached to" control's choices for a leader or support unit ("Not attached" first, then each
+    // unit of the list its datasheet can lead); empty for a unit with neither ability.
+    [[nodiscard]] std::vector<AttachOptionView> attach_options(core::Side side, std::size_t unit) const;
+    // "Legionaries 2": the datasheet name and the unit's position (the name alone in a one-unit list), as the screen
+    // names units.
+    [[nodiscard]] std::string unit_label(core::Side side, std::size_t unit) const;
     // The army files a side can load: stock lists then the user's, of the side's faction, sorted by path.
     [[nodiscard]] std::vector<ArmyFile> army_files(core::Side side) const;
     void refresh_files();  // re-reads the two folders (the screen calls it when it opens and after a save)
@@ -223,6 +245,8 @@ private:
     [[nodiscard]] core::ArmyList stock_list(const core::Faction& f) const;
     [[nodiscard]] std::optional<std::string> check_unit(core::Side side, std::size_t unit) const;
     [[nodiscard]] std::optional<std::string> check_group(core::Side side, std::size_t unit, std::size_t group) const;
+    // D-109: why `unit` can't be attached to `bodyguard` now (core's rules on the list as it would be); nullopt: it can.
+    [[nodiscard]] std::optional<std::string> attach_refusal(core::Side side, std::size_t unit, std::size_t bodyguard) const;
     [[nodiscard]] int copies(core::Side side, const std::string& unit_file) const;
     void touched(core::Side side);
 

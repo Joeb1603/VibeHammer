@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M105, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M106, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -7074,3 +7074,105 @@ D-107.
   unless a unit charged, as before; only the charge planning and the move score take a datasheet Fights First unit.
 - The manual checks by mouse on Windows, as before: here the Stealth cover line and the Lone Operative refusal in the
   shot menu.
+
+---
+
+## M106: Scouts and the Scout move (24.31, 24.32) and Infiltrators (24.20): the Resolve Pre-battle Abilities step (D-108) ✅ (done; the manual mouse checks open)
+
+**Effort:** xhigh (a new step between deployment and battle round 1 with alternating players, a move type, a set-up
+rule, a replay format, the bot and the client).
+**Plan mode:** no (the batch above).
+**Scope:** two more unit core abilities applied (D-105 made them data):
+- **Infiltrators (24.20):** in the deployment step (D-081) a unit whose every model has it can also be set up anywhere
+  on the battlefield more than 8" horizontally from the opponent's deployment zone and every enemy unit: core's
+  validation and its proposal (the scan goes past the zone when the zone has no spot), the client's hand set-up (the
+  allowed area drawn), the bot's heuristic.
+- **Scouts X" and the scout move (24.31, 24.32):** after deployment (by hand or by formation), the Resolve Pre-battle
+  Abilities step: each unit with Scouts wholly within its deployment zone can make a scout move of up to X" (24.02's
+  instance, D-105), ending more than 8" horizontally from every enemy unit; the players alternate one unit at a time,
+  starting with the player who takes the first turn (01.03.02, the app's FAQ Q54 and the event companion's step 11).
+  The movement editor makes the move in the client, the bot plans it with its Normal-move planner.
+- Unreadable instances refused at load (as D-106 and D-107), saves and replays in a new format 6 (older files meet the
+  new step: the Genestealers have Scouts 8"), the help marked as in the game.
+Not here: Scouts' strategic reserves option (M110, `TODO(M110)`) and its DEDICATED TRANSPORT clause (M111,
+`TODO(M111)`); 03.02.03 Redeployments (no rule redeploys yet). No datasheet has Infiltrators (tested on stand-ins);
+the Genestealers have Scouts 8", so every game with them meets the new step.
+
+**Rules:** 24.20, 24.31, 24.32, 24.02 (D-105's Scouts rule), 03.01 (Moving Units, Ending a Move), 03.02 (Set Up) and
+the app's 03.02.01-03.02.03, 03.03, 03.04, 01.03 and the app's 01.03.02 Rules Sequencing, 01.04 and the app's
+01.04.01 (D-009), the Rules Appendix FAQ (scout moves come after Declare Battle Formations, before Begin the Battle),
+the app's FAQ Q54, the event companion's mission sequence (`docs/gdmissions/tournament_companion.md`, steps 8 to 12),
+13 (terrain in moves, D-087), 24.16 [HEAVY]. Decisions: D-004, D-007, D-009, D-024, D-054, D-064, D-074, D-081,
+D-082, D-087, D-090, D-095-D-099, D-105-D-107, D-108.
+
+**Design** (D-108 has the full text)
+- *Stage and state:* `Stage::PreBattle` (appended after `Deploy`; rule 24.31; nobody's turn, so the first-turn side is
+  the active player, 01.03). Entered after the last set-up (or at `start_game` for fixed formations) when a unit can
+  make a scout move; otherwise battle round 1 starts exactly as before. `FlowState::pre_battle`: the units still to
+  resolve (id order) and each side's count resolved; omitted from JSON when absent. D-007's wipe-out check waits for
+  battle round 1, as in `Deploy`.
+- *Decision and actions:* `decision::PreBattleAbilities` for the side whose turn it is to resolve one (alternating
+  from the first-turn side, then the rest for the side with units left), answered by `action::SkipScoutMove{unit}`
+  (listed first) or `action::StartScoutMove{unit}`. A scout move is `MoveType::Scout` through the usual MoveModels
+  (ProposeModelMove, CommitUnitMove, ResetUnitMove): up to X", 03.01's limits and terrain, and on commit 03.01 Ending
+  a Move plus 24.32 After Moving (every model more than 8" from every enemy model). A reverted or reset move leaves the
+  unit to resolve (03.02.01). A committed scout move sets no turn flag (24.16 [HEAVY]'s "this turn" is a battle turn).
+- *Infiltrators:* `set_up_problems` takes a unit with the ability as set up wholly within its own zone or with every
+  model more than 8" from the opponent's zone and every enemy model (on the battlefield, unengaged, coherent, off
+  terrain as before); `propose_set_up`'s slot is the zone's, and its scan continues past the zone front for such a
+  unit. `infiltrators_area` gives the client and the bots the area.
+- *Unreadable instances:* Scouts and Infiltrators join D-106/D-107's refusal at load; a state that has one anyway
+  reports `UnreadableAbility` when the step is considered (Scouts) or the unit is set up (Infiltrators) and applies none.
+- *Saves and replays:* **format 6.** An older file (formats 1 to 5) meets the PreBattle decision it never recorded:
+  it is converted by skipping every scout move there (the deciding side's lowest unit id first), so it plays the game
+  it recorded. Files that don't meet the step are unchanged; only the replays and pins whose checks need it are
+  regenerated, each checked against `git show HEAD:`.
+- *Bots:* `scout` (0 or 1): the bot plans each scout move with its Normal-move planner (the move score at the 8"
+  limit) and makes it when it beats staying; at 0 it skips every one. `infiltrate` (0 or 1): an Infiltrators unit that
+  isn't a long-range shooter is nudged past its zone towards the enemy. Each measured by D-092's head-to-head; a key is
+  on by default only if it measures better.
+- *Client:* the PreBattle decision's buttons (Scout move / No scout move per unit) and the movement editor for the move
+  (its 8" rings round the enemy models), the phase bar ("Resolve Pre-battle Abilities (before battle round 1)"), the
+  log lines; in hand deployment an Infiltrators unit's allowed area is drawn; the help of 24.20 and 24.31 marked as in
+  the game.
+
+**Acceptance**
+- [x] **Infiltrators:** set up outside the zone more than 8" from the enemy zone and units, refused within 8" of
+  either, in the zone as before, the scan past the zone, unreadable refused. `R24_20_Infiltrators`.
+- [x] **Scouts:** the step after deployment and after formations, none without a Scouts unit, alternation from the
+  first-turn side, the X" limit, 8" from enemy units, wholly within the zone to be eligible, skip, reset and revert,
+  no [HEAVY] flag, terrain, unreadable refused and reported. `R24_31_Scouts`, `R24_32_ScoutMove`, `R01_03_ActivePlayer`.
+- [x] **Serialization:** the new stage, decision, actions, events, move type and `pre_battle` round trip; older files
+  load byte for byte. `D108_Serialization`.
+- [x] **Format 6:** older files converted with skips only; saves load. `D108_Replays`, `M106_ScoutMove`.
+- [x] **Client:** `M106_*` client tests (buttons, the editor's move, the area, the phase bar, the help, the session's
+  automatic skip).
+- [x] **Bots:** `M106_*` ai tests (scout moves that stand, the skip at 0, Infiltrators' placement, clean games).
+- [x] **Replay:** `m106_scouts_infiltrators.json` (`D108_Replay`).
+- [x] **Identity set:** the runs without a Scouts or Infiltrators unit identical to the M105 binary; the others
+  changed on purpose and clean.
+- [x] **Full `ctest`** green.
+
+**Results** (D-108 part 8 has them)
+- *Rules and client:* `R24_31_Scouts` (9 tests), `R24_32_ScoutMove` (7), `R01_03_ActivePlayer` (1),
+  `R24_20_Infiltrators` (6), `D108_*` (7); `M106_*` (6 client tests, 5 bot tests).
+- *Replays:* no existing file changed: every one stays byte for byte as format 5 and plays its recorded game through
+  the conversion (the scout moves skipped). New `m106_scouts_infiltrators.json` (format 6, seed 106, 29 steps).
+- *The bots:* with `scout` at 0 all thirteen arena runs (2,600 games) are identical to the M105 binary in every field
+  but `steps` and `actions`, all clean (1,360 games identical in every field; 1,240 gained one or two skip steps).
+  Head-to-heads: `scout` +22 in 400 as a plain key but worse going second, so the bot scouts only when taking the
+  first turn: +34, on by default; `infiltrate` -34, off. At the defaults twelve of the thirteen runs play as with
+  `scout` at 0; the terrain scenario with Side B first changes on purpose (the Tyranids won 118 of 200 instead of 100);
+  all clean.
+- *Tests:* The full `ctest` passes, 1,943 of 1,943 (Linux, Ninja/GCC).
+
+**Open items.**
+- **For the user:** D-108's own decisions (the alternation from the first-turn player, FAQ Q54, over 01.03.02's
+  all-then-all; the first-turn player active throughout; no [HEAVY] flag after a scout move; D-007 waiting for battle
+  round 1; Infiltrators per unit; the scan past the zone; older files kept and converted; the session's automatic skip
+  for a bot that makes no scout move; the bot scouting only when taking the first turn, on by default).
+- The bot scouts only when taking the first turn (going second measured worse); `infiltrate` was measured on a
+  stand-in only.
+- Scouts from strategic reserves (M110), in a DEDICATED TRANSPORT (M111) and in attached units (M107); 03.02.03
+  Redeployments.
+- The manual checks by mouse on Windows: the step's buttons, a scout move by drag, the Infiltrators area by hand.

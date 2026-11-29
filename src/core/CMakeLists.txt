@@ -1,6 +1,7 @@
 add_library(wh40k_core STATIC
     version.cpp
     data/army_list.cpp
+    data/attachment.cpp
     data/army_rules.cpp
     data/formation.cpp
     data/scenario_loader.cpp
@@ -37,6 +38,7 @@ add_library(wh40k_core STATIC
     geometry/visibility.cpp
     geometry/visibility_oval.cpp
     model/dice_expr.cpp
+    model/attached.cpp
     model/keywords.cpp
     model/unit_ability.cpp
     model/weapon.cpp

@@ -12,6 +12,7 @@
 #include <string_view>
 #include <vector>
 
+#include "core/data/attachment.hpp"
 #include "core/data/formation.hpp"
 #include "core/data/load_error.hpp"
 #include "core/geometry/coherency.hpp"
@@ -206,7 +207,8 @@ const char* applied_ability_rule(const std::string& ability) {
 
 void check_applied_abilities_readable(const GameState& state) {
     const auto check = [](const Unit& u) {
-        for (const unit_ability::Unknown& a : unreadable_core_abilities(u.abilities)) {
+        // D-109 (M107): every part of an attached unit.
+        for (const unit_ability::Unknown& a : unreadable_core_abilities(all_part_abilities(u))) {
             const char* rule = applied_ability_rule(a.ability);
             if (rule == nullptr) continue;
             const std::string decision = (a.ability == "Feel No Pain" || a.ability == "Deadly Demise") ? "D-106"
@@ -430,23 +432,31 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             fail(where + ": D-081: deployment \"alternating\" needs a north or south deployment zone");
         }
 
-        for (const Json& uj : require(sj, "units", where)) {
+        // D-109 (M107): the entries first (each its datasheet, models, points and 19.01 attachment), then the units
+        // they form: an entry attached to another ("attached_to", the bodyguard's index) joins it as a leader or
+        // support part, so it takes no number of its own. Without an attachment every unit and model is numbered as
+        // before M107.
+        struct Entry {
+            Datasheet ds;
+            Unit unit;  // its models and points, no ids yet
+            const Json* json = nullptr;
+            std::string where;
+            std::optional<std::size_t> attached_to;
+        };
+        std::vector<Entry> entries;
+        const Json& units_j = require(sj, "units", where);
+        for (const Json& uj : units_j) {
             const std::string unit_file = require(uj, "unit_file", where).get<std::string>();
-            const Datasheet ds = resolve(unit_file);
-            const std::string uwhere = where + " unit '" + ds.name + "'";
-
-            Unit unit;
-            unit.id = UnitId{next_unit++};
+            Entry e;
+            e.ds = resolve(unit_file);
+            const std::string uwhere = where + " unit '" + e.ds.name + "'";
+            Unit& unit = e.unit;
             unit.side = side;
-            unit.name = ds.name;
-            unit.faction_keywords = ds.faction_keywords;
-            unit.keywords = ds.keywords;
-            unit.abilities = ds.abilities;
-            unit.models = build_models(ds, require(uj, "models", uwhere), uwhere);
-            for (Model& m : unit.models) {
-                m.id = ModelId{next_model++};
-            }
-            unit.starting_strength = static_cast<int>(unit.models.size());
+            unit.name = e.ds.name;
+            unit.faction_keywords = e.ds.faction_keywords;
+            unit.keywords = e.ds.keywords;
+            unit.abilities = e.ds.abilities;
+            unit.models = build_models(e.ds, require(uj, "models", uwhere), uwhere);
             // D-076: the unit's points (required with result "points_destroyed") and its starting wounds.
             if (uj.contains("points")) {
                 const Json& p = uj.at("points");
@@ -465,6 +475,71 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             } else if (gs.result_rule == ResultRule::Mission) {
                 fail(uwhere + ": D-084: missing field 'points' (result \"mission\" needs every unit's points)");
             }
+            if (uj.contains("attached_to")) {
+                const Json& a = uj.at("attached_to");
+                if (!a.is_number_integer() || a.get<std::int64_t>() < 0 ||
+                    static_cast<std::uint64_t>(a.get<std::int64_t>()) >= units_j.size()) {
+                    fail(uwhere + ": 19.01 (D-109): 'attached_to' must be the index of another unit of side " + sname +
+                         " (0 to " + std::to_string(units_j.size() - 1) + "), not " + a.dump());
+                }
+                e.attached_to = static_cast<std::size_t>(a.get<std::int64_t>());
+                if (uj.contains("formation")) {
+                    fail(uwhere + ": 19.01 (D-109): an attached unit is set up with its bodyguard unit: give it no formation");
+                }
+            }
+            e.json = &uj;
+            e.where = uwhere;
+            entries.push_back(std::move(e));
+        }
+        {
+            std::vector<const Datasheet*> sheets;
+            std::vector<std::optional<std::size_t>> attached_to;
+            for (const Entry& e : entries) {
+                sheets.push_back(&e.ds);
+                attached_to.push_back(e.attached_to);
+            }
+            if (const auto problems = attachment_problems(sheets, attached_to); !problems.empty()) {
+                fail(entries[problems.front().unit].where + ": " + problems.front().reason);
+            }
+        }
+
+        for (std::size_t i = 0; i < entries.size(); ++i) {
+            if (entries[i].attached_to) continue;
+            Unit unit = std::move(entries[i].unit);
+            const std::string& uwhere = entries[i].where;
+            const Json& uj = *entries[i].json;
+            // D-109: 19.01's leader part, then the support part, each its models after the bodyguard's.
+            std::vector<std::pair<std::size_t, std::size_t>> part_models;  // (first model index, count) per part
+            for (const AttachedRole role : {AttachedRole::Leader, AttachedRole::Support}) {
+                for (std::size_t k = 0; k < entries.size(); ++k) {
+                    if (entries[k].attached_to != i || leader_role(entries[k].ds) != role) continue;
+                    const Unit& leader = entries[k].unit;
+                    AttachedUnit part;
+                    part.role = role;
+                    part.name = leader.name;
+                    part.faction_keywords = leader.faction_keywords;
+                    part.keywords = leader.keywords;
+                    part.abilities = leader.abilities;
+                    part.points = leader.points;
+                    part.starting_wounds = leader.starting_wounds;
+                    part_models.emplace_back(unit.models.size(), leader.models.size());
+                    unit.models.insert(unit.models.end(), leader.models.begin(), leader.models.end());
+                    unit.points += leader.points;
+                    unit.starting_wounds += leader.starting_wounds;
+                    unit.attached.push_back(std::move(part));
+                }
+            }
+            unit.id = UnitId{next_unit++};
+            for (Model& m : unit.models) {
+                m.id = ModelId{next_model++};
+            }
+            for (std::size_t p = 0; p < unit.attached.size(); ++p) {
+                for (std::size_t m = 0; m < part_models[p].second; ++m) {
+                    unit.attached[p].models.push_back(unit.models[part_models[p].first + m].id);
+                }
+            }
+            // Rules Appendix: an attached unit's starting strength is all of its models (D-109).
+            unit.starting_strength = static_cast<int>(unit.models.size());
 
             if (by_hand) {
                 // D-081: set up by hand during the deployment step, so no formation (its place is chosen then).
@@ -474,6 +549,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
                 gs.undeployed.push_back(std::move(unit));
                 continue;
             }
+            // D-109: the bodyguard's formation places every model of the attached unit.
             place_formation(unit.models, parse_formation(require(uj, "formation", uwhere), uwhere),
                             gs.battlefield, info.deployment_zone, uwhere);
             check_set_up(unit, zone, uwhere);

@@ -76,6 +76,8 @@ std::optional<UnitStyle> unit_style(const core::GameState& state, core::UnitId i
     } else {
         style.display_name = unit->name;
     }
+    // M107 (D-109): an attached unit is named as one, its leading parts after its number ("Legionaries 1 + Chaos Lord").
+    for (const core::AttachedUnit& part : unit->attached) style.display_name += " + " + part.name;
     return style;
 }
 

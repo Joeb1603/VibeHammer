@@ -461,6 +461,15 @@ struct ScoutMoveSkipped {
     Side side = Side::A;
     friend bool operator==(const ScoutMoveSkipped&, const ScoutMoveSkipped&) = default;
 };
+// M107 (D-109): the last model of one part of an attached unit is destroyed while the unit has models left (19.04:
+// its abilities no longer apply; D-076: its points count in full). `name` is the part's datasheet name (the bodyguard
+// unit's for its own part); `bodyguard` says which part it was. A destroyed unit has UnitDestroyed instead.
+struct AttachedPartDestroyed {
+    UnitId unit;
+    std::string name;
+    bool bodyguard = false;
+    friend bool operator==(const AttachedPartDestroyed&, const AttachedPartDestroyed&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -484,7 +493,8 @@ using GameEvent =
                  event::PrecisionGroupSelected, event::SustainedHitsRolled, event::AutomaticWoundsChosen,
                  event::MeleeAttacksRolled, event::FeelNoPainRolled, event::DeadlyDemiseRolled,
                  event::DeadlyDemiseSelected, event::DeadlyDemiseWoundsRolled, event::DeadlyDemiseNotResolved,
-                 event::UnreadableAbility, event::PreBattleStarted, event::ScoutMoveSkipped>;
+                 event::UnreadableAbility, event::PreBattleStarted, event::ScoutMoveSkipped,
+                 event::AttachedPartDestroyed>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

@@ -114,6 +114,9 @@ void apply_weights(const std::string& text, wh40k::ai::normal::MoveWeights& w) {
         } else if (key == "scout" || key == "infiltrate") {  // M106 (D-108): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
             (key == "scout" ? w.scout : w.infiltrate) = d;
+        } else if (key == "attach") {  // M107 (D-109): 0 or 1
+            if (d != 0.0 && d != 1.0) throw std::invalid_argument("attach is 0 or 1");
+            w.attach = d;
         } else if (key == "gone_to_ground") {  // M93 (D-094): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument("gone_to_ground is 0 or 1");
             w.gone_to_ground = d;
@@ -264,8 +267,9 @@ int main(int argc, char** argv) {
             const core::Side first_turn = first.value_or(core::Side::A);
             if (random_armies) {
                 scenario = "random armies (D-079)";
-                scenario_for = [source, first_turn, deploy_mode](std::uint64_t s) {
-                    return wh40k::ai::random_armies_battle(*source, s, first_turn, deploy_mode);
+                const std::array<bool, 2> attach{a.attaches(), b.attaches()};  // M107 (D-109)
+                scenario_for = [source, first_turn, deploy_mode, attach](std::uint64_t s) {
+                    return wh40k::ai::random_armies_battle(*source, s, first_turn, deploy_mode, attach);
                 };
             } else {
                 std::optional<core::ArmyList> lists[2];
@@ -281,7 +285,8 @@ int main(int argc, char** argv) {
                 }
                 scenario = "army " + lists[0]->name + " vs " + lists[1]->name;
                 const core::GameState state =
-                    wh40k::ai::custom_battle_state(*source, *lists[0], *lists[1], first_turn, deploy_mode);
+                    wh40k::ai::custom_battle_state(*source, *lists[0], *lists[1], first_turn, deploy_mode,
+                                                   {a.attaches(), b.attaches()});  // M107 (D-109)
                 scenario_for = [state](std::uint64_t) { return state; };
             }
             if (deploy_mode == core::DeploymentMode::Hand) scenario += ", deployment by hand (D-081)";

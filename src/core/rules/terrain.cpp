@@ -38,11 +38,28 @@ std::vector<PosedModel> model_blockers(const GameState& state, const Unit* own, 
 
 }  // namespace
 
-bool takes_cover_and_hides(const Unit& unit) {
-    return has_keyword(unit, "INFANTRY") || has_keyword(unit, "BEASTS") || has_keyword(unit, "SWARM");
+bool takes_cover_and_hides(const Unit& unit, const Model& model) {
+    return model_has_keyword(unit, model, "INFANTRY") || model_has_keyword(unit, model, "BEASTS") ||
+           model_has_keyword(unit, model, "SWARM");
 }
 
-bool moves_through_dense(const Unit& unit) { return takes_cover_and_hides(unit) || has_keyword(unit, "MOBILE"); }
+bool moves_through_dense(const Unit& unit, const Model& model) {
+    return takes_cover_and_hides(unit, model) || model_has_keyword(unit, model, "MOBILE");
+}
+
+bool takes_cover_and_hides(const Unit& unit) {
+    if (unit.attached.empty() || unit.models.empty()) {
+        return has_keyword(unit, "INFANTRY") || has_keyword(unit, "BEASTS") || has_keyword(unit, "SWARM");
+    }
+    return std::all_of(unit.models.begin(), unit.models.end(),
+                       [&unit](const Model& m) { return takes_cover_and_hides(unit, m); });
+}
+
+bool moves_through_dense(const Unit& unit) {
+    if (unit.attached.empty() || unit.models.empty()) return takes_cover_and_hides(unit) || has_keyword(unit, "MOBILE");
+    return std::all_of(unit.models.begin(), unit.models.end(),
+                       [&unit](const Model& m) { return moves_through_dense(unit, m); });
+}
 
 bool is_obscuring(const TerrainArea& area) {
     return std::any_of(area.features.begin(), area.features.end(),
@@ -58,6 +75,11 @@ bool blocks_move(const TerrainFeature& feature, const Unit& unit) {
     // 13.06: other models move through dense features only where all their sections are 2" or less in height.
     return feature.category == TerrainCategory::Dense && feature.height_mm.has_value() &&
            more_than(*feature.height_mm, kDenseMoveHeightMm) && !moves_through_dense(unit);
+}
+
+bool blocks_move(const TerrainFeature& feature, const Unit& unit, const Model& model) {
+    return feature.category == TerrainCategory::Dense && feature.height_mm.has_value() &&
+           more_than(*feature.height_mm, kDenseMoveHeightMm) && !moves_through_dense(unit, model);
 }
 
 bool model_within_area(const BasePose& pose, const TerrainArea& area) { return within_shape(pose, area.shape); }
@@ -95,8 +117,22 @@ PathFeatures path_features(const GameState& state, const Unit& unit) {
     return out;
 }
 
+PathFeatures path_features(const GameState& state, const Unit& unit, const Model& model) {
+    PathFeatures out;
+    for (const TerrainArea& area : state.terrain) {
+        for (const TerrainFeature& f : area.features) {
+            if (blocks_move(f, unit, model)) out.uncrossable.push_back(PathFeature{&f.shape, feature_label(f)});
+            if (is_solid(f.category)) out.no_end.push_back(PathFeature{&f.shape, feature_label(f)});
+        }
+    }
+    return out;
+}
+
 bool is_hidden(const GameState& state, const Unit& unit, const Model& model) {
-    if (!takes_cover_and_hides(unit) || unit.ranged_attacks.this_turn || unit.ranged_attacks.previous_turn) return false;
+    // 13.09: "That model has the INFANTRY/BEASTS/SWARM keyword" (D-109: the model's own).
+    if (!takes_cover_and_hides(unit, model) || unit.ranged_attacks.this_turn || unit.ranged_attacks.previous_turn) {
+        return false;
+    }
     const BasePose pose = pose_of(model);
     return std::any_of(state.terrain.begin(), state.terrain.end(),
                        [&](const TerrainArea& a) { return has_dense(a) && model_within_area(pose, a); });
@@ -128,7 +164,9 @@ std::uint32_t TerrainView::within_mask(const Model& model) {
 }
 
 bool TerrainView::hidden(const Unit& unit, const Model& model) {
-    if (!takes_cover_and_hides(unit) || unit.ranged_attacks.this_turn || unit.ranged_attacks.previous_turn) return false;
+    if (!takes_cover_and_hides(unit, model) || unit.ranged_attacks.this_turn || unit.ranged_attacks.previous_turn) {
+        return false;
+    }
     return (within_mask(model) & dense_) != 0;
 }
 
@@ -253,12 +291,12 @@ VisibilityProblem visibility_problem(const GameState& state, const Model& observ
 
 bool benefit_of_cover(TerrainView& view, const Model& attacker, const Unit& target) {
     if (view.empty() || target.models.empty()) return false;
-    const bool takes_cover = takes_cover_and_hides(target);
     const PosedModel from = posed_of(attacker);
     const std::uint32_t attacker_mask = view.within_mask(attacker);
     for (const Model& m : target.models) {
         const std::uint32_t mask = view.within_mask(m);
-        if (takes_cover && mask != 0) continue;  // INFANTRY/BEASTS/SWARM within a terrain area
+        // 13.08: "That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area" (D-109: its own).
+        if (takes_cover_and_hides(target, m) && mask != 0) continue;
         // Not fully visible due to intervening terrain (D-088).
         if (fully_visible_past(from, posed_of(m), view.cover_blockers(attacker_mask | mask))) return false;
     }

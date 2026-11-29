@@ -1,5 +1,7 @@
 #include "army_builder.hpp"
 
+#include "core/data/attachment.hpp"
+
 #include <algorithm>
 #include <cctype>
 #include <exception>
@@ -214,6 +216,14 @@ std::optional<std::string> ArmyBuilder::remove_unit(Side side, std::size_t unit)
     if (auto p = check_unit(side, unit)) return p;
     auto& units = list_mut(side).units;
     units.erase(units.begin() + static_cast<std::ptrdiff_t>(unit));
+    for (core::ArmyUnit& u : units) {  // D-109: the attachments follow their bodyguards
+        if (!u.attached_to) continue;
+        if (*u.attached_to == unit) {
+            u.attached_to.reset();
+        } else if (*u.attached_to > unit) {
+            --*u.attached_to;
+        }
+    }
     touched(side);
     if (selected_side_ == side && selected_unit_) {
         if (*selected_unit_ == unit) {
@@ -234,10 +244,73 @@ std::optional<std::string> ArmyBuilder::duplicate_unit(Side side, std::size_t un
                std::to_string(sheet->list_building->max_copies_incursion) + " '" + sheet->name + "' units";
     }
     auto& units = list_mut(side).units;
-    units.insert(units.begin() + static_cast<std::ptrdiff_t>(unit + 1), copy);
+    for (core::ArmyUnit& u : units) {  // D-109: the attachments follow their bodyguards
+        if (u.attached_to && *u.attached_to > unit) ++*u.attached_to;
+    }
+    core::ArmyUnit inserted = copy;
+    inserted.attached_to.reset();  // 24.22: the copy leads no unit yet
+    units.insert(units.begin() + static_cast<std::ptrdiff_t>(unit + 1), std::move(inserted));
     touched(side);
     select(side, unit + 1);
     return std::nullopt;
+}
+
+std::optional<std::string> ArmyBuilder::set_attachment(Side side, std::size_t unit, std::optional<std::size_t> bodyguard) {
+    if (auto p = check_unit(side, unit)) return p;
+    if (list(side).units[unit].attached_to == bodyguard) return std::nullopt;
+    if (bodyguard) {
+        if (*bodyguard >= list(side).units.size()) return "no such unit";
+        if (auto why = attach_refusal(side, unit, *bodyguard)) return why;
+    }
+    list_mut(side).units[unit].attached_to = bodyguard;
+    touched(side);
+    return std::nullopt;
+}
+
+std::optional<std::string> ArmyBuilder::attach_refusal(Side side, std::size_t unit, std::size_t bodyguard) const {
+    // D-109: core's 19.01 / 24.22 / 24.34 rules on the list as it would be.
+    core::ArmyList trial = list(side);
+    trial.units[unit].attached_to = bodyguard;
+    std::vector<std::optional<core::Datasheet>> sheets;
+    std::vector<const core::Datasheet*> ptrs;
+    std::vector<std::optional<std::size_t>> attached_to;
+    for (std::size_t i = 0; i < trial.units.size(); ++i) sheets.push_back(datasheet(side, i));
+    for (std::size_t i = 0; i < trial.units.size(); ++i) {
+        ptrs.push_back(sheets[i] ? &*sheets[i] : nullptr);
+        attached_to.push_back(trial.units[i].attached_to);
+    }
+    if (!sheets[unit] || !sheets[bodyguard]) return "the unit's datasheet can't be loaded";
+    if (auto why = core::cannot_lead(*sheets[unit], *sheets[bodyguard])) return why;
+    for (const core::AttachmentProblem& p : core::attachment_problems(ptrs, attached_to)) {
+        if (p.unit == unit || attached_to[p.unit] == bodyguard) return p.reason;
+        if (attached_to[p.unit] && *attached_to[p.unit] == unit) {
+            return "19.01 (D-109): " + sheets[unit]->name + " has a unit attached to it, so it can't be attached itself";
+        }
+    }
+    return std::nullopt;
+}
+
+std::vector<AttachOptionView> ArmyBuilder::attach_options(Side side, std::size_t unit) const {
+    std::vector<AttachOptionView> out;
+    if (unit >= list(side).units.size()) return out;
+    const std::optional<core::Datasheet> sheet = datasheet(side, unit);
+    if (!sheet || !core::leader_role(*sheet)) return out;
+    const std::optional<std::size_t> now = list(side).units[unit].attached_to;
+    out.push_back(AttachOptionView{std::nullopt, "Not attached", std::nullopt, !now});
+    for (std::size_t b = 0; b < list(side).units.size(); ++b) {
+        if (b == unit) continue;
+        const std::optional<core::Datasheet> other = datasheet(side, b);
+        if (!other || core::cannot_lead(*sheet, *other)) continue;  // only the units it can lead (19.01)
+        out.push_back(AttachOptionView{b, unit_label(side, b), attach_refusal(side, unit, b), now == b});
+    }
+    return out;
+}
+
+std::string ArmyBuilder::unit_label(Side side, std::size_t unit) const {
+    const std::optional<core::Datasheet> sheet = datasheet(side, unit);
+    std::string name = sheet ? sheet->name : list(side).units[unit].unit_file;
+    if (list(side).units.size() > 1) name += " " + std::to_string(unit + 1);
+    return name;
 }
 
 std::optional<std::string> ArmyBuilder::set_count(Side side, std::size_t unit, std::size_t group, int count) {

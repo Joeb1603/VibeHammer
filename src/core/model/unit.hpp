@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -86,7 +87,29 @@ struct RangedAttackRecord {
     friend bool operator==(const RangedAttackRecord&, const RangedAttackRecord&) = default;
 };
 
+// D-109 (M107): 19.01 Forming Attached Units. A leader (24.22) or support (24.34) unit leading a bodyguard unit, as a
+// part of the attached unit it forms with it: its datasheet's name, keywords and abilities (held by its own models:
+// 19.03, 19.04, D-109 part 5), its models by id as set up, and its points and starting wounds (D-076, per part).
+enum class AttachedRole : std::uint8_t { Leader, Support };
+
+struct AttachedUnit {
+    AttachedRole role = AttachedRole::Leader;
+    std::string name;  // 02.01: the leader or support unit's datasheet name
+    std::vector<std::string> faction_keywords;
+    std::vector<std::string> keywords;
+    std::vector<AbilityText> abilities;
+    std::vector<ModelId> models;  // the part's models as set up (19.04: "the last model in that leader/support unit")
+    int points = 0;
+    int starting_wounds = 0;
+    friend bool operator==(const AttachedUnit&, const AttachedUnit&) = default;
+};
+
 // 01.02: a unit of one or more models.
+// D-109 (M107): an attached unit (19.01: "a single unit for all rules purposes") is one Unit: `name`,
+// `faction_keywords`, `keywords` and `abilities` are its bodyguard unit's, `attached` lists the leader and support
+// units leading it, and `models` (the bodyguard's first), `starting_strength`, `points` and `starting_wounds` are the
+// whole unit's. A model in no part of `attached` is a bodyguard model. Read keywords and abilities through
+// core/model/keywords.hpp and core/model/attached.hpp, which take the model's part.
 struct Unit {
     UnitId id;
     Side side = Side::A;
@@ -106,6 +129,9 @@ struct Unit {
     UnitPhaseFlags phase_flags;
     // D-088 (M88): JSON "ranged_attacks", omitted when both are false (always, without terrain).
     RangedAttackRecord ranged_attacks;
+    // D-109 (M107): the leader and support units leading this one (19.01), leader first. JSON "attached", omitted when
+    // empty, so every unit that isn't attached reads and writes as before.
+    std::vector<AttachedUnit> attached;
 
     friend bool operator==(const Unit&, const Unit&) = default;
 };

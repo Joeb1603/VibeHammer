@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""M103 (D-105): unit tests for tools/fetch_bsdata.py's ability name modifiers and hidden conditions.
+"""M103 (D-105): unit tests for tools/fetch_bsdata.py's ability name modifiers and hidden conditions; M107 (D-109):
+the bodyguard lists read from BSData's Leading / Supporting associations.
 
 Synthetic BSData nodes only (no download, no cache), so CTest can run it anywhere Python 3 is found:
     python tools/test_fetch_bsdata.py
@@ -135,6 +136,66 @@ class D105_Conditions(unittest.TestCase):
     def test_other_fields_are_ignored(self):
         link = {"modifiers": [{"field": "page", "type": "set", "value": "12"}]}
         self.assertEqual(name_of(link, "Leader"), ("Leader", ""))
+
+
+# ---- D-109 (M107): the bodyguards a leader can lead (19.01) ----
+
+DETACHMENT = "det-1"  # an upgrade entry (a detachment): never chosen in a custom battle
+BODYGUARDS = [
+    {"id": "ds-legionaries", "name": "Legionaries", "type": "unit", "categoryLinks": [{"targetId": "cat-legionaries"}]},
+    {"id": "ds-chosen", "name": "Chosen", "type": "unit", "categoryLinks": [{"targetId": "cat-chosen"}]},
+    {"id": "ds-havocs", "name": "Havocs", "type": "unit", "categoryLinks": [{"targetId": "cat-havocs"}]},
+    {"id": DETACHMENT, "name": "Pactbound Zealots", "type": "upgrade"},
+]
+
+
+def lead(*groups: dict, name: str = "Leading") -> dict:
+    return {"id": "lord", "name": "Chaos Lord", "type": "model",
+            "associations": [{"name": name, "label": "Leader", "conditionGroups": list(groups)}]}
+
+
+def self_is(*cats: str) -> dict:
+    return {"type": "or", "conditions": [{"type": "instanceOf", "scope": "self", "field": "selections",
+                                           "childId": c, "value": 1} for c in cats]}
+
+
+def bodyguards(leader: dict) -> tuple[list[str], str]:
+    cat = {"sharedSelectionEntries": [leader, *BODYGUARDS]}
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err):
+        out = fb.read_bodyguards(fb.Index([cat]), [cat], leader, leader["name"])
+    return out, err.getvalue()
+
+
+class R19_01_FormingAttachedUnits(unittest.TestCase):
+    def test_the_bodyguards_are_the_datasheets_the_conditions_name_sorted(self):
+        self.assertEqual(bodyguards(lead(self_is("cat-legionaries", "cat-chosen"))), (["Chosen", "Legionaries"], ""))
+
+    def test_a_support_units_supporting_association_counts_too(self):
+        self.assertEqual(bodyguards(lead(self_is("cat-havocs"), name="Supporting"))[0], ["Havocs"])
+
+    def test_other_associations_lead_nothing(self):
+        self.assertEqual(bodyguards(lead(self_is("cat-havocs"), name="Chaos Icon"))[0], [])
+
+    def test_a_detachment_branch_is_false_without_the_detachment(self):
+        without = {"type": "and", "conditions": [{"type": "lessThan", "scope": "force", "field": "selections",
+                                                  "childId": DETACHMENT, "value": 1}],
+                   "conditionGroups": [self_is("cat-legionaries")]}
+        with_it = {"type": "and", "conditions": [{"type": "atLeast", "scope": "force", "field": "selections",
+                                                  "childId": DETACHMENT, "value": 1}],
+                   "conditionGroups": [self_is("cat-havocs")]}
+        self.assertEqual(bodyguards(lead({"type": "or", "conditionGroups": [without, with_it]})), (["Legionaries"], ""))
+
+    def test_a_condition_on_another_datasheet_in_the_army_is_left_out_with_a_warning(self):
+        other = {"type": "and", "conditions": [{"type": "atLeast", "scope": "force", "field": "selections",
+                                                "childId": "ds-chosen", "value": 1}],
+                 "conditionGroups": [self_is("cat-havocs")]}
+        names, err = bodyguards(lead(other))
+        self.assertEqual(names, [])
+        self.assertIn("D-109", err)
+
+    def test_no_association_no_bodyguards(self):
+        self.assertEqual(bodyguards({"id": "x", "name": "Havocs", "type": "unit"}), ([], ""))
 
 
 if __name__ == "__main__":

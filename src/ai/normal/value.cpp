@@ -7,6 +7,7 @@
 #include "analysis/threat.hpp"
 #include "core/geometry/distance.hpp"
 #include "core/model/keywords.hpp"
+#include "core/model/attached.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/state/queries.hpp"
 
@@ -77,7 +78,11 @@ double unit_share(const core::GameState& state, const core::Unit& unit, double m
 double deadly_demise_value(analysis::OddsCache& cache, const core::GameState& state, const core::Unit& enemy,
                            double expected_deaths, core::Side side) {
     if (!(expected_deaths > 0.0)) return 0.0;
-    const std::vector<core::DiceExpr> instances = core::deadly_demise(enemy.abilities);
+    // M107 (D-109): 24.08 is per model; an attached unit's first casualties are its bodyguard's (05.03, 06.02), so its
+    // instances while it has bodyguard models, else its leader's.
+    const bool bodyguard = enemy.attached.empty() || core::bodyguard_models_left(enemy) > 0;
+    const std::vector<core::DiceExpr> instances =
+        core::deadly_demise(bodyguard ? enemy.abilities : enemy.attached.front().abilities);
     if (instances.empty()) return 0.0;
     const std::vector<double>& pmf = cache.value_pmf(instances.front());  // one instance in every datasheet of ours
     constexpr double kSix = 1.0 / 6.0;  // 24.08: "on a 6"

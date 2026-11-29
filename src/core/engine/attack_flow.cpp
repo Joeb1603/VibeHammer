@@ -741,7 +741,10 @@ void make_attack_roll(GameState& state, RollKind roll, DiceSource& dice, Events&
             BatchInProgress& b = f.current.value();
             const Unit& target = unit_ref(state, f.batches[b.batch].target);
             const std::vector<int> faces = roll_d6s(dice, plan.wounds);
-            events.push_back(event::FeelNoPainRolled{target.id, plan.model, feel_no_pain(target.abilities).value(), faces});
+            const Model* model = find_model(target, plan.model);
+            events.push_back(event::FeelNoPainRolled{
+                target.id, plan.model,
+                (model != nullptr ? model_feel_no_pain(target, *model) : unit_feel_no_pain(target)).value(), faces});
             b.feel_no_pain.insert(b.feel_no_pain.end(), faces.begin(), faces.end());
             return;
         }
@@ -922,7 +925,8 @@ void describe_attack_roll(const GameState& state, RollKind roll, RollDiceInfo& i
             info.target = target.id;
             info.dice = plan.wounds;
             info.model = plan.model;
-            info.need = feel_no_pain(target.abilities);
+            const Model* model = find_model(target, plan.model);
+            info.need = model != nullptr ? model_feel_no_pain(target, *model) : unit_feel_no_pain(target);  // D-109
             return;
         }
         case RollKind::SustainedHits: {
@@ -1267,7 +1271,7 @@ void apply_details(GameState& state, Side, const action::OrderCasualties& a, Dic
         AttackFlow& f = *state.flow.attack;
         BatchInProgress& b = *f.current;
         // D-106: with Feel No Pain (24.12) each damaging attack waits for its roll, as a random D does.
-        if (f.batches[b.batch].profile.damage.is_fixed() && !feel_no_pain(unit_ref(state, a.target).abilities)) {
+        if (f.batches[b.batch].profile.damage.is_fixed() && !unit_feel_no_pain(unit_ref(state, a.target))) {
             if (b.mortal) {
                 resolve_devastating(state, a.priority, dice_roller(dice), {}, events);  // 24.10 / 06.02 (D-101)
             } else {

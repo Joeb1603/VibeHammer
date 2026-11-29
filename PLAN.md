@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M105 are done. Their full text (prompts, acceptance checks, results and open
+V1 (M0–M13) and the post-V1 milestones M14–M106 are done. Their full text (prompts, acceptance checks, results and open
 items) is in `docs/plan_archive.md`; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -148,6 +148,7 @@ Open items still carried are listed under "Later" below.
 | M103 | Unit core abilities as data (open items) |
 | M104 | Feel No Pain and Deadly Demise (open items) |
 | M105 | Stealth, Lone Operative and Fights First (open items) |
+| M106 | Scouts and the scout move, Infiltrators (open items) |
 
 ---
 
@@ -168,7 +169,8 @@ unit core abilities, then the rule sections 16 to 23.
 **The batch, in order.** Done: M99 (D-101), M100 (D-102), M101 (D-103): every weapon ability of section 24; M102
 (D-104): the weapon leftovers, so no profile is refused for a core ability; M103 (D-105): unit core abilities as data;
 M104 (D-106): Feel No Pain and Deadly Demise; M105 (D-107): Stealth, Lone Operative and Fights First; M106 (D-108):
-Scouts with the Resolve Pre-battle Abilities step, and Infiltrators. Still to do, one milestone per session (`/clear` between them). Each gets
+Scouts with the Resolve Pre-battle Abilities step, and Infiltrators; M107 (D-109): Leader, Support and attached units.
+Still to do, one milestone per session (`/clear` between them). Each gets
 its full section here (scope, rules, design, acceptance) when it starts, its decision file, tests named after its
 rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbers are in `docs/rules/00_index.md`.
 1. **M102: the weapon leftovers** ✅ (D-104). A random X ("[SUSTAINED HITS D3]", "[RAPID FIRE D3]": 17 BSData profiles), a random A
@@ -184,9 +186,10 @@ rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_ar
 4. **M105: Stealth (24.33), Lone Operative (24.24) and Fights First as a datasheet ability (24.13, 12.04)** ✅ (D-107).
 5. **M106: Scouts and the Scout move (24.31, 24.32) and Infiltrators (24.20)** ✅ (D-108): the Resolve Pre-battle
    Abilities step after deployment (D-081), for the engine, the client's hand set-up and the bot; format-6 replays.
-6. **M107: Leader, Support and Attached Units (19, 24.22, 24.34):** forming them in the army builder and at set-up,
-   19.02's allocation (bodyguards first, then CHARACTER groups) with [PRECISION] (D-103), 19.03 keywords per model
-   (app 02.05.01), 19.04 abilities; the app's 05.02.01 (the bodyguard's T).
+6. **M107: Leader, Support and Attached Units (19, 24.22, 24.34)** ✅ (D-109): forming them in the army builder and the
+   scenario (BSData's bodyguard lists), set up and played as one unit; the leader's own CHARACTER group last (05.03) with
+   [PRECISION] (D-103), 19.03 keywords and 19.04 core abilities per model (app 02.05.01), the app's 05.02.01 (the
+   bodyguard's T), points per part.
 7. **M108: Actions (16).** Starting, completing and interrupting an action; "not eligible to start an action" after
    shooting (10.04-10.07). No mission uses one yet: tested with a test-only action.
 8. **M109: Secured objectives (14.03)** beyond state: what secures and what loses it.
@@ -204,109 +207,101 @@ rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_ar
     rules, 22.01-22.04's effect layer of Phase 4). Phase 1 is then done; the roadmap's Phase 2 (missions) follows.
 
 The order may change when a milestone finds a dependency; say so in the milestone's section. Open for the user from
-M99 to M106: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
+M99 to M107: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
 
 ---
 
-## M106: Scouts and the Scout move (24.31, 24.32) and Infiltrators (24.20): the Resolve Pre-battle Abilities step (D-108) ✅ (done; the manual mouse checks open)
+## M107: Leader, Support and Attached Units (19, 24.22, 24.34) (D-109) ✅ (done; the manual mouse checks open)
 
-**Effort:** xhigh (a new step between deployment and battle round 1 with alternating players, a move type, a set-up
-rule, a replay format, the bot and the client).
+**Effort:** xhigh (a unit made of several datasheets touches the data, list building, set-up, the attack sequence, the
+keyword and ability queries, the points count, the bots and the client).
 **Plan mode:** no (the batch above).
-**Scope:** two more unit core abilities applied (D-105 made them data):
-- **Infiltrators (24.20):** in the deployment step (D-081) a unit whose every model has it can also be set up anywhere
-  on the battlefield more than 8" horizontally from the opponent's deployment zone and every enemy unit: core's
-  validation and its proposal (the scan goes past the zone when the zone has no spot), the client's hand set-up (the
-  allowed area drawn), the bot's heuristic.
-- **Scouts X" and the scout move (24.31, 24.32):** after deployment (by hand or by formation), the Resolve Pre-battle
-  Abilities step: each unit with Scouts wholly within its deployment zone can make a scout move of up to X" (24.02's
-  instance, D-105), ending more than 8" horizontally from every enemy unit; the players alternate one unit at a time,
-  starting with the player who takes the first turn (01.03.02, the app's FAQ Q54 and the event companion's step 11).
-  The movement editor makes the move in the client, the bot plans it with its Normal-move planner.
-- Unreadable instances refused at load (as D-106 and D-107), saves and replays in a new format 6 (older files meet the
-  new step: the Genestealers have Scouts 8"), the help marked as in the game.
-Not here: Scouts' strategic reserves option (M110, `TODO(M110)`) and its DEDICATED TRANSPORT clause (M111,
-`TODO(M111)`); 03.02.03 Redeployments (no rule redeploys yet). No datasheet has Infiltrators (tested on stand-ins);
-the Genestealers have Scouts 8", so every game with them meets the new step.
+**Scope:** attached units, formed before the battle (the Muster Armies step, 19.01, 24.22, 24.34, 25.04) and played as
+one unit:
+- **Which datasheet can lead which:** BSData's "Leading" / "Supporting" associations, read by `tools/fetch_bsdata.py`
+  into a unit file's `"bodyguards"` (the Chaos Lord: Chosen, Legionaries, Nemesis Claw, Red Corsairs Raiders; the Hive
+  Tyrant: Tyrant Guard); the role is the datasheet's Leader or Support core ability.
+- **Forming them:** an army list's unit and a scenario's unit entry take `"attached_to"` (the bodyguard's index); one
+  leader and one support per bodyguard, no leader or support as a bodyguard, a support unit attached in a list (25.04);
+  the army builder's attach control; `build_game_state` makes one `Unit` of them (bodyguard models first), set up and
+  moving as one (a formation, the auto-layout's slot, hand deployment), its starting strength all its models.
+- **Attacking them:** 19.02's T (the app's 05.02.01: the highest T of the bodyguard models on the battlefield, else of
+  the models), 05.03's groups per model (a leader's CHARACTER group after the bodyguard's), [PRECISION] (D-103)
+  selecting it, 06.02's mortal wounds the same.
+- **Keywords and abilities per model:** 19.03 and the app's 02.05.01 (a unit has a keyword while one of its models has
+  it, FAQ Q51); 19.04 for the core abilities, each held by its own datasheet's models (24.08, 24.12 "a model with this
+  ability"; "every model" for 24.13, 24.20, 24.31, 24.33; 24.24 with the app's 24.24.01; 24.02's per-model Scouts rule):
+  D-107's and D-108's `TODO(M107)`.
+- **Destroyed:** 19.02's "last model" (the unit is destroyed with its last model), and D-076's points per part (a
+  leader, support or bodyguard part destroyed counts its full points), so kill VP too.
+- **Saves and replays:** format 6 kept (no older file can hold an attached unit; a unit without one plays as before).
+- **Bots:** `attach` (0 or 1): the bot attaches its list's free leaders and supports before a custom battle;
+  measured by D-092's head-to-head (+52 in 400: on by default). Volleys, allocation and deployment go through core's
+  queries.
+- **Client:** the builder's "Attached to" control, the attached unit named as one ("Legionaries 1 + Chaos Lord"), the
+  datasheet window listing each part, help for 24.22 and 24.34 marked as in the game.
+Not here: the datasheet abilities of 19.04 ("while this model is leading a unit", Guardian Organism: unit abilities
+stay out of scope), enhancements (the Chameleonic Stealth stays hidden: D-105), 19.01.01 (a rule splitting an attached
+unit: none in our data), revived models, Epic Challenge (M112). The shipped scenarios and stock lists stay unattached.
 
-**Rules:** 24.20, 24.31, 24.32, 24.02 (D-105's Scouts rule), 03.01 (Moving Units, Ending a Move), 03.02 (Set Up) and
-the app's 03.02.01-03.02.03, 03.03, 03.04, 01.03 and the app's 01.03.02 Rules Sequencing, 01.04 and the app's
-01.04.01 (D-009), the Rules Appendix FAQ (scout moves come after Declare Battle Formations, before Begin the Battle),
-the app's FAQ Q54, the event companion's mission sequence (`docs/gdmissions/tournament_companion.md`, steps 8 to 12),
-13 (terrain in moves, D-087), 24.16 [HEAVY]. Decisions: D-004, D-007, D-009, D-024, D-054, D-064, D-074, D-081,
-D-082, D-087, D-090, D-095-D-099, D-105-D-107, D-108.
+**Rules:** 19.01-19.04 and the app's 19.01.01, 24.22, 24.34, 25.04 (Attach Leaders and Support Units), the Rules
+Appendix (Starting Strength, Mixed Keywords in Units, Destroyed, Revived), 02.05 and the app's 02.01.01 and 02.05.01,
+05.02 and the app's 05.02.01, 05.03, 05.04, 06.02, 24.08, 24.12, 24.13, 24.20, 24.24 and the app's 24.24.01, 24.28
+(D-103), 24.31, 24.33, 24.02, the app's FAQ Q51 and Q64. Decisions: D-006, D-008, D-009, D-013, D-024, D-054, D-064,
+D-076, D-079, D-081, D-082, D-084, D-092, D-103, D-105-D-108, D-109.
 
-**Design** (D-108 has the full text)
-- *Stage and state:* `Stage::PreBattle` (appended after `Deploy`; rule 24.31; nobody's turn, so the first-turn side is
-  the active player, 01.03). Entered after the last set-up (or at `start_game` for fixed formations) when a unit can
-  make a scout move; otherwise battle round 1 starts exactly as before. `FlowState::pre_battle`: the units still to
-  resolve (id order) and each side's count resolved; omitted from JSON when absent. D-007's wipe-out check waits for
-  battle round 1, as in `Deploy`.
-- *Decision and actions:* `decision::PreBattleAbilities` for the side whose turn it is to resolve one (alternating
-  from the first-turn side, then the rest for the side with units left), answered by `action::SkipScoutMove{unit}`
-  (listed first) or `action::StartScoutMove{unit}`. A scout move is `MoveType::Scout` through the usual MoveModels
-  (ProposeModelMove, CommitUnitMove, ResetUnitMove): up to X", 03.01's limits and terrain, and on commit 03.01 Ending
-  a Move plus 24.32 After Moving (every model more than 8" from every enemy model). A reverted or reset move leaves the
-  unit to resolve (03.02.01). A committed scout move sets no turn flag (24.16 [HEAVY]'s "this turn" is a battle turn).
-- *Infiltrators:* `set_up_problems` takes a unit with the ability as set up wholly within its own zone or with every
-  model more than 8" from the opponent's zone and every enemy model (on the battlefield, unengaged, coherent, off
-  terrain as before); `propose_set_up`'s slot is the zone's, and its scan continues past the zone front for such a
-  unit. `infiltrators_area` gives the client and the bots the area.
-- *Unreadable instances:* Scouts and Infiltrators join D-106/D-107's refusal at load; a state that has one anyway
-  reports `UnreadableAbility` when the step is considered (Scouts) or the unit is set up (Infiltrators) and applies none.
-- *Saves and replays:* **format 6.** An older file (formats 1 to 5) meets the PreBattle decision it never recorded:
-  it is converted by skipping every scout move there (the deciding side's lowest unit id first), so it plays the game
-  it recorded. Files that don't meet the step are unchanged; only the replays and pins whose checks need it are
-  regenerated, each checked against `git show HEAD:`.
-- *Bots:* `scout` (0 or 1): the bot plans each scout move with its Normal-move planner (the move score at the 8"
-  limit) and makes it when it beats staying; at 0 it skips every one. `infiltrate` (0 or 1): an Infiltrators unit that
-  isn't a long-range shooter is nudged past its zone towards the enemy. Each measured by D-092's head-to-head; a key is
-  on by default only if it measures better.
-- *Client:* the PreBattle decision's buttons (Scout move / No scout move per unit) and the movement editor for the move
-  (its 8" rings round the enemy models), the phase bar ("Resolve Pre-battle Abilities (before battle round 1)"), the
-  log lines; in hand deployment an Infiltrators unit's allowed area is drawn; the help of 24.20 and 24.31 marked as in
-  the game.
+**Design** (D-109 has the full text)
+- *Data:* `Datasheet::bodyguards` (unit file `"bodyguards"`, omitted when empty); `leader_role(sheet)`.
+- *State:* `Unit::attached` (JSON `"attached"`, omitted when empty): each leader or support part's role, datasheet
+  name, keywords, abilities, model ids, points and starting wounds. For an attached unit `name`, `keywords` and
+  `abilities` are the bodyguard's; `models`, `starting_strength`, `points` and `starting_wounds` the whole unit's.
+- *Queries:* `attached_part_of`, `model_abilities`, per-model keywords (`is_character`, `is_monster_or_vehicle`,
+  `has_keyword(unit, model, ...)`), `every_model_has<T>`, `target_toughness`, `attached_unit_name`.
+- *Points:* `points_destroyed` and the denominator by part.
+- *Bots:* `ai::attach_leaders(list, ...)` behind `attach`; the odds' stripped copies keep the parts.
 
 **Acceptance**
-- [x] **Infiltrators:** set up outside the zone more than 8" from the enemy zone and units, refused within 8" of
-  either, in the zone as before, the scan past the zone, unreadable refused. `R24_20_Infiltrators`.
-- [x] **Scouts:** the step after deployment and after formations, none without a Scouts unit, alternation from the
-  first-turn side, the X" limit, 8" from enemy units, wholly within the zone to be eligible, skip, reset and revert,
-  no [HEAVY] flag, terrain, unreadable refused and reported. `R24_31_Scouts`, `R24_32_ScoutMove`, `R01_03_ActivePlayer`.
-- [x] **Serialization:** the new stage, decision, actions, events, move type and `pre_battle` round trip; older files
-  load byte for byte. `D108_Serialization`.
-- [x] **Format 6:** older files converted with skips only; saves load. `D108_Replays`, `M106_ScoutMove`.
-- [x] **Client:** `M106_*` client tests (buttons, the editor's move, the area, the phase bar, the help, the session's
-  automatic skip).
-- [x] **Bots:** `M106_*` ai tests (scout moves that stand, the skip at 0, Infiltrators' placement, clean games).
-- [x] **Replay:** `m106_scouts_infiltrators.json` (`D108_Replay`).
-- [x] **Identity set:** the runs without a Scouts or Infiltrators unit identical to the M105 binary; the others
-  changed on purpose and clean.
+- [x] **Data:** the fetch tool's `bodyguards` (synthetic nodes), the two regenerated files, the loader. `D109_Data`.
+- [x] **Forming:** lists and scenarios with `attached_to`, every 19.01 / 24.22 / 24.34 / 25.04 refusal, one unit with
+  its ids, formation, starting strength and points, hand deployment as one. `R19_01_FormingAttachedUnits`,
+  `R24_22_Leader`, `R24_34_Support`.
+- [x] **Attacks:** T, groups and order, [PRECISION], mortal wounds. `R19_02_AttackingAttachedUnits`,
+  `R05_02_01_MultipleToughness`, `R05_03_SaveRolls`, `R24_28_Precision`.
+- [x] **Keywords and abilities:** `R19_03_KeywordsInAttachedUnits`, `R19_04_AbilitiesInAttachedUnits`,
+  `R24_24_LoneOperative`, `R24_31_Scouts`.
+- [x] **Destroyed and points:** `R19_02_Destroyed`, `D109_Points`.
+- [x] **Serialization:** `Unit::attached`, the army file's `attached_to` round trip; every older file byte for byte.
+  `D109_Serialization`.
+- [x] **Client:** `M107_*` client tests (the builder's control, names, datasheet view, help).
+- [x] **Bots:** `M107_*` ai tests (the attach plan, clean games with attached units, the odds).
+- [x] **Replay:** `m107_attached_units.json` (`D109_Replay`).
+- [x] **Identity set:** every run without an attached unit identical to the M106 binary; the others changed on purpose
+  and clean.
 - [x] **Full `ctest`** green.
 
-**Results** (D-108 part 8 has them)
-- *Rules and client:* `R24_31_Scouts` (9 tests), `R24_32_ScoutMove` (7), `R01_03_ActivePlayer` (1),
-  `R24_20_Infiltrators` (6), `D108_*` (7); `M106_*` (6 client tests, 5 bot tests).
-- *Replays:* no existing file changed: every one stays byte for byte as format 5 and plays its recorded game through
-  the conversion (the scout moves skipped). New `m106_scouts_infiltrators.json` (format 6, seed 106, 29 steps).
-- *The bots:* with `scout` at 0 all thirteen arena runs (2,600 games) are identical to the M105 binary in every field
-  but `steps` and `actions`, all clean (1,360 games identical in every field; 1,240 gained one or two skip steps).
-  Head-to-heads: `scout` +22 in 400 as a plain key but worse going second, so the bot scouts only when taking the
-  first turn: +34, on by default; `infiltrate` -34, off. At the defaults twelve of the thirteen runs play as with
-  `scout` at 0; the terrain scenario with Side B first changes on purpose (the Tyranids won 118 of 200 instead of 100);
-  all clean.
-- *Tests:* The full `ctest` passes, 1,943 of 1,943 (Linux, Ninja/GCC).
+**Results** (D-109 part 8 has them)
+- *Rules and client:* `R19_01_FormingAttachedUnits` (9 tests), `R19_02_AttackingAttachedUnits` (2),
+  `R19_03_KeywordsInAttachedUnits` (3), `R19_04_AbilitiesInAttachedUnits` (1), `R24_22_Leader` (1), `R24_34_Support` (2),
+  `R05_02_01_MultipleToughness`, `R05_03_SaveRolls`, `R06_02_MortalWounds`, `R24_08`, `R24_12`, `R24_24`, `R24_28`,
+  `R24_31` (11 more), `D109_*` (9); the fetch tool's 6 cases; `M107_*` (7 client tests, 6 bot tests). One V1 test
+  adapted (mixed T: the app's 05.02.01 instead of a refusal).
+- *Data:* `chaos_lord.json` and `hive_tyrant.json` gained `"bodyguards"`; the other nine unit files byte for byte.
+- *Replays:* no existing file changed (no format bump). New `m107_attached_units.json` (format 6, seed 107, 11 steps).
+- *The bots:* with `attach` at 0 all thirteen arena runs (2,600 games) are identical to the M106 binary in every field,
+  all clean. Head-to-head: `attach` +52 in 400 (226-174), on by default. At the defaults the eight runs on
+  fixed scenarios are identical to the M106 binary (1,600 games); the five custom-battle runs change on purpose (the
+  M73 lists in every game, each random-armies run in 171 of 200), all clean.
+- *Tests:* The full `ctest` passes, 1,993 of 1,993 (Linux, Ninja/GCC).
 
 **Open items.**
-- **For the user:** D-108's own decisions (the alternation from the first-turn player, FAQ Q54, over 01.03.02's
-  all-then-all; the first-turn player active throughout; no [HEAVY] flag after a scout move; D-007 waiting for battle
-  round 1; Infiltrators per unit; the scan past the zone; older files kept and converted; the session's automatic skip
-  for a bot that makes no scout move; the bot scouting only when taking the first turn, on by default).
-- The bot scouts only when taking the first turn (going second measured worse); `infiltrate` was measured on a
-  stand-in only.
-- Scouts from strategic reserves (M110), in a DEDICATED TRANSPORT (M111) and in attached units (M107); 03.02.03
-  Redeployments.
-- The manual checks by mouse on Windows: the step's buttons, a scout move by drag, the Infiltrators area by hand.
+- **For the user:** D-109's own decisions (BSData's associations read with no detachment; attachments as list and
+  scenario data, the shipped scenarios and stock lists unattached; no unit attached to another as a bodyguard; the
+  numbering; keywords and core abilities per model; a destroyed attached unit's keywords; Feel No Pain's mortal-wound
+  roll read per model; points per part; the bot's attach plan, on by default).
+- Datasheet abilities in attached units (19.04's "while leading", Guardian Organism), enhancements, the app's 19.01.01
+  and revived models wait for the data or rules that need them.
+- The bot attaches by points only; the shipped rosters' formations have no room for an attached Hive Tyrant.
+- The manual checks by mouse on Windows: the builder's "Attached to" combo, a custom battle with attached units.
 
 ---
 
@@ -343,8 +338,8 @@ The long-range map from here to a full game with any army on any mission (phases
      (24.21), Precision (24.28). Until then, weapons with them are refused when selected (D-071).
    - **Fetch tool:** "Hunter: Monster/Vehicle" profiles (refused today), wargear limits ("1 in 5", "1 per unit"),
      `modifiers`/`hidden`, and bases with no size ("Hull", "-").
-   - **Unit-level core abilities:** Feel No Pain (24.12), Deadly Demise (24.08), Leader and attached units (19),
-     FRAME (17.02); unit abilities stay out of scope until item 3.
+   - **Unit-level core abilities:** Feel No Pain (24.12), Deadly Demise (24.08) and Leader with attached units (19) are
+     done (M104, M107); FRAME (17.02) is M115; unit abilities stay out of scope until item 3.
    - **Candidate units:** Assault/Heavy Intercessors, Infernus, Bladeguard, Hellblasters; Hormagaunts, Neurogaunts,
      Tyranid Warriors.
    - **Open items carried from M59–M70** (each where it was left):
@@ -381,4 +376,4 @@ The long-range map from here to a full game with any army on any mission (phases
      - *Factions:* custom battles offer Chaos Space Marines and Tyranids only, at Incursion (1000 points); Space Marines
        stay for the old scenarios (agreed scope).
 6. **Networking:** a server-authoritative host runs the engine, clients send `GameAction`s and receive events or snapshots, and spectators subscribe to events. The engine API shouldn't need to change. If it does, that's a bug in the earlier design.
-7. **Attached units, transports, reserves, aircraft** (17–23).
+7. **Attached units, transports, reserves, aircraft** (17–23). Attached units: done in M107 (D-109).

@@ -63,6 +63,7 @@
 #include "base_shape.hpp"
 #include "board_interaction.hpp"
 #include "board_view.hpp"
+#include "attach_plan.hpp"
 #include "bot.hpp"
 #include "bot_driver.hpp"
 #include "bot_log.hpp"
@@ -339,6 +340,15 @@ public:
                 status_.clear();
                 custom_setup_ = builder_->setup();
                 bot_sides_ = bot_sides_for(builder_->play_mode(), settings_.human_side);
+                // M107 (D-109): a bot side's Muster Armies step: its list's free leader and support units attached
+                // (ai::attach_leaders, the bot's `attach` key).
+                for (std::size_t i = 0; i < 2; ++i) {
+                    core::ArmyList& list = custom_setup_->armies[i];
+                    const core::Faction* f = core::find_faction(builder_->factions(), list.faction);
+                    if (bot_sides_[i] && driver_.config().attaches() && f != nullptr) {
+                        list = ai::attach_leaders(list, *f, builder_->resolver());
+                    }
+                }
                 new_game();  // on failure the builder stays open with the reason
                 if (mode_ != Mode::Play) custom_setup_.reset();
                 break;
@@ -1873,6 +1883,12 @@ private:
 
     static void draw_datasheet(const DatasheetView& v) {
         ImGui::Text("%s, %s", v.side.c_str(), v.models.c_str());
+        // M107 (D-109): an attached unit's parts (19.01).
+        if (!v.parts.empty()) ImGui::TextDisabled("Attached unit (19.01):");
+        for (const std::string& p : v.parts) {
+            ImGui::Bullet();
+            ImGui::TextUnformatted(p.c_str());
+        }
         if (v.battle_shocked) {
             ImGui::SameLine();
             ImGui::TextColored(ImVec4(1, 0.5f, 0.3f, 1), "Battle-shocked");

@@ -383,7 +383,7 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pr
     const std::vector<PosedModel> friends = posed_friendly_models(state, u.side);
     // M88 (D-087): 13.06 Dense features the model can't move through, and 03.01 the Light and Dense features it can't
     // end on (empty without terrain).
-    const PathFeatures features = path_features(state, u);
+    const PathFeatures features = path_features(state, u, *m);  // D-109: the model's own keywords
     const PosedPathContext context{Rect{0.0f, 0.0f, state.battlefield.width_mm, state.battlefield.depth_mm},
                                    friends,
                                    enemies,
@@ -723,7 +723,7 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
             if (is_solid(feature.category)) {
                 reach.forbidden_terrain.push_back(ReachTerrain{m->base, facing, feature.shape, Position{}, 0.0f, a, f});
             }
-            if (blocks_move(feature, *u)) {
+            if (blocks_move(feature, *u, *m)) {  // D-109: the model's own keywords
                 reach.blocking_terrain.push_back(
                     ReachTerrain{m->base, facing, feature.shape, Position{}, -EPS_MM, a, f});
                 if (turn != 0.0 && !reach.turn_blocked) {

@@ -21,6 +21,9 @@ D-105 (M103): an ability's name modifiers ("Deadly Demise" + "D6", "Scouts" + '8
 hidden for the datasheet as fetched (no attached unit, no detachment, its own selections only; e.g. the
 Genestealers' Stealth without Chameleonic) is left out. A condition that needs more than the datasheet is reported.
 
+D-109 (M107): a leader's or support's "bodyguards" (after "abilities"): the datasheets its "Leading" / "Supporting"
+association can lead (19.01), evaluated with no detachment chosen; omitted when empty.
+
 D-079 adds a "list_building" block after "weapons": points by unit size, the copy surcharge, the copy
 limits (default and at Incursion), each model type's fixed weapons, wargear slots (min 1 / max 1
 groups, nested ones flattened into composite options) with option points, and the limits per model
@@ -469,6 +472,86 @@ def ability_name(node: dict, name: str, unit: dict, idx: Index, unit_name: str) 
     return name
 
 
+# D-109 (M107): the bodyguard units a leader or support datasheet can lead (19.01), from BSData's "Leading" /
+# "Supporting" associations. Their conditions name the bodyguard datasheets (instanceOf <datasheet>, scope self); each
+# such datasheet is evaluated as `self`, the leader as `root-entry`, with no detachment or other selection in the
+# force (custom battles have none, D-079). A candidate whose conditions can't be known is left out with a warning.
+ATTACHING_ASSOCIATIONS = ("Leading", "Supporting")
+
+
+def is_datasheet(node: dict | None) -> bool:
+    return node is not None and node.get("type") in ("unit", "model") and bool(node.get("name"))
+
+
+def assoc_condition(c: dict, candidate: dict, leader: dict, idx: Index) -> bool | None:
+    kind, scope, field, child = c.get("type"), c.get("scope"), c.get("field"), c.get("childId")
+    if child in OTHER_FORCES and kind in ("instanceOf", "notInstanceOf"):
+        return kind == "notInstanceOf"
+    if kind in ("instanceOf", "notInstanceOf"):
+        if scope == "self":
+            hit = child in ancestry_of(candidate)
+        elif scope == "root-entry":
+            hit = child in ancestry_of(leader)
+        else:
+            return None
+        return hit if kind == "instanceOf" else not hit
+    if kind in COMPARISONS and field == "selections" and scope in ("force", "roster"):
+        if is_datasheet(idx.by_id.get(child)):
+            return None  # another datasheet in the army: not known for a datasheet
+        return COMPARISONS[kind](0, float(c.get("value", 0)))  # a detachment, an enhancement: none chosen
+    return None
+
+
+def assoc_group(conds: list[dict], groups: list[dict], how: str, candidate: dict, leader: dict,
+                idx: Index) -> bool | None:
+    vals = [assoc_condition(c, candidate, leader, idx) for c in conds]
+    vals += [assoc_group(g.get("conditions", []), g.get("conditionGroups", []), g.get("type", "and"), candidate,
+                         leader, idx) for g in groups]
+    if how == "or":
+        return True if any(v is True for v in vals) else (None if any(v is None for v in vals) else False)
+    return False if any(v is False for v in vals) else (None if any(v is None for v in vals) else True)
+
+
+def assoc_targets(node: dict, out: set[str]) -> None:
+    """The ids an association's conditions test the candidate against (instanceOf, scope self): datasheet-name
+    categories (app 02.01.01: a datasheet's name is a keyword) or entries."""
+    for c in node.get("conditions", []):
+        if c.get("type") == "instanceOf" and c.get("scope") == "self" and c.get("childId"):
+            out.add(c["childId"])
+    for g in node.get("conditionGroups", []):
+        assoc_targets(g, out)
+
+
+def read_bodyguards(idx: Index, cats: list[dict], unit: dict, unit_name: str) -> list[str]:
+    """D-109: the names of the datasheets this leader or support datasheet can lead, sorted; [] for none."""
+    found: list[dict] = []
+
+    def visit(node: dict, depth: int) -> None:
+        for a in node.get("associations", []) or []:
+            if a.get("name") in ATTACHING_ASSOCIATIONS:
+                found.append(a)
+        if depth < 3:
+            for c in children(idx, node, "selectionEntries") + children(idx, node, "selectionEntryGroups"):
+                if c.get("type") == "model" or "selectionEntries" in c or "entryLinks" in c:
+                    visit(c, depth + 1)
+
+    visit(unit, 0)
+    names: set[str] = set()
+    for a in found:
+        targets: set[str] = set()
+        assoc_targets(a, targets)
+        candidates = [e for c in cats for e in c.get("sharedSelectionEntries", []) + c.get("selectionEntries", [])
+                      if is_datasheet(e) and ancestry_of(e) & targets and e is not unit]
+        for cand in candidates:
+            ok = assoc_group(a.get("conditions", []), a.get("conditionGroups", []), "and", cand, unit, idx)
+            if ok is None:
+                print(f"warning: '{unit_name}' {a.get('name')} '{cand['name']}': conditions not evaluated; "
+                      "left out (D-109)", file=sys.stderr)
+            elif ok:
+                names.add(cand["name"])
+    return sorted(names)
+
+
 def extract(unit_name: str, cats: list[dict], idx: Index) -> dict:
     unit = None
     for c in cats:
@@ -532,6 +615,11 @@ def extract(unit_name: str, cats: list[dict], idx: Index) -> dict:
         "faction_keywords": faction,
         "keywords": keywords,
         "abilities": abilities,
+    }
+    bodyguards = read_bodyguards(idx, cats, unit, unit_name)
+    if bodyguards:
+        out["bodyguards"] = bodyguards  # D-109 (M107): 19.01
+    out |= {
         "composition": {"min_models": comp_min, "max_models": comp_max},
         "model_types": models,
         "weapons": weapons,

@@ -1,5 +1,7 @@
 #include "core/data/army_list.hpp"
 
+#include "core/data/attachment.hpp"
+
 #include <algorithm>
 #include <cctype>
 #include <fstream>
@@ -318,9 +320,18 @@ void from_json(const Json& j, ArmyModelGroup& v) {
     v.count = j.at("count").get<int>();
     v.weapons = j.at("weapons").get<std::vector<std::string>>();
 }
-void to_json(Json& j, const ArmyUnit& v) { j = Json{{"unit_file", v.unit_file}, {"models", v.models}}; }
+void to_json(Json& j, const ArmyUnit& v) {
+    j = Json{{"unit_file", v.unit_file}, {"models", v.models}};
+    if (v.attached_to) j["attached_to"] = *v.attached_to;  // D-109: omitted when not attached
+}
 void from_json(const Json& j, ArmyUnit& v) {
     v.unit_file = j.at("unit_file").get<std::string>();
+    v.attached_to.reset();
+    if (j.contains("attached_to")) {
+        const Json& a = j.at("attached_to");
+        if (!a.is_number_integer() || a.get<std::int64_t>() < 0) bad_army("19.01 (D-109): 'attached_to' must be a unit's index");
+        v.attached_to = static_cast<std::size_t>(a.get<std::int64_t>());
+    }
     v.models = j.at("models").get<std::vector<ArmyModelGroup>>();
 }
 void to_json(Json& j, const ArmyList& v) {
@@ -362,6 +373,7 @@ std::string army_file_text(const ArmyList& list) {
     for (const ArmyUnit& u : list.units) {
         OrderedJson uj;
         uj["unit_file"] = u.unit_file;
+        if (u.attached_to) uj["attached_to"] = *u.attached_to;  // D-109 (M107)
         uj["models"] = OrderedJson::array();
         for (const ArmyModelGroup& g : u.models) {
             OrderedJson gj;
@@ -583,6 +595,43 @@ std::vector<std::string> unit_problems(const Datasheet& ds, const ArmyUnit& unit
     return out;
 }
 
+std::vector<std::vector<std::size_t>> formed_units(const ArmyList& list) {
+    std::vector<std::vector<std::size_t>> out;
+    std::vector<std::size_t> at(list.units.size(), list.units.size());  // each bodyguard's entry in `out`
+    for (std::size_t i = 0; i < list.units.size(); ++i) {
+        if (list.units[i].attached_to && *list.units[i].attached_to < list.units.size()) continue;
+        at[i] = out.size();
+        out.push_back({i});
+    }
+    for (std::size_t i = 0; i < list.units.size(); ++i) {
+        const std::optional<std::size_t> b = list.units[i].attached_to;
+        if (b && *b < list.units.size() && at[*b] < out.size()) out[at[*b]].push_back(i);
+    }
+    return out;
+}
+
+namespace {
+
+// D-109: the bases of each unit the list forms, an attached unit's leader (then support) after its bodyguard, as
+// build_game_state places them (leader before support, each in list order).
+std::vector<std::vector<Base>> formed_footprints(const ArmyList& list, const std::vector<Datasheet>& sheets) {
+    std::vector<std::vector<Base>> out;
+    for (const std::vector<std::size_t>& formed : formed_units(list)) {
+        std::vector<Base> bases = unit_bases(sheets[formed.front()], list.units[formed.front()]);
+        for (const AttachedRole role : {AttachedRole::Leader, AttachedRole::Support}) {
+            for (std::size_t k = 1; k < formed.size(); ++k) {
+                if (leader_role(sheets[formed[k]]) != role) continue;
+                const std::vector<Base> more = unit_bases(sheets[formed[k]], list.units[formed[k]]);
+                bases.insert(bases.end(), more.begin(), more.end());
+            }
+        }
+        out.push_back(std::move(bases));
+    }
+    return out;
+}
+
+}  // namespace
+
 std::vector<ArmyProblem> army_problems(const ArmyList& list, const Faction& faction, const DatasheetResolver& resolve,
                                        int points_limit) {
     std::vector<ArmyProblem> out;
@@ -592,7 +641,8 @@ std::vector<ArmyProblem> army_problems(const ArmyList& list, const Faction& fact
     bool clean_units = true;
     bool character = false;
     std::map<std::string, int> copies;
-    std::vector<std::vector<Base>> footprints;
+    std::vector<Datasheet> sheets(list.units.size());
+    std::vector<bool> resolved(list.units.size(), false);
     for (std::size_t i = 0; i < list.units.size(); ++i) {
         const ArmyUnit& u = list.units[i];
         if (std::find(faction.unit_files.begin(), faction.unit_files.end(), u.unit_file) == faction.unit_files.end()) {
@@ -623,7 +673,27 @@ std::vector<ArmyProblem> army_problems(const ArmyList& list, const Faction& fact
                                   std::to_string(sheet.list_building->max_copies_incursion) + " '" + sheet.name +
                                   "' units (this is the " + ordinal(copy) + ")"});
         }
-        footprints.push_back(unit_bases(sheet, u));
+        sheets[i] = std::move(sheet);
+        resolved[i] = true;
+    }
+    {
+        // D-109 (M107): 19.01, 24.22, 24.34; 25.04 "Each support unit in your roster must be attached to a bodyguard unit".
+        std::vector<const Datasheet*> ptrs;
+        std::vector<std::optional<std::size_t>> attached_to;
+        for (std::size_t i = 0; i < list.units.size(); ++i) {
+            ptrs.push_back(resolved[i] ? &sheets[i] : nullptr);
+            attached_to.push_back(list.units[i].attached_to);
+        }
+        for (const AttachmentProblem& p : attachment_problems(ptrs, attached_to)) {
+            out.push_back({p.unit, p.reason});
+            clean_units = false;
+        }
+        for (std::size_t i = 0; i < list.units.size(); ++i) {
+            if (resolved[i] && !list.units[i].attached_to && leader_role(sheets[i]) == AttachedRole::Support) {
+                out.push_back({i, "25.04: " + sheets[i].name + " is a support unit (24.34): every support unit must be "
+                                  "attached to a bodyguard unit"});
+            }
+        }
     }
     if (list.units.empty()) out.push_back({std::nullopt, "D-079: an army needs at least one unit"});
     if (!list.units.empty() && !character) {
@@ -644,7 +714,7 @@ std::vector<ArmyProblem> army_problems(const ArmyList& list, const Faction& fact
                                          std::to_string(points_limit)});
     }
     if (clean_units && !list.units.empty()) {
-        const ZoneLayout layout = layout_zone(footprints, custom_field(), custom_zone(Side::A));
+        const ZoneLayout layout = layout_zone(formed_footprints(list, sheets), custom_field(), custom_zone(Side::A));
         if (!layout.fits()) out.push_back({std::nullopt, layout.problem});
     }
     return out;
@@ -792,24 +862,30 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
         }
         const DeploymentZone zone = custom_zone(side);
         std::vector<Datasheet> sheets;
-        std::vector<std::vector<Base>> footprints;
-        for (const ArmyUnit& u : list.units) {
-            sheets.push_back(resolve(u.unit_file));
-            footprints.push_back(unit_bases(sheets.back(), u));
-        }
-        const ZoneLayout layout = layout_zone(footprints, field, zone);
+        for (const ArmyUnit& u : list.units) sheets.push_back(resolve(u.unit_file));
+        // D-109 (M107): one slot per unit the list forms (an attached unit's bases with its bodyguard's).
+        const ZoneLayout layout = layout_zone(formed_footprints(list, sheets), field, zone);
         if (!layout.fits()) throw DataError("custom battle: side " + sname + ": " + layout.problem);
+        std::vector<std::optional<std::size_t>> slot_of(list.units.size());
+        {
+            const std::vector<std::vector<std::size_t>> formed = formed_units(list);
+            for (std::size_t s = 0; s < formed.size(); ++s) slot_of[formed[s].front()] = s;
+        }
         Json units = Json::array();
         std::map<std::string, int> copies;
         for (std::size_t i = 0; i < list.units.size(); ++i) {
             const ArmyUnit& u = list.units[i];
-            const LayoutSlot& slot = layout.slots[i];
-            Json formation{{"ranks", slot.ranks}, {"gap_in", 0}, {"centre_x_in", slot.centre_x_in}, {"anchor", "zone_front"}};
-            if (slot.depth_in != 0.0f) formation["depth_in"] = slot.depth_in;
             Json unit{{"unit_file", u.unit_file},
                       {"points", unit_points(sheets[i], u, copies[u.unit_file]++)},
                       {"models", u.models}};
-            if (mode == DeploymentMode::Auto) unit["formation"] = formation;  // D-081: none when set up by hand
+            if (u.attached_to) {
+                unit["attached_to"] = *u.attached_to;  // D-109: set up with its bodyguard, no formation of its own
+            } else if (mode == DeploymentMode::Auto) {  // D-081: no formation when set up by hand
+                const LayoutSlot& slot = layout.slots[slot_of[i].value()];
+                Json formation{{"ranks", slot.ranks}, {"gap_in", 0}, {"centre_x_in", slot.centre_x_in}, {"anchor", "zone_front"}};
+                if (slot.depth_in != 0.0f) formation["depth_in"] = slot.depth_in;
+                unit["formation"] = formation;
+            }
             units.push_back(std::move(unit));
         }
         const std::string name = list.name.empty() ? faction->name : list.name;
