@@ -13,11 +13,16 @@ namespace wh40k::core::detail {
 
 namespace {
 
+// D-007; M110 (D-112, amends D-007): a side with a unit in strategic reserves is not wiped out (it will arrive, or be
+// destroyed at the end of battle round 3).
 bool side_has_models(const GameState& state, Side side) {
     for (const Unit& u : state.units) {
         if (u.side == side && !is_destroyed(u)) {
             return true;
         }
+    }
+    for (const Unit& u : state.reserves) {
+        if (u.side == side) return true;
     }
     return false;
 }
@@ -39,6 +44,7 @@ void end_game(GameState& state, std::optional<Side> winner, std::string reason, 
     state.flow.effect.reset();              // D-099
     state.flow.feel_no_pain.reset();        // D-106
     state.flow.deadly_demises.clear();      // D-106
+    state.flow.ingress.reset();             // D-112
     state.pending.reset();
     events.push_back(event::GameOver{winner, std::move(reason), std::move(points), vp});
 }
@@ -46,15 +52,15 @@ void end_game(GameState& state, std::optional<Side> winner, std::string reason, 
 // D-076 (amends D-007): after the End of Battle Round step of the last battle round, with both sides on the
 // battlefield, the side that destroyed more points wins; equal points is a draw. The totals compare exactly (one
 // common denominator, so as integers).
-void end_game_on_points(GameState& state, Events& events) {
+void end_game_on_points(GameState& state, Events& events, const std::string& ended) {
     PointsTally tally = points_destroyed(state);
     const std::int64_t a = tally.destroyed[side_index(Side::A)];
     const std::int64_t b = tally.destroyed[side_index(Side::B)];
     const std::optional<Side> winner = a > b ? std::optional<Side>(Side::A)
                                      : b > a ? std::optional<Side>(Side::B)
                                              : std::nullopt;
-    std::string reason = "D-076: battle round " + std::to_string(state.flow.battle_round) +
-                         " has ended with both sides on the battlefield; points destroyed: Side A " +
+    std::string reason = "D-076: battle round " + std::to_string(state.flow.battle_round) + " " + ended +
+                         "; points destroyed: Side A " +
                          tally.display[side_index(Side::A)] + ", Side B " + tally.display[side_index(Side::B)] + "; ";
     reason += winner ? side_label(*winner) + " wins on points destroyed" : "equal points destroyed: the game is a draw";
     end_game(state, winner, std::move(reason), events, std::move(tally));
@@ -63,7 +69,7 @@ void end_game_on_points(GameState& state, Events& events) {
 // D-084 (M86, amends D-076): after the End of Battle Round step of the last battle round, with both sides on the
 // battlefield, the side with more victory points (objective VP + kill VP) wins; equal VP is decided by points
 // destroyed (D-076, exactly); equal again is a draw.
-void end_game_on_mission(GameState& state, Events& events) {
+void end_game_on_mission(GameState& state, Events& events, const std::string& ended) {
     PointsTally tally = points_destroyed(state);
     const VpTally vp = vp_tally(state);
     const std::size_t ia = side_index(Side::A);
@@ -73,8 +79,8 @@ void end_game_on_mission(GameState& state, Events& events) {
         return side_label(s) + " " + std::to_string(vp.total[i]) + " (" + std::to_string(vp.objectives[i]) +
                " objectives + " + std::to_string(vp.kills[i]) + " kills)";
     };
-    std::string reason = "D-084: battle round " + std::to_string(state.flow.battle_round) +
-                         " has ended with both sides on the battlefield; victory points: " + side_vp(Side::A) + ", " +
+    std::string reason = "D-084: battle round " + std::to_string(state.flow.battle_round) + " " + ended +
+                         "; victory points: " + side_vp(Side::A) + ", " +
                          side_vp(Side::B) + "; ";
     std::optional<Side> winner;
     if (vp.total[ia] != vp.total[ib]) {
@@ -95,6 +101,25 @@ void end_game_on_mission(GameState& state, Events& events) {
     end_game(state, winner, std::move(reason), events, std::move(tally), vp);
 }
 
+// The end of the last battle round: decided by the scenario's result rule (D-076 points, D-084 the mission, D-007 a
+// draw).
+// M110 (D-112): `ended` says how the round ended (by default with both sides on the battlefield).
+void end_game_as_last_round(GameState& state, Events& events,
+                            const std::string& ended = "has ended with both sides on the battlefield") {
+    if (state.result_rule == ResultRule::PointsDestroyed) {
+        end_game_on_points(state, events, ended);
+        return;
+    }
+    if (state.result_rule == ResultRule::Mission) {
+        end_game_on_mission(state, events, ended);
+        return;
+    }
+    // D-007: the battle ends after battle round N with both sides on the battlefield.
+    end_game(state, std::nullopt,
+             "D-007: battle round " + std::to_string(state.flow.battle_round) + " " + ended + "; the game is a draw",
+             events);
+}
+
 // D-007: if a side has no models on the battlefield, the game ends immediately (checked when no
 // move or attack is in progress) and the other side wins.
 bool end_game_if_side_wiped_out(GameState& state, Events& events) {
@@ -104,7 +129,15 @@ bool end_game_if_side_wiped_out(GameState& state, Events& events) {
         return false;
     }
     if (!a && !b) {
-        throw std::logic_error("D-007: both sides lost their last models at once (not possible in V1)");
+        // M110 (D-112): only when both sides' last units are destroyed in strategic reserves at once (20.03): the game
+        // ends at once, decided as after the last battle round.
+        if (state.flow.stage != Stage::EndOfBattleRound) {
+            throw std::logic_error("D-007: both sides lost their last models at once (not possible in V1)");
+        }
+        end_game_as_last_round(state, events,
+                               "has ended with neither side on the battlefield (their last units, in strategic reserves, "
+                               "were destroyed: 20.03, D-112)");
+        return true;
     }
     const Side winner = a ? Side::A : Side::B;
     end_game(state, winner,
@@ -149,19 +182,7 @@ void next_stage(GameState& state, DiceSource& dice, Events& events) {
             return;
         case Stage::EndOfBattleRound:
             if (state.flow.battle_round >= state.battle_rounds) {
-                if (state.result_rule == ResultRule::PointsDestroyed) {
-                    end_game_on_points(state, events);
-                    return;
-                }
-                if (state.result_rule == ResultRule::Mission) {
-                    end_game_on_mission(state, events);
-                    return;
-                }
-                // D-007: the battle ends after battle round N with both sides on the battlefield.
-                end_game(state, std::nullopt,
-                         "D-007: battle round " + std::to_string(state.flow.battle_round) +
-                             " has ended with both sides on the battlefield; the game is a draw",
-                         events);
+                end_game_as_last_round(state, events);
                 return;
             }
             state.flow.battle_round += 1;  // 07.03: the next battle round starts
@@ -203,6 +224,11 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
         if (state.flow.snap_shooter) {
             // D-097: 15.08 Fire Overwatch's unit now shoots using snap shooting (15.09).
             state.pending = snap_shoot_decision(state);
+            return;
+        }
+        if (state.flow.ingress) {
+            // D-112 (M110): 15.07 Rapid Ingress's unit now makes its ingress move (20.04).
+            state.pending = ingress_decision(state);
             return;
         }
         if (state.flow.effect) {

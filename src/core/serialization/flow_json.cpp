@@ -665,6 +665,7 @@ void to_json(Json& j, const FlowState& v) {
     if (v.feel_no_pain) j["feel_no_pain"] = *v.feel_no_pain;  // D-106 (24.12); omitted when absent
     if (!v.deadly_demises.empty()) j["deadly_demises"] = v.deadly_demises;  // D-106 (24.08); omitted when empty
     if (v.pre_battle) j["pre_battle"] = *v.pre_battle;  // D-108 (24.31); omitted when absent
+    if (v.ingress) j["ingress"] = *v.ingress;  // D-112 (15.07); omitted when absent
 }
 void from_json(const Json& j, FlowState& v) {
     j.at("stage").get_to(v.stage);
@@ -698,6 +699,8 @@ void from_json(const Json& j, FlowState& v) {
     if (v.pre_battle.has_value() != (v.stage == Stage::PreBattle)) {
         throw DataError("state JSON: D-108: \"pre_battle\" is given exactly while the stage is PreBattle");
     }
+    v.ingress.reset();
+    if (const auto it = j.find("ingress"); it != j.end() && !it->is_null()) v.ingress = it->get<UnitId>();  // D-112
 }
 
 // D-076 (M67): the exact totals (numerators over the common denominator) and their display forms.
@@ -759,7 +762,8 @@ void to_json(Json& j, const PendingDecision& v) {
                           std::is_same_v<T, decision::OverrunPileIn> ||
                           std::is_same_v<T, decision::DeclareMeleeAttacks> ||
                           std::is_same_v<T, decision::RestoreCoherency> ||
-                          std::is_same_v<T, decision::SelectDeadlyDemise>) {
+                          std::is_same_v<T, decision::SelectDeadlyDemise> ||
+                          std::is_same_v<T, decision::IngressMove>) {
                 j["unit"] = k.unit;
             } else if constexpr (std::is_same_v<T, decision::SelectAttackBatch> ||
                                  std::is_same_v<T, decision::RerollWoundRolls> ||
@@ -824,6 +828,8 @@ void from_json(const Json& j, PendingDecision& v) {
         v.kind = decision::SelectDeadlyDemise{j.at("unit").get<UnitId>()};  // D-106
     } else if (kind == "PreBattleAbilities") {
         v.kind = decision::PreBattleAbilities{};  // D-108
+    } else if (kind == "IngressMove") {
+        v.kind = decision::IngressMove{j.at("unit").get<UnitId>()};  // D-112
     } else bad_enum("PendingDecision", j);
 }
 

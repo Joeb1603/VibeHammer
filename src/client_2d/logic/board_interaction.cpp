@@ -391,9 +391,24 @@ std::string BoardInteraction::hint(const core::GameState& state) const {
     switch (mode_) {
         case Mode::Inactive:
             return "";
-        case Mode::PickActor:
-            if (!waiting_for_click()) return "No units left to " + verb_ + ".";
+        case Mode::PickActor: {
+            // M110 (D-112): units in strategic reserves have no place on the board: their buttons set them up.
+            const bool reserves = std::any_of(legal_.begin(), legal_.end(), [](const core::GameAction& a) {
+                return std::holds_alternative<a::DeployUnit>(a);
+            });
+            if (!waiting_for_click()) {
+                if (reserves) {
+                    return "No units on the battlefield left to " + verb_ +
+                           ". Units in strategic reserves: an ingress move with their buttons, or they stay (20.04).";
+                }
+                return "No units left to " + verb_ + ".";
+            }
+            if (reserves) {
+                return "Click a unit to " + verb_ +
+                       ", or use the buttons for an ingress move of a unit in strategic reserves (20.04).";
+            }
             return "Click a unit to " + verb_ + ".";
+        }
         case Mode::Shoot: {
             const std::string name = unit_name(state, *actor_);
             const auto choices = shot_->choices();
@@ -820,7 +835,8 @@ std::vector<core::GameAction> BoardInteraction::step_buttons() const {
         return out;
     }
     for (const core::GameAction& action : legal_) {
-        if (core::is_template(action) || board_unit(action)) continue;
+        // M110 (D-112): a DeployUnit template in Move Units is an ingress move by hand (the client's placement editor).
+        if ((core::is_template(action) && !std::holds_alternative<a::DeployUnit>(action)) || board_unit(action)) continue;
         if (!end_label_.empty() && is_end_action(action)) continue;  // the end-phase button covers it
         out.push_back(action);
     }

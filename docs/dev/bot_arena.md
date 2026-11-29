@@ -52,6 +52,12 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   changes nothing in a scenario with no rule that secures objectives (every shipped one). Default 0 (measured -2 games
   in 400 on `tests/data/scenarios/m109_secure_objectives_44x60.json`, the objective scenario with a test-only rule for
   BATTLELINE units).
+  M110 (D-112) adds `reserves` and `rapid_ingress` (0 or 1 each). `reserves`: before a custom battle (the army and
+  random-armies runs), after `attach`, the side's units whose every model has 24.09 Deep Strike go into strategic
+  reserves while the list stays legal (`ai::place_reserves`). `rapid_ingress`: 15.07 Rapid Ingress at the end of the
+  enemy's Movement phase. Whatever the keys, a bot brings any unit in reserves in by its ingress move. Both default to
+  0 (`reserves` measured -30 games in 400 on the stock lists' custom battle; `rapid_ingress` 0 in 400 with the other defaults, as Fire Overwatch, checked first, always took the window, and +2 in 100 with
+  Fire Overwatch off).
 - `--stand-in <unit name>=<ability>` (M106, repeatable): every unit of that name (set up or waiting) gets that core
   ability as a stand-in, e.g. `--stand-in Genestealers=Infiltrators`, for measuring a key no datasheet exercises.
 - For custom battles instead of `--scenario` (M72, M74): `--army-a <file>` / `--army-b <file>` (army lists),
@@ -253,6 +259,10 @@ is the reference for every run.
 M109 (D-111) adds rules that secure objectives (14.03). No shipped scenario, stock list or random army has one, so
 nothing is ever secured and all thirteen runs are identical to the M108 binary in every field (2,600 of 2,600 games, all
 clean). The M109 binary is the reference for every run.
+
+M110 (D-112) adds strategic reserves (20) with Deep Strike and Rapid Ingress. No shipped scenario, stock list or random
+army places a unit in reserves (the `reserves` key that would is off), so all thirteen runs are identical to the M109
+binary in every field (2,600 of 2,600 games, all clean). The M110 binary is the reference for every run.
 
 ## Deployment and the summary
 

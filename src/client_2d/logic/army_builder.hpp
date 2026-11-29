@@ -142,6 +142,12 @@ public:
     // Refused for a unit with neither Leader nor Support, a unit it can't lead, one that leads another unit, or a
     // bodyguard that already has a leader (or support) unit (core's attachment_problems).
     std::optional<std::string> set_attachment(core::Side side, std::size_t unit, std::optional<std::size_t> bodyguard);
+    // M110 (D-112): 20.01: place the unit in strategic reserves (or not). Refused for a unit attached to another (it goes
+    // with its bodyguard's flag); the 50% limit is one of problems() (core's reserves_problems), so a list over it shows
+    // the reason and can't start.
+    std::optional<std::string> set_reserves(core::Side side, std::size_t unit, bool reserves);
+    // Whether the unit is in strategic reserves (its own flag, or its bodyguard's for an attached unit).
+    [[nodiscard]] bool in_reserves(core::Side side, std::size_t unit) const;
     // 02.06: counts stay within each model type's min..max and the datasheet's maximum unit size. The unit may drop
     // below its minimum size while edited (so a model type can be swapped for another); that is a problem until fixed.
     std::optional<std::string> set_count(core::Side side, std::size_t unit, std::size_t group, int count);

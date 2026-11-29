@@ -49,6 +49,9 @@ struct ArmyUnit {
     // D-109 (M107): 19.01: a leader or support unit attached to the bodyguard unit at this index of the list (JSON
     // "attached_to", after "unit_file", omitted when nullopt: not attached).
     std::optional<std::size_t> attached_to;
+    // M110 (D-112): 20.01: placed in strategic reserves in the Declare Battle Formations step (JSON "reserves", after
+    // "attached_to", omitted when false). An attached unit goes with its bodyguard's flag.
+    bool reserves = false;
     friend bool operator==(const ArmyUnit&, const ArmyUnit&) = default;
 };
 
@@ -147,6 +150,14 @@ struct ArmyProblem {
 // attached to no other, then the index of its leader, then of its support (when attached). An index out of range is
 // left out (army_problems reports it).
 [[nodiscard]] std::vector<std::vector<std::size_t>> formed_units(const ArmyList& list);
+
+// M110 (D-112): 20.01 for a list: a unit attached to another can't carry "reserves" (it goes with its bodyguard), no
+// FORTIFICATIONS unit in reserves, and the units in reserves (each formed unit's whole points) at most 50% of
+// `points_limit`. Unit-level problems name the unit. Part of army_problems.
+[[nodiscard]] std::vector<ArmyProblem> reserves_problems(const ArmyList& list, const DatasheetResolver& resolve,
+                                                         int points_limit = kIncursionPointsLimit);
+// M110 (D-112): the points of the list's units in strategic reserves (each formed unit's whole points, D-109).
+[[nodiscard]] int reserves_points(const ArmyList& list, const DatasheetResolver& resolve);
 
 // D-079: a battle needs two different factions (agreed with the user: no mirror matches).
 [[nodiscard]] std::vector<std::string> battle_problems(const ArmyList& a, const ArmyList& b);

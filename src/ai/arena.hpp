@@ -232,17 +232,20 @@ struct ArmySource {
 // that can't be taken (army_problems, battle_problems). M74 (D-081): `mode` Hand (--deploy hand) has the units set up
 // by hand in a deployment step; Auto (the default) places them by the auto-layout as before.
 // M107 (D-109): `attach[side]` (the side's bot has its `attach` key on): its list's free leader and support units are
-// attached first (attach_leaders), as the bot's Muster Armies step.
+// attached first (attach_leaders), as the bot's Muster Armies step. M110 (D-112): `reserves[side]` (its `reserves` key
+// on): then its Deep Strike units go into strategic reserves (place_reserves).
 [[nodiscard]] core::GameState custom_battle_state(const ArmySource& source, const core::ArmyList& a,
                                                   const core::ArmyList& b, core::Side first_turn,
                                                   core::DeploymentMode mode = core::DeploymentMode::Auto,
-                                                  std::array<bool, 2> attach = {false, false});
+                                                  std::array<bool, 2> attach = {false, false},
+                                                  std::array<bool, 2> reserves = {false, false});
 
 // --random-armies 1: the game with `seed` is a custom battle of a random legal Chaos Space Marines army (side A) and
 // a random legal Tyranid army (side B), drawn with core::random_army_seed(side, seed).
 [[nodiscard]] core::GameState random_armies_battle(const ArmySource& source, std::uint64_t seed, core::Side first_turn,
                                                    core::DeploymentMode mode = core::DeploymentMode::Auto,
-                                                   std::array<bool, 2> attach = {false, false});
+                                                   std::array<bool, 2> attach = {false, false},
+                                                   std::array<bool, 2> reserves = {false, false});
 
 // The arena's report: win / draw / loss counts, mean end round, mean surviving models, mean wounds lost per
 // side, rejected actions, UnitMoveReverted count, fallbacks, p50 / p95 / max decision time, (M43) the seeds that

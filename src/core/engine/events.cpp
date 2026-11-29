@@ -90,6 +90,9 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::ActionNotCompleted>) return {"ActionNotCompleted", "16.01"};
     else if constexpr (std::is_same_v<T, event::ObjectiveSecured>) return {"ObjectiveSecured", "14.03"};  // D-111
     else if constexpr (std::is_same_v<T, event::SecuredObjectiveLost>) return {"SecuredObjectiveLost", "14.03"};
+    else if constexpr (std::is_same_v<T, event::UnitArrived>) return {"UnitArrived", "20.04"};  // D-112
+    else if constexpr (std::is_same_v<T, event::ScoutsSetUp>) return {"ScoutsSetUp", "24.31"};  // D-112
+    else if constexpr (std::is_same_v<T, event::ReservesDestroyed>) return {"ReservesDestroyed", "20.03"};  // D-112
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 

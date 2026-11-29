@@ -13,4 +13,11 @@ namespace wh40k::ai {
 [[nodiscard]] core::ArmyList attach_leaders(const core::ArmyList& list, const core::Faction& faction,
                                             const core::DatasheetResolver& resolve);
 
+// M110 (D-112): the bot's Declare Battle Formations choice (20.01), its `reserves` key on: each unit of a legal list
+// that leads no other and whose every model has 24.09 Deep Strike (its datasheet's, and each attached part's) goes into
+// strategic reserves, in list order, as long as the list stays legal (core's army_problems: the 50% limit, the zone).
+// A list's own flags are kept.
+[[nodiscard]] core::ArmyList place_reserves(const core::ArmyList& list, const core::Faction& faction,
+                                            const core::DatasheetResolver& resolve);
+
 }  // namespace wh40k::ai

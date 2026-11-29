@@ -56,6 +56,9 @@ struct UnitTurnFlags {
     // M108 (D-110): 16.01 "it started another action this turn" (and so, until the end of the turn, it is not eligible
     // to shoot, excluding TITANIC units, nor to declare a charge). JSON omitted when false.
     bool started_action = false;
+    // M110 (D-112): the unit was set up on the battlefield this turn (an ingress move, 20.04): 24.16 [HEAVY]'s "That unit
+    // was not set up on the battlefield this turn". JSON omitted when false.
+    bool set_up_this_turn = false;
     friend bool operator==(const UnitTurnFlags&, const UnitTurnFlags&) = default;
 };
 

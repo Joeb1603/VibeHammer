@@ -26,7 +26,9 @@
 #include "core/rules/fight.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/rules/stratagem_effects.hpp"
+#include "core/state/deployment.hpp"
 #include "core/state/queries.hpp"
+#include "core/state/reserves.hpp"
 
 namespace wh40k::core {
 
@@ -34,10 +36,10 @@ namespace detail {
 
 namespace {
 
-constexpr std::array<Stratagem, 7> kStratagems{Stratagem::CommandReroll,      Stratagem::InsaneBravery,
+constexpr std::array<Stratagem, 8> kStratagems{Stratagem::CommandReroll,      Stratagem::InsaneBravery,
                                                Stratagem::FireOverwatch,      Stratagem::HeroicIntervention,
                                                Stratagem::Counteroffensive,   Stratagem::Explosives,
-                                               Stratagem::CrushingImpact};
+                                               Stratagem::CrushingImpact,     Stratagem::RapidIngress};
 
 template <typename T>
 bool contains(const std::vector<T>& v, const T& x) {
@@ -54,10 +56,12 @@ const StratagemWindow& window_of(const GameState& state) {
     return *state.flow.window;
 }
 
-// D-007's test (as advance.cpp's): a side with no models on the battlefield has lost.
+// D-007's test (as advance.cpp's): a side with no models on the battlefield has lost. M110 (D-112): not while it has a
+// unit in strategic reserves.
 bool side_has_models(const GameState& state, Side side) {
     return std::any_of(state.units.begin(), state.units.end(),
-                       [side](const Unit& u) { return u.side == side && !is_destroyed(u); });
+                       [side](const Unit& u) { return u.side == side && !is_destroyed(u); }) ||
+           std::any_of(state.reserves.begin(), state.reserves.end(), [side](const Unit& u) { return u.side == side; });
 }
 
 bool is_roll_window(const StratagemWindow& w) {
@@ -160,6 +164,8 @@ std::string when_text(Stratagem s) {
         case Stratagem::CrushingImpact:
             return "15.06: Crushing Impact is used in your Charge phase, just after a friendly MONSTER/VEHICLE unit "
                    "ends a charge move";
+        case Stratagem::RapidIngress:
+            return "15.07: Rapid Ingress is used at the end of your opponent's Movement phase";
     }
     return "15.01: unknown stratagem";
 }
@@ -227,6 +233,7 @@ std::optional<std::string> reaction_when(const GameState& state, Side side, Stra
     const bool opponents_turn = side != turn_side(state);
     switch (s) {
         case Stratagem::FireOverwatch:
+        case Stratagem::RapidIngress:  // D-112 (M110): 15.07's WHEN is 15.08's
             if (w.timing == WindowTiming::EndOfPhase && state.flow.stage == Stage::EndOfMovementPhase && opponents_turn) {
                 return std::nullopt;
             }
@@ -310,6 +317,35 @@ std::optional<std::string> crushing_impact_problem(const GameState& state, const
     return std::nullopt;
 }
 
+// M110 (D-112): 15.07 RESTRICTIONS (not in the first battle round), TARGET (one friendly unit in strategic reserves,
+// excluding AIRCRAFT), 15.01's one-stratagem-per-unit record, 01.07, and D-097's ruling extended: the engine finds a
+// legal set-up for its ingress move (20.04), so the effect can do something.
+std::optional<std::string> rapid_ingress_problem(const GameState& state, Side side, UnitId target,
+                                                 const StratagemRecord& rec) {
+    if (state.flow.battle_round < kFirstIngressRound) {
+        return std::string("15.07: Rapid Ingress can't be used during the first battle round");
+    }
+    const Unit* u = find_in_reserves(state, target);
+    if (u == nullptr || u->side != side) {
+        return "15.07: Rapid Ingress targets one of " + side_label(side) + "'s units in strategic reserves (" +
+               unit_label(target) + " is not)";
+    }
+    if (contains(rec.targeted_this_phase, target)) {
+        return "15.01: " + unit_label(target) + " has already been targeted by a stratagem of " + side_label(side) +
+               " this phase";
+    }
+    if (u->battle_shocked) {
+        return "01.07: " + unit_label(target) + " is battle-shocked, so its player can't target it with stratagems";
+    }
+    if (std::any_of(u->models.begin(), u->models.end(), [u](const Model& m) { return model_has_keyword(*u, m, "AIRCRAFT"); })) {
+        return "15.07: Rapid Ingress can't target an AIRCRAFT unit (" + unit_label(target) + ")";
+    }
+    if (!propose_set_up(state, target)) {
+        return "15.07: the engine finds no legal set-up for " + unit_label(target) + "'s ingress move (20.04, D-112)";
+    }
+    return std::nullopt;
+}
+
 // D-097: the stratagems used at the windows that follow no roll (15.08, 15.11, 15.12; D-099: 15.06), their target
 // `target` (the player's pick) in `mode`.
 std::optional<std::string> reaction_problem(const GameState& state, Side side, Stratagem s, const StratagemWindow& w,
@@ -327,6 +363,7 @@ std::optional<std::string> reaction_problem(const GameState& state, Side side, S
     if (contains(rec.used_this_phase, s)) {
         return "15.01: " + side_label(side) + " has already used " + std::string(stratagem_name(s)) + " this phase";
     }
+    if (s == Stratagem::RapidIngress) return rapid_ingress_problem(state, side, target, rec);  // its unit is in reserves
     const Unit* u = state.find_unit(target);
     if (u == nullptr || u->side != side || is_destroyed(*u)) {
         return rule + ": " + std::string(stratagem_name(s)) + " targets one of " + side_label(side) + "'s units (" +
@@ -376,7 +413,8 @@ std::vector<UnitId> targets_of(const GameState& state, Side side, Stratagem s, c
     std::vector<UnitId> out;
     if (reaction_when(state, side, s, w)) return out;  // cheap: no unit is looked at outside the WHEN
     if (state.command_points[side_index(side)] < stratagem_use_cost(s, mode)) return out;
-    for (const Unit& u : state.units) {
+    // M110 (D-112): 15.07 targets a unit in strategic reserves.
+    for (const Unit& u : s == Stratagem::RapidIngress ? state.reserves : state.units) {
         if (u.side == side && !reaction_problem(state, side, s, w, u.id, mode)) out.push_back(u.id);
     }
     return out;
@@ -392,7 +430,7 @@ bool can_use_any(const GameState& state, Side side, const StratagemWindow& w) {
         if (reaction_when(state, side, s, w)) continue;
         for (const std::optional<StratagemMode> mode : modes_of(s)) {
             if (state.command_points[side_index(side)] < stratagem_use_cost(s, mode)) continue;
-            for (const Unit& u : state.units) {
+            for (const Unit& u : s == Stratagem::RapidIngress ? state.reserves : state.units) {  // D-112
                 if (u.side == side && !reaction_problem(state, side, s, w, u.id, mode)) return true;
             }
         }
@@ -753,6 +791,11 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
             // 15.06 EFFECT (D-099): the window closes, as Fire Overwatch's and Heroic Intervention's do; the effect follows.
             close_window(state, events);
             start_effect(state, Stratagem::CrushingImpact, a.unit);
+            return;
+        case Stratagem::RapidIngress:
+            // 15.07 EFFECT (D-112): the window closes, as Fire Overwatch's does; the unit's ingress move follows (20.04).
+            close_window(state, events);
+            state.flow.ingress = a.unit;
             return;
     }
     continue_window(state, false, events);

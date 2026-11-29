@@ -323,6 +323,7 @@ void from_json(const Json& j, ArmyModelGroup& v) {
 void to_json(Json& j, const ArmyUnit& v) {
     j = Json{{"unit_file", v.unit_file}, {"models", v.models}};
     if (v.attached_to) j["attached_to"] = *v.attached_to;  // D-109: omitted when not attached
+    if (v.reserves) j["reserves"] = true;                  // D-112: omitted when false
 }
 void from_json(const Json& j, ArmyUnit& v) {
     v.unit_file = j.at("unit_file").get<std::string>();
@@ -331,6 +332,12 @@ void from_json(const Json& j, ArmyUnit& v) {
         const Json& a = j.at("attached_to");
         if (!a.is_number_integer() || a.get<std::int64_t>() < 0) bad_army("19.01 (D-109): 'attached_to' must be a unit's index");
         v.attached_to = static_cast<std::size_t>(a.get<std::int64_t>());
+    }
+    v.reserves = false;
+    if (j.contains("reserves")) {
+        const Json& r = j.at("reserves");
+        if (!r.is_boolean()) bad_army("20.01 (D-112): 'reserves' must be true or false");
+        v.reserves = r.get<bool>();
     }
     v.models = j.at("models").get<std::vector<ArmyModelGroup>>();
 }
@@ -374,6 +381,7 @@ std::string army_file_text(const ArmyList& list) {
         OrderedJson uj;
         uj["unit_file"] = u.unit_file;
         if (u.attached_to) uj["attached_to"] = *u.attached_to;  // D-109 (M107)
+        if (u.reserves) uj["reserves"] = true;                  // D-112 (M110)
         uj["models"] = OrderedJson::array();
         for (const ArmyModelGroup& g : u.models) {
             OrderedJson gj;
@@ -471,6 +479,60 @@ int army_points(const ArmyList& list, const DatasheetResolver& resolve) {
         }
     }
     return total;
+}
+
+namespace {
+
+// M110 (D-112): whether unit i of the list goes into strategic reserves (its own flag, or its bodyguard's).
+bool in_reserves(const ArmyList& list, std::size_t i) {
+    const ArmyUnit& u = list.units[i];
+    if (u.attached_to && *u.attached_to < list.units.size()) return list.units[*u.attached_to].reserves;
+    return u.reserves;
+}
+
+}  // namespace
+
+int reserves_points(const ArmyList& list, const DatasheetResolver& resolve) {
+    int total = 0;
+    std::map<std::string, int> copies;
+    for (std::size_t i = 0; i < list.units.size(); ++i) {
+        const ArmyUnit& u = list.units[i];
+        const int earlier = copies[u.unit_file]++;
+        if (!in_reserves(list, i)) continue;
+        try {
+            const Datasheet sheet = resolve(u.unit_file);
+            if (sheet.list_building) total += unit_points(sheet, u, earlier);
+        } catch (const DataError&) {
+        }
+    }
+    return total;
+}
+
+std::vector<ArmyProblem> reserves_problems(const ArmyList& list, const DatasheetResolver& resolve, int points_limit) {
+    std::vector<ArmyProblem> out;
+    for (std::size_t i = 0; i < list.units.size(); ++i) {
+        const ArmyUnit& u = list.units[i];
+        if (u.reserves && u.attached_to) {
+            out.push_back({i, "20.01 (D-112): an attached unit goes into strategic reserves with its bodyguard unit: mark "
+                              "the bodyguard instead"});
+        }
+        if (!in_reserves(list, i)) continue;
+        try {
+            const Datasheet sheet = resolve(u.unit_file);
+            if (has_sheet_keyword(sheet, "Fortifications") || has_sheet_keyword(sheet, "Fortification")) {
+                out.push_back({i, "20.01 (D-112): '" + sheet.name + "' is a FORTIFICATIONS unit, which can't be placed in "
+                                  "strategic reserves"});
+            }
+        } catch (const DataError&) {
+            // army_problems reports a datasheet that can't be loaded.
+        }
+    }
+    const int points = reserves_points(list, resolve);
+    if (2 * points > points_limit) {
+        out.push_back({std::nullopt, "20.01 (D-112): the units in strategic reserves cost " + std::to_string(points) +
+                                         " points, more than 50% of the points limit of " + std::to_string(points_limit)});
+    }
+    return out;
 }
 
 // ---- Problems ----
@@ -614,9 +676,11 @@ namespace {
 
 // D-109: the bases of each unit the list forms, an attached unit's leader (then support) after its bodyguard, as
 // build_game_state places them (leader before support, each in list order).
+// M110 (D-112): only the units set up during deployment (a unit in strategic reserves has no slot).
 std::vector<std::vector<Base>> formed_footprints(const ArmyList& list, const std::vector<Datasheet>& sheets) {
     std::vector<std::vector<Base>> out;
     for (const std::vector<std::size_t>& formed : formed_units(list)) {
+        if (list.units[formed.front()].reserves) continue;
         std::vector<Base> bases = unit_bases(sheets[formed.front()], list.units[formed.front()]);
         for (const AttachedRole role : {AttachedRole::Leader, AttachedRole::Support}) {
             for (std::size_t k = 1; k < formed.size(); ++k) {
@@ -713,6 +777,7 @@ std::vector<ArmyProblem> army_problems(const ArmyList& list, const Faction& fact
         out.push_back({std::nullopt, "D-079: the army costs " + std::to_string(points) + " points, over the limit of " +
                                          std::to_string(points_limit)});
     }
+    for (ArmyProblem& p : reserves_problems(list, resolve, points_limit)) out.push_back(std::move(p));  // D-112
     if (clean_units && !list.units.empty()) {
         const ZoneLayout layout = layout_zone(formed_footprints(list, sheets), custom_field(), custom_zone(Side::A));
         if (!layout.fits()) out.push_back({std::nullopt, layout.problem});
@@ -852,6 +917,7 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
     const Battlefield field = custom_field();
     Json sides = Json::object();
     std::vector<std::string> names;
+    bool any_reserves_in_battle = false;  // M110 (D-112)
     for (const Side side : {Side::A, Side::B}) {
         const ArmyList& list = side == Side::A ? a : b;
         const std::string sname = side == Side::A ? "A" : "B";
@@ -867,10 +933,19 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
         const ZoneLayout layout = layout_zone(formed_footprints(list, sheets), field, zone);
         if (!layout.fits()) throw DataError("custom battle: side " + sname + ": " + layout.problem);
         std::vector<std::optional<std::size_t>> slot_of(list.units.size());
+        bool any_reserves = false;
         {
-            const std::vector<std::vector<std::size_t>> formed = formed_units(list);
-            for (std::size_t s = 0; s < formed.size(); ++s) slot_of[formed[s].front()] = s;
+            // M110 (D-112): the slots are the set-up units' (formed_footprints leaves the units in reserves out).
+            std::size_t next = 0;
+            for (const std::vector<std::size_t>& f : formed_units(list)) {
+                if (list.units[f.front()].reserves) {
+                    any_reserves = true;
+                    continue;
+                }
+                slot_of[f.front()] = next++;
+            }
         }
+        any_reserves_in_battle = any_reserves_in_battle || any_reserves;
         Json units = Json::array();
         std::map<std::string, int> copies;
         for (std::size_t i = 0; i < list.units.size(); ++i) {
@@ -880,6 +955,8 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
                       {"models", u.models}};
             if (u.attached_to) {
                 unit["attached_to"] = *u.attached_to;  // D-109: set up with its bodyguard, no formation of its own
+            } else if (u.reserves) {
+                unit["reserves"] = true;  // D-112 (20.01): placed in strategic reserves, no formation
             } else if (mode == DeploymentMode::Auto) {  // D-081: no formation when set up by hand
                 const LayoutSlot& slot = layout.slots[slot_of[i].value()];
                 Json formation{{"ranks", slot.ranks}, {"gap_in", 0}, {"centre_x_in", slot.centre_x_in}, {"anchor", "zone_front"}};
@@ -905,6 +982,11 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
               "D-079: a custom battle (Incursion, 1000 points; agreed with the user): 44\"x60\" portrait, 12\" zones "
               "on the south (A) and north (B) edges, 5 battle rounds, decided on points destroyed (D-076). Units "
               "are placed by the auto-layout (D-079 part 2) in list order."}};
+    if (any_reserves_in_battle) {
+        // M110 (D-112): 20.01's 50% needs the battle size's points limit (written only with reserves, so every older
+        // custom battle's scenario is the same).
+        out["points_limit"] = kIncursionPointsLimit;
+    }
     if (mode == DeploymentMode::Hand) {
         // D-081: set up by hand, the sides alternating (the side taking the second turn first); Auto-place's spots are
         // the engine's proposals.

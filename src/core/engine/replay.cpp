@@ -1,5 +1,7 @@
 #include "core/engine/replay.hpp"
 
+#include "core/state/reserves.hpp"
+
 #include <fstream>
 #include <stdexcept>
 #include <utility>
@@ -97,6 +99,7 @@ std::optional<GameAction> unrecorded_pre_battle_answer(const GameState& state) {
     if (!pre_battle_decision_pending(state) || !state.flow.pre_battle) return std::nullopt;
     for (const UnitId id : state.flow.pre_battle->units) {
         const Unit* u = state.find_unit(id);
+        if (u == nullptr) u = find_in_reserves(state, id);  // M110 (D-112): 24.31's reserves option, skipped too
         if (u != nullptr && u->side == state.pending->side) return action::SkipScoutMove{id};
     }
     return std::nullopt;

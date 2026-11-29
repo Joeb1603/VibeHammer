@@ -71,6 +71,7 @@ void add(Fnv1a& h, const core::Unit& u) {
     // never has one). 10.04-10.07's cannot_start_action is not hashed: the bot never reads it, so a bot plays a game
     // with actions exactly as the same game without them.
     if (t.started_action) h.u64(0x73616374ull);  // "sact"
+    if (t.set_up_this_turn) h.u64(0x73657475ull);  // "setu": M110 (D-112), only when set
     if (u.performing) {
         h.u64(0x70657266ull);  // "perf"
         h.u64(u.performing->action);
@@ -379,6 +380,11 @@ void add(Fnv1a& h, const core::FlowState& f) {
         h.i32(f.pre_battle->resolved[0]);
         h.i32(f.pre_battle->resolved[1]);
     }
+    // M110 (D-112): 15.07 Rapid Ingress's unit, only while it waits, behind a tag.
+    if (f.ingress) {
+        h.u64(0x696e6772ull);  // "ingr"
+        add(h, *f.ingress);
+    }
 }
 
 // The decision's kind and the unit it is about (every kind holds at most one id).
@@ -507,6 +513,13 @@ std::uint64_t state_hash(const core::GameState& state) {
                 h.bytes(k.data(), k.size());
             }
         }
+    }
+    // M110 (D-112): the units in strategic reserves, only when there are some, behind a tag, so every other state hashes
+    // as before.
+    if (!state.reserves.empty()) {
+        h.u64(0x72737276ull);  // "rsrv"
+        h.u64(state.reserves.size());
+        for (const core::Unit& u : state.reserves) add(h, u);
     }
     // state.dice is deliberately not hashed (D-054: the bot never peeks at the rolls to come).
     return h.value();

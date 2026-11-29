@@ -455,7 +455,10 @@ void to_json(Json& j, const GameEvent& v) {
             } else if constexpr (std::is_same_v<T, PhaseStarted> || std::is_same_v<T, PhaseEnded>) {
                 j["phase"] = e.phase;
                 j["side"] = e.side;
-            } else if constexpr (std::is_same_v<T, UnitRemainedStationary> || std::is_same_v<T, UnitDestroyed>) {
+            } else if constexpr (std::is_same_v<T, UnitRemainedStationary>) {
+                j["unit"] = e.unit;
+                if (e.in_reserves) j["in_reserves"] = true;  // D-112: omitted when false
+            } else if constexpr (std::is_same_v<T, UnitDestroyed>) {
                 j["unit"] = e.unit;
             } else if constexpr (std::is_same_v<T, MoveStarted>) {
                 j["unit"] = e.unit;
@@ -578,9 +581,14 @@ void to_json(Json& j, const GameEvent& v) {
             } else if constexpr (std::is_same_v<T, DeploymentStarted> || std::is_same_v<T, PreBattleStarted>) {
                 j["first"] = e.first;  // D-081, D-108
             } else if constexpr (std::is_same_v<T, UnitSetUp> || std::is_same_v<T, UnitNotSetUp> ||
-                                 std::is_same_v<T, ScoutMoveSkipped>) {
-                j["unit"] = e.unit;  // 03.02 / D-081; D-108
+                                 std::is_same_v<T, ScoutMoveSkipped> || std::is_same_v<T, ScoutsSetUp> ||
+                                 std::is_same_v<T, ReservesDestroyed>) {
+                j["unit"] = e.unit;  // 03.02 / D-081; D-108; D-112
                 j["side"] = e.side;
+            } else if constexpr (std::is_same_v<T, UnitArrived>) {
+                j["unit"] = e.unit;  // D-112 (20.04)
+                j["side"] = e.side;
+                if (e.deep_strike) j["deep_strike"] = true;  // 24.09
             } else if constexpr (std::is_same_v<T, ObjectiveControlChanged>) {
                 j["objective"] = e.objective;  // 14.02 (D-084)
                 j["name"] = e.name;
@@ -729,7 +737,8 @@ void from_json(const Json& j, GameEvent& v) {
     } else if (kind == "PhaseEnded") {
         v = PhaseEnded{j.at("phase").get<Phase>(), j.at("side").get<Side>()};
     } else if (kind == "UnitRemainedStationary") {
-        v = UnitRemainedStationary{j.at("unit").get<UnitId>()};
+        v = UnitRemainedStationary{j.at("unit").get<UnitId>(),
+                                   j.contains("in_reserves") && j.at("in_reserves").get<bool>()};  // D-112
     } else if (kind == "MoveStarted") {
         MoveStarted m{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>(), std::nullopt};
         get_opt(j, "mode", m.mode);
@@ -947,6 +956,13 @@ void from_json(const Json& j, GameEvent& v) {
     } else if (kind == "SecuredObjectiveLost") {
         v = SecuredObjectiveLost{j.at("objective").get<std::size_t>(), j.at("name").get<std::string>(),
                                  j.at("side").get<Side>(), j.at("levels").get<std::array<int, 2>>()};  // D-111
+    } else if (kind == "UnitArrived") {
+        v = UnitArrived{j.at("unit").get<UnitId>(), j.at("side").get<Side>(),
+                        j.contains("deep_strike") && j.at("deep_strike").get<bool>()};  // D-112
+    } else if (kind == "ScoutsSetUp") {
+        v = ScoutsSetUp{j.at("unit").get<UnitId>(), j.at("side").get<Side>()};  // D-112
+    } else if (kind == "ReservesDestroyed") {
+        v = ReservesDestroyed{j.at("unit").get<UnitId>(), j.at("side").get<Side>()};  // D-112
     } else {
         bad_enum("GameEvent", j);
     }

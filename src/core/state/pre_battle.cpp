@@ -7,6 +7,7 @@
 #include "core/geometry/oval.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/state/queries.hpp"
+#include "core/state/reserves.hpp"
 
 namespace wh40k::core {
 
@@ -27,10 +28,19 @@ bool can_make_scout_move(const GameState& state, const Unit& unit) {
     return wholly_within_own_deployment_zone(state, unit);  // 24.32 Eligible If
 }
 
+bool can_set_up_from_reserves(const GameState& state, const Unit& unit) {
+    // M110 (D-112): 24.31 "If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within
+    // your deployment zone" (every model has the ability: scout_move_mm, D-109's per-model rule).
+    return find_in_reserves(state, unit.id) != nullptr && !unit.models.empty() && scout_move_mm(unit).has_value();
+}
+
 std::vector<UnitId> scout_move_units(const GameState& state) {
     std::vector<UnitId> out;
     for (const Unit& u : state.units) {
         if (can_make_scout_move(state, u)) out.push_back(u.id);
+    }
+    for (const Unit& u : state.reserves) {
+        if (can_set_up_from_reserves(state, u)) out.push_back(u.id);  // M110 (D-112): 24.31's reserves option
     }
     std::sort(out.begin(), out.end());
     return out;
@@ -44,6 +54,7 @@ std::optional<Side> side_to_resolve(const GameState& state) {
     const auto left = [&](Side side) {
         return std::count_if(step.units.begin(), step.units.end(), [&](UnitId id) {
             const Unit* u = state.find_unit(id);
+            if (u == nullptr) u = find_in_reserves(state, id);  // M110 (D-112)
             return u != nullptr && u->side == side;
         });
     };

@@ -30,7 +30,8 @@ public:
         friend bool operator==(const Placed&, const Placed&) = default;
     };
 
-    // Starts placing `unit`, which must be waiting to be set up (nullopt otherwise): at core's proposal
+    // Starts placing `unit`, which must be waiting to be set up or (M110, D-112) in strategic reserves (nullopt otherwise):
+    // at core's proposal
     // (propose_set_up, Auto-place's spot), or, when core finds no legal spot (CannotSetUp is offered), the unit's
     // formation at the middle of its zone's front line (the fewest coherent ranks, gap 0, facing 0, as the auto-layout
     // measures it), which core refuses: the player may still find a spot by hand (D-081).
@@ -103,6 +104,26 @@ struct InfiltratorsView {
     friend bool operator==(const InfiltratorsView&, const InfiltratorsView&) = default;
 };
 [[nodiscard]] std::optional<InfiltratorsView> infiltrators_view(const core::GameState& state, core::UnitId unit);
+
+// M110 (D-112): what the board draws while a unit from strategic reserves is set up by hand by an ingress move, from
+// core's ingress_area (D-024: the rule is core's set_up_problems): `open`, where its models may stand as far as the
+// battlefield's edges and the opponent's zone go (the 6" strips along the edges, cut at the opponent's zone before
+// battle round 3; the whole battlefield with 24.09 Deep Strike), and a KeepAway ring of 8" round every enemy model.
+// nullopt for a unit not in reserves, and in the Resolve Pre-battle Abilities step (24.31: its own zone, as deployment).
+struct IngressView {
+    std::vector<core::Rect> open;
+    std::vector<Ring> rings;
+    bool deep_strike = false;
+    friend bool operator==(const IngressView&, const IngressView&) = default;
+};
+[[nodiscard]] std::optional<IngressView> ingress_view(const core::GameState& state, core::UnitId unit);
+
+// M110 (D-112): the Game panel's lines for `side`'s units in strategic reserves, in id order: "Chaos Terminator Squad
+// (3): 5 models, 180 pts, Deep Strike". Empty when it has none.
+[[nodiscard]] std::vector<std::string> reserves_lines(const core::GameState& state, core::Side side);
+// M110 (D-112): when they arrive, for the panel: "Units in strategic reserves arrive by an ingress move from battle round
+// 2 (20.03, 20.04); those not arrived by the end of battle round 3 are destroyed." with the battle round's part.
+[[nodiscard]] std::string reserves_note(const core::GameState& state);
 
 // "Can't be set up" with its consequence (D-081, D-076): "No legal spot is left for Termagants 2: it counts as
 // destroyed and Side A scores its 60 points (D-081, D-076)."

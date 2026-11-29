@@ -121,6 +121,9 @@ void apply_weights(const std::string& text, wh40k::ai::normal::MoveWeights& w) {
         } else if (key == "secured") {  // M109 (D-111): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument("secured is 0 or 1");
             w.secured = d;
+        } else if (key == "reserves" || key == "rapid_ingress") {  // M110 (D-112): 0 or 1
+            if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
+            (key == "reserves" ? w.reserves : w.rapid_ingress) = d;
         } else if (key == "gone_to_ground") {  // M93 (D-094): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument("gone_to_ground is 0 or 1");
             w.gone_to_ground = d;
@@ -272,8 +275,9 @@ int main(int argc, char** argv) {
             if (random_armies) {
                 scenario = "random armies (D-079)";
                 const std::array<bool, 2> attach{a.attaches(), b.attaches()};  // M107 (D-109)
-                scenario_for = [source, first_turn, deploy_mode, attach](std::uint64_t s) {
-                    return wh40k::ai::random_armies_battle(*source, s, first_turn, deploy_mode, attach);
+                const std::array<bool, 2> reserves{a.places_reserves(), b.places_reserves()};  // M110 (D-112)
+                scenario_for = [source, first_turn, deploy_mode, attach, reserves](std::uint64_t s) {
+                    return wh40k::ai::random_armies_battle(*source, s, first_turn, deploy_mode, attach, reserves);
                 };
             } else {
                 std::optional<core::ArmyList> lists[2];
@@ -290,7 +294,8 @@ int main(int argc, char** argv) {
                 scenario = "army " + lists[0]->name + " vs " + lists[1]->name;
                 const core::GameState state =
                     wh40k::ai::custom_battle_state(*source, *lists[0], *lists[1], first_turn, deploy_mode,
-                                                   {a.attaches(), b.attaches()});  // M107 (D-109)
+                                                   {a.attaches(), b.attaches()},  // M107 (D-109)
+                                                   {a.places_reserves(), b.places_reserves()});  // M110 (D-112)
                 scenario_for = [state](std::uint64_t) { return state; };
             }
             if (deploy_mode == core::DeploymentMode::Hand) scenario += ", deployment by hand (D-081)";
@@ -304,7 +309,7 @@ int main(int argc, char** argv) {
             // M106 (D-108): the stand-in abilities, on every unit of each name.
             scenario_for = [inner = scenario_for, stand_ins](std::uint64_t s) {
                 wh40k::core::GameState gs = inner(s);
-                for (std::vector<wh40k::core::Unit>* list : {&gs.units, &gs.undeployed}) {
+                for (std::vector<wh40k::core::Unit>* list : {&gs.units, &gs.undeployed, &gs.reserves}) {
                     for (wh40k::core::Unit& u : *list) {
                         for (const auto& [name, ability] : stand_ins) {
                             if (u.name == name) u.abilities.push_back(wh40k::core::make_ability_text(ability, "stand-in"));

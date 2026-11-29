@@ -15,6 +15,7 @@
 #include "casualty_order.hpp"
 #include "core/engine/movement.hpp"
 #include "core/state/deployment.hpp"
+#include "core/state/reserves.hpp"
 #include "decision_view.hpp"
 #include "deploy_plan.hpp"
 #include "rules_help.hpp"
@@ -335,6 +336,14 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
                 path_hint = true;
                 break;
             case EditorKind::Deploy:
+                if (core::find_in_reserves(gs, std::get<core::action::DeployUnit>(t).unit) != nullptr) {
+                    // M110 (D-112): a unit from strategic reserves placed by hand (an ingress move, 24.31's set-up): its
+                    // button opens the placement editor (main.cpp, draw_deploy), so the template itself is chosen.
+                    ImGui::PushID(static_cast<int>(&t - view.templates.data()) + 500);
+                    if (ImGui::Button(action_label(gs, t).c_str())) chosen = t;
+                    ImGui::PopID();
+                    break;
+                }
                 deploy_hint = true;  // D-081: a human places by hand with draw_deploy (M76); here only the buttons
                 break;
             case EditorKind::Shot:
@@ -517,9 +526,14 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
     const std::string name = unit_display_name(gs, plan.unit());
     const std::string place = "Place " + name + " (Enter)";
     if (!begin_bar(place)) return request;
-    headline(gs, session.pending()->side, "Set up a unit by hand (03.02, D-081)");
+    // M110 (D-112): a unit from strategic reserves: an ingress move (20.04) or, before the battle, 24.31's set-up.
+    const core::Unit* reserve = core::find_in_reserves(gs, plan.unit());
+    headline(gs, session.pending()->side,
+             reserve == nullptr                      ? "Set up a unit by hand (03.02, D-081)"
+             : gs.flow.stage == core::Stage::PreBattle ? "Set up a Scouts unit from strategic reserves by hand (24.31)"
+                                                       : "Ingress move by hand: set the unit up from strategic reserves (20.04)");
     // The unit being placed, and core's verdict on where it stands now (D-024).
-    const core::Unit* u = core::find_undeployed(gs, plan.unit());
+    const core::Unit* u = reserve != nullptr ? reserve : core::find_undeployed(gs, plan.unit());
     const std::string what = "Placing " + name + " (unit " + std::to_string(plan.unit().v) + ")" +
                              (u != nullptr ? ": " + models_and_points_text(*u) : std::string()) + ".";
     ImGui::TextUnformatted(what.c_str());
@@ -555,8 +569,11 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
         all_reasons();
     } else {
         ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-        ImGui::TextWrapped("Drag it (or its diamond) to move it, Shift-drag one model; Q / E or Shift+wheel turn it while "
-                           "dragged. Pick another unit in the sidebar.");
+        ImGui::TextWrapped("%s", reserve != nullptr
+                                     ? "Drag it (or its diamond) to move it, Shift-drag one model; Q / E or Shift+wheel "
+                                       "turn it while dragged. Back returns to the decision."
+                                     : "Drag it (or its diamond) to move it, Shift-drag one model; Q / E or Shift+wheel "
+                                       "turn it while dragged. Pick another unit in the sidebar.");
         ImGui::PopStyleColor();
     }
 
@@ -572,6 +589,12 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
     }
     if (row.button("Reset")) request = DeployRequest::Reset;
     ImGui::SetItemTooltip("Put it back where it started: the engine's proposal, when it has one.");
+    if (reserve != nullptr) {
+        // M110 (D-112): back to the decision's buttons (the unit stays in strategic reserves until it is set up).
+        if (row.button("Back")) request = DeployRequest::Back;
+        ImGui::EndTable();
+        return request;
+    }
     if (row.button("Auto-place the rest")) request = DeployRequest::AutoPlaceRest;
     ImGui::SetItemTooltip("Set up each of your units still to place where the engine proposes, one at a time whenever "
                           "it is your turn to set one up (the sides still alternate). A unit with no legal spot is left "

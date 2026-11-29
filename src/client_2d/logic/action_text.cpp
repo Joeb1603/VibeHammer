@@ -16,6 +16,7 @@
 #include "core/rules/shooting_types.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/queries.hpp"
+#include "core/state/reserves.hpp"
 #include "move_plan.hpp"
 #include "unit_style.hpp"
 
@@ -28,6 +29,7 @@ std::string unit_name(const core::GameState& state, core::UnitId id) {
     // yet set up is named the same way.
     const core::Unit* u = state.find_unit(id);
     if (u == nullptr) u = core::find_undeployed(state, id);
+    if (u == nullptr) u = core::find_in_reserves(state, id);  // M110 (D-112)
     return (u != nullptr ? unit_display_name(state, id) : std::string("Unit")) + " (" + std::to_string(id.v) + ")";
 }
 
@@ -67,6 +69,10 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
         [&](const auto& x) -> std::string {
             using T = std::decay_t<decltype(x)>;
             if constexpr (std::is_same_v<T, a::StartMove>) {
+                // M110 (D-112): app 09.02.01: a unit in strategic reserves that remains stationary stays there.
+                if (core::find_in_reserves(state, x.unit) != nullptr) {
+                    return "Stay in strategic reserves: " + unit_name(state, x.unit);
+                }
                 std::string s = std::string(core::move_type_name(x.move_type)) + ": " + unit_name(state, x.unit);
                 if (x.fall_back_mode) s += " (" + std::string(core::fall_back_mode_name(*x.fall_back_mode)) + ")";
                 // D-045 / D-005: an Advance roll made earlier this phase is kept, not rolled again.
@@ -150,6 +156,12 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 return "Re-roll " + std::to_string(x.indices.size()) + " wound roll" + (x.indices.size() == 1 ? "" : "s");
             } else if constexpr (std::is_same_v<T, a::DeployUnit>) {
                 // D-081: a filled DeployUnit among the buttons is the engine's proposal (Auto-place's spot).
+                if (core::find_in_reserves(state, x.unit) != nullptr) {
+                    // M110 (D-112): 24.31's set-up from reserves before the battle, otherwise an ingress move (20.04).
+                    const std::string what = state.flow.stage == core::Stage::PreBattle ? "Set up from strategic reserves: "
+                                                                                       : "Ingress move: ";
+                    return what + unit_name(state, x.unit) + (x.models.empty() ? " (by hand)" : " (auto-place)");
+                }
                 if (x.models.empty()) return "Set up " + unit_name(state, x.unit) + " by hand";
                 return "Set up " + unit_name(state, x.unit) + " (auto-place)";
             } else if constexpr (std::is_same_v<T, a::CannotSetUp>) {
@@ -181,6 +193,8 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                                unit_name(state, x.unit) + " charge";
                     case core::Stratagem::Counteroffensive:
                         return head + ": " + unit_name(state, x.unit) + " fight next";
+                    case core::Stratagem::RapidIngress:  // M110 (D-112): "Rapid Ingress (1 CP): Termagants 2 (5) arrive"
+                        return head + ": " + unit_name(state, x.unit) + " arrive";
                     case core::Stratagem::Explosives:      // D-099 (M97): "Explosives (1 CP): Intercessor Squad (1)"
                     case core::Stratagem::CrushingImpact:  // "Crushing Impact (1 CP): Hive Tyrant (4)"
                         return head + ": " + unit_name(state, x.unit);

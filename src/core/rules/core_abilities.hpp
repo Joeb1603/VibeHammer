@@ -127,6 +127,11 @@ inline constexpr int kLoneOperativeMaxInches = 30;
 // every_model_has (D-109: per model in an attached unit).
 [[nodiscard]] bool has_infiltrators(const Unit& unit);
 
+// M110 (D-112): 24.09 Deep Strike: "Each time this unit makes an ingress move (20.04), if every model in this unit has
+// this ability, it can be set up anywhere on the battlefield that is more than 8" horizontally from all enemy units".
+// every_model_has (D-109: per model in an attached unit).
+[[nodiscard]] bool has_deep_strike(const Unit& unit);
+
 // 24.31 / 24.32 Scouts X": the scout move's maximum distance in mm (24.02's instance: the highest X, D-105), nullopt
 // without the ability. D-109 (M107): for an attached unit, 24.02's per-model rule (scouts_inches with one list per
 // model).

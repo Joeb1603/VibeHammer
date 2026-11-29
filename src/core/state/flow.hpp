@@ -310,6 +310,9 @@ struct FlowState {
     std::vector<DeadlyDemiseInProgress> deadly_demises{};
     // M106 (D-108): the Resolve Pre-battle Abilities step, while the stage is PreBattle. Omitted from JSON when absent.
     std::optional<PreBattleStep> pre_battle{};
+    // M110 (D-112): 15.07 Rapid Ingress's unit (in strategic reserves), until it makes its ingress move (20.04: the
+    // IngressMove decision). Omitted from JSON when absent.
+    std::optional<UnitId> ingress{};
     friend bool operator==(const FlowState&, const FlowState&) = default;
 };
 

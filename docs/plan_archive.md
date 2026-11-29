@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M108, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M109, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -7339,3 +7339,71 @@ D-093, D-094, D-095-D-097, D-099, D-108, D-109, D-110.
 - Phase 2: the missions' actions (a different objective per unit, completion conditions, markers, VP), FAQ Q17, a bot
   key once a mission has actions.
 - The manual checks by mouse on Windows: the Start action button and its card, a game with the fixture's actions.
+
+---
+
+## M109: Secured objectives (14.03) beyond state (D-111) ✅ (done; the manual mouse checks open)
+
+**Effort:** high (one rule with clear text; its hooks are the end-of-phase control check, the events, the client's
+objective display and the bot's objective terms).
+**Plan mode:** no (the batch above).
+**Scope:** 14.03 Secured Objectives: what secures an objective and what loses it. Before M109 the state existed (D-084:
+`ObjectiveArea::secured_by`, kept on equal levels, lost at the end of a phase) but nothing set it. No datasheet or
+scenario of ours secures objectives, so, as M108 made actions data, a rule that secures is data, tested with test-only
+rules:
+- **A rule that secures, as data:** `SecureRule` in `GameState::secure_rules` (a scenario's `"secure_rules"` block):
+  the app's form "At the end of your <phase> phase, if this unit is controlling an objective, that objective is
+  secured", timed at the end of one of the unit's player's phases (Command to Fight), for units with one of its
+  keywords (or every unit), of one army or both; only with a mission.
+- **Securing:** on entering each End of Phase step, just after 14.02.01's control check (so an objective taken there
+  counts, FAQ Q19) and before the end-of-phase window: each objective the turn's player controls and hasn't secured,
+  with a controlling unit (14.02) that has a rule timed then, is secured (`ObjectiveSecured`).
+- **Losing it:** the opponent's level of control greater at the end of a phase (14.03): `SecuredObjectiveLost`, then
+  the new controller; not on equal levels, with nobody there, or at the end of a turn alone (D-084).
+- **Saves and replays:** format 6 kept (no older file has a rule, so nothing in it is ever secured).
+- **Bots:** the move score's objective terms read secured objectives behind a key (`secured`), on only if measured
+  better; the identity set unchanged (no shipped mission secures objectives).
+- **Client:** log lines, the board's label and hover text for a secured objective, the Game panel's line and the
+  rules' help, a unit's hover line.
+Not here: the factions' securing rules (stratagems that select one objective, end-of-turn timings, rules that unsecure
+an objective, "Hold at all costs" triggers): Phase 3.
+
+**Rules:** 14.01, 14.01.01, 14.02, 14.02.01 (app), 14.03, 01.07, 02.05.01 (app), FAQ Q19. Decisions: D-084, D-086,
+D-092, D-093, D-094, D-097, D-109, D-110, D-111.
+
+**Design** (D-111 has the full text)
+- *Data:* `core/state/securing.hpp` (`SecureRule`), `GameState::secure_rules` (JSON `"secure_rules"`, omitted when
+  empty), `check_secure_rules_data`.
+- *Queries:* `core/rules/securing.hpp`: `unit_has_secure_rule`, `unit_secure_rules`, `objectives_to_secure`.
+- *Engine:* `engine/objectives.cpp`: `secure_objectives` after the end-of-phase control check (`turn_phases.cpp`), the
+  loss event in `update_objective_control`; events `ObjectiveSecured`, `SecuredObjectiveLost`.
+- *Bot:* `MoveWeights::secured`, `ObjectiveOutlook::secured` / `we_secure`, `objective_terms`.
+
+**Acceptance**
+- [x] **Securing:** at the end of the rule's phase of its player's turn, by a controlling unit with the rule (keywords,
+  side), an objective taken in that check included (FAQ Q19); not by a battle-shocked unit, one without the rule, at
+  another phase or in the opponent's turn; not again once secured. `R14_03_SecuredObjectives`.
+- [x] **Losing it:** kept with nobody there and on equal levels; lost (event, then the new controller) when the
+  opponent's level is greater at the end of a phase; the mission scores a secured objective. `R14_03_SecuredObjectives`.
+- [x] **Data and serialization:** the fixture's rules, every refusal, the rules, a secured objective and the events
+  round trip, a state without rules unchanged. `D111_Data`, `D111_Serialization`.
+- [x] **Client:** `M109_*` client tests (log lines, the label and hover, the panel line, the help, a unit's line, a
+  save and load).
+- [x] **Bots:** `M109_*` ai tests (the terms with and without the key, `we_secure`, the default, clean games).
+- [x] **Replay:** `m109_secure.json` (`D111_Replay`).
+- [x] **Identity set:** every run identical to the M108 binary.
+- [x] **Full `ctest`** green.
+
+**Results** (D-111 part 8 has them)
+- *Rules and client:* `R14_03_SecuredObjectives` (11 tests), `D111_*` (5); `M109_*` (5 client tests, 5 bot tests).
+- *Replays:* no existing file changed (no format bump). New `m109_secure.json` (format 6, seed 109, 16 steps).
+- *The key:* `secured` measured -2 games in 400 (199-201) on the test-only objective scenario with a BATTLELINE rule:
+  off.
+- *The bots:* all thirteen arena runs (2,600 games) identical to the M108 binary in every field, all clean.
+- *Tests:* The full `ctest` passes, 2,052 of 2,052 (Linux, Ninja/GCC).
+
+**Open items.**
+- **For the user:** D-111's own decisions (the rule's form; every objective a unit controls secured; securing before
+  the end-of-phase window; nothing else unsecures one; the bot key's default).
+- Phase 3: the factions' securing rules and a fetch-tool reading of them.
+- The manual checks by mouse on Windows: a secured objective on the board, its hover text and the Game panel's line.

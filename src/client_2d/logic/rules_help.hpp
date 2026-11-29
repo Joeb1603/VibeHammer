@@ -42,6 +42,10 @@ struct HelpEntry {
 [[nodiscard]] HelpEntry secure_rule_help(const core::SecureRule& rule);
 // M109 (D-111): 14.03 Secured Objectives, for a secured objective on the board and the Game panel.
 [[nodiscard]] HelpEntry secured_objective_help();
+// M110 (D-112): 20 Strategic Reserves (placing, the 50% limit, arriving by an ingress move, the end of battle round 3).
+[[nodiscard]] HelpEntry strategic_reserves_help();
+// M110 (D-112): 15.07 Rapid Ingress.
+[[nodiscard]] HelpEntry rapid_ingress_help();
 
 // What one of a weapon's abilities does to a volley.
 enum class EffectKind {

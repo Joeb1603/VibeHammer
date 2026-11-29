@@ -62,7 +62,13 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                 return std::holds_alternative<decision::OrderCasualties>(d);
             else if constexpr (std::is_same_v<T, action::RerollWoundRolls>)
                 return std::holds_alternative<decision::RerollWoundRolls>(d);
-            else if constexpr (std::is_same_v<T, action::DeployUnit> || std::is_same_v<T, action::CannotSetUp>)
+            else if constexpr (std::is_same_v<T, action::DeployUnit>)
+                // M110 (D-112): also an ingress move (20.04) in Move Units and 15.07's IngressMove, and 24.31's set-up
+                // from strategic reserves in the Resolve Pre-battle Abilities step.
+                return std::holds_alternative<decision::DeployUnits>(d) || std::holds_alternative<decision::MoveUnits>(d) ||
+                       std::holds_alternative<decision::IngressMove>(d) ||
+                       std::holds_alternative<decision::PreBattleAbilities>(d);
+            else if constexpr (std::is_same_v<T, action::CannotSetUp>)
                 return std::holds_alternative<decision::DeployUnits>(d);
             else if constexpr (std::is_same_v<T, action::RetargetAttacks>)
                 return std::holds_alternative<decision::RetargetAttacks>(d);
@@ -224,6 +230,9 @@ std::optional<PendingDecision> compute_decision(const GameState& state) {
     }
     if (state.flow.snap_shooter) {
         return detail::snap_shoot_decision(state);  // D-097: Fire Overwatch's unit shoots next
+    }
+    if (state.flow.ingress) {
+        return detail::ingress_decision(state);  // D-112: Rapid Ingress's unit makes its ingress move next
     }
     if (state.flow.effect) {
         return detail::effect_decision(state);  // D-099: 15.05 / 15.06's effect runs to its end

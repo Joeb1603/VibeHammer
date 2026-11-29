@@ -177,6 +177,7 @@ void check_mission_data(const GameState& state, std::string_view where) {
     std::int64_t points = 0;
     for (const Unit& u : state.units) points += u.points;
     for (const Unit& u : state.undeployed) points += u.points;
+    for (const Unit& u : state.reserves) points += u.points;  // M110 (D-112)
     const std::int64_t kill_max = (points / m.kill_points) * m.kill_vp;
     const std::int64_t scoring_max = std::int64_t{state.battle_rounds} * static_cast<std::int64_t>(m.objectives.size()) *
                                      kMaxObjectiveVp;

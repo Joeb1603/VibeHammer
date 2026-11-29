@@ -16,6 +16,7 @@
 #include "core/rules/charge.hpp"
 #include "core/rules/fight.hpp"
 #include "normal/charge.hpp"
+#include "normal/reserves.hpp"
 #include "normal/shooting.hpp"
 #include "normal/value.hpp"
 #include "core/rules/attack_sequence.hpp"
@@ -563,6 +564,11 @@ PolicyResult decide_stratagems(analysis::OddsCache& cache, const GameState& stat
         }
         if (weights.heroic_intervention > 0.0) {
             if (const auto pick = best_heroic_intervention(cache, state, seed); pick && pick->value >= kHeroicMinGain) {
+                return PolicyResult{pick->action, pick->why, {}};
+            }
+        }
+        if (weights.rapid_ingress > 0.0) {  // M110 (D-112): 15.07
+            if (const auto pick = best_rapid_ingress(cache, state, seed, weights)) {
                 return PolicyResult{pick->action, pick->why, {}};
             }
         }

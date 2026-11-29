@@ -20,6 +20,7 @@
 #include "core/geometry/oval.hpp"
 #include "core/geometry/pose.hpp"
 #include "core/geometry/units.hpp"
+#include "core/model/keywords.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
@@ -202,7 +203,7 @@ const char* applied_ability_rule(const std::string& ability) {
     for (const auto& [name, rule] : {std::pair{"Feel No Pain", "24.12"}, std::pair{"Deadly Demise", "24.08"},
                                      std::pair{"Fights First", "24.13"}, std::pair{"Lone Operative", "24.24"},
                                      std::pair{"Stealth", "24.33"}, std::pair{"Scouts", "24.31"},
-                                     std::pair{"Infiltrators", "24.20"}}) {
+                                     std::pair{"Infiltrators", "24.20"}, std::pair{"Deep Strike", "24.09"}}) {
         if (ability == name) return rule;
     }
     return nullptr;  // not applied yet: shown only (D-105)
@@ -216,6 +217,7 @@ void check_applied_abilities_readable(const GameState& state) {
             if (rule == nullptr) continue;
             const std::string decision = (a.ability == "Feel No Pain" || a.ability == "Deadly Demise") ? "D-106"
                                          : (a.ability == "Scouts" || a.ability == "Infiltrators")      ? "D-108"
+                                         : a.ability == "Deep Strike"                                  ? "D-112"
                                                                                                         : "D-107";
             throw DataError(std::string(rule) + ": unit '" + u.name + "' has \"" + a.text + "\", whose " + a.ability +
                             " can't be read; the engine applies " + a.ability + ", so the unit is refused (" + decision +
@@ -224,6 +226,7 @@ void check_applied_abilities_readable(const GameState& state) {
     };
     for (const Unit& u : state.units) check(u);
     for (const Unit& u : state.undeployed) check(u);
+    for (const Unit& u : state.reserves) check(u);  // M110 (D-112)
 }
 
 }  // namespace
@@ -432,6 +435,16 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
         }
     }
 
+    // M110 (D-112): 20.01's "points limit for your battle size", for the strategic reserves' 50% (needed with them).
+    std::optional<int> points_limit;
+    if (scenario.contains("points_limit")) {
+        const Json& p = scenario.at("points_limit");
+        if (!p.is_number_integer() || p.get<std::int64_t>() < 1 || p.get<std::int64_t>() > kMaxUnitPoints * 100) {
+            fail("root: 20.01 (D-112): points_limit must be a positive integer, not " + p.dump());
+        }
+        points_limit = p.get<int>();
+    }
+
     // D-081 (M74): optional; absent means the formations below (D-003). "alternating": every unit is set up by hand,
     // the sides alternating, before battle round 1 (GameState::undeployed).
     bool by_hand = false;
@@ -517,6 +530,10 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
                 if (uj.contains("formation")) {
                     fail(uwhere + ": 19.01 (D-109): an attached unit is set up with its bodyguard unit: give it no formation");
                 }
+                if (uj.contains("reserves")) {
+                    fail(uwhere + ": 20.01 (D-112): an attached unit goes into strategic reserves with its bodyguard "
+                                  "unit: give the bodyguard \"reserves\", not this one");
+                }
             }
             e.json = &uj;
             e.where = uwhere;
@@ -572,6 +589,22 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             // Rules Appendix: an attached unit's starting strength is all of its models (D-109).
             unit.starting_strength = static_cast<int>(unit.models.size());
 
+            if (uj.contains("reserves")) {
+                // M110 (D-112): 20.01: placed in strategic reserves instead of being set up during deployment.
+                const Json& r = uj.at("reserves");
+                if (!r.is_boolean()) fail(uwhere + ": 20.01 (D-112): reserves must be true or false, not " + r.dump());
+                if (r.get<bool>()) {
+                    if (uj.contains("formation")) {
+                        fail(uwhere + ": 20.01 (D-112): a unit in strategic reserves is not set up during deployment: "
+                                      "give it no formation");
+                    }
+                    if (has_keyword(unit, "FORTIFICATIONS") || has_keyword(unit, "FORTIFICATION")) {
+                        fail(uwhere + ": 20.01 (D-112): a FORTIFICATIONS unit can't be placed in strategic reserves");
+                    }
+                    gs.reserves.push_back(std::move(unit));
+                    continue;
+                }
+            }
             if (by_hand) {
                 // D-081: set up by hand during the deployment step, so no formation (its place is chosen then).
                 if (uj.contains("formation")) {
@@ -589,6 +622,28 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
     }
     check_no_overlap(gs);
     check_unengaged(gs);
+    // M110 (D-112): 20.01: each side's strategic reserves at most 50% of the points limit (which they need, as their
+    // points).
+    for (const Side side : {Side::A, Side::B}) {
+        long long points = 0;
+        for (const Unit& u : gs.reserves) {
+            if (u.side != side) continue;
+            if (u.points <= 0) {
+                fail("side " + side_name(side) + " unit '" + u.name + "': 20.01 (D-112): a unit in strategic reserves "
+                     "needs its points (the 50% limit counts them)");
+            }
+            points += u.points;
+        }
+        if (points == 0) continue;
+        if (!points_limit) {
+            fail("root: 20.01 (D-112): side " + side_name(side) + " has units in strategic reserves, so the scenario needs "
+                 "\"points_limit\" (their combined points can't exceed 50% of it)");
+        }
+        if (2 * points > *points_limit) {
+            fail("side " + side_name(side) + ": 20.01 (D-112): its units in strategic reserves cost " + std::to_string(points) +
+                 " points, more than 50% of the points limit of " + std::to_string(*points_limit));
+        }
+    }
     check_points_data(gs, "scenario");  // D-076: the bound on the exact count (D-081: units to set up included)
     check_mission_data(gs, "scenario");  // D-084: the mission block and result "mission" go together, in range
     check_terrain_data(gs, "scenario");  // D-087: the terrain, and no formation on a Light or Dense feature

@@ -64,9 +64,10 @@ void check_points_data(const GameState& state, std::string_view where) {
     std::int64_t denominator = 1;
     // D-081 (M74): the units not yet set up count too (a hand-deployment scenario as loaded has every unit there).
     std::vector<const Unit*> all;
-    all.reserve(state.units.size() + state.undeployed.size());
+    all.reserve(state.units.size() + state.undeployed.size() + state.reserves.size());
     for (const Unit& u : state.units) all.push_back(&u);
     for (const Unit& u : state.undeployed) all.push_back(&u);
+    for (const Unit& u : state.reserves) all.push_back(&u);  // M110 (D-112): the units in strategic reserves too
     // D-109 (M107): an attached unit's parts each have both or neither, and count in the denominator on their own.
     std::vector<Unit> parts;
     for (const Unit* unit : all) {

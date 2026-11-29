@@ -387,6 +387,23 @@ void ArmyBuilderScreen::draw_editor(ArmyBuilder& b, BuilderRequest& out) {
                               "have one leader and one support unit.");
     }
 
+    // M110 (D-112): 20.01: placed in strategic reserves in the Declare Battle Formations step (an attached unit goes with
+    // its bodyguard).
+    {
+        const bool attached = b.list(side).units[unit].attached_to.has_value();
+        bool reserves = b.in_reserves(side, unit);
+        ImGui::BeginDisabled(attached);
+        if (ImGui::Checkbox("Strategic reserves", &reserves)) note(b.set_reserves(side, unit, reserves));
+        ImGui::EndDisabled();
+        ImGui::SetItemTooltip("%s", attached ? "An attached unit goes into strategic reserves with its bodyguard unit "
+                                               "(20.01): mark the bodyguard."
+                                             : "Strategic reserves (20.01): not set up during deployment; it arrives by "
+                                               "an ingress move from battle round 2 (wholly within 6\" of a battlefield "
+                                               "edge, more than 8\" from the enemy; Deep Strike anywhere more than 8\" "
+                                               "away), or is destroyed at the end of battle round 3. At most 50% of the "
+                                               "points limit in reserves.");
+    }
+
     const std::optional<core::Datasheet> sheet = b.datasheet(side, unit);
     if (sheet) {
         ImGui::SeparatorText(("Models: " + std::to_string(b.models(side, unit)) + " (unit size " +
