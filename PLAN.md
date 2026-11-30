@@ -286,7 +286,12 @@ D-073, D-074, D-087, D-109, D-115, D-117.
 - [x] **Full `ctest`** green.
 
 **Results** (D-117 part 7 has the details)
-- RESULTS_PLACEHOLDER
+- Rules: `tests/m115_frame_super_heavy_test.cpp`, 11 tests (and the replay's generator) on the fixture
+  `tests/data/scenarios/m115_walker_44x30.json` with the test-only stand-in `tests/data/units/m115_stand_in_walker.json`;
+  the fetch tool's table: 5 `R17_02_Frame` Python tests (`D105_FetchTool`). Client: 4 `M115_*` tests. Bots: 3 `M115_*`.
+- Saves and replays: no format bump; no existing file changed; new `m115_super_heavy_walker.json` (format 7, seed 115).
+- The identity set: all thirteen runs identical to the M114 binary in every field (2,600 of 2,600 games, all clean).
+- The full `ctest` passes, 2,265 of 2,265 (Linux, Ninja/GCC).
 
 **Open items** (D-117 part 8)
 - For the user: the own decisions marked in D-117.
