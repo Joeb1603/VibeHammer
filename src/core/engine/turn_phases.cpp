@@ -165,6 +165,9 @@ void on_leave_stage(GameState& state, Events& events) {
 }
 
 std::optional<PendingDecision> stage_decision(const GameState& state) {
+    // M115 (D-117): 24.35's D6 when a move with MOBILE gained has ended (own decision: before After Moving's 09.07
+    // battle-shock roll and 18.02's Embark decision).
+    if (auto d = mobile_roll_decision(state)) return d;
     // D-095 (M94): a battle-shock roll owed comes first, whatever the step (08.03, or 09.07 after a Desperate Escape).
     if (auto d = battle_shock_decision(state)) return d;
     const Side side = turn_side(state);

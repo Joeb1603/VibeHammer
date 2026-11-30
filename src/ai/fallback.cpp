@@ -121,6 +121,8 @@ std::optional<core::GameAction> preferred(const core::GameState& state, const st
     if (std::holds_alternative<decision::DisembarkedMove>(kind)) return first_of<action::StartMove>(legal);
     // M113 (D-115): stay on the ground (listed first); no surge move.
     if (std::holds_alternative<decision::TakeToTheSkies>(kind)) return first_of<action::TakeToTheSkies>(legal);
+    // M115 (D-117): don't gain MOBILE (listed first).
+    if (std::holds_alternative<decision::GainMobile>(kind)) return first_of<action::GainMobile>(legal);
     if (std::holds_alternative<decision::SurgeMove>(kind)) return first_of<action::DeclineSurgeMove>(legal);
     return std::nullopt;
 }

@@ -1,0 +1,109 @@
+{
+  "source": {
+    "note": "M115 (D-117): a test-only stand-in Super-Heavy Walker (no datasheet in data/units/ has FRAME, a \"Hull\" base or Super-Heavy Walker): a MONSTER FRAME walker of one model without a base, its footprint a 120 x 90 mm hull (as tools/hull_footprints.json would give it). Not BSData data."
+  },
+  "name": "Stand-in Walker",
+  "faction_keywords": [
+    "Heretic Astartes"
+  ],
+  "keywords": [
+    "Monster",
+    "Frame"
+  ],
+  "abilities": [
+    {
+      "name": "Super-Heavy Walker",
+      "text": "Test-only stand-in for 24.35."
+    }
+  ],
+  "composition": {
+    "min_models": 1,
+    "max_models": 1
+  },
+  "model_types": [
+    {
+      "name": "Stand-in Walker",
+      "min": 1,
+      "max": 1,
+      "stats": {
+        "M": 8,
+        "T": 10,
+        "Sv": 2,
+        "InSv": null,
+        "W": 16,
+        "Ld": 6,
+        "OC": 8
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 90.0,
+        "length_mm": 120.0,
+        "hull": true
+      },
+      "default_weapons": [
+        "Stand-in walker cannon",
+        "Stand-in walker stomp"
+      ],
+      "weapon_options": [
+        "Stand-in walker cannon",
+        "Stand-in walker stomp"
+      ]
+    }
+  ],
+  "weapons": {
+    "Stand-in walker cannon": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Stand-in walker cannon",
+          "range_in": 36,
+          "A": 3,
+          "skill": 3,
+          "S": 9,
+          "AP": -2,
+          "D": 3,
+          "abilities": []
+        }
+      ]
+    },
+    "Stand-in walker stomp": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Stand-in walker stomp",
+          "range_in": null,
+          "A": 4,
+          "skill": 3,
+          "S": 8,
+          "AP": -1,
+          "D": 2,
+          "abilities": []
+        }
+      ]
+    }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 200
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Stand-in Walker",
+        "fixed": [
+          "Stand-in walker cannon",
+          "Stand-in walker stomp"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
+  }
+}

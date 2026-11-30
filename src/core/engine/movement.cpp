@@ -28,6 +28,7 @@
 #include "core/rules/flying.hpp"
 #include "core/rules/leadership.hpp"
 #include "core/rules/mortal_wounds.hpp"
+#include "core/rules/super_heavy_walker.hpp"
 #include "core/rules/surging.hpp"
 #include "core/rules/terrain.hpp"
 #include "core/state/objectives.hpp"
@@ -167,6 +168,14 @@ bool awaits_skies_declaration(const GameState& state, const MoveInProgress& mv) 
     if (mv.take_to_the_skies || mv.type == MoveType::Charge || !skies_move_type(mv.type)) return false;
     const Unit* u = state.find_unit(mv.unit);
     return u != nullptr && can_fly(*u);
+}
+
+// M115 (D-117): 24.35: a Super-Heavy Walker unit's normal, advance or fall-back move waits for its GainMobile answer
+// (after 21.03's declaration, if it can FLY).
+bool awaits_mobile_declaration(const GameState& state, const MoveInProgress& mv) {
+    if (mv.mobile || !super_heavy_move_type(mv.type)) return false;
+    const Unit* u = state.find_unit(mv.unit);
+    return u != nullptr && has_super_heavy_walker(*u);
 }
 
 }  // namespace
@@ -315,6 +324,8 @@ std::optional<PendingDecision> move_decision(const GameState& state) {
     if (awaits_skies_declaration(state, mv)) {
         return PendingDecision{u.side, decision::TakeToTheSkies{u.id, mv.type}};
     }
+    // M115 (D-117): 24.35: "Before moving that unit" a Super-Heavy Walker unit can gain MOBILE (before its rolls too).
+    if (awaits_mobile_declaration(state, mv)) return PendingDecision{u.side, decision::GainMobile{u.id, mv.type}};
     // D-095 (M94): the rolls made Before Moving wait for the unit's player.
     if (mv.type == MoveType::Advance && !u.phase_flags.advance_roll) {
         return PendingDecision{u.side, decision::RollDice{RollKind::Advance, u.id}};  // 09.06
@@ -412,14 +423,17 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pr
         enemies = posed_enemy_models(state, u.side);
     } else {
         // M114 (D-116): 23.02: "Each time a unit makes any type of move, its models can be moved through AIRCRAFT
-        // models" (as 17.01's, still not ending on one).
+        // models" (as 17.01's, still not ending on one). M115 (D-117): 24.35: a Super-Heavy Walker unit's normal, advance
+        // or fall-back move passes every model but TITANIC ones.
         const bool through_non_monsters = moves_through_non_monster_enemies(mv.type, u, *m);
+        const bool walker = walks_super_heavy(mv, u);
         for (const Unit& other : state.units) {
             if (other.side == u.side) continue;
             const bool aircraft = is_aircraft(other);
             for (const Model& o : other.models) {
                 const bool pass = (aircraft && model_is_aircraft(other, o)) ||
-                                  (through_non_monsters && !is_monster_or_vehicle(other, o));
+                                  (through_non_monsters && !is_monster_or_vehicle(other, o)) ||
+                                  (walker && walks_through_model(other, o));
                 (pass ? passable : enemies).push_back(posed_of(o));
             }
         }
@@ -429,6 +443,17 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pr
     // end on (empty without terrain).
     PathFeatures features = path_features(state, u, *m);  // D-109: the model's own keywords
     if (flies) features.uncrossable.clear();  // 21.03: through all categories of terrain feature
+    if (walks_super_heavy(mv, u) && !features.uncrossable.empty()) {
+        // M115 (D-117): 24.35: through features 4" or less in height, and (MOBILE gained) every Dense feature (13.06).
+        std::erase_if(features.uncrossable, [&](const PathFeature& pf) {
+            for (const TerrainArea& area : state.terrain) {
+                for (const TerrainFeature& f : area.features) {
+                    if (&f.shape == pf.shape) return walks_through_feature(mv, f);
+                }
+            }
+            return false;
+        });
+    }
     const PosedPathContext context{Rect{0.0f, 0.0f, state.battlefield.width_mm, state.battlefield.depth_mm},
                                    friends,
                                    enemies,
@@ -573,6 +598,8 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
     // M111 (D-113): 18.02: "after making a normal, advance or fall-back move" the unit can embark within a friendly
     // TRANSPORT (the Embark decision, after the move's After Moving).
     if (is_movement_phase_move(mv.type) && state.flow.stage == Stage::MoveUnits) offer_embark(state, u.id);
+    // M115 (D-117): 24.35: "when that move ends, roll one D6" (its RollDice comes first, before the Embark decision).
+    if (mv.mobile.value_or(false)) state.flow.mobile_roll = u.id;
     finish_move(state);
 }
 
@@ -609,6 +636,49 @@ void apply_details(GameState& state, Side, const action::TakeToTheSkies& a, Dice
         throw std::logic_error("D-115: no move or charge is waiting for a declaration");
     }
     events.push_back(event::TakeToTheSkiesDeclared{a.unit, type, a.take, a.take && has_hover(u)});
+}
+
+// ---- M115 (D-117): 24.35 Super-Heavy Walker: gaining MOBILE ----
+
+std::vector<GameAction> legal_for(const GameState&, const decision::GainMobile& d) {
+    // "you can select": not gaining it is listed first.
+    return {action::GainMobile{d.unit, false}, action::GainMobile{d.unit, true}};
+}
+
+ValidationResult validate_details(const GameState& state, Side, const action::GainMobile& a) {
+    const auto& d = std::get<decision::GainMobile>(state.pending->kind);
+    if (a.unit != d.unit) {
+        return ValidationResult::failure("24.35: " + unit_label(d.unit) + " is the Super-Heavy Walker unit selecting for "
+                                         "its " + std::string(move_type_name(d.move_type)) + " move, not " +
+                                         unit_label(a.unit));
+    }
+    return ValidationResult::success();
+}
+
+void apply_details(GameState& state, Side, const action::GainMobile& a, DiceSource&, Events& events) {
+    if (!state.flow.move || state.flow.move->unit != a.unit) throw std::logic_error("D-117: no move waits for GainMobile");
+    state.flow.move->mobile = a.gain;  // 24.35: MOBILE until the move ends
+    events.push_back(event::MobileDeclared{a.unit, state.flow.move->type, a.gain});
+}
+
+std::optional<PendingDecision> mobile_roll_decision(const GameState& state) {
+    if (!state.flow.mobile_roll) return std::nullopt;
+    const Unit* u = state.find_unit(*state.flow.mobile_roll);
+    if (u == nullptr) throw std::logic_error("D-117: the unit owing 24.35's D6 is not on the battlefield");
+    return PendingDecision{u->side, decision::RollDice{RollKind::Mobile, u->id}};
+}
+
+void make_mobile_roll(GameState& state, DiceSource& dice, Events& events) {
+    if (!state.flow.mobile_roll) throw std::logic_error("D-117: no Super-Heavy Walker roll is owed");
+    Unit& u = *state.find_unit(*state.flow.mobile_roll);
+    state.flow.mobile_roll.reset();
+    const int roll = dice.roll_d6();
+    const bool shocked = roll == 1;  // 24.35: "on a 1, that unit is battle-shocked"
+    events.push_back(event::MobileRolled{u.id, roll, shocked});
+    if (shocked && !u.battle_shocked) {
+        u.battle_shocked = true;              // 01.07
+        action_after_battle_shock(state, u, events);  // M108 (D-110): an action it performs ends
+    }
 }
 
 void apply_details(GameState& state, Side, const action::ResetUnitMove&, DiceSource&, Events& events) {
@@ -770,6 +840,7 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
     const bool through_enemies = flies || mv.mode == FallBackMode::DesperateEscape;
     // 17.01 (D-073): a MONSTER/VEHICLE model's Normal or Advance move passes non-MONSTER/VEHICLE enemy models.
     const bool through_non_monsters = moves_through_non_monster_enemies(mv.type, *u, *m);
+    const bool walker = walks_super_heavy(mv, *u);  // M115 (D-117): 24.35
     // D-074 / 03.01 Rotating a Model: the next straight line starts after turning at `from` to `facing`, which must
     // clear the battlefield edge and every enemy model the line may not pass through.
     const double turn = round_mover ? 0.0 : footprint_turn_deg(m->facing_deg, facing);
@@ -786,7 +857,8 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
             const float touching = circle ? r + base_radius(o.base) : 0.0f;
             if (other.side != u->side && !through_enemies &&
                 !(through_non_monsters && !is_monster_or_vehicle(other, o)) &&
-                !(aircraft && model_is_aircraft(other, o))) {  // M114 (D-116): 23.02, through AIRCRAFT models
+                !(aircraft && model_is_aircraft(other, o)) &&  // M114 (D-116): 23.02, through AIRCRAFT models
+                !(walker && walks_through_model(other, o))) {  // M115 (D-117): 24.35
                 // 03.01: its base cannot be moved through enemy models (check_model_path's limit).
                 if (circle) {
                     reach.blocking.push_back(ReachCircle{o.position, touching - EPS_MM, false, o.id});
@@ -835,7 +907,8 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
             if (is_solid(feature.category)) {
                 reach.forbidden_terrain.push_back(ReachTerrain{m->base, facing, feature.shape, Position{}, 0.0f, a, f});
             }
-            if (!flies && blocks_move(feature, *u, *m)) {  // D-109: the model's own keywords; D-115: 21.03
+            if (!flies && blocks_move(feature, *u, *m) &&  // D-109: the model's own keywords; D-115: 21.03
+                !(walker && walks_through_feature(mv, feature))) {  // M115 (D-117): 24.35
                 reach.blocking_terrain.push_back(
                     ReachTerrain{m->base, facing, feature.shape, Position{}, -EPS_MM, a, f});
                 if (turn != 0.0 && !reach.turn_blocked) {

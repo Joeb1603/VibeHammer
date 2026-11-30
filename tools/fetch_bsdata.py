@@ -182,8 +182,35 @@ def _mm(v: str) -> int | float:
     return int(f) if f.is_integer() else f
 
 
-def parse_base(text: str) -> dict | None:
+# M115 (D-117): 17.02: a model without a base (BSData's "Hull") plays on a footprint of our own measuring, from this
+# table (a model profile's name to its hull's length and width in mm), as an oval of those sizes marked "hull". A "Hull"
+# the table doesn't list stays null (the loader refuses it).
+HULL_FOOTPRINTS = Path(__file__).resolve().parent / "hull_footprints.json"
+_hull_footprints: dict | None = None
+
+
+def hull_footprints() -> dict:
+    global _hull_footprints
+    if _hull_footprints is None:
+        _hull_footprints = json.loads(HULL_FOOTPRINTS.read_text(encoding="utf-8")).get("footprints", {})
+    return _hull_footprints
+
+
+def hull_base(name: str, footprints: dict) -> dict | None:
+    f = footprints.get(name)
+    if f is None:
+        return None
+    length, width = float(f["length_mm"]), float(f["width_mm"])
+    length, width = max(length, width), min(length, width)
+    if length == width:
+        return {"shape": "round", "diameter_mm": _mm(width), "hull": True}
+    return {"shape": "oval", "diameter_mm": _mm(width), "length_mm": _mm(length), "hull": True}
+
+
+def parse_base(text: str, name: str | None = None, footprints: dict | None = None) -> dict | None:
     t = text.strip()
+    if t.lower() == "hull" and name is not None:
+        return hull_base(name, hull_footprints() if footprints is None else footprints)  # M115 (D-117): 17.02
     if m := _ROUND_BASE.match(t):
         return {"shape": "round", "diameter_mm": float(m.group(1))}
     if m := _OVAL_BASE.match(t):
@@ -198,9 +225,11 @@ def parse_base(text: str) -> dict | None:
 def parse_unit_profile(p: dict) -> dict:
     c = chars(p)
     base_text = c.get("Base", "")
-    base = parse_base(base_text)
+    base = parse_base(base_text, p.get("name"))
     if base is None and base_text.strip():
-        print(f"warning: '{p.get('name')}': can't read base '{base_text}'; writing null (the loader refuses it)",
+        hint = (" (17.02: add its hull's footprint to tools/hull_footprints.json)"
+                if base_text.strip().lower() == "hull" else "")
+        print(f"warning: '{p.get('name')}': can't read base '{base_text}'; writing null (the loader refuses it){hint}",
               file=sys.stderr)
     return {
         "stats": {

@@ -209,6 +209,10 @@ struct MoveInProgress {
     // (its player's TakeToTheSkies answer; a charge move's is the charge's). Absent until declared, and for every other
     // unit and move type. JSON omitted when absent.
     std::optional<bool> take_to_the_skies{};
+    // M115 (D-117): 24.35: whether the Super-Heavy Walker unit's models have MOBILE until this normal, advance or
+    // fall-back move ends (its player's GainMobile answer). Absent until declared, and for every other unit and move
+    // type. JSON omitted when absent.
+    std::optional<bool> mobile{};
     friend bool operator==(const MoveInProgress&, const MoveInProgress&) = default;
 };
 
@@ -351,6 +355,9 @@ struct FlowState {
     // M111 (D-113): 18.02: the unit that has just made a normal, advance or fall-back move and can embark (the Embark
     // decision). Omitted from JSON when absent.
     std::optional<UnitId> embark{};
+    // M115 (D-117): 24.35: the unit whose move with MOBILE gained has just ended, owing its D6 (RollDice{Mobile}), before
+    // 18.02's Embark decision. JSON omitted when absent.
+    std::optional<UnitId> mobile_roll{};
     // M111 (D-113): the disembark move in progress (18.04), from StartDisembark until its set-up or cancel. Omitted from
     // JSON when absent.
     std::optional<DisembarkInProgress> disembark{};

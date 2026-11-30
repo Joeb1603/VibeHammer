@@ -358,6 +358,9 @@ void to_json(Json& j, const GameAction& v) {
             } else if constexpr (std::is_same_v<T, TakeToTheSkies>) {
                 j["unit"] = a.unit;  // D-115 (21.03)
                 j["take"] = a.take;
+            } else if constexpr (std::is_same_v<T, GainMobile>) {
+                j["unit"] = a.unit;  // D-117 (24.35)
+                j["gain"] = a.gain;
             } else if constexpr (std::is_same_v<T, StartSurgeMove>) {
                 j["unit"] = a.unit;  // D-115 (21.02)
                 j["target"] = a.target;
@@ -474,6 +477,8 @@ void from_json(const Json& j, GameAction& v) {
         v = StartSurgeMove{j.at("unit").get<UnitId>(), j.at("target").get<UnitId>()};  // D-115
     } else if (kind == "DeclineSurgeMove") {
         v = DeclineSurgeMove{j.at("unit").get<UnitId>()};  // D-115
+    } else if (kind == "GainMobile") {
+        v = GainMobile{j.at("unit").get<UnitId>(), j.at("gain").get<bool>()};  // D-117
     } else {
         bad_enum("GameAction", j);
     }
@@ -665,6 +670,14 @@ void to_json(Json& j, const GameEvent& v) {
                 j["model"] = e.model;
             } else if constexpr (std::is_same_v<T, SmokescreenDeployed>) {
                 j["unit"] = e.unit;  // D-114 (15.10)
+            } else if constexpr (std::is_same_v<T, MobileDeclared>) {
+                j["unit"] = e.unit;  // D-117 (24.35)
+                j["move_type"] = e.move_type;
+                j["gain"] = e.gain;
+            } else if constexpr (std::is_same_v<T, MobileRolled>) {
+                j["unit"] = e.unit;  // D-117 (24.35)
+                j["roll"] = e.roll;
+                j["battle_shocked"] = e.battle_shocked;
             } else if constexpr (std::is_same_v<T, TakeToTheSkiesDeclared>) {
                 j["unit"] = e.unit;  // D-115 (21.03)
                 j["move_type"] = e.move_type;
@@ -1091,6 +1104,10 @@ void from_json(const Json& j, GameEvent& v) {
         v = EpicChallengeAccepted{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>()};  // D-114
     } else if (kind == "SmokescreenDeployed") {
         v = SmokescreenDeployed{j.at("unit").get<UnitId>()};  // D-114
+    } else if (kind == "MobileDeclared") {
+        v = MobileDeclared{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>(), j.at("gain").get<bool>()};  // D-117
+    } else if (kind == "MobileRolled") {
+        v = MobileRolled{j.at("unit").get<UnitId>(), j.at("roll").get<int>(), j.at("battle_shocked").get<bool>()};  // D-117
     } else if (kind == "TakeToTheSkiesDeclared") {
         v = TakeToTheSkiesDeclared{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>(),
                                    j.at("take").get<bool>(), j.contains("hover") && j.at("hover").get<bool>()};  // D-115

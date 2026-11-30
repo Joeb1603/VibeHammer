@@ -329,6 +329,13 @@ struct DeclineSurgeMove {
     UnitId unit;
     friend bool operator==(const DeclineSurgeMove&, const DeclineSurgeMove&) = default;
 };
+// M115 (D-117): 24.35: the Super-Heavy Walker unit's models have the MOBILE keyword until the move ends (`gain`), or not.
+// Answers GainMobile.
+struct GainMobile {
+    UnitId unit;
+    bool gain = false;
+    friend bool operator==(const GainMobile&, const GainMobile&) = default;
+};
 }  // namespace action
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -347,7 +354,7 @@ using GameAction = std::variant<action::StartMove, action::ProposeModelMove, act
                                 action::StartScoutMove, action::SkipScoutMove, action::StartAction,
                                 action::Embark, action::DeclineEmbark, action::StartDisembark,
                                 action::CancelDisembark, action::TakeToTheSkies, action::StartSurgeMove,
-                                action::DeclineSurgeMove>;
+                                action::DeclineSurgeMove, action::GainMobile>;
 
 [[nodiscard]] std::string_view action_name(const GameAction& a);  // also the JSON "kind"
 [[nodiscard]] std::string_view action_rule(const GameAction& a);  // e.g. "09.02"

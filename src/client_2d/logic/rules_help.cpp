@@ -120,9 +120,11 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
                             "attached (25.04). Each bodyguard unit can have one leader and one support unit.";
                 h.in_this_game = true;  // M107 (D-109)
             } else if constexpr (std::is_same_v<T, ua::SuperHeavyWalker>) {
-                h.summary = "Its models move through models (not TITANIC ones) and through terrain features 4\" or "
-                            "less in height in a Normal, Advance or Fall Back move, and it can become MOBILE for a "
-                            "move at the risk of being battle-shocked.";
+                h.summary = "In a Normal, Advance or Fall Back move its models move through models (not TITANIC ones) "
+                            "and through terrain features 4\" or less in height (still not ending on one). Before such "
+                            "a move it can gain MOBILE until the move ends, which lets it through dense terrain "
+                            "features too (13.06); then a D6 when the move ends: on a 1 the unit is battle-shocked.";
+                h.in_this_game = true;  // M115 (D-117)
             } else if constexpr (std::is_same_v<T, ua::Damaged>) {
                 h.summary = "While a model has " + std::to_string(a.x) +
                             " or fewer wounds left, its attacks have -1 to hit (the app's 24.39).";
@@ -323,6 +325,14 @@ HelpEntry keyword_help(std::string_view keyword, bool faction) {
         // M113 (D-115): 21.03.
         h.summary = taking_to_the_skies_help().summary;
         h.rule = "21.03";
+        h.in_this_game = true;
+    } else if (h.title == "FRAME") {
+        // M115 (D-117): 17.02.
+        h.summary = "Measured to and from the closest point of the model itself (not necessarily its base, 17.02); a "
+                    "model without a base turns about its central axis. Here every model is measured to its footprint "
+                    "on the battlefield, so a FRAME model is measured to its footprint: its base, or for a model with no "
+                    "base its hull's footprint.";
+        h.rule = "17.02";
         h.in_this_game = true;
     } else if (h.title == "AIRCRAFT") {
         // M114 (D-116): 23.01-23.04.

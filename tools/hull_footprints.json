@@ -1,0 +1,4 @@
+{
+  "note": "M115 (D-117): 17.02 FRAME. The footprints of models without a base (BSData's \"Hull\"), measured by us (not GW text): a model profile's name to its hull's length and width in mm. tools/fetch_bsdata.py writes such a model's base as an oval of these sizes marked \"hull\" (the engine's footprints are round or oval: a rectangle is TODO(hull-rectangle)). No datasheet we fetch has a hull yet, so the table is empty.",
+  "footprints": {}
+}

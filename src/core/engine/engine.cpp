@@ -106,6 +106,8 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                 return std::holds_alternative<decision::DisembarkSetUp>(d);  // D-113 (03.02.01)
             else if constexpr (std::is_same_v<T, action::TakeToTheSkies>)
                 return std::holds_alternative<decision::TakeToTheSkies>(d);  // D-115 (21.03)
+            else if constexpr (std::is_same_v<T, action::GainMobile>)
+                return std::holds_alternative<decision::GainMobile>(d);  // D-117 (24.35)
             else if constexpr (std::is_same_v<T, action::StartSurgeMove> || std::is_same_v<T, action::DeclineSurgeMove>)
                 return std::holds_alternative<decision::SurgeMove>(d);  // D-115 (21.02)
             else static_assert(sizeof(T) == 0, "unhandled action");

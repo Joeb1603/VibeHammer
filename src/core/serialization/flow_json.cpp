@@ -144,6 +144,7 @@ void to_json(Json& j, const MoveInProgress& v) {
     put_opt(j, "consolidation_mode", v.consolidation_mode);
     if (v.objective) j["objective"] = *v.objective;
     if (v.take_to_the_skies) j["take_to_the_skies"] = *v.take_to_the_skies;  // D-115 (21.03): omitted when absent
+    if (v.mobile) j["mobile"] = *v.mobile;  // D-117 (24.35): omitted when absent
 }
 void from_json(const Json& j, MoveInProgress& v) {
     j.at("unit").get_to(v.unit);
@@ -160,6 +161,8 @@ void from_json(const Json& j, MoveInProgress& v) {
     if (const auto it = j.find("take_to_the_skies"); it != j.end() && !it->is_null()) {
         v.take_to_the_skies = it->get<bool>();  // D-115
     }
+    v.mobile.reset();
+    if (const auto it = j.find("mobile"); it != j.end() && !it->is_null()) v.mobile = it->get<bool>();  // D-117
 }
 void to_json(Json& j, ConsolidationMode v) { j = std::string(consolidation_mode_name(v)); }
 void from_json(const Json& j, ConsolidationMode& v) {
@@ -755,6 +758,7 @@ void to_json(Json& j, const FlowState& v) {
     if (v.ingress) j["ingress"] = *v.ingress;  // D-112 (15.07); omitted when absent
     // D-113 (M111): each omitted when absent or empty.
     if (v.embark) j["embark"] = *v.embark;
+    if (v.mobile_roll) j["mobile_roll"] = *v.mobile_roll;  // D-117 (24.35): omitted when absent
     if (v.disembark) j["disembark"] = *v.disembark;
     if (v.disembarked_move) j["disembarked_move"] = *v.disembarked_move;
     if (!v.emergency_disembarks.empty()) j["emergency_disembarks"] = v.emergency_disembarks;
@@ -798,6 +802,8 @@ void from_json(const Json& j, FlowState& v) {
     // D-113 (M111)
     v.embark.reset();
     if (const auto it = j.find("embark"); it != j.end() && !it->is_null()) v.embark = it->get<UnitId>();
+    v.mobile_roll.reset();
+    if (const auto it = j.find("mobile_roll"); it != j.end() && !it->is_null()) v.mobile_roll = it->get<UnitId>();  // D-117
     v.disembark.reset();
     if (const auto it = j.find("disembark"); it != j.end() && !it->is_null()) v.disembark = it->get<DisembarkInProgress>();
     v.disembarked_move.reset();
@@ -914,6 +920,9 @@ void to_json(Json& j, const PendingDecision& v) {
             } else if constexpr (std::is_same_v<T, decision::TakeToTheSkies>) {
                 j["unit"] = k.unit;  // D-115 (21.03)
                 j["move_type"] = k.move_type;
+            } else if constexpr (std::is_same_v<T, decision::GainMobile>) {
+                j["unit"] = k.unit;  // D-117 (24.35)
+                j["move_type"] = k.move_type;
             }
         },
         v.kind);
@@ -969,6 +978,8 @@ void from_json(const Json& j, PendingDecision& v) {
         v.kind = decision::TakeToTheSkies{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>()};  // D-115
     } else if (kind == "SurgeMove") {
         v.kind = decision::SurgeMove{j.at("unit").get<UnitId>()};  // D-115
+    } else if (kind == "GainMobile") {
+        v.kind = decision::GainMobile{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>()};  // D-117
     } else bad_enum("PendingDecision", j);
 }
 

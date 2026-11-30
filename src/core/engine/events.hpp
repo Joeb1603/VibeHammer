@@ -656,6 +656,20 @@ struct AircraftPlacedInReserves {
     Side side = Side::A;
     friend bool operator==(const AircraftPlacedInReserves&, const AircraftPlacedInReserves&) = default;
 };
+// M115 (D-117): 24.35: the Super-Heavy Walker unit gains MOBILE for this move (`gain`), or not.
+struct MobileDeclared {
+    UnitId unit;
+    MoveType move_type = MoveType::Normal;
+    bool gain = false;
+    friend bool operator==(const MobileDeclared&, const MobileDeclared&) = default;
+};
+// M115 (D-117): 24.35: the D6 when its move with MOBILE gained ended; on a 1 the unit is battle-shocked.
+struct MobileRolled {
+    UnitId unit;
+    int roll = 0;
+    bool battle_shocked = false;
+    friend bool operator==(const MobileRolled&, const MobileRolled&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -687,7 +701,7 @@ using GameEvent =
                  event::FiringDeckWeapons, event::EpicChallengeAccepted, event::SmokescreenDeployed,
                  event::TakeToTheSkiesDeclared, event::SurgeMoveTriggered, event::SurgeMoveNotAllowed,
                  event::SurgeMoveDeclined, event::SurgeMoveStarted, event::SurgeRolled,
-                 event::AircraftPlacedInReserves>;
+                 event::AircraftPlacedInReserves, event::MobileDeclared, event::MobileRolled>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

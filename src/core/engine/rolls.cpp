@@ -83,6 +83,9 @@ void apply_details(GameState& state, Side, const action::RollDice& a, DiceSource
         case RollKind::Surge:
             make_surge_roll(state, dice, events);  // D-115 (21.02)
             return;
+        case RollKind::Mobile:
+            make_mobile_roll(state, dice, events);  // D-117 (24.35)
+            return;
     }
     throw std::logic_error("D-095: unknown roll");
 }
@@ -172,6 +175,9 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
             break;
         case RollKind::Surge:
             detail::describe_surge_roll(state, info);  // D-115 (21.02): the rule's distance
+            break;
+        case RollKind::Mobile:
+            info.dice = 1;  // D-117 (24.35): one D6, on a 1 the unit is battle-shocked
             break;
     }
     return info;

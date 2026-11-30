@@ -94,6 +94,7 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
         {Side::A, decision::EmergencyDisembark{UnitId{2}}},
         {Side::B, decision::TakeToTheSkies{UnitId{1}, MoveType::Charge}},              // M113 (D-115)
         {Side::B, decision::SurgeMove{UnitId{3}}},                                     // M113 (D-115)
+        {Side::A, decision::GainMobile{UnitId{1}, MoveType::Advance}},                 // M115 (D-117)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<DecisionKind>);
     for (const auto& d : all) {
@@ -106,7 +107,8 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
                              RollKind::Explosives, RollKind::CrushingImpact, RollKind::SustainedHits,
                              RollKind::MeleeAttacks, RollKind::FeelNoPain, RollKind::DeadlyDemise,
                              RollKind::DeadlyDemiseWounds,      // M104 (D-106)
-                             RollKind::Surge}) {                // M113 (D-115)
+                             RollKind::Surge,                   // M113 (D-115)
+                             RollKind::Mobile}) {               // M115 (D-117)
         const PendingDecision d{Side::A, decision::RollDice{r, UnitId{3}}};
         EXPECT_EQ(round_trip(d), d) << describe(d);
         EXPECT_EQ(Json(d).at("roll").get<std::string>(), roll_kind_name(r));
@@ -298,6 +300,7 @@ TEST(Serialization, EveryActionKindRoundTrips) {
         action::TakeToTheSkies{UnitId{1}, true},                                                  // M113 (D-115)
         action::StartSurgeMove{UnitId{3}, UnitId{2}},                                             // M113 (D-115)
         action::DeclineSurgeMove{UnitId{3}},                                                      // M113 (D-115)
+        action::GainMobile{UnitId{1}, true},                                                      // M115 (D-117)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameAction>);
     for (const auto& a : all) {
@@ -465,6 +468,8 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::SurgeMoveStarted{UnitId{3}, UnitId{2}},                                                         // M113
         event::SurgeRolled{UnitId{3}, "D6+2", {4}, 6, false},                                                  // M113
         event::AircraftPlacedInReserves{UnitId{1}, Side::A},                                                   // M114
+        event::MobileDeclared{UnitId{1}, MoveType::Normal, true},                                              // M115
+        event::MobileRolled{UnitId{1}, 1, true},                                                               // M115
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

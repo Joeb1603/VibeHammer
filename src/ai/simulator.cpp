@@ -44,12 +44,25 @@ core::ValidationResult Simulator::step(const core::GameAction& action, std::vect
 }
 
 bool answer_take_to_the_skies(Simulator& sim, core::Side side, bool take, core::DiceSource* dice) {
-    const core::GameState& s = sim.state();
-    if (!s.pending || s.pending->side != side) return true;
-    const auto* d = std::get_if<core::decision::TakeToTheSkies>(&s.pending->kind);
-    if (d == nullptr) return true;
-    const core::GameAction answer = core::action::TakeToTheSkies{d->unit, take};
-    return (dice != nullptr ? sim.step(side, answer, *dice) : sim.step(side, answer)).ok();
+    const auto answer = [&](const core::GameAction& a) {
+        return (dice != nullptr ? sim.step(side, a, *dice) : sim.step(side, a)).ok();
+    };
+    const auto pending = [&]() -> const core::DecisionKind* {
+        const core::GameState& s = sim.state();
+        return s.pending && s.pending->side == side ? &s.pending->kind : nullptr;
+    };
+    if (const core::DecisionKind* k = pending()) {
+        if (const auto* d = std::get_if<core::decision::TakeToTheSkies>(k)) {
+            if (!answer(core::action::TakeToTheSkies{d->unit, take})) return false;
+        }
+    }
+    // M115 (D-117): then 24.35's declaration: the bot never gains MOBILE (normal/flying.hpp).
+    if (const core::DecisionKind* k = pending()) {
+        if (const auto* d = std::get_if<core::decision::GainMobile>(k)) {
+            if (!answer(core::action::GainMobile{d->unit, false})) return false;
+        }
+    }
+    return true;
 }
 
 bool takes_to_the_skies_by_default(const core::GameState& state, core::UnitId unit) {

@@ -136,8 +136,8 @@ that model first), or use its button. With "Offer stratagems" off you are never 
 beyond the one objective mission, the other core stratagems, unit abilities (Feel No Pain and Deadly Demise are in
 since M104, Stealth, Lone Operative and Fights First since M105, Scouts with the Resolve Pre-battle Abilities step and
 Infiltrators since M106, Leader and Support with attached units, formed in the army builder, since M107; flying units
-taking to the skies, Hover and surge moves are in the rules since M113, and AIRCRAFT since M114, though no unit of ours
-has them yet), the
+taking to the skies, Hover and surge moves are in the rules since M113, AIRCRAFT since M114, and FRAME and Super-Heavy
+Walker since M115, though no unit of ours has them yet), the
 weapon abilities listed above as refused, and other unit types.
 `PLAN.md` lists what comes next.
 

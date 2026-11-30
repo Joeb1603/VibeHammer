@@ -34,6 +34,7 @@ enum class RollKind : std::uint8_t {
     DeadlyDemise,   // M104 (D-106): 24.08's D6 for a model destroyed (on a 6 it suffers a deadly demise)
     DeadlyDemiseWounds,  // M104 (D-106): 24.08's random X, rolled separately for each unit within 6"
     Surge,          // M113 (D-115): 21.02 a surge move's distance (the rule's "up to D6"", rolled after its target)
+    Mobile,         // M115 (D-117): 24.35's D6 when a move with MOBILE gained ends (on a 1 the unit is battle-shocked)
 };
 
 [[nodiscard]] std::string_view roll_kind_name(RollKind roll);  // "Hit"; also the JSON name
@@ -251,6 +252,14 @@ struct SurgeMove {
     UnitId unit;
     friend bool operator==(const SurgeMove&, const SurgeMove&) = default;
 };
+// M115 (D-117): 24.35 Super-Heavy Walker: before the unit just selected to make a normal, advance or fall-back move
+// moves, its player can select for all its models to have the MOBILE keyword until that move ends. Answered by
+// action::GainMobile (gain false listed first: "you can").
+struct GainMobile {
+    UnitId unit;
+    MoveType move_type = MoveType::Normal;
+    friend bool operator==(const GainMobile&, const GainMobile&) = default;
+};
 }  // namespace decision
 
 // Appended at the end only: the bots' state_hash hashes the index (D-054).
@@ -266,7 +275,7 @@ using DecisionKind = std::variant<decision::MoveUnits, decision::MoveModels, dec
                                   decision::SelectDeadlyDemise, decision::PreBattleAbilities,
                                   decision::IngressMove, decision::Embark, decision::DisembarkSetUp,
                                   decision::DisembarkedMove, decision::EmergencyDisembark,
-                                  decision::TakeToTheSkies, decision::SurgeMove>;
+                                  decision::TakeToTheSkies, decision::SurgeMove, decision::GainMobile>;
 
 struct PendingDecision {
     Side side = Side::A;  // the player who must act (not necessarily the active player, 01.03)

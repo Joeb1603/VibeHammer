@@ -296,6 +296,10 @@ void add(Fnv1a& h, const core::FlowState& f) {
             h.u64(0x736b7973ull);  // "skys"
             h.flag(*m.take_to_the_skies);
         }
+        if (m.mobile) {  // M115 (D-117): 24.35, only once a Super-Heavy Walker unit has declared
+            h.u64(0x6d6f6269ull);  // "mobi"
+            h.flag(*m.mobile);
+        }
     }
     h.flag(f.charge.has_value());
     if (f.charge) {
@@ -425,6 +429,10 @@ void add(Fnv1a& h, const core::FlowState& f) {
     if (f.embark) {
         h.u64(0x656d626bull);  // "embk"
         add(h, *f.embark);
+    }
+    if (f.mobile_roll) {  // M115 (D-117): 24.35's D6 owed, only while set
+        h.u64(0x6d726f6cull);  // "mrol"
+        add(h, *f.mobile_roll);
     }
     if (f.disembarked_move) {
         h.u64(0x64736d76ull);  // "dsmv"

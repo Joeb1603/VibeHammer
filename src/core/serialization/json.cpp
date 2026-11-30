@@ -53,11 +53,14 @@ void from_json(const Json& j, BaseShape& v) {
 }
 void to_json(Json& j, const Base& v) {
     j = Json{{"shape", v.shape}, {"diameter_mm", v.diameter_mm}, {"length_mm", v.length_mm}};
+    if (v.hull) j["hull"] = true;  // D-117 (17.02): omitted when false
 }
 void from_json(const Json& j, Base& v) {
     j.at("shape").get_to(v.shape);
     j.at("diameter_mm").get_to(v.diameter_mm);
     j.at("length_mm").get_to(v.length_mm);
+    v.hull = false;
+    if (j.contains("hull")) j.at("hull").get_to(v.hull);  // D-117 (17.02)
 }
 void to_json(Json& j, const Rect& v) {
     j = Json{{"min_x", v.min_x}, {"min_y", v.min_y}, {"max_x", v.max_x}, {"max_y", v.max_y}};
