@@ -470,6 +470,11 @@ std::string body(const core::GameEvent& e) {
                 return side(x.side) + " sets up " + unit(x.unit) +
                        " from strategic reserves wholly within its deployment zone (Scouts)";  // 24.31 (D-112)
             } else if constexpr (std::is_same_v<T, ev::ReservesDestroyed>) {
+                if (x.final_turn) {
+                    // M114 (D-116): app 20.01.02.
+                    return side(x.side) + "'s " + unit(x.unit) +
+                           " is in strategic reserves at the end of the battle's final turn, so it is destroyed";
+                }
                 return side(x.side) + "'s " + unit(x.unit) +
                        " has not arrived from strategic reserves by the end of battle round 3, so it is destroyed";
             } else if constexpr (std::is_same_v<T, ev::UnitEmbarked>) {
@@ -546,6 +551,11 @@ std::string body(const core::GameEvent& e) {
                 if (x.faces.empty()) return "Surge move distance: " + std::to_string(x.distance_in) + "\"";
                 return "Surge move distance (" + x.expression + "): " + ints(x.faces) + " -> " +
                        std::to_string(x.distance_in) + "\"";
+            } else if constexpr (std::is_same_v<T, ev::AircraftPlacedInReserves>) {
+                // M114 (D-116): "Side B's unit 4 (AIRCRAFT) returns to strategic reserves at the end of its opponent's
+                // turn".
+                return side(x.side) + "'s " + unit(x.unit) +
+                       " (AIRCRAFT) returns to strategic reserves at the end of its opponent's turn";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }

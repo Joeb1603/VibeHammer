@@ -410,6 +410,7 @@ void to_json(Json& j, const Unit& v) {
     if (!v.attached.empty()) j["attached"] = v.attached;  // D-109 (M107): omitted when not attached
     if (v.performing) j["performing"] = *v.performing;  // D-110 (M108): omitted when it performs no action
     if (v.transport) j["transport"] = *v.transport;  // D-113 (M111): omitted without a transport capacity
+    if (v.repositioned) j["repositioned"] = true;    // D-116 (M114): 20.02, omitted when false
 }
 void from_json(const Json& j, Unit& v) {
     j.at("id").get_to(v.id);
@@ -448,6 +449,15 @@ void from_json(const Json& j, Unit& v) {
     if (j.contains("performing")) v.performing = j.at("performing").get<PerformingAction>();  // D-110
     v.transport.reset();
     if (j.contains("transport")) v.transport = j.at("transport").get<TransportCapacity>();  // D-113 (M111)
+    v.repositioned = false;
+    if (j.contains("repositioned")) {
+        const Json& r = j.at("repositioned");
+        if (!r.is_boolean()) {
+            throw DataError("state JSON: D-116: unit " + std::to_string(v.id.v) + "'s repositioned must be true or false: " +
+                            r.dump());
+        }
+        v.repositioned = r.get<bool>();  // D-116 (M114): 20.02
+    }
 }
 
 // M111 (D-113): a unit embarked within a TRANSPORT.

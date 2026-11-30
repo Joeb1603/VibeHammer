@@ -1,6 +1,8 @@
 #include "attach_plan.hpp"
 
 #include <algorithm>
+#include <cctype>
+#include <string>
 #include <map>
 #include <optional>
 #include <variant>
@@ -82,6 +84,25 @@ core::ArmyList place_reserves(const core::ArmyList& list, const core::Faction& f
         core::ArmyList trial = out;
         trial.units[i].reserves = true;
         if (core::army_problems(trial, faction, resolve).empty()) out = std::move(trial);
+    }
+    return out;
+}
+
+core::ArmyList place_aircraft(const core::ArmyList& list, const core::DatasheetResolver& resolve) {
+    core::ArmyList out = list;
+    for (core::ArmyUnit& u : out.units) {
+        if (u.attached_to || u.reserves) continue;
+        try {
+            const core::Datasheet sheet = resolve(u.unit_file);
+            const bool aircraft = std::any_of(sheet.keywords.begin(), sheet.keywords.end(), [](const std::string& k) {
+                return k.size() == 8 && std::equal(k.begin(), k.end(), "aircraft", [](char x, char y) {
+                           return std::tolower(static_cast<unsigned char>(x)) == y;
+                       });
+            });
+            if (aircraft) u.reserves = true;
+        } catch (const core::DataError&) {
+            return list;
+        }
     }
     return out;
 }

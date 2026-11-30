@@ -1,4 +1,5 @@
 #include "core/rules/charge.hpp"
+#include "core/rules/aircraft.hpp"
 #include "core/rules/unit_actions.hpp"
 
 #include <algorithm>
@@ -28,6 +29,9 @@ std::optional<std::string> declare_charge_problem(const GameState& state, const 
     }
     if (unit.phase_flags.declared_charge) {
         return "11.02: " + who + " has already declared a charge this phase";
+    }
+    if (is_aircraft(unit)) {  // M114 (D-116)
+        return "23.04: " + who + " is an AIRCRAFT unit and is not eligible to declare a charge";
     }
     if (is_engaged(state, unit)) {
         return "11.02: " + who + " is engaged and cannot declare a charge";
@@ -64,6 +68,8 @@ std::vector<UnitId> eligible_charge_targets(const GameState& state, const Unit& 
         if (other.side == unit.side || is_destroyed(other)) {
             continue;
         }
+        // M114 (D-116): 23.04: "Only FLYING units can select AIRCRAFT units as a charge target".
+        if (!may_select_as_charge_target(unit, other)) continue;
         // D-097: 15.11 Heroic Intervention's modes. Leap to Defend: only enemy units that made a charge move this phase
         // (it is the end of their Charge phase, so this turn's charge moves). Into the Fray: enemy units within 6".
         if (heroic == StratagemMode::LeapToDefend && !other.turn_flags.made_charge_move) continue;

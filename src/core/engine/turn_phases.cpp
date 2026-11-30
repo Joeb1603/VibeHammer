@@ -152,6 +152,8 @@ void on_leave_stage(GameState& state, Events& events) {
                     u.ranged_attacks.this_turn = false;
                 }
             }
+            // M114 (D-116): 23.02, the last rule of the End of Turn step (own decision on the order).
+            place_aircraft_in_reserves(state, events);
             events.push_back(event::TurnEnded{state.flow.battle_round, side});  // 07.02
             break;
         case Stage::EndOfBattleRound:

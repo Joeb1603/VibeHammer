@@ -16,6 +16,7 @@
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
 #include "core/geometry/pose.hpp"
+#include "core/rules/aircraft.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/pre_battle.hpp"
 #include "core/state/queries.hpp"
@@ -186,17 +187,52 @@ void destroy_reserves_at_end_of_round(GameState& state, Events& events) {
     if ((!third && !last) || state.reserves.empty()) return;
     // 20.03: destroyed; app 20.01.02: no rule "when a model is destroyed" is triggered. Its points, starting strength
     // and starting wounds stay as built, so the opponent scores its full points (D-076), as D-081's CannotSetUp.
-    while (!state.reserves.empty()) {
-        const UnitId id = state.reserves.front().id;
-        const Side side = state.reserves.front().side;
+    // M114 (D-116): 20.03's exceptions at the end of the third battle round: repositioned units (20.02; an AIRCRAFT unit
+    // placed back in reserves, 23.02), and the units embarked within one (they stay with it). App 20.01.02 at the end
+    // of the final turn lists none.
+    for (std::size_t i = 0; i < state.reserves.size();) {
+        if (!last && state.reserves[i].repositioned) {
+            ++i;
+            continue;
+        }
+        const UnitId id = state.reserves[i].id;
+        const Side side = state.reserves[i].side;
         Unit& unit = move_onto_battlefield(state, state.reserves, id);
         unit.models.clear();
         unit.phase_flags = UnitPhaseFlags{};
-        events.push_back(event::ReservesDestroyed{id, side});
+        events.push_back(event::ReservesDestroyed{id, side, !third});  // D-116: app 20.01.02 when not 20.03's
         events.push_back(event::UnitDestroyed{id});
         // M111 (D-113): a TRANSPORT's embarked units are strategic reserves units too (20.01), and have made no ingress
         // move: destroyed with it.
         destroy_embarked_within(state, id, events);
+    }
+}
+
+void place_aircraft_in_reserves(GameState& state, Events& events) {
+    // M114 (D-116): 23.02: "At the end of your opponent's turn, all AIRCRAFT units in your army that are on the
+    // battlefield must be placed in strategic reserves": the units of the player whose turn it is not. Own decision: not
+    // at the end of the final turn (the battle ends with them on the battlefield; app 20.01.02 would destroy them).
+    const Side turn = turn_side(state);
+    const bool final_turn = state.flow.battle_round >= state.battle_rounds && turn != state.first_turn;
+    if (final_turn) return;
+    std::vector<UnitId> aircraft;
+    for (const Unit& u : state.units) {
+        if (u.side != turn && !u.models.empty() && is_aircraft(u)) aircraft.push_back(u.id);
+    }
+    for (const UnitId id : aircraft) {
+        const auto it = std::find_if(state.units.begin(), state.units.end(), [id](const Unit& u) { return u.id == id; });
+        Unit unit = std::move(*it);
+        state.units.erase(it);
+        // 20.02: a repositioned unit. Its models stay as they are (wounds, battle-shock: 20.02's example); its turn and
+        // phase flags end; its embarked units stay embarked within it (D-113).
+        unit.repositioned = true;
+        unit.turn_flags = UnitTurnFlags{};
+        unit.phase_flags = UnitPhaseFlags{};
+        const Side side = unit.side;
+        const auto at = std::upper_bound(state.reserves.begin(), state.reserves.end(), id,
+                                         [](UnitId value, const Unit& u) { return value < u.id; });
+        state.reserves.insert(at, std::move(unit));
+        events.push_back(event::AircraftPlacedInReserves{id, side});
     }
 }
 

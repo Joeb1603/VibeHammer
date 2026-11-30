@@ -324,6 +324,11 @@ HelpEntry keyword_help(std::string_view keyword, bool faction) {
         h.summary = taking_to_the_skies_help().summary;
         h.rule = "21.03";
         h.in_this_game = true;
+    } else if (h.title == "AIRCRAFT") {
+        // M114 (D-116): 23.01-23.04.
+        h.summary = aircraft_help().summary;
+        h.rule = "23.01-23.04";
+        h.in_this_game = true;
     } else if (h.title == "EXPLOSIVES" || h.title == "GRENADES") {
         // D-099 (M97): in the game.
         h.summary = "Lets the unit use the Explosives core Stratagem (1CP) in your Shooting phase, when it is "
@@ -426,7 +431,10 @@ HelpEntry strategic_reserves_help() {
                 "one or more battlefield edges and more than 8\" from every enemy unit, and before the third battle "
                 "round not within the opponent's deployment zone (Deep Strike: anywhere more than 8\" away). Or it "
                 "remains stationary and stays in reserves. Units still in reserves at the end of the third battle "
-                "round are destroyed. A unit set up this turn gets no [HEAVY] bonus.";
+                "round are destroyed. A unit set up this turn gets no [HEAVY] bonus. AIRCRAFT units must start in "
+                "reserves and go back there at the end of the opponent's turn (23.01, 23.02); such a repositioned unit "
+                "is not destroyed at the end of the third battle round, but any unit still in reserves at the end of "
+                "the battle is.";
     h.rule = "20.01-20.04";
     h.in_this_game = true;  // M110 (D-112)
     return h;
@@ -497,6 +505,22 @@ HelpEntry taking_to_the_skies_help() {
                 "ending on top of terrain are left out.)";
     h.rule = "21.03";
     h.in_this_game = true;  // M113 (D-115)
+    return h;
+}
+
+HelpEntry aircraft_help() {
+    HelpEntry h;
+    h.title = "Aircraft";
+    h.summary = "An AIRCRAFT unit starts in strategic reserves (23.01). Its only move is an ingress move, from the second "
+                "battle round (it can also stay in reserves); at the end of its opponent's turn it goes back into "
+                "strategic reserves (not at the end of the battle's final turn here), so it can arrive again in its "
+                "next Movement phase. Any model can be moved through AIRCRAFT models (not ending on them). A unit that "
+                "can't FLY ignores AIRCRAFT units when picking its pile-in, consolidation or surge targets, and a unit "
+                "engaged only with AIRCRAFT units can still make a normal or advance move (23.02). An AIRCRAFT unit "
+                "can't declare a charge and can only fight FLYING units; only FLYING units can charge it, and only "
+                "FLYING models can fight it (23.04). (Plunging Fire, 23.03, needs heights, which aren't modelled.)";
+    h.rule = "23.01-23.04";
+    h.in_this_game = true;  // M114 (D-116)
     return h;
 }
 

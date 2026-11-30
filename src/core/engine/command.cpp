@@ -45,9 +45,12 @@ void battle_shock_step(GameState& state) {
     // M111 (D-113): app 01.02.04: "The controlling player must make battle-shock rolls for units that are not on the
     // battlefield in their Command phase if they are battle-shocked, or if they are at or below half-strength": the
     // units embarked within a TRANSPORT too, in unit order with the others.
+    // M114 (D-116): and the units in strategic reserves (a repositioned AIRCRAFT unit can be battle-shocked or below
+    // half-strength; a unit that never arrived can be neither, so nothing changes for it).
     std::vector<const Unit*> units;
     for (const Unit& u : state.units) units.push_back(&u);
     for (const EmbarkedUnit& e : state.embarked) units.push_back(&e.unit);
+    for (const Unit& u : state.reserves) units.push_back(&u);
     std::stable_sort(units.begin(), units.end(), [](const Unit* a, const Unit* b) { return a->id < b->id; });
     for (const Unit* unit : units) {
         const Unit& u = *unit;

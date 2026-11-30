@@ -541,6 +541,9 @@ struct ScoutsSetUp {
 struct ReservesDestroyed {
     UnitId unit;
     Side side = Side::A;
+    // M114 (D-116): destroyed by app 20.01.02 at the end of the final turn of a battle, not by 20.03 at the end of battle
+    // round 3 (a repositioned unit, or a battle shorter than three rounds). JSON omitted when false.
+    bool final_turn = false;
     friend bool operator==(const ReservesDestroyed&, const ReservesDestroyed&) = default;
 };
 // M111 (D-113): 18.02: the unit embarks within the TRANSPORT (it is removed from the battlefield).
@@ -646,6 +649,13 @@ struct SurgeRolled {
     bool reused = false;
     friend bool operator==(const SurgeRolled&, const SurgeRolled&) = default;
 };
+// M114 (D-116): 23.02: at the end of its opponent's turn, the AIRCRAFT unit on the battlefield is placed in strategic
+// reserves (a repositioned unit, 20.02).
+struct AircraftPlacedInReserves {
+    UnitId unit;
+    Side side = Side::A;
+    friend bool operator==(const AircraftPlacedInReserves&, const AircraftPlacedInReserves&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -676,7 +686,8 @@ using GameEvent =
                  event::DisembarkStarted, event::UnitDisembarked, event::DisembarkCancelled,
                  event::FiringDeckWeapons, event::EpicChallengeAccepted, event::SmokescreenDeployed,
                  event::TakeToTheSkiesDeclared, event::SurgeMoveTriggered, event::SurgeMoveNotAllowed,
-                 event::SurgeMoveDeclined, event::SurgeMoveStarted, event::SurgeRolled>;
+                 event::SurgeMoveDeclined, event::SurgeMoveStarted, event::SurgeRolled,
+                 event::AircraftPlacedInReserves>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

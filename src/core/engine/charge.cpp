@@ -10,6 +10,7 @@
 #include "core/dice/dice.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/rules/aircraft.hpp"
 #include "core/rules/charge.hpp"
 #include "core/rules/flying.hpp"
 
@@ -203,7 +204,12 @@ ValidationResult validate_details(const GameState& state, Side, const action::St
             a.targets.begin() + static_cast<std::ptrdiff_t>(i)) {
             r.reasons.push_back("11.04: " + unit_label(t) + " is selected as a charge target more than once");
         } else if (std::find(eligible.begin(), eligible.end(), t) == eligible.end()) {
-            if (heroic == StratagemMode::LeapToDefend) {
+            const Unit* target = state.find_unit(t);
+            if (target != nullptr && target->side != u.side && !may_select_as_charge_target(u, *target)) {
+                // M114 (D-116): 23.04.
+                r.reasons.push_back("23.04: only FLYING units can select AIRCRAFT units as a charge target (" +
+                                    unit_label(t) + " is an AIRCRAFT unit; " + unit_label(d.unit) + " can't FLY)");
+            } else if (heroic == StratagemMode::LeapToDefend) {
                 r.reasons.push_back("15.11: Leap to Defend: " + unit_label(t) + " is not an enemy unit that made a "
                                     "charge move this phase, within the charge roll (" + std::to_string(roll) +
                                     "\") of " + unit_label(d.unit));

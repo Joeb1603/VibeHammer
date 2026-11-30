@@ -106,6 +106,7 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::SurgeMoveDeclined>) return {"SurgeMoveDeclined", "21.01"};
     else if constexpr (std::is_same_v<T, event::SurgeMoveStarted>) return {"SurgeMoveStarted", "21.02"};
     else if constexpr (std::is_same_v<T, event::SurgeRolled>) return {"SurgeRolled", "21.02"};
+    else if constexpr (std::is_same_v<T, event::AircraftPlacedInReserves>) return {"AircraftPlacedInReserves", "23.02"};  // D-116
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 

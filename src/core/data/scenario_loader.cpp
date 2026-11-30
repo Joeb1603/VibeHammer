@@ -27,6 +27,7 @@
 #include "core/state/points_destroyed.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/terrain.hpp"
+#include "core/rules/aircraft.hpp"
 #include "core/rules/securing.hpp"
 #include "core/rules/surging.hpp"
 #include "core/rules/unit_actions.hpp"
@@ -646,6 +647,14 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             // Rules Appendix: an attached unit's starting strength is all of its models (D-109).
             unit.starting_strength = static_cast<int>(unit.models.size());
             entry_ids[i] = unit.id;
+            // M114 (D-116): 23.01: "all AIRCRAFT units must be placed in strategic reserves" (with the army, D-112).
+            if (is_aircraft(unit) &&
+                (entries[i].embarked_in || !uj.contains("reserves") || !uj.at("reserves").is_boolean() ||
+                 !uj.at("reserves").get<bool>())) {
+                fail(uwhere + ": 23.01 (D-116): '" + unit.name + "' is an AIRCRAFT unit, which must be placed in "
+                              "strategic reserves: give it \"reserves\": true" +
+                     (entries[i].embarked_in ? std::string(" (not \"embarked_in\")") : std::string()));
+            }
             if (entries[i].embarked_in) {
                 // M111 (D-113): 18.01: it starts embarked within its TRANSPORT (checked once every unit is formed).
                 to_embark.emplace_back(*entries[i].embarked_in, std::move(unit));

@@ -1,0 +1,132 @@
+{
+  "name": "Fixture - Aircraft (M114): stand-in fighters in strategic reserves, Intercessors vs Termagants and stand-in FLY jetbikes (44x30)",
+  "battlefield": {
+    "width_in": 44,
+    "depth_in": 30
+  },
+  "battle_rounds": 5,
+  "first_turn": "A",
+  "points_limit": 1000,
+  "result": "points_destroyed",
+  "sides": {
+    "A": {
+      "name": "South",
+      "deployment_zone": {
+        "edge": "south",
+        "depth_in": 6
+      },
+      "units": [
+        {
+          "unit_file": "tests/data/units/m114_stand_in_aircraft.json",
+          "points": 150,
+          "reserves": true,
+          "models": [
+            {
+              "type": "Stand-in Fighter",
+              "count": 1,
+              "weapons": [
+                "Stand-in autocannon",
+                "Stand-in armoured hull"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/intercessor_squad.json",
+          "points": 90,
+          "models": [
+            {
+              "type": "Intercessor Sergeant",
+              "count": 1,
+              "weapons": [
+                "Bolt Rifle",
+                "Bolt pistol",
+                "Knives and Fists"
+              ]
+            },
+            {
+              "type": "Intercessor",
+              "count": 4,
+              "weapons": [
+                "Bolt Rifle",
+                "Bolt pistol",
+                "Knives and Fists"
+              ]
+            }
+          ],
+          "formation": {
+            "ranks": 1,
+            "gap_in": 0,
+            "centre_x_in": 22,
+            "anchor": "zone_front"
+          }
+        }
+      ]
+    },
+    "B": {
+      "name": "North",
+      "deployment_zone": {
+        "edge": "north",
+        "depth_in": 6
+      },
+      "units": [
+        {
+          "unit_file": "data/units/termagants.json",
+          "points": 55,
+          "models": [
+            {
+              "type": "Termagants",
+              "count": 10,
+              "weapons": [
+                "Fleshborer",
+                "Chitinous claws and teeth"
+              ]
+            }
+          ],
+          "formation": {
+            "ranks": 2,
+            "gap_in": 0,
+            "centre_x_in": 22,
+            "anchor": "zone_front"
+          }
+        },
+        {
+          "unit_file": "tests/data/units/m113_stand_in_fly.json",
+          "points": 90,
+          "models": [
+            {
+              "type": "Stand-in Jetbike",
+              "count": 3,
+              "weapons": [
+                "Stand-in jetbike pistol",
+                "Stand-in close combat weapon"
+              ]
+            }
+          ],
+          "formation": {
+            "ranks": 1,
+            "gap_in": 0,
+            "centre_x_in": 36,
+            "anchor": "zone_front"
+          }
+        },
+        {
+          "unit_file": "tests/data/units/m114_stand_in_aircraft.json",
+          "points": 150,
+          "reserves": true,
+          "models": [
+            {
+              "type": "Stand-in Fighter",
+              "count": 1,
+              "weapons": [
+                "Stand-in autocannon",
+                "Stand-in armoured hull"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "notes": "M114 (D-116): the test fixture of tests/m114_aircraft_test.cpp, not in the client's list. 44\"x30\", 6\" zones south (A) and north (B). Unit 1 is Side A's stand-in AIRCRAFT fighter (tests/data/units/m114_stand_in_aircraft.json, VEHICLE AIRCRAFT FLY, in strategic reserves as 23.01 requires), unit 2 an Intercessor Squad; unit 3 Termagants, unit 4 the stand-in FLY jetbikes (tests/data/units/m113_stand_in_fly.json), unit 5 Side B's stand-in fighter (in reserves). 20.01: points_limit 1000."
+}

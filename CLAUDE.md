@@ -100,8 +100,16 @@ terrain feature, still not ending on one (heights stay `TODO(z)`); a rule that a
 offered once the shooting unit's attacks are resolved (`SurgeMove`), at the closest enemy unit after its distance roll
 (`RollKind::Surge`), each moved model ending closer to it (21.02). No datasheet of ours has FLY, Hover or a surge
 ability, so the tests use a stand-in (`tests/data/units/m113_stand_in_fly.json`); saves and replays keep format 7. The
-bot always takes to the skies with Hover; `take_to_the_skies` and `surge` are keys, off. The finished milestones are in
-`docs/plan_archive.md`.
+bot always takes to the skies with Hover; `take_to_the_skies` and `surge` are keys, off. M114 added aircraft (23,
+D-116): an AIRCRAFT unit is placed in strategic reserves with the army (23.01, refused otherwise), makes only an ingress
+move (or stays in reserves), and at the end of its opponent's turn goes back into strategic reserves as a repositioned
+unit (20.02, `Unit::repositioned`: not destroyed at the end of battle round 3; never at the end of the final turn); every
+move passes AIRCRAFT models; a pile-in, consolidation or surge move of a unit that can't FLY ignores AIRCRAFT units when
+selecting enemy units and the closest; a unit engaged solely with AIRCRAFT units can make a normal or advance move; no
+charge by AIRCRAFT, and charges at them and melee between them only with FLYING units and models (23.04); units in
+reserves make their battle-shock rolls (app 01.02.04). No datasheet of ours is AIRCRAFT, so the tests use a stand-in
+(`tests/data/units/m114_stand_in_aircraft.json`); saves and replays keep format 7. The bot places AIRCRAFT units in
+reserves and brings them in (rules knowledge, no key). The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -113,7 +121,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M112, verbatim
+docs/plan_archive.md      the finished milestones M0–M113, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (tracked: private repo only)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -146,7 +154,7 @@ tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
   data/scenarios/*.json   test-only fixture scenarios (roster units on smaller boards, custom battles; not in the client's list)
   data/armies/*.json      test-only army lists (custom battles of the M73 and M77 replays)
   data/units/*.json       test-only datasheets (M111's stand-in TRANSPORTs, M112's stand-in SMOKE unit, M113's stand-in
-                          FLY unit: no datasheet in data/units/ is any of them)
+                          FLY unit, M114's stand-in AIRCRAFT: no datasheet in data/units/ is any of them)
   data/legacy/            format-1 replays and an M93 save: the fixtures of D-095's migration to format 2
 ```
 
@@ -306,7 +314,11 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   fly through), `core/state/surging.hpp` (a rule that allows a surge move, the watch and the offers),
   `core/rules/surging.hpp` (the triggers, eligibility, the surge targets, After Moving), `engine/movement.cpp` (the
   declaration, the distance, the paths, `move_reach`), `engine/charge.cpp` (the declaration before the charge roll),
-  `engine/surging.cpp` (watching a unit's shooting, the offers, the roll, the end of the move). AIRCRAFT (23) is M114.
+  `engine/surging.cpp` (watching a unit's shooting, the offers, the roll, the end of the move).
+- Aircraft (23, M114, D-116): `core/rules/aircraft.hpp` (AIRCRAFT units and models, the moves they may make, the units a
+  pile-in, consolidation or surge move ignores, engaged solely with AIRCRAFT units, who may charge and fight whom),
+  `engine/reserves.cpp` (`place_aircraft_in_reserves` on leaving the End of Turn step; 20.03's repositioned units),
+  the loader and `data/army_list.cpp` (23.01). Plunging Fire (23.03, 22.05) waits for the z axis.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

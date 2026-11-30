@@ -5,6 +5,7 @@
 
 #include "core/geometry/distance.hpp"
 #include "core/geometry/oval.hpp"
+#include "core/rules/aircraft.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
@@ -22,6 +23,7 @@ bool wholly_within_own_deployment_zone(const GameState& state, const Unit& unit)
 bool can_make_scout_move(const GameState& state, const Unit& unit) {
     // M111 (D-113): or a DEDICATED TRANSPORT every model embarked within which has Scouts (24.31's third option).
     if (unit.models.empty() || !scout_move_distance_mm(state, unit)) return false;
+    if (is_aircraft(unit)) return false;  // M114 (D-116): 23.02, only an ingress move
     // 02.02: a model with M '-' can be set up but cannot otherwise be moved.
     if (!std::all_of(unit.models.begin(), unit.models.end(),
                      [](const Model& m) { return m.characteristics.move_mm.has_value(); })) {
@@ -33,7 +35,9 @@ bool can_make_scout_move(const GameState& state, const Unit& unit) {
 bool can_set_up_from_reserves(const GameState& state, const Unit& unit) {
     // M110 (D-112): 24.31 "If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within
     // your deployment zone" (every model has the ability: scout_move_mm, D-109's per-model rule).
-    return find_in_reserves(state, unit.id) != nullptr && !unit.models.empty() && scout_move_mm(unit).has_value();
+    // M114 (D-116): not an AIRCRAFT unit (own decision: 23.02, it arrives only by an ingress move).
+    return find_in_reserves(state, unit.id) != nullptr && !unit.models.empty() && scout_move_mm(unit).has_value() &&
+           !is_aircraft(unit);
 }
 
 std::vector<UnitId> scout_move_units(const GameState& state) {

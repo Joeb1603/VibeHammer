@@ -643,7 +643,20 @@ std::vector<ArmyProblem> reserves_problems(const ArmyList& list, const Datasheet
             out.push_back({i, "20.01 (D-112): an attached unit goes into strategic reserves with its bodyguard unit: mark "
                               "the bodyguard instead"});
         }
-        if (!in_reserves(list, i)) continue;
+        if (!in_reserves(list, i)) {
+            // M114 (D-116): 23.01: "all AIRCRAFT units must be placed in strategic reserves".
+            if (u.attached_to) continue;
+            try {
+                const Datasheet sheet = resolve(u.unit_file);
+                if (has_sheet_keyword(sheet, "Aircraft")) {
+                    out.push_back({i, "23.01 (D-116): '" + sheet.name + "' is an AIRCRAFT unit, which must be placed in "
+                                      "strategic reserves"});
+                }
+            } catch (const DataError&) {
+                // army_problems reports a datasheet that can't be loaded.
+            }
+            continue;
+        }
         try {
             const Datasheet sheet = resolve(u.unit_file);
             if (has_sheet_keyword(sheet, "Fortifications") || has_sheet_keyword(sheet, "Fortification")) {

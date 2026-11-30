@@ -61,6 +61,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D114_Replay.DISABLED_RegenerateM112Replay
 # and m113_flying_surging.json (the stand-in jetbikes fly over a wall, then the Termagants' surge move, seed 113) (M113):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D115_Replay.DISABLED_RegenerateM113Replay
+# and m114_aircraft.json (both stand-in fighters arrive, one shoots and goes back into reserves, seed 114) (M114):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D116_Replay.DISABLED_RegenerateM114Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -293,3 +295,10 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   `tests/data/units/m111_stand_in_transport.json`): in battle round 1 Side A's transport fires its hull bolter and, by
   Firing Deck (24.14), the embarked Intercessor Sergeant's Bolt Rifle; in battle round 2 it makes a normal move 3" north
   and the Intercessors make a Rapid Disembark (18.04); to Side A's Shoot step in battle round 2.
+- M114 (D-116): **no format bump.** Every new path needs an AIRCRAFT unit (23.01 places it in strategic reserves; 23.02
+  puts it back there at the end of the opponent's turn as a repositioned unit), and no datasheet of `data/units/` is
+  AIRCRAFT, so no older file meets one: every replay stays byte for byte. New: `m114_aircraft.json` (`D116_Replay`, seed
+  114; format 7, built with a paced Match) from `tests/data/scenarios/m114_aircraft_44x30.json` (a test-only stand-in
+  fighter, `tests/data/units/m114_stand_in_aircraft.json`, on each side, in reserves): in battle round 2 Side A's fighter
+  makes its ingress move and shoots the stand-in jetbikes (its Intercessors hide the Termagants), Side B's makes its own, and at the end of Side B's turn Side A's goes
+  back into strategic reserves; to Side A's Move Units step in battle round 3.

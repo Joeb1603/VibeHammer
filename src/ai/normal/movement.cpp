@@ -12,6 +12,7 @@
 
 #include "analysis/charge_odds.hpp"
 #include "bounds.hpp"
+#include "core/rules/aircraft.hpp"
 #include "core/dice/dice.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/movement.hpp"
@@ -176,6 +177,9 @@ struct MoveGeometry {
     // M113 (D-115): 21.03: the moving unit's models that fly through every model and terrain feature (a FLY model in a
     // move taking to the skies, core::flies_through). All false otherwise, so every check below is as before.
     std::vector<bool> flies;
+    // M114 (D-116): 23.02: which enemy models (in `enemies`' order) are AIRCRAFT models, which every move passes. Empty
+    // when no enemy unit is AIRCRAFT, so every check below is as before.
+    std::vector<bool> enemy_aircraft;
 };
 
 std::optional<MoveGeometry> geometry_of(const GameState& origin, const MoveTeam* team = nullptr) {
@@ -206,6 +210,14 @@ std::optional<MoveGeometry> geometry_of(const GameState& origin, const MoveTeam*
         g.unit_max_mm = g.unit_max_mm < 0.0f ? *max : std::min(g.unit_max_mm, *max);
     }
     g.enemies = core::posed_enemy_models(origin, u->side);
+    // M114 (D-116): 23.02, in posed_enemy_models' order.
+    if (std::any_of(origin.units.begin(), origin.units.end(),
+                    [&](const core::Unit& e) { return e.side != u->side && core::is_aircraft(e); })) {
+        for (const core::Unit& e : origin.units) {
+            if (e.side == u->side) continue;
+            for (const core::Model& m : e.models) g.enemy_aircraft.push_back(core::model_is_aircraft(e, m));
+        }
+    }
     if (g.any_passes) {  // in posed_enemy_models' order: units in order, then their models
         for (const core::Unit& e : origin.units) {
             if (e.side == u->side) continue;
@@ -289,6 +301,7 @@ bool segment_clear(const MoveGeometry& g, std::size_t i, const Position& a, cons
     const bool passes = g.any_passes && g.passes_infantry[i];
     for (std::size_t k = 0; k < g.enemies.size(); ++k) {
         if (passes && !g.enemy_mv[k]) continue;  // 17.01
+        if (!g.enemy_aircraft.empty() && g.enemy_aircraft[k]) continue;  // M114 (D-116): 23.02
         if (client::point_segment_distance(g.enemies[k].position, a, b) < r + g.enemy_radius[k]) return false;
     }
     return true;
