@@ -2,7 +2,7 @@
 
 Written 2026-11-20, after M89; brought up to date after M91 (M90 added 24.18 [IGNORES COVER], D-091), for
 M92–M95 in Phase 0, and for Phase 1 from M99 on (the user asked on 2026-11-27 for Phase 1 to be worked through without
-questions; `PLAN.md` has the batch). This is the long-range map, not a milestone list: `PLAN.md` stays the order of work,
+questions; `PLAN.md` has the batch). **Phase 1 is done** (M99–M117, ended by M117's coverage check, D-119). This is the long-range map, not a milestone list: `PLAN.md` stays the order of work,
 and each item here still becomes a `PLAN.md` milestone with rules and acceptance criteria, agreed before it starts
 (`CLAUDE.md`, "Working style"). Sizes are rough guesses in milestones, to show proportion, not promises.
 
@@ -23,9 +23,9 @@ pinned data version. Legends, Crusade and the like are out for now (the user, 20
 
 | Area | Today | Gap to the goal |
 |---|---|---|
-| Core rules 01–14 | The turn sequence, the attack sequence, moves, charges, fights, 2D terrain, objectives; 10.07 Indirect Shooting since M101 | The z axis (13.06, 13.11, 22.05) |
+| Core rules 01–14 | The turn sequence, the attack sequence, moves, charges, fights, 2D terrain, objectives; 10.07 Indirect Shooting since M101 | The z axis (13.06, 13.11, 22.05); every rule number has tests or a decision (M117, D-119) |
 | Core rules 15–23 | 15.01, 15.02, 15.04 (M95), 15.08, 15.09, 15.11, 15.12 (M96), 15.05, 15.06 (M97), 15.07 (M110), 15.03, 15.10 (M112: every core stratagem), 17.01 and 17.03 | auras, psychic; done since: actions (M108), attached units (M107), reserves with 15.07 Rapid Ingress (M110), transports with Firing Deck (M111), flying and surging in 2D with Hover (M113; the surge triggers as data, the factions' own in Phase 3), aircraft (M114; Plunging Fire with the z axis), FRAME and Super-Heavy Walker (M115; hull footprints as data) |
-| Core abilities (24) | All 21 weapon abilities and random A/D (M99: Anti, Devastating Wounds, Melta, Lance; M100: Lethal Hits, Psychic, Cleave, One Shot; M101: Indirect Fire, Precision; M102: a random X, random A in melee, 24.23's choice) | The 16 unit core abilities: see Phase 1 |
+| Core abilities (24) | All 21 weapon abilities and random A/D (M99: Anti, Devastating Wounds, Melta, Lance; M100: Lethal Hits, Psychic, Cleave, One Shot; M101: Indirect Fire, Precision; M102: a random X, random A in melee, 24.23's choice) | None in the core: the unit core abilities are applied (M104–M115, the app's Damaged in M117); see Phase 1 |
 | Missions | One house mission (D-084), scored from the scenario file | The real mission pack: 25 primaries, 18 secondaries, force dispositions, layouts |
 | Armies | 11 datasheets, 2 factions in custom battles, Incursion only | About 28 faction lists, 256 detachments, well over a thousand datasheets |
 | Unit, faction and detachment rules | Loaded and shown as text; none implemented | The largest part of the whole roadmap: Phase 4 |
@@ -47,7 +47,7 @@ Sources of rules text, and their limits:
 
 ```
 Phase 0  decisions and groundwork
-Phase 1  finish the core rules           -- nothing below works without these
+Phase 1  finish the core rules           -- nothing below works without these (done: M99-M117)
 Phase 2  the mission system              -- can start alongside Phase 1 once actions (16) exist
 Phase 3  mustering any army              -- data and list building; needs attached units (19) from Phase 1
 Phase 4  army rules as data              -- needs Phases 1 and 3; by far the longest
@@ -79,7 +79,7 @@ feature: an engine milestone, then its client and bot milestones, as M86 / M87 a
    sides have one.
 4. **Settle the open questions** at the end of this file; question 4 changes the size of Phase 4.
 
-## Phase 1: finish the core rules (about 25–35 milestones)
+## Phase 1: finish the core rules (about 25–35 milestones) ✅ (done: M99–M117)
 
 Each line is roughly one engine milestone, with its client and bot slices to follow. The order inside the phase is by
 what unlocks the most datasheets.
@@ -100,7 +100,7 @@ Scouts' rule as queries. M104 (D-106) applies Feel No Pain and Deadly Demise, M1
 and Fights First, M106 (D-108) Scouts with its scout move in a Resolve Pre-battle Abilities step after deployment, and
 Infiltrators, M107 (D-109) Leader and Support: attached units (19) formed in the army list or the scenario and played
 as one unit, keywords and core abilities per model, M110 (D-112) Deep Strike with strategic reserves (20), M111 (D-113)
-Firing Deck with transports (18), M113 (D-115) Hover, M115 (D-117) Super-Heavy Walker: every unit core ability of the PDF's section 24 is applied (the app's Damaged, 24.39, is not yet).*
+Firing Deck with transports (18), M113 (D-115) Hover, M115 (D-117) Super-Heavy Walker: every unit core ability of the PDF's section 24 is applied, and M117 (D-119) applied the app's Damaged (24.39).*
 
 **Rule sections**
 
@@ -128,7 +128,11 @@ unit limits, stock Strike Force lists, the builder, random armies and the arena 
 times at 2,000 points; DP and enhancements wait for detachments (Phase 3).*
 
 Done when: every one of the 156 rule numbers has tests or a recorded decision saying why it has none (the z-axis
-rules among the latter), and every core ability is implemented.
+rules among the latter), and every core ability is implemented. *Done in M117 (D-119): a test (`D119_Coverage`) checks
+that every rule number of `docs/rules/00_index.md` has tests named after it or an exemption; the exemptions are 22.01-22.04
+(datasheet abilities: Phase 4's effect layer) and 22.05 Plunging Fire with 23.03 (out with the z axis, answer 1 below;
+its TOWERING clause would work in 2D, noted for the user); 24 rule numbers tested only under other names got their own
+tests, and the app's 24.39 Damaged was applied. Phase 1 is done.*
 
 ## Phase 2: the mission system (about 10–14 milestones)
 

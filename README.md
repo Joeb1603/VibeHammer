@@ -77,11 +77,11 @@ that model first), or use its button. With "Offer stratagems" off you are never 
 - **Geometry:** distances are measured edge to edge between bases, with 2" Engagement Range and unit
   coherency. Moves are checked along their whole path, not only where they end. Oval bases have a facing
   and can turn as they move.
-- **Weapon abilities:** Assault, Heavy, Pistol, Rapid Fire, Blast, Torrent, Hazardous, Sustained Hits,
-  Extra Attacks and Twin-linked. Twin-linked asks which wound rolls to re-roll when one fails. Random
-  Damage (D6, D6+1, ...) and random Attacks on ranged weapons are rolled as the attack resolves. A weapon
-  with an ability that isn't implemented yet (Lethal Hits, Devastating Wounds, Anti, Melta, ...) can't be
-  selected.
+- **Weapon abilities:** every one of the core rules: Assault, Heavy, Pistol, Rapid Fire, Blast, Torrent, Hazardous,
+  Sustained Hits, Extra Attacks, Twin-linked, Ignores Cover, Anti, Devastating Wounds, Melta, Lance, Lethal Hits,
+  Psychic, Cleave, One Shot, Indirect Fire and Precision (M99–M102). Twin-linked asks which wound rolls to re-roll when
+  one fails. Random Damage (D6, D6+1, ...) and random Attacks are rolled as the attack resolves. A weapon with a
+  datasheet's own ability can't be selected yet.
 - **Monsters and vehicles:** they can move through enemy infantry. They can also shoot, and be shot at,
   while in Engagement Range.
 - **Stratagems:** both sides gain 1 Command Point (CP) in each Command phase and spend it on Command Re-roll
@@ -132,14 +132,17 @@ that model first), or use its button. With "Offer stratagems" off you are never 
     objectives in charges, pile-ins and consolidations. The arena's `--weights` switches them on
     (`docs/dev/bot_arena.md`).
 
-**Not yet:** terrain heights (floors, climbing, Plunging Fire), missions
-beyond the one objective mission, the other core stratagems, unit abilities (Feel No Pain and Deadly Demise are in
-since M104, Stealth, Lone Operative and Fights First since M105, Scouts with the Resolve Pre-battle Abilities step and
-Infiltrators since M106, Leader and Support with attached units, formed in the army builder, since M107; flying units
-taking to the skies, Hover and surge moves are in the rules since M113, AIRCRAFT since M114, and FRAME and Super-Heavy
-Walker since M115, though no unit of ours has them yet), the
-weapon abilities listed above as refused, and other unit types.
-`PLAN.md` lists what comes next.
+**The core rules are finished** (the roadmap's Phase 1, M99–M117): every core ability, weapon ability and stratagem is
+in (Feel No Pain and Deadly Demise since M104, Stealth, Lone Operative and Fights First since M105, Scouts and
+Infiltrators since M106, Leader and Support with attached units since M107, actions since M108, secured objectives since
+M109, strategic reserves and Deep Strike since M110, transports and Firing Deck since M111, flying, Hover and surge moves
+since M113, AIRCRAFT since M114, FRAME and Super-Heavy Walker since M115, Strike Force since M116, the app's Damaged since
+M117; several of them no unit of ours has yet), and a test checks that every one of the 156 rule numbers has tests named
+after it or a decision saying why not (M117).
+
+**Not yet:** terrain heights (floors, climbing, Plunging Fire), the real missions (the roadmap's Phase 2, next), any
+army beyond the two factions (Phase 3), and unit, faction and detachment abilities (Phase 4). `PLAN.md` lists what comes
+next.
 
 ## Building from source
 

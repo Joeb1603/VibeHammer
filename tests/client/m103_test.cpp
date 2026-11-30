@@ -43,9 +43,10 @@ const Unit& unit_named(const GameState& gs, std::string_view name) {
 // First, Lone Operative and Stealth since M105 (M105_UnitAbilityHelp); M106 (D-108): Infiltrators and Scouts since M106
 // (M106_UnitAbilityHelp); M107 (D-109): Leader and Support since M107 (M107_UnitAbilityHelp); M110 (D-112): Deep Strike
 // since M110 (M110_Help); M111 (D-113): Firing Deck since M111 (M111_Help); M113 (D-115): Hover since M113 (M113_Help);
-// M115 (D-117): Super-Heavy Walker since M115 (M115_Help); the others are not yet.
+// M115 (D-117): Super-Heavy Walker since M115 (M115_Help); M117 (D-119): Damaged since M117 (M117_Help): every core
+// ability is applied, so only the unreadable forms are not in the game.
 TEST(M103_UnitAbilityHelp, EveryCoreAbilityHasPlainHelpWithItsRuleAndIsNotInTheGameYet) {
-    for (const char* name : {"Damaged 4", "Feel No Pain 5+*", "Deadly Demise"}) {
+    for (const char* name : {"Feel No Pain 5+*", "Deadly Demise"}) {
         const std::optional<UnitAbility> a = parse_unit_ability(name);
         ASSERT_TRUE(a.has_value()) << name;
         const HelpEntry h = unit_ability_help(*a);

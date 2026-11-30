@@ -338,6 +338,9 @@ void report_unreadable_feel_no_pain(const Unit& unit, Events& events);
 // can't be read (once per unit and ability), as the attacks are declared; nothing of it is applied.
 void report_unreadable_target_abilities(const GameState& state, const std::vector<WeaponSelection>& selections,
                                         Events& events);
+// M117 (D-119): UnreadableAbility for an attacking unit whose only Damaged (the app's 24.39) can't be read, as its
+// attacks are declared; no -1 to hit comes from it.
+void report_unreadable_damaged(const Unit& unit, Events& events);
 // M105 (D-107): UnreadableAbility for each unit on the battlefield whose only Fights First (24.13) can't be read, as the
 // Fight step begins; it is no Fights First unit by it.
 void report_unreadable_fights_first(const GameState& state, Events& events);

@@ -174,6 +174,14 @@ void report_unreadable_target_abilities(const GameState& state, const std::vecto
     }
 }
 
+// ---- M117 (D-119): the app's 24.39 Damaged, unreadable ----
+
+void report_unreadable_damaged(const Unit& unit, Events& events) {
+    if (auto text = unreadable_only(unit, "Damaged", damaged(all_part_abilities(unit)).has_value())) {
+        events.push_back(event::UnreadableAbility{unit.id, *text, "24.39"});
+    }
+}
+
 // ---- M106 (D-108): 24.31 Scouts and 24.20 Infiltrators, unreadable ----
 
 void report_unreadable_scouts(const GameState& state, Events& events) {

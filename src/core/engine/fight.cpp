@@ -544,6 +544,7 @@ ValidationResult validate_details(const GameState& state, Side, const action::Fi
 void apply_details(GameState& state, Side, const action::Fight& a, DiceSource&, Events& events) {
     std::vector<WeaponSelection> selections = make_melee_selections(state, a.declarations);
     events.push_back(event::MeleeAttacksDeclared{a.unit, selections});
+    report_unreadable_damaged(*state.find_unit(a.unit), events);  // M117 (D-119): 24.39 not applied
     state.flow.fight->attacks_started = true;
     // 24.21 [LANCE] (D-101): the context records whether the unit made a charge move this turn.
     const AttackContext context = fighting_context(*state.find_unit(a.unit));

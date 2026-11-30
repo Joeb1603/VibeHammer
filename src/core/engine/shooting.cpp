@@ -101,6 +101,7 @@ void apply_details(GameState& state, Side, const action::Shoot& a, DiceSource&, 
     if (!state.actions.empty()) u.phase_flags.cannot_start_action = true;
     events.push_back(event::ShootingStarted{a.unit, a.type, selections});
     report_unreadable_target_abilities(state, selections, events);  // M105 (D-107): 24.33 / 24.24 not applied
+    report_unreadable_damaged(u, events);                            // M117 (D-119): 24.39 not applied
     start_attacks(state, a.unit, context, std::move(selections), events, a.type);  // 04.03; apply_action advances
 }
 

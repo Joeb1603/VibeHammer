@@ -127,7 +127,9 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
                 h.in_this_game = true;  // M115 (D-117)
             } else if constexpr (std::is_same_v<T, ua::Damaged>) {
                 h.summary = "While a model has " + std::to_string(a.x) +
-                            " or fewer wounds left, its attacks have -1 to hit (the app's 24.39).";
+                            " or fewer wounds left, its attacks have -1 to hit (the app's 24.39), ranged and melee "
+                            "([PSYCHIC] weapons ignore it).";
+                h.in_this_game = true;  // M117 (D-119)
             } else if constexpr (std::is_same_v<T, ua::Unknown>) {
                 h.summary = "A core ability (" + a.ability + ") whose number this game can't read.";
             } else {
@@ -599,6 +601,9 @@ std::vector<EffectLine> hit_modifier_lines(std::span<const core::WeaponSelection
     }
     if (const std::size_t n = with(core::HitModifierRule::EngagedMonsterTarget); n > 0) {
         out.push_back({"Engaged MONSTER/VEHICLE target: -1 to hit (17.03)" + of(n), EffectKind::Active});
+    }
+    if (const std::size_t n = with(core::HitModifierRule::Damaged); n > 0) {  // M117 (D-119)
+        out.push_back({"Damaged attacker: -1 to hit (24.39)" + of(n), EffectKind::Active});
     }
     if (const int capped = core::cap_hit_wound_modifier(net); capped != net) {
         const auto sign = [](int v) { return (v > 0 ? "+" : "") + std::to_string(v); };

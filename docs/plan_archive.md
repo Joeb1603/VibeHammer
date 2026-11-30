@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M115, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M116, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -7937,3 +7937,66 @@ D-073, D-074, D-087, D-109, D-115, D-117.
 - `TODO(hull-rectangle)`, `TODO(frame-overhang)`, the table's entries when a hull datasheet is fetched, the bot gaining
   MOBILE.
 - The manual checks by mouse on Windows: the GainMobile buttons, a walk through a wall, the roll card.
+
+---
+
+## M116: Strike Force (25.03) (D-118) ✅ (done; the manual mouse checks open)
+
+**Effort:** high (army data, the builder and the arena rather than rules; the bot's decision times measured at the larger
+size).
+**Plan mode:** no (the batch above).
+**Scope:** 25.03 Select Battle Size (`docs/gdmissions/core_rules/25_muster_armies.md`: the PDF's numbered 25.0x are not
+in `docs/rules/`'s extract) and 25.04's "cannot exceed any of the values", with D-079 (custom battles, the army lists,
+random armies), D-076 (points), D-112 (20.01's 50% of the points limit), D-054 / M44 (the bot's 500 ms p95 budget).
+- **A list's battle size:** `ArmyList::battle_size` (Incursion or Strike Force; army file `"battle_size"`, omitted at
+  Incursion); `army_problems` checks its points total (1000 or 2000) and its unit limits (BSData's two force limits:
+  Incursion 2 / 4, Strike Force 3 / 6 for BATTLELINE and DEDICATED TRANSPORT; 1 for an EPIC HERO). Both lists of a battle
+  share one size (`battle_problems`).
+- **The battle:** the same 44"x60" battlefield, 12" zones, mission and terrain (own decision); the scenario's notes and
+  `"points_limit"` (with reserves) are the size's.
+- **Stock lists:** `data/armies/*_strike_force.json` (`Faction::strike_force_army`).
+- **Builder:** the battle size for both lists (a stock list follows it), its limits, refusals, points bar and saved
+  setting. **Random armies** at either size; the **arena's** `--battle-size`.
+- **Saves and replays:** no format bump (list data; the scenario is an ordinary one).
+- **Bots:** nothing new to choose; their decision times measured at 2,000 points. The identity set stays identical.
+Not here: Detachment Points and enhancements (detachments, Phase 3); the 11th edition's Strike Force battlefields and
+missions (Phase 2).
+
+**Rules:** 25.03, 25.04, 20.01. Decisions: D-054, D-076, D-079, D-112, D-118.
+
+**Design** (D-118 has the full text)
+- *Data:* `BattleSize`, `battle_size_points`, `unit_limit`, `ArmyList::battle_size`, `Faction::strike_force_army`
+  (`core/data/army_list.hpp`); `random_army(..., BattleSize)`; the two stock Strike Force lists.
+- *Client:* `ArmyBuilder::set_battle_size` / `battle_size`, `CustomBattleSettings::battle_size`, the builder screen's
+  "Battle size" radio buttons.
+- *Arena:* `--battle-size`; `random_armies_battle(..., size)`.
+
+**Acceptance**
+- [x] **25.03:** points totals and unit limits (BATTLELINE double, EPIC HERO 1), a list checked at its size, the stock
+  lists legal and byte-identical to their files, one size for both lists, a Strike Force custom battle (reserves at 50%
+  of 2000), random armies at Strike Force. `R25_03_SelectBattleSize`.
+- [x] **Serialization:** `battle_size` and `strike_force_army` round trip and are omitted at Incursion. `D118_Json`.
+- [x] **Client:** `M116_*` (the builder's size, stock lists, limits, refusals, the battle, the saved setting).
+- [x] **Bots:** `M116_*` (a Strike Force random-armies battle playing clean); the decision times at 2,000 points.
+- [x] **Replay:** `m116_strike_force.json` (`D118_Replay`).
+- [x] **Identity set:** every run identical to the M115 binary in every field (every run is at Incursion).
+- [x] **Full `ctest`** green.
+
+**Results** (D-118 part 6 has the details)
+- Rules: `tests/m116_strike_force_test.cpp`, 8 tests (and the replay's generator). Client: 2 `M116_*` tests. Bots: 1.
+- The stock Strike Force lists: Chaos Space Marines 1965 points, Tyranids 1935 (the first Tyranid draft, 1995 points with
+  six Tyrant Guard, did not fit the 44"x12" zone; two more Termagant units in their place do).
+- Saves and replays: no format bump; no existing file changed; new `m116_strike_force.json` (format 7, seed 116).
+- The identity set: all thirteen runs identical to the M115 binary in every field (2,600 of 2,600 games, all clean).
+- The bot's decision times (Release, this machine, runs in parallel): random armies 50 games, Incursion p95 6.7 ms (max
+  377 ms), Strike Force p95 12.0 ms (max 1457 ms), Strike Force with terrain p95 15.7 ms (max 519 ms); the stock lists 20
+  games, Incursion p95 11.8 ms (max 749 ms), Strike Force p95 44.5 ms (max 7701 ms: a Havocs normal move's plan). All
+  within M44's 500 ms p95 budget, all clean; the worst single decisions grow about tenfold.
+- The full `ctest` passes, 2,276 of 2,276 (Linux, Ninja/GCC).
+
+**Open items** (D-118 part 7)
+- For the user: the own decisions marked in D-118.
+- Detachment Points and enhancements (Phase 3); the 11th edition's Strike Force battlefields and missions (Phase 2).
+- The bot's slowest decisions at Strike Force (up to 7.7 s for a Havocs move plan with the stock lists): its work budgets
+  are counts that also set every Incursion game, so a change waits for its own measured milestone.
+- The manual checks by mouse on Windows: the builder's "Battle size" buttons and a Strike Force custom battle.

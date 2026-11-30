@@ -67,6 +67,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D117_Replay.DISABLED_RegenerateM115Replay
 # and m116_strike_force.json (a Strike Force custom battle of the stock Strike Force lists, seed 116) (M116):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D118_Replay.DISABLED_RegenerateM116Replay
+# and m117_phase_steps.json (battle round 1 of M109's fixture, every phase step, a damaged sergeant, seed 117) (M117):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D119_Replay.DISABLED_RegenerateM117Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -315,3 +317,9 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
 - M116 (D-118): **no format bump.** The battle size is an army list's; a Strike Force custom battle's scenario is an
   ordinary scenario, so no older file changes. New: `m116_strike_force.json` (`D118_Replay`, seed 116; format 7, built
   with a paced Match): the two stock Strike Force lists' custom battle, every answer neutral, to Side A's Shoot step.
+- M117 (D-119): **no format bump.** The app's 24.39 Damaged records a hit modifier rule only for a Damaged model, which
+  no datasheet of `data/units/` has, so no older file meets it: every replay stays byte for byte. New: `m117_phase_steps.json` (`D119_Replay`, seed 117; format
+  7, built with a paced Match) from M109's fixture (`tests/data/scenarios/m109_secure_24x24.json`) with the Intercessors
+  given Damaged 1 and their sergeant at 1 wound: battle round 1, every phase's start and end steps of both turns, Test
+  Hold's securing, the windows declined, the Intercessors' Bolt Rifles (the sergeant's at -1 to hit); to battle round 2's
+  first decision.

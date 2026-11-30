@@ -11,6 +11,7 @@
 #include "core/geometry/closest.hpp"
 #include "core/geometry/distance.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::core {
@@ -112,6 +113,14 @@ WeaponSelection select_weapon_target(const GameState& state, ModelId attacker, s
         const auto targets = posed_models(target_unit);
         const auto d = closest_distance(std::span<const PosedModel>(&from, 1), std::span<const PosedModel>(targets));
         sel.target_within_half_range = d.has_value() && within(*d, *wp.range_mm * 0.5f);
+    }
+    // M117 (D-119): the app's 24.39 Damaged: "While a model is damaged, that model's attacks have -1 to hit rolls", for
+    // every attack it makes, ranged or melee, decided when its targets are selected (own decision: the attacking model's
+    // wounds can't change before its own hit rolls). 24.29 [PSYCHIC] ignores it, as 10.06's and 17.03's -1.
+    if (const Unit* own = find_unit_of_model(state, attacker);
+        own != nullptr && !ignores_hit_penalties(wp) && is_damaged(*own, model)) {
+        sel.hit_modifier -= 1;
+        sel.hit_modifier_rules.push_back(HitModifierRule::Damaged);
     }
     return sel;
 }

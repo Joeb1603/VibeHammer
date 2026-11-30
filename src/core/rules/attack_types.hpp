@@ -38,6 +38,7 @@ struct AttackContext {
 enum class HitModifierRule : std::uint8_t {
     CloseQuartersMonster,  // 10.06: a MONSTER/VEHICLE model in close-quarters shooting
     EngagedMonsterTarget,  // 17.03: the target is an engaged enemy MONSTER/VEHICLE unit
+    Damaged,               // M117 (D-119): the app's 24.39: the attacking model is damaged
 };
 
 // 04.01 + 04.02: one weapon selected by one model, the profile it uses (D-001: chosen per model),

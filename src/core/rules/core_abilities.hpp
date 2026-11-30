@@ -77,6 +77,9 @@ template <typename T>
 [[nodiscard]] std::optional<int> lone_operative_inches(const std::vector<AbilityText>& abilities);
 // The app's 24.39 Damaged X: the lowest X (the model is damaged at fewer wounds).
 [[nodiscard]] std::optional<int> damaged(const std::vector<AbilityText>& abilities);
+// M117 (D-119): the app's 24.39 Damaged X: "While a model's remaining wounds are equal to or less than X, that model is
+// damaged" (its own datasheet's instances, 19.04: model_abilities; the lowest X, D-105). False without the ability.
+[[nodiscard]] bool is_damaged(const Unit& unit, const Model& model);
 // 24.31 Scouts X" for a unit whose models all have these abilities: the highest X (24.02: a number every model shares
 // can be selected, and a longer scout move is never worse, 24.32: "up to" it).
 [[nodiscard]] std::optional<int> scouts_inches(const std::vector<AbilityText>& abilities);
