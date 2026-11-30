@@ -283,7 +283,13 @@ D-119.
 - [x] **Full `ctest`** green. **Phase 1 is done** (`docs/roadmap.md`).
 
 **Results** (D-119 part 7 has the details)
-<<RESULTS>>
+- The coverage: 150 of the 156 rule numbers have tests named after them; the six exemptions are 22.01-22.05 and 23.03.
+- Rules: `tests/m117_coverage_test.cpp`, 39 tests (and the replay's generator), 31 of them for the 24 rule numbers that
+  had none. Client: 2 `M117_*` tests.
+- 24.39 Damaged applied; no shipped datasheet has it (the Tyrannofex's own profile is its datasheet's ability).
+- Saves and replays: no format bump; no existing file changed; new `m117_phase_steps.json` (format 7, seed 117).
+- The identity set: IDENTITY
+- The full `ctest` passes, 2,317 of 2,317 (Linux, Ninja/GCC).
 
 **Open items** (D-119 part 8)
 - For the user: the own decisions marked in D-119 (the tests that count, Damaged decided at Select Targets, the
