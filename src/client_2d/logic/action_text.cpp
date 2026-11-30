@@ -13,6 +13,7 @@
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/fight_types.hpp"
 #include "core/rules/flying.hpp"
+#include "core/rules/super_heavy_walker.hpp"
 #include "core/rules/move_types.hpp"
 #include "core/rules/shooting_types.hpp"
 #include "core/state/deployment.hpp"
@@ -63,6 +64,7 @@ std::string roll_label(core::RollKind roll) {
         case core::RollKind::DeadlyDemise: return "Deadly Demise roll";     // D-106 (24.08)
         case core::RollKind::DeadlyDemiseWounds: return "Deadly demise mortal wounds";  // D-106 (24.08)
         case core::RollKind::Surge: return "Surge move distance";  // D-115 (21.02)
+        case core::RollKind::Mobile: return "Super-Heavy Walker roll";  // D-117 (24.35)
     }
     return "Roll";
 }
@@ -349,6 +351,12 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 return s;
             } else if constexpr (std::is_same_v<T, a::DeclineSurgeMove>) {
                 return "No surge move: " + unit_name(state, x.unit);  // 21.01 "can"
+            } else if constexpr (std::is_same_v<T, a::GainMobile>) {
+                // 24.35 (M115, D-117): "Gain MOBILE: Stand-in Walker (1) (through dense terrain; a D6 after, on a 1
+                // battle-shocked)", or "Don't gain MOBILE: ...".
+                if (!x.gain) return "Don't gain MOBILE: " + unit_name(state, x.unit);
+                return "Gain MOBILE: " + unit_name(state, x.unit) +
+                       " (through dense terrain; a D6 after the move, on a 1 battle-shocked)";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled action");
             }
@@ -371,6 +379,14 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
                                                                   "those within the reduced distance).")
                                                     : std::string("roll and before any model moves (FAQ Q57).");
         return s;
+    }
+    if (const auto* d = std::get_if<core::decision::GainMobile>(&state.pending->kind)) {
+        // 24.35 (M115, D-117).
+        (void)d;
+        return std::string("Super-Heavy Walker (24.35): in this move the unit's models already move through every model "
+                           "but TITANIC ones and every terrain feature 4\" or less in height. Gaining MOBILE until the "
+                           "move ends also lets them through dense terrain features (13.06); when the move ends, roll a "
+                           "D6: on a 1 the unit is battle-shocked.");
     }
     if (const auto* d = std::get_if<core::decision::SurgeMove>(&state.pending->kind)) {
         // 21.01 / 21.02 (M113, D-115).
@@ -398,6 +414,12 @@ std::optional<std::string> move_note(const core::GameState& state) {
     if (mv.take_to_the_skies.value_or(false)) {
         return std::string("Taking to the skies (21.03): FLY models move through models and terrain features, but "
                            "can't end on one.");
+    }
+    if (const core::Unit* u = state.find_unit(mv.unit); u != nullptr && core::walks_super_heavy(mv, *u)) {
+        // 24.35 (M115, D-117).
+        return std::string("Super-Heavy Walker (24.35): models move through every model but TITANIC ones and terrain "
+                           "features 4\" or less in height") +
+               (mv.mobile.value_or(false) ? ", and (MOBILE) every dense terrain feature" : "") + "; none ends on one.";
     }
     return std::nullopt;
 }

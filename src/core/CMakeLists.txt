@@ -61,6 +61,7 @@ add_library(wh40k_core STATIC
     rules/stratagem_targets.cpp
     rules/aircraft.cpp
     rules/flying.cpp
+    rules/super_heavy_walker.cpp
     rules/surging.cpp
     rules/terrain.cpp
     rules/unit_actions.cpp

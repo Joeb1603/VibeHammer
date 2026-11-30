@@ -109,7 +109,14 @@ selecting enemy units and the closest; a unit engaged solely with AIRCRAFT units
 charge by AIRCRAFT, and charges at them and melee between them only with FLYING units and models (23.04); units in
 reserves make their battle-shock rolls (app 01.02.04). No datasheet of ours is AIRCRAFT, so the tests use a stand-in
 (`tests/data/units/m114_stand_in_aircraft.json`); saves and replays keep format 7. The bot places AIRCRAFT units in
-reserves and brings them in (rules knowledge, no key). The finished milestones are in `docs/plan_archive.md`.
+reserves and brings them in (rules knowledge, no key). M115 added FRAME and Super-Heavy Walker (17.02, 24.35, D-117): a
+model without a base (BSData's "Hull") plays on a footprint from the fetch tool's table `tools/hull_footprints.json` (an
+oval of the hull's length and width, `Base::hull`; the 2D engine already measures every model to its footprint, which
+is 17.02's measuring); a Super-Heavy Walker unit's normal, advance or fall-back move passes every model but TITANIC ones
+and every terrain feature 4" or less in height, and before it the unit can gain MOBILE (`GainMobile`; through every
+dense feature), with a D6 when the move ends (`RollKind::Mobile`: on a 1 battle-shocked). No datasheet of ours has either,
+so the tests use a stand-in (`tests/data/units/m115_stand_in_walker.json`); saves and replays keep format 7; the bot
+never gains MOBILE. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -121,7 +128,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M113, verbatim
+docs/plan_archive.md      the finished milestones M0–M114, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (tracked: private repo only)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -140,6 +147,7 @@ data/factions.json        the custom battles' factions and their datasheets (D-0
 data/armies/*.json        the factions' stock army lists for custom battles (units and loadouts only; D-079)
 tools/extract_rules.py    PDF -> docs/rules/   (needs pdftotext on PATH)
 tools/fetch_bsdata.py     BSData wh40k-11e -> data/units/
+tools/hull_footprints.json  the footprints of models without a base ("Hull"), read by the fetch tool (M115, D-117)
 tools/test_fetch_bsdata.py  its unit tests on synthetic BSData nodes (CTest D105_FetchTool, when Python 3 is found)
 tools/fetch_wahapedia.py  Wahapedia's 11th ed data export -> docs/wahapedia/
 tools/package.ps1         Release build -> VibeHammer.zip for sending the game to someone
@@ -154,7 +162,8 @@ tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
   data/scenarios/*.json   test-only fixture scenarios (roster units on smaller boards, custom battles; not in the client's list)
   data/armies/*.json      test-only army lists (custom battles of the M73 and M77 replays)
   data/units/*.json       test-only datasheets (M111's stand-in TRANSPORTs, M112's stand-in SMOKE unit, M113's stand-in
-                          FLY unit, M114's stand-in AIRCRAFT: no datasheet in data/units/ is any of them)
+                          FLY unit, M114's stand-in AIRCRAFT, M115's stand-in Super-Heavy Walker without a base: no
+                          datasheet in data/units/ is any of them)
   data/legacy/            format-1 replays and an M93 save: the fixtures of D-095's migration to format 2
 ```
 
@@ -288,7 +297,8 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `engine/pre_battle.cpp`, `state/pre_battle.hpp`, `state/deployment.cpp`), Leader and Support since M107 (D-109:
   attached units, `model/attached.hpp`, `data/attachment.hpp`), Deep Strike since M110 (D-112: `state/reserves.hpp`,
   `engine/reserves.cpp`), Firing Deck since M111 (D-113: `state/transports.hpp`, `engine/transports.cpp`), Hover since
-  M113 (D-115: `rules/flying.hpp`), the others not yet; a rule that needs one must refuse
+  M113 (D-115: `rules/flying.hpp`), Super-Heavy Walker since M115 (D-117: `rules/super_heavy_walker.hpp`), the others
+  not yet; a rule that needs one must refuse
   an unreadable instance (`unit_ability::Unknown`) rather than ignore it. In an attached unit each model has its own
   datasheet's keywords and core abilities (`model_has_keyword`, `model_abilities`, `every_model_has`): read them
   through those queries, never `Unit::keywords` / `Unit::abilities` alone (they are the bodyguard's).
@@ -319,6 +329,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   pile-in, consolidation or surge move ignores, engaged solely with AIRCRAFT units, who may charge and fight whom),
   `engine/reserves.cpp` (`place_aircraft_in_reserves` on leaving the End of Turn step; 20.03's repositioned units),
   the loader and `data/army_list.cpp` (23.01). Plunging Fire (23.03, 22.05) waits for the z axis.
+- FRAME and Super-Heavy Walker (17.02, 24.35, M115, D-117): `core/rules/super_heavy_walker.hpp` (who walks super-heavy,
+  what the move passes, FRAME models), `engine/movement.cpp` (the GainMobile declaration, the paths, `move_reach`, the
+  D6 after the commit). A hull's footprint is data (`tools/hull_footprints.json`); a rectangle is `TODO(hull-rectangle)`.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of
@@ -348,6 +361,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 - One milestone per session. Run `/clear` between milestones, batches included (a batch is approved up front;
   each milestone still gets a fresh session). At the start read the current milestone in `PLAN.md`, the
   decisions it cites (`docs/decisions/D-NNN.md`) and the relevant `docs/rules/` files, not whole archives.
+  Exception: when the user explicitly tells you to do several milestones in one session (e.g. "finish the whole of
+  Phase 1"), do them back to back without stopping; each still gets its own section, decision file, tests, full `ctest`,
+  commit and merged PR. The user gave this ruling on 2026-11-30.
 - While iterating, run only the tests for the work at hand (`ctest --preset debug -R <milestone or rule>`). Run the
   full `ctest`, arena runs and `--per-game` checks once, when the milestone is otherwise done.
 - For milestones marked "plan mode" in `PLAN.md`, propose the design (types, files, decision flow) and wait for approval before writing code.

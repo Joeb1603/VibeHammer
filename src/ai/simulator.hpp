@@ -48,6 +48,7 @@ private:
 };
 
 // M113 (D-115): after a simulated StartMove or DeclareCharge, a FLYING unit's 21.03 declaration (TakeToTheSkies) is
+// answered (`take`), and (M115, D-117) then a Super-Heavy Walker unit's 24.35 GainMobile with "no". Whatever
 // pending before its move or roll: answer it with `take` (the roll that follows made with `dice`, or the bot's own dice
 // when null). True when no declaration waits, or the answer is accepted.
 bool answer_take_to_the_skies(Simulator& sim, core::Side side, bool take, core::DiceSource* dice = nullptr);

@@ -551,6 +551,13 @@ std::string body(const core::GameEvent& e) {
                 if (x.faces.empty()) return "Surge move distance: " + std::to_string(x.distance_in) + "\"";
                 return "Surge move distance (" + x.expression + "): " + ints(x.faces) + " -> " +
                        std::to_string(x.distance_in) + "\"";
+            } else if constexpr (std::is_same_v<T, ev::MobileDeclared>) {
+                // M115 (D-117): "unit 1 gains MOBILE for its Normal move (Super-Heavy Walker)".
+                return unit(x.unit) + (x.gain ? " gains" : " doesn't gain") + " MOBILE for its " +
+                       std::string(core::move_type_name(x.move_type)) + " move (Super-Heavy Walker)";
+            } else if constexpr (std::is_same_v<T, ev::MobileRolled>) {
+                return "Super-Heavy Walker roll for " + unit(x.unit) + ": " + std::to_string(x.roll) +
+                       (x.battle_shocked ? " -> battle-shocked" : " -> not battle-shocked");
             } else if constexpr (std::is_same_v<T, ev::AircraftPlacedInReserves>) {
                 // M114 (D-116): "Side B's unit 4 (AIRCRAFT) returns to strategic reserves at the end of its opponent's
                 // turn".

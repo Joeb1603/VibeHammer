@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """M103 (D-105): unit tests for tools/fetch_bsdata.py's ability name modifiers and hidden conditions; M107 (D-109):
-the bodyguard lists read from BSData's Leading / Supporting associations.
+the bodyguard lists read from BSData's Leading / Supporting associations; M115 (D-117): hull footprints (17.02).
 
 Synthetic BSData nodes only (no download, no cache), so CTest can run it anywhere Python 3 is found:
     python tools/test_fetch_bsdata.py
@@ -196,6 +196,37 @@ class R19_01_FormingAttachedUnits(unittest.TestCase):
 
     def test_no_association_no_bodyguards(self):
         self.assertEqual(bodyguards({"id": "x", "name": "Havocs", "type": "unit"}), ([], ""))
+
+
+class R17_02_Frame(unittest.TestCase):
+    """M115 (D-117): a model without a base ("Hull") plays on the footprint table's oval, marked "hull"."""
+
+    TABLE = {"Stand-in Tank": {"length_mm": 120, "width_mm": 90}, "Stand-in Drum": {"length_mm": 60, "width_mm": 60}}
+
+    def test_a_listed_hull_is_an_oval_marked_hull(self):
+        self.assertEqual(fb.parse_base("Hull", "Stand-in Tank", self.TABLE),
+                         {"shape": "oval", "diameter_mm": 90, "length_mm": 120, "hull": True})
+        self.assertEqual(fb.parse_base("hull", "Stand-in Drum", self.TABLE),
+                         {"shape": "round", "diameter_mm": 60, "hull": True})
+
+    def test_an_unlisted_hull_stays_unread(self):
+        self.assertIsNone(fb.parse_base("Hull", "Stand-in Other", self.TABLE))
+        self.assertIsNone(fb.parse_base("Hull"))  # no name: as before (D-070)
+
+    def test_bases_with_a_size_are_unchanged(self):
+        self.assertEqual(fb.parse_base("32mm", "Stand-in Tank", self.TABLE), {"shape": "round", "diameter_mm": 32.0})
+        self.assertEqual(fb.parse_base("120x92mm", "Stand-in Tank", self.TABLE),
+                         {"shape": "oval", "diameter_mm": 92, "length_mm": 120})
+
+    def test_the_shipped_table_loads(self):
+        self.assertIsInstance(fb.hull_footprints(), dict)
+
+    def test_the_profile_warns_with_the_table_named(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            info = fb.parse_unit_profile({"name": "Unlisted Hull", "characteristics": [{"name": "Base", "$text": "Hull"}]})
+        self.assertIsNone(info["base"])
+        self.assertIn("tools/hull_footprints.json", err.getvalue())
 
 
 if __name__ == "__main__":

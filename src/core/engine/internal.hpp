@@ -508,6 +508,12 @@ void mark_moved(GameState& state, Unit& unit);
 [[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::TakeToTheSkies& d);
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::TakeToTheSkies& a);
 void apply_details(GameState& state, Side side, const action::TakeToTheSkies& a, DiceSource& dice, Events& events);
+// M115 (D-117): 24.35 Super-Heavy Walker: the GainMobile declaration (movement.cpp), and the D6 when the move ends.
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::GainMobile& d);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::GainMobile& a);
+void apply_details(GameState& state, Side side, const action::GainMobile& a, DiceSource& dice, Events& events);
+[[nodiscard]] std::optional<PendingDecision> mobile_roll_decision(const GameState& state);
+void make_mobile_roll(GameState& state, DiceSource& dice, Events& events);
 
 // ---- helpers ----
 // Every non-empty subset of `ids` (at most 2^10 - 1), in bit order: the target sets legal_actions lists

@@ -22,6 +22,9 @@ namespace wh40k::ai::normal {
 
 [[nodiscard]] std::optional<PolicyResult> decide_take_to_the_skies(const core::GameState& state,
                                                                    const std::vector<core::GameAction>& legal);
+// M115 (D-117): 24.35's GainMobile: never (a battle-shock risk for a passage our scenarios don't need; no key).
+[[nodiscard]] std::optional<PolicyResult> decide_gain_mobile(const core::GameState& state,
+                                                             const std::vector<core::GameAction>& legal);
 [[nodiscard]] std::optional<PolicyResult> decide_surge_move(const core::GameState& state,
                                                             const std::vector<core::GameAction>& legal,
                                                             const MoveWeights& weights);

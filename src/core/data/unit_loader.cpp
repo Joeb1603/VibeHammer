@@ -143,7 +143,8 @@ Characteristics parse_stats(const Json& j, const std::string& where) {
 // not read ("Hull", "~40mm", ...).
 Base parse_base(const Json& j, const std::string& where) {
     if (j.is_null()) {
-        fail(where, "D-070: base is null (the fetch tool could not read the datasheet's base size)");
+        fail(where, "D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model "
+                    "without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)");
     }
     const std::string shape = require_string(j, "shape", where);
     Base b;
@@ -163,6 +164,11 @@ Base parse_base(const Json& j, const std::string& where) {
         b.length_mm = len.get<float>();
     } else {
         fail(where, "unknown base shape '" + shape + "'");
+    }
+    if (j.contains("hull")) {
+        // M115 (D-117): 17.02: the model has no base; this footprint stands for its hull.
+        if (!j.at("hull").is_boolean()) fail(where, "D-117: hull must be true or false");
+        b.hull = j.at("hull").get<bool>();
     }
     return b;
 }

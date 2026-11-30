@@ -30,6 +30,16 @@ std::optional<PolicyResult> decide_take_to_the_skies(const core::GameState& stat
                                : who + ": stays on the ground (21.03: taking to the skies would cost 2\")");
 }
 
+std::optional<PolicyResult> decide_gain_mobile(const core::GameState& state,
+                                               const std::vector<core::GameAction>& legal) {
+    if (!state.pending) return std::nullopt;
+    const auto* d = std::get_if<core::decision::GainMobile>(&state.pending->kind);
+    if (d == nullptr) return std::nullopt;
+    const core::GameAction answer = core::action::GainMobile{d->unit, false};
+    if (std::find(legal.begin(), legal.end(), answer) == legal.end()) return std::nullopt;
+    return single(answer, client::unit_display_name(state, d->unit) + ": doesn't gain MOBILE (24.35)");
+}
+
 std::optional<PolicyResult> decide_surge_move(const core::GameState& state, const std::vector<core::GameAction>& legal,
                                               const MoveWeights& weights) {
     if (!state.pending) return std::nullopt;

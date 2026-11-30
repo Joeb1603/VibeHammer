@@ -209,6 +209,13 @@ std::optional<std::vector<PlannedStep>> plan_move(const GameState& state, core::
         steps.push_back(PlannedStep{state_hash(sim.state()), answer, reason});
         if (!sim.step(side, answer).ok()) return std::nullopt;
     }
+    // M115 (D-117): a Super-Heavy Walker unit's declaration (24.35): the bot never gains MOBILE.
+    if (sim.state().pending && std::holds_alternative<core::decision::GainMobile>(sim.state().pending->kind)) {
+        const auto& d = std::get<core::decision::GainMobile>(sim.state().pending->kind);
+        const GameAction answer = core::action::GainMobile{d.unit, false};
+        steps.push_back(PlannedStep{state_hash(sim.state()), answer, reason});
+        if (!sim.step(side, answer).ok()) return std::nullopt;
+    }
     if (!sim.state().flow.move || !sim.state().pending ||
         !std::holds_alternative<core::decision::MoveModels>(sim.state().pending->kind)) {
         return std::nullopt;

@@ -13,6 +13,7 @@
 #include "analysis/charge_odds.hpp"
 #include "bounds.hpp"
 #include "core/rules/aircraft.hpp"
+#include "core/rules/super_heavy_walker.hpp"
 #include "core/dice/dice.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/movement.hpp"
@@ -178,7 +179,8 @@ struct MoveGeometry {
     // move taking to the skies, core::flies_through). All false otherwise, so every check below is as before.
     std::vector<bool> flies;
     // M114 (D-116): 23.02: which enemy models (in `enemies`' order) are AIRCRAFT models, which every move passes. Empty
-    // when no enemy unit is AIRCRAFT, so every check below is as before.
+    // when no enemy unit is AIRCRAFT, so every check below is as before. M115 (D-117): for a Super-Heavy Walker unit's
+    // normal, advance or fall-back move, every enemy model but a TITANIC one (24.35).
     std::vector<bool> enemy_aircraft;
 };
 
@@ -210,12 +212,15 @@ std::optional<MoveGeometry> geometry_of(const GameState& origin, const MoveTeam*
         g.unit_max_mm = g.unit_max_mm < 0.0f ? *max : std::min(g.unit_max_mm, *max);
     }
     g.enemies = core::posed_enemy_models(origin, u->side);
-    // M114 (D-116): 23.02, in posed_enemy_models' order.
-    if (std::any_of(origin.units.begin(), origin.units.end(),
-                    [&](const core::Unit& e) { return e.side != u->side && core::is_aircraft(e); })) {
+    // M114 (D-116): 23.02, in posed_enemy_models' order. M115 (D-117): 24.35's passage the same way.
+    const bool walker = core::walks_super_heavy(mv, *u);
+    if (walker || std::any_of(origin.units.begin(), origin.units.end(),
+                              [&](const core::Unit& e) { return e.side != u->side && core::is_aircraft(e); })) {
         for (const core::Unit& e : origin.units) {
             if (e.side == u->side) continue;
-            for (const core::Model& m : e.models) g.enemy_aircraft.push_back(core::model_is_aircraft(e, m));
+            for (const core::Model& m : e.models) {
+                g.enemy_aircraft.push_back(core::model_is_aircraft(e, m) || (walker && core::walks_through_model(e, m)));
+            }
         }
     }
     if (g.any_passes) {  // in posed_enemy_models' order: units in order, then their models
@@ -259,7 +264,8 @@ std::optional<MoveGeometry> geometry_of(const GameState& origin, const MoveTeam*
     for (const core::TerrainArea& a : origin.terrain) {  // M88
         for (const core::TerrainFeature& f : a.features) {
             if (core::is_solid(f.category)) g.no_end.push_back(f.shape);
-            if (core::blocks_move(f, *u)) g.uncrossable.push_back(f.shape);
+            // M115 (D-117): 24.35: a Super-Heavy Walker unit's move passes features 4" or less in height.
+            if (core::blocks_move(f, *u) && !(walker && core::walks_through_feature(mv, f))) g.uncrossable.push_back(f.shape);
         }
     }
     return g;
@@ -1396,6 +1402,13 @@ std::optional<PolicyResult> decide_move_units(analysis::OddsCache& cache, const 
         } else if (skies) {
             return std::nullopt;  // nothing to declare
         }
+        // M115 (D-117): a Super-Heavy Walker unit's declaration (24.35): the bot never gains MOBILE.
+        std::optional<PlannedStep> mobile;
+        if (sim.state().pending && std::holds_alternative<core::decision::GainMobile>(sim.state().pending->kind)) {
+            const GameAction answer = core::action::GainMobile{*unit, false};
+            mobile = PlannedStep{state_hash(sim.state()), answer, {}};
+            if (!sim.step(side, answer).ok()) return std::nullopt;
+        }
         std::optional<PlannedMove> pm = plan_unit_move(cache, sim.state(), plan, weights);
         if (!pm) return std::nullopt;
         const auto& m = std::get<core::action::StartMove>(start);
@@ -1408,6 +1421,7 @@ std::optional<PolicyResult> decide_move_units(analysis::OddsCache& cache, const 
                  pm->candidate.label;
         o.steps.push_back(PlannedStep{state_hash(gs), start, {}});
         if (declare) o.steps.push_back(std::move(*declare));
+        if (mobile) o.steps.push_back(std::move(*mobile));
         for (PlannedStep& s : pm->steps) o.steps.push_back(std::move(s));
         return o;
     };

@@ -1,0 +1,197 @@
+{
+  "name": "Fixture - FRAME and Super-Heavy Walker (M115): a stand-in walker without a base and Intercessors vs Termagants, a dense wall 3\" tall and one 6\" tall (44x30)",
+  "battlefield": {
+    "width_in": 44,
+    "depth_in": 30
+  },
+  "battle_rounds": 5,
+  "first_turn": "A",
+  "result": "points_destroyed",
+  "terrain": {
+    "areas": [
+      {
+        "name": "Low wall",
+        "polygon_in": [
+          [
+            2,
+            12
+          ],
+          [
+            20,
+            12
+          ],
+          [
+            20,
+            14
+          ],
+          [
+            2,
+            14
+          ]
+        ],
+        "features": [
+          {
+            "name": "Low wall",
+            "category": "dense",
+            "height_in": 3,
+            "polygon_in": [
+              [
+                3,
+                12.75
+              ],
+              [
+                19,
+                12.75
+              ],
+              [
+                19,
+                13.25
+              ],
+              [
+                3,
+                13.25
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "High wall",
+        "polygon_in": [
+          [
+            24,
+            12
+          ],
+          [
+            42,
+            12
+          ],
+          [
+            42,
+            14
+          ],
+          [
+            24,
+            14
+          ]
+        ],
+        "features": [
+          {
+            "name": "High wall",
+            "category": "dense",
+            "height_in": 6,
+            "polygon_in": [
+              [
+                25,
+                12.75
+              ],
+              [
+                41,
+                12.75
+              ],
+              [
+                41,
+                13.25
+              ],
+              [
+                25,
+                13.25
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sides": {
+    "A": {
+      "name": "South",
+      "deployment_zone": {
+        "edge": "south",
+        "depth_in": 8
+      },
+      "units": [
+        {
+          "unit_file": "tests/data/units/m115_stand_in_walker.json",
+          "points": 200,
+          "models": [
+            {
+              "type": "Stand-in Walker",
+              "count": 1,
+              "weapons": [
+                "Stand-in walker cannon",
+                "Stand-in walker stomp"
+              ]
+            }
+          ],
+          "formation": {
+            "ranks": 1,
+            "gap_in": 0,
+            "centre_x_in": 33,
+            "anchor": "zone_front"
+          }
+        },
+        {
+          "unit_file": "data/units/intercessor_squad.json",
+          "points": 90,
+          "models": [
+            {
+              "type": "Intercessor Sergeant",
+              "count": 1,
+              "weapons": [
+                "Bolt Rifle",
+                "Bolt pistol",
+                "Knives and Fists"
+              ]
+            },
+            {
+              "type": "Intercessor",
+              "count": 4,
+              "weapons": [
+                "Bolt Rifle",
+                "Bolt pistol",
+                "Knives and Fists"
+              ]
+            }
+          ],
+          "formation": {
+            "ranks": 1,
+            "gap_in": 0,
+            "centre_x_in": 11,
+            "anchor": "zone_front"
+          }
+        }
+      ]
+    },
+    "B": {
+      "name": "North",
+      "deployment_zone": {
+        "edge": "north",
+        "depth_in": 8
+      },
+      "units": [
+        {
+          "unit_file": "data/units/termagants.json",
+          "points": 55,
+          "models": [
+            {
+              "type": "Termagants",
+              "count": 10,
+              "weapons": [
+                "Fleshborer",
+                "Chitinous claws and teeth"
+              ]
+            }
+          ],
+          "formation": {
+            "ranks": 2,
+            "gap_in": 0,
+            "centre_x_in": 22,
+            "anchor": "zone_front"
+          }
+        }
+      ]
+    }
+  },
+  "notes": "M115 (D-117): the test fixture of tests/m115_frame_super_heavy_test.cpp, not in the client's list. Unit 1 is the stand-in Super-Heavy Walker (tests/data/units/m115_stand_in_walker.json: MONSTER FRAME, no base, a 120 x 90 mm hull footprint) south of the high wall (6\" tall, x 25\"-41\"), unit 2 Intercessors south of the low wall (3\" tall, x 3\"-19\"); unit 3 Termagants (Side B)."
+}
