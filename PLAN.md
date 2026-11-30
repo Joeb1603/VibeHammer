@@ -313,7 +313,7 @@ D-092, D-095, D-097, D-109, D-111, D-115.
 - `take_to_the_skies` -8 (196-204) on the terrain scenario with a FLY Chaos Lord and Hive Tyrant (`--stand-in` takes a
   keyword since M113); `surge` -16 (192-208) on the test-only `tests/data/scenarios/m113_surge_terrain_44x60.json`; all
   clean, so both are off.
-- The full `ctest` passes, CTEST_SHORT (Linux, Ninja/GCC).
+- The full `ctest` passes, 2,213 of 2,213 (Linux, Ninja/GCC).
 
 **Open items** (D-115 part 11)
 - For the user: the own decisions marked in D-115.
