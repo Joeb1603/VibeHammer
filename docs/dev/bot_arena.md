@@ -78,7 +78,7 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   models through models and terrain) and keeps the better. `surge`: a surge move offered to it (21.01) is made at the
   closest enemy unit by the charge's auto move (D-056); at 0 every offer is declined. Both default to 0
   (`take_to_the_skies` measured -8 games in 400, 196-204, on the terrain scenario with `--stand-in "Chaos
-  Lord=keyword:Fly" --stand-in "Hive Tyrant=keyword:Fly"`; `surge` SURGE_SHORT on the test-only
+  Lord=keyword:Fly" --stand-in "Hive Tyrant=keyword:Fly"`; `surge` measured -16 games in 400, 192-208, on the test-only
   `tests/data/scenarios/m113_surge_terrain_44x60.json`, the terrain scenario with a surge rule for BATTLELINE units). No
   shipped datasheet has FLY, Hover or a surge ability.
 - `--stand-in <unit name>=<ability>` (M106, repeatable): every unit of that name (set up or waiting) gets that core
