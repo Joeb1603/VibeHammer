@@ -340,3 +340,7 @@ FLYING units only) and the battle-shock step's units in strategic reserves (only
 no shipped datasheet, scenario, stock list or random army has an AIRCRAFT unit, so nothing changes there. The proof:
 all thirteen runs, 200 games each (2,600 games), at the defaults are identical to the M113 binary in every field, all
 clean. The M114 binary is the reference for every run.
+
+M115 (D-117) changes play only for a model without a base (`Base::hull`) and a Super-Heavy Walker unit; no shipped
+datasheet, scenario, stock list or random army has either. The proof: all thirteen runs, 200 games each (2,600 games), at
+the defaults are identical to the M114 binary in every field, all clean. The M115 binary is the reference for every run.
