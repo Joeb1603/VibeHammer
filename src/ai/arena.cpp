@@ -590,15 +590,16 @@ core::GameState custom_battle_state(const ArmySource& source, const core::ArmyLi
 }
 
 core::GameState random_armies_battle(const ArmySource& source, std::uint64_t seed, core::Side first_turn,
-                                     core::DeploymentMode mode, std::array<bool, 2> attach, std::array<bool, 2> reserves) {
+                                     core::DeploymentMode mode, std::array<bool, 2> attach, std::array<bool, 2> reserves,
+                                     core::BattleSize size) {
     const core::Faction* csm = core::find_faction(source.factions, "chaos_space_marines");
     const core::Faction* tyranids = core::find_faction(source.factions, "tyranids");
     if (csm == nullptr || tyranids == nullptr) {
         throw core::DataError("D-079: --random-armies needs the factions 'chaos_space_marines' and 'tyranids'");
     }
     return custom_battle_state(source,
-                               core::random_army(*csm, source.resolve, core::random_army_seed(core::Side::A, seed)),
-                               core::random_army(*tyranids, source.resolve, core::random_army_seed(core::Side::B, seed)),
+                               core::random_army(*csm, source.resolve, core::random_army_seed(core::Side::A, seed), size),
+                               core::random_army(*tyranids, source.resolve, core::random_army_seed(core::Side::B, seed), size),
                                first_turn, mode, attach, reserves);
 }
 

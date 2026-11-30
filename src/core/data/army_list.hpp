@@ -22,8 +22,22 @@
 
 namespace wh40k::core {
 
-// ---- The battle (agreed with the user: Incursion only, set up as data/scenarios/rosters_44x60.json) ----
+// ---- The battle (agreed with the user: Incursion, set up as data/scenarios/rosters_44x60.json; M116, D-118: Strike Force
+// too) ----
 inline constexpr int kIncursionPointsLimit = 1000;
+inline constexpr int kStrikeForcePointsLimit = 2000;  // 25.03
+
+// M116 (D-118): 25.03 Select Battle Size: Incursion (1000 points, a unit limit of 2) or Strike Force (2000 points, 3);
+// double for BATTLELINE and DEDICATED TRANSPORT units, 1 for every EPIC HERO. Detachment Points and enhancements wait for
+// detachments (Phase 3).
+enum class BattleSize : std::uint8_t { Incursion, StrikeForce };
+[[nodiscard]] int battle_size_points(BattleSize size) noexcept;
+[[nodiscard]] std::string_view battle_size_name(BattleSize size) noexcept;       // "Incursion", "Strike Force"
+[[nodiscard]] std::string_view battle_size_json_name(BattleSize size) noexcept;  // "incursion", "strike_force"
+[[nodiscard]] std::optional<BattleSize> battle_size_from_json_name(std::string_view name) noexcept;
+// 25.03's unit limit for the datasheet at `size`: BSData's force limits (ListBuilding::max_copies_incursion at
+// Incursion, max_copies_default, its Army Roster force, at Strike Force), and 1 for an EPIC HERO. 0 without list data.
+[[nodiscard]] int unit_limit(const Datasheet& sheet, BattleSize size) noexcept;
 inline constexpr float kCustomBattleWidthIn = 44.0f;
 inline constexpr float kCustomBattleDepthIn = 60.0f;
 inline constexpr float kCustomBattleZoneDepthIn = 12.0f;
@@ -64,6 +78,9 @@ struct ArmyList {
     std::string name;
     std::string faction;  // a Faction::id
     std::vector<ArmyUnit> units;
+    // M116 (D-118): 25.03: the battle size it is built for (JSON "battle_size", after "faction", omitted at Incursion, so
+    // every older file reads and writes as before).
+    BattleSize battle_size = BattleSize::Incursion;
     friend bool operator==(const ArmyList&, const ArmyList&) = default;
 };
 
@@ -74,6 +91,8 @@ struct Faction {
     std::string faction_keyword;          // 02.05, e.g. "Heretic Astartes"
     std::vector<std::string> unit_files;  // the datasheets an army of this faction may take
     std::string default_army;             // repo-relative army file: the stock Incursion roster
+    // M116 (D-118): the stock Strike Force roster (JSON "strike_force_army", omitted when empty).
+    std::string strike_force_army;
     friend bool operator==(const Faction&, const Faction&) = default;
 };
 
@@ -145,9 +164,9 @@ struct ArmyProblem {
 // Battleline), the points limit, and fitting its 44"x12" zone with the auto-layout. Empty: the list is legal.
 // D-109 (M107): and the attachments (19.01, 24.22, 24.34: attachment_problems; 25.04: every support unit attached);
 // an attached unit is laid out with its bodyguard (formed_units).
+// M116 (D-118): `points_limit` 0 (the default) is the list's battle size's (25.03), and the unit limits are its.
 [[nodiscard]] std::vector<ArmyProblem> army_problems(const ArmyList& list, const Faction& faction,
-                                                     const DatasheetResolver& resolve,
-                                                     int points_limit = kIncursionPointsLimit);
+                                                     const DatasheetResolver& resolve, int points_limit = 0);
 
 // D-109 (M107): the units the list forms (19.01), in list order of their bodyguards: each the index of a unit that is
 // attached to no other, then the index of its leader, then of its support (when attached). An index out of range is
@@ -158,7 +177,7 @@ struct ArmyProblem {
 // FORTIFICATIONS unit in reserves, and the units in reserves (each formed unit's whole points) at most 50% of
 // `points_limit`. Unit-level problems name the unit. Part of army_problems.
 [[nodiscard]] std::vector<ArmyProblem> reserves_problems(const ArmyList& list, const DatasheetResolver& resolve,
-                                                         int points_limit = kIncursionPointsLimit);
+                                                         int points_limit = 0);  // M116: 0 is the list's battle size's
 // M110 (D-112): the points of the list's units in strategic reserves (each formed unit's whole points, D-109).
 // M111 (D-113): with the units embarked within a TRANSPORT in reserves (20.01).
 [[nodiscard]] int reserves_points(const ArmyList& list, const DatasheetResolver& resolve);
@@ -172,7 +191,8 @@ struct ArmyProblem {
 // M111 (D-113): the list's unit at `i` starts embarked (it, or the bodyguard it is attached to, has "embarked_in").
 [[nodiscard]] bool starts_embarked(const ArmyList& list, std::size_t i);
 
-// D-079: a battle needs two different factions (agreed with the user: no mirror matches).
+// D-079: a battle needs two different factions (agreed with the user: no mirror matches). M116 (D-118): and both lists
+// built for the same battle size (25.03: "With your opponent, select one of the battle sizes").
 [[nodiscard]] std::vector<std::string> battle_problems(const ArmyList& a, const ArmyList& b);
 
 // ---- New units and random armies ----
@@ -199,8 +219,12 @@ struct RandomArmyStats {
     return side == Side::A ? seed : seed ^ 0x5DEECE66Dull;
 }
 
+// M116 (D-118): built for `size` (its points and unit limits; the list's battle_size).
 [[nodiscard]] ArmyList random_army(const Faction& faction, const DatasheetResolver& resolve, std::uint64_t seed,
-                                   int points_limit = kIncursionPointsLimit, RandomArmyStats* stats = nullptr);
+                                   BattleSize size = BattleSize::Incursion, RandomArmyStats* stats = nullptr);
+// An Incursion army (its unit limits) within `points_limit` (as before M116; the random armies' lower-limit tests).
+[[nodiscard]] ArmyList random_army(const Faction& faction, const DatasheetResolver& resolve, std::uint64_t seed,
+                                   int points_limit, RandomArmyStats* stats = nullptr);
 
 // ---- The battle ----
 

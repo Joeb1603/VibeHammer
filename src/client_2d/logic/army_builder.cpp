@@ -15,6 +15,12 @@
 namespace wh40k::client {
 namespace {
 
+// D-079 / M116 (D-118): the unit limit's refusal (an Incursion army's as before).
+std::string limit_text(core::BattleSize size, int limit, const std::string& name) {
+    return std::string(size == core::BattleSize::Incursion ? "D-079: an Incursion army" : "25.03 (D-118): a Strike Force army") +
+           " may include at most " + std::to_string(limit) + " '" + name + "' units";
+}
+
 namespace fs = std::filesystem;
 using core::Side;
 
@@ -88,15 +94,17 @@ ArmyBuilder::ArmyBuilder(fs::path data_root)
 }
 
 void ArmyBuilder::apply(const CustomBattleSettings& settings) {
+    battle_size_ = settings.battle_size;  // M116 (D-118)
     for (const Side side : {Side::A, Side::B}) {
         const std::size_t i = core::side_index(side);
         const std::optional<core::ArmyList>& saved = side == Side::A ? settings.army_a : settings.army_b;
         if (saved && faction_of(saved->faction) != nullptr) {
             armies_[i] = *saved;
+            armies_[i].battle_size = battle_size_;
             source_[i].clear();
         } else {
-            armies_[i] = start_stock_[i];
-            source_[i] = factions_[i].default_army;
+            armies_[i] = stock_list(factions_[i]);
+            source_[i] = stock_file(factions_[i]);
         }
         edited_[i] = false;
     }
@@ -109,8 +117,14 @@ void ArmyBuilder::apply(const CustomBattleSettings& settings) {
 
 CustomBattleSettings ArmyBuilder::settings() const {
     CustomBattleSettings s;
-    if (armies_[0] != start_stock_[0]) s.army_a = armies_[0];
-    if (armies_[1] != start_stock_[1]) s.army_b = armies_[1];
+    // M116 (D-118): a side is left out while it is its starting faction's stock army at the battle size.
+    if (armies_[0] != (battle_size_ == core::BattleSize::Incursion ? start_stock_[0] : stock_list(factions_[0]))) {
+        s.army_a = armies_[0];
+    }
+    if (armies_[1] != (battle_size_ == core::BattleSize::Incursion ? start_stock_[1] : stock_list(factions_[1]))) {
+        s.army_b = armies_[1];
+    }
+    s.battle_size = battle_size_;
     s.first_turn = first_turn_;
     s.deployment = deployment_;
     s.play_mode = play_mode_;
@@ -121,7 +135,40 @@ CustomBattleSettings ArmyBuilder::settings() const {
 
 const core::Faction* ArmyBuilder::faction_of(const std::string& id) const { return core::find_faction(factions_, id); }
 
-core::ArmyList ArmyBuilder::stock_list(const core::Faction& f) const { return core::load_army(data_root_ / f.default_army); }
+std::string ArmyBuilder::stock_file(const core::Faction& f) const {
+    // M116 (D-118): the faction's stock Strike Force roster at Strike Force (its Incursion roster if it has none).
+    return battle_size_ == core::BattleSize::StrikeForce && !f.strike_force_army.empty() ? f.strike_force_army
+                                                                                         : f.default_army;
+}
+
+core::ArmyList ArmyBuilder::stock_list(const core::Faction& f) const {
+    core::ArmyList l = core::load_army(data_root_ / stock_file(f));
+    l.battle_size = battle_size_;
+    return l;
+}
+
+void ArmyBuilder::set_battle_size(core::BattleSize size) {
+    if (size == battle_size_) return;
+    std::array<bool, 2> stock{};
+    for (const Side side : {Side::A, Side::B}) {
+        const std::size_t i = core::side_index(side);
+        stock[i] = !edited_[i] && source_[i] == stock_file(faction(side));
+    }
+    battle_size_ = size;
+    for (const Side side : {Side::A, Side::B}) {
+        const std::size_t i = core::side_index(side);
+        if (stock[i]) {
+            armies_[i] = stock_list(faction(side));  // the stock list for the new size
+            source_[i] = stock_file(faction(side));
+            if (selected_side_ == side) selected_unit_.reset();
+        } else {
+            armies_[i].battle_size = size;
+            touched(side);
+        }
+    }
+}
+
+core::BattleSize ArmyBuilder::battle_size() const { return battle_size_; }
 
 const core::ArmyList& ArmyBuilder::list(Side side) const { return armies_[core::side_index(side)]; }
 
@@ -177,7 +224,7 @@ std::optional<std::string> ArmyBuilder::set_faction(Side side, const std::string
     }
     armies_[i] = stock_list(*f);
     edited_[i] = false;
-    source_[i] = f->default_army;
+    source_[i] = stock_file(*f);
     if (selected_side_ == side) selected_unit_.reset();
     return std::nullopt;
 }
@@ -200,9 +247,8 @@ std::optional<std::string> ArmyBuilder::add_unit(Side side, const std::string& u
     } catch (const std::exception& e) {
         return std::string("D-079: ") + e.what();
     }
-    if (sheet.list_building && copies(side, unit_file) >= sheet.list_building->max_copies_incursion) {
-        return "D-079: an Incursion army may include at most " +
-               std::to_string(sheet.list_building->max_copies_incursion) + " '" + sheet.name + "' units";
+    if (sheet.list_building && copies(side, unit_file) >= core::unit_limit(sheet, battle_size_)) {
+        return limit_text(battle_size_, core::unit_limit(sheet, battle_size_), sheet.name);
     }
     std::optional<core::ArmyUnit> unit = core::default_unit(sheet, unit_file);
     if (!unit) return "D-079: no playable '" + sheet.name + "' unit can be made";
@@ -255,9 +301,8 @@ std::optional<std::string> ArmyBuilder::duplicate_unit(Side side, std::size_t un
     if (auto p = check_unit(side, unit)) return p;
     const core::ArmyUnit copy = list(side).units[unit];
     const std::optional<core::Datasheet> sheet = datasheet(side, unit);
-    if (sheet && sheet->list_building && copies(side, copy.unit_file) >= sheet->list_building->max_copies_incursion) {
-        return "D-079: an Incursion army may include at most " +
-               std::to_string(sheet->list_building->max_copies_incursion) + " '" + sheet->name + "' units";
+    if (sheet && sheet->list_building && copies(side, copy.unit_file) >= core::unit_limit(*sheet, battle_size_)) {
+        return limit_text(battle_size_, core::unit_limit(*sheet, battle_size_), sheet->name);
     }
     auto& units = list_mut(side).units;
     for (core::ArmyUnit& u : units) {  // D-109: the attachments follow their bodyguards
@@ -549,7 +594,7 @@ void ArmyBuilder::reset_to_stock(Side side) {
     const core::Faction& f = faction(side);
     armies_[i] = stock_list(f);
     edited_[i] = false;
-    source_[i] = f.default_army;
+    source_[i] = stock_file(f);
     if (selected_side_ == side) selected_unit_.reset();
 }
 
@@ -570,6 +615,7 @@ std::optional<std::string> ArmyBuilder::load(Side side, const fs::path& path) {
                "; a custom battle needs two different factions";
     }
     armies_[i] = std::move(loaded);
+    armies_[i].battle_size = battle_size_;  // M116 (D-118): the builder's battle size, both lists
     edited_[i] = false;
     const fs::path rel = file.lexically_relative(data_root_);
     source_[i] = !rel.empty() && rel.generic_string().rfind("..", 0) != 0 ? rel.generic_string() : file.generic_string();
@@ -711,15 +757,14 @@ std::vector<AddUnitView> ArmyBuilder::add_list(Side side) const {
             if (!sheet.list_building) {
                 v.refusal = "D-079: '" + sheet.name + "' has no list-building data";
             } else {
-                v.limit = sheet.list_building->max_copies_incursion;
+                v.limit = core::unit_limit(sheet, battle_size_);  // M116 (D-118): 25.03
                 if (const std::optional<core::ArmyUnit> u = core::default_unit(sheet, file)) {
                     v.points = core::unit_points(sheet, *u, 0);
                 } else {
                     v.refusal = "D-079: no playable '" + sheet.name + "' unit can be made";
                 }
                 if (!v.refusal && v.copies >= v.limit) {
-                    v.refusal = "D-079: an Incursion army may include at most " + std::to_string(v.limit) + " '" +
-                                sheet.name + "' units";
+                    v.refusal = limit_text(battle_size_, v.limit, sheet.name);
                 }
             }
         } catch (const std::exception& e) {

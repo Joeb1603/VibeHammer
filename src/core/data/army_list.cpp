@@ -55,6 +55,11 @@ bool has_sheet_keyword(const Datasheet& ds, std::string_view keyword) {
            std::any_of(ds.faction_keywords.begin(), ds.faction_keywords.end(), match);
 }
 
+// M116 (D-118): the list's points limit: `points_limit` when given (> 0), else its battle size's (25.03).
+int limit_of(const ArmyList& list, int points_limit) {
+    return points_limit > 0 ? points_limit : battle_size_points(list.battle_size);
+}
+
 std::string quoted_list(const std::vector<std::string>& names) {
     std::string out;
     for (std::size_t i = 0; i < names.size(); ++i) {
@@ -350,6 +355,7 @@ void from_json(const Json& j, ArmyUnit& v) {
 }
 void to_json(Json& j, const ArmyList& v) {
     j = Json{{"format", kArmyFormat}, {"kind", kArmyKind}, {"name", v.name}, {"faction", v.faction}, {"units", v.units}};
+    if (v.battle_size != BattleSize::Incursion) j["battle_size"] = battle_size_json_name(v.battle_size);  // D-118
 }
 void from_json(const Json& j, ArmyList& v) {
     if (!j.is_object() || !j.contains("kind") || !j.at("kind").is_string() || j.at("kind").get<std::string>() != kArmyKind) {
@@ -361,6 +367,14 @@ void from_json(const Json& j, ArmyList& v) {
     v.name = j.at("name").get<std::string>();
     v.faction = j.at("faction").get<std::string>();
     v.units = j.at("units").get<std::vector<ArmyUnit>>();
+    v.battle_size = BattleSize::Incursion;
+    if (j.contains("battle_size")) {
+        // M116 (D-118): 25.03.
+        const Json& b = j.at("battle_size");
+        const std::optional<BattleSize> size = b.is_string() ? battle_size_from_json_name(b.get<std::string>()) : std::nullopt;
+        if (!size) bad_army("25.03 (D-118): 'battle_size' must be \"incursion\" or \"strike_force\", not " + b.dump());
+        v.battle_size = *size;
+    }
 }
 void to_json(Json& j, const Faction& v) {
     j = Json{{"id", v.id},
@@ -368,6 +382,7 @@ void to_json(Json& j, const Faction& v) {
              {"faction_keyword", v.faction_keyword},
              {"unit_files", v.unit_files},
              {"default_army", v.default_army}};
+    if (!v.strike_force_army.empty()) j["strike_force_army"] = v.strike_force_army;  // D-118
 }
 void from_json(const Json& j, Faction& v) {
     v.id = j.at("id").get<std::string>();
@@ -375,6 +390,33 @@ void from_json(const Json& j, Faction& v) {
     v.faction_keyword = j.at("faction_keyword").get<std::string>();
     v.unit_files = j.at("unit_files").get<std::vector<std::string>>();
     v.default_army = j.at("default_army").get<std::string>();
+    v.strike_force_army = j.contains("strike_force_army") ? j.at("strike_force_army").get<std::string>() : "";  // D-118
+}
+
+int battle_size_points(BattleSize size) noexcept {
+    return size == BattleSize::StrikeForce ? kStrikeForcePointsLimit : kIncursionPointsLimit;
+}
+
+std::string_view battle_size_name(BattleSize size) noexcept {
+    return size == BattleSize::StrikeForce ? "Strike Force" : "Incursion";
+}
+
+std::string_view battle_size_json_name(BattleSize size) noexcept {
+    return size == BattleSize::StrikeForce ? "strike_force" : "incursion";
+}
+
+std::optional<BattleSize> battle_size_from_json_name(std::string_view name) noexcept {
+    if (name == "incursion") return BattleSize::Incursion;
+    if (name == "strike_force") return BattleSize::StrikeForce;
+    return std::nullopt;
+}
+
+int unit_limit(const Datasheet& sheet, BattleSize size) noexcept {
+    if (!sheet.list_building) return 0;
+    const int limit = size == BattleSize::StrikeForce ? sheet.list_building->max_copies_default
+                                                      : sheet.list_building->max_copies_incursion;
+    // 25.03: "every EPIC HERO has a unit limit of 1, regardless of the battle size".
+    return has_sheet_keyword(sheet, "Epic Hero") ? std::min(limit, 1) : limit;
 }
 
 std::string army_file_text(const ArmyList& list) {
@@ -383,6 +425,7 @@ std::string army_file_text(const ArmyList& list) {
     j["kind"] = kArmyKind;
     j["name"] = list.name;
     j["faction"] = list.faction;
+    if (list.battle_size != BattleSize::Incursion) j["battle_size"] = battle_size_json_name(list.battle_size);  // D-118
     j["units"] = OrderedJson::array();
     for (const ArmyUnit& u : list.units) {
         OrderedJson uj;
@@ -636,6 +679,7 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
 }
 
 std::vector<ArmyProblem> reserves_problems(const ArmyList& list, const DatasheetResolver& resolve, int points_limit) {
+    points_limit = limit_of(list, points_limit);  // M116 (D-118)
     std::vector<ArmyProblem> out;
     for (std::size_t i = 0; i < list.units.size(); ++i) {
         const ArmyUnit& u = list.units[i];
@@ -839,6 +883,7 @@ std::vector<std::vector<Base>> formed_footprints(const ArmyList& list, const std
 
 std::vector<ArmyProblem> army_problems(const ArmyList& list, const Faction& faction, const DatasheetResolver& resolve,
                                        int points_limit) {
+    points_limit = limit_of(list, points_limit);  // M116 (D-118): 25.03
     std::vector<ArmyProblem> out;
     if (list.faction != faction.id) {
         out.push_back({std::nullopt, "D-079: the list is for faction '" + list.faction + "', not " + faction.name});
@@ -873,10 +918,12 @@ std::vector<ArmyProblem> army_problems(const ArmyList& list, const Faction& fact
         clean_units = clean_units && own.empty();
         character = character || has_sheet_keyword(sheet, "Character");
         const int copy = ++copies[u.unit_file];
-        if (sheet.list_building && copy > sheet.list_building->max_copies_incursion) {
-            out.push_back({i, "D-079: an Incursion army may include at most " +
-                                  std::to_string(sheet.list_building->max_copies_incursion) + " '" + sheet.name +
-                                  "' units (this is the " + ordinal(copy) + ")"});
+        // D-079; M116 (D-118): 25.03's unit limit at the list's battle size.
+        if (sheet.list_building && copy > unit_limit(sheet, list.battle_size)) {
+            out.push_back({i, std::string(list.battle_size == BattleSize::Incursion ? "D-079" : "25.03 (D-118)") +
+                                  (list.battle_size == BattleSize::Incursion ? ": an Incursion" : ": a Strike Force") +
+                                  " army may include at most " + std::to_string(unit_limit(sheet, list.battle_size)) +
+                                  " '" + sheet.name + "' units (this is the " + ordinal(copy) + ")"});
         }
         sheets[i] = std::move(sheet);
         resolved[i] = true;
@@ -931,6 +978,12 @@ std::vector<std::string> battle_problems(const ArmyList& a, const ArmyList& b) {
     std::vector<std::string> out;
     if (a.faction == b.faction) {
         out.push_back("D-079: both armies are '" + a.faction + "'; a custom battle needs two different factions");
+    }
+    if (a.battle_size != b.battle_size) {
+        // M116 (D-118): 25.03 "With your opponent, select one of the battle sizes".
+        out.push_back("25.03 (D-118): the armies are built for different battle sizes (" +
+                      std::string(battle_size_name(a.battle_size)) + " and " +
+                      std::string(battle_size_name(b.battle_size)) + "); both players select one battle size");
     }
     return out;
 }
@@ -988,8 +1041,27 @@ std::optional<ArmyUnit> default_unit(const Datasheet& sheet, const std::string& 
     return unit;
 }
 
+namespace {
+
+ArmyList random_army_within(const Faction& faction, const DatasheetResolver& resolve, std::uint64_t seed,
+                            BattleSize size, int points_limit, RandomArmyStats* stats);
+
+}  // namespace
+
+ArmyList random_army(const Faction& faction, const DatasheetResolver& resolve, std::uint64_t seed, BattleSize size,
+                     RandomArmyStats* stats) {
+    return random_army_within(faction, resolve, seed, size, battle_size_points(size), stats);  // M116 (D-118): 25.03
+}
+
 ArmyList random_army(const Faction& faction, const DatasheetResolver& resolve, std::uint64_t seed, int points_limit,
                      RandomArmyStats* stats) {
+    return random_army_within(faction, resolve, seed, BattleSize::Incursion, points_limit, stats);
+}
+
+namespace {
+
+ArmyList random_army_within(const Faction& faction, const DatasheetResolver& resolve, std::uint64_t seed,
+                            BattleSize size, int points_limit, RandomArmyStats* stats) {
     SplitMix64 rng(seed);
     std::map<std::string, Datasheet> sheets;
     std::vector<std::string> files;       // the faction's datasheets with list data
@@ -1005,12 +1077,12 @@ ArmyList random_army(const Faction& faction, const DatasheetResolver& resolve, s
     constexpr int kAttempts = 32;
     for (int attempt = 0; attempt < kAttempts; ++attempt) {
         if (stats != nullptr) ++stats->attempts;
-        ArmyList list{faction.name, faction.id, {}};
+        ArmyList list{faction.name, faction.id, {}, size};
         std::map<std::string, int> copies;
         int points = 0;
         const auto try_add = [&](const std::string& file) {
             const Datasheet& ds = sheets.at(file);
-            if (copies[file] >= ds.list_building->max_copies_incursion) return false;
+            if (copies[file] >= unit_limit(ds, size)) return false;  // M116 (D-118): 25.03
             const std::optional<ArmyUnit> unit = random_unit(ds, file, rng);
             if (!unit) return false;
             const int cost = unit_points(ds, *unit, copies[file]);
@@ -1045,12 +1117,24 @@ ArmyList random_army(const Faction& faction, const DatasheetResolver& resolve, s
             }
         }
     }
-    ArmyList fallback{faction.name, faction.id, {}};
+    ArmyList fallback{faction.name, faction.id, {}, size};
     if (auto unit = default_unit(sheets.at(characters.front()), characters.front())) fallback.units.push_back(*unit);
     return fallback;
 }
 
+}  // namespace
+
 // ---- The battle ----
+
+namespace {
+
+// D-079 / M116 (D-118): the notes' opening, by battle size (an Incursion battle's exactly as before).
+std::string battle_text(BattleSize size) {
+    if (size == BattleSize::Incursion) return "D-079: a custom battle (Incursion, 1000 points; agreed with the user)";
+    return "D-079: a custom battle (Strike Force, 2000 points, 25.03; D-118: the same battlefield)";
+}
+
+}  // namespace
 
 Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_turn, const std::vector<Faction>& factions,
                             const DatasheetResolver& resolve, DeploymentMode mode, const Json* mission,
@@ -1124,20 +1208,20 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
              {"result", "points_destroyed"},
              {"sides", sides},
              {"notes",
-              "D-079: a custom battle (Incursion, 1000 points; agreed with the user): 44\"x60\" portrait, 12\" zones "
+              battle_text(a.battle_size) + ": 44\"x60\" portrait, 12\" zones "
               "on the south (A) and north (B) edges, 5 battle rounds, decided on points destroyed (D-076). Units "
               "are placed by the auto-layout (D-079 part 2) in list order."}};
     if (any_reserves_in_battle) {
         // M110 (D-112): 20.01's 50% needs the battle size's points limit (written only with reserves, so every older
         // custom battle's scenario is the same).
-        out["points_limit"] = kIncursionPointsLimit;
+        out["points_limit"] = battle_size_points(a.battle_size);  // M116 (D-118): 25.03
     }
     if (mode == DeploymentMode::Hand) {
         // D-081: set up by hand, the sides alternating (the side taking the second turn first); Auto-place's spots are
         // the engine's proposals.
         out["deployment"] = "alternating";
         out["notes"] =
-            "D-079: a custom battle (Incursion, 1000 points; agreed with the user): 44\"x60\" portrait, 12\" zones on "
+            battle_text(a.battle_size) + ": 44\"x60\" portrait, 12\" zones on "
             "the south (A) and north (B) edges, 5 battle rounds, decided on points destroyed (D-076). Units are set "
             "up by hand, the sides alternating one unit at a time, starting with the side that takes the second turn "
             "(D-081); the engine proposes the auto-layout's spots (D-079 part 2).";
