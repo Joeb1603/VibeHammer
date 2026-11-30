@@ -969,6 +969,11 @@ std::optional<PolicyResult> continue_charge_move(const core::GameState& state, c
     if (core::move_end_problems(state).empty() && !done.empty()) {
         return single(core::action::CommitUnitMove{}, reason + ": commit the move so far");
     }
+    // M113 (D-115): a surge move with no arrangement that stands ends where the unit stands (no model moved stands: the
+    // unit was unengaged and in coherency), rather than being reverted.
+    if (surge && done.empty() && core::move_end_problems(state).empty()) {
+        return single(core::action::CommitUnitMove{}, reason + ": no arrangement gets closer and stands; it ends where it is");
+    }
     return single(core::action::ResetUnitMove{}, reason + ": the move would not stand, reset it (D-018)");
 }
 

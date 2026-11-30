@@ -1330,7 +1330,8 @@ TEST(M12_NoRulesInTheClient, OnlyTheSessionAndTimelineApplyActions) {
     // stratagem_effects (M97, D-099 part 5): the selection bar and the dice cards read its read-only queries
     // (effect_dice, the numbers each die needs), so the client works none of them out itself.
     // securing (M109, D-111): a unit's hover line names its rules that secure objectives (unit_secure_rules).
-    const std::regex allowed_logic_rules(R"(#\s*include\s*"core/rules/(shooting|fight)(_types)?\.hpp"|#\s*include\s*"core/rules/(move_types|attack_types|attack_sequence|attacks|core_abilities|terrain|stratagem_effects|securing)\.hpp")");
+    // flying (M113, D-115): the declaration's labels and hint say whether the unit has Hover (has_hover).
+    const std::regex allowed_logic_rules(R"(#\s*include\s*"core/rules/(shooting|fight)(_types)?\.hpp"|#\s*include\s*"core/rules/(move_types|attack_types|attack_sequence|attacks|core_abilities|terrain|stratagem_effects|securing|flying)\.hpp")");
     int files = 0;
     for (const auto& entry : fs::recursive_directory_iterator(client)) {
         const auto ext = entry.path().extension();
