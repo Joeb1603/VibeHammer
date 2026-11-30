@@ -9,6 +9,7 @@
 #include <string_view>
 #include <variant>
 
+#include "core/rules/move_types.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -32,6 +33,7 @@ enum class RollKind : std::uint8_t {
     FeelNoPain,     // M104 (D-106): 24.12, one D6 per wound a model with the ability would lose (its player's)
     DeadlyDemise,   // M104 (D-106): 24.08's D6 for a model destroyed (on a 6 it suffers a deadly demise)
     DeadlyDemiseWounds,  // M104 (D-106): 24.08's random X, rolled separately for each unit within 6"
+    Surge,          // M113 (D-115): 21.02 a surge move's distance (the rule's "up to D6"", rolled after its target)
 };
 
 [[nodiscard]] std::string_view roll_kind_name(RollKind roll);  // "Hit"; also the JSON name
@@ -234,6 +236,21 @@ struct EmergencyDisembark {
     UnitId unit;
     friend bool operator==(const EmergencyDisembark&, const EmergencyDisembark&) = default;
 };
+// M113 (D-115): 21.03 / FAQ Q57: the FLYING unit just selected to make a normal, advance or fall-back move (or that just
+// declared a charge) declares, before its roll and before any model moves, whether it takes to the skies. Answered by
+// action::TakeToTheSkies (take false listed first: the rule says "can").
+struct TakeToTheSkies {
+    UnitId unit;
+    MoveType move_type = MoveType::Normal;
+    friend bool operator==(const TakeToTheSkies&, const TakeToTheSkies&) = default;
+};
+// M113 (D-115): 21.01 / 21.02: a rule allowing this unit a surge move has been triggered: make it (BEFORE MOVING: select
+// the closest enemy unit as the surge target) or not. Answered by action::DeclineSurgeMove (listed first) and
+// action::StartSurgeMove (one per enemy unit tied for closest, D-010).
+struct SurgeMove {
+    UnitId unit;
+    friend bool operator==(const SurgeMove&, const SurgeMove&) = default;
+};
 }  // namespace decision
 
 // Appended at the end only: the bots' state_hash hashes the index (D-054).
@@ -248,7 +265,8 @@ using DecisionKind = std::variant<decision::MoveUnits, decision::MoveModels, dec
                                   decision::SelectPrecisionGroup, decision::ChooseAutomaticWounds,
                                   decision::SelectDeadlyDemise, decision::PreBattleAbilities,
                                   decision::IngressMove, decision::Embark, decision::DisembarkSetUp,
-                                  decision::DisembarkedMove, decision::EmergencyDisembark>;
+                                  decision::DisembarkedMove, decision::EmergencyDisembark,
+                                  decision::TakeToTheSkies, decision::SurgeMove>;
 
 struct PendingDecision {
     Side side = Side::A;  // the player who must act (not necessarily the active player, 01.03)

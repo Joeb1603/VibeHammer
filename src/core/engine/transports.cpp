@@ -407,6 +407,7 @@ void apply_disembark_set_up(GameState& state, Side side, const action::DeployUni
     place(unit, a);
     unit.turn_flags.set_up_this_turn = true;  // 18.02's "set up on the battlefield this turn", 24.16 [HEAVY]
     unit.turn_flags.disembarked = true;       // FAQ Q18
+    mark_moved(state, unit);                  // M113 (D-115): 21.02 "has not moved this phase"
     const bool shocked = d.mode == DisembarkMode::Combat || d.mode == DisembarkMode::Emergency;
     if (d.mode != DisembarkMode::Tactical) unit.turn_flags.cannot_charge = true;  // not eligible to declare a charge
     if (shocked) unit.battle_shocked = true;  // 18.04 Combat / 18.05 After Moving (01.07)

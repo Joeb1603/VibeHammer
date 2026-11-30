@@ -19,6 +19,7 @@
 #include "core/rules/move_types.hpp"
 #include "core/rules/shooting_types.hpp"
 #include "core/state/stratagems.hpp"
+#include "core/state/surging.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -164,6 +165,10 @@ struct AttackFlow {
     // M100 (D-102): 24.23 [LETHAL HITS]: the hits of the batch being rolled that wound automatically, from when its hit
     // rolls stand until its wound rolls do. Omitted from JSON when 0.
     int automatic_wounds = 0;
+    // M113 (D-115): 21.01 "as a result of those attacks": each enemy unit with a surge rule, as it was when a unit's
+    // shooting in its Shooting phase started, and whether a batch at it scored a hit. Kept only in a game with surge
+    // rules (GameState::surge_rules), so every other state reads and writes as before. JSON omitted when empty.
+    std::vector<SurgeWatch> surge_watch{};
     friend bool operator==(const AttackFlow&, const AttackFlow&) = default;
 };
 
@@ -200,6 +205,10 @@ struct MoveInProgress {
     // M90 (D-091): Objective Consolidation's selected objective, an index into GameState::mission->objectives.
     // JSON omits it when empty, so older files load and save byte for byte.
     std::optional<std::size_t> objective{};
+    // M113 (D-115): 21.03: whether the FLYING unit takes to the skies in this normal, advance, fall-back or charge move
+    // (its player's TakeToTheSkies answer; a charge move's is the charge's). Absent until declared, and for every other
+    // unit and move type. JSON omitted when absent.
+    std::optional<bool> take_to_the_skies{};
     friend bool operator==(const MoveInProgress&, const MoveInProgress&) = default;
 };
 
@@ -210,6 +219,9 @@ struct ChargeInProgress {
     UnitId unit;
     // D-097 (M96): a charge resolved by 15.11 Heroic Intervention, in this mode (its roll cap and its charge targets).
     std::optional<StratagemMode> heroic{};
+    // M113 (D-115): 21.03 / FAQ Q57: a FLYING unit declares whether it takes to the skies before its charge roll; it
+    // stands with the roll (D-018). Absent until declared, and for a unit that can't FLY. JSON omitted when absent.
+    std::optional<bool> take_to_the_skies{};
     friend bool operator==(const ChargeInProgress&, const ChargeInProgress&) = default;
 };
 
@@ -352,6 +364,9 @@ struct FlowState {
     // M111 (D-113): 24.14 Firing Deck's weapons on the TRANSPORT model until its attacks are resolved. Omitted from JSON
     // when absent.
     std::optional<FiringDeckInProgress> firing_deck{};
+    // M113 (D-115): 21.01 / 21.02: the surge moves offered once an enemy unit has shot, in unit order; the first is being
+    // resolved (its SurgeMove decision, its roll and its move). Omitted from JSON when empty.
+    std::vector<SurgeOffer> surges{};
     friend bool operator==(const FlowState&, const FlowState&) = default;
 };
 

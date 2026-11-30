@@ -80,6 +80,9 @@ void apply_details(GameState& state, Side, const action::RollDice& a, DiceSource
         case RollKind::DeadlyDemiseWounds:
             make_deadly_demise_roll(state, a.roll, dice, events);  // D-106 (24.08)
             return;
+        case RollKind::Surge:
+            make_surge_roll(state, dice, events);  // D-115 (21.02)
+            return;
     }
     throw std::logic_error("D-095: unknown roll");
 }
@@ -166,6 +169,9 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
         case RollKind::DeadlyDemise:
         case RollKind::DeadlyDemiseWounds:
             detail::describe_deadly_demise_roll(state, d.roll, info);  // D-106 (24.08)
+            break;
+        case RollKind::Surge:
+            detail::describe_surge_roll(state, info);  // D-115 (21.02): the rule's distance
             break;
     }
     return info;

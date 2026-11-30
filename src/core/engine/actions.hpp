@@ -309,6 +309,26 @@ struct CancelDisembark {
     UnitId unit;
     friend bool operator==(const CancelDisembark&, const CancelDisembark&) = default;
 };
+// M113 (D-115): 21.03: the FLYING unit takes to the skies (`take`) for the move it was selected to make, or not. Answers
+// TakeToTheSkies.
+struct TakeToTheSkies {
+    UnitId unit;
+    bool take = false;
+    friend bool operator==(const TakeToTheSkies&, const TakeToTheSkies&) = default;
+};
+// M113 (D-115): 21.02 BEFORE MOVING: this unit makes the surge move offered to it, at `target`, the closest enemy unit
+// (D-010: its player selects among units tied for closest); then its distance is rolled and its models move. Answers
+// SurgeMove.
+struct StartSurgeMove {
+    UnitId unit;
+    UnitId target;
+    friend bool operator==(const StartSurgeMove&, const StartSurgeMove&) = default;
+};
+// M113 (D-115): 21.01 "can": this unit makes no surge move (the offer ends). Answers SurgeMove.
+struct DeclineSurgeMove {
+    UnitId unit;
+    friend bool operator==(const DeclineSurgeMove&, const DeclineSurgeMove&) = default;
+};
 }  // namespace action
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -326,7 +346,8 @@ using GameAction = std::variant<action::StartMove, action::ProposeModelMove, act
                                 action::SelectRandomAttackWeapons, action::SelectDeadlyDemise,
                                 action::StartScoutMove, action::SkipScoutMove, action::StartAction,
                                 action::Embark, action::DeclineEmbark, action::StartDisembark,
-                                action::CancelDisembark>;
+                                action::CancelDisembark, action::TakeToTheSkies, action::StartSurgeMove,
+                                action::DeclineSurgeMove>;
 
 [[nodiscard]] std::string_view action_name(const GameAction& a);  // also the JSON "kind"
 [[nodiscard]] std::string_view action_rule(const GameAction& a);  // e.g. "09.02"

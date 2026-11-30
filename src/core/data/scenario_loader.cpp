@@ -28,6 +28,7 @@
 #include "core/state/queries.hpp"
 #include "core/state/terrain.hpp"
 #include "core/rules/securing.hpp"
+#include "core/rules/surging.hpp"
 #include "core/rules/unit_actions.hpp"
 #include "core/serialization/json.hpp"
 
@@ -438,6 +439,20 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             }
         }
     }
+    if (scenario.contains("surge_rules")) {
+        // M113 (D-115): the rules that allow a surge move (21.01); check_surge_rules_data checks them below.
+        const Json& rules = scenario.at("surge_rules");
+        if (!rules.is_array()) fail("surge_rules: D-115: a list of rules");
+        for (std::size_t i = 0; i < rules.size(); ++i) {
+            try {
+                gs.surge_rules.push_back(rules.at(i).get<SurgeRule>());
+            } catch (const DataError& e) {
+                fail("surge_rules[" + std::to_string(i) + "]: " + e.what());
+            } catch (const nlohmann::json::exception& e) {
+                fail("surge_rules[" + std::to_string(i) + "]: D-115: " + e.what());
+            }
+        }
+    }
 
     // M110 (D-112): 20.01's "points limit for your battle size", for the strategic reserves' 50% (needed with them).
     std::optional<int> points_limit;
@@ -739,6 +754,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
     check_terrain_data(gs, "scenario");  // D-087: the terrain, and no formation on a Light or Dense feature
     check_actions_data(gs, "scenario");  // D-110 (M108): the actions' cards
     check_secure_rules_data(gs, "scenario");  // D-111 (M109): the rules that secure objectives
+    check_surge_rules_data(gs, "scenario");  // D-115 (M113): the rules that allow a surge move
     // D-081: every unit to set up by hand has a legal spot with nothing else on the battlefield (as a formation must be
     // a legal set-up, D-008, D-064). So the side that sets up first always sets up its first unit.
     for (const Side side : {Side::A, Side::B}) {

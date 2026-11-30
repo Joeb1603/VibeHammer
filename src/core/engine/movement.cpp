@@ -24,8 +24,10 @@
 #include "core/rules/charge.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/fight.hpp"
+#include "core/rules/flying.hpp"
 #include "core/rules/leadership.hpp"
 #include "core/rules/mortal_wounds.hpp"
+#include "core/rules/surging.hpp"
 #include "core/rules/terrain.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/pre_battle.hpp"
@@ -94,6 +96,8 @@ void revert_move(GameState& state, std::vector<std::string> reasons, Events& eve
         u->phase_flags.selected_to_move = false;
     }
     events.push_back(event::UnitMoveReverted{mv.unit, std::move(reasons)});
+    // M113 (D-115): a reverted surge move goes back to its offer (the same roll, D-005).
+    if (mv.type == MoveType::Surge) surge_move_reverted(state);
     finish_move(state);
 }
 
@@ -156,6 +160,14 @@ BasePose pose_at(const Model& m, const ProposedPath& p, std::size_t i) {
     return BasePose{p.points[i], m.base, p.facings.empty() ? 0.0f : p.facings[i]};
 }
 
+// M113 (D-115): 21.03: a FLYING unit's normal, advance or fall-back move waits for its TakeToTheSkies answer (a charge
+// move takes the charge's).
+bool awaits_skies_declaration(const GameState& state, const MoveInProgress& mv) {
+    if (mv.take_to_the_skies || mv.type == MoveType::Charge || !skies_move_type(mv.type)) return false;
+    const Unit* u = state.find_unit(mv.unit);
+    return u != nullptr && can_fly(*u);
+}
+
 }  // namespace
 
 // ---- StartMove for the moves that move models ----
@@ -212,6 +224,9 @@ ValidationResult validate_move_type(const GameState& state, const Unit& u, const
         case MoveType::Scout:
             return ValidationResult::failure("09.02: a scout move is made in the Resolve Pre-battle Abilities step "
                                              "(24.31, 24.32)");
+        case MoveType::Surge:
+            return ValidationResult::failure("09.02: a surge move is made when a rule allowing it is triggered (21.01, "
+                                             "21.02)");
         case MoveType::RemainStationary:
             break;
     }
@@ -280,6 +295,11 @@ std::optional<PendingDecision> move_decision(const GameState& state) {
     const Unit& u = *state.find_unit(mv.unit);
     if (is_destroyed(u)) {
         return std::nullopt;  // the move ends (move_progress)
+    }
+    // M113 (D-115): 21.03 / FAQ Q57: a FLYING unit declares whether it takes to the skies first: before its advance roll
+    // and (own decision) before a Desperate Escape's hazard rolls. A charge move's declaration is the charge's.
+    if (awaits_skies_declaration(state, mv)) {
+        return PendingDecision{u.side, decision::TakeToTheSkies{u.id, mv.type}};
     }
     // D-095 (M94): the rolls made Before Moving wait for the unit's player.
     if (mv.type == MoveType::Advance && !u.phase_flags.advance_roll) {
@@ -371,7 +391,12 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pr
     // that are not MONSTER/VEHICLE models (still not end on them).
     std::vector<PosedModel> enemies;
     std::vector<PosedModel> passable;
-    if (moves_through_non_monster_enemies(mv.type, u, *m)) {
+    // M113 (D-115): 21.03: a FLYING model taking to the skies moves through every model (still not ending on one) and
+    // every terrain feature (still not ending partway through one, D-087).
+    const bool flies = flies_through(mv, u, *m);
+    if (flies) {
+        enemies = posed_enemy_models(state, u.side);
+    } else if (moves_through_non_monster_enemies(mv.type, u, *m)) {
         for (const Unit& other : state.units) {
             if (other.side == u.side) continue;
             for (const Model& o : other.models) {
@@ -384,11 +409,12 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pr
     const std::vector<PosedModel> friends = posed_friendly_models(state, u.side);
     // M88 (D-087): 13.06 Dense features the model can't move through, and 03.01 the Light and Dense features it can't
     // end on (empty without terrain).
-    const PathFeatures features = path_features(state, u, *m);  // D-109: the model's own keywords
+    PathFeatures features = path_features(state, u, *m);  // D-109: the model's own keywords
+    if (flies) features.uncrossable.clear();  // 21.03: through all categories of terrain feature
     const PosedPathContext context{Rect{0.0f, 0.0f, state.battlefield.width_mm, state.battlefield.depth_mm},
                                    friends,
                                    enemies,
-                                   mv.mode == FallBackMode::DesperateEscape,  // 09.07 While Moving
+                                   flies || mv.mode == FallBackMode::DesperateEscape,  // 21.03; 09.07 While Moving
                                    passable,
                                    features.uncrossable,
                                    features.no_end};
@@ -400,6 +426,13 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pr
         // closer).
         r.reasons.push_back("11.04: " + model_label(a.model) + " must end its move closer to one or more charge "
                             "targets");
+    }
+    if (mv.type == MoveType::Surge && !ends_closer_to_a_charge_target(state, start, end, mv.targets)) {
+        // M113 (D-115): 21.02 While Moving, its hard part (own decision, as D-022 / D-018): each model that is moved ends
+        // closer to the surge target. TODO(if-possible): 21.02 "engaged with the surge target if possible", "as close as
+        // possible" otherwise.
+        r.reasons.push_back("21.02: " + model_label(a.model) + " must end its move closer to the surge target (" +
+                            unit_label(mv.targets.empty() ? UnitId{} : mv.targets.front()) + ")");
     }
     const bool pile_in = mv.type == MoveType::PileIn;
     const bool ongoing = mv.consolidation_mode == ConsolidationMode::Ongoing;
@@ -478,6 +511,16 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
         finish_move(state);
         return;
     }
+    // M113 (D-115): 21.02 "has not moved this phase", recorded only in a game with surge rules.
+    if (!state.surge_rules.empty()) u.phase_flags.moved = true;
+    if (mv.type == MoveType::Surge) {
+        // 21.02 After Moving: "Your unit cannot move again this phase" (`moved`); the offer is resolved.
+        events.push_back(event::UnitMoveCommitted{u.id, mv.type});
+        action_after_move(state, u.id, mv.type, events);  // M108 (D-110): 16.01, a move ends the action it performs
+        surge_move_committed(state);
+        finish_move(state);
+        return;
+    }
     for (const ModelPath& p : mv.paths) {
         if (more_than(path_length(p.points), inches_to_mm(3.0f))) {
             u.turn_flags.moved_over_3in = true;  // 24.16 [HEAVY]
@@ -519,6 +562,37 @@ ValidationResult validate_details(const GameState&, Side, const action::ResetUni
     return ValidationResult::success();
 }
 
+// ---- M113 (D-115): 21.03 Taking to the skies ----
+
+std::vector<GameAction> legal_for(const GameState&, const decision::TakeToTheSkies& d) {
+    // "can declare": staying on the ground is listed first.
+    return {action::TakeToTheSkies{d.unit, false}, action::TakeToTheSkies{d.unit, true}};
+}
+
+ValidationResult validate_details(const GameState& state, Side, const action::TakeToTheSkies& a) {
+    const auto& d = std::get<decision::TakeToTheSkies>(state.pending->kind);
+    if (a.unit != d.unit) {
+        return ValidationResult::failure("21.03: " + unit_label(d.unit) + " is the FLYING unit declaring for its " +
+                                         std::string(move_type_name(d.move_type)) + " move, not " +
+                                         unit_label(a.unit));
+    }
+    return ValidationResult::success();
+}
+
+void apply_details(GameState& state, Side, const action::TakeToTheSkies& a, DiceSource&, Events& events) {
+    const Unit& u = *state.find_unit(a.unit);
+    MoveType type = MoveType::Charge;
+    if (state.flow.move && state.flow.move->unit == a.unit) {
+        state.flow.move->take_to_the_skies = a.take;  // 21.03: a normal, advance or fall-back move
+        type = state.flow.move->type;
+    } else if (state.flow.charge && state.flow.charge->unit == a.unit) {
+        state.flow.charge->take_to_the_skies = a.take;  // FAQ Q57: before the charge roll
+    } else {
+        throw std::logic_error("D-115: no move or charge is waiting for a declaration");
+    }
+    events.push_back(event::TakeToTheSkiesDeclared{a.unit, type, a.take, a.take && has_hover(u)});
+}
+
 void apply_details(GameState& state, Side, const action::ResetUnitMove&, DiceSource&, Events& events) {
     revert_move(state, {}, events);
 }
@@ -541,11 +615,16 @@ std::optional<float> max_move_distance_mm(const GameState& state, ModelId model)
     if (mv.type == MoveType::Scout) return scout_move_distance_mm(state, *u);
     if (mv.type == MoveType::PileIn) return inches_to_mm(kPileInDistanceInches);                // 12.03
     if (mv.type == MoveType::Consolidation) return inches_to_mm(kConsolidationDistanceInches);  // 12.08
+    if (mv.type == MoveType::Surge) return surge_move_distance_mm(state, *u);  // M113 (D-115): 21.02, rolled
+    // M113 (D-115): 21.03: while a FLYING unit's declaration waits, the maximum distance isn't known.
+    if (detail::awaits_skies_declaration(state, mv)) return std::nullopt;
     float max = *m->characteristics.move_mm;  // 09.05 / 09.07: M
     if (mv.type == MoveType::Advance) {
         if (!u->phase_flags.advance_roll) return std::nullopt;  // D-095: the advance roll waits to be made
         max += inches_to_mm(static_cast<float>(*u->phase_flags.advance_roll));  // 09.06: advance roll + M
     }
+    // M113 (D-115): 21.03 "Subtract 2" from the maximum distance" (24.17 Hover: nothing), for every model of the unit.
+    if (mv.take_to_the_skies.value_or(false)) max = after_taking_to_the_skies_mm(*u, max);
     return max;
 }
 
@@ -667,8 +746,10 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
     // 09.05 / 09.06 / 09.07 After Moving: the unit must be unengaged.
     reach.must_end_unengaged =
         mv.type == MoveType::Normal || mv.type == MoveType::Advance || mv.type == MoveType::FallBack;
-    // 09.07 While Moving: a Desperate Escape may move through enemy models.
-    const bool through_enemies = mv.mode == FallBackMode::DesperateEscape;
+    // 09.07 While Moving: a Desperate Escape may move through enemy models. M113 (D-115): 21.03: so may a FLYING model
+    // taking to the skies, and through every terrain feature too.
+    const bool flies = flies_through(mv, *u, *m);
+    const bool through_enemies = flies || mv.mode == FallBackMode::DesperateEscape;
     // 17.01 (D-073): a MONSTER/VEHICLE model's Normal or Advance move passes non-MONSTER/VEHICLE enemy models.
     const bool through_non_monsters = moves_through_non_monster_enemies(mv.type, *u, *m);
     // D-074 / 03.01 Rotating a Model: the next straight line starts after turning at `from` to `facing`, which must
@@ -698,7 +779,9 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
             }
             // D-046: 11.04 After Moving: the unit cannot be engaged with enemy units that are not charge
             // targets, so no model may end within their engagement range.
-            const bool non_target = mv.type == MoveType::Charge && other.side != u->side &&
+            // M113 (D-115): 21.02 After Moving, the same for a surge move and its surge target.
+            const bool non_target = (mv.type == MoveType::Charge || mv.type == MoveType::Surge) &&
+                                    other.side != u->side &&
                                     std::find(mv.targets.begin(), mv.targets.end(), other.id) == mv.targets.end();
             if (other.side != u->side && mv.type == MoveType::Scout) {
                 // 24.32 After Moving (M106, D-108): more than 8" from every enemy unit, so no model ends within 8" of
@@ -732,7 +815,7 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
             if (is_solid(feature.category)) {
                 reach.forbidden_terrain.push_back(ReachTerrain{m->base, facing, feature.shape, Position{}, 0.0f, a, f});
             }
-            if (blocks_move(feature, *u, *m)) {  // D-109: the model's own keywords
+            if (!flies && blocks_move(feature, *u, *m)) {  // D-109: the model's own keywords; D-115: 21.03
                 reach.blocking_terrain.push_back(
                     ReachTerrain{m->base, facing, feature.shape, Position{}, -EPS_MM, a, f});
                 if (turn != 0.0 && !reach.turn_blocked) {
@@ -753,11 +836,11 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
             }
         }
     };
-    if (mv.type == MoveType::Charge) {
+    if (mv.type == MoveType::Charge || mv.type == MoveType::Surge) {
         // D-046: 11.04 While Moving: end closer to one or more charge targets, each measured from the
         // start (as ends_closer_to_a_charge_target; D-074: a turn does not count). TODO(if-possible): "within 1" /
         // engaged if it can" is left to the player, and "engaged with all charge targets" is checked when the move
-        // ends.
+        // ends. M113 (D-115): 21.02 While Moving the same for a surge move: closer to the surge target (its one target).
         std::vector<ReachCircle> closer;
         std::vector<ReachShape> closer_shapes;
         for (const UnitId id : mv.targets) {
@@ -925,6 +1008,13 @@ std::vector<std::string> move_end_problems(const GameState& state) {
         // 11.04 After Moving: engaged with every charge target, and with no other enemy unit.
         for (std::string& p : charge_after_moving_problems(state, u, mv.targets)) {
             out.push_back(std::move(p));
+        }
+        return out;
+    }
+    if (mv.type == MoveType::Surge) {
+        // M113 (D-115): 21.02 After Moving: engaged with no enemy unit but the surge target.
+        if (!mv.targets.empty()) {
+            for (std::string& p : surge_after_moving_problems(state, u, mv.targets.front())) out.push_back(std::move(p));
         }
         return out;
     }

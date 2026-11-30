@@ -47,4 +47,14 @@ private:
     core::GameState backup_;  // M54: apply_action's rollback copy, reused from step to step
 };
 
+// M113 (D-115): after a simulated StartMove or DeclareCharge, a FLYING unit's 21.03 declaration (TakeToTheSkies) is
+// pending before its move or roll: answer it with `take` (the roll that follows made with `dice`, or the bot's own dice
+// when null). True when no declaration waits, or the answer is accepted.
+bool answer_take_to_the_skies(Simulator& sim, core::Side side, bool take, core::DiceSource* dice = nullptr);
+
+// M113 (D-115): the bot's take on a FLYING unit's declaration where it has no choice to weigh: with Hover (24.17) taking
+// to the skies costs nothing and only adds ways to move, so it always does; without, never (the move planner weighs it
+// for a normal or fall-back move with the take_to_the_skies key on: normal/movement.cpp).
+[[nodiscard]] bool takes_to_the_skies_by_default(const core::GameState& state, core::UnitId unit);
+
 }  // namespace wh40k::ai

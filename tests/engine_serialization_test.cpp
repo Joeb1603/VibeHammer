@@ -92,6 +92,8 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
         {Side::A, decision::DisembarkSetUp{UnitId{2}}},
         {Side::A, decision::DisembarkedMove{UnitId{2}}},
         {Side::A, decision::EmergencyDisembark{UnitId{2}}},
+        {Side::B, decision::TakeToTheSkies{UnitId{1}, MoveType::Charge}},              // M113 (D-115)
+        {Side::B, decision::SurgeMove{UnitId{3}}},                                     // M113 (D-115)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<DecisionKind>);
     for (const auto& d : all) {
@@ -103,7 +105,8 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
                              RollKind::RandomAttacks, RollKind::Hit, RollKind::Wound, RollKind::Save, RollKind::Damage,
                              RollKind::Explosives, RollKind::CrushingImpact, RollKind::SustainedHits,
                              RollKind::MeleeAttacks, RollKind::FeelNoPain, RollKind::DeadlyDemise,
-                             RollKind::DeadlyDemiseWounds}) {  // M104 (D-106)
+                             RollKind::DeadlyDemiseWounds,      // M104 (D-106)
+                             RollKind::Surge}) {                // M113 (D-115)
         const PendingDecision d{Side::A, decision::RollDice{r, UnitId{3}}};
         EXPECT_EQ(round_trip(d), d) << describe(d);
         EXPECT_EQ(Json(d).at("roll").get<std::string>(), roll_kind_name(r));
@@ -292,6 +295,9 @@ TEST(Serialization, EveryActionKindRoundTrips) {
         action::DeclineEmbark{UnitId{3}},                                                         // M111 (D-113)
         action::StartDisembark{UnitId{2}, DisembarkMode::Combat},                                 // M111 (D-113)
         action::CancelDisembark{UnitId{2}},                                                       // M111 (D-113)
+        action::TakeToTheSkies{UnitId{1}, true},                                                  // M113 (D-115)
+        action::StartSurgeMove{UnitId{3}, UnitId{2}},                                             // M113 (D-115)
+        action::DeclineSurgeMove{UnitId{3}},                                                      // M113 (D-115)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameAction>);
     for (const auto& a : all) {
@@ -452,6 +458,12 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::FiringDeckWeapons{UnitId{1}, {ModelId{2}}, {"Bolt Rifle"}, 2, {UnitId{2}}},                     // M111
         event::EpicChallengeAccepted{UnitId{1}, ModelId{11}},                                                  // M112
         event::SmokescreenDeployed{UnitId{2}},                                                                 // M112
+        event::TakeToTheSkiesDeclared{UnitId{1}, MoveType::Advance, true, true},                               // M113
+        event::SurgeMoveTriggered{UnitId{3}, 0, "Test Surge", UnitId{2}},                                      // M113
+        event::SurgeMoveNotAllowed{UnitId{3}, "21.02: unit 3 is battle-shocked and cannot make a surge move"},  // M113
+        event::SurgeMoveDeclined{UnitId{3}},                                                                   // M113
+        event::SurgeMoveStarted{UnitId{3}, UnitId{2}},                                                         // M113
+        event::SurgeRolled{UnitId{3}, "D6+2", {4}, 6, false},                                                  // M113
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

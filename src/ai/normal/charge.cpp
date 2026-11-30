@@ -932,8 +932,14 @@ std::optional<PolicyResult> decide_charge_targets(analysis::OddsCache& cache, co
 }
 
 std::optional<PolicyResult> continue_charge_move(const core::GameState& state, core::Side side, std::uint64_t seed) {
-    if (!state.flow.move || state.flow.move->type != core::MoveType::Charge) return std::nullopt;
-    const std::string reason = name_of(state, state.flow.move->unit) + ": charge move (auto move, D-056)";
+    // M113 (D-115): a surge move too (21.02: towards its surge target, as a charge move's auto move plans it).
+    if (!state.flow.move ||
+        (state.flow.move->type != core::MoveType::Charge && state.flow.move->type != core::MoveType::Surge)) {
+        return std::nullopt;
+    }
+    const bool surge = state.flow.move->type == core::MoveType::Surge;
+    const std::string reason =
+        name_of(state, state.flow.move->unit) + (surge ? ": surge move (auto move, D-056, D-115)" : ": charge move (auto move, D-056)");
     const client::AutoChargeMove am = client::auto_charge_move(move_origin(state));
     const std::vector<core::ModelPath>& done = state.flow.move->paths;
     bool matches = am.ok() && done.size() <= am.moves.size();

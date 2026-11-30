@@ -60,6 +60,7 @@ void to_json(Json& j, const UnitPhaseFlags& v) {
     if (v.disembark_hazards_made) j["disembark_hazards_made"] = true;  // D-113 (18.04): omitted when false
     if (v.epic_challenge) j["epic_challenge"] = *v.epic_challenge;  // D-114 (15.03): omitted when absent
     if (v.smokescreen) j["smokescreen"] = true;                     // D-114 (15.10): omitted when false
+    if (v.moved) j["moved"] = true;                                 // D-115 (21.02): omitted when false
 }
 void from_json(const Json& j, UnitPhaseFlags& v) {
     j.at("selected_to_move").get_to(v.selected_to_move);
@@ -83,6 +84,7 @@ void from_json(const Json& j, UnitPhaseFlags& v) {
         v.epic_challenge = it->get<ModelId>();  // D-114
     }
     v.smokescreen = j.contains("smokescreen") && j.at("smokescreen").get<bool>();  // D-114
+    v.moved = j.contains("moved") && j.at("moved").get<bool>();                    // D-115
 }
 
 // ---- moves ----
@@ -141,6 +143,7 @@ void to_json(Json& j, const MoveInProgress& v) {
     put_opt(j, "mode", v.mode);
     put_opt(j, "consolidation_mode", v.consolidation_mode);
     if (v.objective) j["objective"] = *v.objective;
+    if (v.take_to_the_skies) j["take_to_the_skies"] = *v.take_to_the_skies;  // D-115 (21.03): omitted when absent
 }
 void from_json(const Json& j, MoveInProgress& v) {
     j.at("unit").get_to(v.unit);
@@ -153,6 +156,10 @@ void from_json(const Json& j, MoveInProgress& v) {
     get_opt(j, "consolidation_mode", v.consolidation_mode);
     v.objective.reset();
     if (j.contains("objective")) v.objective = j.at("objective").get<std::size_t>();
+    v.take_to_the_skies.reset();
+    if (const auto it = j.find("take_to_the_skies"); it != j.end() && !it->is_null()) {
+        v.take_to_the_skies = it->get<bool>();  // D-115
+    }
 }
 void to_json(Json& j, ConsolidationMode v) { j = std::string(consolidation_mode_name(v)); }
 void from_json(const Json& j, ConsolidationMode& v) {
@@ -239,11 +246,16 @@ void from_json(const Json& j, FightInProgress& v) {
 void to_json(Json& j, const ChargeInProgress& v) {
     j = Json{{"unit", v.unit}};
     if (v.heroic) j["heroic"] = *v.heroic;  // D-097 (15.11 Heroic Intervention's mode): omitted when absent
+    if (v.take_to_the_skies) j["take_to_the_skies"] = *v.take_to_the_skies;  // D-115 (21.03): omitted when absent
 }
 void from_json(const Json& j, ChargeInProgress& v) {
     j.at("unit").get_to(v.unit);
     v.heroic.reset();
     if (const auto it = j.find("heroic"); it != j.end() && !it->is_null()) v.heroic = it->get<StratagemMode>();
+    v.take_to_the_skies.reset();
+    if (const auto it = j.find("take_to_the_skies"); it != j.end() && !it->is_null()) {
+        v.take_to_the_skies = it->get<bool>();  // D-115
+    }
 }
 
 // ---- shooting ----
@@ -530,6 +542,7 @@ void to_json(Json& j, const AttackFlow& v) {
     if (v.shooting_type != ShootingType::Normal) j["shooting_type"] = v.shooting_type;  // D-093; omitted when Normal
     if (v.rolling) j["rolling"] = *v.rolling;  // D-095; omitted when absent
     if (v.automatic_wounds != 0) j["automatic_wounds"] = v.automatic_wounds;  // D-102 (24.23); omitted when 0
+    if (!v.surge_watch.empty()) j["surge_watch"] = v.surge_watch;  // D-115 (21.01); omitted when empty
 }
 void from_json(const Json& j, AttackFlow& v) {
     j.at("attacker").get_to(v.attacker);
@@ -550,6 +563,33 @@ void from_json(const Json& j, AttackFlow& v) {
     v.rolling.reset();
     if (const auto it = j.find("rolling"); it != j.end() && !it->is_null()) v.rolling = it->get<BatchRolls>();
     v.automatic_wounds = j.contains("automatic_wounds") ? j.at("automatic_wounds").get<int>() : 0;  // D-102
+    v.surge_watch.clear();
+    if (const auto it = j.find("surge_watch"); it != j.end()) it->get_to(v.surge_watch);  // D-115
+}
+
+// M113 (D-115): 21.01's record of one enemy unit with a surge rule while a unit shoots, and a surge move offered.
+void to_json(Json& j, const SurgeWatch& v) {
+    j = Json{{"unit", v.unit}, {"models", v.models}, {"wounds", v.wounds}};
+    if (v.hit) j["hit"] = true;  // omitted when false
+}
+void from_json(const Json& j, SurgeWatch& v) {
+    j.at("unit").get_to(v.unit);
+    j.at("models").get_to(v.models);
+    j.at("wounds").get_to(v.wounds);
+    v.hit = j.contains("hit") && j.at("hit").get<bool>();
+}
+void to_json(Json& j, const SurgeOffer& v) {
+    j = Json{{"unit", v.unit}, {"rule", v.rule}};
+    if (v.distance_in) j["distance_in"] = *v.distance_in;  // omitted until rolled
+    if (v.target) j["target"] = *v.target;                 // omitted until selected
+}
+void from_json(const Json& j, SurgeOffer& v) {
+    j.at("unit").get_to(v.unit);
+    j.at("rule").get_to(v.rule);
+    v.distance_in.reset();
+    if (const auto it = j.find("distance_in"); it != j.end() && !it->is_null()) v.distance_in = it->get<int>();
+    v.target.reset();
+    if (const auto it = j.find("target"); it != j.end() && !it->is_null()) v.target = it->get<UnitId>();
 }
 
 // D-096 (M95): the open reaction window.
@@ -719,6 +759,7 @@ void to_json(Json& j, const FlowState& v) {
     if (v.disembarked_move) j["disembarked_move"] = *v.disembarked_move;
     if (!v.emergency_disembarks.empty()) j["emergency_disembarks"] = v.emergency_disembarks;
     if (v.firing_deck) j["firing_deck"] = *v.firing_deck;
+    if (!v.surges.empty()) j["surges"] = v.surges;  // D-115 (21.01, 21.02); omitted when empty
 }
 void from_json(const Json& j, FlowState& v) {
     j.at("stage").get_to(v.stage);
@@ -778,6 +819,8 @@ void from_json(const Json& j, FlowState& v) {
     if (const auto it = j.find("firing_deck"); it != j.end() && !it->is_null()) {
         v.firing_deck = it->get<FiringDeckInProgress>();
     }
+    v.surges.clear();
+    if (const auto it = j.find("surges"); it != j.end()) it->get_to(v.surges);  // D-115
 }
 
 // D-076 (M67): the exact totals (numerators over the common denominator) and their display forms.
@@ -843,7 +886,8 @@ void to_json(Json& j, const PendingDecision& v) {
                           std::is_same_v<T, decision::IngressMove> || std::is_same_v<T, decision::Embark> ||
                           std::is_same_v<T, decision::DisembarkSetUp> ||
                           std::is_same_v<T, decision::DisembarkedMove> ||
-                          std::is_same_v<T, decision::EmergencyDisembark>) {
+                          std::is_same_v<T, decision::EmergencyDisembark> ||
+                          std::is_same_v<T, decision::SurgeMove>) {
                 j["unit"] = k.unit;
             } else if constexpr (std::is_same_v<T, decision::SelectAttackBatch> ||
                                  std::is_same_v<T, decision::RerollWoundRolls> ||
@@ -867,6 +911,9 @@ void to_json(Json& j, const PendingDecision& v) {
             } else if constexpr (std::is_same_v<T, decision::SelectModelAndEnemy>) {
                 j["stratagem"] = k.stratagem;  // D-099 (15.05, 15.06)
                 j["unit"] = k.unit;
+            } else if constexpr (std::is_same_v<T, decision::TakeToTheSkies>) {
+                j["unit"] = k.unit;  // D-115 (21.03)
+                j["move_type"] = k.move_type;
             }
         },
         v.kind);
@@ -918,6 +965,10 @@ void from_json(const Json& j, PendingDecision& v) {
         v.kind = decision::DisembarkedMove{j.at("unit").get<UnitId>()};  // D-113
     } else if (kind == "EmergencyDisembark") {
         v.kind = decision::EmergencyDisembark{j.at("unit").get<UnitId>()};  // D-113
+    } else if (kind == "TakeToTheSkies") {
+        v.kind = decision::TakeToTheSkies{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>()};  // D-115
+    } else if (kind == "SurgeMove") {
+        v.kind = decision::SurgeMove{j.at("unit").get<UnitId>()};  // D-115
     } else bad_enum("PendingDecision", j);
 }
 

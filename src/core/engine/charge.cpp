@@ -11,6 +11,7 @@
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
 #include "core/rules/charge.hpp"
+#include "core/rules/flying.hpp"
 
 namespace wh40k::core::detail {
 
@@ -42,6 +43,11 @@ void resolve_charge(GameState& state, bool charge_move_made, std::string reason,
 std::optional<PendingDecision> charge_decision(const GameState& state) {
     const ChargeInProgress& c = charge_of(state);
     const Unit& u = *state.find_unit(c.unit);
+    if (!c.take_to_the_skies && !u.phase_flags.charge_roll && can_fly(u)) {
+        // M113 (D-115): 21.03 / FAQ Q57: a FLYING unit declares whether it takes to the skies before its charge roll
+        // (a heroic charge too, own decision).
+        return PendingDecision{u.side, decision::TakeToTheSkies{c.unit, MoveType::Charge}};
+    }
     if (!u.phase_flags.charge_roll) {
         return PendingDecision{u.side, decision::RollDice{RollKind::Charge, c.unit}};  // D-095: 11.02 Make Charge Roll
     }
@@ -53,16 +59,30 @@ std::optional<StratagemMode> heroic_of(const GameState& state) {
     return state.flow.charge ? state.flow.charge->heroic : std::nullopt;
 }
 
-// D-097: 15.11 Into the Fray: "if the result is greater than 6 (after modifiers), change it to 6". The maximum distance.
-int charge_distance(const GameState& state, int total) {
+// D-097: 15.11 Into the Fray: "if the result is greater than 6 (after modifiers), change it to 6".
+int into_the_fray(const GameState& state, int total) {
     return heroic_of(state) == StratagemMode::IntoTheFray ? std::min(total, 6) : total;
 }
 
-// The roll's event: the eligible targets at its distance, and Into the Fray's change.
+// The charge move's maximum distance. M113 (D-115): 21.03 / FAQ Q59: a FLYING unit taking to the skies subtracts 2" from
+// it (24.17 Hover: nothing), after Into the Fray's change to the roll (own decision on the order), never below 0.
+int charge_distance(const GameState& state, int total) {
+    int distance = into_the_fray(state, total);
+    if (state.flow.charge && state.flow.charge->take_to_the_skies.value_or(false)) {
+        if (const Unit* u = state.find_unit(state.flow.charge->unit); u != nullptr && !has_hover(*u)) {
+            distance = std::max(0, distance - 2);
+        }
+    }
+    return distance;
+}
+
+// The roll's event: the eligible targets at its distance, Into the Fray's change and taking to the skies' (D-115).
 event::ChargeRolled charge_rolled(const GameState& state, const Unit& u, const TwoD6& roll) {
+    const int capped = into_the_fray(state, roll.total());
     const int distance = charge_distance(state, roll.total());
     return event::ChargeRolled{u.id, roll, eligible_charge_targets(state, u, distance, heroic_of(state)),
-                               distance != roll.total() ? std::optional<int>(distance) : std::nullopt};
+                               capped != roll.total() ? std::optional<int>(capped) : std::nullopt,
+                               distance != capped ? std::optional<int>(distance) : std::nullopt};
 }
 
 // D-095 (M94): 11.02 Make Charge Roll, for the charge in progress: the maximum distance of the charge move. With no
@@ -207,6 +227,7 @@ void apply_details(GameState& state, Side, const action::StartChargeMove& a, Dic
     mv.unit = u.id;
     mv.type = MoveType::Charge;
     mv.targets = a.targets;  // until the end of this move, each is a charge target (11.04)
+    mv.take_to_the_skies = charge_of(state).take_to_the_skies;  // M113 (D-115): the charge's declaration (21.03)
     for (const Model& m : u.models) {
         mv.starts.push_back(ModelStart{m.id, m.position, m.facing_deg});
     }

@@ -14,6 +14,7 @@
 #include "core/state/flow.hpp"
 #include "core/state/mission.hpp"
 #include "core/state/securing.hpp"
+#include "core/state/surging.hpp"
 #include "core/state/stratagems.hpp"
 #include "core/state/terrain.hpp"
 #include "core/state/unit_actions.hpp"
@@ -110,6 +111,10 @@ struct GameState {
     // shipped scenario has one). JSON "secure_rules", omitted when empty, so every older file loads and saves unchanged.
     // Fixed for the game; only with a mission.
     std::vector<SecureRule> secure_rules;
+    // M113 (D-115): the rules that allow a surge move (21.01), in file order (a scenario's "surge_rules" block; no shipped
+    // scenario has one). JSON "surge_rules", omitted when empty, so every older file loads and saves unchanged. Fixed for
+    // the game.
+    std::vector<SurgeRule> surge_rules;
 
     [[nodiscard]] const SideInfo& side(Side s) const { return sides[side_index(s)]; }
     [[nodiscard]] const Unit* find_unit(UnitId id) const;

@@ -521,6 +521,10 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                             card.result = std::to_string(e.roll.total()) + ", Into the Fray: a " +
                                           std::to_string(*e.capped) + "\" charge (15.11)";
                         }
+                        if (e.skies_distance) {  // M113 (D-115): 21.03, taking to the skies
+                            card.result = std::to_string(e.roll.total()) + ", taking to the skies: a " +
+                                          std::to_string(*e.skies_distance) + "\" charge (21.03)";
+                        }
                         if (e.eligible_targets.empty()) card.result += ": no unit can be reached";
                         identify(card, core::RollKind::Charge, e.unit);
                         cards.push_back(card);
@@ -767,6 +771,10 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
         case core::RollKind::DeadlyDemiseWounds:  // M104 (D-106): 24.08's random X
             card.purpose = "Deadly Demise " + info->expression + " of " + unit;
             card.need = "One roll of " + info->expression + " per unit within 6\": its mortal wounds";
+            break;
+        case core::RollKind::Surge:  // M113 (D-115): 21.02's distance
+            card.purpose = unit + " surging";
+            card.need = info->expression + ": how far the surge move can go (towards the surge target)";
             break;
     }
     return card;

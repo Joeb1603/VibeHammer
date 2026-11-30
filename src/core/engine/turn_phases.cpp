@@ -133,6 +133,7 @@ void on_leave_stage(GameState& state, Events& events) {
             u.phase_flags.cannot_start_action = false;
             u.phase_flags.epic_challenge.reset();
             u.phase_flags.smokescreen = false;
+            u.phase_flags.moved = false;  // M113 (D-115): 21.02's "this phase" (set only with surge rules)
         }
         events.push_back(event::PhaseEnded{phase_of(stage), side});
     }

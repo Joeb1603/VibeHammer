@@ -16,6 +16,11 @@ namespace wh40k::client {
 [[nodiscard]] std::string roll_label(core::RollKind roll);
 // M108 (D-110): what the unit is doing (16.01), for its hover box: "Performing the action Test Beacon (completes at the
 // end of the turn)"; nullopt when it performs none.
+// M113 (D-115): a hint under the headline for 21.03's TakeToTheSkies and 21.02's SurgeMove decisions; nullopt otherwise.
+[[nodiscard]] std::optional<std::string> decision_hint(const core::GameState& state);
+// M113 (D-115): a line under a move in progress that takes to the skies, or a surge move; nullopt otherwise.
+[[nodiscard]] std::optional<std::string> move_note(const core::GameState& state);
+
 [[nodiscard]] std::optional<std::string> performing_text(const core::GameState& state, const core::Unit& unit);
 
 }  // namespace wh40k::client

@@ -109,6 +109,11 @@ struct UnitPhaseFlags {
     // unit not fully visible to the attacking model because of its models, has the benefit of cover. Cleared on leaving
     // each End of Phase step. JSON omitted when false.
     bool smokescreen = false;
+    // M113 (D-115): 21.02 ELIGIBLE IF "Your unit has not moved this phase" / AFTER MOVING "cannot move again this
+    // phase": the unit made a move (or was set up by one) this phase. Recorded only in a game with surge rules (the only
+    // rule that reads it), so every other state reads and writes as before; cleared on leaving each End of Phase step.
+    // JSON omitted when false.
+    bool moved = false;
     friend bool operator==(const UnitPhaseFlags&, const UnitPhaseFlags&) = default;
 };
 

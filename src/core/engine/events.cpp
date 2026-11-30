@@ -100,6 +100,12 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::FiringDeckWeapons>) return {"FiringDeckWeapons", "24.14"};
     else if constexpr (std::is_same_v<T, event::EpicChallengeAccepted>) return {"EpicChallengeAccepted", "15.03"};  // D-114
     else if constexpr (std::is_same_v<T, event::SmokescreenDeployed>) return {"SmokescreenDeployed", "15.10"};  // D-114
+    else if constexpr (std::is_same_v<T, event::TakeToTheSkiesDeclared>) return {"TakeToTheSkiesDeclared", "21.03"};  // D-115
+    else if constexpr (std::is_same_v<T, event::SurgeMoveTriggered>) return {"SurgeMoveTriggered", "21.01"};  // D-115
+    else if constexpr (std::is_same_v<T, event::SurgeMoveNotAllowed>) return {"SurgeMoveNotAllowed", "21.02"};
+    else if constexpr (std::is_same_v<T, event::SurgeMoveDeclined>) return {"SurgeMoveDeclined", "21.01"};
+    else if constexpr (std::is_same_v<T, event::SurgeMoveStarted>) return {"SurgeMoveStarted", "21.02"};
+    else if constexpr (std::is_same_v<T, event::SurgeRolled>) return {"SurgeRolled", "21.02"};
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 

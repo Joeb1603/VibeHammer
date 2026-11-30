@@ -124,6 +124,9 @@ struct ChargeRolled {  // 11.02 Make Charge Roll; the enemy units that can be ch
     std::vector<UnitId> eligible_targets;
     // D-097 (M96): 15.11 Into the Fray changed a result above 6 to this (6), the charge move's maximum distance.
     std::optional<int> capped{};
+    // M113 (D-115): 21.03 / FAQ Q59: the FLYING unit takes to the skies, so the charge move's maximum distance is this
+    // (2" less than the roll, or Into the Fray's 6). Omitted from JSON when absent.
+    std::optional<int> skies_distance{};
     friend bool operator==(const ChargeRolled&, const ChargeRolled&) = default;
 };
 struct ChargeTargetsSelected {  // 11.04 Before Moving
@@ -597,6 +600,52 @@ struct SmokescreenDeployed {
     UnitId unit;
     friend bool operator==(const SmokescreenDeployed&, const SmokescreenDeployed&) = default;
 };
+// M113 (D-115): 21.03: the FLYING unit declared (`take`) or didn't that it takes to the skies for its `move_type` move;
+// `hover`: 24.17, its maximum distance is not 2" less.
+struct TakeToTheSkiesDeclared {
+    UnitId unit;
+    MoveType move_type = MoveType::Normal;
+    bool take = false;
+    bool hover = false;
+    friend bool operator==(const TakeToTheSkiesDeclared&, const TakeToTheSkiesDeclared&) = default;
+};
+// M113 (D-115): 21.01: `attacker` has shot, and GameState::surge_rules[surge_rule] of `unit` was triggered by those
+// attacks: the unit is offered a surge move (FlowState::surges).
+struct SurgeMoveTriggered {
+    UnitId unit;
+    std::size_t surge_rule = 0;
+    std::string rule_name;
+    UnitId attacker;
+    friend bool operator==(const SurgeMoveTriggered&, const SurgeMoveTriggered&) = default;
+};
+// M113 (D-115): 21.02 ELIGIBLE IF: the unit's surge move offer lapses (rule-cited `reason`: battle-shocked, engaged,
+// moved this phase, no longer on the battlefield, no enemy unit).
+struct SurgeMoveNotAllowed {
+    UnitId unit;
+    std::string reason;
+    friend bool operator==(const SurgeMoveNotAllowed&, const SurgeMoveNotAllowed&) = default;
+};
+// M113 (D-115): 21.01 "can": the unit makes no surge move.
+struct SurgeMoveDeclined {
+    UnitId unit;
+    friend bool operator==(const SurgeMoveDeclined&, const SurgeMoveDeclined&) = default;
+};
+// M113 (D-115): 21.02 BEFORE MOVING: the unit makes its surge move with `target` as the surge target.
+struct SurgeMoveStarted {
+    UnitId unit;
+    UnitId target;
+    friend bool operator==(const SurgeMoveStarted&, const SurgeMoveStarted&) = default;
+};
+// M113 (D-115): 21.02 MAXIMUM DISTANCE: the surge move's distance roll (its dice `faces`, `expression` such as "D6+2"),
+// `distance_in` the move's maximum distance; or `reused` (D-005: the roll made for this offer stands, no dice rolled).
+struct SurgeRolled {
+    UnitId unit;
+    std::string expression;
+    std::vector<int> faces;
+    int distance_in = 0;
+    bool reused = false;
+    friend bool operator==(const SurgeRolled&, const SurgeRolled&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -625,7 +674,9 @@ using GameEvent =
                  event::ActionNotCompleted, event::ObjectiveSecured, event::SecuredObjectiveLost,
                  event::UnitArrived, event::ScoutsSetUp, event::ReservesDestroyed, event::UnitEmbarked,
                  event::DisembarkStarted, event::UnitDisembarked, event::DisembarkCancelled,
-                 event::FiringDeckWeapons, event::EpicChallengeAccepted, event::SmokescreenDeployed>;
+                 event::FiringDeckWeapons, event::EpicChallengeAccepted, event::SmokescreenDeployed,
+                 event::TakeToTheSkiesDeclared, event::SurgeMoveTriggered, event::SurgeMoveNotAllowed,
+                 event::SurgeMoveDeclined, event::SurgeMoveStarted, event::SurgeRolled>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

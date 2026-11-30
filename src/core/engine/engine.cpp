@@ -104,6 +104,10 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                 return std::holds_alternative<decision::MoveUnits>(d);  // D-113 (18.04)
             else if constexpr (std::is_same_v<T, action::CancelDisembark>)
                 return std::holds_alternative<decision::DisembarkSetUp>(d);  // D-113 (03.02.01)
+            else if constexpr (std::is_same_v<T, action::TakeToTheSkies>)
+                return std::holds_alternative<decision::TakeToTheSkies>(d);  // D-115 (21.03)
+            else if constexpr (std::is_same_v<T, action::StartSurgeMove> || std::is_same_v<T, action::DeclineSurgeMove>)
+                return std::holds_alternative<decision::SurgeMove>(d);  // D-115 (21.02)
             else static_assert(sizeof(T) == 0, "unhandled action");
         },
         a);
@@ -253,6 +257,9 @@ std::optional<PendingDecision> compute_decision(const GameState& state) {
     }
     if (state.flow.effect) {
         return detail::effect_decision(state);  // D-099: 15.05 / 15.06's effect runs to its end
+    }
+    if (detail::surge_offer_pending(state)) {
+        if (auto d = detail::surge_decision(state)) return d;  // D-115: a surge move offered (21.01)
     }
     if (state.flow.attack) {
         return detail::attack_decision(state);

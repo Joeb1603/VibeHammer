@@ -16,6 +16,7 @@ enum class MoveType : std::uint8_t {
     PileIn,            // 12.03 (Fight phase only)
     Consolidation,     // 12.08 (Fight phase only)
     Scout,             // 24.32 (M106, D-108: the Resolve Pre-battle Abilities step only)
+    Surge,             // 21.02 (M113, D-115: when a rule allowing it is triggered)
 };
 
 // 09.07 Before Moving: select fall-back mode.

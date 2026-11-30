@@ -12,6 +12,7 @@
 #include "core/rules/attack_sequence.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/fight_types.hpp"
+#include "core/rules/flying.hpp"
 #include "core/rules/move_types.hpp"
 #include "core/rules/shooting_types.hpp"
 #include "core/state/deployment.hpp"
@@ -61,6 +62,7 @@ std::string roll_label(core::RollKind roll) {
         case core::RollKind::FeelNoPain: return "Feel No Pain rolls";       // D-106 (24.12)
         case core::RollKind::DeadlyDemise: return "Deadly Demise roll";     // D-106 (24.08)
         case core::RollKind::DeadlyDemiseWounds: return "Deadly demise mortal wounds";  // D-106 (24.08)
+        case core::RollKind::Surge: return "Surge move distance";  // D-115 (21.02)
     }
     return "Roll";
 }
@@ -327,11 +329,77 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 return "Disembark (" + std::string(core::disembark_mode_name(x.mode)) + "): " + unit_name(state, x.unit);
             } else if constexpr (std::is_same_v<T, a::CancelDisembark>) {
                 return "Cancel the disembark: " + unit_name(state, x.unit) + " stays embarked";  // 03.02.01
+            } else if constexpr (std::is_same_v<T, a::TakeToTheSkies>) {
+                // 21.03 / 24.17 (M113, D-115): "Take to the skies: Stand-in Jump Squad (3) (2" less; through models and
+                // terrain)", or "Stay on the ground: ...".
+                if (!x.take) return "Stay on the ground: " + unit_name(state, x.unit);
+                const core::Unit* u = state.find_unit(x.unit);
+                const bool hover = u != nullptr && core::has_hover(*u);
+                return "Take to the skies: " + unit_name(state, x.unit) +
+                       (hover ? " (Hover: no distance lost; through models and terrain)"
+                              : " (2\" less; through models and terrain)");
+            } else if constexpr (std::is_same_v<T, a::StartSurgeMove>) {
+                // 21.02 (M113, D-115): "Surge move at Termagants (2): Legionaries (1) (up to D6")".
+                std::string s = "Surge move at " + unit_name(state, x.target) + ": " + unit_name(state, x.unit);
+                if (!state.flow.surges.empty() && state.flow.surges.front().rule < state.surge_rules.size()) {
+                    const core::SurgeOffer& offer = state.flow.surges.front();
+                    s += offer.distance_in ? " (up to " + std::to_string(*offer.distance_in) + "\", rolled)"
+                                           : " (up to " + core::to_string(state.surge_rules[offer.rule].distance) + "\")";
+                }
+                return s;
+            } else if constexpr (std::is_same_v<T, a::DeclineSurgeMove>) {
+                return "No surge move: " + unit_name(state, x.unit);  // 21.01 "can"
             } else {
                 static_assert(sizeof(T) == 0, "unhandled action");
             }
         },
         action);
+}
+
+std::optional<std::string> decision_hint(const core::GameState& state) {
+    if (!state.pending) return std::nullopt;
+    if (const auto* d = std::get_if<core::decision::TakeToTheSkies>(&state.pending->kind)) {
+        // 21.03 / 24.17 / FAQ Q57 (M113, D-115).
+        const core::Unit* u = state.find_unit(d->unit);
+        const bool hover = u != nullptr && core::has_hover(*u);
+        std::string s = "Taking to the skies (21.03): ";
+        s += hover ? "with Hover (24.17) the move's maximum distance stays the same; "
+                   : "the move's maximum distance is 2\" less; ";
+        s += "each FLY model can move through every model (enemy MONSTERS and VEHICLES too) and every terrain feature, "
+             "but still can't end its move on one. Declared now, before any ";
+        s += d->move_type == core::MoveType::Charge ? std::string("charge roll (FAQ Q57, Q59: the charge targets are "
+                                                                  "those within the reduced distance).")
+                                                    : std::string("roll and before any model moves (FAQ Q57).");
+        return s;
+    }
+    if (const auto* d = std::get_if<core::decision::SurgeMove>(&state.pending->kind)) {
+        // 21.01 / 21.02 (M113, D-115).
+        std::string s;
+        if (!state.flow.surges.empty() && state.flow.surges.front().rule < state.surge_rules.size()) {
+            const core::SurgeRule& r = state.surge_rules[state.flow.surges.front().rule];
+            s = r.name + ": " + (r.text.empty() ? core::surge_rule_text(r) : r.text) + " ";
+        }
+        s += "A surge move (21.02) is made towards the closest enemy unit, the surge target: each model must end it "
+             "engaged with that unit if possible, otherwise as close as possible to it, and the unit can't end engaged "
+             "with any other enemy unit. It can't move again this phase.";
+        (void)d;
+        return s;
+    }
+    return std::nullopt;
+}
+
+std::optional<std::string> move_note(const core::GameState& state) {
+    if (!state.flow.move) return std::nullopt;
+    const core::MoveInProgress& mv = *state.flow.move;
+    if (mv.type == core::MoveType::Surge && !mv.targets.empty()) {
+        return "Surge move (21.02): end each moved model closer to the surge target, " + unit_name(state, mv.targets.front()) +
+               " (engaged with it if you can), and engaged with no other enemy unit.";
+    }
+    if (mv.take_to_the_skies.value_or(false)) {
+        return std::string("Taking to the skies (21.03): FLY models move through models and terrain features, but "
+                           "can't end on one.");
+    }
+    return std::nullopt;
 }
 
 std::optional<std::string> performing_text(const core::GameState& state, const core::Unit& unit) {
