@@ -501,10 +501,11 @@ TEST(D076_Json, AnOldFileLoadsAndSavesTheSame) {
         // M113: m113_flying_surging.json too: its embedded fixture is decided on points (D-076).
         // M114: m114_aircraft.json too: its embedded fixture is decided on points (D-076).
         // M115: m115_super_heavy_walker.json too: its embedded fixture is decided on points (D-076).
+        // M116: m116_strike_force.json too: its embedded custom battle is decided on points (D-076).
         const std::string name = entry.path().filename().string();
         if (replay.initial.state && name.rfind("m72_", 0) != 0 && name.rfind("m90_", 0) != 0 &&
             name.rfind("m99_", 0) != 0 && name.rfind("m112_", 0) != 0 && name.rfind("m113_", 0) != 0 &&
-            name.rfind("m114_", 0) != 0 && name.rfind("m115_", 0) != 0) {
+            name.rfind("m114_", 0) != 0 && name.rfind("m115_", 0) != 0 && name.rfind("m116_", 0) != 0) {
             ++embedded;
             EXPECT_EQ(replay.initial.state->result_rule, ResultRule::D007Draw);
         }

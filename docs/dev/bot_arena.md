@@ -86,7 +86,9 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   (D-115): `<unit name>=keyword:<KEYWORD>` gives it that keyword instead (e.g. `"Hive Tyrant=keyword:Fly"`).
 - For custom battles instead of `--scenario` (M72, M74): `--army-a <file>` / `--army-b <file>` (army lists),
   `--random-armies 1` (a random legal army per side, drawn from each game's seed), `--first A|B` and `--deploy auto|hand`
-  (hand: the bots set the units up in the deployment step).
+  (hand: the bots set the units up in the deployment step). M116 (D-118): `--battle-size incursion|strike_force` (default
+  incursion) draws the random armies at that size (25.03: 1000 or 2000 points and its unit limits), and a side not given
+  by `--army-a` / `--army-b` takes the other faction's stock list for that size; with `--scenario` it exits 2.
   Since M86 (D-084) these battles play the objective mission, its block read from
   `data/scenarios/incursion_objectives_44x60.json`, as custom battles do in the client. `--mission <scenario file>`
   (M87) reads the block from another scenario instead (for tuning the mission's numbers); with `--scenario` it exits 2.
@@ -344,3 +346,8 @@ clean. The M114 binary is the reference for every run.
 M115 (D-117) changes play only for a model without a base (`Base::hull`) and a Super-Heavy Walker unit; no shipped
 datasheet, scenario, stock list or random army has either. The proof: all thirteen runs, 200 games each (2,600 games), at
 the defaults are identical to the M114 binary in every field, all clean. The M115 binary is the reference for every run.
+
+M116 (D-118) adds `--battle-size`; every identity run is at Incursion. The proof: all thirteen runs, 200 games each
+(2,600 games), at the defaults are identical to the M115 binary in every field, all clean. The M116 binary is the
+reference for every run. The decision times at Strike Force (D-118 part 6): random armies p95 12.0 ms (Incursion 6.7 ms),
+the stock lists p95 44.5 ms (11.8 ms), within M44's 500 ms; the slowest single decision 7.7 s (a Havocs move plan).

@@ -116,7 +116,12 @@ is 17.02's measuring); a Super-Heavy Walker unit's normal, advance or fall-back 
 and every terrain feature 4" or less in height, and before it the unit can gain MOBILE (`GainMobile`; through every
 dense feature), with a D6 when the move ends (`RollKind::Mobile`: on a 1 battle-shocked). No datasheet of ours has either,
 so the tests use a stand-in (`tests/data/units/m115_stand_in_walker.json`); saves and replays keep format 7; the bot
-never gains MOBILE. The finished milestones are in `docs/plan_archive.md`.
+never gains MOBILE. M116 added Strike Force (25.03, D-118): an army list is built for one battle size
+(`ArmyList::battle_size`: Incursion 1000 points or Strike Force 2000, with 25.03's unit limits from BSData's two force
+limits, 1 for an EPIC HERO), both lists of a custom battle share it (same battlefield, zones, mission and terrain),
+stock Strike Force lists (`data/armies/*_strike_force.json`), the builder's battle size, random armies and the arena's
+`--battle-size`; the bot's decision times are measured at 2,000 points. The finished milestones are in
+`docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -128,7 +133,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M114, verbatim
+docs/plan_archive.md      the finished milestones M0–M115, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (tracked: private repo only)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -144,7 +149,8 @@ docs/dev/                 reference: replays, client flags, bot arena, packaging
 data/units/*.json         unit datasheets generated from BSData (do not hand-edit)
 data/scenarios/*.json     battlefield size, deployment, armies, loadouts
 data/factions.json        the custom battles' factions and their datasheets (D-079)
-data/armies/*.json        the factions' stock army lists for custom battles (units and loadouts only; D-079)
+data/armies/*.json        the factions' stock army lists for custom battles (units and loadouts only; D-079), Incursion and
+                          Strike Force (M116, D-118)
 tools/extract_rules.py    PDF -> docs/rules/   (needs pdftotext on PATH)
 tools/fetch_bsdata.py     BSData wh40k-11e -> data/units/
 tools/hull_footprints.json  the footprints of models without a base ("Hull"), read by the fetch tool (M115, D-117)

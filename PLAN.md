@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M114 are done. Their full text (prompts, acceptance checks, results and open
+V1 (M0–M13) and the post-V1 milestones M14–M115 are done. Their full text (prompts, acceptance checks, results and open
 items) is in `docs/plan_archive.md`; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -157,6 +157,7 @@ Open items still carried are listed under "Later" below.
 | M112 | Epic Challenge and Smokescreen, the last core stratagems (open items) |
 | M113 | Flying and surging in 2D, and Hover (open items) |
 | M114 | Aircraft (open items) |
+| M115 | FRAME and Super-Heavy Walker (open items) |
 
 ---
 
@@ -179,7 +180,8 @@ unit core abilities, then the rule sections 16 to 23.
 M104 (D-106): Feel No Pain and Deadly Demise; M105 (D-107): Stealth, Lone Operative and Fights First; M106 (D-108):
 Scouts with the Resolve Pre-battle Abilities step, and Infiltrators; M107 (D-109): Leader, Support and attached units;
 M108 (D-110): actions; M109 (D-111): secured objectives; M110 (D-112): strategic reserves; M111 (D-113): transports;
-M112 (D-114): Epic Challenge and Smokescreen; M113 (D-115): flying and surging in 2D, and Hover; M114 (D-116): aircraft; M115 (D-117): FRAME and Super-Heavy Walker.
+M112 (D-114): Epic Challenge and Smokescreen; M113 (D-115): flying and surging in 2D, and Hover; M114 (D-116): aircraft; M115 (D-117): FRAME and Super-Heavy Walker; M116 (D-118):
+Strike Force.
 Still to do, one milestone per session (`/clear` between them). Each gets
 its full section here (scope, rules, design, acceptance) when it starts, its decision file, tests named after its
 rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbers are in `docs/rules/00_index.md`.
@@ -222,82 +224,76 @@ rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_ar
 14. **M115: FRAME (17.02) and Super-Heavy Walker (24.35)** ✅ (D-117): hull footprints from the fetch tool's table
     (`Base::hull`); a Super-Heavy Walker's moves through models (not TITANIC) and terrain 4" or less, and MOBILE with its
     D6.
-15. **M116: Strike Force (25.03):** 2,000-point lists, unit limits, the bot's time budgets re-measured.
+15. **M116: Strike Force (25.03)** ✅ (D-118): a list's battle size (2,000 points, 25.03's unit limits), the builder,
+    stock lists, random armies and the arena at Strike Force; the bot's decision times measured at 2,000 points.
 16. **M117: the coverage check.** Every one of the 156 rule numbers has tests or a decision saying why not (the z-axis
     rules, 22.01-22.04's effect layer of Phase 4). Phase 1 is then done; the roadmap's Phase 2 (missions) follows.
 
 The order may change when a milestone finds a dependency; say so in the milestone's section. Open for the user from
-M99 to M115: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
+M99 to M116: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
 
 ---
 
-## M115: FRAME (17.02) and Super-Heavy Walker (24.35) (D-117) ✅ (done; the manual mouse checks open)
+## M116: Strike Force (25.03) (D-118) ✅ (done; the manual mouse checks open)
 
-**Effort:** high (a declaration before a move and a roll after it, as M113's; passages through models and terrain in the
-move checks, the reach area and the bot's geometry; data for models without a base).
+**Effort:** high (army data, the builder and the arena rather than rules; the bot's decision times measured at the larger
+size).
 **Plan mode:** no (the batch above).
-**Scope:** 17.02 and 24.35 with 03.01 (moving through models, ending a move, rotating), 13.06 (dense features, MOBILE),
-17.01 (D-073), 01.07 (battle-shock), 15.02 (what Command Re-roll re-rolls), 19.03 / 19.04 (D-109), 21.03 (D-115), app 01.04
-(a FRAME model wholly within), FAQ Q34, D-070 (BSData's bases), D-074 (footprints), D-087 (2D terrain). No datasheet in
-`data/units/` has FRAME, a "Hull" base or Super-Heavy Walker, so the tests use a test-only stand-in
-(`tests/data/units/m115_stand_in_walker.json`, a MONSTER FRAME walker without a base).
-- **17.02:** the 2D engine already measures every model to and from its footprint and turns it about the footprint's
-  centre (D-074), which is 17.02's measuring for a FRAME model and its central axis. What a model without a base lacks
-  is a footprint: the fetch tool reads BSData's "Hull" from a table of our own (`tools/hull_footprints.json`, a model
-  profile's name to its hull's length and width), written as an oval of those sizes marked `"hull": true`
-  (`Base::hull`); without an entry it stays null and the loader refuses it, naming the table. A rectangle is
-  `TODO(hull-rectangle)`; a FRAME model with a base is measured to its base (`TODO(frame-overhang)`).
-- **24.35:** in a Super-Heavy Walker unit's normal, advance or fall-back move its models pass every model but TITANIC ones
-  and every terrain feature 4" or less in height; before the move the unit can gain MOBILE until it ends (the
-  `GainMobile` decision, after 21.03's and before any roll: through every dense feature, 13.06), and when such a move
-  ends a D6 (`RollDice{Mobile}`, before 18.02's Embark decision): on a 1 the unit is battle-shocked. Not Command
-  Re-roll's. A reverted move rolls nothing and asks again.
-- **Saves and replays:** no format bump: the new decision and roll are asked only of a Super-Heavy Walker unit, and no
-  older file can have one; `Base::hull` is omitted when false.
-- **Bots:** they never gain MOBILE (no key); their move planner answers the declaration wherever it answers 21.03's, and
-  their move geometry passes what 24.35 passes. The identity set stays identical.
-- **Client:** the declaration's buttons and hint, the move note, the roll card, log lines, the help (24.35, FRAME).
-Not here: a hull's rectangle, a FRAME model's overhang, the z axis (13.06's vertical movement).
+**Scope:** 25.03 Select Battle Size (`docs/gdmissions/core_rules/25_muster_armies.md`: the PDF's numbered 25.0x are not
+in `docs/rules/`'s extract) and 25.04's "cannot exceed any of the values", with D-079 (custom battles, the army lists,
+random armies), D-076 (points), D-112 (20.01's 50% of the points limit), D-054 / M44 (the bot's 500 ms p95 budget).
+- **A list's battle size:** `ArmyList::battle_size` (Incursion or Strike Force; army file `"battle_size"`, omitted at
+  Incursion); `army_problems` checks its points total (1000 or 2000) and its unit limits (BSData's two force limits:
+  Incursion 2 / 4, Strike Force 3 / 6 for BATTLELINE and DEDICATED TRANSPORT; 1 for an EPIC HERO). Both lists of a battle
+  share one size (`battle_problems`).
+- **The battle:** the same 44"x60" battlefield, 12" zones, mission and terrain (own decision); the scenario's notes and
+  `"points_limit"` (with reserves) are the size's.
+- **Stock lists:** `data/armies/*_strike_force.json` (`Faction::strike_force_army`).
+- **Builder:** the battle size for both lists (a stock list follows it), its limits, refusals, points bar and saved
+  setting. **Random armies** at either size; the **arena's** `--battle-size`.
+- **Saves and replays:** no format bump (list data; the scenario is an ordinary one).
+- **Bots:** nothing new to choose; their decision times measured at 2,000 points. The identity set stays identical.
+Not here: Detachment Points and enhancements (detachments, Phase 3); the 11th edition's Strike Force battlefields and
+missions (Phase 2).
 
-**Rules:** 17.02, 24.35, 03.01, 13.06, 17.01, 01.07, 15.02, 19.03, 19.04, 21.03, app 01.04, FAQ Q34. Decisions: D-070,
-D-073, D-074, D-087, D-109, D-115, D-117.
+**Rules:** 25.03, 25.04, 20.01. Decisions: D-054, D-076, D-079, D-112, D-118.
 
-**Design** (D-117 has the full text)
-- *Data:* `tools/hull_footprints.json` and `fetch_bsdata.py`'s `hull_base`; `Base::hull` (JSON omitted when false).
-- *State:* `MoveInProgress::mobile`, `FlowState::mobile_roll`; `RollKind::Mobile`.
-- *Decisions, actions, events:* `GainMobile` (decision and action); `MobileDeclared`, `MobileRolled`.
-- *Queries:* `core/rules/super_heavy_walker.hpp` (`has_super_heavy_walker`, `walks_super_heavy`, `walks_through_model`,
-  `walks_through_feature`, `is_frame_model`).
-- *Engine:* `engine/movement.cpp` (the declaration, the paths, `move_reach`, the D6 after the commit).
-- *Bot:* `simulator.cpp`'s `answer_take_to_the_skies` (also declines GainMobile), `normal/flying.cpp`'s
-  `decide_gain_mobile`, `normal/movement.cpp` and `normal/defaults.cpp` (the planned steps, the geometry).
+**Design** (D-118 has the full text)
+- *Data:* `BattleSize`, `battle_size_points`, `unit_limit`, `ArmyList::battle_size`, `Faction::strike_force_army`
+  (`core/data/army_list.hpp`); `random_army(..., BattleSize)`; the two stock Strike Force lists.
+- *Client:* `ArmyBuilder::set_battle_size` / `battle_size`, `CustomBattleSettings::battle_size`, the builder screen's
+  "Battle size" radio buttons.
+- *Arena:* `--battle-size`; `random_armies_battle(..., size)`.
 
 **Acceptance**
-- [x] **17.02:** a hull model loads with its footprint, measured to its closest point and wholly within by all of it, turns
-  about its centre; a null base refused naming the table; the fetch tool's table (`D105_FetchTool`). `R17_02_Frame`.
-- [x] **24.35:** the declaration (normal, advance, fall-back only, before the roll), through models but not TITANIC ones,
-  through terrain 4" or less and with MOBILE through any dense feature, the D6 and battle-shock, no roll without MOBILE or
-  after a reverted move. `R24_35_SuperHeavyWalker`.
-- [x] **Serialization:** every new field, decision, action and event round trips and is omitted otherwise.
-  `D117_Serialization`.
-- [x] **Client:** `M115_*` client tests. **Bots:** `M115_*` ai tests.
-- [x] **Replay:** `m115_super_heavy_walker.json` (`D117_Replay`).
-- [x] **Identity set:** every run identical to the M114 binary in every field (no shipped datasheet has the new rules).
+- [x] **25.03:** points totals and unit limits (BATTLELINE double, EPIC HERO 1), a list checked at its size, the stock
+  lists legal and byte-identical to their files, one size for both lists, a Strike Force custom battle (reserves at 50%
+  of 2000), random armies at Strike Force. `R25_03_SelectBattleSize`.
+- [x] **Serialization:** `battle_size` and `strike_force_army` round trip and are omitted at Incursion. `D118_Json`.
+- [x] **Client:** `M116_*` (the builder's size, stock lists, limits, refusals, the battle, the saved setting).
+- [x] **Bots:** `M116_*` (a Strike Force random-armies battle playing clean); the decision times at 2,000 points.
+- [x] **Replay:** `m116_strike_force.json` (`D118_Replay`).
+- [x] **Identity set:** every run identical to the M115 binary in every field (every run is at Incursion).
 - [x] **Full `ctest`** green.
 
-**Results** (D-117 part 7 has the details)
-- Rules: `tests/m115_frame_super_heavy_test.cpp`, 11 tests (and the replay's generator) on the fixture
-  `tests/data/scenarios/m115_walker_44x30.json` with the test-only stand-in `tests/data/units/m115_stand_in_walker.json`;
-  the fetch tool's table: 5 `R17_02_Frame` Python tests (`D105_FetchTool`). Client: 4 `M115_*` tests. Bots: 3 `M115_*`.
-- Saves and replays: no format bump; no existing file changed; new `m115_super_heavy_walker.json` (format 7, seed 115).
-- The identity set: all thirteen runs identical to the M114 binary in every field (2,600 of 2,600 games, all clean).
-- The full `ctest` passes, 2,265 of 2,265 (Linux, Ninja/GCC).
+**Results** (D-118 part 6 has the details)
+- Rules: `tests/m116_strike_force_test.cpp`, 8 tests (and the replay's generator). Client: 2 `M116_*` tests. Bots: 1.
+- The stock Strike Force lists: Chaos Space Marines 1965 points, Tyranids 1935 (the first Tyranid draft, 1995 points with
+  six Tyrant Guard, did not fit the 44"x12" zone; two more Termagant units in their place do).
+- Saves and replays: no format bump; no existing file changed; new `m116_strike_force.json` (format 7, seed 116).
+- The identity set: all thirteen runs identical to the M115 binary in every field (2,600 of 2,600 games, all clean).
+- The bot's decision times (Release, this machine, runs in parallel): random armies 50 games, Incursion p95 6.7 ms (max
+  377 ms), Strike Force p95 12.0 ms (max 1457 ms), Strike Force with terrain p95 15.7 ms (max 519 ms); the stock lists 20
+  games, Incursion p95 11.8 ms (max 749 ms), Strike Force p95 44.5 ms (max 7701 ms: a Havocs normal move's plan). All
+  within M44's 500 ms p95 budget, all clean; the worst single decisions grow about tenfold.
+- The full `ctest` passes, 2,276 of 2,276 (Linux, Ninja/GCC).
 
-**Open items** (D-117 part 8)
-- For the user: the own decisions marked in D-117.
-- `TODO(hull-rectangle)`, `TODO(frame-overhang)`, the table's entries when a hull datasheet is fetched, the bot gaining
-  MOBILE.
-- The manual checks by mouse on Windows: the GainMobile buttons, a walk through a wall, the roll card.
+**Open items** (D-118 part 7)
+- For the user: the own decisions marked in D-118.
+- Detachment Points and enhancements (Phase 3); the 11th edition's Strike Force battlefields and missions (Phase 2).
+- The bot's slowest decisions at Strike Force (up to 7.7 s for a Havocs move plan with the stock lists): its work budgets
+  are counts that also set every Incursion game, so a change waits for its own measured milestone.
+- The manual checks by mouse on Windows: the builder's "Battle size" buttons and a Strike Force custom battle.
 
 ---
 

@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M114, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M115, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -7867,3 +7867,73 @@ D-010, D-073, D-076, D-087, D-109, D-112, D-113, D-115, D-116.
   AIRCRAFT rules (Phase 3); the bot waiting in reserves (it brings every unit in at once, an aircraft each turn).
 - The manual checks by mouse on Windows: an aircraft's ingress move by hand, its return to reserves in the Game panel,
   the builder's reserves tick for an AIRCRAFT unit.
+
+---
+
+## M115: FRAME (17.02) and Super-Heavy Walker (24.35) (D-117) ✅ (done; the manual mouse checks open)
+
+**Effort:** high (a declaration before a move and a roll after it, as M113's; passages through models and terrain in the
+move checks, the reach area and the bot's geometry; data for models without a base).
+**Plan mode:** no (the batch above).
+**Scope:** 17.02 and 24.35 with 03.01 (moving through models, ending a move, rotating), 13.06 (dense features, MOBILE),
+17.01 (D-073), 01.07 (battle-shock), 15.02 (what Command Re-roll re-rolls), 19.03 / 19.04 (D-109), 21.03 (D-115), app 01.04
+(a FRAME model wholly within), FAQ Q34, D-070 (BSData's bases), D-074 (footprints), D-087 (2D terrain). No datasheet in
+`data/units/` has FRAME, a "Hull" base or Super-Heavy Walker, so the tests use a test-only stand-in
+(`tests/data/units/m115_stand_in_walker.json`, a MONSTER FRAME walker without a base).
+- **17.02:** the 2D engine already measures every model to and from its footprint and turns it about the footprint's
+  centre (D-074), which is 17.02's measuring for a FRAME model and its central axis. What a model without a base lacks
+  is a footprint: the fetch tool reads BSData's "Hull" from a table of our own (`tools/hull_footprints.json`, a model
+  profile's name to its hull's length and width), written as an oval of those sizes marked `"hull": true`
+  (`Base::hull`); without an entry it stays null and the loader refuses it, naming the table. A rectangle is
+  `TODO(hull-rectangle)`; a FRAME model with a base is measured to its base (`TODO(frame-overhang)`).
+- **24.35:** in a Super-Heavy Walker unit's normal, advance or fall-back move its models pass every model but TITANIC ones
+  and every terrain feature 4" or less in height; before the move the unit can gain MOBILE until it ends (the
+  `GainMobile` decision, after 21.03's and before any roll: through every dense feature, 13.06), and when such a move
+  ends a D6 (`RollDice{Mobile}`, before 18.02's Embark decision): on a 1 the unit is battle-shocked. Not Command
+  Re-roll's. A reverted move rolls nothing and asks again.
+- **Saves and replays:** no format bump: the new decision and roll are asked only of a Super-Heavy Walker unit, and no
+  older file can have one; `Base::hull` is omitted when false.
+- **Bots:** they never gain MOBILE (no key); their move planner answers the declaration wherever it answers 21.03's, and
+  their move geometry passes what 24.35 passes. The identity set stays identical.
+- **Client:** the declaration's buttons and hint, the move note, the roll card, log lines, the help (24.35, FRAME).
+Not here: a hull's rectangle, a FRAME model's overhang, the z axis (13.06's vertical movement).
+
+**Rules:** 17.02, 24.35, 03.01, 13.06, 17.01, 01.07, 15.02, 19.03, 19.04, 21.03, app 01.04, FAQ Q34. Decisions: D-070,
+D-073, D-074, D-087, D-109, D-115, D-117.
+
+**Design** (D-117 has the full text)
+- *Data:* `tools/hull_footprints.json` and `fetch_bsdata.py`'s `hull_base`; `Base::hull` (JSON omitted when false).
+- *State:* `MoveInProgress::mobile`, `FlowState::mobile_roll`; `RollKind::Mobile`.
+- *Decisions, actions, events:* `GainMobile` (decision and action); `MobileDeclared`, `MobileRolled`.
+- *Queries:* `core/rules/super_heavy_walker.hpp` (`has_super_heavy_walker`, `walks_super_heavy`, `walks_through_model`,
+  `walks_through_feature`, `is_frame_model`).
+- *Engine:* `engine/movement.cpp` (the declaration, the paths, `move_reach`, the D6 after the commit).
+- *Bot:* `simulator.cpp`'s `answer_take_to_the_skies` (also declines GainMobile), `normal/flying.cpp`'s
+  `decide_gain_mobile`, `normal/movement.cpp` and `normal/defaults.cpp` (the planned steps, the geometry).
+
+**Acceptance**
+- [x] **17.02:** a hull model loads with its footprint, measured to its closest point and wholly within by all of it, turns
+  about its centre; a null base refused naming the table; the fetch tool's table (`D105_FetchTool`). `R17_02_Frame`.
+- [x] **24.35:** the declaration (normal, advance, fall-back only, before the roll), through models but not TITANIC ones,
+  through terrain 4" or less and with MOBILE through any dense feature, the D6 and battle-shock, no roll without MOBILE or
+  after a reverted move. `R24_35_SuperHeavyWalker`.
+- [x] **Serialization:** every new field, decision, action and event round trips and is omitted otherwise.
+  `D117_Serialization`.
+- [x] **Client:** `M115_*` client tests. **Bots:** `M115_*` ai tests.
+- [x] **Replay:** `m115_super_heavy_walker.json` (`D117_Replay`).
+- [x] **Identity set:** every run identical to the M114 binary in every field (no shipped datasheet has the new rules).
+- [x] **Full `ctest`** green.
+
+**Results** (D-117 part 7 has the details)
+- Rules: `tests/m115_frame_super_heavy_test.cpp`, 11 tests (and the replay's generator) on the fixture
+  `tests/data/scenarios/m115_walker_44x30.json` with the test-only stand-in `tests/data/units/m115_stand_in_walker.json`;
+  the fetch tool's table: 5 `R17_02_Frame` Python tests (`D105_FetchTool`). Client: 4 `M115_*` tests. Bots: 3 `M115_*`.
+- Saves and replays: no format bump; no existing file changed; new `m115_super_heavy_walker.json` (format 7, seed 115).
+- The identity set: all thirteen runs identical to the M114 binary in every field (2,600 of 2,600 games, all clean).
+- The full `ctest` passes, 2,265 of 2,265 (Linux, Ninja/GCC).
+
+**Open items** (D-117 part 8)
+- For the user: the own decisions marked in D-117.
+- `TODO(hull-rectangle)`, `TODO(frame-overhang)`, the table's entries when a hull datasheet is fetched, the bot gaining
+  MOBILE.
+- The manual checks by mouse on Windows: the GainMobile buttons, a walk through a wall, the roll card.
