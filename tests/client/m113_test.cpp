@@ -49,22 +49,22 @@ bool pending_kind(const GameState& gs) {
 
 TEST(M113_EventText, TheLogLines) {
     EXPECT_EQ(format_event(GameEvent{event::TakeToTheSkiesDeclared{UnitId{1}, MoveType::Normal, true, false}}),
-              "unit 1 takes to the skies for its Normal move (2\" less; through models and terrain)");
+              "[21.03] unit 1 takes to the skies for its Normal move (2\" less; through models and terrain)");
     EXPECT_TRUE(contains(format_event(GameEvent{event::TakeToTheSkiesDeclared{UnitId{1}, MoveType::Charge, true, true}}),
                          "Hover: no distance lost"));
     EXPECT_EQ(format_event(GameEvent{event::TakeToTheSkiesDeclared{UnitId{1}, MoveType::Advance, false, false}}),
-              "unit 1 stays on the ground for its Advance move");
+              "[21.03] unit 1 stays on the ground for its Advance move");
     EXPECT_EQ(format_event(GameEvent{event::SurgeMoveTriggered{UnitId{3}, 0, "Test Surge", UnitId{2}}}),
-              "Test Surge: unit 3 can make a surge move (unit 2 has shot)");
+              "[21.01] Test Surge: unit 3 can make a surge move (unit 2 has shot)");
     EXPECT_TRUE(contains(format_event(GameEvent{event::SurgeMoveNotAllowed{UnitId{3}, "21.02: unit 3 is battle-shocked"}}),
                          "can't make its surge move: 21.02"));
-    EXPECT_EQ(format_event(GameEvent{event::SurgeMoveDeclined{UnitId{3}}}), "unit 3 makes no surge move");
+    EXPECT_EQ(format_event(GameEvent{event::SurgeMoveDeclined{UnitId{3}}}), "[21.01] unit 3 makes no surge move");
     EXPECT_EQ(format_event(GameEvent{event::SurgeMoveStarted{UnitId{3}, UnitId{2}}}),
-              "unit 3 makes a surge move; the surge target is unit 2");
+              "[21.02] unit 3 makes a surge move; the surge target is unit 2");
     EXPECT_EQ(format_event(GameEvent{event::SurgeRolled{UnitId{3}, "D6+2", {4}, 6, false}}),
-              "Surge move distance (D6+2): 4 -> 6\"");
+              "[21.02] Surge move distance (D6+2): 4 -> 6\"");
     EXPECT_TRUE(contains(format_event(GameEvent{event::SurgeRolled{UnitId{3}, "D6", {}, 4, true}}), "kept from earlier"));
-    EXPECT_EQ(format_event(GameEvent{event::SurgeRolled{UnitId{3}, "3", {}, 3, false}}), "Surge move distance: 3\"");
+    EXPECT_EQ(format_event(GameEvent{event::SurgeRolled{UnitId{3}, "3", {}, 3, false}}), "[21.02] Surge move distance: 3\"");
     // 21.03 / FAQ Q59: the charge roll's line names the reduced distance.
     event::ChargeRolled rolled{UnitId{1}, TwoD6{{4, 5}}, {}};
     rolled.skies_distance = 7;
