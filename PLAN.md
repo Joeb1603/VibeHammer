@@ -225,7 +225,7 @@ M99 to M113: the M77 deployment bound (M99's open items) and each decision file'
 
 ---
 
-## M113: Flying and Surging (21) in 2D, and Hover (24.17) (D-115)
+## M113: Flying and Surging (21) in 2D, and Hover (24.17) (D-115) ✅ (done; the manual mouse checks open)
 
 **Effort:** xhigh (a declaration before a move's roll in four move types, heroic charges included; models and terrain
 passed by some models of a unit and not others; a move type triggered by the opponent's attacks, with a target, a roll
@@ -285,22 +285,41 @@ D-092, D-095, D-097, D-109, D-111, D-115.
   `MoveWeights::take_to_the_skies`, `::surge`.
 
 **Acceptance**
-- [ ] **Taking to the skies:** the declaration for each of the four move types (a heroic charge too) and only for
+- [x] **Taking to the skies:** the declaration for each of the four move types (a heroic charge too) and only for
   FLYING units, before the roll; the -2" (charge targets within it); FLY models through models and terrain, not ending
   on them; non-FLY models of the unit not; a reverted move; the refusals. `R21_03_FlyingModels`.
-- [ ] **Hover:** no -2"; an attached unit's. `R24_17_Hover`.
-- [ ] **Surge moves:** each condition triggering (and not: snap shots, Deadly Demise, the unit's own player's
+- [x] **Hover:** no -2"; an attached unit's. `R24_17_Hover`.
+- [x] **Surge moves:** each condition triggering (and not: snap shots, Deadly Demise, the unit's own player's
   shooting), the offer's eligibility, the targets (ties), the roll, the moves' While and After Moving, a reverted move
   and the roll standing, no second move in the phase, the refusals. `R21_01_SurgeMoves`, `R21_02_SurgeMove`.
-- [ ] **Data:** the scenario block and its refusals. `D115_Data`.
-- [ ] **Serialization:** every new field, action, decision and event round trips and is omitted otherwise.
+- [x] **Data:** the scenario block and its refusals. `D115_Data`.
+- [x] **Serialization:** every new field, action, decision and event round trips and is omitted otherwise.
   `D115_Serialization`.
-- [ ] **Client:** `M113_*` client tests (log lines, the decisions' buttons and text, the help, Auto move for a surge).
-- [ ] **Bots:** `M113_*` ai tests (the keys, Hover, clean games, the state hash).
-- [ ] **Replay:** `m113_flying_surging.json` (`D115_Replay`).
-- [ ] **Identity set:** every run identical to the M112 binary in every field (no shipped datasheet has FLY, Hover or
+- [x] **Client:** `M113_*` client tests (log lines, the decisions' buttons and text, the help, Auto move for a surge).
+- [x] **Bots:** `M113_*` ai tests (the keys, Hover, clean games, the state hash).
+- [x] **Replay:** `m113_flying_surging.json` (`D115_Replay`).
+- [x] **Identity set:** every run identical to the M112 binary in every field (no shipped datasheet has FLY, Hover or
   a surge rule).
-- [ ] **Full `ctest`** green.
+- [x] **Full `ctest`** green.
+
+**Results** (D-115 part 10 has the details)
+- Rules: `tests/m113_flying_surging_test.cpp`, 34 tests on the fixture `tests/data/scenarios/m113_flying_44x30.json` with
+  the test-only stand-in `tests/data/units/m113_stand_in_fly.json` and a test-only surge rule. Client: 5 `M113_*` tests.
+  Bots: 5 `M113_*` tests.
+- The charge's auto move (D-056) also plans a surge move (an arrangement engaging nothing is kept for it); a charge
+  plans as before. `ChargeRolled` gained `skies_distance` (Into the Fray's `capped` unchanged).
+- Saves and replays: no format bump; no existing file changed; new `m113_flying_surging.json` (format 7, seed 113).
+- The identity set: all thirteen runs identical to the M112 binary in every field (2,600 of 2,600 games, all clean).
+- `take_to_the_skies` -8 (196-204) on the terrain scenario with a FLY Chaos Lord and Hive Tyrant (`--stand-in` takes a
+  keyword since M113); `surge` SURGE_SHORT on the test-only `tests/data/scenarios/m113_surge_terrain_44x60.json`; all
+  clean, so both are off.
+- The full `ctest` passes, CTEST_SHORT (Linux, Ninja/GCC).
+
+**Open items** (D-115 part 11)
+- For the user: the own decisions marked in D-115.
+- The z axis (21.03's vertical distance, 13.06's upper surfaces); AIRCRAFT's surge and charge clauses (M114); the
+  factions' other surge triggers (Phase 3); the bot taking to the skies for an advance or a charge.
+- The manual checks by mouse on Windows: the declaration's buttons, a flying move, the surge offer and a surge move.
 
 ---
 
