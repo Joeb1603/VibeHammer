@@ -72,8 +72,18 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   `epic_challenge` +0 in 400 on the terrain scenario, 200-200; `smokescreen` -16, 184-216, on the test-only
   `tests/data/scenarios/m112_smokescreen_terrain_44x60.json`, the terrain scenario with a stand-in SMOKE vehicle per
   side: no shipped datasheet has the keyword).
+  M113 (D-115) adds `take_to_the_skies` and `surge` (0 or 1 each). Whatever the keys, a FLYING unit with Hover always
+  takes to the skies (it costs nothing), and every other declaration stays on the ground. `take_to_the_skies`: a FLYING
+  unit without Hover plans its normal and fall-back moves both ways (on the ground; taking to the skies, 2" less, its FLY
+  models through models and terrain) and keeps the better. `surge`: a surge move offered to it (21.01) is made at the
+  closest enemy unit by the charge's auto move (D-056); at 0 every offer is declined. Both default to 0
+  (`take_to_the_skies` measured -8 games in 400, 196-204, on the terrain scenario with `--stand-in "Chaos
+  Lord=keyword:Fly" --stand-in "Hive Tyrant=keyword:Fly"`; `surge` SURGE_SHORT on the test-only
+  `tests/data/scenarios/m113_surge_terrain_44x60.json`, the terrain scenario with a surge rule for BATTLELINE units). No
+  shipped datasheet has FLY, Hover or a surge ability.
 - `--stand-in <unit name>=<ability>` (M106, repeatable): every unit of that name (set up or waiting) gets that core
-  ability as a stand-in, e.g. `--stand-in Genestealers=Infiltrators`, for measuring a key no datasheet exercises.
+  ability as a stand-in, e.g. `--stand-in Genestealers=Infiltrators`, for measuring a key no datasheet exercises. M113
+  (D-115): `<unit name>=keyword:<KEYWORD>` gives it that keyword instead (e.g. `"Hive Tyrant=keyword:Fly"`).
 - For custom battles instead of `--scenario` (M72, M74): `--army-a <file>` / `--army-b <file>` (army lists),
   `--random-armies 1` (a random legal army per side, drawn from each game's seed), `--first A|B` and `--deploy auto|hand`
   (hand: the bots set the units up in the deployment step).
@@ -319,3 +329,7 @@ games each (2,600 games), at the defaults are identical to the M111 binary in ev
 field; 139 games gained 315 steps (rosters 5, objectives 1, terrain 8 and 5, random armies 22, 23, 26 and 31, the M73
 lists 18), none fewer. The M112 binary is the reference for every run.
 
+M113 (D-115) asks two new decisions only of a FLYING unit and of a unit with a surge rule; no shipped datasheet,
+scenario, stock list or random army has either, so nothing changes there. The proof: all thirteen runs, 200 games each
+(2,600 games), at the defaults are identical to the M112 binary in every field, all clean. The M113 binary is the
+reference for every run.
