@@ -101,7 +101,7 @@ that model first), or use its button. With "Offer stratagems" off you are never 
   Intervention, Counteroffensive, Explosives and Crushing Impact are tuning switches, off). (Until M85 there were three
   levels, Easy, Normal and Hard; the one bot is Normal. The others are in git under the tag `bots-three-levels`.)
 - **Custom battles:** an army builder for Chaos Space Marines against Tyranids at Incursion size (1000
-  points) on the 44" x 60" battlefield. Points by unit size and wargear, unit sizes, wargear options and
+  points) or, since M116, Strike Force size (2000 points) on the 44" x 60" battlefield. Points by unit size and wargear, unit sizes, wargear options and
   their limits, and copy limits come from BSData and are enforced; every army needs a CHARACTER. Options
   with a weapon the engine can't play yet are greyed out with the reason. Lists can be saved and loaded,
   and you choose who takes the first turn.

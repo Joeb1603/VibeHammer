@@ -65,6 +65,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D116_Replay.DISABLED_RegenerateM114Replay
 # and m115_super_heavy_walker.json (the stand-in walker gains MOBILE and walks through a 6" wall, seed 115) (M115):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D117_Replay.DISABLED_RegenerateM115Replay
+# and m116_strike_force.json (a Strike Force custom battle of the stock Strike Force lists, seed 116) (M116):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D118_Replay.DISABLED_RegenerateM116Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -310,3 +312,6 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   `tests/data/scenarios/m115_walker_44x30.json` (a test-only stand-in walker without a base,
   `tests/data/units/m115_stand_in_walker.json`): the walker gains MOBILE and walks 8" north through a dense wall 6" tall,
   then rolls its D6; to Side A's Shoot step in battle round 1.
+- M116 (D-118): **no format bump.** The battle size is an army list's; a Strike Force custom battle's scenario is an
+  ordinary scenario, so no older file changes. New: `m116_strike_force.json` (`D118_Replay`, seed 116; format 7, built
+  with a paced Match): the two stock Strike Force lists' custom battle, every answer neutral, to Side A's Shoot step.

@@ -123,7 +123,9 @@ these stay `TODO(z)` and are not part of this roadmap. Any ability that only mat
 "not modelled" in the coverage table instead of being refused.
 
 **Battle size.** Strike Force (2,000 points) beside Incursion: unit limits, DP and enhancement limits from 25.03, and
-the bot's time budgets re-measured at twice the army.
+the bot's time budgets re-measured at twice the army. *Done in M116 (D-118): a list's battle size, its points total and
+unit limits, stock Strike Force lists, the builder, random armies and the arena at either size, and the bot's decision
+times at 2,000 points; DP and enhancements wait for detachments (Phase 3).*
 
 Done when: every one of the 156 rule numbers has tests or a recorded decision saying why it has none (the z-axis
 rules among the latter), and every core ability is implemented.
