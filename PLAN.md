@@ -178,7 +178,7 @@ unit core abilities, then the rule sections 16 to 23.
 M104 (D-106): Feel No Pain and Deadly Demise; M105 (D-107): Stealth, Lone Operative and Fights First; M106 (D-108):
 Scouts with the Resolve Pre-battle Abilities step, and Infiltrators; M107 (D-109): Leader, Support and attached units;
 M108 (D-110): actions; M109 (D-111): secured objectives; M110 (D-112): strategic reserves; M111 (D-113): transports;
-M112 (D-114): Epic Challenge and Smokescreen; M113 (D-115): flying and surging in 2D, and Hover.
+M112 (D-114): Epic Challenge and Smokescreen; M113 (D-115): flying and surging in 2D, and Hover; M114 (D-116): aircraft.
 Still to do, one milestone per session (`/clear` between them). Each gets
 its full section here (scope, rules, design, acceptance) when it starts, its decision file, tests named after its
 rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbers are in `docs/rules/00_index.md`.
@@ -215,18 +215,20 @@ rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_ar
 12. **M113: Flying and Surging (21) in 2D, and Hover (24.17)** ✅ (D-115): taking to the skies declared before a normal,
     advance, fall-back or charge move's roll (2" less unless Hover; FLY models through models and terrain); a rule that
     allows a surge move as data, offered once an enemy unit's shooting is resolved; the heights stay `TODO(z)` (D-087).
-13. **M114: Aircraft (23).**
+13. **M114: Aircraft (23)** ✅ (D-116): AIRCRAFT units in strategic reserves with the army, only an ingress move, back
+    in reserves at the end of the opponent's turn as repositioned units (20.02), passed by every move, ignored by the
+    pile-in, consolidation and surge selections of units that can't FLY; charges and melee only with FLYING units.
 14. **M115: FRAME (17.02) and Super-Heavy Walker (24.35):** the fetch tool's "Hull" bases.
 15. **M116: Strike Force (25.03):** 2,000-point lists, unit limits, the bot's time budgets re-measured.
 16. **M117: the coverage check.** Every one of the 156 rule numbers has tests or a decision saying why not (the z-axis
     rules, 22.01-22.04's effect layer of Phase 4). Phase 1 is then done; the roadmap's Phase 2 (missions) follows.
 
 The order may change when a milestone finds a dependency; say so in the milestone's section. Open for the user from
-M99 to M113: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
+M99 to M114: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
 
 ---
 
-## M114: Aircraft (23) (D-116)
+## M114: Aircraft (23) (D-116) ✅ (done; the manual mouse checks open)
 
 **Effort:** high (one rule section with clear text, but it touches every move type, the reserves' round-3 rule, the
 battle-shock step, charges and melee targets; a unit removed from the battlefield during the battle for the first time).
@@ -279,18 +281,33 @@ D-010, D-073, D-076, D-087, D-109, D-112, D-113, D-115, D-116.
 - *Bot:* `ai::place_aircraft` (the Muster step), `normal/movement.cpp` (the move geometry).
 
 **Acceptance**
-- [ ] **23.01:** the loader's and the list's refusals, the 50% limit, no shipped datasheet AIRCRAFT. `R23_01_AircraftDeployment`.
-- [ ] **23.02:** the ingress move or staying, nothing else on the battlefield, back to reserves at the end of the
+- [x] **23.01:** the loader's and the list's refusals, the 50% limit, no shipped datasheet AIRCRAFT. `R23_01_AircraftDeployment`.
+- [x] **23.02:** the ingress move or staying, nothing else on the battlefield, back to reserves at the end of the
   opponent's turn (not the final turn), wounds and battle-shock kept, battle-shock rolls in reserves, moving through
   AIRCRAFT models (not ending on them), the ignored targets (pile-in, consolidation, surge) unless FLY, the normal and
   advance moves when engaged solely with AIRCRAFT units, no Scouts. `R23_02_AircraftMovement`, `R20_03_...`.
-- [ ] **23.04:** no charge by AIRCRAFT, charge targets, melee targets, a fight with no attacks. `R23_04_AircraftChargingAndFighting`.
-- [ ] **Serialization:** `repositioned`, the new event and field round trip and are omitted otherwise. `D116_Serialization`.
-- [ ] **Client:** `M114_*` client tests (log lines, the help, the builder).
-- [ ] **Bots:** `M114_*` ai tests (the Muster step, a game with aircraft playing clean, the state hash).
-- [ ] **Replay:** `m114_aircraft.json` (`D116_Replay`).
-- [ ] **Identity set:** every run identical to the M113 binary in every field (no shipped datasheet has AIRCRAFT).
-- [ ] **Full `ctest`** green.
+- [x] **23.04:** no charge by AIRCRAFT, charge targets, melee targets, a fight with no attacks. `R23_04_AircraftChargingAndFighting`.
+- [x] **Serialization:** `repositioned`, the new event and field round trip and are omitted otherwise. `D116_Serialization`.
+- [x] **Client:** `M114_*` client tests (log lines, the help, the builder).
+- [x] **Bots:** `M114_*` ai tests (the Muster step, a game with aircraft playing clean, the state hash).
+- [x] **Replay:** `m114_aircraft.json` (`D116_Replay`).
+- [x] **Identity set:** every run identical to the M113 binary in every field (no shipped datasheet has AIRCRAFT).
+- [x] **Full `ctest`** green.
+
+**Results** (D-116 part 10 has the details)
+- Rules: `tests/m114_aircraft_test.cpp`, 26 tests on the fixture `tests/data/scenarios/m114_aircraft_44x30.json` with the
+  test-only stand-in fighter `tests/data/units/m114_stand_in_aircraft.json` and M113's stand-in jetbikes. Client: 4
+  `M114_*` tests. Bots: 3 `M114_*` tests.
+- Saves and replays: no format bump; no existing file changed; new `m114_aircraft.json` (format 7, seed 114).
+- The identity set: all thirteen runs identical to the M113 binary in every field (2,600 of 2,600 games, all clean).
+- The full `ctest` passes, 2,246 of 2,246 (Linux, Ninja/GCC).
+
+**Open items** (D-116 part 11)
+- For the user: the own decisions marked in D-116.
+- 23.03's Plunging Fire with the z axis (22.05); the large models' overhang (`TODO(large-models)`); the factions' own
+  AIRCRAFT rules (Phase 3); the bot waiting in reserves (it brings every unit in at once, an aircraft each turn).
+- The manual checks by mouse on Windows: an aircraft's ingress move by hand, its return to reserves in the Game panel,
+  the builder's reserves tick for an AIRCRAFT unit.
 
 ---
 

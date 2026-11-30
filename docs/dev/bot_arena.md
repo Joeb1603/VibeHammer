@@ -333,3 +333,10 @@ M113 (D-115) asks two new decisions only of a FLYING unit and of a unit with a s
 scenario, stock list or random army has either, so nothing changes there. The proof: all thirteen runs, 200 games each
 (2,600 games), at the defaults are identical to the M112 binary in every field, all clean. The M113 binary is the
 reference for every run.
+
+M114 (D-116) changes play only for an AIRCRAFT unit (23.01-23.04: in reserves with the army, only an ingress move, back
+in reserves at the end of the opponent's turn, passed by every move, ignored by some selections, charges and melee with
+FLYING units only) and the battle-shock step's units in strategic reserves (only a repositioned unit can need a roll);
+no shipped datasheet, scenario, stock list or random army has an AIRCRAFT unit, so nothing changes there. The proof:
+all thirteen runs, 200 games each (2,600 games), at the defaults are identical to the M113 binary in every field, all
+clean. The M114 binary is the reference for every run.
