@@ -250,6 +250,9 @@ struct UseStratagem {
     // `unit` is the friendly unit the player targets. D-099 (M97): 15.05 Explosives also answers the Shoot decision
     // (10.02), its `unit` the EXPLOSIVES/GRENADES unit; 15.06 Crushing Impact's is the window's unit.
     std::optional<StratagemMode> mode{};
+    // D-114 (M112): 15.03 Epic Challenge's CHARACTER model of `unit` (EFFECT: "Select one CHARACTER model in your
+    // unit"), selected with the stratagem; absent for every other stratagem.
+    std::optional<ModelId> model{};
     friend bool operator==(const UseStratagem&, const UseStratagem&) = default;
 };
 // D-096 (M95): use no stratagem in the open window (the rules there are optional, 01.03.02). Changes nothing else.

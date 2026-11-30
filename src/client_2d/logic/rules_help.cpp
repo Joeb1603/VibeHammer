@@ -305,6 +305,19 @@ HelpEntry keyword_help(std::string_view keyword, bool faction) {
         }
         h.rule = "18.01";
         h.in_this_game = true;
+    } else if (h.title == "CHARACTER") {
+        // M112 (D-114): 15.03 Epic Challenge (and the rules that already read it: 06.02, 24.28, 19).
+        h.summary = "Lets the unit use the Epic Challenge core Stratagem (1CP). " + epic_challenge_help().summary +
+                    " Mortal wounds go to a unit's non-CHARACTER models first (06.02), [PRECISION] attacks can pick a "
+                    "visible CHARACTER's allocation group (24.28), and a leader's CHARACTER models are their own "
+                    "allocation group, resolved last (05.03, 19).";
+        h.rule = "15.03";
+        h.in_this_game = true;
+    } else if (h.title == "SMOKE") {
+        // M112 (D-114): 15.10 Smokescreen.
+        h.summary = "Lets the unit use the Smokescreen core Stratagem. " + smokescreen_help().summary;
+        h.rule = "15.10";
+        h.in_this_game = true;
     } else if (h.title == "EXPLOSIVES" || h.title == "GRENADES") {
         // D-099 (M97): in the game.
         h.summary = "Lets the unit use the Explosives core Stratagem (1CP) in your Shooting phase, when it is "
@@ -440,6 +453,30 @@ HelpEntry rapid_ingress_help() {
                 "strategic reserves (not AIRCRAFT) makes an ingress move now.";
     h.rule = "15.07";
     h.in_this_game = true;  // M110 (D-112)
+    return h;
+}
+
+HelpEntry epic_challenge_help() {
+    HelpEntry h;
+    h.title = "Epic Challenge (1 CP)";
+    h.summary = "In the Fight phase, just after one of your CHARACTER units is selected to fight: select one CHARACTER "
+                "model in it. Until the end of the phase, that model's melee weapons have [PRECISION] (its attacks can "
+                "pick out a visible CHARACTER's allocation group). Offered only when an enemy unit with a CHARACTER "
+                "model is within 5\".";
+    h.rule = "15.03";
+    h.in_this_game = true;  // M112 (D-114)
+    return h;
+}
+
+HelpEntry smokescreen_help() {
+    HelpEntry h;
+    h.title = "Smokescreen (1 CP)";
+    h.summary = "At the start of your opponent's Shooting phase: one of your SMOKE units. Until the end of the phase, "
+                "each attack at that unit, or at a unit the attacking model can't fully see because of that unit's "
+                "models, gives its target the benefit of cover (the attack's BS is worse by 1; not against [IGNORES "
+                "COVER]).";
+    h.rule = "15.10";
+    h.in_this_game = true;  // M112 (D-114)
     return h;
 }
 

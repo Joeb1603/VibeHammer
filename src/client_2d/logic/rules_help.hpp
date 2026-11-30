@@ -46,6 +46,9 @@ struct HelpEntry {
 [[nodiscard]] HelpEntry strategic_reserves_help();
 // M110 (D-112): 15.07 Rapid Ingress.
 [[nodiscard]] HelpEntry rapid_ingress_help();
+// M112 (D-114): 15.03 Epic Challenge and 15.10 Smokescreen.
+[[nodiscard]] HelpEntry epic_challenge_help();
+[[nodiscard]] HelpEntry smokescreen_help();
 // M111 (D-113): 18 Transports (capacity, embarking, the disembark move and its modes, the emergency disembark).
 [[nodiscard]] HelpEntry transports_help();
 

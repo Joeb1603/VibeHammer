@@ -388,6 +388,9 @@ void apply_details(GameState& state, Side, const action::SelectToFight& a, DiceS
     state.flow.activation = Activation{u.id, ActivationKind::Fight};  // 01.03
     state.flow.fight = FightInProgress{u.id, a.type, a.type == FightType::Overrun, false, forced};
     events.push_back(event::UnitSelectedToFight{u.id, a.type, forced});
+    // M112 (D-114): 15.03 Epic Challenge's window, "just after a friendly CHARACTER unit is selected to fight" (in the
+    // Fight step or as a forced fight: its WHEN is the Fight phase).
+    open_window(state, WindowTiming::AfterSelectedToFight, u.id);
 }
 
 ValidationResult validate_details(const GameState& state, Side side, const action::PassFight&) {

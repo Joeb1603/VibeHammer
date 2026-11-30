@@ -102,6 +102,13 @@ struct UnitPhaseFlags {
     // M111 (D-113): 18.04 Combat Disembark's hazard rolls (06.03) were made this phase; they stand for the phase (D-005),
     // so a set-up cancelled and tried again rolls none. JSON omitted when false.
     bool disembark_hazards_made = false;
+    // M112 (D-114): 15.03 Epic Challenge: "Until the end of the phase, that model's melee weapons have the [PRECISION]
+    // ability": the CHARACTER model selected. Cleared on leaving each End of Phase step. JSON omitted when absent.
+    std::optional<ModelId> epic_challenge;
+    // M112 (D-114): 15.10 Smokescreen: until the end of the phase, the target of an attack at this SMOKE unit, or at a
+    // unit not fully visible to the attacking model because of its models, has the benefit of cover. Cleared on leaving
+    // each End of Phase step. JSON omitted when false.
+    bool smokescreen = false;
     friend bool operator==(const UnitPhaseFlags&, const UnitPhaseFlags&) = default;
 };
 

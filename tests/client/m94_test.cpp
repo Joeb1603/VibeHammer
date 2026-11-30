@@ -210,7 +210,8 @@ TEST(M94_Saves, AnM93SaveLoadsWithItsRollsAsSteps) {
     EXPECT_EQ(loaded.state(), again.state());
     EXPECT_EQ(loaded.history(), again.history());
     EXPECT_GT(loaded.history().size(), 50u);  // its 50 steps and their rolls
-    EXPECT_EQ(loaded.to_save_json().at("format"), 6);  // saved again as format 3 in M95, 4 in M96, 5 in M97 (D-099); 6 in M106 (D-108)
+    // Saved again as format 3 in M95, 4 in M96, 5 in M97 (D-099), 6 in M106 (D-108), 7 in M112 (D-114).
+    EXPECT_EQ(loaded.to_save_json().at("format"), 7);
     EXPECT_EQ(GameSession::from_save_json(loaded.to_save_json()).state(), loaded.state());
 }
 

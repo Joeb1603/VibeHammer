@@ -328,6 +328,7 @@ void to_json(Json& j, const GameAction& v) {
                 j["unit"] = a.unit;
                 if (a.die) j["die"] = *a.die;  // omitted when absent (a charge roll, Insane Bravery)
                 if (a.mode) j["mode"] = *a.mode;  // D-097: omitted when absent (every stratagem but 15.11)
+                if (a.model) j["model"] = *a.model;  // D-114: omitted when absent (every stratagem but 15.03)
             } else if constexpr (std::is_same_v<T, SelectModelAndEnemy>) {
                 j["model"] = a.model;  // D-099 (15.05, 15.06)
                 j["enemy"] = a.enemy;
@@ -428,6 +429,7 @@ void from_json(const Json& j, GameAction& v) {
         UseStratagem a{j.at("stratagem").get<Stratagem>(), j.at("unit").get<UnitId>(), std::nullopt};  // D-096
         if (const auto it = j.find("die"); it != j.end() && !it->is_null()) a.die = it->get<std::size_t>();
         if (const auto it = j.find("mode"); it != j.end() && !it->is_null()) a.mode = it->get<StratagemMode>();  // D-097
+        if (const auto it = j.find("model"); it != j.end() && !it->is_null()) a.model = it->get<ModelId>();  // D-114
         v = a;
     } else if (kind == "DeclineStratagems") {
         v = DeclineStratagems{};  // D-096
@@ -640,6 +642,11 @@ void to_json(Json& j, const GameEvent& v) {
                 j["weapons"] = e.weapons;
                 j["first_index"] = e.first_index;
                 j["units"] = e.units;
+            } else if constexpr (std::is_same_v<T, EpicChallengeAccepted>) {
+                j["unit"] = e.unit;  // D-114 (15.03)
+                j["model"] = e.model;
+            } else if constexpr (std::is_same_v<T, SmokescreenDeployed>) {
+                j["unit"] = e.unit;  // D-114 (15.10)
             } else if constexpr (std::is_same_v<T, ObjectiveControlChanged>) {
                 j["objective"] = e.objective;  // 14.02 (D-084)
                 j["name"] = e.name;
@@ -1032,6 +1039,10 @@ void from_json(const Json& j, GameEvent& v) {
         v = FiringDeckWeapons{j.at("transport").get<UnitId>(), j.at("models").get<std::vector<ModelId>>(),
                               j.at("weapons").get<std::vector<std::string>>(), j.at("first_index").get<std::size_t>(),
                               j.at("units").get<std::vector<UnitId>>()};  // D-113
+    } else if (kind == "EpicChallengeAccepted") {
+        v = EpicChallengeAccepted{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>()};  // D-114
+    } else if (kind == "SmokescreenDeployed") {
+        v = SmokescreenDeployed{j.at("unit").get<UnitId>()};  // D-114
     } else {
         bad_enum("GameEvent", j);
     }

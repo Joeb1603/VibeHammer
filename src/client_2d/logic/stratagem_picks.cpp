@@ -156,6 +156,16 @@ std::vector<ReactionChoice> StratagemPicks::reactions(const core::GameState& sta
         const std::string head = (o.mode ? std::string(core::stratagem_mode_name(*o.mode)) : o.name) + " (" +
                                  std::to_string(o.cost) + " CP): ";
         for (const core::UnitId u : o.targets) {
+            if (core::selects_model(o.stratagem)) {
+                // M112 (D-114): 15.03 Epic Challenge: one answer per CHARACTER model, "Epic Challenge (1 CP): Chaos
+                // Lord (3), model 3".
+                for (const core::ModelId m : o.models) {
+                    out.push_back(ReactionChoice{core::action::UseStratagem{o.stratagem, u, std::nullopt, o.mode, m},
+                                                 head + unit_display_name(state, u) + ", model " + std::to_string(m.v),
+                                                 u});
+                }
+                continue;
+            }
             out.push_back(ReactionChoice{core::action::UseStratagem{o.stratagem, u, std::nullopt, o.mode},
                                          head + unit_display_name(state, u), u});
         }
@@ -180,6 +190,8 @@ std::string StratagemPicks::headline() const {
     if (offers(core::Stratagem::FireOverwatch)) return "Fire Overwatch? (15.08)";
     if (offers(core::Stratagem::HeroicIntervention)) return "Heroic Intervention? (15.11)";
     if (offers(core::Stratagem::Counteroffensive)) return "Counteroffensive? (15.12)";
+    if (offers(core::Stratagem::EpicChallenge)) return "Epic Challenge? (15.03)";  // M112 (D-114)
+    if (offers(core::Stratagem::Smokescreen)) return "Smokescreen? (15.10)";
     if (info_->timing == core::WindowTiming::BeforeRoll) return "Insane Bravery? (15.04)";
     return "Command Re-roll? (15.02)";
 }
@@ -209,6 +221,14 @@ std::string StratagemPicks::hint() const {
     if (offers(core::Stratagem::Counteroffensive)) {
         return "You have " + cp + ". Counteroffensive: one of your units eligible to fight gains Fights First until "
                "the end of the phase and must be the next unit you select to fight.";
+    }
+    if (offers(core::Stratagem::EpicChallenge)) {  // M112 (D-114)
+        return "You have " + cp + ". Epic Challenge: the CHARACTER model you pick has [PRECISION] on its melee weapons "
+               "until the end of the phase (its attacks can pick out a visible CHARACTER's allocation group).";
+    }
+    if (offers(core::Stratagem::Smokescreen)) {
+        return "You have " + cp + ". Smokescreen: until the end of the phase, attacks at your SMOKE unit, or at a unit "
+               "the attacking model can't fully see because of it, give the target the benefit of cover.";
     }
     if (info_->timing == core::WindowTiming::BeforeRoll) {
         return "You have " + cp + ". Insane Bravery passes this battle-shock test with no dice rolled, once per battle.";

@@ -633,7 +633,8 @@ TEST(D110_Replay, TheActionStartsAndCompletesInTheReplay) {
     std::string problem;
     const Replay again = m108_replay(problem);
     EXPECT_TRUE(problem.empty()) << problem;
-    EXPECT_EQ(Json(with_roll_steps(again, repo_root())).dump(2), Json(saved).dump(2));
+    // M112 (D-114): both as format 7 (the file stays format 6, converted at load).
+    EXPECT_EQ(Json(with_roll_steps(again, repo_root())).dump(2), Json(with_roll_steps(saved, repo_root())).dump(2));
 }
 
 // Writes tests/replays/m108_actions.json. Run on purpose only:

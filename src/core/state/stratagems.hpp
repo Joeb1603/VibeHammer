@@ -28,6 +28,8 @@ enum class Stratagem : std::uint8_t {
     Explosives,          // 15.05 Explosives (1CP; D-099, M97; the PDF's number, D-098)
     CrushingImpact,      // 15.06 Crushing Impact (1CP; D-099)
     RapidIngress,        // 15.07 Rapid Ingress (1CP; D-112, M110)
+    EpicChallenge,       // 15.03 Epic Challenge (1CP; D-114, M112)
+    Smokescreen,         // 15.10 Smokescreen (1CP; D-114)
 };
 
 // D-097 (M96): 15.11 Heroic Intervention's modes, selected before the charge roll (with the stratagem). Appended only.
@@ -37,10 +39,10 @@ enum class StratagemMode : std::uint8_t {
 };
 
 // Every stratagem the engine implements, in enum order (D-097: for the clients' and the bots' lists).
-inline constexpr std::array<Stratagem, 8> kAllStratagems{Stratagem::CommandReroll,      Stratagem::InsaneBravery,
-                                                         Stratagem::FireOverwatch,      Stratagem::HeroicIntervention,
-                                                         Stratagem::Counteroffensive,   Stratagem::Explosives,
-                                                         Stratagem::CrushingImpact,     Stratagem::RapidIngress};
+inline constexpr std::array<Stratagem, 10> kAllStratagems{
+    Stratagem::CommandReroll,    Stratagem::InsaneBravery,  Stratagem::FireOverwatch,  Stratagem::HeroicIntervention,
+    Stratagem::Counteroffensive, Stratagem::Explosives,     Stratagem::CrushingImpact, Stratagem::RapidIngress,
+    Stratagem::EpicChallenge,    Stratagem::Smokescreen};
 
 [[nodiscard]] std::string_view stratagem_name(Stratagem s);  // "Command Re-roll", as the rules name it
 [[nodiscard]] std::string_view stratagem_key(Stratagem s);   // "CommandReroll"; also the JSON name
@@ -55,6 +57,9 @@ inline constexpr std::array<Stratagem, 8> kAllStratagems{Stratagem::CommandRerol
 [[nodiscard]] int stratagem_use_cost(Stratagem s, std::optional<StratagemMode> mode);
 // D-097: whether `s` is used in a mode (Heroic Intervention), so its answer must name one.
 [[nodiscard]] bool has_modes(Stratagem s);
+// D-114 (M112): whether using `s` selects a model of its unit (15.03 Epic Challenge's CHARACTER model), so its answer
+// must name one.
+[[nodiscard]] bool selects_model(Stratagem s);
 
 // 15.01: one side's record of the stratagems it has used. The per-phase lists end with the phase (D-096: cleared on
 // leaving each End of Phase step); the once-per-battle list never ends.

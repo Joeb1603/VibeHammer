@@ -52,7 +52,11 @@ inline constexpr int kReplayFormatWindowsRecorded = 3;
 inline constexpr int kReplayFormatReactionsRecorded = 4;
 inline constexpr int kReplayFormatOwnTurnStratagems = 5;
 inline constexpr int kReplayFormatPreBattle = 6;
-inline constexpr int kReplayFormatCurrent = kReplayFormatPreBattle;  // what a paced Match and a GameSession write
+// D-114 (M112): format 7 also records the answers to the windows just after a unit is selected to fight (15.03 Epic
+// Challenge) and at the start of the opponent's Shooting phase (15.10 Smokescreen). Formats 1 to 6 are converted: each
+// such window waiting before a recorded step or at the end is declined (format 6's steps answer everything else).
+inline constexpr int kReplayFormatLastCoreStratagems = 7;
+inline constexpr int kReplayFormatCurrent = kReplayFormatLastCoreStratagems;  // what a paced Match and a GameSession write
 
 struct Replay {
     int format = kReplayFormatRollsInline;
@@ -85,9 +89,10 @@ struct ReplayResult {
 };
 
 // Builds the initial state, starts the game if needed, then validates and applies every step: format 1 with every
-// roll made and every window declined inside its step (start_game, apply_action); format 6 stopping at each roll,
+// roll made and every window declined inside its step (start_game, apply_action); format 7 stopping at each roll,
 // window and pre-battle decision for its recorded step (start_game_paced, apply_action_paced; D-095, D-096, D-097,
-// D-099, D-108); format 5 as format 6 with the scout moves skipped (D-108); format 4 also with D-099's windows
+// D-099, D-108, D-114); format 6 as format 7 with D-114's windows declined; format 5 as format 6 with the scout moves
+// skipped (D-108); format 4 also with D-099's windows
 // (AfterChargeMove) declined; format 3 with D-097's and D-099's declined; format 2 with every window declined and a
 // batch's further Damage rolls made where it recorded one (D-096: the same game). Formats 1 to 5 skip every scout move.
 [[nodiscard]] ReplayResult run_replay(const Replay& replay, const std::filesystem::path& repo_root);
@@ -113,9 +118,14 @@ struct ReplayResult {
                                                                    const std::vector<ReplayStep>& steps);
 // D-108 (M106): the same from a format-5 step list: each PreBattleAbilities decision waiting before a recorded step or
 // at the end is answered by skipping the scout move of the deciding side's lowest-id unit to resolve.
+// D-114 (M112): formats 3 to 5 also have D-114's windows declined.
 [[nodiscard]] std::vector<ReplayStep> with_roll_steps_from_format5(GameState initial,
                                                                    const std::vector<ReplayStep>& steps);
-// The same for a replay: a format-6 replay is returned as it is; a format-1 to 5 one comes back as format 6, its other
+// D-114 (M112): the same from a format-6 step list: each of D-114's windows (AfterSelectedToFight, StartOfPhase)
+// waiting before a recorded step or at the end is declined.
+[[nodiscard]] std::vector<ReplayStep> with_roll_steps_from_format6(GameState initial,
+                                                                   const std::vector<ReplayStep>& steps);
+// The same for a replay: a format-7 replay is returned as it is (D-114); a format-1 to 6 one comes back as format 7, its other
 // fields unchanged (its expect block holds: the final state is the same). D-108: every format before 6 has the scout
 // moves skipped (none of them recorded the step).
 [[nodiscard]] Replay with_roll_steps(const Replay& replay, const std::filesystem::path& repo_root);
@@ -152,7 +162,7 @@ public:
     [[nodiscard]] const std::vector<GameEvent>& events() const noexcept { return events_; }
 
     // A replay of this match from its initial state, with the current state as its expectation: format 1 for an
-    // Inline match, format 6 for a Paced one (D-095, D-096, D-097, D-099, D-108).
+    // Inline match, format 7 for a Paced one (D-095, D-096, D-097, D-099, D-108, D-114).
     [[nodiscard]] Replay to_replay(std::string description) const;
 
 private:

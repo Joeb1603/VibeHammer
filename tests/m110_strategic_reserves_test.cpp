@@ -919,7 +919,8 @@ TEST(D112_Replay, TwoIngressMovesADeepStrikeAndRapidIngressReplayWithCoreOnly) {
     std::string problem;
     const Replay again = m110_replay(problem);
     EXPECT_TRUE(problem.empty()) << problem;
-    EXPECT_EQ(Json(again).dump(2), Json(saved).dump(2));
+    // M112 (D-114): both as format 7 (the file stays format 6, converted at load).
+    EXPECT_EQ(Json(with_roll_steps(again, repo_root())).dump(2), Json(with_roll_steps(saved, repo_root())).dump(2));
 }
 
 // Writes tests/replays/m110_reserves.json. Run on purpose only:

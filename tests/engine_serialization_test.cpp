@@ -322,7 +322,9 @@ TEST(Serialization, EveryActionKindRoundTrips) {
     EXPECT_EQ(round_trip_action(action::UseStratagem{Stratagem::Explosives, UnitId{1}, std::nullopt}),
               GameAction{(action::UseStratagem{Stratagem::Explosives, UnitId{1}, std::nullopt})});
     EXPECT_EQ(stratagem_key(Stratagem::RapidIngress), "RapidIngress");  // M110 (D-112)
-    EXPECT_EQ(stratagem_from_key("Smokescreen"), std::nullopt);
+    EXPECT_EQ(stratagem_key(Stratagem::EpicChallenge), "EpicChallenge");  // M112 (D-114)
+    EXPECT_EQ(stratagem_key(Stratagem::Smokescreen), "Smokescreen");
+    EXPECT_EQ(stratagem_from_key("GrenadesOfTheFuture"), std::nullopt);
 }
 
 TEST(Serialization, EveryEventKindRoundTrips) {
@@ -448,6 +450,8 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::UnitDisembarked{UnitId{2}, UnitId{1}, DisembarkMode::Emergency, Side::A, {ModelId{4}}, true},   // M111
         event::DisembarkCancelled{UnitId{2}, UnitId{1}},                                                       // M111
         event::FiringDeckWeapons{UnitId{1}, {ModelId{2}}, {"Bolt Rifle"}, 2, {UnitId{2}}},                     // M111
+        event::EpicChallengeAccepted{UnitId{1}, ModelId{11}},                                                  // M112
+        event::SmokescreenDeployed{UnitId{2}},                                                                 // M112
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

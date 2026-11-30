@@ -17,6 +17,7 @@
 #include "core/model/keywords.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/core_abilities.hpp"
+#include "core/rules/stratagem_targets.hpp"
 #include "core/rules/terrain.hpp"
 #include "core/state/queries.hpp"
 
@@ -614,6 +615,13 @@ std::vector<WeaponSelection> make_weapon_selections(const GameState& state, cons
         // model or unit the benefit of cover (e.g. Stealth)"), and a [PSYCHIC] weapon ignores the worsened BS (24.29).
         if (penalties && !sel.benefit_of_cover && target != nullptr && has_stealth(*target) &&
             !profile.has<ability::IgnoresCover>()) {
+            sel.benefit_of_cover = true;
+        }
+        // 15.10 Smokescreen (M112, D-114): the target is the SMOKE unit, or a unit not fully visible to the attacking
+        // model because of the SMOKE unit's models; not against [IGNORES COVER] (24.18), and a [PSYCHIC] weapon ignores
+        // the worsened BS (24.29), as for Stealth.
+        if (penalties && !sel.benefit_of_cover && target != nullptr && !profile.has<ability::IgnoresCover>() &&
+            smokescreen_cover(state, model, *target)) {
             sel.benefit_of_cover = true;
         }
         // 24.18 (M90, D-091): the target can't have the benefit of cover against an [IGNORES COVER] weapon's attacks.

@@ -595,7 +595,7 @@ TEST(D108_Replays, AFormat5FileWithAScoutsUnitGainsOnlyItsSkips) {
     const Replay old = load_replay(std::filesystem::path(WH40K_REPLAY_DIR) / "m67_rosters_round1.json");
     ASSERT_EQ(old.format, kReplayFormatOwnTurnStratagems);
     const Replay now = with_roll_steps(old, repo_root());
-    EXPECT_EQ(now.format, kReplayFormatPreBattle);
+    EXPECT_EQ(now.format, kReplayFormatCurrent);  // 6 in M106; 7 since M112 (D-114)
     std::vector<ReplayStep> without;
     std::size_t skips = 0;
     for (const ReplayStep& s : now.steps) {
@@ -619,7 +619,7 @@ TEST(D108_Replays, AFileThatNeverMeetsTheStepConvertsToItself) {
     const Replay old = load_replay(std::filesystem::path(WH40K_REPLAY_DIR) / "m8_shooting.json");
     const Replay now = with_roll_steps(old, repo_root());
     EXPECT_EQ(now.steps, old.steps);
-    EXPECT_EQ(now.format, kReplayFormatPreBattle);
+    EXPECT_EQ(now.format, kReplayFormatCurrent);  // 6 in M106; 7 since M112 (D-114)
     // Format 1 (inline) too: the legacy copy still plays.
     const Replay legacy = load_replay(repo_root() / "tests/data/legacy/m8_shooting_format1.json");
     EXPECT_TRUE(run_replay(legacy, repo_root()).ok());
@@ -741,11 +741,11 @@ TEST(D108_Replay, TheInfiltratorsSetUpAndTheScoutMovesReplayWithCoreOnly) {
     EXPECT_EQ(scouted, (std::vector<UnitId>{kMarines, UnitId{3}}));  // Side A first, then Side B (FAQ Q54)
     ASSERT_EQ(events_of<event::PreBattleStarted>(run.events).size(), 1u);
     EXPECT_EQ(events_of<event::PreBattleStarted>(run.events).front().first, Side::A);
-    // The file is what the builder plays now (both as format 6).
+    // The file is what the builder plays now (M112, D-114: both as format 7; the file stays format 6, converted).
     std::string problem;
     const Replay again = m106_replay(problem);
     EXPECT_TRUE(problem.empty()) << problem;
-    EXPECT_EQ(Json(with_roll_steps(again, repo_root())).dump(2), Json(saved).dump(2));
+    EXPECT_EQ(Json(with_roll_steps(again, repo_root())).dump(2), Json(with_roll_steps(saved, repo_root())).dump(2));
 }
 
 // Writes tests/replays/m106_scouts_infiltrators.json. Run on purpose only:

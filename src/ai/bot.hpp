@@ -39,6 +39,8 @@ struct BotConfig {
             case core::Stratagem::Explosives: return move.explosives > 0.0;           // M97 (D-099)
             case core::Stratagem::CrushingImpact: return move.crushing_impact > 0.0;  // M97 (D-099)
             case core::Stratagem::RapidIngress: return move.rapid_ingress > 0.0;      // M110 (D-112)
+            case core::Stratagem::EpicChallenge: return move.epic_challenge > 0.0;    // M112 (D-114)
+            case core::Stratagem::Smokescreen: return move.smokescreen > 0.0;         // M112 (D-114)
         }
         return false;
     }

@@ -57,6 +57,7 @@ add_library(wh40k_core STATIC
     rules/move_types.cpp
     rules/shooting.cpp
     rules/stratagem_effects.cpp
+    rules/stratagem_targets.cpp
     rules/terrain.cpp
     rules/unit_actions.cpp
     rules/unit_strength.cpp

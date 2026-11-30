@@ -204,6 +204,14 @@ struct MoveWeights {
     // than 12" from every enemy unit embarks within a TRANSPORT it can. Measured head-to-head on the transport fixture
     // (D-113 part 12); on only if better. No shipped scenario, stock list or faction has a TRANSPORT.
     double ride = 0.0;
+    // M112 (D-114), 0 or 1 each (normal/stratagems.hpp). `epic_challenge`: just after one of its CHARACTER units is
+    // selected to fight, it uses 15.03 Epic Challenge on the CHARACTER model with the most melee attacks when an enemy
+    // unit with a CHARACTER model it could pick out (a visible one in a unit of several allocation groups) is engaged
+    // with the unit or within its overrun pile-in reach. `smokescreen`: at the start of the enemy's Shooting phase it uses
+    // 15.10 Smokescreen on its SMOKE unit with the most points (itself and the units behind it). At 0 its session declines
+    // the window for it, so it never sees one. Measured head-to-head (D-114 part 9); on only if better.
+    double epic_challenge = 0.0;
+    double smokescreen = 0.0;
 };
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or

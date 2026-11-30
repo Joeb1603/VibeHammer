@@ -23,6 +23,8 @@
 #include "core/rules/mortal_wounds.hpp"
 #include "core/rules/random_characteristics.hpp"
 #include "core/rules/stratagem_effects.hpp"
+#include "core/rules/stratagem_targets.hpp"
+#include "core/geometry/units.hpp"
 #include "core/state/queries.hpp"
 #include "unit_style.hpp"
 
@@ -550,6 +552,69 @@ std::optional<RerollPick> best_command_reroll(analysis::OddsCache& cache, const 
     return std::nullopt;
 }
 
+std::optional<ReactionPick> best_epic_challenge(const GameState& state) {
+    const std::optional<core::WindowInfo> w = core::window_info(state);
+    if (!w || w->timing != core::WindowTiming::AfterSelectedToFight || !w->unit) return std::nullopt;
+    const core::StratagemOption* option = nullptr;
+    for (const core::StratagemOption& o : w->options) {
+        if (o.stratagem == core::Stratagem::EpicChallenge && !o.targets.empty() && !o.models.empty()) option = &o;
+    }
+    const core::Unit* unit = option != nullptr ? state.find_unit(option->targets.front()) : nullptr;
+    if (unit == nullptr) return std::nullopt;
+    // 24.28 picks a CHARACTER's group out only in a unit of several groups: an enemy unit of two or more models with a
+    // CHARACTER model, within the 5" its melee attacks can reach this fight.
+    const core::Unit* prey = nullptr;
+    for (const core::Unit& enemy : state.units) {
+        if (enemy.side == unit->side || enemy.models.size() < 2) continue;
+        const bool character = std::any_of(enemy.models.begin(), enemy.models.end(),
+                                           [&enemy](const core::Model& m) { return core::is_character(enemy, m); });
+        if (!character) continue;
+        const std::optional<float> d = core::unit_distance(*unit, enemy);
+        if (d && core::within(*d, core::inches_to_mm(core::kEpicChallengeReachInches))) {
+            prey = &enemy;
+            break;
+        }
+    }
+    if (prey == nullptr) return std::nullopt;
+    // The CHARACTER model with the most melee attacks (the best melee profile's average A; ties: the first).
+    std::optional<core::ModelId> best;
+    double best_attacks = -1.0;
+    for (const core::ModelId id : option->models) {
+        const core::Model* m = core::find_model(*unit, id);
+        if (m == nullptr) continue;
+        double attacks = 0.0;
+        for (const core::Weapon& weapon : m->weapons) {
+            for (const core::WeaponProfile& p : weapon.profiles) {
+                if (p.kind == core::WeaponKind::Melee) attacks = std::max(attacks, 0.5 * (p.attacks.min_value() + p.attacks.max_value()));
+            }
+        }
+        if (attacks > best_attacks) {
+            best_attacks = attacks;
+            best = id;
+        }
+    }
+    if (!best) return std::nullopt;
+    return ReactionPick{core::action::UseStratagem{core::Stratagem::EpicChallenge, unit->id, std::nullopt,
+                                                   std::nullopt, *best},
+                        best_attacks,
+                        client::unit_display_name(state, unit->id) + ": Epic Challenge (model " +
+                            std::to_string(best->v) + "'s melee weapons gain [PRECISION] against " +
+                            client::unit_display_name(state, prey->id) + ")"};
+}
+
+std::optional<ReactionPick> best_smokescreen(const GameState& state) {
+    const std::optional<core::WindowInfo> w = core::window_info(state);
+    if (!w || w->timing != core::WindowTiming::StartOfPhase) return std::nullopt;
+    for (const core::StratagemOption& o : w->options) {
+        if (o.stratagem != core::Stratagem::Smokescreen || o.targets.empty()) continue;
+        const core::UnitId target = o.targets.front();
+        return ReactionPick{core::action::UseStratagem{core::Stratagem::Smokescreen, target, std::nullopt}, 1.0,
+                            client::unit_display_name(state, target) +
+                                ": Smokescreen (cover against the enemy's shots this phase)"};
+    }
+    return std::nullopt;
+}
+
 PolicyResult decide_stratagems(analysis::OddsCache& cache, const GameState& state, core::Side,
                                const MoveWeights& weights, std::uint64_t seed) {
     const core::GameAction decline = core::action::DeclineStratagems{};
@@ -582,6 +647,20 @@ PolicyResult decide_stratagems(analysis::OddsCache& cache, const GameState& stat
             }
         }
         return PolicyResult{decline, "No Crushing Impact: it gains too little for its CP", {}};
+    }
+    if (w->timing == core::WindowTiming::AfterSelectedToFight) {
+        // M112 (D-114): just after one of its units is selected to fight, 15.03 Epic Challenge.
+        if (weights.epic_challenge > 0.0) {
+            if (const auto pick = best_epic_challenge(state)) return PolicyResult{pick->action, pick->why, {}};
+        }
+        return PolicyResult{decline, "No Epic Challenge: no enemy CHARACTER to pick out within reach", {}};
+    }
+    if (w->timing == core::WindowTiming::StartOfPhase) {
+        // M112 (D-114): at the start of the enemy's Shooting phase, 15.10 Smokescreen.
+        if (weights.smokescreen > 0.0) {
+            if (const auto pick = best_smokescreen(state)) return PolicyResult{pick->action, pick->why, {}};
+        }
+        return PolicyResult{decline, "No Smokescreen", {}};
     }
     if (w->timing == core::WindowTiming::AfterAttacks) {
         if (weights.counteroffensive > 0.0) {

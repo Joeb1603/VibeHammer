@@ -58,6 +58,8 @@ void to_json(Json& j, const UnitPhaseFlags& v) {
     if (v.cannot_start_action) j["cannot_start_action"] = true;  // D-110 (10.04-10.07): omitted when false
     if (v.made_normal_move) j["made_normal_move"] = true;            // D-113 (18.04): omitted when false
     if (v.disembark_hazards_made) j["disembark_hazards_made"] = true;  // D-113 (18.04): omitted when false
+    if (v.epic_challenge) j["epic_challenge"] = *v.epic_challenge;  // D-114 (15.03): omitted when absent
+    if (v.smokescreen) j["smokescreen"] = true;                     // D-114 (15.10): omitted when false
 }
 void from_json(const Json& j, UnitPhaseFlags& v) {
     j.at("selected_to_move").get_to(v.selected_to_move);
@@ -77,6 +79,10 @@ void from_json(const Json& j, UnitPhaseFlags& v) {
     v.cannot_start_action = j.contains("cannot_start_action") && j.at("cannot_start_action").get<bool>();  // D-110
     v.made_normal_move = j.contains("made_normal_move") && j.at("made_normal_move").get<bool>();  // D-113
     v.disembark_hazards_made = j.contains("disembark_hazards_made") && j.at("disembark_hazards_made").get<bool>();
+    if (const auto it = j.find("epic_challenge"); it != j.end() && !it->is_null()) {
+        v.epic_challenge = it->get<ModelId>();  // D-114
+    }
+    v.smokescreen = j.contains("smokescreen") && j.at("smokescreen").get<bool>();  // D-114
 }
 
 // ---- moves ----
@@ -300,6 +306,7 @@ void to_json(Json& j, const WeaponSelection& v) {
     if (v.benefit_of_cover) j["benefit_of_cover"] = true;  // D-089 (M88): omitted when false
     if (v.hit_fails_to != 1) j["hit_fails_to"] = v.hit_fails_to;  // D-103 (10.07): omitted when 1
     if (v.rolled_attacks) j["rolled_attacks"] = *v.rolled_attacks;  // D-104: omitted when absent
+    if (v.precision) j["precision"] = true;                         // D-114 (15.03): omitted when false
 }
 void from_json(const Json& j, WeaponSelection& v) {
     j.at("attacker").get_to(v.attacker);
@@ -316,6 +323,7 @@ void from_json(const Json& j, WeaponSelection& v) {
     v.hit_fails_to = j.contains("hit_fails_to") ? j.at("hit_fails_to").get<int>() : 1;            // D-103
     v.rolled_attacks.reset();
     if (const auto it = j.find("rolled_attacks"); it != j.end() && !it->is_null()) v.rolled_attacks = it->get<int>();
+    v.precision = j.contains("precision") && j.at("precision").get<bool>();  // D-114
 }
 
 void to_json(Json& j, const AttackProfile& v) {

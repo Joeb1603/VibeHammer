@@ -225,6 +225,12 @@ AttackProfile selection_attack_profile(const WeaponProfile& weapon, const Weapon
     // and without cover in separate batches.
     // 02.02.01 (app-only, D-093, M92): after all modifiers a BS cannot be 7+ or worse, so 6+ stays 6+.
     if (selection.benefit_of_cover && profile.skill) *profile.skill = std::min(*profile.skill + 1, kWorstSkill);
+    // 15.03 Epic Challenge (M112, D-114): the selected CHARACTER model's melee weapon has [PRECISION] (24.28); part of
+    // the profile, so its attacks are not identical to the same weapon's without it (D-006).
+    if (selection.precision && !weapon.has<ability::Precision>()) {
+        profile.attack_time_abilities.push_back(ability::Precision{});
+        std::stable_sort(profile.attack_time_abilities.begin(), profile.attack_time_abilities.end(), ability_less);
+    }
     apply_target_abilities(profile, weapon, selection, target);
     return profile;
 }
@@ -433,6 +439,13 @@ std::vector<AbilityEffect> ability_effects(const WeaponProfile& weapon, const We
         e.active = (e.active || e.extra_attack_dice > 0 || e.random_extra_dice.has_value() || e.hit_modifier != 0 || e.wound_modifier != 0 ||
                     e.damage_modifier != 0 || e.critical_wound_on != 0) &&
                    !e.condition_unmet;
+        out.push_back(e);
+    }
+    if (selection.precision && !weapon.has<ability::Precision>()) {
+        // 15.03 Epic Challenge (M112, D-114): the [PRECISION] the stratagem gives this weapon.
+        AbilityEffect e;
+        e.ability = ability::Precision{};
+        e.active = true;
         out.push_back(e);
     }
     return out;

@@ -65,6 +65,13 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   more than 12" from every enemy unit embarks within a TRANSPORT it can. Default 0 (measured -102 games in 400, 28
   against 130, on the fixture below, all clean). No shipped scenario, stock list or faction has a TRANSPORT; the
   measuring scenario is the test-only `tests/data/scenarios/m111_ride_44x60.json`.
+  M112 (D-114) adds `epic_challenge` and `smokescreen` (0 or 1 each): 15.03 Epic Challenge just after one of its
+  CHARACTER units is selected to fight (on its CHARACTER model with the most melee attacks, when an enemy unit of two or
+  more models with a CHARACTER model is within 5"), and 15.10 Smokescreen at the start of the enemy's Shooting phase (on
+  its first SMOKE unit). At 0 the session declines both windows for it. Both default to 0 (D-092's head-to-head:
+  `epic_challenge` +0 in 400 on the terrain scenario, 200-200; `smokescreen` -16, 184-216, on the test-only
+  `tests/data/scenarios/m112_smokescreen_terrain_44x60.json`, the terrain scenario with a stand-in SMOKE vehicle per
+  side: no shipped datasheet has the keyword).
 - `--stand-in <unit name>=<ability>` (M106, repeatable): every unit of that name (set up or waiting) gets that core
   ability as a stand-in, e.g. `--stand-in Genestealers=Infiltrators`, for measuring a key no datasheet exercises.
 - For custom battles instead of `--scenario` (M72, M74): `--army-a <file>` / `--army-b <file>` (army lists),
@@ -303,3 +310,12 @@ of 2,600 games, all clean). The M111 binary is the reference for every run.
 - M91 (D-092) adds, for a mission scenario, `charges onto an objective a game (M91)` (committed charge moves with a model
   within range of an area), and with terrain `holds of fire a game (M91)` (units able to shoot, every model hidden, when
   the bot ended a Shoot step). The `--per-game` line is unchanged.
+
+M112 (D-114) adds a step for each Epic Challenge window (just after a CHARACTER unit is selected to fight with an enemy
+CHARACTER within 5" and a CP to spend) declined by the session for a bot whose `epic_challenge` key is 0; no shipped
+scenario or random army has a SMOKE unit, so Smokescreen's window never opens there. The proof: all thirteen runs, 200
+games each (2,600 games), at the defaults are identical to the M111 binary in every field but `steps` and `actions`
+(every `state` and `trace` the same, all clean); V1, both bot scenarios and Strike (no CHARACTER) identical in every
+field; 139 games gained 315 steps (rosters 5, objectives 1, terrain 8 and 5, random armies 22, 23, 26 and 31, the M73
+lists 18), none fewer. The M112 binary is the reference for every run.
+

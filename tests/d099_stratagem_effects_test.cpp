@@ -1199,7 +1199,7 @@ TEST(D099_RandomPlay, GamesThatUseTheNewStratagemsStayValidAndReplay) {
                 }
             }
             const Replay replay = match.to_replay("random play with the M97 stratagems");
-            EXPECT_EQ(replay.format, kReplayFormatPreBattle);  // D-108 (M106): format 6
+            EXPECT_EQ(replay.format, kReplayFormatCurrent);  // D-108 (M106): format 6; D-114 (M112): 7
             const ReplayResult again = run_replay(Json(replay).get<Replay>(), wh40k::test::repo_root());
             ASSERT_TRUE(again.ok()) << "step " << *again.failed_step << ": " << again.reasons.front();
             EXPECT_EQ(again.final_state, match.state());

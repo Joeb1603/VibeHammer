@@ -98,6 +98,8 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::UnitDisembarked>) return {"UnitDisembarked", "18.04"};
     else if constexpr (std::is_same_v<T, event::DisembarkCancelled>) return {"DisembarkCancelled", "03.02"};
     else if constexpr (std::is_same_v<T, event::FiringDeckWeapons>) return {"FiringDeckWeapons", "24.14"};
+    else if constexpr (std::is_same_v<T, event::EpicChallengeAccepted>) return {"EpicChallengeAccepted", "15.03"};  // D-114
+    else if constexpr (std::is_same_v<T, event::SmokescreenDeployed>) return {"SmokescreenDeployed", "15.10"};  // D-114
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 

@@ -96,6 +96,9 @@ struct StratagemOption {
     // target, in unit order; empty for a roll's window (its target is the window's unit).
     std::optional<StratagemMode> mode{};
     std::vector<UnitId> targets{};
+    // M112 (D-114): 15.03 Epic Challenge's CHARACTER models of its target (the window's unit), one of which its answer
+    // selects (action::UseStratagem::model), in model order; empty for every other stratagem.
+    std::vector<ModelId> models{};
     friend bool operator==(const StratagemOption&, const StratagemOption&) = default;
 };
 

@@ -12,6 +12,8 @@ std::string_view stratagem_name(Stratagem s) {
         case Stratagem::Explosives: return "Explosives";
         case Stratagem::CrushingImpact: return "Crushing Impact";
         case Stratagem::RapidIngress: return "Rapid Ingress";
+        case Stratagem::EpicChallenge: return "Epic Challenge";
+        case Stratagem::Smokescreen: return "Smokescreen";
     }
     return "?";
 }
@@ -26,6 +28,8 @@ std::string_view stratagem_key(Stratagem s) {
         case Stratagem::Explosives: return "Explosives";
         case Stratagem::CrushingImpact: return "CrushingImpact";
         case Stratagem::RapidIngress: return "RapidIngress";
+        case Stratagem::EpicChallenge: return "EpicChallenge";
+        case Stratagem::Smokescreen: return "Smokescreen";
     }
     return "?";
 }
@@ -47,6 +51,8 @@ std::string_view stratagem_rule(Stratagem s) {
         case Stratagem::Explosives: return "15.05";      // D-098: the PDF's numbers
         case Stratagem::CrushingImpact: return "15.06";
         case Stratagem::RapidIngress: return "15.07";
+        case Stratagem::EpicChallenge: return "15.03";
+        case Stratagem::Smokescreen: return "15.10";
     }
     return "?";
 }
@@ -61,6 +67,8 @@ int stratagem_cost(Stratagem s) {
         case Stratagem::Explosives: return 1;          // 15.05: 1CP
         case Stratagem::CrushingImpact: return 1;      // 15.06: 1CP
         case Stratagem::RapidIngress: return 1;        // 15.07: 1CP
+        case Stratagem::EpicChallenge: return 1;       // 15.03: 1CP
+        case Stratagem::Smokescreen: return 1;         // 15.10: 1CP
     }
     return 0;
 }
@@ -96,6 +104,8 @@ int stratagem_use_cost(Stratagem s, std::optional<StratagemMode> mode) {
 }
 
 bool has_modes(Stratagem s) { return s == Stratagem::HeroicIntervention; }
+
+bool selects_model(Stratagem s) { return s == Stratagem::EpicChallenge; }  // 15.03 EFFECT: "Select one CHARACTER model"
 
 std::vector<Side> sequence_sides(Side active, std::array<bool, 2> has_rule) {
     std::vector<Side> out;

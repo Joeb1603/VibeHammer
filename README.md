@@ -92,7 +92,9 @@ that model first), or use its button. With "Offer stratagems" off you are never 
   own turn, Explosives (a model of a unit with grenades throws at an unengaged enemy unit within 8" that it can see: six
   D6, each 4+ a mortal wound; the unit can still shoot) and Crushing Impact (just after a monster or vehicle ends a charge
   move: a D6 per point of its T, each 5+ a mortal wound on an enemy unit engaged with it, each 1 one on itself, at most 6
-  each). The other core stratagems (Epic Challenge, Rapid Ingress, Smokescreen) are not in yet.
+  each). Rapid Ingress (a unit in strategic reserves arrives at the end of the opponent's Movement phase), Epic
+  Challenge (a character's melee weapons gain [PRECISION] for the phase) and Smokescreen (cover from smoke) are in too:
+  every core stratagem.
 - **The bot** (`src/ai`) plays only through the same validated actions a human uses, and it never sees the
   game's future dice. It plans its shooting, charges, fights and moves from the odds, and it uses Command Re-roll
   where the odds say a re-roll is worth the CP and Fire Overwatch where a snap shot is (Insane Bravery, Heroic

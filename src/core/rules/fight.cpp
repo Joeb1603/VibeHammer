@@ -579,6 +579,12 @@ std::vector<WeaponSelection> make_melee_selections(const GameState& state,
             WeaponSelection sel = select_weapon_target(state, d.model, d.weapon_index, d.profile_index, t.unit,
                                                        split ? std::optional<int>(t.attacks) : std::nullopt);
             if (entry != nullptr && entry->roll) sel.rolled_attacks = entry->roll->value;  // M102 (D-104)
+            // 15.03 Epic Challenge (M112, D-114): "until the end of the phase, that model's melee weapons have the
+            // [PRECISION] ability".
+            if (const Unit* owner = find_unit_of_model(state, d.model);
+                owner != nullptr && owner->phase_flags.epic_challenge == d.model) {
+                sel.precision = true;
+            }
             out.push_back(std::move(sel));
         }
     }

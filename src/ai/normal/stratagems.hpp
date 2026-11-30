@@ -74,6 +74,13 @@ struct ReactionPick {
                                                                    const core::GameState& state, std::uint64_t seed);
 [[nodiscard]] std::optional<ReactionPick> best_counteroffensive(analysis::OddsCache& cache, const core::GameState& state);
 
+// D-114 (M112): 15.03 Epic Challenge in the pending window (AfterSelectedToFight): on the CHARACTER model with the most
+// melee attacks (its best melee profile's average A), when an enemy unit within 5" of the unit has a CHARACTER model
+// and two or more models (24.28 can then pick a CHARACTER's group out). nullopt when it isn't offered or no such unit is
+// near. 15.10 Smokescreen at the start of the enemy's Shooting phase (StartOfPhase): its first SMOKE unit offered.
+[[nodiscard]] std::optional<ReactionPick> best_epic_challenge(const core::GameState& state);
+[[nodiscard]] std::optional<ReactionPick> best_smokescreen(const core::GameState& state);
+
 // D-099 (M97): the Explosives use worth the most among the Shoot decision's answers `legal` (nullopt when none is
 // offered or no pair exists); Crushing Impact's in the pending window (nullopt when it isn't offered); and the pending
 // selection's answer (Explosives: the enemy unit worth the most, with its first legal model; Crushing Impact: the pair

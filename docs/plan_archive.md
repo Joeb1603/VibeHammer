@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M110, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M111, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -7499,3 +7499,109 @@ D-096, D-097, D-108, D-109, D-112.
 - Repositioned units (20.02), TRANSPORTS in reserves (M111), AIRCRAFT (M114), the app's large models.
 - The bot: when to arrive (it never waits), Rapid Ingress scored as its own turn, a Scouts unit's set-up from reserves.
 - The manual checks by mouse on Windows: the builder's checkbox, an ingress move by hand, Rapid Ingress's buttons.
+
+---
+
+## M111: Transports (18) with Firing Deck (24.14) (D-113) ✅ (done; the manual mouse checks open)
+
+**Effort:** xhigh (a second place for units off the battlefield, inside another unit; a decision after a move; a move
+type that sets a unit up in three modes; a set-up forced by a destroyed model, timed against attacks and Deadly
+Demise; weapons lent to another model; reserves and Scouts again; the client's set-ups and the bot's answers).
+**Plan mode:** no (the batch above).
+**Scope:** 18.01-18.05 with the app's 18.01 (DEDICATED TRANSPORT), 18.02.01 and 18.05's engaged fallback; 24.14
+Firing Deck; 24.08's emergency disembark first (its example); 24.31's DEDICATED TRANSPORT option; 20.01, 20.03 and
+20.04's clauses on embarked units; app 01.02.04, 03.02, 03.02.01; FAQ Q18, Q52, Q66-Q69, Q71. No datasheet in
+`data/units/` is a TRANSPORT or has Firing Deck, so the tests use a test-only stand-in datasheet
+(`tests/data/units/m111_stand_in_transport.json`, and a DEDICATED TRANSPORT variant) in fixture scenarios.
+- **Capacity (18.01) as data:** a datasheet's `"transport"` block (capacity, required and excluded keywords, the
+  spaces some models take); one-model TRANSPORTs; a TRANSPORT without the block takes no one.
+- **Starting embarked (18.01):** a scenario unit's or army list unit's `"embarked_in"` (the transport's index); not
+  on the battlefield (`GameState::embarked`); a DEDICATED TRANSPORT must carry a unit.
+- **Embarking (18.02):** just after a normal, advance or fall-back move, its player decides (`Embark`): within 3",
+  not set up this turn, eligible, space left.
+- **The disembark move (18.04):** in Move Units (the step waits for embarked units): Rapid after the transport's
+  normal or ingress move (with the ingress rules after an ingress), Tactical (then a normal or advance move), Combat
+  (hazard rolls, 6", engaged with the transport's enemies, battle-shocked); not after the transport advanced or fell
+  back; cancelled set-ups return the unit (app 03.02.01); no charge after Rapid or Combat.
+- **The emergency disembark (18.05):** when the transport is destroyed, after the attacking unit's attacks and before
+  its Deadly Demise (24.08's example): hazard rolls, set up wholly within 6" (engaged only if needed), models that
+  can't be set up destroyed, battle-shocked.
+- **Firing Deck (24.14):** up to X embarked models' ranged weapons (not [ONE SHOT]) fired by the transport model;
+  embarked units not eligible to shoot for the turn.
+- **Transports in strategic reserves (20):** their embarked units in the 50%, arriving with them (20.03's exception),
+  destroyed with them in battle round 3; Rapid Disembark after the ingress move.
+- **Scouts (24.31):** a DEDICATED TRANSPORT whose embarked models all have Scouts makes a scout move.
+- **Saves and replays:** no format bump (no older file has a transport capacity, so none meets anything new).
+- **Bots:** they answer every new decision (disembark at the first chance, the emergency proposal, never embark, no
+  Firing Deck); riding (`ride`) behind a key, on only if measured better.
+- **Client:** the builder's choice, the Game panel's embarked units, the decision panel's buttons, the placement
+  editor for each disembark (its area drawn), Firing Deck's checkboxes, log lines, the help.
+Not here: 18.06 / 18.07 (no rule allows them), multi-model TRANSPORT units, the fetch tool's reading of BSData's
+Transport text, the app's large models disembarking, revived models in an embarked unit.
+
+**Rules:** 18.01-18.05, 24.14, 24.08, 24.31, 24.32, 20.01, 20.03, 20.04, 03.02, 03.03, 03.04, 06.02, 06.03, 01.03,
+01.07, 09.02, 11.02, 15.11, app 01.02.04, 03.02.01, 18.01, 18.02.01, 18.05, FAQ Q18, Q52, Q66-Q69, Q71. Decisions:
+D-004, D-005, D-007, D-009, D-013, D-064, D-076, D-079, D-081, D-082, D-095, D-097, D-106, D-108, D-109, D-110,
+D-112, D-113.
+
+**Design** (D-113 has the full text)
+- *Data:* the datasheet's `"transport"` (`TransportCapacity`, `Unit::transport`); the scenario's and the list's
+  `"embarked_in"` (`ArmyUnit::embarked_in`, `transport_problems`).
+- *State:* `GameState::embarked` (`EmbarkedUnit{transport, unit}`); `FlowState::embark`, `::disembark`,
+  `::emergency_disembarks`, `::firing_deck`; turn flags `cannot_charge`, `cannot_shoot`, `disembarked`; phase flags
+  `made_normal_move` (transports only), `disembark_hazards_made`; `Shoot::firing_deck`.
+- *Queries:* `core/state/transports.hpp`: `find_embarked`, `embarked_units`, `find_unit_anywhere`, `model_spaces`,
+  `spaces_used`, `capacity_problem`, `embark_problem`, `transports_to_embark`, `disembark_problem`,
+  `required_disembark_mode`, `propose_disembark`, `emergency_disembark_plan`, `disembark_area`,
+  `scout_move_distance_mm`, `firing_deck_options`, `firing_deck_problem`, `with_firing_deck`.
+- *Engine:* `engine/transports.cpp` (embarking, the disembark move, the emergency disembark, Firing Deck's weapons);
+  decisions `Embark`, `DisembarkSetUp`, `DisembarkedMove`, `EmergencyDisembark`; actions `Embark`, `DeclineEmbark`,
+  `StartDisembark`, `CancelDisembark`; events `UnitEmbarked`, `DisembarkStarted`, `UnitDisembarked` (its mode
+  Emergency for 18.05), `DisembarkCancelled`, `FiringDeckWeapons`.
+- *Bot:* `normal/transports.cpp`; `MoveWeights::ride`.
+
+**Acceptance**
+- [x] **Capacity and starting embarked:** the block's checks, eligibility and spaces, the scenario's and the list's
+  `embarked_in` (and every refusal), not on the battlefield, hand deployment. `R18_01_TransportCapacity`.
+- [x] **Embarking:** after a normal, advance or fall-back move only, within 3", not set up this turn, eligible, space;
+  declining. `R18_02_Embarking`.
+- [x] **Disembarking:** the step waiting, each mode and when it must be selected, not after an advance or fall-back,
+  Combat's hazards and engagement, the set-up refusals, cancelling, Tactical's move, the flags after.
+  `R18_03_Disembarking`, `R18_04_DisembarkMove`.
+- [x] **Emergency disembark:** after the attacks, before Deadly Demise (24.08's example), the transport's base
+  blocking, the hazards, engaged only if needed, models left out destroyed, battle-shocked. `R18_05_EmergencyDisembark`,
+  `R24_08_DeadlyDemise`.
+- [x] **Firing Deck:** the weapons, their refusals, removed after the attacks, embarked units not eligible to shoot.
+  `R24_14_FiringDeck`.
+- [x] **Reserves and Scouts:** the 50% with passengers, arriving embarked, Rapid after an ingress, destroyed in round 3;
+  the DEDICATED TRANSPORT's scout move. `R20_01_PlacingUnitsInStrategicReserves`, `R24_31_Scouts`.
+- [x] **Serialization:** every new field, decision, action and event round trips; a state without transports unchanged.
+  `D113_Serialization`.
+- [x] **Client:** `M111_*` client tests (log lines, the help, the buttons, the editors, the builder, a session).
+- [x] **Bots:** `M111_*` ai tests (every decision answered, the key, clean games on the fixture).
+- [x] **Replay:** `m111_transports.json` (`D113_Replay`).
+- [x] **Identity set:** every run identical to the M110 binary (no shipped scenario or random army has a transport).
+- [x] **Full `ctest`** green.
+
+**Results** (D-113 part 12 has the details)
+- Rules: `tests/m111_transports_test.cpp`, 30 tests on the fixture `tests/data/scenarios/m111_transports_44x30.json`
+  with the test-only stand-ins `tests/data/units/m111_stand_in_transport.json` (TRANSPORT, Firing Deck 2, Deadly Demise
+  D3) and `m111_stand_in_dedicated_transport.json` (DEDICATED TRANSPORT). Client: 8 `M111_*` tests (and the screenshots'
+  saves, checked under `xvfb-run`). Bots: 5 `M111_*` tests.
+- Saves and replays: no format bump (no older file has a transport capacity or an embarked unit, so none meets anything
+  new); no existing file changed; new `m111_transports.json` (format 6, seed 111: a Firing Deck shot, the transport's
+  normal move and a Rapid Disembark).
+- The identity set: all thirteen runs identical to the M110 binary in every field (2,600 of 2,600 games, all clean).
+- `ride`: -102 games in 400 (28 against 130) on the test-only `tests/data/scenarios/m111_ride_44x60.json`, all clean,
+  so it is off.
+- The full `ctest` passes, 2,145 of 2,145 (Linux, Ninja/GCC).
+
+**Open items** (D-113 part 13)
+- For the user: the own decisions marked in D-113 (the capacity block's form, one-model TRANSPORTs, no TRANSPORT
+  embarking, the Embark decision just after the move, the Move Units step waiting for embarked units, Tactical vs Combat
+  judged by the engine's search, the emergency disembark's engaged fallback and models left out, Firing Deck's weapons
+  on the transport model, the DEDICATED TRANSPORT's scout distance, the bot's policy and `ride`'s default).
+- The fetch tool's reading of BSData's Transport text, multi-model TRANSPORT units, 18.06 / 18.07, large models
+  disembarking (`TODO(large-models)`), a partial emergency set-up by hand in the placement editor.
+- The manual checks by mouse on Windows: a disembark by hand, an emergency disembark by hand, Firing Deck's checkboxes,
+  the builder's "Embarked in" choice.

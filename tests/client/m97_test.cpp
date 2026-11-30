@@ -317,7 +317,7 @@ TEST(M97_Saves, AGameSavedDuringTheEffectLoadsAsItWas) {
     GameSession s = explosives_session();
     ASSERT_TRUE(s.submit(explosives(s.state().units[0].id)).ok());
     const nlohmann::json j = s.to_save_json();
-    EXPECT_EQ(j.at("format"), kReplayFormatPreBattle);  // M106 (D-108): format 6
+    EXPECT_EQ(j.at("format"), kReplayFormatCurrent);  // M106 (D-108): format 6; M112 (D-114): 7
     const GameSession loaded = GameSession::from_save_json(j);
     EXPECT_EQ(loaded.state(), s.state());
     EXPECT_EQ(loaded.history(), s.history());
@@ -342,7 +342,7 @@ TEST(M97_Saves, AnM96SaveWithAMonsterChargeLoadsWithTheNewWindowDeclined) {
     EXPECT_EQ(loaded.history().back(), (ReplayStep{Side::B, action::DeclineStratagems{}}));
     EXPECT_EQ(loaded.pending(), (PendingDecision{Side::B, decision::Charge{}}));
     EXPECT_TRUE(loaded.state().units[mf::kTyrant].turn_flags.made_charge_move);
-    EXPECT_EQ(loaded.to_save_json().at("format"), kReplayFormatPreBattle);  // M106 (D-108): format 6
+    EXPECT_EQ(loaded.to_save_json().at("format"), kReplayFormatCurrent);  // M106 (D-108): format 6; M112 (D-114): 7
     // The same game played now (nothing made by the session), its window declined by hand.
     GameSession now(old.at("initial").get<GameState>(), {false, false}, {false, false});
     for (const ReplayStep& step : old_steps) ASSERT_TRUE(now.submit(step.action).ok()) << action_name(step.action);

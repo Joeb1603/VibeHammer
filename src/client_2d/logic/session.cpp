@@ -52,7 +52,7 @@ GameSession GameSession::from_steps(core::GameState initial, const std::vector<c
 }
 
 nlohmann::json GameSession::to_save_json() const {
-    return nlohmann::json{{"format", core::kReplayFormatCurrent},  // D-096, D-097, D-099, D-108 (format 6)
+    return nlohmann::json{{"format", core::kReplayFormatCurrent},  // D-096, D-097, D-099, D-108, D-114 (format 7)
                           {"kind", "vibehammer-save"},
                           {"initial", initial()},
                           {"steps", history()},
@@ -70,10 +70,11 @@ GameSession GameSession::from_save_json(const nlohmann::json& j) {
         const bool windows_recorded = format == core::kReplayFormatWindowsRecorded;
         const bool reactions_recorded = format == core::kReplayFormatReactionsRecorded;
         const bool own_turn = format == core::kReplayFormatOwnTurnStratagems;
+        const bool pre_battle = format == core::kReplayFormatPreBattle;
         if (j.at("kind") != "vibehammer-save" || (!rolls_inline && !rolls_recorded && !windows_recorded &&
-                                                  !reactions_recorded && !own_turn &&
-                                                  format != core::kReplayFormatPreBattle)) {
-            throw core::DataError("not a VibeHammer save (format 1, 2, 3, 4, 5 or 6)");
+                                                  !reactions_recorded && !own_turn && !pre_battle &&
+                                                  format != core::kReplayFormatLastCoreStratagems)) {
+            throw core::DataError("not a VibeHammer save (format 1 to 7)");
         }
         const core::GameState initial = j.at("initial").get<core::GameState>();
         std::vector<core::ReplayStep> steps = j.at("steps").get<std::vector<core::ReplayStep>>();
@@ -86,6 +87,9 @@ GameSession GameSession::from_save_json(const nlohmann::json& j) {
         if (reactions_recorded) steps = core::with_roll_steps_from_format4(initial, steps);
         // D-108: format 5, without the Resolve Pre-battle Abilities step (every scout move skipped; formats 1 to 4 too).
         if (own_turn) steps = core::with_roll_steps_from_format5(initial, steps);
+        // D-114: format 6, without the windows just after a unit is selected to fight (15.03) and at the start of the
+        // opponent's Shooting phase (15.10).
+        if (pre_battle) steps = core::with_roll_steps_from_format6(initial, steps);
         GameSession s = from_steps(initial, steps);
         if (!(s.state() == j.at("state").get<core::GameState>())) {
             throw core::DataError("the save's state does not match its initial state and steps");
