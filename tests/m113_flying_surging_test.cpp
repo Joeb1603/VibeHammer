@@ -903,7 +903,7 @@ TEST(D115_Replay, DISABLED_RegenerateM113Replay) {
     const Match match = m113_match(m113_initial());
     const Replay replay = match.to_replay(
         "M113 (D-115): the fixture m113_flying_44x30.json with the stand-in FLY jetbikes south of the tall wall and the "
-        "Legionaries facing the Termagants, seed 113. Side A's jetbikes take to the skies and fly 10\" north over the "
+        "Legionaries opposite the Termagants, seed 113. Side A's jetbikes take to the skies and fly 10\" north over the "
         "wall; the Legionaries shoot at the Termagants, whose test-only surge rule offers them a surge move, made 3\" "
         "towards the Legionaries. Every other answer neutral; it stops at Side A's Charge step.");
     const ReplayResult r = run_replay(replay, repo_root());
