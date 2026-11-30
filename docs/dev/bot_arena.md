@@ -351,3 +351,8 @@ M116 (D-118) adds `--battle-size`; every identity run is at Incursion. The proof
 (2,600 games), at the defaults are identical to the M115 binary in every field, all clean. The M116 binary is the
 reference for every run. The decision times at Strike Force (D-118 part 6): random armies p95 12.0 ms (Incursion 6.7 ms),
 the stock lists p95 44.5 ms (11.8 ms), within M44's 500 ms; the slowest single decision 7.7 s (a Havocs move plan).
+
+M117 (D-119) applies the app's 24.39 Damaged (-1 to a damaged model's hit rolls); no shipped datasheet, scenario, stock
+list or random army has it (the Tyrannofex's own "Damaged: 1-5 Wounds Remaining" is its datasheet's ability). The proof:
+all thirteen runs, 200 games each (2,600 games), at the defaults are identical to the M116 binary in every field, all
+clean. The M117 binary is the reference for every run.
