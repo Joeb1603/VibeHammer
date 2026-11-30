@@ -1,7 +1,7 @@
 {
   "format": 1,
   "kind": "vibehammer-factions",
-  "notes": "D-079 (M72): the factions of custom battles (agreed with the user: Chaos Space Marines and Tyranids, the ten roster datasheets; Space Marines stay for the old scenarios only). Each lists the datasheets an army of it may take and its default army (the stock Incursion roster of data/scenarios/rosters_44x60.json, as an army list).",
+  "notes": "D-079 (M72): the factions of custom battles (agreed with the user: Chaos Space Marines and Tyranids, the ten roster datasheets; Space Marines stay for the old scenarios only). Each lists the datasheets an army of it may take and its default army (the stock Incursion roster of data/scenarios/rosters_44x60.json, as an army list). M116 (D-118): each also lists its stock Strike Force roster (2000 points, 25.03).",
   "factions": [
     {
       "id": "chaos_space_marines",
@@ -13,7 +13,8 @@
         "data/units/chaos_terminator_squad.json",
         "data/units/havocs.json"
       ],
-      "default_army": "data/armies/chaos_space_marines_incursion.json"
+      "default_army": "data/armies/chaos_space_marines_incursion.json",
+      "strike_force_army": "data/armies/chaos_space_marines_strike_force.json"
     },
     {
       "id": "tyranids",
@@ -27,7 +28,8 @@
         "data/units/screamer_killer.json",
         "data/units/tyrannofex.json"
       ],
-      "default_army": "data/armies/tyranids_incursion.json"
+      "default_army": "data/armies/tyranids_incursion.json",
+      "strike_force_army": "data/armies/tyranids_strike_force.json"
     }
   ]
 }

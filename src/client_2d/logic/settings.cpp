@@ -56,6 +56,7 @@ json custom_battle_to_json(const CustomBattleSettings& s) {
     if (s.first_turn != d.first_turn) j["first_turn"] = s.first_turn == core::Side::A ? "A" : "B";
     if (s.deployment != d.deployment) j["deployment"] = kDeploymentKeys[static_cast<std::size_t>(s.deployment)];
     if (s.play_mode != d.play_mode) j["play_mode"] = kModeKeys[static_cast<std::size_t>(s.play_mode)];
+    if (s.battle_size != d.battle_size) j["battle_size"] = core::battle_size_json_name(s.battle_size);  // D-118
     return j;
 }
 
@@ -71,6 +72,9 @@ CustomBattleSettings custom_battle_from_json(const json& j) {
     }
     read_enum(j, "deployment", kDeploymentKeys, s.deployment);
     read_enum(j, "play_mode", kModeKeys, s.play_mode);
+    if (const auto it = j.find("battle_size"); it != j.end() && it->is_string()) {  // M116 (D-118)
+        if (const auto size = core::battle_size_from_json_name(it->get<std::string>())) s.battle_size = *size;
+    }
     return s;
 }
 

@@ -242,10 +242,12 @@ struct ArmySource {
 
 // --random-armies 1: the game with `seed` is a custom battle of a random legal Chaos Space Marines army (side A) and
 // a random legal Tyranid army (side B), drawn with core::random_army_seed(side, seed).
+// M116 (D-118): `size`, the random armies' battle size (25.03).
 [[nodiscard]] core::GameState random_armies_battle(const ArmySource& source, std::uint64_t seed, core::Side first_turn,
                                                    core::DeploymentMode mode = core::DeploymentMode::Auto,
                                                    std::array<bool, 2> attach = {false, false},
-                                                   std::array<bool, 2> reserves = {false, false});
+                                                   std::array<bool, 2> reserves = {false, false},
+                                                   core::BattleSize size = core::BattleSize::Incursion);
 
 // The arena's report: win / draw / loss counts, mean end round, mean surviving models, mean wounds lost per
 // side, rejected actions, UnitMoveReverted count, fallbacks, p50 / p95 / max decision time, (M43) the seeds that

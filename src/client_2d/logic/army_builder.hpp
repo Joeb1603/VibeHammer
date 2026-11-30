@@ -91,7 +91,7 @@ struct AddUnitView {
     std::string name;
     int points = 0;      // its default unit's points (the cheapest way to add it), 0 without list data
     int copies = 0;      // copies in the list now
-    int limit = 0;       // D-079: copies allowed at Incursion (2, Battleline 4)
+    int limit = 0;       // D-079: copies allowed at the battle size (25.03: Incursion 2, Strike Force 3; Battleline double)
     std::optional<std::string> refusal;  // why it can't be added now (the limit reached, no playable unit)
 };
 
@@ -175,6 +175,10 @@ public:
     std::optional<std::string> set_option(core::Side side, std::size_t unit, std::size_t group, std::size_t slot,
                                           std::size_t option);
     void reset_to_stock(core::Side side);
+    // M116 (D-118): 25.03: the battle size of both lists. A side still on its stock list takes the faction's stock list
+    // for the new size; an edited list keeps its units (now checked against the new size's points and unit limits).
+    void set_battle_size(core::BattleSize size);
+    [[nodiscard]] core::BattleSize battle_size() const;
     // Loads an army file (as given, else under the data root). Refused (nothing changes) for an unreadable file, an
     // unknown faction or the other side's faction (D-079: no mirror matches).
     std::optional<std::string> load(core::Side side, const std::filesystem::path& path);
@@ -257,7 +261,8 @@ public:
 private:
     core::ArmyList& list_mut(core::Side side) { return armies_[core::side_index(side)]; }
     [[nodiscard]] const core::Faction* faction_of(const std::string& id) const;
-    [[nodiscard]] core::ArmyList stock_list(const core::Faction& f) const;
+    [[nodiscard]] core::ArmyList stock_list(const core::Faction& f) const;  // at battle_size_ (M116, D-118)
+    [[nodiscard]] std::string stock_file(const core::Faction& f) const;     // its file
     [[nodiscard]] std::optional<std::string> check_unit(core::Side side, std::size_t unit) const;
     [[nodiscard]] std::optional<std::string> check_group(core::Side side, std::size_t unit, std::size_t group) const;
     // D-109: why `unit` can't be attached to `bodyguard` now (core's rules on the list as it would be); nullopt: it can.
@@ -272,6 +277,7 @@ private:
     core::DatasheetResolver resolve_;
     std::array<core::ArmyList, 2> armies_;
     std::array<core::ArmyList, 2> start_stock_;  // each side's starting stock army (settings() leaves it out)
+    core::BattleSize battle_size_ = core::BattleSize::Incursion;  // M116 (D-118): 25.03, both lists
     std::array<bool, 2> edited_{false, false};
     std::array<std::string, 2> source_;
     core::Side first_turn_ = core::Side::A;

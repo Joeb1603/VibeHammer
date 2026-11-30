@@ -27,6 +27,9 @@
 // M74 (D-081): --deploy hand|auto (default auto), for --army-a / --army-b / --random-armies only: hand has the bots
 //   set the units up in the deployment step (alternating, the side taking the second turn first); auto places them
 //   by the auto-layout as before. With a scenario (which fixes its own deployment) it exits 2.
+// M116 (D-118): --battle-size incursion|strike_force (default incursion), for --army-a / --army-b / --random-armies only:
+//   the random armies' battle size (25.03: 1000 or 2000 points and the unit limits), and a side not given takes the
+//   other faction's stock list for that size.
 // M87 (D-086): --mission <scenario file>, for --army-a / --army-b / --random-armies only: the scenario whose mission block
 //   the battles play (default data/scenarios/incursion_objectives_44x60.json, M86); for tuning the mission's numbers.
 //   With --scenario it exits 2.
@@ -167,6 +170,7 @@ int main(int argc, char** argv) {
     std::optional<std::string> army_b;
     std::optional<wh40k::core::Side> first;
     bool random_armies = false;
+    std::optional<wh40k::core::BattleSize> battle_size;  // M116 (D-118): --battle-size
     std::optional<wh40k::core::DeploymentMode> deploy;  // M74 (D-081)
     std::optional<std::string> mission;                 // M87 (D-086)
     std::optional<std::string> terrain;                 // M88 (D-087)
@@ -199,6 +203,10 @@ int main(int argc, char** argv) {
                 mission = value;
             } else if (key == "--terrain") {
                 terrain = value;
+            } else if (key == "--battle-size") {
+                // M116 (D-118): 25.03, for --random-armies and the stock lists of --army-a / --army-b.
+                battle_size = wh40k::core::battle_size_from_json_name(value);
+                if (!battle_size) throw std::invalid_argument("not incursion or strike_force");
             } else if (key == "--random-armies") {
                 const int v = std::stoi(value);
                 if (v != 0 && v != 1) throw std::invalid_argument("not 0 or 1");
@@ -241,6 +249,10 @@ int main(int argc, char** argv) {
     }
     if (armies && random_armies) {
         std::fprintf(stderr, "wh40k_bot_arena: --random-armies can't be combined with --army-a or --army-b\n");
+        return 2;
+    }
+    if (battle_size && !(army_a || army_b || random_armies)) {
+        std::fprintf(stderr, "wh40k_bot_arena: --battle-size needs --army-a, --army-b or --random-armies (M116, D-118)\n");
         return 2;
     }
     if (deploy && !armies && !random_armies) {
@@ -286,8 +298,10 @@ int main(int argc, char** argv) {
                 scenario = "random armies (D-079)";
                 const std::array<bool, 2> attach{a.attaches(), b.attaches()};  // M107 (D-109)
                 const std::array<bool, 2> reserves{a.places_reserves(), b.places_reserves()};  // M110 (D-112)
-                scenario_for = [source, first_turn, deploy_mode, attach, reserves](std::uint64_t s) {
-                    return wh40k::ai::random_armies_battle(*source, s, first_turn, deploy_mode, attach, reserves);
+                const core::BattleSize size = battle_size.value_or(core::BattleSize::Incursion);
+                if (size != core::BattleSize::Incursion) scenario += ", " + std::string(core::battle_size_name(size));
+                scenario_for = [source, first_turn, deploy_mode, attach, reserves, size](std::uint64_t s) {
+                    return wh40k::ai::random_armies_battle(*source, s, first_turn, deploy_mode, attach, reserves, size);
                 };
             } else {
                 std::optional<core::ArmyList> lists[2];
@@ -297,7 +311,11 @@ int main(int argc, char** argv) {
                     if (lists[side]) continue;
                     const std::string& given = lists[1 - side]->faction;
                     for (const core::Faction& f : source->factions) {
-                        if (f.id != given && !lists[side]) lists[side] = core::load_army(root / f.default_army);
+                        if (f.id != given && !lists[side]) {
+                            // M116 (D-118): at Strike Force, the faction's stock Strike Force list.
+                            const bool sf = battle_size == core::BattleSize::StrikeForce && !f.strike_force_army.empty();
+                            lists[side] = core::load_army(root / (sf ? f.strike_force_army : f.default_army));
+                        }
                     }
                     if (!lists[side]) throw core::DataError("D-079: no faction other than '" + given + "'");
                 }

@@ -102,9 +102,10 @@ BuilderRequest ArmyBuilderScreen::draw(ArmyBuilder& b, AppSettings& s, const std
     ImGui::PopFont();
     ImGui::SameLine(0.0f, em * 1.5f);
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + em * 0.55f);
-    ImGui::TextDisabled("Incursion: up to %d points a side. 44\" x 60\", 12\" zones on the south (A) and north (B) "
+    ImGui::TextDisabled("%s: up to %d points a side. 44\" x 60\", 12\" zones on the south (A) and north (B) "
                         "edges, %d battle rounds, %s%s.",
-                        core::kIncursionPointsLimit, core::kCustomBattleRounds,
+                        std::string(core::battle_size_name(b.battle_size())).c_str(),
+                        core::battle_size_points(b.battle_size()), core::kCustomBattleRounds,
                         b.mission() != nullptr
                             ? "the objective mission: VP for objectives and kills, then points destroyed (D-084)"
                             : "decided on points destroyed (D-076)",
@@ -191,20 +192,22 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
 
     // Points.
     const int points = b.points(side);
-    const bool over = points > core::kIncursionPointsLimit;
+    const int limit = core::battle_size_points(b.battle_size());  // M116 (D-118): 25.03
+    const bool over = points > limit;
     char bar[64];
-    std::snprintf(bar, sizeof(bar), "%d / %d pts", points, core::kIncursionPointsLimit);
+    std::snprintf(bar, sizeof(bar), "%d / %d pts", points, limit);
     ImGui::AlignTextToFramePadding();
     ImGui::TextUnformatted("Points");
     ImGui::SameLine(label_w);
     ImGui::PushStyleColor(ImGuiCol_PlotHistogram, over ? ImVec4(0.8f, 0.25f, 0.2f, 1.0f) : ImVec4(0.3f, 0.6f, 0.35f, 1.0f));
-    ImGui::ProgressBar(std::min(1.0f, static_cast<float>(points) / static_cast<float>(core::kIncursionPointsLimit)),
+    ImGui::ProgressBar(std::min(1.0f, static_cast<float>(points) / static_cast<float>(limit)),
                        ImVec2(-(ImGui::CalcTextSize("0000 / 0000 pts").x + ImGui::GetStyle().ItemSpacing.x), 0.0f), "");
     ImGui::PopStyleColor();
     ImGui::SameLine();
     if (over) {
         ImGui::TextColored(kErrorColour, "%s", bar);
-        ImGui::SetItemTooltip("Over the Incursion limit of %d points (D-079).", core::kIncursionPointsLimit);
+        ImGui::SetItemTooltip("Over the %s limit of %d points (25.03).",
+                              std::string(core::battle_size_name(b.battle_size())).c_str(), limit);
     } else {
         ImGui::TextUnformatted(bar);
     }
@@ -553,8 +556,19 @@ void ArmyBuilderScreen::draw_battle_options(ArmyBuilder& b, AppSettings& s, Buil
     const float em = ImGui::GetFontSize();
     const float gap = em * 2.0f;
     ImGui::Separator();
-    // Row 1: first turn, deployment, bot level.
+    // Row 1: battle size, first turn, deployment, bot level.
     ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted("Battle size:");  // M116 (D-118): 25.03
+    for (const core::BattleSize size : {core::BattleSize::Incursion, core::BattleSize::StrikeForce}) {
+        ImGui::SameLine();
+        const std::string label = std::string(core::battle_size_name(size)) + " (" +
+                                  std::to_string(core::battle_size_points(size)) + ")";
+        if (ImGui::RadioButton(label.c_str(), b.battle_size() == size)) b.set_battle_size(size);
+    }
+    ImGui::SetItemTooltip("25.03: both armies are built for one battle size: its points total and its unit limit (2 at "
+                          "Incursion, 3 at Strike Force; double for BATTLELINE, 1 for an EPIC HERO). A side still on its "
+                          "stock list takes the stock list for the size.");
+    ImGui::SameLine(0.0f, gap);
     ImGui::TextUnformatted("First turn:");
     for (const Side side : {Side::A, Side::B}) {
         ImGui::SameLine();

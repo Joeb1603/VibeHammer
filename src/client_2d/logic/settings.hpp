@@ -35,6 +35,8 @@ struct CustomBattleSettings {
     core::Side first_turn = core::Side::A;
     core::DeploymentMode deployment = core::DeploymentMode::Auto;
     GameMode play_mode = GameMode::Hotseat;
+    // M116 (D-118): 25.03's battle size of both lists (JSON "battle_size", omitted at Incursion).
+    core::BattleSize battle_size = core::BattleSize::Incursion;
 
     friend bool operator==(const CustomBattleSettings&, const CustomBattleSettings&) = default;
 };
