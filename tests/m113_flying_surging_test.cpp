@@ -114,6 +114,11 @@ ModelId model_at(const GameState& gs, UnitId unit, std::size_t i) { return gs.fi
 
 action::ProposeModelMove propose(ModelId m, float x_in, float y_in) { return action::ProposeModelMove{m, {at(x_in, y_in)}}; }
 
+// The reasons an action is refused, empty when it is accepted (rejection() expects a refusal).
+std::vector<std::string> refused(const GameState& gs, Side side, const GameAction& a) {
+    return validate_action(gs, side, a).reasons;
+}
+
 bool pending_is(const GameState& gs, Side side, const DecisionKind& kind) {
     return gs.pending && gs.pending->side == side && gs.pending->kind == kind;
 }
@@ -229,8 +234,8 @@ TEST(R21_03_FlyingModels, AFlyingUnitDeclaresJustAfterItIsSelectedForANormalMove
     // "can declare": staying on the ground is listed first.
     const std::vector<GameAction> legal = legal_actions(gs, Side::A);
     ASSERT_EQ(legal.size(), 2u);
-    EXPECT_EQ(legal[0], GameAction{action::TakeToTheSkies{kJets, false}});
-    EXPECT_EQ(legal[1], GameAction{action::TakeToTheSkies{kJets, true}});
+    EXPECT_EQ(legal[0], (GameAction{action::TakeToTheSkies{kJets, false}}));
+    EXPECT_EQ(legal[1], (GameAction{action::TakeToTheSkies{kJets, true}}));
     // Before any model moves: the maximum distance isn't known yet.
     EXPECT_EQ(max_move_distance_mm(gs, model_at(gs, kJets, 0)), std::nullopt);
     const std::vector<GameEvent> events = act(gs, action::TakeToTheSkies{kJets, true});
@@ -281,7 +286,7 @@ TEST(R21_03_FlyingModels, AFlyModelTakingToTheSkiesMovesThroughTerrainAndEnemyMo
         act(gs, action::TakeToTheSkies{kJets, take});
         // 10" north, over the wall and through the Hive Tyrant, ending more than 2" from it.
         const GameAction north = propose(model_at(gs, kJets, 1), 11.0f, 16.0f);
-        const std::vector<std::string> why = rejection(gs, Side::A, north);
+        const std::vector<std::string> why = refused(gs, Side::A, north);
         if (take) {
             EXPECT_TRUE(why.empty()) << why.front();
         } else {
@@ -329,7 +334,7 @@ TEST(R21_03_FlyingModels, AModelWithoutFlyInAFlyingUnitMovesOnTheGround) {
     Unit& u = *flying.find_unit(kJets);
     AttachedUnit part;
     part.name = "Stand-in Leader";
-    part.keywords = {"Infantry"};
+    part.keywords = {"Mounted"};  // not INFANTRY: 13.06's tall dense wall stops it on the ground
     part.models = {u.models[2].id};
     u.attached.push_back(part);
     ASSERT_TRUE(can_fly(u));
@@ -338,7 +343,7 @@ TEST(R21_03_FlyingModels, AModelWithoutFlyInAFlyingUnitMovesOnTheGround) {
     act(gs, action::StartMove{kJets, MoveType::Normal, std::nullopt});
     act(gs, action::TakeToTheSkies{kJets, true});
     EXPECT_FLOAT_EQ(max_move_distance_mm(gs, model_at(gs, kJets, 2)).value(), in(10.0f));
-    EXPECT_TRUE(rejection(gs, Side::A, propose(model_at(gs, kJets, 0), 9.0f, 16.0f)).empty());
+    EXPECT_TRUE(refused(gs, Side::A, propose(model_at(gs, kJets, 0), 9.0f, 16.0f)).empty());
     EXPECT_TRUE(any_has(rejection(gs, Side::A, propose(model_at(gs, kJets, 2), 13.0f, 16.0f)), "13.06"));
 }
 
@@ -350,7 +355,8 @@ TEST(R21_03_FlyingModels, AnOrderedRetreatTakingToTheSkiesPassesTheEnemyItIsEnga
     act(gs, action::StartMove{kJets, MoveType::FallBack, FallBackMode::OrderedRetreat});
     ASSERT_TRUE(pending_is(gs, Side::A, decision::TakeToTheSkies{kJets, MoveType::FallBack}));
     act(gs, action::TakeToTheSkies{kJets, true});
-    EXPECT_TRUE(rejection(gs, Side::A, propose(model_at(gs, kJets, 1), 11.0f, 11.5f)).empty());
+    const std::vector<std::string> why = refused(gs, Side::A, propose(model_at(gs, kJets, 1), 11.0f, 11.5f));
+    EXPECT_TRUE(why.empty()) << why.front();
 }
 
 TEST(R21_03_FlyingModels, ARevertedMoveDeclaresAgainWhenSelectedAgain) {
@@ -563,7 +569,8 @@ TEST(R21_01_SurgeMoves, WithoutSurgeRulesTheAttacksAndMovesRecordNothing) {
 TEST(R21_02_SurgeMove, TheSurgeTargetIsTheClosestEnemyUnitAndTheDistanceIsRolled) {
     GameState gs = at_shoot_step(surge_layout());
     shoot_gants(gs, {6, 6, 1});
-    std::vector<GameEvent> events = act(gs, action::StartSurgeMove{kGants, kLegion});
+    ScriptedDice none{std::vector<int>{}};
+    std::vector<GameEvent> events = apply_action_paced(gs, Side::B, action::StartSurgeMove{kGants, kLegion}, none);
     EXPECT_EQ(events_of<event::SurgeMoveStarted>(events).size(), 1u);
     ASSERT_TRUE(pending_is(gs, Side::B, decision::RollDice{RollKind::Surge, kGants}));
     EXPECT_EQ(decision_rule(*gs.pending), "21.02");
@@ -628,7 +635,7 @@ TEST(R21_02_SurgeMove, TheUnitCannotEndEngagedWithAnotherEnemyUnit) {
     }
     ASSERT_NE(east, nullptr);
     const GameAction to_jets = propose(east->id, 35.0f, 10.3f);
-    const std::vector<std::string> why = rejection(gs, Side::B, to_jets);
+    const std::vector<std::string> why = refused(gs, Side::B, to_jets);
     ASSERT_TRUE(why.empty()) << why.front();
     act(gs, to_jets);
     const std::vector<std::string> problems = move_end_problems(gs);
