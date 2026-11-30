@@ -55,6 +55,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D111_Replay.DISABLED_RegenerateM109Replay
 # and m110_reserves.json (two ingress moves, a Deep Strike and Rapid Ingress, seed 110) likewise (M110):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D112_Replay.DISABLED_RegenerateM110Replay
+# and m111_transports.json (Firing Deck, then a Rapid Disembark after the transport's normal move, seed 111) (M111):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D113_Replay.DISABLED_RegenerateM111Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -279,3 +281,11 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   round 2 Side A's Intercessors make an ingress move along the east edge, its Chaos Terminators arrive by Deep Strike in
   the middle of the battlefield, and at the end of Side A's Movement phase Side B's Termagants arrive by Rapid Ingress
   (15.07); to Side A's Shoot step in battle round 2.
+- M111 (D-113): **no format bump.** Transport capacities come from a datasheet's `"transport"` block and embarked units
+  from a scenario unit's or an army list unit's `"embarked_in"`, which no older file has (none of `data/units/` is a
+  TRANSPORT), so no older game meets an Embark decision, a disembark move, an emergency disembark or Firing Deck, and no
+  new event appears: every replay stays byte for byte. New: `m111_transports.json` (`D113_Replay`, seed 111; format 6,
+  built with a paced Match) from `tests/data/scenarios/m111_transports_44x30.json` (a test-only stand-in TRANSPORT,
+  `tests/data/units/m111_stand_in_transport.json`): in battle round 1 Side A's transport fires its hull bolter and, by
+  Firing Deck (24.14), the embarked Intercessor Sergeant's Bolt Rifle; in battle round 2 it makes a normal move 3" north
+  and the Intercessors make a Rapid Disembark (18.04); to Side A's Shoot step in battle round 2.

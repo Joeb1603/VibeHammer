@@ -121,6 +121,8 @@ struct Datasheet {
     std::vector<Weapon> weapons;                // 02.04
     std::vector<ConditionalProfile> conditional_profiles;  // D-070: left out of `weapons`
     std::optional<ListBuilding> list_building;   // D-079: absent in a file without "list_building"
+    // M111 (D-113): 18.01: the "transport" block (a TRANSPORT of one model); absent: no capacity known.
+    std::optional<TransportCapacity> transport;
 
     [[nodiscard]] const ModelTypeSheet* find_model_type(std::string_view name) const;
     [[nodiscard]] const Weapon* find_weapon(std::string_view name) const;

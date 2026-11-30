@@ -41,7 +41,11 @@ struct ShotOption {
 
 class ShotPlan {
 public:
-    ShotPlan(const core::GameState& state, core::UnitId unit, core::ShootingType type);
+    // M111 (D-113): `firing_deck`: 24.14's embarked models' weapons the TRANSPORT has for this shoot (core's
+    // with_firing_deck adds them to its model's options, after its own weapons); expand() declares them.
+    ShotPlan(const core::GameState& state, core::UnitId unit, core::ShootingType type,
+             std::vector<core::FiringDeckWeapon> firing_deck = {});
+    [[nodiscard]] const std::vector<core::FiringDeckWeapon>& firing_deck() const noexcept { return firing_deck_; }
 
     [[nodiscard]] core::UnitId unit() const noexcept { return unit_; }
     [[nodiscard]] core::ShootingType type() const noexcept { return type_; }
@@ -77,6 +81,7 @@ public:
     [[nodiscard]] std::optional<core::ShotDeclaration> declaration_for(core::ModelId model) const;
 
 private:
+    std::vector<core::FiringDeckWeapon> firing_deck_;
     // D-071: `model`'s own non-Hazardous weapons, at `target` where they can reach it, keeping 24.07.
     [[nodiscard]] std::vector<core::ShotDeclaration> own_weapons(core::ModelId model, core::UnitId target) const;
 
@@ -90,5 +95,12 @@ private:
     bool own_weapons_ = false;
     std::map<core::ModelId, std::optional<core::ShotDeclaration>> overrides_;
 };
+
+// M111 (D-113): 24.14 Firing Deck in the shooting editor. The label of one embarked model's weapon the TRANSPORT can take
+// ("Bolt Rifle (model 2, Intercessor Squad 2)"), and the selection with `option` toggled: added when it isn't selected
+// and fewer than `x` are (replacing the same model's other weapon: one per model), removed when it is.
+[[nodiscard]] std::string firing_deck_label(const core::GameState& state, const core::FiringDeckWeapon& option);
+[[nodiscard]] std::vector<core::FiringDeckWeapon> toggle_firing_deck(std::vector<core::FiringDeckWeapon> selected,
+                                                                     const core::FiringDeckWeapon& option, int x);
 
 }  // namespace wh40k::client

@@ -29,6 +29,7 @@
 #include "core/state/deployment.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
+#include "core/state/transports.hpp"
 
 namespace wh40k::core {
 
@@ -178,7 +179,9 @@ std::optional<std::string> roll_problem(const GameState& state, Side side, Strat
     const std::size_t i = side_index(side);
     const StratagemRecord& rec = state.stratagems[i];
     const UnitId target = unit_of(w);
-    const Unit* u = state.find_unit(target);
+    // M111 (D-113): a unit embarked within a TRANSPORT is a unit of its army too (a disembark's hazard roll, a
+    // battle-shock roll in its Command phase: app 01.02.04).
+    const Unit* u = find_unit_anywhere(state, target);
     if (u == nullptr || u->side != side || is_destroyed(*u)) {
         return rule + ": " + name + " targets " + side_label(side) + "'s own unit (" + unit_label(target) + " is not)";
     }
@@ -454,7 +457,9 @@ void apply_roll(GameState& state, const StratagemWindow& w, Events& events) {
             apply_charge_roll(state, w.faces, events);
             return;
         case RollKind::Hazard:
-            if (state.flow.attack) {
+            if (current_disembark(state) != nullptr) {
+                apply_disembark_hazard_roll(state, w.faces);  // D-113: 18.04 Combat / 18.05
+            } else if (state.flow.attack) {
                 apply_attack_roll(state, roll, w.batch, w.faces, events);  // [HAZARDOUS] (24.15)
             } else {
                 apply_move_roll(state, roll, w.faces);  // Desperate Escape (09.07)
@@ -491,7 +496,7 @@ event::RerolledRoll rerolled_result(const GameState& state, const StratagemWindo
         case RollKind::Charge:
             return charge_roll_result(state, unit, w.faces);
         case RollKind::Hazard:
-            return event::HazardRollsMade{unit, judge_hazard_rolls(*state.find_unit(unit), w.faces)};
+            return event::HazardRollsMade{unit, judge_hazard_rolls(*find_unit_anywhere(state, unit), w.faces)};  // D-113
         case RollKind::RandomAttacks:
         case RollKind::Hit:
         case RollKind::Wound:

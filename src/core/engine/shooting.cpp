@@ -7,6 +7,7 @@
 
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/state/transports.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/shooting.hpp"
 
@@ -74,11 +75,19 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
         return ValidationResult::failure(std::move(*problem));
     }
     ValidationResult r;
+    if (!a.firing_deck.empty()) {
+        // M111 (D-113): 24.14: the shots may use the embarked models' weapons, appended to the TRANSPORT model's own.
+        if (auto problem = firing_deck_problem(state, a)) return ValidationResult::failure(std::move(*problem));
+        const GameState with = with_firing_deck(state, a);
+        r.reasons = shot_problems(with, *with.find_unit(a.unit), a.type, a.shots);
+        return r;
+    }
     r.reasons = shot_problems(state, *u, a.type, a.shots);
     return r;
 }
 
 void apply_details(GameState& state, Side, const action::Shoot& a, DiceSource&, Events& events) {
+    begin_firing_deck(state, a, events);  // M111 (D-113): 24.14, as the TRANSPORT is selected to shoot
     Unit& u = *state.find_unit(a.unit);
     // 04.02: the Select Targets facts are recorded before anything is rolled.
     std::vector<WeaponSelection> selections = make_weapon_selections(state, u, a.type, a.shots);

@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M109, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M110, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -7407,3 +7407,95 @@ D-092, D-093, D-094, D-097, D-109, D-110, D-111.
   the end-of-phase window; nothing else unsecures one; the bot key's default).
 - Phase 3: the factions' securing rules and a fetch-tool reading of them.
 - The manual checks by mouse on Windows: a secured objective on the board, its hover text and the Game panel's line.
+
+## M110: Strategic Reserves (20) with Deep Strike (24.09) and Rapid Ingress (15.07) (D-112) ✅ (done; the manual mouse checks open)
+
+**Effort:** xhigh (a new place for units off the battlefield, a move type that sets a unit up, a stratagem in the
+opponent's turn, the end of battle round 3, Scouts' third option, the client's set-up and the bot's arrivals).
+**Plan mode:** no (the batch above).
+**Scope:** 20.01-20.04 with the app's 20.01.01, 20.01.02, 20.03.01 and 09.02.03 (the "Reinforcements step" is the Move
+Units step), 24.09 Deep Strike, 15.07 Rapid Ingress and 24.31 Scouts' strategic reserves option. The Chaos Terminator
+Squad has Deep Strike; the Genestealers have Scouts 8".
+- **Placing units in reserves (20.01):** declared with the army, before deployment (the Declare Battle Formations
+  step): a scenario unit's `"reserves": true` and an army list unit's `"reserves"` (the army builder's checkbox). Not
+  FORTIFICATIONS; an attached unit goes with its bodyguard's flag. The combined points of a side's reserves units at
+  most 50% of the scenario's `"points_limit"` (required with reserves; custom battles write 1000).
+- **Not on the battlefield (app 01.02.04):** `GameState::reserves`, as D-081's `undeployed`: no query sees them.
+- **Arriving (20.03, 20.04):** an ingress move is a move type of the Move Units step (09.02) from battle round 2: the
+  unit is set up (03.02) wholly within 6" of the battlefield edges, more than 8" from every enemy unit, and before battle
+  round 3 with no model within the opponent's deployment zone; with 24.09 Deep Strike anywhere more than 8" from every
+  enemy unit. Or it remains stationary (stays in reserves, app 09.02.01). [HEAVY]'s "set up on the battlefield this
+  turn" (24.16).
+- **Not arrived (20.03, app 20.01.02):** destroyed at the end of battle round 3 (and at the end of a shorter battle),
+  with no "when destroyed" rule; the opponent scores their points (D-076).
+- **Rapid Ingress (15.07, 1CP):** at the end of the opponent's Movement phase (the window of 15.08), not in battle
+  round 1, a unit in reserves (not AIRCRAFT) makes an ingress move.
+- **Scouts (24.31):** in the Resolve Pre-battle Abilities step a Scouts unit in reserves can be set up wholly within
+  its deployment zone (or not: it stays in reserves).
+- **Saves and replays:** no format bump (no older file has a unit in reserves, so none meets anything new).
+- **Bots:** they bring their reserves in (Move Units, from battle round 2, the best spot by the move score); placing
+  units in reserves (`reserves`) and Rapid Ingress (`rapid_ingress`) behind keys, on only if measured better.
+- **Client:** the builder's checkbox and limit, the units in reserves in the Game panel, the arrival buttons and the
+  placement editor for an ingress move (its area drawn), Rapid Ingress in the window panel, log lines, the help.
+Not here: repositioned units (20.02: no rule removes a unit yet), TRANSPORTS in reserves (M111), AIRCRAFT (M114), the
+app's large models set up touching an edge (no base of ours is wider than 6").
+
+**Rules:** 20.01-20.04, 24.09, 15.07, 24.31, 15.01, 03.02, 03.02.01, 09.02, 09.04, 24.16, 01.03, 01.04, app 01.02.04,
+09.02.01, 09.02.03, 20.01.01, 20.01.02, 20.03.01, FAQ Q40, Q41. Decisions: D-004, D-007, D-009, D-076, D-079, D-081,
+D-096, D-097, D-108, D-109, D-112.
+
+**Design** (D-112 has the full text)
+- *State:* `GameState::reserves` (JSON `"reserves"`, omitted when empty); `UnitTurnFlags::set_up_this_turn` (omitted
+  when false); `FlowState::ingress` (Rapid Ingress' unit until its ingress move, omitted when absent).
+- *Data:* the scenario's `"points_limit"` and units' `"reserves"`; `ArmyUnit::reserves`; `reserves_problems`.
+- *Queries:* `core/state/reserves.hpp`: `find_in_reserves`, `reserves_points`, `ingress_bars_enemy_zone`,
+  `ingress_needs_deep_strike`, `propose_set_up_near`, `reserves_anchor`, `ingress_area`; `propose_set_up` and
+  `set_up_problem_details` (core/state/deployment.hpp) read where the unit is (D-081's deployment, 24.31's zone, 20.04's
+  ingress).
+- *Engine:* `engine/reserves.cpp` (the ingress move answering MoveUnits and IngressMove, the end of battle round 3);
+  Rapid Ingress in `stratagems.cpp`; Scouts' option in `pre_battle.cpp`; decision `IngressMove`; events
+  `UnitArrived`, `ScoutsSetUp`, `ReservesDestroyed`.
+- *Bot:* `normal/reserves.cpp` (arrivals); `MoveWeights::reserves`, `rapid_ingress`; the Muster step's
+  `place_reserves`.
+
+**Acceptance**
+- [x] **Placing:** the scenario's and the list's flag, the 50% limit (and its refusals: no points limit, no points,
+  FORTIFICATIONS, an attached entry, a formation), not set up in deployment. `R20_01_PlacingUnitsInStrategicReserves`.
+- [x] **Arriving:** from battle round 2 in Move Units (not in round 1), the step waiting for each unit in reserves,
+  staying in reserves, every set-up refusal (edges, 8", the opponent's zone before round 3 and not from round 3, 03.02),
+  the proposal valid, [HEAVY]'s flag. `R20_03_ArrivingFromStrategicReserves`, `R20_04_IngressMove`, `R24_16_Heavy`.
+- [x] **Deep Strike:** anywhere more than 8" (the opponent's zone included), only when every model has it.
+  `R24_09_DeepStrike`.
+- [x] **Not arrived:** destroyed at the end of battle round 3 and of a shorter battle, points to the opponent, D-007
+  with reserves. `R20_03_ArrivingFromStrategicReserves`, `D112_GameEnd`.
+- [x] **Rapid Ingress:** offered and refused as 15.07 and 15.01 say, its ingress move. `R15_07_RapidIngress`.
+- [x] **Scouts:** the reserves option in the pre-battle step. `R24_31_Scouts`.
+- [x] **Serialization:** every new field, decision and event round trips; a state without reserves unchanged.
+  `D112_Serialization`.
+- [x] **Client:** `M110_*` client tests (log lines, the help, the builder's flag and limit, the arrival buttons and
+  editor, a session that saves and loads).
+- [x] **Bots:** `M110_*` ai tests (arrivals, the keys, clean games).
+- [x] **Replay:** `m110_reserves.json` (`D112_Replay`).
+- [x] **Identity set:** every run identical to the M109 binary (no shipped scenario or random army uses reserves).
+- [x] **Full `ctest`** green.
+
+**Results** (D-112 part 10 has them)
+- *Rules and client:* `R20_01_PlacingUnitsInStrategicReserves` (6 tests), `R20_03_ArrivingFromStrategicReserves` (6),
+  `R20_04_IngressMove` (7), `R24_16_Heavy` (1 more), `R24_09_DeepStrike` (3), `R15_07_RapidIngress` (4), `R24_31_Scouts`
+  (3 more), `D112_*` (7); `M110_*` (8 client tests, 6 bot tests). Screenshots under `xvfb-run`: the Move Units bar with
+  the arrival buttons and the Game panel's reserves, the End of Movement window with Fire Overwatch and Rapid Ingress.
+- *Replays:* no existing file changed (no format bump). New `m110_reserves.json` (format 6, seed 110, 13 steps).
+- *The keys:* `reserves` measured -30 games in 400 (185-215) on the stock lists' custom battle: off. `rapid_ingress`
+  measured 0 in 400 (Fire Overwatch, checked first at that window, always pre-empted it) and +2 in 100 with
+  Fire Overwatch off: off.
+- *The bots:* all thirteen arena runs (2,600 games) identical to the M109 binary in every field, all clean.
+- *Tests:* The full `ctest` passes, 2,103 of 2,103 (Linux, Ninja/GCC).
+
+**Open items.**
+- **For the user:** D-112's own decisions (reserves declared with the army; the scenario's points limit; every unit in
+  reserves allowed within 50%; the edges' 6" read as one area; round 1 not asking; no 20.04 "no other move" flag; D-007
+  with reserves; Rapid Ingress only with a legal spot, one of it and Fire Overwatch per window; Scouts' set-up in the
+  zone alone; the bot never waiting in reserves; the keys' defaults).
+- Repositioned units (20.02), TRANSPORTS in reserves (M111), AIRCRAFT (M114), the app's large models.
+- The bot: when to arrive (it never waits), Rapid Ingress scored as its own turn, a Scouts unit's set-up from reserves.
+- The manual checks by mouse on Windows: the builder's checkbox, an ingress move by hand, Rapid Ingress's buttons.

@@ -88,6 +88,10 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
         {Side::B, decision::SelectDeadlyDemise{UnitId{2}}},                            // M104 (D-106)
         {Side::A, decision::PreBattleAbilities{}},                                     // M106 (D-108)
         {Side::B, decision::IngressMove{UnitId{5}}},                                   // M110 (D-112)
+        {Side::A, decision::Embark{UnitId{3}}},                                        // M111 (D-113)
+        {Side::A, decision::DisembarkSetUp{UnitId{2}}},
+        {Side::A, decision::DisembarkedMove{UnitId{2}}},
+        {Side::A, decision::EmergencyDisembark{UnitId{2}}},
     };
     ASSERT_EQ(all.size(), std::variant_size_v<DecisionKind>);
     for (const auto& d : all) {
@@ -284,6 +288,10 @@ TEST(Serialization, EveryActionKindRoundTrips) {
         action::StartScoutMove{UnitId{7}},                                                        // M106 (D-108)
         action::SkipScoutMove{UnitId{8}},                                                         // M106 (D-108)
         action::StartAction{UnitId{1}, 2},                                                        // M108 (D-110)
+        action::Embark{UnitId{3}, UnitId{1}},                                                     // M111 (D-113)
+        action::DeclineEmbark{UnitId{3}},                                                         // M111 (D-113)
+        action::StartDisembark{UnitId{2}, DisembarkMode::Combat},                                 // M111 (D-113)
+        action::CancelDisembark{UnitId{2}},                                                       // M111 (D-113)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameAction>);
     for (const auto& a : all) {
@@ -435,6 +443,11 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::UnitArrived{UnitId{3}, Side::A, true},                                                          // M110
         event::ScoutsSetUp{UnitId{6}, Side::B},                                                                // M110
         event::ReservesDestroyed{UnitId{5}, Side::B},                                                          // M110
+        event::UnitEmbarked{UnitId{3}, UnitId{1}, Side::A},                                                    // M111
+        event::DisembarkStarted{UnitId{2}, UnitId{1}, DisembarkMode::Combat},                                  // M111
+        event::UnitDisembarked{UnitId{2}, UnitId{1}, DisembarkMode::Emergency, Side::A, {ModelId{4}}, true},   // M111
+        event::DisembarkCancelled{UnitId{2}, UnitId{1}},                                                       // M111
+        event::FiringDeckWeapons{UnitId{1}, {ModelId{2}}, {"Bolt Rifle"}, 2, {UnitId{2}}},                     // M111
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

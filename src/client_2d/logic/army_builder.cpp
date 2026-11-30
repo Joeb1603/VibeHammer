@@ -217,6 +217,14 @@ std::optional<std::string> ArmyBuilder::remove_unit(Side side, std::size_t unit)
     auto& units = list_mut(side).units;
     units.erase(units.begin() + static_cast<std::ptrdiff_t>(unit));
     for (core::ArmyUnit& u : units) {  // D-109: the attachments follow their bodyguards
+        // M111 (D-113): and the embarked units their TRANSPORTs.
+        if (u.embarked_in) {
+            if (*u.embarked_in == unit) {
+                u.embarked_in.reset();
+            } else if (*u.embarked_in > unit) {
+                --*u.embarked_in;
+            }
+        }
         if (!u.attached_to) continue;
         if (*u.attached_to == unit) {
             u.attached_to.reset();
@@ -246,9 +254,11 @@ std::optional<std::string> ArmyBuilder::duplicate_unit(Side side, std::size_t un
     auto& units = list_mut(side).units;
     for (core::ArmyUnit& u : units) {  // D-109: the attachments follow their bodyguards
         if (u.attached_to && *u.attached_to > unit) ++*u.attached_to;
+        if (u.embarked_in && *u.embarked_in > unit) ++*u.embarked_in;  // M111 (D-113)
     }
     core::ArmyUnit inserted = copy;
     inserted.attached_to.reset();  // 24.22: the copy leads no unit yet
+    inserted.embarked_in.reset();  // M111 (D-113): nor starts embarked (the transport may have no space)
     units.insert(units.begin() + static_cast<std::ptrdiff_t>(unit + 1), std::move(inserted));
     touched(side);
     select(side, unit + 1);
@@ -277,6 +287,44 @@ std::optional<std::string> ArmyBuilder::set_reserves(Side side, std::size_t unit
     u.reserves = reserves;
     touched(side);
     return std::nullopt;
+}
+
+std::optional<std::string> ArmyBuilder::set_embarked_in(Side side, std::size_t unit,
+                                                        std::optional<std::size_t> transport) {
+    if (auto p = check_unit(side, unit)) return p;
+    if (list(side).units[unit].embarked_in == transport) return std::nullopt;
+    if (transport) {
+        if (*transport >= list(side).units.size() || *transport == unit) return "no such unit";
+        core::ArmyList trial = list(side);
+        trial.units[unit].embarked_in = transport;
+        for (const core::ArmyProblem& p : core::transport_problems(trial, resolve_)) {
+            if (p.unit == unit) return p.reason;
+        }
+    }
+    list_mut(side).units[unit].embarked_in = transport;
+    touched(side);
+    return std::nullopt;
+}
+
+std::vector<AttachOptionView> ArmyBuilder::embark_options(Side side, std::size_t unit) const {
+    std::vector<AttachOptionView> out;
+    const core::ArmyList& l = list(side);
+    if (unit >= l.units.size()) return out;
+    const std::optional<std::size_t> now = l.units[unit].embarked_in;
+    for (std::size_t t = 0; t < l.units.size(); ++t) {
+        if (t == unit) continue;
+        const std::optional<core::Datasheet> sheet = datasheet(side, t);
+        if (!sheet || !sheet->transport) continue;
+        std::optional<std::string> refusal;
+        core::ArmyList trial = l;
+        trial.units[unit].embarked_in = t;
+        for (const core::ArmyProblem& p : core::transport_problems(trial, resolve_)) {
+            if (p.unit == unit && !refusal) refusal = p.reason;
+        }
+        out.push_back(AttachOptionView{t, unit_label(side, t), refusal, now == t});
+    }
+    if (!out.empty()) out.insert(out.begin(), AttachOptionView{std::nullopt, "Not embarked", std::nullopt, !now});
+    return out;
 }
 
 bool ArmyBuilder::in_reserves(Side side, std::size_t unit) const {

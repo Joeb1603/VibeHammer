@@ -8,6 +8,7 @@
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/mortal_wounds.hpp"
 #include "core/rules/random_characteristics.hpp"
+#include "core/state/transports.hpp"
 
 namespace wh40k::core {
 
@@ -134,7 +135,7 @@ std::optional<CasualtyPreview> preview_devastating(const GameState& state, std::
 // 06.02 for `count` pending mortal wounds on `unit_id`: Desperate Escape's (09.07) or [HAZARDOUS]'s (24.15).
 std::optional<CasualtyPreview> preview_mortal_wounds(const GameState& state, UnitId unit_id, int count,
                                                      std::span<const ModelId> picks) {
-    const Unit* unit = state.find_unit(unit_id);
+    const Unit* unit = find_unit_anywhere(state, unit_id);  // M111 (D-113): an embarked unit's hazard casualties too
     if (unit == nullptr || count <= 0) return std::nullopt;
     Unit copy = *unit;
     PickReplay replay(picks);
@@ -167,6 +168,10 @@ std::optional<CasualtyPreview> preview_casualties(const GameState& state, std::s
         return std::nullopt;
     }
     // As OrderCasualties' apply (attack_flow.cpp) tells them apart.
+    if (const DisembarkInProgress* d = current_disembark(state); d != nullptr && d->pending_mortal_wounds > 0) {
+        // M111 (D-113): a Combat Disembark's or an emergency disembark's hazard rolls, on the embarked unit.
+        return preview_mortal_wounds(state, d->unit, d->pending_mortal_wounds, picks);
+    }
     if (!state.flow.deadly_demises.empty() && !state.flow.attack) {
         // D-106 (24.08): a deadly demise's mortal wounds on the next unit within 6".
         const UnitId target = std::get<decision::OrderCasualties>(state.pending->kind).target;

@@ -52,6 +52,9 @@ struct ArmyUnit {
     // M110 (D-112): 20.01: placed in strategic reserves in the Declare Battle Formations step (JSON "reserves", after
     // "attached_to", omitted when false). An attached unit goes with its bodyguard's flag.
     bool reserves = false;
+    // M111 (D-113): 18.01: the unit starts embarked within the TRANSPORT unit at this index of the list (JSON
+    // "embarked_in", after "reserves", omitted when nullopt). An attached unit goes with its bodyguard's.
+    std::optional<std::size_t> embarked_in;
     friend bool operator==(const ArmyUnit&, const ArmyUnit&) = default;
 };
 
@@ -157,7 +160,17 @@ struct ArmyProblem {
 [[nodiscard]] std::vector<ArmyProblem> reserves_problems(const ArmyList& list, const DatasheetResolver& resolve,
                                                          int points_limit = kIncursionPointsLimit);
 // M110 (D-112): the points of the list's units in strategic reserves (each formed unit's whole points, D-109).
+// M111 (D-113): with the units embarked within a TRANSPORT in reserves (20.01).
 [[nodiscard]] int reserves_points(const ArmyList& list, const DatasheetResolver& resolve);
+
+// M111 (D-113): 18.01 for a list: an "embarked_in" names another unit of the list, attached to none and embarked in none,
+// a TRANSPORT with a transport capacity; the embarked unit isn't attached (it goes with its bodyguard), in reserves (it
+// goes with its TRANSPORT) or a TRANSPORT; every model of it (an attached unit's by its own datasheet) is eligible, and
+// the units embarked within each TRANSPORT fit its capacity; each DEDICATED TRANSPORT carries a unit (app 18.01).
+// Unit-level problems name the unit. Part of army_problems.
+[[nodiscard]] std::vector<ArmyProblem> transport_problems(const ArmyList& list, const DatasheetResolver& resolve);
+// M111 (D-113): the list's unit at `i` starts embarked (it, or the bodyguard it is attached to, has "embarked_in").
+[[nodiscard]] bool starts_embarked(const ArmyList& list, std::size_t i);
 
 // D-079: a battle needs two different factions (agreed with the user: no mirror matches).
 [[nodiscard]] std::vector<std::string> battle_problems(const ArmyList& a, const ArmyList& b);

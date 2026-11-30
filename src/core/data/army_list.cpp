@@ -324,6 +324,7 @@ void to_json(Json& j, const ArmyUnit& v) {
     j = Json{{"unit_file", v.unit_file}, {"models", v.models}};
     if (v.attached_to) j["attached_to"] = *v.attached_to;  // D-109: omitted when not attached
     if (v.reserves) j["reserves"] = true;                  // D-112: omitted when false
+    if (v.embarked_in) j["embarked_in"] = *v.embarked_in;  // D-113: omitted when not embarked
 }
 void from_json(const Json& j, ArmyUnit& v) {
     v.unit_file = j.at("unit_file").get<std::string>();
@@ -338,6 +339,12 @@ void from_json(const Json& j, ArmyUnit& v) {
         const Json& r = j.at("reserves");
         if (!r.is_boolean()) bad_army("20.01 (D-112): 'reserves' must be true or false");
         v.reserves = r.get<bool>();
+    }
+    v.embarked_in.reset();
+    if (j.contains("embarked_in")) {
+        const Json& e = j.at("embarked_in");
+        if (!e.is_number_integer() || e.get<std::int64_t>() < 0) bad_army("18.01 (D-113): 'embarked_in' must be a unit's index");
+        v.embarked_in = static_cast<std::size_t>(e.get<std::int64_t>());
     }
     v.models = j.at("models").get<std::vector<ArmyModelGroup>>();
 }
@@ -382,6 +389,7 @@ std::string army_file_text(const ArmyList& list) {
         uj["unit_file"] = u.unit_file;
         if (u.attached_to) uj["attached_to"] = *u.attached_to;  // D-109 (M107)
         if (u.reserves) uj["reserves"] = true;                  // D-112 (M110)
+        if (u.embarked_in) uj["embarked_in"] = *u.embarked_in;  // D-113 (M111)
         uj["models"] = OrderedJson::array();
         for (const ArmyModelGroup& g : u.models) {
             OrderedJson gj;
@@ -484,10 +492,18 @@ int army_points(const ArmyList& list, const DatasheetResolver& resolve) {
 namespace {
 
 // M110 (D-112): whether unit i of the list goes into strategic reserves (its own flag, or its bodyguard's).
-bool in_reserves(const ArmyList& list, std::size_t i) {
+// The list index of the unit `i` is set up with: its bodyguard (D-109), then that unit's TRANSPORT (M111, D-113).
+std::size_t carrier_of(const ArmyList& list, std::size_t i) {
     const ArmyUnit& u = list.units[i];
-    if (u.attached_to && *u.attached_to < list.units.size()) return list.units[*u.attached_to].reserves;
-    return u.reserves;
+    if (u.attached_to && *u.attached_to < list.units.size()) i = *u.attached_to;
+    const ArmyUnit& b = list.units[i];
+    if (b.embarked_in && *b.embarked_in < list.units.size() && *b.embarked_in != i) i = *b.embarked_in;
+    return i;
+}
+
+bool in_reserves(const ArmyList& list, std::size_t i) {
+    // D-109: an attached unit goes with its bodyguard's flag; M111 (D-113): an embarked unit with its TRANSPORT's.
+    return list.units[carrier_of(list, i)].reserves;
 }
 
 }  // namespace
@@ -506,6 +522,117 @@ int reserves_points(const ArmyList& list, const DatasheetResolver& resolve) {
         }
     }
     return total;
+}
+
+bool starts_embarked(const ArmyList& list, std::size_t i) {
+    if (i >= list.units.size()) return false;
+    const ArmyUnit& u = list.units[i];
+    const std::size_t b = u.attached_to && *u.attached_to < list.units.size() ? *u.attached_to : i;
+    return list.units[b].embarked_in.has_value();
+}
+
+std::vector<ArmyProblem> transport_problems(const ArmyList& list, const DatasheetResolver& resolve) {
+    std::vector<ArmyProblem> out;
+    const std::size_t n = list.units.size();
+    std::vector<std::optional<Datasheet>> sheets(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        try {
+            sheets[i] = resolve(list.units[i].unit_file);
+        } catch (const DataError&) {
+            // army_problems reports a datasheet that can't be loaded.
+        }
+    }
+    std::vector<int> used(n, 0);
+    std::vector<bool> carries(n, false);
+    const std::vector<std::vector<std::size_t>> formed = formed_units(list);
+    for (std::size_t i = 0; i < n; ++i) {
+        const ArmyUnit& u = list.units[i];
+        if (!u.embarked_in) continue;
+        if (u.attached_to) {
+            out.push_back({i, "18.01 (D-113): an attached unit starts embarked with its bodyguard unit: give the bodyguard "
+                              "\"embarked in\" instead"});
+            continue;
+        }
+        const std::size_t t = *u.embarked_in;
+        if (t >= n || t == i) {
+            out.push_back({i, "18.01 (D-113): 'embarked_in' must name another unit of the list"});
+            continue;
+        }
+        if (list.units[t].attached_to || list.units[t].embarked_in) {
+            out.push_back({i, "18.01 (D-113): its TRANSPORT (unit " + std::to_string(t + 1) + " of the list) is " +
+                              std::string(list.units[t].attached_to ? "attached to another unit" : "itself embarked")});
+            continue;
+        }
+        if (u.reserves) {
+            out.push_back({i, "20.01 (D-113): an embarked unit goes into strategic reserves with its TRANSPORT: mark the "
+                              "TRANSPORT instead"});
+        }
+        if (!sheets[i] || !sheets[t]) continue;
+        const Datasheet& ts = *sheets[t];
+        if (!has_sheet_keyword(ts, "Transport")) {
+            out.push_back({i, "18.01: '" + ts.name + "' is not a TRANSPORT"});
+            continue;
+        }
+        if (!ts.transport) {
+            out.push_back({i, "18.01 (D-113): '" + ts.name + "''s transport capacity is not in its datasheet, so no unit "
+                              "can embark within it"});
+            continue;
+        }
+        const TransportCapacity& cap = *ts.transport;
+        // The unit and its leader / support parts, each model by its own datasheet's keywords (D-109).
+        std::vector<std::size_t> parts{i};
+        for (const std::vector<std::size_t>& f : formed) {
+            if (f.front() == i) parts = f;
+        }
+        int spaces = 0;
+        bool eligible = true;
+        for (const std::size_t p : parts) {
+            if (!sheets[p]) continue;
+            const Datasheet& ps = *sheets[p];
+            if (ps.transport || has_sheet_keyword(ps, "Transport")) {
+                out.push_back({i, "18.01 (D-113): '" + ps.name + "' is a TRANSPORT and can't embark within another"});
+                eligible = false;
+                break;
+            }
+            for (const std::string& k : cap.keywords) {
+                if (!has_sheet_keyword(ps, k)) {
+                    out.push_back({i, "18.01: '" + ps.name + "' is not eligible to embark within '" + ts.name +
+                                      "' (it is not " + k + ")"});
+                    eligible = false;
+                }
+            }
+            for (const std::string& k : cap.excluded_keywords) {
+                if (has_sheet_keyword(ps, k)) {
+                    out.push_back({i, "18.01: '" + ps.name + "' is not eligible to embark within '" + ts.name +
+                                      "' (it can't transport " + k + " models)"});
+                    eligible = false;
+                }
+            }
+            int each = 1;
+            for (const TransportCost& c : cap.costs) {
+                if (has_sheet_keyword(ps, c.keyword)) each = std::max(each, c.models);
+            }
+            int models = 0;
+            for (const ArmyModelGroup& g : list.units[p].models) models += g.count;
+            spaces += each * models;
+        }
+        if (!eligible) continue;
+        carries[t] = true;
+        if (used[t] + spaces > cap.capacity) {
+            out.push_back({i, "18.01: it takes up the space of " + std::to_string(spaces) + " models, and '" + ts.name +
+                              "' has " + std::to_string(std::max(0, cap.capacity - used[t])) +
+                              " left of its transport capacity of " + std::to_string(cap.capacity)});
+            continue;
+        }
+        used[t] += spaces;
+    }
+    for (std::size_t t = 0; t < n; ++t) {
+        if (sheets[t] && has_sheet_keyword(*sheets[t], "Dedicated Transport") && !carries[t]) {
+            out.push_back({t, "18.01 (D-113): a unit must be embarked within each DEDICATED TRANSPORT ('" + sheets[t]->name +
+                              "' carries none)"});
+        }
+    }
+    return out;
 }
 
 std::vector<ArmyProblem> reserves_problems(const ArmyList& list, const DatasheetResolver& resolve, int points_limit) {
@@ -681,6 +808,7 @@ std::vector<std::vector<Base>> formed_footprints(const ArmyList& list, const std
     std::vector<std::vector<Base>> out;
     for (const std::vector<std::size_t>& formed : formed_units(list)) {
         if (list.units[formed.front()].reserves) continue;
+        if (list.units[formed.front()].embarked_in) continue;  // M111 (D-113): embarked, not set up
         std::vector<Base> bases = unit_bases(sheets[formed.front()], list.units[formed.front()]);
         for (const AttachedRole role : {AttachedRole::Leader, AttachedRole::Support}) {
             for (std::size_t k = 1; k < formed.size(); ++k) {
@@ -778,6 +906,7 @@ std::vector<ArmyProblem> army_problems(const ArmyList& list, const Faction& fact
                                          std::to_string(points_limit)});
     }
     for (ArmyProblem& p : reserves_problems(list, resolve, points_limit)) out.push_back(std::move(p));  // D-112
+    for (ArmyProblem& p : transport_problems(list, resolve)) out.push_back(std::move(p));  // D-113
     if (clean_units && !list.units.empty()) {
         const ZoneLayout layout = layout_zone(formed_footprints(list, sheets), custom_field(), custom_zone(Side::A));
         if (!layout.fits()) out.push_back({std::nullopt, layout.problem});
@@ -942,6 +1071,7 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
                     any_reserves = true;
                     continue;
                 }
+                if (list.units[f.front()].embarked_in) continue;  // M111 (D-113): embarked, not set up
                 slot_of[f.front()] = next++;
             }
         }
@@ -955,6 +1085,8 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
                       {"models", u.models}};
             if (u.attached_to) {
                 unit["attached_to"] = *u.attached_to;  // D-109: set up with its bodyguard, no formation of its own
+            } else if (u.embarked_in) {
+                unit["embarked_in"] = *u.embarked_in;  // D-113 (18.01): starts embarked, no formation
             } else if (u.reserves) {
                 unit["reserves"] = true;  // D-112 (20.01): placed in strategic reserves, no formation
             } else if (mode == DeploymentMode::Auto) {  // D-081: no formation when set up by hand

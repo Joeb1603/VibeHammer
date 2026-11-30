@@ -6,6 +6,7 @@
 
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/state/transports.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/attack_sequence.hpp"
 #include "core/rules/attacks.hpp"
@@ -426,6 +427,7 @@ PendingDecision damage_step_roll(const GameState& state, const AttackFlow& f, co
 void finish_attacks(GameState& state) {
     state.flow.attack.reset();
     state.flow.activation.reset();
+    end_firing_deck(state);  // M111 (D-113): 24.14 step 3, "until this TRANSPORT has resolved all of its attacks"
 }
 
 bool side_has_models(const GameState& state, Side side) {
@@ -1031,7 +1033,10 @@ ValidationResult validate_details(const GameState& state, Side, const action::Or
         return ValidationResult::failure(rule + ": the casualty order is empty; list every model in " +
                                          unit_label(d.target) + " (D-013)");
     }
-    std::vector<ModelId> expected = model_ids(unit_ref(state, d.target));
+    // M111 (D-113): a disembarking unit's hazard casualties are on the embarked unit (not on the battlefield).
+    const Unit* casualties = find_unit_anywhere(state, d.target);
+    if (casualties == nullptr) throw std::logic_error("attack flow: unknown " + unit_label(d.target));
+    std::vector<ModelId> expected = model_ids(*casualties);
     std::vector<ModelId> given = a.priority;
     std::sort(expected.begin(), expected.end());
     std::sort(given.begin(), given.end());
@@ -1261,7 +1266,9 @@ void apply_details(GameState& state, Side, const action::RetargetAttacks& a, Dic
 }
 
 void apply_details(GameState& state, Side, const action::OrderCasualties& a, DiceSource& dice, Events& events) {
-    if (deadly_demise_in_progress(state)) {
+    if (const DisembarkInProgress* d = current_disembark(state); d != nullptr && d->pending_mortal_wounds > 0) {
+        resolve_disembark_casualties(state, a.priority, events);  // 06.02 (D-113: 18.04 Combat, 18.05 hazards)
+    } else if (deadly_demise_in_progress(state)) {
         resolve_deadly_demise_casualties(state, a.target, a.priority, events);  // 06.02 (D-106: 24.08)
     } else if (state.flow.effect) {
         resolve_effect_casualties(state, a.target, a.priority, events);  // 06.02 (D-099: 15.05, 15.06)

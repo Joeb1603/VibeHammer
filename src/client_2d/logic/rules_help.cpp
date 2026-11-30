@@ -73,9 +73,12 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
                             "phase (12.04), as a unit that charged does.";
                 h.in_this_game = true;  // M105 (D-107)
             } else if constexpr (std::is_same_v<T, ua::FiringDeck>) {
-                h.summary = "When this TRANSPORT shoots, up to " + std::to_string(a.x) +
-                            " models embarked in it lend it one ranged weapon each; those units then can't shoot "
-                            "this turn.";
+                h.summary = "In your Shooting phase, each time this TRANSPORT is selected to shoot with units "
+                            "embarked within it, up to " + std::to_string(a.x) +
+                            " of their models (whose units haven't shot this phase) each lend it one ranged weapon "
+                            "(not [ONE SHOT]) for its attacks; the units embarked within it then can't shoot until "
+                            "the end of the turn.";
+                h.in_this_game = true;  // M111 (D-113)
             } else if constexpr (std::is_same_v<T, ua::Hover>) {
                 h.summary = "Each time the unit takes to the skies (21.03), it doesn't subtract 2\" from its maximum "
                             "distance.";
@@ -293,6 +296,15 @@ HelpEntry keyword_help(std::string_view keyword, bool faction) {
                     "(at most 6 each).";
         h.rule = "17.01";
         h.in_this_game = true;
+    } else if (h.title == "TRANSPORT" || h.title == "DEDICATED TRANSPORT") {
+        // M111 (D-113): 18.
+        h.summary = transports_help().summary;
+        if (h.title == "DEDICATED TRANSPORT") {
+            h.summary += " A unit must start embarked within each DEDICATED TRANSPORT; if every model embarked within "
+                         "it has Scouts, the DEDICATED TRANSPORT can make a scout move (24.31).";
+        }
+        h.rule = "18.01";
+        h.in_this_game = true;
     } else if (h.title == "EXPLOSIVES" || h.title == "GRENADES") {
         // D-099 (M97): in the game.
         h.summary = "Lets the unit use the Explosives core Stratagem (1CP) in your Shooting phase, when it is "
@@ -398,6 +410,26 @@ HelpEntry strategic_reserves_help() {
                 "round are destroyed. A unit set up this turn gets no [HEAVY] bonus.";
     h.rule = "20.01-20.04";
     h.in_this_game = true;  // M110 (D-112)
+    return h;
+}
+
+HelpEntry transports_help() {
+    HelpEntry h;
+    h.title = "Transports";
+    h.summary = "A TRANSPORT carries units embarked within it (its transport capacity says which models and how many); "
+                "an embarked unit is not on the battlefield. Units can start the battle embarked. A unit embarks just "
+                "after a Normal, Advance or Fall Back move with every model within 3\" of the TRANSPORT (not if it was "
+                "set up this turn). In its Movement phase an embarked unit can disembark (unless the TRANSPORT "
+                "Advanced or Fell Back this phase): Rapid after the TRANSPORT's Normal or ingress move (set up wholly "
+                "within 3\", no charge this turn; after an ingress move by the rules the TRANSPORT followed); "
+                "Tactical when it hasn't moved (within 3\", then a Normal or Advance move); Combat when a Tactical "
+                "set-up isn't possible (a hazard roll per model, within 6\", may be engaged with the TRANSPORT's "
+                "enemies, battle-shocked, no charge). When the TRANSPORT is destroyed, once the attacks are resolved and "
+                "before its Deadly Demise, each embarked unit makes an emergency disembark: a hazard roll per model, "
+                "set up wholly within 6\" (engaged only if it can't otherwise), models that can't be set up are "
+                "destroyed, battle-shocked, no charge.";
+    h.rule = "18.01-18.05";
+    h.in_this_game = true;  // M111 (D-113)
     return h;
 }
 

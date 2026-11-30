@@ -42,6 +42,9 @@ std::array<int, 2> wounds_left(const core::GameState& state) {
             for (const core::Model& m : u.models) out[core::side_index(u.side)] += m.wounds_remaining;
         }
     }
+    for (const core::EmbarkedUnit& e : state.embarked) {  // M111 (D-113): and the embarked units
+        for (const core::Model& m : e.unit.models) out[core::side_index(e.unit.side)] += m.wounds_remaining;
+    }
     return out;
 }
 

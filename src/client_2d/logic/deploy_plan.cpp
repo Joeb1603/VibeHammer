@@ -11,6 +11,7 @@
 #include "core/geometry/primitives.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/state/reserves.hpp"
+#include "core/state/transports.hpp"
 #include "unit_style.hpp"
 
 namespace wh40k::client {
@@ -26,10 +27,34 @@ float facing_for(const core::Base& base, float facing_deg) {
 std::optional<DeployPlan> DeployPlan::start(const core::GameState& state, core::UnitId unit) {
     const core::Unit* u = core::find_undeployed(state, unit);
     if (u == nullptr) u = core::find_in_reserves(state, unit);  // M110 (D-112): an ingress move or 24.31's set-up
+    const core::EmbarkedUnit* embarked = core::find_embarked(state, unit);  // M111 (D-113): a disembark's set-up
+    if (u == nullptr && embarked != nullptr) u = &embarked->unit;
     if (u == nullptr) return std::nullopt;
-    if (const std::optional<core::action::DeployUnit> proposal = core::propose_set_up(state, unit)) {
+    const std::optional<core::action::DeployUnit> proposal =
+        embarked != nullptr ? core::propose_current_disembark(state) : core::propose_set_up(state, unit);
+    if (proposal) {
         std::optional<DeployPlan> plan = from_action(state, *proposal);
-        if (plan) plan->from_proposal_ = true;
+        if (plan) {
+            plan->from_proposal_ = true;
+            return plan;
+        }
+    }
+    if (embarked != nullptr) {
+        // M111 (D-113): no full proposal: the models in a row beside the TRANSPORT model (as it was, for an emergency
+        // disembark), for the player to place by hand.
+        const std::optional<core::DisembarkArea> area = core::disembark_area(state, unit);
+        if (!area) return std::nullopt;
+        DeployPlan plan;
+        plan.unit_ = unit;
+        plan.side_ = u->side;
+        const core::BasePose t = area->transport.pose();
+        float x = t.position.x + core::base_extents(t.base, t.facing_deg).half_x_mm;
+        for (const core::Model& m : u->models) {
+            const float r = core::base_extents(m.base, 0.0f).half_x_mm;
+            x += r + 1.0f;
+            plan.models_.push_back(Placed{m.id, m.base, core::Position{x, t.position.y, 0.0f}, 0.0f});
+            x += r;
+        }
         return plan;
     }
     // No legal spot found (D-081): the unit's formation at the middle of its zone's front line, measured as the
@@ -65,6 +90,9 @@ std::optional<DeployPlan> DeployPlan::start(const core::GameState& state, core::
 std::optional<DeployPlan> DeployPlan::from_action(const core::GameState& state, const core::action::DeployUnit& action) {
     const core::Unit* u = core::find_undeployed(state, action.unit);
     if (u == nullptr) u = core::find_in_reserves(state, action.unit);  // M110 (D-112)
+    if (u == nullptr) {
+        if (const core::EmbarkedUnit* e = core::find_embarked(state, action.unit)) u = &e->unit;  // M111 (D-113)
+    }
     if (u == nullptr || action.models.size() != u->models.size()) return std::nullopt;
     DeployPlan plan;
     plan.unit_ = u->id;
@@ -288,6 +316,37 @@ std::string reserves_note(const core::GameState& state) {
     return when + " (20.03, 20.04): wholly within 6\" of a battlefield edge and more than 8\" from every enemy unit, not "
                   "in the opponent's deployment zone before battle round 3 (Deep Strike: anywhere more than 8\" away). "
                   "Units not arrived by the end of battle round 3 are destroyed.";
+}
+
+std::optional<DisembarkView> disembark_view(const core::GameState& state, core::UnitId unit) {
+    const std::optional<core::DisembarkArea> area = core::disembark_area(state, unit);
+    if (!area) return std::nullopt;
+    DisembarkView v;
+    v.centre = area->transport.position;
+    const core::BaseExtents e = core::base_extents(area->transport.base, area->transport.facing_deg);
+    v.radius_mm = std::max(e.half_x_mm, e.half_y_mm) + area->distance_mm;
+    v.mode = area->mode;
+    v.engage = area->engage_any || !area->may_engage.empty();
+    if (area->ingress_rules) {
+        for (const core::PosedModel& m : area->enemy_models) {
+            v.rings.push_back(Ring{m.id, RingKind::KeepAway, core::kIngressKeepAwayMm, std::nullopt});
+        }
+    }
+    return v;
+}
+
+std::vector<std::string> embarked_lines(const core::GameState& state, core::Side side) {
+    std::vector<std::string> out;
+    for (const core::EmbarkedUnit& e : state.embarked) {
+        if (e.unit.side != side) continue;
+        const core::Unit* t = core::find_unit_anywhere(state, e.transport);
+        std::string where = t != nullptr ? unit_display_name(state, t->id) + " (" + std::to_string(t->id.v) + ")"
+                                         : "unit " + std::to_string(e.transport.v);
+        if (t != nullptr && core::find_in_reserves(state, t->id) != nullptr) where += ", in strategic reserves";
+        out.push_back(unit_display_name(state, e.unit.id) + " (" + std::to_string(e.unit.id.v) + "): " +
+                      models_and_points_text(e.unit) + ", embarked within " + where);
+    }
+    return out;
 }
 
 }  // namespace wh40k::client

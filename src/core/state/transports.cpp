@@ -1,0 +1,335 @@
+#include "core/state/transports.hpp"
+
+#include <algorithm>
+#include <string>
+
+#include "core/geometry/distance.hpp"
+#include "core/geometry/oval.hpp"
+#include "core/model/keywords.hpp"
+#include "core/rules/core_abilities.hpp"
+#include "core/state/queries.hpp"
+
+namespace wh40k::core {
+
+namespace {
+
+std::string unit_text(UnitId id) { return "unit " + std::to_string(id.v); }
+std::string model_text(ModelId id) { return "model " + std::to_string(id.v); }
+
+Side turn_side_of(const GameState& state) {
+    return state.flow.turn_in_round == 0 ? state.first_turn : opponent(state.first_turn);
+}
+
+// "TRANSPORT" (02.05: case-insensitive, as has_keyword).
+bool is_transport(const Unit& u) { return has_keyword(u, "Transport"); }
+
+// 24.26 [ONE SHOT]: a weapon with a [ONE SHOT] profile (24.14 step 2 excludes it).
+bool is_one_shot(const Weapon& w) {
+    return std::any_of(w.profiles.begin(), w.profiles.end(),
+                       [](const WeaponProfile& p) { return p.has<ability::OneShot>(); });
+}
+
+}  // namespace
+
+const EmbarkedUnit* find_embarked(const GameState& state, UnitId id) {
+    for (const EmbarkedUnit& e : state.embarked) {
+        if (e.unit.id == id) return &e;
+    }
+    return nullptr;
+}
+
+std::vector<const Unit*> embarked_units(const GameState& state, UnitId transport) {
+    std::vector<const Unit*> out;
+    for (const EmbarkedUnit& e : state.embarked) {
+        if (e.transport == transport) out.push_back(&e.unit);
+    }
+    return out;
+}
+
+const Unit* find_unit_anywhere(const GameState& state, UnitId id) {
+    if (const Unit* u = state.find_unit(id)) return u;
+    for (const std::vector<Unit>* list : {&state.undeployed, &state.reserves}) {
+        for (const Unit& u : *list) {
+            if (u.id == id) return &u;
+        }
+    }
+    if (const EmbarkedUnit* e = find_embarked(state, id)) return &e->unit;
+    return nullptr;
+}
+
+// ---- 18.01 ----
+
+int model_spaces(const TransportCapacity& capacity, const Unit& unit, const Model& model) {
+    int spaces = 1;
+    for (const TransportCost& c : capacity.costs) {
+        if (model_has_keyword(unit, model, c.keyword)) spaces = std::max(spaces, c.models);
+    }
+    return spaces;
+}
+
+int unit_spaces(const TransportCapacity& capacity, const Unit& unit) {
+    int spaces = 0;
+    for (const Model& m : unit.models) spaces += model_spaces(capacity, unit, m);
+    return spaces;
+}
+
+int spaces_used(const GameState& state, UnitId transport) {
+    const Unit* t = find_unit_anywhere(state, transport);
+    if (t == nullptr || !t->transport) return 0;
+    int used = 0;
+    for (const Unit* u : embarked_units(state, transport)) used += unit_spaces(*t->transport, *u);
+    return used;
+}
+
+std::optional<std::string> capacity_problem(const Unit& transport, const Unit& unit, int used) {
+    const std::string who = unit_text(unit.id);
+    const std::string where = unit_text(transport.id);
+    if (transport.side != unit.side) return "18.01: " + where + " is not a friendly TRANSPORT of " + who;
+    if (!is_transport(transport)) return "18.01: " + where + " is not a TRANSPORT";
+    if (!transport.transport) {
+        return "18.01 (D-113): " + where + "'s transport capacity is not in its datasheet, so no unit can embark "
+               "within it";
+    }
+    if (unit.id == transport.id || unit.transport || is_transport(unit)) {
+        return "18.01 (D-113): " + who + " is a TRANSPORT and can't embark within another";
+    }
+    const TransportCapacity& cap = *transport.transport;
+    for (const Model& m : unit.models) {
+        for (const std::string& k : cap.keywords) {
+            if (!model_has_keyword(unit, m, k)) {
+                return "18.01: " + model_text(m.id) + " of " + who + " is not eligible to embark within " + where +
+                       " (it is not " + k + ")";
+            }
+        }
+        for (const std::string& k : cap.excluded_keywords) {
+            if (model_has_keyword(unit, m, k)) {
+                return "18.01: " + model_text(m.id) + " of " + who + " is not eligible to embark within " + where +
+                       " (it can't transport " + k + " models)";
+            }
+        }
+    }
+    const int need = unit_spaces(cap, unit);
+    const int left = std::max(0, cap.capacity - used);
+    if (need > left) {
+        return "18.01: " + who + " takes up the space of " + std::to_string(need) + " models, and " + where + " has " +
+               std::to_string(left) + " left of its transport capacity of " + std::to_string(cap.capacity);
+    }
+    return std::nullopt;
+}
+
+// ---- 18.02 ----
+
+std::optional<std::string> embark_problem(const GameState& state, UnitId unit, UnitId transport) {
+    if (is_before_battle(state.flow.stage) || state.flow.battle_round < 1) {
+        return "18.02: a unit embarks only once the first battle round has started";
+    }
+    const Unit* u = state.find_unit(unit);
+    if (u == nullptr || is_destroyed(*u)) return "18.02: " + unit_text(unit) + " is not on the battlefield";
+    const Unit* t = state.find_unit(transport);
+    if (t == nullptr || is_destroyed(*t)) return "18.02: " + unit_text(transport) + " is not on the battlefield";
+    if (t->side != u->side) return "18.02: " + unit_text(transport) + " is not a friendly TRANSPORT";
+    if (u->turn_flags.set_up_this_turn) {
+        return "18.02: " + unit_text(unit) + " was set up on the battlefield this turn";
+    }
+    if (!is_transport(*t) || t->models.empty()) return "18.01: " + unit_text(transport) + " is not a TRANSPORT";
+    const Model& tm = t->models.front();
+    for (const Model& m : u->models) {
+        if (!within(base_distance(pose_of(m), pose_of(tm)), kEmbarkRangeMm)) {
+            return "18.02: " + model_text(m.id) + " of " + unit_text(unit) + " is not within 3\" of " + unit_text(transport);
+        }
+    }
+    return capacity_problem(*t, *u, spaces_used(state, transport));
+}
+
+std::vector<UnitId> transports_to_embark(const GameState& state, UnitId unit) {
+    std::vector<UnitId> out;
+    const Unit* u = state.find_unit(unit);
+    if (u == nullptr) return out;
+    for (const Unit& t : state.units) {
+        if (t.side != u->side || !t.transport || t.id == unit) continue;
+        if (!embark_problem(state, unit, t.id)) out.push_back(t.id);
+    }
+    return out;
+}
+
+// ---- 18.04 / 18.05 ----
+
+const DisembarkInProgress* current_disembark(const GameState& state) {
+    if (state.flow.disembark) return &*state.flow.disembark;
+    if (!state.flow.emergency_disembarks.empty() && !state.flow.attack) return &state.flow.emergency_disembarks.front();
+    return nullptr;
+}
+
+bool made_ingress_move_this_phase(const GameState& state, const Unit& transport) {
+    return transport.turn_flags.set_up_this_turn && phase_of(state.flow.stage) == Phase::Movement &&
+           turn_side_of(state) == transport.side;
+}
+
+std::optional<std::string> disembark_problem(const GameState& state, UnitId unit) {
+    const EmbarkedUnit* e = find_embarked(state, unit);
+    if (e == nullptr) return "18.04: " + unit_text(unit) + " is not embarked within a TRANSPORT";
+    if (state.flow.stage != Stage::MoveUnits || turn_side_of(state) != e->unit.side) {
+        return "18.03: " + unit_text(unit) + " can disembark only in its player's Movement phase (the Move Units step)";
+    }
+    if (e->unit.phase_flags.selected_to_move) {
+        return "09.02: " + unit_text(unit) + " has already been selected to move this phase";
+    }
+    const Unit* t = state.find_unit(e->transport);
+    if (t == nullptr || is_destroyed(*t)) {
+        return "18.04: " + unit_text(unit) + "'s TRANSPORT (" + unit_text(e->transport) + ") is not on the battlefield";
+    }
+    if (t->turn_flags.advanced) {
+        return "18.04: " + unit_text(e->transport) + " has made an advance move this phase, so " + unit_text(unit) +
+               " can't disembark from it";
+    }
+    if (t->turn_flags.fell_back) {
+        return "18.04: " + unit_text(e->transport) + " has made a fall-back move this phase, so " + unit_text(unit) +
+               " can't disembark from it";
+    }
+    return std::nullopt;
+}
+
+std::optional<DisembarkMode> required_disembark_mode(const GameState& state, UnitId unit) {
+    const EmbarkedUnit* e = find_embarked(state, unit);
+    if (e == nullptr) return std::nullopt;
+    const Unit* t = state.find_unit(e->transport);
+    if (t != nullptr && (t->phase_flags.made_normal_move || made_ingress_move_this_phase(state, *t))) {
+        return DisembarkMode::Rapid;
+    }
+    return DisembarkMode::Tactical;
+}
+
+std::optional<std::string> disembark_mode_problem(const GameState& state, UnitId unit, DisembarkMode mode) {
+    if (auto p = disembark_problem(state, unit)) return p;
+    if (mode == DisembarkMode::Emergency) {
+        return std::string("18.05: an emergency disembark move is made only when the TRANSPORT is destroyed");
+    }
+    const DisembarkMode required = required_disembark_mode(state, unit).value_or(DisembarkMode::Tactical);
+    const UnitId transport = find_embarked(state, unit)->transport;
+    if (required == DisembarkMode::Rapid) {
+        if (mode != DisembarkMode::Rapid) {
+            return "18.04: " + unit_text(transport) + " made a normal or ingress move this phase, so " + unit_text(unit) +
+                   " must select the Rapid Disembark mode";
+        }
+        return std::nullopt;
+    }
+    if (mode == DisembarkMode::Rapid) {
+        return "18.04: Rapid Disembark is for a TRANSPORT that made a normal or ingress move this phase; " +
+               unit_text(transport) + " did not";
+    }
+    if (mode == DisembarkMode::Combat && propose_disembark(state, unit, DisembarkMode::Tactical)) {
+        return "18.04: " + unit_text(unit) + " can be set up as the Tactical Disembark mode describes, so it must select "
+               "that mode";
+    }
+    return std::nullopt;
+}
+
+std::optional<action::DeployUnit> propose_current_disembark(const GameState& state) {
+    const DisembarkInProgress* d = current_disembark(state);
+    if (d == nullptr) return std::nullopt;
+    if (d->mode == DisembarkMode::Emergency) {
+        std::optional<EmergencyPlan> plan = emergency_disembark_plan(state);
+        if (!plan || plan->proposal.models.empty()) return std::nullopt;
+        return std::move(plan->proposal);
+    }
+    return propose_disembark(state, d->unit, d->mode);
+}
+
+bool wholly_within_of(const BasePose& model, const BasePose& transport, float distance_mm) {
+    const float r = model.base.shape == BaseShape::Round ? model.base.diameter_mm * 0.5f
+                                                         : std::max(model.base.diameter_mm, model.base.length_mm) * 0.5f;
+    const BasePose point{model.position, Base{BaseShape::Round, 0.0f, 0.0f}, 0.0f};
+    return within(base_distance(point, transport) + r, distance_mm);
+}
+
+// ---- 24.31 ----
+
+std::optional<float> dedicated_transport_scouts_mm(const GameState& state, const Unit& unit) {
+    if (!has_keyword(unit, "Dedicated Transport")) return std::nullopt;
+    const std::vector<const Unit*> aboard = embarked_units(state, unit.id);
+    if (aboard.empty()) return std::nullopt;
+    std::optional<float> lowest;
+    for (const Unit* u : aboard) {
+        const std::optional<float> x = scout_move_mm(*u);  // every model has Scouts (D-109's per-model rule)
+        if (!x) return std::nullopt;
+        lowest = lowest ? std::min(*lowest, *x) : *x;
+    }
+    return lowest;
+}
+
+std::optional<float> scout_move_distance_mm(const GameState& state, const Unit& unit) {
+    const std::optional<float> own = scout_move_mm(unit);
+    const std::optional<float> carried = dedicated_transport_scouts_mm(state, unit);
+    if (own && carried) return std::max(*own, *carried);
+    return own ? own : carried;
+}
+
+// ---- 24.14 ----
+
+std::optional<int> firing_deck_x(const Unit& unit) { return firing_deck(unit.abilities); }
+
+std::vector<FiringDeckWeapon> firing_deck_options(const GameState& state, UnitId transport) {
+    std::vector<FiringDeckWeapon> out;
+    const Unit* t = state.find_unit(transport);
+    if (t == nullptr || !firing_deck_x(*t)) return out;
+    for (const Unit* u : embarked_units(state, transport)) {
+        if (u->phase_flags.selected_to_shoot) continue;  // 24.14 step 1
+        for (const Model& m : u->models) {
+            for (std::size_t w = 0; w < m.weapons.size(); ++w) {
+                if (m.weapons[w].kind != WeaponKind::Ranged || is_one_shot(m.weapons[w])) continue;  // step 2
+                out.push_back(FiringDeckWeapon{m.id, w});
+            }
+        }
+    }
+    return out;
+}
+
+std::optional<std::string> firing_deck_problem(const GameState& state, const action::Shoot& a) {
+    if (a.firing_deck.empty()) return std::nullopt;
+    const std::string who = unit_text(a.unit);
+    if (a.type == ShootingType::Snap || state.flow.stage != Stage::Shoot) {
+        return std::string("24.14: Firing Deck is used in your Shooting phase when the TRANSPORT is selected to shoot, "
+                           "not with snap shooting (15.09)");
+    }
+    const Unit* t = state.find_unit(a.unit);
+    if (t == nullptr) return "24.14: " + who + " is not on the battlefield";
+    const std::optional<int> x = firing_deck_x(*t);
+    if (!x) return "24.14: " + who + " has no Firing Deck";
+    if (static_cast<int>(a.firing_deck.size()) > *x) {
+        return "24.14: " + who + "'s Firing Deck " + std::to_string(*x) + " selects up to " + std::to_string(*x) +
+               " models embarked within it, not " + std::to_string(a.firing_deck.size());
+    }
+    const std::vector<FiringDeckWeapon> options = firing_deck_options(state, a.unit);
+    for (std::size_t i = 0; i < a.firing_deck.size(); ++i) {
+        const FiringDeckWeapon& f = a.firing_deck[i];
+        for (std::size_t k = 0; k < i; ++k) {
+            if (a.firing_deck[k].model == f.model) {
+                return "24.14: " + model_text(f.model) + " is selected more than once (one ranged weapon per model)";
+            }
+        }
+        if (std::find(options.begin(), options.end(), f) == options.end()) {
+            return "24.14: " + model_text(f.model) + "'s weapon " + std::to_string(f.weapon_index) +
+                   " can't be selected: the model must be embarked within " + who +
+                   " (its unit not selected to shoot this phase), and the weapon one of its ranged weapons that isn't "
+                   "[ONE SHOT]";
+        }
+    }
+    return std::nullopt;
+}
+
+GameState with_firing_deck(const GameState& state, const action::Shoot& a) {
+    GameState out = state;
+    if (a.firing_deck.empty()) return out;
+    Unit* t = out.find_unit(a.unit);
+    Model& tm = t->models.front();
+    for (const FiringDeckWeapon& f : a.firing_deck) {
+        const Model* m = nullptr;
+        for (const Unit* u : embarked_units(state, a.unit)) {
+            if (m == nullptr) m = find_model(*u, f.model);
+        }
+        tm.weapons.push_back(m->weapons.at(f.weapon_index));
+    }
+    return out;
+}
+
+}  // namespace wh40k::core

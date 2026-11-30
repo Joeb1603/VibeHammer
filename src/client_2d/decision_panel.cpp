@@ -16,6 +16,7 @@
 #include "core/engine/movement.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/reserves.hpp"
+#include "core/state/transports.hpp"
 #include "decision_view.hpp"
 #include "deploy_plan.hpp"
 #include "rules_help.hpp"
@@ -336,7 +337,8 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
                 path_hint = true;
                 break;
             case EditorKind::Deploy:
-                if (core::find_in_reserves(gs, std::get<core::action::DeployUnit>(t).unit) != nullptr) {
+                if (core::find_in_reserves(gs, std::get<core::action::DeployUnit>(t).unit) != nullptr ||
+                    core::find_embarked(gs, std::get<core::action::DeployUnit>(t).unit) != nullptr) {  // M111 (D-113)
                     // M110 (D-112): a unit from strategic reserves placed by hand (an ingress move, 24.31's set-up): its
                     // button opens the placement editor (main.cpp, draw_deploy), so the template itself is chosen.
                     ImGui::PushID(static_cast<int>(&t - view.templates.data()) + 500);
@@ -527,9 +529,17 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
     const std::string place = "Place " + name + " (Enter)";
     if (!begin_bar(place)) return request;
     // M110 (D-112): a unit from strategic reserves: an ingress move (20.04) or, before the battle, 24.31's set-up.
+    const core::EmbarkedUnit* embarked = core::find_embarked(gs, plan.unit());  // M111 (D-113): a disembark
     const core::Unit* reserve = core::find_in_reserves(gs, plan.unit());
+    if (reserve == nullptr && embarked != nullptr) reserve = &embarked->unit;  // placed and backed out of the same way
+    const core::DisembarkInProgress* d = core::current_disembark(gs);
+    const bool emergency = d != nullptr && d->mode == core::DisembarkMode::Emergency;
     headline(gs, session.pending()->side,
-             reserve == nullptr                      ? "Set up a unit by hand (03.02, D-081)"
+             embarked != nullptr ? (emergency ? "Emergency disembark by hand: set the unit up wholly within 6\" of its "
+                                                "destroyed TRANSPORT (18.05)"
+                                              : "Disembark by hand: set the unit up wholly within the set-up distance of "
+                                                "its TRANSPORT (18.04)")
+             : reserve == nullptr                      ? "Set up a unit by hand (03.02, D-081)"
              : gs.flow.stage == core::Stage::PreBattle ? "Set up a Scouts unit from strategic reserves by hand (24.31)"
                                                        : "Ingress move by hand: set the unit up from strategic reserves (20.04)");
     // The unit being placed, and core's verdict on where it stands now (D-024).
@@ -635,6 +645,29 @@ void DecisionPanel::draw_shot_grid(const core::GameState& gs, ShotPlan& plan,
     // D-031: one combo per model, in as many columns as fit across the bar. Each offers "Doesn't fire" and
     // every weapon and target that model can use (D-001); the model selected on the board is highlighted.
     ImGui::PushID(static_cast<int>(plan.unit().v * 10 + static_cast<unsigned>(plan.type())));
+    // M111 (D-113): 24.14 Firing Deck: the embarked models' weapons the TRANSPORT can take, up to X (one per model);
+    // picking one rebuilds the plan with it among the transport model's weapons.
+    const core::Unit* transport = gs.find_unit(plan.unit());
+    const std::optional<int> deck = transport != nullptr ? core::firing_deck_x(*transport) : std::nullopt;
+    const std::vector<core::FiringDeckWeapon> deck_options =
+        deck && plan.type() != core::ShootingType::Snap ? core::firing_deck_options(gs, plan.unit())
+                                                         : std::vector<core::FiringDeckWeapon>{};
+    if (!deck_options.empty()) {
+        ImGui::Text("Firing Deck %d: up to %d embarked models lend a ranged weapon (24.14); the units embarked can't "
+                    "shoot this turn.",
+                    *deck, *deck);
+        std::optional<std::vector<core::FiringDeckWeapon>> changed;
+        for (std::size_t i = 0; i < deck_options.size(); ++i) {
+            const core::FiringDeckWeapon& o = deck_options[i];
+            bool on = std::find(plan.firing_deck().begin(), plan.firing_deck().end(), o) != plan.firing_deck().end();
+            ImGui::PushID(static_cast<int>(1000 + i));
+            if (ImGui::Checkbox(firing_deck_label(gs, o).c_str(), &on)) {
+                changed = toggle_firing_deck(plan.firing_deck(), o, *deck);
+            }
+            ImGui::PopID();
+        }
+        if (changed) plan = ShotPlan(gs, plan.unit(), plan.type(), std::move(*changed));
+    }
     const float cell = ImGui::GetFontSize() * 22.0f;
     const int columns = std::max(1, static_cast<int>(ImGui::GetContentRegionAvail().x / cell));
     const core::Unit* shooter = gs.find_unit(plan.unit());  // M76 audit: never dereferenced unchecked

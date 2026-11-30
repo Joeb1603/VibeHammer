@@ -26,6 +26,7 @@
 #include "core/state/mission.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
+#include "core/state/transports.hpp"
 #include "test_helpers.hpp"
 
 namespace wh40k::test {
@@ -121,7 +122,7 @@ inline std::vector<core::GameEvent> answer_casualties(core::GameState& gs) {
     if (d == nullptr) return {};
     const core::UnitId target = d->target;
     return core::apply_action(gs, gs.pending->side,
-                              core::action::OrderCasualties{target, model_ids(*gs.find_unit(target))});
+                              core::action::OrderCasualties{target, model_ids(*core::find_unit_anywhere(gs, target))});
 }
 
 // Fills a template (D-004/D-013) with a random valid parameter, or, when `corrupt`, a random invalid
@@ -130,7 +131,7 @@ inline core::GameAction fill_template(const core::GameState& gs, const core::Gam
                                       bool corrupt) {
     if (const auto* oc = std::get_if<core::action::OrderCasualties>(&tmpl)) {
         core::action::OrderCasualties filled = *oc;
-        filled.priority = model_ids(*gs.find_unit(oc->target));
+        filled.priority = model_ids(*core::find_unit_anywhere(gs, oc->target));
         for (std::size_t i = filled.priority.size(); i > 1; --i) {
             std::swap(filled.priority[i - 1], filled.priority[rng.below(i)]);
         }
@@ -455,7 +456,7 @@ inline core::GameAction neutral_action(const core::GameState& gs) {
     }
     core::GameAction a = core::legal_actions(gs, decider(gs)).front();
     if (auto* oc = std::get_if<core::action::OrderCasualties>(&a); oc != nullptr && oc->priority.empty()) {
-        oc->priority = model_ids(*gs.find_unit(oc->target));
+        oc->priority = model_ids(*core::find_unit_anywhere(gs, oc->target));  // M111: an embarked unit's too
     }
     return a;
 }

@@ -97,6 +97,7 @@ std::string body(const core::GameEvent& e) {
             } else if constexpr (std::is_same_v<T, ev::UnitRemainedStationary>) {
                 // M110 (D-112): app 09.02.01: a unit in strategic reserves that is not set up stays there.
                 if (x.in_reserves) return unit(x.unit) + " remains stationary: it stays in strategic reserves";
+                if (x.embarked) return unit(x.unit) + " remains stationary: it stays embarked within its TRANSPORT";  // D-113
                 return unit(x.unit) + " remains stationary";
             } else if constexpr (std::is_same_v<T, ev::MoveStarted>) {
                 std::string text = unit(x.unit) + " starts a " + std::string(core::move_type_name(x.move_type)) +
@@ -469,6 +470,50 @@ std::string body(const core::GameEvent& e) {
             } else if constexpr (std::is_same_v<T, ev::ReservesDestroyed>) {
                 return side(x.side) + "'s " + unit(x.unit) +
                        " has not arrived from strategic reserves by the end of battle round 3, so it is destroyed";
+            } else if constexpr (std::is_same_v<T, ev::UnitEmbarked>) {
+                // M111 (D-113): "Side A's unit 3 embarks within unit 1 (it is no longer on the battlefield)".
+                return side(x.side) + "'s " + unit(x.unit) + " embarks within " + unit(x.transport) +
+                       " (it is no longer on the battlefield)";
+            } else if constexpr (std::is_same_v<T, ev::DisembarkStarted>) {
+                if (x.mode == core::DisembarkMode::Emergency) {
+                    return unit(x.transport) + " is destroyed with " + unit(x.unit) +
+                           " embarked within it: it must make an emergency disembark move (hazard rolls, then set up "
+                           "wholly within 6\")";
+                }
+                return unit(x.unit) + " makes a disembark move from " + unit(x.transport) + ": " +
+                       std::string(core::disembark_mode_name(x.mode)) + " Disembark" +
+                       (x.mode == core::DisembarkMode::Combat ? " (a hazard roll per model, set up within 6\")"
+                                                              : " (set up wholly within 3\")");
+            } else if constexpr (std::is_same_v<T, ev::UnitDisembarked>) {
+                std::string out = side(x.side) + "'s " + unit(x.unit) + " disembarks from " + unit(x.transport) + " (" +
+                                  std::string(core::disembark_mode_name(x.mode)) +
+                                  (x.mode == core::DisembarkMode::Emergency ? " disembark move)" : " Disembark)");
+                if (!x.destroyed.empty()) {
+                    out += "; " + std::to_string(x.destroyed.size()) + " model" + (x.destroyed.size() == 1 ? "" : "s") +
+                           " could not be set up and " + (x.destroyed.size() == 1 ? "is" : "are") + " destroyed";
+                }
+                if (x.battle_shocked) out += "; it is battle-shocked";
+                if (x.mode == core::DisembarkMode::Tactical) return out + "; it now makes a normal or advance move";
+                return out + "; it is not eligible to declare a charge this turn";
+            } else if constexpr (std::is_same_v<T, ev::DisembarkCancelled>) {
+                return unit(x.unit) + " can't be set up, so it stays embarked within " + unit(x.transport) +
+                       " (it has not been selected to move)";
+            } else if constexpr (std::is_same_v<T, ev::FiringDeckWeapons>) {
+                // M111 (D-113): "unit 1 fires 2 weapons from its Firing Deck (Bolt Rifle of model 2, ...)".
+                std::string out = unit(x.transport) + " resolves its Firing Deck: ";
+                if (x.weapons.empty()) {
+                    out += "no weapon selected";
+                } else {
+                    out += "it has ";
+                    for (std::size_t i = 0; i < x.weapons.size(); ++i) {
+                        if (i > 0) out += ", ";
+                        out += x.weapons[i] + " (" + model(x.models[i]) + ")";
+                    }
+                    out += " for its attacks";
+                }
+                std::string units;
+                for (const core::UnitId u : x.units) units += (units.empty() ? "" : ", ") + unit(u);
+                return out + "; " + units + " can't shoot this turn";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }

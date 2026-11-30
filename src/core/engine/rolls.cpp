@@ -11,6 +11,7 @@
 #include "core/engine/internal.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/leadership.hpp"
+#include "core/state/transports.hpp"
 
 namespace wh40k::core {
 
@@ -42,8 +43,11 @@ void apply_details(GameState& state, Side, const action::RollDice& a, DiceSource
             make_owed_battle_shock_roll(state, dice, events);
             return;
         case RollKind::Hazard:
-            // [HAZARDOUS] after a unit's attacks (24.15), or a Desperate Escape before its move (09.07).
-            if (state.flow.attack) {
+            // [HAZARDOUS] after a unit's attacks (24.15), or a Desperate Escape before its move (09.07). M111 (D-113): or
+            // a Combat Disembark's (18.04) or an emergency disembark's (18.05), first (no attack is then in progress).
+            if (current_disembark(state) != nullptr) {
+                make_disembark_hazard_rolls(state, dice, events);
+            } else if (state.flow.attack) {
                 make_attack_roll(state, a.roll, dice, events);
             } else {
                 make_desperate_escape_hazard_rolls(state, dice, events);
@@ -118,12 +122,15 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
         case RollKind::BattleShock:
             info.dice = 2;  // 11.02 / 01.07: 2D6
             info.expression = "2D6";
-            if (const Unit* u = state.find_unit(d.unit); u != nullptr && d.roll == RollKind::BattleShock) {
+            if (const Unit* u = find_unit_anywhere(state, d.unit); u != nullptr && d.roll == RollKind::BattleShock) {
                 info.need = leadership_target(*u);  // 01.06
             }
             break;
         case RollKind::Hazard:
-            if (state.flow.attack) {
+            if (current_disembark(state) != nullptr) {
+                // D-113: 18.04 Combat / 18.05: a hazard roll for each model of the embarked unit.
+                if (const Unit* u = find_unit_anywhere(state, d.unit)) info.dice = static_cast<int>(u->models.size());
+            } else if (state.flow.attack) {
                 detail::describe_attack_roll(state, d.roll, info);
             } else if (const Unit* u = state.find_unit(d.unit)) {
                 info.dice = static_cast<int>(u->models.size());  // 09.07: one hazard roll per model
@@ -151,7 +158,7 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
             // D-106 (24.12): a D6 per wound the model would lose, each X+ not lost.
             if (state.flow.feel_no_pain) {
                 info.dice = state.flow.feel_no_pain->mortal_wounds;
-                if (const Unit* u = state.find_unit(d.unit)) info.need = unit_feel_no_pain(*u);
+                if (const Unit* u = find_unit_anywhere(state, d.unit)) info.need = unit_feel_no_pain(*u);  // D-113
             } else {
                 detail::describe_attack_roll(state, d.roll, info);
             }

@@ -27,6 +27,7 @@ add_library(wh40k_core STATIC
     engine/rolls.cpp
     engine/shooting.cpp
     engine/stratagems.cpp
+    engine/transports.cpp
     engine/turn_phases.cpp
     engine/unit_abilities.cpp
     engine/unit_actions.cpp
@@ -73,6 +74,7 @@ add_library(wh40k_core STATIC
     state/securing.cpp
     state/stratagems.cpp
     state/terrain.cpp
+    state/transports.cpp
     state/unit_actions.cpp)
 
 # Consumers include core headers as "core/....hpp".

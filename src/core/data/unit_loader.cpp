@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cctype>
 #include <fstream>
 #include <optional>
 #include <set>
@@ -9,6 +10,7 @@
 #include "core/geometry/units.hpp"
 #include "core/model/dice_expr.hpp"
 #include "core/rules/core_abilities.hpp"
+#include "core/serialization/json.hpp"
 #include "core/state/points_destroyed.hpp"
 
 namespace wh40k::core {
@@ -496,6 +498,22 @@ Datasheet parse_datasheet_impl(const Json& j) {
             continue;  // D-070: only conditional profiles; the weapon can't be equipped (02.04 at load)
         }
         ds.weapons.push_back(std::move(w));
+    }
+
+    if (j.contains("transport")) {
+        // M111 (D-113): 18.01 transport capacity (the from_json checks its bounds). One-model TRANSPORTs only: 18 speaks
+        // of "that TRANSPORT model", and a unit of several would carry several capacities (D-113 part 2).
+        ds.transport = j.at("transport").get<TransportCapacity>();
+        const bool keyword = std::any_of(ds.keywords.begin(), ds.keywords.end(), [](const std::string& k) {
+            std::string up;
+            for (const char c : k) up.push_back(static_cast<char>(std::toupper(static_cast<unsigned char>(c))));
+            return up == "TRANSPORT";
+        });
+        if (!keyword) fail(where, "18.01 (D-113): a datasheet with a transport capacity needs the TRANSPORT keyword");
+        if (ds.max_models != 1) {
+            fail(where, "18.01 (D-113): a TRANSPORT unit of more than one model isn't modelled (its capacity is a "
+                        "model's): max_models must be 1");
+        }
     }
 
     if (j.contains("list_building")) {

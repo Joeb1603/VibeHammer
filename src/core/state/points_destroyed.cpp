@@ -68,6 +68,7 @@ void check_points_data(const GameState& state, std::string_view where) {
     for (const Unit& u : state.units) all.push_back(&u);
     for (const Unit& u : state.undeployed) all.push_back(&u);
     for (const Unit& u : state.reserves) all.push_back(&u);  // M110 (D-112): the units in strategic reserves too
+    for (const EmbarkedUnit& e : state.embarked) all.push_back(&e.unit);  // M111 (D-113): the embarked units too
     // D-109 (M107): an attached unit's parts each have both or neither, and count in the denominator on their own.
     std::vector<Unit> parts;
     for (const Unit* unit : all) {
@@ -123,10 +124,22 @@ void check_points_data(const GameState& state, std::string_view where) {
     }
 }
 
+// The units the tally counts: those in `units`, and (M111, D-113) those embarked within a TRANSPORT, which can lose
+// wounds there (a Combat Disembark's hazard rolls, 18.04) and are destroyed there with a transport left in reserves.
+namespace {
+std::vector<const Unit*> tallied_units(const GameState& state) {
+    std::vector<const Unit*> out;
+    out.reserve(state.units.size() + state.embarked.size());
+    for (const Unit& u : state.units) out.push_back(&u);
+    for (const EmbarkedUnit& e : state.embarked) out.push_back(&e.unit);
+    return out;
+}
+}  // namespace
+
 std::int64_t points_denominator(const GameState& state) {
     std::int64_t denominator = 1;
-    for (const Unit& u : state.units) {
-        for (const PointsPart& p : points_parts(u)) {  // D-109: per part
+    for (const Unit* u : tallied_units(state)) {
+        for (const PointsPart& p : points_parts(*u)) {  // D-109: per part
             if (p.points <= 0 || p.starting_wounds <= 0) continue;
             denominator = std::lcm(denominator, std::int64_t{p.starting_wounds});
         }
@@ -138,7 +151,8 @@ PointsTally points_destroyed(const GameState& state) {
     PointsTally t;
     t.denominator = points_denominator(state);
     t.battle_round = state.flow.battle_round;
-    for (const Unit& u : state.units) {
+    for (const Unit* unit : tallied_units(state)) {
+        const Unit& u = *unit;
         // D-109 (M107): an attached unit's parts each count on their own (a slain leader its full points).
         for (const PointsPart& p : points_parts(u)) {
             if (p.points <= 0 || p.starting_wounds <= 0) continue;

@@ -46,6 +46,8 @@ struct HelpEntry {
 [[nodiscard]] HelpEntry strategic_reserves_help();
 // M110 (D-112): 15.07 Rapid Ingress.
 [[nodiscard]] HelpEntry rapid_ingress_help();
+// M111 (D-113): 18 Transports (capacity, embarking, the disembark move and its modes, the emergency disembark).
+[[nodiscard]] HelpEntry transports_help();
 
 // What one of a weapon's abilities does to a volley.
 enum class EffectKind {

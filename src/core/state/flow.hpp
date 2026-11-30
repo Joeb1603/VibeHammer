@@ -274,6 +274,29 @@ struct PreBattleStep {
     friend bool operator==(const PreBattleStep&, const PreBattleStep&) = default;
 };
 
+// M111 (D-113): a disembark move (18.04) or an emergency disembark move (18.05) in progress: its unit (embarked until it
+// is set up), its TRANSPORT and mode; for an emergency disembark the TRANSPORT model as it was when destroyed (18.03:
+// "before removing it from the battlefield": its base blocks the set-up and the 6" is measured to it). The hazard rolls
+// of Combat and Emergency (06.03) are made first, then their mortal wounds (06.02) by the unit's player.
+struct DisembarkInProgress {
+    UnitId unit;
+    UnitId transport;
+    DisembarkMode mode = DisembarkMode::Tactical;
+    std::optional<Model> transport_model{};  // Emergency only. Omitted from JSON when absent.
+    bool hazards_made = false;               // Omitted from JSON when false.
+    int pending_mortal_wounds = 0;           // Omitted from JSON when 0.
+    friend bool operator==(const DisembarkInProgress&, const DisembarkInProgress&) = default;
+};
+
+// M111 (D-113): 24.14 step 3: the TRANSPORT model has the Firing Deck weapons appended to its own `own_weapons` until it
+// has resolved all of its attacks (they are removed then).
+struct FiringDeckInProgress {
+    UnitId transport;
+    ModelId model;
+    std::size_t own_weapons = 0;
+    friend bool operator==(const FiringDeckInProgress&, const FiringDeckInProgress&) = default;
+};
+
 struct FlowState {
     Stage stage = Stage::NotStarted;
     int battle_round = 0;   // 1-based once started
@@ -313,6 +336,22 @@ struct FlowState {
     // M110 (D-112): 15.07 Rapid Ingress's unit (in strategic reserves), until it makes its ingress move (20.04: the
     // IngressMove decision). Omitted from JSON when absent.
     std::optional<UnitId> ingress{};
+    // M111 (D-113): 18.02: the unit that has just made a normal, advance or fall-back move and can embark (the Embark
+    // decision). Omitted from JSON when absent.
+    std::optional<UnitId> embark{};
+    // M111 (D-113): the disembark move in progress (18.04), from StartDisembark until its set-up or cancel. Omitted from
+    // JSON when absent.
+    std::optional<DisembarkInProgress> disembark{};
+    // M111 (D-113): 18.04 Tactical Disembark's "Select your unit to make a normal or advance move" (the DisembarkedMove
+    // decision). Omitted from JSON when absent.
+    std::optional<UnitId> disembarked_move{};
+    // M111 (D-113): 18.05: the emergency disembark moves owed, in the order their TRANSPORTs were destroyed (each
+    // TRANSPORT's units in id order); resolved once no attack is in progress (24.08's example), before any deadly demise.
+    // Omitted from JSON when empty.
+    std::vector<DisembarkInProgress> emergency_disembarks{};
+    // M111 (D-113): 24.14 Firing Deck's weapons on the TRANSPORT model until its attacks are resolved. Omitted from JSON
+    // when absent.
+    std::optional<FiringDeckInProgress> firing_deck{};
     friend bool operator==(const FlowState&, const FlowState&) = default;
 };
 

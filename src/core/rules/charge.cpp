@@ -41,6 +41,10 @@ std::optional<std::string> declare_charge_problem(const GameState& state, const 
     if (action_bars_charge(unit)) {  // M108 (D-110)
         return "16.01: " + who + " started an action this turn and is not eligible to declare a charge";
     }
+    if (unit.turn_flags.cannot_charge) {  // M111 (D-113): 18.04 Rapid / Combat, 18.05 After Moving
+        return "18.04: " + who + " disembarked this turn (a Rapid, Combat or emergency disembark) and is not eligible to "
+               "declare a charge until the end of the turn";
+    }
     for (const Unit& other : state.units) {
         if (other.side == unit.side || is_destroyed(other)) {
             continue;

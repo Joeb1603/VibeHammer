@@ -17,6 +17,7 @@
 #include "core/state/deployment.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
+#include "core/state/transports.hpp"
 #include "move_plan.hpp"
 #include "unit_style.hpp"
 
@@ -30,6 +31,7 @@ std::string unit_name(const core::GameState& state, core::UnitId id) {
     const core::Unit* u = state.find_unit(id);
     if (u == nullptr) u = core::find_undeployed(state, id);
     if (u == nullptr) u = core::find_in_reserves(state, id);  // M110 (D-112)
+    if (u == nullptr) u = core::find_unit_anywhere(state, id);  // M111 (D-113): embarked within a TRANSPORT
     return (u != nullptr ? unit_display_name(state, id) : std::string("Unit")) + " (" + std::to_string(id.v) + ")";
 }
 
@@ -73,6 +75,14 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 if (core::find_in_reserves(state, x.unit) != nullptr) {
                     return "Stay in strategic reserves: " + unit_name(state, x.unit);
                 }
+                // M111 (D-113): an embarked unit that remains stationary stays embarked.
+                if (const core::EmbarkedUnit* e = core::find_embarked(state, x.unit)) {
+                    return "Stay embarked: " + unit_name(state, x.unit) + " (in " + unit_name(state, e->transport) + ")";
+                }
+                if (state.flow.disembarked_move == x.unit) {  // 18.04 Tactical Disembark's move
+                    return std::string(core::move_type_name(x.move_type)) + " move after disembarking: " +
+                           unit_name(state, x.unit);
+                }
                 std::string s = std::string(core::move_type_name(x.move_type)) + ": " + unit_name(state, x.unit);
                 if (x.fall_back_mode) s += " (" + std::string(core::fall_back_mode_name(*x.fall_back_mode)) + ")";
                 // D-045 / D-005: an Advance roll made earlier this phase is kept, not rolled again.
@@ -100,7 +110,12 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
             } else if constexpr (std::is_same_v<T, a::ResetUnitMove>) {
                 return "Reset move";
             } else if constexpr (std::is_same_v<T, a::Shoot>) {
-                return std::string(core::shooting_type_name(x.type)) + " shooting: " + unit_name(state, x.unit);
+                std::string s = std::string(core::shooting_type_name(x.type)) + " shooting: " + unit_name(state, x.unit);
+                if (!x.firing_deck.empty()) {  // M111 (D-113): 24.14
+                    s += " (Firing Deck: " + std::to_string(x.firing_deck.size()) + " weapon" +
+                         (x.firing_deck.size() == 1 ? "" : "s") + ")";
+                }
+                return s;
             } else if constexpr (std::is_same_v<T, a::EndShootStep>) {
                 return "End Shooting phase";
             } else if constexpr (std::is_same_v<T, a::DeclareCharge>) {
@@ -156,6 +171,13 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 return "Re-roll " + std::to_string(x.indices.size()) + " wound roll" + (x.indices.size() == 1 ? "" : "s");
             } else if constexpr (std::is_same_v<T, a::DeployUnit>) {
                 // D-081: a filled DeployUnit among the buttons is the engine's proposal (Auto-place's spot).
+                if (core::find_embarked(state, x.unit) != nullptr) {
+                    // M111 (D-113): a disembark move's set-up (18.04) or an emergency disembark's (18.05).
+                    const core::DisembarkInProgress* d = core::current_disembark(state);
+                    const bool emergency = d != nullptr && d->mode == core::DisembarkMode::Emergency;
+                    return std::string(emergency ? "Emergency disembark: " : "Disembark: ") + unit_name(state, x.unit) +
+                           (x.models.empty() ? " (by hand)" : " (auto-place)");
+                }
                 if (core::find_in_reserves(state, x.unit) != nullptr) {
                     // M110 (D-112): 24.31's set-up from reserves before the battle, otherwise an ingress move (20.04).
                     const std::string what = state.flow.stage == core::Stage::PreBattle ? "Set up from strategic reserves: "
@@ -165,6 +187,9 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 if (x.models.empty()) return "Set up " + unit_name(state, x.unit) + " by hand";
                 return "Set up " + unit_name(state, x.unit) + " (auto-place)";
             } else if constexpr (std::is_same_v<T, a::CannotSetUp>) {
+                if (core::find_embarked(state, x.unit) != nullptr) {  // M111 (D-113): 18.05
+                    return "No model can be set up: " + unit_name(state, x.unit) + " is destroyed";
+                }
                 return "Can't be set up: " + unit_name(state, x.unit) + " (counts as destroyed)";
             } else if constexpr (std::is_same_v<T, a::RetargetAttacks>) {
                 // 04.03.03 (D-093): "Retarget 3 weapons at Termagants", or "Let them be lost".
@@ -274,7 +299,10 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 // 24.32 (M106, D-108): "Scout move: Genestealers (7) (up to 8")".
                 std::string s = "Scout move: " + unit_name(state, x.unit);
                 if (const core::Unit* u = state.find_unit(x.unit)) {
-                    if (const std::optional<float> mm = core::scout_move_mm(*u)) s += " (up to " + core::format_inches(*mm) + ")";
+                    // M111 (D-113): a DEDICATED TRANSPORT's distance is its embarked units' (24.31).
+                    if (const std::optional<float> mm = core::scout_move_distance_mm(state, *u)) {
+                        s += " (up to " + core::format_inches(*mm) + ")";
+                    }
                 }
                 return s;
             } else if constexpr (std::is_same_v<T, a::SkipScoutMove>) {
@@ -284,6 +312,15 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 const std::string name = x.action < state.actions.size() ? state.actions[x.action].name
                                                                            : "action " + std::to_string(x.action + 1);
                 return "Start action " + name + ": " + unit_name(state, x.unit);
+            } else if constexpr (std::is_same_v<T, a::Embark>) {
+                return "Embark within " + unit_name(state, x.transport) + ": " + unit_name(state, x.unit);  // 18.02
+            } else if constexpr (std::is_same_v<T, a::DeclineEmbark>) {
+                return "Don't embark: " + unit_name(state, x.unit);
+            } else if constexpr (std::is_same_v<T, a::StartDisembark>) {
+                // 18.04 (M111, D-113): "Disembark (Rapid): Intercessor Squad 2 (2)".
+                return "Disembark (" + std::string(core::disembark_mode_name(x.mode)) + "): " + unit_name(state, x.unit);
+            } else if constexpr (std::is_same_v<T, a::CancelDisembark>) {
+                return "Cancel the disembark: " + unit_name(state, x.unit) + " stays embarked";  // 03.02.01
             } else {
                 static_assert(sizeof(T) == 0, "unhandled action");
             }

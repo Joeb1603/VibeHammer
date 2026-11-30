@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M109 are done. Their full text (prompts, acceptance checks, results and open
+V1 (M0–M13) and the post-V1 milestones M14–M110 are done. Their full text (prompts, acceptance checks, results and open
 items) is in `docs/plan_archive.md`; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -152,6 +152,7 @@ Open items still carried are listed under "Later" below.
 | M107 | Leader, Support and attached units (open items) |
 | M108 | Actions (open items) |
 | M109 | Secured objectives (open items) |
+| M110 | Strategic reserves (open items) |
 
 ---
 
@@ -173,7 +174,7 @@ unit core abilities, then the rule sections 16 to 23.
 (D-104): the weapon leftovers, so no profile is refused for a core ability; M103 (D-105): unit core abilities as data;
 M104 (D-106): Feel No Pain and Deadly Demise; M105 (D-107): Stealth, Lone Operative and Fights First; M106 (D-108):
 Scouts with the Resolve Pre-battle Abilities step, and Infiltrators; M107 (D-109): Leader, Support and attached units;
-M108 (D-110): actions; M109 (D-111): secured objectives; M110 (D-112): strategic reserves.
+M108 (D-110): actions; M109 (D-111): secured objectives; M110 (D-112): strategic reserves; M111 (D-113): transports.
 Still to do, one milestone per session (`/clear` between them). Each gets
 its full section here (scope, rules, design, acceptance) when it starts, its decision file, tests named after its
 rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbers are in `docs/rules/00_index.md`.
@@ -202,7 +203,7 @@ rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_ar
 9. **M110: Strategic Reserves (20) with Deep Strike (24.09) and Rapid Ingress (15.07)** ✅ (D-112): units placed in
     reserves with the army (50% of the points limit), the ingress move in Move Units from battle round 2, destroyed at
     the end of battle round 3; Rapid Ingress; Scouts' set-up from reserves (24.31); the bot's arrivals and two keys.
-10. **M111: Transports (18) with Firing Deck (24.14):** capacity, embarking, disembarking and its moves, the emergency
+10. **M111: Transports (18) with Firing Deck (24.14)** ✅ (D-113): capacity, embarking, disembarking and its moves, the emergency
     disembark when the transport is destroyed (before Deadly Demise, 24.08's example); Scouts in a DEDICATED
     TRANSPORT (24.31).
 11. **M112: Epic Challenge (15.03) and Smokescreen (15.10):** the last core stratagems (attached units, SMOKE units).
@@ -214,101 +215,113 @@ rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_ar
     rules, 22.01-22.04's effect layer of Phase 4). Phase 1 is then done; the roadmap's Phase 2 (missions) follows.
 
 The order may change when a milestone finds a dependency; say so in the milestone's section. Open for the user from
-M99 to M110: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
+M99 to M111: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
 
 ---
 
-## M110: Strategic Reserves (20) with Deep Strike (24.09) and Rapid Ingress (15.07) (D-112) ✅ (done; the manual mouse checks open)
+## M111: Transports (18) with Firing Deck (24.14) (D-113) ✅ (done; the manual mouse checks open)
 
-**Effort:** xhigh (a new place for units off the battlefield, a move type that sets a unit up, a stratagem in the
-opponent's turn, the end of battle round 3, Scouts' third option, the client's set-up and the bot's arrivals).
+**Effort:** xhigh (a second place for units off the battlefield, inside another unit; a decision after a move; a move
+type that sets a unit up in three modes; a set-up forced by a destroyed model, timed against attacks and Deadly
+Demise; weapons lent to another model; reserves and Scouts again; the client's set-ups and the bot's answers).
 **Plan mode:** no (the batch above).
-**Scope:** 20.01-20.04 with the app's 20.01.01, 20.01.02, 20.03.01 and 09.02.03 (the "Reinforcements step" is the Move
-Units step), 24.09 Deep Strike, 15.07 Rapid Ingress and 24.31 Scouts' strategic reserves option. The Chaos Terminator
-Squad has Deep Strike; the Genestealers have Scouts 8".
-- **Placing units in reserves (20.01):** declared with the army, before deployment (the Declare Battle Formations
-  step): a scenario unit's `"reserves": true` and an army list unit's `"reserves"` (the army builder's checkbox). Not
-  FORTIFICATIONS; an attached unit goes with its bodyguard's flag. The combined points of a side's reserves units at
-  most 50% of the scenario's `"points_limit"` (required with reserves; custom battles write 1000).
-- **Not on the battlefield (app 01.02.04):** `GameState::reserves`, as D-081's `undeployed`: no query sees them.
-- **Arriving (20.03, 20.04):** an ingress move is a move type of the Move Units step (09.02) from battle round 2: the
-  unit is set up (03.02) wholly within 6" of the battlefield edges, more than 8" from every enemy unit, and before battle
-  round 3 with no model within the opponent's deployment zone; with 24.09 Deep Strike anywhere more than 8" from every
-  enemy unit. Or it remains stationary (stays in reserves, app 09.02.01). [HEAVY]'s "set up on the battlefield this
-  turn" (24.16).
-- **Not arrived (20.03, app 20.01.02):** destroyed at the end of battle round 3 (and at the end of a shorter battle),
-  with no "when destroyed" rule; the opponent scores their points (D-076).
-- **Rapid Ingress (15.07, 1CP):** at the end of the opponent's Movement phase (the window of 15.08), not in battle
-  round 1, a unit in reserves (not AIRCRAFT) makes an ingress move.
-- **Scouts (24.31):** in the Resolve Pre-battle Abilities step a Scouts unit in reserves can be set up wholly within
-  its deployment zone (or not: it stays in reserves).
-- **Saves and replays:** no format bump (no older file has a unit in reserves, so none meets anything new).
-- **Bots:** they bring their reserves in (Move Units, from battle round 2, the best spot by the move score); placing
-  units in reserves (`reserves`) and Rapid Ingress (`rapid_ingress`) behind keys, on only if measured better.
-- **Client:** the builder's checkbox and limit, the units in reserves in the Game panel, the arrival buttons and the
-  placement editor for an ingress move (its area drawn), Rapid Ingress in the window panel, log lines, the help.
-Not here: repositioned units (20.02: no rule removes a unit yet), TRANSPORTS in reserves (M111), AIRCRAFT (M114), the
-app's large models set up touching an edge (no base of ours is wider than 6").
+**Scope:** 18.01-18.05 with the app's 18.01 (DEDICATED TRANSPORT), 18.02.01 and 18.05's engaged fallback; 24.14
+Firing Deck; 24.08's emergency disembark first (its example); 24.31's DEDICATED TRANSPORT option; 20.01, 20.03 and
+20.04's clauses on embarked units; app 01.02.04, 03.02, 03.02.01; FAQ Q18, Q52, Q66-Q69, Q71. No datasheet in
+`data/units/` is a TRANSPORT or has Firing Deck, so the tests use a test-only stand-in datasheet
+(`tests/data/units/m111_stand_in_transport.json`, and a DEDICATED TRANSPORT variant) in fixture scenarios.
+- **Capacity (18.01) as data:** a datasheet's `"transport"` block (capacity, required and excluded keywords, the
+  spaces some models take); one-model TRANSPORTs; a TRANSPORT without the block takes no one.
+- **Starting embarked (18.01):** a scenario unit's or army list unit's `"embarked_in"` (the transport's index); not
+  on the battlefield (`GameState::embarked`); a DEDICATED TRANSPORT must carry a unit.
+- **Embarking (18.02):** just after a normal, advance or fall-back move, its player decides (`Embark`): within 3",
+  not set up this turn, eligible, space left.
+- **The disembark move (18.04):** in Move Units (the step waits for embarked units): Rapid after the transport's
+  normal or ingress move (with the ingress rules after an ingress), Tactical (then a normal or advance move), Combat
+  (hazard rolls, 6", engaged with the transport's enemies, battle-shocked); not after the transport advanced or fell
+  back; cancelled set-ups return the unit (app 03.02.01); no charge after Rapid or Combat.
+- **The emergency disembark (18.05):** when the transport is destroyed, after the attacking unit's attacks and before
+  its Deadly Demise (24.08's example): hazard rolls, set up wholly within 6" (engaged only if needed), models that
+  can't be set up destroyed, battle-shocked.
+- **Firing Deck (24.14):** up to X embarked models' ranged weapons (not [ONE SHOT]) fired by the transport model;
+  embarked units not eligible to shoot for the turn.
+- **Transports in strategic reserves (20):** their embarked units in the 50%, arriving with them (20.03's exception),
+  destroyed with them in battle round 3; Rapid Disembark after the ingress move.
+- **Scouts (24.31):** a DEDICATED TRANSPORT whose embarked models all have Scouts makes a scout move.
+- **Saves and replays:** no format bump (no older file has a transport capacity, so none meets anything new).
+- **Bots:** they answer every new decision (disembark at the first chance, the emergency proposal, never embark, no
+  Firing Deck); riding (`ride`) behind a key, on only if measured better.
+- **Client:** the builder's choice, the Game panel's embarked units, the decision panel's buttons, the placement
+  editor for each disembark (its area drawn), Firing Deck's checkboxes, log lines, the help.
+Not here: 18.06 / 18.07 (no rule allows them), multi-model TRANSPORT units, the fetch tool's reading of BSData's
+Transport text, the app's large models disembarking, revived models in an embarked unit.
 
-**Rules:** 20.01-20.04, 24.09, 15.07, 24.31, 15.01, 03.02, 03.02.01, 09.02, 09.04, 24.16, 01.03, 01.04, app 01.02.04,
-09.02.01, 09.02.03, 20.01.01, 20.01.02, 20.03.01, FAQ Q40, Q41. Decisions: D-004, D-007, D-009, D-076, D-079, D-081,
-D-096, D-097, D-108, D-109, D-112.
+**Rules:** 18.01-18.05, 24.14, 24.08, 24.31, 24.32, 20.01, 20.03, 20.04, 03.02, 03.03, 03.04, 06.02, 06.03, 01.03,
+01.07, 09.02, 11.02, 15.11, app 01.02.04, 03.02.01, 18.01, 18.02.01, 18.05, FAQ Q18, Q52, Q66-Q69, Q71. Decisions:
+D-004, D-005, D-007, D-009, D-013, D-064, D-076, D-079, D-081, D-082, D-095, D-097, D-106, D-108, D-109, D-110,
+D-112, D-113.
 
-**Design** (D-112 has the full text)
-- *State:* `GameState::reserves` (JSON `"reserves"`, omitted when empty); `UnitTurnFlags::set_up_this_turn` (omitted
-  when false); `FlowState::ingress` (Rapid Ingress' unit until its ingress move, omitted when absent).
-- *Data:* the scenario's `"points_limit"` and units' `"reserves"`; `ArmyUnit::reserves`; `reserves_problems`.
-- *Queries:* `core/state/reserves.hpp`: `find_in_reserves`, `reserves_points`, `ingress_bars_enemy_zone`,
-  `ingress_needs_deep_strike`, `propose_set_up_near`, `reserves_anchor`, `ingress_area`; `propose_set_up` and
-  `set_up_problem_details` (core/state/deployment.hpp) read where the unit is (D-081's deployment, 24.31's zone, 20.04's
-  ingress).
-- *Engine:* `engine/reserves.cpp` (the ingress move answering MoveUnits and IngressMove, the end of battle round 3);
-  Rapid Ingress in `stratagems.cpp`; Scouts' option in `pre_battle.cpp`; decision `IngressMove`; events
-  `UnitArrived`, `ScoutsSetUp`, `ReservesDestroyed`.
-- *Bot:* `normal/reserves.cpp` (arrivals); `MoveWeights::reserves`, `rapid_ingress`; the Muster step's
-  `place_reserves`.
+**Design** (D-113 has the full text)
+- *Data:* the datasheet's `"transport"` (`TransportCapacity`, `Unit::transport`); the scenario's and the list's
+  `"embarked_in"` (`ArmyUnit::embarked_in`, `transport_problems`).
+- *State:* `GameState::embarked` (`EmbarkedUnit{transport, unit}`); `FlowState::embark`, `::disembark`,
+  `::emergency_disembarks`, `::firing_deck`; turn flags `cannot_charge`, `cannot_shoot`, `disembarked`; phase flags
+  `made_normal_move` (transports only), `disembark_hazards_made`; `Shoot::firing_deck`.
+- *Queries:* `core/state/transports.hpp`: `find_embarked`, `embarked_units`, `find_unit_anywhere`, `model_spaces`,
+  `spaces_used`, `capacity_problem`, `embark_problem`, `transports_to_embark`, `disembark_problem`,
+  `required_disembark_mode`, `propose_disembark`, `emergency_disembark_plan`, `disembark_area`,
+  `scout_move_distance_mm`, `firing_deck_options`, `firing_deck_problem`, `with_firing_deck`.
+- *Engine:* `engine/transports.cpp` (embarking, the disembark move, the emergency disembark, Firing Deck's weapons);
+  decisions `Embark`, `DisembarkSetUp`, `DisembarkedMove`, `EmergencyDisembark`; actions `Embark`, `DeclineEmbark`,
+  `StartDisembark`, `CancelDisembark`; events `UnitEmbarked`, `DisembarkStarted`, `UnitDisembarked` (its mode
+  Emergency for 18.05), `DisembarkCancelled`, `FiringDeckWeapons`.
+- *Bot:* `normal/transports.cpp`; `MoveWeights::ride`.
 
 **Acceptance**
-- [x] **Placing:** the scenario's and the list's flag, the 50% limit (and its refusals: no points limit, no points,
-  FORTIFICATIONS, an attached entry, a formation), not set up in deployment. `R20_01_PlacingUnitsInStrategicReserves`.
-- [x] **Arriving:** from battle round 2 in Move Units (not in round 1), the step waiting for each unit in reserves,
-  staying in reserves, every set-up refusal (edges, 8", the opponent's zone before round 3 and not from round 3, 03.02),
-  the proposal valid, [HEAVY]'s flag. `R20_03_ArrivingFromStrategicReserves`, `R20_04_IngressMove`, `R24_16_Heavy`.
-- [x] **Deep Strike:** anywhere more than 8" (the opponent's zone included), only when every model has it.
-  `R24_09_DeepStrike`.
-- [x] **Not arrived:** destroyed at the end of battle round 3 and of a shorter battle, points to the opponent, D-007
-  with reserves. `R20_03_ArrivingFromStrategicReserves`, `D112_GameEnd`.
-- [x] **Rapid Ingress:** offered and refused as 15.07 and 15.01 say, its ingress move. `R15_07_RapidIngress`.
-- [x] **Scouts:** the reserves option in the pre-battle step. `R24_31_Scouts`.
-- [x] **Serialization:** every new field, decision and event round trips; a state without reserves unchanged.
-  `D112_Serialization`.
-- [x] **Client:** `M110_*` client tests (log lines, the help, the builder's flag and limit, the arrival buttons and
-  editor, a session that saves and loads).
-- [x] **Bots:** `M110_*` ai tests (arrivals, the keys, clean games).
-- [x] **Replay:** `m110_reserves.json` (`D112_Replay`).
-- [x] **Identity set:** every run identical to the M109 binary (no shipped scenario or random army uses reserves).
+- [x] **Capacity and starting embarked:** the block's checks, eligibility and spaces, the scenario's and the list's
+  `embarked_in` (and every refusal), not on the battlefield, hand deployment. `R18_01_TransportCapacity`.
+- [x] **Embarking:** after a normal, advance or fall-back move only, within 3", not set up this turn, eligible, space;
+  declining. `R18_02_Embarking`.
+- [x] **Disembarking:** the step waiting, each mode and when it must be selected, not after an advance or fall-back,
+  Combat's hazards and engagement, the set-up refusals, cancelling, Tactical's move, the flags after.
+  `R18_03_Disembarking`, `R18_04_DisembarkMove`.
+- [x] **Emergency disembark:** after the attacks, before Deadly Demise (24.08's example), the transport's base
+  blocking, the hazards, engaged only if needed, models left out destroyed, battle-shocked. `R18_05_EmergencyDisembark`,
+  `R24_08_DeadlyDemise`.
+- [x] **Firing Deck:** the weapons, their refusals, removed after the attacks, embarked units not eligible to shoot.
+  `R24_14_FiringDeck`.
+- [x] **Reserves and Scouts:** the 50% with passengers, arriving embarked, Rapid after an ingress, destroyed in round 3;
+  the DEDICATED TRANSPORT's scout move. `R20_01_PlacingUnitsInStrategicReserves`, `R24_31_Scouts`.
+- [x] **Serialization:** every new field, decision, action and event round trips; a state without transports unchanged.
+  `D113_Serialization`.
+- [x] **Client:** `M111_*` client tests (log lines, the help, the buttons, the editors, the builder, a session).
+- [x] **Bots:** `M111_*` ai tests (every decision answered, the key, clean games on the fixture).
+- [x] **Replay:** `m111_transports.json` (`D113_Replay`).
+- [x] **Identity set:** every run identical to the M110 binary (no shipped scenario or random army has a transport).
 - [x] **Full `ctest`** green.
 
-**Results** (D-112 part 10 has them)
-- *Rules and client:* `R20_01_PlacingUnitsInStrategicReserves` (6 tests), `R20_03_ArrivingFromStrategicReserves` (6),
-  `R20_04_IngressMove` (7), `R24_16_Heavy` (1 more), `R24_09_DeepStrike` (3), `R15_07_RapidIngress` (4), `R24_31_Scouts`
-  (3 more), `D112_*` (7); `M110_*` (8 client tests, 6 bot tests). Screenshots under `xvfb-run`: the Move Units bar with
-  the arrival buttons and the Game panel's reserves, the End of Movement window with Fire Overwatch and Rapid Ingress.
-- *Replays:* no existing file changed (no format bump). New `m110_reserves.json` (format 6, seed 110, 13 steps).
-- *The keys:* `reserves` measured -30 games in 400 (185-215) on the stock lists' custom battle: off. `rapid_ingress`
-  measured 0 in 400 (Fire Overwatch, checked first at that window, always pre-empted it) and +2 in 100 with
-  Fire Overwatch off: off.
-- *The bots:* all thirteen arena runs (2,600 games) identical to the M109 binary in every field, all clean.
-- *Tests:* The full `ctest` passes, 2,103 of 2,103 (Linux, Ninja/GCC).
+**Results** (D-113 part 12 has the details)
+- Rules: `tests/m111_transports_test.cpp`, 30 tests on the fixture `tests/data/scenarios/m111_transports_44x30.json`
+  with the test-only stand-ins `tests/data/units/m111_stand_in_transport.json` (TRANSPORT, Firing Deck 2, Deadly Demise
+  D3) and `m111_stand_in_dedicated_transport.json` (DEDICATED TRANSPORT). Client: 8 `M111_*` tests (and the screenshots'
+  saves, checked under `xvfb-run`). Bots: 5 `M111_*` tests.
+- Saves and replays: no format bump (no older file has a transport capacity or an embarked unit, so none meets anything
+  new); no existing file changed; new `m111_transports.json` (format 6, seed 111: a Firing Deck shot, the transport's
+  normal move and a Rapid Disembark).
+- The identity set: all thirteen runs identical to the M110 binary in every field (2,600 of 2,600 games, all clean).
+- `ride`: -102 games in 400 (28 against 130) on the test-only `tests/data/scenarios/m111_ride_44x60.json`, all clean,
+  so it is off.
+- The full `ctest` passes, 2,145 of 2,145 (Linux, Ninja/GCC).
 
-**Open items.**
-- **For the user:** D-112's own decisions (reserves declared with the army; the scenario's points limit; every unit in
-  reserves allowed within 50%; the edges' 6" read as one area; round 1 not asking; no 20.04 "no other move" flag; D-007
-  with reserves; Rapid Ingress only with a legal spot, one of it and Fire Overwatch per window; Scouts' set-up in the
-  zone alone; the bot never waiting in reserves; the keys' defaults).
-- Repositioned units (20.02), TRANSPORTS in reserves (M111), AIRCRAFT (M114), the app's large models.
-- The bot: when to arrive (it never waits), Rapid Ingress scored as its own turn, a Scouts unit's set-up from reserves.
-- The manual checks by mouse on Windows: the builder's checkbox, an ingress move by hand, Rapid Ingress's buttons.
+**Open items** (D-113 part 13)
+- For the user: the own decisions marked in D-113 (the capacity block's form, one-model TRANSPORTs, no TRANSPORT
+  embarking, the Embark decision just after the move, the Move Units step waiting for embarked units, Tactical vs Combat
+  judged by the engine's search, the emergency disembark's engaged fallback and models left out, Firing Deck's weapons
+  on the transport model, the DEDICATED TRANSPORT's scout distance, the bot's policy and `ride`'s default).
+- The fetch tool's reading of BSData's Transport text, multi-model TRANSPORT units, 18.06 / 18.07, large models
+  disembarking (`TODO(large-models)`), a partial emergency set-up by hand in the placement editor.
+- The manual checks by mouse on Windows: a disembark by hand, an emergency disembark by hand, Firing Deck's checkboxes,
+  the builder's "Embarked in" choice.
 
 ---
 

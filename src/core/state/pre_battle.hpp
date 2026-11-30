@@ -23,7 +23,8 @@ inline constexpr float kInfiltratorsKeepAwayMm = 8.0f * MM_PER_INCH;
 
 // 24.31 / 24.32: the unit can make a scout move in the Resolve Pre-battle Abilities step: it has models, a readable
 // Scouts instance (every model has it: abilities are per unit, D-105), is wholly within its deployment zone, and every
-// model can move (02.02: M '-' can't). TODO(M111): a DEDICATED TRANSPORT whose embarked models all have Scouts.
+// model can move (02.02: M '-' can't). M111 (D-113): or a DEDICATED TRANSPORT whose embarked models all have Scouts
+// (24.31's third option; scout_move_distance_mm).
 [[nodiscard]] bool can_make_scout_move(const GameState& state, const Unit& unit);
 
 // M110 (D-112): 24.31's strategic reserves option: `unit` is in strategic reserves, has models and a readable Scouts

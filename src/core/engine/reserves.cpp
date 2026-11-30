@@ -193,6 +193,9 @@ void destroy_reserves_at_end_of_round(GameState& state, Events& events) {
         unit.phase_flags = UnitPhaseFlags{};
         events.push_back(event::ReservesDestroyed{id, side});
         events.push_back(event::UnitDestroyed{id});
+        // M111 (D-113): a TRANSPORT's embarked units are strategic reserves units too (20.01), and have made no ingress
+        // move: destroyed with it.
+        destroy_embarked_within(state, id, events);
     }
 }
 

@@ -198,6 +198,12 @@ struct MoveWeights {
     // So both are off. The bot brings any unit in reserves in by its ingress move whatever the keys (normal/reserves.hpp).
     double reserves = 0.0;
     double rapid_ingress = 0.0;
+    // M111 (D-113), 0 or 1: riding in transports (normal/transports.hpp). At 0 a unit embarked within a TRANSPORT
+    // disembarks at its first chance (Rapid after the TRANSPORT has moved, Tactical when it stays) and no unit embarks.
+    // At 1 it stays embarked while its TRANSPORT is more than 12" from every enemy unit, and a unit that ends a move more
+    // than 12" from every enemy unit embarks within a TRANSPORT it can. Measured head-to-head on the transport fixture
+    // (D-113 part 12); on only if better. No shipped scenario, stock list or faction has a TRANSPORT.
+    double ride = 0.0;
 };
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or

@@ -141,6 +141,10 @@ std::string_view decision_rule(const PendingDecision& d) {
             else if constexpr (std::is_same_v<T, decision::SelectDeadlyDemise>) return "24.02";  // D-106 (24.08)
             else if constexpr (std::is_same_v<T, decision::PreBattleAbilities>) return "24.31";  // D-108
             else if constexpr (std::is_same_v<T, decision::IngressMove>) return "20.04";  // D-112 (15.07)
+            else if constexpr (std::is_same_v<T, decision::Embark>) return "18.02";  // D-113
+            else if constexpr (std::is_same_v<T, decision::DisembarkSetUp>) return "18.04";
+            else if constexpr (std::is_same_v<T, decision::DisembarkedMove>) return "18.04";
+            else if constexpr (std::is_same_v<T, decision::EmergencyDisembark>) return "18.05";
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         d.kind);
@@ -177,6 +181,10 @@ std::string_view decision_name(const DecisionKind& kind) {
             else if constexpr (std::is_same_v<T, decision::SelectDeadlyDemise>) return "SelectDeadlyDemise";
             else if constexpr (std::is_same_v<T, decision::PreBattleAbilities>) return "PreBattleAbilities";
             else if constexpr (std::is_same_v<T, decision::IngressMove>) return "IngressMove";
+            else if constexpr (std::is_same_v<T, decision::Embark>) return "Embark";  // D-113
+            else if constexpr (std::is_same_v<T, decision::DisembarkSetUp>) return "DisembarkSetUp";
+            else if constexpr (std::is_same_v<T, decision::DisembarkedMove>) return "DisembarkedMove";
+            else if constexpr (std::is_same_v<T, decision::EmergencyDisembark>) return "EmergencyDisembark";
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         kind);
@@ -268,6 +276,14 @@ std::string what_to_do(const PendingDecision& d) {
             } else if constexpr (std::is_same_v<T, decision::IngressMove>) {
                 // D-112: 15.07 Rapid Ingress's EFFECT.
                 return "set up unit " + std::to_string(k.unit.v) + " from strategic reserves (its ingress move)";
+            } else if constexpr (std::is_same_v<T, decision::Embark>) {
+                return "embark unit " + std::to_string(k.unit.v) + " within a TRANSPORT, or not";  // D-113
+            } else if constexpr (std::is_same_v<T, decision::DisembarkSetUp>) {
+                return "set up disembarking unit " + std::to_string(k.unit.v) + ", or cancel its disembark move";
+            } else if constexpr (std::is_same_v<T, decision::DisembarkedMove>) {
+                return "make a normal or advance move with unit " + std::to_string(k.unit.v) + " (Tactical Disembark)";
+            } else if constexpr (std::is_same_v<T, decision::EmergencyDisembark>) {
+                return "set up unit " + std::to_string(k.unit.v) + " from its destroyed TRANSPORT (emergency disembark)";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled decision");
             }
@@ -292,7 +308,12 @@ std::string_view decision_rule(const GameState& state, const PendingDecision& d)
     }
     if (const auto* r = std::get_if<decision::RollDice>(&d.kind)) {
         // D-095: why the roll is made, where its own rule (roll_rule) doesn't say.
-        if (r->roll == RollKind::Hazard) return state.flow.attack ? "24.15" : "09.07";
+        if (r->roll == RollKind::Hazard) {
+            // M111 (D-113): a Combat Disembark's (18.04) or an emergency disembark's (18.05) hazard rolls.
+            if (state.flow.disembark) return disembark_mode_rule(state.flow.disembark->mode);
+            if (!state.flow.attack && !state.flow.emergency_disembarks.empty()) return "18.05";
+            return state.flow.attack ? "24.15" : "09.07";
+        }
         if (r->roll == RollKind::BattleShock) return state.flow.stage == Stage::BattleShock ? "08.03" : "09.07";
     }
     if (const auto* w = std::get_if<decision::UseStratagems>(&d.kind)) {

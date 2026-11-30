@@ -7,6 +7,7 @@
 #include <variant>
 
 #include "analysis/odds.hpp"
+#include "core/state/transports.hpp"
 #include "normal/charge.hpp"
 #include "normal/defaults.hpp"
 #include "normal/defense.hpp"
@@ -15,6 +16,7 @@
 #include "normal/reserves.hpp"
 #include "normal/shooting.hpp"
 #include "normal/stratagems.hpp"
+#include "normal/transports.hpp"
 #include "unit_style.hpp"
 
 namespace wh40k::ai {
@@ -155,8 +157,26 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
         }
         if (board.size() == legal.size()) return normal::decide_move_units(cache, gs, side, legal, seed, nullptr, nullptr, weights);
         if (!board.empty()) return normal::decide_move_units(cache, gs, side, board, seed, nullptr, nullptr, weights);
-        return normal::decide_arrival(cache, gs, side, legal, seed, weights);
+        // M111 (D-113): then the units in strategic reserves arrive, and last the embarked units disembark or stay (so
+        // after their TRANSPORT's own move). Without embarked units `arrivals` is `legal`, so nothing changes.
+        std::vector<GameAction> arrivals;
+        std::vector<GameAction> aboard;
+        for (const GameAction& a : legal) {
+            UnitId unit{};
+            if (const auto* m = std::get_if<action::StartMove>(&a)) unit = m->unit;
+            if (const auto* d = std::get_if<action::DeployUnit>(&a)) unit = d->unit;
+            if (const auto* d = std::get_if<action::StartDisembark>(&a)) unit = d->unit;
+            (find_embarked(gs, unit) != nullptr ? aboard : arrivals).push_back(a);
+        }
+        if (!arrivals.empty()) return normal::decide_arrival(cache, gs, side, arrivals, seed, weights);
+        return normal::decide_disembark(gs, aboard, weights);
     }
+    // M111 (D-113): 18.02, 18.04 and 18.05's decisions.
+    if (std::holds_alternative<decision::Embark>(kind)) return normal::decide_embark(gs, legal, weights);
+    if (std::holds_alternative<decision::DisembarkSetUp>(kind) || std::holds_alternative<decision::EmergencyDisembark>(kind)) {
+        return normal::decide_disembark_set_up(gs, legal);
+    }
+    if (std::holds_alternative<decision::DisembarkedMove>(kind)) return normal::decide_disembarked_move(legal);
     if (std::holds_alternative<decision::IngressMove>(kind)) {
         return normal::decide_arrival(cache, gs, side, legal, seed, weights);  // M110 (D-112): 15.07's ingress move
     }

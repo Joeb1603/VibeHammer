@@ -213,6 +213,13 @@ void from_json(const Json& j, DevastatingWoundsResult& v) {
     j.at("critical_wounds_lost").get_to(v.critical_wounds_lost);
 }
 
+// ---- D-113: 24.14 Firing Deck's weapon of an embarked model ----
+void to_json(Json& j, const FiringDeckWeapon& v) { j = Json{{"model", v.model}, {"weapon_index", v.weapon_index}}; }
+void from_json(const Json& j, FiringDeckWeapon& v) {
+    j.at("model").get_to(v.model);
+    j.at("weapon_index").get_to(v.weapon_index);
+}
+
 // ---- D-081: a model's place when its unit is set up ----
 void to_json(Json& j, const ModelPlacement& v) {
     j = Json{{"model", v.model}, {"position", v.position}};
@@ -272,6 +279,7 @@ void to_json(Json& j, const GameAction& v) {
                 j["unit"] = a.unit;
                 j["type"] = a.type;
                 j["shots"] = a.shots;
+                if (!a.firing_deck.empty()) j["firing_deck"] = a.firing_deck;  // D-113 (24.14): omitted when empty
             } else if constexpr (std::is_same_v<T, DeclareCharge> || std::is_same_v<T, SkipChargeMove>) {
                 j["unit"] = a.unit;
             } else if constexpr (std::is_same_v<T, StartChargeMove>) {
@@ -338,6 +346,14 @@ void to_json(Json& j, const GameAction& v) {
             } else if constexpr (std::is_same_v<T, StartAction>) {
                 j["unit"] = a.unit;  // D-110 (16.01)
                 j["action"] = a.action;
+            } else if constexpr (std::is_same_v<T, Embark>) {
+                j["unit"] = a.unit;  // D-113 (18.02)
+                j["transport"] = a.transport;
+            } else if constexpr (std::is_same_v<T, DeclineEmbark> || std::is_same_v<T, CancelDisembark>) {
+                j["unit"] = a.unit;  // D-113 (18.02, 03.02)
+            } else if constexpr (std::is_same_v<T, StartDisembark>) {
+                j["unit"] = a.unit;  // D-113 (18.04)
+                j["mode"] = a.mode;
             }
         },
         v);
@@ -358,8 +374,10 @@ void from_json(const Json& j, GameAction& v) {
     } else if (kind == "ResetUnitMove") {
         v = ResetUnitMove{};
     } else if (kind == "Shoot") {
-        v = Shoot{j.at("unit").get<UnitId>(), j.at("type").get<ShootingType>(),
-                  j.at("shots").get<std::vector<ShotDeclaration>>()};
+        Shoot a{j.at("unit").get<UnitId>(), j.at("type").get<ShootingType>(),
+                j.at("shots").get<std::vector<ShotDeclaration>>()};
+        if (j.contains("firing_deck")) j.at("firing_deck").get_to(a.firing_deck);  // D-113 (24.14)
+        v = std::move(a);
     } else if (kind == "EndShootStep") {
         v = EndShootStep{};
     } else if (kind == "DeclareCharge") {
@@ -432,6 +450,14 @@ void from_json(const Json& j, GameAction& v) {
         v = SkipScoutMove{j.at("unit").get<UnitId>()};  // D-108
     } else if (kind == "StartAction") {
         v = StartAction{j.at("unit").get<UnitId>(), j.at("action").get<std::size_t>()};  // D-110
+    } else if (kind == "Embark") {
+        v = Embark{j.at("unit").get<UnitId>(), j.at("transport").get<UnitId>()};  // D-113
+    } else if (kind == "DeclineEmbark") {
+        v = DeclineEmbark{j.at("unit").get<UnitId>()};  // D-113
+    } else if (kind == "StartDisembark") {
+        v = StartDisembark{j.at("unit").get<UnitId>(), j.at("mode").get<DisembarkMode>()};  // D-113
+    } else if (kind == "CancelDisembark") {
+        v = CancelDisembark{j.at("unit").get<UnitId>()};  // D-113
     } else {
         bad_enum("GameAction", j);
     }
@@ -458,6 +484,7 @@ void to_json(Json& j, const GameEvent& v) {
             } else if constexpr (std::is_same_v<T, UnitRemainedStationary>) {
                 j["unit"] = e.unit;
                 if (e.in_reserves) j["in_reserves"] = true;  // D-112: omitted when false
+                if (e.embarked) j["embarked"] = true;        // D-113: omitted when false
             } else if constexpr (std::is_same_v<T, UnitDestroyed>) {
                 j["unit"] = e.unit;
             } else if constexpr (std::is_same_v<T, MoveStarted>) {
@@ -589,6 +616,30 @@ void to_json(Json& j, const GameEvent& v) {
                 j["unit"] = e.unit;  // D-112 (20.04)
                 j["side"] = e.side;
                 if (e.deep_strike) j["deep_strike"] = true;  // 24.09
+            } else if constexpr (std::is_same_v<T, UnitEmbarked>) {
+                j["unit"] = e.unit;  // D-113 (18.02)
+                j["transport"] = e.transport;
+                j["side"] = e.side;
+            } else if constexpr (std::is_same_v<T, DisembarkStarted>) {
+                j["unit"] = e.unit;  // D-113 (18.04, 18.05)
+                j["transport"] = e.transport;
+                j["mode"] = e.mode;
+            } else if constexpr (std::is_same_v<T, UnitDisembarked>) {
+                j["unit"] = e.unit;  // D-113 (18.04, 18.05)
+                j["transport"] = e.transport;
+                j["mode"] = e.mode;
+                j["side"] = e.side;
+                if (!e.destroyed.empty()) j["destroyed"] = e.destroyed;
+                if (e.battle_shocked) j["battle_shocked"] = true;
+            } else if constexpr (std::is_same_v<T, DisembarkCancelled>) {
+                j["unit"] = e.unit;  // D-113 (03.02)
+                j["transport"] = e.transport;
+            } else if constexpr (std::is_same_v<T, FiringDeckWeapons>) {
+                j["transport"] = e.transport;  // D-113 (24.14)
+                j["models"] = e.models;
+                j["weapons"] = e.weapons;
+                j["first_index"] = e.first_index;
+                j["units"] = e.units;
             } else if constexpr (std::is_same_v<T, ObjectiveControlChanged>) {
                 j["objective"] = e.objective;  // 14.02 (D-084)
                 j["name"] = e.name;
@@ -738,7 +789,8 @@ void from_json(const Json& j, GameEvent& v) {
         v = PhaseEnded{j.at("phase").get<Phase>(), j.at("side").get<Side>()};
     } else if (kind == "UnitRemainedStationary") {
         v = UnitRemainedStationary{j.at("unit").get<UnitId>(),
-                                   j.contains("in_reserves") && j.at("in_reserves").get<bool>()};  // D-112
+                                   j.contains("in_reserves") && j.at("in_reserves").get<bool>(),  // D-112
+                                   j.contains("embarked") && j.at("embarked").get<bool>()};  // D-113
     } else if (kind == "MoveStarted") {
         MoveStarted m{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>(), std::nullopt};
         get_opt(j, "mode", m.mode);
@@ -963,6 +1015,23 @@ void from_json(const Json& j, GameEvent& v) {
         v = ScoutsSetUp{j.at("unit").get<UnitId>(), j.at("side").get<Side>()};  // D-112
     } else if (kind == "ReservesDestroyed") {
         v = ReservesDestroyed{j.at("unit").get<UnitId>(), j.at("side").get<Side>()};  // D-112
+    } else if (kind == "UnitEmbarked") {
+        v = UnitEmbarked{j.at("unit").get<UnitId>(), j.at("transport").get<UnitId>(), j.at("side").get<Side>()};  // D-113
+    } else if (kind == "DisembarkStarted") {
+        v = DisembarkStarted{j.at("unit").get<UnitId>(), j.at("transport").get<UnitId>(),
+                             j.at("mode").get<DisembarkMode>()};  // D-113
+    } else if (kind == "UnitDisembarked") {
+        UnitDisembarked e{j.at("unit").get<UnitId>(), j.at("transport").get<UnitId>(), j.at("mode").get<DisembarkMode>(),
+                          j.at("side").get<Side>()};  // D-113
+        if (j.contains("destroyed")) j.at("destroyed").get_to(e.destroyed);
+        e.battle_shocked = j.contains("battle_shocked") && j.at("battle_shocked").get<bool>();
+        v = std::move(e);
+    } else if (kind == "DisembarkCancelled") {
+        v = DisembarkCancelled{j.at("unit").get<UnitId>(), j.at("transport").get<UnitId>()};  // D-113
+    } else if (kind == "FiringDeckWeapons") {
+        v = FiringDeckWeapons{j.at("transport").get<UnitId>(), j.at("models").get<std::vector<ModelId>>(),
+                              j.at("weapons").get<std::vector<std::string>>(), j.at("first_index").get<std::size_t>(),
+                              j.at("units").get<std::vector<UnitId>>()};  // D-113
     } else {
         bad_enum("GameEvent", j);
     }

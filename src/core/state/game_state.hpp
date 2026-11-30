@@ -50,6 +50,15 @@ struct SideInfo {
     friend bool operator==(const SideInfo&, const SideInfo&) = default;
 };
 
+// M111 (D-113): 18.01 / 18.02: a unit embarked within a TRANSPORT model: not on the battlefield (app 01.02.04), held
+// beside its transport's id. The transport is on the battlefield, waiting to be set up (D-081) or in strategic reserves
+// (D-112). The unit's models keep the positions they had (meaningless while it is embarked).
+struct EmbarkedUnit {
+    UnitId transport;
+    Unit unit;
+    friend bool operator==(const EmbarkedUnit&, const EmbarkedUnit&) = default;
+};
+
 // The full game state: a plain, copyable, comparable, JSON-serializable value.
 struct GameState {
     std::string scenario_name;
@@ -67,6 +76,11 @@ struct GameState {
     // id position, and at the end of battle round 3 (20.03) every one left goes there destroyed. JSON "reserves",
     // omitted when empty, so every older file loads and saves unchanged.
     std::vector<Unit> reserves;
+    // M111 (D-113): the units embarked within a TRANSPORT (18.01, 18.02), ordered by UnitId. Not on the battlefield (app
+    // 01.02.04) and not in `units`, so no query sees them; a disembark move (18.04) or an emergency disembark (18.05) sets
+    // one up and moves it into `units` at its id position. JSON "embarked", omitted when empty, so every older file loads
+    // and saves unchanged.
+    std::vector<EmbarkedUnit> embarked;
     DiceState dice;                 // production PRNG (SeededDice) seed and position
     std::array<int, 2> command_points{};  // indexed by side_index; 08.02 (D-023: both start at 0)
     // D-096 (M95): each side's record of the stratagems it has used (15.01), indexed by side_index. JSON "stratagems",

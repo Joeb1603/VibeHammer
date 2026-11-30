@@ -75,7 +75,17 @@ from the enemy and not in the opponent's zone before battle round 3 (24.09 Deep 
 stays; those left at the end of battle round 3 are destroyed; 15.07 Rapid Ingress in the End of Movement window, 24.31
 Scouts' set-up from reserves, [HEAVY]'s set-up clause; saves and replays keep format 6. The bot brings its reserves in
 by the move score, and places Deep Strike units in reserves (`reserves`) and plays Rapid Ingress (`rapid_ingress`)
-behind keys, both off (neither measured better). The finished milestones are in `docs/plan_archive.md`.
+behind keys, both off (neither measured better). M111 added transports (18) with Firing Deck (24.14, D-113): a
+datasheet's `"transport"` block gives a one-model TRANSPORT its capacity (no datasheet of ours has one, so the tests use a
+test-only stand-in, `tests/data/units/m111_stand_in_transport.json`); a scenario's or list's unit starts embarked
+(`"embarked_in"`, `GameState::embarked`, not on the battlefield); a unit embarks just after a normal, advance or
+fall-back move (the `Embark` decision); the Move Units step waits for embarked units, which stay or make a disembark
+move (`StartDisembark`: Rapid after the transport's normal or ingress move, Tactical then a normal or advance move,
+Combat with hazard rolls), a set-up (`DisembarkSetUp`); a destroyed transport's units make an emergency disembark once
+the attacks are resolved and before its Deadly Demise (`EmergencyDisembark`); Firing Deck lends embarked models'
+weapons to the transport model for its attacks; transports go into strategic reserves with their passengers; a
+DEDICATED TRANSPORT carrying Scouts units makes a scout move. Saves and replays keep format 6. The bot disembarks at
+once and never embarks; riding (`ride`) is behind a key, off. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -87,7 +97,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M109, verbatim
+docs/plan_archive.md      the finished milestones M0–M110, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (tracked: private repo only)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -119,6 +129,7 @@ tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
   replays/*.json          saved replays; each must replay cleanly (regression tests, D-014)
   data/scenarios/*.json   test-only fixture scenarios (roster units on smaller boards, custom battles; not in the client's list)
   data/armies/*.json      test-only army lists (custom battles of the M73 and M77 replays)
+  data/units/*.json       test-only datasheets (M111's stand-in TRANSPORTs: no datasheet in data/units/ is one)
   data/legacy/            format-1 replays and an M93 save: the fixtures of D-095's migration to format 2
 ```
 
@@ -249,7 +260,8 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   since M105 (D-107; the queries in `rules/core_abilities.hpp`), Scouts and Infiltrators since M106 (D-108;
   `engine/pre_battle.cpp`, `state/pre_battle.hpp`, `state/deployment.cpp`), Leader and Support since M107 (D-109:
   attached units, `model/attached.hpp`, `data/attachment.hpp`), Deep Strike since M110 (D-112: `state/reserves.hpp`,
-  `engine/reserves.cpp`), the others not yet; a rule that needs one must refuse
+  `engine/reserves.cpp`), Firing Deck since M111 (D-113: `state/transports.hpp`, `engine/transports.cpp`), the others
+  not yet; a rule that needs one must refuse
   an unreadable instance (`unit_ability::Unknown`) rather than ignore it. In an attached unit each model has its own
   datasheet's keywords and core abilities (`model_has_keyword`, `model_abilities`, `every_model_has`): read them
   through those queries, never `Unit::keywords` / `Unit::abilities` alone (they are the bodyguard's).
@@ -264,6 +276,13 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `set_up_problem_details`, which reads where the unit is), `engine/reserves.cpp` (the ingress move as a `DeployUnit`
   answering Move Units or 15.07's `IngressMove`, the end of battle round 3). A scenario or list places units with
   `"reserves"` (and `"points_limit"`); repositioned units (20.02) wait for a rule that removes a unit.
+- Transports (18, M111, D-113): `GameState::embarked` (`EmbarkedUnit{transport, unit}`, not on the battlefield, as
+  `reserves`: read them through `find_embarked`, `embarked_units`, `find_unit_anywhere`), `core/model/transport.hpp`
+  (the datasheet's capacity block, `Unit::transport`), `core/state/transports.hpp` (capacity, embarking, the disembark
+  modes, the proposals, Firing Deck's weapons; the set-up's rules are `set_up_problem_details`, which reads where the
+  unit is), `engine/transports.cpp` (embarking, the disembark move, the emergency disembark queued by
+  `model_destroyed` and resolved before deadly demises, Firing Deck's weapons on the transport model). The fetch tool
+  doesn't read BSData's Transport text yet.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of
