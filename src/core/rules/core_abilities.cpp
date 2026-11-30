@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "core/geometry/distance.hpp"
+#include "core/model/attached.hpp"
 #include "core/geometry/units.hpp"
 #include "core/state/queries.hpp"
 
@@ -50,6 +51,11 @@ std::optional<int> lone_operative_inches(const std::vector<AbilityText>& abiliti
 
 std::optional<int> damaged(const std::vector<AbilityText>& abilities) {
     return lowest(numbers<unit_ability::Damaged>(abilities, [](const auto& a) { return a.x; }));
+}
+
+bool is_damaged(const Unit& unit, const Model& model) {
+    const std::optional<int> x = damaged(model_abilities(unit, model));
+    return x.has_value() && model.wounds_remaining <= *x;
 }
 
 std::optional<int> scouts_inches(const std::vector<AbilityText>& abilities) {

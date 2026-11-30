@@ -288,11 +288,19 @@ void from_json(const Json& j, AttackType& v) {
     else bad_enum("AttackType", j);
 }
 // D-073: by rule number.
-void to_json(Json& j, HitModifierRule v) { j = (v == HitModifierRule::CloseQuartersMonster) ? "10.06" : "17.03"; }
+void to_json(Json& j, HitModifierRule v) {
+    switch (v) {
+        case HitModifierRule::CloseQuartersMonster: j = "10.06"; return;
+        case HitModifierRule::EngagedMonsterTarget: j = "17.03"; return;
+        case HitModifierRule::Damaged: j = "24.39"; return;  // M117 (D-119)
+    }
+    j = "17.03";
+}
 void from_json(const Json& j, HitModifierRule& v) {
     const auto s = j.get<std::string>();
     if (s == "10.06") v = HitModifierRule::CloseQuartersMonster;
     else if (s == "17.03") v = HitModifierRule::EngagedMonsterTarget;
+    else if (s == "24.39") v = HitModifierRule::Damaged;  // M117 (D-119)
     else bad_enum("HitModifierRule", j);
 }
 

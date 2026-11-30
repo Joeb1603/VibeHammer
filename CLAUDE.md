@@ -120,8 +120,12 @@ never gains MOBILE. M116 added Strike Force (25.03, D-118): an army list is buil
 (`ArmyList::battle_size`: Incursion 1000 points or Strike Force 2000, with 25.03's unit limits from BSData's two force
 limits, 1 for an EPIC HERO), both lists of a custom battle share it (same battlefield, zones, mission and terrain),
 stock Strike Force lists (`data/armies/*_strike_force.json`), the builder's battle size, random armies and the arena's
-`--battle-size`; the bot's decision times are measured at 2,000 points. The finished milestones are in
-`docs/plan_archive.md`.
+`--battle-size`; the bot's decision times are measured at 2,000 points. M117 ended Phase 1 with the coverage check
+(D-119): every one of the 156 rule numbers has tests named after it (a test checks it: `D119_Coverage`) or a decision
+saying why not (22.01-22.04, datasheet abilities: Phase 4; 22.05 Plunging Fire and 23.03, out with the z axis by the
+user's answer of 2026-11-20); the gaps it found are filled with tests, and the app's 24.39 Damaged (-1 to every attack's
+hit rolls of a damaged model) is applied; no datasheet of ours has it, so saves and replays keep format 7 and the bot
+plays it through the engine. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -133,7 +137,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M115, verbatim
+docs/plan_archive.md      the finished milestones M0–M116, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (tracked: private repo only)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -200,7 +204,8 @@ Regenerating `tests/replays/` (on purpose only) and the rules for saved replays:
 - Dependencies come from CMake `FetchContent` pinned to exact tags: raylib, Dear ImGui, rlImGui, nlohmann_json, GoogleTest.
 - Treat warnings as errors in `wh40k_core` (`/W4 /WX /permissive-`). Don't silence a warning to get a build through.
 - A change is not done until it builds and `ctest` passes. Report test failures as they are; never skip, delete or weaken a test to get to green.
-  Exception: a change that touches only `.md` files needs no build or `ctest` (no build step or test reads them).
+  Exception: a change that touches only `.md` files needs no build or `ctest` (no build step or test reads them), except
+  `docs/rules/00_index.md`, which `D119_Coverage` reads (M117).
 
 ## Rules: the source of truth
 
@@ -303,8 +308,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `engine/pre_battle.cpp`, `state/pre_battle.hpp`, `state/deployment.cpp`), Leader and Support since M107 (D-109:
   attached units, `model/attached.hpp`, `data/attachment.hpp`), Deep Strike since M110 (D-112: `state/reserves.hpp`,
   `engine/reserves.cpp`), Firing Deck since M111 (D-113: `state/transports.hpp`, `engine/transports.cpp`), Hover since
-  M113 (D-115: `rules/flying.hpp`), Super-Heavy Walker since M115 (D-117: `rules/super_heavy_walker.hpp`), the others
-  not yet; a rule that needs one must refuse
+  M113 (D-115: `rules/flying.hpp`), Super-Heavy Walker since M115 (D-117: `rules/super_heavy_walker.hpp`), and the
+  app's Damaged since M117 (D-119: `is_damaged`, in `select_weapon_target`): every core ability is applied; a rule that
+  needs one must refuse
   an unreadable instance (`unit_ability::Unknown`) rather than ignore it. In an attached unit each model has its own
   datasheet's keywords and core abilities (`model_has_keyword`, `model_abilities`, `every_model_has`): read them
   through those queries, never `Unit::keywords` / `Unit::abilities` alone (they are the bodyguard's).

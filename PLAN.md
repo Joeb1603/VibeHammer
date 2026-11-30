@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M115 are done. Their full text (prompts, acceptance checks, results and open
+V1 (M0–M13) and the post-V1 milestones M14–M116 are done. Their full text (prompts, acceptance checks, results and open
 items) is in `docs/plan_archive.md`; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -158,6 +158,7 @@ Open items still carried are listed under "Later" below.
 | M113 | Flying and surging in 2D, and Hover (open items) |
 | M114 | Aircraft (open items) |
 | M115 | FRAME and Super-Heavy Walker (open items) |
+| M116 | Strike Force (open items) |
 
 ---
 
@@ -181,9 +182,9 @@ M104 (D-106): Feel No Pain and Deadly Demise; M105 (D-107): Stealth, Lone Operat
 Scouts with the Resolve Pre-battle Abilities step, and Infiltrators; M107 (D-109): Leader, Support and attached units;
 M108 (D-110): actions; M109 (D-111): secured objectives; M110 (D-112): strategic reserves; M111 (D-113): transports;
 M112 (D-114): Epic Challenge and Smokescreen; M113 (D-115): flying and surging in 2D, and Hover; M114 (D-116): aircraft; M115 (D-117): FRAME and Super-Heavy Walker; M116 (D-118):
-Strike Force.
-Still to do, one milestone per session (`/clear` between them). Each gets
-its full section here (scope, rules, design, acceptance) when it starts, its decision file, tests named after its
+Strike Force; M117 (D-119): the coverage check. **The batch is finished: Phase 1 is done.**
+The milestones, one per session (`/clear` between them, unless the user asks for several in one, as for M115-M117). Each got
+its full section here (scope, rules, design, acceptance) when it started, its decision file, tests named after its
 rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbers are in `docs/rules/00_index.md`.
 1. **M102: the weapon leftovers** ✅ (D-104). A random X ("[SUSTAINED HITS D3]", "[RAPID FIRE D3]": 17 BSData profiles), a random A
    on a melee weapon (rolled before 04.02's split; 3 profiles), and the choice of 24.23 for a profile with both
@@ -226,74 +227,70 @@ rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_ar
     D6.
 15. **M116: Strike Force (25.03)** ✅ (D-118): a list's battle size (2,000 points, 25.03's unit limits), the builder,
     stock lists, random armies and the arena at Strike Force; the bot's decision times measured at 2,000 points.
-16. **M117: the coverage check.** Every one of the 156 rule numbers has tests or a decision saying why not (the z-axis
-    rules, 22.01-22.04's effect layer of Phase 4). Phase 1 is then done; the roadmap's Phase 2 (missions) follows.
+16. **M117: the coverage check** ✅ (D-119): every one of the 156 rule numbers has tests named after it (checked by a
+    test) or a decision saying why not (22.01-22.04, Phase 4's effect layer; 22.05 and 23.03, out with the z axis); the
+    gaps found filled, and the app's 24.39 Damaged applied. **Phase 1 is done**; the roadmap's Phase 2 (the mission
+    system) follows, its plan agreed with the user first.
 
 The order may change when a milestone finds a dependency; say so in the milestone's section. Open for the user from
-M99 to M116: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
+M99 to M117: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
 
 ---
 
-## M116: Strike Force (25.03) (D-118) ✅ (done; the manual mouse checks open)
+## M117: the coverage check (D-119) ✅ (done; the manual mouse checks open)
 
-**Effort:** high (army data, the builder and the arena rather than rules; the bot's decision times measured at the larger
-size).
+**Effort:** high (a test that checks the coverage, tests for the rule numbers it finds without any, and the one gap it
+finds in the core abilities applied).
 **Plan mode:** no (the batch above).
-**Scope:** 25.03 Select Battle Size (`docs/gdmissions/core_rules/25_muster_armies.md`: the PDF's numbered 25.0x are not
-in `docs/rules/`'s extract) and 25.04's "cannot exceed any of the values", with D-079 (custom battles, the army lists,
-random armies), D-076 (points), D-112 (20.01's 50% of the points limit), D-054 / M44 (the bot's 500 ms p95 budget).
-- **A list's battle size:** `ArmyList::battle_size` (Incursion or Strike Force; army file `"battle_size"`, omitted at
-  Incursion); `army_problems` checks its points total (1000 or 2000) and its unit limits (BSData's two force limits:
-  Incursion 2 / 4, Strike Force 3 / 6 for BATTLELINE and DEDICATED TRANSPORT; 1 for an EPIC HERO). Both lists of a battle
-  share one size (`battle_problems`).
-- **The battle:** the same 44"x60" battlefield, 12" zones, mission and terrain (own decision); the scenario's notes and
-  `"points_limit"` (with reserves) are the size's.
-- **Stock lists:** `data/armies/*_strike_force.json` (`Faction::strike_force_army`).
-- **Builder:** the battle size for both lists (a stock list follows it), its limits, refusals, points bar and saved
-  setting. **Random armies** at either size; the **arena's** `--battle-size`.
-- **Saves and replays:** no format bump (list data; the scenario is an ordinary one).
-- **Bots:** nothing new to choose; their decision times measured at 2,000 points. The identity set stays identical.
-Not here: Detachment Points and enhancements (detachments, Phase 3); the 11th edition's Strike Force battlefields and
-missions (Phase 2).
+**Scope:** the roadmap's Phase 1 "Done when": every one of the 156 rule numbers of `docs/rules/00_index.md` has tests
+named after it or a decision saying why it has none, and every core ability is implemented.
+- **The check as a test:** `D119_Coverage` reads the index and every test source (`tests/**/*.cpp`, `tools/test_*.py`)
+  and fails on a rule number with no `R<NN>_<NN>_` suite and no exemption (D-119 part 3, with the reason); an exempt
+  number that gains tests leaves the list; a suite named after an unknown number fails too.
+- **What it found:** 30 rule numbers without tests named after them. 24 had behaviour tested only under other names (the
+  phases' start and end steps, 12.05, 12.07, the terrain categories, 13.07, 20.02, 24.04, 01.01, 02.01, 02.03, 02.05):
+  new tests. The exemptions: 22.01-22.04 (datasheet abilities: Phase 4's effect layer), 22.05 Plunging Fire and 23.03
+  (out with the z axis: the user's answer of 2026-11-20; its TOWERING clause would work in 2D, noted for the user).
+- **The core abilities:** the app's 24.39 Damaged (typed by M103, D-105) is the one not applied: applied (-1 to every
+  attack's hit rolls while the model's remaining wounds are at most X).
+- **Saves and replays:** no format bump (the new hit modifier rule appears only with a Damaged model; no shipped
+  datasheet has one).
+- **Bots:** nothing new to choose (the simulator plays the rules). The identity set stays identical.
+Not here: the z axis (22.05, 23.03, 13.06 Moving Vertically, 13.11's gaps above 3"); 22.01-22.04 (Phase 4).
 
-**Rules:** 25.03, 25.04, 20.01. Decisions: D-054, D-076, D-079, D-112, D-118.
+**Rules:** 01.01, 02.01, 02.03, 02.05, 08.01, 08.04, 08.05, 09.01, 09.03, 10.01, 10.03, 11.01, 11.03, 12.01, 12.05,
+12.07, 12.09, 13.02-13.05, 13.07, 20.02, 24.04 and the app's 24.39. Decisions: D-084, D-087-D-089, D-105, D-111,
+D-119.
 
-**Design** (D-118 has the full text)
-- *Data:* `BattleSize`, `battle_size_points`, `unit_limit`, `ArmyList::battle_size`, `Faction::strike_force_army`
-  (`core/data/army_list.hpp`); `random_army(..., BattleSize)`; the two stock Strike Force lists.
-- *Client:* `ArmyBuilder::set_battle_size` / `battle_size`, `CustomBattleSettings::battle_size`, the builder screen's
-  "Battle size" radio buttons.
-- *Arena:* `--battle-size`; `random_armies_battle(..., size)`.
+**Design** (D-119 has the full text)
+- *Core:* `is_damaged` (`core/rules/core_abilities.hpp`), `HitModifierRule::Damaged` (JSON "24.39") in
+  `select_weapon_target`; an unreadable Damaged reported as the attacks are declared.
+- *Client:* the hit roll notes ("Damaged attacker: -1 to hit (24.39)"), Damaged's help in the game.
+- *Tests:* `tests/m117_coverage_test.cpp` (the rules' tests, the coverage test, the replay's generator),
+  `tests/client/m117_test.cpp`.
 
 **Acceptance**
-- [x] **25.03:** points totals and unit limits (BATTLELINE double, EPIC HERO 1), a list checked at its size, the stock
-  lists legal and byte-identical to their files, one size for both lists, a Strike Force custom battle (reserves at 50%
-  of 2000), random armies at Strike Force. `R25_03_SelectBattleSize`.
-- [x] **Serialization:** `battle_size` and `strike_force_army` round trip and are omitted at Incursion. `D118_Json`.
-- [x] **Client:** `M116_*` (the builder's size, stock lists, limits, refusals, the battle, the saved setting).
-- [x] **Bots:** `M116_*` (a Strike Force random-armies battle playing clean); the decision times at 2,000 points.
-- [x] **Replay:** `m116_strike_force.json` (`D118_Replay`).
-- [x] **Identity set:** every run identical to the M115 binary in every field (every run is at Incursion).
-- [x] **Full `ctest`** green.
+- [x] **The coverage test:** every rule number has tests or an exemption with its reason; every suite names a real rule.
+  `D119_Coverage`.
+- [x] **The rules' tests:** `R01_01_...` to `R24_04_...` for the 24 rule numbers (part 4 of D-119), each with its
+  failure cases where it has any.
+- [x] **24.39 Damaged:** ranged and melee, the lowest X, [PSYCHIC], the D-011 cap, an unreadable instance reported, no
+  shipped datasheet. `R24_39_Damaged`, `D119_Data`.
+- [x] **Serialization:** the hit modifier rule round trips. `D119_Serialization`.
+- [x] **Client:** `M117_Help` (Damaged in the game, the hit roll notes).
+- [x] **Replay:** `m117_phase_steps.json` (`D119_Replay`).
+- [x] **Identity set:** every run identical to the M116 binary in every field.
+- [x] **Full `ctest`** green. **Phase 1 is done** (`docs/roadmap.md`).
 
-**Results** (D-118 part 6 has the details)
-- Rules: `tests/m116_strike_force_test.cpp`, 8 tests (and the replay's generator). Client: 2 `M116_*` tests. Bots: 1.
-- The stock Strike Force lists: Chaos Space Marines 1965 points, Tyranids 1935 (the first Tyranid draft, 1995 points with
-  six Tyrant Guard, did not fit the 44"x12" zone; two more Termagant units in their place do).
-- Saves and replays: no format bump; no existing file changed; new `m116_strike_force.json` (format 7, seed 116).
-- The identity set: all thirteen runs identical to the M115 binary in every field (2,600 of 2,600 games, all clean).
-- The bot's decision times (Release, this machine, runs in parallel): random armies 50 games, Incursion p95 6.7 ms (max
-  377 ms), Strike Force p95 12.0 ms (max 1457 ms), Strike Force with terrain p95 15.7 ms (max 519 ms); the stock lists 20
-  games, Incursion p95 11.8 ms (max 749 ms), Strike Force p95 44.5 ms (max 7701 ms: a Havocs normal move's plan). All
-  within M44's 500 ms p95 budget, all clean; the worst single decisions grow about tenfold.
-- The full `ctest` passes, 2,276 of 2,276 (Linux, Ninja/GCC).
+**Results** (D-119 part 7 has the details)
+<<RESULTS>>
 
-**Open items** (D-118 part 7)
-- For the user: the own decisions marked in D-118.
-- Detachment Points and enhancements (Phase 3); the 11th edition's Strike Force battlefields and missions (Phase 2).
-- The bot's slowest decisions at Strike Force (up to 7.7 s for a Havocs move plan with the stock lists): its work budgets
-  are counts that also set every Incursion game, so a change waits for its own measured milestone.
-- The manual checks by mouse on Windows: the builder's "Battle size" buttons and a Strike Force custom battle.
+**Open items** (D-119 part 8)
+- For the user: the own decisions marked in D-119 (the tests that count, Damaged decided at Select Targets, the
+  Tyrannofex's own Damaged profile kept as its datasheet's ability), and whether 22.05's TOWERING clause (with 23.03)
+  should be applied in 2D: it needs no height, but the answer of 2026-11-20 keeps Plunging Fire out.
+- `TODO(z)`: 22.05, 23.03, 13.06 Moving Vertically, 13.11's gaps above 3". Phase 4: 22.01-22.04.
+- The manual checks by mouse on Windows: a hit roll card with a damaged attacker.
 
 ---
 
