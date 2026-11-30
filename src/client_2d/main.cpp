@@ -347,6 +347,8 @@ public:
                 for (std::size_t i = 0; i < 2; ++i) {
                     core::ArmyList& list = custom_setup_->armies[i];
                     const core::Faction* f = core::find_faction(builder_->factions(), list.faction);
+                    // M114 (D-116): 23.01: a bot side's AIRCRAFT units into strategic reserves (rules knowledge).
+                    if (bot_sides_[i]) list = ai::place_aircraft(list, builder_->resolver());
                     if (bot_sides_[i] && driver_.config().attaches() && f != nullptr) {
                         list = ai::attach_leaders(list, *f, builder_->resolver());
                     }

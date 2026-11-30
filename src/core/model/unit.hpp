@@ -177,6 +177,10 @@ struct Unit {
     // M111 (D-113): 18.01: the unit's transport capacity (its datasheet's "transport" block), for a TRANSPORT unit of one
     // model. JSON "transport", omitted when absent, so every older file reads and writes as before.
     std::optional<TransportCapacity> transport;
+    // M114 (D-116): 20.02 Repositioned Units: the unit was removed from the battlefield and placed in strategic reserves
+    // during the battle (23.02: an AIRCRAFT unit at the end of the opponent's turn), so 20.03 does not destroy it at the
+    // end of the third battle round. Set from then on. JSON "repositioned", omitted when false.
+    bool repositioned = false;
 
     friend bool operator==(const Unit&, const Unit&) = default;
 };

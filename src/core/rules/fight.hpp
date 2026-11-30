@@ -42,8 +42,13 @@ inline constexpr float kPassRangeInches = 5.0f;              // Appendix: Eligib
 
 // ---- 12.03 Pile-in move ----
 
+// 12.03 / 12.08 Before Moving, "If your unit is engaged": M114 (D-116): 23.02: unless the unit can FLY, AIRCRAFT units
+// are ignored for selecting enemy units, so a unit engaged with AIRCRAFT units alone selects as if it were unengaged
+// (own decision). Without AIRCRAFT units it is is_engaged.
+[[nodiscard]] bool engaged_for_selection(const GameState& state, const Unit& unit);
+
 // 12.03 Eligible If (it is the Fight phase): engaged, made a charge move this turn, or selected to make
-// an overrun fight this phase.
+// an overrun fight this phase. M114 (D-116): never an AIRCRAFT unit (23.02).
 [[nodiscard]] bool eligible_to_pile_in(const GameState& state, const Unit& unit);
 
 // 12.03 Before Moving: the enemy units that can be pile-in targets. If the unit is engaged, exactly the

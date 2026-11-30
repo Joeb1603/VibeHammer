@@ -9,6 +9,7 @@
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
 #include "core/geometry/oval.hpp"
+#include "core/rules/aircraft.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/charge.hpp"
 #include "core/state/objectives.hpp"
@@ -23,15 +24,40 @@ std::string model_label(ModelId id) { return "model " + std::to_string(id.v); }
 
 bool contains(std::span<const UnitId> ids, UnitId id) { return std::find(ids.begin(), ids.end(), id) != ids.end(); }
 
-// Enemy units within `inches` of `unit` (edge to edge, D-009), in GameState order.
-std::vector<UnitId> enemy_units_within(const GameState& state, const Unit& unit, float inches) {
+// Enemy units within `inches` of `unit` (edge to edge, D-009), in GameState order. M114 (D-116): 23.02: `selecting`, a
+// pile-in or consolidation move's selection, leaves out the AIRCRAFT units `unit` ignores (unless it can FLY).
+std::vector<UnitId> enemy_units_within(const GameState& state, const Unit& unit, float inches, bool selecting = false) {
     std::vector<UnitId> out;
     for (const Unit& other : state.units) {
         if (other.side == unit.side || is_destroyed(other)) continue;
+        if (selecting && ignores_as_aircraft(unit, other)) continue;
         if (const auto d = unit_distance(unit, other); d && within(*d, inches_to_mm(inches))) {
             out.push_back(other.id);
         }
     }
+    return out;
+}
+
+// M114 (D-116): 23.02: the enemy units `unit` is engaged with, for a pile-in or consolidation move's selection: those it
+// doesn't ignore as AIRCRAFT units (all of them when it can FLY). Empty when it is engaged with AIRCRAFT units alone, so
+// the selection is made as if it were unengaged (own decision).
+std::vector<UnitId> engaged_units_selected(const GameState& state, const Unit& unit) {
+    std::vector<UnitId> out = engaged_enemy_units(state, unit);
+    std::erase_if(out, [&](UnitId id) {
+        const Unit* e = state.find_unit(id);
+        return e != nullptr && ignores_as_aircraft(unit, *e);
+    });
+    return out;
+}
+
+
+// M114 (D-116): 04.02 While Fighting with 23.04: the enemy units engaged with `model` that it may make melee attacks at.
+std::vector<UnitId> melee_targets_of(const GameState& state, const Unit& unit, const Model& model) {
+    std::vector<UnitId> out = enemy_units_engaged_with_model(state, unit, pose_of(model));
+    std::erase_if(out, [&](UnitId id) {
+        const Unit* e = state.find_unit(id);
+        return e != nullptr && aircraft_melee_problem(unit, model, *e).has_value();
+    });
     return out;
 }
 
@@ -134,6 +160,9 @@ std::optional<std::string> declaration_problem(const GameState& state, const Uni
         if (!contains(engaged, t.unit)) {
             return "04.02: " + unit_label(t.unit) + " is not an enemy unit engaged with " + model_label(d.model);
         }
+        if (const Unit* target = state.find_unit(t.unit)) {
+            if (auto p = aircraft_melee_problem(unit, *model, *target)) return p;  // M114 (D-116): 23.04
+        }
         if (d.targets.size() > 1 && t.attacks < 1) {
             return "04.02: declare at least one attack against each target (Splitting Melee Attacks)";
         }
@@ -191,14 +220,20 @@ bool in_base_contact_with_enemy(const GameState& state, const Unit& unit, const 
     return false;
 }
 
+bool engaged_for_selection(const GameState& state, const Unit& unit) {
+    return is_engaged(state, unit) && !engaged_units_selected(state, unit).empty();
+}
+
 bool eligible_to_pile_in(const GameState& state, const Unit& unit) {
     if (is_destroyed(unit) || phase_of(state.flow.stage) != Phase::Fight) return false;
+    if (is_aircraft(unit)) return false;  // M114 (D-116): 23.02, only an ingress move
     return is_engaged(state, unit) || unit.turn_flags.made_charge_move || unit.phase_flags.selected_for_overrun;
 }
 
 std::vector<UnitId> pile_in_target_options(const GameState& state, const Unit& unit) {
-    if (is_engaged(state, unit)) return engaged_enemy_units(state, unit);
-    return enemy_units_within(state, unit, kPileInTargetRangeInches);
+    // M114 (D-116): 23.02: unless the unit can FLY, AIRCRAFT units are ignored for selecting enemy units.
+    if (engaged_for_selection(state, unit)) return engaged_units_selected(state, unit);
+    return enemy_units_within(state, unit, kPileInTargetRangeInches, true);
 }
 
 std::optional<std::string> pile_in_targets_problem(const GameState& state, const Unit& unit,
@@ -211,14 +246,19 @@ std::optional<std::string> pile_in_targets_problem(const GameState& state, const
             return "12.03: " + unit_label(targets[i]) + " is selected as a pile-in target more than once";
         }
         if (!contains(options, targets[i])) {
-            return is_engaged(state, unit)
+            const Unit* t = state.find_unit(targets[i]);
+            if (t != nullptr && t->side != unit.side && ignores_as_aircraft(unit, *t)) {
+                return "23.02: " + unit_label(unit.id) + " can't FLY, so it ignores AIRCRAFT units (" +
+                       unit_label(targets[i]) + ") when selecting its pile-in targets";
+            }
+            return engaged_for_selection(state, unit)
                        ? "12.03: " + unit_label(unit.id) + " is engaged, so its pile-in targets are the enemy "
                                                            "units it is engaged with"
                        : "12.03: " + unit_label(targets[i]) + " is not an enemy unit within 5\" of " +
                              unit_label(unit.id);
         }
     }
-    if (is_engaged(state, unit) && targets.size() != options.size()) {
+    if (engaged_for_selection(state, unit) && targets.size() != options.size()) {
         return "12.03: " + unit_label(unit.id) + " is engaged, so it must select every enemy unit it is engaged "
                                                  "with as a pile-in target";
     }
@@ -258,8 +298,9 @@ bool may_pass_fight(const GameState& state, Side side) {
 }
 
 std::optional<ConsolidationMode> consolidation_mode(const GameState& state, const Unit& unit) {
-    if (is_engaged(state, unit)) return ConsolidationMode::Ongoing;
-    if (!enemy_units_within(state, unit, kEngagingRangeInches).empty()) return ConsolidationMode::Engaging;
+    // M114 (D-116): 23.02: unless the unit can FLY, AIRCRAFT units are ignored for selecting enemy units.
+    if (engaged_for_selection(state, unit)) return ConsolidationMode::Ongoing;
+    if (!enemy_units_within(state, unit, kEngagingRangeInches, true).empty()) return ConsolidationMode::Engaging;
     // M90 (D-091): objectives come from the mission; without one there is no Objective mode (D-022).
     if (!objectives_within(state, unit, kObjectiveConsolidationRangeInches).empty()) return ConsolidationMode::Objective;
     return std::nullopt;
@@ -268,8 +309,8 @@ std::optional<ConsolidationMode> consolidation_mode(const GameState& state, cons
 std::vector<UnitId> consolidation_target_options(const GameState& state, const Unit& unit) {
     const auto mode = consolidation_mode(state, unit);
     if (!mode || *mode == ConsolidationMode::Objective) return {};
-    if (*mode == ConsolidationMode::Ongoing) return engaged_enemy_units(state, unit);
-    return enemy_units_within(state, unit, kEngagingRangeInches);
+    if (*mode == ConsolidationMode::Ongoing) return engaged_units_selected(state, unit);
+    return enemy_units_within(state, unit, kEngagingRangeInches, true);
 }
 
 std::vector<std::size_t> consolidation_objective_options(const GameState& state, const Unit& unit) {
@@ -278,8 +319,9 @@ std::vector<std::size_t> consolidation_objective_options(const GameState& state,
 }
 
 bool eligible_to_consolidate(const GameState& state, const Unit& unit) {
+    // M114 (D-116): 23.02: an AIRCRAFT unit is only eligible to make an ingress move.
     return !is_destroyed(unit) && unit.phase_flags.eligible_to_fight_this_phase && !unit.phase_flags.consolidated &&
-           consolidation_mode(state, unit).has_value();
+           !is_aircraft(unit) && consolidation_mode(state, unit).has_value();
 }
 
 std::optional<std::string> consolidation_choice_problem(const GameState& state, const Unit& unit,
@@ -317,6 +359,11 @@ std::optional<std::string> consolidation_choice_problem(const GameState& state, 
             return "12.08: " + unit_label(targets[i]) + " is selected more than once";
         }
         if (!contains(options, targets[i])) {
+            const Unit* t = state.find_unit(targets[i]);
+            if (t != nullptr && t->side != unit.side && ignores_as_aircraft(unit, *t)) {
+                return "23.02: " + unit_label(unit.id) + " can't FLY, so it ignores AIRCRAFT units (" +
+                       unit_label(targets[i]) + ") when selecting enemy units for its consolidation move";
+            }
             return *mode == ConsolidationMode::Ongoing
                        ? "12.08: " + unit_label(unit.id) + " is engaged (Ongoing Consolidation), so it selects the "
                                                            "enemy units it is engaged with"
@@ -425,7 +472,7 @@ std::vector<std::string> melee_problems(const GameState& state, const Unit& unit
     // 04.01 While Fighting: every model that can attack must select one melee weapon (D-021), and 24.11 all of
     // its [EXTRA ATTACKS] weapons plus at most one other melee weapon (D-071; the other is optional, 24.11.01, D-093).
     for (const Model& m : unit.models) {
-        if (!has_melee_weapon(m) || enemy_units_engaged_with_model(state, unit, pose_of(m)).empty()) continue;
+        if (!has_melee_weapon(m) || melee_targets_of(state, unit, m).empty()) continue;  // M114 (D-116): 23.04
         std::vector<std::size_t> declared;
         for (const MeleeDeclaration& d : declarations) {
             if (d.model == m.id) declared.push_back(d.weapon_index);
@@ -465,7 +512,7 @@ std::vector<std::string> melee_problems(const GameState& state, const Unit& unit
 
 bool can_make_melee_attacks(const GameState& state, const Unit& unit) {
     return std::any_of(unit.models.begin(), unit.models.end(), [&](const Model& m) {
-        return has_melee_weapon(m) && !enemy_units_engaged_with_model(state, unit, pose_of(m)).empty();
+        return has_melee_weapon(m) && !melee_targets_of(state, unit, m).empty();  // M114 (D-116): 23.04
     });
 }
 
@@ -473,7 +520,7 @@ std::vector<MeleeDeclaration> melee_options(const GameState& state, const Unit& 
     std::vector<MeleeDeclaration> out;
     const std::span<const MeleeRandomAttacks> rolled = fight_random_attacks(state, unit);
     for (const Model& m : unit.models) {
-        const auto engaged = enemy_units_engaged_with_model(state, unit, pose_of(m));
+        const auto engaged = melee_targets_of(state, unit, m);  // M114 (D-116): 23.04
         // M102 (D-104): a model that selected a random-A weapon other than an [EXTRA ATTACKS] one (04.01) keeps it.
         const bool other_selected = std::any_of(rolled.begin(), rolled.end(), [&](const MeleeRandomAttacks& e) {
             return e.weapon.model == m.id && !is_extra_attacks_weapon(m.weapons[e.weapon.weapon_index]);
@@ -507,7 +554,7 @@ std::vector<MeleeDeclaration> melee_options(const GameState& state, const Unit& 
 std::vector<MeleeWeaponChoice> random_attack_weapon_options(const GameState& state, const Unit& unit) {
     std::vector<MeleeWeaponChoice> out;
     for (const Model& m : unit.models) {
-        if (enemy_units_engaged_with_model(state, unit, pose_of(m)).empty()) continue;  // 04.02: it has no target
+        if (melee_targets_of(state, unit, m).empty()) continue;  // 04.02: it has no target (M114, D-116: 23.04)
         for (std::size_t w = 0; w < m.weapons.size(); ++w) {
             for (std::size_t p = 0; p < m.weapons[w].profiles.size(); ++p) {
                 const WeaponProfile& profile = m.weapons[w].profiles[p];

@@ -93,6 +93,7 @@ void add(Fnv1a& h, const core::Unit& u) {
         h.u64(0x70657266ull);  // "perf"
         h.u64(u.performing->action);
     }
+    if (u.repositioned) h.u64(0x72706f73ull);  // "rpos": M114 (D-116), 20.02, only when set
     // M67 (D-076): a unit's points and starting wounds only when it has points, behind a tag, so a state without
     // them (every scenario before M67) hashes as before.
     if (u.points != 0 || u.starting_wounds != 0) {

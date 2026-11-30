@@ -21,6 +21,7 @@
 #include "core/geometry/path.hpp"
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/aircraft.hpp"
 #include "core/rules/charge.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/fight.hpp"
@@ -174,13 +175,17 @@ bool awaits_skies_declaration(const GameState& state, const MoveInProgress& mv) 
 
 std::vector<GameAction> legal_moves_for_unit(const GameState& state, const Unit& u) {
     std::vector<GameAction> out{action::StartMove{u.id, MoveType::RemainStationary, std::nullopt}};  // 09.04
-    if (!can_move(u)) {
+    // M114 (D-116): 23.02: an AIRCRAFT unit is only eligible to make an ingress move (it remains stationary here).
+    if (!can_move(u) || is_aircraft(u)) {
         return out;
     }
-    if (!is_engaged(state, u)) {
+    const bool engaged = is_engaged(state, u);
+    // M114 (D-116): 23.02: being engaged solely with AIRCRAFT units does not prevent a normal or advance move.
+    if (!engaged || engaged_solely_with_aircraft(state, u)) {
         out.push_back(action::StartMove{u.id, MoveType::Normal, std::nullopt});   // 09.05
         out.push_back(action::StartMove{u.id, MoveType::Advance, std::nullopt});  // 09.06
-    } else {
+    }
+    if (engaged) {
         if (!u.battle_shocked) {
             out.push_back(action::StartMove{u.id, MoveType::FallBack, FallBackMode::OrderedRetreat});  // 09.07
         }
@@ -199,13 +204,20 @@ ValidationResult validate_move_type(const GameState& state, const Unit& u, const
     if (!can_move(u)) {
         return ValidationResult::failure("02.02: " + unit_label(u.id) + " has a model with M '-' and cannot move");
     }
+    // M114 (D-116): 23.02: an AIRCRAFT unit is only eligible to make an ingress move.
+    if (a.move_type == MoveType::Normal || a.move_type == MoveType::Advance || a.move_type == MoveType::FallBack) {
+        const char* name = a.move_type == MoveType::Normal ? "normal" : a.move_type == MoveType::Advance ? "advance" : "fall-back";
+        if (auto p = aircraft_move_problem(u, name)) return ValidationResult::failure(*p);
+    }
     const bool engaged = is_engaged(state, u);
+    // M114 (D-116): 23.02: being engaged solely with AIRCRAFT units does not prevent a normal or advance move.
+    const bool barred = engaged && !engaged_solely_with_aircraft(state, u);
     switch (a.move_type) {
         case MoveType::Normal:
-            if (engaged) return ValidationResult::failure("09.05: a Normal move needs the unit to be unengaged");
+            if (barred) return ValidationResult::failure("09.05: a Normal move needs the unit to be unengaged");
             return ValidationResult::success();
         case MoveType::Advance:
-            if (engaged) return ValidationResult::failure("09.06: an Advance move needs the unit to be unengaged");
+            if (barred) return ValidationResult::failure("09.06: an Advance move needs the unit to be unengaged");
             return ValidationResult::success();
         case MoveType::FallBack:
             if (!engaged) return ValidationResult::failure("09.07: a Fall-back move needs the unit to be engaged");
@@ -396,15 +408,19 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pr
     const bool flies = flies_through(mv, u, *m);
     if (flies) {
         enemies = posed_enemy_models(state, u.side);
-    } else if (moves_through_non_monster_enemies(mv.type, u, *m)) {
+    } else {
+        // M114 (D-116): 23.02: "Each time a unit makes any type of move, its models can be moved through AIRCRAFT
+        // models" (as 17.01's, still not ending on one).
+        const bool through_non_monsters = moves_through_non_monster_enemies(mv.type, u, *m);
         for (const Unit& other : state.units) {
             if (other.side == u.side) continue;
+            const bool aircraft = is_aircraft(other);
             for (const Model& o : other.models) {
-                (is_monster_or_vehicle(other, o) ? enemies : passable).push_back(posed_of(o));
+                const bool pass = (aircraft && model_is_aircraft(other, o)) ||
+                                  (through_non_monsters && !is_monster_or_vehicle(other, o));
+                (pass ? passable : enemies).push_back(posed_of(o));
             }
         }
-    } else {
-        enemies = posed_enemy_models(state, u.side);
     }
     const std::vector<PosedModel> friends = posed_friendly_models(state, u.side);
     // M88 (D-087): 13.06 Dense features the model can't move through, and 03.01 the Light and Dense features it can't
@@ -761,12 +777,14 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
     if (turn != 0.0) reach.turn_blocked = rotation_against_edge(battlefield, turning, turn_to).blocked;
     const float r = round_mover ? base_radius(m->base) : 0.0f;  // a round mover's radius (round pairs only)
     for (const Unit& other : state.units) {
+        const bool aircraft = other.side != u->side && is_aircraft(other);  // M114 (D-116)
         for (const Model& o : other.models) {
             if (o.id == m->id) continue;
             const bool circle = area.circle_for(o);
             const float touching = circle ? r + base_radius(o.base) : 0.0f;
             if (other.side != u->side && !through_enemies &&
-                !(through_non_monsters && !is_monster_or_vehicle(other, o))) {
+                !(through_non_monsters && !is_monster_or_vehicle(other, o)) &&
+                !(aircraft && model_is_aircraft(other, o))) {  // M114 (D-116): 23.02, through AIRCRAFT models
                 // 03.01: its base cannot be moved through enemy models (check_model_path's limit).
                 if (circle) {
                     reach.blocking.push_back(ReachCircle{o.position, touching - EPS_MM, false, o.id});

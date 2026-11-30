@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M112 are done. Their full text (prompts, acceptance checks, results and open
+V1 (M0–M13) and the post-V1 milestones M14–M113 are done. Their full text (prompts, acceptance checks, results and open
 items) is in `docs/plan_archive.md`; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -155,6 +155,7 @@ Open items still carried are listed under "Later" below.
 | M110 | Strategic reserves (open items) |
 | M111 | Transports with Firing Deck (open items) |
 | M112 | Epic Challenge and Smokescreen, the last core stratagems (open items) |
+| M113 | Flying and surging in 2D, and Hover (open items) |
 
 ---
 
@@ -225,101 +226,71 @@ M99 to M113: the M77 deployment bound (M99's open items) and each decision file'
 
 ---
 
-## M113: Flying and Surging (21) in 2D, and Hover (24.17) (D-115) ✅ (done; the manual mouse checks open)
+## M114: Aircraft (23) (D-116)
 
-**Effort:** xhigh (a declaration before a move's roll in four move types, heroic charges included; models and terrain
-passed by some models of a unit and not others; a move type triggered by the opponent's attacks, with a target, a roll
-and if-possible clauses; rules as data; the client's move editors and the bot's planner).
+**Effort:** high (one rule section with clear text, but it touches every move type, the reserves' round-3 rule, the
+battle-shock step, charges and melee targets; a unit removed from the battlefield during the battle for the first time).
 **Plan mode:** no (the batch above).
-**Scope:** 21.01-21.03 and 24.17 with 03.01-03.04 (moving, ending a move, engagement), 09.05-09.07, 11.02 / 11.04
-(D-018, D-046), 13.06 (D-087's 2D terrain), 15.11 (a heroic charge), 19.03 / 19.04 and app 02.05.01 (D-109: FLY per
-model, Hover for the unit), D-005 (rolls stand), D-010 (the closest unit), FAQ Q57 and Q59, app 01.03 (the active
-player). No datasheet in `data/units/` has FLY, Hover or a surge ability, so the tests use a test-only stand-in
-(`tests/data/units/m113_stand_in_fly.json`) and test-only surge rules, as M108-M112 did.
-- **21.03 Taking to the skies:** a FLYING unit (one with a FLY model, app 02.05.01) selected to make a normal, advance
-  or fall-back move, or that declares a charge (a heroic one too), is asked first (FAQ Q57: before the advance or
-  charge roll) whether it takes to the skies (`decision::TakeToTheSkies`, answered by `action::TakeToTheSkies`). If it
-  does: the move's maximum distance is 2" less (not below 0; FAQ Q59: a charge's targets are those within it), and
-  each FLY model's straight lines and turns pass through every model (enemy MONSTER/VEHICLE models included) and every
-  terrain feature. Ending a move is unchanged: not on a model (03.01, D-027), not on a Light or Dense feature (D-087:
-  no upper surfaces in 2D), unengaged after a Movement-phase move, 11.04's conditions after a charge. "Ignore all
-  vertical distance" and 13.06's upper surfaces for FLY stay `TODO(z)` (D-087).
-- **24.17 Hover:** a unit with Hover (any model now in it, 19.04) loses nothing when it takes to the skies.
-- **21.01 / 21.02 Surge moves:** a rule that allows a surge move is data (`GameState::surge_rules`, a scenario's
-  `"surge_rules"` block; none shipped), in the app's datasheet form: "In your opponent's Shooting phase, when an enemy
-  unit has shot, if [a model in this unit was destroyed | this unit lost a wound | this unit was hit] as a result of
-  those attacks, this unit can make a surge move of up to [D6 | D6+N | N]"". When the attacking unit's attacks are
-  resolved (after their emergency disembarks and deadly demises), each enemy unit whose rule triggered is offered in
-  turn (`decision::SurgeMove`): no move (`DeclineSurgeMove`) or a surge move at the closest enemy unit
-  (`StartSurgeMove`, one per unit tied for closest: D-010), then its distance roll (`RollKind::Surge`) and the move
-  (`MoveType::Surge`): each moved model ends closer to the surge target (`TODO(if-possible)`: engaged if possible,
-  as close as possible otherwise), never engaged with another enemy unit; eligible if not battle-shocked, unengaged
-  and not moved this phase; it cannot move again this phase.
-- **Saves and replays:** no format bump: the new decisions are asked only of FLYING units and of units with a surge
-  rule, and no older file can hold either (no datasheet of ours has FLY; `surge_rules` is new).
-- **Bots:** with Hover the bot always takes to the skies (it costs nothing: rules knowledge); otherwise key
-  `take_to_the_skies` (0 or 1): it plans a normal or fall-back move both ways and takes the better. Key `surge` (0 or
-  1): the surge move by the charge's auto move (D-056). Each on only if measured better (D-092's keep rule).
-- **Client:** the declaration's and the surge offer's buttons, headlines and hints; the move editors (the reach area
-  follows `move_reach`; "Auto move" for a surge move); the roll card; log lines; action labels; the help (21.02, 21.03,
-  24.17, the FLY keyword, each surge rule).
-Not here: AIRCRAFT (23, M114: its surge-move and charge clauses); the z axis; the factions' other surge triggers (their
-movement-phase triggers and stratagems, Phase 3).
+**Scope:** 23.01-23.04 with 20.01-20.04 (D-112: AIRCRAFT units in reserves with the army, their ingress move), 20.02
+(repositioned units: the first rule that removes a unit from the battlefield), app 20.01.02 (the end of the final
+turn), app 01.02.04 (battle-shock rolls for units not on the battlefield), 03.01 (moving through models), 09.04-09.07,
+11.02 / 11.04 and 15.11 (charges), 12.03-12.08 (pile-in, fight, consolidation), 21.02 (surge targets, D-115), 21.03 (FLYING
+units and models, D-115), 04.02 (melee targets), 07.02 (the End of Turn step), app 01.03.02 (rules sequencing), D-010
+(the closest unit). No datasheet in `data/units/` has AIRCRAFT, so the tests use a test-only stand-in
+(`tests/data/units/m114_stand_in_aircraft.json`, a VEHICLE AIRCRAFT FLY fighter) with M113's stand-in FLY jetbikes, as
+M111-M113 did.
+- **23.01:** an AIRCRAFT unit (one with an AIRCRAFT model, app 02.05.01) must be placed in strategic reserves with the
+  army (D-112's flag): the loader refuses one that isn't (or that starts embarked), the army list reports it, the
+  builder ticks it, the bots' Muster step places it; the 50% limit counts it (20.01's "unless otherwise stated").
+- **23.02:** only an ingress move (or staying in reserves); on the battlefield no other move type (refused, not offered);
+  at the end of the opponent's turn it is placed back in strategic reserves as a repositioned unit (20.02:
+  `Unit::repositioned`, its wounds and battle-shock kept; 20.03 does not destroy it at the end of battle round 3; app
+  20.01.02 destroys whatever is in reserves at the end of the final turn), never at the end of the final turn (own
+  decision); every move passes AIRCRAFT models (as 17.01's passable models: not ending on them); a pile-in,
+  consolidation or surge move of a unit that can't FLY ignores AIRCRAFT units when selecting enemy units and the
+  closest; a unit engaged solely with AIRCRAFT units is eligible for a normal or advance move (After Moving unchanged).
+- **App 01.02.04:** units in strategic reserves that are battle-shocked or at or below half-strength make their
+  battle-shock roll in their Command phase (only a repositioned unit can).
+- **23.03:** Plunging Fire (22.05) is not modelled (the z axis), so there is nothing to switch off.
+- **23.04:** an AIRCRAFT unit can't declare a charge (a heroic one too); only a FLYING unit selects an AIRCRAFT charge
+  target; AIRCRAFT units make melee attacks only at FLYING units, and only FLYING models at AIRCRAFT units (a unit with
+  no melee target fights with no attacks).
+- **Saves and replays:** no format bump: every new path needs an AIRCRAFT unit, and no older file can have one.
+- **Bots:** rules knowledge, no key: AIRCRAFT units into reserves at muster, brought in by D-112's arrivals, passed by
+  the move geometry; charges and fights read the engine's targets. The identity set stays identical.
+- **Client:** the log line of `AircraftPlacedInReserves` (and app 20.01.02's `ReservesDestroyed`), the AIRCRAFT keyword's
+  help, the reserves help, the builder's tick.
+Not here: Plunging Fire and the large models' overhang (the z axis, `TODO(large-models)`); the factions' AIRCRAFT rules
+(Phase 3).
 
-**Rules:** 21.01, 21.02, 21.03, 24.17, 03.01, 03.02, 03.03, 03.04, 09.05, 09.06, 09.07, 11.02, 11.04, 13.06, 15.11,
-19.03, 19.04, 01.03, app 02.05.01, FAQ Q57, Q59. Decisions: D-005, D-010, D-018, D-027, D-046, D-056, D-073, D-087,
-D-092, D-095, D-097, D-109, D-111, D-115.
+**Rules:** 23.01, 23.02, 23.03, 23.04, 20.01, 20.02, 20.03, 20.04, 03.01, 09.04, 09.05, 09.06, 09.07, 11.02, 11.04,
+12.03, 12.04, 12.06, 12.08, 15.11, 21.02, 21.03, 04.02, 07.02, app 01.02.04, app 01.03.02, app 20.01.02. Decisions:
+D-010, D-073, D-076, D-087, D-109, D-112, D-113, D-115, D-116.
 
-**Design** (D-115 has the full text)
-- *State:* `MoveType::Surge`; `RollKind::Surge`; `MoveInProgress::take_to_the_skies`,
-  `ChargeInProgress::take_to_the_skies`; `SurgeRule` (`core/state/surging.hpp`), `GameState::surge_rules`;
-  `AttackFlow::surge_watch`; `FlowState::surges` (the offers); `UnitPhaseFlags::moved` (in a game with surge rules).
-- *Decisions and actions:* `TakeToTheSkies` (decision and action); `SurgeMove`; `StartSurgeMove`, `DeclineSurgeMove`.
-- *Queries:* `core/rules/flying.hpp` (`can_fly`, `model_can_fly`, `has_hover`, `flies_through`, the -2"),
-  `core/rules/surging.hpp` (the triggers, eligibility, the closest enemy units, the after-moving problems).
-- *Engine:* `engine/movement.cpp` (the declaration, the distance, the paths, `move_reach`), `engine/charge.cpp` (the
-  declaration before the charge roll, the distance), `engine/surging.cpp` (watching the attacks, the offers, the
-  start, the roll, the end); events `TakeToTheSkiesDeclared`, `SurgeMoveTriggered`, `SurgeMoveDeclined`,
-  `SurgeMoveStarted`, `SurgeRolled`, `SurgeMoveNotAllowed`.
-- *Bot:* `normal/movement.cpp` (flying models in the move geometry), `normal/flying.cpp` (the two decisions);
-  `MoveWeights::take_to_the_skies`, `::surge`.
+**Design** (D-116 has the full text)
+- *Queries:* `core/rules/aircraft.hpp` (`is_aircraft`, `model_is_aircraft`, `ignores_as_aircraft`,
+  `engaged_solely_with_aircraft`, `aircraft_move_problem`, `aircraft_melee_problem`, `may_select_as_charge_target`);
+  `engaged_for_selection` (12.03 / 12.08's "if your unit is engaged", `core/rules/fight.hpp`).
+- *State:* `Unit::repositioned` (JSON omitted when false); event `AircraftPlacedInReserves`; `ReservesDestroyed::final_turn`.
+- *Engine:* `engine/reserves.cpp` (`place_aircraft_in_reserves` on leaving the End of Turn step; 20.03's exception),
+  `engine/movement.cpp` (move types, the paths and `move_reach`), `rules/fight.cpp` (targets, modes, melee),
+  `rules/charge.cpp`, `rules/surging.cpp`, `engine/command.cpp` (battle-shock in reserves), `state/pre_battle.cpp` (no
+  Scouts), the loader and `army_list.cpp` (23.01).
+- *Bot:* `ai::place_aircraft` (the Muster step), `normal/movement.cpp` (the move geometry).
 
 **Acceptance**
-- [x] **Taking to the skies:** the declaration for each of the four move types (a heroic charge too) and only for
-  FLYING units, before the roll; the -2" (charge targets within it); FLY models through models and terrain, not ending
-  on them; non-FLY models of the unit not; a reverted move; the refusals. `R21_03_FlyingModels`.
-- [x] **Hover:** no -2"; an attached unit's. `R24_17_Hover`.
-- [x] **Surge moves:** each condition triggering (and not: snap shots, Deadly Demise, the unit's own player's
-  shooting), the offer's eligibility, the targets (ties), the roll, the moves' While and After Moving, a reverted move
-  and the roll standing, no second move in the phase, the refusals. `R21_01_SurgeMoves`, `R21_02_SurgeMove`.
-- [x] **Data:** the scenario block and its refusals. `D115_Data`.
-- [x] **Serialization:** every new field, action, decision and event round trips and is omitted otherwise.
-  `D115_Serialization`.
-- [x] **Client:** `M113_*` client tests (log lines, the decisions' buttons and text, the help, Auto move for a surge).
-- [x] **Bots:** `M113_*` ai tests (the keys, Hover, clean games, the state hash).
-- [x] **Replay:** `m113_flying_surging.json` (`D115_Replay`).
-- [x] **Identity set:** every run identical to the M112 binary in every field (no shipped datasheet has FLY, Hover or
-  a surge rule).
-- [x] **Full `ctest`** green.
-
-**Results** (D-115 part 10 has the details)
-- Rules: `tests/m113_flying_surging_test.cpp`, 34 tests on the fixture `tests/data/scenarios/m113_flying_44x30.json` with
-  the test-only stand-in `tests/data/units/m113_stand_in_fly.json` and a test-only surge rule. Client: 5 `M113_*` tests.
-  Bots: 5 `M113_*` tests.
-- The charge's auto move (D-056) also plans a surge move (an arrangement engaging nothing is kept for it); a charge
-  plans as before. `ChargeRolled` gained `skies_distance` (Into the Fray's `capped` unchanged).
-- Saves and replays: no format bump; no existing file changed; new `m113_flying_surging.json` (format 7, seed 113).
-- The identity set: all thirteen runs identical to the M112 binary in every field (2,600 of 2,600 games, all clean).
-- `take_to_the_skies` -8 (196-204) on the terrain scenario with a FLY Chaos Lord and Hive Tyrant (`--stand-in` takes a
-  keyword since M113); `surge` -16 (192-208) on the test-only `tests/data/scenarios/m113_surge_terrain_44x60.json`; all
-  clean, so both are off.
-- The full `ctest` passes, 2,213 of 2,213 (Linux, Ninja/GCC).
-
-**Open items** (D-115 part 11)
-- For the user: the own decisions marked in D-115.
-- The z axis (21.03's vertical distance, 13.06's upper surfaces); AIRCRAFT's surge and charge clauses (M114); the
-  factions' other surge triggers (Phase 3); the bot taking to the skies for an advance or a charge.
-- The manual checks by mouse on Windows: the declaration's buttons, a flying move, the surge offer and a surge move.
+- [ ] **23.01:** the loader's and the list's refusals, the 50% limit, no shipped datasheet AIRCRAFT. `R23_01_AircraftDeployment`.
+- [ ] **23.02:** the ingress move or staying, nothing else on the battlefield, back to reserves at the end of the
+  opponent's turn (not the final turn), wounds and battle-shock kept, battle-shock rolls in reserves, moving through
+  AIRCRAFT models (not ending on them), the ignored targets (pile-in, consolidation, surge) unless FLY, the normal and
+  advance moves when engaged solely with AIRCRAFT units, no Scouts. `R23_02_AircraftMovement`, `R20_03_...`.
+- [ ] **23.04:** no charge by AIRCRAFT, charge targets, melee targets, a fight with no attacks. `R23_04_AircraftChargingAndFighting`.
+- [ ] **Serialization:** `repositioned`, the new event and field round trip and are omitted otherwise. `D116_Serialization`.
+- [ ] **Client:** `M114_*` client tests (log lines, the help, the builder).
+- [ ] **Bots:** `M114_*` ai tests (the Muster step, a game with aircraft playing clean, the state hash).
+- [ ] **Replay:** `m114_aircraft.json` (`D116_Replay`).
+- [ ] **Identity set:** every run identical to the M113 binary in every field (no shipped datasheet has AIRCRAFT).
+- [ ] **Full `ctest`** green.
 
 ---
 

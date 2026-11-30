@@ -404,6 +404,9 @@ void apply_reserves_set_up(GameState& state, Side side, const action::DeployUnit
 // 20.03 / app 20.01.02: on entering the End of Battle Round step of battle round 3 (or of the battle's last round), each
 // unit still in strategic reserves is destroyed (ReservesDestroyed, UnitDestroyed).
 void destroy_reserves_at_end_of_round(GameState& state, Events& events);
+// M114 (D-116): 23.02: on leaving the End of Turn step, the opponent's AIRCRAFT units on the battlefield are placed in
+// strategic reserves as repositioned units (20.02; AircraftPlacedInReserves), except at the end of the final turn.
+void place_aircraft_in_reserves(GameState& state, Events& events);
 
 // ---- transports.cpp: M111 (D-113) Transports (18) and Firing Deck (24.14) ----
 

@@ -24,7 +24,7 @@ pinned data version. Legends, Crusade and the like are out for now (the user, 20
 | Area | Today | Gap to the goal |
 |---|---|---|
 | Core rules 01–14 | The turn sequence, the attack sequence, moves, charges, fights, 2D terrain, objectives; 10.07 Indirect Shooting since M101 | The z axis (13.06, 13.11, 22.05) |
-| Core rules 15–23 | 15.01, 15.02, 15.04 (M95), 15.08, 15.09, 15.11, 15.12 (M96), 15.05, 15.06 (M97), 15.07 (M110), 15.03, 15.10 (M112: every core stratagem), 17.01 and 17.03 | FRAME, auras, psychic, aircraft; done since: actions (M108), attached units (M107), reserves with 15.07 Rapid Ingress (M110), transports with Firing Deck (M111), flying and surging in 2D with Hover (M113; the surge triggers as data, the factions' own in Phase 3) |
+| Core rules 15–23 | 15.01, 15.02, 15.04 (M95), 15.08, 15.09, 15.11, 15.12 (M96), 15.05, 15.06 (M97), 15.07 (M110), 15.03, 15.10 (M112: every core stratagem), 17.01 and 17.03 | FRAME, auras, psychic; done since: actions (M108), attached units (M107), reserves with 15.07 Rapid Ingress (M110), transports with Firing Deck (M111), flying and surging in 2D with Hover (M113; the surge triggers as data, the factions' own in Phase 3), aircraft (M114; Plunging Fire with the z axis) |
 | Core abilities (24) | All 21 weapon abilities and random A/D (M99: Anti, Devastating Wounds, Melta, Lance; M100: Lethal Hits, Psychic, Cleave, One Shot; M101: Indirect Fire, Precision; M102: a random X, random A in melee, 24.23's choice) | The 16 unit core abilities: see Phase 1 |
 | Missions | One house mission (D-084), scored from the scenario file | The real mission pack: 25 primaries, 18 secondaries, force dispositions, layouts |
 | Armies | 11 datasheets, 2 factions in custom battles, Incursion only | About 28 faction lists, 256 detachments, well over a thousand datasheets |
@@ -111,10 +111,10 @@ Firing Deck with transports (18).*
 | 17.02 FRAME | Models measured to a frame, not a base | the fetch tool's "Hull" bases |
 | 19 Attached Units | Leaders and Support joined to bodyguards; 19.02 allocation, Precision | Leader, Support |
 | 18 Transports | Capacity, embarking, the disembark moves, destroyed transports (M111, D-113: done with stand-in data; the fetch tool doesn't read BSData's Transport text yet) | Firing Deck uses it |
-| 20 Strategic Reserves | Reserves, arriving, the ingress move; Deep Strike and Rapid Ingress (M110, D-112: done; repositioned units wait for a rule that removes a unit) | reaction windows |
+| 20 Strategic Reserves | Reserves, arriving, the ingress move; Deep Strike and Rapid Ingress (M110, D-112: done; repositioned units since M114's aircraft, D-116) | reaction windows |
 | 21 Flying and Surging | Surge moves; flying over models and terrain (done in 2D in M113, D-115) | partly the z axis |
 | 22 Other rules | Auras, faction abilities, psychic and wargear abilities, Plunging Fire | Phase 4's effect layer for 22.01–22.04 |
-| 23 Aircraft | Aircraft deployment, movement, shooting, fighting | reserves, Hover |
+| 23 Aircraft | Aircraft deployment, movement, shooting, fighting (done in M114, D-116; 23.03's Plunging Fire with the z axis) | reserves, Hover |
 | 14.03 | Securing objectives (M109, D-111: done, with test-only rules; the factions' rules wait for Phase 3) | none |
 
 **The z axis stays out.** 13.06 Moving Vertically, 13.11 gaps above 3", 22.05 Plunging Fire and the height part of

@@ -626,9 +626,12 @@ void to_json(Json& j, const GameEvent& v) {
                 j["first"] = e.first;  // D-081, D-108
             } else if constexpr (std::is_same_v<T, UnitSetUp> || std::is_same_v<T, UnitNotSetUp> ||
                                  std::is_same_v<T, ScoutMoveSkipped> || std::is_same_v<T, ScoutsSetUp> ||
-                                 std::is_same_v<T, ReservesDestroyed>) {
-                j["unit"] = e.unit;  // 03.02 / D-081; D-108; D-112
+                                 std::is_same_v<T, ReservesDestroyed> || std::is_same_v<T, AircraftPlacedInReserves>) {
+                j["unit"] = e.unit;  // 03.02 / D-081; D-108; D-112; D-116
                 j["side"] = e.side;
+                if constexpr (std::is_same_v<T, ReservesDestroyed>) {
+                    if (e.final_turn) j["final_turn"] = true;  // D-116: app 20.01.02, omitted when false
+                }
             } else if constexpr (std::is_same_v<T, UnitArrived>) {
                 j["unit"] = e.unit;  // D-112 (20.04)
                 j["side"] = e.side;
@@ -1063,7 +1066,10 @@ void from_json(const Json& j, GameEvent& v) {
     } else if (kind == "ScoutsSetUp") {
         v = ScoutsSetUp{j.at("unit").get<UnitId>(), j.at("side").get<Side>()};  // D-112
     } else if (kind == "ReservesDestroyed") {
-        v = ReservesDestroyed{j.at("unit").get<UnitId>(), j.at("side").get<Side>()};  // D-112
+        v = ReservesDestroyed{j.at("unit").get<UnitId>(), j.at("side").get<Side>(),
+                              j.contains("final_turn") && j.at("final_turn").get<bool>()};  // D-112, D-116
+    } else if (kind == "AircraftPlacedInReserves") {
+        v = AircraftPlacedInReserves{j.at("unit").get<UnitId>(), j.at("side").get<Side>()};  // D-116
     } else if (kind == "UnitEmbarked") {
         v = UnitEmbarked{j.at("unit").get<UnitId>(), j.at("transport").get<UnitId>(), j.at("side").get<Side>()};  // D-113
     } else if (kind == "DisembarkStarted") {

@@ -206,6 +206,14 @@ std::optional<std::string> ArmyBuilder::add_unit(Side side, const std::string& u
     }
     std::optional<core::ArmyUnit> unit = core::default_unit(sheet, unit_file);
     if (!unit) return "D-079: no playable '" + sheet.name + "' unit can be made";
+    // M114 (D-116): 23.01: an AIRCRAFT unit must be placed in strategic reserves, so it is added there.
+    if (std::any_of(sheet.keywords.begin(), sheet.keywords.end(), [](const std::string& k) {
+            return k.size() == 8 && std::equal(k.begin(), k.end(), "aircraft", [](char x, char y) {
+                       return std::tolower(static_cast<unsigned char>(x)) == y;
+                   });
+        })) {
+        unit->reserves = true;
+    }
     list_mut(side).units.push_back(std::move(*unit));
     touched(side);
     select(side, list(side).units.size() - 1);

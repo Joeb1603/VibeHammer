@@ -576,7 +576,9 @@ core::GameState custom_battle_state(const ArmySource& source, const core::ArmyLi
     const auto mustered = [&source](const core::ArmyList& list, bool on, bool to_reserves) {
         const core::Faction* f = core::find_faction(source.factions, list.faction);
         if (f == nullptr) return list;
-        core::ArmyList out = on ? attach_leaders(list, *f, source.resolve) : list;
+        // M114 (D-116): 23.01: its AIRCRAFT units into strategic reserves first (rules knowledge, no key).
+        const core::ArmyList aircraft = place_aircraft(list, source.resolve);
+        core::ArmyList out = on ? attach_leaders(aircraft, *f, source.resolve) : aircraft;
         return to_reserves ? place_reserves(out, *f, source.resolve) : out;
     };
     const core::ArmyList a = mustered(a_list, attach[0], reserves[0]);

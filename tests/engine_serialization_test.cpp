@@ -464,6 +464,7 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::SurgeMoveDeclined{UnitId{3}},                                                                   // M113
         event::SurgeMoveStarted{UnitId{3}, UnitId{2}},                                                         // M113
         event::SurgeRolled{UnitId{3}, "D6+2", {4}, 6, false},                                                  // M113
+        event::AircraftPlacedInReserves{UnitId{1}, Side::A},                                                   // M114
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

@@ -20,4 +20,9 @@ namespace wh40k::ai {
 [[nodiscard]] core::ArmyList place_reserves(const core::ArmyList& list, const core::Faction& faction,
                                             const core::DatasheetResolver& resolve);
 
+// M114 (D-116): 23.01 "all AIRCRAFT units must be placed in strategic reserves": each unit of the list (attached to none)
+// whose datasheet has the AIRCRAFT keyword goes into strategic reserves. Rules knowledge (no key), done first in the
+// bot's Muster step. A list with no AIRCRAFT unit (or a datasheet that can't be read) is returned as it is.
+[[nodiscard]] core::ArmyList place_aircraft(const core::ArmyList& list, const core::DatasheetResolver& resolve);
+
 }  // namespace wh40k::ai

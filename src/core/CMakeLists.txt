@@ -59,6 +59,7 @@ add_library(wh40k_core STATIC
     rules/shooting.cpp
     rules/stratagem_effects.cpp
     rules/stratagem_targets.cpp
+    rules/aircraft.cpp
     rules/flying.cpp
     rules/surging.cpp
     rules/terrain.cpp

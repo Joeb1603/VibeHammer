@@ -55,6 +55,8 @@ struct HelpEntry {
 [[nodiscard]] HelpEntry taking_to_the_skies_help();
 [[nodiscard]] HelpEntry surge_rule_help(const core::SurgeRule& rule);
 [[nodiscard]] HelpEntry surge_move_help();
+// M114 (D-116): 23 Aircraft (deployment in reserves, the moves, back to reserves, charging and fighting).
+[[nodiscard]] HelpEntry aircraft_help();
 // M111 (D-113): 18 Transports (capacity, embarking, the disembark move and its modes, the emergency disembark).
 [[nodiscard]] HelpEntry transports_help();
 

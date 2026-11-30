@@ -6,6 +6,7 @@
 #include "core/geometry/closest.hpp"
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/aircraft.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::core {
@@ -56,6 +57,7 @@ std::optional<std::string> surge_move_problem(const GameState& state, const Unit
     if (unit.models.empty()) {
         return "21.02: " + unit_label(unit.id) + " has no models left on the battlefield";
     }
+    if (auto p = aircraft_move_problem(unit, "surge")) return p;  // M114 (D-116): 23.02
     if (unit.battle_shocked) {
         return "21.02: " + unit_label(unit.id) + " is battle-shocked and cannot make a surge move";
     }
@@ -73,6 +75,8 @@ std::vector<UnitId> surge_targets(const GameState& state, const Unit& unit) {
     std::vector<std::vector<PosedModel>> candidates;
     for (const Unit& other : state.units) {
         if (other.side == unit.side || other.models.empty()) continue;
+        // M114 (D-116): 23.02: unless the unit can FLY, AIRCRAFT units are ignored for the closest enemy unit.
+        if (ignores_as_aircraft(unit, other)) continue;
         ids.push_back(other.id);
         candidates.push_back(posed_models(other));
     }

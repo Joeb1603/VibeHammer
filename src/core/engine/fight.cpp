@@ -14,6 +14,7 @@
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/aircraft.hpp"
 #include "core/rules/charge.hpp"
 #include "core/rules/fight.hpp"
 #include "core/rules/random_characteristics.hpp"
@@ -236,7 +237,7 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::PileIn
     for (const Unit& u : state.units) {
         if (u.side != side || !has_pile_in_option(state, u)) continue;
         const std::vector<UnitId> options = pile_in_target_options(state, u);
-        if (is_engaged(state, u)) {
+        if (engaged_for_selection(state, u)) {  // M114 (D-116): 23.02
             out.push_back(action::StartPileIn{u.id, options});
         } else {
             for (auto& s : nonempty_subsets(options)) out.push_back(action::StartPileIn{u.id, std::move(s)});
@@ -249,7 +250,7 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::Overru
     const Unit& u = *state.find_unit(d.unit);
     std::vector<GameAction> out;
     const std::vector<UnitId> options = pile_in_target_options(state, u);
-    if (is_engaged(state, u)) {
+    if (engaged_for_selection(state, u)) {  // M114 (D-116): 23.02
         out.push_back(action::StartPileIn{u.id, options});
     } else {
         for (auto& s : nonempty_subsets(options)) out.push_back(action::StartPileIn{u.id, std::move(s)});
@@ -268,6 +269,7 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
             return ValidationResult::failure("12.06: the overrunning unit is " + unit_label(d->unit));
         }
     } else {
+        if (auto p = aircraft_move_problem(*u, "pile-in")) return ValidationResult::failure(*p);  // M114 (D-116)
         if (!eligible_to_pile_in(state, *u)) {
             return ValidationResult::failure("12.03: " + unit_label(a.unit) +
                                              " is not eligible to pile in (it is unengaged and did not make a charge "
@@ -585,6 +587,7 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
     if (!u->phase_flags.eligible_to_fight_this_phase) {
         return ValidationResult::failure("12.08: " + unit_label(a.unit) + " was not eligible to fight this phase");
     }
+    if (auto p = aircraft_move_problem(*u, "consolidation")) return ValidationResult::failure(*p);  // M114 (D-116)
     if (auto p = consolidation_choice_problem(state, *u, a.targets, a.objective)) {
         return ValidationResult::failure(std::move(*p));
     }
