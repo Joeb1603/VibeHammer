@@ -5,6 +5,7 @@
 #include <utility>
 #include <variant>
 
+#include "core/state/queries.hpp"
 #include "simulator.hpp"
 #include "unit_style.hpp"
 
@@ -39,6 +40,13 @@ std::optional<PolicyResult> decide_surge_move(const core::GameState& state, cons
     if (!(weights.surge > 0.0)) return single(decline, who + ": no surge move (21.01; the bot's surge key is 0)");
     const bool retry = !state.flow.surges.empty() && state.flow.surges.front().distance_in.has_value();
     if (retry) return single(decline, who + ": no surge move: its move didn't stand, and its roll stands (D-005)");
+    // 03.03: a unit out of coherency (after its casualties) would have to end the move in coherency: no move stands.
+    if (const core::Unit* u = state.find_unit(d->unit)) {
+        const core::CoherencyResult c = core::unit_coherency(*u);
+        if (!c.isolated.empty() || !c.too_far.empty()) {
+            return single(decline, who + ": no surge move: the unit is out of coherency (03.03)");
+        }
+    }
     for (const core::GameAction& a : legal) {
         if (const auto* s = std::get_if<core::action::StartSurgeMove>(&a)) {
             return single(a, who + ": surge move (21.02) at " + client::unit_display_name(state, s->target));
