@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M111, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, and M97, moved the same way after M98, and M98–M112, moved the same way after each. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -7605,3 +7605,84 @@ D-112, D-113.
   disembarking (`TODO(large-models)`), a partial emergency set-up by hand in the placement editor.
 - The manual checks by mouse on Windows: a disembark by hand, an emergency disembark by hand, Firing Deck's checkboxes,
   the builder's "Embarked in" choice.
+
+---
+
+## M112: Epic Challenge (15.03) and Smokescreen (15.10), the last core stratagems (D-114) ✅ (done; the manual mouse checks open)
+
+**Effort:** high (two windows of new timings, a model selected with a stratagem, [PRECISION] lent to a model's weapons,
+a benefit of cover judged against another unit's bases, a format bump).
+**Plan mode:** no (the batch above).
+**Scope:** 15.03 and 15.10 with 15.01 and 01.07 (FAQ Q50), 24.28 (D-103) for Epic Challenge's effect, 13.08 and 06.01's
+Unit Fully Visible (D-088) for Smokescreen's, 24.18 and 24.29 against its cover, app 02.05.01 (a CHARACTER or SMOKE unit
+is one with such a model), 19.04 (the selected model only). The Chaos Lord and the Hive Tyrant are CHARACTER units in
+shipped play; no datasheet in `data/units/` has the SMOKE keyword, so Smokescreen is tested on a test-only stand-in
+(`tests/data/units/m112_stand_in_smoke.json`) in the fixture `tests/data/scenarios/m112_stratagems_44x30.json`.
+- **Epic Challenge's window** (`WindowTiming::AfterSelectedToFight`): just after a unit is selected to fight, in either
+  player's Fight phase (the Fight step and 12.08's forced fights), for that unit's player; offered only when it can do
+  something (D-097's ruling): a CHARACTER model with a melee weapon without [PRECISION], an enemy unit with a CHARACTER
+  model within 5".
+- **Its effect:** the CHARACTER model is selected with the stratagem (`UseStratagem::model`); until the end of the phase
+  its melee selections have [PRECISION] (`UnitPhaseFlags::epic_challenge`, `WeaponSelection::precision`), so its attacks
+  are a batch of their own and D-103's `SelectPrecisionGroup` follows.
+- **Smokescreen's window** (`WindowTiming::StartOfPhase`): at the start of the opponent's Shooting phase, offered when a
+  SMOKE unit can be targeted and an enemy unit can shoot.
+- **Its effect:** until the end of the phase (`UnitPhaseFlags::smokescreen`), the benefit of cover, recorded at Select
+  Targets (`benefit_of_cover`), for an attack at the SMOKE unit or at a unit of its side one or more of whose models is
+  not fully visible to the attacking model past the SMOKE unit's bases; not against [IGNORES COVER], none for [PSYCHIC].
+- **Saves and replays: format 7.** Older files can meet Epic Challenge's window (CHARACTER units in shipped play), so
+  formats 1 to 6 convert by declining both new windows; no file is regenerated.
+- **Bots:** keys `epic_challenge` and `smokescreen` (0 or 1), on only if measured better (D-092's keep rule).
+- **Client:** the window's buttons (one per CHARACTER model), headline and hint; log lines; action labels; the help (the
+  stratagems, the CHARACTER and SMOKE keywords).
+Not here: 15.01.01's modified CP costs and the factions' own stratagems (Phase 3).
+
+**Rules:** 15.01, 15.03, 15.10, 24.28, 13.08, 06.01, 24.18, 24.29, 01.07, 12.03, 12.04, 12.08, 19.04, app 02.05.01,
+15.01.02, FAQ Q50. Decisions: D-006, D-014, D-088, D-089, D-096, D-097, D-099, D-100, D-103, D-107, D-108, D-109, D-114.
+
+**Design** (D-114 has the full text)
+- *State:* `Stratagem::EpicChallenge`, `::Smokescreen`; `WindowTiming::AfterSelectedToFight`, `::StartOfPhase`;
+  `UnitPhaseFlags::epic_challenge`, `::smokescreen`; `WeaponSelection::precision`; `action::UseStratagem::model`;
+  `StratagemOption::models`; `selects_model`.
+- *Queries:* `core/rules/stratagem_targets.hpp`: `epic_challenge_models`, `epic_challenge_problem`, `is_smoke_unit`,
+  `smokescreen_problem`, `smokescreen_cover`.
+- *Engine:* `engine/stratagems.cpp` (WHEN, TARGET, the model, the effects), `engine/fight.cpp` (the window after
+  `SelectToFight`), `engine/turn_phases.cpp` (the window at the Start of Shooting Phase step, the flags cleared at a
+  phase's end), `rules/fight.cpp` and `rules/attacks.cpp` ([PRECISION] on the selections and the profile),
+  `rules/shooting.cpp` (the cover); events `EpicChallengeAccepted`, `SmokescreenDeployed`; `kReplayFormatLastCoreStratagems`.
+- *Bot:* `normal/stratagems.cpp` (`best_epic_challenge`, `best_smokescreen`); `MoveWeights::epic_challenge`, `::smokescreen`.
+
+**Acceptance**
+- [x] **Epic Challenge:** the window after the selection (both turns), its answers and info, the effect on the model's
+  selections and batch, [PRECISION]'s decision following, until the end of the phase; no window without CP or an enemy
+  CHARACTER within 5"; the refusals. `R15_03_EpicChallenge`.
+- [x] **Smokescreen:** the window at the start of the opponent's Shooting phase only, the cover against attacks at the
+  SMOKE unit and at a unit screened by its models (per attacking model), not against [IGNORES COVER], until the end of
+  the phase; the refusals. `R15_10_Smokescreen`.
+- [x] **Serialization:** every new field, action field and event round trips and is omitted otherwise.
+  `D114_Serialization`.
+- [x] **Format 7:** a format-6 file declines the new windows and plays the same game. `D114_Replay`.
+- [x] **Client:** `M112_*` client tests (log lines, the window's buttons and text, the help, saves).
+- [x] **Bots:** `M112_*` ai tests (the keys, the picks, clean games, the state hash).
+- [x] **Replay:** `m112_epic_challenge_smokescreen.json` (`D114_Replay`).
+- [x] **Identity set:** every run identical to the M111 binary but `steps` and `actions` (the session's declines of
+  Epic Challenge's window: CHARACTER units are in shipped play; no SMOKE unit is).
+- [x] **Full `ctest`** green.
+
+**Results** (D-114 part 9 has the details)
+- Rules: `tests/m112_epic_challenge_smokescreen_test.cpp`, 15 tests on the fixture
+  `tests/data/scenarios/m112_stratagems_44x30.json` with the test-only stand-in `tests/data/units/m112_stand_in_smoke.json`.
+  Client: 5 `M112_*` tests. Bots: 4 `M112_*` tests.
+- Saves and replays: format 7 (older files decline both windows); no existing file changed; new
+  `m112_epic_challenge_smokescreen.json` (format 7, seed 112: Epic Challenge on both CHARACTER units, then Smokescreen).
+- The identity set: all thirteen runs identical to the M111 binary in every field but `steps` and `actions` (2,600 of
+  2,600 games, all clean; 139 games gained 315 decline steps, none fewer).
+- `epic_challenge` +0 (200-200) on the terrain scenario, `smokescreen` -16 (184-216) on the test-only
+  `tests/data/scenarios/m112_smokescreen_terrain_44x60.json`, all clean, so both are off.
+- The full `ctest` passes, 2,169 of 2,169 (Linux, Ninja/GCC).
+
+**Open items** (D-114 part 10)
+- For the user: the own decisions marked in D-114 (both windows' "can do something" tests, Epic Challenge after a forced
+  fight, the model selected with the stratagem, Smokescreen's "not fully visible because of" judged on its bases alone
+  with one screened model enough, an oval base as its inscribed 16-gon, the bots' policies and the keys' defaults).
+- The manual checks by mouse on Windows: Epic Challenge's model buttons, Smokescreen's button.

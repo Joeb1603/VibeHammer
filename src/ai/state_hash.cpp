@@ -84,6 +84,7 @@ void add(Fnv1a& h, const core::Unit& u) {
         h.u64(p.epic_challenge->v);
     }
     if (p.smokescreen) h.u64(0x736d6f6bull);  // "smok"
+    if (p.moved) h.u64(0x6d766564ull);  // "mved": M113 (D-115), 21.02, only when set (only with surge rules)
     if (u.transport) {
         h.u64(0x74726e73ull);  // "trns": its capacity (fixed for the game)
         h.i32(u.transport->capacity);
@@ -249,6 +250,16 @@ void add(Fnv1a& h, const core::FlowState& f) {
         }
         // M96 (D-097): 15.09 snap shooting only when set, behind a tag, so every other state hashes as before.
         if (a.context.snap_shooting) h.u64(0x736e6170ull);  // "snap"
+        // M113 (D-115): 21.01's record, only in a game with surge rules, behind a tag.
+        if (!a.surge_watch.empty()) {
+            h.u64(0x73777463ull);  // "swtc"
+            for (const core::SurgeWatch& w : a.surge_watch) {
+                add(h, w.unit);
+                h.i32(w.models);
+                h.i32(w.wounds);
+                h.flag(w.hit);
+            }
+        }
         // M92 (D-093): AttackFlow::shooting_type is not hashed. It only narrows the new targets of 04.03.03, and the
         // batches hashed above already differ by its effects (10.05 / 10.06), so every older state hashes as before.
     }
@@ -280,6 +291,10 @@ void add(Fnv1a& h, const core::FlowState& f) {
             h.u64(0x6f626a63ull);  // "objc"
             h.u64(*m.objective);
         }
+        if (m.take_to_the_skies) {  // M113 (D-115): 21.03, only once a FLYING unit has declared
+            h.u64(0x736b7973ull);  // "skys"
+            h.flag(*m.take_to_the_skies);
+        }
     }
     h.flag(f.charge.has_value());
     if (f.charge) {
@@ -289,6 +304,10 @@ void add(Fnv1a& h, const core::FlowState& f) {
         if (f.charge->heroic) {
             h.u64(0x6865726full);  // "hero"
             h.u64(static_cast<std::uint64_t>(*f.charge->heroic));
+        }
+        if (f.charge->take_to_the_skies) {  // M113 (D-115): 21.03, only once a FLYING unit has declared
+            h.u64(0x736b7963ull);  // "skyc"
+            h.flag(*f.charge->take_to_the_skies);
         }
     }
     h.flag(f.step_done[0]);
@@ -430,6 +449,18 @@ void add(Fnv1a& h, const core::FlowState& f) {
         h.u64(0x66646b31ull);  // "fdk1"
         add(h, f.firing_deck->transport);
         h.u64(f.firing_deck->own_weapons);
+    }
+    // M113 (D-115): the surge moves offered (21.01, 21.02), only when there are some, behind a tag.
+    if (!f.surges.empty()) {
+        h.u64(0x73726765ull);  // "srge"
+        h.u64(f.surges.size());
+        for (const core::SurgeOffer& s : f.surges) {
+            add(h, s.unit);
+            h.u64(s.rule);
+            add_opt_int(h, s.distance_in);
+            h.flag(s.target.has_value());
+            if (s.target) add(h, *s.target);
+        }
     }
 }
 

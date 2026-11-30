@@ -1,0 +1,182 @@
+{
+  "name": "Fixture - Flying and Surging (M113): a stand-in FLY jetbike squad and Legionaries vs Termagants and a Hive Tyrant, a dense wall over 2\" tall in the west (44x30)",
+  "battlefield": {
+    "width_in": 44,
+    "depth_in": 30
+  },
+  "battle_rounds": 5,
+  "first_turn": "A",
+  "result": "points_destroyed",
+  "terrain": {
+    "areas": [
+      {
+        "name": "West wall",
+        "polygon_in": [
+          [
+            2,
+            12
+          ],
+          [
+            20,
+            12
+          ],
+          [
+            20,
+            14
+          ],
+          [
+            2,
+            14
+          ]
+        ],
+        "features": [
+          {
+            "name": "Tall wall",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                3,
+                12.75
+              ],
+              [
+                19,
+                12.75
+              ],
+              [
+                19,
+                13.25
+              ],
+              [
+                3,
+                13.25
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "surge_rules": [
+    {
+      "name": "Test Surge",
+      "condition": "model_destroyed",
+      "distance_in": "D6",
+      "keywords": [
+        "Endless Multitude"
+      ],
+      "text": "Test-only (M113): Termagants surge D6\" when a model is destroyed by an enemy unit's shooting."
+    }
+  ],
+  "sides": {
+    "A": {
+      "name": "Chaos Space Marines",
+      "deployment_zone": {
+        "edge": "south",
+        "depth_in": 8
+      },
+      "units": [
+        {
+          "unit_file": "tests/data/units/m113_stand_in_fly.json",
+          "points": 90,
+          "models": [
+            {
+              "type": "Stand-in Jetbike",
+              "count": 3,
+              "weapons": [
+                "Stand-in jetbike pistol",
+                "Stand-in close combat weapon"
+              ]
+            }
+          ],
+          "formation": {
+            "ranks": 1,
+            "gap_in": 0,
+            "centre_x_in": 11,
+            "anchor": "zone_front"
+          }
+        },
+        {
+          "unit_file": "data/units/legionaries.json",
+          "points": 180,
+          "models": [
+            {
+              "type": "Aspiring Champion",
+              "count": 1,
+              "weapons": [
+                "Bolt pistol",
+                "Astartes chainsword",
+                "Close combat weapon"
+              ]
+            },
+            {
+              "type": "Legionary w/ boltgun",
+              "count": 9,
+              "weapons": [
+                "Boltgun",
+                "Bolt pistol",
+                "Close combat weapon"
+              ]
+            }
+          ],
+          "formation": {
+            "ranks": 2,
+            "gap_in": 0,
+            "centre_x_in": 32,
+            "anchor": "zone_front"
+          }
+        }
+      ]
+    },
+    "B": {
+      "name": "Tyranids",
+      "deployment_zone": {
+        "edge": "north",
+        "depth_in": 8
+      },
+      "units": [
+        {
+          "unit_file": "data/units/termagants.json",
+          "points": 55,
+          "models": [
+            {
+              "type": "Termagants",
+              "count": 10,
+              "weapons": [
+                "Fleshborer",
+                "Chitinous claws and teeth"
+              ]
+            }
+          ],
+          "formation": {
+            "ranks": 2,
+            "gap_in": 0,
+            "centre_x_in": 32,
+            "anchor": "zone_front"
+          }
+        },
+        {
+          "unit_file": "data/units/hive_tyrant.json",
+          "points": 195,
+          "models": [
+            {
+              "type": "Hive Tyrant",
+              "count": 1,
+              "weapons": [
+                "Monstrous bonesword and lash whip",
+                "Monstrous scything talons"
+              ]
+            }
+          ],
+          "formation": {
+            "ranks": 1,
+            "gap_in": 0,
+            "centre_x_in": 11,
+            "anchor": "zone_front"
+          }
+        }
+      ]
+    }
+  },
+  "notes": "M113 (D-115): the test fixture of tests/m113_flying_surging_test.cpp. Unit 1 is the stand-in FLY jetbike squad (tests/data/units/m113_stand_in_fly.json, MOUNTED), unit 2 Legionaries (Side A); unit 3 Termagants, with the test-only surge rule (ENDLESS MULTITUDE), unit 4 a Hive Tyrant (Side B). The tall dense wall stands between the jetbikes and the Hive Tyrant."
+}

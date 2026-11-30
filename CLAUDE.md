@@ -91,7 +91,17 @@ melee weapons with [PRECISION] until the end of the phase) and Smokescreen (15.1
 Shooting phase (the benefit of cover against attacks at the SMOKE unit, or at a unit one of whose models it stops being
 fully visible; no datasheet of ours has SMOKE, so the tests use a stand-in, `tests/data/units/m112_stand_in_smoke.json`);
 saves and replays are format 7 (older files decline both windows). The bot plays both behind keys, off
-(`epic_challenge`, `smokescreen`). The finished milestones are in `docs/plan_archive.md`.
+(`epic_challenge`, `smokescreen`). M113 added flying and surging in 2D (D-115): a FLYING unit (one with a FLY model)
+selected to make a normal, advance or fall-back move, or that declares a charge (a heroic one too), first declares whether
+it takes to the skies (21.03, `TakeToTheSkies`, before its roll: FAQ Q57); if it does the move's maximum distance is 2"
+less (24.17 Hover: not; FAQ Q59: a charge's targets within the reduced distance) and each FLY model passes every model and
+terrain feature, still not ending on one (heights stay `TODO(z)`); a rule that allows a surge move is data
+(`GameState::surge_rules`, a scenario's `"surge_rules"` block, the app's "when an enemy unit has shot" form; none shipped),
+offered once the shooting unit's attacks are resolved (`SurgeMove`), at the closest enemy unit after its distance roll
+(`RollKind::Surge`), each moved model ending closer to it (21.02). No datasheet of ours has FLY, Hover or a surge
+ability, so the tests use a stand-in (`tests/data/units/m113_stand_in_fly.json`); saves and replays keep format 7. The
+bot always takes to the skies with Hover; `take_to_the_skies` and `surge` are keys, off. The finished milestones are in
+`docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -103,7 +113,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M111, verbatim
+docs/plan_archive.md      the finished milestones M0–M112, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (tracked: private repo only)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -135,8 +145,8 @@ tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
   replays/*.json          saved replays; each must replay cleanly (regression tests, D-014)
   data/scenarios/*.json   test-only fixture scenarios (roster units on smaller boards, custom battles; not in the client's list)
   data/armies/*.json      test-only army lists (custom battles of the M73 and M77 replays)
-  data/units/*.json       test-only datasheets (M111's stand-in TRANSPORTs, M112's stand-in SMOKE unit: no datasheet in
-                          data/units/ is either)
+  data/units/*.json       test-only datasheets (M111's stand-in TRANSPORTs, M112's stand-in SMOKE unit, M113's stand-in
+                          FLY unit: no datasheet in data/units/ is any of them)
   data/legacy/            format-1 replays and an M93 save: the fixtures of D-095's migration to format 2
 ```
 
@@ -269,8 +279,8 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   since M105 (D-107; the queries in `rules/core_abilities.hpp`), Scouts and Infiltrators since M106 (D-108;
   `engine/pre_battle.cpp`, `state/pre_battle.hpp`, `state/deployment.cpp`), Leader and Support since M107 (D-109:
   attached units, `model/attached.hpp`, `data/attachment.hpp`), Deep Strike since M110 (D-112: `state/reserves.hpp`,
-  `engine/reserves.cpp`), Firing Deck since M111 (D-113: `state/transports.hpp`, `engine/transports.cpp`), the others
-  not yet; a rule that needs one must refuse
+  `engine/reserves.cpp`), Firing Deck since M111 (D-113: `state/transports.hpp`, `engine/transports.cpp`), Hover since
+  M113 (D-115: `rules/flying.hpp`), the others not yet; a rule that needs one must refuse
   an unreadable instance (`unit_ability::Unknown`) rather than ignore it. In an attached unit each model has its own
   datasheet's keywords and core abilities (`model_has_keyword`, `model_abilities`, `every_model_has`): read them
   through those queries, never `Unit::keywords` / `Unit::abilities` alone (they are the bodyguard's).
@@ -292,6 +302,11 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   unit is), `engine/transports.cpp` (embarking, the disembark move, the emergency disembark queued by
   `model_destroyed` and resolved before deadly demises, Firing Deck's weapons on the transport model). The fetch tool
   doesn't read BSData's Transport text yet.
+- Flying and surging (21, M113, D-115): `core/rules/flying.hpp` (FLYING units and models, Hover, the 2", which models
+  fly through), `core/state/surging.hpp` (a rule that allows a surge move, the watch and the offers),
+  `core/rules/surging.hpp` (the triggers, eligibility, the surge targets, After Moving), `engine/movement.cpp` (the
+  declaration, the distance, the paths, `move_reach`), `engine/charge.cpp` (the declaration before the charge roll),
+  `engine/surging.cpp` (watching a unit's shooting, the offers, the roll, the end of the move). AIRCRAFT (23) is M114.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

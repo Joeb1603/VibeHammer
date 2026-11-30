@@ -27,6 +27,7 @@ add_library(wh40k_core STATIC
     engine/rolls.cpp
     engine/shooting.cpp
     engine/stratagems.cpp
+    engine/surging.cpp
     engine/transports.cpp
     engine/turn_phases.cpp
     engine/unit_abilities.cpp
@@ -58,6 +59,8 @@ add_library(wh40k_core STATIC
     rules/shooting.cpp
     rules/stratagem_effects.cpp
     rules/stratagem_targets.cpp
+    rules/flying.cpp
+    rules/surging.cpp
     rules/terrain.cpp
     rules/unit_actions.cpp
     rules/unit_strength.cpp
@@ -74,6 +77,7 @@ add_library(wh40k_core STATIC
     state/queries.cpp
     state/securing.cpp
     state/stratagems.cpp
+    state/surging.cpp
     state/terrain.cpp
     state/transports.cpp
     state/unit_actions.cpp)

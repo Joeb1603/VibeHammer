@@ -59,6 +59,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D113_Replay.DISABLED_RegenerateM111Replay
 # and m112_epic_challenge_smokescreen.json (Epic Challenge on both CHARACTER units, then Smokescreen, seed 112) (M112):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D114_Replay.DISABLED_RegenerateM112Replay
+# and m113_flying_surging.json (the stand-in jetbikes fly over a wall, then the Termagants' surge move, seed 113) (M113):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D115_Replay.DISABLED_RegenerateM113Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files

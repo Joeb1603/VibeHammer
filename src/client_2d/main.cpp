@@ -2748,6 +2748,19 @@ private:
                 ImGui::EndTooltip();
             }
         }
+        if (!s.surge_rules.empty()) {  // M113 (D-115): the rules that allow a surge move
+            ImGui::TextDisabled("Rules that allow a surge move: %zu (hover)", s.surge_rules.size());
+            if (ImGui::BeginItemTooltip()) {
+                ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
+                for (const core::SurgeRule& r : s.surge_rules) {
+                    const HelpEntry help = surge_rule_help(r);
+                    ImGui::TextColored(ImVec4(0.95f, 0.85f, 0.45f, 1.0f), "%s", help.title.c_str());
+                    ImGui::TextUnformatted(help.summary.c_str());
+                }
+                ImGui::PopTextWrapPos();
+                ImGui::EndTooltip();
+            }
+        }
         if (const std::optional<std::string> points = points_destroyed_text(s)) {  // D-076 (M67): the running totals
             ImGui::TextUnformatted(points->c_str());
             ImGui::SetItemTooltip("D-076: unless a side is wiped out, the side that has destroyed more points wins "

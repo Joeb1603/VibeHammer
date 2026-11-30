@@ -34,7 +34,8 @@ double base_pause_seconds(const core::GameAction& action) {
         std::holds_alternative<DeclareCharge>(action) || std::holds_alternative<StartChargeMove>(action) ||
         std::holds_alternative<StartPileIn>(action) || std::holds_alternative<SelectToFight>(action) ||
         std::holds_alternative<Fight>(action) || std::holds_alternative<StartConsolidation>(action) ||
-        std::holds_alternative<DeployUnit>(action) || std::holds_alternative<CannotSetUp>(action)) {
+        std::holds_alternative<DeployUnit>(action) || std::holds_alternative<CannotSetUp>(action) ||
+        std::holds_alternative<StartSurgeMove>(action)) {  // M113 (D-115)
         return kActivation;
     }
     // CommitUnitMove, the step buttons (End..., Pass, Skip...), and the attacker's choices in its own attacks: the

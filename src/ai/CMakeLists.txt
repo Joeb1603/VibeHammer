@@ -16,6 +16,7 @@ add_library(wh40k_ai STATIC
     normal/charge.cpp
     normal/defaults.cpp
     normal/stratagems.cpp
+    normal/flying.cpp
     normal/defense.cpp
     normal/fight.cpp
     normal/move_score.cpp

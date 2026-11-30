@@ -329,6 +329,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
     if (!begin_bar(lone ? action_label(gs, view.buttons.front()) : std::string())) return std::nullopt;
 
     headline(gs, session.pending()->side, core::describe(gs, *session.pending()));
+    if (const std::optional<std::string> hint = decision_hint(gs)) ImGui::TextWrapped("%s", hint->c_str());  // M113
     bool path_hint = false;
     bool deploy_hint = false;
     for (const core::GameAction& t : view.templates) {
@@ -368,6 +369,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
                            "whole unit. Then commit or reset the move. While dragging an oval base, Q / E turn it "
                            "15\u00b0 and Shift+wheel 5\u00b0 (03.01: turning doesn't count towards the distance); let "
                            "go without moving to turn it where it stands.");
+        if (const std::optional<std::string> note = move_note(gs)) ImGui::TextWrapped("%s", note->c_str());  // M113
         move_status(gs);
     }
 
@@ -398,6 +400,7 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
     const std::string prompt = board.prompt(gs);
     headline(gs, session.pending()->side, prompt.empty() ? core::describe(gs, *session.pending()) : prompt);
     ImGui::TextWrapped("%s", board.hint(gs).c_str());
+    if (const std::optional<std::string> note = move_note(gs)) ImGui::TextWrapped("%s", note->c_str());  // M113
     // D-031: weapons are only chosen after the target; "Custom..." on the target edits them per model here.
     ShotPlan* custom = board.custom_shot() ? board.shot_plan() : nullptr;
     if (custom != nullptr) draw_shot_grid(gs, *custom, selected_model);

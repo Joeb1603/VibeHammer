@@ -137,7 +137,9 @@ std::string body(const core::GameEvent& e) {
                 std::string targets;
                 for (const auto t : x.eligible_targets) targets += (targets.empty() ? "" : ", ") + unit(t);
                 // M96 (D-097): 15.11 Into the Fray: "= 9, Into the Fray 6\"".
-                const std::string capped = x.capped ? ", Into the Fray " + std::to_string(*x.capped) + "\"" : "";
+                std::string capped = x.capped ? ", Into the Fray " + std::to_string(*x.capped) + "\"" : "";
+                // M113 (D-115): 21.03: "= 9", taking to the skies 7"".
+                if (x.skies_distance) capped += ", taking to the skies " + std::to_string(*x.skies_distance) + "\"";
                 return "Charge roll: " + ints({x.roll.dice[0], x.roll.dice[1]}) + " = " +
                        std::to_string(x.roll.total()) + "\"" + capped + " -> " +
                        (targets.empty() ? std::string("no unit can be a charge target") : "can charge " + targets);
@@ -522,6 +524,28 @@ std::string body(const core::GameEvent& e) {
                 // M112 (D-114): "Smokescreen: unit 2, and units not fully visible behind it, have cover this phase".
                 return "Smokescreen: " + unit(x.unit) + ", and any unit of its army an attacking model can't fully see "
                        "because of it, has the benefit of cover this phase";
+            } else if constexpr (std::is_same_v<T, ev::TakeToTheSkiesDeclared>) {
+                // M113 (D-115): "unit 3 takes to the skies for its Normal move (2" less; through models and terrain)".
+                const std::string move = std::string(core::move_type_name(x.move_type)) + " move";
+                if (!x.take) return unit(x.unit) + " stays on the ground for its " + move;
+                return unit(x.unit) + " takes to the skies for its " + move +
+                       (x.hover ? " (Hover: no distance lost; through models and terrain)"
+                                : " (2\" less; through models and terrain)");
+            } else if constexpr (std::is_same_v<T, ev::SurgeMoveTriggered>) {
+                // M113 (D-115): "Test Surge: unit 2 can make a surge move (unit 1 has shot)".
+                return x.rule_name + ": " + unit(x.unit) + " can make a surge move (" + unit(x.attacker) + " has shot)";
+            } else if constexpr (std::is_same_v<T, ev::SurgeMoveNotAllowed>) {
+                return unit(x.unit) + " can't make its surge move: " + x.reason;
+            } else if constexpr (std::is_same_v<T, ev::SurgeMoveDeclined>) {
+                return unit(x.unit) + " makes no surge move";
+            } else if constexpr (std::is_same_v<T, ev::SurgeMoveStarted>) {
+                return unit(x.unit) + " makes a surge move; the surge target is " + unit(x.target);
+            } else if constexpr (std::is_same_v<T, ev::SurgeRolled>) {
+                // M113 (D-115): "Surge move distance (D6+2): 4+2 = 6"" / "kept from earlier" (D-005).
+                if (x.reused) return "Surge move distance: " + std::to_string(x.distance_in) + "\" (kept from earlier, D-005)";
+                if (x.faces.empty()) return "Surge move distance: " + std::to_string(x.distance_in) + "\"";
+                return "Surge move distance (" + x.expression + "): " + ints(x.faces) + " -> " +
+                       std::to_string(x.distance_in) + "\"";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }

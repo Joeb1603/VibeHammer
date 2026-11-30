@@ -119,6 +119,9 @@ std::optional<core::GameAction> preferred(const core::GameState& state, const st
         return first_of<action::CannotSetUp>(legal);
     }
     if (std::holds_alternative<decision::DisembarkedMove>(kind)) return first_of<action::StartMove>(legal);
+    // M113 (D-115): stay on the ground (listed first); no surge move.
+    if (std::holds_alternative<decision::TakeToTheSkies>(kind)) return first_of<action::TakeToTheSkies>(legal);
+    if (std::holds_alternative<decision::SurgeMove>(kind)) return first_of<action::DeclineSurgeMove>(legal);
     return std::nullopt;
 }
 

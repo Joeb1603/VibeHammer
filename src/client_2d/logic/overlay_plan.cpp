@@ -42,6 +42,7 @@ std::vector<Ring> plan_overlays(const core::GameState& state, std::optional<core
             // Movement range: the model's base can end anywhere inside this bubble round its start position
             // (03.01: measured from the same point on the base; a new proposal replaces the whole path). A
             // charge move has the charge distance ring instead.
+            // M113 (D-115): a surge move is shaded like a charge (D-046): its own move range ring stays.
             const bool charge = state.flow.move && state.flow.move->type == core::MoveType::Charge;
             if (toggles.move_range && !charge) {
                 for (const core::Model& m : mover->models) {

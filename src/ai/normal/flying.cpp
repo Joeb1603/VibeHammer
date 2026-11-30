@@ -1,0 +1,50 @@
+#include "normal/flying.hpp"
+
+#include <algorithm>
+#include <string>
+#include <utility>
+#include <variant>
+
+#include "simulator.hpp"
+#include "unit_style.hpp"
+
+namespace wh40k::ai::normal {
+
+namespace {
+
+PolicyResult single(core::GameAction a, std::string reason) { return PolicyResult{std::move(a), std::move(reason), {}}; }
+
+}  // namespace
+
+std::optional<PolicyResult> decide_take_to_the_skies(const core::GameState& state,
+                                                     const std::vector<core::GameAction>& legal) {
+    if (!state.pending) return std::nullopt;
+    const auto* d = std::get_if<core::decision::TakeToTheSkies>(&state.pending->kind);
+    if (d == nullptr) return std::nullopt;
+    const bool take = takes_to_the_skies_by_default(state, d->unit);
+    const core::GameAction answer = core::action::TakeToTheSkies{d->unit, take};
+    if (std::find(legal.begin(), legal.end(), answer) == legal.end()) return std::nullopt;
+    const std::string who = client::unit_display_name(state, d->unit);
+    return single(answer, take ? who + ": takes to the skies (21.03): with Hover it loses no distance (24.17)"
+                               : who + ": stays on the ground (21.03: taking to the skies would cost 2\")");
+}
+
+std::optional<PolicyResult> decide_surge_move(const core::GameState& state, const std::vector<core::GameAction>& legal,
+                                              const MoveWeights& weights) {
+    if (!state.pending) return std::nullopt;
+    const auto* d = std::get_if<core::decision::SurgeMove>(&state.pending->kind);
+    if (d == nullptr) return std::nullopt;
+    const std::string who = client::unit_display_name(state, d->unit);
+    const core::GameAction decline = core::action::DeclineSurgeMove{d->unit};
+    if (!(weights.surge > 0.0)) return single(decline, who + ": no surge move (21.01; the bot's surge key is 0)");
+    const bool retry = !state.flow.surges.empty() && state.flow.surges.front().distance_in.has_value();
+    if (retry) return single(decline, who + ": no surge move: its move didn't stand, and its roll stands (D-005)");
+    for (const core::GameAction& a : legal) {
+        if (const auto* s = std::get_if<core::action::StartSurgeMove>(&a)) {
+            return single(a, who + ": surge move (21.02) at " + client::unit_display_name(state, s->target));
+        }
+    }
+    return single(decline, who + ": no surge move: no surge target");
+}
+
+}  // namespace wh40k::ai::normal

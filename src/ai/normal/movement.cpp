@@ -22,6 +22,7 @@
 #include "core/geometry/terrain_shape.hpp"
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/flying.hpp"
 #include "core/rules/mortal_wounds.hpp"
 #include "core/rules/terrain.hpp"
 #include "core/state/objectives.hpp"
@@ -172,6 +173,9 @@ struct MoveGeometry {
     // M106 (D-108): how far every end stays from each enemy model: out of engagement range (09.05-09.07 After Moving), or
     // for a scout move more than 8" (24.32 After Moving).
     float keep_away_mm = core::kEngagementRangeMm;
+    // M113 (D-115): 21.03: the moving unit's models that fly through every model and terrain feature (a FLY model in a
+    // move taking to the skies, core::flies_through). All false otherwise, so every check below is as before.
+    std::vector<bool> flies;
 };
 
 std::optional<MoveGeometry> geometry_of(const GameState& origin, const MoveTeam* team = nullptr) {
@@ -193,6 +197,7 @@ std::optional<MoveGeometry> geometry_of(const GameState& origin, const MoveTeam*
         if (!start || !max) return std::nullopt;
         g.ids.push_back(m.id);
         g.passes_infantry.push_back(core::moves_through_non_monster_enemies(mv.type, *u, m));
+        g.flies.push_back(core::flies_through(mv, *u, m));  // M113 (D-115)
         g.any_passes = g.any_passes || g.passes_infantry.back();
         g.bases.push_back(m.base);
         g.facings.push_back(core::move_start_facing_deg(origin, m.id).value_or(m.facing_deg));
@@ -273,6 +278,7 @@ bool on_battlefield(const MoveGeometry& g, std::size_t i, const Position& p) {
 // through enemy models that aren't MONSTER/VEHICLE models (ends_ok still keeps it off them and out of Engagement
 // Range).
 bool segment_clear(const MoveGeometry& g, std::size_t i, const Position& a, const Position& b) {
+    if (g.flies[i]) return true;  // M113 (D-115): 21.03, through every model and terrain feature
     // M88 (D-087), 13.06: no straight line through a Dense feature the model can't move through (the engine's test;
     // any move type, a Desperate Escape included).
     for (const core::TerrainShape& f : g.uncrossable) {
@@ -726,6 +732,8 @@ std::optional<Option> advance_option(analysis::OddsCache& cache, const GameState
         Simulator sim(gs, 0);
         core::ScriptedDice dice{face};  // not consumed when the roll is reused (D-005)
         if (!sim.step(side, start, dice).ok()) return std::nullopt;
+        // M113 (D-115): a FLYING unit's declaration first (before its roll): with Hover only.
+        if (!answer_take_to_the_skies(sim, side, takes_to_the_skies_by_default(gs, unit), &dice)) return std::nullopt;
         const auto f = static_cast<std::size_t>(face);
         states[f] = sim.state();
         const float max = core::max_move_distance_mm(*states[f], first).value_or(0.0f);
@@ -798,6 +806,7 @@ bool escape_stands(analysis::OddsCache& cache, const GameState& gs, core::Side s
         core::ScriptedDice dice(faces);
         Simulator sim(gs, 0);
         if (!sim.step(side, escape, dice).ok()) return false;
+        if (!answer_take_to_the_skies(sim, side, takes_to_the_skies_by_default(gs, unit.id), &dice)) return false;
         for (int guard = 0; guard < 8 && sim.state().pending &&
                             std::holds_alternative<core::decision::OrderCasualties>(sim.state().pending->kind);
              ++guard) {
@@ -1358,10 +1367,22 @@ std::optional<PolicyResult> decide_move_units(analysis::OddsCache& cache, const 
             options.push_back(std::move(o));
         }
     }
+    // M113 (D-115): a FLYING unit's 21.03 declaration: with Hover it always takes to the skies (it costs nothing); with
+    // the take_to_the_skies key on, a normal or fall-back move is also planned taking to the skies, and the better kept.
+    const bool skies_default = takes_to_the_skies_by_default(gs, *unit);
+    const bool skies_too = !skies_default && weights.take_to_the_skies > 0.0 && core::can_fly(u);
     // A move with no dice (Normal, Ordered Retreat): the whole plan.
-    const auto planned = [&](const GameAction& start, double cost) -> std::optional<Option> {
+    const auto planned = [&](const GameAction& start, double cost, bool skies) -> std::optional<Option> {
         Simulator sim(gs, seed);
         if (!sim.step(side, start).ok()) return std::nullopt;
+        std::optional<PlannedStep> declare;
+        if (sim.state().pending && std::holds_alternative<core::decision::TakeToTheSkies>(sim.state().pending->kind)) {
+            const GameAction answer = core::action::TakeToTheSkies{*unit, skies};
+            declare = PlannedStep{state_hash(sim.state()), answer, {}};
+            if (!sim.step(side, answer).ok()) return std::nullopt;
+        } else if (skies) {
+            return std::nullopt;  // nothing to declare
+        }
         std::optional<PlannedMove> pm = plan_unit_move(cache, sim.state(), plan, weights);
         if (!pm) return std::nullopt;
         const auto& m = std::get<core::action::StartMove>(start);
@@ -1370,14 +1391,25 @@ std::optional<PolicyResult> decide_move_units(analysis::OddsCache& cache, const 
         o.start = start;
         o.value = pm->score.total - cost;
         o.score = pm->score;
-        o.text = move_type_text(m.move_type, m.fall_back_mode) + " " + pm->candidate.label;
+        o.text = move_type_text(m.move_type, m.fall_back_mode) + (skies ? " taking to the skies " : " ") +
+                 pm->candidate.label;
         o.steps.push_back(PlannedStep{state_hash(gs), start, {}});
+        if (declare) o.steps.push_back(std::move(*declare));
         for (PlannedStep& s : pm->steps) o.steps.push_back(std::move(s));
+        return o;
+    };
+    // The move both ways when the key weighs it, the better kept (ties: on the ground).
+    const auto planned_best = [&](const GameAction& start) -> std::optional<Option> {
+        std::optional<Option> o = planned(start, 0.0, skies_default);
+        if (skies_too) {
+            std::optional<Option> flying = planned(start, 0.0, true);
+            if (flying && (!o || flying->value > o->value + kBetter)) o = std::move(flying);
+        }
         return o;
     };
     const GameAction normal = core::action::StartMove{*unit, core::MoveType::Normal, std::nullopt};
     if (offered(legal, normal)) {
-        if (std::optional<Option> o = planned(normal, 0.0)) {
+        if (std::optional<Option> o = planned_best(normal)) {
             if (values != nullptr) values->normal = o->value;
             options.push_back(std::move(*o));
         }
@@ -1394,7 +1426,7 @@ std::optional<PolicyResult> decide_move_units(analysis::OddsCache& cache, const 
     const GameAction escape =
         core::action::StartMove{*unit, core::MoveType::FallBack, core::FallBackMode::DesperateEscape};
     if (offered(legal, retreat)) {
-        if (std::optional<Option> o = planned(retreat, 0.0)) {
+        if (std::optional<Option> o = planned_best(retreat)) {
             if (values != nullptr) values->fall_back = o->value;
             options.push_back(std::move(*o));
         }
@@ -1402,7 +1434,7 @@ std::optional<PolicyResult> decide_move_units(analysis::OddsCache& cache, const 
         // Decided before the hazard rolls (D-054): planned with no failed roll, less the expected losses.
         Simulator sim(gs, seed);
         core::ScriptedDice sixes(std::vector<int>(u.models.size(), 6));
-        if (sim.step(side, escape, sixes).ok()) {
+        if (sim.step(side, escape, sixes).ok() && answer_take_to_the_skies(sim, side, skies_default, &sixes)) {
             if (std::optional<PlannedMove> pm = plan_unit_move(cache, sim.state(), plan, weights)) {
                 const double lost = escape_losses(u);
                 Option o;

@@ -252,6 +252,7 @@ void make_batch_wound_rolls(GameState& state, DiceSource& dice, Events& events) 
     const int toughness = target_toughness(target);
     // 24.23 (M100, D-102): no wound roll for the hits that wound automatically.
     const std::vector<int> faces = roll_d6s(dice, r.hits->hits() - f.automatic_wounds);
+    if (r.hits->hits() > 0) mark_surge_hit(f, batch.target);  // M113 (D-115): 21.01 "this unit was hit" (the hits stand)
     const WoundRolls wounds = judge_wound_rolls(batch.profile, toughness, faces, f.automatic_wounds);
     events.push_back(event::WoundRollsMade{r.batch, wounds});
     if (twin_linked(batch.profile) && !failed_wound_rolls(wounds).empty()) {
@@ -424,7 +425,10 @@ PendingDecision damage_step_roll(const GameState& state, const AttackFlow& f, co
     return PendingDecision{unit_ref(state, f.attacker).side, decision::RollDice{RollKind::Damage, f.attacker}};
 }
 
-void finish_attacks(GameState& state) {
+void finish_attacks(GameState& state, Events& events) {
+    // M113 (D-115): 21.01 "when an enemy unit has shot": the surge moves those attacks triggered (none without surge
+    // rules), offered once the attacks' own rules (emergency disembarks, deadly demises) are resolved.
+    if (!state.flow.attack->surge_watch.empty()) queue_surges(state, *state.flow.attack, events);
     state.flow.attack.reset();
     state.flow.activation.reset();
     end_firing_deck(state);  // M111 (D-113): 24.14 step 3, "until this TRANSPORT has resolved all of its attacks"
@@ -688,7 +692,7 @@ void attack_progress(GameState& state, DiceSource& dice, Events& events) {
             f.hazard_rolls = 0;
             return;
         }
-        finish_attacks(state);
+        finish_attacks(state, events);
         return;
     }
     select_batch(state, options.front(), events);  // only one option (otherwise a decision)
@@ -768,6 +772,7 @@ void make_attack_roll(GameState& state, RollKind roll, DiceSource& dice, Events&
         case RollKind::MeleeAttacks:    // D-104: before the attacks start (fight.cpp)
         case RollKind::DeadlyDemise:    // D-106: after the attacks (unit_abilities.cpp)
         case RollKind::DeadlyDemiseWounds:
+        case RollKind::Surge:  // D-115: not an attack, and 15.02 doesn't list it
             break;
     }
     throw std::logic_error("attack flow: an attack makes no " + std::string(roll_kind_name(roll)) + " roll");
@@ -826,6 +831,7 @@ void apply_attack_roll(GameState& state, RollKind roll, std::size_t batch, const
         case RollKind::FeelNoPain:      // D-106: no window follows it
         case RollKind::DeadlyDemise:
         case RollKind::DeadlyDemiseWounds:
+        case RollKind::Surge:  // D-115: not an attack, and 15.02 doesn't list it
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll waits in a window");
@@ -871,6 +877,7 @@ event::RerolledRoll attack_roll_result(const GameState& state, RollKind roll, st
         case RollKind::FeelNoPain:      // D-106: no window follows it
         case RollKind::DeadlyDemise:
         case RollKind::DeadlyDemiseWounds:
+        case RollKind::Surge:  // D-115: not an attack, and 15.02 doesn't list it
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll is re-rolled here");
@@ -947,6 +954,7 @@ void describe_attack_roll(const GameState& state, RollKind roll, RollDiceInfo& i
         case RollKind::MeleeAttacks:    // D-104: fight.cpp
         case RollKind::DeadlyDemise:    // D-106: unit_abilities.cpp
         case RollKind::DeadlyDemiseWounds:
+        case RollKind::Surge:  // D-115: not an attack, and 15.02 doesn't list it
             return;
     }
 }
@@ -1343,6 +1351,7 @@ void start_attacks(GameState& state, UnitId attacker, const AttackContext& conte
     spend_one_shot_weapons(state, selections);                       // 24.26 (M100, D-102): its one use
     f.selections = std::move(selections);
     f.shooting_type = shooting_type;  // D-093: new targets (04.03.03) must fit it too
+    watch_surges(state, f);           // M113 (D-115): 21.01, only in a game with surge rules
     events.push_back(event::AttackBatchesGathered{attacker, f.batches});
 
     // 01.03: the attacking unit's controlling player is active until its attacks are resolved.

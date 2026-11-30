@@ -51,7 +51,8 @@ struct AutoChargeMove {
     [[nodiscard]] bool ok() const noexcept { return problems.empty() && !moves.empty(); }
 };
 
-// D-056: a charge move is in progress, it is the pending decision, and no model has been moved in it yet.
+// D-056: a charge move is in progress, it is the pending decision, and no model has been moved in it yet. M113 (D-115):
+// or a surge move (21.02), whose one target (the surge target) is planned for as a charge target.
 [[nodiscard]] bool auto_charge_move_available(const core::GameState& state);
 
 // D-056: the arrangement (see the file comment). Deterministic: a pure function of the state.

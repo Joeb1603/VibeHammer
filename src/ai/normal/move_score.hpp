@@ -212,6 +212,13 @@ struct MoveWeights {
     // the window for it, so it never sees one. Measured head-to-head (D-114 part 9); on only if better.
     double epic_challenge = 0.0;
     double smokescreen = 0.0;
+    // M113 (D-115), 0 or 1 each (normal/flying.hpp). `take_to_the_skies`: a FLYING unit without Hover plans its normal
+    // and fall-back moves both ways (on the ground, and taking to the skies: 2" less, its FLY models through models and
+    // terrain) and keeps the better (with Hover it always takes to the skies, whatever the key). `surge`: a surge move
+    // offered to it (21.01) is made at the closest enemy unit by the charge's auto move; at 0 every offer is declined.
+    // Measured head-to-head (D-115 part 10); on only if better. No shipped datasheet has FLY or a surge rule.
+    double take_to_the_skies = 0.0;
+    double surge = 0.0;
 };
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or

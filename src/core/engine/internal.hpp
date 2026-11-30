@@ -473,6 +473,39 @@ void action_after_battle_shock(GameState& state, Unit& unit, Events& events);
 // 16.01: the End of Turn step's completions (COMPLETES "end of the turn"), then the turn's USE LIMIT counts end.
 void complete_actions_at_end_of_turn(GameState& state, Events& events);
 
+// ---- surging.cpp: 21.01 / 21.02 surge moves (M113, D-115) ----
+
+// 21.01: at the start of a unit's attacks: in the Shoot step of its Shooting phase, in a game with surge rules, each
+// enemy unit with a rule (its models and wounds now) into AttackFlow::surge_watch.
+void watch_surges(const GameState& state, AttackFlow& f);
+// A batch at `target` scored a hit (its hit rolls stand).
+void mark_surge_hit(AttackFlow& f, UnitId target);
+// The attacks are resolved: each watched unit whose rule's condition holds is offered a surge move (FlowState::surges).
+void queue_surges(GameState& state, const AttackFlow& f, Events& events);
+// An offer waits and no attack or move is in progress.
+[[nodiscard]] bool surge_offer_pending(const GameState& state);
+// The first offer's decision (SurgeMove, or its distance roll), or nullopt when it lapses (surge_progress).
+[[nodiscard]] std::optional<PendingDecision> surge_decision(const GameState& state);
+void surge_progress(GameState& state, Events& events);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::SurgeMove& d);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::StartSurgeMove& a);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::DeclineSurgeMove& a);
+void apply_details(GameState& state, Side side, const action::StartSurgeMove& a, DiceSource& dice, Events& events);
+void apply_details(GameState& state, Side side, const action::DeclineSurgeMove& a, DiceSource& dice, Events& events);
+// 21.02 MAXIMUM DISTANCE: the distance roll (RollDice Surge), then the move starts.
+void make_surge_roll(GameState& state, DiceSource& dice, Events& events);
+void describe_surge_roll(const GameState& state, RollDiceInfo& info);
+// The surge move ended (the offer is resolved), or was reverted (back to the offer, D-005).
+void surge_move_committed(GameState& state);
+void surge_move_reverted(GameState& state);
+// 21.02 "has not moved this phase": a move's set-up (ingress, disembark) in a game with surge rules.
+void mark_moved(GameState& state, Unit& unit);
+
+// ---- movement.cpp: 21.03 taking to the skies (M113, D-115) ----
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::TakeToTheSkies& d);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::TakeToTheSkies& a);
+void apply_details(GameState& state, Side side, const action::TakeToTheSkies& a, DiceSource& dice, Events& events);
+
 // ---- helpers ----
 // Every non-empty subset of `ids` (at most 2^10 - 1), in bit order: the target sets legal_actions lists
 // for charges (11.04), pile-ins (12.03) and consolidations (12.08). Defined in fight.cpp.

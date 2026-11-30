@@ -54,6 +54,7 @@ void end_game(GameState& state, std::optional<Side> winner, std::string reason, 
     state.flow.disembark.reset();
     state.flow.disembarked_move.reset();
     state.flow.emergency_disembarks.clear();
+    state.flow.surges.clear();  // D-115
     end_firing_deck(state);
     state.pending.reset();
     events.push_back(event::GameOver{winner, std::move(reason), std::move(points), vp});
@@ -258,6 +259,17 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
                 return;
             }
             effect_progress(state, events);
+            continue;
+        }
+        if (surge_offer_pending(state)) {
+            // M113 (D-115): 21.01: once the attacking unit's attacks and their own rules are resolved, each surge move
+            // they triggered, in turn (D-007 first: a side wiped out ends the game).
+            if (!state.flow.activation && end_game_if_side_wiped_out(state, events)) return;
+            if (auto d = surge_decision(state)) {
+                state.pending = std::move(d);
+                return;
+            }
+            surge_progress(state, events);  // the offer lapses (21.02 ELIGIBLE IF)
             continue;
         }
         if (state.flow.stage == Stage::Deploy) {

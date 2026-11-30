@@ -156,6 +156,7 @@ void apply_reserves_set_up(GameState& state, Side side, const action::DeployUnit
     Unit& unit = move_onto_battlefield(state, state.reserves, a.unit);
     place(unit, a);
     unit.turn_flags.set_up_this_turn = true;  // 24.16 [HEAVY]
+    mark_moved(state, unit);                  // M113 (D-115): 21.02 "has not moved this phase"
     if (rapid) {
         state.flow.ingress.reset();  // 15.07's effect is resolved
     } else {

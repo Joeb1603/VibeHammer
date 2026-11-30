@@ -679,7 +679,9 @@ bool auto_charge_move_available(const core::GameState& state) {
     if (!state.flow.move || !state.pending) return false;
     const auto* d = std::get_if<core::decision::MoveModels>(&state.pending->kind);
     if (d == nullptr || d->unit != state.flow.move->unit) return false;
-    return state.flow.move->type == core::MoveType::Charge && state.flow.move->paths.empty();
+    // M113 (D-115): a surge move too (21.02: towards its one target, engaged if possible, engaged with no other unit).
+    return (state.flow.move->type == core::MoveType::Charge || state.flow.move->type == core::MoveType::Surge) &&
+           state.flow.move->paths.empty();
 }
 
 AutoChargeMove auto_charge_move(const core::GameState& state) {

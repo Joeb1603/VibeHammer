@@ -547,6 +547,7 @@ std::optional<RerollPick> best_command_reroll(analysis::OddsCache& cache, const 
         case core::RollKind::FeelNoPain:      // M104 (D-106): no window follows these (15.02 lists none)
         case core::RollKind::DeadlyDemise:
         case core::RollKind::DeadlyDemiseWounds:
+        case core::RollKind::Surge:           // M113 (D-115): no window follows it (15.02 doesn't list it)
             break;
     }
     return std::nullopt;

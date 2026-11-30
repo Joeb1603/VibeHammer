@@ -202,6 +202,13 @@ std::optional<std::vector<PlannedStep>> plan_move(const GameState& state, core::
         steps.push_back(PlannedStep{state_hash(sim.state()), *start, reason});
         if (!sim.step(side, *start).ok()) return std::nullopt;
     }
+    // M113 (D-115): a FLYING unit's declaration (21.03), as the bot answers it by default (with Hover only).
+    if (sim.state().pending && std::holds_alternative<core::decision::TakeToTheSkies>(sim.state().pending->kind)) {
+        const auto& d = std::get<core::decision::TakeToTheSkies>(sim.state().pending->kind);
+        const GameAction answer = core::action::TakeToTheSkies{d.unit, takes_to_the_skies_by_default(sim.state(), d.unit)};
+        steps.push_back(PlannedStep{state_hash(sim.state()), answer, reason});
+        if (!sim.step(side, answer).ok()) return std::nullopt;
+    }
     if (!sim.state().flow.move || !sim.state().pending ||
         !std::holds_alternative<core::decision::MoveModels>(sim.state().pending->kind)) {
         return std::nullopt;

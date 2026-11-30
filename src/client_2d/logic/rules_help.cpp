@@ -82,6 +82,7 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
             } else if constexpr (std::is_same_v<T, ua::Hover>) {
                 h.summary = "Each time the unit takes to the skies (21.03), it doesn't subtract 2\" from its maximum "
                             "distance.";
+                h.in_this_game = true;  // M113 (D-115)
             } else if constexpr (std::is_same_v<T, ua::Infiltrators>) {
                 h.summary = "When the armies are set up by hand, it can be set up anywhere on the battlefield more "
                             "than 8\" horizontally from the enemy's deployment zone and every enemy unit, as well as "
@@ -318,6 +319,11 @@ HelpEntry keyword_help(std::string_view keyword, bool faction) {
         h.summary = "Lets the unit use the Smokescreen core Stratagem. " + smokescreen_help().summary;
         h.rule = "15.10";
         h.in_this_game = true;
+    } else if (h.title == "FLY") {
+        // M113 (D-115): 21.03.
+        h.summary = taking_to_the_skies_help().summary;
+        h.rule = "21.03";
+        h.in_this_game = true;
     } else if (h.title == "EXPLOSIVES" || h.title == "GRENADES") {
         // D-099 (M97): in the game.
         h.summary = "Lets the unit use the Explosives core Stratagem (1CP) in your Shooting phase, when it is "
@@ -477,6 +483,50 @@ HelpEntry smokescreen_help() {
                 "COVER]).";
     h.rule = "15.10";
     h.in_this_game = true;  // M112 (D-114)
+    return h;
+}
+
+HelpEntry taking_to_the_skies_help() {
+    HelpEntry h;
+    h.title = "Taking to the skies";
+    h.summary = "A unit with a FLY model can FLY. Each time it is selected to make a normal, advance or fall-back move, "
+                "or declares a charge, it can first declare (before any roll) that it takes to the skies: the move's "
+                "maximum distance is 2\" less (not with Hover, 24.17), and each FLY model can move through every "
+                "model, enemy MONSTERS and VEHICLES too, and every terrain feature; it still can't end its move on a "
+                "model or partway through a terrain feature. (Heights aren't modelled here: vertical distance and "
+                "ending on top of terrain are left out.)";
+    h.rule = "21.03";
+    h.in_this_game = true;  // M113 (D-115)
+    return h;
+}
+
+HelpEntry surge_rule_help(const core::SurgeRule& rule) {
+    // M113 (D-115): the rule's form, then 21.02's move.
+    HelpEntry h;
+    h.title = rule.name + " (surge move)";
+    std::string units = "every unit";
+    if (!rule.keywords.empty()) {
+        units = "each ";
+        for (std::size_t i = 0; i < rule.keywords.size(); ++i) units += (i == 0 ? "" : "/") + upper(rule.keywords[i]);
+        units += " unit";
+    }
+    if (rule.side) units += std::string(" of Side ") + (*rule.side == core::Side::A ? "A" : "B");
+    h.summary = core::surge_rule_text(rule) + ". Has it: " + units + "." +
+                (rule.text.empty() ? std::string() : " " + rule.text) + " " + surge_move_help().summary;
+    h.rule = "21.01";
+    h.in_this_game = true;
+    return h;
+}
+
+HelpEntry surge_move_help() {
+    HelpEntry h;
+    h.title = "Surge move";
+    h.summary = "A surge move (21.02) is made only when a rule allows it, by a unit that is not battle-shocked, is "
+                "unengaged and hasn't moved this phase. Its surge target is the closest enemy unit; each model must end "
+                "engaged with it if possible, otherwise as close as possible, and the unit can't end engaged with any "
+                "other enemy unit. It can't move again this phase.";
+    h.rule = "21.02";
+    h.in_this_game = true;  // M113 (D-115)
     return h;
 }
 

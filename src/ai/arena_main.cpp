@@ -35,7 +35,8 @@
 //   mission's objectives). Without it, a bare battlefield as before. With --scenario it exits 2.
 // M106 (D-108): --stand-in <unit name>=<ability> (repeatable): every unit of that name (set up or waiting to be) gets
 //   that core ability as a stand-in (e.g. "Genestealers=Infiltrators"), for measuring a bot key no datasheet exercises.
-//   Without it the arena runs exactly as before.
+//   Without it the arena runs exactly as before. M113 (D-115): "<unit name>=keyword:<KEYWORD>" gives the unit's datasheet
+//   (every model) that keyword instead (e.g. "Termagants=keyword:Fly"), for a keyword no datasheet has.
 
 #include <cstdio>
 #include <exception>
@@ -130,6 +131,9 @@ void apply_weights(const std::string& text, wh40k::ai::normal::MoveWeights& w) {
         } else if (key == "epic_challenge" || key == "smokescreen") {  // M112 (D-114): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
             (key == "epic_challenge" ? w.epic_challenge : w.smokescreen) = d;
+        } else if (key == "take_to_the_skies" || key == "surge") {  // M113 (D-115): 0 or 1
+            if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
+            (key == "take_to_the_skies" ? w.take_to_the_skies : w.surge) = d;
         } else if (key == "gone_to_ground") {  // M93 (D-094): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument("gone_to_ground is 0 or 1");
             w.gone_to_ground = d;
@@ -315,18 +319,20 @@ int main(int argc, char** argv) {
             // M106 (D-108): the stand-in abilities, on every unit of each name.
             scenario_for = [inner = scenario_for, stand_ins](std::uint64_t s) {
                 wh40k::core::GameState gs = inner(s);
-                for (std::vector<wh40k::core::Unit>* list : {&gs.units, &gs.undeployed, &gs.reserves}) {
-                    for (wh40k::core::Unit& u : *list) {
-                        for (const auto& [name, ability] : stand_ins) {
-                            if (u.name == name) u.abilities.push_back(wh40k::core::make_ability_text(ability, "stand-in"));
+                const auto give = [&stand_ins](wh40k::core::Unit& u) {
+                    for (const auto& [name, ability] : stand_ins) {
+                        if (u.name != name) continue;
+                        if (ability.rfind("keyword:", 0) == 0) {
+                            u.keywords.push_back(ability.substr(8));  // M113 (D-115): a stand-in keyword
+                        } else {
+                            u.abilities.push_back(wh40k::core::make_ability_text(ability, "stand-in"));
                         }
                     }
+                };
+                for (std::vector<wh40k::core::Unit>* list : {&gs.units, &gs.undeployed, &gs.reserves}) {
+                    for (wh40k::core::Unit& u : *list) give(u);
                 }
-                for (wh40k::core::EmbarkedUnit& e : gs.embarked) {  // M111 (D-113)
-                    for (const auto& [name, ability] : stand_ins) {
-                        if (e.unit.name == name) e.unit.abilities.push_back(wh40k::core::make_ability_text(ability, "stand-in"));
-                    }
-                }
+                for (wh40k::core::EmbarkedUnit& e : gs.embarked) give(e.unit);  // M111 (D-113)
                 return gs;
             };
             for (const auto& [name, ability] : stand_ins) scenario += ", " + name + " with " + ability + " (stand-in)";

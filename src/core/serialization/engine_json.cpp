@@ -355,6 +355,14 @@ void to_json(Json& j, const GameAction& v) {
             } else if constexpr (std::is_same_v<T, StartDisembark>) {
                 j["unit"] = a.unit;  // D-113 (18.04)
                 j["mode"] = a.mode;
+            } else if constexpr (std::is_same_v<T, TakeToTheSkies>) {
+                j["unit"] = a.unit;  // D-115 (21.03)
+                j["take"] = a.take;
+            } else if constexpr (std::is_same_v<T, StartSurgeMove>) {
+                j["unit"] = a.unit;  // D-115 (21.02)
+                j["target"] = a.target;
+            } else if constexpr (std::is_same_v<T, DeclineSurgeMove>) {
+                j["unit"] = a.unit;  // D-115 (21.01)
             }
         },
         v);
@@ -460,6 +468,12 @@ void from_json(const Json& j, GameAction& v) {
         v = StartDisembark{j.at("unit").get<UnitId>(), j.at("mode").get<DisembarkMode>()};  // D-113
     } else if (kind == "CancelDisembark") {
         v = CancelDisembark{j.at("unit").get<UnitId>()};  // D-113
+    } else if (kind == "TakeToTheSkies") {
+        v = TakeToTheSkies{j.at("unit").get<UnitId>(), j.at("take").get<bool>()};  // D-115
+    } else if (kind == "StartSurgeMove") {
+        v = StartSurgeMove{j.at("unit").get<UnitId>(), j.at("target").get<UnitId>()};  // D-115
+    } else if (kind == "DeclineSurgeMove") {
+        v = DeclineSurgeMove{j.at("unit").get<UnitId>()};  // D-115
     } else {
         bad_enum("GameAction", j);
     }
@@ -529,6 +543,7 @@ void to_json(Json& j, const GameEvent& v) {
                 j["roll"] = e.roll;
                 j["eligible_targets"] = e.eligible_targets;
                 if (e.capped) j["capped"] = *e.capped;  // D-097 (15.11 Into the Fray): omitted when not capped
+                if (e.skies_distance) j["skies_distance"] = *e.skies_distance;  // D-115 (21.03): omitted when absent
             } else if constexpr (std::is_same_v<T, ChargeTargetsSelected>) {
                 j["unit"] = e.unit;
                 j["targets"] = e.targets;
@@ -647,6 +662,30 @@ void to_json(Json& j, const GameEvent& v) {
                 j["model"] = e.model;
             } else if constexpr (std::is_same_v<T, SmokescreenDeployed>) {
                 j["unit"] = e.unit;  // D-114 (15.10)
+            } else if constexpr (std::is_same_v<T, TakeToTheSkiesDeclared>) {
+                j["unit"] = e.unit;  // D-115 (21.03)
+                j["move_type"] = e.move_type;
+                j["take"] = e.take;
+                if (e.hover) j["hover"] = true;  // 24.17: omitted when false
+            } else if constexpr (std::is_same_v<T, SurgeMoveTriggered>) {
+                j["unit"] = e.unit;  // D-115 (21.01)
+                j["surge_rule"] = e.surge_rule;  // "rule" is the event's rule number
+                j["rule_name"] = e.rule_name;
+                j["attacker"] = e.attacker;
+            } else if constexpr (std::is_same_v<T, SurgeMoveNotAllowed>) {
+                j["unit"] = e.unit;  // D-115 (21.02)
+                j["reason"] = e.reason;
+            } else if constexpr (std::is_same_v<T, SurgeMoveDeclined>) {
+                j["unit"] = e.unit;  // D-115 (21.01)
+            } else if constexpr (std::is_same_v<T, SurgeMoveStarted>) {
+                j["unit"] = e.unit;  // D-115 (21.02)
+                j["target"] = e.target;
+            } else if constexpr (std::is_same_v<T, SurgeRolled>) {
+                j["unit"] = e.unit;  // D-115 (21.02)
+                j["expression"] = e.expression;
+                j["faces"] = e.faces;
+                j["distance_in"] = e.distance_in;
+                if (e.reused) j["reused"] = true;  // D-005: omitted when false
             } else if constexpr (std::is_same_v<T, ObjectiveControlChanged>) {
                 j["objective"] = e.objective;  // 14.02 (D-084)
                 j["name"] = e.name;
@@ -828,6 +867,9 @@ void from_json(const Json& j, GameEvent& v) {
         ChargeRolled c{j.at("unit").get<UnitId>(), j.at("roll").get<TwoD6>(),
                        j.at("eligible_targets").get<std::vector<UnitId>>()};
         if (const auto it = j.find("capped"); it != j.end() && !it->is_null()) c.capped = it->get<int>();  // D-097
+        if (const auto it = j.find("skies_distance"); it != j.end() && !it->is_null()) {
+            c.skies_distance = it->get<int>();  // D-115
+        }
         v = c;
     } else if (kind == "ChargeTargetsSelected") {
         v = ChargeTargetsSelected{j.at("unit").get<UnitId>(), j.at("targets").get<std::vector<UnitId>>()};
@@ -1043,6 +1085,22 @@ void from_json(const Json& j, GameEvent& v) {
         v = EpicChallengeAccepted{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>()};  // D-114
     } else if (kind == "SmokescreenDeployed") {
         v = SmokescreenDeployed{j.at("unit").get<UnitId>()};  // D-114
+    } else if (kind == "TakeToTheSkiesDeclared") {
+        v = TakeToTheSkiesDeclared{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>(),
+                                   j.at("take").get<bool>(), j.contains("hover") && j.at("hover").get<bool>()};  // D-115
+    } else if (kind == "SurgeMoveTriggered") {
+        v = SurgeMoveTriggered{j.at("unit").get<UnitId>(), j.at("surge_rule").get<std::size_t>(),
+                               j.at("rule_name").get<std::string>(), j.at("attacker").get<UnitId>()};  // D-115
+    } else if (kind == "SurgeMoveNotAllowed") {
+        v = SurgeMoveNotAllowed{j.at("unit").get<UnitId>(), j.at("reason").get<std::string>()};  // D-115
+    } else if (kind == "SurgeMoveDeclined") {
+        v = SurgeMoveDeclined{j.at("unit").get<UnitId>()};  // D-115
+    } else if (kind == "SurgeMoveStarted") {
+        v = SurgeMoveStarted{j.at("unit").get<UnitId>(), j.at("target").get<UnitId>()};  // D-115
+    } else if (kind == "SurgeRolled") {
+        v = SurgeRolled{j.at("unit").get<UnitId>(), j.at("expression").get<std::string>(),
+                        j.at("faces").get<std::vector<int>>(), j.at("distance_in").get<int>(),
+                        j.contains("reused") && j.at("reused").get<bool>()};  // D-115
     } else {
         bad_enum("GameEvent", j);
     }

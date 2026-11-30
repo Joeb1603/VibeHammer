@@ -12,6 +12,7 @@
 #include "normal/defaults.hpp"
 #include "normal/defense.hpp"
 #include "normal/fight.hpp"
+#include "normal/flying.hpp"
 #include "normal/movement.hpp"
 #include "normal/reserves.hpp"
 #include "normal/shooting.hpp"
@@ -170,6 +171,12 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
         }
         if (!arrivals.empty()) return normal::decide_arrival(cache, gs, side, arrivals, seed, weights);
         return normal::decide_disembark(gs, aboard, weights);
+    }
+    // M113 (D-115): 21.03's declaration and 21.02's surge move (normal/flying.hpp); a surge move's models by the auto move.
+    if (std::holds_alternative<decision::TakeToTheSkies>(kind)) return normal::decide_take_to_the_skies(gs, legal);
+    if (std::holds_alternative<decision::SurgeMove>(kind)) return normal::decide_surge_move(gs, legal, weights);
+    if (std::holds_alternative<decision::MoveModels>(kind) && gs.flow.move && gs.flow.move->type == MoveType::Surge) {
+        return normal::continue_charge_move(gs, side, seed);
     }
     // M111 (D-113): 18.02, 18.04 and 18.05's decisions.
     if (std::holds_alternative<decision::Embark>(kind)) return normal::decide_embark(gs, legal, weights);

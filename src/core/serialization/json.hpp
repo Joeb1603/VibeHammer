@@ -152,6 +152,10 @@ void to_json(Json& j, const DisembarkInProgress& v);  // D-113
 void from_json(const Json& j, DisembarkInProgress& v);
 void to_json(Json& j, const FiringDeckInProgress& v);  // D-113
 void from_json(const Json& j, FiringDeckInProgress& v);
+void to_json(Json& j, const SurgeWatch& v);  // D-115 (M113)
+void from_json(const Json& j, SurgeWatch& v);
+void to_json(Json& j, const SurgeOffer& v);  // D-115 (M113)
+void from_json(const Json& j, SurgeOffer& v);
 void to_json(Json& j, const PreBattleStep& v);  // D-108
 void from_json(const Json& j, PreBattleStep& v);
 void to_json(Json& j, const FlowState& v);
@@ -178,6 +182,8 @@ void to_json(Json& j, const ActionDefinition& v);  // D-110 (M108)
 void from_json(const Json& j, ActionDefinition& v);
 void to_json(Json& j, const SecureRule& v);  // D-111 (M109)
 void from_json(const Json& j, SecureRule& v);
+void to_json(Json& j, const SurgeRule& v);  // D-115 (M113)
+void from_json(const Json& j, SurgeRule& v);
 void to_json(Json& j, const PerformingAction& v);
 void from_json(const Json& j, PerformingAction& v);
 void to_json(Json& j, const ActionRecord& v);

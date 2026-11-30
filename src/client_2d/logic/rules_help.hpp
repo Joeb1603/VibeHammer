@@ -16,6 +16,7 @@
 #include "core/rules/attack_types.hpp"
 #include "core/rules/shooting_types.hpp"
 #include "core/state/securing.hpp"
+#include "core/state/surging.hpp"
 #include "core/state/unit_actions.hpp"
 
 namespace wh40k::client {
@@ -49,6 +50,11 @@ struct HelpEntry {
 // M112 (D-114): 15.03 Epic Challenge and 15.10 Smokescreen.
 [[nodiscard]] HelpEntry epic_challenge_help();
 [[nodiscard]] HelpEntry smokescreen_help();
+// M113 (D-115): 21.03 Flying Models (taking to the skies, with 24.17 Hover), a rule that allows a surge move (21.01) and
+// 21.02's surge move.
+[[nodiscard]] HelpEntry taking_to_the_skies_help();
+[[nodiscard]] HelpEntry surge_rule_help(const core::SurgeRule& rule);
+[[nodiscard]] HelpEntry surge_move_help();
 // M111 (D-113): 18 Transports (capacity, embarking, the disembark move and its modes, the emergency disembark).
 [[nodiscard]] HelpEntry transports_help();
 

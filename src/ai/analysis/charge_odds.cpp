@@ -92,6 +92,8 @@ std::optional<ChargeOdds> charge_odds(const core::GameState& state, core::UnitId
         sim.reset(state, 0);  // the scripted roll is the only randomness used
         core::ScriptedDice dice{(*pair)[0], (*pair)[1]};
         if (!sim.step(side, declare, dice).ok()) continue;
+        // M113 (D-115): a FLYING unit declares before its charge roll (with Hover it takes to the skies, as it would).
+        if (!answer_take_to_the_skies(sim, side, takes_to_the_skies_by_default(state, unit), &dice)) continue;
         const core::GameState& after = sim.state();
         // 11.04 Before Moving: the engine offers a charge move against exactly these targets.
         bool offered = false;
@@ -131,6 +133,7 @@ std::optional<AdvanceOdds> advance_odds(const core::GameState& state, core::Unit
         sim.reset(state, 0);
         core::ScriptedDice dice{face};  // not consumed when the roll is reused (D-005)
         if (!sim.step(side, start, dice).ok()) return std::nullopt;
+        if (!answer_take_to_the_skies(sim, side, takes_to_the_skies_by_default(state, unit), &dice)) return std::nullopt;
         const auto max = core::max_move_distance_mm(sim.state(), u->models.front().id);
         if (!max) return std::nullopt;
         odds.max_move_mm[static_cast<std::size_t>(face)] = *max;
