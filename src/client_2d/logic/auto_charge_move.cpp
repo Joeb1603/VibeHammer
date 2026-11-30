@@ -84,6 +84,9 @@ struct Problem {
     mutable std::vector<core::PlacedModel> placed_round;  // the same for an all-round unit (the round-only check)
     mutable std::vector<RingSpots> ring_spots;     // D-074 part 3: computed once per target, base, facing and ring
     bool all_round = true;  // D-074 part 3: every mover and target is round (the round-only code, as before)
+    // M113 (D-115): a surge move (21.02): engaged with its surge target only "if possible", so an arrangement that
+    // engages nothing (as close as it can get) is complete too.
+    bool surge = false;
 };
 
 core::BasePose pose_at(const Mover& m, const core::Position& p) { return core::BasePose{p, m.base, m.facing}; }
@@ -230,6 +233,7 @@ Problem set_up(const core::GameState& state) {
     Problem pb;
     const core::MoveInProgress& mv = *state.flow.move;
     const core::Unit& unit = *state.find_unit(mv.unit);
+    pb.surge = mv.type == core::MoveType::Surge;  // M113 (D-115)
     for (const core::UnitId id : mv.targets) {
         const core::Unit* t = state.find_unit(id);
         if (t == nullptr || core::is_destroyed(*t)) continue;
@@ -423,7 +427,8 @@ bool complete(const Problem& pb, const Arrangement& a) {
         any = true;
         if (on_another(pb, a, i, a[i])) return false;
     }
-    return any && units_covered(pb, a) == pb.target_units && coherent(pb, a) && move_order(pb, a).has_value();
+    return any && (pb.surge || units_covered(pb, a) == pb.target_units) && coherent(pb, a) &&
+           move_order(pb, a).has_value();
 }
 
 // ---- start points: the unit moved as a block ----
