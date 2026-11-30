@@ -311,7 +311,7 @@ D-092, D-095, D-097, D-109, D-111, D-115.
 - Saves and replays: no format bump; no existing file changed; new `m113_flying_surging.json` (format 7, seed 113).
 - The identity set: all thirteen runs identical to the M112 binary in every field (2,600 of 2,600 games, all clean).
 - `take_to_the_skies` -8 (196-204) on the terrain scenario with a FLY Chaos Lord and Hive Tyrant (`--stand-in` takes a
-  keyword since M113); `surge` SURGE_SHORT on the test-only `tests/data/scenarios/m113_surge_terrain_44x60.json`; all
+  keyword since M113); `surge` -16 (192-208) on the test-only `tests/data/scenarios/m113_surge_terrain_44x60.json`; all
   clean, so both are off.
 - The full `ctest` passes, CTEST_SHORT (Linux, Ninja/GCC).
 
