@@ -50,7 +50,6 @@ std::vector<UnitId> engaged_units_selected(const GameState& state, const Unit& u
     return out;
 }
 
-
 // M114 (D-116): 04.02 While Fighting with 23.04: the enemy units engaged with `model` that it may make melee attacks at.
 std::vector<UnitId> melee_targets_of(const GameState& state, const Unit& unit, const Model& model) {
     std::vector<UnitId> out = enemy_units_engaged_with_model(state, unit, pose_of(model));

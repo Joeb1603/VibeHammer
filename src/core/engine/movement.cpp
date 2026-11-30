@@ -206,7 +206,9 @@ ValidationResult validate_move_type(const GameState& state, const Unit& u, const
     }
     // M114 (D-116): 23.02: an AIRCRAFT unit is only eligible to make an ingress move.
     if (a.move_type == MoveType::Normal || a.move_type == MoveType::Advance || a.move_type == MoveType::FallBack) {
-        const char* name = a.move_type == MoveType::Normal ? "normal" : a.move_type == MoveType::Advance ? "advance" : "fall-back";
+        const char* name = a.move_type == MoveType::Normal    ? "normal"
+                           : a.move_type == MoveType::Advance ? "advance"
+                                                              : "fall-back";
         if (auto p = aircraft_move_problem(u, name)) return ValidationResult::failure(*p);
     }
     const bool engaged = is_engaged(state, u);
