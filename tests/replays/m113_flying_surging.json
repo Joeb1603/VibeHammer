@@ -1,0 +1,2518 @@
+{
+  "description": "M113 (D-115): the fixture m113_flying_44x30.json with the stand-in FLY jetbikes south of the tall wall and the Legionaries facing the Termagants, seed 113. Side A's jetbikes take to the skies and fly 10\" north over the wall; the Legionaries shoot at the Termagants, whose test-only surge rule offers them a surge move, made 3\" towards the Legionaries. Every other answer neutral; it stops at Side A's Charge step.",
+  "expect": {
+    "battle_round": 1,
+    "models": [
+      {
+        "model": 1,
+        "unit": 1,
+        "wounds_remaining": 3,
+        "x_mm": 228.59999084472656,
+        "y_mm": 406.3999938964844
+      },
+      {
+        "model": 2,
+        "unit": 1,
+        "wounds_remaining": 3,
+        "x_mm": 279.3999938964844,
+        "y_mm": 406.3999938964844
+      },
+      {
+        "model": 3,
+        "unit": 1,
+        "wounds_remaining": 3,
+        "x_mm": 330.1999816894531,
+        "y_mm": 406.3999938964844
+      },
+      {
+        "model": 4,
+        "unit": 2,
+        "wounds_remaining": 2,
+        "x_mm": 711.2000122070313,
+        "y_mm": 187.9600067138672
+      },
+      {
+        "model": 5,
+        "unit": 2,
+        "wounds_remaining": 2,
+        "x_mm": 746.7599487304688,
+        "y_mm": 187.9600067138672
+      },
+      {
+        "model": 6,
+        "unit": 2,
+        "wounds_remaining": 2,
+        "x_mm": 782.3199462890625,
+        "y_mm": 187.9600067138672
+      },
+      {
+        "model": 7,
+        "unit": 2,
+        "wounds_remaining": 2,
+        "x_mm": 817.8800048828125,
+        "y_mm": 187.9600067138672
+      },
+      {
+        "model": 8,
+        "unit": 2,
+        "wounds_remaining": 2,
+        "x_mm": 853.43994140625,
+        "y_mm": 187.9600067138672
+      },
+      {
+        "model": 9,
+        "unit": 2,
+        "wounds_remaining": 2,
+        "x_mm": 711.2000122070313,
+        "y_mm": 152.39999389648438
+      },
+      {
+        "model": 10,
+        "unit": 2,
+        "wounds_remaining": 2,
+        "x_mm": 746.7599487304688,
+        "y_mm": 152.39999389648438
+      },
+      {
+        "model": 11,
+        "unit": 2,
+        "wounds_remaining": 2,
+        "x_mm": 782.3199462890625,
+        "y_mm": 152.39999389648438
+      },
+      {
+        "model": 12,
+        "unit": 2,
+        "wounds_remaining": 2,
+        "x_mm": 817.8800048828125,
+        "y_mm": 152.39999389648438
+      },
+      {
+        "model": 13,
+        "unit": 2,
+        "wounds_remaining": 2,
+        "x_mm": 853.43994140625,
+        "y_mm": 152.39999389648438
+      },
+      {
+        "model": 18,
+        "unit": 3,
+        "wounds_remaining": 1,
+        "x_mm": 843.280029296875,
+        "y_mm": 355.6000061035156
+      },
+      {
+        "model": 19,
+        "unit": 3,
+        "wounds_remaining": 1,
+        "x_mm": 711.2000122070313,
+        "y_mm": 388.6199951171875
+      },
+      {
+        "model": 20,
+        "unit": 3,
+        "wounds_remaining": 1,
+        "x_mm": 744.219970703125,
+        "y_mm": 388.6199951171875
+      },
+      {
+        "model": 21,
+        "unit": 3,
+        "wounds_remaining": 1,
+        "x_mm": 777.239990234375,
+        "y_mm": 388.6199951171875
+      },
+      {
+        "model": 22,
+        "unit": 3,
+        "wounds_remaining": 1,
+        "x_mm": 810.2599487304688,
+        "y_mm": 388.6199951171875
+      },
+      {
+        "model": 23,
+        "unit": 3,
+        "wounds_remaining": 1,
+        "x_mm": 843.280029296875,
+        "y_mm": 388.6199951171875
+      },
+      {
+        "model": 24,
+        "unit": 4,
+        "wounds_remaining": 10,
+        "x_mm": 279.3999938964844,
+        "y_mm": 660.3999633789063
+      }
+    ],
+    "result": null,
+    "stage": "Charge"
+  },
+  "format": 7,
+  "initial": {
+    "state": {
+      "battle_rounds": 5,
+      "battlefield": {
+        "depth_mm": 762.0,
+        "width_mm": 1117.5999755859375
+      },
+      "command_points": [
+        0,
+        0
+      ],
+      "dice": {
+        "position": 0,
+        "seed": 113
+      },
+      "first_turn": "A",
+      "flow": {
+        "activation": null,
+        "attack": null,
+        "battle_round": 0,
+        "charge": null,
+        "fight": null,
+        "fight_sequence": null,
+        "forced_fights": [],
+        "move": null,
+        "stage": "NotStarted",
+        "step_done": [
+          false,
+          false
+        ],
+        "turn_in_round": 0
+      },
+      "pending": null,
+      "result": null,
+      "result_rule": "points_destroyed",
+      "scenario_name": "Fixture - Flying and Surging (M113): a stand-in FLY jetbike squad and Legionaries vs Termagants and a Hive Tyrant, a dense wall over 2\" tall in the west (44x30)",
+      "sides": [
+        {
+          "deployment_zone": {
+            "depth_mm": 203.1999969482422,
+            "edge": "south"
+          },
+          "name": "Chaos Space Marines"
+        },
+        {
+          "deployment_zone": {
+            "depth_mm": 203.1999969482422,
+            "edge": "north"
+          },
+          "name": "Tyranids"
+        }
+      ],
+      "surge_rules": [
+        {
+          "condition": "model_destroyed",
+          "distance_in": "D6",
+          "keywords": [
+            "Endless Multitude"
+          ],
+          "name": "Test Surge",
+          "text": "Test-only (M113): Termagants surge D6\" when a model is destroyed by an enemy unit's shooting."
+        }
+      ],
+      "terrain": [
+        {
+          "features": [
+            {
+              "category": "dense",
+              "height_mm": 127.0,
+              "name": "Tall wall",
+              "shape": {
+                "polygon": [
+                  {
+                    "x": 76.19999694824219,
+                    "y": 323.8500061035156,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 482.6000061035156,
+                    "y": 323.8500061035156,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 482.6000061035156,
+                    "y": 336.54998779296875,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 76.19999694824219,
+                    "y": 336.54998779296875,
+                    "z": 0.0
+                  }
+                ]
+              }
+            }
+          ],
+          "name": "West wall",
+          "shape": {
+            "polygon": [
+              {
+                "x": 50.79999923706055,
+                "y": 304.79998779296875,
+                "z": 0.0
+              },
+              {
+                "x": 508.0,
+                "y": 304.79998779296875,
+                "z": 0.0
+              },
+              {
+                "x": 508.0,
+                "y": 355.6000061035156,
+                "z": 0.0
+              },
+              {
+                "x": 50.79999923706055,
+                "y": 355.6000061035156,
+                "z": 0.0
+              }
+            ]
+          }
+        }
+      ],
+      "units": [
+        {
+          "abilities": [],
+          "battle_shocked": false,
+          "faction_keywords": [
+            "Heretic Astartes"
+          ],
+          "id": 1,
+          "keywords": [
+            "Mounted",
+            "Fly"
+          ],
+          "models": [
+            {
+              "base": {
+                "diameter_mm": 40.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 304.79998779296875,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 3
+              },
+              "id": 1,
+              "position": {
+                "x": 228.59999084472656,
+                "y": 152.39999389648438,
+                "z": 0.0
+              },
+              "type_name": "Stand-in Jetbike",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Stand-in jetbike pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 4,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Stand-in jetbike pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Stand-in close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 4,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Stand-in close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 3
+            },
+            {
+              "base": {
+                "diameter_mm": 40.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 304.79998779296875,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 3
+              },
+              "id": 2,
+              "position": {
+                "x": 279.3999938964844,
+                "y": 152.39999389648438,
+                "z": 0.0
+              },
+              "type_name": "Stand-in Jetbike",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Stand-in jetbike pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 4,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Stand-in jetbike pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Stand-in close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 4,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Stand-in close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 3
+            },
+            {
+              "base": {
+                "diameter_mm": 40.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 304.79998779296875,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 3
+              },
+              "id": 3,
+              "position": {
+                "x": 330.1999816894531,
+                "y": 152.39999389648438,
+                "z": 0.0
+              },
+              "type_name": "Stand-in Jetbike",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Stand-in jetbike pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 4,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Stand-in jetbike pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Stand-in close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 4,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Stand-in close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 3
+            }
+          ],
+          "name": "Stand-in Jetbike Squad",
+          "phase_flags": {
+            "advance_roll": null,
+            "charge_roll": null,
+            "consolidated": false,
+            "declared_charge": false,
+            "desperate_escape_hazards_made": false,
+            "eligible_to_fight_this_phase": false,
+            "engaged_at_fight_step_start": false,
+            "forced_to_fight": false,
+            "piled_in": false,
+            "selected_for_overrun": false,
+            "selected_to_fight": false,
+            "selected_to_move": false,
+            "selected_to_shoot": false
+          },
+          "points": 90,
+          "side": "A",
+          "starting_strength": 3,
+          "starting_wounds": 9,
+          "turn_flags": {
+            "advanced": false,
+            "fell_back": false,
+            "fights_first": false,
+            "made_charge_move": false,
+            "moved_over_3in": false
+          }
+        },
+        {
+          "abilities": [
+            {
+              "name": "Veterans of the Long War",
+              "text": "Each time a model in this unit targets an enemy unit with a melee attack, re-roll a Wound roll of 1. If that enemy unit is within range of an objective marker, you can re-roll the Wound roll instead."
+            },
+            {
+              "name": "Dark Pacts",
+              "text": "If your Army Faction is ^^**Heretic Astartes**^^, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of the Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:\n■ [LETHAL HITS]\n■ [SUSTAINED HITS 1]"
+            }
+          ],
+          "battle_shocked": false,
+          "faction_keywords": [
+            "Heretic Astartes"
+          ],
+          "id": 2,
+          "keywords": [
+            "Infantry",
+            "Battleline",
+            "Chaos",
+            "Grenades"
+          ],
+          "models": [
+            {
+              "base": {
+                "diameter_mm": 32.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 2
+              },
+              "id": 4,
+              "position": {
+                "x": 711.2000122070313,
+                "y": 187.9600067138672,
+                "z": 0.0
+              },
+              "type_name": "Aspiring Champion",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Bolt pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Bolt pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Astartes chainsword",
+                  "profiles": [
+                    {
+                      "A": 4,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Astartes chainsword",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 2
+            },
+            {
+              "base": {
+                "diameter_mm": 32.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 2
+              },
+              "id": 5,
+              "position": {
+                "x": 746.7599487304688,
+                "y": 187.9600067138672,
+                "z": 0.0
+              },
+              "type_name": "Legionary w/ boltgun",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Boltgun",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Boltgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Bolt pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Bolt pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 2
+            },
+            {
+              "base": {
+                "diameter_mm": 32.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 2
+              },
+              "id": 6,
+              "position": {
+                "x": 782.3199462890625,
+                "y": 187.9600067138672,
+                "z": 0.0
+              },
+              "type_name": "Legionary w/ boltgun",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Boltgun",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Boltgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Bolt pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Bolt pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 2
+            },
+            {
+              "base": {
+                "diameter_mm": 32.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 2
+              },
+              "id": 7,
+              "position": {
+                "x": 817.8800048828125,
+                "y": 187.9600067138672,
+                "z": 0.0
+              },
+              "type_name": "Legionary w/ boltgun",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Boltgun",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Boltgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Bolt pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Bolt pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 2
+            },
+            {
+              "base": {
+                "diameter_mm": 32.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 2
+              },
+              "id": 8,
+              "position": {
+                "x": 853.43994140625,
+                "y": 187.9600067138672,
+                "z": 0.0
+              },
+              "type_name": "Legionary w/ boltgun",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Boltgun",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Boltgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Bolt pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Bolt pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 2
+            },
+            {
+              "base": {
+                "diameter_mm": 32.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 2
+              },
+              "id": 9,
+              "position": {
+                "x": 711.2000122070313,
+                "y": 152.39999389648438,
+                "z": 0.0
+              },
+              "type_name": "Legionary w/ boltgun",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Boltgun",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Boltgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Bolt pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Bolt pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 2
+            },
+            {
+              "base": {
+                "diameter_mm": 32.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 2
+              },
+              "id": 10,
+              "position": {
+                "x": 746.7599487304688,
+                "y": 152.39999389648438,
+                "z": 0.0
+              },
+              "type_name": "Legionary w/ boltgun",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Boltgun",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Boltgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Bolt pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Bolt pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 2
+            },
+            {
+              "base": {
+                "diameter_mm": 32.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 2
+              },
+              "id": 11,
+              "position": {
+                "x": 782.3199462890625,
+                "y": 152.39999389648438,
+                "z": 0.0
+              },
+              "type_name": "Legionary w/ boltgun",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Boltgun",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Boltgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Bolt pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Bolt pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 2
+            },
+            {
+              "base": {
+                "diameter_mm": 32.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 2
+              },
+              "id": 12,
+              "position": {
+                "x": 817.8800048828125,
+                "y": 152.39999389648438,
+                "z": 0.0
+              },
+              "type_name": "Legionary w/ boltgun",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Boltgun",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Boltgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Bolt pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Bolt pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 2
+            },
+            {
+              "base": {
+                "diameter_mm": 32.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 2
+              },
+              "id": 13,
+              "position": {
+                "x": 853.43994140625,
+                "y": 152.39999389648438,
+                "z": 0.0
+              },
+              "type_name": "Legionary w/ boltgun",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Boltgun",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Boltgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Bolt pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Bolt pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 2
+            }
+          ],
+          "name": "Legionaries",
+          "phase_flags": {
+            "advance_roll": null,
+            "charge_roll": null,
+            "consolidated": false,
+            "declared_charge": false,
+            "desperate_escape_hazards_made": false,
+            "eligible_to_fight_this_phase": false,
+            "engaged_at_fight_step_start": false,
+            "forced_to_fight": false,
+            "piled_in": false,
+            "selected_for_overrun": false,
+            "selected_to_fight": false,
+            "selected_to_move": false,
+            "selected_to_shoot": false
+          },
+          "points": 180,
+          "side": "A",
+          "starting_strength": 10,
+          "starting_wounds": 20,
+          "turn_flags": {
+            "advanced": false,
+            "fell_back": false,
+            "fights_first": false,
+            "made_charge_move": false,
+            "moved_over_3in": false
+          }
+        },
+        {
+          "abilities": [
+            {
+              "name": "Skulking Horrors",
+              "text": "In your opponent's Movement phase, if an enemy unit ends a move within 8\" of this unit, if this unit is not within Engagement Range of one or more enemy units, this unit can make a Normal move of up to D6\"."
+            },
+            {
+              "name": "Synapse",
+              "text": "If your Army Faction is **TYRANIDS**, while a **TYRANIDS** unit from your army is within 6\" of one or more friendly **SYNAPSE** models, that **TYRANIDS** unit is said to be within Synapse Range of that model and of your army. While a **TYRANIDS** unit from your army is within Synapse Range of your army:\n▪ Each time that unit takes a Battle‑shock test, take that test on 3D6 instead of 2D6.\n▪ Each time a model in that unit makes a melee attack, add 1 to the Strength characteristic of that attack."
+            }
+          ],
+          "battle_shocked": false,
+          "faction_keywords": [
+            "Tyranids"
+          ],
+          "id": 3,
+          "keywords": [
+            "Battleline",
+            "Infantry",
+            "Great Devourer",
+            "Endless Multitude"
+          ],
+          "models": [
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 14,
+              "position": {
+                "x": 711.2000122070313,
+                "y": 406.3999938964844,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 15,
+              "position": {
+                "x": 744.219970703125,
+                "y": 406.3999938964844,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 16,
+              "position": {
+                "x": 777.239990234375,
+                "y": 406.3999938964844,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 17,
+              "position": {
+                "x": 810.2599487304688,
+                "y": 406.3999938964844,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 18,
+              "position": {
+                "x": 843.280029296875,
+                "y": 406.3999938964844,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 19,
+              "position": {
+                "x": 711.2000122070313,
+                "y": 439.41998291015625,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 20,
+              "position": {
+                "x": 744.219970703125,
+                "y": 439.41998291015625,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 21,
+              "position": {
+                "x": 777.239990234375,
+                "y": 439.41998291015625,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 22,
+              "position": {
+                "x": 810.2599487304688,
+                "y": 439.41998291015625,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 23,
+              "position": {
+                "x": 843.280029296875,
+                "y": 439.41998291015625,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            }
+          ],
+          "name": "Termagants",
+          "phase_flags": {
+            "advance_roll": null,
+            "charge_roll": null,
+            "consolidated": false,
+            "declared_charge": false,
+            "desperate_escape_hazards_made": false,
+            "eligible_to_fight_this_phase": false,
+            "engaged_at_fight_step_start": false,
+            "forced_to_fight": false,
+            "piled_in": false,
+            "selected_for_overrun": false,
+            "selected_to_fight": false,
+            "selected_to_move": false,
+            "selected_to_shoot": false
+          },
+          "points": 55,
+          "side": "B",
+          "starting_strength": 10,
+          "starting_wounds": 10,
+          "turn_flags": {
+            "advanced": false,
+            "fell_back": false,
+            "fights_first": false,
+            "made_charge_move": false,
+            "moved_over_3in": false
+          }
+        },
+        {
+          "abilities": [
+            {
+              "name": "Onslaught (Aura, Psychic)",
+              "text": "While a friendly **TYRANIDS** unit is within 6\" of this model, ranged weapons equipped by models in that unit have the **[ASSAULT]** and **[LETHAL HITS]** abilities."
+            },
+            {
+              "name": "Leader",
+              "text": "This model can be attached to the following unit:\n- **^^Tyrant Guard^^**"
+            },
+            {
+              "name": "Deadly Demise D3",
+              "text": "This ability always takes the form **Deadly Demise X**. Each time a model in this unit is **destroyed**, after the units embarked within it (if any) have made their **emergency disembark moves**, roll one D6. On a 6, that model suffers a **deadly demise**; each unit within 6\" of that model suffers a number of **mortal wounds** denoted by **X** (if this is a random number, roll separately for each unit within 6\"). \n***Example:** An Impulsor with a unit of Intercessors embarked within it is **destroyed** by ranged attacks. First, any unresolved attacks made by the attacking unit are resolved. Then the Intercessors make an **emergency disembark move**. Then the roll is made for the **Deadly Demise** ability, and on a 6, that ability is resolved. Finally, the Impulsor is removed from the battlefield.*"
+            },
+            {
+              "name": "Shadow in the Warp",
+              "text": "If your Army Faction is **TYRANIDS**, once per battle, in either player’s Command phase, if one or more units from your army with this ability are on the battlefield, you can unleash the Shadow in the Warp. When you do, each enemy unit on the battlefield must take a Battle‑shock test. Each time an enemy unit takes such a Battle‑shock test, if it is within 6\" of one or more **SYNAPSE** units from your army, subtract 1 from that test."
+            },
+            {
+              "name": "Synapse",
+              "text": "If your Army Faction is **TYRANIDS**, while a **TYRANIDS** unit from your army is within 6\" of one or more friendly **SYNAPSE** models, that **TYRANIDS** unit is said to be within Synapse Range of that model and of your army. While a **TYRANIDS** unit from your army is within Synapse Range of your army:\n▪ Each time that unit takes a Battle‑shock test, take that test on 3D6 instead of 2D6.\n▪ Each time a model in that unit makes a melee attack, add 1 to the Strength characteristic of that attack."
+            },
+            {
+              "name": "Will of the Hive Mind",
+              "text": "Once per battle round, one model from your army with this ability can use it when a friendly **TYRANIDS** unit within 12\" of that model is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
+            },
+            {
+              "name": "Leader",
+              "text": "Before the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it. Unless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
+            }
+          ],
+          "battle_shocked": false,
+          "faction_keywords": [
+            "Tyranids"
+          ],
+          "id": 4,
+          "keywords": [
+            "Monster",
+            "Character",
+            "Psyker",
+            "Great Devourer",
+            "Synapse",
+            "Leader"
+          ],
+          "models": [
+            {
+              "base": {
+                "diameter_mm": 60.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": 4,
+                "Ld": 7,
+                "M_mm": 203.1999969482422,
+                "OC": 3,
+                "Sv": 2,
+                "T": 10,
+                "W": 10
+              },
+              "id": 24,
+              "position": {
+                "x": 279.3999938964844,
+                "y": 660.3999633789063,
+                "z": 0.0
+              },
+              "type_name": "Hive Tyrant",
+              "weapons": [
+                {
+                  "kind": "melee",
+                  "name": "Monstrous bonesword and lash whip",
+                  "profiles": [
+                    {
+                      "A": 6,
+                      "AP": -2,
+                      "D": 3,
+                      "S": 9,
+                      "abilities": [
+                        {
+                          "kind": "TwinLinked"
+                        }
+                      ],
+                      "kind": "melee",
+                      "name": "Monstrous bonesword and lash whip",
+                      "range_mm": null,
+                      "skill": 2
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Monstrous scything talons",
+                  "profiles": [
+                    {
+                      "A": 4,
+                      "AP": -2,
+                      "D": 2,
+                      "S": 7,
+                      "abilities": [
+                        {
+                          "kind": "ExtraAttacks"
+                        }
+                      ],
+                      "kind": "melee",
+                      "name": "Monstrous scything talons",
+                      "range_mm": null,
+                      "skill": 2
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 10
+            }
+          ],
+          "name": "Hive Tyrant",
+          "phase_flags": {
+            "advance_roll": null,
+            "charge_roll": null,
+            "consolidated": false,
+            "declared_charge": false,
+            "desperate_escape_hazards_made": false,
+            "eligible_to_fight_this_phase": false,
+            "engaged_at_fight_step_start": false,
+            "forced_to_fight": false,
+            "piled_in": false,
+            "selected_for_overrun": false,
+            "selected_to_fight": false,
+            "selected_to_move": false,
+            "selected_to_shoot": false
+          },
+          "points": 195,
+          "side": "B",
+          "starting_strength": 1,
+          "starting_wounds": 10,
+          "turn_flags": {
+            "advanced": false,
+            "fell_back": false,
+            "fights_first": false,
+            "made_charge_move": false,
+            "moved_over_3in": false
+          }
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "action": {
+        "kind": "StartMove",
+        "move_type": "Normal",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "TakeToTheSkies",
+        "take": true,
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 1,
+        "path": [
+          {
+            "x": 228.59999084472656,
+            "y": 406.3999938964844,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 2,
+        "path": [
+          {
+            "x": 279.3999938964844,
+            "y": 406.3999938964844,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 3,
+        "path": [
+          {
+            "x": 330.1999816894531,
+            "y": 406.3999938964844,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "CommitUnitMove"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "StartMove",
+        "move_type": "RemainStationary",
+        "unit": 2
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "Shoot",
+        "shots": [
+          {
+            "model": 4,
+            "profile_index": 0,
+            "target": 3,
+            "weapon_index": 0
+          },
+          {
+            "model": 5,
+            "profile_index": 0,
+            "target": 3,
+            "weapon_index": 0
+          },
+          {
+            "model": 6,
+            "profile_index": 0,
+            "target": 3,
+            "weapon_index": 0
+          },
+          {
+            "model": 7,
+            "profile_index": 0,
+            "target": 3,
+            "weapon_index": 0
+          },
+          {
+            "model": 8,
+            "profile_index": 0,
+            "target": 3,
+            "weapon_index": 0
+          },
+          {
+            "model": 9,
+            "profile_index": 0,
+            "target": 3,
+            "weapon_index": 0
+          },
+          {
+            "model": 10,
+            "profile_index": 0,
+            "target": 3,
+            "weapon_index": 0
+          },
+          {
+            "model": 11,
+            "profile_index": 0,
+            "target": 3,
+            "weapon_index": 0
+          },
+          {
+            "model": 12,
+            "profile_index": 0,
+            "target": 3,
+            "weapon_index": 0
+          },
+          {
+            "model": 13,
+            "profile_index": 0,
+            "target": 3,
+            "weapon_index": 0
+          }
+        ],
+        "type": "Normal",
+        "unit": 2
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 2
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 2
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 3
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "target": 3
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "StartSurgeMove",
+        "target": 2,
+        "unit": 3
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Surge",
+        "unit": 3
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 18,
+        "path": [
+          {
+            "x": 843.280029296875,
+            "y": 355.6000061035156,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 19,
+        "path": [
+          {
+            "x": 711.2000122070313,
+            "y": 388.6199951171875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 20,
+        "path": [
+          {
+            "x": 744.219970703125,
+            "y": 388.6199951171875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 21,
+        "path": [
+          {
+            "x": 777.239990234375,
+            "y": 388.6199951171875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 22,
+        "path": [
+          {
+            "x": 810.2599487304688,
+            "y": 388.6199951171875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 23,
+        "path": [
+          {
+            "x": 843.280029296875,
+            "y": 388.6199951171875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "CommitUnitMove"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "EndShootStep"
+      },
+      "side": "A"
+    }
+  ]
+}
