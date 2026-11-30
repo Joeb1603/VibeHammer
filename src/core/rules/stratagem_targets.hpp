@@ -1,0 +1,48 @@
+#pragma once
+
+// D-114 (M112): the pure queries behind 15.03 Epic Challenge and 15.10 Smokescreen: the CHARACTER models Epic Challenge
+// can select, whether it can do something (D-097's ruling: a window is offered only when the stratagem can do
+// something), the SMOKE units, and Smokescreen's benefit of cover for one attacking model and one target unit.
+// Read-only: the engine, the client and the bots use the same functions (D-024).
+
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "core/state/game_state.hpp"
+#include "core/types/ids.hpp"
+
+namespace wh40k::core {
+
+// D-114 (own decision): 15.03 can do something only if an enemy unit with a CHARACTER model is within 5" of the unit
+// (12.03's pile-in targets of an overrun fight; a normal fight's targets are engaged, within 2"): the only units its
+// melee attacks can target this fight.
+inline constexpr float kEpicChallengeReachInches = 5.0f;
+
+// 15.03 EFFECT: "Select one CHARACTER model in your unit": the unit's CHARACTER models (02.05.01: a model's own
+// keywords, D-109) with one or more melee weapon profiles that do not already have [PRECISION] (D-114: for the others
+// the effect does nothing), in model order.
+[[nodiscard]] std::vector<ModelId> epic_challenge_models(const Unit& unit);
+
+// 15.03 TARGET ("That CHARACTER unit") and D-097's ruling, for `unit` just selected to fight: why it can't be targeted,
+// or nullopt. A CHARACTER unit is one with a CHARACTER model (02.05.01); one of them must be selectable
+// (epic_challenge_models), and an enemy unit with a CHARACTER model must be within 5" (kEpicChallengeReachInches).
+[[nodiscard]] std::optional<std::string> epic_challenge_problem(const GameState& state, const Unit& unit);
+
+// 15.10 TARGET: a SMOKE unit (02.05.01: one or more of its models has the keyword).
+[[nodiscard]] bool is_smoke_unit(const Unit& unit);
+
+// 15.10 TARGET and D-097's ruling, for `unit` at the start of the opponent's Shooting phase: why it can't be targeted,
+// or nullopt. It must be a SMOKE unit, and (D-114, own decision) an enemy unit must be able to shoot this phase (on the
+// battlefield, eligible to shoot by 10.02, with a ranged weapon).
+[[nodiscard]] std::optional<std::string> smokescreen_problem(const GameState& state, const Unit& unit);
+
+// 15.10 EFFECT, for one attack by `attacker` at `target`: "each time an attack targets either your SMOKE unit, or a unit
+// that is not fully visible to the attacking model because of one or more models in your SMOKE unit, the target has the
+// benefit of cover against that attack (13.08)". True when `target` is a unit with Smokescreen this phase, or when a
+// unit of the target's side with Smokescreen (other than the target) has models that stop one or more models of
+// `target` being fully visible to `attacker` (06.01 Unit Fully Visible: every model; D-114: the SMOKE models' bases as
+// the only blockers, as D-088 judges terrain alone for 13.08).
+[[nodiscard]] bool smokescreen_cover(const GameState& state, const Model& attacker, const Unit& target);
+
+}  // namespace wh40k::core

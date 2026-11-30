@@ -142,9 +142,9 @@ TEST(M106_ScoutMove, ASessionPlaysItSavesItAndUndoesIt) {
     for (const action::ProposeModelMove& p : moves) ASSERT_TRUE(s.submit(p).ok());
     ASSERT_TRUE(s.submit(action::CommitUnitMove{}).ok());
     EXPECT_EQ(s.state().flow.battle_round, 1);
-    // The save is format 6 and loads to the same game.
+    // The save is the current format (6 in M106, 7 since M112, D-114) and loads to the same game.
     const nlohmann::json save = s.to_save_json();
-    EXPECT_EQ(save.at("format"), kReplayFormatPreBattle);
+    EXPECT_EQ(save.at("format"), kReplayFormatCurrent);
     const GameSession loaded = GameSession::from_save_json(save);
     EXPECT_EQ(loaded.state(), s.state());
     // A format-5 save of the same game without the step (its skip taken out) loads with the skip put back.

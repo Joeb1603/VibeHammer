@@ -220,6 +220,12 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                         return head + ": " + unit_name(state, x.unit) + " fight next";
                     case core::Stratagem::RapidIngress:  // M110 (D-112): "Rapid Ingress (1 CP): Termagants 2 (5) arrive"
                         return head + ": " + unit_name(state, x.unit) + " arrive";
+                    case core::Stratagem::EpicChallenge:  // M112 (D-114): "Epic Challenge (1 CP): Chaos Lord (3), model 3"
+                        return head + ": " + unit_name(state, x.unit) +
+                               (x.model ? ", model " + std::to_string(x.model->v) : std::string()) +
+                               " gains [PRECISION] in melee";
+                    case core::Stratagem::Smokescreen:  // M112 (D-114): "Smokescreen (1 CP): Rhino (4)"
+                        return head + ": " + unit_name(state, x.unit) + " lays smoke";
                     case core::Stratagem::Explosives:      // D-099 (M97): "Explosives (1 CP): Intercessor Squad (1)"
                     case core::Stratagem::CrushingImpact:  // "Crushing Impact (1 CP): Hive Tyrant (4)"
                         return head + ": " + unit_name(state, x.unit);

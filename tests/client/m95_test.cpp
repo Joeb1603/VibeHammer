@@ -306,7 +306,7 @@ TEST(M95_Saves, AnM94SaveLoadsWithItsWindowsDeclined) {
     EXPECT_EQ(loaded.history(), again.history());
     EXPECT_GT(declines_in(loaded.history()), 0u);
     EXPECT_EQ(loaded.to_save_json(), again.to_save_json());
-    EXPECT_EQ(loaded.to_save_json().at("format"), kReplayFormatPreBattle);  // M96: format 4; M97: 5; M106 (D-108): 6
+    EXPECT_EQ(loaded.to_save_json().at("format"), kReplayFormatCurrent);  // M96: format 4; M97: 5; M106: 6; M112 (D-114): 7
 }
 
 TEST(M95_Saves, AnM94SaveWaitingForARollLoadsStillWaitingForIt) {

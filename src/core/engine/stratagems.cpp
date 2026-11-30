@@ -26,6 +26,7 @@
 #include "core/rules/fight.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/rules/stratagem_effects.hpp"
+#include "core/rules/stratagem_targets.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
@@ -37,10 +38,7 @@ namespace detail {
 
 namespace {
 
-constexpr std::array<Stratagem, 8> kStratagems{Stratagem::CommandReroll,      Stratagem::InsaneBravery,
-                                               Stratagem::FireOverwatch,      Stratagem::HeroicIntervention,
-                                               Stratagem::Counteroffensive,   Stratagem::Explosives,
-                                               Stratagem::CrushingImpact,     Stratagem::RapidIngress};
+constexpr const auto& kStratagems = kAllStratagems;  // D-114 (M112): every stratagem, in enum order
 
 template <typename T>
 bool contains(const std::vector<T>& v, const T& x) {
@@ -167,6 +165,11 @@ std::string when_text(Stratagem s) {
                    "ends a charge move";
         case Stratagem::RapidIngress:
             return "15.07: Rapid Ingress is used at the end of your opponent's Movement phase";
+        case Stratagem::EpicChallenge:
+            return "15.03: Epic Challenge is used in the Fight phase, just after a friendly CHARACTER unit is selected "
+                   "to fight";
+        case Stratagem::Smokescreen:
+            return "15.10: Smokescreen is used at the start of your opponent's Shooting phase";
     }
     return "15.01: unknown stratagem";
 }
@@ -250,6 +253,21 @@ std::optional<std::string> reaction_when(const GameState& state, Side side, Stra
             if (w.timing == WindowTiming::AfterAttacks && state.flow.stage == Stage::Fight && opponents_turn && w.unit) {
                 const Unit* fought = state.find_unit(*w.unit);
                 if (fought != nullptr && fought->side != side) return std::nullopt;  // "an enemy unit"
+            }
+            break;
+        case Stratagem::EpicChallenge:
+            // D-114 (M112): the Fight phase of either turn (its Fight step, or the Consolidate step's forced fights,
+            // 12.08), just after a friendly unit is selected to fight.
+            if (w.timing == WindowTiming::AfterSelectedToFight && phase_of(state.flow.stage) == Phase::Fight && w.unit) {
+                const Unit* selected = state.find_unit(*w.unit);
+                if (selected != nullptr && selected->side == side) return std::nullopt;
+            }
+            break;
+        case Stratagem::Smokescreen:
+            // D-114: the start of your opponent's Shooting phase.
+            if (w.timing == WindowTiming::StartOfPhase && state.flow.stage == Stage::StartOfShootingPhase &&
+                opponents_turn) {
+                return std::nullopt;
             }
             break;
         case Stratagem::CrushingImpact:
@@ -393,6 +411,15 @@ std::optional<std::string> reaction_problem(const GameState& state, Side side, S
             return std::nullopt;
         case Stratagem::CrushingImpact:
             return crushing_impact_problem(state, *u, w);
+        case Stratagem::EpicChallenge:
+            // 15.03 TARGET: "That CHARACTER unit": the unit just selected to fight (the window's).
+            if (!w.unit || u->id != *w.unit) {
+                return "15.03: Epic Challenge targets the unit that has just been selected to fight (" +
+                       (w.unit ? unit_label(*w.unit) : std::string("none")) + "), not " + unit_label(u->id);
+            }
+            return epic_challenge_problem(state, *u);
+        case Stratagem::Smokescreen:
+            return smokescreen_problem(state, *u);  // 15.10 TARGET and D-114
         default:
             return when_text(s);
     }
@@ -535,6 +562,8 @@ void close_window(GameState& state, Events& events) {
         case WindowTiming::EndOfPhase:
         case WindowTiming::AfterAttacks:
         case WindowTiming::AfterChargeMove:  // D-099
+        case WindowTiming::AfterSelectedToFight:  // D-114
+        case WindowTiming::StartOfPhase:
             return;
     }
 }
@@ -693,10 +722,16 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::UseStr
             }
             continue;
         }
-        // D-097: by stratagem, by mode, by friendly unit.
+        // D-097: by stratagem, by mode, by friendly unit; D-114: by model for 15.03.
         for (const std::optional<StratagemMode> mode : modes_of(s)) {
             for (const UnitId u : targets_of(state, side, s, w, mode)) {
-                out.push_back(action::UseStratagem{s, u, std::nullopt, mode});
+                if (selects_model(s)) {
+                    for (const ModelId m : epic_challenge_models(*state.find_unit(u))) {
+                        out.push_back(action::UseStratagem{s, u, std::nullopt, mode, m});
+                    }
+                } else {
+                    out.push_back(action::UseStratagem{s, u, std::nullopt, mode});
+                }
             }
         }
     }
@@ -711,6 +746,7 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
         // D-099 (M97): the Shoot decision (10.02), where only 15.05 Explosives is used.
         if (a.stratagem != Stratagem::Explosives) return ValidationResult::failure(when_text(a.stratagem));
         if (a.die) return ValidationResult::failure("15.05: Explosives picks no die");
+        if (a.model) return ValidationResult::failure("15.05: Explosives selects no model with the stratagem");
         if (auto p = explosives_problem(state, side, a.unit)) return ValidationResult::failure(std::move(*p));
         return ValidationResult::success();
     }
@@ -722,7 +758,20 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
             return ValidationResult::failure("15.11: select Heroic Intervention's mode (Leap to Defend or Into the "
                                              "Fray) before the charge roll");
         }
+        if (a.model && !selects_model(a.stratagem)) {
+            return ValidationResult::failure(rule + ": " + name + " selects no model with the stratagem");
+        }
         if (auto p = problem(state, side, a.stratagem, w, a.unit, a.mode)) return ValidationResult::failure(std::move(*p));
+        if (selects_model(a.stratagem)) {
+            // 15.03 EFFECT (D-114): "Select one CHARACTER model in your unit", with the stratagem.
+            if (!a.model) return ValidationResult::failure("15.03: select the CHARACTER model of " + unit_label(a.unit) +
+                                                           " whose melee weapons gain [PRECISION]");
+            const std::vector<ModelId> models = epic_challenge_models(*state.find_unit(a.unit));
+            if (std::find(models.begin(), models.end(), *a.model) == models.end()) {
+                return ValidationResult::failure("15.03: model " + std::to_string(a.model->v) + " is not a CHARACTER model of " +
+                                                 unit_label(a.unit) + " with a melee weapon without [PRECISION]");
+            }
+        }
         return ValidationResult::success();
     }
     if (a.unit != unit_of(w)) {
@@ -750,6 +799,7 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
         return ValidationResult::success();
     }
     if (a.die) return ValidationResult::failure(rule + ": " + name + " picks no die");
+    if (a.model) return ValidationResult::failure(rule + ": " + name + " selects no model with the stratagem");
     return ValidationResult::success();
 }
 
@@ -802,6 +852,16 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
             close_window(state, events);
             state.flow.ingress = a.unit;
             return;
+        case Stratagem::EpicChallenge:
+            // 15.03 EFFECT (D-114): until the end of the phase, the model's melee weapons have [PRECISION].
+            state.find_unit(a.unit)->phase_flags.epic_challenge = a.model.value();
+            events.push_back(event::EpicChallengeAccepted{a.unit, *a.model});
+            break;
+        case Stratagem::Smokescreen:
+            // 15.10 EFFECT (D-114): until the end of the phase, the benefit of cover (13.08) against the attacks it names.
+            state.find_unit(a.unit)->phase_flags.smokescreen = true;
+            events.push_back(event::SmokescreenDeployed{a.unit});
+            break;
     }
     continue_window(state, false, events);
 }
@@ -833,8 +893,11 @@ std::optional<WindowInfo> window_info(const GameState& state) {
             for (const std::optional<StratagemMode> mode : detail::modes_of(s)) {
                 std::vector<UnitId> targets = detail::targets_of(state, info.side, s, w, mode);
                 if (targets.empty()) continue;
+                std::vector<ModelId> models;  // D-114: 15.03's CHARACTER models (its one target, the window's unit)
+                if (selects_model(s)) models = epic_challenge_models(*state.find_unit(targets.front()));
                 info.options.push_back(StratagemOption{s, detail::named(s, mode), std::string(stratagem_rule(s)),
-                                                       stratagem_use_cost(s, mode), mode, std::move(targets)});
+                                                       stratagem_use_cost(s, mode), mode, std::move(targets),
+                                                       std::move(models)});
             }
         }
         return info;

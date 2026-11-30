@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M110 are done. Their full text (prompts, acceptance checks, results and open
+V1 (M0–M13) and the post-V1 milestones M14–M111 are done. Their full text (prompts, acceptance checks, results and open
 items) is in `docs/plan_archive.md`; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -153,6 +153,7 @@ Open items still carried are listed under "Later" below.
 | M108 | Actions (open items) |
 | M109 | Secured objectives (open items) |
 | M110 | Strategic reserves (open items) |
+| M111 | Transports with Firing Deck (open items) |
 
 ---
 
@@ -174,7 +175,8 @@ unit core abilities, then the rule sections 16 to 23.
 (D-104): the weapon leftovers, so no profile is refused for a core ability; M103 (D-105): unit core abilities as data;
 M104 (D-106): Feel No Pain and Deadly Demise; M105 (D-107): Stealth, Lone Operative and Fights First; M106 (D-108):
 Scouts with the Resolve Pre-battle Abilities step, and Infiltrators; M107 (D-109): Leader, Support and attached units;
-M108 (D-110): actions; M109 (D-111): secured objectives; M110 (D-112): strategic reserves; M111 (D-113): transports.
+M108 (D-110): actions; M109 (D-111): secured objectives; M110 (D-112): strategic reserves; M111 (D-113): transports;
+M112 (D-114): Epic Challenge and Smokescreen.
 Still to do, one milestone per session (`/clear` between them). Each gets
 its full section here (scope, rules, design, acceptance) when it starts, its decision file, tests named after its
 rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbers are in `docs/rules/00_index.md`.
@@ -206,7 +208,8 @@ rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_ar
 10. **M111: Transports (18) with Firing Deck (24.14)** ✅ (D-113): capacity, embarking, disembarking and its moves, the emergency
     disembark when the transport is destroyed (before Deadly Demise, 24.08's example); Scouts in a DEDICATED
     TRANSPORT (24.31).
-11. **M112: Epic Challenge (15.03) and Smokescreen (15.10):** the last core stratagems (attached units, SMOKE units).
+11. **M112: Epic Challenge (15.03) and Smokescreen (15.10)** ✅ (D-114): the last core stratagems; a window just after a
+    unit is selected to fight and one at the start of the opponent's Shooting phase; format-7 replays.
 12. **M113: Flying and Surging (21) in 2D, and Hover (24.17).** The height parts stay `TODO(z)` (D-087).
 13. **M114: Aircraft (23).**
 14. **M115: FRAME (17.02) and Super-Heavy Walker (24.35):** the fetch tool's "Hull" bases.
@@ -215,113 +218,88 @@ rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_ar
     rules, 22.01-22.04's effect layer of Phase 4). Phase 1 is then done; the roadmap's Phase 2 (missions) follows.
 
 The order may change when a milestone finds a dependency; say so in the milestone's section. Open for the user from
-M99 to M111: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
+M99 to M112: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
 
 ---
 
-## M111: Transports (18) with Firing Deck (24.14) (D-113) ✅ (done; the manual mouse checks open)
+## M112: Epic Challenge (15.03) and Smokescreen (15.10), the last core stratagems (D-114) ✅ (done; the manual mouse checks open)
 
-**Effort:** xhigh (a second place for units off the battlefield, inside another unit; a decision after a move; a move
-type that sets a unit up in three modes; a set-up forced by a destroyed model, timed against attacks and Deadly
-Demise; weapons lent to another model; reserves and Scouts again; the client's set-ups and the bot's answers).
+**Effort:** high (two windows of new timings, a model selected with a stratagem, [PRECISION] lent to a model's weapons,
+a benefit of cover judged against another unit's bases, a format bump).
 **Plan mode:** no (the batch above).
-**Scope:** 18.01-18.05 with the app's 18.01 (DEDICATED TRANSPORT), 18.02.01 and 18.05's engaged fallback; 24.14
-Firing Deck; 24.08's emergency disembark first (its example); 24.31's DEDICATED TRANSPORT option; 20.01, 20.03 and
-20.04's clauses on embarked units; app 01.02.04, 03.02, 03.02.01; FAQ Q18, Q52, Q66-Q69, Q71. No datasheet in
-`data/units/` is a TRANSPORT or has Firing Deck, so the tests use a test-only stand-in datasheet
-(`tests/data/units/m111_stand_in_transport.json`, and a DEDICATED TRANSPORT variant) in fixture scenarios.
-- **Capacity (18.01) as data:** a datasheet's `"transport"` block (capacity, required and excluded keywords, the
-  spaces some models take); one-model TRANSPORTs; a TRANSPORT without the block takes no one.
-- **Starting embarked (18.01):** a scenario unit's or army list unit's `"embarked_in"` (the transport's index); not
-  on the battlefield (`GameState::embarked`); a DEDICATED TRANSPORT must carry a unit.
-- **Embarking (18.02):** just after a normal, advance or fall-back move, its player decides (`Embark`): within 3",
-  not set up this turn, eligible, space left.
-- **The disembark move (18.04):** in Move Units (the step waits for embarked units): Rapid after the transport's
-  normal or ingress move (with the ingress rules after an ingress), Tactical (then a normal or advance move), Combat
-  (hazard rolls, 6", engaged with the transport's enemies, battle-shocked); not after the transport advanced or fell
-  back; cancelled set-ups return the unit (app 03.02.01); no charge after Rapid or Combat.
-- **The emergency disembark (18.05):** when the transport is destroyed, after the attacking unit's attacks and before
-  its Deadly Demise (24.08's example): hazard rolls, set up wholly within 6" (engaged only if needed), models that
-  can't be set up destroyed, battle-shocked.
-- **Firing Deck (24.14):** up to X embarked models' ranged weapons (not [ONE SHOT]) fired by the transport model;
-  embarked units not eligible to shoot for the turn.
-- **Transports in strategic reserves (20):** their embarked units in the 50%, arriving with them (20.03's exception),
-  destroyed with them in battle round 3; Rapid Disembark after the ingress move.
-- **Scouts (24.31):** a DEDICATED TRANSPORT whose embarked models all have Scouts makes a scout move.
-- **Saves and replays:** no format bump (no older file has a transport capacity, so none meets anything new).
-- **Bots:** they answer every new decision (disembark at the first chance, the emergency proposal, never embark, no
-  Firing Deck); riding (`ride`) behind a key, on only if measured better.
-- **Client:** the builder's choice, the Game panel's embarked units, the decision panel's buttons, the placement
-  editor for each disembark (its area drawn), Firing Deck's checkboxes, log lines, the help.
-Not here: 18.06 / 18.07 (no rule allows them), multi-model TRANSPORT units, the fetch tool's reading of BSData's
-Transport text, the app's large models disembarking, revived models in an embarked unit.
+**Scope:** 15.03 and 15.10 with 15.01 and 01.07 (FAQ Q50), 24.28 (D-103) for Epic Challenge's effect, 13.08 and 06.01's
+Unit Fully Visible (D-088) for Smokescreen's, 24.18 and 24.29 against its cover, app 02.05.01 (a CHARACTER or SMOKE unit
+is one with such a model), 19.04 (the selected model only). The Chaos Lord and the Hive Tyrant are CHARACTER units in
+shipped play; no datasheet in `data/units/` has the SMOKE keyword, so Smokescreen is tested on a test-only stand-in
+(`tests/data/units/m112_stand_in_smoke.json`) in the fixture `tests/data/scenarios/m112_stratagems_44x30.json`.
+- **Epic Challenge's window** (`WindowTiming::AfterSelectedToFight`): just after a unit is selected to fight, in either
+  player's Fight phase (the Fight step and 12.08's forced fights), for that unit's player; offered only when it can do
+  something (D-097's ruling): a CHARACTER model with a melee weapon without [PRECISION], an enemy unit with a CHARACTER
+  model within 5".
+- **Its effect:** the CHARACTER model is selected with the stratagem (`UseStratagem::model`); until the end of the phase
+  its melee selections have [PRECISION] (`UnitPhaseFlags::epic_challenge`, `WeaponSelection::precision`), so its attacks
+  are a batch of their own and D-103's `SelectPrecisionGroup` follows.
+- **Smokescreen's window** (`WindowTiming::StartOfPhase`): at the start of the opponent's Shooting phase, offered when a
+  SMOKE unit can be targeted and an enemy unit can shoot.
+- **Its effect:** until the end of the phase (`UnitPhaseFlags::smokescreen`), the benefit of cover, recorded at Select
+  Targets (`benefit_of_cover`), for an attack at the SMOKE unit or at a unit of its side one or more of whose models is
+  not fully visible to the attacking model past the SMOKE unit's bases; not against [IGNORES COVER], none for [PSYCHIC].
+- **Saves and replays: format 7.** Older files can meet Epic Challenge's window (CHARACTER units in shipped play), so
+  formats 1 to 6 convert by declining both new windows; no file is regenerated.
+- **Bots:** keys `epic_challenge` and `smokescreen` (0 or 1), on only if measured better (D-092's keep rule).
+- **Client:** the window's buttons (one per CHARACTER model), headline and hint; log lines; action labels; the help (the
+  stratagems, the CHARACTER and SMOKE keywords).
+Not here: 15.01.01's modified CP costs and the factions' own stratagems (Phase 3).
 
-**Rules:** 18.01-18.05, 24.14, 24.08, 24.31, 24.32, 20.01, 20.03, 20.04, 03.02, 03.03, 03.04, 06.02, 06.03, 01.03,
-01.07, 09.02, 11.02, 15.11, app 01.02.04, 03.02.01, 18.01, 18.02.01, 18.05, FAQ Q18, Q52, Q66-Q69, Q71. Decisions:
-D-004, D-005, D-007, D-009, D-013, D-064, D-076, D-079, D-081, D-082, D-095, D-097, D-106, D-108, D-109, D-110,
-D-112, D-113.
+**Rules:** 15.01, 15.03, 15.10, 24.28, 13.08, 06.01, 24.18, 24.29, 01.07, 12.03, 12.04, 12.08, 19.04, app 02.05.01,
+15.01.02, FAQ Q50. Decisions: D-006, D-014, D-088, D-089, D-096, D-097, D-099, D-100, D-103, D-107, D-108, D-109, D-114.
 
-**Design** (D-113 has the full text)
-- *Data:* the datasheet's `"transport"` (`TransportCapacity`, `Unit::transport`); the scenario's and the list's
-  `"embarked_in"` (`ArmyUnit::embarked_in`, `transport_problems`).
-- *State:* `GameState::embarked` (`EmbarkedUnit{transport, unit}`); `FlowState::embark`, `::disembark`,
-  `::emergency_disembarks`, `::firing_deck`; turn flags `cannot_charge`, `cannot_shoot`, `disembarked`; phase flags
-  `made_normal_move` (transports only), `disembark_hazards_made`; `Shoot::firing_deck`.
-- *Queries:* `core/state/transports.hpp`: `find_embarked`, `embarked_units`, `find_unit_anywhere`, `model_spaces`,
-  `spaces_used`, `capacity_problem`, `embark_problem`, `transports_to_embark`, `disembark_problem`,
-  `required_disembark_mode`, `propose_disembark`, `emergency_disembark_plan`, `disembark_area`,
-  `scout_move_distance_mm`, `firing_deck_options`, `firing_deck_problem`, `with_firing_deck`.
-- *Engine:* `engine/transports.cpp` (embarking, the disembark move, the emergency disembark, Firing Deck's weapons);
-  decisions `Embark`, `DisembarkSetUp`, `DisembarkedMove`, `EmergencyDisembark`; actions `Embark`, `DeclineEmbark`,
-  `StartDisembark`, `CancelDisembark`; events `UnitEmbarked`, `DisembarkStarted`, `UnitDisembarked` (its mode
-  Emergency for 18.05), `DisembarkCancelled`, `FiringDeckWeapons`.
-- *Bot:* `normal/transports.cpp`; `MoveWeights::ride`.
+**Design** (D-114 has the full text)
+- *State:* `Stratagem::EpicChallenge`, `::Smokescreen`; `WindowTiming::AfterSelectedToFight`, `::StartOfPhase`;
+  `UnitPhaseFlags::epic_challenge`, `::smokescreen`; `WeaponSelection::precision`; `action::UseStratagem::model`;
+  `StratagemOption::models`; `selects_model`.
+- *Queries:* `core/rules/stratagem_targets.hpp`: `epic_challenge_models`, `epic_challenge_problem`, `is_smoke_unit`,
+  `smokescreen_problem`, `smokescreen_cover`.
+- *Engine:* `engine/stratagems.cpp` (WHEN, TARGET, the model, the effects), `engine/fight.cpp` (the window after
+  `SelectToFight`), `engine/turn_phases.cpp` (the window at the Start of Shooting Phase step, the flags cleared at a
+  phase's end), `rules/fight.cpp` and `rules/attacks.cpp` ([PRECISION] on the selections and the profile),
+  `rules/shooting.cpp` (the cover); events `EpicChallengeAccepted`, `SmokescreenDeployed`; `kReplayFormatLastCoreStratagems`.
+- *Bot:* `normal/stratagems.cpp` (`best_epic_challenge`, `best_smokescreen`); `MoveWeights::epic_challenge`, `::smokescreen`.
 
 **Acceptance**
-- [x] **Capacity and starting embarked:** the block's checks, eligibility and spaces, the scenario's and the list's
-  `embarked_in` (and every refusal), not on the battlefield, hand deployment. `R18_01_TransportCapacity`.
-- [x] **Embarking:** after a normal, advance or fall-back move only, within 3", not set up this turn, eligible, space;
-  declining. `R18_02_Embarking`.
-- [x] **Disembarking:** the step waiting, each mode and when it must be selected, not after an advance or fall-back,
-  Combat's hazards and engagement, the set-up refusals, cancelling, Tactical's move, the flags after.
-  `R18_03_Disembarking`, `R18_04_DisembarkMove`.
-- [x] **Emergency disembark:** after the attacks, before Deadly Demise (24.08's example), the transport's base
-  blocking, the hazards, engaged only if needed, models left out destroyed, battle-shocked. `R18_05_EmergencyDisembark`,
-  `R24_08_DeadlyDemise`.
-- [x] **Firing Deck:** the weapons, their refusals, removed after the attacks, embarked units not eligible to shoot.
-  `R24_14_FiringDeck`.
-- [x] **Reserves and Scouts:** the 50% with passengers, arriving embarked, Rapid after an ingress, destroyed in round 3;
-  the DEDICATED TRANSPORT's scout move. `R20_01_PlacingUnitsInStrategicReserves`, `R24_31_Scouts`.
-- [x] **Serialization:** every new field, decision, action and event round trips; a state without transports unchanged.
-  `D113_Serialization`.
-- [x] **Client:** `M111_*` client tests (log lines, the help, the buttons, the editors, the builder, a session).
-- [x] **Bots:** `M111_*` ai tests (every decision answered, the key, clean games on the fixture).
-- [x] **Replay:** `m111_transports.json` (`D113_Replay`).
-- [x] **Identity set:** every run identical to the M110 binary (no shipped scenario or random army has a transport).
+- [x] **Epic Challenge:** the window after the selection (both turns), its answers and info, the effect on the model's
+  selections and batch, [PRECISION]'s decision following, until the end of the phase; no window without CP or an enemy
+  CHARACTER within 5"; the refusals. `R15_03_EpicChallenge`.
+- [x] **Smokescreen:** the window at the start of the opponent's Shooting phase only, the cover against attacks at the
+  SMOKE unit and at a unit screened by its models (per attacking model), not against [IGNORES COVER], until the end of
+  the phase; the refusals. `R15_10_Smokescreen`.
+- [x] **Serialization:** every new field, action field and event round trips and is omitted otherwise.
+  `D114_Serialization`.
+- [x] **Format 7:** a format-6 file declines the new windows and plays the same game. `D114_Replay`.
+- [x] **Client:** `M112_*` client tests (log lines, the window's buttons and text, the help, saves).
+- [x] **Bots:** `M112_*` ai tests (the keys, the picks, clean games, the state hash).
+- [x] **Replay:** `m112_epic_challenge_smokescreen.json` (`D114_Replay`).
+- [x] **Identity set:** every run identical to the M111 binary but `steps` and `actions` (the session's declines of
+  Epic Challenge's window: CHARACTER units are in shipped play; no SMOKE unit is).
 - [x] **Full `ctest`** green.
 
-**Results** (D-113 part 12 has the details)
-- Rules: `tests/m111_transports_test.cpp`, 30 tests on the fixture `tests/data/scenarios/m111_transports_44x30.json`
-  with the test-only stand-ins `tests/data/units/m111_stand_in_transport.json` (TRANSPORT, Firing Deck 2, Deadly Demise
-  D3) and `m111_stand_in_dedicated_transport.json` (DEDICATED TRANSPORT). Client: 8 `M111_*` tests (and the screenshots'
-  saves, checked under `xvfb-run`). Bots: 5 `M111_*` tests.
-- Saves and replays: no format bump (no older file has a transport capacity or an embarked unit, so none meets anything
-  new); no existing file changed; new `m111_transports.json` (format 6, seed 111: a Firing Deck shot, the transport's
-  normal move and a Rapid Disembark).
-- The identity set: all thirteen runs identical to the M110 binary in every field (2,600 of 2,600 games, all clean).
-- `ride`: -102 games in 400 (28 against 130) on the test-only `tests/data/scenarios/m111_ride_44x60.json`, all clean,
-  so it is off.
-- The full `ctest` passes, 2,145 of 2,145 (Linux, Ninja/GCC).
+**Results** (D-114 part 9 has the details)
+- Rules: `tests/m112_epic_challenge_smokescreen_test.cpp`, 15 tests on the fixture
+  `tests/data/scenarios/m112_stratagems_44x30.json` with the test-only stand-in `tests/data/units/m112_stand_in_smoke.json`.
+  Client: 5 `M112_*` tests. Bots: 4 `M112_*` tests.
+- Saves and replays: format 7 (older files decline both windows); no existing file changed; new
+  `m112_epic_challenge_smokescreen.json` (format 7, seed 112: Epic Challenge on both CHARACTER units, then Smokescreen).
+- The identity set: all thirteen runs identical to the M111 binary in every field but `steps` and `actions` (2,600 of
+  2,600 games, all clean; 139 games gained 315 decline steps, none fewer).
+- `epic_challenge` +0 (200-200) on the terrain scenario, `smokescreen` -16 (184-216) on the test-only
+  `tests/data/scenarios/m112_smokescreen_terrain_44x60.json`, all clean, so both are off.
+- The full `ctest` passes, 2,169 of 2,169 (Linux, Ninja/GCC).
 
-**Open items** (D-113 part 13)
-- For the user: the own decisions marked in D-113 (the capacity block's form, one-model TRANSPORTs, no TRANSPORT
-  embarking, the Embark decision just after the move, the Move Units step waiting for embarked units, Tactical vs Combat
-  judged by the engine's search, the emergency disembark's engaged fallback and models left out, Firing Deck's weapons
-  on the transport model, the DEDICATED TRANSPORT's scout distance, the bot's policy and `ride`'s default).
-- The fetch tool's reading of BSData's Transport text, multi-model TRANSPORT units, 18.06 / 18.07, large models
-  disembarking (`TODO(large-models)`), a partial emergency set-up by hand in the placement editor.
-- The manual checks by mouse on Windows: a disembark by hand, an emergency disembark by hand, Firing Deck's checkboxes,
-  the builder's "Embarked in" choice.
+**Open items** (D-114 part 10)
+- For the user: the own decisions marked in D-114 (both windows' "can do something" tests, Epic Challenge after a forced
+  fight, the model selected with the stratagem, Smokescreen's "not fully visible because of" judged on its bases alone
+  with one screened model enough, an oval base as its inscribed 16-gon, the bots' policies and the keys' defaults).
+- The manual checks by mouse on Windows: Epic Challenge's model buttons, Smokescreen's button.
 
 ---
 

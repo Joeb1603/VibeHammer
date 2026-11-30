@@ -67,6 +67,9 @@ struct WeaponSelection {
     // M102 (D-104): a melee weapon's random A, rolled after Select Weapons and before Select Targets (04.02 needs it):
     // the weapon's A for this selection. Omitted from JSON when absent (a fixed A, or a ranged weapon).
     std::optional<int> rolled_attacks{};
+    // M112 (D-114): 15.03 Epic Challenge: this melee weapon has the [PRECISION] ability (24.28) "until the end of the
+    // phase" (the selected CHARACTER model's weapon that lacks it). Omitted from JSON when false.
+    bool precision = false;
     friend bool operator==(const WeaponSelection&, const WeaponSelection&) = default;
 };
 

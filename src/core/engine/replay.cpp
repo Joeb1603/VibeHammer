@@ -52,7 +52,8 @@ void from_json(const nlohmann::json& j, Replay& v) {
     j.at("format").get_to(v.format);
     if (v.format != kReplayFormatRollsInline && v.format != kReplayFormatRollsRecorded &&
         v.format != kReplayFormatWindowsRecorded && v.format != kReplayFormatReactionsRecorded &&
-        v.format != kReplayFormatOwnTurnStratagems && v.format != kReplayFormatPreBattle) {
+        v.format != kReplayFormatOwnTurnStratagems && v.format != kReplayFormatPreBattle &&
+        v.format != kReplayFormatLastCoreStratagems) {
         throw DataError("replay: unsupported format " + std::to_string(v.format));
     }
     j.at("description").get_to(v.description);
@@ -173,6 +174,10 @@ void more_damage_rolls(Match& match) {
 bool unrecorded_window_pending(const GameState& state, int format) {
     if (!window_pending(state)) return false;
     const WindowTiming t = std::get<decision::UseStratagems>(state.pending->kind).timing;
+    // D-114 (M112): formats 1 to 6 none of D-114's (AfterSelectedToFight, StartOfPhase).
+    if (t == WindowTiming::AfterSelectedToFight || t == WindowTiming::StartOfPhase) {
+        return format < kReplayFormatLastCoreStratagems;
+    }
     if (t == WindowTiming::AfterChargeMove) return format < kReplayFormatOwnTurnStratagems;
     return format < kReplayFormatReactionsRecorded && (t == WindowTiming::EndOfPhase || t == WindowTiming::AfterAttacks);
 }
@@ -208,17 +213,19 @@ std::optional<std::pair<std::size_t, ValidationResult>> play_format2(Match& matc
 // D-097, D-099: plays a format-3 or format-4 step list in `match` step by step (see with_roll_steps_from_format3 and
 // with_roll_steps_from_format4), as play_format2.
 // D-108 (M106): format 5 too (no window to decline: only the scout moves are skipped).
-std::optional<std::pair<std::size_t, ValidationResult>> play_format3_to_5(Match& match,
+// D-114 (M112): format 6 too (D-114's windows declined; it recorded the scout moves, so none is skipped).
+std::optional<std::pair<std::size_t, ValidationResult>> play_format3_to_6(Match& match,
                                                                           const std::vector<ReplayStep>& steps,
                                                                           int format) {
+    const bool skip_scouts = format < kReplayFormatPreBattle;
     for (std::size_t i = 0; i < steps.size(); ++i) {
         decline_unrecorded_windows(match, format);
-        skip_pre_battle(match, &steps[i]);  // D-108
+        if (skip_scouts) skip_pre_battle(match, &steps[i]);  // D-108
         ValidationResult v = match.submit(steps[i].side, steps[i].action);
         if (!v.ok()) return std::make_pair(i, std::move(v));
     }
     decline_unrecorded_windows(match, format);
-    skip_pre_battle(match);
+    if (skip_scouts) skip_pre_battle(match);
     return std::nullopt;
 }
 
@@ -227,12 +234,13 @@ std::optional<std::pair<std::size_t, ValidationResult>> play_format3_to_5(Match&
 ReplayResult run_replay(const Replay& replay, const std::filesystem::path& repo_root) {
     ReplayResult r;
     if (replay.format == kReplayFormatRollsRecorded || replay.format == kReplayFormatWindowsRecorded ||
-        replay.format == kReplayFormatReactionsRecorded || replay.format == kReplayFormatOwnTurnStratagems) {
-        // D-096: format 2, D-097: format 3, D-099: format 4 and D-108: format 5, played as their format-6 form (the
-        // same game).
+        replay.format == kReplayFormatReactionsRecorded || replay.format == kReplayFormatOwnTurnStratagems ||
+        replay.format == kReplayFormatPreBattle) {
+        // D-096: format 2, D-097: format 3, D-099: format 4, D-108: format 5 and D-114: format 6, played as their
+        // format-7 form (the same game).
         Match match(replay_initial_state(replay, repo_root), RollMode::Paced);
         auto failed = replay.format == kReplayFormatRollsRecorded ? play_format2(match, replay.steps)
-                                                                  : play_format3_to_5(match, replay.steps, replay.format);
+                                                                  : play_format3_to_6(match, replay.steps, replay.format);
         if (failed) {
             r.failed_step = failed->first;
             r.reasons = std::move(failed->second.reasons);
@@ -241,7 +249,7 @@ ReplayResult run_replay(const Replay& replay, const std::filesystem::path& repo_
         r.events = match.events();
         return r;
     }
-    const bool paced = replay.format == kReplayFormatPreBattle;  // D-095, D-096, D-097, D-099, D-108
+    const bool paced = replay.format == kReplayFormatLastCoreStratagems;  // D-095, D-096, D-097, D-099, D-108, D-114
     r.final_state = replay_initial_state(replay, repo_root);
     if (r.final_state.flow.stage == Stage::NotStarted) {
         auto events = paced ? start_game_paced(r.final_state) : start_game(r.final_state);
@@ -288,7 +296,7 @@ std::vector<ReplayStep> with_roll_steps_from_format2(GameState initial, const st
 
 std::vector<ReplayStep> with_roll_steps_from_format3(GameState initial, const std::vector<ReplayStep>& steps) {
     Match match(std::move(initial), RollMode::Paced);
-    if (auto failed = play_format3_to_5(match, steps, kReplayFormatWindowsRecorded)) {
+    if (auto failed = play_format3_to_6(match, steps, kReplayFormatWindowsRecorded)) {
         throw DataError("step " + std::to_string(failed->first + 1) + " is invalid: " +
                         failed->second.reasons.front());
     }
@@ -297,7 +305,7 @@ std::vector<ReplayStep> with_roll_steps_from_format3(GameState initial, const st
 
 std::vector<ReplayStep> with_roll_steps_from_format4(GameState initial, const std::vector<ReplayStep>& steps) {
     Match match(std::move(initial), RollMode::Paced);
-    if (auto failed = play_format3_to_5(match, steps, kReplayFormatReactionsRecorded)) {
+    if (auto failed = play_format3_to_6(match, steps, kReplayFormatReactionsRecorded)) {
         throw DataError("step " + std::to_string(failed->first + 1) + " is invalid: " +
                         failed->second.reasons.front());
     }
@@ -306,7 +314,16 @@ std::vector<ReplayStep> with_roll_steps_from_format4(GameState initial, const st
 
 std::vector<ReplayStep> with_roll_steps_from_format5(GameState initial, const std::vector<ReplayStep>& steps) {
     Match match(std::move(initial), RollMode::Paced);
-    if (auto failed = play_format3_to_5(match, steps, kReplayFormatOwnTurnStratagems)) {  // D-108
+    if (auto failed = play_format3_to_6(match, steps, kReplayFormatOwnTurnStratagems)) {  // D-108
+        throw DataError("step " + std::to_string(failed->first + 1) + " is invalid: " +
+                        failed->second.reasons.front());
+    }
+    return match.steps();
+}
+
+std::vector<ReplayStep> with_roll_steps_from_format6(GameState initial, const std::vector<ReplayStep>& steps) {
+    Match match(std::move(initial), RollMode::Paced);
+    if (auto failed = play_format3_to_6(match, steps, kReplayFormatPreBattle)) {  // D-114
         throw DataError("step " + std::to_string(failed->first + 1) + " is invalid: " +
                         failed->second.reasons.front());
     }
@@ -314,11 +331,13 @@ std::vector<ReplayStep> with_roll_steps_from_format5(GameState initial, const st
 }
 
 Replay with_roll_steps(const Replay& replay, const std::filesystem::path& repo_root) {
-    if (replay.format == kReplayFormatPreBattle) return replay;
+    if (replay.format == kReplayFormatLastCoreStratagems) return replay;
     Replay out = replay;
-    out.format = kReplayFormatPreBattle;
+    out.format = kReplayFormatLastCoreStratagems;
     GameState initial = replay_initial_state(replay, repo_root);
-    if (replay.format == kReplayFormatOwnTurnStratagems) {
+    if (replay.format == kReplayFormatPreBattle) {
+        out.steps = with_roll_steps_from_format6(std::move(initial), replay.steps);  // D-114
+    } else if (replay.format == kReplayFormatOwnTurnStratagems) {
         out.steps = with_roll_steps_from_format5(std::move(initial), replay.steps);  // D-108
     } else if (replay.format == kReplayFormatReactionsRecorded) {
         out.steps = with_roll_steps_from_format4(std::move(initial), replay.steps);  // D-099
@@ -378,7 +397,7 @@ ValidationResult Match::submit(Side side, const GameAction& action) {
 
 Replay Match::to_replay(std::string description) const {
     Replay r;
-    r.format = mode_ == RollMode::Paced ? kReplayFormatPreBattle : kReplayFormatRollsInline;
+    r.format = mode_ == RollMode::Paced ? kReplayFormatCurrent : kReplayFormatRollsInline;
     r.description = std::move(description);
     r.initial.state = initial_;
     r.steps = steps_;

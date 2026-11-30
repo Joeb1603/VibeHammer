@@ -514,6 +514,14 @@ std::string body(const core::GameEvent& e) {
                 std::string units;
                 for (const core::UnitId u : x.units) units += (units.empty() ? "" : ", ") + unit(u);
                 return out + "; " + units + " can't shoot this turn";
+            } else if constexpr (std::is_same_v<T, ev::EpicChallengeAccepted>) {
+                // M112 (D-114): "Epic Challenge: model 12 of unit 3 has [PRECISION] on its melee weapons this phase".
+                return "Epic Challenge: " + model(x.model) + " of " + unit(x.unit) +
+                       " has [PRECISION] on its melee weapons this phase";
+            } else if constexpr (std::is_same_v<T, ev::SmokescreenDeployed>) {
+                // M112 (D-114): "Smokescreen: unit 2, and units not fully visible behind it, have cover this phase".
+                return "Smokescreen: " + unit(x.unit) + ", and any unit of its army an attacking model can't fully see "
+                       "because of it, has the benefit of cover this phase";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }

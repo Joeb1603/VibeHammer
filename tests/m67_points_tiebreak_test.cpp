@@ -497,9 +497,10 @@ TEST(D076_Json, AnOldFileLoadsAndSavesTheSame) {
         // M72: m72_custom_battle_round2.json is a new file: its embedded custom battle is decided on points (D-076).
         // M90: m90_objective_consolidation.json is a new file too: its embedded state plays the mission (D-084, D-091).
         // M99: m99_critical_wounds.json is a new file as well: its embedded custom battle is decided on points (D-076).
+        // M112: m112_epic_challenge_smokescreen.json too: its embedded fixture is decided on points (D-076).
         const std::string name = entry.path().filename().string();
         if (replay.initial.state && name.rfind("m72_", 0) != 0 && name.rfind("m90_", 0) != 0 &&
-            name.rfind("m99_", 0) != 0) {
+            name.rfind("m99_", 0) != 0 && name.rfind("m112_", 0) != 0) {
             ++embedded;
             EXPECT_EQ(replay.initial.state->result_rule, ResultRule::D007Draw);
         }

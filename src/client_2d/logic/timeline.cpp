@@ -33,7 +33,9 @@ Timeline Timeline::from_replay(const core::Replay& given, const std::filesystem:
     // after a charge move declined); format 1 still plays inline.
     core::Replay replay = given;
     if (replay.format == core::kReplayFormatRollsRecorded || replay.format == core::kReplayFormatWindowsRecorded ||
-        replay.format == core::kReplayFormatReactionsRecorded || replay.format == core::kReplayFormatOwnTurnStratagems) {
+        replay.format == core::kReplayFormatReactionsRecorded || replay.format == core::kReplayFormatOwnTurnStratagems ||
+        replay.format == core::kReplayFormatPreBattle) {
+        // D-114: and a format-6 one with the windows of 15.03 and 15.10 declined.
         // D-108: and a format-5 one with its scout moves skipped (the Resolve Pre-battle Abilities step it never met).
         try {
             replay = core::with_roll_steps(given, repo_root);
@@ -43,7 +45,7 @@ Timeline Timeline::from_replay(const core::Replay& given, const std::filesystem:
             return t;
         }
     }
-    const bool paced = replay.format == core::kReplayFormatPreBattle;
+    const bool paced = replay.format == core::kReplayFormatLastCoreStratagems;
     t.frames_.push_back(first_frame(core::replay_initial_state(replay, repo_root), paced));
     // D-108: a format-1 replay plays inline and never met the Resolve Pre-battle Abilities step: each scout move is
     // skipped there, a frame of its own.

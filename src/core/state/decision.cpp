@@ -98,13 +98,16 @@ std::string_view window_timing_name(WindowTiming t) {
         case WindowTiming::EndOfPhase: return "EndOfPhase";
         case WindowTiming::AfterAttacks: return "AfterAttacks";
         case WindowTiming::AfterChargeMove: return "AfterChargeMove";  // D-099
+        case WindowTiming::AfterSelectedToFight: return "AfterSelectedToFight";  // D-114
+        case WindowTiming::StartOfPhase: return "StartOfPhase";                  // D-114
     }
     return "?";
 }
 
 std::optional<WindowTiming> window_timing_from_name(std::string_view name) {
     for (const WindowTiming t : {WindowTiming::AfterRoll, WindowTiming::BeforeRoll, WindowTiming::EndOfPhase,
-                                 WindowTiming::AfterAttacks, WindowTiming::AfterChargeMove}) {
+                                 WindowTiming::AfterAttacks, WindowTiming::AfterChargeMove,
+                                 WindowTiming::AfterSelectedToFight, WindowTiming::StartOfPhase}) {
         if (window_timing_name(t) == name) return t;
     }
     return std::nullopt;
@@ -251,6 +254,10 @@ std::string what_to_do(const PendingDecision& d) {
                         return "use a stratagem now that unit " + unit + " has fought, or decline";
                     case WindowTiming::AfterChargeMove:  // D-099
                         return "use a stratagem now that unit " + unit + " has ended its charge move, or decline";
+                    case WindowTiming::AfterSelectedToFight:  // D-114
+                        return "use a stratagem now that unit " + unit + " is selected to fight, or decline";
+                    case WindowTiming::StartOfPhase:  // D-114
+                        return std::string("use a stratagem at the start of the phase, or decline");
                 }
                 return std::string("use a stratagem, or decline");
             } else if constexpr (std::is_same_v<T, decision::SnapShoot>) {
@@ -326,6 +333,8 @@ std::string_view decision_rule(const GameState& state, const PendingDecision& d)
             case WindowTiming::EndOfPhase: return state.flow.stage == Stage::EndOfChargePhase ? "15.11" : "15.08";
             case WindowTiming::AfterAttacks: return "15.12";
             case WindowTiming::AfterChargeMove: return "15.06";  // D-099: Crushing Impact
+            case WindowTiming::AfterSelectedToFight: return "15.03";  // D-114: Epic Challenge
+            case WindowTiming::StartOfPhase: return "15.10";          // D-114: Smokescreen
         }
     }
     return decision_rule(d);

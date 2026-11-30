@@ -127,6 +127,9 @@ void apply_weights(const std::string& text, wh40k::ai::normal::MoveWeights& w) {
         } else if (key == "ride") {  // M111 (D-113): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument("ride is 0 or 1");
             w.ride = d;
+        } else if (key == "epic_challenge" || key == "smokescreen") {  // M112 (D-114): 0 or 1
+            if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
+            (key == "epic_challenge" ? w.epic_challenge : w.smokescreen) = d;
         } else if (key == "gone_to_ground") {  // M93 (D-094): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument("gone_to_ground is 0 or 1");
             w.gone_to_ground = d;

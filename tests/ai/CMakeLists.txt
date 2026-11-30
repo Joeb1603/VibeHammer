@@ -52,7 +52,8 @@ add_executable(wh40k_ai_tests
     m108_test.cpp
     m109_test.cpp
     m110_test.cpp
-    m111_test.cpp)
+    m111_test.cpp
+    m112_test.cpp)
 
 target_link_libraries(wh40k_ai_tests PRIVATE wh40k_ai GTest::gtest_main)
 target_include_directories(wh40k_ai_tests PRIVATE ${PROJECT_SOURCE_DIR}/tests)

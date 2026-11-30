@@ -584,6 +584,19 @@ struct FiringDeckWeapons {
     std::vector<UnitId> units;
     friend bool operator==(const FiringDeckWeapons&, const FiringDeckWeapons&) = default;
 };
+// M112 (D-114): 15.03 Epic Challenge's EFFECT: "Until the end of the phase, that model's melee weapons have the
+// [PRECISION] ability" (`model`, a CHARACTER model of `unit`).
+struct EpicChallengeAccepted {
+    UnitId unit;
+    ModelId model;
+    friend bool operator==(const EpicChallengeAccepted&, const EpicChallengeAccepted&) = default;
+};
+// M112 (D-114): 15.10 Smokescreen's EFFECT: until the end of the phase, the target of an attack at `unit` (a SMOKE
+// unit) or at a unit not fully visible to the attacking model because of its models has the benefit of cover (13.08).
+struct SmokescreenDeployed {
+    UnitId unit;
+    friend bool operator==(const SmokescreenDeployed&, const SmokescreenDeployed&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -612,7 +625,7 @@ using GameEvent =
                  event::ActionNotCompleted, event::ObjectiveSecured, event::SecuredObjectiveLost,
                  event::UnitArrived, event::ScoutsSetUp, event::ReservesDestroyed, event::UnitEmbarked,
                  event::DisembarkStarted, event::UnitDisembarked, event::DisembarkCancelled,
-                 event::FiringDeckWeapons>;
+                 event::FiringDeckWeapons, event::EpicChallengeAccepted, event::SmokescreenDeployed>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

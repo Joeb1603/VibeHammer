@@ -2842,8 +2842,10 @@ private:
         ImGui::SetItemTooltip("Ask you whenever you can use a stratagem: Command Re-roll just after one of your rolls, "
                               "Insane Bravery just before a battle-shock roll (15.02, 15.04); in your opponent's turn, "
                               "Fire Overwatch at the end of their Movement phase, Heroic Intervention at the end of their "
-                              "Charge phase, and Counteroffensive just after one of their units has fought (15.08, 15.11, "
-                              "15.12). Off: you are never asked, and keep your CP.");
+                              "Charge phase, Counteroffensive just after one of their units has fought and Smokescreen "
+                              "at the start of their Shooting phase (15.08, 15.11, 15.12, 15.10); Epic Challenge just "
+                              "after one of your CHARACTER units is selected to fight (15.03). Off: you are never asked, "
+                              "and keep your CP.");
         if (ImGui::Checkbox("Skip steps with nothing to do", &settings_.skip_empty_steps) && settings_.skip_empty_steps) auto_actions_as_group();
         ImGui::SetItemTooltip("When ending the step or passing is the only thing a side can do, do it for them.");
         ImGui::Checkbox("Fix illegal moves", &settings_.fix_moves);  // D-052

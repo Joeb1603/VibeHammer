@@ -79,6 +79,9 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
                 u.phase_flags.selected_to_shoot = false;  // 10.02 "not already been selected to shoot this phase"
             }
             for (EmbarkedUnit& e : state.embarked) e.unit.phase_flags.selected_to_shoot = false;  // D-113: 24.14 step 1
+            // M112 (D-114): 15.10 Smokescreen: "Start of your opponent's Shooting phase" (the turn player's own rules at
+            // the start of the phase would come first, 01.03.02; none exist).
+            open_window(state, WindowTiming::StartOfPhase, std::nullopt);
             break;
         case Stage::StartOfChargePhase:
             for (Unit& u : state.units) {
@@ -125,7 +128,12 @@ void on_leave_stage(GameState& state, Events& events) {
             for (Unit& u : state.units) u.phase_flags.fights_first = false;  // D-097: 15.12's "until the end of the phase"
         }
         // M108 (D-110): 10.04-10.07 / 15.09 After Shooting: "until the end of the phase" (set only with actions).
-        for (Unit& u : state.units) u.phase_flags.cannot_start_action = false;
+        // M112 (D-114): 15.03 Epic Challenge's and 15.10 Smokescreen's "until the end of the phase" too.
+        for (Unit& u : state.units) {
+            u.phase_flags.cannot_start_action = false;
+            u.phase_flags.epic_challenge.reset();
+            u.phase_flags.smokescreen = false;
+        }
         events.push_back(event::PhaseEnded{phase_of(stage), side});
     }
     switch (stage) {

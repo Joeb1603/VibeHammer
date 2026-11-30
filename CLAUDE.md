@@ -85,7 +85,13 @@ Combat with hazard rolls), a set-up (`DisembarkSetUp`); a destroyed transport's 
 the attacks are resolved and before its Deadly Demise (`EmergencyDisembark`); Firing Deck lends embarked models'
 weapons to the transport model for its attacks; transports go into strategic reserves with their passengers; a
 DEDICATED TRANSPORT carrying Scouts units makes a scout move. Saves and replays keep format 6. The bot disembarks at
-once and never embarks; riding (`ride`) is behind a key, off. The finished milestones are in `docs/plan_archive.md`.
+once and never embarks; riding (`ride`) is behind a key, off. M112 added the last core stratagems (D-114): Epic
+Challenge (15.03) in a window just after a friendly unit is selected to fight (a CHARACTER model selected with it, its
+melee weapons with [PRECISION] until the end of the phase) and Smokescreen (15.10) at the start of the opponent's
+Shooting phase (the benefit of cover against attacks at the SMOKE unit, or at a unit one of whose models it stops being
+fully visible; no datasheet of ours has SMOKE, so the tests use a stand-in, `tests/data/units/m112_stand_in_smoke.json`);
+saves and replays are format 7 (older files decline both windows). The bot plays both behind keys, off
+(`epic_challenge`, `smokescreen`). The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -97,7 +103,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M110, verbatim
+docs/plan_archive.md      the finished milestones M0–M111, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (tracked: private repo only)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -129,7 +135,8 @@ tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
   replays/*.json          saved replays; each must replay cleanly (regression tests, D-014)
   data/scenarios/*.json   test-only fixture scenarios (roster units on smaller boards, custom battles; not in the client's list)
   data/armies/*.json      test-only army lists (custom battles of the M73 and M77 replays)
-  data/units/*.json       test-only datasheets (M111's stand-in TRANSPORTs: no datasheet in data/units/ is one)
+  data/units/*.json       test-only datasheets (M111's stand-in TRANSPORTs, M112's stand-in SMOKE unit: no datasheet in
+                          data/units/ is either)
   data/legacy/            format-1 replays and an M93 save: the fixtures of D-095's migration to format 2
 ```
 
@@ -213,6 +220,8 @@ std::optional<RollDiceInfo> roll_dice_info(const GameState&);                   
 // a melee weapon's random A before the Fight declaration; RollDice{SustainedHits} rolls a random [SUSTAINED HITS] X.
 // D-108 (M106): Stage::PreBattle (after deployment) holds PreBattleAbilities decisions, answered by SkipScoutMove or
 // StartScoutMove (then MoveModels with MoveType::Scout); inline play stops there too (a player's choice, not a roll).
+// D-114 (M112): two more window timings, AfterSelectedToFight (15.03 Epic Challenge, its UseStratagem naming the
+// CHARACTER model) and StartOfPhase (15.10 Smokescreen, at the start of the opponent's Shooting phase).
 bool                    window_pending(const GameState&);                           // a window is pending
 std::optional<WindowInfo> window_info(const GameState&);                            // what it offers, for display and the bot
 std::optional<std::string> forecast_stratagem_problem(const GameState&, Side, Stratagem, WindowTiming,
@@ -286,7 +295,8 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of
-  Movement window, D-112, M110). Epic Challenge and Smokescreen are not in the game yet.
+  Movement window, D-112, M110), and Epic Challenge (just after a unit is selected to fight) and Smokescreen (at the
+  start of the opponent's Shooting phase; D-114, M112): every core stratagem is in.
 - A weapon ability the engine doesn't implement is never ignored. A profile with one is refused when selected, with a
   rule-cited reason (D-026, D-071). Implemented: Assault, Heavy, Pistol, Rapid Fire, Blast, Torrent, Hazardous,
   Sustained Hits, Extra Attacks, Twin-linked, Ignores Cover (D-091), Anti, Devastating Wounds, Melta, Lance (D-101),

@@ -45,6 +45,8 @@ enum class WindowTiming : std::uint8_t {
     EndOfPhase,    // D-097 (M96): the end of the opponent's Movement (15.08) or Charge (15.11) phase
     AfterAttacks,  // D-097: just after an enemy unit has resolved its attacks in the Fight step (15.12)
     AfterChargeMove,  // D-099 (M97): just after a friendly unit ends a charge move in its own Charge phase (15.06)
+    AfterSelectedToFight,  // D-114 (M112): just after a friendly unit is selected to fight in the Fight phase (15.03)
+    StartOfPhase,          // D-114: the start of the opponent's Shooting phase (15.10 Smokescreen)
 };
 
 [[nodiscard]] std::string_view window_timing_name(WindowTiming t);  // "AfterRoll"; also the JSON name

@@ -78,6 +78,12 @@ void add(Fnv1a& h, const core::Unit& u) {
     if (t.disembarked) h.u64(0x6469736dull);         // "dism"
     if (p.made_normal_move) h.u64(0x6e726d6dull);    // "nrmm"
     if (p.disembark_hazards_made) h.u64(0x647a7264ull);  // "dzrd"
+    // M112 (D-114): 15.03 Epic Challenge's model and 15.10 Smokescreen, each only when set, behind tags.
+    if (p.epic_challenge) {
+        h.u64(0x65706963ull);  // "epic"
+        h.u64(p.epic_challenge->v);
+    }
+    if (p.smokescreen) h.u64(0x736d6f6bull);  // "smok"
     if (u.transport) {
         h.u64(0x74726e73ull);  // "trns": its capacity (fixed for the game)
         h.i32(u.transport->capacity);

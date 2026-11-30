@@ -57,6 +57,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D112_Replay.DISABLED_RegenerateM110Replay
 # and m111_transports.json (Firing Deck, then a Rapid Disembark after the transport's normal move, seed 111) (M111):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D113_Replay.DISABLED_RegenerateM111Replay
+# and m112_epic_challenge_smokescreen.json (Epic Challenge on both CHARACTER units, then Smokescreen, seed 112) (M112):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D114_Replay.DISABLED_RegenerateM112Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
