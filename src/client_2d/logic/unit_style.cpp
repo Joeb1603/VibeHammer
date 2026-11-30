@@ -4,6 +4,7 @@
 
 #include "core/state/deployment.hpp"
 #include "core/state/reserves.hpp"
+#include "core/state/transports.hpp"
 
 namespace wh40k::client {
 
@@ -54,6 +55,7 @@ std::optional<UnitStyle> unit_style(const core::GameState& state, core::UnitId i
     const core::Unit* unit = state.find_unit(id);
     if (unit == nullptr) unit = core::find_undeployed(state, id);  // D-081: a unit not yet set up has its style too
     if (unit == nullptr) unit = core::find_in_reserves(state, id);  // M110 (D-112): and a unit in strategic reserves
+    if (unit == nullptr) unit = core::find_unit_anywhere(state, id);  // M111 (D-113): and an embarked unit
     if (unit == nullptr) return std::nullopt;
     UnitStyle style;
     style.side_units = 0;
@@ -61,10 +63,14 @@ std::optional<UnitStyle> unit_style(const core::GameState& state, core::UnitId i
     // id positions (the lists are in id order, so they are merged by id), so numbers don't shift as units are set up;
     // M110 (D-112): the units in strategic reserves too. With nothing undeployed or in reserves this is the same loop
     // over `units` as before.
+    // M111 (D-113): the units embarked within a TRANSPORT too, merged by id the same way.
+    std::vector<const core::Unit*> embarked;
+    for (const core::EmbarkedUnit& e : state.embarked) embarked.push_back(&e.unit);
     std::size_t i = 0;
     std::size_t j = 0;
     std::size_t k = 0;
-    while (i < state.units.size() || j < state.undeployed.size() || k < state.reserves.size()) {
+    std::size_t l = 0;
+    while (i < state.units.size() || j < state.undeployed.size() || k < state.reserves.size() || l < embarked.size()) {
         const core::Unit* next = nullptr;
         std::size_t* from = nullptr;
         for (const auto& [list, at] : {std::pair{&state.units, &i}, std::pair{&state.undeployed, &j},
@@ -73,6 +79,10 @@ std::optional<UnitStyle> unit_style(const core::GameState& state, core::UnitId i
                 next = &(*list)[*at];
                 from = at;
             }
+        }
+        if (l < embarked.size() && (next == nullptr || embarked[l]->id < next->id)) {
+            next = embarked[l];
+            from = &l;
         }
         ++*from;
         const core::Unit& u = *next;

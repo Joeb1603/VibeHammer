@@ -7,6 +7,7 @@
 #include <variant>
 
 #include "core/engine/internal.hpp"
+#include "core/state/transports.hpp"
 
 namespace wh40k::core {
 
@@ -26,7 +27,9 @@ bool answers(const DecisionKind& d, const GameAction& a) {
     return std::visit(
         [&d](const auto& act) {
             using T = std::decay_t<decltype(act)>;
-            if constexpr (std::is_same_v<T, action::StartMove>) return std::holds_alternative<decision::MoveUnits>(d);
+            if constexpr (std::is_same_v<T, action::StartMove>)
+                return std::holds_alternative<decision::MoveUnits>(d) ||
+                       std::holds_alternative<decision::DisembarkedMove>(d);  // D-113: 18.04 Tactical's move
             else if constexpr (std::is_same_v<T, action::ProposeModelMove> || std::is_same_v<T, action::CommitUnitMove> ||
                                std::is_same_v<T, action::ResetUnitMove>)
                 return std::holds_alternative<decision::MoveModels>(d);
@@ -65,11 +68,15 @@ bool answers(const DecisionKind& d, const GameAction& a) {
             else if constexpr (std::is_same_v<T, action::DeployUnit>)
                 // M110 (D-112): also an ingress move (20.04) in Move Units and 15.07's IngressMove, and 24.31's set-up
                 // from strategic reserves in the Resolve Pre-battle Abilities step.
+                // M111 (D-113): and a disembark move's or an emergency disembark move's set-up (18.04, 18.05).
                 return std::holds_alternative<decision::DeployUnits>(d) || std::holds_alternative<decision::MoveUnits>(d) ||
                        std::holds_alternative<decision::IngressMove>(d) ||
-                       std::holds_alternative<decision::PreBattleAbilities>(d);
+                       std::holds_alternative<decision::PreBattleAbilities>(d) ||
+                       std::holds_alternative<decision::DisembarkSetUp>(d) ||
+                       std::holds_alternative<decision::EmergencyDisembark>(d);
             else if constexpr (std::is_same_v<T, action::CannotSetUp>)
-                return std::holds_alternative<decision::DeployUnits>(d);
+                return std::holds_alternative<decision::DeployUnits>(d) ||
+                       std::holds_alternative<decision::EmergencyDisembark>(d);  // D-113 (18.05)
             else if constexpr (std::is_same_v<T, action::RetargetAttacks>)
                 return std::holds_alternative<decision::RetargetAttacks>(d);
             else if constexpr (std::is_same_v<T, action::RollDice>)
@@ -91,6 +98,12 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                 return std::holds_alternative<decision::PreBattleAbilities>(d);  // D-108
             else if constexpr (std::is_same_v<T, action::StartAction>)
                 return std::holds_alternative<decision::Shoot>(d);  // D-110: 16.01 at the Shoot step (10.02)
+            else if constexpr (std::is_same_v<T, action::Embark> || std::is_same_v<T, action::DeclineEmbark>)
+                return std::holds_alternative<decision::Embark>(d);  // D-113 (18.02)
+            else if constexpr (std::is_same_v<T, action::StartDisembark>)
+                return std::holds_alternative<decision::MoveUnits>(d);  // D-113 (18.04)
+            else if constexpr (std::is_same_v<T, action::CancelDisembark>)
+                return std::holds_alternative<decision::DisembarkSetUp>(d);  // D-113 (03.02.01)
             else static_assert(sizeof(T) == 0, "unhandled action");
         },
         a);
@@ -223,6 +236,10 @@ std::optional<PendingDecision> compute_decision(const GameState& state) {
     }
     if (state.flow.feel_no_pain) {
         return detail::feel_no_pain_decision(state);  // D-106: 24.12's roll for a set of mortal wounds
+    }
+    if (current_disembark(state) != nullptr) {
+        // D-113: a disembark move, or an emergency disembark (before any deadly demise: 24.08's example).
+        if (auto d = detail::disembark_decision(state)) return d;
     }
     if (detail::deadly_demise_in_progress(state)) {
         // D-106: 24.08 (a decision is always pending while one is resolved: advance ends each before it stops).

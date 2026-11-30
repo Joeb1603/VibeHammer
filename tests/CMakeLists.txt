@@ -63,7 +63,8 @@ add_executable(wh40k_tests
     m107_attached_units_test.cpp
     m108_actions_test.cpp
     m109_secured_objectives_test.cpp
-    m110_strategic_reserves_test.cpp)
+    m110_strategic_reserves_test.cpp
+    m111_transports_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)
 target_include_directories(wh40k_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

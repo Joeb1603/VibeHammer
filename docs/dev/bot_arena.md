@@ -58,6 +58,13 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   enemy's Movement phase. Whatever the keys, a bot brings any unit in reserves in by its ingress move. Both default to
   0 (`reserves` measured -30 games in 400 on the stock lists' custom battle; `rapid_ingress` 0 in 400 with the other defaults, as Fire Overwatch, checked first, always took the window, and +2 in 100 with
   Fire Overwatch off).
+  M111 (D-113) adds `ride` (0 or 1): riding in transports. Whatever the key, a bot answers every transport decision (its
+  embarked units disembark at their first chance after its units on the battlefield have moved, never by a Combat
+  Disembark; a set-up at the engine's proposal; an emergency disembark at the engine's plan; no Firing Deck weapon). At
+  1 an embarked unit stays aboard while its TRANSPORT is more than 12" from every enemy unit, and a unit that ends a move
+  more than 12" from every enemy unit embarks within a TRANSPORT it can. Default 0 (measured -102 games in 400, 28
+  against 130, on the fixture below, all clean). No shipped scenario, stock list or faction has a TRANSPORT; the
+  measuring scenario is the test-only `tests/data/scenarios/m111_ride_44x60.json`.
 - `--stand-in <unit name>=<ability>` (M106, repeatable): every unit of that name (set up or waiting) gets that core
   ability as a stand-in, e.g. `--stand-in Genestealers=Infiltrators`, for measuring a key no datasheet exercises.
 - For custom battles instead of `--scenario` (M72, M74): `--army-a <file>` / `--army-b <file>` (army lists),
@@ -263,6 +270,10 @@ clean). The M109 binary is the reference for every run.
 M110 (D-112) adds strategic reserves (20) with Deep Strike and Rapid Ingress. No shipped scenario, stock list or random
 army places a unit in reserves (the `reserves` key that would is off), so all thirteen runs are identical to the M109
 binary in every field (2,600 of 2,600 games, all clean). The M110 binary is the reference for every run.
+
+M111 (D-113) adds transports (18) with Firing Deck (24.14). No shipped scenario, stock list, faction or random army has a
+TRANSPORT (none of `data/units/` is one), so all thirteen runs are identical to the M110 binary in every field (2,600
+of 2,600 games, all clean). The M111 binary is the reference for every run.
 
 ## Deployment and the summary
 

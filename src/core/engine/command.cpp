@@ -8,6 +8,7 @@
 
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/state/transports.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/leadership.hpp"
 #include "core/rules/unit_strength.hpp"
@@ -41,7 +42,15 @@ void gain_core_cp(GameState& state, Events& events) {
 
 void battle_shock_step(GameState& state) {
     const Side active = turn_side(state);  // 01.03: no unit is selected in the Command phase
-    for (const Unit& u : state.units) {
+    // M111 (D-113): app 01.02.04: "The controlling player must make battle-shock rolls for units that are not on the
+    // battlefield in their Command phase if they are battle-shocked, or if they are at or below half-strength": the
+    // units embarked within a TRANSPORT too, in unit order with the others.
+    std::vector<const Unit*> units;
+    for (const Unit& u : state.units) units.push_back(&u);
+    for (const EmbarkedUnit& e : state.embarked) units.push_back(&e.unit);
+    std::stable_sort(units.begin(), units.end(), [](const Unit* a, const Unit* b) { return a->id < b->id; });
+    for (const Unit* unit : units) {
+        const Unit& u = *unit;
         if (u.side != active || is_destroyed(u)) continue;
         // 08.03: units that are battle-shocked, or at or below half-strength (Appendix). D-095 (M94): each one's roll
         // waits for the active player, in unit order (a roll changes nothing but its own unit, so the units are those
@@ -55,7 +64,7 @@ void battle_shock_step(GameState& state) {
 void make_owed_battle_shock_roll(GameState& state, DiceSource& dice, Events& events) {
     std::vector<UnitId>& owed = state.flow.battle_shock_tests;
     if (owed.empty()) throw std::logic_error("D-095: no battle-shock roll is owed");
-    Unit& u = *state.find_unit(owed.front());
+    Unit& u = *find_any_unit(state, owed.front());  // M111 (D-113): an embarked unit too
     owed.erase(owed.begin());
     const bool was_shocked = u.battle_shocked;
     const BattleShockRoll roll = make_battle_shock_roll(dice, u);  // one roll per unit (D-015)
@@ -80,7 +89,7 @@ void pass_battle_shock_automatically(GameState& state, UnitId unit, Events& even
 
 std::optional<PendingDecision> battle_shock_decision(const GameState& state) {
     if (state.flow.battle_shock_tests.empty()) return std::nullopt;
-    const Unit& u = *state.find_unit(state.flow.battle_shock_tests.front());
+    const Unit& u = *find_unit_anywhere(state, state.flow.battle_shock_tests.front());  // M111 (D-113)
     return PendingDecision{u.side, decision::RollDice{RollKind::BattleShock, u.id}};  // 01.07: its player rolls
 }
 

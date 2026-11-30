@@ -33,6 +33,26 @@ const MoveTypeInfo& info(MoveType t) {
 
 }  // namespace
 
+std::string_view disembark_mode_name(DisembarkMode m) {
+    switch (m) {
+        case DisembarkMode::Rapid: return "Rapid";
+        case DisembarkMode::Tactical: return "Tactical";
+        case DisembarkMode::Combat: return "Combat";
+        case DisembarkMode::Emergency: return "Emergency";
+    }
+    throw std::logic_error("invalid DisembarkMode");
+}
+
+std::string_view disembark_mode_rule(DisembarkMode m) { return m == DisembarkMode::Emergency ? "18.05" : "18.04"; }
+
+std::optional<DisembarkMode> disembark_mode_from_name(std::string_view name) {
+    for (const DisembarkMode m : {DisembarkMode::Rapid, DisembarkMode::Tactical, DisembarkMode::Combat,
+                                  DisembarkMode::Emergency}) {
+        if (disembark_mode_name(m) == name) return m;
+    }
+    return std::nullopt;
+}
+
 std::string_view move_type_name(MoveType t) { return info(t).name; }
 std::string_view move_type_rule(MoveType t) { return info(t).rule; }
 

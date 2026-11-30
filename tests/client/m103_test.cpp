@@ -42,9 +42,9 @@ const Unit& unit_named(const GameState& gs, std::string_view name) {
 // M104 (D-106): Feel No Pain and Deadly Demise are applied since M104 (M104_UnitAbilityHelp); M105 (D-107): Fights
 // First, Lone Operative and Stealth since M105 (M105_UnitAbilityHelp); M106 (D-108): Infiltrators and Scouts since M106
 // (M106_UnitAbilityHelp); M107 (D-109): Leader and Support since M107 (M107_UnitAbilityHelp); M110 (D-112): Deep Strike
-// since M110 (M110_Help); the others are not yet.
+// since M110 (M110_Help); M111 (D-113): Firing Deck since M111 (M111_Help); the others are not yet.
 TEST(M103_UnitAbilityHelp, EveryCoreAbilityHasPlainHelpWithItsRuleAndIsNotInTheGameYet) {
-    for (const char* name : {"Firing Deck 2", "Hover", "Super-Heavy Walker",
+    for (const char* name : {"Hover", "Super-Heavy Walker",
                              "Damaged 4", "Feel No Pain 5+*", "Deadly Demise"}) {
         const std::optional<UnitAbility> a = parse_unit_ability(name);
         ASSERT_TRUE(a.has_value()) << name;
@@ -68,7 +68,7 @@ TEST(M103_UnitAbilityHelp, TheHelpUsesTheAbilitysNumber) {
               std::string::npos);
     EXPECT_NE(unit_ability_help(*parse_unit_ability("Lone Operative")).summary.find("more than 12\""),
               std::string::npos);
-    EXPECT_NE(unit_ability_help(*parse_unit_ability("Firing Deck 2")).summary.find("up to 2 models"),
+    EXPECT_NE(unit_ability_help(*parse_unit_ability("Firing Deck 2")).summary.find("up to 2 of their models"),
               std::string::npos);
     EXPECT_NE(unit_ability_help(*parse_unit_ability("Deadly Demise")).summary.find("can't read"), std::string::npos);
 }

@@ -311,6 +311,9 @@ void to_json(Json& j, const UnitTurnFlags& v) {
     if (v.remained_stationary) j["remained_stationary"] = true;  // D-103 (10.07): omitted when false
     if (v.started_action) j["started_action"] = true;  // D-110 (16.01): omitted when false
     if (v.set_up_this_turn) j["set_up_this_turn"] = true;  // D-112 (24.16): omitted when false
+    if (v.cannot_charge) j["cannot_charge"] = true;  // D-113 (18.04, 18.05): omitted when false
+    if (v.cannot_shoot) j["cannot_shoot"] = true;    // D-113 (24.14): omitted when false
+    if (v.disembarked) j["disembarked"] = true;      // D-113 (FAQ Q18): omitted when false
 }
 void from_json(const Json& j, UnitTurnFlags& v) {
     j.at("advanced").get_to(v.advanced);
@@ -321,6 +324,43 @@ void from_json(const Json& j, UnitTurnFlags& v) {
     v.remained_stationary = j.contains("remained_stationary") && j.at("remained_stationary").get<bool>();  // D-103
     v.started_action = j.contains("started_action") && j.at("started_action").get<bool>();  // D-110
     v.set_up_this_turn = j.contains("set_up_this_turn") && j.at("set_up_this_turn").get<bool>();  // D-112
+    v.cannot_charge = j.contains("cannot_charge") && j.at("cannot_charge").get<bool>();  // D-113
+    v.cannot_shoot = j.contains("cannot_shoot") && j.at("cannot_shoot").get<bool>();     // D-113
+    v.disembarked = j.contains("disembarked") && j.at("disembarked").get<bool>();        // D-113
+}
+
+// M111 (D-113): 18.01 transport capacity.
+void to_json(Json& j, const TransportCost& v) { j = Json{{"keyword", v.keyword}, {"models", v.models}}; }
+void from_json(const Json& j, TransportCost& v) {
+    j.at("keyword").get_to(v.keyword);
+    j.at("models").get_to(v.models);
+}
+void to_json(Json& j, const TransportCapacity& v) {
+    j = Json{{"capacity", v.capacity}, {"keywords", v.keywords}};
+    if (!v.excluded_keywords.empty()) j["excluded_keywords"] = v.excluded_keywords;
+    if (!v.costs.empty()) j["costs"] = v.costs;
+    if (!v.text.empty()) j["text"] = v.text;
+}
+void from_json(const Json& j, TransportCapacity& v) {
+    j.at("capacity").get_to(v.capacity);
+    v.keywords.clear();
+    if (j.contains("keywords")) j.at("keywords").get_to(v.keywords);
+    v.excluded_keywords.clear();
+    if (j.contains("excluded_keywords")) j.at("excluded_keywords").get_to(v.excluded_keywords);
+    v.costs.clear();
+    if (j.contains("costs")) j.at("costs").get_to(v.costs);
+    v.text = j.contains("text") ? j.at("text").get<std::string>() : std::string{};
+    if (v.capacity < 1 || v.capacity > kMaxTransportCapacity) {
+        throw DataError("18.01 (D-113): a transport capacity is 1 to " + std::to_string(kMaxTransportCapacity) +
+                        " models, not " + std::to_string(v.capacity));
+    }
+    for (const TransportCost& c : v.costs) {
+        if (c.keyword.empty() || c.models < kMinTransportCost || c.models > kMaxTransportCost) {
+            throw DataError("18.01 (D-113): a model taking up the space of more than one model takes " +
+                            std::to_string(kMinTransportCost) + " to " + std::to_string(kMaxTransportCost) +
+                            " spaces, with its keyword ('" + c.keyword + "' takes " + std::to_string(c.models) + ")");
+        }
+    }
 }
 
 // D-109 (M107): an attached unit's leader or support part.
@@ -368,6 +408,7 @@ void to_json(Json& j, const Unit& v) {
     if (v.ranged_attacks != RangedAttackRecord{}) j["ranged_attacks"] = v.ranged_attacks;
     if (!v.attached.empty()) j["attached"] = v.attached;  // D-109 (M107): omitted when not attached
     if (v.performing) j["performing"] = *v.performing;  // D-110 (M108): omitted when it performs no action
+    if (v.transport) j["transport"] = *v.transport;  // D-113 (M111): omitted without a transport capacity
 }
 void from_json(const Json& j, Unit& v) {
     j.at("id").get_to(v.id);
@@ -404,6 +445,15 @@ void from_json(const Json& j, Unit& v) {
     check_attached_parts(v);
     v.performing.reset();
     if (j.contains("performing")) v.performing = j.at("performing").get<PerformingAction>();  // D-110
+    v.transport.reset();
+    if (j.contains("transport")) v.transport = j.at("transport").get<TransportCapacity>();  // D-113 (M111)
+}
+
+// M111 (D-113): a unit embarked within a TRANSPORT.
+void to_json(Json& j, const EmbarkedUnit& v) { j = Json{{"transport", v.transport}, {"unit", v.unit}}; }
+void from_json(const Json& j, EmbarkedUnit& v) {
+    j.at("transport").get_to(v.transport);
+    j.at("unit").get_to(v.unit);
 }
 
 // ---- dice ----
@@ -506,7 +556,7 @@ void check_undeployed(const GameState& v) {
 // in id order, each with its models, and every unit id and model id of the state (units, undeployed and reserves) used
 // once.
 void check_reserves(const GameState& v) {
-    if (v.reserves.empty()) return;
+    if (v.reserves.empty() && v.embarked.empty()) return;  // M111 (D-113): the embarked units' ids too
     std::vector<std::uint32_t> unit_ids;
     std::vector<std::uint32_t> model_ids;
     for (const std::vector<Unit>* list : {&v.units, &v.undeployed, &v.reserves}) {
@@ -514,6 +564,10 @@ void check_reserves(const GameState& v) {
             unit_ids.push_back(u.id.v);
             for (const Model& m : u.models) model_ids.push_back(m.id.v);
         }
+    }
+    for (const EmbarkedUnit& e : v.embarked) {  // M111 (D-113)
+        unit_ids.push_back(e.unit.id.v);
+        for (const Model& m : e.unit.models) model_ids.push_back(m.id.v);
     }
     std::sort(unit_ids.begin(), unit_ids.end());
     std::sort(model_ids.begin(), model_ids.end());
@@ -533,6 +587,31 @@ void check_reserves(const GameState& v) {
     for (const Unit& u : v.reserves) {
         if (u.models.empty()) {
             throw DataError("state JSON: D-112: unit " + std::to_string(u.id.v) + " is in strategic reserves but has no models");
+        }
+    }
+}
+
+// M111 (D-113): the units embarked within a TRANSPORT (their ids are checked with check_reserves): in id order, each
+// within a unit of the same side (on the battlefield, waiting to be set up or in strategic reserves) that has a transport
+// capacity. Only checked when there are some, so no older file gets a new refusal.
+void check_embarked(const GameState& v) {
+    for (std::size_t i = 1; i < v.embarked.size(); ++i) {
+        if (!(v.embarked[i - 1].unit.id < v.embarked[i].unit.id)) {
+            throw DataError("state JSON: D-113: \"embarked\" must be in unit id order (unit " +
+                            std::to_string(v.embarked[i].unit.id.v) + " comes after unit " +
+                            std::to_string(v.embarked[i - 1].unit.id.v) + ")");
+        }
+    }
+    for (const EmbarkedUnit& e : v.embarked) {
+        const Unit* t = nullptr;
+        for (const std::vector<Unit>* list : {&v.units, &v.undeployed, &v.reserves}) {
+            for (const Unit& u : *list) {
+                if (u.id == e.transport) t = &u;
+            }
+        }
+        if (t == nullptr || !t->transport || t->side != e.unit.side) {
+            throw DataError("state JSON: D-113: unit " + std::to_string(e.unit.id.v) + " is embarked within unit " +
+                            std::to_string(e.transport.v) + ", which is not a friendly TRANSPORT with a transport capacity");
         }
     }
 }
@@ -764,6 +843,7 @@ void to_json(Json& j, const GameState& v) {
     // D-081: omitted when empty (every state but a deployment by hand), so older files are unchanged.
     if (!v.undeployed.empty()) j["undeployed"] = v.undeployed;
     if (!v.reserves.empty()) j["reserves"] = v.reserves;  // D-112 (M110): omitted when empty, so older files are unchanged
+    if (!v.embarked.empty()) j["embarked"] = v.embarked;  // D-113 (M111): omitted when empty, so older files are unchanged
     if (!v.terrain.empty()) j["terrain"] = v.terrain;  // D-087: omitted without terrain, so older files are unchanged
     // D-096: omitted while neither side has used a stratagem, so older files are unchanged.
     if (!v.stratagems[0].empty() || !v.stratagems[1].empty()) j["stratagems"] = v.stratagems;
@@ -805,7 +885,10 @@ void from_json(const Json& j, GameState& v) {
     check_undeployed(v);
     v.reserves.clear();
     if (j.contains("reserves")) j.at("reserves").get_to(v.reserves);  // D-112 (M110)
+    v.embarked.clear();
+    if (j.contains("embarked")) j.at("embarked").get_to(v.embarked);  // D-113 (M111)
     check_reserves(v);
+    check_embarked(v);
     check_points_data(v, "state JSON");  // D-076: the points and their bounds (undeployed units included, D-081)
     check_mission_data(v, "state JSON");  // D-084
     // M90 (D-091): an Objective Consolidation in progress names one of the mission's objectives.

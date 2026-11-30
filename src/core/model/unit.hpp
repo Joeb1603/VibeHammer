@@ -7,6 +7,7 @@
 
 #include "core/geometry/primitives.hpp"
 #include "core/model/characteristics.hpp"
+#include "core/model/transport.hpp"
 #include "core/model/unit_ability.hpp"
 #include "core/model/weapon.hpp"
 #include "core/state/unit_actions.hpp"
@@ -59,6 +60,14 @@ struct UnitTurnFlags {
     // M110 (D-112): the unit was set up on the battlefield this turn (an ingress move, 20.04): 24.16 [HEAVY]'s "That unit
     // was not set up on the battlefield this turn". JSON omitted when false.
     bool set_up_this_turn = false;
+    // M111 (D-113): 18.04 / 18.05 After Moving: "until the end of the turn, your unit is not eligible to declare a
+    // charge" (a Rapid or Combat Disembark, an emergency disembark). JSON omitted when false.
+    bool cannot_charge = false;
+    // M111 (D-113): 24.14 step 4: "Until the end of the turn, units embarked within this TRANSPORT are not eligible to
+    // shoot." JSON omitted when false.
+    bool cannot_shoot = false;
+    // M111 (D-113): FAQ Q18: the unit made a disembark move (any kind) this turn. JSON omitted when false.
+    bool disembarked = false;
     friend bool operator==(const UnitTurnFlags&, const UnitTurnFlags&) = default;
 };
 
@@ -86,6 +95,13 @@ struct UnitPhaseFlags {
     // start an action". Set by a Shoot only in a game with actions (GameState::actions), so every other state reads and
     // writes as before; cleared on leaving each End of Phase step. JSON omitted when false.
     bool cannot_start_action = false;
+    // M111 (D-113): 18.04 Rapid Disembark: "If that TRANSPORT made a normal ... move this phase". Recorded only for a
+    // unit with a transport capacity (the only one a rule reads it for), so every other state reads and writes as
+    // before. JSON omitted when false.
+    bool made_normal_move = false;
+    // M111 (D-113): 18.04 Combat Disembark's hazard rolls (06.03) were made this phase; they stand for the phase (D-005),
+    // so a set-up cancelled and tried again rolls none. JSON omitted when false.
+    bool disembark_hazards_made = false;
     friend bool operator==(const UnitPhaseFlags&, const UnitPhaseFlags&) = default;
 };
 
@@ -146,6 +162,9 @@ struct Unit {
     // M108 (D-110): 16.01: the action the unit is performing, from its start until it completes or does not (it moved,
     // left the battlefield or was battle-shocked). JSON "performing", omitted when absent.
     std::optional<PerformingAction> performing;
+    // M111 (D-113): 18.01: the unit's transport capacity (its datasheet's "transport" block), for a TRANSPORT unit of one
+    // model. JSON "transport", omitted when absent, so every older file reads and writes as before.
+    std::optional<TransportCapacity> transport;
 
     friend bool operator==(const Unit&, const Unit&) = default;
 };

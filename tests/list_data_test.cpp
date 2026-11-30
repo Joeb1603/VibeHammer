@@ -609,8 +609,12 @@ TEST(R02_07_WargearOptions, EveryShippedScenarioFitsTheSlotModel) {
         for (const auto& [side, s] : scenario.at("sides").items()) {
             std::map<std::string, int> copies;
             for (const Json& unit : s.at("units")) {
-                const std::string file = sheet_name_of(unit.at("unit_file").get<std::string>());
-                const Datasheet& ds = sheet(file);
+                const std::string unit_file = unit.at("unit_file").get<std::string>();
+                const std::string file = sheet_name_of(unit_file);
+                // M111 (D-113): a test-only datasheet (tests/data/units/, the stand-in TRANSPORT) is read by its path.
+                const bool shipped = unit_file.rfind("data/units/", 0) == 0;
+                const Datasheet test_only = shipped ? Datasheet{} : load_datasheet(repo_root() / unit_file);
+                const Datasheet& ds = shipped ? sheet(file) : test_only;
                 if (!ds.list_building) continue;
                 const auto groups = groups_of(unit);
                 EXPECT_EQ(unit_problems(ds, groups), Names{}) << path.filename() << " side " << side << " " << file;

@@ -1,5 +1,7 @@
 #include "casualty_order.hpp"
 
+#include "core/state/transports.hpp"
+
 #include <algorithm>
 #include <cstddef>
 #include <map>
@@ -237,7 +239,8 @@ int coherency_losses(std::vector<core::PlacedModel> models) {
 std::vector<core::ModelId> default_casualty_order(const core::GameState& state, core::UnitId target,
                                                   std::span<const core::ModelId> picks) {
     std::vector<core::ModelId> order;
-    const core::Unit* unit = state.find_unit(target);
+    // M111 (D-113): a disembarking unit's hazard casualties are on the embarked unit (not on the battlefield).
+    const core::Unit* unit = core::find_unit_anywhere(state, target);
     if (unit == nullptr) return order;
     const std::vector<core::PosedModel> placed = core::posed_models(*unit);  // D-074 part 3
     const Facts f(state, *unit, placed);

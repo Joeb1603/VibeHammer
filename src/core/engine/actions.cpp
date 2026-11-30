@@ -45,6 +45,10 @@ std::string_view action_name(const GameAction& a) {
             else if constexpr (std::is_same_v<T, action::StartScoutMove>) return "StartScoutMove";
             else if constexpr (std::is_same_v<T, action::SkipScoutMove>) return "SkipScoutMove";
             else if constexpr (std::is_same_v<T, action::StartAction>) return "StartAction";
+            else if constexpr (std::is_same_v<T, action::Embark>) return "Embark";  // D-113
+            else if constexpr (std::is_same_v<T, action::DeclineEmbark>) return "DeclineEmbark";
+            else if constexpr (std::is_same_v<T, action::StartDisembark>) return "StartDisembark";
+            else if constexpr (std::is_same_v<T, action::CancelDisembark>) return "CancelDisembark";
             else static_assert(sizeof(T) == 0, "unhandled action");
         },
         a);
@@ -91,6 +95,10 @@ std::string_view action_rule(const GameAction& a) {
             else if constexpr (std::is_same_v<T, action::StartScoutMove>) return "24.32";  // D-108
             else if constexpr (std::is_same_v<T, action::SkipScoutMove>) return "24.31";   // D-108
             else if constexpr (std::is_same_v<T, action::StartAction>) return "16.01";     // D-110
+            else if constexpr (std::is_same_v<T, action::Embark>) return "18.02";          // D-113
+            else if constexpr (std::is_same_v<T, action::DeclineEmbark>) return "18.02";
+            else if constexpr (std::is_same_v<T, action::StartDisembark>) return "18.04";
+            else if constexpr (std::is_same_v<T, action::CancelDisembark>) return "03.02";
             else static_assert(sizeof(T) == 0, "unhandled action");
         },
         a);

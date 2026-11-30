@@ -8,6 +8,7 @@
 #include "core/rules/core_abilities.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
+#include "core/state/transports.hpp"
 
 namespace wh40k::core {
 
@@ -19,7 +20,8 @@ bool wholly_within_own_deployment_zone(const GameState& state, const Unit& unit)
 }
 
 bool can_make_scout_move(const GameState& state, const Unit& unit) {
-    if (unit.models.empty() || !scout_move_mm(unit)) return false;
+    // M111 (D-113): or a DEDICATED TRANSPORT every model embarked within which has Scouts (24.31's third option).
+    if (unit.models.empty() || !scout_move_distance_mm(state, unit)) return false;
     // 02.02: a model with M '-' can be set up but cannot otherwise be moved.
     if (!std::all_of(unit.models.begin(), unit.models.end(),
                      [](const Model& m) { return m.characteristics.move_mm.has_value(); })) {

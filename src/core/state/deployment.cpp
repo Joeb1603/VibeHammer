@@ -24,6 +24,7 @@
 #include "core/state/pre_battle.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
+#include "core/state/transports.hpp"
 
 namespace wh40k::core {
 
@@ -172,9 +173,54 @@ PlacedBoxes boxes_of(const std::vector<PosedModel>& placed) {
 struct Where {
     bool ingress = false;
     bool infiltrators = false;       // the zone only
-    bool deep_strike = false;        // an ingress only
-    bool enemy_zone_barred = false;  // an ingress only: before battle round 3
+    bool deep_strike = false;        // an ingress (or a disembark's ingress rules) only
+    bool enemy_zone_barred = false;  // an ingress (or a disembark's ingress rules) only: before battle round 3
+    // M111 (D-113): a disembark move's set-up (18.04) or an emergency disembark's (18.05): every model wholly within
+    // `distance_mm` of the TRANSPORT model (`transport`); after its ingress move this turn also 20.04's rules
+    // (`ingress_rules`, with deep_strike and enemy_zone_barred); engaged only with `may_engage` (Combat) or any enemy
+    // (`engage_any`, an emergency with no unengaged set-up); the destroyed TRANSPORT's base still blocks (`blocks`).
+    bool disembark = false;
+    bool emergency = false;
+    BasePose transport{};
+    UnitId transport_unit{};
+    ModelId transport_model{};
+    float distance_mm = 0.0f;
+    bool ingress_rules = false;
+    std::vector<UnitId> may_engage{};
+    bool engage_any = false;
+    bool blocks = false;
 };
+
+Where ingress_where(bool deep_strike, bool enemy_zone_barred) {
+    Where w;
+    w.ingress = true;
+    w.deep_strike = deep_strike;
+    w.enemy_zone_barred = enemy_zone_barred;
+    return w;
+}
+
+Where infiltrators_where(bool infiltrators) {
+    Where w;
+    w.infiltrators = infiltrators;
+    return w;
+}
+
+// M111 (D-113): the view with the destroyed TRANSPORT model of an emergency disembark still on the battlefield (18.03:
+// "before removing it from the battlefield"), as a friendly model no model may be set up on.
+SetUpView view_for(const GameState& state, Side side, const Where& where) {
+    SetUpView v = make_view(state, side);
+    if (!where.blocks) return v;
+    OnBattlefield t;
+    t.id = where.transport_unit;
+    t.enemy = false;
+    t.poses.push_back(where.transport);
+    t.models.push_back(where.transport_model);
+    t.boxes.push_back(box_of(where.transport, kBoxPadMm));
+    t.reach = t.boxes.back();
+    t.far = t.reach;
+    v.units.push_back(std::move(t));
+    return v;
+}
 
 // The placed unit (each model's pose, in the unit's model order; `boxes` its boxes_of) against the set-up rules of
 // 03.02 / D-081. With `out`, every problem is appended in the documented order (the battlefield and the zone, models
@@ -253,7 +299,11 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
                                                          model_text(t.models[k]) + " of " + unit_text(t.id) + " (D-064)",
                                                      {placed[i].id}});
                 }
-                if (t.enemy && within(base_distance(a, t.poses[k]), kEngagementRangeMm)) {
+                // M111 (D-113): 18.04 Combat: "Each model can be set up engaged with one or more enemy units that
+                // TRANSPORT is engaged with"; 18.05 (app): engaged when no unengaged set-up can be found.
+                const bool may_engage = where.engage_any || std::find(where.may_engage.begin(), where.may_engage.end(),
+                                                                      t.id) != where.may_engage.end();
+                if (t.enemy && !may_engage && within(base_distance(a, t.poses[k]), kEngagementRangeMm)) {
                     if (out == nullptr) return false;
                     if (!engaged_at) {
                         // The reason names the first pair found (as before M76); the models list grows below.
@@ -286,7 +336,31 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
     }
     // 03.02: on the battlefield; D-009: wholly within its own deployment zone. M106 (D-108): 24.20 Infiltrators: or,
     // with every model more than 8" from the opponent's deployment zone and every enemy unit, anywhere on it.
-    if (where.ingress) {
+    if (where.disembark) {
+        // M111 (D-113): 18.04 / 18.05 WHILE MOVING: wholly within the set-up distance of that TRANSPORT (D-009); Rapid
+        // after its ingress move this turn, the rules it followed (20.04, 24.09).
+        const std::string rule = where.emergency ? "18.05: " : "18.04: ";
+        const std::string inches = where.distance_mm > kDisembarkSetUpMm + EPS_MM ? "6\"" : "3\"";
+        for (const PosedModel& m : placed) {
+            if (!wholly_within(v.field, m.pose())) {
+                if (out == nullptr) return false;
+                on_field.push_back(SetUpProblem{"03.02: " + model_text(m.id) + " is not wholly on the battlefield", {m.id}});
+            } else if (!wholly_within_of(m.pose(), where.transport, where.distance_mm)) {
+                if (out == nullptr) return false;
+                on_field.push_back(SetUpProblem{rule + model_text(m.id) + " is not wholly within " + inches + " of " +
+                                                    model_text(where.transport_model) + " of " +
+                                                    unit_text(where.transport_unit) + " (its TRANSPORT)",
+                                                {m.id}});
+            } else if (where.ingress_rules) {
+                if (auto why = ingress_problem(v, m, boxes, where.deep_strike, where.enemy_zone_barred)) {
+                    if (out == nullptr) return false;
+                    // "20.04: model 4 is ..." becomes "18.04: model 4 is ... (20.04, as its TRANSPORT's ingress move)".
+                    const std::string rest = why->rfind("20.04: ", 0) == 0 ? why->substr(7) : *why;
+                    on_field.push_back(SetUpProblem{"18.04: " + rest + " (20.04, as its TRANSPORT's ingress move)", {m.id}});
+                }
+            }
+        }
+    } else if (where.ingress) {
         for (const PosedModel& m : placed) {
             if (!wholly_within(v.field, m.pose())) {
                 if (out == nullptr) return false;
@@ -385,6 +459,15 @@ std::optional<std::string> unit_problem(const GameState& state, Side side, UnitI
     if (const Unit* u = find_in_reserves(state, id)) {
         if (u->side != side) return "03.02: " + unit_text(id) + " is not a friendly unit";
         if (!reserves) return "20.01: " + unit_text(id) + " is in strategic reserves, not waiting to be set up";
+        return std::nullopt;
+    }
+    if (const EmbarkedUnit* e = find_embarked(state, id)) {
+        // M111 (D-113): an embarked unit is set up by its disembark move or emergency disembark move in progress.
+        if (e->unit.side != side) return "03.02: " + unit_text(id) + " is not a friendly unit";
+        const DisembarkInProgress* d = current_disembark(state);
+        if (d == nullptr || d->unit != id || !reserves) {
+            return "18.03: " + unit_text(id) + " is embarked within a TRANSPORT: it is set up by a disembark move";
+        }
         return std::nullopt;
     }
     if (const Unit* u = state.find_unit(id)) {
@@ -552,17 +635,47 @@ std::optional<action::DeployUnit> propose(const Planner& p, const Unit& u, const
 
 // M110 (D-112): the set-up rules for `u`, from where it is: waiting to be set up (D-081, with 24.20), or in strategic
 // reserves: in the Resolve Pre-battle Abilities step 24.31's zone alone, otherwise 20.04's ingress (24.09 Deep Strike).
+// M111 (D-113): an embarked unit disembarking now (current_disembark): 18.04's or 18.05's rules.
+Where disembark_where(const GameState& state, const DisembarkInProgress& d, bool engage_any) {
+    Where w;
+    w.disembark = true;
+    w.emergency = d.mode == DisembarkMode::Emergency;
+    w.transport_unit = d.transport;
+    w.distance_mm = d.mode == DisembarkMode::Rapid || d.mode == DisembarkMode::Tactical ? kDisembarkSetUpMm
+                    : d.mode == DisembarkMode::Combat                                   ? kCombatDisembarkSetUpMm
+                                                                                        : kEmergencyDisembarkSetUpMm;
+    const Unit* t = state.find_unit(d.transport);
+    if (w.emergency) {
+        const Model& m = d.transport_model.value();
+        w.transport = pose_of(m);
+        w.transport_model = m.id;
+        w.blocks = true;
+        w.engage_any = engage_any;
+    } else if (t != nullptr && !t->models.empty()) {
+        w.transport = pose_of(t->models.front());
+        w.transport_model = t->models.front().id;
+        if (d.mode == DisembarkMode::Combat) w.may_engage = engaged_enemy_units(state, *t);
+        if (d.mode == DisembarkMode::Rapid && made_ingress_move_this_phase(state, *t)) {
+            w.ingress_rules = true;
+            w.deep_strike = has_deep_strike(*t);  // the rules the TRANSPORT followed (24.09)
+            w.enemy_zone_barred = ingress_bars_enemy_zone(state);
+        }
+    }
+    return w;
+}
+
 Where where_for(const GameState& state, const Unit& u) {
     if (find_in_reserves(state, u.id) != nullptr) {
         if (state.flow.stage == Stage::PreBattle) return Where{};
-        return Where{true, false, has_deep_strike(u), ingress_bars_enemy_zone(state)};
+        return ingress_where(has_deep_strike(u), ingress_bars_enemy_zone(state));
     }
-    return Where{false, has_infiltrators(u), false, false};
+    return infiltrators_where(has_infiltrators(u));
 }
 
 // M110 (D-112): the unit waiting to be set up or in strategic reserves with this id, or nullptr.
 const Unit* find_to_set_up(const GameState& state, UnitId id) {
     if (const Unit* u = find_undeployed(state, id)) return u;
+    if (const EmbarkedUnit* e = find_embarked(state, id)) return &e->unit;  // M111 (D-113): disembarking
     return find_in_reserves(state, id);
 }
 
@@ -571,6 +684,17 @@ const Unit* find_to_set_up(const GameState& state, UnitId id) {
 // an ingress without Deep Strike; within the zone for 24.31's set-up; clear of the opponent's zone while it is barred),
 // nearest `anchor` first (its centre to the anchor; ties by y, then x). The first legal spot wins.
 constexpr float kNearStepMm = 0.5f * MM_PER_INCH;
+
+// M111 (D-113): the part of the battlefield a disembarking model can stand on: the TRANSPORT model's box grown by the
+// set-up distance, clipped to the battlefield.
+Rect disembark_rect(const Battlefield& field, const Where& where) {
+    const BaseExtents e = base_extents(where.transport.base, where.transport.facing_deg);
+    const float grow = where.distance_mm + kBoxPadMm;
+    return Rect{std::max(0.0f, where.transport.position.x - e.half_x_mm - grow),
+                std::max(0.0f, where.transport.position.y - e.half_y_mm - grow),
+                std::min(field.width_mm, where.transport.position.x + e.half_x_mm + grow),
+                std::min(field.depth_mm, where.transport.position.y + e.half_y_mm + grow)};
+}
 
 std::vector<float> grid_from(float lo, float hi) {
     std::vector<float> out;
@@ -593,7 +717,7 @@ std::optional<action::DeployUnit> scan_near(const GameState& state, const SetUpV
     const DeploymentZone pseudo{BattlefieldEdge::South, field.depth_mm};  // the formation's shape only
     const Rect zone = zone_rect(field, state.side(u.side).deployment_zone);
     const Rect enemy = zone_rect(field, state.side(opponent(u.side)).deployment_zone);
-    const bool in_zone = !where.ingress;
+    const bool in_zone = !where.ingress && !where.disembark;
     const float e = kIngressEdgeMm;
     std::vector<PosedModel> candidate(models.size());
     const std::size_t n = models.size();
@@ -610,7 +734,8 @@ std::optional<action::DeployUnit> scan_near(const GameState& state, const SetUpV
         const Box& b = pattern_boxes.block;
         const float w = b.max_x - b.min_x;
         const float h = b.max_y - b.min_y;
-        const Rect area = in_zone ? zone : Rect{0.0f, 0.0f, field.width_mm, field.depth_mm};
+        Rect area = in_zone ? zone : Rect{0.0f, 0.0f, field.width_mm, field.depth_mm};
+        if (where.disembark) area = disembark_rect(field, where);  // M111 (D-113): round the TRANSPORT
         const std::vector<float> xs = grid_from(area.min_x, area.max_x - w);
         const std::vector<float> ys = grid_from(area.min_y, area.max_y - h);
         struct Spot {
@@ -659,6 +784,84 @@ std::optional<action::DeployUnit> scan_near(const GameState& state, const SetUpV
     return std::nullopt;
 }
 
+// M111 (D-113): the engine's other way to set a disembarking unit up: its models one by one, in unit order, each at the
+// first legal spot of a 1/4" grid round the TRANSPORT (its centre nearest the TRANSPORT's first; ties by y, then x) that
+// is within 2" of a model already placed (03.03), at facing 0. With `partial` a model with no such spot is left out
+// (18.05: it is destroyed); otherwise nullopt. The whole placement is checked at the end (check_placed).
+std::optional<action::DeployUnit> place_one_by_one(const GameState& state, const SetUpView& view, const Unit& u,
+                                                   const Where& where, bool partial) {
+    const Rect area = disembark_rect(state.battlefield, where);
+    const float step = kScanStepMm;
+    struct Spot {
+        float d2;
+        Position at;
+    };
+    std::vector<Spot> spots;
+    for (int iy = 0;; ++iy) {
+        const float y = area.min_y + static_cast<float>(iy) * step;
+        if (y > area.max_y + EPS_MM) break;
+        for (int ix = 0;; ++ix) {
+            const float x = area.min_x + static_cast<float>(ix) * step;
+            if (x > area.max_x + EPS_MM) break;
+            const float dx = x - where.transport.position.x;
+            const float dy = y - where.transport.position.y;
+            spots.push_back(Spot{dx * dx + dy * dy, Position{x, y, 0.0f}});
+        }
+    }
+    std::stable_sort(spots.begin(), spots.end(), [](const Spot& a, const Spot& b) {
+        if (a.d2 != b.d2) return a.d2 < b.d2;
+        if (a.at.y != b.at.y) return a.at.y < b.at.y;
+        return a.at.x < b.at.x;
+    });
+    std::vector<PosedModel> placed;
+    for (const Model& m : u.models) {
+        bool done = false;
+        for (const Spot& spot : spots) {
+            const PosedModel c{m.id, spot.at, m.base, 0.0f};
+            if (!wholly_within_of(c.pose(), where.transport, where.distance_mm)) continue;
+            bool clear = true;
+            bool near = placed.empty();
+            for (const PosedModel& p : placed) {
+                const float d = base_distance(c.pose(), p.pose());
+                if (bases_overlap(c.pose(), p.pose())) {
+                    clear = false;
+                    break;
+                }
+                if (within(d, kCoherencyNearMm)) near = true;
+            }
+            if (!clear || !near) continue;
+            if (!check_placed(view, u.id, {c}, where, nullptr)) continue;
+            placed.push_back(c);
+            done = true;
+            break;
+        }
+        if (!done && !partial) return std::nullopt;
+    }
+    if (placed.empty()) return partial ? std::optional<action::DeployUnit>(action::DeployUnit{u.id, {}}) : std::nullopt;
+    if (!check_placed(view, u.id, placed, where, nullptr)) {
+        return partial ? std::optional<action::DeployUnit>(action::DeployUnit{u.id, {}}) : std::nullopt;
+    }
+    return action_of(u.id, placed);
+}
+
+// M111 (D-113): the formation scan round the TRANSPORT, then the models one by one.
+std::optional<action::DeployUnit> propose_around(const GameState& state, const Unit& u, const Where& where) {
+    const SetUpView view = view_for(state, u.side, where);
+    if (auto a = scan_near(state, view, u, where, where.transport.position)) return a;
+    return place_one_by_one(state, view, u, where, false);
+}
+
+// An embarked unit's disembark in `mode`, as if it started now.
+std::optional<DisembarkInProgress> disembark_as(const GameState& state, UnitId unit, DisembarkMode mode) {
+    const EmbarkedUnit* e = find_embarked(state, unit);
+    if (e == nullptr) return std::nullopt;
+    DisembarkInProgress d;
+    d.unit = unit;
+    d.transport = e->transport;
+    d.mode = mode;
+    return d;
+}
+
 }  // namespace
 
 const Unit* find_undeployed(const GameState& state, UnitId id) {
@@ -687,6 +890,12 @@ std::vector<SetUpProblem> set_up_problem_details(const GameState& state, Side si
     if (auto p = unit_problem(state, side, a.unit)) return {SetUpProblem{*p, {}}};
     const Unit& u = *find_to_set_up(state, a.unit);
     std::vector<SetUpProblem> out;
+    // M111 (D-113): a disembarking unit's rules (18.04, 18.05); an emergency disembark may leave models out (destroyed),
+    // no more than the engine's plan does, and may be engaged when the plan found no unengaged set-up.
+    const DisembarkInProgress* disembark = find_embarked(state, a.unit) != nullptr ? current_disembark(state) : nullptr;
+    std::optional<EmergencyPlan> plan;
+    if (disembark != nullptr && disembark->mode == DisembarkMode::Emergency) plan = emergency_disembark_plan(state);
+    const std::size_t may_omit = plan ? plan->max_omitted : 0;
     // 03.02: place its models: each exactly once.
     std::vector<int> placed_count(u.models.size(), 0);
     std::vector<std::size_t> index_of(a.models.size(), u.models.size());
@@ -701,10 +910,17 @@ std::vector<SetUpProblem> set_up_problem_details(const GameState& state, Side si
         index_of[p] = i;
         if (++placed_count[i] == 2) out.push_back(SetUpProblem{"03.02: " + model_text(id) + " is placed more than once", {id}});
     }
+    const std::size_t missing =
+        static_cast<std::size_t>(std::count(placed_count.begin(), placed_count.end(), 0));
     for (std::size_t i = 0; i < u.models.size(); ++i) {
-        if (placed_count[i] == 0) {
-            out.push_back(SetUpProblem{"03.02: " + model_text(u.models[i].id) + " of " + unit_text(u.id) +
-                                           " is not placed (every model of the unit is set up)",
+        if (placed_count[i] == 0 && missing > may_omit) {
+            out.push_back(SetUpProblem{plan ? "18.05: " + model_text(u.models[i].id) + " of " + unit_text(u.id) +
+                                                  " is not placed (" + std::to_string(missing) +
+                                                  " models left out; the engine can set up all but " +
+                                                  std::to_string(may_omit) + ", and only a model that can't be set up "
+                                                  "is destroyed)"
+                                            : "03.02: " + model_text(u.models[i].id) + " of " + unit_text(u.id) +
+                                                  " is not placed (every model of the unit is set up)",
                                        {u.models[i].id}});
         }
     }
@@ -731,11 +947,25 @@ std::vector<SetUpProblem> set_up_problem_details(const GameState& state, Side si
     }
     if (!out.empty()) return out;  // the geometry needs every model once, at a real point
     std::vector<PosedModel> placed(u.models.size());
+    std::vector<bool> is_placed(u.models.size(), false);
     for (std::size_t p = 0; p < a.models.size(); ++p) {
         const Model& m = u.models[index_of[p]];
         placed[index_of[p]] = PosedModel{m.id, a.models[p].position, m.base, stored_facing(m.base, a.models[p].facing_deg)};
+        is_placed[index_of[p]] = true;
     }
-    (void)check_placed(make_view(state, side), u.id, placed, where_for(state, u), &out);
+    if (missing > 0) {  // M111 (D-113): an emergency disembark's set-up of the models placed
+        std::vector<PosedModel> some;
+        for (std::size_t i = 0; i < placed.size(); ++i) {
+            if (is_placed[i]) some.push_back(placed[i]);
+        }
+        placed = std::move(some);
+        if (placed.empty()) {
+            return {SetUpProblem{"18.05: no model is placed: declare that none can be set up instead (CannotSetUp)", {}}};
+        }
+    }
+    const Where where = disembark != nullptr ? disembark_where(state, *disembark, plan && plan->engage_any)
+                                             : where_for(state, u);
+    (void)check_placed(view_for(state, side, where), u.id, placed, where, &out);
     return out;
 }
 
@@ -803,7 +1033,11 @@ const Unit* find_in_reserves(const GameState& state, UnitId id) {
 int reserves_points(const GameState& state, Side side) {
     int points = 0;
     for (const Unit& u : state.reserves) {
-        if (u.side == side) points += u.points;
+        if (u.side != side) continue;
+        points += u.points;
+        // M111 (D-113): 20.01 "including those embarked within TRANSPORTS that are themselves placed in strategic
+        // reserves".
+        for (const Unit* e : embarked_units(state, u.id)) points += e->points;
     }
     return points;
 }
@@ -820,8 +1054,8 @@ bool ingress_needs_deep_strike(const GameState& state, const action::DeployUnit&
         placed.push_back(PosedModel{m.id, it->position, m.base, stored_facing(m.base, it->facing_deg)});
     }
     const SetUpView view = make_view(state, u->side);
-    const Where full{true, false, true, ingress_bars_enemy_zone(state)};
-    const Where plain{true, false, false, ingress_bars_enemy_zone(state)};
+    const Where full = ingress_where(true, ingress_bars_enemy_zone(state));
+    const Where plain = ingress_where(false, ingress_bars_enemy_zone(state));
     return check_placed(view, u->id, placed, full, nullptr) && !check_placed(view, u->id, placed, plain, nullptr);
 }
 
@@ -857,6 +1091,86 @@ std::optional<IngressArea> ingress_area(const GameState& state, UnitId unit) {
     for (const Unit& e : state.units) {
         if (e.side == u->side) continue;
         for (const Model& m : e.models) a.enemy_models.push_back(posed_of(m));
+    }
+    return a;
+}
+
+// ---- M111 (D-113): transports ----
+
+std::optional<action::DeployUnit> propose_disembark(const GameState& state, UnitId unit, DisembarkMode mode) {
+    if (mode == DisembarkMode::Emergency) return std::nullopt;
+    const std::optional<DisembarkInProgress> d = disembark_as(state, unit, mode);
+    if (!d) return std::nullopt;
+    const Unit* t = state.find_unit(d->transport);
+    if (t == nullptr || t->models.empty()) return std::nullopt;
+    const Unit& u = find_embarked(state, unit)->unit;
+    if (u.models.empty()) return std::nullopt;
+    return propose_around(state, u, disembark_where(state, *d, false));
+}
+
+std::optional<EmergencyPlan> emergency_disembark_plan(const GameState& state) {
+    const DisembarkInProgress* d = current_disembark(state);
+    if (d == nullptr || d->mode != DisembarkMode::Emergency) return std::nullopt;
+    const EmbarkedUnit* e = find_embarked(state, d->unit);
+    if (e == nullptr) return std::nullopt;
+    const Unit& u = e->unit;
+    EmergencyPlan plan;
+    plan.proposal = action::DeployUnit{u.id, {}};
+    if (u.models.empty()) return plan;
+    // 18.05: wholly within 6" (and as close as possible: the nearest spots first, TODO(if-possible)), unengaged.
+    if (auto a = propose_around(state, u, disembark_where(state, *d, false))) {
+        plan.proposal = std::move(*a);
+        return plan;
+    }
+    // The app's "Or": not possible while remaining unengaged, so engaged.
+    plan.engage_any = true;
+    const Where engaged = disembark_where(state, *d, true);
+    if (auto a = propose_around(state, u, engaged)) {
+        plan.proposal = std::move(*a);
+        return plan;
+    }
+    // "Each model that still cannot be set up is destroyed": as many as the engine can place.
+    std::optional<action::DeployUnit> some = place_one_by_one(state, view_for(state, u.side, engaged), u, engaged, true);
+    plan.proposal = some ? std::move(*some) : action::DeployUnit{u.id, {}};
+    plan.max_omitted = u.models.size() - plan.proposal.models.size();
+    return plan;
+}
+
+std::optional<DisembarkArea> disembark_area(const GameState& state, UnitId unit, std::optional<DisembarkMode> mode) {
+    std::optional<DisembarkInProgress> d;
+    bool engage_any = false;
+    if (mode) {
+        d = disembark_as(state, unit, *mode);
+    } else if (const DisembarkInProgress* c = current_disembark(state); c != nullptr && c->unit == unit) {
+        d = *c;
+        if (c->mode == DisembarkMode::Emergency) {
+            const std::optional<EmergencyPlan> plan = emergency_disembark_plan(state);
+            engage_any = plan && plan->engage_any;
+        }
+    }
+    if (!d) return std::nullopt;
+    const EmbarkedUnit* e = find_embarked(state, unit);
+    if (e == nullptr) return std::nullopt;
+    if (d->mode != DisembarkMode::Emergency) {
+        const Unit* t = state.find_unit(d->transport);
+        if (t == nullptr || t->models.empty()) return std::nullopt;
+    }
+    const Where w = disembark_where(state, *d, engage_any);
+    DisembarkArea a;
+    a.side = e->unit.side;
+    a.unit = unit;
+    a.transport_unit = d->transport;
+    a.mode = d->mode;
+    a.transport = PosedModel{w.transport_model, w.transport.position, w.transport.base, w.transport.facing_deg};
+    a.distance_mm = w.distance_mm;
+    a.may_engage = w.may_engage;
+    a.engage_any = w.engage_any;
+    a.ingress_rules = w.ingress_rules;
+    a.deep_strike = w.deep_strike;
+    a.enemy_zone_barred = w.enemy_zone_barred;
+    for (const Unit& other : state.units) {
+        if (other.side == a.side) continue;
+        for (const Model& m : other.models) a.enemy_models.push_back(posed_of(m));
     }
     return a;
 }

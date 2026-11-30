@@ -369,6 +369,10 @@ std::optional<std::string> unit_shoot_problem(const GameState&, const Unit& unit
     if (action_bars_shooting(unit)) {  // M108 (D-110)
         return "16.01: " + unit_label(unit.id) + " started an action this turn and is not eligible to shoot";
     }
+    if (unit.turn_flags.cannot_shoot) {  // M111 (D-113)
+        return "24.14: " + unit_label(unit.id) + " was embarked within a TRANSPORT that resolved its Firing Deck this "
+               "turn, so it is not eligible to shoot until the end of the turn";
+    }
     return std::nullopt;
 }
 

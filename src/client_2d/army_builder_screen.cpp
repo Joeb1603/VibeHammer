@@ -387,6 +387,31 @@ void ArmyBuilderScreen::draw_editor(ArmyBuilder& b, BuilderRequest& out) {
                               "have one leader and one support unit.");
     }
 
+    // M111 (D-113): 18.01: the TRANSPORT the unit starts embarked within (only with a TRANSPORT in the list).
+    const std::vector<AttachOptionView> embark = b.embark_options(side, unit);
+    if (!embark.empty()) {
+        std::string preview = "Not embarked";
+        for (const AttachOptionView& o : embark) {
+            if (o.chosen) preview = o.label;
+        }
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextUnformatted("Embarked in");
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(em * 14.0f);
+        if (ImGui::BeginCombo("##embark", preview.c_str())) {
+            for (const AttachOptionView& o : embark) {
+                ImGui::BeginDisabled(o.refusal.has_value());
+                if (ImGui::Selectable(o.label.c_str(), o.chosen)) note(b.set_embarked_in(side, unit, o.bodyguard));
+                ImGui::EndDisabled();
+                if (o.refusal) ImGui::SetItemTooltip("%s", plain_first(*o.refusal).c_str());
+            }
+            ImGui::EndCombo();
+        }
+        ImGui::SetItemTooltip("Transports (18.01): the unit starts the battle embarked within this TRANSPORT, not on the "
+                              "battlefield; it disembarks in its Movement phase. Its models must be eligible and fit the "
+                              "transport capacity left.");
+    }
+
     // M110 (D-112): 20.01: placed in strategic reserves in the Declare Battle Formations step (an attached unit goes with
     // its bodyguard).
     {

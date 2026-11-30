@@ -56,6 +56,8 @@ void to_json(Json& j, const UnitPhaseFlags& v) {
     put_opt(j, "charge_roll", v.charge_roll);
     if (v.fights_first) j["fights_first"] = true;  // D-097 (15.12 Counteroffensive): omitted when false
     if (v.cannot_start_action) j["cannot_start_action"] = true;  // D-110 (10.04-10.07): omitted when false
+    if (v.made_normal_move) j["made_normal_move"] = true;            // D-113 (18.04): omitted when false
+    if (v.disembark_hazards_made) j["disembark_hazards_made"] = true;  // D-113 (18.04): omitted when false
 }
 void from_json(const Json& j, UnitPhaseFlags& v) {
     j.at("selected_to_move").get_to(v.selected_to_move);
@@ -73,9 +75,17 @@ void from_json(const Json& j, UnitPhaseFlags& v) {
     get_opt(j, "charge_roll", v.charge_roll);
     v.fights_first = j.contains("fights_first") && j.at("fights_first").get<bool>();  // D-097
     v.cannot_start_action = j.contains("cannot_start_action") && j.at("cannot_start_action").get<bool>();  // D-110
+    v.made_normal_move = j.contains("made_normal_move") && j.at("made_normal_move").get<bool>();  // D-113
+    v.disembark_hazards_made = j.contains("disembark_hazards_made") && j.at("disembark_hazards_made").get<bool>();
 }
 
 // ---- moves ----
+void to_json(Json& j, DisembarkMode v) { j = std::string(disembark_mode_name(v)); }  // D-113
+void from_json(const Json& j, DisembarkMode& v) {
+    const auto m = j.is_string() ? disembark_mode_from_name(j.get<std::string>()) : std::nullopt;
+    if (!m) bad_enum("DisembarkMode", j);
+    v = *m;
+}
 void to_json(Json& j, MoveType v) { j = std::string(move_type_name(v)); }
 void from_json(const Json& j, MoveType& v) {
     const auto t = move_type_from_name(j.get<std::string>());
@@ -648,6 +658,35 @@ void from_json(const Json& j, PreBattleStep& v) {
     }
 }
 
+// M111 (D-113): a disembark move or an emergency disembark move in progress; Firing Deck's weapons on the transport.
+void to_json(Json& j, const DisembarkInProgress& v) {
+    j = Json{{"unit", v.unit}, {"transport", v.transport}, {"mode", v.mode}};
+    if (v.transport_model) j["transport_model"] = *v.transport_model;
+    if (v.hazards_made) j["hazards_made"] = true;
+    if (v.pending_mortal_wounds != 0) j["pending_mortal_wounds"] = v.pending_mortal_wounds;
+}
+void from_json(const Json& j, DisembarkInProgress& v) {
+    j.at("unit").get_to(v.unit);
+    j.at("transport").get_to(v.transport);
+    j.at("mode").get_to(v.mode);
+    v.transport_model.reset();
+    if (const auto it = j.find("transport_model"); it != j.end() && !it->is_null()) v.transport_model = it->get<Model>();
+    v.hazards_made = j.contains("hazards_made") && j.at("hazards_made").get<bool>();
+    v.pending_mortal_wounds = j.contains("pending_mortal_wounds") ? j.at("pending_mortal_wounds").get<int>() : 0;
+    if (v.pending_mortal_wounds < 0) throw DataError("state JSON: D-113: negative pending mortal wounds: " + j.dump());
+    if ((v.mode == DisembarkMode::Emergency) != v.transport_model.has_value()) {
+        throw DataError("state JSON: D-113: an emergency disembark (and only one) records its destroyed transport model");
+    }
+}
+void to_json(Json& j, const FiringDeckInProgress& v) {
+    j = Json{{"transport", v.transport}, {"model", v.model}, {"own_weapons", v.own_weapons}};
+}
+void from_json(const Json& j, FiringDeckInProgress& v) {
+    j.at("transport").get_to(v.transport);
+    j.at("model").get_to(v.model);
+    j.at("own_weapons").get_to(v.own_weapons);
+}
+
 void to_json(Json& j, const FlowState& v) {
     j = Json{{"stage", v.stage}, {"battle_round", v.battle_round}, {"turn_in_round", v.turn_in_round}};
     put_opt(j, "activation", v.activation);
@@ -666,6 +705,12 @@ void to_json(Json& j, const FlowState& v) {
     if (!v.deadly_demises.empty()) j["deadly_demises"] = v.deadly_demises;  // D-106 (24.08); omitted when empty
     if (v.pre_battle) j["pre_battle"] = *v.pre_battle;  // D-108 (24.31); omitted when absent
     if (v.ingress) j["ingress"] = *v.ingress;  // D-112 (15.07); omitted when absent
+    // D-113 (M111): each omitted when absent or empty.
+    if (v.embark) j["embark"] = *v.embark;
+    if (v.disembark) j["disembark"] = *v.disembark;
+    if (v.disembarked_move) j["disembarked_move"] = *v.disembarked_move;
+    if (!v.emergency_disembarks.empty()) j["emergency_disembarks"] = v.emergency_disembarks;
+    if (v.firing_deck) j["firing_deck"] = *v.firing_deck;
 }
 void from_json(const Json& j, FlowState& v) {
     j.at("stage").get_to(v.stage);
@@ -701,6 +746,30 @@ void from_json(const Json& j, FlowState& v) {
     }
     v.ingress.reset();
     if (const auto it = j.find("ingress"); it != j.end() && !it->is_null()) v.ingress = it->get<UnitId>();  // D-112
+    // D-113 (M111)
+    v.embark.reset();
+    if (const auto it = j.find("embark"); it != j.end() && !it->is_null()) v.embark = it->get<UnitId>();
+    v.disembark.reset();
+    if (const auto it = j.find("disembark"); it != j.end() && !it->is_null()) v.disembark = it->get<DisembarkInProgress>();
+    v.disembarked_move.reset();
+    if (const auto it = j.find("disembarked_move"); it != j.end() && !it->is_null()) {
+        v.disembarked_move = it->get<UnitId>();
+    }
+    v.emergency_disembarks.clear();
+    if (const auto it = j.find("emergency_disembarks"); it != j.end()) it->get_to(v.emergency_disembarks);
+    for (const DisembarkInProgress& e : v.emergency_disembarks) {
+        if (e.mode != DisembarkMode::Emergency) {
+            throw DataError("state JSON: D-113: an owed emergency disembark has mode Emergency");
+        }
+    }
+    if (v.disembark && v.disembark->mode == DisembarkMode::Emergency) {
+        throw DataError("state JSON: D-113: \"disembark\" is a disembark move (18.04); emergency disembarks are owed in "
+                        "\"emergency_disembarks\"");
+    }
+    v.firing_deck.reset();
+    if (const auto it = j.find("firing_deck"); it != j.end() && !it->is_null()) {
+        v.firing_deck = it->get<FiringDeckInProgress>();
+    }
 }
 
 // D-076 (M67): the exact totals (numerators over the common denominator) and their display forms.
@@ -763,7 +832,10 @@ void to_json(Json& j, const PendingDecision& v) {
                           std::is_same_v<T, decision::DeclareMeleeAttacks> ||
                           std::is_same_v<T, decision::RestoreCoherency> ||
                           std::is_same_v<T, decision::SelectDeadlyDemise> ||
-                          std::is_same_v<T, decision::IngressMove>) {
+                          std::is_same_v<T, decision::IngressMove> || std::is_same_v<T, decision::Embark> ||
+                          std::is_same_v<T, decision::DisembarkSetUp> ||
+                          std::is_same_v<T, decision::DisembarkedMove> ||
+                          std::is_same_v<T, decision::EmergencyDisembark>) {
                 j["unit"] = k.unit;
             } else if constexpr (std::is_same_v<T, decision::SelectAttackBatch> ||
                                  std::is_same_v<T, decision::RerollWoundRolls> ||
@@ -830,6 +902,14 @@ void from_json(const Json& j, PendingDecision& v) {
         v.kind = decision::PreBattleAbilities{};  // D-108
     } else if (kind == "IngressMove") {
         v.kind = decision::IngressMove{j.at("unit").get<UnitId>()};  // D-112
+    } else if (kind == "Embark") {
+        v.kind = decision::Embark{j.at("unit").get<UnitId>()};  // D-113
+    } else if (kind == "DisembarkSetUp") {
+        v.kind = decision::DisembarkSetUp{j.at("unit").get<UnitId>()};  // D-113
+    } else if (kind == "DisembarkedMove") {
+        v.kind = decision::DisembarkedMove{j.at("unit").get<UnitId>()};  // D-113
+    } else if (kind == "EmergencyDisembark") {
+        v.kind = decision::EmergencyDisembark{j.at("unit").get<UnitId>()};  // D-113
     } else bad_enum("PendingDecision", j);
 }
 

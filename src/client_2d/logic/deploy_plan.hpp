@@ -125,6 +125,24 @@ struct IngressView {
 // 2 (20.03, 20.04); those not arrived by the end of battle round 3 are destroyed." with the battle round's part.
 [[nodiscard]] std::string reserves_note(const core::GameState& state);
 
+// M111 (D-113): what the board draws while a disembarking unit is set up by hand (core's disembark_area; the rule is
+// set_up_problems): the circle its models must stay wholly within (the TRANSPORT model's, as it was for an emergency
+// disembark, grown by 3" or 6"), whether some engagement is allowed (Combat, or an emergency with no unengaged set-up),
+// and, after the TRANSPORT's ingress move, 8" round every enemy model. nullopt unless the unit is disembarking now.
+struct DisembarkView {
+    core::Position centre;
+    float radius_mm = 0.0f;
+    core::DisembarkMode mode = core::DisembarkMode::Tactical;
+    bool engage = false;
+    std::vector<Ring> rings;
+    friend bool operator==(const DisembarkView&, const DisembarkView&) = default;
+};
+[[nodiscard]] std::optional<DisembarkView> disembark_view(const core::GameState& state, core::UnitId unit);
+
+// M111 (D-113): the Game panel's lines for `side`'s units embarked within a TRANSPORT, in id order: "Intercessor Squad 2
+// (2): 5 models, 90 pts, embarked within Stand-in Transport (1)". Empty when it has none.
+[[nodiscard]] std::vector<std::string> embarked_lines(const core::GameState& state, core::Side side);
+
 // "Can't be set up" with its consequence (D-081, D-076): "No legal spot is left for Termagants 2: it counts as
 // destroyed and Side A scores its 60 points (D-081, D-076)."
 [[nodiscard]] std::string cannot_set_up_text(const core::GameState& state, core::UnitId unit);

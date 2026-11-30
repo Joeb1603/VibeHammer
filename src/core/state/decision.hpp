@@ -206,6 +206,32 @@ struct IngressMove {
     UnitId unit;
     friend bool operator==(const IngressMove&, const IngressMove&) = default;
 };
+// M111 (D-113): 18.02: just after a normal, advance or fall-back move, the unit can embark within a friendly TRANSPORT
+// it is able to embark within (app 18.02.01). Answered by action::DeclineEmbark (listed first) and action::Embark.
+struct Embark {
+    UnitId unit;
+    friend bool operator==(const Embark&, const Embark&) = default;
+};
+// M111 (D-113): 18.04 While Moving: the disembarking unit is set up wholly within the set-up distance of its TRANSPORT
+// (03.02). Answered by action::DeployUnit (the engine's proposal, then the template) or action::CancelDisembark (app
+// 03.02 / 03.02.01: it returns to its TRANSPORT, not selected to move).
+struct DisembarkSetUp {
+    UnitId unit;
+    friend bool operator==(const DisembarkSetUp&, const DisembarkSetUp&) = default;
+};
+// M111 (D-113): 18.04 Tactical Disembark After Moving: "Select your unit to make a normal or advance move". Answered by
+// action::StartMove with Normal or Advance.
+struct DisembarkedMove {
+    UnitId unit;
+    friend bool operator==(const DisembarkedMove&, const DisembarkedMove&) = default;
+};
+// M111 (D-113): 18.05 While Moving: the unit whose TRANSPORT was just destroyed is set up wholly within 6" of it.
+// Answered by action::DeployUnit (the proposal, then the template), or action::CannotSetUp when the engine can place no
+// model (every model is destroyed).
+struct EmergencyDisembark {
+    UnitId unit;
+    friend bool operator==(const EmergencyDisembark&, const EmergencyDisembark&) = default;
+};
 }  // namespace decision
 
 // Appended at the end only: the bots' state_hash hashes the index (D-054).
@@ -219,7 +245,8 @@ using DecisionKind = std::variant<decision::MoveUnits, decision::MoveModels, dec
                                   decision::SnapShoot, decision::SelectModelAndEnemy,
                                   decision::SelectPrecisionGroup, decision::ChooseAutomaticWounds,
                                   decision::SelectDeadlyDemise, decision::PreBattleAbilities,
-                                  decision::IngressMove>;
+                                  decision::IngressMove, decision::Embark, decision::DisembarkSetUp,
+                                  decision::DisembarkedMove, decision::EmergencyDisembark>;
 
 struct PendingDecision {
     Side side = Side::A;  // the player who must act (not necessarily the active player, 01.03)

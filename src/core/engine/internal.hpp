@@ -405,6 +405,59 @@ void apply_reserves_set_up(GameState& state, Side side, const action::DeployUnit
 // unit still in strategic reserves is destroyed (ReservesDestroyed, UnitDestroyed).
 void destroy_reserves_at_end_of_round(GameState& state, Events& events);
 
+// ---- transports.cpp: M111 (D-113) Transports (18) and Firing Deck (24.14) ----
+
+// The unit with this id wherever it is (on the battlefield, waiting to be set up, in reserves, embarked), or nullptr.
+[[nodiscard]] Unit* find_any_unit(GameState& state, UnitId id);
+// 09.02.01: the Move Units step also waits for `side`'s embarked units not yet selected to move whose TRANSPORT is on
+// the battlefield.
+[[nodiscard]] bool embarked_to_select(const GameState& state, Side side);
+// 09.02 / 18.04: their answers: StartMove RemainStationary (it stays embarked), StartDisembark in the mode 18.04 gives
+// (and Combat when no Tactical set-up is found).
+void append_embarked_moves(const GameState& state, Side side, std::vector<GameAction>& out);
+[[nodiscard]] ValidationResult validate_embarked_move(const GameState& state, Side side, const EmbarkedUnit& e,
+                                                      const action::StartMove& a);
+void apply_embarked_move(GameState& state, UnitId unit, Events& events);
+// 18.04 Tactical: the normal or advance move that follows the set-up (FlowState::disembarked_move).
+[[nodiscard]] std::optional<PendingDecision> disembarked_move_decision(const GameState& state);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::DisembarkedMove& d);
+[[nodiscard]] ValidationResult validate_disembarked_move(const GameState& state, Side side, const action::StartMove& a);
+void apply_disembarked_move(GameState& state, const action::StartMove& a, DiceSource& dice, Events& events);
+// 18.02: after a committed normal, advance or fall-back move, the Embark decision if a TRANSPORT can take the unit.
+void offer_embark(GameState& state, UnitId unit);
+[[nodiscard]] std::optional<PendingDecision> embark_decision(const GameState& state);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::Embark& d);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::Embark& a);
+void apply_details(GameState& state, Side side, const action::Embark& a, DiceSource& dice, Events& events);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::DeclineEmbark& a);
+void apply_details(GameState& state, Side side, const action::DeclineEmbark& a, DiceSource& dice, Events& events);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::StartDisembark& a);
+void apply_details(GameState& state, Side side, const action::StartDisembark& a, DiceSource& dice, Events& events);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::CancelDisembark& a);
+void apply_details(GameState& state, Side side, const action::CancelDisembark& a, DiceSource& dice, Events& events);
+// The disembark in progress (18.04, or the front emergency disembark, 18.05): its hazard rolls, their casualties, its
+// set-up; nullopt when it needs progress (its unit destroyed, or the game ending: D-007).
+[[nodiscard]] std::optional<PendingDecision> disembark_decision(const GameState& state);
+void disembark_progress(GameState& state, Events& events);
+void make_disembark_hazard_rolls(GameState& state, DiceSource& dice, Events& events);
+void apply_disembark_hazard_roll(GameState& state, const std::vector<int>& faces);
+[[nodiscard]] int disembark_mortal_wounds_owed(const GameState& state, UnitId unit);
+void resolve_disembark_casualties(GameState& state, const std::vector<ModelId>& priority, Events& events);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::DisembarkSetUp& d);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::EmergencyDisembark& d);
+[[nodiscard]] ValidationResult validate_disembark_set_up(const GameState& state, Side side, const action::DeployUnit& a);
+void apply_disembark_set_up(GameState& state, Side side, const action::DeployUnit& a, Events& events);
+[[nodiscard]] ValidationResult validate_emergency_cannot(const GameState& state, Side side, const action::CannotSetUp& a);
+void apply_emergency_cannot(GameState& state, Side side, const action::CannotSetUp& a, Events& events);
+// 18.03 / 18.05: a TRANSPORT model of `before` was destroyed: an emergency disembark owed by each unit embarked within it.
+void queue_emergency_disembarks(GameState& state, const Unit& before, const Model& transport_model, Events& events);
+// 20.03: the units embarked within a TRANSPORT destroyed in strategic reserves are destroyed with it.
+void destroy_embarked_within(GameState& state, UnitId transport, Events& events);
+// 24.14: a Shoot of a TRANSPORT with units embarked: step 3's weapons appended to its model (FlowState::firing_deck),
+// step 4's flag on the embarked units; and the weapons removed once its attacks are resolved.
+void begin_firing_deck(GameState& state, const action::Shoot& a, Events& events);
+void end_firing_deck(GameState& state);
+
 // ---- unit_actions.cpp: 16.01 Performing Actions (M108, D-110) ----
 
 // The StartAction answers of the Shoot decision (10.02) for `side`, after its Shoot templates and 15.05 Explosives.

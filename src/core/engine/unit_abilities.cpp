@@ -24,6 +24,7 @@
 #include "core/rules/mortal_wounds.hpp"
 #include "core/rules/random_characteristics.hpp"
 #include "core/state/queries.hpp"
+#include "core/state/transports.hpp"
 
 namespace wh40k::core::detail {
 
@@ -42,7 +43,7 @@ bool both_sides_have_models(const GameState& state) {
 }
 
 const Unit& unit_of(const GameState& state, UnitId id) {
-    const Unit* u = state.find_unit(id);
+    const Unit* u = find_unit_anywhere(state, id);  // M111 (D-113): a disembarking unit's mortal wounds are embarked
     if (u == nullptr) throw std::logic_error("D-106: unknown " + unit_label(id));
     return *u;
 }
@@ -219,7 +220,7 @@ std::optional<PendingDecision> feel_no_pain_decision(const GameState& state) {
 void make_mortal_wounds_feel_no_pain_roll(GameState& state, DiceSource& dice, Events& events) {
     const PendingFeelNoPain p = state.flow.feel_no_pain.value();
     state.flow.feel_no_pain.reset();
-    Unit* u = state.find_unit(p.unit);
+    Unit* u = find_any_unit(state, p.unit);  // M111 (D-113): a disembarking unit's hazard casualties, embarked
     if (u == nullptr) throw std::logic_error("D-106: unknown " + unit_label(p.unit));
     const std::vector<int> faces = roll_d6s(dice, p.mortal_wounds);
     events.push_back(event::FeelNoPainRolled{p.unit, std::nullopt, unit_feel_no_pain(*u).value(), faces});
@@ -250,6 +251,13 @@ void model_destroyed(GameState& state, const Unit& before, ModelId model, Events
     report_part_destroyed(state, before, model, events);
     const Model* m = find_model(before, model);
     if (m == nullptr) return;
+    // M111 (D-113): a model destroyed while not on the battlefield (embarked: a disembark's hazard rolls, 18.04 / 18.05)
+    // has no deadly demise: no distance can be measured from it (app 01.02.04).
+    if (state.find_unit(before.id) == nullptr) return;
+    // 18.03: a TRANSPORT model destroyed: each unit embarked within it owes an emergency disembark move (18.05), made
+    // before this model's deadly demise (24.08: "after the units embarked within it ... have made their emergency
+    // disembark moves"; queued first, so resolved first).
+    queue_emergency_disembarks(state, before, *m, events);
     const std::vector<DiceExpr> instances = distinct_instances(before, *m);
     if (instances.empty()) {
         if (auto text = unreadable_model_only(before, *m, "Deadly Demise")) {

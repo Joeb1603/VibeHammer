@@ -1,9 +1,12 @@
 #include "shot_plan.hpp"
 
 #include <algorithm>
+#include <utility>
 
 #include "core/model/keywords.hpp"
 #include "core/rules/shooting.hpp"
+#include "core/state/transports.hpp"
+#include "unit_style.hpp"
 
 namespace wh40k::client {
 
@@ -22,8 +25,13 @@ std::vector<std::string> ranged_weapon_names(const core::Model& m) {
 
 }  // namespace
 
-ShotPlan::ShotPlan(const core::GameState& state, core::UnitId unit, core::ShootingType type)
-    : unit_(unit), type_(type) {
+ShotPlan::ShotPlan(const core::GameState& base, core::UnitId unit, core::ShootingType type,
+                   std::vector<core::FiringDeckWeapon> firing_deck)
+    : firing_deck_(std::move(firing_deck)), unit_(unit), type_(type) {
+    // M111 (D-113): 24.14 step 3: planned against the state with the embarked models' weapons on the TRANSPORT model.
+    const core::GameState with =
+        firing_deck_.empty() ? core::GameState{} : core::with_firing_deck(base, core::action::Shoot{unit, type, {}, firing_deck_});
+    const core::GameState& state = firing_deck_.empty() ? base : with;
     const core::Unit& u = *state.find_unit(unit);
     for (const core::Model& m : u.models) {
         models_.push_back(m.id);
@@ -157,11 +165,35 @@ std::optional<core::ShotDeclaration> ShotPlan::declaration_for(core::ModelId mod
 }
 
 core::action::Shoot ShotPlan::expand() const {
-    core::action::Shoot a{unit_, type_, {}};
+    core::action::Shoot a{unit_, type_, {}, firing_deck_};
     for (const core::ModelId m : models_) {
         for (const core::ShotDeclaration& d : declarations_for(m)) a.shots.push_back(d);
     }
     return a;
+}
+
+std::string firing_deck_label(const core::GameState& state, const core::FiringDeckWeapon& option) {
+    for (const core::EmbarkedUnit& e : state.embarked) {
+        for (const core::Model& m : e.unit.models) {
+            if (m.id != option.model || option.weapon_index >= m.weapons.size()) continue;
+            return m.weapons[option.weapon_index].name + " (model " + std::to_string(m.id.v) + ", " +
+                   unit_display_name(state, e.unit.id) + ")";
+        }
+    }
+    return "model " + std::to_string(option.model.v) + "'s weapon " + std::to_string(option.weapon_index);
+}
+
+std::vector<core::FiringDeckWeapon> toggle_firing_deck(std::vector<core::FiringDeckWeapon> selected,
+                                                       const core::FiringDeckWeapon& option, int x) {
+    const auto same = std::find(selected.begin(), selected.end(), option);
+    if (same != selected.end()) {
+        selected.erase(same);
+        return selected;
+    }
+    // One ranged weapon per model (24.14 step 2): another of the same model's is replaced.
+    std::erase_if(selected, [&](const core::FiringDeckWeapon& f) { return f.model == option.model; });
+    if (static_cast<int>(selected.size()) < x) selected.push_back(option);
+    return selected;
 }
 
 }  // namespace wh40k::client

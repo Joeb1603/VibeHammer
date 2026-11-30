@@ -77,6 +77,7 @@
 #include "core/geometry/units.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/reserves.hpp"
+#include "core/state/transports.hpp"
 #include "core/state/queries.hpp"
 #include "core/version.hpp"
 #include "datasheet_view.hpp"
@@ -821,6 +822,17 @@ public:
             }
             rings.insert(rings.end(), ingress->rings.begin(), ingress->rings.end());
         }
+        // M111 (D-113): a disembark set up by hand: the circle its models stay wholly within (3" or 6" round the
+        // TRANSPORT model, as it was for an emergency disembark), and 8" round each enemy model after an ingress move.
+        const std::optional<DisembarkView> disembark =
+            deploying_human() && deploy_plan_ ? disembark_view(state(), deploy_plan_->unit()) : std::nullopt;
+        if (disembark) {
+            DrawCircleV(camera_.to_screen(disembark->centre), camera_.to_px(disembark->radius_mm),
+                        ColorAlpha(side_color(session_->pending()->side), 0.10f));
+            DrawCircleLinesV(camera_.to_screen(disembark->centre), camera_.to_px(disembark->radius_mm),
+                             ColorAlpha(side_color(session_->pending()->side), 0.8f));
+            rings.insert(rings.end(), disembark->rings.begin(), disembark->rings.end());
+        }
         ring_circles_ = ring_circles(state(), rings, drag_overrides(), drag_facings());
         // Rings stop at the battlefield edge (no model can be beyond it).
         const Rectangle field = camera_.to_screen(core::Rect{0.0f, 0.0f, state().battlefield.width_mm,
@@ -1092,15 +1104,27 @@ private:
         const bool reserves_decision = std::holds_alternative<core::decision::MoveUnits>(k) ||
                                        std::holds_alternative<core::decision::IngressMove>(k) ||
                                        std::holds_alternative<core::decision::PreBattleAbilities>(k);
-        return reserves_decision && deploy_plan_ && deploy_plan_->side() == session_->pending()->side &&
-               core::find_in_reserves(session_->state(), deploy_plan_->unit()) != nullptr;
+        if (reserves_decision && deploy_plan_ && deploy_plan_->side() == session_->pending()->side &&
+            core::find_in_reserves(session_->state(), deploy_plan_->unit()) != nullptr) {
+            return true;
+        }
+        // M111 (D-113): a disembarking unit set up by hand (its "by hand" button opened the editor), 18.04 / 18.05.
+        const bool disembark_decision = std::holds_alternative<core::decision::DisembarkSetUp>(k) ||
+                                        std::holds_alternative<core::decision::EmergencyDisembark>(k);
+        return disembark_decision && deploy_plan_ && deploy_plan_->side() == session_->pending()->side &&
+               core::find_embarked(session_->state(), deploy_plan_->unit()) != nullptr;
     }
 
     // M110 (D-112): a "by hand" button of a unit in strategic reserves: the placement editor starts at core's proposal.
     bool start_reserves_placement(const std::vector<core::GameAction>& actions) {
         if (actions.size() != 1 || !session_) return false;
         const auto* d = std::get_if<core::action::DeployUnit>(&actions.front());
-        if (d == nullptr || !d->models.empty() || core::find_in_reserves(session_->state(), d->unit) == nullptr) return false;
+        if (d == nullptr || !d->models.empty()) return false;
+        // M111 (D-113): or a disembarking unit (18.04, 18.05).
+        if (core::find_in_reserves(session_->state(), d->unit) == nullptr &&
+            core::find_embarked(session_->state(), d->unit) == nullptr) {
+            return false;
+        }
         std::optional<DeployPlan> p = DeployPlan::start(session_->state(), d->unit);
         if (!p) return false;
         deploy_drag_.reset();
@@ -2073,6 +2097,9 @@ private:
         const DeployPlan::Placed* p = deploy_plan_ ? deploy_plan_->find(id) : nullptr;
         const core::Unit* u = deploy_plan_ ? core::find_undeployed(state(), deploy_plan_->unit()) : nullptr;
         if (u == nullptr && deploy_plan_) u = core::find_in_reserves(state(), deploy_plan_->unit());  // M110 (D-112)
+        if (u == nullptr && deploy_plan_) {
+            if (const core::EmbarkedUnit* e = core::find_embarked(state(), deploy_plan_->unit())) u = &e->unit;  // D-113
+        }
         if (p == nullptr || u == nullptr) return;
         std::string type;
         for (const core::Model& m : u->models) {
@@ -2773,6 +2800,20 @@ private:
             ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
             ImGui::TextWrapped("%s", reserves_note(s).c_str());
             ImGui::PopStyleColor();
+        }
+        if (!s.embarked.empty()) {
+            // M111 (D-113): the units embarked within a TRANSPORT (18.01, 18.02), not on the battlefield, each side's.
+            ImGui::Spacing();
+            for (const core::Side side : {core::Side::A, core::Side::B}) {
+                const std::vector<std::string> lines = embarked_lines(s, side);
+                if (lines.empty()) continue;
+                ImGui::TextColored(to_imvec(side_color(side), 0.8f), "%s embarked:", side_name(side).c_str());
+                ImGui::SetItemTooltip("%s (%s)", transports_help().summary.c_str(), transports_help().rule.c_str());
+                for (const std::string& line : lines) {
+                    ImGui::Bullet();
+                    ImGui::TextWrapped("%s", line.c_str());  // a long line wraps at the panel's width
+                }
+            }
         }
         if (mode_ == Mode::Play && (bot_sides_[0] || bot_sides_[1])) {  // M48 (D-059): the bot block, near the top
             ImGui::Spacing();

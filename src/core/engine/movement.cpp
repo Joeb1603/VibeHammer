@@ -13,6 +13,7 @@
 #include "core/dice/dice.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/state/transports.hpp"
 #include "core/geometry/closest.hpp"
 #include "core/geometry/distance.hpp"
 #include "core/geometry/engagement.hpp"
@@ -484,6 +485,9 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
     }
     if (mv.type == MoveType::Advance) u.turn_flags.advanced = true;   // 09.06 After Moving
     if (mv.type == MoveType::FallBack) u.turn_flags.fell_back = true;  // 09.07 After Moving
+    // M111 (D-113): 18.04 Rapid Disembark reads "that TRANSPORT made a normal ... move this phase" (recorded only for a
+    // unit with a transport capacity, so every other state is as before).
+    if (mv.type == MoveType::Normal && u.transport) u.phase_flags.made_normal_move = true;
     events.push_back(event::UnitMoveCommitted{u.id, mv.type});
     action_after_move(state, u.id, mv.type, events);  // M108 (D-110): 16.01, a move ends the action it performs
     if (mv.type == MoveType::PileIn || mv.type == MoveType::Consolidation) {
@@ -505,6 +509,9 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
         // unit's player once the move is over (FlowState::battle_shock_tests).
         state.flow.battle_shock_tests.push_back(u.id);
     }
+    // M111 (D-113): 18.02: "after making a normal, advance or fall-back move" the unit can embark within a friendly
+    // TRANSPORT (the Embark decision, after the move's After Moving).
+    if (is_movement_phase_move(mv.type) && state.flow.stage == Stage::MoveUnits) offer_embark(state, u.id);
     finish_move(state);
 }
 
@@ -530,7 +537,8 @@ std::optional<float> max_move_distance_mm(const GameState& state, ModelId model)
         if (!u->phase_flags.charge_roll) return std::nullopt;
         return inches_to_mm(static_cast<float>(*u->phase_flags.charge_roll));  // 11.04: the charge roll
     }
-    if (mv.type == MoveType::Scout) return scout_move_mm(*u);  // 24.32: the X" in Scouts X" (M106, D-108)
+    // 24.32: the X" in Scouts X" (M106, D-108); M111 (D-113): a DEDICATED TRANSPORT's, its embarked units' (24.31).
+    if (mv.type == MoveType::Scout) return scout_move_distance_mm(state, *u);
     if (mv.type == MoveType::PileIn) return inches_to_mm(kPileInDistanceInches);                // 12.03
     if (mv.type == MoveType::Consolidation) return inches_to_mm(kConsolidationDistanceInches);  // 12.08
     float max = *m->characteristics.move_mm;  // 09.05 / 09.07: M

@@ -62,6 +62,12 @@ void to_json(Json& j, const AttachedUnit& v);
 void from_json(const Json& j, AttachedUnit& v);
 void to_json(Json& j, const Unit& v);
 void from_json(const Json& j, Unit& v);
+void to_json(Json& j, const TransportCost& v);  // M111 (D-113)
+void from_json(const Json& j, TransportCost& v);
+void to_json(Json& j, const TransportCapacity& v);
+void from_json(const Json& j, TransportCapacity& v);
+void to_json(Json& j, const EmbarkedUnit& v);
+void from_json(const Json& j, EmbarkedUnit& v);
 
 // ---- attack data (rules/attack_types.hpp), stored while an attack is in progress ----
 void to_json(Json& j, AttackType v);
@@ -140,6 +146,12 @@ void to_json(Json& j, const AttackFlow& v);
 void from_json(const Json& j, AttackFlow& v);
 void to_json(Json& j, const StratagemWindow& v);  // D-096
 void from_json(const Json& j, StratagemWindow& v);
+void to_json(Json& j, DisembarkMode v);  // D-113
+void from_json(const Json& j, DisembarkMode& v);
+void to_json(Json& j, const DisembarkInProgress& v);  // D-113
+void from_json(const Json& j, DisembarkInProgress& v);
+void to_json(Json& j, const FiringDeckInProgress& v);  // D-113
+void from_json(const Json& j, FiringDeckInProgress& v);
 void to_json(Json& j, const PreBattleStep& v);  // D-108
 void from_json(const Json& j, PreBattleStep& v);
 void to_json(Json& j, const FlowState& v);

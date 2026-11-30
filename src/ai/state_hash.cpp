@@ -72,6 +72,16 @@ void add(Fnv1a& h, const core::Unit& u) {
     // with actions exactly as the same game without them.
     if (t.started_action) h.u64(0x73616374ull);  // "sact"
     if (t.set_up_this_turn) h.u64(0x73657475ull);  // "setu": M110 (D-112), only when set
+    // M111 (D-113): the transport flags, each only when set, behind tags.
+    if (t.cannot_charge) h.u64(0x6e6f6368ull);       // "noch"
+    if (t.cannot_shoot) h.u64(0x6e6f7368ull);        // "nosh"
+    if (t.disembarked) h.u64(0x6469736dull);         // "dism"
+    if (p.made_normal_move) h.u64(0x6e726d6dull);    // "nrmm"
+    if (p.disembark_hazards_made) h.u64(0x647a7264ull);  // "dzrd"
+    if (u.transport) {
+        h.u64(0x74726e73ull);  // "trns": its capacity (fixed for the game)
+        h.i32(u.transport->capacity);
+    }
     if (u.performing) {
         h.u64(0x70657266ull);  // "perf"
         h.u64(u.performing->action);
@@ -385,6 +395,36 @@ void add(Fnv1a& h, const core::FlowState& f) {
         h.u64(0x696e6772ull);  // "ingr"
         add(h, *f.ingress);
     }
+    // M111 (D-113): the transport records, each only while set, behind tags.
+    if (f.embark) {
+        h.u64(0x656d626bull);  // "embk"
+        add(h, *f.embark);
+    }
+    if (f.disembarked_move) {
+        h.u64(0x64736d76ull);  // "dsmv"
+        add(h, *f.disembarked_move);
+    }
+    const auto add_disembark = [&h](const core::DisembarkInProgress& d) {
+        add(h, d.unit);
+        add(h, d.transport);
+        h.u64(static_cast<std::uint64_t>(d.mode));
+        h.flag(d.hazards_made);
+        h.i32(d.pending_mortal_wounds);
+    };
+    if (f.disembark) {
+        h.u64(0x6473626bull);  // "dsbk"
+        add_disembark(*f.disembark);
+    }
+    if (!f.emergency_disembarks.empty()) {
+        h.u64(0x656d7267ull);  // "emrg"
+        h.u64(f.emergency_disembarks.size());
+        for (const core::DisembarkInProgress& d : f.emergency_disembarks) add_disembark(d);
+    }
+    if (f.firing_deck) {
+        h.u64(0x66646b31ull);  // "fdk1"
+        add(h, f.firing_deck->transport);
+        h.u64(f.firing_deck->own_weapons);
+    }
 }
 
 // The decision's kind and the unit it is about (every kind holds at most one id).
@@ -520,6 +560,15 @@ std::uint64_t state_hash(const core::GameState& state) {
         h.u64(0x72737276ull);  // "rsrv"
         h.u64(state.reserves.size());
         for (const core::Unit& u : state.reserves) add(h, u);
+    }
+    // M111 (D-113): the units embarked within a TRANSPORT, only when there are some, behind a tag.
+    if (!state.embarked.empty()) {
+        h.u64(0x656d6264ull);  // "embd"
+        h.u64(state.embarked.size());
+        for (const core::EmbarkedUnit& e : state.embarked) {
+            add(h, e.transport);
+            add(h, e.unit);
+        }
     }
     // state.dice is deliberately not hashed (D-054: the bot never peeks at the rolls to come).
     return h.value();

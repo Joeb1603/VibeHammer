@@ -13,6 +13,7 @@
 #include "core/state/pre_battle.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
+#include "core/state/transports.hpp"
 
 namespace wh40k::core::detail {
 
@@ -70,11 +71,14 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             }
             // M110 (D-112): 09.02 "You can select a unit on the battlefield, in strategic reserves, ..."
             for (Unit& u : state.reserves) u.phase_flags = UnitPhaseFlags{};
+            // M111 (D-113): "... or embarked within a TRANSPORT".
+            for (EmbarkedUnit& e : state.embarked) e.unit.phase_flags = UnitPhaseFlags{};
             break;
         case Stage::StartOfShootingPhase:
             for (Unit& u : state.units) {
                 u.phase_flags.selected_to_shoot = false;  // 10.02 "not already been selected to shoot this phase"
             }
+            for (EmbarkedUnit& e : state.embarked) e.unit.phase_flags.selected_to_shoot = false;  // D-113: 24.14 step 1
             break;
         case Stage::StartOfChargePhase:
             for (Unit& u : state.units) {
@@ -129,6 +133,8 @@ void on_leave_stage(GameState& state, Events& events) {
             // 14.02's end-of-turn control was determined on entering the step (14.02.01, D-093).
             // M108 (D-110): 16.01 COMPLETES "end of the turn", after 03.03 Regaining Coherency (own decision).
             if (!state.actions.empty()) complete_actions_at_end_of_turn(state, events);
+            // M111 (D-113): the embarked units' too (24.14 step 4's "until the end of the turn").
+            for (EmbarkedUnit& e : state.embarked) e.unit.turn_flags = UnitTurnFlags{};
             for (Unit& u : state.units) {
                 u.turn_flags = UnitTurnFlags{};  // effects that last "until the end of the turn" end
                 if (!state.terrain.empty()) {
@@ -151,6 +157,9 @@ std::optional<PendingDecision> stage_decision(const GameState& state) {
     // D-095 (M94): a battle-shock roll owed comes first, whatever the step (08.03, or 09.07 after a Desperate Escape).
     if (auto d = battle_shock_decision(state)) return d;
     const Side side = turn_side(state);
+    // M111 (D-113): just after a move, its unit's 18.02 Embark decision; just after a Tactical Disembark, its move.
+    if (auto d = embark_decision(state)) return d;
+    if (auto d = disembarked_move_decision(state)) return d;
     switch (state.flow.stage) {
         case Stage::MoveUnits:
             // 09.02: the active player must select every unit before the step ends.
@@ -161,6 +170,8 @@ std::optional<PendingDecision> stage_decision(const GameState& state) {
             }
             // M110 (D-112): from battle round 2, its units in strategic reserves too (20.03, 09.02.01).
             if (reserves_to_select(state, side)) return PendingDecision{side, decision::MoveUnits{}};
+            // M111 (D-113): and its units embarked within a TRANSPORT on the battlefield (09.02, 18.03).
+            if (embarked_to_select(state, side)) return PendingDecision{side, decision::MoveUnits{}};
             return std::nullopt;
         case Stage::Shoot:
             return PendingDecision{side, decision::Shoot{}};  // 10.02: shooting is optional
@@ -193,11 +204,16 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::MoveUn
         }
     }
     append_reserves_moves(state, side, out);  // M110 (D-112): an ingress move (20.04) or stay in reserves
+    append_embarked_moves(state, side, out);  // M111 (D-113): a disembark move (18.04) or stay embarked
     return out;
 }
 
 ValidationResult validate_details(const GameState& state, Side side, const action::StartMove& a) {
+    if (state.pending && std::holds_alternative<decision::DisembarkedMove>(state.pending->kind)) {
+        return validate_disembarked_move(state, side, a);  // D-113: 18.04 Tactical's normal or advance move
+    }
     if (const Unit* r = find_in_reserves(state, a.unit)) return validate_reserves_move(state, side, *r, a);  // D-112
+    if (const EmbarkedUnit* e = find_embarked(state, a.unit)) return validate_embarked_move(state, side, *e, a);  // D-113
     const Unit* u = state.find_unit(a.unit);
     if (u == nullptr) {
         return ValidationResult::failure("09.02: " + unit_label(a.unit) + " does not exist");
@@ -217,8 +233,16 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
 }
 
 void apply_details(GameState& state, Side, const action::StartMove& a, DiceSource& dice, Events& events) {
+    if (state.flow.disembarked_move == a.unit) {
+        apply_disembarked_move(state, a, dice, events);  // M111 (D-113): 18.04 Tactical Disembark's move
+        return;
+    }
     if (find_in_reserves(state, a.unit) != nullptr) {
         apply_reserves_move(state, a.unit, events);  // M110 (D-112): it remains stationary in strategic reserves
+        return;
+    }
+    if (find_embarked(state, a.unit) != nullptr) {
+        apply_embarked_move(state, a.unit, events);  // M111 (D-113): it stays embarked within its TRANSPORT
         return;
     }
     Unit* u = state.find_unit(a.unit);

@@ -1,0 +1,64 @@
+{
+  "name": "M111 fixture - transports",
+  "battlefield": { "width_in": 44, "depth_in": 30 },
+  "battle_rounds": 5,
+  "first_turn": "A",
+  "points_limit": 1000,
+  "sides": {
+    "A": {
+      "name": "South",
+      "deployment_zone": { "edge": "south", "depth_in": 6 },
+      "units": [
+        {
+          "unit_file": "tests/data/units/m111_stand_in_transport.json",
+          "points": 80,
+          "models": [
+            { "type": "Stand-in Transport", "count": 1, "weapons": ["Stand-in hull bolter", "Armoured hull"] }
+          ],
+          "formation": { "ranks": 1, "gap_in": 0, "centre_x_in": 22, "anchor": "zone_front" }
+        },
+        {
+          "unit_file": "data/units/intercessor_squad.json",
+          "points": 90,
+          "embarked_in": 0,
+          "models": [
+            { "type": "Intercessor Sergeant", "count": 1, "weapons": ["Bolt Rifle", "Bolt pistol", "Knives and Fists"] },
+            { "type": "Intercessor", "count": 4, "weapons": ["Bolt Rifle", "Bolt pistol", "Knives and Fists"] }
+          ]
+        },
+        {
+          "unit_file": "data/units/intercessor_squad.json",
+          "points": 90,
+          "models": [
+            { "type": "Intercessor Sergeant", "count": 1, "weapons": ["Bolt Rifle", "Bolt pistol", "Knives and Fists"] },
+            { "type": "Intercessor", "count": 4, "weapons": ["Bolt Rifle", "Bolt pistol", "Knives and Fists"] }
+          ],
+          "formation": { "ranks": 1, "gap_in": 0, "centre_x_in": 8, "anchor": "zone_front" }
+        }
+      ]
+    },
+    "B": {
+      "name": "North",
+      "deployment_zone": { "edge": "north", "depth_in": 6 },
+      "units": [
+        {
+          "unit_file": "data/units/termagants.json",
+          "points": 55,
+          "models": [
+            { "type": "Termagants", "count": 10, "weapons": ["Fleshborer", "Chitinous claws and teeth"] }
+          ],
+          "formation": { "ranks": 2, "gap_in": 0, "centre_x_in": 22, "anchor": "zone_front" }
+        },
+        {
+          "unit_file": "data/units/termagants.json",
+          "points": 55,
+          "models": [
+            { "type": "Termagants", "count": 10, "weapons": ["Fleshborer", "Chitinous claws and teeth"] }
+          ],
+          "formation": { "ranks": 2, "gap_in": 0, "centre_x_in": 34, "anchor": "zone_front" }
+        }
+      ]
+    }
+  },
+  "notes": "M111 (D-113) test fixture, not in the client's list: 44\"x30\", 6\" zones south (A) and north (B). Side A has a stand-in TRANSPORT (tests/data/units/m111_stand_in_transport.json: capacity 10 INFANTRY, a TERMINATOR takes 2 spaces, no JUMP PACK; Firing Deck 2, Deadly Demise D3) with an Intercessor Squad embarked within it (18.01's \"embarked_in\"), and a second Intercessor Squad on the battlefield; Side B has two units of Termagants. No datasheet in data/units/ is a TRANSPORT, so the transport is a test-only stand-in. Points as the list data gives them (R02_07); the game is a D-007 draw at the end (no \"result\"), so tests that need a points result set one."
+}

@@ -57,6 +57,8 @@ struct UnitRemainedStationary {  // 09.04
     UnitId unit;
     // M110 (D-112): the unit is in strategic reserves and stays there (app 09.02.01). JSON omitted when false.
     bool in_reserves = false;
+    // M111 (D-113): the unit is embarked within a TRANSPORT and stays embarked (09.02). JSON omitted when false.
+    bool embarked = false;
     friend bool operator==(const UnitRemainedStationary&, const UnitRemainedStationary&) = default;
 };
 struct MoveStarted {  // 09.02: the unit is selected to make this move
@@ -538,6 +540,50 @@ struct ReservesDestroyed {
     Side side = Side::A;
     friend bool operator==(const ReservesDestroyed&, const ReservesDestroyed&) = default;
 };
+// M111 (D-113): 18.02: the unit embarks within the TRANSPORT (it is removed from the battlefield).
+struct UnitEmbarked {
+    UnitId unit;
+    UnitId transport;
+    Side side = Side::A;
+    friend bool operator==(const UnitEmbarked&, const UnitEmbarked&) = default;
+};
+// M111 (D-113): 18.04 Before Moving: the embarked unit starts a disembark move in this mode; or 18.05: its TRANSPORT was
+// just destroyed, so it owes an emergency disembark move (mode Emergency).
+struct DisembarkStarted {
+    UnitId unit;
+    UnitId transport;
+    DisembarkMode mode = DisembarkMode::Tactical;
+    friend bool operator==(const DisembarkStarted&, const DisembarkStarted&) = default;
+};
+// M111 (D-113): 18.04 / 18.05: the unit is set up on the battlefield from its TRANSPORT. `destroyed`: the models an
+// emergency disembark could not set up (18.05: destroyed); `battle_shocked`: Combat and Emergency's After Moving.
+struct UnitDisembarked {
+    UnitId unit;
+    UnitId transport;
+    DisembarkMode mode = DisembarkMode::Tactical;
+    Side side = Side::A;
+    std::vector<ModelId> destroyed{};
+    bool battle_shocked = false;
+    friend bool operator==(const UnitDisembarked&, const UnitDisembarked&) = default;
+};
+// M111 (D-113): app 03.02 / 03.02.01: the disembarking unit could not be set up: it returns to its TRANSPORT and has not
+// been selected to move.
+struct DisembarkCancelled {
+    UnitId unit;
+    UnitId transport;
+    friend bool operator==(const DisembarkCancelled&, const DisembarkCancelled&) = default;
+};
+// M111 (D-113): 24.14 Firing Deck: the TRANSPORT has these embarked models' weapons for its attacks (weapon indices into
+// the transport model's weapons from `first_index`), and `units` (embarked within it) are not eligible to shoot until the
+// end of the turn.
+struct FiringDeckWeapons {
+    UnitId transport;
+    std::vector<ModelId> models;
+    std::vector<std::string> weapons;  // their names, for the log
+    std::size_t first_index = 0;
+    std::vector<UnitId> units;
+    friend bool operator==(const FiringDeckWeapons&, const FiringDeckWeapons&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -564,7 +610,9 @@ using GameEvent =
                  event::UnreadableAbility, event::PreBattleStarted, event::ScoutMoveSkipped,
                  event::AttachedPartDestroyed, event::ActionStarted, event::ActionCompleted,
                  event::ActionNotCompleted, event::ObjectiveSecured, event::SecuredObjectiveLost,
-                 event::UnitArrived, event::ScoutsSetUp, event::ReservesDestroyed>;
+                 event::UnitArrived, event::ScoutsSetUp, event::ReservesDestroyed, event::UnitEmbarked,
+                 event::DisembarkStarted, event::UnitDisembarked, event::DisembarkCancelled,
+                 event::FiringDeckWeapons>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

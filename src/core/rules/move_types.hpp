@@ -31,6 +31,18 @@ enum class ConsolidationMode : std::uint8_t {
     Objective,  // otherwise, one objective within 3" (M90, D-091: the mission's objective areas)
 };
 
+// M111 (D-113): 18.04 Before Moving: the disembark mode (Rapid, Tactical, Combat), and 18.05's emergency disembark move.
+enum class DisembarkMode : std::uint8_t {
+    Rapid,      // 18.04: the TRANSPORT made a normal or ingress move this phase (3"; no charge this turn)
+    Tactical,   // 18.04: it remained stationary or has not been selected to move (3"; then a normal or advance move)
+    Combat,     // 18.04: otherwise (hazard rolls; 6"; may be engaged with its enemies; battle-shocked, no charge)
+    Emergency,  // 18.05: the TRANSPORT was just destroyed (hazard rolls; 6"; battle-shocked, no charge)
+};
+
+[[nodiscard]] std::string_view disembark_mode_name(DisembarkMode m);  // "Rapid"; also the JSON name
+[[nodiscard]] std::string_view disembark_mode_rule(DisembarkMode m);  // "18.04" / "18.05"
+[[nodiscard]] std::optional<DisembarkMode> disembark_mode_from_name(std::string_view name);
+
 [[nodiscard]] std::string_view move_type_name(MoveType t);  // also the JSON name
 [[nodiscard]] std::string_view move_type_rule(MoveType t);  // "09.05"
 [[nodiscard]] std::optional<MoveType> move_type_from_name(std::string_view name);

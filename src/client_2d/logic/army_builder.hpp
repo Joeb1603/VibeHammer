@@ -148,6 +148,15 @@ public:
     std::optional<std::string> set_reserves(core::Side side, std::size_t unit, bool reserves);
     // Whether the unit is in strategic reserves (its own flag, or its bodyguard's for an attached unit).
     [[nodiscard]] bool in_reserves(core::Side side, std::size_t unit) const;
+    // M111 (D-113): 18.01: the unit starts embarked within the TRANSPORT unit at `transport` (or not). Refused for an
+    // attached unit (it goes with its bodyguard) and by core's transport_problems for the unit on the list as it would
+    // be (not a TRANSPORT, not eligible, no space left); a choice that leaves another problem (a DEDICATED TRANSPORT now
+    // empty) is one of problems().
+    std::optional<std::string> set_embarked_in(core::Side side, std::size_t unit, std::optional<std::size_t> transport);
+    // The "Embarked in" choices for the unit: "Not embarked", then each other unit of the list whose datasheet has a
+    // transport capacity, with its refusal. Empty when the list has no TRANSPORT (none of the factions' datasheets is
+    // one), so the builder shows nothing new.
+    [[nodiscard]] std::vector<AttachOptionView> embark_options(core::Side side, std::size_t unit) const;
     // 02.06: counts stay within each model type's min..max and the datasheet's maximum unit size. The unit may drop
     // below its minimum size while edited (so a model type can be swapped for another); that is a problem until fixed.
     std::optional<std::string> set_count(core::Side side, std::size_t unit, std::size_t group, int count);

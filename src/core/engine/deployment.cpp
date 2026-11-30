@@ -8,6 +8,7 @@
 
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/state/transports.hpp"
 #include "core/geometry/pose.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/queries.hpp"
@@ -55,6 +56,15 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::Deploy
 }
 
 ValidationResult validate_details(const GameState& state, Side side, const action::DeployUnit& a) {
+    // M111 (D-113): a disembark move's or an emergency disembark move's set-up (18.04, 18.05).
+    if (std::holds_alternative<decision::DisembarkSetUp>(state.pending->kind) ||
+        std::holds_alternative<decision::EmergencyDisembark>(state.pending->kind)) {
+        return validate_disembark_set_up(state, side, a);
+    }
+    if (find_embarked(state, a.unit) != nullptr) {
+        return ValidationResult::failure("18.03: " + unit_label(a.unit) + " is embarked within a TRANSPORT: select it to "
+                                         "make a disembark move first (StartDisembark)");
+    }
     // M110 (D-112): a unit in strategic reserves, or a set-up answering another decision (an ingress move, 24.31).
     if (find_in_reserves(state, a.unit) != nullptr || !std::holds_alternative<decision::DeployUnits>(state.pending->kind)) {
         return validate_reserves_set_up(state, side, a);
@@ -63,11 +73,18 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
 }
 
 ValidationResult validate_details(const GameState& state, Side side, const action::CannotSetUp& a) {
+    if (std::holds_alternative<decision::EmergencyDisembark>(state.pending->kind)) {
+        return validate_emergency_cannot(state, side, a);  // M111 (D-113): 18.05, no model can be set up
+    }
     return from_problems(cannot_set_up_problems(state, side, a.unit));
 }
 
 // 03.02: the unit's models are placed; it is on the battlefield from now on.
 void apply_details(GameState& state, Side side, const action::DeployUnit& a, DiceSource&, Events& events) {
+    if (find_embarked(state, a.unit) != nullptr) {
+        apply_disembark_set_up(state, side, a, events);  // M111 (D-113): 18.04 / 18.05
+        return;
+    }
     if (find_in_reserves(state, a.unit) != nullptr) {
         apply_reserves_set_up(state, side, a, events);  // M110 (D-112): 20.04's ingress move or 24.31's set-up
         return;
@@ -87,6 +104,10 @@ void apply_details(GameState& state, Side side, const action::DeployUnit& a, Dic
 // into `units` with no models. Its points, starting wounds and starting strength stay as built, so the opponent scores
 // its full points (D-076).
 void apply_details(GameState& state, Side side, const action::CannotSetUp& a, DiceSource&, Events& events) {
+    if (find_embarked(state, a.unit) != nullptr) {
+        apply_emergency_cannot(state, side, a, events);  // M111 (D-113): 18.05, every model destroyed
+        return;
+    }
     Unit& unit = move_onto_battlefield(state, state.undeployed, a.unit);
     unit.models.clear();
     events.push_back(event::UnitNotSetUp{a.unit, side});

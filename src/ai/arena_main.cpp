@@ -124,6 +124,9 @@ void apply_weights(const std::string& text, wh40k::ai::normal::MoveWeights& w) {
         } else if (key == "reserves" || key == "rapid_ingress") {  // M110 (D-112): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
             (key == "reserves" ? w.reserves : w.rapid_ingress) = d;
+        } else if (key == "ride") {  // M111 (D-113): 0 or 1
+            if (d != 0.0 && d != 1.0) throw std::invalid_argument("ride is 0 or 1");
+            w.ride = d;
         } else if (key == "gone_to_ground") {  // M93 (D-094): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument("gone_to_ground is 0 or 1");
             w.gone_to_ground = d;
@@ -314,6 +317,11 @@ int main(int argc, char** argv) {
                         for (const auto& [name, ability] : stand_ins) {
                             if (u.name == name) u.abilities.push_back(wh40k::core::make_ability_text(ability, "stand-in"));
                         }
+                    }
+                }
+                for (wh40k::core::EmbarkedUnit& e : gs.embarked) {  // M111 (D-113)
+                    for (const auto& [name, ability] : stand_ins) {
+                        if (e.unit.name == name) e.unit.abilities.push_back(wh40k::core::make_ability_text(ability, "stand-in"));
                     }
                 }
                 return gs;

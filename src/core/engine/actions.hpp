@@ -30,6 +30,14 @@ struct ModelPlacement {
     friend bool operator==(const ModelPlacement&, const ModelPlacement&) = default;
 };
 
+// M111 (D-113): 24.14 Firing Deck steps 1-2: a model embarked within the shooting TRANSPORT and one of its ranged
+// weapons (an index into its Model::weapons), excluding [ONE SHOT] weapons.
+struct FiringDeckWeapon {
+    ModelId model;
+    std::size_t weapon_index = 0;
+    friend bool operator==(const FiringDeckWeapon&, const FiringDeckWeapon&) = default;
+};
+
 namespace action {
 // 09.02: select a friendly unit that has not been selected to move this phase, and its move type
 // (with the fall-back mode for a Fall-back move, 09.07).
@@ -65,10 +73,14 @@ struct ResetUnitMove {
 // 10.02 Select Unit + Select Shooting Type, then 04.01/04.02 for every model: the weapons each model
 // fires, with their profiles (D-001) and targets, and the attacks are resolved (04.03). An empty
 // `shots` list is the template legal_actions returns (D-004, D-016).
+// M111 (D-113): 24.14 Firing Deck: `firing_deck` lists up to X embarked models' weapons the TRANSPORT has for its
+// attacks, appended to its model's own weapons in this order (a shot names one by its index after the model's own).
+// Omitted from JSON when empty.
 struct Shoot {
     UnitId unit;
     ShootingType type = ShootingType::Normal;
     std::vector<ShotDeclaration> shots;
+    std::vector<FiringDeckWeapon> firing_deck{};
     friend bool operator==(const Shoot&, const Shoot&) = default;
 };
 // 10.02: no more units will be selected to shoot this phase.
@@ -270,6 +282,30 @@ struct StartAction {
     std::size_t action = 0;
     friend bool operator==(const StartAction&, const StartAction&) = default;
 };
+// M111 (D-113): 18.02: this unit embarks within this friendly TRANSPORT. Answers Embark. Never a template.
+struct Embark {
+    UnitId unit;
+    UnitId transport;
+    friend bool operator==(const Embark&, const Embark&) = default;
+};
+// M111 (D-113): 18.02 "can": this unit doesn't embark. Answers Embark.
+struct DeclineEmbark {
+    UnitId unit;
+    friend bool operator==(const DeclineEmbark&, const DeclineEmbark&) = default;
+};
+// M111 (D-113): 09.02 / 18.04: select this embarked unit to make a disembark move in this mode (BEFORE MOVING). Answers
+// MoveUnits; then its Combat hazard rolls, and its set-up (DisembarkSetUp). Never a template.
+struct StartDisembark {
+    UnitId unit;
+    DisembarkMode mode = DisembarkMode::Tactical;
+    friend bool operator==(const StartDisembark&, const StartDisembark&) = default;
+};
+// M111 (D-113): app 03.02 / 03.02.01: the disembarking unit can't be set up: it returns to its TRANSPORT and has not been
+// selected to move. Answers DisembarkSetUp.
+struct CancelDisembark {
+    UnitId unit;
+    friend bool operator==(const CancelDisembark&, const CancelDisembark&) = default;
+};
 }  // namespace action
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -285,7 +321,9 @@ using GameAction = std::variant<action::StartMove, action::ProposeModelMove, act
                                 action::UseStratagem, action::DeclineStratagems, action::SelectModelAndEnemy,
                                 action::SelectPrecisionGroup, action::ChooseAutomaticWounds,
                                 action::SelectRandomAttackWeapons, action::SelectDeadlyDemise,
-                                action::StartScoutMove, action::SkipScoutMove, action::StartAction>;
+                                action::StartScoutMove, action::SkipScoutMove, action::StartAction,
+                                action::Embark, action::DeclineEmbark, action::StartDisembark,
+                                action::CancelDisembark>;
 
 [[nodiscard]] std::string_view action_name(const GameAction& a);  // also the JSON "kind"
 [[nodiscard]] std::string_view action_rule(const GameAction& a);  // e.g. "09.02"

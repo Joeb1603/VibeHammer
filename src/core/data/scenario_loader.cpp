@@ -22,6 +22,7 @@
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
 #include "core/state/deployment.hpp"
+#include "core/state/transports.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
 #include "core/state/queries.hpp"
@@ -203,7 +204,8 @@ const char* applied_ability_rule(const std::string& ability) {
     for (const auto& [name, rule] : {std::pair{"Feel No Pain", "24.12"}, std::pair{"Deadly Demise", "24.08"},
                                      std::pair{"Fights First", "24.13"}, std::pair{"Lone Operative", "24.24"},
                                      std::pair{"Stealth", "24.33"}, std::pair{"Scouts", "24.31"},
-                                     std::pair{"Infiltrators", "24.20"}, std::pair{"Deep Strike", "24.09"}}) {
+                                     std::pair{"Infiltrators", "24.20"}, std::pair{"Deep Strike", "24.09"},
+                                     std::pair{"Firing Deck", "24.14"}}) {  // M111 (D-113)
         if (ability == name) return rule;
     }
     return nullptr;  // not applied yet: shown only (D-105)
@@ -218,6 +220,7 @@ void check_applied_abilities_readable(const GameState& state) {
             const std::string decision = (a.ability == "Feel No Pain" || a.ability == "Deadly Demise") ? "D-106"
                                          : (a.ability == "Scouts" || a.ability == "Infiltrators")      ? "D-108"
                                          : a.ability == "Deep Strike"                                  ? "D-112"
+                                         : a.ability == "Firing Deck"                                  ? "D-113"
                                                                                                         : "D-107";
             throw DataError(std::string(rule) + ": unit '" + u.name + "' has \"" + a.text + "\", whose " + a.ability +
                             " can't be read; the engine applies " + a.ability + ", so the unit is refused (" + decision +
@@ -227,6 +230,7 @@ void check_applied_abilities_readable(const GameState& state) {
     for (const Unit& u : state.units) check(u);
     for (const Unit& u : state.undeployed) check(u);
     for (const Unit& u : state.reserves) check(u);  // M110 (D-112)
+    for (const EmbarkedUnit& e : state.embarked) check(e.unit);  // M111 (D-113)
 }
 
 }  // namespace
@@ -486,6 +490,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             const Json* json = nullptr;
             std::string where;
             std::optional<std::size_t> attached_to;
+            std::optional<std::size_t> embarked_in;  // M111 (D-113)
         };
         std::vector<Entry> entries;
         const Json& units_j = require(sj, "units", where);
@@ -500,6 +505,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             unit.faction_keywords = e.ds.faction_keywords;
             unit.keywords = e.ds.keywords;
             unit.abilities = e.ds.abilities;
+            unit.transport = e.ds.transport;  // M111 (D-113): 18.01 transport capacity
             unit.models = build_models(e.ds, require(uj, "models", uwhere), uwhere);
             // D-076: the unit's points (required with result "points_destroyed") and its starting wounds.
             if (uj.contains("points")) {
@@ -534,6 +540,29 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
                     fail(uwhere + ": 20.01 (D-112): an attached unit goes into strategic reserves with its bodyguard "
                                   "unit: give the bodyguard \"reserves\", not this one");
                 }
+                if (uj.contains("embarked_in")) {
+                    fail(uwhere + ": 18.01 (D-113): an attached unit starts embarked with its bodyguard unit: give the "
+                                  "bodyguard \"embarked_in\", not this one");
+                }
+            }
+            if (uj.contains("embarked_in")) {
+                // M111 (D-113): 18.01: the unit starts embarked within the TRANSPORT at this index of the side's units.
+                const Json& t = uj.at("embarked_in");
+                if (!t.is_number_integer() || t.get<std::int64_t>() < 0 ||
+                    static_cast<std::uint64_t>(t.get<std::int64_t>()) >= units_j.size() ||
+                    static_cast<std::size_t>(t.get<std::int64_t>()) == entries.size()) {
+                    fail(uwhere + ": 18.01 (D-113): 'embarked_in' must be the index of another unit of side " + sname +
+                         " (0 to " + std::to_string(units_j.size() - 1) + "), not " + t.dump());
+                }
+                e.embarked_in = static_cast<std::size_t>(t.get<std::int64_t>());
+                if (uj.contains("formation")) {
+                    fail(uwhere + ": 18.01 (D-113): a unit that starts embarked within a TRANSPORT is not set up: give it "
+                                  "no formation");
+                }
+                if (uj.contains("reserves")) {
+                    fail(uwhere + ": 20.01 (D-113): an embarked unit goes into strategic reserves with its TRANSPORT: give "
+                                  "the TRANSPORT \"reserves\", not this one");
+                }
             }
             e.json = &uj;
             e.where = uwhere;
@@ -550,6 +579,19 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
                 fail(entries[problems.front().unit].where + ": " + problems.front().reason);
             }
         }
+
+        // M111 (D-113): 18.01: an embarked entry's TRANSPORT is another entry of the side, attached to none and embarked
+        // in none.
+        for (const Entry& e : entries) {
+            if (!e.embarked_in) continue;
+            const Entry& t = entries[*e.embarked_in];
+            if (t.attached_to || t.embarked_in) {
+                fail(e.where + ": 18.01 (D-113): its 'embarked_in' unit is " +
+                     std::string(t.attached_to ? "attached to another unit" : "itself embarked") + ", not a TRANSPORT");
+            }
+        }
+        std::vector<std::optional<UnitId>> entry_ids(entries.size());  // M111 (D-113): each formed unit's id
+        std::vector<std::pair<std::size_t, Unit>> to_embark;           // (its TRANSPORT's entry, the unit)
 
         for (std::size_t i = 0; i < entries.size(); ++i) {
             if (entries[i].attached_to) continue;
@@ -588,6 +630,12 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             }
             // Rules Appendix: an attached unit's starting strength is all of its models (D-109).
             unit.starting_strength = static_cast<int>(unit.models.size());
+            entry_ids[i] = unit.id;
+            if (entries[i].embarked_in) {
+                // M111 (D-113): 18.01: it starts embarked within its TRANSPORT (checked once every unit is formed).
+                to_embark.emplace_back(*entries[i].embarked_in, std::move(unit));
+                continue;
+            }
 
             if (uj.contains("reserves")) {
                 // M110 (D-112): 20.01: placed in strategic reserves instead of being set up during deployment.
@@ -619,7 +667,42 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             check_set_up(unit, zone, uwhere);
             gs.units.push_back(std::move(unit));
         }
+        // M111 (D-113): 18.01: "your units can start embarked within any friendly TRANSPORT model that has sufficient
+        // transport capacity remaining for the whole unit", in the file's order.
+        for (auto& [transport_entry, unit] : to_embark) {
+            const UnitId transport = entry_ids[transport_entry].value();
+            const Unit* t = nullptr;
+            for (const std::vector<Unit>* list : {&gs.units, &gs.undeployed, &gs.reserves}) {
+                for (const Unit& u : *list) {
+                    if (u.id == transport) t = &u;
+                }
+            }
+            if (t == nullptr) fail(where + ": 18.01 (D-113): unit " + std::to_string(transport.v) + " is not a TRANSPORT");
+            int used = 0;
+            for (const EmbarkedUnit& e : gs.embarked) {
+                if (e.transport == transport && t->transport) used += unit_spaces(*t->transport, e.unit);
+            }
+            if (auto problem = capacity_problem(*t, unit, used)) {
+                fail(where + " unit '" + unit.name + "': " + *problem);
+            }
+            gs.embarked.push_back(EmbarkedUnit{transport, std::move(unit)});
+        }
+        // App 18.01: "A friendly unit must be embarked within each friendly DEDICATED TRANSPORT model" (D-113, own
+        // decision: a file without one is refused rather than its transport destroyed).
+        for (const std::vector<Unit>* list : {&gs.units, &gs.undeployed, &gs.reserves}) {
+            for (const Unit& u : *list) {
+                if (u.side != side || !has_keyword(u, "Dedicated Transport")) continue;
+                const bool carries = std::any_of(gs.embarked.begin(), gs.embarked.end(),
+                                                 [&u](const EmbarkedUnit& e) { return e.transport == u.id; });
+                if (!carries) {
+                    fail(where + " unit '" + u.name + "': 18.01 (D-113): a friendly unit must be embarked within each "
+                                 "DEDICATED TRANSPORT (give a unit \"embarked_in\" this one)");
+                }
+            }
+        }
     }
+    std::stable_sort(gs.embarked.begin(), gs.embarked.end(),
+                     [](const EmbarkedUnit& a, const EmbarkedUnit& b) { return a.unit.id < b.unit.id; });
     check_no_overlap(gs);
     check_unengaged(gs);
     // M110 (D-112): 20.01: each side's strategic reserves at most 50% of the points limit (which they need, as their
@@ -628,11 +711,18 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
         long long points = 0;
         for (const Unit& u : gs.reserves) {
             if (u.side != side) continue;
-            if (u.points <= 0) {
-                fail("side " + side_name(side) + " unit '" + u.name + "': 20.01 (D-112): a unit in strategic reserves "
-                     "needs its points (the 50% limit counts them)");
+            // M111 (D-113): with the units embarked within it (20.01).
+            std::vector<const Unit*> counted{&u};
+            for (const EmbarkedUnit& e : gs.embarked) {
+                if (e.transport == u.id) counted.push_back(&e.unit);
             }
-            points += u.points;
+            for (const Unit* c : counted) {
+                if (c->points <= 0) {
+                    fail("side " + side_name(side) + " unit '" + c->name + "': 20.01 (D-112): a unit in strategic "
+                         "reserves needs its points (the 50% limit counts them)");
+                }
+                points += c->points;
+            }
         }
         if (points == 0) continue;
         if (!points_limit) {

@@ -23,6 +23,7 @@ add_library(wh40k_ai STATIC
     normal/normal_bot.cpp
     normal/objectives.cpp
     normal/reserves.cpp
+    normal/transports.cpp
     normal/shooting.cpp
     normal/value.cpp
     simulator.cpp

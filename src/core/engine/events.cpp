@@ -93,6 +93,11 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::UnitArrived>) return {"UnitArrived", "20.04"};  // D-112
     else if constexpr (std::is_same_v<T, event::ScoutsSetUp>) return {"ScoutsSetUp", "24.31"};  // D-112
     else if constexpr (std::is_same_v<T, event::ReservesDestroyed>) return {"ReservesDestroyed", "20.03"};  // D-112
+    else if constexpr (std::is_same_v<T, event::UnitEmbarked>) return {"UnitEmbarked", "18.02"};  // D-113
+    else if constexpr (std::is_same_v<T, event::DisembarkStarted>) return {"DisembarkStarted", "18.04"};
+    else if constexpr (std::is_same_v<T, event::UnitDisembarked>) return {"UnitDisembarked", "18.04"};
+    else if constexpr (std::is_same_v<T, event::DisembarkCancelled>) return {"DisembarkCancelled", "03.02"};
+    else if constexpr (std::is_same_v<T, event::FiringDeckWeapons>) return {"FiringDeckWeapons", "24.14"};
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 
@@ -118,6 +123,10 @@ std::string_view event_rule(const GameEvent& e) {
                 return stratagem_rule(x.stratagem);
             }
             if constexpr (std::is_same_v<T, event::UnreadableAbility>) return x.rule;  // D-106: the ability's rule
+            // M111 (D-113): 18.04's disembark move, or 18.05's emergency disembark move.
+            if constexpr (std::is_same_v<T, event::DisembarkStarted> || std::is_same_v<T, event::UnitDisembarked>) {
+                return disembark_mode_rule(x.mode);
+            }
             return name_rule<T>().rule;
         },
         e);

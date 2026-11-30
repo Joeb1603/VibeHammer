@@ -8,6 +8,7 @@
 #include "core/model/keywords.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
+#include "core/state/transports.hpp"
 
 namespace wh40k::core::detail {
 
@@ -23,6 +24,10 @@ bool side_has_models(const GameState& state, Side side) {
     }
     for (const Unit& u : state.reserves) {
         if (u.side == side) return true;
+    }
+    // M111 (D-113, amends D-007): nor is a side with a unit embarked within a TRANSPORT (it comes out with it).
+    for (const EmbarkedUnit& e : state.embarked) {
+        if (e.unit.side == side && !e.unit.models.empty()) return true;
     }
     return false;
 }
@@ -45,6 +50,11 @@ void end_game(GameState& state, std::optional<Side> winner, std::string reason, 
     state.flow.feel_no_pain.reset();        // D-106
     state.flow.deadly_demises.clear();      // D-106
     state.flow.ingress.reset();             // D-112
+    state.flow.embark.reset();              // D-113
+    state.flow.disembark.reset();
+    state.flow.disembarked_move.reset();
+    state.flow.emergency_disembarks.clear();
+    end_firing_deck(state);
     state.pending.reset();
     events.push_back(event::GameOver{winner, std::move(reason), std::move(points), vp});
 }
@@ -211,6 +221,16 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             // D-106: 24.12 for a set of mortal wounds: its roll comes before anything else moves on.
             state.pending = feel_no_pain_decision(state);
             return;
+        }
+        if (current_disembark(state) != nullptr) {
+            // D-113: a disembark move (18.04), or an emergency disembark once no attack is in progress and before any
+            // deadly demise (24.08's example).
+            if (auto d = disembark_decision(state)) {
+                state.pending = std::move(d);
+                return;
+            }
+            disembark_progress(state, events);
+            continue;
         }
         if (deadly_demise_in_progress(state)) {
             // D-106: 24.08, once the attacking unit's attacks (if any) are resolved (app 05.04.04); then D-007 (below).
