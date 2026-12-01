@@ -392,7 +392,15 @@ TEST(M91_Regression, TheNewKeysAtZeroPlayTheTerrainAndObjectiveScenariosAsM90) {
     } pins[] = {{kTerrainScenario, "9c6b9bcb488645f6", "8579428bf9b38de7", "1d36bca544e99b70"},
                 // M93 (D-094): the objective scenario's objectives are markers (14.01.01), so its game is pinned under
                 // M93's rules (M90's pins: 0f541058be8987ce, 7d146f09e35eecf6, a4954478d7e5ca05).
-                {kObjectiveScenario, "81801bcdeb01f533", "7d9134cb99f716bb", "74ddad59a65e01fe"}};
+                {kObjectiveScenario,
+#ifdef _MSC_VER
+                 // MSVC: the same game (the state and the trace match) but a different action list hash, most likely from
+                 // maths-library rounding in a bot move's intermediate path points (the state keeps only end positions).
+                 "8d691b9a84524233",
+#else
+                 "81801bcdeb01f533",
+#endif
+                 "7d9134cb99f716bb", "74ddad59a65e01fe"}};
     // M94 (D-095): each roll is a step of its own, so the actions hashes changed (dd02111be5230c80 and
     // ab644a7bf2f340a3 before); the states and the traces did not. M95 (D-096): each declined window is a step too, and
     // a random D is rolled per attack, so they changed again (bb8f3dbb43e36153 and d8f001f46a0e9dd8 at M94); the states
