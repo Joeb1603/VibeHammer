@@ -729,9 +729,9 @@ void make_attack_roll(GameState& state, RollKind roll, DiceSource& dice, Events&
             }
             const std::size_t index = f.current->batch;
             const AttackBatch& batch = f.batches[index];
-            const CharacteristicRoll roll = roll_characteristic(dice, batch.profile.damage);
-            events.push_back(event::DamageRolled{f.attacker, batch.target, plan.model, batch.profile.damage, roll});
-            after_roll(state, RollKind::Damage, f.attacker, index, roll.dice, {}, events);
+            const CharacteristicRoll damage = roll_characteristic(dice, batch.profile.damage);
+            events.push_back(event::DamageRolled{f.attacker, batch.target, plan.model, batch.profile.damage, damage});
+            after_roll(state, RollKind::Damage, f.attacker, index, damage.dice, {}, events);
             return;
         }
         case RollKind::Hazard:
