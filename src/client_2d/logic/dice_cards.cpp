@@ -638,11 +638,11 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                                       "One roll of " + core::to_string(e.x) + " per unit within 6\": its mortal wounds",
                                       "", "24.08", side_of(state, e.unit, core::Side::A), {}};
                         std::string result;
-                        for (std::size_t i = 0; i < e.rolls.size(); ++i) {
-                            for (const int face : e.rolls[i].dice) card.dice.push_back(DieFace{face, true, false, true});
-                            if (i < e.units.size()) {
-                                result += (result.empty() ? "" : ", ") + unit_name(state, e.units[i]) + " " +
-                                          plural(e.rolls[i].value, "mortal wound", "mortal wounds");
+                        for (std::size_t r = 0; r < e.rolls.size(); ++r) {
+                            for (const int face : e.rolls[r].dice) card.dice.push_back(DieFace{face, true, false, true});
+                            if (r < e.units.size()) {
+                                result += (result.empty() ? "" : ", ") + unit_name(state, e.units[r]) + " " +
+                                          plural(e.rolls[r].value, "mortal wound", "mortal wounds");
                             }
                         }
                         card.result = result;
