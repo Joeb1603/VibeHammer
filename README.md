@@ -67,7 +67,13 @@ Overwatch at the end of their Movement phase, Heroic Intervention (in either mod
 Counteroffensive just after one of their units has fought, one button per unit. In your own Shooting phase the action
 bar offers Explosives for a unit with grenades, and just after your monster ends a charge move the panel offers Crushing
 Impact; each then asks for the enemy unit: click it on the board (to choose the model that throws or rolls, click
-that model first), or use its button. With "Offer stratagems" off you are never asked. The event log cites the rule number behind each step.
+that model first), or use its button. Rapid Ingress is offered at the end of your opponent's Movement phase, Epic
+Challenge just after one of your CHARACTER units is selected to fight, and Smokescreen at the start of your opponent's
+Shooting phase. With "Offer stratagems" off you are never asked. The event log cites the rule number behind each step.
+
+Before the battle, the army builder can attach a leader to a bodyguard unit and place units in strategic reserves.
+After deployment, units with Scouts can make a scout move; from battle round 2 units in reserves arrive in your
+Movement phase.
 
 ## What's implemented
 
@@ -110,6 +116,9 @@ that model first), or use its button. With "Offer stratagems" off you are never 
   core rules (in the zone, coherent, not on another model, out of Engagement Range). Drag a unit to place it,
   Shift-drag one model, and turn an oval with Q / E. The bot sets its own units up: long-range shooters first
   and back, melee units last and forward.
+- **Before the battle:** leaders attached to their bodyguard units (they play as one unit), Infiltrators and Scouts
+  (a scout move after deployment), and strategic reserves (units arrive from battle round 2, Deep Strike anywhere more
+  than 8" from the enemy).
 - **Replays and saves:** a replay is the starting state plus every action, and it reproduces the game
   exactly. The saved replays in `tests/replays/` double as regression tests.
 
