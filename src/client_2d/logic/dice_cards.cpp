@@ -441,6 +441,7 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
         const bool show = i >= from;
         for (const core::GameEvent& event : log[i].events) {
             const auto handle = [&](const auto& e, const auto& self) -> void {
+                    (void)self;  // used by some event types only (MSVC C4100 for the others)
                     using T = std::decay_t<decltype(e)>;
                     if constexpr (std::is_same_v<T, ev::ShootingStarted>) {
                         c.selections = e.selections;
