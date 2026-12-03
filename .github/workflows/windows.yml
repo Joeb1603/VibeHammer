@@ -1,0 +1,51 @@
+# Builds VibeHammer with MSVC and runs every test on Windows, for each pull request into main and each push to main.
+# Cloud sessions build only on Linux with GCC, and MSVC's /W4 /WX flags warnings GCC does not (shadowing, unused
+# parameters): the Windows build broke silently from M95 until the v0.2.0 release found it. A newer push to the same
+# branch cancels the run in progress, so a batch of merges builds once.
+name: Windows build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick the Visual Studio generator
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $major = (& $vswhere -latest -property installationVersion).Split('.')[0]
+          $generator = switch ($major) {
+            '18' { 'Visual Studio 18 2026' }
+            '17' { 'Visual Studio 17 2022' }
+            default { throw "Unsupported Visual Studio major version '$major'" }
+          }
+          Write-Host "Using $generator"
+          "GENERATOR=$generator" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Build (Release)
+        run: |
+          cmake -S . -B build/default -G "$env:GENERATOR" -A x64
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          cmake --build build/default --config Release --parallel
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Test (Release)
+        run: ctest --test-dir build/default -C Release --output-on-failure --parallel 4

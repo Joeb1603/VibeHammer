@@ -196,6 +196,11 @@ needs the X11/GL dev packages (libxrandr, libxinerama, libxcursor, libxi, libgl1
 cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build/linux && (cd build/linux && ctest)
 ```
+GCC's `-Wshadow=local` stands in for MSVC's shadowing warnings, but not every MSVC warning has a GCC twin (an unused
+generic-lambda parameter, C4100). The `Windows build` workflow (`.github/workflows/windows.yml`) builds with MSVC and
+runs every test on each pull request into `main` and each push to it. A run takes about an hour, so don't wait for it
+to merge; at the start of each session check `main`'s latest run (`gh api repos/{owner}/{repo}/commits/main/check-runs`)
+and fix a red one first.
 Regenerating `tests/replays/` (on purpose only) and the rules for saved replays: `docs/dev/replays.md`.
 
 - Packaging (`tools\package.ps1`; never add `docs/rules/`, `docs/datasheets/` or the PDF to the package), GitHub

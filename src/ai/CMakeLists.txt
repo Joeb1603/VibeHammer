@@ -39,7 +39,7 @@ target_link_libraries(wh40k_ai PUBLIC Threads::Threads)
 if(MSVC)
     target_compile_options(wh40k_ai PRIVATE /W4 /WX /permissive- /utf-8)
 else()
-    target_compile_options(wh40k_ai PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(wh40k_ai PRIVATE -Wall -Wextra -Wpedantic -Wshadow=local -Werror)
 endif()
 
 add_custom_target(wh40k_ai_include_check

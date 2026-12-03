@@ -92,7 +92,7 @@ target_link_libraries(wh40k_core PUBLIC nlohmann_json::nlohmann_json)
 if(MSVC)
     target_compile_options(wh40k_core PRIVATE /W4 /WX /permissive- /utf-8)
 else()
-    target_compile_options(wh40k_core PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(wh40k_core PRIVATE -Wall -Wextra -Wpedantic -Wshadow=local -Werror)
 endif()
 
 # Architecture guard: fail the build if any core file includes raylib/ImGui/Windows headers.
