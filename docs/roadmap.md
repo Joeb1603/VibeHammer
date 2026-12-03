@@ -134,7 +134,11 @@ that every rule number of `docs/rules/00_index.md` has tests named after it or a
 its TOWERING clause would work in 2D, noted for the user); 24 rule numbers tested only under other names got their own
 tests, and the app's 24.39 Damaged was applied. Phase 1 is done.*
 
-## Phase 2: the mission system (about 10–14 milestones)
+## Phase 2: the mission system (about 10–14 milestones; planned as M118–M134)
+
+*Planned with the user on 2026-12-03: `PLAN.md` has the batch (M118–M134), worked through like Phase 1, with the
+user's answers (answers 7-12 below). Items 1-9 map onto it; the terrain editor (Phase 6) comes before the layouts, and
+the batch ends with its client and bot slices.*
 
 The aim is that a mission is **data**, read by one scoring engine, so that the 25 primaries and 18 secondaries are
 files and not code, and so that the bot can read the same data (Phase 5).
@@ -300,10 +304,23 @@ Answered by the user on 2026-11-20:
    Since 2026-11-28 the stratagems are in `docs/wahapedia/`: Wahapedia's data export has every faction's 1452
    stratagems (WHEN, TARGET, EFFECT, CP, detachment), along with the other texts above, to cross-check BSData.
 
+Answered by the user on 2026-12-03, while planning Phase 2 (`PLAN.md`, "Phase 2 of the roadmap"):
+
+7. **Territory and No Man's Land** (used by the cards, defined nowhere in `docs/`): working assumptions, as own
+   decisions: a player's territory is their side of the layout's dashed line; No Man's Land is outside both zones.
+8. **How Phase 2 runs:** as a batch like Phase 1, with open rules decided by Claude and marked "own decision".
+9. **Event rules for mission-pack games:** five rounds played out even after a wipe-out; force dispositions chosen
+   freely until Phase 3; equal VP is a draw; no Battle Ready VP.
+10. **Layouts:** a terrain editor first, then the 45 layouts over their images.
+11. **Secret secondary choices:** revealed together; hidden by the client, never read by the bot; no stored deck order.
+12. **Scope:** Phase 2 ends with a client and a bot slice, so a mission-pack game can be played against the bot.
+
 Still open:
 
 5. **Faction order** after Chaos Space Marines and Tyranids.
 6. **Networking** ("Later", item 6) is not on this roadmap. Is it part of "complete"?
+13. **The repo's visibility:** it is public while the Games Workshop texts under `docs/` are tracked (2026-12-03); the
+   user decides later.
 
 ## What this adds up to
 

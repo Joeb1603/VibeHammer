@@ -34,8 +34,8 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M116 are done. Their full text (prompts, acceptance checks, results and open
-items) is in `docs/plan_archive.md`; read a section there only when the current milestone needs it. Still open from
+V1 (M0–M13) and the post-V1 milestones M14–M117 are done; Phase 1 of the roadmap ended with M117. Their full text
+(prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1 batch list; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
 Open items still carried are listed under "Later" below.
@@ -159,144 +159,120 @@ Open items still carried are listed under "Later" below.
 | M114 | Aircraft (open items) |
 | M115 | FRAME and Super-Heavy Walker (open items) |
 | M116 | Strike Force (open items) |
+| M117 | The coverage check (open items) |
 
 ---
 
-## Phase 1 of the roadmap: the batch (M99 onwards)
+## Phase 2 of the roadmap: the batch (M118 onwards)
 
-The user asked on 2026-11-27 for the roadmap's Phase 1 ("finish the core rules", `docs/roadmap.md`) to be worked
-through without questions: "Continue as far as possible by yourself. Don't take my input, and ignore stuff in the rules
-that say you need it ... make a note of any decisions you make yourself". So for this batch:
-- each milestone is added here by Claude and started without the user's agreement;
-- a rule the text leaves open is decided by Claude, conservatively, and recorded in that milestone's decision file under
-  "own decision" for the user's review (instead of "stop and ask");
-- everything else in `CLAUDE.md` holds: the rules text is read first, nothing is implemented from memory, every rule has
-  tests named after it, no test is skipped, deleted or weakened, and each milestone ends green, committed and merged.
+The roadmap's Phase 2 (`docs/roadmap.md`) makes a mission **data** read by one scoring engine: the 25 primary and 18
+secondary cards of the mission pack (`docs/gdmissions/missions/`), the force disposition matrix
+(`docs/gdmissions/force_disposition.md`), the Tournament Companion's sequence (`docs/gdmissions/tournament_companion.md`)
+and the 45 layouts (`docs/gdmissions/layouts.md`) become files, not code, and the bot reads the same data. Planned with
+the user on 2026-12-03.
 
-The order follows the roadmap (what unlocks the most datasheets first): the weapon abilities (M99 onwards), then the
-unit core abilities, then the rule sections 16 to 23.
+**The user's answers (2026-12-03).**
+- **Batch mode: like Phase 1.** Each milestone is started without asking. A rule the text leaves open is decided
+  conservatively and recorded in that milestone's decision file under "own decision" for the user's review. Everything
+  else in `CLAUDE.md` holds: the rules text is read first, nothing is implemented from memory, every rule and card has
+  tests, no test is skipped, deleted or weakened, and each milestone ends green, committed and merged.
+- **Territory and No Man's Land** (the cards use both; neither `docs/rules/` nor `docs/gdmissions/` defines them):
+  working assumptions, recorded as own decisions in M118's decision file. A player's territory is the side of the
+  layout's dashed line that holds their deployment zone; No Man's Land is everything outside both deployment zones.
+- **Event rules, for mission-pack games only** (the house mission, D-084, and every older scenario keep their rules):
+  all five battle rounds are played out even when an army is wiped out (the Companion's step 13; D-007's instant win
+  does not apply); the force disposition is a free choice until Phase 3's detachments limit it; equal VP is a draw (no
+  points tiebreak); no Battle Ready 10 VP.
+- **Layouts:** a terrain editor that draws the layout's reference image under the board comes first (the images give a
+  rotated baseplate's corner and offset, not its angle); three milestones then transcribe 15 layouts each.
+- **Secret secondary choices:** the engine reveals both players' choices together; the client hides the first choice
+  until both have chosen, and the bot's choice never reads the opponent's pending choice. Tactical cards are drawn from
+  the seeded dice at draw time, so no deck order is stored for anyone to read.
+- **Scope:** the engine, then a client milestone and a bot milestone, so that a whole mission-pack game can be played
+  against the bot.
+- **Open: the repo's visibility.** It is public (checked 2026-12-03) while `docs/rules/`, `docs/gdmissions/`,
+  `docs/wahapedia/` and `docs/datasheets/` are tracked; the user decides later.
 
-**The batch, in order.** Done: M99 (D-101), M100 (D-102), M101 (D-103): every weapon ability of section 24; M102
-(D-104): the weapon leftovers, so no profile is refused for a core ability; M103 (D-105): unit core abilities as data;
-M104 (D-106): Feel No Pain and Deadly Demise; M105 (D-107): Stealth, Lone Operative and Fights First; M106 (D-108):
-Scouts with the Resolve Pre-battle Abilities step, and Infiltrators; M107 (D-109): Leader, Support and attached units;
-M108 (D-110): actions; M109 (D-111): secured objectives; M110 (D-112): strategic reserves; M111 (D-113): transports;
-M112 (D-114): Epic Challenge and Smokescreen; M113 (D-115): flying and surging in 2D, and Hover; M114 (D-116): aircraft; M115 (D-117): FRAME and Super-Heavy Walker; M116 (D-118):
-Strike Force; M117 (D-119): the coverage check. **The batch is finished: Phase 1 is done.**
-The milestones, one per session (`/clear` between them, unless the user asks for several in one, as for M115-M117). Each got
-its full section here (scope, rules, design, acceptance) when it started, its decision file, tests named after its
-rules, a replay, the full `ctest` and the arena's identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. Rule numbers are in `docs/rules/00_index.md`.
-1. **M102: the weapon leftovers** ✅ (D-104). A random X ("[SUSTAINED HITS D3]", "[RAPID FIRE D3]": 17 BSData profiles), a random A
-   on a melee weapon (rolled before 04.02's split; 3 profiles), and the choice of 24.23 for a profile with both
-   [LETHAL HITS] and [DEVASTATING WOUNDS] (D-102). After it no weapon profile is refused.
-2. **M103: unit core abilities as data** ✅ (D-105). `tools/fetch_bsdata.py` reads the X of core abilities from BSData's name
-   modifiers ("Deadly Demise" + "D6", "Feel No Pain 5+", "Scouts 6\"", "Firing Deck 2", "Lone Operative"), and the
-   Chameleonic Stealth condition (D-070). Core gains typed unit abilities beside the text (24.01, 24.02 Duplicated
-   Abilities, the app's 24.01.01). `data/units/` regenerated from the pinned commit; no play change (identity set).
-3. **M104: Feel No Pain (24.12) and Deadly Demise (24.08)** ✅ (D-106). A roll per wound that would be lost (a RollDice step and
-   Command Re-roll's window); Deadly Demise's roll when a model is destroyed and its mortal wounds on every unit within
-   6" (06.02, app 05.04.04: after the attacking unit's attacks).
-4. **M105: Stealth (24.33), Lone Operative (24.24) and Fights First as a datasheet ability (24.13, 12.04)** ✅ (D-107).
-5. **M106: Scouts and the Scout move (24.31, 24.32) and Infiltrators (24.20)** ✅ (D-108): the Resolve Pre-battle
-   Abilities step after deployment (D-081), for the engine, the client's hand set-up and the bot; format-6 replays.
-6. **M107: Leader, Support and Attached Units (19, 24.22, 24.34)** ✅ (D-109): forming them in the army builder and the
-   scenario (BSData's bodyguard lists), set up and played as one unit; the leader's own CHARACTER group last (05.03) with
-   [PRECISION] (D-103), 19.03 keywords and 19.04 core abilities per model (app 02.05.01), the app's 05.02.01 (the
-   bodyguard's T), points per part.
-7. **M108: Actions (16)** ✅ (D-110): an action as data, started at the Shoot step, completed immediately or at the end
-   of the turn, not completed after a move, leaving the battlefield or battle-shock; "not eligible to start an action"
-   after shooting (10.04-10.07, 15.09). No mission uses one yet: tested with test-only actions.
-8. **M109: Secured objectives (14.03)** ✅ (D-111): a rule that secures as data, applied after the end-of-phase
-   control check (FAQ Q19); lost when the opponent's level is greater at the end of a phase; the bot's `secured` key.
-9. **M110: Strategic Reserves (20) with Deep Strike (24.09) and Rapid Ingress (15.07)** ✅ (D-112): units placed in
-    reserves with the army (50% of the points limit), the ingress move in Move Units from battle round 2, destroyed at
-    the end of battle round 3; Rapid Ingress; Scouts' set-up from reserves (24.31); the bot's arrivals and two keys.
-10. **M111: Transports (18) with Firing Deck (24.14)** ✅ (D-113): capacity, embarking, disembarking and its moves, the emergency
-    disembark when the transport is destroyed (before Deadly Demise, 24.08's example); Scouts in a DEDICATED
-    TRANSPORT (24.31).
-11. **M112: Epic Challenge (15.03) and Smokescreen (15.10)** ✅ (D-114): the last core stratagems; a window just after a
-    unit is selected to fight and one at the start of the opponent's Shooting phase; format-7 replays.
-12. **M113: Flying and Surging (21) in 2D, and Hover (24.17)** ✅ (D-115): taking to the skies declared before a normal,
-    advance, fall-back or charge move's roll (2" less unless Hover; FLY models through models and terrain); a rule that
-    allows a surge move as data, offered once an enemy unit's shooting is resolved; the heights stay `TODO(z)` (D-087).
-13. **M114: Aircraft (23)** ✅ (D-116): AIRCRAFT units in strategic reserves with the army, only an ingress move, back
-    in reserves at the end of the opponent's turn as repositioned units (20.02), passed by every move, ignored by the
-    pile-in, consolidation and surge selections of units that can't FLY; charges and melee only with FLYING units.
-14. **M115: FRAME (17.02) and Super-Heavy Walker (24.35)** ✅ (D-117): hull footprints from the fetch tool's table
-    (`Base::hull`); a Super-Heavy Walker's moves through models (not TITANIC) and terrain 4" or less, and MOBILE with its
-    D6.
-15. **M116: Strike Force (25.03)** ✅ (D-118): a list's battle size (2,000 points, 25.03's unit limits), the builder,
-    stock lists, random armies and the arena at Strike Force; the bot's decision times measured at 2,000 points.
-16. **M117: the coverage check** ✅ (D-119): every one of the 156 rule numbers has tests named after it (checked by a
-    test) or a decision saying why not (22.01-22.04, Phase 4's effect layer; 22.05 and 23.03, out with the z axis); the
-    gaps found filled, and the app's 24.39 Damaged applied. **Phase 1 is done**; the roadmap's Phase 2 (the mission
-    system) follows, its plan agreed with the user first.
+**Own decisions made while planning** (M118's decision file lists them for review):
+- a home objective is the one in that player's deployment zone (the layouts' red and blue home icons);
+- operation markers have no position: each is attached to an objective or a terrain area, which is all any card reads;
+- a terrain area "within" a zone or territory means any part of it is (D-009's within); "wholly within", all of it;
+- the Defender deploys first in mission-pack games (the Companion's step 8); D-081's order stays for the others.
 
-The order may change when a milestone finds a dependency; say so in the milestone's section. Open for the user from
-M99 to M117: the M77 deployment bound (M99's open items) and each decision file's "own decision" marks.
+**What the cards need** (read from every card; each milestone's section gives the detail):
+- *battlefield roles:* Attacker and Defender edges (a layout's top edge is the Attacker's), each layout's deployment
+  zones from a named deployment ("Tipping Point" is stepped rectangles, "Search and Destroy" quarters with a circle cut
+  out), the territory line, No Man's Land, table quarters, the centre of the battlefield, and objectives typed home (one
+  per side), central and expansion: in the layouts every one is a terrain objective (14.01), with 14.01.01's 40 mm
+  marker kept for points off terrain;
+- *mission state:* operation markers per player, and tags with an owner and a lifetime on objectives (cleansed,
+  consecrated, triangulated, decoyed), terrain areas (trapped, plundered) and units (condemned, surveilled, consecration,
+  beacon, guarding, tempting target);
+- *mission actions:* the 12 cards' actions (Cleanse, Plunder, Extract Intelligence, Triangulate, Surveil the Foe,
+  Sensor Sweep, Sabotage, Secure Asset, Vanguard Operation, Maintain Control, Booby Trap, Decoy) on top of 16 (M108);
+- *turn history:* units destroyed this turn and the previous one (by which unit, and where they started), units that
+  left the battlefield (the Companion: destroyed, embarked or removed), control at the start of the turn, actions
+  completed, starting strength, CHARACTER and W 10+ models destroyed;
+- *scoring rows:* battle rounds (first, first and second, second onwards, second to fourth, fifth, any, end of battle),
+  a trigger (end of your turn; end of your Command phase or the end of your turn in the fifth round; end of a turn; end
+  of your opponent's turn or the fifth round), a condition, VP, and how rows combine (`or`, `cumulative`, per unit,
+  "+N", a card's cap);
+- *card rules beyond scoring:* start-of-turn selections (Punishment), "each time" triggers (Consecrate, Surveil the
+  Foe), start-of-battle placements (Locate and Deny), the secondaries' WHEN DRAWN rules and Burden of Trust's;
+- *the Companion's sequence:* dispositions and the matrix, the layout, the Attacker/Defender roll-off, secret Fixed or
+  Tactical secondaries, battle formations, deployment (Defender first, a TITANIC unit skips its player's next set-up),
+  redeployment (Attacker first), the first-turn roll-off, pre-battle rules, five rounds, the caps (primary 45 VP and
+  15 a round; secondaries 45 VP, 15 a round and 20 per Fixed card), and the result.
 
----
+**The batch, in order.** One milestone per session (`/clear` between them, unless the user asks for several in one).
+Each gets its full section here (scope, rules, design, acceptance) when it starts, a decision file (D-120 onwards),
+tests named after its rules or, for a card, `MC_<Card>_...` citing the card, a replay, the full `ctest` and the arena's
+identity set (`docs/dev/bot_arena.md`), then a PR merged into `main`. The house mission (D-084) stays byte for byte:
+its scenarios, saves and replays load and play as now.
+1. **M118: battlefield roles and the mission file** (xhigh). Mission files (`data/missions/`, new) and deployment maps
+   (`data/deployments/`, new): Attacker and Defender edges, zones as polygons with circle cut-outs (today a zone is a
+   full-width strip, `DeploymentZone`), the territory line, No Man's Land, table quarters, the centre; objectives typed
+   home (a side), central or expansion, each a terrain objective or a 40 mm marker; sides A and B mapped to Attacker
+   and Defender; the queries, with D-009. D-084 re-expressed as `data/missions/house_d084.json` (the old inline block
+   still loads). The client draws the zones, the territory line and the objective icons.
+2. **M119: mission state and turn history** (high). One tag store (subject, owner, name, lifetime) and operation
+   markers attached to objectives or terrain areas; the turn-history record behind the queries above; round trips.
+3. **M120: mission actions** (high). The cards' STARTS, UNITS, USE LIMIT ("a different objective each"), COMPLETES,
+   RESTRICTIONS and effects on top of M108's `ActionDefinition`; the 12 card actions tested as fixtures.
+4. **M121: the scoring language** (xhigh). A row: rounds, trigger, a condition from a fixed query vocabulary, VP,
+   combination and caps; evaluated where 07.02 and 07.03 put mission rules (after the other rules triggered there);
+   `VictoryPointsScored` per card and row. D-084 re-expressed in it and scoring identically.
+5. **M122: card rules beyond scoring** (high). Start-of-turn selections, "each time" triggers, end-of-turn and
+   start-of-battle placements, as player decisions.
+6. **M123: the Take and Hold and Purge the Foe decks** (high). Ten primary cards, each row tested in a scripted game.
+7. **M124: the Reconnaissance and Priority Assets decks** (high). Ten cards, with their actions.
+8. **M125: the Disruption deck** (high). Five cards: every primary is in.
+9. **M126: force disposition, the matrix and the mission sequence** (xhigh). A free disposition each and each side's
+   own primary from the matrix; the layout; the Attacker/Defender roll-off and choice; Defender first with the TITANIC
+   skip; the redeploy step; the first-turn roll-off; five rounds played out; the caps; most VP wins, equal VP a draw.
+   New stages; saves and replays go to format 8.
+10. **M127: secondary missions, the engine** (xhigh). Fixed or Tactical chosen secretly and revealed together, two
+    Fixed cards; Tactical cards drawn at draw time, two at the start of your Command phase; WHEN DRAWN; the
+    once-per-battle 1 CP swap; achieving at the end of each turn (the turn's player first); discarding for 1 CP; the
+    caps.
+11. **M128: the 18 secondary cards** (high). Each tested, its Fixed and Tactical rows separately.
+12. **M129: the terrain editor** (medium, client). Terrain areas (rotated polygons), features (ruin walls, obstacles),
+    objectives and zones, drawn over a layout's reference image and saved as a layout file.
+13. **M130, M131, M132: the 45 layouts** (medium; 15 each, by matchup). Each placed in the editor over its image; a
+    test that every file loads, that each objective is a terrain area of its type and that the zones match the
+    deployment map; a screenshot of each compared by eye.
+14. **M133: the client for missions** (high). The disposition and layout pickers, both primaries and a VP tracker per
+    card, the secondaries (the hidden choice, the hand, drawing and discarding), markers and tags on the board, the
+    actions' prompts.
+15. **M134: the bot for missions** (xhigh). Every new decision answered legally; VP valued from the mission data
+    through a read-only scoring forecast (roadmap Phase 5, item 1), in place of D-086's terms in mission-pack games; the
+    arena over the matrix; docs, and Phase 2's "Done when" checked.
 
-## M117: the coverage check (D-119) ✅ (done; the manual mouse checks open)
+**Done when** (the roadmap): any pairing of dispositions, on any of its three layouts, can be set up and scored to the
+end, and each card's scoring is covered by tests with scripted games.
 
-**Effort:** high (a test that checks the coverage, tests for the rule numbers it finds without any, and the one gap it
-finds in the core abilities applied).
-**Plan mode:** no (the batch above).
-**Scope:** the roadmap's Phase 1 "Done when": every one of the 156 rule numbers of `docs/rules/00_index.md` has tests
-named after it or a decision saying why it has none, and every core ability is implemented.
-- **The check as a test:** `D119_Coverage` reads the index and every test source (`tests/**/*.cpp`, `tools/test_*.py`)
-  and fails on a rule number with no `R<NN>_<NN>_` suite and no exemption (D-119 part 3, with the reason); an exempt
-  number that gains tests leaves the list; a suite named after an unknown number fails too.
-- **What it found:** 30 rule numbers without tests named after them. 24 had behaviour tested only under other names (the
-  phases' start and end steps, 12.05, 12.07, the terrain categories, 13.07, 20.02, 24.04, 01.01, 02.01, 02.03, 02.05):
-  new tests. The exemptions: 22.01-22.04 (datasheet abilities: Phase 4's effect layer), 22.05 Plunging Fire and 23.03
-  (out with the z axis: the user's answer of 2026-11-20; its TOWERING clause would work in 2D, noted for the user).
-- **The core abilities:** the app's 24.39 Damaged (typed by M103, D-105) is the one not applied: applied (-1 to every
-  attack's hit rolls while the model's remaining wounds are at most X).
-- **Saves and replays:** no format bump (the new hit modifier rule appears only with a Damaged model; no shipped
-  datasheet has one).
-- **Bots:** nothing new to choose (the simulator plays the rules). The identity set stays identical.
-Not here: the z axis (22.05, 23.03, 13.06 Moving Vertically, 13.11's gaps above 3"); 22.01-22.04 (Phase 4).
-
-**Rules:** 01.01, 02.01, 02.03, 02.05, 08.01, 08.04, 08.05, 09.01, 09.03, 10.01, 10.03, 11.01, 11.03, 12.01, 12.05,
-12.07, 12.09, 13.02-13.05, 13.07, 20.02, 24.04 and the app's 24.39. Decisions: D-084, D-087-D-089, D-105, D-111,
-D-119.
-
-**Design** (D-119 has the full text)
-- *Core:* `is_damaged` (`core/rules/core_abilities.hpp`), `HitModifierRule::Damaged` (JSON "24.39") in
-  `select_weapon_target`; an unreadable Damaged reported as the attacks are declared.
-- *Client:* the hit roll notes ("Damaged attacker: -1 to hit (24.39)"), Damaged's help in the game.
-- *Tests:* `tests/m117_coverage_test.cpp` (the rules' tests, the coverage test, the replay's generator),
-  `tests/client/m117_test.cpp`.
-
-**Acceptance**
-- [x] **The coverage test:** every rule number has tests or an exemption with its reason; every suite names a real rule.
-  `D119_Coverage`.
-- [x] **The rules' tests:** `R01_01_...` to `R24_04_...` for the 24 rule numbers (part 4 of D-119), each with its
-  failure cases where it has any.
-- [x] **24.39 Damaged:** ranged and melee, the lowest X, [PSYCHIC], the D-011 cap, an unreadable instance reported, no
-  shipped datasheet. `R24_39_Damaged`, `D119_Data`.
-- [x] **Serialization:** the hit modifier rule round trips. `D119_Serialization`.
-- [x] **Client:** `M117_Help` (Damaged in the game, the hit roll notes).
-- [x] **Replay:** `m117_phase_steps.json` (`D119_Replay`).
-- [x] **Identity set:** every run identical to the M116 binary in every field.
-- [x] **Full `ctest`** green. **Phase 1 is done** (`docs/roadmap.md`).
-
-**Results** (D-119 part 7 has the details)
-- The coverage: 150 of the 156 rule numbers have tests named after them; the six exemptions are 22.01-22.05 and 23.03.
-- Rules: `tests/m117_coverage_test.cpp`, 39 tests (and the replay's generator), 31 of them for the 24 rule numbers that
-  had none. Client: 2 `M117_*` tests.
-- 24.39 Damaged applied; no shipped datasheet has it (the Tyrannofex's own profile is its datasheet's ability).
-- Saves and replays: no format bump; no existing file changed; new `m117_phase_steps.json` (format 7, seed 117).
-- The identity set: all thirteen runs identical to the M116 binary in every field (2,600 of 2,600 games, all clean).
-- The full `ctest` passes, 2,317 of 2,317 (Linux, Ninja/GCC).
-
-**Open items** (D-119 part 8)
-- For the user: the own decisions marked in D-119 (the tests that count, Damaged decided at Select Targets, the
-  Tyrannofex's own Damaged profile kept as its datasheet's ability), and whether 22.05's TOWERING clause (with 23.03)
-  should be applied in 2D: it needs no height, but the answer of 2026-11-20 keeps Plunging Fire out.
-- `TODO(z)`: 22.05, 23.03, 13.06 Moving Vertically, 13.11's gaps above 3". Phase 4: 22.01-22.04.
-- The manual checks by mouse on Windows: a hit roll card with a damaged attacker.
+The order may change when a milestone finds a dependency; say so in the milestone's section. Open for the user: the
+repo's visibility, and each decision file's "own decision" marks.
 
 ---
 
