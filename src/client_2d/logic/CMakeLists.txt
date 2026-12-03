@@ -46,7 +46,7 @@ target_link_libraries(wh40k_client_logic PUBLIC wh40k_core)
 if(MSVC)
     target_compile_options(wh40k_client_logic PRIVATE /W4 /WX /permissive- /utf-8)
 else()
-    target_compile_options(wh40k_client_logic PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(wh40k_client_logic PRIVATE -Wall -Wextra -Wpedantic -Wshadow=local -Werror)
 endif()
 
 add_custom_target(wh40k_client_logic_include_check
