@@ -359,7 +359,8 @@ phrases (`docs/gdmissions/`). Decisions: D-009, D-081, D-084, D-087, D-094, D-11
   Client: 7 `M118_*` tests. Bot: 3 `M118_Bots` tests.
 - Saves and replays: no format bump; no existing file changed (every shipped scenario keeps its inline blocks); new
   `m118_search_and_destroy.json` (format 7, seed 118).
-- The identity set: IDENTITY
+- The identity set: all thirteen runs identical to the M117 binary in every field (2,600 of 2,600 games, all clean).
+  The map fixtures in the Release arena: 50 games each on Search and Destroy and Dawn of War, all finished and clean.
 - The full `ctest` passes, CTEST (Linux, Ninja/GCC).
 
 **Open items** (D-120 part 8)
