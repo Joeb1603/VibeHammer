@@ -42,6 +42,8 @@ constexpr std::array<StageInfo, kStageCount> kStages{{
     {Stage::GameOver, "GameOver", "D-007", Phase::None},
     {Stage::Deploy, "Deploy", "03.02", Phase::None},        // D-081 (M74)
     {Stage::PreBattle, "PreBattle", "24.31", Phase::None},  // D-108 (M106): Resolve Pre-battle Abilities
+    {Stage::DetermineRoles, "DetermineRoles", "D-128", Phase::None},          // M126: Companion step 5
+    {Stage::DetermineFirstTurn, "DetermineFirstTurn", "D-128", Phase::None},  // M126: Companion step 10
 }};
 
 const StageInfo& info(Stage stage) {

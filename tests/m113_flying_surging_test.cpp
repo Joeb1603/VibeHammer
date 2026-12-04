@@ -883,7 +883,7 @@ std::filesystem::path m113_path() { return repo_root() / "tests/replays/m113_fly
 
 TEST(D115_Replay, TheM113ReplayFliesAndSurges) {
     const Replay saved = load_replay(m113_path());
-    EXPECT_EQ(saved.format, kReplayFormatCurrent);  // no format bump (D-115 part 8)
+    EXPECT_EQ(saved.format, kReplayFormatLastCoreStratagems);  // no format bump (D-115 part 8)
     const ReplayResult r = run_replay(saved, repo_root());
     ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
     EXPECT_EQ(replay_expectation(r.final_state), saved.expect);

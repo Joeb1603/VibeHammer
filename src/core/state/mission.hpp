@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "core/geometry/primitives.hpp"
+#include "core/state/mission_pack.hpp"
 #include "core/state/mission_state.hpp"
 #include "core/state/scoring.hpp"
 #include "core/types/ids.hpp"
@@ -71,6 +72,9 @@ struct Mission {
     // M122 (D-124): the card rules' selections owed in the current step, in order (JSON "selections_due", omitted when
     // empty; dropped when the step ends).
     std::vector<SelectionDue> selections_due;
+    // M126 (D-128): a mission-pack game's force dispositions and layout (core/state/mission_pack.hpp). JSON "pack",
+    // omitted when absent, so every older file reads and writes as before.
+    std::optional<MissionPack> pack;
     friend bool operator==(const Mission&, const Mission&) = default;
 };
 

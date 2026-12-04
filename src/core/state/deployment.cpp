@@ -1009,7 +1009,40 @@ const Unit* find_undeployed(const GameState& state, UnitId id) {
     return nullptr;
 }
 
+namespace {
+
+// M126 (D-128): the Companion's step 8: the players take it in turns, starting with the Defender; a player who set up a
+// TITANIC unit skips their next turn, so each TITANIC unit set up counts as two turns (own decision: a unit with a
+// TITANIC model); the side not yet done sets up the rest.
+std::optional<Side> side_to_deploy_in_pack(const GameState& state) {
+    const Side defender = opponent(state.attacker.value_or(Side::A));
+    const Side attacker = opponent(defender);
+    const auto left = [&state](Side side) {
+        return std::count_if(state.undeployed.begin(), state.undeployed.end(),
+                             [side](const Unit& u) { return u.side == side; });
+    };
+    const auto turns = [&state](Side side) {
+        long n = 0;
+        for (const Unit& u : state.units) {
+            if (u.side != side) continue;
+            const bool titanic = std::any_of(u.models.begin(), u.models.end(),
+                                             [&u](const Model& m) { return model_has_keyword(u, m, "TITANIC"); });
+            n += titanic ? 2 : 1;
+        }
+        return n;
+    };
+    const auto left_defender = left(defender);
+    const auto left_attacker = left(attacker);
+    if (left_defender == 0 && left_attacker == 0) return std::nullopt;
+    if (left_attacker == 0) return defender;
+    if (left_defender == 0) return attacker;
+    return turns(defender) <= turns(attacker) ? defender : attacker;
+}
+
+}  // namespace
+
 std::optional<Side> side_to_deploy(const GameState& state) {
+    if (is_mission_pack(state)) return side_to_deploy_in_pack(state);  // M126 (D-128)
     const Side first = state.first_turn;
     const Side second = opponent(first);
     const auto count = [](const std::vector<Unit>& units, Side side) {

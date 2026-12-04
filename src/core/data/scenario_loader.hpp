@@ -1,13 +1,18 @@
 #pragma once
 
+#include <array>
 #include <filesystem>
 #include <functional>
+#include <map>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include <nlohmann/json.hpp>
 
 #include "core/data/datasheet.hpp"
 #include "core/state/deployment_map.hpp"
+#include "core/state/force_disposition.hpp"
 #include "core/state/game_state.hpp"
 
 namespace wh40k::core {
@@ -33,6 +38,11 @@ using JsonFileResolver = std::function<nlohmann::json(const std::string& path)>;
 // mission file's path; "deployment_map" (a deployment map file's path) with "attacker" ("A" or "B") gives the zones in
 // place of the sides' "deployment_zone" strips, the battlefield must be the map's, and "deployment": "alternating" is
 // required. The two-argument form refuses a file reference.
+// M126 (D-128): a mission-pack scenario gives "mission_pack": {"matrix": "<path>", "dispositions": {"A": "<name>",
+// "B": "<name>"}, "layout": "<path>"} in place of the battlefield, battle rounds, first turn, deployment, deployment map,
+// Attacker, result, mission and terrain: the matrix's mission file with the layout's objectives and each side's primary
+// from the matrix, the layout's map and terrain; the Attacker and the first turn are Side A until the roll-offs decide
+// them (Stage::DetermineRoles, DetermineFirstTurn).
 [[nodiscard]] GameState build_game_state(const nlohmann::json& scenario, const DatasheetResolver& resolve,
                                          const JsonFileResolver& files);
 
@@ -44,6 +54,34 @@ struct DeploymentMapFile {
 };
 [[nodiscard]] DeploymentMapFile parse_deployment_map_file(const nlohmann::json& j, const std::string& where);
 [[nodiscard]] DeploymentMapFile load_deployment_map_file(const std::filesystem::path& path);
+
+// M126 (D-128): the mission pack's matrix file (data/missions/matrix.json, "kind": "vibehammer-mission-matrix"): the
+// mission file every mission-pack game plays, its battle rounds, the primary mission card each force disposition plays
+// against each (the Companion's step 2) and each matchup's recommended layouts (step 3; a matchup and its reverse share
+// them).
+struct MissionMatrix {
+    std::string name;
+    std::string mission;  // the mission file's path
+    int battle_rounds = 5;
+    // primaries[own][opponent]: the card file's path, by ForceDisposition's value.
+    std::array<std::array<std::string, 5>, 5> primaries{};
+    // The layout files' paths of each matchup, keyed by its two dispositions in kForceDispositions order.
+    std::map<std::pair<ForceDisposition, ForceDisposition>, std::vector<std::string>> layouts;
+};
+[[nodiscard]] MissionMatrix parse_mission_matrix(const nlohmann::json& j, const std::string& where);
+[[nodiscard]] const std::vector<std::string>* matchup_layouts(const MissionMatrix& matrix, ForceDisposition a,
+                                                              ForceDisposition b);
+
+// M126 (D-128): a layout file ("kind": "vibehammer-layout", in inches): a matchup's battlefield as the Companion's step 4
+// sets it up: its deployment map, its typed objectives (a mission file's objective entries without VP) and its terrain
+// (a scenario's terrain block). Each part is checked where a scenario's is, once the game is built.
+struct LayoutFile {
+    std::string name;
+    std::string deployment_map;  // the deployment map file's path
+    nlohmann::json objectives;
+    nlohmann::json terrain;
+};
+[[nodiscard]] LayoutFile parse_layout_file(const nlohmann::json& j, const std::string& where);
 
 // D-084 (M86): the "mission" block of a scenario file (custom battles copy it, custom_battle_scenario). M118 (D-120):
 // or a mission file (data/missions/), which is its own block. Throws DataError if the file has neither.

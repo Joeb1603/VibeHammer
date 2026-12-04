@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-mission",
+  "name": "Warhammer Event mission",
+  "rule": "D-128",
+  "source": "docs/gdmissions/tournament_companion.md: the mission every mission-pack game plays: mission state for the cards, no VP for an objective or a kill of its own (the primary cards score), and the Companion's step 14 caps per source of VP (primary and secondary missions 45 VP each, up to 15 VP per battle round); the objectives come from the layout and the primaries from the matrix (data/missions/matrix.json)",
+  "mission_state": true,
+  "first_scoring_round": 2,
+  "kill_vp": {
+    "points": 50,
+    "vp": 0
+  },
+  "objectives": [],
+  "vp_caps": {
+    "primary": {
+      "battle": 45,
+      "round": 15
+    },
+    "secondary": {
+      "battle": 45,
+      "round": 15
+    }
+  }
+}

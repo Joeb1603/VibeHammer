@@ -612,6 +612,23 @@ std::string body(const core::GameEvent& e) {
                                 (x.unit ? ", for unit " + std::to_string(x.unit->v) : std::string()) + ")";
                 for (std::size_t i = 0; i < x.items.size(); ++i) s += (i == 0 ? ": " : ", ") + std::to_string(x.items[i]);
                 return s;
+            } else if constexpr (std::is_same_v<T, ev::RollOffRolled>) {
+                // M126 (D-128): "Side A rolls 4 in the roll-off for the first turn".
+                return side(x.side) + " rolls " + std::to_string(x.roll) + " in the roll-off for " +
+                       (x.purpose == core::RollOffPurpose::FirstTurn ? "the first turn" : "Attacker and Defender");
+            } else if constexpr (std::is_same_v<T, ev::RollOffResolved>) {
+                // M126 (D-128): "Side B wins the roll-off for the first turn (2 to 5)", or "... is a tie (3 to 3): both
+                // roll again".
+                const std::string what =
+                    x.purpose == core::RollOffPurpose::FirstTurn ? "the first turn" : "Attacker and Defender";
+                const std::string score = "(" + std::to_string(x.rolls[0]) + " to " + std::to_string(x.rolls[1]) + ")";
+                if (!x.winner) return "The roll-off for " + what + " is a tie " + score + ": both roll again";
+                return side(*x.winner) + " wins the roll-off for " + what + " " + score +
+                       (x.purpose == core::RollOffPurpose::FirstTurn ? " and takes the first turn" : std::string());
+            } else if constexpr (std::is_same_v<T, ev::AttackerChosen>) {
+                // M126 (D-128): "Side A decides: Side B is the Attacker, Side A the Defender".
+                return side(x.chooser) + " decides: " + side(x.attacker) + " is the Attacker, " +
+                       side(core::opponent(x.attacker)) + " the Defender";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }

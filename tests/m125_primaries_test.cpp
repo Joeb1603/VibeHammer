@@ -600,7 +600,7 @@ Match m125_match() {
 
 TEST(D127_Replay, TheM125ReplayScoresExtractRelicsSensorSweep) {
     const Replay saved = load_replay(m125_path());
-    EXPECT_EQ(saved.format, kReplayFormatCurrent);
+    EXPECT_EQ(saved.format, kReplayFormatLastCoreStratagems);  // format 7 (8 since M126, D-128)
     const ReplayResult r = run_replay(saved, repo_root());
     ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
     EXPECT_EQ(replay_expectation(r.final_state), saved.expect);

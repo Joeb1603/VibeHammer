@@ -21,6 +21,7 @@ add_library(wh40k_core STATIC
     engine/engine.cpp
     engine/events.cpp
     engine/fight.cpp
+    engine/mission_sequence.cpp
     engine/mission_state.cpp
     engine/movement.cpp
     engine/pre_battle.cpp
@@ -82,6 +83,7 @@ add_library(wh40k_core STATIC
     state/deployment.cpp
     state/deployment_map.cpp
     state/force_disposition.cpp
+    state/mission_pack.cpp
     state/flow.cpp
     state/game_state.cpp
     state/mission_queries.cpp

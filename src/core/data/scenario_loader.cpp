@@ -560,9 +560,232 @@ DeploymentMapFile load_deployment_map_file(const std::filesystem::path& path) {
     return parse_deployment_map_file(read_json_file(path), path.generic_string());
 }
 
+MissionMatrix parse_mission_matrix(const Json& j, const std::string& where) {
+    try {
+        if (!j.is_object()) fail(where + ": D-128: a mission matrix is an object");
+        refuse_unknown_keys(j, {"kind", "name", "rule", "source", "mission", "battle_rounds", "primaries", "layouts"}, where);
+        const Json& kind = require(j, "kind", where);
+        if (!kind.is_string() || kind.get<std::string>() != "vibehammer-mission-matrix") {
+            fail(where + ": D-128: a mission matrix's kind is \"vibehammer-mission-matrix\", not " + kind.dump());
+        }
+        MissionMatrix m;
+        for (const char* key : {"name", "mission"}) {
+            const Json& v = require(j, key, where);
+            if (!v.is_string() || v.get<std::string>().empty()) fail(where + ": field '" + key + "' must be a string");
+        }
+        for (const char* key : {"rule", "source"}) {
+            if (j.contains(key) && !j.at(key).is_string()) fail(where + ": field '" + key + "' must be a string");
+        }
+        m.name = j.at("name").get<std::string>();
+        m.mission = j.at("mission").get<std::string>();
+        m.battle_rounds = require_int(j, "battle_rounds", where);
+        if (m.battle_rounds < 1) fail(where + ": D-128: 'battle_rounds' must be at least 1");
+        // Step 2: each disposition's card against each opponent's, all 25.
+        const Json& p = require(j, "primaries", where);
+        if (!p.is_object() || p.size() != kForceDispositions.size()) {
+            fail(where + ": D-128: 'primaries' gives each of the five force dispositions' cards");
+        }
+        for (const ForceDisposition own : kForceDispositions) {
+            const std::string own_name(force_disposition_name(own));
+            const Json& row = require(p, own_name.c_str(), where + ".primaries");
+            if (!row.is_object() || row.size() != kForceDispositions.size()) {
+                fail(where + ".primaries." + own_name + ": D-128: a card file against each of the five dispositions");
+            }
+            for (const ForceDisposition opp : kForceDispositions) {
+                const std::string opp_name(force_disposition_name(opp));
+                const Json& f = require(row, opp_name.c_str(), where + ".primaries." + own_name);
+                if (!f.is_string() || f.get<std::string>().empty()) {
+                    fail(where + ".primaries." + own_name + "." + opp_name + ": D-128: a card file's path");
+                }
+                m.primaries[static_cast<std::size_t>(own)][static_cast<std::size_t>(opp)] = f.get<std::string>();
+            }
+        }
+        // Step 3: the matchups' layouts ("<disposition>+<disposition>", in kForceDispositions order).
+        if (j.contains("layouts")) {
+            const Json& l = j.at("layouts");
+            if (!l.is_object()) fail(where + ": D-128: 'layouts' maps a matchup to its layout files");
+            for (auto it = l.begin(); it != l.end(); ++it) {
+                const std::string key = it.key();
+                const std::size_t plus = key.find('+');
+                const std::optional<ForceDisposition> a =
+                    plus == std::string::npos ? std::nullopt : force_disposition_from_name(key.substr(0, plus));
+                const std::optional<ForceDisposition> b =
+                    plus == std::string::npos ? std::nullopt : force_disposition_from_name(key.substr(plus + 1));
+                if (!a || !b || *b < *a) {
+                    fail(where + ".layouts: D-128: '" + key + "' is not a matchup (\"<disposition>+<disposition>\", in the "
+                         "order take_and_hold, purge_the_foe, reconnaissance, priority_assets, disruption)");
+                }
+                if (!it->is_array()) fail(where + ".layouts." + key + ": D-128: a list of layout files");
+                std::vector<std::string> files;
+                for (const Json& f : *it) {
+                    if (!f.is_string() || f.get<std::string>().empty()) fail(where + ".layouts." + key + ": D-128: a path");
+                    if (std::find(files.begin(), files.end(), f.get<std::string>()) != files.end()) {
+                        fail(where + ".layouts." + key + ": D-128: '" + f.get<std::string>() + "' is listed twice");
+                    }
+                    files.push_back(f.get<std::string>());
+                }
+                m.layouts[{*a, *b}] = std::move(files);
+            }
+        }
+        return m;
+    } catch (const Json::exception& e) {
+        throw DataError(where + ": " + e.what());
+    }
+}
+
+const std::vector<std::string>* matchup_layouts(const MissionMatrix& matrix, ForceDisposition a, ForceDisposition b) {
+    const auto it = matrix.layouts.find(b < a ? std::pair{b, a} : std::pair{a, b});
+    return it == matrix.layouts.end() ? nullptr : &it->second;
+}
+
+LayoutFile parse_layout_file(const Json& j, const std::string& where) {
+    try {
+        if (!j.is_object()) fail(where + ": D-128: a layout is an object");
+        refuse_unknown_keys(j, {"kind", "name", "source", "rule", "deployment_map", "objectives", "terrain"}, where);
+        const Json& kind = require(j, "kind", where);
+        if (!kind.is_string() || kind.get<std::string>() != "vibehammer-layout") {
+            fail(where + ": D-128: a layout's kind is \"vibehammer-layout\", not " + kind.dump());
+        }
+        LayoutFile l;
+        for (const char* key : {"name", "deployment_map"}) {
+            const Json& v = require(j, key, where);
+            if (!v.is_string() || v.get<std::string>().empty()) fail(where + ": field '" + key + "' must be a string");
+        }
+        for (const char* key : {"rule", "source"}) {
+            if (j.contains(key) && !j.at(key).is_string()) fail(where + ": field '" + key + "' must be a string");
+        }
+        l.name = j.at("name").get<std::string>();
+        l.deployment_map = j.at("deployment_map").get<std::string>();
+        l.objectives = require(j, "objectives", where);
+        if (!l.objectives.is_array()) fail(where + ": D-128: 'objectives' must be an array");
+        for (std::size_t i = 0; i < l.objectives.size(); ++i) {
+            // A mission file's objective entry without VP (the mission pack scores none for an objective itself),
+            // typed home, central or expansion (the cards read the types).
+            const std::string owhere = where + ".objectives[" + std::to_string(i) + "]";
+            const Json& o = l.objectives[i];
+            if (!o.is_object()) fail(owhere + ": D-128: an objective is an object");
+            refuse_unknown_keys(o, {"name", "x_in", "y_in", "diameter_in", "marker", "kind"}, owhere);
+            if (!o.contains("kind")) fail(owhere + ": D-128: a layout's objective is typed: home, central or expansion");
+        }
+        l.terrain = require(j, "terrain", where);
+        return l;
+    } catch (const Json::exception& e) {
+        throw DataError(where + ": " + e.what());
+    }
+}
+
 namespace {
 
+// M126 (D-128): a mission-pack scenario's own keys expanded: the scenario it plays, and the pack.
+struct ExpandedPack {
+    Json scenario;
+    MissionPack pack;
+};
+
+ExpandedPack expand_mission_pack(const Json& scenario, const JsonFileResolver& files) {
+    for (const char* key : {"battlefield", "battle_rounds", "first_turn", "deployment", "deployment_map", "attacker",
+                            "result", "mission", "terrain"}) {
+        if (scenario.contains(key)) {
+            fail(std::string("root: D-128: a mission-pack scenario takes '") + key +
+                 "' from its matrix and layout: give none");
+        }
+    }
+    const std::string where = "mission_pack";
+    const Json& p = scenario.at("mission_pack");
+    if (!p.is_object()) fail(where + ": D-128: must be an object");
+    refuse_unknown_keys(p, {"matrix", "dispositions", "layout"}, where);
+    const auto path_of = [&p, &where](const char* key) {
+        const Json& v = require(p, key, where);
+        if (!v.is_string() || v.get<std::string>().empty()) fail(where + ": field '" + key + "' must be a file's path");
+        return v.get<std::string>();
+    };
+    const std::string matrix_path = path_of("matrix");
+    const std::string layout_path = path_of("layout");
+    const MissionMatrix matrix = parse_mission_matrix(files(matrix_path), "matrix '" + matrix_path + "'");
+    // Step 1: each player's force disposition.
+    const Json& d = require(p, "dispositions", where);
+    if (!d.is_object() || d.size() != 2) fail(where + ": D-128: 'dispositions' is {\"A\": \"<name>\", \"B\": \"<name>\"}");
+    MissionPack pack;
+    for (const Side side : {Side::A, Side::B}) {
+        const Json& v = require(d, side == Side::A ? "A" : "B", where + ".dispositions");
+        const std::optional<ForceDisposition> f =
+            v.is_string() ? force_disposition_from_name(v.get<std::string>()) : std::nullopt;
+        if (!f) {
+            fail(where + ".dispositions: D-128: unknown force disposition " + v.dump() +
+                 " (take_and_hold, purge_the_foe, reconnaissance, priority_assets or disruption)");
+        }
+        pack.dispositions[side_index(side)] = *f;
+    }
+    const ForceDisposition a = pack.dispositions[side_index(Side::A)];
+    const ForceDisposition b = pack.dispositions[side_index(Side::B)];
+    // Step 3: a layout of the matchup (own decision: the scenario names it; once the matrix lists the matchup's
+    // layouts it must be one of them).
+    if (const std::vector<std::string>* listed = matchup_layouts(matrix, a, b); listed != nullptr && !listed->empty()) {
+        if (std::find(listed->begin(), listed->end(), layout_path) == listed->end()) {
+            fail(where + ": D-128: '" + layout_path + "' is not one of the matrix's layouts for " +
+                 std::string(force_disposition_title(a)) + " against " + std::string(force_disposition_title(b)));
+        }
+    }
+    const LayoutFile layout = parse_layout_file(files(layout_path), "layout '" + layout_path + "'");
+    pack.layout = layout.name;
+    // Step 2: each player's primary mission, the card of their disposition against the opponent's.
+    Json primaries = Json::object();
+    for (const Side side : {Side::A, Side::B}) {
+        const ForceDisposition own = pack.dispositions[side_index(side)];
+        const ForceDisposition opp = pack.dispositions[side_index(opponent(side))];
+        const std::string& card = matrix.primaries[static_cast<std::size_t>(own)][static_cast<std::size_t>(opp)];
+        const PrimaryCardFile c = parse_primary_card(files(card), side, "matrix '" + matrix_path + "': card '" + card + "'");
+        if (c.deck != own || c.opponent_deck != opp) {
+            fail("matrix '" + matrix_path + "': D-128: '" + card + "' is not " + std::string(force_disposition_title(own)) +
+                 "'s card against " + std::string(force_disposition_title(opp)));
+        }
+        primaries[side == Side::A ? "A" : "B"] = card;
+    }
+    // The mission: the matrix's mission file with the layout's objectives (scoring no VP of their own) and the primaries.
+    Json mission = files(matrix.mission);
+    const std::string mwhere = "mission '" + matrix.mission + "'";
+    if (!mission.is_object() || !mission.contains("kind")) {
+        fail(mwhere + ": D-128: the matrix's mission is a mission file (\"kind\": \"vibehammer-mission\")");
+    }
+    if (mission.contains("primaries")) fail(mwhere + ": D-128: a mission-pack game's primaries come from the matrix");
+    if (!mission.contains("objectives") || !mission.at("objectives").is_array() || !mission.at("objectives").empty()) {
+        fail(mwhere + ": D-128: a mission-pack game's objectives come from its layout: give \"objectives\": []");
+    }
+    Json objectives = Json::array();
+    for (Json o : layout.objectives) {
+        o["vp"] = Json{{"A", 0}, {"B", 0}};
+        objectives.push_back(std::move(o));
+    }
+    mission["objectives"] = std::move(objectives);
+    mission["primaries"] = std::move(primaries);
+    // The battlefield is the layout's deployment map's (step 4).
+    const Json map = files(layout.deployment_map);
+    if (!map.is_object() || !map.contains("battlefield_in")) {
+        fail("layout '" + layout_path + "': D-128: '" + layout.deployment_map + "' is not a deployment map");
+    }
+    Json out = scenario;
+    out.erase("mission_pack");
+    out["battlefield"] = Json{{"width_in", map.at("battlefield_in").at("width")},
+                              {"depth_in", map.at("battlefield_in").at("depth")}};
+    out["battle_rounds"] = matrix.battle_rounds;
+    out["first_turn"] = "A";  // step 10's roll-off decides it
+    out["deployment"] = "alternating";
+    out["deployment_map"] = layout.deployment_map;
+    out["attacker"] = "A";    // step 5's roll-off decides it
+    out["result"] = "mission";
+    out["mission"] = std::move(mission);
+    out["terrain"] = layout.terrain;
+    return ExpandedPack{std::move(out), std::move(pack)};
+}
+
 GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& resolve, const JsonFileResolver& files) {
+    if (scenario.contains("mission_pack")) {
+        // M126 (D-128): the Companion's mission sequence: expanded from the matrix and the layout, then built as before.
+        ExpandedPack e = expand_mission_pack(scenario, files);
+        GameState pack_game = build_game_state_impl(e.scenario, resolve, files);
+        pack_game.mission->pack = std::move(e.pack);
+        return pack_game;
+    }
     GameState gs;
     gs.scenario_name = require(scenario, "name", "root").get<std::string>();
 
@@ -600,6 +823,8 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             attach_primaries(gs, file, files, "mission '" + path + "'");  // M123 (D-125)
         } else {
             gs.mission = parse_mission(mj);
+            // M126 (D-128): an inline mission file (a mission-pack game's, expanded) attaches its primaries too.
+            if (mj.is_object() && mj.contains("kind")) attach_primaries(gs, mj, files, "mission");
         }
     }
     if (scenario.contains("terrain")) gs.terrain = parse_terrain(scenario.at("terrain"), gs);  // D-087 (M88)

@@ -219,7 +219,7 @@ std::filesystem::path m116_path() { return repo_root() / "tests/replays/m116_str
 
 TEST(D118_Replay, TheM116ReplayIsAStrikeForceCustomBattle) {
     const Replay saved = load_replay(m116_path());
-    EXPECT_EQ(saved.format, kReplayFormatCurrent);  // no format bump (D-118)
+    EXPECT_EQ(saved.format, kReplayFormatLastCoreStratagems);  // no format bump (D-118)
     const ReplayResult r = run_replay(saved, repo_root());
     ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
     EXPECT_EQ(replay_expectation(r.final_state), saved.expect);

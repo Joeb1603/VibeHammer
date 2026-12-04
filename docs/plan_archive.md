@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, and M118–M124, each moved the same way at the start of the next. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, and M118–M125, each moved the same way at the start of the next. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -8610,3 +8610,49 @@ Not here: the Disruption deck (M125), choosing the cards from the dispositions (
 **Open items**
 - For the user: the own decisions marked in D-126.
 - M125 adds the Disruption deck; M126 chooses each side's card from the dispositions.
+
+---
+
+## M125: the Disruption deck (D-127) ✅ (done)
+
+**Effort:** high (five primary cards as data with their three actions, each row read from its card and tested).
+**Plan mode:** no (the batch above; the single-session run of 2026-12-04).
+**Scope:** the batch's eighth item. The five cards of the Disruption deck (Death Trap, Delaying Action, Locate and Deny,
+Outmanoeuvre, Smoke and Mirrors) as data files in D-125's format, with their actions (M120's Booby Trap, Sensor Sweep,
+Decoy) and Locate and Deny's start-of-battle rule (D-124), each row tested: every primary card of the matrix is in, and
+every pair of the matrix loads as a mission's primaries.
+Not here: choosing the cards from the dispositions (M126), the client (M133), the bot (M134).
+
+**Rules:** the cards (`docs/gdmissions/missions/primary_disruption.md`), the matrix
+(`docs/gdmissions/force_disposition.md`). Decisions: D-122, D-123, D-124, D-125, D-126.
+
+**Design** (D-127 has the full text)
+- *Cards:* `data/missions/primaries/disruption/*.json`; no engine change.
+- *Shared actions:* a pair whose two cards have the same action (Extract Relic and Locate and Deny's Sensor Sweep) shares
+  it, as a mirror match's (D-125's attach).
+- *Fixture:* `tests/data/missions/m125_primaries.json` and `tests/data/scenarios/m125_primaries_44x60.json` (M124's
+  fixture with Extract Relic against Locate and Deny).
+
+**Acceptance**
+- [x] **The files:** the deck has a card against every disposition; each action is M120's definition but for its label.
+  `D127_Files`.
+- [x] **The matrix:** all 25 cards, each pair loads as a mission's primaries, every action name once. `D127_Matrix`.
+- [x] **Every row of the five cards:** `MC_DeathTrap`, `MC_DelayingAction`, `MC_LocateAndDeny`, `MC_Outmanoeuvre`,
+  `MC_SmokeAndMirrors`.
+- [x] **Played:** Locate and Deny's markers, Side A's Sensor Sweep removing one and Extract Relic scoring it, Side B
+  allowed the same action. `D127_Engine`.
+- [x] **Byte for byte:** no existing replay or save changed.
+- [x] **Replay:** `m125_primaries.json` (`D127_Replay`).
+- [ ] **Full `ctest`** and the identity set: at the end of the run.
+
+**Results** (D-127 has the details)
+- `tests/m125_primaries_test.cpp`: 21 tests and the replay's generator.
+- New replay `m125_primaries.json` (format 7, state form from Side A's first Shoot step with Locate and Deny's markers
+  placed and every unit parked, 16 steps: the Chaos Lord's Sensor Sweep on the Centre, a marker removed, Extract Relic's
+  4 VP; to Side A's round 2 Movement phase).
+- The milestone's tests, the M123 tests and the replay tests pass (every older replay byte for byte); the full build,
+  the full `ctest` and the identity set run at the end of the run.
+
+**Open items**
+- For the user: the own decisions marked in D-127.
+- M126 chooses each side's card from the dispositions.

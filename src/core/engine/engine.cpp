@@ -112,6 +112,8 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                 return std::holds_alternative<decision::RemoveOperationMarker>(d);  // D-122 (16.01)
             else if constexpr (std::is_same_v<T, action::SelectCardItems>)
                 return std::holds_alternative<decision::SelectCardItems>(d);  // D-124
+            else if constexpr (std::is_same_v<T, action::ChooseAttacker>)
+                return std::holds_alternative<decision::ChooseAttacker>(d);  // D-128
             else if constexpr (std::is_same_v<T, action::StartSurgeMove> || std::is_same_v<T, action::DeclineSurgeMove>)
                 return std::holds_alternative<decision::SurgeMove>(d);  // D-115 (21.02)
             else static_assert(sizeof(T) == 0, "unhandled action");
@@ -124,7 +126,10 @@ std::vector<GameEvent> start_game_impl(GameState& state, DiceSource& dice) {
         throw std::logic_error("start_game: the game has already started");
     }
     Events events;
-    if (!state.undeployed.empty()) {
+    if (is_mission_pack(state)) {
+        // M126 (D-128): the Companion's mission sequence: the Attacker and Defender first (step 5), then deployment.
+        detail::enter_stage(state, Stage::DetermineRoles, dice, events);
+    } else if (!state.undeployed.empty()) {
         // D-081 (amends D-003): units to set up by hand first; battle round 1 starts after the last one.
         detail::enter_stage(state, Stage::Deploy, dice, events);
     } else {
@@ -220,6 +225,8 @@ Side active_side(const GameState& state) {
         case Stage::NotStarted:
         case Stage::Deploy:     // D-081: setting the armies up is nobody's turn
         case Stage::PreBattle:  // D-108: nor is the Resolve Pre-battle Abilities step (01.03's exceptions are in turns)
+        case Stage::DetermineRoles:      // D-128: nor are the mission sequence's roll-offs
+        case Stage::DetermineFirstTurn:
         case Stage::StartOfBattleRound:
         case Stage::EndOfBattleRound:
         case Stage::GameOver:

@@ -158,7 +158,14 @@ with `"primaries"` (a pair of the matrix); the Take and Hold and Purge the Foe d
 M124 added the Reconnaissance and Priority Assets decks (D-126): ten cards with their eight actions (M120's definitions,
 an effect label of our own), each row tested; no engine change. M125 added the Disruption deck (D-127): all 25
 primary cards are in, each pair of the matrix loads, and a pair whose cards have the same action (Sensor Sweep) shares
-it. The finished milestones are in `docs/plan_archive.md`.
+it. M126 added the mission sequence (D-128): a mission-pack scenario (`"mission_pack"`: the matrix
+`data/missions/matrix.json`, each side's force disposition, a layout file) gets each side's primary from the matrix and
+the battlefield, objectives and terrain from the layout; the game starts with a roll-off for the Attacker and Defender
+(`Stage::DetermineRoles`, each player's own `RollDice{RollOff}`, the winner's `ChooseAttacker`), the Defender deploys
+first (a TITANIC unit skips its player's next set-up), a roll-off decides the first turn (`Stage::DetermineFirstTurn`),
+five battle rounds are played out with no wipe-out end, and most VP wins, equal VP a draw; saves and replays are format 8
+(format 7 reads as 8 with the same steps); the bot makes itself the Attacker (the first listed answer until M134). The
+finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -188,6 +195,8 @@ data/scenarios/*.json     battlefield size, deployment, armies, loadouts
 data/deployments/*.json   the mission pack's six deployment maps: edges, zones of any shape, territory line (M118, D-120)
 data/missions/*.json      mission files: D-084's block with a name and typed objectives (M118, D-120)
 data/missions/primaries/  the primary mission cards, one file each under its deck's folder (M123-M125, D-125)
+data/missions/matrix.json the mission pack: its mission file, each disposition's primary against each, the matchups'
+                          layouts (M126, D-128); data/missions/mission_pack.json is the mission it plays
 data/factions.json        the custom battles' factions and their datasheets (D-079)
 data/armies/*.json        the factions' stock army lists for custom battles (units and loadouts only; D-079), Incursion and
                           Strike Force (M116, D-118)
@@ -208,6 +217,7 @@ tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
   data/scenarios/*.json   test-only fixture scenarios (roster units on smaller boards, custom battles, M118's maps; not in
                           the client's list)
   data/missions/*.json    test-only mission files (M118)
+  data/layouts/*.json     test-only layout files (M126)
   data/armies/*.json      test-only army lists (custom battles of the M73 and M77 replays)
   data/units/*.json       test-only datasheets (M111's stand-in TRANSPORTs, M112's stand-in SMOKE unit, M113's stand-in
                           FLY unit, M114's stand-in AIRCRAFT, M115's stand-in Super-Heavy Walker without a base: no
@@ -418,6 +428,11 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (a card file: `parse_primary_card`, `attach_primary_card`), the scenario loader's `"primaries"`; the cards in
   `data/missions/primaries/`, each row tested as `MC_<Card>_*`; a card's actions are M120's definitions with an effect
   label of our own (D-126: Reconnaissance and Priority Assets; D-127: Disruption, all 25 in).
+- The mission sequence (M126, D-128): `core/state/mission_pack.hpp` (`MissionPack` in `Mission::pack`, `RollOff` in
+  `FlowState::roll_off`, `is_mission_pack`), `engine/mission_sequence.cpp` (the roll-offs, `ChooseAttacker`), the
+  stages' wiring in `advance.cpp` / `turn_phases.cpp` (Stage::DetermineRoles, Deploy, DetermineFirstTurn, PreBattle),
+  `side_to_deploy`'s pack branch (`state/deployment.cpp`), the loader's `parse_mission_matrix`, `parse_layout_file` and
+  `expand_mission_pack` (`data/scenario_loader.cpp`). A layout file is `"kind": "vibehammer-layout"`.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

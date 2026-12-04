@@ -96,7 +96,18 @@ void end_game_on_mission(GameState& state, Events& events, const std::string& en
                          "; victory points: " + side_vp(Side::A) + ", " +
                          side_vp(Side::B) + "; ";
     std::optional<Side> winner;
-    if (vp.total[ia] != vp.total[ib]) {
+    if (is_mission_pack(state)) {
+        // M126 (D-128, amends D-084): the Companion's step 14: the player with the most VP is the victor; tied, the
+        // battle is a draw (no points tiebreak). Step 13: the battle ends after five battle rounds, whoever is left.
+        reason = "D-128: the battle has ended after battle round " + std::to_string(state.flow.battle_round) +
+                 "; victory points: " + side_vp(Side::A) + ", " + side_vp(Side::B) + "; ";
+        if (vp.total[ia] != vp.total[ib]) {
+            winner = vp.total[ia] > vp.total[ib] ? Side::A : Side::B;
+            reason += side_label(*winner) + " is the victor (the most VP)";
+        } else {
+            reason += "equal victory points (" + std::to_string(vp.total[ia]) + " each): the battle is a draw";
+        }
+    } else if (vp.total[ia] != vp.total[ib]) {
         winner = vp.total[ia] > vp.total[ib] ? Side::A : Side::B;
         reason += side_label(*winner) + " wins on victory points";
     } else {
@@ -137,6 +148,9 @@ void end_game_as_last_round(GameState& state, Events& events,
 // D-007: if a side has no models on the battlefield, the game ends immediately (checked when no
 // move or attack is in progress) and the other side wins.
 bool end_game_if_side_wiped_out(GameState& state, Events& events) {
+    // M126 (D-128, amends D-007): in a mission-pack game the battle ends after five battle rounds, even with no models
+    // left (the Companion's step 13: "players continue to play out their turns until the battle ends").
+    if (is_mission_pack(state)) return false;
     const bool a = side_has_models(state, Side::A);
     const bool b = side_has_models(state, Side::B);
     if (a && b) {
@@ -178,7 +192,20 @@ void next_stage(GameState& state, DiceSource& dice, Events& events) {
         case Stage::Deploy:
             // D-081: every unit is handled; battle round 1 starts as D-003's start (Deploy is appended after GameOver,
             // so it has no "next stage in declaration order"). M106 (D-108): first the Resolve Pre-battle Abilities
-            // step, if a unit can make a scout move.
+            // step, if a unit can make a scout move. M126 (D-128): in a mission-pack game first the Companion's step 10
+            // (step 9 Redeploy Units has no rule of ours to resolve).
+            if (is_mission_pack(state)) {
+                enter_stage(state, Stage::DetermineFirstTurn, dice, events);
+                return;
+            }
+            start_pre_battle_or_first_round(state, dice, events);
+            return;
+        case Stage::DetermineRoles:
+            // M126 (D-128): step 5 is done; step 8 deploys the armies (or, with nothing to set up, step 10 follows).
+            enter_stage(state, state.undeployed.empty() ? Stage::DetermineFirstTurn : Stage::Deploy, dice, events);
+            return;
+        case Stage::DetermineFirstTurn:
+            // M126 (D-128): step 10 is done; step 11 Resolve Pre-battle Rules (D-108's step), then the battle.
             start_pre_battle_or_first_round(state, dice, events);
             return;
         case Stage::PreBattle:
@@ -279,6 +306,15 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             // D-081 (amends D-007): no wipe-out check while the armies are set up (no side has all of its units on the
             // battlefield yet); it applies again from battle round 1.
             if (auto d = deploy_decision(state)) {
+                state.pending = std::move(d);
+                return;
+            }
+            next_stage(state, dice, events);
+            continue;
+        }
+        if (state.flow.stage == Stage::DetermineRoles || state.flow.stage == Stage::DetermineFirstTurn) {
+            // M126 (D-128): the mission sequence's roll-offs, before the battle (no wipe-out check).
+            if (auto d = roll_off_decision(state)) {
                 state.pending = std::move(d);
                 return;
             }

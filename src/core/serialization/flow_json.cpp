@@ -772,6 +772,11 @@ void to_json(Json& j, const FlowState& v) {
     if (!v.emergency_disembarks.empty()) j["emergency_disembarks"] = v.emergency_disembarks;
     if (v.firing_deck) j["firing_deck"] = *v.firing_deck;
     if (!v.surges.empty()) j["surges"] = v.surges;  // D-115 (21.01, 21.02); omitted when empty
+    if (v.roll_off) {  // M126 (D-128): omitted when absent; each roll null until made
+        Json rolls = Json::array();
+        for (const std::optional<int>& r : v.roll_off->rolls) rolls.push_back(r ? Json(*r) : Json(nullptr));
+        j["roll_off"] = Json{{"rolls", std::move(rolls)}};
+    }
 }
 void from_json(const Json& j, FlowState& v) {
     j.at("stage").get_to(v.stage);
@@ -835,6 +840,22 @@ void from_json(const Json& j, FlowState& v) {
     }
     v.surges.clear();
     if (const auto it = j.find("surges"); it != j.end()) it->get_to(v.surges);  // D-115
+    v.roll_off.reset();
+    if (const auto it = j.find("roll_off"); it != j.end()) {  // M126 (D-128)
+        const Json& rolls = it->at("rolls");
+        if (!rolls.is_array() || rolls.size() != 2) throw DataError("state JSON: D-128: \"rolls\" is a pair");
+        RollOff r;
+        for (std::size_t i = 0; i < 2; ++i) {
+            if (rolls[i].is_null()) continue;
+            const int roll = rolls[i].get<int>();
+            if (roll < 1 || roll > 6) throw DataError("state JSON: D-128: a roll-off's D6 is 1-6, not " + rolls[i].dump());
+            r.rolls[i] = roll;
+        }
+        if (v.stage != Stage::DetermineRoles && v.stage != Stage::DetermineFirstTurn) {
+            throw DataError("state JSON: D-128: \"roll_off\" only in stage DetermineRoles or DetermineFirstTurn");
+        }
+        v.roll_off = r;
+    }
 }
 
 // D-076 (M67): the exact totals (numerators over the common denominator) and their display forms.
@@ -983,6 +1004,8 @@ void from_json(const Json& j, PendingDecision& v) {
         v.kind = decision::SelectDeadlyDemise{j.at("unit").get<UnitId>()};  // D-106
     } else if (kind == "PreBattleAbilities") {
         v.kind = decision::PreBattleAbilities{};  // D-108
+    } else if (kind == "ChooseAttacker") {
+        v.kind = decision::ChooseAttacker{};  // D-128
     } else if (kind == "IngressMove") {
         v.kind = decision::IngressMove{j.at("unit").get<UnitId>()};  // D-112
     } else if (kind == "Embark") {

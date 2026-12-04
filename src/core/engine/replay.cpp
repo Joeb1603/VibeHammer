@@ -53,7 +53,7 @@ void from_json(const nlohmann::json& j, Replay& v) {
     if (v.format != kReplayFormatRollsInline && v.format != kReplayFormatRollsRecorded &&
         v.format != kReplayFormatWindowsRecorded && v.format != kReplayFormatReactionsRecorded &&
         v.format != kReplayFormatOwnTurnStratagems && v.format != kReplayFormatPreBattle &&
-        v.format != kReplayFormatLastCoreStratagems) {
+        v.format != kReplayFormatLastCoreStratagems && v.format != kReplayFormatMissionSequence) {  // D-128
         throw DataError("replay: unsupported format " + std::to_string(v.format));
     }
     j.at("description").get_to(v.description);
@@ -249,7 +249,7 @@ ReplayResult run_replay(const Replay& replay, const std::filesystem::path& repo_
         r.events = match.events();
         return r;
     }
-    const bool paced = replay.format == kReplayFormatLastCoreStratagems;  // D-095, D-096, D-097, D-099, D-108, D-114
+    const bool paced = replay_format_paced(replay.format);  // D-095, D-096, D-097, D-099, D-108, D-114, D-128
     r.final_state = replay_initial_state(replay, repo_root);
     if (r.final_state.flow.stage == Stage::NotStarted) {
         auto events = paced ? start_game_paced(r.final_state) : start_game(r.final_state);
@@ -331,9 +331,10 @@ std::vector<ReplayStep> with_roll_steps_from_format6(GameState initial, const st
 }
 
 Replay with_roll_steps(const Replay& replay, const std::filesystem::path& repo_root) {
-    if (replay.format == kReplayFormatLastCoreStratagems) return replay;
+    if (replay.format == kReplayFormatMissionSequence) return replay;
     Replay out = replay;
-    out.format = kReplayFormatLastCoreStratagems;
+    out.format = kReplayFormatMissionSequence;  // D-128
+    if (replay.format == kReplayFormatLastCoreStratagems) return out;  // the same steps
     GameState initial = replay_initial_state(replay, repo_root);
     if (replay.format == kReplayFormatPreBattle) {
         out.steps = with_roll_steps_from_format6(std::move(initial), replay.steps);  // D-114

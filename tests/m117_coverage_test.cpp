@@ -1014,7 +1014,7 @@ Match m117_match(GameState initial) {
 
 TEST(D119_Replay, TheM117ReplayPlaysEveryPhaseStepWithADamagedSergeant) {
     const Replay saved = load_replay(m117_path());
-    EXPECT_EQ(saved.format, kReplayFormatCurrent);  // no format bump (D-119)
+    EXPECT_EQ(saved.format, kReplayFormatLastCoreStratagems);  // no format bump (D-119)
     const ReplayResult r = run_replay(saved, repo_root());
     ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
     EXPECT_EQ(replay_expectation(r.final_state), saved.expect);

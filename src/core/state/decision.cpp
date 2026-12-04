@@ -32,6 +32,7 @@ std::string_view roll_noun(RollKind roll) {
         case RollKind::DeadlyDemiseWounds: return "the deadly demise's mortal wounds";  // D-106 (24.08)
         case RollKind::Surge: return "the surge move's distance";  // D-115 (21.02)
         case RollKind::Mobile: return "the Super-Heavy Walker roll";  // D-117 (24.35)
+        case RollKind::RollOff: return "the roll-off";  // D-128 (app 01.05.05)
     }
     return "the roll";
 }
@@ -58,6 +59,7 @@ std::string_view roll_kind_name(RollKind roll) {
         case RollKind::DeadlyDemiseWounds: return "DeadlyDemiseWounds";  // D-106
         case RollKind::Surge: return "Surge";  // D-115
         case RollKind::Mobile: return "Mobile";  // D-117
+        case RollKind::RollOff: return "RollOff";  // D-128
     }
     return "?";
 }
@@ -68,7 +70,7 @@ std::optional<RollKind> roll_kind_from_name(std::string_view name) {
                              RollKind::Damage, RollKind::Explosives, RollKind::CrushingImpact,
                              RollKind::SustainedHits, RollKind::MeleeAttacks, RollKind::FeelNoPain,
                              RollKind::DeadlyDemise, RollKind::DeadlyDemiseWounds, RollKind::Surge,
-                             RollKind::Mobile}) {
+                             RollKind::Mobile, RollKind::RollOff}) {
         if (roll_kind_name(r) == name) return r;
     }
     return std::nullopt;
@@ -94,6 +96,7 @@ std::string_view roll_rule(RollKind roll) {
         case RollKind::DeadlyDemiseWounds: return "24.08";  // D-106
         case RollKind::Surge: return "21.02";  // D-115
         case RollKind::Mobile: return "24.35";  // D-117
+        case RollKind::RollOff: return "01.05.05";  // D-128: app-only (D-093)
     }
     return "?";
 }
@@ -160,6 +163,7 @@ std::string_view decision_rule(const PendingDecision& d) {
             else if constexpr (std::is_same_v<T, decision::GainMobile>) return "24.35";      // D-117
             else if constexpr (std::is_same_v<T, decision::RemoveOperationMarker>) return "16.01";  // D-122
             else if constexpr (std::is_same_v<T, decision::SelectCardItems>) return "D-124";
+            else if constexpr (std::is_same_v<T, decision::ChooseAttacker>) return "D-128";
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         d.kind);
@@ -205,6 +209,7 @@ std::string_view decision_name(const DecisionKind& kind) {
             else if constexpr (std::is_same_v<T, decision::GainMobile>) return "GainMobile";          // D-117
             else if constexpr (std::is_same_v<T, decision::RemoveOperationMarker>) return "RemoveOperationMarker";  // D-122
             else if constexpr (std::is_same_v<T, decision::SelectCardItems>) return "SelectCardItems";  // D-124
+            else if constexpr (std::is_same_v<T, decision::ChooseAttacker>) return "ChooseAttacker";    // D-128
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         kind);
@@ -325,6 +330,8 @@ std::string what_to_do(const PendingDecision& d) {
                 // D-124: a mission card's rule (Punishment, Locate and Deny, Consecrate).
                 return "make mission card " + std::to_string(k.card) + "'s selection (rule " + std::to_string(k.rule) +
                        (k.unit ? ", for unit " + std::to_string(k.unit->v) : std::string()) + ")";
+            } else if constexpr (std::is_same_v<T, decision::ChooseAttacker>) {
+                return "decide who will be the Attacker and who will be the Defender (the roll-off's winner)";  // D-128
             } else {
                 static_assert(sizeof(T) == 0, "unhandled decision");
             }

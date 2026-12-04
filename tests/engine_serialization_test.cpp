@@ -97,6 +97,7 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
         {Side::A, decision::GainMobile{UnitId{1}, MoveType::Advance}},                 // M115 (D-117)
         {Side::B, decision::RemoveOperationMarker{UnitId{4}, 2}},                      // M120 (D-122)
         {Side::A, decision::SelectCardItems{0, 1, UnitId{7}}},                         // M122 (D-124)
+        {Side::B, decision::ChooseAttacker{}},                                         // M126 (D-128)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<DecisionKind>);
     for (const auto& d : all) {
@@ -110,7 +111,8 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
                              RollKind::MeleeAttacks, RollKind::FeelNoPain, RollKind::DeadlyDemise,
                              RollKind::DeadlyDemiseWounds,      // M104 (D-106)
                              RollKind::Surge,                   // M113 (D-115)
-                             RollKind::Mobile}) {               // M115 (D-117)
+                             RollKind::Mobile,                  // M115 (D-117)
+                             RollKind::RollOff}) {              // M126 (D-128)
         const PendingDecision d{Side::A, decision::RollDice{r, UnitId{3}}};
         EXPECT_EQ(round_trip(d), d) << describe(d);
         EXPECT_EQ(Json(d).at("roll").get<std::string>(), roll_kind_name(r));
@@ -305,6 +307,7 @@ TEST(Serialization, EveryActionKindRoundTrips) {
         action::GainMobile{UnitId{1}, true},                                                      // M115 (D-117)
         action::RemoveOperationMarker{UnitId{2}, 1},                                              // M120 (D-122)
         action::SelectCardItems{1, 0, UnitId{3}, {2, 5, 9}},                                      // M122 (D-124)
+        action::ChooseAttacker{Side::B},                                                          // M126 (D-128)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameAction>);
     for (const auto& a : all) {
@@ -482,6 +485,9 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::OperationMarkerRemoved{OperationMarker{Side::A, area_subject(0), 4}},                           // M119
         event::MissionVpScored{Side::B, 1, "Battlefield Dominance", 1, 0, 2, 6, 1, 13},                        // M121
         event::CardItemsSelected{Side::A, 0, "Punishment", 0, std::nullopt, {4, 7}},                          // M122
+        event::RollOffRolled{RollOffPurpose::FirstTurn, Side::B, 5},                                           // M126
+        event::RollOffResolved{RollOffPurpose::Roles, {3, 3}, std::nullopt},                                   // M126
+        event::AttackerChosen{Side::A, Side::B},                                                               // M126
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

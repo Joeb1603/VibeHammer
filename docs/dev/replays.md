@@ -85,6 +85,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D126_Replay.DISABLED_RegenerateM124Replay
 # and m125_primaries.json (Extract Relic against Locate and Deny on M125's fixture, seed 125) (M125):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D127_Replay.DISABLED_RegenerateM125Replay
+# and m126_mission_pack.json (the mission sequence's step 5 on M126's pack scenario, seed 126) (M126):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D128_Replay.DISABLED_RegenerateM126Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -386,3 +388,10 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   selection, every unit parked by hand and the Chaos Lord on the Centre; seed 125; format 7, built with a paced Match):
   the Lord starts Sensor Sweep, completes it at the end of Side A's turn, removes the first listed marker and Extract
   Relic scores 4; every other answer neutral; to Side A's round 2 Movement phase.
+- M126 (D-128): **format 8** (`kReplayFormatMissionSequence`): a file may record a mission-pack game's roll-offs
+  (`RollDice{RollOff}`) and the winner's `ChooseAttacker`. A format-7 file reads as format 8 with the same steps
+  (`with_roll_steps`), and formats 1-6 convert to 8 as they converted to 7; 7 and 8 both play paced
+  (`replay_format_paced`). No existing file changes (they stay format 7; the tests that read one name
+  `kReplayFormatLastCoreStratagems`). New: `m126_mission_pack.json` (`D128_Replay`, scenario form:
+  `tests/data/scenarios/m126_mission_pack.json`, seed 126; format 8, built with a paced Match): two tied roll-offs,
+  Side B's win and its choice of itself as the Attacker; it stops at step 8's first set-up, before M127's step 6.

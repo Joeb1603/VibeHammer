@@ -981,8 +981,9 @@ TEST(D095_Replays, AFormatOneReplayStillRunsAndConvertsToItsFormatTwoFile) {
 
 TEST(D095_Replays, AnUnknownFormatIsRefusedAndARollStepCantStandInAFormatOneReplay) {
     Json j = Json(load_replay(kReplayDir / "m8_shooting.json"));
-    // D-096 (M95): 3 was the current format; D-097 (M96): 4; D-099 (M97): 5; D-108 (M106): 6; D-114 (M112): 7 is.
-    j["format"] = 8;
+    // D-096 (M95): 3 was the current format; D-097 (M96): 4; D-099 (M97): 5; D-108 (M106): 6; D-114 (M112): 7;
+    // D-128 (M126): 8 is.
+    j["format"] = 9;
     EXPECT_THROW((void)j.get<Replay>(), DataError);
     // Format 1 makes every roll inside its step: a RollDice step there answers nothing (05.01: no roll is waiting).
     // D-096: it declines every window there too, so a DeclineStratagems step answers nothing either (M96: the end of

@@ -67,6 +67,7 @@ std::string roll_label(core::RollKind roll) {
         case core::RollKind::DeadlyDemiseWounds: return "Deadly demise mortal wounds";  // D-106 (24.08)
         case core::RollKind::Surge: return "Surge move distance";  // D-115 (21.02)
         case core::RollKind::Mobile: return "Super-Heavy Walker roll";  // D-117 (24.35)
+        case core::RollKind::RollOff: return "Roll-off";  // D-128 (app 01.05.05)
     }
     return "Roll";
 }
@@ -370,6 +371,11 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 const core::OperationMarker& m = ms->markers[x.marker];
                 return std::string("Remove Side ") + (m.owner == core::Side::A ? "A" : "B") + "'s operation marker at " +
                        core::subject_label(state, m.place) + ": " + unit_name(state, x.unit);
+            } else if constexpr (std::is_same_v<T, a::ChooseAttacker>) {
+                // M126 (D-128): "Side A is the Attacker (Side B the Defender)".
+                const char* att = x.attacker == core::Side::A ? "Side A" : "Side B";
+                const char* def = x.attacker == core::Side::A ? "Side B" : "Side A";
+                return std::string(att) + " is the Attacker (" + def + " the Defender)";
             } else if constexpr (std::is_same_v<T, a::SelectCardItems>) {
                 // M122 (D-124): "Punishment: select Termagants (3), Hive Tyrant (7)", or "Consecrate: select nothing
                 // (Legionaries (1))".
