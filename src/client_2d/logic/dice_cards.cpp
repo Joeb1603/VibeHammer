@@ -787,6 +787,11 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
                                : "Roll-off: the winner decides who is the Attacker";
             card.need = "The highest roll wins; on a tie both roll again";
             break;
+        case core::RollKind::SecondaryDraw:  // M127 (D-129)
+            card.purpose = "Draw a secondary mission card";
+            card.need = info->expression + ": picks one of the cards left in the deck (a value past the last whole "
+                        "multiple of them is rolled again)";
+            break;
     }
     return card;
 }

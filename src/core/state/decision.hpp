@@ -10,6 +10,7 @@
 #include <variant>
 
 #include "core/rules/move_types.hpp"
+#include "core/state/secondary.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -36,6 +37,7 @@ enum class RollKind : std::uint8_t {
     Surge,          // M113 (D-115): 21.02 a surge move's distance (the rule's "up to D6"", rolled after its target)
     Mobile,         // M115 (D-117): 24.35's D6 when a move with MOBILE gained ends (on a 1 the unit is battle-shocked)
     RollOff,        // M126 (D-128): app 01.05.05 a roll-off's D6, each player's own (FlowState::roll_off; unit 0)
+    SecondaryDraw,  // M127 (D-129): a Tactical player draws a secondary mission card (Secondaries::due; unit 0)
 };
 
 [[nodiscard]] std::string_view roll_kind_name(RollKind roll);  // "Hit"; also the JSON name
@@ -283,6 +285,19 @@ struct SelectCardItems {
 struct ChooseAttacker {
     friend bool operator==(const ChooseAttacker&, const ChooseAttacker&) = default;
 };
+// M127 (D-129): the Companion's step 6: the player notes down secretly whether they use Tactical or Fixed secondary
+// missions (and which two Fixed ones). Answered by action::ChooseSecondaryMissions.
+struct ChooseSecondaryMissions {
+    friend bool operator==(const ChooseSecondaryMissions&, const ChooseSecondaryMissions&) = default;
+};
+// M127 (D-129): a secondary mission step (core/state/secondary.hpp): WHEN DRAWN's "you can" redraw of `card`, the
+// once-per-battle swap, achieving `card` at the end of a turn, or the turn player's discards. Answered by
+// action::ResolveSecondary.
+struct ResolveSecondary {
+    SecondaryStep step = SecondaryStep::Achieve;
+    std::string card;
+    friend bool operator==(const ResolveSecondary&, const ResolveSecondary&) = default;
+};
 }  // namespace decision
 
 // Appended at the end only: the bots' state_hash hashes the index (D-054).
@@ -300,7 +315,8 @@ using DecisionKind = std::variant<decision::MoveUnits, decision::MoveModels, dec
                                   decision::DisembarkedMove, decision::EmergencyDisembark,
                                   decision::TakeToTheSkies, decision::SurgeMove, decision::GainMobile,
                                   decision::RemoveOperationMarker, decision::SelectCardItems,
-                                  decision::ChooseAttacker>;
+                                  decision::ChooseAttacker, decision::ChooseSecondaryMissions,
+                                  decision::ResolveSecondary>;
 
 struct PendingDecision {
     Side side = Side::A;  // the player who must act (not necessarily the active player, 01.03)

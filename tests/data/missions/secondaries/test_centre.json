@@ -1,0 +1,18 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-129",
+  "source": "test-only (M127): a Fixed or Tactical card",
+  "name": "Test Centre",
+  "fixed": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [{"vp": 2, "count": {"set": "units", "side": "you", "within_centre_in": 6}}]
+    }
+  ],
+  "tactical": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [{"vp": 3, "count": {"set": "units", "side": "you", "within_centre_in": 6}}]
+    }
+  ]
+}

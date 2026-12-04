@@ -198,6 +198,9 @@ struct ScoringCard {
     std::optional<int> cap;
     std::vector<int> vp_by_round;
     std::vector<CardRule> rules;  // M122 (D-124): the card's rules beyond scoring (JSON "rules", omitted when empty)
+    // M127 (D-129): a secondary card no longer active (discarded or achieved, or shuffled back into the deck) is not
+    // scored and its rules don't apply; it stays for its VP (the caps). JSON "active": false, omitted when true.
+    bool active = true;
     friend bool operator==(const ScoringCard&, const ScoringCard&) = default;
 };
 
@@ -210,6 +213,8 @@ struct VpCap {
 struct VpCaps {
     VpCap primary;
     VpCap secondary;
+    // M127 (D-129): "a maximum of 20VP per Fixed Secondary Mission card" (each Fixed card's cap). JSON "fixed_card".
+    std::optional<int> fixed_card;
     friend bool operator==(const VpCaps&, const VpCaps&) = default;
     [[nodiscard]] bool empty() const { return *this == VpCaps{}; }
 };

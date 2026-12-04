@@ -10,6 +10,7 @@
 
 #include "core/engine/internal.hpp"
 #include "core/rules/scoring.hpp"
+#include "core/rules/secondaries.hpp"
 
 namespace wh40k::core::detail {
 
@@ -91,6 +92,13 @@ void score_house_card(GameState& state, Side side, ScoringMoment moment, Side tu
     }
 }
 
+// M127 (D-129): a Tactical secondary card scores only when its player achieves it (their decision).
+bool is_tactical_secondary(const GameState& state, const ScoringCard& card) {
+    return card.kind == CardKind::Secondary && has_secondaries(state) &&
+           secondary_hand(state, card.side)->mode == SecondaryMode::Tactical &&
+           find_secondary_card(state, card.name) != nullptr;
+}
+
 }  // namespace
 
 void score_mission(GameState& state, ScoringMoment moment, Events& events) {
@@ -99,14 +107,35 @@ void score_mission(GameState& state, ScoringMoment moment, Events& events) {
     for (const Side side : {turn_side, opponent(turn_side)}) {
         score_house_card(state, side, moment, turn_side, events);
         for (std::size_t ci = 0; ci < state.mission->cards.size(); ++ci) {
-            if (state.mission->cards[ci].side != side) continue;
+            const ScoringCard& card = state.mission->cards[ci];
+            if (card.side != side || !card.active) continue;  // M127 (D-129): an inactive secondary card scores nothing
+            if (is_tactical_secondary(state, card)) {
+                // M127 (D-129): "if you met the conditions ... you can gain the VP": the player's decision.
+                if (secondary_conditions_met(state, ci, moment, turn_side)) queue_secondary_achieve(state, ci, moment);
+                continue;
+            }
             for (std::size_t bi = 0; bi < state.mission->cards[ci].blocks.size(); ++bi) {
                 if (block_due(state, state.mission->cards[ci].blocks[bi], side, moment, turn_side)) {
                     score_block(state, ci, bi, events);
                 }
             }
         }
+        // M127 (D-129): then, at the end of their own turn, the turn's player can discard Tactical cards for 1CP.
+        if (moment == ScoringMoment::EndOfTurn && side == turn_side && has_secondaries(state)) {
+            queue_secondary_discard(state, side);
+        }
     }
+}
+
+int score_card_due_blocks(GameState& state, std::size_t ci, ScoringMoment moment, Events& events) {
+    const Side turn_side = core::turn_side(state);
+    const int before = card_total(state.mission->cards[ci]);
+    for (std::size_t bi = 0; bi < state.mission->cards[ci].blocks.size(); ++bi) {
+        if (block_due(state, state.mission->cards[ci].blocks[bi], state.mission->cards[ci].side, moment, turn_side)) {
+            score_block(state, ci, bi, events);
+        }
+    }
+    return card_total(state.mission->cards[ci]) - before;
 }
 
 }  // namespace wh40k::core::detail

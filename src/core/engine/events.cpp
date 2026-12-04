@@ -118,6 +118,11 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::RollOffRolled>) return {"RollOffRolled", "01.05.05"};  // D-128
     else if constexpr (std::is_same_v<T, event::RollOffResolved>) return {"RollOffResolved", "01.05.05"};
     else if constexpr (std::is_same_v<T, event::AttackerChosen>) return {"AttackerChosen", "D-128"};
+    else if constexpr (std::is_same_v<T, event::SecondaryMissionsChosen>) return {"SecondaryMissionsChosen", "D-129"};
+    else if constexpr (std::is_same_v<T, event::SecondaryMissionsRevealed>) return {"SecondaryMissionsRevealed", "D-129"};
+    else if constexpr (std::is_same_v<T, event::SecondaryMissionDrawn>) return {"SecondaryMissionDrawn", "D-129"};
+    else if constexpr (std::is_same_v<T, event::SecondaryMissionDiscarded>) return {"SecondaryMissionDiscarded", "D-129"};
+    else if constexpr (std::is_same_v<T, event::SecondaryMissionAchieved>) return {"SecondaryMissionAchieved", "D-129"};
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 

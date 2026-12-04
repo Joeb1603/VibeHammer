@@ -79,7 +79,8 @@ add_executable(wh40k_tests
     m123_primaries_test.cpp
     m124_primaries_test.cpp
     m125_primaries_test.cpp
-    m126_mission_sequence_test.cpp)
+    m126_mission_sequence_test.cpp
+    m127_secondaries_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)
 target_include_directories(wh40k_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

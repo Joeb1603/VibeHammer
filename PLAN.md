@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M125 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M126 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1 batch list; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -168,6 +168,7 @@ Open items still carried are listed under "Later" below.
 | M123 | The Take and Hold and Purge the Foe decks (open items) |
 | M124 | The Reconnaissance and Priority Assets decks (open items) |
 | M125 | The Disruption deck (open items) |
+| M126 | Force disposition, the matrix and the mission sequence (open items) |
 
 ---
 
@@ -307,59 +308,72 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 
 ---
 
-## M126: force disposition, the matrix and the mission sequence (D-128)
+## M127: secondary missions, the engine (D-129)
 
-**Effort:** xhigh (the Companion's whole sequence before and after the battle: new stages, roll-offs, the matrix and
-layout files, the Defender-first deployment, the end of a mission-pack battle and a replay format).
+**Effort:** xhigh (step 6, a hidden choice and its reveal, a deck drawn from the dice, WHEN DRAWN, the swap, and the
+End of Turn step's achieving and discarding as decisions, with the caps).
 **Plan mode:** no (the batch above; the single-session run of 2026-12-04).
-**Scope:** the batch's ninth item. A mission-pack game: each side's force disposition and its primary from the matrix
-(steps 1-2), a layout (step 3-4), the Attacker and Defender by roll-off (step 5), the Defender deploying first with the
-TITANIC skip (step 8), the redeploy step (9), the first turn by roll-off (10), the pre-battle step (11), five battle
-rounds played out (13), the caps and most VP wins, equal VP a draw (14). Saves and replays go to format 8.
-Not here: secondary missions (step 6, M127-M128), the 45 layouts (M130-M132), the client (M133), the bot (M134).
+**Scope:** the batch's tenth item. Step 6 Select Secondary Missions (Fixed with two cards, or Tactical), chosen secretly
+and revealed together; a Tactical player's two draws at the start of their Command phase, each its own roll, with
+WHEN DRAWN (redraws and selections); the once-per-battle 1CP swap at the end of their Command phase; at the end of each
+turn achieving (the turn's player first, Fixed cards scored as they stand) and the turn player's discards for 1CP; the
+caps (45 VP, 15 per battle round, 20 per Fixed card). On a deck of seven test cards.
+Not here: the 18 cards and the real deck (M128), the client's hidden choice and hand (M133), the bot's choices (M134).
 
-**Rules:** `docs/gdmissions/tournament_companion.md` (the mission sequence, steps 1-14), `force_disposition.md` (the
-matrix), `layouts.md` (the matchups), app 01.05.05 Roll Off (D-093). Decisions: D-007, D-081, D-084, D-095, D-108,
-D-120, D-121, D-123, D-125.
+**Rules:** `docs/gdmissions/tournament_companion.md` (step 6, Achieving Secondary Missions, step 14's caps, Card
+Terminology's When Drawn), `docs/gdmissions/missions/secondary.md` (the shapes the cards need). Decisions: D-095,
+D-121, D-122, D-123, D-124, D-128.
 
-**Design** (D-128 has the full text)
-- *Files:* `data/missions/matrix.json` (the mission, five battle rounds, the 25 primaries, the matchups' layouts),
-  `data/missions/mission_pack.json` (mission state, the caps), the layout file format (`"kind": "vibehammer-layout"`:
-  deployment map, typed objectives, terrain; `parse_layout_file`), a scenario's `"mission_pack"` (matrix, dispositions,
-  layout) expanded by the loader; `Mission::pack` (`core/state/mission_pack.hpp`).
-- *Stages:* `Stage::DetermineRoles` and `Stage::DetermineFirstTurn` (appended), each a roll-off
-  (`FlowState::roll_off`, `RollKind::RollOff`, each player's own D6, Side A first, a tie rolls again); the winner's
-  `ChooseAttacker`; events `RollOffRolled`, `RollOffResolved`, `AttackerChosen` (`engine/mission_sequence.cpp`).
-- *Deployment:* `side_to_deploy` in a mission-pack game: the Defender first, a TITANIC unit two turns.
-- *The end:* no D-007 wipe-out end; most VP wins, equal VP a draw (no points tiebreak).
-- *Format 8:* `kReplayFormatMissionSequence`; format 7 reads as 8 with the same steps; `replay_format_paced`.
+**Design** (D-129 has the full text)
+- *Files:* a secondary card file (`"kind": "vibehammer-secondary-card"`, `core/data/secondary_cards.hpp`: name, Fixed
+  and Tactical blocks, WHEN DRAWN, rules, actions); a mission file's `"secondary_deck"`, read only in a mission-pack game
+  (taken out of the mission by `expand_mission_pack` and attached once the game is built).
+- *State:* `Mission::secondaries` (`core/state/secondary.hpp`: the deck, each player's hand, the dues of the current
+  step; JSON `"secondaries"`, omitted when absent); a card active for a player is a `ScoringCard` of kind Secondary
+  (`ScoringCard::active`, JSON `"active": false` when not); `VpCaps::fixed_card`; `ActionDefinition::secondary`;
+  `FlowState::end_of_turn_rules_done`; `CardRuleWhen::WhenDrawn`.
+- *Decisions:* `Stage::SelectSecondaries` (appended) with `ChooseSecondaryMissions` (Side A first; `SecondaryMissionsChosen`
+  names only the player, `SecondaryMissionsRevealed` both); `RollDice{SecondaryDraw}` (k D6 as a base-6 number, a value
+  past the last whole multiple rolled again); `ResolveSecondary{WhenDrawn | Swap | Achieve | Discard}`; events
+  `SecondaryMissionDrawn`, `SecondaryMissionDiscarded`, `SecondaryMissionAchieved` (`engine/secondaries.cpp`, the
+  queries in `core/rules/secondaries.hpp`).
+- *The End of Turn step:* with a deck its rules (`end_of_turn_rules`: 16.01's completions, the turn's flags, 23.02, the
+  mission scoring) run once its decisions are made and before it ends, so achieving and discarding follow with the
+  turn's tags and history in place; without one the step runs exactly as before.
 
 **Acceptance**
-- [x] **Load:** the matrix's 25 cards, a pack scenario built from the matrix, its mission and the layout, every key
-  they give refused beside it, bad dispositions, layouts and matrices refused, the JSON round trips. `D128_Load`.
-- [x] **Step 5:** the roll-off (Side A first, a tie rolls again), the winner's choice, inline play stopping at it.
-  `D128_Roles`.
-- [x] **Step 8:** the Defender first, alternating, the TITANIC skip; D-081 unchanged elsewhere. `D128_Deploy`.
-- [x] **Step 10:** the winner takes the first turn, then step 11. `D128_FirstTurn`.
-- [x] **Steps 13-14:** five rounds with an army gone, most VP wins, equal VP a draw. `D128_Battle`.
-- [x] **Format 8:** written, format 7 read as 8, both paced. `D128_Format`; the older tests that read a format-7 file
-  name it.
+- [x] **Load:** card files read strictly; the deck in a mission-pack game, its actions belonging to their card; the data
+  check refuses a deck the game cannot play. `D129_Load`.
+- [x] **Step 6:** Side A then Side B, secret then revealed; Fixed cards active with the per-card cap; Tactical decks;
+  without a deck step 5 is followed by step 8. `D129_Choose`.
+- [x] **Drawing:** two draws at the start of a Tactical player's Command phase, each its roll; the uniform pick;
+  inline play. `D129_Draw`.
+- [x] **WHEN DRAWN:** a mandatory redraw (shuffled back after the new draw), an optional one as a decision, the
+  conditions (first round, another card active, a test), a selection. `D129_WhenDrawn`.
+- [x] **The swap:** once per battle, 1CP, refused without CP. `D129_Swap`.
+- [x] **Achieving:** the turn's player first, then their discards, then the opponent; kept cards; Fixed cards scored
+  as they stand and capped at 20; the round cap. `D129_Achieve`.
+- [x] **Discarding:** one or more cards, 1CP once for the step. `D129_Discard`.
+- [x] **Actions:** a card's action only while the card is active for the unit's player. `D129_Action`.
+- [x] **JSON:** the secondaries round trip; older files unchanged. `D129_State`.
 - [x] **Byte for byte:** no existing replay or save changed.
-- [x] **Replay:** `m126_mission_pack.json` (`D128_Replay`).
+- [x] **Replay:** `m127_secondaries.json` (`D129_Replay`).
 - [ ] **Full `ctest`** and the identity set: at the end of the run.
 
-**Results** (D-128 has the details)
-- `tests/m126_mission_sequence_test.cpp`: 16 tests and the replay's generator.
-- New replay `m126_mission_pack.json` (format 8, scenario form, seed 126, 7 steps: two tied roll-offs, Side B's win and
-  its choice of itself as the Attacker; it stops at step 8's first set-up).
-- The client's and the bot's texts and fallbacks name the new kinds (the bot makes the winner the Attacker until M134).
+**Results** (D-129 has the details)
+- `tests/m127_secondaries_test.cpp`: RESULTS_TESTS tests and the replay's generator.
+- New replay `m127_secondaries.json` (format 8, scenario form, seed 127, RESULTS_STEPS steps: steps 5 and 6, the armies
+  set up, the first turn, Side A's two draws and the end of its Command phase; it stops as Side A's Movement phase starts).
+- The client's and the bot's texts and fallbacks name the new kinds (the bot takes the first listed answer until M134:
+  Tactical, keep, no swap, achieve, no discard).
 - The milestone's tests and the replay tests pass (every older replay byte for byte); the full build, the full `ctest`
   and the identity set run at the end of the run.
 
 **Open items**
-- For the user: the own decisions marked in D-128 (Side A rolls first, the layout named by the scenario, Battle Ready
-  not scored, no redeploy stage, a TITANIC unit as a unit with a TITANIC model).
-- M127 adds step 6 between steps 5 and 8; M130-M132 list each matchup's layouts in the matrix.
+- For the user: the own decisions marked in D-129 (Side A chooses first; draws picked from the dice when made; two
+  draws each Command phase; no redraw with an empty deck; "you can gain the VP" for a Fixed card taken as always; 1CP
+  once per End of Turn step for discarding; inactive cards kept for their VP).
+- M128 adds the 18 cards and the real deck to `data/missions/mission_pack.json`.
 
 ---
 

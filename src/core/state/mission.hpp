@@ -15,6 +15,7 @@
 #include "core/state/mission_pack.hpp"
 #include "core/state/mission_state.hpp"
 #include "core/state/scoring.hpp"
+#include "core/state/secondary.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -75,6 +76,9 @@ struct Mission {
     // M126 (D-128): a mission-pack game's force dispositions and layout (core/state/mission_pack.hpp). JSON "pack",
     // omitted when absent, so every older file reads and writes as before.
     std::optional<MissionPack> pack;
+    // M127 (D-129): a mission-pack game's secondary missions: the deck, each player's hand and the dues of the current
+    // step (core/state/secondary.hpp). JSON "secondaries", omitted when absent, so every older file is unchanged.
+    std::optional<Secondaries> secondaries;
     friend bool operator==(const Mission&, const Mission&) = default;
 };
 

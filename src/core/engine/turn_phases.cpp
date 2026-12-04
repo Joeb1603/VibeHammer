@@ -67,6 +67,10 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             // they control (controlled since the end of the opponent's turn: control changes only at the ends of
             // phases and turns, 14.02). M121 (D-123): as the house card's block, through the scoring language.
             score_mission(state, ScoringMoment::StartOfCommandPhase, events);
+            queue_secondary_draws(state, side);  // M127 (D-129): a Tactical player draws two secondary missions
+            break;
+        case Stage::EndOfCommandPhase:
+            queue_secondary_swap(state, side);  // M127 (D-129): the once-per-battle swap, before 08.05's scoring
             break;
         case Stage::GainCoreCP:
             gain_core_cp(state, events);  // 08.02
@@ -165,29 +169,21 @@ void on_leave_stage(GameState& state, Events& events) {
         case Stage::StartOfTurn:
             clear_card_selections(state);  // M122 (D-124): a selection not made by the step's end is dropped
             break;
+        case Stage::StartOfCommandPhase:
+        case Stage::EndOfCommandPhase:
+        case Stage::EndOfBattleRound:
+            clear_card_selections(state);  // M127 (D-129): WHEN DRAWN selections
+            clear_secondary_dues(state);
+            break;
         default:
             break;
     }
     switch (stage) {
         case Stage::EndOfTurn:
-            clear_card_selections(state);  // M122 (D-124)
-            // 14.02's end-of-turn control was determined on entering the step (14.02.01, D-093).
-            // M108 (D-110): 16.01 COMPLETES "end of the turn", after 03.03 Regaining Coherency (own decision).
-            if (!state.actions.empty()) complete_actions_at_end_of_turn(state, events);
-            // M111 (D-113): the embarked units' too (24.14 step 4's "until the end of the turn").
-            for (EmbarkedUnit& e : state.embarked) e.unit.turn_flags = UnitTurnFlags{};
-            for (Unit& u : state.units) {
-                u.turn_flags = UnitTurnFlags{};  // effects that last "until the end of the turn" end
-                if (!state.terrain.empty()) {
-                    // D-088 (M88): 13.09 "this turn" becomes "the previous turn".
-                    u.ranged_attacks.previous_turn = u.ranged_attacks.this_turn;
-                    u.ranged_attacks.this_turn = false;
-                }
-            }
-            // M114 (D-116): 23.02, the last rule of the End of Turn step (own decision on the order).
-            place_aircraft_in_reserves(state, events);
-            // M121 (D-123): 07.02's End of Turn step: both players consult their mission, after every other rule there.
-            score_mission(state, ScoringMoment::EndOfTurn, events);
+            // M127 (D-129): with a secondary deck the step's rules ran before its secondary missions' decisions.
+            if (!state.flow.end_of_turn_rules_done) end_of_turn_rules(state, events);
+            state.flow.end_of_turn_rules_done = false;
+            clear_secondary_dues(state);
             // M119 (D-121): the tags that last "until the end of the turn" end last (M121 scores before this).
             expire_end_of_turn_tags(state, events);
             events.push_back(event::TurnEnded{state.flow.battle_round, side});  // 07.02
@@ -202,6 +198,28 @@ void on_leave_stage(GameState& state, Events& events) {
         default:
             break;
     }
+}
+
+void end_of_turn_rules(GameState& state, Events& events) {
+    clear_card_selections(state);  // M122 (D-124)
+    // 14.02's end-of-turn control was determined on entering the step (14.02.01, D-093).
+    // M108 (D-110): 16.01 COMPLETES "end of the turn", after 03.03 Regaining Coherency (own decision).
+    if (!state.actions.empty()) complete_actions_at_end_of_turn(state, events);
+    // M111 (D-113): the embarked units' too (24.14 step 4's "until the end of the turn").
+    for (EmbarkedUnit& e : state.embarked) e.unit.turn_flags = UnitTurnFlags{};
+    for (Unit& u : state.units) {
+        u.turn_flags = UnitTurnFlags{};  // effects that last "until the end of the turn" end
+        if (!state.terrain.empty()) {
+            // D-088 (M88): 13.09 "this turn" becomes "the previous turn".
+            u.ranged_attacks.previous_turn = u.ranged_attacks.this_turn;
+            u.ranged_attacks.this_turn = false;
+        }
+    }
+    // M114 (D-116): 23.02, the last rule of the End of Turn step (own decision on the order).
+    place_aircraft_in_reserves(state, events);
+    // M121 (D-123): 07.02's End of Turn step: both players consult their mission, after every other rule there.
+    // M127 (D-129): achieving a Tactical secondary card and discarding are queued here, as decisions.
+    score_mission(state, ScoringMoment::EndOfTurn, events);
 }
 
 std::optional<PendingDecision> stage_decision(const GameState& state) {
@@ -238,7 +256,15 @@ std::optional<PendingDecision> stage_decision(const GameState& state) {
         case Stage::EndOfTurn:
             if (auto d = coherency_decision(state)) return d;  // 03.03 Regaining Coherency
             if (auto d = remove_marker_decision(state)) return d;  // M120 (D-122): an EFFECT removes a marker
-            return card_selection_decision(state);  // M122 (D-124): "at the end of your turn" selections
+            if (auto d = card_selection_decision(state)) return d;  // M122 (D-124): "at the end of your turn" selections
+            return secondary_decision(state);  // M127 (D-129): achieving and discarding, once the step's rules ran
+        case Stage::StartOfCommandPhase:
+        case Stage::EndOfCommandPhase:
+        case Stage::EndOfBattleRound:
+            // M127 (D-129): the draws (each card's WHEN DRAWN selections before the next draw), the swap, the last
+            // battle round's achieving.
+            if (auto d = card_selection_decision(state)) return d;
+            return secondary_decision(state);
         case Stage::StartOfBattleRound:
         case Stage::StartOfTurn:
             return card_selection_decision(state);  // M122 (D-124): start of the battle, start of your turn

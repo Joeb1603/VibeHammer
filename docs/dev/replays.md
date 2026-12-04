@@ -87,6 +87,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D127_Replay.DISABLED_RegenerateM125Replay
 # and m126_mission_pack.json (the mission sequence's step 5 on M126's pack scenario, seed 126) (M126):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D128_Replay.DISABLED_RegenerateM126Replay
+# and m127_secondaries.json (step 6 and Side A's first draws on M127's pack scenario, seed 127) (M127):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D129_Replay.DISABLED_RegenerateM127Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -395,3 +397,8 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   `kReplayFormatLastCoreStratagems`). New: `m126_mission_pack.json` (`D128_Replay`, scenario form:
   `tests/data/scenarios/m126_mission_pack.json`, seed 126; format 8, built with a paced Match): two tied roll-offs,
   Side B's win and its choice of itself as the Attacker; it stops at step 8's first set-up, before M127's step 6.
+- M127 (D-129): no format change (a file may record `ChooseSecondaryMissions`, `RollDice{SecondaryDraw}` and
+  `ResolveSecondary`, all format 8). New: `m127_secondaries.json` (`D129_Replay`, scenario form:
+  `tests/data/scenarios/m127_secondaries.json`, seed 127, format 8): steps 5 and 6 (Side A Tactical, Side B Fixed), the
+  armies set up, the first turn, Side A's two draws and the end of its Command phase; it stops as Side A's Movement
+  phase starts.

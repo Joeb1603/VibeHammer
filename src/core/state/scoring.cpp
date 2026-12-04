@@ -151,13 +151,15 @@ std::string_view card_rule_when_name(CardRuleWhen when) {
         case CardRuleWhen::EndOfYourTurn: return "end_of_your_turn";
         case CardRuleWhen::EachTimeYourUnitDestroysAUnit: return "each_time_your_unit_destroys_a_unit";
         case CardRuleWhen::EachTimeYourUnitEndsAMove: return "each_time_your_unit_ends_a_move";
+        case CardRuleWhen::WhenDrawn: return "when_drawn";  // M127 (D-129)
     }
     return "start_of_your_turn";
 }
 std::optional<CardRuleWhen> card_rule_when_from_name(std::string_view name) {
     return from_name(name,
                      std::array{CardRuleWhen::StartOfBattle, CardRuleWhen::StartOfYourTurn, CardRuleWhen::EndOfYourTurn,
-                                CardRuleWhen::EachTimeYourUnitDestroysAUnit, CardRuleWhen::EachTimeYourUnitEndsAMove},
+                                CardRuleWhen::EachTimeYourUnitDestroysAUnit, CardRuleWhen::EachTimeYourUnitEndsAMove,
+                                CardRuleWhen::WhenDrawn},
                      card_rule_when_name);
 }
 

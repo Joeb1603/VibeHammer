@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-mission",
+  "name": "M127 test mission",
+  "rule": "D-129",
+  "source": "test-only (M127): data/missions/mission_pack.json with a test secondary deck (tests/data/missions/secondaries/) and the Companion's 20 VP per Fixed card",
+  "mission_state": true,
+  "first_scoring_round": 2,
+  "kill_vp": {
+    "points": 50,
+    "vp": 0
+  },
+  "objectives": [],
+  "vp_caps": {
+    "primary": {
+      "battle": 45,
+      "round": 15
+    },
+    "secondary": {
+      "battle": 45,
+      "round": 15
+    },
+    "fixed_card": 20
+  },
+  "secondary_deck": [
+    "tests/data/missions/secondaries/test_kills.json",
+    "tests/data/missions/secondaries/test_hold.json",
+    "tests/data/missions/secondaries/test_centre.json",
+    "tests/data/missions/secondaries/test_shuffle.json",
+    "tests/data/missions/secondaries/test_pair.json",
+    "tests/data/missions/secondaries/test_beacon.json",
+    "tests/data/missions/secondaries/test_cleanse.json"
+  ]
+}

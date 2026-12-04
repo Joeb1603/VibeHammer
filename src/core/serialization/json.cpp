@@ -12,6 +12,7 @@
 #include <utility>
 
 #include "core/model/attached.hpp"
+#include "core/rules/secondaries.hpp"
 #include "core/rules/securing.hpp"
 #include "core/rules/surging.hpp"
 #include "core/rules/unit_actions.hpp"
@@ -535,9 +536,10 @@ void check_undeployed(const GameState& v) {
         return;
     }
     if (v.flow.stage != Stage::NotStarted && v.flow.stage != Stage::Deploy &&
-        v.flow.stage != Stage::DetermineRoles) {  // M126 (D-128): the roles are determined before deployment
+        v.flow.stage != Stage::DetermineRoles &&      // M126 (D-128): the roles are determined before deployment
+        v.flow.stage != Stage::SelectSecondaries) {  // M127 (D-129): and the secondary missions
         throw DataError("state JSON: D-081: units waiting to be set up (\"undeployed\") are only possible before battle "
-                        "round 1 (stage NotStarted, DetermineRoles or Deploy), not in stage " +
+                        "round 1 (stage NotStarted, DetermineRoles, SelectSecondaries or Deploy), not in stage " +
                         std::string(stage_name(v.flow.stage)));
     }
     std::vector<std::uint32_t> unit_ids;
@@ -693,6 +695,7 @@ void to_json(Json& j, const Mission& v) {
                                                        std::string(force_disposition_name(v.pack->dispositions[1]))})},
                          {"layout", v.pack->layout}};
     }
+    if (v.secondaries) j["secondaries"] = *v.secondaries;  // M127 (D-129): omitted without a secondary deck
 }
 void from_json(const Json& j, Mission& v) {
     j.at("first_scoring_round").get_to(v.first_scoring_round);
@@ -735,6 +738,8 @@ void from_json(const Json& j, Mission& v) {
         it->at("layout").get_to(pack.layout);
         v.pack = std::move(pack);
     }
+    v.secondaries.reset();
+    if (const auto it = j.find("secondaries"); it != j.end()) v.secondaries = it->get<Secondaries>();  // M127 (D-129)
 }
 
 // ---- M119 (D-121): the mission state (checked by check_mission_state_data once the units and terrain are read) ----
@@ -981,6 +986,7 @@ void to_json(Json& j, const ActionDefinition& v) {
     }
     if (v.effect_place_marker) j["effect_place_marker"] = true;
     if (v.effect_remove_marker) j["effect_remove_marker"] = true;
+    if (!v.secondary.empty()) j["secondary"] = v.secondary;  // M127 (D-129)
 }
 namespace {
 
@@ -1008,7 +1014,8 @@ void read_action(const Json& j, ActionDefinition& v) {
                                                  "side", "subject", "objective_kind", "exclude_home_objective",
                                                  "no_own_markers", "area", "not_tagged", "enemy_within_in",
                                                  "different_subject", "completes_if", "restriction", "effect_tag",
-                                                 "effect_tag_lifetime", "effect_place_marker", "effect_remove_marker"};
+                                                 "effect_tag_lifetime", "effect_place_marker", "effect_remove_marker",
+                                                 "secondary"};  // M127 (D-129)
     for (const auto& [key, value] : j.items()) {
         if (std::find(std::begin(kKeys), std::end(kKeys), key) == std::end(kKeys)) {
             throw DataError("D-110: unknown field '" + key + "' in an action");
@@ -1063,6 +1070,12 @@ void read_action(const Json& j, ActionDefinition& v) {
     if (const auto it = j.find("effect_tag"); it != j.end()) it->get_to(v.effect_tag);
     if (const auto it = j.find("effect_place_marker"); it != j.end()) it->get_to(v.effect_place_marker);
     if (const auto it = j.find("effect_remove_marker"); it != j.end()) it->get_to(v.effect_remove_marker);
+    if (const auto it = j.find("secondary"); it != j.end()) {  // M127 (D-129)
+        if (!it->is_string() || it->get<std::string>().empty()) {
+            throw DataError("D-129: an action's \"secondary\" names a secondary card, not " + it->dump());
+        }
+        v.secondary = it->get<std::string>();
+    }
 }
 
 }  // namespace
@@ -1296,6 +1309,7 @@ void from_json(const Json& j, GameState& v) {
     check_surge_rules_data(v, "state JSON");
     check_mission_state_data(v, "state JSON");  // M119 (D-121): after the units, mission, terrain and actions
     check_scoring_data(v, "state JSON");        // M121 (D-123): the mission cards
+    check_secondary_data(v, "state JSON");      // M127 (D-129): the secondary deck and hands
 }
 
 }  // namespace wh40k::core

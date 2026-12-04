@@ -98,6 +98,8 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
         {Side::B, decision::RemoveOperationMarker{UnitId{4}, 2}},                      // M120 (D-122)
         {Side::A, decision::SelectCardItems{0, 1, UnitId{7}}},                         // M122 (D-124)
         {Side::B, decision::ChooseAttacker{}},                                         // M126 (D-128)
+        {Side::A, decision::ChooseSecondaryMissions{}},                                // M127 (D-129)
+        {Side::B, decision::ResolveSecondary{SecondaryStep::Achieve, "Test Kills"}},   // M127 (D-129)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<DecisionKind>);
     for (const auto& d : all) {
@@ -112,7 +114,8 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
                              RollKind::DeadlyDemiseWounds,      // M104 (D-106)
                              RollKind::Surge,                   // M113 (D-115)
                              RollKind::Mobile,                  // M115 (D-117)
-                             RollKind::RollOff}) {              // M126 (D-128)
+                             RollKind::RollOff,                 // M126 (D-128)
+                             RollKind::SecondaryDraw}) {        // M127 (D-129)
         const PendingDecision d{Side::A, decision::RollDice{r, UnitId{3}}};
         EXPECT_EQ(round_trip(d), d) << describe(d);
         EXPECT_EQ(Json(d).at("roll").get<std::string>(), roll_kind_name(r));
@@ -308,6 +311,8 @@ TEST(Serialization, EveryActionKindRoundTrips) {
         action::RemoveOperationMarker{UnitId{2}, 1},                                              // M120 (D-122)
         action::SelectCardItems{1, 0, UnitId{3}, {2, 5, 9}},                                      // M122 (D-124)
         action::ChooseAttacker{Side::B},                                                          // M126 (D-128)
+        action::ChooseSecondaryMissions{SecondaryMode::Fixed, {"Test Kills", "Test Hold"}},       // M127 (D-129)
+        action::ResolveSecondary{SecondaryStep::Discard, std::nullopt},                           // M127 (D-129)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameAction>);
     for (const auto& a : all) {
@@ -488,6 +493,11 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::RollOffRolled{RollOffPurpose::FirstTurn, Side::B, 5},                                           // M126
         event::RollOffResolved{RollOffPurpose::Roles, {3, 3}, std::nullopt},                                   // M126
         event::AttackerChosen{Side::A, Side::B},                                                               // M126
+        event::SecondaryMissionsChosen{Side::B},                                                               // M127
+        event::SecondaryMissionsRevealed{{SecondaryMode::Tactical, SecondaryMode::Fixed}, {{}, {"A", "B"}}},   // M127
+        event::SecondaryMissionDrawn{Side::A, "Test Hold"},                                                    // M127
+        event::SecondaryMissionDiscarded{Side::A, "Test Pair", SecondaryDiscard::Swap, 2},                     // M127
+        event::SecondaryMissionAchieved{Side::B, "Test Kills", 5},                                             // M127
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

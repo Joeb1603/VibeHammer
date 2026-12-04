@@ -132,6 +132,12 @@ std::optional<core::GameAction> preferred(const core::GameState& state, const st
     if (std::holds_alternative<decision::SelectCardItems>(kind)) return first_of<action::SelectCardItems>(legal);
     // M126 (D-128): the roll-off's winner: itself the Attacker (listed first; M134 values it).
     if (std::holds_alternative<decision::ChooseAttacker>(kind)) return first_of<action::ChooseAttacker>(legal);
+    // M127 (D-129): Tactical missions; keep a card drawn; no swap; achieve (gain the VP); no discards (each listed
+    // first; M134 values them).
+    if (std::holds_alternative<decision::ChooseSecondaryMissions>(kind)) {
+        return first_of<action::ChooseSecondaryMissions>(legal);
+    }
+    if (std::holds_alternative<decision::ResolveSecondary>(kind)) return first_of<action::ResolveSecondary>(legal);
     return std::nullopt;
 }
 

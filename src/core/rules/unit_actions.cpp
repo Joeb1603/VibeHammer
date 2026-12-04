@@ -5,6 +5,7 @@
 #include "core/data/load_error.hpp"
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/secondaries.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/state/battlefield_roles.hpp"
 #include "core/state/mission_queries.hpp"
@@ -68,6 +69,11 @@ std::optional<std::string> base_start_problem(const GameState& state, const Unit
     const ActionDefinition& def = state.actions[action];
     const std::string who = unit_label(unit.id);
     const std::string what = "'" + def.name + "'";
+    // M127 (D-129): a secondary card's action: the card must be active for the unit's player.
+    if (!def.secondary.empty() && !secondary_active(state, unit.side, def.secondary)) {
+        return "16.01: " + what + " is on the " + def.secondary + " secondary mission, which is not active for " +
+               std::string(unit.side == Side::A ? "Side A" : "Side B") + " (D-129)";
+    }
     if (auto p = start_action_eligibility_problem(state, unit)) return p;
     // STARTS: your Shooting phase (the Shoot step: the only point of the phase with a decision, D-110 part 3).
     switch (def.starts) {
@@ -432,7 +438,8 @@ void check_actions_data(const GameState& state, std::string_view where) {
         for (std::size_t k = 0; k < i; ++k) {
             // M120 (D-122): one name per player (two cards' Sensor Sweep, one each).
             const ActionDefinition& b = state.actions[k];
-            if (b.name == a.name && (!a.side || !b.side || *a.side == *b.side)) {
+            // M127 (D-129): or two secondary cards' (or a secondary card's and a primary's) of the same name.
+            if (b.name == a.name && a.secondary == b.secondary && (!a.side || !b.side || *a.side == *b.side)) {
                 fail(which + " repeats the name '" + a.name + "'");
             }
         }

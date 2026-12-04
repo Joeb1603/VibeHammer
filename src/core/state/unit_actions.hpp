@@ -149,6 +149,9 @@ struct ActionDefinition {
     // EFFECT: "remove one operation marker from the battlefield" (Sensor Sweep): which one is the player's decision at
     // the completion (decision::RemoveOperationMarker). Only with COMPLETES at the end of the turn.
     bool effect_remove_marker = false;
+    // M127 (D-129): the secondary card whose action this is: only a player for whom that card is active can start it
+    // (both players' decks have it, so `side` is unset). JSON "secondary", omitted when empty.
+    std::string secondary;
     friend bool operator==(const ActionDefinition&, const ActionDefinition&) = default;
 };
 

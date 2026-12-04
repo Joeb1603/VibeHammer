@@ -164,8 +164,15 @@ the battlefield, objectives and terrain from the layout; the game starts with a 
 (`Stage::DetermineRoles`, each player's own `RollDice{RollOff}`, the winner's `ChooseAttacker`), the Defender deploys
 first (a TITANIC unit skips its player's next set-up), a roll-off decides the first turn (`Stage::DetermineFirstTurn`),
 five battle rounds are played out with no wipe-out end, and most VP wins, equal VP a draw; saves and replays are format 8
-(format 7 reads as 8 with the same steps); the bot makes itself the Attacker (the first listed answer until M134). The
-finished milestones are in `docs/plan_archive.md`.
+(format 7 reads as 8 with the same steps); the bot makes itself the Attacker (the first listed answer until M134). M127
+added the secondary missions' engine (D-129): a mission-pack game's mission file names a deck (`"secondary_deck"`,
+secondary card files: Fixed and Tactical blocks, WHEN DRAWN, rules, actions); step 6 (`Stage::SelectSecondaries`) has
+each player choose Tactical or two Fixed cards (`ChooseSecondaryMissions`, Side A first, revealed together); a Tactical
+player draws two cards at the start of their Command phase (each `RollDice{SecondaryDraw}`, a uniform pick from D6s),
+with WHEN DRAWN's redraws and selections, and can swap one for 1CP once per battle at the end of it; at the end of each
+turn achieving a card and the turn player's discards (1CP) are `ResolveSecondary` decisions, the turn's player first,
+Fixed cards scored as they stand (20 VP each at most); seven test cards play it until M128; every older file is byte for
+byte the same; the bot takes the first listed answer until M134. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -433,6 +440,12 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   stages' wiring in `advance.cpp` / `turn_phases.cpp` (Stage::DetermineRoles, Deploy, DetermineFirstTurn, PreBattle),
   `side_to_deploy`'s pack branch (`state/deployment.cpp`), the loader's `parse_mission_matrix`, `parse_layout_file` and
   `expand_mission_pack` (`data/scenario_loader.cpp`). A layout file is `"kind": "vibehammer-layout"`.
+- Secondary missions (M127, D-129): `core/state/secondary.hpp` (`Secondaries` in `Mission::secondaries`: the deck, each
+  player's `SecondaryHand`, the dues of the step), `core/data/secondary_cards.hpp` (a card file, `attach_secondary_deck`),
+  `core/rules/secondaries.hpp` (the active cards, WHEN DRAWN's conditions, the card a deck card becomes, the data check),
+  `engine/secondaries.cpp` (step 6, the draws, WHEN DRAWN, the swap, achieving and discarding), `end_of_turn_rules`
+  (`turn_phases.cpp`: with a deck the End of Turn step's rules run before its secondary decisions). A secondary card a
+  player holds is a `ScoringCard` of kind Secondary; one no longer active keeps its entry (`ScoringCard::active`).
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

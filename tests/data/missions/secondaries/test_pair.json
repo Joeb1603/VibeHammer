@@ -1,0 +1,13 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-129",
+  "source": "test-only (M127): WHEN DRAWN: if Test Beacon is active for you, you can draw a new card and shuffle this one back",
+  "name": "Test Pair",
+  "tactical": [
+    {
+      "when": "end_of_opponents_turn",
+      "rows": [{"vp": 2, "count": {"set": "objectives", "controlled_by": "you"}}]
+    }
+  ],
+  "when_drawn": {"redraw": "shuffle_back", "optional": true, "if_active": "Test Beacon"}
+}

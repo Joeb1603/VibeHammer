@@ -172,6 +172,10 @@ void to_json(Json& j, const ScoringCard& v);  // M121 (D-123), scoring_json.cpp
 void from_json(const Json& j, ScoringCard& v);
 void to_json(Json& j, const VpCaps& v);
 void from_json(const Json& j, VpCaps& v);
+void to_json(Json& j, const SecondaryCard& v);  // M127 (D-129), scoring_json.cpp
+void from_json(const Json& j, SecondaryCard& v);
+void to_json(Json& j, const Secondaries& v);
+void from_json(const Json& j, Secondaries& v);
 void to_json(Json& j, const Mission& v);
 void from_json(const Json& j, Mission& v);
 void to_json(Json& j, const MissionSubject& v);  // M119 (D-121)

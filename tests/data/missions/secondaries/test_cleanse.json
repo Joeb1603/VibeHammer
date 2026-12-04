@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-129",
+  "source": "test-only (M127): a card with an action, startable only while the card is active for its player",
+  "name": "Test Cleanse",
+  "tactical": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [{"vp": 2, "count": {"set": "objectives", "tag": {"name": "test_cleansed", "this_turn": true}}}]
+    }
+  ],
+  "actions": [
+    {
+      "name": "Test Cleanse",
+      "subject": "Objective",
+      "use_limit": "Unlimited",
+      "different_subject": true,
+      "completes": "Immediately",
+      "effect_tag": "test_cleansed",
+      "effect": "The objective is cleansed (test)."
+    }
+  ]
+}

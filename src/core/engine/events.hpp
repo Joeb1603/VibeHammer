@@ -22,6 +22,7 @@
 #include "core/state/mission_state.hpp"
 #include "core/rules/shooting_types.hpp"
 #include "core/state/flow.hpp"
+#include "core/state/secondary.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -741,6 +742,41 @@ struct AttackerChosen {
     Side attacker = Side::A;
     friend bool operator==(const AttackerChosen&, const AttackerChosen&) = default;
 };
+// M127 (D-129): step 6: the player has noted down their choice (secretly: the choice is not in the event).
+struct SecondaryMissionsChosen {
+    Side side = Side::A;
+    friend bool operator==(const SecondaryMissionsChosen&, const SecondaryMissionsChosen&) = default;
+};
+// M127 (D-129): both have chosen: each player's mode and Fixed cards (by side_index), revealed.
+struct SecondaryMissionsRevealed {
+    std::array<SecondaryMode, 2> modes{};
+    std::array<std::vector<std::string>, 2> fixed{};
+    friend bool operator==(const SecondaryMissionsRevealed&, const SecondaryMissionsRevealed&) = default;
+};
+// M127 (D-129): a Tactical player drew a card; it is active for them.
+struct SecondaryMissionDrawn {
+    Side side = Side::A;
+    std::string card;
+    friend bool operator==(const SecondaryMissionDrawn&, const SecondaryMissionDrawn&) = default;
+};
+// M127 (D-129): an active card is no longer active: discarded (WHEN DRAWN, the swap, the end of the turn) or set aside
+// to be shuffled back into the deck (WHEN DRAWN). `cp`: the player's CP afterwards (the swap's 1CP spent, the end of
+// turn's 1CP gained).
+struct SecondaryMissionDiscarded {
+    Side side = Side::A;
+    std::string card;
+    SecondaryDiscard why = SecondaryDiscard::EndOfTurn;
+    int cp = 0;
+    friend bool operator==(const SecondaryMissionDiscarded&, const SecondaryMissionDiscarded&) = default;
+};
+// M127 (D-129): a Tactical card's conditions were met: its VP gained (after the caps; MissionVpScored per row) and it is
+// discarded, achieved.
+struct SecondaryMissionAchieved {
+    Side side = Side::A;
+    std::string card;
+    int vp = 0;
+    friend bool operator==(const SecondaryMissionAchieved&, const SecondaryMissionAchieved&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -775,7 +811,9 @@ using GameEvent =
                  event::AircraftPlacedInReserves, event::MobileDeclared, event::MobileRolled, event::TagAdded,
                  event::TagRemoved, event::OperationMarkerPlaced, event::OperationMarkerRemoved,
                  event::MissionVpScored, event::CardItemsSelected, event::RollOffRolled,
-                 event::RollOffResolved, event::AttackerChosen>;
+                 event::RollOffResolved, event::AttackerChosen, event::SecondaryMissionsChosen,
+                 event::SecondaryMissionsRevealed, event::SecondaryMissionDrawn, event::SecondaryMissionDiscarded,
+                 event::SecondaryMissionAchieved>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

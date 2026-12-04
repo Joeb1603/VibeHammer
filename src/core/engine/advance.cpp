@@ -5,6 +5,7 @@
 
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/rules/secondaries.hpp"
 #include "core/model/keywords.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
@@ -202,6 +203,15 @@ void next_stage(GameState& state, DiceSource& dice, Events& events) {
             return;
         case Stage::DetermineRoles:
             // M126 (D-128): step 5 is done; step 8 deploys the armies (or, with nothing to set up, step 10 follows).
+            // M127 (D-129): first step 6, with a secondary deck.
+            if (has_secondaries(state)) {
+                enter_stage(state, Stage::SelectSecondaries, dice, events);
+                return;
+            }
+            enter_stage(state, state.undeployed.empty() ? Stage::DetermineFirstTurn : Stage::Deploy, dice, events);
+            return;
+        case Stage::SelectSecondaries:
+            // M127 (D-129): step 6 is done; step 8 deploys the armies (or step 10 follows).
             enter_stage(state, state.undeployed.empty() ? Stage::DetermineFirstTurn : Stage::Deploy, dice, events);
             return;
         case Stage::DetermineFirstTurn:
@@ -321,6 +331,15 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             next_stage(state, dice, events);
             continue;
         }
+        if (state.flow.stage == Stage::SelectSecondaries) {
+            // M127 (D-129): step 6, each player's choice (no wipe-out check before the battle).
+            if (auto d = secondary_choice_decision(state)) {
+                state.pending = std::move(d);
+                return;
+            }
+            next_stage(state, dice, events);
+            continue;
+        }
         if (state.flow.stage == Stage::PreBattle) {
             // D-108 (amends D-007 as D-081 did): no wipe-out check before battle round 1. A scout move runs through the
             // MoveModels sub-machine; between them the next side resolves a unit's pre-battle ability.
@@ -384,6 +403,9 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
         }
         if (fight_stage_progress(state, events)) {
             continue;
+        }
+        if (secondary_progress(state, events)) {
+            continue;  // M127 (D-129): the End of Turn step's rules ran; its secondary missions' decisions follow
         }
         next_stage(state, dice, events);
     }

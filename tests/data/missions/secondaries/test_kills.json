@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-129",
+  "source": "test-only (M127): a Fixed or Tactical card; WHEN DRAWN: you can discard it and draw a new one if no enemy unit is wholly within No Man's Land",
+  "name": "Test Kills",
+  "fixed": [
+    {
+      "when": "end_of_a_turn",
+      "rows": [{"vp": 4, "per": true, "count": {"set": "destroyed_units", "side": "opponent"}}]
+    }
+  ],
+  "tactical": [
+    {
+      "when": "end_of_a_turn",
+      "rows": [{"vp": 5, "count": {"set": "destroyed_units", "side": "opponent"}}]
+    }
+  ],
+  "when_drawn": {
+    "redraw": "discard",
+    "optional": true,
+    "if": {"count": {"set": "units", "side": "opponent", "wholly_within": "no_mans_land"}, "at_most": 0}
+  }
+}
