@@ -91,6 +91,13 @@ inline core::GameState load_v1_scenario_closer() {
     return gs;
 }
 
+// M119 (D-121): the game keeps mission state (a mission without objectives is added when it has none), as a mission with
+// "mission_state": true does.
+inline void with_mission_state(core::GameState& gs) {
+    if (!gs.mission) gs.mission = core::Mission{};
+    gs.mission->state = core::MissionState{};
+}
+
 inline const core::Unit& unit_of(const core::GameState& gs, core::Side side) {
     for (const auto& u : gs.units) {
         if (u.side == side) {

@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M117 are done; Phase 1 of the roadmap ended with M117. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M118 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1 batch list; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -160,6 +160,7 @@ Open items still carried are listed under "Later" below.
 | M115 | FRAME and Super-Heavy Walker (open items) |
 | M116 | Strike Force (open items) |
 | M117 | The coverage check (open items) |
+| M118 | Battlefield roles and the mission file (open items) |
 
 ---
 
@@ -276,98 +277,89 @@ repo's visibility, and each decision file's "own decision" marks.
 
 ---
 
-## M118: battlefield roles and the mission file (D-120) ✅ (done; the manual mouse checks open)
+## M119: mission state and turn history (D-121)
 
-**Effort:** xhigh (zones of any shape read by every set-up rule, a mission file format, the queries the cards need, and
-every older scenario, save and replay byte for byte).
-**Plan mode:** no (the batch above).
-**Scope:** the batch's first item. A mission's battlefield becomes data:
-- **Deployment maps** (`data/deployments/`, new): the six deployments of the 45 layouts, measured from
-  `docs/gdmissions/layouts/*.png` (votes over every image of a deployment, 1/4" cells; x west to east 0-44", y south to
-  north 0-60", north is the layouts' top edge, the Attacker's):
+**Effort:** high (one store for the cards' tags and markers, a turn history fed from every destruction path and turn
+boundary, and every older scenario, save and replay byte for byte).
+**Plan mode:** no (the batch above; the user reviewed this plan on 2026-12-04).
+**Scope:** the batch's second item. The state the cards create and read, and the queries on it; nothing yet creates a
+tag or a marker in play (M120's actions, M122's card rules) and nothing scores from them (M121).
+- **The gate:** a mission (file or inline block) with `"mission_state": true` gives the game a `MissionState`
+  (`Mission::state`, JSON `"state"` in `"mission"`, omitted when absent). Every shipped scenario, save and replay has
+  none, so nothing is recorded there; no format bump (format 7).
+- **Tags:** one store, `MissionTag{name, subject, owner, lifetime, turn, about}`; the subject an objective, a terrain area
+  or a unit; lifetimes Battle, EndOfTurn ("until the end of the turn") and StartOfOwnersNextTurn ("until the start of your
+  next turn"); `about` an objective (Burden of Trust's guard). The cards' tags: consecrated, cleansed, triangulated,
+  decoyed, tempting target (objectives); trapped, plundered (terrain areas); condemned, surveilled, consecration, beacon,
+  guarding (units).
+- **Operation markers:** `OperationMarker{owner, place, turn}`, each attached to an objective or a terrain area (the
+  batch's own decision); within range of an objective, within a terrain area, on the battlefield.
+- **The turn history:** the turn number (1-10); at the start of each turn, control of every objective and, for every unit
+  on the battlefield, the objectives it is within range of and the terrain areas it is within; units destroyed (by which
+  unit, where that unit was, where the destroyed unit started the turn, its starting strength); models destroyed (their
+  CHARACTER keyword and W); units that left the battlefield (destroyed, embarked or removed: the Companion's "Leaves the
+  Battlefield"); actions completed per unit; CHARACTER models destroyed during the battle. This turn's and the previous
+  turn's records are kept.
+- **Mutators** for M120 onwards (`add_tag`, `remove_tag`, `place_operation_marker`, `remove_operation_marker`) and their
+  events; tags expire at their boundary with an event.
+- **Client:** the new events' log lines (markers and tags on the board are M133's). **Bot:** reads none of it (M134).
+Not here: the cards' actions (M120), scoring (M121), start-of-turn selections and "each time" triggers (M122).
 
-  | Deployment (layouts) | Attacker zone | Defender zone | Territory line |
-  |---|---|---|---|
-  | Tipping Point (10) | north: (0,48)-(44,60) + (0,40)-(22,48) | south: (0,0)-(44,12) + (22,12)-(44,20) | (0,26)-(44,34) |
-  | Search and Destroy (8) | north-west quarter minus a circle at (22,30), 9" radius | south-east quarter minus it | (0,0)-(44,60) |
-  | Crucible of Battle (7) | triangle (0,30),(44,60),(0,60) | triangle (0,0),(44,0),(44,30) | (0,15)-(44,45) |
-  | Hammer and Anvil (5) | north 18" | south 18" | y = 30 |
-  | Dawn of War (6) | west 12" | east 12" | x = 22 |
-  | Sweeping Engagement (9) | west: (0,0)-(8,30) + (0,30)-(14,60) | east: (30,0)-(44,30) + (36,30)-(44,60) | (19,0)-(25,60) |
+**Rules:** the Rules Appendix's Destroyed and Starting Strength (app 01.02.01), 19.01.01 (an attached unit is destroyed
+with its last model), 03.03 (removed models are destroyed), 14.02 and 14.02.01 (control), 16.01 (completing an action),
+18.02 (embarking), 20.02/23.02 (removed to reserves); the Tournament Companion's "Leaves the Battlefield" and its FAQ
+(operation markers stay unless a card removes them); the cards' phrases (`docs/gdmissions/missions/`). Decisions: D-009,
+D-084, D-106, D-110, D-113, D-116, D-120.
 
-  A zone is convex polygons (their union) minus circle cut-outs; each map names the Attacker's and Defender's edges and
-  the territory line (the layouts' dashed line).
-- **A scenario on a map:** `"deployment_map"` (a repo-relative path) and `"attacker": "A"|"B"`; the sides give no
-  `deployment_zone`; hand deployment only (`"deployment": "alternating"`, D-081).
-- **Mission files** (`data/missions/`, new): D-084's block with a name and each objective typed `home`, `central` or
-  `expansion`; `data/missions/house_d084.json` is the objective scenario's block exactly, with kinds and a name. A
-  scenario's `"mission"` may name a file; the inline block still loads; the arena's `--mission` and the army builder
-  read either.
-- **The queries** (D-009 throughout): Attacker and Defender and their edges; each side's zone (legacy strip or map
-  region); territories; No Man's Land; table quarters; the centre; within X" of the centre or an edge; units, models,
-  terrain areas and objectives within or wholly within each region; the home objective of each side, central and
-  expansion objectives.
-- **Set-up on a map:** 03.02's "wholly within", 24.32 Scouts, 24.20 Infiltrators and 20.04's ingress read the map's
-  zones; `propose_set_up` scans the zone in its own frame. D-081's order is kept (M126 brings the Defender-first rule).
-- **Client:** the zones, the cut-outs, the dashed territory line, the objective icons by kind and the Attacker/Defender
-  labels; a map's deployment by hand. **Bot:** deploys at the proposal on a map (mission play is M134).
-- **Byte for byte:** every shipped scenario keeps its inline blocks; new fields are omitted at their defaults; the bot's
-  state hash ignores the static map data. No format bump.
-Not here: scoring rows (M121), mission state (M119), the mission sequence and Defender-first deployment (M126), layouts
-with terrain (M129-M132).
-
-**Rules:** 01.04, 03.02, 14.01, 14.02, 20.04, 24.20, 24.32; the Tournament Companion's steps 4, 5 and 8 and the cards'
-phrases (`docs/gdmissions/`). Decisions: D-009, D-081, D-084, D-087, D-094, D-111.
-
-**Design** (D-120 has the full text)
-- *Geometry:* `core/geometry/region.{hpp,cpp}`: convex differences; a region's inside pieces (parts minus each cut-out
-  as a circumscribed polygon within EPS_MM/2) and outside pieces (the battlefield minus the parts, plus each exact
-  circle); within, wholly within (exact) and distance for bases and shapes.
-- *State:* `core/state/deployment_map.{hpp,cpp}` (`DeploymentMap`, its derived geometry shared and ignored by `==` and
-  JSON); `GameState::deployment_map` and `attacker`; `SideInfo::deployment_zone` optional; `ObjectiveArea::kind`;
-  `Mission::name`.
-- *Queries:* `core/state/battlefield_roles.{hpp,cpp}` (`zone_of` with the legacy branch calling the old code exactly).
-- *Data:* the loader's `"deployment_map"`, `"attacker"` and `"mission"` path; `load_mission_block` reads a mission file too.
-- *Client:* `logic/battlefield_view.{hpp,cpp}`; the board and the Game panel. *Bot:* `deploy_policy`.
+**Design** (D-121 has the full text)
+- *State:* `core/state/mission_state.hpp`: `MissionSubject`, `MissionTag`, `OperationMarker`, `TurnStart`,
+  `TurnHistory` and its records, `MissionState`; `core/state/mission_queries.{hpp,cpp}`: `battle_turn`, the queries,
+  `check_mission_state_data`.
+- *Engine:* `core/engine/mission_state.{hpp,cpp}`: the mutators; the hooks (start of turn, `model_destroyed`, 03.03's
+  removal, one `unit_destroyed` for every `UnitDestroyed`, embark, aircraft to reserves, `complete_action`, the end of the
+  turn), each a no-op without mission state; who destroyed a unit read from the flow in `OrderCasualties`' order.
+- *Data:* the mission reader's `"mission_state"`; fixtures `tests/data/missions/m119_mission_state.json` and
+  `tests/data/scenarios/m119_mission_state_44x60.json` (the terrain scenario with mission state on).
+- *Events:* `TagAdded`, `TagRemoved`, `OperationMarkerPlaced`, `OperationMarkerRemoved` (appended).
 
 **Acceptance**
-- [x] **Maps:** the six files load; sample points match the table; zones are on their edge, apart and within their own
-  territory; bad files are refused. `D120_DeploymentMaps`.
-- [x] **Regions:** convex differences; within, wholly within and distance for round and oval bases at an L's corner and
-  the cut-out, against brute force. `D120_Region`.
-- [x] **Roles and regions:** Attacker/Defender, edges, territories, No Man's Land, quarters, the centre, units and areas
-  within each (D-009). `D120_Roles`, `D009_WithinWhollyWithin`.
-- [x] **Objectives:** kinds load and round trip; home objectives per side; refusals. `D120_Objectives`.
-- [x] **The mission file:** `house_d084.json` equals the objective scenario's block with kinds and a name, and plays
-  the same games. `D120_Mission`.
-- [x] **Serialization:** the map, the attacker, kinds and name round trip; old files byte for byte. `D120_Json`.
-- [x] **Set-up on a map:** proposals validate for both rosters on every map; the cut-out and the corners refuse and
-  accept as drawn; Scouts, Infiltrators and ingress read the map. `R03_02_SetUp`, `R24_32_Scouts`,
-  `R24_20_Infiltrators`, `R20_04_Ingress`.
-- [x] **Bots:** deploy and play a whole game on a map; the state hash ignores the static data. `M118_Bots`.
-- [x] **Client:** zone fills, the line, the marks, hand deployment on a map, a save round trip. `M118_*`.
-- [x] **Replay:** `m118_search_and_destroy.json` (`D120_Replay`).
-- [x] **Identity set:** every run identical to the M117 binary in every field.
+- [x] **Tags:** add, re-date, remove, queries by name, owner, subject and turn; each lifetime ends at its boundary with
+  `TagRemoved`; a destroyed unit keeps its tags. `D121_Tags`, `MC_*`.
+- [x] **Markers:** place, remove, per side; within range of an objective (and through its terrain area), within an area.
+  `D121_Markers`, `MC_*`.
+- [x] **Turn history:** each destruction path credits the right unit or none; previous-turn records last one turn;
+  control and positions at the start of the turn; leaving the battlefield; actions completed; CHARACTER and W 10+ models;
+  starting strength. `D121_TurnHistory`, `Appendix_Destroyed`, `MC_*`.
+- [x] **Serialization:** every new field and event round trips; a state without mission state writes no key; bad data
+  is refused citing D-121. `D121_Json`, the serialization lists.
+- [x] **Byte for byte:** every existing replay and save unchanged; nothing recorded without the key.
+- [x] **Client:** the log lines; a save with mission state round trips. `M119_*`.
+- [x] **Bots:** a whole bot game on the fixture plays clean and fills the history. `M119_Bots`.
+- [x] **Replay:** `m119_mission_state.json` (`D121_Replay`).
+- [x] **Identity set:** every run identical to the M118 binary in every field.
 - [x] **Full `ctest`** green.
 
-**Results** (D-120 parts 2-7 have the details)
-- Six deployment maps (`data/deployments/`), measured from the layouts' images; `data/missions/house_d084.json` is the
-  objective scenario's block with kinds and a name (`D120_Mission` pins it); two fixtures on Search and Destroy and Dawn
-  of War with the rosters' armies (`tests/data/scenarios/m118_*`) and a test mission file.
-- Rules: `tests/m118_battlefield_roles_test.cpp`, 35 tests (and the replay's generator and a timing report:
-  `legal_actions` at a map's first Deploy decision takes at most 30 ms in a Debug build, Crucible of Battle's triangles).
-  Client: 7 `M118_*` tests. Bot: 3 `M118_Bots` tests.
-- Saves and replays: no format bump; no existing file changed (every shipped scenario keeps its inline blocks); new
-  `m118_search_and_destroy.json` (format 7, seed 118).
-- The identity set: all thirteen runs identical to the M117 binary in every field (2,600 of 2,600 games, all clean).
-  The map fixtures in the Release arena: 50 games each on Search and Destroy and Dawn of War, all finished and clean.
-- The full `ctest` passes, 2,362 of 2,362 (Linux, Ninja/GCC).
+**Results** (D-121 parts 2-6 have the details)
+- `Mission::state` (`core/state/mission_state.hpp`), its queries and data check (`core/state/mission_queries.hpp`), the
+  mutators and the recording hooks (`core/engine/mission_state.hpp`, `engine/mission_state.cpp`); every `UnitDestroyed`
+  now goes through one `detail::unit_destroyed` (the event unchanged). Two fixtures (`tests/data/missions/m119_*`,
+  `tests/data/scenarios/m119_*`).
+- Rules: `tests/m119_mission_state_test.cpp`, 29 tests (and the replay's generator), with three `D121_TurnHistory` tests
+  beside their rules' fixtures (reserves destroyed at the end of battle round 3, embarking, 23.02's aircraft). Client: 2
+  `M119_*` tests. Bot: 2 `M119_Bots` tests (a whole bot game on the fixture decides exactly as without mission state,
+  decision by decision, and fills the history).
+- Saves and replays: no format bump; no existing file changed; new `m119_mission_state.json` (format 7, seed 119, state
+  form: the V1 battle with mission state and two objectives).
+- The identity set: all thirteen runs identical to the M118 binary in every field (2,600 of 2,600 games, all clean).
+  The M119 fixture in the Release arena: 50 games, all finished, 0 rejected, 0 reverted, 0 fallbacks.
+- The full `ctest` passes (Linux, Ninja/GCC).
 
-**Open items** (D-120 part 8)
-- For the user: the own decisions marked in D-120 (the maps' measurements and edges, territory and No Man's Land, the
-  home objective, areas and objectives "within", the cut-out's polygon within EPS_MM/2, formations refused on maps,
-  D-081's order kept, the shipped scenarios left inline, the scan in the zone's frame).
-- The manual checks by mouse on Windows: hand deployment on Search and Destroy against the cut-out, and on Dawn of War.
+**Open items**
+- For the user: the own decisions marked in D-121 (the gate, re-dating a tag, tags kept on a destroyed unit, markers
+  through an objective's terrain area and none in an area for a 40 mm marker, Deadly Demise credited to the exploding
+  model's unit, a unit's own losses and reserves credited to none, the destroyer's place measured at the destruction,
+  two turns of records kept).
+- M120 makes the cards' actions; M121 scores from this state (the "end of the turn" tags expire after it scores).
 
 ---
 

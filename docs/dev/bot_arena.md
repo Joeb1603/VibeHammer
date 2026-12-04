@@ -358,3 +358,9 @@ M117 (D-119) applies the app's 24.39 Damaged (-1 to a damaged model's hit rolls)
 list or random army has it (the Tyrannofex's own "Damaged: 1-5 Wounds Remaining" is its datasheet's ability). The proof:
 all thirteen runs, 200 games each (2,600 games), at the defaults are identical to the M116 binary in every field, all
 clean. The M117 binary is the reference for every run.
+
+M119 (D-121) adds the mission state (tags, operation markers, the turn history), kept only by a mission with
+`"mission_state": true`; no shipped scenario, stock list or random army has one, and the bot's state hash leaves it out.
+The proof: all thirteen runs, 200 games each (2,600 games), at the defaults are identical to the M118 binary in every
+field, all clean. The M119 fixture (`tests/data/scenarios/m119_mission_state_44x60.json`): 50 games, all finished and
+clean. The M119 binary is the reference for every run.

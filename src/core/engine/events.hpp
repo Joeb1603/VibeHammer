@@ -18,6 +18,7 @@
 #include "core/rules/leadership.hpp"
 #include "core/rules/mortal_wounds.hpp"
 #include "core/rules/move_types.hpp"
+#include "core/state/mission_state.hpp"
 #include "core/rules/shooting_types.hpp"
 #include "core/state/flow.hpp"
 #include "core/types/ids.hpp"
@@ -670,6 +671,28 @@ struct MobileRolled {
     bool battle_shocked = false;
     friend bool operator==(const MobileRolled&, const MobileRolled&) = default;
 };
+// M119 (D-121): a card's tag added to the mission state (or re-dated: one tag per name, subject and owner).
+struct TagAdded {
+    MissionTag tag;
+    friend bool operator==(const TagAdded&, const TagAdded&) = default;
+};
+// M119 (D-121): a tag removed, by a card (`expired` false) or as its lifetime ended (the end of the turn, the start of
+// its owner's next turn).
+struct TagRemoved {
+    MissionTag tag;
+    bool expired = false;
+    friend bool operator==(const TagRemoved&, const TagRemoved&) = default;
+};
+// M119 (D-121): an operation marker placed on (attached to) an objective or a terrain area.
+struct OperationMarkerPlaced {
+    OperationMarker marker;
+    friend bool operator==(const OperationMarkerPlaced&, const OperationMarkerPlaced&) = default;
+};
+// M119 (D-121): an operation marker removed from the battlefield.
+struct OperationMarkerRemoved {
+    OperationMarker marker;
+    friend bool operator==(const OperationMarkerRemoved&, const OperationMarkerRemoved&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -701,7 +724,8 @@ using GameEvent =
                  event::FiringDeckWeapons, event::EpicChallengeAccepted, event::SmokescreenDeployed,
                  event::TakeToTheSkiesDeclared, event::SurgeMoveTriggered, event::SurgeMoveNotAllowed,
                  event::SurgeMoveDeclined, event::SurgeMoveStarted, event::SurgeRolled,
-                 event::AircraftPlacedInReserves, event::MobileDeclared, event::MobileRolled>;
+                 event::AircraftPlacedInReserves, event::MobileDeclared, event::MobileRolled, event::TagAdded,
+                 event::TagRemoved, event::OperationMarkerPlaced, event::OperationMarkerRemoved>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

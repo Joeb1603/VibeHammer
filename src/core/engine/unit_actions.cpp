@@ -27,6 +27,7 @@ void complete_action(GameState& state, Unit& unit, Events& events) {
     const std::size_t action = unit.performing->action;
     unit.performing.reset();
     ++record_of(state, unit.side).completed[action];
+    record_action_completed(state, unit.id, unit.side, action);  // M119 (D-121): per unit and turn
     events.push_back(event::ActionCompleted{unit.id, action, state.actions[action].name});
 }
 

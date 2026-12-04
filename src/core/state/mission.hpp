@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "core/geometry/primitives.hpp"
+#include "core/state/mission_state.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -59,6 +60,9 @@ struct Mission {
     std::array<int, 2> objective_vp{};  // the objective VP scored so far, indexed by side_index
     // M118 (D-120): the mission's name ("House mission"), from a mission file. JSON "name", omitted when empty.
     std::string name;
+    // M119 (D-121): the cards' tags, operation markers and the turn history, kept only when the mission asks for it
+    // ("mission_state": true). JSON "state", omitted when absent, so every older file reads and writes as before.
+    std::optional<MissionState> state;
     friend bool operator==(const Mission&, const Mission&) = default;
 };
 

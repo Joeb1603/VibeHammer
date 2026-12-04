@@ -170,6 +170,28 @@ void to_json(Json& j, const ObjectiveArea& v);
 void from_json(const Json& j, ObjectiveArea& v);
 void to_json(Json& j, const Mission& v);
 void from_json(const Json& j, Mission& v);
+void to_json(Json& j, const MissionSubject& v);  // M119 (D-121)
+void from_json(const Json& j, MissionSubject& v);
+void to_json(Json& j, const MissionTag& v);
+void from_json(const Json& j, MissionTag& v);
+void to_json(Json& j, const OperationMarker& v);
+void from_json(const Json& j, OperationMarker& v);
+void to_json(Json& j, const UnitTurnStart& v);
+void from_json(const Json& j, UnitTurnStart& v);
+void to_json(Json& j, const TurnStart& v);
+void from_json(const Json& j, TurnStart& v);
+void to_json(Json& j, const DestroyedUnit& v);
+void from_json(const Json& j, DestroyedUnit& v);
+void to_json(Json& j, const DestroyedModel& v);
+void from_json(const Json& j, DestroyedModel& v);
+void to_json(Json& j, const LeftBattlefield& v);
+void from_json(const Json& j, LeftBattlefield& v);
+void to_json(Json& j, const CompletedAction& v);
+void from_json(const Json& j, CompletedAction& v);
+void to_json(Json& j, const TurnHistory& v);
+void from_json(const Json& j, TurnHistory& v);
+void to_json(Json& j, const MissionState& v);
+void from_json(const Json& j, MissionState& v);
 void to_json(Json& j, const TerrainShape& v);  // D-087 (M88)
 void from_json(const Json& j, TerrainShape& v);
 void to_json(Json& j, TerrainCategory v);

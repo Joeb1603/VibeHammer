@@ -201,7 +201,7 @@ void destroy_reserves_at_end_of_round(GameState& state, Events& events) {
         unit.models.clear();
         unit.phase_flags = UnitPhaseFlags{};
         events.push_back(event::ReservesDestroyed{id, side, !third});  // D-116: app 20.01.02 when not 20.03's
-        events.push_back(event::UnitDestroyed{id});
+        unit_destroyed(state, id, std::nullopt, false, events);  // D-121: not on the battlefield, by no unit
         // M111 (D-113): a TRANSPORT's embarked units are strategic reserves units too (20.01), and have made no ingress
         // move: destroyed with it.
         destroy_embarked_within(state, id, events);
@@ -221,6 +221,7 @@ void place_aircraft_in_reserves(GameState& state, Events& events) {
     }
     for (const UnitId id : aircraft) {
         const auto it = std::find_if(state.units.begin(), state.units.end(), [id](const Unit& u) { return u.id == id; });
+        record_left_battlefield(state, *it, LeftHow::Removed);  // M119 (D-121): "a rule removes that unit"
         Unit unit = std::move(*it);
         state.units.erase(it);
         // 20.02: a repositioned unit. Its models stay as they are (wounds, battle-shock: 20.02's example); its turn and

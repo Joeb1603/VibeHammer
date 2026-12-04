@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, and M118, moved the same way at the start of M119. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -8138,3 +8138,98 @@ D-119.
   should be applied in 2D: it needs no height, but the answer of 2026-11-20 keeps Plunging Fire out.
 - `TODO(z)`: 22.05, 23.03, 13.06 Moving Vertically, 13.11's gaps above 3". Phase 4: 22.01-22.04.
 - The manual checks by mouse on Windows: a hit roll card with a damaged attacker.
+
+---
+
+## M118: battlefield roles and the mission file (D-120) ✅ (done; the manual mouse checks open)
+
+**Effort:** xhigh (zones of any shape read by every set-up rule, a mission file format, the queries the cards need, and
+every older scenario, save and replay byte for byte).
+**Plan mode:** no (the batch above).
+**Scope:** the batch's first item. A mission's battlefield becomes data:
+- **Deployment maps** (`data/deployments/`, new): the six deployments of the 45 layouts, measured from
+  `docs/gdmissions/layouts/*.png` (votes over every image of a deployment, 1/4" cells; x west to east 0-44", y south to
+  north 0-60", north is the layouts' top edge, the Attacker's):
+
+  | Deployment (layouts) | Attacker zone | Defender zone | Territory line |
+  |---|---|---|---|
+  | Tipping Point (10) | north: (0,48)-(44,60) + (0,40)-(22,48) | south: (0,0)-(44,12) + (22,12)-(44,20) | (0,26)-(44,34) |
+  | Search and Destroy (8) | north-west quarter minus a circle at (22,30), 9" radius | south-east quarter minus it | (0,0)-(44,60) |
+  | Crucible of Battle (7) | triangle (0,30),(44,60),(0,60) | triangle (0,0),(44,0),(44,30) | (0,15)-(44,45) |
+  | Hammer and Anvil (5) | north 18" | south 18" | y = 30 |
+  | Dawn of War (6) | west 12" | east 12" | x = 22 |
+  | Sweeping Engagement (9) | west: (0,0)-(8,30) + (0,30)-(14,60) | east: (30,0)-(44,30) + (36,30)-(44,60) | (19,0)-(25,60) |
+
+  A zone is convex polygons (their union) minus circle cut-outs; each map names the Attacker's and Defender's edges and
+  the territory line (the layouts' dashed line).
+- **A scenario on a map:** `"deployment_map"` (a repo-relative path) and `"attacker": "A"|"B"`; the sides give no
+  `deployment_zone`; hand deployment only (`"deployment": "alternating"`, D-081).
+- **Mission files** (`data/missions/`, new): D-084's block with a name and each objective typed `home`, `central` or
+  `expansion`; `data/missions/house_d084.json` is the objective scenario's block exactly, with kinds and a name. A
+  scenario's `"mission"` may name a file; the inline block still loads; the arena's `--mission` and the army builder
+  read either.
+- **The queries** (D-009 throughout): Attacker and Defender and their edges; each side's zone (legacy strip or map
+  region); territories; No Man's Land; table quarters; the centre; within X" of the centre or an edge; units, models,
+  terrain areas and objectives within or wholly within each region; the home objective of each side, central and
+  expansion objectives.
+- **Set-up on a map:** 03.02's "wholly within", 24.32 Scouts, 24.20 Infiltrators and 20.04's ingress read the map's
+  zones; `propose_set_up` scans the zone in its own frame. D-081's order is kept (M126 brings the Defender-first rule).
+- **Client:** the zones, the cut-outs, the dashed territory line, the objective icons by kind and the Attacker/Defender
+  labels; a map's deployment by hand. **Bot:** deploys at the proposal on a map (mission play is M134).
+- **Byte for byte:** every shipped scenario keeps its inline blocks; new fields are omitted at their defaults; the bot's
+  state hash ignores the static map data. No format bump.
+Not here: scoring rows (M121), mission state (M119), the mission sequence and Defender-first deployment (M126), layouts
+with terrain (M129-M132).
+
+**Rules:** 01.04, 03.02, 14.01, 14.02, 20.04, 24.20, 24.32; the Tournament Companion's steps 4, 5 and 8 and the cards'
+phrases (`docs/gdmissions/`). Decisions: D-009, D-081, D-084, D-087, D-094, D-111.
+
+**Design** (D-120 has the full text)
+- *Geometry:* `core/geometry/region.{hpp,cpp}`: convex differences; a region's inside pieces (parts minus each cut-out
+  as a circumscribed polygon within EPS_MM/2) and outside pieces (the battlefield minus the parts, plus each exact
+  circle); within, wholly within (exact) and distance for bases and shapes.
+- *State:* `core/state/deployment_map.{hpp,cpp}` (`DeploymentMap`, its derived geometry shared and ignored by `==` and
+  JSON); `GameState::deployment_map` and `attacker`; `SideInfo::deployment_zone` optional; `ObjectiveArea::kind`;
+  `Mission::name`.
+- *Queries:* `core/state/battlefield_roles.{hpp,cpp}` (`zone_of` with the legacy branch calling the old code exactly).
+- *Data:* the loader's `"deployment_map"`, `"attacker"` and `"mission"` path; `load_mission_block` reads a mission file too.
+- *Client:* `logic/battlefield_view.{hpp,cpp}`; the board and the Game panel. *Bot:* `deploy_policy`.
+
+**Acceptance**
+- [x] **Maps:** the six files load; sample points match the table; zones are on their edge, apart and within their own
+  territory; bad files are refused. `D120_DeploymentMaps`.
+- [x] **Regions:** convex differences; within, wholly within and distance for round and oval bases at an L's corner and
+  the cut-out, against brute force. `D120_Region`.
+- [x] **Roles and regions:** Attacker/Defender, edges, territories, No Man's Land, quarters, the centre, units and areas
+  within each (D-009). `D120_Roles`, `D009_WithinWhollyWithin`.
+- [x] **Objectives:** kinds load and round trip; home objectives per side; refusals. `D120_Objectives`.
+- [x] **The mission file:** `house_d084.json` equals the objective scenario's block with kinds and a name, and plays
+  the same games. `D120_Mission`.
+- [x] **Serialization:** the map, the attacker, kinds and name round trip; old files byte for byte. `D120_Json`.
+- [x] **Set-up on a map:** proposals validate for both rosters on every map; the cut-out and the corners refuse and
+  accept as drawn; Scouts, Infiltrators and ingress read the map. `R03_02_SetUp`, `R24_32_Scouts`,
+  `R24_20_Infiltrators`, `R20_04_Ingress`.
+- [x] **Bots:** deploy and play a whole game on a map; the state hash ignores the static data. `M118_Bots`.
+- [x] **Client:** zone fills, the line, the marks, hand deployment on a map, a save round trip. `M118_*`.
+- [x] **Replay:** `m118_search_and_destroy.json` (`D120_Replay`).
+- [x] **Identity set:** every run identical to the M117 binary in every field.
+- [x] **Full `ctest`** green.
+
+**Results** (D-120 parts 2-7 have the details)
+- Six deployment maps (`data/deployments/`), measured from the layouts' images; `data/missions/house_d084.json` is the
+  objective scenario's block with kinds and a name (`D120_Mission` pins it); two fixtures on Search and Destroy and Dawn
+  of War with the rosters' armies (`tests/data/scenarios/m118_*`) and a test mission file.
+- Rules: `tests/m118_battlefield_roles_test.cpp`, 35 tests (and the replay's generator and a timing report:
+  `legal_actions` at a map's first Deploy decision takes at most 30 ms in a Debug build, Crucible of Battle's triangles).
+  Client: 7 `M118_*` tests. Bot: 3 `M118_Bots` tests.
+- Saves and replays: no format bump; no existing file changed (every shipped scenario keeps its inline blocks); new
+  `m118_search_and_destroy.json` (format 7, seed 118).
+- The identity set: all thirteen runs identical to the M117 binary in every field (2,600 of 2,600 games, all clean).
+  The map fixtures in the Release arena: 50 games each on Search and Destroy and Dawn of War, all finished and clean.
+- The full `ctest` passes, 2,362 of 2,362 (Linux, Ninja/GCC).
+
+**Open items** (D-120 part 8)
+- For the user: the own decisions marked in D-120 (the maps' measurements and edges, territory and No Man's Land, the
+  home objective, areas and objectives "within", the cut-out's polygon within EPS_MM/2, formations refused on maps,
+  D-081's order kept, the shipped scenarios left inline, the scan in the zone's frame).
+- The manual checks by mouse on Windows: hand deployment on Search and Destroy against the cut-out, and on Dawn of War.

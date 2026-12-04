@@ -131,8 +131,14 @@ Attacker's and Defender's edges, zones of any shape as convex parts minus circle
 scenario names one (`"deployment_map"`, `"attacker"`, hand deployment only) and the queries in
 `core/state/battlefield_roles.hpp` read zones, territories, No Man's Land, table quarters, the centre and home, central
 and expansion objectives (D-009 throughout); set-up, Scouts, Infiltrators and ingress read the map's zones; mission files
-(`data/missions/`, `house_d084.json`) carry a name and typed objectives; every older file is byte for byte the same. The
-finished milestones are in `docs/plan_archive.md`.
+(`data/missions/`, `house_d084.json`) carry a name and typed objectives; every older file is byte for byte the same.
+M119 added the mission state (D-121), kept only by a mission with `"mission_state": true` (`Mission::state`): the cards'
+tags (a name on an objective, a terrain area or a unit, an owner and a lifetime: the battle, the end of the turn or the
+start of the owner's next turn), operation markers attached to an objective or a terrain area, and the turn history
+(control and the units' places at the start of the turn; units and models destroyed this turn and the previous one, by
+which unit and where; units that left the battlefield; actions completed; CHARACTER models lost); four events; no shipped
+scenario keeps it, so every older file is byte for byte the same and the bot reads none of it. The finished milestones
+are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -365,6 +371,13 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   ignored by `==` and JSON), `core/state/battlefield_roles.hpp` (roles, edges, `zone_of`, territories, No Man's Land,
   quarters, the centre, objectives by kind). Read a side's zone through `zone_of` (or `battlefield_edge_of`), never
   `SideInfo::deployment_zone` alone: it is absent on a map; a strip is measured exactly as before M118.
+- Mission state (M119, D-121): `core/state/mission_state.hpp` (tags, operation markers, the turn history; in
+  `Mission::state`, only with `"mission_state": true`), `core/state/mission_queries.hpp` (`battle_turn`, the tag and
+  marker queries, the history's: destroyed this or the previous turn, by whom, started within range, left the
+  battlefield, actions completed; the data check), `core/engine/mission_state.hpp` (the mutators M120+ call:
+  `add_tag`, `remove_tag`, `place_operation_marker`, `remove_operation_marker`) and `engine/mission_state.cpp` (the
+  recording hooks: the start of each turn, every model and unit destroyed through `detail::unit_destroyed` (never push
+  `UnitDestroyed` directly), embarking, 23.02, completed actions, the lifetimes' ends).
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

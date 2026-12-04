@@ -479,6 +479,27 @@ void action_after_battle_shock(GameState& state, Unit& unit, Events& events);
 // 16.01: the End of Turn step's completions (COMPLETES "end of the turn"), then the turn's USE LIMIT counts end.
 void complete_actions_at_end_of_turn(GameState& state, Events& events);
 
+// ---- mission_state.cpp: M119 (D-121) the turn history; each a no-op in a game without mission state ----
+
+// 07.02 Start of Turn: drops the records older than the previous turn, ends the turn player's tags that last "until the
+// start of your next turn" (TagRemoved), and records control and the units' places at the start of the turn.
+void record_turn_start(GameState& state, Events& events);
+// A model of `before` (the unit as it was, the model still in it) is destroyed (03.03's removals too).
+void record_model_destroyed(GameState& state, const Unit& before, ModelId model);
+// Every unit destroyed goes through here: UnitDestroyed, and the record: `by` the unit that destroyed it (none when it
+// is the unit itself), `on_battlefield` false for a unit destroyed in strategic reserves, embarked or not set up.
+void unit_destroyed(GameState& state, UnitId unit, std::optional<UnitId> by, bool on_battlefield, Events& events);
+// Who inflicts the mortal wounds now resolved on `victim` (06.02), read from the flow in OrderCasualties' order: a
+// disembark's hazards (none), a deadly demise (its model's unit, own decision), a stratagem's effect (its unit), an
+// attack (the attacking unit); none for the victim itself (hazards, Crushing Impact's 1s) or a move (Desperate Escape).
+[[nodiscard]] std::optional<UnitId> mortal_wounds_cause(const GameState& state, UnitId victim);
+// The Companion's "Leaves the Battlefield": the unit embarked (18.02) or was removed (23.02).
+void record_left_battlefield(GameState& state, const Unit& unit, LeftHow how);
+// 16.01: the unit completed the action.
+void record_action_completed(GameState& state, UnitId unit, Side side, std::size_t action);
+// The End of Turn step's last rule: the tags that last "until the end of the turn" end (TagRemoved).
+void expire_end_of_turn_tags(GameState& state, Events& events);
+
 // ---- surging.cpp: 21.01 / 21.02 surge moves (M113, D-115) ----
 
 // 21.01: at the start of a unit's attacks: in the Shoot step of its Shooting phase, in a game with surge rules, each

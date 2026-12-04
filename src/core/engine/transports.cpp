@@ -241,6 +241,7 @@ void apply_details(GameState& state, Side side, const action::Embark& a, DiceSou
     Unit* u = state.find_unit(a.unit);
     // M108 (D-110): 16.01: leaving the battlefield ends the action it performs (its move already has).
     end_action(state, *u, "16.01: " + unit_label(a.unit) + " left the battlefield (it embarked within a TRANSPORT)", events);
+    record_left_battlefield(state, *u, LeftHow::Embarked);  // M119 (D-121): the Companion's "Leaves the Battlefield"
     const auto it = std::find_if(state.units.begin(), state.units.end(), [&a](const Unit& x) { return x.id == a.unit; });
     EmbarkedUnit e{a.transport, std::move(*it)};
     state.units.erase(it);
@@ -415,7 +416,7 @@ void apply_disembark_set_up(GameState& state, Side side, const action::DeployUni
     const bool empty = unit.models.empty();
     const bool moves = d.mode == DisembarkMode::Tactical && can_move_models(unit);
     events.push_back(event::UnitDisembarked{id, d.transport, d.mode, side, std::move(destroyed), shocked});
-    if (empty) events.push_back(event::UnitDestroyed{id});
+    if (empty) unit_destroyed(state, id, std::nullopt, false, events);  // D-121: 18.05, by no unit
     // 18.04 Tactical After Moving: "Select your unit to make a normal or advance move" (D-113: none for M '-').
     if (moves) state.flow.disembarked_move = id;
 }
@@ -463,7 +464,7 @@ void destroy_embarked_within(GameState& state, UnitId transport, Events& events)
         unit.models.clear();
         unit.phase_flags = UnitPhaseFlags{};
         events.push_back(event::ReservesDestroyed{id, side});  // 20.03 (app 20.01.02: no "when destroyed" rule)
-        events.push_back(event::UnitDestroyed{id});
+        unit_destroyed(state, id, std::nullopt, false, events);  // D-121
     }
 }
 

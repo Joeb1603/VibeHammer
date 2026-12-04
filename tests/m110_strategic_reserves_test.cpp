@@ -26,6 +26,7 @@
 #include "core/serialization/engine_json.hpp"
 #include "core/serialization/json.hpp"
 #include "core/state/deployment.hpp"
+#include "core/state/mission_queries.hpp"
 #include "core/state/points_destroyed.hpp"
 #include "core/state/pre_battle.hpp"
 #include "core/state/queries.hpp"
@@ -397,6 +398,34 @@ TEST(R20_03_ArrivingFromStrategicReserves, UnitsNotArrivedAreDestroyedAtTheEndOf
         return r != nullptr && r->round == 3 && r->side == Side::B;
     });
     EXPECT_GT(first - events.begin(), round3 - events.begin());
+}
+
+// M119 (D-121): the turn history records them as destroyed by no unit and not on the battlefield (they never left it).
+TEST(D121_TurnHistory, UnitsDestroyedInReservesAreCreditedToNoUnitAndNeverLeftTheBattlefield) {
+    Json j = fixture_json();
+    j["result"] = "points_destroyed";
+    GameState gs = build(j);
+    wh40k::test::with_mission_state(gs);
+    (void)start_game(gs);
+    for (int i = 0; i < 4000 && gs.pending && gs.flow.battle_round <= 3; ++i) {
+        (void)apply_action(gs, decider(gs), neutral_action(gs));
+    }
+    const TurnHistory& h = mission_state(gs)->history;
+    ASSERT_EQ(h.destroyed_units.size(), 3u);
+    for (const DestroyedUnit& d : h.destroyed_units) {
+        EXPECT_FALSE(d.by.has_value()) << d.unit.v;
+        EXPECT_FALSE(d.on_battlefield) << d.unit.v;
+        EXPECT_EQ(d.turn, 6);  // battle round 3, Side B's turn
+        EXPECT_TRUE(d.started_within_range_of.empty());
+    }
+    EXPECT_EQ(h.destroyed_units[0].unit, kReserveMarines);
+    EXPECT_EQ(h.destroyed_units[0].starting_strength, find_unit_anywhere(gs, kReserveMarines)->starting_strength);
+    EXPECT_TRUE(h.left_battlefield.empty());
+    EXPECT_TRUE(h.destroyed_models.empty());  // their models never were on the battlefield to be destroyed
+    // Read in battle round 4 when it has started: then battle turn 6 is the previous turn.
+    const WhichTurn turn6 = battle_turn(gs) == 6 ? WhichTurn::This : WhichTurn::Previous;
+    EXPECT_EQ(units_destroyed(gs, Side::A, turn6).size(), 2u);
+    EXPECT_TRUE(units_left_battlefield(gs, Side::A, turn6).empty());
 }
 
 TEST(R20_03_ArrivingFromStrategicReserves, AShorterBattleDestroysThemAtItsEnd) {

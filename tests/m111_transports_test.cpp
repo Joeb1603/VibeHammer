@@ -35,6 +35,7 @@
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
 #include "core/state/transports.hpp"
+#include "core/state/mission_queries.hpp"
 #include "support/engine_helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -410,6 +411,18 @@ TEST(R18_02_Embarking, AfterANormalMoveWithin3InchesTheUnitCanEmbark) {
     // It moved this phase, so it can't disembark now (18.04: it embarked this phase; 09.02: selected to move).
     EXPECT_TRUE(has(disembark_problem(gs, kMarines).value_or(""), "has already been selected to move this phase"));
     EXPECT_EQ(round_trip(gs), gs);
+}
+
+// M119 (D-121): an embarked unit has left the battlefield (the Tournament Companion's "Leaves the Battlefield").
+TEST(D121_TurnHistory, AUnitThatEmbarksHasLeftTheBattlefield) {
+    GameState gs = marines_beside_transport();
+    wh40k::test::with_mission_state(gs);
+    move_in_place(gs, kMarines);
+    (void)apply_action(gs, Side::A, action::Embark{kMarines, kTransport});
+    const auto left = units_left_battlefield(gs, Side::A, WhichTurn::This);
+    ASSERT_EQ(left.size(), 1u);
+    EXPECT_EQ(*left[0], (LeftBattlefield{kMarines, Side::A, 1, LeftHow::Embarked}));
+    EXPECT_TRUE(mission_state(gs)->history.destroyed_units.empty());
 }
 
 TEST(R18_02_Embarking, AnAdvanceMoveToo_AndDecliningLeavesItOnTheBattlefield) {

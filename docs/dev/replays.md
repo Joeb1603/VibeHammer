@@ -71,6 +71,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D119_Replay.DISABLED_RegenerateM117Replay
 # and m118_search_and_destroy.json (the rosters set up on the Search and Destroy deployment map, seed 118) (M118):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D120_Replay.DISABLED_RegenerateM118Replay
+# and m119_mission_state.json (the V1 battle with mission state and two objectives, stationary shooting, seed 119) (M119):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D121_Replay.DISABLED_RegenerateM119Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -331,3 +333,9 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   seed 118; format 7, built with a paced Match): the rosters on the Search and Destroy map, Side B (the Defender) setting
   up first, its Screamer-killer by hand 0.1 mm from the cut-out circle, every other unit at the engine's proposal; to Side
   A's first Move Units decision.
+- M119 (D-121): **no format bump.** A mission's state is written only when its mission has `"mission_state": true`, and
+  no shipped scenario has it, so every replay stays byte for byte. New: `m119_mission_state.json` (`D121_Replay`, state
+  form: the V1 battle with the Termagants 1" closer, mission state and two 3" objectives, one on the first Termagant and
+  one on the first Intercessor; seed 119; format 7, built with a paced Match): every unit remains stationary and shoots
+  with each model's first option; to the first decision of battle turn 4, where the history holds the start of the turn
+  and the Termagants destroyed in battle turn 3 (battle turn 1's dropped).
