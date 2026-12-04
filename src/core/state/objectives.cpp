@@ -131,7 +131,10 @@ VpTally vp_tally(const GameState& state) {
     VpTally t;
     t.objectives = state.mission->objective_vp;
     t.kills = kill_vp(state);
-    for (std::size_t i = 0; i < 2; ++i) t.total[i] = t.objectives[i] + t.kills[i];
+    for (const ScoringCard& c : state.mission->cards) {  // M121 (D-123): the mission cards' VP
+        for (const int vp : c.vp_by_round) t.cards[side_index(c.side)] += vp;
+    }
+    for (std::size_t i = 0; i < 2; ++i) t.total[i] = t.objectives[i] + t.kills[i] + t.cards[i];
     return t;
 }
 

@@ -32,6 +32,7 @@
 #include "core/state/queries.hpp"
 #include "core/state/terrain.hpp"
 #include "core/rules/aircraft.hpp"
+#include "core/rules/scoring.hpp"
 #include "core/rules/securing.hpp"
 #include "core/rules/surging.hpp"
 #include "core/rules/unit_actions.hpp"
@@ -291,7 +292,8 @@ Mission parse_mission(const Json& j, const std::string& where = "mission") {
         if (!j.at("kind").is_string() || j.at("kind").get<std::string>() != "vibehammer-mission") {
             fail(where + ": D-120: a mission file's kind is \"vibehammer-mission\", not " + j.at("kind").dump());
         }
-        refuse_unknown_keys(j, {"kind", "name", "rule", "source", "first_scoring_round", "kill_vp", "objectives", "mission_state"},
+        refuse_unknown_keys(j, {"kind", "name", "rule", "source", "first_scoring_round", "kill_vp", "objectives", "mission_state",
+                                "cards", "vp_caps"},
                            where);
         const Json& name = require(j, "name", where);
         if (!name.is_string() || name.get<std::string>().empty()) fail(where + ": D-120: a mission file needs a name");
@@ -307,6 +309,13 @@ Mission parse_mission(const Json& j, const std::string& where = "mission") {
         if (!j.at("mission_state").is_boolean()) fail(where + ": D-121: 'mission_state' must be true or false");
         if (j.at("mission_state").get<bool>()) m.state = MissionState{};
     }
+    if (j.contains("cards")) {
+        // M121 (D-123): the mission cards (core/state/scoring.hpp), read strictly; check_scoring_data checks them once
+        // the game is built.
+        if (!j.at("cards").is_array()) fail(where + ": D-123: 'cards' must be an array of cards");
+        for (const Json& c : j.at("cards")) m.cards.push_back(c.get<ScoringCard>());
+    }
+    if (j.contains("vp_caps")) m.vp_caps = j.at("vp_caps").get<VpCaps>();
     m.first_scoring_round = require_int(j, "first_scoring_round", where);
     const Json& kill = require(j, "kill_vp", where);
     m.kill_points = require_int(kill, "points", where + ".kill_vp");
@@ -949,6 +958,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
     check_secure_rules_data(gs, "scenario");  // D-111 (M109): the rules that secure objectives
     check_surge_rules_data(gs, "scenario");  // D-115 (M113): the rules that allow a surge move
     check_mission_state_data(gs, "scenario");  // M119 (D-121): an empty mission state, kept from the start
+    check_scoring_data(gs, "scenario");        // M121 (D-123): the mission cards, after the actions they name
     // D-081: every unit to set up by hand has a legal spot with nothing else on the battlefield (as a formation must be
     // a legal set-up, D-008, D-064). So the side that sets up first always sets up its first unit.
     for (const Side side : {Side::A, Side::B}) {

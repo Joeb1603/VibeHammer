@@ -1,0 +1,156 @@
+{
+  "kind": "vibehammer-mission",
+  "name": "M121 test mission",
+  "rule": "D-123",
+  "source": "M121 (D-123) test fixture: M120's objectives (Hammer and Anvil, typed) scoring nothing as D-084 objectives, and two test cards in the scoring language",
+  "mission_state": true,
+  "first_scoring_round": 2,
+  "kill_vp": {
+    "points": 25,
+    "vp": 0
+  },
+  "objectives": [
+    {
+      "name": "Centre",
+      "x_in": 22,
+      "y_in": 30,
+      "diameter_in": 12,
+      "vp": {
+        "A": 0,
+        "B": 0
+      },
+      "kind": "central"
+    },
+    {
+      "name": "A home",
+      "x_in": 22,
+      "y_in": 6,
+      "diameter_in": 6,
+      "vp": {
+        "A": 0,
+        "B": 0
+      },
+      "kind": "home"
+    },
+    {
+      "name": "B home",
+      "x_in": 22,
+      "y_in": 54,
+      "diameter_in": 6,
+      "vp": {
+        "A": 0,
+        "B": 0
+      },
+      "kind": "home"
+    }
+  ],
+  "vp_caps": {
+    "primary": {
+      "battle": 45,
+      "round": 15
+    }
+  },
+  "cards": [
+    {
+      "name": "Test Dominance",
+      "side": "A",
+      "blocks": [
+        {
+          "last_round": 2,
+          "when": "end_of_your_turn",
+          "rows": [
+            {
+              "vp": 2,
+              "count": {
+                "set": "objectives",
+                "controlled_by": "you"
+              },
+              "more_than": {
+                "set": "objectives",
+                "controlled_by": "opponent"
+              }
+            }
+          ]
+        },
+        {
+          "first_round": 2,
+          "when": "end_of_your_command_phase",
+          "last_round_at_end_of_your_turn": true,
+          "rows": [
+            {
+              "vp": 3,
+              "per": true,
+              "count": {
+                "set": "objectives",
+                "controlled_by": "you"
+              }
+            },
+            {
+              "link": "cumulative",
+              "vp": 2,
+              "per": true,
+              "count": {
+                "set": "objectives",
+                "of_those": true,
+                "home": "not_yours"
+              },
+              "if": [
+                {
+                  "count": {
+                    "set": "objectives",
+                    "controlled_by": "you",
+                    "home": "yours"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "when": "end_of_battle",
+          "rows": [
+            {
+              "vp": 5,
+              "count": {
+                "set": "objectives",
+                "controlled_by": "you",
+                "home": "opponents"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Test Purge",
+      "side": "B",
+      "blocks": [
+        {
+          "when": "end_of_your_turn",
+          "rows": [
+            {
+              "vp": 3,
+              "count": {
+                "set": "destroyed_units",
+                "side": "opponent"
+              }
+            }
+          ]
+        },
+        {
+          "when": "end_of_battle",
+          "rows": [
+            {
+              "vp": 5,
+              "count": {
+                "set": "objectives",
+                "controlled_by": "you",
+                "home": "opponents"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

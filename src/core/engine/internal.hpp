@@ -11,6 +11,7 @@
 #include "core/engine/engine.hpp"
 #include "core/engine/events.hpp"
 #include "core/engine/validation.hpp"
+#include "core/rules/scoring.hpp"
 #include "core/state/game_state.hpp"
 
 namespace wh40k::core::detail {
@@ -38,9 +39,10 @@ void on_leave_stage(GameState& state, Events& events);
 // 14.02 (D-084, M86; objectives.cpp): determine control of every objective, at the end of a phase (`end_of_phase`)
 // or of a turn; an ObjectiveControlChanged event for each change. No-op without a mission.
 void update_objective_control(GameState& state, bool end_of_phase, Events& events);
-// D-084: the turn's player scores each objective they control, in their Command phase from the first scoring round;
-// a VictoryPointsScored event for each. No-op without a mission.
-void score_objectives(GameState& state, Side side, Events& events);
+// M121 (D-123; scoring.cpp): the mission's scoring at `moment` (07.02, 07.03, 08.01, 08.05): D-084's house card (each
+// objective the turn's player controls at the start of their Command phase, VictoryPointsScored, as since M86) and
+// every mission card whose block is due (MissionVpScored), the turn's player first. No-op without a mission.
+void score_mission(GameState& state, ScoringMoment moment, Events& events);
 // M109 (D-111): 14.03: at the end of `phase` of the turn's player, just after that phase's control check (14.02.01;
 // FAQ Q19), each objective a rule of a unit controlling it secures (objectives_to_secure) is secured by its army
 // (ObjectiveSecured). Nothing without secure rules.

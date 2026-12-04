@@ -142,7 +142,12 @@ actions (D-122) as data on 16.01's action card: the card's player, a subject (an
 unit) selected at the start (`StartAction::subject`) with its conditions, "a different objective each", completion
 conditions checked in the End of Turn step, Sensor Sweep's restriction, and effects that add a tag or place or remove an
 operation marker (the marker chosen at completion, `RemoveOperationMarker`); new fields are written only when set, so
-every older file is byte for byte the same; the bot starts none. The finished milestones are in `docs/plan_archive.md`.
+every older file is byte for byte the same; the bot starts none. M121 added the scoring language (D-123): a mission card
+is data (`Mission::cards`: blocks scored in some battle rounds at one trigger, rows counting from a fixed vocabulary
+with filters, a test and VP, combined by the Companion's `or`, `cumulative` and "up to"; `"vp_caps"` per source),
+scored where 07.02, 07.03 and 08.05 put mission rules (the turn's player first, one `MissionVpScored` per row); D-084 is
+a card per side built from its block and scores as before; no shipped mission has a card, so every older file is byte
+for byte the same; the bot reads none. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -387,6 +392,11 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`action_subjects`, `start_action_problem` with a subject, `completion_problem`, the D-122 data check),
   `engine/unit_actions.cpp` (one `StartAction` per subject, the effects through M119's mutators, the
   `RemoveOperationMarker` decision in the End of Turn step).
+- Scoring (M121, D-123): `core/state/scoring.hpp` (the card, its blocks, rows, tests, counts and filters; `VpCaps`),
+  `core/rules/scoring.hpp` (`count_items`, `evaluate_block`, `block_due`, `house_scoring_card`, `check_scoring_data`),
+  `engine/scoring.cpp` (`detail::score_mission` at the start and end of the Command phase, the End of Turn step, the end
+  of the last battle round and of the battle; the caps), `serialization/scoring_json.cpp` (strict, defaults omitted).
+  A new count is a set or filter there, never code per card.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

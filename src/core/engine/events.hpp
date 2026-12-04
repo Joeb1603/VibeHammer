@@ -693,6 +693,21 @@ struct OperationMarkerRemoved {
     OperationMarker marker;
     friend bool operator==(const OperationMarkerRemoved&, const OperationMarkerRemoved&) = default;
 };
+// M121 (D-123): a player scores a row of one of their mission cards (07.02, 07.03, 08.05): the card (an index into
+// Mission::cards), the block and row, how many items its test counted, the VP gained after the caps and the VP over
+// them (ignored), and the side's card VP after it.
+struct MissionVpScored {
+    Side side = Side::A;
+    std::size_t card = 0;
+    std::string card_name;
+    std::size_t block = 0;
+    std::size_t row = 0;
+    int count = 0;
+    int vp = 0;
+    int ignored = 0;
+    int total = 0;
+    friend bool operator==(const MissionVpScored&, const MissionVpScored&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -725,7 +740,8 @@ using GameEvent =
                  event::TakeToTheSkiesDeclared, event::SurgeMoveTriggered, event::SurgeMoveNotAllowed,
                  event::SurgeMoveDeclined, event::SurgeMoveStarted, event::SurgeRolled,
                  event::AircraftPlacedInReserves, event::MobileDeclared, event::MobileRolled, event::TagAdded,
-                 event::TagRemoved, event::OperationMarkerPlaced, event::OperationMarkerRemoved>;
+                 event::TagRemoved, event::OperationMarkerPlaced, event::OperationMarkerRemoved,
+                 event::MissionVpScored>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

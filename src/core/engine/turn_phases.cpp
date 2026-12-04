@@ -57,8 +57,8 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
         case Stage::StartOfCommandPhase:
             // D-084 (M86): in their own Command phase from the first scoring round, the player scores each objective
             // they control (controlled since the end of the opponent's turn: control changes only at the ends of
-            // phases and turns, 14.02).
-            score_objectives(state, side, events);
+            // phases and turns, 14.02). M121 (D-123): as the house card's block, through the scoring language.
+            score_mission(state, ScoringMoment::StartOfCommandPhase, events);
             break;
         case Stage::GainCoreCP:
             gain_core_cp(state, events);  // 08.02
@@ -113,6 +113,9 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             // M110 (D-112): 20.03 "At the end of the third battle round ... are destroyed" (app 20.01.02: and at the end
             // of the final turn).
             destroy_reserves_at_end_of_round(state, events);
+            // M121 (D-123): 07.03 step 2: the mission rules at the end of the last battle round ("or the end of the
+            // fifth battle round, whichever comes first").
+            if (state.flow.battle_round >= state.battle_rounds) score_mission(state, ScoringMoment::EndOfLastRound, events);
             break;
         default:
             break;
@@ -137,6 +140,8 @@ void on_leave_stage(GameState& state, Events& events) {
             u.phase_flags.smokescreen = false;
             u.phase_flags.moved = false;  // M113 (D-115): 21.02's "this phase" (set only with surge rules)
         }
+        // M121 (D-123): 08.05: the mission rules at the end of the Command phase, after the other rules there.
+        if (stage == Stage::EndOfCommandPhase) score_mission(state, ScoringMoment::EndOfCommandPhase, events);
         events.push_back(event::PhaseEnded{phase_of(stage), side});
     }
     switch (stage) {
@@ -156,6 +161,8 @@ void on_leave_stage(GameState& state, Events& events) {
             }
             // M114 (D-116): 23.02, the last rule of the End of Turn step (own decision on the order).
             place_aircraft_in_reserves(state, events);
+            // M121 (D-123): 07.02's End of Turn step: both players consult their mission, after every other rule there.
+            score_mission(state, ScoringMoment::EndOfTurn, events);
             // M119 (D-121): the tags that last "until the end of the turn" end last (M121 scores before this).
             expire_end_of_turn_tags(state, events);
             events.push_back(event::TurnEnded{state.flow.battle_round, side});  // 07.02

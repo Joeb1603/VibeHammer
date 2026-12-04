@@ -478,6 +478,7 @@ TEST(Serialization, EveryEventKindRoundTrips) {
                           true},                                                                               // M119
         event::OperationMarkerPlaced{OperationMarker{Side::B, objective_subject(2), 1}},                       // M119
         event::OperationMarkerRemoved{OperationMarker{Side::A, area_subject(0), 4}},                           // M119
+        event::MissionVpScored{Side::B, 1, "Battlefield Dominance", 1, 0, 2, 6, 1, 13},                        // M121
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

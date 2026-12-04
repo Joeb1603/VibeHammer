@@ -858,15 +858,19 @@ void from_json(const Json& j, PointsTally& v) {
 // D-084 (M86): both sides' objective, kill and total VP.
 void to_json(Json& j, const VpTally& v) {
     j = Json{{"objectives", v.objectives}, {"kills", v.kills}, {"total", v.total}};
+    if (v.cards != std::array<int, 2>{}) j["cards"] = v.cards;  // M121 (D-123): omitted without card VP
 }
 void from_json(const Json& j, VpTally& v) {
     j.at("objectives").get_to(v.objectives);
     j.at("kills").get_to(v.kills);
     j.at("total").get_to(v.total);
+    v.cards = {};
+    if (j.contains("cards")) j.at("cards").get_to(v.cards);  // M121 (D-123)
     for (std::size_t i = 0; i < 2; ++i) {
-        if (v.objectives[i] < 0 || v.kills[i] < 0 || v.total[i] != v.objectives[i] + v.kills[i]) {
-            throw DataError("state JSON: D-084: a VP tally needs objective and kill VP of 0 or more and their sum as "
-                            "the total: " + j.dump());
+        if (v.objectives[i] < 0 || v.kills[i] < 0 || v.cards[i] < 0 ||
+            v.total[i] != v.objectives[i] + v.kills[i] + v.cards[i]) {
+            throw DataError("state JSON: D-084: a VP tally needs objective, kill and card VP of 0 or more and their "
+                            "sum as the total: " + j.dump());
         }
     }
 }

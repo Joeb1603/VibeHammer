@@ -85,10 +85,12 @@ void end_game_on_mission(GameState& state, Events& events, const std::string& en
     const VpTally vp = vp_tally(state);
     const std::size_t ia = side_index(Side::A);
     const std::size_t ib = side_index(Side::B);
-    const auto side_vp = [&vp](Side s) {
+    const bool cards = !state.mission->cards.empty();
+    const auto side_vp = [&vp, cards](Side s) {
         const std::size_t i = side_index(s);
         return side_label(s) + " " + std::to_string(vp.total[i]) + " (" + std::to_string(vp.objectives[i]) +
-               " objectives + " + std::to_string(vp.kills[i]) + " kills)";
+               " objectives + " + std::to_string(vp.kills[i]) + " kills" +
+               (cards ? " + " + std::to_string(vp.cards[i]) + " from mission cards" : std::string()) + ")";
     };
     std::string reason = "D-084: battle round " + std::to_string(state.flow.battle_round) + " " + ended +
                          "; victory points: " + side_vp(Side::A) + ", " +
@@ -122,6 +124,7 @@ void end_game_as_last_round(GameState& state, Events& events,
         return;
     }
     if (state.result_rule == ResultRule::Mission) {
+        score_mission(state, ScoringMoment::EndOfBattle, events);  // M121 (D-123): the cards' end-of-battle rows
         end_game_on_mission(state, events, ended);
         return;
     }

@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, and M118, moved the same way at the start of M119. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, and M118–M120, each moved the same way at the start of the next. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -8319,3 +8319,67 @@ D-084, D-106, D-110, D-113, D-116, D-120.
   model's unit, a unit's own losses and reserves credited to none, the destroyer's place measured at the destruction,
   two turns of records kept).
 - M120 makes the cards' actions; M121 scores from this state (the "end of the turn" tags expire after it scores).
+
+---
+
+## M120: mission actions (D-122) ✅ (done)
+
+**Effort:** high (the twelve cards' actions on top of M108's action card: a subject, where and when it may start,
+completion conditions, restrictions and effects that make M119's tags and markers).
+**Plan mode:** no (the batch above; the single-session run of 2026-12-04).
+**Scope:** the batch's third item. The primary cards' actions become data on `ActionDefinition` (16.01): Cleanse
+(Cleanse), Plunder (Plunder), Extract Intelligence (Gather Intel), Triangulate (Triangulation), Surveil the Foe (Surveil
+the Foe), Sensor Sweep (Extract the Relic, Locate and Deny), Sabotage (Sabotage), Secure Asset (Secure Asset), Vanguard
+Operation (Vanguard Operation), Maintain Control (Vital Link), Booby Trap (Death Trap), Decoy (Smoke and Mirrors).
+- **The card's fields** (each omitted from JSON at its default, so M108's actions write exactly their 8 keys): the card's
+  player (`side`), the subject (an objective, a terrain area or an enemy unit) and its conditions (an objective kind,
+  not the home objective, none of your markers within range, a territory or zone condition, not yet tagged, an enemy unit
+  within X" and visible), "a different objective/terrain area each" (per phase), a completion condition (the unit
+  controls the subject; no enemy units within it), a restriction (not while only one operation marker is on the
+  battlefield) and effects (a tag with a lifetime, placing a marker, removing one).
+- **The subject is selected at the start** (`StartAction::subject`, one option per subject) and kept by the performing
+  unit; the effects apply to it on completion.
+- **Sensor Sweep's marker** is chosen by its player at completion: a `RemoveOperationMarker` decision in the End of
+  Turn step (after 03.03's coherency).
+- **Client:** the subject in the start labels and the help text; the new decision's label. **Bot:** performs none
+  (D-110); answers the new decision by its fallback.
+Not here: scoring from the tags and markers (M121), the cards' other rules (M122), the cards themselves (M123-M125).
+
+**Rules:** 16.01 Actions, 14.01 and 14.02 (within range, control), 06.01 (visibility, Surveil the Foe), the cards'
+action boxes (`docs/gdmissions/missions/`), the Tournament Companion (operation markers). Decisions: D-009, D-110,
+D-120, D-121.
+
+**Design** (D-122 has the full text)
+- *State:* `core/state/unit_actions.hpp`: `ActionSubject`, `ActionArea`, `ActionCondition`, `ActionRestriction`, the
+  card's fields on `ActionDefinition`, `PerformingAction::subject`, `ActionRecord::subjects_this_phase`.
+- *Rules:* `core/rules/unit_actions.hpp`: `start_action_problem` with a subject, `action_subjects`,
+  `completion_problem`, `subject_label`; `check_actions_data` refuses a card field the game can't read (citing D-122).
+- *Engine:* `engine/unit_actions.cpp`: one `StartAction` per subject, the effects on completion (M119's mutators), the
+  completion conditions at the End of Turn step (`ActionNotCompleted` with the reason), the `RemoveOperationMarker`
+  decision and action (appended to `DecisionKind` and `GameAction`).
+- *Data:* `tests/data/scenarios/m120_card_actions_44x60.json` (Hammer and Anvil, typed objectives, mission state, the
+  twelve actions); no shipped scenario has a card action.
+
+**Acceptance**
+- [x] **Each card's action:** who may start it, on what, how often, its completion and effects, tested as the card
+  reads. `MC_<Card>_*`.
+- [x] **16.01 still first:** a unit that can't start an action can't start a card's; an action without a subject takes
+  none; a card's action is its player's. `R16_01_PerformingActions`.
+- [x] **Data:** a card field the game can't read is refused citing D-122. `D122_Data`.
+- [x] **Serialization:** the card's fields, the subject, the records and the new decision and action round trip; M108's
+  actions write only their keys. `D122_Json`, the serialization lists.
+- [x] **Byte for byte:** no existing replay or save changed.
+- [x] **Replay:** `m120_mission_actions.json` (`D122_Replay`).
+- [ ] **Full `ctest`** and the identity set: at the end of the run.
+
+**Results** (D-122 has the details)
+- `tests/m120_mission_actions_test.cpp`: 28 tests and the replay's generator; the serialization lists gain the decision
+  and the action.
+- New replay `m120_mission_actions.json` (format 7, state form, 21 steps: Booby Trap at the centre and the north-east
+  ruin, Vanguard Operation at the east craters, Surveil the Foe, then Sensor Sweep removing a marker in the next turn).
+- The milestone's tests, the M108/M119 tests, the serialization and replay tests pass; the full `ctest` and the identity
+  set run at the end of the run.
+
+**Open items**
+- For the user: the own decisions marked in D-122.
+- M121 scores from the tags, markers and completed actions.

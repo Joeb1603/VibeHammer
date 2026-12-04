@@ -75,6 +75,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D121_Replay.DISABLED_RegenerateM119Replay
 # and m120_mission_actions.json (four card actions on M120's fixture and Sensor Sweep's marker, seed 120) (M120):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D122_Replay.DISABLED_RegenerateM120Replay
+# and m121_scoring.json (two test cards scored on M121's fixture to Side A's round 2 Movement phase, seed 121) (M121):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D123_Replay.DISABLED_RegenerateM121Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -348,3 +350,9 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   paced Match): Booby Trap at the centre and at the north-east ruin, Vanguard Operation at the east craters, Surveil the
   Foe on the Screamer-killer, then B's Hive Tyrant's Sensor Sweep on the centre removing a marker at the end of its turn;
   to the first decision of battle turn 3.
+- M121 (D-123): **no format bump.** A mission's cards and caps and the tally's card VP are written only when set, and no
+  shipped mission has a card; D-084's house card is built in code from its block and scores as before, so every replay
+  stays byte for byte. New: `m121_scoring.json` (`D123_Replay`, state form: Side A's first Shoot step on
+  `tests/data/scenarios/m121_scoring_44x60.json` with the Chaos Lord moved onto the Centre; seed 121; format 7, built
+  with a paced Match): every answer neutral; Test Dominance scores "more objectives than your opponent" at the end of
+  Side A's turn 1 and 3 VP per objective as its battle round 2 Command phase ends; to Side A's round 2 Movement phase.

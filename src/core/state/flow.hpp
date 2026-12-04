@@ -394,6 +394,7 @@ struct VpTally {
     std::array<int, 2> objectives{};
     std::array<int, 2> kills{};
     std::array<int, 2> total{};
+    std::array<int, 2> cards{};  // M121 (D-123): the mission cards' VP (JSON "cards", omitted when both are 0)
     friend bool operator==(const VpTally&, const VpTally&) = default;
 };
 

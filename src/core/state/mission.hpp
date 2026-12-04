@@ -13,6 +13,7 @@
 
 #include "core/geometry/primitives.hpp"
 #include "core/state/mission_state.hpp"
+#include "core/state/scoring.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -63,6 +64,10 @@ struct Mission {
     // M119 (D-121): the cards' tags, operation markers and the turn history, kept only when the mission asks for it
     // ("mission_state": true). JSON "state", omitted when absent, so every older file reads and writes as before.
     std::optional<MissionState> state;
+    // M121 (D-123): the mission cards each player scores (core/state/scoring.hpp), and the Tournament Companion's caps
+    // per source of VP. JSON "cards" and "vp_caps", omitted when empty, so every older file reads and writes as before.
+    std::vector<ScoringCard> cards;
+    VpCaps vp_caps;
     friend bool operator==(const Mission&, const Mission&) = default;
 };
 

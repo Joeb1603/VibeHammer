@@ -1,0 +1,832 @@
+{
+  "name": "M121 fixture - Hammer and Anvil with two test cards (44x60 portrait)",
+  "battlefield": {
+    "width_in": 44,
+    "depth_in": 60
+  },
+  "battle_rounds": 5,
+  "first_turn": "A",
+  "deployment": "alternating",
+  "deployment_map": "data/deployments/hammer_and_anvil.json",
+  "attacker": "B",
+  "result": "mission",
+  "mission": "tests/data/missions/m121_cards.json",
+  "terrain": {
+    "areas": [
+      {
+        "name": "Centre",
+        "objective": "Centre",
+        "features": [
+          {
+            "name": "Centre ruin, south wall",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                17,
+                27
+              ],
+              [
+                23,
+                27
+              ],
+              [
+                23,
+                27.5
+              ],
+              [
+                17,
+                27.5
+              ]
+            ]
+          },
+          {
+            "name": "Centre ruin, west wall",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                17,
+                27.5
+              ],
+              [
+                17.5,
+                27.5
+              ],
+              [
+                17.5,
+                31
+              ],
+              [
+                17,
+                31
+              ]
+            ]
+          },
+          {
+            "name": "Centre ruin, north wall",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                21,
+                32.5
+              ],
+              [
+                27,
+                32.5
+              ],
+              [
+                27,
+                33
+              ],
+              [
+                21,
+                33
+              ]
+            ]
+          },
+          {
+            "name": "Centre ruin, east wall",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                26.5,
+                29
+              ],
+              [
+                27,
+                29
+              ],
+              [
+                27,
+                32.5
+              ],
+              [
+                26.5,
+                32.5
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "A home",
+        "objective": "A home",
+        "features": [
+          {
+            "name": "A home crater",
+            "category": "exposed",
+            "circle_in": {
+              "x": 22,
+              "y": 6,
+              "diameter": 4
+            }
+          }
+        ]
+      },
+      {
+        "name": "B home",
+        "objective": "B home",
+        "features": [
+          {
+            "name": "B home crater",
+            "category": "exposed",
+            "circle_in": {
+              "x": 22,
+              "y": 54,
+              "diameter": 4
+            }
+          }
+        ]
+      },
+      {
+        "name": "South-west ruin",
+        "polygon_in": [
+          [
+            4,
+            18
+          ],
+          [
+            14,
+            18
+          ],
+          [
+            14,
+            24
+          ],
+          [
+            4,
+            24
+          ]
+        ],
+        "features": [
+          {
+            "name": "South-west ruin, north wall",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                4.5,
+                23
+              ],
+              [
+                13.5,
+                23
+              ],
+              [
+                13.5,
+                23.5
+              ],
+              [
+                4.5,
+                23.5
+              ]
+            ]
+          },
+          {
+            "name": "South-west ruin, west wall",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                4.5,
+                18.5
+              ],
+              [
+                5,
+                18.5
+              ],
+              [
+                5,
+                23
+              ],
+              [
+                4.5,
+                23
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "North-east ruin",
+        "polygon_in": [
+          [
+            30,
+            36
+          ],
+          [
+            40,
+            36
+          ],
+          [
+            40,
+            42
+          ],
+          [
+            30,
+            42
+          ]
+        ],
+        "features": [
+          {
+            "name": "North-east ruin, south wall",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                30.5,
+                36.5
+              ],
+              [
+                39.5,
+                36.5
+              ],
+              [
+                39.5,
+                37
+              ],
+              [
+                30.5,
+                37
+              ]
+            ]
+          },
+          {
+            "name": "North-east ruin, east wall",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                39,
+                37
+              ],
+              [
+                39.5,
+                37
+              ],
+              [
+                39.5,
+                41.5
+              ],
+              [
+                39,
+                41.5
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "South-east barricades",
+        "polygon_in": [
+          [
+            30,
+            18
+          ],
+          [
+            38,
+            18
+          ],
+          [
+            38,
+            23
+          ],
+          [
+            30,
+            23
+          ]
+        ],
+        "features": [
+          {
+            "name": "South-east barricade, south",
+            "category": "light",
+            "polygon_in": [
+              [
+                31,
+                19.5
+              ],
+              [
+                35,
+                19.5
+              ],
+              [
+                35,
+                20
+              ],
+              [
+                31,
+                20
+              ]
+            ]
+          },
+          {
+            "name": "South-east barricade, north",
+            "category": "light",
+            "polygon_in": [
+              [
+                33,
+                21.5
+              ],
+              [
+                37,
+                21.5
+              ],
+              [
+                37,
+                22
+              ],
+              [
+                33,
+                22
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "North-west barricades",
+        "polygon_in": [
+          [
+            6,
+            37
+          ],
+          [
+            14,
+            37
+          ],
+          [
+            14,
+            42
+          ],
+          [
+            6,
+            42
+          ]
+        ],
+        "features": [
+          {
+            "name": "North-west barricade, north",
+            "category": "light",
+            "polygon_in": [
+              [
+                9,
+                40
+              ],
+              [
+                13,
+                40
+              ],
+              [
+                13,
+                40.5
+              ],
+              [
+                9,
+                40.5
+              ]
+            ]
+          },
+          {
+            "name": "North-west barricade, south",
+            "category": "light",
+            "polygon_in": [
+              [
+                7,
+                38
+              ],
+              [
+                11,
+                38
+              ],
+              [
+                11,
+                38.5
+              ],
+              [
+                7,
+                38.5
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "West craters",
+        "circle_in": {
+          "x": 3.5,
+          "y": 30,
+          "diameter": 5
+        },
+        "features": [
+          {
+            "name": "West crater",
+            "category": "exposed",
+            "circle_in": {
+              "x": 3.5,
+              "y": 30,
+              "diameter": 3
+            }
+          }
+        ]
+      },
+      {
+        "name": "East craters",
+        "circle_in": {
+          "x": 40.5,
+          "y": 30,
+          "diameter": 5
+        },
+        "features": [
+          {
+            "name": "East crater",
+            "category": "exposed",
+            "circle_in": {
+              "x": 40.5,
+              "y": 30,
+              "diameter": 3
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "sides": {
+    "A": {
+      "name": "Chaos Space Marines",
+      "units": [
+        {
+          "unit_file": "data/units/legionaries.json",
+          "points": 180,
+          "models": [
+            {
+              "type": "Aspiring Champion",
+              "count": 1,
+              "weapons": [
+                "Bolt pistol",
+                "Astartes chainsword",
+                "Close combat weapon"
+              ]
+            },
+            {
+              "type": "Legionary w/ chainsword",
+              "count": 9,
+              "weapons": [
+                "Bolt pistol",
+                "Astartes chainsword",
+                "Close combat weapon"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/chaos_lord.json",
+          "points": 95,
+          "models": [
+            {
+              "type": "Chaos Lord",
+              "count": 1,
+              "weapons": [
+                "Plasma pistol",
+                "Astartes chainblade"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/chaos_terminator_squad.json",
+          "points": 370,
+          "models": [
+            {
+              "type": "Terminator Champion",
+              "count": 1,
+              "weapons": [
+                "Combi-bolter",
+                "Accursed weapon"
+              ]
+            },
+            {
+              "type": "Accursed weapon and combi-bolter",
+              "count": 9,
+              "weapons": [
+                "Combi-bolter",
+                "Accursed weapon"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/havocs.json",
+          "points": 135,
+          "models": [
+            {
+              "type": "Havoc Champion",
+              "count": 1,
+              "weapons": [
+                "Plasma gun",
+                "Astartes chainsword"
+              ]
+            },
+            {
+              "type": "Havoc w/ lascannon",
+              "count": 4,
+              "weapons": [
+                "Havoc lascannon",
+                "Close combat weapon"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/legionaries.json",
+          "points": 180,
+          "models": [
+            {
+              "type": "Aspiring Champion",
+              "count": 1,
+              "weapons": [
+                "Bolt pistol",
+                "Astartes chainsword",
+                "Close combat weapon"
+              ]
+            },
+            {
+              "type": "Legionary w/ boltgun",
+              "count": 9,
+              "weapons": [
+                "Boltgun",
+                "Bolt pistol",
+                "Close combat weapon"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "B": {
+      "name": "Tyranids",
+      "units": [
+        {
+          "unit_file": "data/units/termagants.json",
+          "points": 55,
+          "models": [
+            {
+              "type": "Termagants",
+              "count": 10,
+              "weapons": [
+                "Fleshborer",
+                "Chitinous claws and teeth"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/genestealers.json",
+          "points": 75,
+          "models": [
+            {
+              "type": "Genestealer",
+              "count": 5,
+              "weapons": [
+                "Genestealers claws and talons"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/screamer_killer.json",
+          "points": 125,
+          "models": [
+            {
+              "type": "Screamer-killer",
+              "count": 1,
+              "weapons": [
+                "Bio-plasmic scream",
+                "Screamer-killer talons"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/tyrant_guard.json",
+          "points": 80,
+          "models": [
+            {
+              "type": "Tyrant Guard",
+              "count": 3,
+              "weapons": [
+                "Scything talons and rending claws"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/hive_tyrant.json",
+          "points": 195,
+          "models": [
+            {
+              "type": "Hive Tyrant",
+              "count": 1,
+              "weapons": [
+                "Monstrous bonesword and lash whip",
+                "Monstrous scything talons"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/tyrannofex.json",
+          "points": 170,
+          "models": [
+            {
+              "type": "Tyrannofex",
+              "count": 1,
+              "weapons": [
+                "Powerful limbs",
+                "Stinger salvoes",
+                "Fleshborer hive"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/screamer_killer.json",
+          "points": 125,
+          "models": [
+            {
+              "type": "Screamer-killer",
+              "count": 1,
+              "weapons": [
+                "Bio-plasmic scream",
+                "Screamer-killer talons"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/genestealers.json",
+          "points": 75,
+          "models": [
+            {
+              "type": "Genestealer",
+              "count": 5,
+              "weapons": [
+                "Genestealers claws and talons"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/termagants.json",
+          "points": 55,
+          "models": [
+            {
+              "type": "Termagants",
+              "count": 10,
+              "weapons": [
+                "Fleshborer",
+                "Chitinous claws and teeth"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "actions": [
+    {
+      "name": "Cleanse",
+      "subject": "Objective",
+      "exclude_home_objective": true,
+      "use_limit": "Unlimited",
+      "different_subject": true,
+      "effect_tag": "cleansed",
+      "effect": "That objective is cleansed by your army.",
+      "completes": "EndOfTurn",
+      "completes_if": "UnitControlsSubject"
+    },
+    {
+      "name": "Plunder",
+      "subject": "TerrainArea",
+      "area": "NotWithinYourTerritory",
+      "use_limit": "OncePerTurn",
+      "completes": "Immediately",
+      "effect_tag": "plundered",
+      "effect": "That terrain area is plundered."
+    },
+    {
+      "name": "Extract Intelligence",
+      "from_battle_round": 2,
+      "subject": "Objective",
+      "exclude_home_objective": true,
+      "no_own_markers": true,
+      "use_limit": "Unlimited",
+      "different_subject": true,
+      "effect_place_marker": true,
+      "effect": "Place one of your operation markers within range of that objective.",
+      "completes": "EndOfTurn",
+      "completes_if": "UnitControlsSubject"
+    },
+    {
+      "name": "Triangulate",
+      "from_battle_round": 2,
+      "subject": "Objective",
+      "exclude_home_objective": true,
+      "use_limit": "OncePerTurn",
+      "effect_tag": "triangulated",
+      "effect_place_marker": true,
+      "effect": "That objective is triangulated: place one of your operation markers within range of that objective.",
+      "completes": "EndOfTurn",
+      "completes_if": "UnitControlsSubject"
+    },
+    {
+      "name": "Surveil the Foe",
+      "subject": "EnemyUnit",
+      "enemy_within_in": 18,
+      "not_tagged": "surveilled",
+      "use_limit": "Unlimited",
+      "completes": "Immediately",
+      "effect_tag": "surveilled",
+      "effect_tag_lifetime": "end_of_turn",
+      "effect": "Select one enemy unit within 18\" of and visible to your unit that has not been surveilled this turn: until the end of the turn, that enemy unit is surveilled."
+    },
+    {
+      "name": "Sensor Sweep",
+      "subject": "Objective",
+      "objective_kind": "central",
+      "use_limit": "OncePerTurn",
+      "restriction": "NotWithOnlyOneMarker",
+      "effect_remove_marker": true,
+      "effect": "Your unit performs a sensor sweep: remove one operation marker from the battlefield.",
+      "completes": "EndOfTurn",
+      "completes_if": "UnitControlsSubject"
+    },
+    {
+      "name": "Sabotage",
+      "subject": "Objective",
+      "exclude_home_objective": true,
+      "use_limit": "Unlimited",
+      "different_subject": true,
+      "effect": "Your unit commits sabotage.",
+      "completes": "EndOfTurn",
+      "completes_if": "UnitControlsSubject"
+    },
+    {
+      "name": "Secure Asset",
+      "subject": "Objective",
+      "exclude_home_objective": true,
+      "use_limit": "OncePerTurn",
+      "effect": "Your unit secures the asset.",
+      "completes": "EndOfTurn",
+      "completes_if": "UnitControlsSubject"
+    },
+    {
+      "name": "Vanguard Operation",
+      "subject": "TerrainArea",
+      "area": "WithinOpponentsTerritory",
+      "use_limit": "OncePerTurn",
+      "completes": "EndOfTurn",
+      "completes_if": "NoEnemyWithinSubject",
+      "effect": "Your unit performs a vanguard operation."
+    },
+    {
+      "name": "Maintain Control",
+      "subject": "Objective",
+      "objective_kind": "central",
+      "use_limit": "OncePerTurn",
+      "effect_place_marker": true,
+      "effect": "Place one of your operation markers within range of that objective.",
+      "completes": "EndOfTurn",
+      "completes_if": "UnitControlsSubject"
+    },
+    {
+      "name": "Booby Trap",
+      "subject": "TerrainArea",
+      "area": "ObjectiveOrNotWithinYourZone",
+      "exclude_home_objective": true,
+      "not_tagged": "trapped",
+      "use_limit": "Unlimited",
+      "different_subject": true,
+      "completes": "Immediately",
+      "effect_tag": "trapped",
+      "effect_place_marker": true,
+      "effect": "That terrain area is trapped: place one of your operation markers within that terrain area."
+    },
+    {
+      "name": "Decoy",
+      "subject": "Objective",
+      "exclude_home_objective": true,
+      "not_tagged": "decoyed",
+      "use_limit": "Unlimited",
+      "different_subject": true,
+      "effect_tag": "decoyed",
+      "effect_place_marker": true,
+      "effect": "That objective is decoyed: place one of your operation markers within range of that objective.",
+      "completes": "EndOfTurn",
+      "completes_if": "UnitControlsSubject"
+    }
+  ],
+  "notes": "M121 test fixture (D-123): tests/data/scenarios/m120_card_actions_44x60.json (Hammer and Anvil, Side B the Attacker, typed objectives as terrain areas, mission state, the twelve card actions) with its mission in tests/data/missions/m121_cards.json: no D-084 objective or kill VP, and two test cards written in the scoring language. Only the unit points and loadouts are taken from the rosters (docs/datasheets/, Games Workshop copyright, not copied here)."
+}

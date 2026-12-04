@@ -159,7 +159,9 @@ files and not code, and so that the bot can read the same data (Phase 5).
    selected at the start, its conditions, completion conditions, the restriction, effects that add a tag or place or
    remove an operation marker).* The cards' actions (Cleanse, Booby Trap, Sensor Sweep, ...) as data on top of 16 Actions:
    starts, units, use limit, completes, effect, restriction.
-4. **The scoring language.** A small declarative format for a scoring rule: when it is checked (any battle round,
+4. **The scoring language.** *Done in M121 (D-123): a card is blocks of rows (rounds, a trigger, a count from a fixed
+   vocabulary with filters and a test, VP, `or` / `cumulative` / "up to", the caps per card and source), scored where
+   07.02, 07.03 and 08.05 put mission rules; D-084 is a card per side, scoring as before.* A small declarative format for a scoring rule: when it is checked (any battle round,
    second battle round onwards, end of battle), the trigger (end of your turn, end of your Command phase, ...), the
    condition, the VP, and how rows combine (alternative, cumulative, per unit, per event, capped). The site's card
    data already has this shape (`docs/gdmissions/missions/`), which is the evidence that it fits all 43 cards. The
