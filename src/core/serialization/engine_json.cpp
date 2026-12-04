@@ -678,6 +678,13 @@ void to_json(Json& j, const GameEvent& v) {
                 j["unit"] = e.unit;  // D-117 (24.35)
                 j["roll"] = e.roll;
                 j["battle_shocked"] = e.battle_shocked;
+            } else if constexpr (std::is_same_v<T, TagAdded>) {
+                j["tag"] = e.tag;  // D-121
+            } else if constexpr (std::is_same_v<T, TagRemoved>) {
+                j["tag"] = e.tag;  // D-121
+                if (e.expired) j["expired"] = true;  // omitted when false
+            } else if constexpr (std::is_same_v<T, OperationMarkerPlaced> || std::is_same_v<T, OperationMarkerRemoved>) {
+                j["marker"] = e.marker;  // D-121
             } else if constexpr (std::is_same_v<T, TakeToTheSkiesDeclared>) {
                 j["unit"] = e.unit;  // D-115 (21.03)
                 j["move_type"] = e.move_type;
@@ -1108,6 +1115,14 @@ void from_json(const Json& j, GameEvent& v) {
         v = MobileDeclared{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>(), j.at("gain").get<bool>()};  // D-117
     } else if (kind == "MobileRolled") {
         v = MobileRolled{j.at("unit").get<UnitId>(), j.at("roll").get<int>(), j.at("battle_shocked").get<bool>()};  // D-117
+    } else if (kind == "TagAdded") {
+        v = TagAdded{j.at("tag").get<MissionTag>()};  // D-121
+    } else if (kind == "TagRemoved") {
+        v = TagRemoved{j.at("tag").get<MissionTag>(), j.contains("expired") && j.at("expired").get<bool>()};  // D-121
+    } else if (kind == "OperationMarkerPlaced") {
+        v = OperationMarkerPlaced{j.at("marker").get<OperationMarker>()};  // D-121
+    } else if (kind == "OperationMarkerRemoved") {
+        v = OperationMarkerRemoved{j.at("marker").get<OperationMarker>()};  // D-121
     } else if (kind == "TakeToTheSkiesDeclared") {
         v = TakeToTheSkiesDeclared{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>(),
                                    j.at("take").get<bool>(), j.contains("hover") && j.at("hover").get<bool>()};  // D-115

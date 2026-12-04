@@ -52,6 +52,7 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             break;
         case Stage::StartOfTurn:
             events.push_back(event::TurnStarted{state.flow.battle_round, side});  // 07.02
+            record_turn_start(state, events);  // M119 (D-121): the turn history's start of the turn
             break;
         case Stage::StartOfCommandPhase:
             // D-084 (M86): in their own Command phase from the first scoring round, the player scores each objective
@@ -154,6 +155,8 @@ void on_leave_stage(GameState& state, Events& events) {
             }
             // M114 (D-116): 23.02, the last rule of the End of Turn step (own decision on the order).
             place_aircraft_in_reserves(state, events);
+            // M119 (D-121): the tags that last "until the end of the turn" end last (M121 scores before this).
+            expire_end_of_turn_tags(state, events);
             events.push_back(event::TurnEnded{state.flow.battle_round, side});  // 07.02
             break;
         case Stage::EndOfBattleRound:

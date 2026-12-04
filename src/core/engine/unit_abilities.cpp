@@ -142,7 +142,8 @@ void inflict_now(GameState& state, Unit& u, int count, const std::vector<ModelId
     for (const DamageResult& d : result.steps) {
         if (d.destroyed) model_destroyed(state, before, d.model, events);
     }
-    if (is_destroyed(u)) events.push_back(event::UnitDestroyed{u.id});
+    // D-121: who inflicted them, read from the flow; an embarked unit (a disembark's hazards) is not on the battlefield.
+    if (is_destroyed(u)) unit_destroyed(state, u.id, mortal_wounds_cause(state, u.id), state.find_unit(u.id) != nullptr, events);
 }
 
 }  // namespace
@@ -256,6 +257,7 @@ void report_part_destroyed(const GameState& state, const Unit& before, ModelId m
 
 void model_destroyed(GameState& state, const Unit& before, ModelId model, Events& events) {
     events.push_back(event::ModelDestroyed{before.id, model});
+    record_model_destroyed(state, before, model);  // M119 (D-121)
     report_part_destroyed(state, before, model, events);
     const Model* m = find_model(before, model);
     if (m == nullptr) return;

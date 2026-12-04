@@ -618,6 +618,8 @@ std::uint64_t state_hash(const core::GameState& state) {
     }
     // The deployment zones, M118's deployment map and Attacker, and the mission's names and objective kinds (D-120) are
     // fixed for the game and not hashed, so every state hashes as before M118.
+    // M119 (D-121): the mission state (tags, operation markers, the turn history) is not hashed either: the bot reads
+    // none of it, and only a mission with "mission_state": true keeps any.
     // state.dice is deliberately not hashed (D-054: the bot never peeks at the rolls to come).
     return h.value();
 }

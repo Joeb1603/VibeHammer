@@ -470,6 +470,12 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::AircraftPlacedInReserves{UnitId{1}, Side::A},                                                   // M114
         event::MobileDeclared{UnitId{1}, MoveType::Normal, true},                                              // M115
         event::MobileRolled{UnitId{1}, 1, true},                                                               // M115
+        event::TagAdded{MissionTag{"guarding", unit_subject(UnitId{2}), Side::A, TagLifetime::StartOfOwnersNextTurn, 3,
+                                   objective_subject(1)}},                                                     // M119
+        event::TagRemoved{MissionTag{"trapped", area_subject(4), Side::B, TagLifetime::Battle, 2, std::nullopt},
+                          true},                                                                               // M119
+        event::OperationMarkerPlaced{OperationMarker{Side::B, objective_subject(2), 1}},                       // M119
+        event::OperationMarkerRemoved{OperationMarker{Side::A, area_subject(0), 4}},                           // M119
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

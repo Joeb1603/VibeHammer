@@ -19,6 +19,7 @@ add_library(wh40k_core STATIC
     engine/engine.cpp
     engine/events.cpp
     engine/fight.cpp
+    engine/mission_state.cpp
     engine/movement.cpp
     engine/pre_battle.cpp
     engine/reserves.cpp
@@ -76,6 +77,7 @@ add_library(wh40k_core STATIC
     state/deployment_map.cpp
     state/flow.cpp
     state/game_state.cpp
+    state/mission_queries.cpp
     state/objectives.cpp
     state/points_destroyed.cpp
     state/pre_battle.cpp

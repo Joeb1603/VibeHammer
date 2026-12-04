@@ -304,7 +304,7 @@ void resolve_casualties(GameState& state, const std::vector<ModelId>& priority, 
         }
     }
     if (is_destroyed(target)) {
-        events.push_back(event::UnitDestroyed{target.id});
+        unit_destroyed(state, target.id, f.attacker, true, events);  // D-121: destroyed by the attacking unit
     }
     if (b.devastating > 0 && !is_destroyed(target)) {
         // 24.10 / 06.02 (D-101): "resolve all of the normal damage first, then resolve all of the mortal wounds": the
@@ -341,7 +341,7 @@ void resolve_devastating(GameState& state, const std::vector<ModelId>& priority,
     for (const DevastatingStep& step : result.steps) {
         if (step.damage.destroyed) model_destroyed(state, before, step.damage.model, events);  // D-106 (24.08)
     }
-    if (is_destroyed(target)) events.push_back(event::UnitDestroyed{target.id});
+    if (is_destroyed(target)) unit_destroyed(state, target.id, f.attacker, true, events);  // D-121
     f.batch_done[b.batch] = true;
     f.current.reset();
 }

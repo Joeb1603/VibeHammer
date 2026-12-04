@@ -42,6 +42,7 @@
 #include "core/serialization/engine_json.hpp"
 #include "core/serialization/json.hpp"
 #include "core/state/pre_battle.hpp"
+#include "core/state/mission_queries.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
 #include "support/engine_helpers.hpp"
@@ -312,6 +313,19 @@ TEST(R23_02_AircraftMovement, OnTheBattlefieldItOnlyRemainsStationary) {
         EXPECT_TRUE(any_has(r, "23.02: unit 1 is an AIRCRAFT unit: it is only eligible to make an ingress move")) << r.front();
     }
     EXPECT_TRUE(validate_action(gs, Side::A, action::StartMove{kFighterA, MoveType::RemainStationary, std::nullopt}).ok());
+}
+
+// M119 (D-121): an AIRCRAFT unit placed back in strategic reserves (23.02) has left the battlefield, removed by a rule.
+TEST(D121_TurnHistory, AnAircraftPlacedInReservesHasLeftTheBattlefield) {
+    GameState gs = fighter_a_arrived(fixture());
+    wh40k::test::with_mission_state(gs);
+    play_collecting(gs, [](const GameState& s) { return s.flow.battle_round == 3; });
+    // Read at the start of battle round 3: battle turn 4 (round 2, Side B's) is the previous turn.
+    ASSERT_EQ(battle_turn(gs), 5);
+    const auto left = units_left_battlefield(gs, Side::A, WhichTurn::Previous);
+    ASSERT_EQ(left.size(), 1u);
+    EXPECT_EQ(*left[0], (LeftBattlefield{kFighterA, Side::A, 4, LeftHow::Removed}));
+    EXPECT_TRUE(mission_state(gs)->history.destroyed_units.empty());
 }
 
 TEST(R23_02_AircraftMovement, AtTheEndOfTheOpponentsTurnItIsPlacedInReserves) {

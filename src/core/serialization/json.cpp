@@ -16,6 +16,7 @@
 #include "core/rules/unit_actions.hpp"
 #include "core/state/battlefield_roles.hpp"
 #include "core/state/deployment_map.hpp"
+#include "core/state/mission_queries.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
 #include "core/serialization/json_util.hpp"
@@ -672,6 +673,7 @@ void to_json(Json& j, const Mission& v) {
              {"objectives", v.objectives},
              {"objective_vp", v.objective_vp}};
     if (!v.name.empty()) j["name"] = v.name;  // M118 (D-120): omitted when empty, so older files are unchanged
+    if (v.state) j["state"] = *v.state;       // M119 (D-121): omitted without mission state, so older files are unchanged
 }
 void from_json(const Json& j, Mission& v) {
     j.at("first_scoring_round").get_to(v.first_scoring_round);
@@ -680,6 +682,147 @@ void from_json(const Json& j, Mission& v) {
     j.at("objectives").get_to(v.objectives);
     j.at("objective_vp").get_to(v.objective_vp);
     v.name = j.value("name", std::string());
+    v.state.reset();
+    if (const auto it = j.find("state"); it != j.end()) v.state = it->get<MissionState>();  // M119 (D-121)
+}
+
+// ---- M119 (D-121): the mission state (checked by check_mission_state_data once the units and terrain are read) ----
+namespace {
+
+template <typename E>
+E enum_from(const Json& j, std::optional<E> (*from_name)(std::string_view), std::string_view what) {
+    if (!j.is_string()) throw DataError("state JSON: D-121: " + std::string(what) + " is a name, not " + j.dump());
+    const std::optional<E> e = from_name(j.get<std::string>());
+    if (!e) throw DataError("state JSON: D-121: unknown " + std::string(what) + " " + j.dump());
+    return *e;
+}
+
+}  // namespace
+void to_json(Json& j, const MissionSubject& v) {
+    j = Json{{"kind", subject_kind_name(v.kind)}, {"index", v.index}};
+}
+void from_json(const Json& j, MissionSubject& v) {
+    v.kind = enum_from(j.at("kind"), &subject_kind_from_name, "subject kind");
+    j.at("index").get_to(v.index);
+}
+void to_json(Json& j, const MissionTag& v) {
+    j = Json{{"name", v.name}, {"subject", v.subject}, {"owner", v.owner}, {"lifetime", tag_lifetime_name(v.lifetime)},
+             {"turn", v.turn}};
+    if (v.about) j["about"] = *v.about;
+}
+void from_json(const Json& j, MissionTag& v) {
+    j.at("name").get_to(v.name);
+    j.at("subject").get_to(v.subject);
+    j.at("owner").get_to(v.owner);
+    v.lifetime = enum_from(j.at("lifetime"), &tag_lifetime_from_name, "tag lifetime");
+    j.at("turn").get_to(v.turn);
+    v.about.reset();
+    if (const auto it = j.find("about"); it != j.end()) v.about = it->get<MissionSubject>();
+}
+void to_json(Json& j, const OperationMarker& v) {
+    j = Json{{"owner", v.owner}, {"place", v.place}, {"turn", v.turn}};
+}
+void from_json(const Json& j, OperationMarker& v) {
+    j.at("owner").get_to(v.owner);
+    j.at("place").get_to(v.place);
+    j.at("turn").get_to(v.turn);
+}
+void to_json(Json& j, const UnitTurnStart& v) {
+    j = Json{{"unit", v.unit}, {"objectives", v.objectives}, {"terrain_areas", v.terrain_areas}};
+}
+void from_json(const Json& j, UnitTurnStart& v) {
+    j.at("unit").get_to(v.unit);
+    j.at("objectives").get_to(v.objectives);
+    j.at("terrain_areas").get_to(v.terrain_areas);
+}
+void to_json(Json& j, const TurnStart& v) {
+    Json control = Json::array();
+    for (const std::optional<Side>& c : v.control) control.push_back(c ? Json(*c) : Json(nullptr));
+    j = Json{{"control", control}, {"units", v.units}};
+}
+void from_json(const Json& j, TurnStart& v) {
+    v.control.clear();
+    for (const Json& c : j.at("control")) v.control.push_back(c.is_null() ? std::nullopt : std::optional<Side>(c.get<Side>()));
+    j.at("units").get_to(v.units);
+}
+void to_json(Json& j, const DestroyedUnit& v) {
+    j = Json{{"unit", v.unit},
+             {"side", v.side},
+             {"turn", v.turn},
+             {"by_within_range_of", v.by_within_range_of},
+             {"started_within_range_of", v.started_within_range_of},
+             {"started_within_areas", v.started_within_areas},
+             {"starting_strength", v.starting_strength},
+             {"on_battlefield", v.on_battlefield}};
+    if (v.by) j["by"] = *v.by;
+}
+void from_json(const Json& j, DestroyedUnit& v) {
+    j.at("unit").get_to(v.unit);
+    j.at("side").get_to(v.side);
+    j.at("turn").get_to(v.turn);
+    v.by.reset();
+    if (const auto it = j.find("by"); it != j.end()) v.by = it->get<UnitId>();
+    j.at("by_within_range_of").get_to(v.by_within_range_of);
+    j.at("started_within_range_of").get_to(v.started_within_range_of);
+    j.at("started_within_areas").get_to(v.started_within_areas);
+    j.at("starting_strength").get_to(v.starting_strength);
+    j.at("on_battlefield").get_to(v.on_battlefield);
+}
+void to_json(Json& j, const DestroyedModel& v) {
+    j = Json{{"unit", v.unit},           {"model", v.model},         {"side", v.side},
+             {"turn", v.turn},           {"character", v.character}, {"wounds", v.wounds}};
+}
+void from_json(const Json& j, DestroyedModel& v) {
+    j.at("unit").get_to(v.unit);
+    j.at("model").get_to(v.model);
+    j.at("side").get_to(v.side);
+    j.at("turn").get_to(v.turn);
+    j.at("character").get_to(v.character);
+    j.at("wounds").get_to(v.wounds);
+}
+void to_json(Json& j, const LeftBattlefield& v) {
+    j = Json{{"unit", v.unit}, {"side", v.side}, {"turn", v.turn}, {"how", left_how_name(v.how)}};
+}
+void from_json(const Json& j, LeftBattlefield& v) {
+    j.at("unit").get_to(v.unit);
+    j.at("side").get_to(v.side);
+    j.at("turn").get_to(v.turn);
+    v.how = enum_from(j.at("how"), &left_how_from_name, "way of leaving the battlefield");
+}
+void to_json(Json& j, const CompletedAction& v) {
+    j = Json{{"unit", v.unit}, {"side", v.side}, {"action", v.action}, {"turn", v.turn}};
+}
+void from_json(const Json& j, CompletedAction& v) {
+    j.at("unit").get_to(v.unit);
+    j.at("side").get_to(v.side);
+    j.at("action").get_to(v.action);
+    j.at("turn").get_to(v.turn);
+}
+void to_json(Json& j, const TurnHistory& v) {
+    j = Json{{"turn", v.turn},
+             {"start", v.start},
+             {"destroyed_units", v.destroyed_units},
+             {"destroyed_models", v.destroyed_models},
+             {"left_battlefield", v.left_battlefield},
+             {"actions_completed", v.actions_completed},
+             {"character_models_destroyed", v.character_models_destroyed}};
+}
+void from_json(const Json& j, TurnHistory& v) {
+    j.at("turn").get_to(v.turn);
+    j.at("start").get_to(v.start);
+    j.at("destroyed_units").get_to(v.destroyed_units);
+    j.at("destroyed_models").get_to(v.destroyed_models);
+    j.at("left_battlefield").get_to(v.left_battlefield);
+    j.at("actions_completed").get_to(v.actions_completed);
+    j.at("character_models_destroyed").get_to(v.character_models_destroyed);
+}
+void to_json(Json& j, const MissionState& v) {
+    j = Json{{"tags", v.tags}, {"markers", v.markers}, {"history", v.history}};
+}
+void from_json(const Json& j, MissionState& v) {
+    j.at("tags").get_to(v.tags);
+    j.at("markers").get_to(v.markers);
+    j.at("history").get_to(v.history);
 }
 
 // ---- D-087 (M88): terrain (mm, like the rest of the state) ----
@@ -1034,6 +1177,7 @@ void from_json(const Json& j, GameState& v) {
     v.surge_rules.clear();
     if (j.contains("surge_rules")) j.at("surge_rules").get_to(v.surge_rules);  // D-115 (M113)
     check_surge_rules_data(v, "state JSON");
+    check_mission_state_data(v, "state JSON");  // M119 (D-121): after the units, mission, terrain and actions
 }
 
 }  // namespace wh40k::core

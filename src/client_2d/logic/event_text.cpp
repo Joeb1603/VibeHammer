@@ -18,6 +18,27 @@ std::string side(core::Side s) { return s == core::Side::A ? "Side A" : "Side B"
 std::string unit(core::UnitId id) { return "unit " + std::to_string(id.v); }
 std::string model(core::ModelId id) { return "model " + std::to_string(id.v); }
 
+// M119 (D-121): a tag's subject or a marker's place. Objectives and terrain areas are numbered from 1 in their lists.
+std::string subject(const core::MissionSubject& s) {
+    switch (s.kind) {
+        case core::SubjectKind::Objective: return "objective " + std::to_string(s.index + 1);
+        case core::SubjectKind::TerrainArea: return "terrain area " + std::to_string(s.index + 1);
+        case core::SubjectKind::Unit: return unit(core::UnitId{s.index});
+    }
+    return {};
+}
+std::string marker_place(const core::MissionSubject& s) {
+    return (s.kind == core::SubjectKind::TerrainArea ? "within " : "within range of ") + subject(s);
+}
+std::string lifetime(const core::MissionTag& t) {
+    switch (t.lifetime) {
+        case core::TagLifetime::Battle: return "";
+        case core::TagLifetime::EndOfTurn: return " until the end of the turn";
+        case core::TagLifetime::StartOfOwnersNextTurn: return " until the start of " + side(t.owner) + "'s next turn";
+    }
+    return "";
+}
+
 // Dice faces: "!" marks a critical, "x" a failure.
 std::string hit_rolls(const core::HitRolls& r) {
     std::string out;
@@ -563,6 +584,19 @@ std::string body(const core::GameEvent& e) {
                 // turn".
                 return side(x.side) + "'s " + unit(x.unit) +
                        " (AIRCRAFT) returns to strategic reserves at the end of its opponent's turn";
+            } else if constexpr (std::is_same_v<T, ev::TagAdded>) {
+                // M119 (D-121): "Side A: objective 2 is consecrated" / "unit 4 is condemned until the start of Side A's
+                // next turn".
+                return side(x.tag.owner) + ": " + subject(x.tag.subject) + " is " + x.tag.name + lifetime(x.tag);
+            } else if constexpr (std::is_same_v<T, ev::TagRemoved>) {
+                return side(x.tag.owner) + ": " + subject(x.tag.subject) + " is no longer " + x.tag.name +
+                       (x.expired ? " (its time is up)" : "");
+            } else if constexpr (std::is_same_v<T, ev::OperationMarkerPlaced>) {
+                // M119 (D-121): "Side B places an operation marker within range of objective 3".
+                return side(x.marker.owner) + " places an operation marker " + marker_place(x.marker.place);
+            } else if constexpr (std::is_same_v<T, ev::OperationMarkerRemoved>) {
+                return side(x.marker.owner) + "'s operation marker " + marker_place(x.marker.place) +
+                       " is removed from the battlefield";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }

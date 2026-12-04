@@ -128,6 +128,7 @@ void apply_details(GameState& state, Side, const action::RemoveModelForCoherency
     // 03.03: removed models are destroyed, but they do not trigger rules that apply when a model is
     // destroyed. A unit of one model is always in coherency, so the unit is never emptied.
     Unit& u = *state.find_unit(a.unit);
+    record_model_destroyed(state, u, a.model);  // M119 (D-121): "removed models are destroyed"
     u.models.erase(std::find_if(u.models.begin(), u.models.end(), [&](const Model& m) { return m.id == a.model; }));
     events.push_back(event::ModelRemovedForCoherency{a.unit, a.model});
 }

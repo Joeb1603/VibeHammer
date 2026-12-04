@@ -111,7 +111,7 @@ void apply_details(GameState& state, Side side, const action::CannotSetUp& a, Di
     Unit& unit = move_onto_battlefield(state, state.undeployed, a.unit);
     unit.models.clear();
     events.push_back(event::UnitNotSetUp{a.unit, side});
-    events.push_back(event::UnitDestroyed{a.unit});
+    unit_destroyed(state, a.unit, std::nullopt, false, events);  // before the battle: not recorded (D-121)
 }
 
 }  // namespace wh40k::core::detail

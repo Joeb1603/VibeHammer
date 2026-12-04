@@ -148,7 +148,10 @@ files and not code, and so that the bot can read the same data (Phase 5).
    (`house_d084.json`).* Attacker and Defender, battlefield edges, deployment zones, territory, no man's land;
    objectives typed as home, central and expansion; terrain areas that are objectives. Replaces D-084's fixed areas
    (the house mission stays as one more mission file, so its replays keep working).
-2. **Mission state.** Named markers and tags that cards create and read, kept generic: operation markers, and
+2. **Mission state.** *Done in M119 (D-121): tags on objectives, terrain areas and units with an owner and a
+   lifetime, operation markers attached to an objective or a terrain area, and the turn history (destroyed this turn and
+   the previous one, by whom and where, left the battlefield, control and places at the start of the turn, actions
+   completed), kept by a mission with `"mission_state": true`.* Named markers and tags that cards create and read, kept generic: operation markers, and
    objectives or terrain areas marked as cleansed, consecrated, trapped, triangulated, surveilled, decoyed and so
    on. One mechanism (a tag on a unit, objective, terrain area or point, with an owner and a lifetime), not one field
    per card.
