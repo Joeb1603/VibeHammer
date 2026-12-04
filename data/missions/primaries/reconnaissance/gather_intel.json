@@ -1,0 +1,92 @@
+{
+  "kind": "vibehammer-primary-card",
+  "rule": "D-126",
+  "name": "Gather Intel",
+  "deck": "reconnaissance",
+  "opponent_deck": "reconnaissance",
+  "source": "gdmissions.app/11th/primary-missions/reconnaissance/gather-intel (structure only: names, numbers, conditions)",
+  "blocks": [
+    {
+      "last_round": 1,
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 6,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "kind": "central"
+          }
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_command_phase",
+      "last_round_at_end_of_your_turn": true,
+      "rows": [
+        {
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "not_yours"
+          }
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 7,
+          "count": {
+            "set": "completed_actions",
+            "side": "you",
+            "action": "Extract Intelligence"
+          },
+          "per": true
+        }
+      ]
+    },
+    {
+      "when": "end_of_battle",
+      "rows": [
+        {
+          "vp": 5,
+          "count": {
+            "set": "operation_markers",
+            "owner": "you"
+          },
+          "at_least": 3
+        },
+        {
+          "vp": 5,
+          "count": {
+            "set": "operation_markers",
+            "owner": "you",
+            "within_range": {
+              "home": "opponents"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "name": "Extract Intelligence",
+      "from_battle_round": 2,
+      "subject": "Objective",
+      "exclude_home_objective": true,
+      "no_own_markers": true,
+      "use_limit": "Unlimited",
+      "different_subject": true,
+      "effect_place_marker": true,
+      "effect": "Places an operation marker on the objective.",
+      "completes": "EndOfTurn",
+      "completes_if": "UnitControlsSubject"
+    }
+  ]
+}
