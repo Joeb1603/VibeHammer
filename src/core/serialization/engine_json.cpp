@@ -693,6 +693,16 @@ void to_json(Json& j, const GameEvent& v) {
                 if (e.expired) j["expired"] = true;  // omitted when false
             } else if constexpr (std::is_same_v<T, OperationMarkerPlaced> || std::is_same_v<T, OperationMarkerRemoved>) {
                 j["marker"] = e.marker;  // D-121
+            } else if constexpr (std::is_same_v<T, MissionVpScored>) {
+                j["side"] = e.side;  // D-123
+                j["card"] = e.card;
+                j["card_name"] = e.card_name;
+                j["block"] = e.block;
+                j["row"] = e.row;
+                j["count"] = e.count;
+                j["vp"] = e.vp;
+                if (e.ignored != 0) j["ignored"] = e.ignored;  // omitted when 0
+                j["total"] = e.total;
             } else if constexpr (std::is_same_v<T, TakeToTheSkiesDeclared>) {
                 j["unit"] = e.unit;  // D-115 (21.03)
                 j["move_type"] = e.move_type;
@@ -1131,6 +1141,12 @@ void from_json(const Json& j, GameEvent& v) {
         v = OperationMarkerPlaced{j.at("marker").get<OperationMarker>()};  // D-121
     } else if (kind == "OperationMarkerRemoved") {
         v = OperationMarkerRemoved{j.at("marker").get<OperationMarker>()};  // D-121
+    } else if (kind == "MissionVpScored") {
+        v = MissionVpScored{j.at("side").get<Side>(),      j.at("card").get<std::size_t>(),
+                            j.at("card_name").get<std::string>(), j.at("block").get<std::size_t>(),
+                            j.at("row").get<std::size_t>(), j.at("count").get<int>(),
+                            j.at("vp").get<int>(),          j.value("ignored", 0),
+                            j.at("total").get<int>()};  // D-123
     } else if (kind == "TakeToTheSkiesDeclared") {
         v = TakeToTheSkiesDeclared{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>(),
                                    j.at("take").get<bool>(), j.contains("hover") && j.at("hover").get<bool>()};  // D-115

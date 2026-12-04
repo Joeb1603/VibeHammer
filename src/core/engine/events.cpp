@@ -113,6 +113,7 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::TagRemoved>) return {"TagRemoved", "D-121"};
     else if constexpr (std::is_same_v<T, event::OperationMarkerPlaced>) return {"OperationMarkerPlaced", "D-121"};
     else if constexpr (std::is_same_v<T, event::OperationMarkerRemoved>) return {"OperationMarkerRemoved", "D-121"};
+    else if constexpr (std::is_same_v<T, event::MissionVpScored>) return {"MissionVpScored", "D-123"};
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 

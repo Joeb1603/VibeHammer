@@ -1,0 +1,418 @@
+// M121 (D-123): the scoring language's JSON, the same in a mission file and in the state: a card's blocks, rows and
+// counts, each written with only what differs from its default and read strictly (an unknown key or a filter its set
+// doesn't read is refused, citing D-123). A count's "tag" is the tag of what it counts (an objective's, a terrain area's
+// or a unit's), and its "within_range" the objectives its units or markers are within range of.
+
+#include <cmath>
+#include <vector>
+#include <string>
+#include <string_view>
+
+#include "core/serialization/json.hpp"
+#include "core/serialization/json_util.hpp"
+#include "core/state/mission.hpp"
+
+namespace wh40k::core {
+
+namespace {
+
+[[noreturn]] void fail(const std::string& what) { throw DataError("mission JSON: D-123: " + what); }
+
+void only_keys(const Json& j, const std::vector<std::string_view>& keys, std::string_view what) {
+    if (!j.is_object()) fail(std::string(what) + " must be an object, not " + j.dump());
+    for (auto it = j.begin(); it != j.end(); ++it) {
+        bool known = false;
+        for (const std::string_view k : keys) known = known || k == it.key();
+        if (!known) fail(std::string(what) + " has an unknown key \"" + it.key() + "\"");
+    }
+}
+
+template <typename E>
+E read_enum(const Json& j, std::optional<E> (*from)(std::string_view), std::string_view what) {
+    if (!j.is_string()) fail(std::string(what) + " is a name, not " + j.dump());
+    const std::optional<E> e = from(j.get<std::string>());
+    if (!e) fail("unknown " + std::string(what) + " " + j.dump());
+    return *e;
+}
+
+int read_int(const Json& j, std::string_view what) {
+    if (!j.is_number_integer()) fail(std::string(what) + " must be a whole number, not " + j.dump());
+    return j.get<int>();
+}
+
+bool read_bool(const Json& j, std::string_view what) {
+    if (!j.is_boolean()) fail(std::string(what) + " must be true or false, not " + j.dump());
+    return j.get<bool>();
+}
+
+float read_inches(const Json& j, std::string_view what) {
+    if (!j.is_number()) fail(std::string(what) + " must be a number of inches, not " + j.dump());
+    const float f = j.get<float>();
+    if (!std::isfinite(f)) fail(std::string(what) + " must be finite");
+    return f;
+}
+
+// ---- Tags ----
+
+Json tag_json(const TagFilter& t) {
+    Json j{{"name", t.name}};
+    if (t.by != Whose::You) j["by"] = std::string(whose_name(t.by));
+    if (t.this_turn) j["this_turn"] = true;
+    return j;
+}
+
+TagFilter read_tag(const Json& j) {
+    only_keys(j, {"name", "by", "this_turn"}, "a tag");
+    TagFilter t;
+    if (!j.contains("name") || !j.at("name").is_string() || j.at("name").get<std::string>().empty()) {
+        fail("a tag has a name");
+    }
+    t.name = j.at("name").get<std::string>();
+    if (j.contains("by")) t.by = read_enum(j.at("by"), whose_from_name, "whose");
+    if (j.contains("this_turn")) t.this_turn = read_bool(j.at("this_turn"), "this_turn");
+    return t;
+}
+
+// ---- Objective and area filters ----
+
+void write_objective_filter(Json& j, const ObjectiveFilter& f) {
+    if (f.index) j["index"] = *f.index;
+    if (f.controlled_by != Whose::Any) j["controlled_by"] = std::string(whose_name(f.controlled_by));
+    if (f.kind) j["kind"] = std::string(objective_kind_name(*f.kind));
+    if (f.home != HomeFilter::Any) j["home"] = std::string(home_filter_name(f.home));
+    if (f.territory != Whose::Any) j["territory"] = std::string(whose_name(f.territory));
+    if (f.no_mans_land) j["no_mans_land"] = true;
+    if (f.not_controlled_at_turn_start) j["not_controlled_at_turn_start"] = true;
+    if (!f.tag.name.empty()) j["tag"] = tag_json(f.tag);
+    if (f.with_markers) j["with_markers"] = std::string(whose_name(*f.with_markers));
+}
+
+const std::vector<std::string_view> kObjectiveKeys = {
+    "index", "controlled_by", "kind", "home", "territory", "no_mans_land", "not_controlled_at_turn_start", "tag",
+    "with_markers"};
+
+void read_objective_filter(const Json& j, ObjectiveFilter& f) {
+    if (j.contains("index")) {
+        const int i = read_int(j.at("index"), "an objective's index");
+        if (i < 0) fail("an objective's index is not negative");
+        f.index = static_cast<std::size_t>(i);
+    }
+    if (j.contains("controlled_by")) f.controlled_by = read_enum(j.at("controlled_by"), whose_from_name, "whose");
+    if (j.contains("kind")) {
+        const ObjectiveKind k = read_enum(j.at("kind"), objective_kind_from_name, "objective kind");
+        if (k == ObjectiveKind::Unspecified) fail("an objective kind is home, central or expansion");
+        f.kind = k;
+    }
+    if (j.contains("home")) f.home = read_enum(j.at("home"), home_filter_from_name, "home filter");
+    if (j.contains("territory")) f.territory = read_enum(j.at("territory"), whose_from_name, "whose");
+    if (j.contains("no_mans_land")) f.no_mans_land = read_bool(j.at("no_mans_land"), "no_mans_land");
+    if (j.contains("not_controlled_at_turn_start")) {
+        f.not_controlled_at_turn_start = read_bool(j.at("not_controlled_at_turn_start"), "not_controlled_at_turn_start");
+    }
+    if (j.contains("tag")) f.tag = read_tag(j.at("tag"));
+    if (j.contains("with_markers")) f.with_markers = read_enum(j.at("with_markers"), whose_from_name, "whose");
+}
+
+Json objective_filter_json(const ObjectiveFilter& f) {
+    Json j = Json::object();
+    write_objective_filter(j, f);
+    return j;
+}
+
+ObjectiveFilter read_nested_objective_filter(const Json& j) {
+    only_keys(j, kObjectiveKeys, "an objective filter");
+    ObjectiveFilter f;
+    read_objective_filter(j, f);
+    return f;
+}
+
+Json area_filter_json(const AreaFilter& f) {
+    Json j = Json::object();
+    if (!f.tag.name.empty()) j["tag"] = tag_json(f.tag);
+    if (f.is_objective) j["is_objective"] = true;
+    return j;
+}
+
+AreaFilter read_area_filter(const Json& j) {
+    AreaFilter f;
+    if (j.contains("tag")) f.tag = read_tag(j.at("tag"));
+    if (j.contains("is_objective")) f.is_objective = read_bool(j.at("is_objective"), "is_objective");
+    return f;
+}
+
+// ---- Counts ----
+
+std::vector<std::string_view> count_keys(ScoringSet set) {
+    switch (set) {
+        case ScoringSet::Objectives:
+            return {"set", "of_those", "index", "controlled_by", "kind", "home", "territory", "no_mans_land",
+                    "not_controlled_at_turn_start", "tag", "with_markers"};
+        case ScoringSet::TerrainAreas: return {"set", "of_those", "tag", "is_objective"};
+        case ScoringSet::DestroyedUnits:
+            return {"set", "of_those", "side", "previous_turn", "by_unit_within_range", "started_within_range",
+                    "started_within_area", "starting_strength_at_least", "tag"};
+        case ScoringSet::LeftBattlefield: return {"set", "of_those", "side", "previous_turn", "tag"};
+        case ScoringSet::Units:
+            return {"set", "of_those", "side", "not_aircraft_or_battle_shocked", "wholly_within", "within",
+                    "not_within", "within_centre_in", "not_within_centre_in", "within_range", "not_within_range",
+                    "tag", "within_area_of_those_markers"};
+        case ScoringSet::CompletedActions: return {"set", "of_those", "side", "previous_turn", "action"};
+        case ScoringSet::DestroyedModels:
+            return {"set", "of_those", "side", "previous_turn", "character", "wounds_at_least"};
+        case ScoringSet::OperationMarkers: return {"set", "of_those", "owner", "within_range", "within_range_of_those"};
+        case ScoringSet::TableQuarters:
+            return {"set", "of_those", "side", "not_aircraft_or_battle_shocked", "not_within_centre_in"};
+    }
+    return {"set"};
+}
+
+Json count_json(const ScoringCount& c) {
+    Json j{{"set", std::string(scoring_set_name(c.set))}};
+    if (c.of_those) j["of_those"] = true;
+    switch (c.set) {
+        case ScoringSet::Objectives: write_objective_filter(j, c.objective); break;
+        case ScoringSet::TerrainAreas:
+            if (!c.area.tag.name.empty()) j["tag"] = tag_json(c.area.tag);
+            if (c.area.is_objective) j["is_objective"] = true;
+            break;
+        default: break;
+    }
+    if (c.side != Whose::Any) j["side"] = std::string(whose_name(c.side));
+    if (c.previous_turn) j["previous_turn"] = true;
+    if (c.by_unit_within_range) j["by_unit_within_range"] = objective_filter_json(*c.by_unit_within_range);
+    if (c.started_within_range) j["started_within_range"] = objective_filter_json(*c.started_within_range);
+    if (c.started_within_area) j["started_within_area"] = area_filter_json(*c.started_within_area);
+    if (c.starting_strength_at_least != 0) j["starting_strength_at_least"] = c.starting_strength_at_least;
+    if (!c.unit_tag.name.empty()) j["tag"] = tag_json(c.unit_tag);
+    if (c.character) j["character"] = true;
+    if (c.wounds_at_least != 0) j["wounds_at_least"] = c.wounds_at_least;
+    if (!c.action.empty()) j["action"] = c.action;
+    if (c.not_aircraft_or_battle_shocked) j["not_aircraft_or_battle_shocked"] = true;
+    if (c.wholly_within != ScoringRegion::None) j["wholly_within"] = std::string(scoring_region_name(c.wholly_within));
+    if (c.within != ScoringRegion::None) j["within"] = std::string(scoring_region_name(c.within));
+    if (c.not_within != ScoringRegion::None) j["not_within"] = std::string(scoring_region_name(c.not_within));
+    if (c.within_centre_in != 0.0f) j["within_centre_in"] = c.within_centre_in;
+    if (c.not_within_centre_in != 0.0f) j["not_within_centre_in"] = c.not_within_centre_in;
+    if (c.within_range) j["within_range"] = objective_filter_json(*c.within_range);
+    if (c.not_within_range) j["not_within_range"] = objective_filter_json(*c.not_within_range);
+    if (c.within_area_of_those_markers) j["within_area_of_those_markers"] = true;
+    if (c.owner != Whose::Any) j["owner"] = std::string(whose_name(c.owner));
+    if (c.marker_within_range) j["within_range"] = objective_filter_json(*c.marker_within_range);
+    if (c.marker_within_range_of_those) j["within_range_of_those"] = true;
+    return j;
+}
+
+ScoringCount read_count(const Json& j) {
+    if (!j.is_object() || !j.contains("set")) fail("a count names its set: " + j.dump());
+    ScoringCount c;
+    c.set = read_enum(j.at("set"), scoring_set_from_name, "set");
+    only_keys(j, count_keys(c.set), "a " + std::string(scoring_set_name(c.set)) + " count");
+    if (j.contains("of_those")) c.of_those = read_bool(j.at("of_those"), "of_those");
+    if (c.set == ScoringSet::Objectives) read_objective_filter(j, c.objective);
+    if (c.set == ScoringSet::TerrainAreas) c.area = read_area_filter(j);
+    if (j.contains("side")) c.side = read_enum(j.at("side"), whose_from_name, "whose");
+    if (j.contains("previous_turn")) c.previous_turn = read_bool(j.at("previous_turn"), "previous_turn");
+    if (j.contains("by_unit_within_range")) c.by_unit_within_range = read_nested_objective_filter(j.at("by_unit_within_range"));
+    if (j.contains("started_within_range")) c.started_within_range = read_nested_objective_filter(j.at("started_within_range"));
+    if (j.contains("started_within_area")) {
+        only_keys(j.at("started_within_area"), {"tag", "is_objective"}, "a terrain area filter");
+        c.started_within_area = read_area_filter(j.at("started_within_area"));
+    }
+    if (j.contains("starting_strength_at_least")) {
+        c.starting_strength_at_least = read_int(j.at("starting_strength_at_least"), "starting_strength_at_least");
+    }
+    if (j.contains("tag") && c.set != ScoringSet::Objectives && c.set != ScoringSet::TerrainAreas) {
+        c.unit_tag = read_tag(j.at("tag"));
+    }
+    if (j.contains("character")) c.character = read_bool(j.at("character"), "character");
+    if (j.contains("wounds_at_least")) c.wounds_at_least = read_int(j.at("wounds_at_least"), "wounds_at_least");
+    if (j.contains("action")) {
+        if (!j.at("action").is_string()) fail("an action is named by a string");
+        c.action = j.at("action").get<std::string>();
+    }
+    if (j.contains("not_aircraft_or_battle_shocked")) {
+        c.not_aircraft_or_battle_shocked = read_bool(j.at("not_aircraft_or_battle_shocked"), "not_aircraft_or_battle_shocked");
+    }
+    for (const auto& [key, field] : {std::pair{"wholly_within", &c.wholly_within}, std::pair{"within", &c.within},
+                                     std::pair{"not_within", &c.not_within}}) {
+        if (j.contains(key)) {
+            const ScoringRegion r = read_enum(j.at(key), scoring_region_from_name, "region");
+            if (r == ScoringRegion::None) fail(std::string(key) + " names a region");
+            *field = r;
+        }
+    }
+    if (j.contains("within_centre_in")) c.within_centre_in = read_inches(j.at("within_centre_in"), "within_centre_in");
+    if (j.contains("not_within_centre_in")) {
+        c.not_within_centre_in = read_inches(j.at("not_within_centre_in"), "not_within_centre_in");
+    }
+    if (j.contains("within_range")) {
+        const ObjectiveFilter f = read_nested_objective_filter(j.at("within_range"));
+        if (c.set == ScoringSet::OperationMarkers) {
+            c.marker_within_range = f;
+        } else {
+            c.within_range = f;
+        }
+    }
+    if (j.contains("not_within_range")) c.not_within_range = read_nested_objective_filter(j.at("not_within_range"));
+    if (j.contains("within_area_of_those_markers")) {
+        c.within_area_of_those_markers = read_bool(j.at("within_area_of_those_markers"), "within_area_of_those_markers");
+    }
+    if (j.contains("owner")) c.owner = read_enum(j.at("owner"), whose_from_name, "whose");
+    if (j.contains("within_range_of_those")) {
+        c.marker_within_range_of_those = read_bool(j.at("within_range_of_those"), "within_range_of_those");
+    }
+    return c;
+}
+
+// ---- Tests and rows ----
+
+void write_test(Json& j, const ScoringTest& t) {
+    j["count"] = count_json(t.count);
+    if (t.per) j["per"] = true;
+    if (t.at_least) j["at_least"] = *t.at_least;
+    if (t.at_most) j["at_most"] = *t.at_most;
+    if (t.more_than) j["more_than"] = count_json(*t.more_than);
+}
+
+void read_test(const Json& j, ScoringTest& t) {
+    if (!j.contains("count")) fail("a test has a count: " + j.dump());
+    t.count = read_count(j.at("count"));
+    if (j.contains("per")) t.per = read_bool(j.at("per"), "per");
+    if (j.contains("at_least")) t.at_least = read_int(j.at("at_least"), "at_least");
+    if (j.contains("at_most")) t.at_most = read_int(j.at("at_most"), "at_most");
+    if (j.contains("exactly")) {
+        if (t.at_least || t.at_most) fail("\"exactly\" is not given with at_least or at_most");
+        t.at_least = t.at_most = read_int(j.at("exactly"), "exactly");
+    }
+    if (j.contains("more_than")) t.more_than = read_count(j.at("more_than"));
+}
+
+const std::vector<std::string_view> kTestKeys = {"count", "per", "at_least", "at_most", "exactly",
+                                                               "more_than"};
+
+Json row_json(const ScoringRow& r) {
+    Json j = Json::object();
+    if (r.link != RowLink::Normal) j["link"] = std::string(row_link_name(r.link));
+    j["vp"] = r.vp;
+    write_test(j, r.test);
+    if (!r.also.empty()) {
+        Json also = Json::array();
+        for (const ScoringTest& t : r.also) {
+            Json tj = Json::object();
+            write_test(tj, t);
+            also.push_back(std::move(tj));
+        }
+        j["if"] = std::move(also);
+    }
+    return j;
+}
+
+ScoringRow read_row(const Json& j) {
+    only_keys(j, {"link", "vp", "count", "per", "at_least", "at_most", "exactly", "more_than", "if"}, "a row");
+    ScoringRow r;
+    if (j.contains("link")) r.link = read_enum(j.at("link"), row_link_from_name, "row link");
+    if (!j.contains("vp")) fail("a row has its VP");
+    r.vp = read_int(j.at("vp"), "vp");
+    read_test(j, r.test);
+    if (j.contains("if")) {
+        if (!j.at("if").is_array()) fail("\"if\" is a list of tests");
+        for (const Json& t : j.at("if")) {
+            only_keys(t, kTestKeys, "an \"if\" test");
+            ScoringTest test;
+            read_test(t, test);
+            r.also.push_back(std::move(test));
+        }
+    }
+    return r;
+}
+
+Json block_json(const ScoringBlock& b) {
+    Json j = Json::object();
+    if (b.first_round != 1) j["first_round"] = b.first_round;
+    if (b.last_round != 0) j["last_round"] = b.last_round;
+    j["when"] = std::string(scoring_trigger_name(b.trigger));
+    if (b.last_round_at_end_of_your_turn) j["last_round_at_end_of_your_turn"] = true;
+    if (b.cap) j["cap"] = *b.cap;
+    Json rows = Json::array();
+    for (const ScoringRow& r : b.rows) rows.push_back(row_json(r));
+    j["rows"] = std::move(rows);
+    return j;
+}
+
+ScoringBlock read_block(const Json& j) {
+    only_keys(j, {"first_round", "last_round", "when", "last_round_at_end_of_your_turn", "cap", "rows"}, "a block");
+    ScoringBlock b;
+    if (j.contains("first_round")) b.first_round = read_int(j.at("first_round"), "first_round");
+    if (j.contains("last_round")) b.last_round = read_int(j.at("last_round"), "last_round");
+    if (!j.contains("when")) fail("a block says when it is scored (\"when\")");
+    b.trigger = read_enum(j.at("when"), scoring_trigger_from_name, "trigger");
+    if (j.contains("last_round_at_end_of_your_turn")) {
+        b.last_round_at_end_of_your_turn = read_bool(j.at("last_round_at_end_of_your_turn"), "last_round_at_end_of_your_turn");
+    }
+    if (j.contains("cap")) b.cap = read_int(j.at("cap"), "cap");
+    if (!j.contains("rows") || !j.at("rows").is_array()) fail("a block has a list of rows");
+    for (const Json& r : j.at("rows")) b.rows.push_back(read_row(r));
+    return b;
+}
+
+Json cap_json(const VpCap& c) {
+    Json j = Json::object();
+    if (c.battle) j["battle"] = *c.battle;
+    if (c.round) j["round"] = *c.round;
+    return j;
+}
+
+VpCap read_cap(const Json& j) {
+    only_keys(j, {"battle", "round"}, "a VP cap");
+    VpCap c;
+    if (j.contains("battle")) c.battle = read_int(j.at("battle"), "battle");
+    if (j.contains("round")) c.round = read_int(j.at("round"), "round");
+    return c;
+}
+
+}  // namespace
+
+void to_json(Json& j, const ScoringCard& v) {
+    j = Json{{"name", v.name}, {"side", v.side}};
+    if (v.kind != CardKind::Primary) j["kind"] = std::string(card_kind_name(v.kind));
+    if (v.cap) j["cap"] = *v.cap;
+    Json blocks = Json::array();
+    for (const ScoringBlock& b : v.blocks) blocks.push_back(block_json(b));
+    j["blocks"] = std::move(blocks);
+    if (!v.vp_by_round.empty()) j["vp_by_round"] = v.vp_by_round;
+}
+
+void from_json(const Json& j, ScoringCard& v) {
+    only_keys(j, {"name", "side", "kind", "cap", "blocks", "vp_by_round"}, "a card");
+    v = ScoringCard{};
+    if (!j.contains("name") || !j.at("name").is_string()) fail("a card has a name");
+    v.name = j.at("name").get<std::string>();
+    if (!j.contains("side") || !j.at("side").is_string() ||
+        (j.at("side").get<std::string>() != "A" && j.at("side").get<std::string>() != "B")) {
+        fail("card \"" + v.name + "\" names its player's side (\"A\" or \"B\")");
+    }
+    v.side = j.at("side").get<std::string>() == "A" ? Side::A : Side::B;
+    if (j.contains("kind")) v.kind = read_enum(j.at("kind"), card_kind_from_name, "card kind");
+    if (j.contains("cap")) v.cap = read_int(j.at("cap"), "cap");
+    if (!j.contains("blocks") || !j.at("blocks").is_array()) fail("card \"" + v.name + "\" has a list of blocks");
+    for (const Json& b : j.at("blocks")) v.blocks.push_back(read_block(b));
+    if (j.contains("vp_by_round")) {
+        if (!j.at("vp_by_round").is_array()) fail("vp_by_round is a list of VP");
+        for (const Json& e : j.at("vp_by_round")) v.vp_by_round.push_back(read_int(e, "VP scored"));
+    }
+}
+
+void to_json(Json& j, const VpCaps& v) {
+    j = Json::object();
+    if (v.primary != VpCap{}) j["primary"] = cap_json(v.primary);
+    if (v.secondary != VpCap{}) j["secondary"] = cap_json(v.secondary);
+}
+
+void from_json(const Json& j, VpCaps& v) {
+    only_keys(j, {"primary", "secondary"}, "the VP caps");
+    v = VpCaps{};
+    if (j.contains("primary")) v.primary = read_cap(j.at("primary"));
+    if (j.contains("secondary")) v.secondary = read_cap(j.at("secondary"));
+}
+
+}  // namespace wh40k::core

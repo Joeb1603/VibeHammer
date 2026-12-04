@@ -597,6 +597,14 @@ std::string body(const core::GameEvent& e) {
             } else if constexpr (std::is_same_v<T, ev::OperationMarkerRemoved>) {
                 return side(x.marker.owner) + "'s operation marker " + marker_place(x.marker.place) +
                        " is removed from the battlefield";
+            } else if constexpr (std::is_same_v<T, ev::MissionVpScored>) {
+                // M121 (D-123): "Side A scores 3 VP for Battlefield Dominance (block 2, row 1: 1 counted; 15 VP from
+                // cards)", with the VP over a cap.
+                std::string s = side(x.side) + " scores " + std::to_string(x.vp) + " VP for " + x.card_name + " (block " +
+                                std::to_string(x.block + 1) + ", row " + std::to_string(x.row + 1) + ": " +
+                                std::to_string(x.count) + " counted; " + std::to_string(x.total) + " VP from cards)";
+                if (x.ignored > 0) s += "; " + std::to_string(x.ignored) + " VP over a cap are ignored";
+                return s;
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }

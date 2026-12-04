@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M119 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M120 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1 batch list; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -162,6 +162,7 @@ Open items still carried are listed under "Later" below.
 | M117 | The coverage check (open items) |
 | M118 | Battlefield roles and the mission file (open items) |
 | M119 | Mission state and turn history (open items) |
+| M120 | Mission actions (open items) |
 
 ---
 
@@ -283,7 +284,7 @@ stands in for `/clear` (after a summary, re-read this list and the current secti
 are built and its own tests and the replay tests run; the full build, the full `ctest` and the identity set run once at
 the end, then one PR for the run, rebase-merged. Progress (ticked with the milestone's commit):
 - [x] M120 mission actions (D-122)
-- [ ] M121 the scoring language (D-123)
+- [x] M121 the scoring language (D-123)
 - [ ] M122 card rules beyond scoring
 - [ ] M123 Take and Hold, Purge the Foe
 - [ ] M124 Reconnaissance, Priority Assets
@@ -301,67 +302,64 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 
 ---
 
-## M120: mission actions (D-122)
+## M121: the scoring language (D-123)
 
-**Effort:** high (the twelve cards' actions on top of M108's action card: a subject, where and when it may start,
-completion conditions, restrictions and effects that make M119's tags and markers).
+**Effort:** xhigh (a card's scoring as data, read from every card's box; where the rules put mission scoring; the
+Companion's combinations and caps; D-084 re-expressed and scoring identically).
 **Plan mode:** no (the batch above; the single-session run of 2026-12-04).
-**Scope:** the batch's third item. The primary cards' actions become data on `ActionDefinition` (16.01): Cleanse
-(Cleanse), Plunder (Plunder), Extract Intelligence (Gather Intel), Triangulate (Triangulation), Surveil the Foe (Surveil
-the Foe), Sensor Sweep (Extract the Relic, Locate and Deny), Sabotage (Sabotage), Secure Asset (Secure Asset), Vanguard
-Operation (Vanguard Operation), Maintain Control (Vital Link), Booby Trap (Death Trap), Decoy (Smoke and Mirrors).
-- **The card's fields** (each omitted from JSON at its default, so M108's actions write exactly their 8 keys): the card's
-  player (`side`), the subject (an objective, a terrain area or an enemy unit) and its conditions (an objective kind,
-  not the home objective, none of your markers within range, a territory or zone condition, not yet tagged, an enemy unit
-  within X" and visible), "a different objective/terrain area each" (per phase), a completion condition (the unit
-  controls the subject; no enemy units within it), a restriction (not while only one operation marker is on the
-  battlefield) and effects (a tag with a lifetime, placing a marker, removing one).
-- **The subject is selected at the start** (`StartAction::subject`, one option per subject) and kept by the performing
-  unit; the effects apply to it on completion.
-- **Sensor Sweep's marker** is chosen by its player at completion: a `RemoveOperationMarker` decision in the End of
-  Turn step (after 03.03's coherency).
-- **Client:** the subject in the start labels and the help text; the new decision's label. **Bot:** performs none
-  (D-110); answers the new decision by its fallback.
-Not here: scoring from the tags and markers (M121), the cards' other rules (M122), the cards themselves (M123-M125).
+**Scope:** the batch's fourth item. A mission card is data (`Mission::cards`): blocks scored in some battle rounds at one
+trigger, rows that count from a fixed vocabulary (objectives, terrain areas, units destroyed or that left the
+battlefield, units on the battlefield, completed actions, destroyed models, operation markers, table quarters) with
+filters (control, kind, home, territory, No Man's Land, tags, markers, the history's records, regions, the centre,
+ranges, "those" from the row above), a test (one or more, at least, at most, exactly, more than another count, per
+item), VP, and how a row combines with those above (`or`: the best; `cumulative`: needs the row above; the block's "up
+to"); the caps per card and per source (the Companion's 45 VP and 15 a round). Scored where 07.02, 07.03 and 08.05 put
+mission rules (after the other rules there, the turn's player first), one `MissionVpScored` per achieved row; the result
+adds the cards' VP. D-084 is a card per side built from its block and scores exactly as before.
+Not here: the cards' other rules (M122), the cards (M123-M125), the mission sequence and its five rounds (M126), the
+secondaries (M127-M128), the client's VP tracker (M133), the bot (M134).
 
-**Rules:** 16.01 Actions, 14.01 and 14.02 (within range, control), 06.01 (visibility, Surveil the Foe), the cards'
-action boxes (`docs/gdmissions/missions/`), the Tournament Companion (operation markers). Decisions: D-009, D-110,
-D-120, D-121.
+**Rules:** 07.02 (the End of Turn step), 07.03 (the end of the battle round), 08.01 and 08.05 (the Command phase), 14.02
+(control), the cards' scoring boxes (`docs/gdmissions/missions/`), the Tournament Companion (combinations, caps).
+Decisions: D-009, D-084, D-120, D-121, D-122.
 
-**Design** (D-122 has the full text)
-- *State:* `core/state/unit_actions.hpp`: `ActionSubject`, `ActionArea`, `ActionCondition`, `ActionRestriction`, the
-  card's fields on `ActionDefinition`, `PerformingAction::subject`, `ActionRecord::subjects_this_phase`.
-- *Rules:* `core/rules/unit_actions.hpp`: `start_action_problem` with a subject, `action_subjects`,
-  `completion_problem`, `subject_label`; `check_actions_data` refuses a card field the game can't read (citing D-122).
-- *Engine:* `engine/unit_actions.cpp`: one `StartAction` per subject, the effects on completion (M119's mutators), the
-  completion conditions at the End of Turn step (`ActionNotCompleted` with the reason), the `RemoveOperationMarker`
-  decision and action (appended to `DecisionKind` and `GameAction`).
-- *Data:* `tests/data/scenarios/m120_card_actions_44x60.json` (Hammer and Anvil, typed objectives, mission state, the
-  twelve actions); no shipped scenario has a card action.
+**Design** (D-123 has the full text)
+- *State:* `core/state/scoring.hpp` (`ScoringCard`, `ScoringBlock`, `ScoringRow`, `ScoringTest`, `ScoringCount`, the
+  filters, `VpCaps`), held in `Mission::cards` and `Mission::vp_caps`; `VpTally::cards`.
+- *Rules:* `core/rules/scoring.hpp` (`count_items`, `evaluate_block`, `block_due`, `house_scoring_card`,
+  `check_scoring_data`).
+- *Engine:* `engine/scoring.cpp` (`detail::score_mission` at the five moments: the start and end of the Command phase,
+  the End of Turn step, the end of the last battle round, the end of the battle; the caps), replacing D-084's
+  `score_objectives`; `event::MissionVpScored` (appended).
+- *JSON:* `serialization/scoring_json.cpp` (strict, defaults omitted); a mission file's `"cards"` and `"vp_caps"`.
+- *Data:* `tests/data/missions/m121_cards.json` and `tests/data/scenarios/m121_scoring_44x60.json` (M120's fixture with
+  two test cards); no shipped mission has a card.
 
 **Acceptance**
-- [x] **Each card's action:** who may start it, on what, how often, its completion and effects, tested as the card
-  reads. `MC_<Card>_*`.
-- [x] **16.01 still first:** a unit that can't start an action can't start a card's; an action without a subject takes
-  none; a card's action is its player's. `R16_01_PerformingActions`.
-- [x] **Data:** a card field the game can't read is refused citing D-122. `D122_Data`.
-- [x] **Serialization:** the card's fields, the subject, the records and the new decision and action round trip; M108's
-  actions write only their keys. `D122_Json`, the serialization lists.
+- [x] **The vocabulary:** each set and filter counted as the cards read it. `D123_Objectives`, `D123_Areas`,
+  `D123_Markers`, `D123_History`, `D123_Units`.
+- [x] **Combining:** per, thresholds, more than, `or` (the best), cumulative with "those", `if` tests. `D123_Rows`.
+- [x] **When:** every trigger at its moment and rounds, the fifth-round clauses. `D123_Triggers`, `D123_Engine`.
+- [x] **Caps:** the block's, the card's, the source's per round and over the battle; VP over them ignored and reported.
+  `D123_Engine`.
+- [x] **D-084:** the house card is the block's; the house scenarios score as before (their replays unchanged).
+  `D123_House`, `D123_Engine`, the M86-M87 tests.
+- [x] **Data and JSON:** strict reading, the data check citing D-123, round trips, no key without cards. `D123_Json`,
+  `D123_Data`, the serialization lists.
 - [x] **Byte for byte:** no existing replay or save changed.
-- [x] **Replay:** `m120_mission_actions.json` (`D122_Replay`).
+- [x] **Replay:** `m121_scoring.json` (`D123_Replay`).
 - [ ] **Full `ctest`** and the identity set: at the end of the run.
 
-**Results** (D-122 has the details)
-- `tests/m120_mission_actions_test.cpp`: 28 tests and the replay's generator; the serialization lists gain the decision
-  and the action.
-- New replay `m120_mission_actions.json` (format 7, state form, 21 steps: Booby Trap at the centre and the north-east
-  ruin, Vanguard Operation at the east craters, Surveil the Foe, then Sensor Sweep removing a marker in the next turn).
-- The milestone's tests, the M108/M119 tests, the serialization and replay tests pass; the full `ctest` and the identity
-  set run at the end of the run.
+**Results** (D-123 has the details)
+- `tests/m121_scoring_test.cpp`: 26 tests and the replay's generator; the serialization lists gain `MissionVpScored`.
+- New replay `m121_scoring.json` (format 7, state form, 14 steps: Test Dominance's block 0 at the end of Side A's turn 1,
+  block 1 as its battle round 2 Command phase ends).
+- The milestone's tests, the M86/M90/M93/M109/M117/M119/M120 tests, the serialization and replay tests pass (every older
+  replay byte for byte); the full build, the full `ctest` and the identity set run at the end of the run.
 
 **Open items**
-- For the user: the own decisions marked in D-122.
-- M121 scores from the tags, markers and completed actions.
+- For the user: the own decisions marked in D-123.
+- M122 adds the cards' other rules; M123-M125 write the 25 primary cards in this language.
 
 ---
 

@@ -24,6 +24,7 @@ add_library(wh40k_core STATIC
     engine/pre_battle.cpp
     engine/reserves.cpp
     engine/objectives.cpp
+    engine/scoring.cpp
     engine/replay.cpp
     engine/rolls.cpp
     engine/shooting.cpp
@@ -52,6 +53,7 @@ add_library(wh40k_core STATIC
     rules/attacks.cpp
     rules/core_abilities.cpp
     rules/random_characteristics.cpp
+    rules/scoring.cpp
     rules/securing.cpp
     rules/charge.cpp
     rules/fight.cpp
@@ -71,6 +73,7 @@ add_library(wh40k_core STATIC
     serialization/engine_json.cpp
     serialization/flow_json.cpp
     serialization/json.cpp
+    serialization/scoring_json.cpp
     state/battlefield_roles.cpp
     state/decision.cpp
     state/deployment.cpp
@@ -82,6 +85,7 @@ add_library(wh40k_core STATIC
     state/points_destroyed.cpp
     state/pre_battle.cpp
     state/queries.cpp
+    state/scoring.cpp
     state/securing.cpp
     state/stratagems.cpp
     state/surging.cpp

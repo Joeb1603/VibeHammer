@@ -25,20 +25,6 @@ void update_objective_control(GameState& state, bool end_of_phase, Events& event
     }
 }
 
-void score_objectives(GameState& state, Side side, Events& events) {
-    if (!state.mission) return;
-    Mission& m = *state.mission;
-    if (state.flow.battle_round < m.first_scoring_round) return;  // D-084: battle rounds 2-5
-    for (std::size_t i = 0; i < m.objectives.size(); ++i) {
-        const ObjectiveArea& area = m.objectives[i];
-        if (area.controller != side) continue;
-        const int vp = area.vp[side_index(side)];
-        if (vp <= 0) continue;
-        m.objective_vp[side_index(side)] += vp;
-        events.push_back(event::VictoryPointsScored{side, i, area.name, vp, m.objective_vp[side_index(side)]});
-    }
-}
-
 void secure_objectives(GameState& state, Phase phase, Events& events) {
     if (!state.mission || state.secure_rules.empty()) return;
     const Side side = turn_side(state);

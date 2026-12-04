@@ -1,4 +1,5 @@
 #include "core/serialization/json.hpp"
+#include "core/rules/scoring.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -674,6 +675,8 @@ void to_json(Json& j, const Mission& v) {
              {"objective_vp", v.objective_vp}};
     if (!v.name.empty()) j["name"] = v.name;  // M118 (D-120): omitted when empty, so older files are unchanged
     if (v.state) j["state"] = *v.state;       // M119 (D-121): omitted without mission state, so older files are unchanged
+    if (!v.cards.empty()) j["cards"] = v.cards;            // M121 (D-123): omitted without cards
+    if (!v.vp_caps.empty()) j["vp_caps"] = v.vp_caps;      // M121 (D-123): omitted without caps
 }
 void from_json(const Json& j, Mission& v) {
     j.at("first_scoring_round").get_to(v.first_scoring_round);
@@ -684,6 +687,13 @@ void from_json(const Json& j, Mission& v) {
     v.name = j.value("name", std::string());
     v.state.reset();
     if (const auto it = j.find("state"); it != j.end()) v.state = it->get<MissionState>();  // M119 (D-121)
+    v.cards.clear();
+    if (const auto it = j.find("cards"); it != j.end()) {  // M121 (D-123)
+        if (!it->is_array()) throw DataError("state JSON: D-123: \"cards\" is a list of cards");
+        for (const Json& c : *it) v.cards.push_back(c.get<ScoringCard>());
+    }
+    v.vp_caps = VpCaps{};
+    if (const auto it = j.find("vp_caps"); it != j.end()) v.vp_caps = it->get<VpCaps>();
 }
 
 // ---- M119 (D-121): the mission state (checked by check_mission_state_data once the units and terrain are read) ----
@@ -1244,6 +1254,7 @@ void from_json(const Json& j, GameState& v) {
     if (j.contains("surge_rules")) j.at("surge_rules").get_to(v.surge_rules);  // D-115 (M113)
     check_surge_rules_data(v, "state JSON");
     check_mission_state_data(v, "state JSON");  // M119 (D-121): after the units, mission, terrain and actions
+    check_scoring_data(v, "state JSON");        // M121 (D-123): the mission cards
 }
 
 }  // namespace wh40k::core
