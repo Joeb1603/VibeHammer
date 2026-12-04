@@ -361,7 +361,7 @@ phrases (`docs/gdmissions/`). Decisions: D-009, D-081, D-084, D-087, D-094, D-11
   `m118_search_and_destroy.json` (format 7, seed 118).
 - The identity set: all thirteen runs identical to the M117 binary in every field (2,600 of 2,600 games, all clean).
   The map fixtures in the Release arena: 50 games each on Search and Destroy and Dawn of War, all finished and clean.
-- The full `ctest` passes, CTEST (Linux, Ninja/GCC).
+- The full `ctest` passes, 2,362 of 2,362 (Linux, Ninja/GCC).
 
 **Open items** (D-120 part 8)
 - For the user: the own decisions marked in D-120 (the maps' measurements and edges, territory and No Man's Land, the
