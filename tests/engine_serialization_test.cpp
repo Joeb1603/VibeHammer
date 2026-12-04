@@ -494,7 +494,8 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::RollOffResolved{RollOffPurpose::Roles, {3, 3}, std::nullopt},                                   // M126
         event::AttackerChosen{Side::A, Side::B},                                                               // M126
         event::SecondaryMissionsChosen{Side::B},                                                               // M127
-        event::SecondaryMissionsRevealed{{SecondaryMode::Tactical, SecondaryMode::Fixed}, {{}, {"A", "B"}}},   // M127
+        event::SecondaryMissionsRevealed{{SecondaryMode::Tactical, SecondaryMode::Fixed},                      // M127
+                                         {std::vector<std::string>{}, std::vector<std::string>{"A", "B"}}},
         event::SecondaryMissionDrawn{Side::A, "Test Hold"},                                                    // M127
         event::SecondaryMissionDiscarded{Side::A, "Test Pair", SecondaryDiscard::Swap, 2},                     // M127
         event::SecondaryMissionAchieved{Side::B, "Test Kills", 5},                                             // M127
