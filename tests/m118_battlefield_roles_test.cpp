@@ -723,6 +723,19 @@ TEST(D120_Mission, AScenarioNamingItPlaysTheSameGame) {
     }
 }
 
+TEST(D120_Mission, AScenarioOnAMapNamingAMissionFile) {
+    // The S&D fixture's inline block is tests/data/missions/m118_search_and_destroy.json's, without its kind, name and
+    // source: naming the file builds the same state but for the mission's name.
+    Json j = json_of(kSnD);
+    j["mission"] = "tests/data/missions/m118_search_and_destroy.json";
+    GameState with_file = build(j);
+    EXPECT_EQ(with_file.mission->name, "M118 test mission");
+    with_file.mission->name.clear();
+    EXPECT_EQ(with_file, fixture());
+    EXPECT_EQ(home_objective(with_file, Side::A), 1u);
+    EXPECT_EQ(objectives_of_kind(with_file, ObjectiveKind::Expansion), (std::vector<std::size_t>{3, 4}));
+}
+
 TEST(D120_Mission, BrokenMissionFilesAreRefused) {
     Json j = json_of(kObjectives);
     Json file = json_of(kHouse);
