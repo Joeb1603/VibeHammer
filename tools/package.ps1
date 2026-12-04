@@ -37,6 +37,7 @@ Copy-Item "$root\data\scenarios\*.json" "$stage\data\scenarios"
 Copy-Item "$root\data\armies\*.json" "$stage\data\armies"   # M72: the stock army lists (D-079)
 Copy-Item "$root\data\deployments\*.json" "$stage\data\deployments"   # M118: the deployment maps (D-120)
 Copy-Item "$root\data\missions\*.json" "$stage\data\missions"         # M118: the mission files (D-120)
+Copy-Item -Recurse "$root\data\missions\primaries" "$stage\data\missions"  # M123: the primary cards (D-125)
 Copy-Item "$root\data\factions.json" "$stage\data"
 Copy-Item "$root\tests\replays\*.json" "$stage\tests\replays"
 foreach ($dll in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') {

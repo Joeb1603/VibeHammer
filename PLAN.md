@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M121 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M122 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1 batch list; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -164,6 +164,7 @@ Open items still carried are listed under "Later" below.
 | M119 | Mission state and turn history (open items) |
 | M120 | Mission actions (open items) |
 | M121 | The scoring language (open items) |
+| M122 | Card rules beyond scoring (open items) |
 
 ---
 
@@ -287,7 +288,7 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 - [x] M120 mission actions (D-122)
 - [x] M121 the scoring language (D-123)
 - [x] M122 card rules beyond scoring (D-124)
-- [ ] M123 Take and Hold, Purge the Foe
+- [x] M123 Take and Hold, Purge the Foe (D-125)
 - [ ] M124 Reconnaissance, Priority Assets
 - [ ] M125 Disruption
 - [ ] M126 force disposition, the matrix, the mission sequence (format 8)
@@ -303,66 +304,55 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 
 ---
 
-## M122: card rules beyond scoring (D-124)
+## M123: the Take and Hold and Purge the Foe decks (D-125)
 
-**Effort:** high (the cards' selections and "each time" rules as data; where each applies; the decisions they make).
+**Effort:** high (ten primary cards as data, each row read from its card and tested).
 **Plan mode:** no (the batch above; the single-session run of 2026-12-04).
-**Scope:** the batch's fifth item. A card's rules beyond its scoring are data (`ScoringCard::rules`, `CardRule`):
-selections its player makes at the start of the battle (Locate and Deny), the start of their turn (Punishment) or the
-end of their turn (Consecrate, one for each of their units with a tag), each from the union of scoring-language counts,
-between a minimum and a maximum, with an `otherwise` branch ("If you cannot, select one enemy unit") or every candidate
-when there are fewer than the minimum; their effects make M119's tags and operation markers. "Each time" triggers apply
-at once: a friendly unit destroys a unit (Consecrate: it gets a tag), a friendly unit ends a move (Surveil the Foe: the
-opponent's operation markers within range of its objectives are removed). A selection is its player's decision
-(`SelectCardItems`); the selections owed are state (`Mission::selections_due`). Three new filters for the candidates:
-an objective without a tag, a terrain area not within a region, units that destroyed one of a player's units this or the
-previous turn.
-Not here: the 25 primary cards (M123-M125), the sequence (M126), the secondaries (M127-M128), the client's prompts
-(M133), the bot's choices beyond the first answer (M134).
+**Scope:** the batch's sixth item. A primary card is a data file (`data/missions/primaries/<deck>/<card>.json`,
+`"kind": "vibehammer-primary-card"`): its name, its deck (the force disposition that scores it), the opposing
+disposition it is drawn against, its blocks and rules in the scoring language (D-123, D-124) and its actions (M120);
+card structure only, never the cards' prose. A mission file names each side's card with `"primaries"`, which must be a
+pair of the matrix. The ten cards of the Take and Hold deck (Battlefield Dominance, Determined Acquisition, Immovable
+Object, Inescapable Dominion, Purge and Secure) and the Purge the Foe deck (Consecrate, Destroyer's Wrath, Meatgrinder,
+Punishment, Unstoppable Force), each row tested.
+Not here: the other three decks (M124-M125), choosing the cards from the dispositions (M126), the client (M133), the bot
+(M134).
 
-**Rules:** 07.02 (the Start and End of Turn steps), 07.01 (the start of the battle round), 03.01 (a move ends), the
-Rules Appendix's Destroyed, the cards' rules (`docs/gdmissions/missions/`: Punishment, Consecrate, Locate and Deny,
-Surveil the Foe). Decisions: D-009, D-120, D-121, D-122, D-123.
+**Rules:** the cards (`docs/gdmissions/missions/primary_take_and_hold.md`, `primary_purge_the_foe.md`), the matrix
+(`docs/gdmissions/force_disposition.md`), the Tournament Companion's caps. Decisions: D-120, D-121, D-123, D-124.
 
-**Design** (D-124 has the full text)
-- *State:* `core/state/card_rules.hpp` (`CardRuleWhen`, `CardRule`, `SelectionDue`), held in `ScoringCard::rules` and
-  `Mission::selections_due`; the filters `ObjectiveFilter::not_tag`, `AreaFilter::not_within`,
-  `ScoringCount::destroyed_units_of`.
-- *Rules:* `core/rules/card_rules.hpp` (`card_selection`: the candidates and how many); the data check in
-  `check_scoring_data`, citing D-124.
-- *Engine:* `engine/card_rules.cpp` (queueing the selections at their moment, the `SelectCardItems` decision and its
-  answer, the two "each time" hooks), called from `turn_phases.cpp`, `movement.cpp`, `reserves.cpp`, `transports.cpp`
-  and `mission_state.cpp`; `decision::SelectCardItems`, `action::SelectCardItems`, `event::CardItemsSelected`
-  (appended).
-- *JSON:* a card's `"rules"` and the mission's `"selections_due"`, each omitted when empty; strict, citing D-124.
-- *Data:* `tests/data/missions/m122_card_rules.json` and `tests/data/scenarios/m122_card_rules_44x60.json` (M121's
-  fixture with four test cards); no shipped mission has a card.
+**Design** (D-125 has the full text)
+- *State:* `core/state/force_disposition.hpp` (`ForceDisposition`, its names).
+- *Data:* `core/data/primary_cards.hpp` (`PrimaryCardFile`, `parse_primary_card`, `load_primary_card`,
+  `attach_primary_card`: a mirror match's shared action is one both players can perform); the scenario loader reads a
+  mission file's `"primaries"`.
+- *Cards:* `data/missions/primaries/take_and_hold/*.json`, `data/missions/primaries/purge_the_foe/*.json`.
+- *Fixture:* `tests/data/missions/m123_primaries.json` and `tests/data/scenarios/m123_primaries_44x60.json` (M121's
+  fixture with Immovable Object against Unstoppable Force and the Companion's primary caps).
 
 **Acceptance**
-- [x] **Selections:** the candidates as the union of counts, the minimum and maximum, `otherwise`, every candidate when
-  fewer, one per tagged unit among the objectives it is within range of. `D124_Selection`.
-- [x] **The decision:** every subset listed largest first, templates past 256, the refusals. `D124_Legal`.
-- [x] **The moments:** the start of the battle (battle round 1 only), the start of your turn (after the tags that end
-  there), the end of your turn (before the scoring), dropped at the end of the step, passed over with nothing to
-  select. `D124_Engine`, `MC_Punishment`, `MC_Consecrate`, `MC_LocateAndDeny`.
-- [x] **"Each time":** a friendly unit destroys a unit; a friendly unit ends a move. `MC_Consecrate`, `MC_SurveilTheFoe`.
-- [x] **Data and JSON:** strict reading, the data check, round trips, nothing written without rules. `D124_Json`,
-  `D124_Data`, the serialization lists.
+- [x] **The files:** each loads for either player, names its deck and opponent, one card per pair, checks on a game.
+  `D125_Files`.
+- [x] **The mission file:** both sides' cards attached, a pair that is not the matrix's refused, bad files refused.
+  `D125_Files`.
+- [x] **Every row of the ten cards:** `MC_BattlefieldDominance`, `MC_DeterminedAcquisition`, `MC_ImmovableObject`,
+  `MC_InescapableDominion`, `MC_PurgeAndSecure`, `MC_Consecrate`, `MC_DestroyersWrath`, `MC_Meatgrinder`,
+  `MC_Punishment`, `MC_UnstoppableForce`.
+- [x] **Played:** the fixture's pair scores at its moments. `D125_Engine`.
 - [x] **Byte for byte:** no existing replay or save changed.
-- [x] **Replay:** `m122_card_rules.json` (`D124_Replay`).
+- [x] **Replay:** `m123_primaries.json` (`D125_Replay`).
 - [ ] **Full `ctest`** and the identity set: at the end of the run.
 
-**Results** (D-124 has the details)
-- `tests/m122_card_rules_test.cpp`: 28 tests and the replay's generator; the serialization lists gain
-  `SelectCardItems` (decision and action) and `CardItemsSelected`.
-- New replay `m122_card_rules.json` (format 7, state form from the start of the battle, 22 steps: Test Locate's five
-  markers, Test Punishment's selections in battle rounds 1 and 2).
-- The milestone's tests, the M86/M119/M120/M121 tests, the serialization and replay tests pass (every older replay byte
-  for byte); the full build, the full `ctest` and the identity set run at the end of the run.
+**Results** (D-125 has the details)
+- `tests/m123_primaries_test.cpp`: 24 tests and the replay's generator.
+- New replay `m123_primaries.json` (format 7, state form from Side A's first Shoot step, 14 steps: Immovable Object's
+  central objective at the end of Side A's turn 1 and 5 VP for the Centre as its round 2 Command phase ends).
+- The milestone's tests, the M118/M121/M122 tests and the replay tests pass (every older replay byte for byte); the
+  full build, the full `ctest` and the identity set run at the end of the run.
 
 **Open items**
-- For the user: the own decisions marked in D-124.
-- M123-M125 write the 25 primary cards with these rules; A Tempting Target's opponent-made selection comes with its card.
+- For the user: the own decisions marked in D-125.
+- M124-M125 add the other fifteen cards; M126 chooses each side's card from the dispositions.
 
 ---
 

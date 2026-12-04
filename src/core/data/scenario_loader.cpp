@@ -15,6 +15,7 @@
 
 #include "core/data/attachment.hpp"
 #include "core/data/formation.hpp"
+#include "core/data/primary_cards.hpp"
 #include "core/data/load_error.hpp"
 #include "core/geometry/coherency.hpp"
 #include "core/geometry/distance.hpp"
@@ -281,6 +282,31 @@ void refuse_unknown_keys(const Json& j, std::initializer_list<std::string_view> 
     }
 }
 
+// M123 (D-125): a mission file's "primaries": {"A": "<card file>", "B": "<card file>"}, each side's primary mission
+// card (data/missions/primaries/), attached after the file's own cards: A's then B's. The two must be the matrix's pair
+// (each the card of its deck against the other's deck).
+void attach_primaries(GameState& gs, const Json& mission, const JsonFileResolver& files, const std::string& where) {
+    if (!mission.contains("primaries")) return;
+    const Json& p = mission.at("primaries");
+    if (!p.is_object() || p.size() != 2 || !p.contains("A") || !p.contains("B") || !p.at("A").is_string() ||
+        !p.at("B").is_string()) {
+        fail(where + ": D-125: 'primaries' names a card file for each side: {\"A\": \"<path>\", \"B\": \"<path>\"}");
+    }
+    std::vector<PrimaryCardFile> cards;
+    for (const Side side : {Side::A, Side::B}) {
+        const std::string path = p.at(side == Side::A ? "A" : "B").get<std::string>();
+        cards.push_back(parse_primary_card(files(path), side, where + ": primary card '" + path + "'"));
+    }
+    if (cards[0].opponent_deck != cards[1].deck || cards[1].opponent_deck != cards[0].deck) {
+        fail(where + ": D-125: the primary cards are not a pair of the matrix: '" + cards[0].card.name + "' is " +
+             std::string(force_disposition_title(cards[0].deck)) + " against " +
+             std::string(force_disposition_title(cards[0].opponent_deck)) + ", '" + cards[1].card.name + "' " +
+             std::string(force_disposition_title(cards[1].deck)) + " against " +
+             std::string(force_disposition_title(cards[1].opponent_deck)));
+    }
+    for (const PrimaryCardFile& c : cards) attach_primary_card(gs, c);
+}
+
 // M118 (D-120): a mission file (data/missions/): "kind": "vibehammer-mission", with a "name" and the rule it plays
 // ("rule"); its other keys are D-084's block. Such a file refuses unknown keys; an inline block (no "kind") reads as
 // before, with an optional "kind" per objective.
@@ -293,7 +319,7 @@ Mission parse_mission(const Json& j, const std::string& where = "mission") {
             fail(where + ": D-120: a mission file's kind is \"vibehammer-mission\", not " + j.at("kind").dump());
         }
         refuse_unknown_keys(j, {"kind", "name", "rule", "source", "first_scoring_round", "kill_vp", "objectives", "mission_state",
-                                "cards", "vp_caps"},
+                                "cards", "vp_caps", "primaries"},
                            where);
         const Json& name = require(j, "name", where);
         if (!name.is_string() || name.get<std::string>().empty()) fail(where + ": D-120: a mission file needs a name");
@@ -571,6 +597,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
                 fail("mission: D-120: '" + path + "' is not a mission file (\"kind\": \"vibehammer-mission\")");
             }
             gs.mission = parse_mission(file, "mission '" + path + "'");
+            attach_primaries(gs, file, files, "mission '" + path + "'");  // M123 (D-125)
         } else {
             gs.mission = parse_mission(mj);
         }
