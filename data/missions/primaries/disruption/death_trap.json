@@ -1,0 +1,83 @@
+{
+  "kind": "vibehammer-primary-card",
+  "rule": "D-127",
+  "name": "Death Trap",
+  "deck": "disruption",
+  "opponent_deck": "take_and_hold",
+  "source": "gdmissions.app/11th/primary-missions/disruption/death-trap (structure only: names, numbers, conditions)",
+  "blocks": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 2,
+          "count": {
+            "set": "terrain_areas",
+            "tag": {
+              "name": "trapped",
+              "this_turn": true
+            }
+          },
+          "per": true
+        },
+        {
+          "link": "cumulative",
+          "vp": 3,
+          "count": {
+            "set": "terrain_areas",
+            "of_those": true,
+            "is_objective": true
+          },
+          "per": true
+        }
+      ]
+    },
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 3,
+          "count": {
+            "set": "destroyed_units",
+            "side": "opponent",
+            "started_within_area": {
+              "tag": {
+                "name": "trapped"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_command_phase",
+      "last_round_at_end_of_your_turn": true,
+      "rows": [
+        {
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "not_yours"
+          }
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "name": "Booby Trap",
+      "subject": "TerrainArea",
+      "area": "ObjectiveOrNotWithinYourZone",
+      "exclude_home_objective": true,
+      "not_tagged": "trapped",
+      "use_limit": "Unlimited",
+      "different_subject": true,
+      "completes": "Immediately",
+      "effect_tag": "trapped",
+      "effect_place_marker": true,
+      "effect": "Traps the terrain area and places an operation marker in it."
+    }
+  ]
+}

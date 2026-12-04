@@ -83,6 +83,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D125_Replay.DISABLED_RegenerateM123Replay
 # and m124_primaries.json (Search and Scour against Vanguard Operation on M124's fixture, seed 124) (M124):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D126_Replay.DISABLED_RegenerateM124Replay
+# and m125_primaries.json (Extract Relic against Locate and Deny on M125's fixture, seed 125) (M125):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D127_Replay.DISABLED_RegenerateM125Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -379,3 +381,8 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   VP at the end of Side A's turn 1; the Genestealers start Vanguard Operation at Side B's first Shoot step, complete it
   and score 4; Search and Scour's 4 for the Centre as Side A's round 2 Command phase ends; every other answer neutral; to
   Side A's round 2 Movement phase.
+- M125 (D-127): **no format bump.** New: `m125_primaries.json` (`D127_Replay`, state form: Side A's first Shoot step on
+  `tests/data/scenarios/m125_primaries_44x60.json` with Locate and Deny's five markers placed by Side B's neutral
+  selection, every unit parked by hand and the Chaos Lord on the Centre; seed 125; format 7, built with a paced Match):
+  the Lord starts Sensor Sweep, completes it at the end of Side A's turn, removes the first listed marker and Extract
+  Relic scores 4; every other answer neutral; to Side A's round 2 Movement phase.

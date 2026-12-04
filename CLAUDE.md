@@ -156,7 +156,9 @@ the first listed. M123 started the primary cards (D-125): a card is a data file 
 deck, the opposing disposition, its blocks, rules and actions; card structure only), a mission file names each side's
 with `"primaries"` (a pair of the matrix); the Take and Hold and Purge the Foe decks' ten cards are in, each row tested.
 M124 added the Reconnaissance and Priority Assets decks (D-126): ten cards with their eight actions (M120's definitions,
-an effect label of our own), each row tested; no engine change. The finished milestones are in `docs/plan_archive.md`.
+an effect label of our own), each row tested; no engine change. M125 added the Disruption deck (D-127): all 25
+primary cards are in, each pair of the matrix loads, and a pair whose cards have the same action (Sensor Sweep) shares
+it. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -415,7 +417,7 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 - Primary cards (M123, D-125): `core/state/force_disposition.hpp` (the five dispositions), `core/data/primary_cards.hpp`
   (a card file: `parse_primary_card`, `attach_primary_card`), the scenario loader's `"primaries"`; the cards in
   `data/missions/primaries/`, each row tested as `MC_<Card>_*`; a card's actions are M120's definitions with an effect
-  label of our own (D-126: Reconnaissance and Priority Assets).
+  label of our own (D-126: Reconnaissance and Priority Assets; D-127: Disruption, all 25 in).
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

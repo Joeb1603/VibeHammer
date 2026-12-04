@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M123 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M124 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1 batch list; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -166,6 +166,7 @@ Open items still carried are listed under "Later" below.
 | M121 | The scoring language (open items) |
 | M122 | Card rules beyond scoring (open items) |
 | M123 | The Take and Hold and Purge the Foe decks (open items) |
+| M124 | The Reconnaissance and Priority Assets decks (open items) |
 
 ---
 
@@ -291,7 +292,7 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 - [x] M122 card rules beyond scoring (D-124)
 - [x] M123 Take and Hold, Purge the Foe (D-125)
 - [x] M124 Reconnaissance, Priority Assets (D-126)
-- [ ] M125 Disruption
+- [x] M125 Disruption (D-127)
 - [ ] M126 force disposition, the matrix, the mission sequence (format 8)
 - [ ] M127 secondary missions, the engine
 - [ ] M128 the 18 secondary cards
@@ -305,54 +306,49 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 
 ---
 
-## M124: the Reconnaissance and Priority Assets decks (D-126)
+## M125: the Disruption deck (D-127)
 
-**Effort:** high (ten primary cards as data with their eight actions, each row read from its card and tested).
+**Effort:** high (five primary cards as data with their three actions, each row read from its card and tested).
 **Plan mode:** no (the batch above; the single-session run of 2026-12-04).
-**Scope:** the batch's seventh item. The ten cards of the Reconnaissance deck (Gather Intel, Reconnaissance Sweep, Search
-and Scour, Surveil the Foe, Triangulation) and the Priority Assets deck (Extract Relic, Sabotage, Secure Asset, Vanguard
-Operation, Vital Link) as data files in D-125's format, with their actions (M120's definitions: Extract Intelligence,
-Surveil the Foe, Triangulate, Sensor Sweep, Sabotage, Secure Asset, Vanguard Operation, Maintain Control) and Surveil
-the Foe's rule (D-124), each row tested.
-Not here: the Disruption deck (M125), choosing the cards from the dispositions (M126), the client (M133), the bot
-(M134).
+**Scope:** the batch's eighth item. The five cards of the Disruption deck (Death Trap, Delaying Action, Locate and Deny,
+Outmanoeuvre, Smoke and Mirrors) as data files in D-125's format, with their actions (M120's Booby Trap, Sensor Sweep,
+Decoy) and Locate and Deny's start-of-battle rule (D-124), each row tested: every primary card of the matrix is in, and
+every pair of the matrix loads as a mission's primaries.
+Not here: choosing the cards from the dispositions (M126), the client (M133), the bot (M134).
 
-**Rules:** the cards (`docs/gdmissions/missions/primary_reconnaissance.md`, `primary_priority_assets.md`), the matrix
-(`docs/gdmissions/force_disposition.md`). Decisions: D-122, D-123, D-124, D-125.
+**Rules:** the cards (`docs/gdmissions/missions/primary_disruption.md`), the matrix
+(`docs/gdmissions/force_disposition.md`). Decisions: D-122, D-123, D-124, D-125, D-126.
 
-**Design** (D-126 has the full text)
-- *Cards:* `data/missions/primaries/reconnaissance/*.json`, `data/missions/primaries/priority_assets/*.json`; no engine
-  change (D-122's actions, D-123's vocabulary and D-124's rules carry every row, rule and action).
-- *Actions:* each card's action is M120's tested definition with an effect label of our own (no card text in `data/`).
-- *Fixture:* `tests/data/missions/m124_primaries.json` and `tests/data/scenarios/m124_primaries_44x60.json` (M123's
-  fixture without its scenario actions, with Search and Scour against Vanguard Operation: the only actions in play are
-  the cards').
+**Design** (D-127 has the full text)
+- *Cards:* `data/missions/primaries/disruption/*.json`; no engine change.
+- *Shared actions:* a pair whose two cards have the same action (Extract Relic and Locate and Deny's Sensor Sweep) shares
+  it, as a mirror match's (D-125's attach).
+- *Fixture:* `tests/data/missions/m125_primaries.json` and `tests/data/scenarios/m125_primaries_44x60.json` (M124's
+  fixture with Extract Relic against Locate and Deny).
 
 **Acceptance**
-- [x] **The files:** both decks have a card against every disposition; each loads and checks (`D125_Files` covers every
-  file); the fixture's pair and its action. `D126_Files`.
-- [x] **The actions:** each is M120's definition but for its label, its player's; Sabotage's mirror action is both
-  players'. `D126_Actions`.
-- [x] **Every row of the ten cards:** `MC_GatherIntel`, `MC_ReconnaissanceSweep`, `MC_SearchAndScour`,
-  `MC_SurveilTheFoe`, `MC_Triangulation`, `MC_ExtractRelic`, `MC_Sabotage`, `MC_SecureAsset`, `MC_VanguardOperation`,
-  `MC_VitalLink`.
-- [x] **Played:** the fixture's pair scores at its moments, Side B's action started, completed and scored in the engine,
-  and not completed with an enemy unit in its terrain area. `D126_Engine`.
+- [x] **The files:** the deck has a card against every disposition; each action is M120's definition but for its label.
+  `D127_Files`.
+- [x] **The matrix:** all 25 cards, each pair loads as a mission's primaries, every action name once. `D127_Matrix`.
+- [x] **Every row of the five cards:** `MC_DeathTrap`, `MC_DelayingAction`, `MC_LocateAndDeny`, `MC_Outmanoeuvre`,
+  `MC_SmokeAndMirrors`.
+- [x] **Played:** Locate and Deny's markers, Side A's Sensor Sweep removing one and Extract Relic scoring it, Side B
+  allowed the same action. `D127_Engine`.
 - [x] **Byte for byte:** no existing replay or save changed.
-- [x] **Replay:** `m124_primaries.json` (`D126_Replay`).
+- [x] **Replay:** `m125_primaries.json` (`D127_Replay`).
 - [ ] **Full `ctest`** and the identity set: at the end of the run.
 
-**Results** (D-126 has the details)
-- `tests/m124_primaries_test.cpp`: 36 tests and the replay's generator.
-- New replay `m124_primaries.json` (format 7, state form from Side A's first Shoot step with every unit parked, 16 steps:
-  Search and Scour's central objective at the end of Side A's turn 1, Vanguard Operation started and completed by Side
-  B's Genestealers for 4 VP, Search and Scour's 4 for the Centre as Side A's round 2 Command phase ends).
-- The milestone's tests, the M123 file tests and the replay tests pass (every older replay byte for byte); the full
-  build, the full `ctest` and the identity set run at the end of the run.
+**Results** (D-127 has the details)
+- `tests/m125_primaries_test.cpp`: 21 tests and the replay's generator.
+- New replay `m125_primaries.json` (format 7, state form from Side A's first Shoot step with Locate and Deny's markers
+  placed and every unit parked, 16 steps: the Chaos Lord's Sensor Sweep on the Centre, a marker removed, Extract Relic's
+  4 VP; to Side A's round 2 Movement phase).
+- The milestone's tests, the M123 tests and the replay tests pass (every older replay byte for byte); the full build,
+  the full `ctest` and the identity set run at the end of the run.
 
 **Open items**
-- For the user: the own decisions marked in D-126.
-- M125 adds the Disruption deck; M126 chooses each side's card from the dispositions.
+- For the user: the own decisions marked in D-127.
+- M126 chooses each side's card from the dispositions.
 
 ---
 

@@ -1,0 +1,57 @@
+{
+  "kind": "vibehammer-mission",
+  "name": "M125 test mission",
+  "rule": "D-127",
+  "source": "M125 (D-127) test fixture: M121's objectives (Hammer and Anvil, typed) scoring nothing as D-084 objectives, the Companion's primary caps, and the matrix's pair for Priority Assets against Disruption: Extract Relic (Side A) and Locate and Deny (Side B), which share the Sensor Sweep action",
+  "mission_state": true,
+  "first_scoring_round": 2,
+  "kill_vp": {
+    "points": 25,
+    "vp": 0
+  },
+  "objectives": [
+    {
+      "name": "Centre",
+      "x_in": 22,
+      "y_in": 30,
+      "diameter_in": 12,
+      "vp": {
+        "A": 0,
+        "B": 0
+      },
+      "kind": "central"
+    },
+    {
+      "name": "A home",
+      "x_in": 22,
+      "y_in": 6,
+      "diameter_in": 6,
+      "vp": {
+        "A": 0,
+        "B": 0
+      },
+      "kind": "home"
+    },
+    {
+      "name": "B home",
+      "x_in": 22,
+      "y_in": 54,
+      "diameter_in": 6,
+      "vp": {
+        "A": 0,
+        "B": 0
+      },
+      "kind": "home"
+    }
+  ],
+  "vp_caps": {
+    "primary": {
+      "battle": 45,
+      "round": 15
+    }
+  },
+  "primaries": {
+    "A": "data/missions/primaries/priority_assets/extract_relic.json",
+    "B": "data/missions/primaries/disruption/locate_and_deny.json"
+  }
+}

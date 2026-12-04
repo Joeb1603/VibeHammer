@@ -1,0 +1,80 @@
+{
+  "kind": "vibehammer-primary-card",
+  "rule": "D-127",
+  "name": "Smoke and Mirrors",
+  "deck": "disruption",
+  "opponent_deck": "reconnaissance",
+  "source": "gdmissions.app/11th/primary-missions/disruption/smoke-and-mirrors (structure only: names, numbers, conditions)",
+  "blocks": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 2,
+          "count": {
+            "set": "objectives",
+            "tag": {
+              "name": "decoyed"
+            }
+          },
+          "per": true
+        },
+        {
+          "link": "cumulative",
+          "vp": 2,
+          "count": {
+            "set": "objectives",
+            "of_those": true,
+            "territory": "opponent"
+          },
+          "per": true
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_command_phase",
+      "last_round_at_end_of_your_turn": true,
+      "rows": [
+        {
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "not_yours"
+          }
+        }
+      ]
+    },
+    {
+      "when": "end_of_battle",
+      "rows": [
+        {
+          "vp": 10,
+          "count": {
+            "set": "objectives",
+            "tag": {
+              "name": "decoyed"
+            }
+          },
+          "at_least": 4
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "name": "Decoy",
+      "subject": "Objective",
+      "exclude_home_objective": true,
+      "not_tagged": "decoyed",
+      "use_limit": "Unlimited",
+      "different_subject": true,
+      "effect_tag": "decoyed",
+      "effect_place_marker": true,
+      "effect": "Decoys the objective and places an operation marker on it.",
+      "completes": "EndOfTurn",
+      "completes_if": "UnitControlsSubject"
+    }
+  ]
+}
