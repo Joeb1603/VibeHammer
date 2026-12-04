@@ -96,6 +96,7 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
         {Side::B, decision::SurgeMove{UnitId{3}}},                                     // M113 (D-115)
         {Side::A, decision::GainMobile{UnitId{1}, MoveType::Advance}},                 // M115 (D-117)
         {Side::B, decision::RemoveOperationMarker{UnitId{4}, 2}},                      // M120 (D-122)
+        {Side::A, decision::SelectCardItems{0, 1, UnitId{7}}},                         // M122 (D-124)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<DecisionKind>);
     for (const auto& d : all) {
@@ -303,6 +304,7 @@ TEST(Serialization, EveryActionKindRoundTrips) {
         action::DeclineSurgeMove{UnitId{3}},                                                      // M113 (D-115)
         action::GainMobile{UnitId{1}, true},                                                      // M115 (D-117)
         action::RemoveOperationMarker{UnitId{2}, 1},                                              // M120 (D-122)
+        action::SelectCardItems{1, 0, UnitId{3}, {2, 5, 9}},                                      // M122 (D-124)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameAction>);
     for (const auto& a : all) {
@@ -479,6 +481,7 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::OperationMarkerPlaced{OperationMarker{Side::B, objective_subject(2), 1}},                       // M119
         event::OperationMarkerRemoved{OperationMarker{Side::A, area_subject(0), 4}},                           // M119
         event::MissionVpScored{Side::B, 1, "Battlefield Dominance", 1, 0, 2, 6, 1, 13},                        // M121
+        event::CardItemsSelected{Side::A, 0, "Punishment", 0, std::nullopt, {4, 7}},                          // M122
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

@@ -677,6 +677,15 @@ void to_json(Json& j, const Mission& v) {
     if (v.state) j["state"] = *v.state;       // M119 (D-121): omitted without mission state, so older files are unchanged
     if (!v.cards.empty()) j["cards"] = v.cards;            // M121 (D-123): omitted without cards
     if (!v.vp_caps.empty()) j["vp_caps"] = v.vp_caps;      // M121 (D-123): omitted without caps
+    if (!v.selections_due.empty()) {                        // M122 (D-124): omitted when none is owed
+        Json dues = Json::array();
+        for (const SelectionDue& d : v.selections_due) {
+            Json dj{{"card", d.card}, {"rule", d.rule}};
+            if (d.unit) dj["unit"] = d.unit->v;
+            dues.push_back(std::move(dj));
+        }
+        j["selections_due"] = std::move(dues);
+    }
 }
 void from_json(const Json& j, Mission& v) {
     j.at("first_scoring_round").get_to(v.first_scoring_round);
@@ -694,6 +703,17 @@ void from_json(const Json& j, Mission& v) {
     }
     v.vp_caps = VpCaps{};
     if (const auto it = j.find("vp_caps"); it != j.end()) v.vp_caps = it->get<VpCaps>();
+    v.selections_due.clear();
+    if (const auto it = j.find("selections_due"); it != j.end()) {  // M122 (D-124)
+        if (!it->is_array()) throw DataError("state JSON: D-124: \"selections_due\" is a list");
+        for (const Json& d : *it) {
+            SelectionDue due;
+            d.at("card").get_to(due.card);
+            d.at("rule").get_to(due.rule);
+            if (d.contains("unit")) due.unit = UnitId{d.at("unit").get<std::uint32_t>()};
+            v.selections_due.push_back(due);
+        }
+    }
 }
 
 // ---- M119 (D-121): the mission state (checked by check_mission_state_data once the units and terrain are read) ----

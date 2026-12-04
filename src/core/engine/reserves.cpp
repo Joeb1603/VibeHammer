@@ -164,6 +164,7 @@ void apply_reserves_set_up(GameState& state, Side side, const action::DeployUnit
         unit.phase_flags.selected_to_move = true;  // 09.02: it was selected to move (its move type: the ingress move)
     }
     events.push_back(event::UnitArrived{a.unit, side, deep_strike});
+    card_rules_move_ended(state, a.unit, events);  // M122 (D-124): the ingress move ends (own decision: a move)
 }
 
 std::optional<PendingDecision> ingress_decision(const GameState& state) {

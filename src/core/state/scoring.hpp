@@ -18,6 +18,7 @@
 #include <string_view>
 #include <vector>
 
+#include "core/state/card_rules.hpp"
 #include "core/state/mission_state.hpp"
 #include "core/types/ids.hpp"
 
@@ -82,6 +83,7 @@ struct ObjectiveFilter {
     bool not_controlled_at_turn_start = false;  // the card's player did not control it at the start of the turn (D-121)
     TagFilter tag;
     std::optional<Whose> with_markers;      // one or more operation markers (that player's; Any: either) within range
+    TagFilter not_tag;                      // M122 (D-124): without this tag ("that has not been consecrated")
     friend bool operator==(const ObjectiveFilter&, const ObjectiveFilter&) = default;
 };
 
@@ -89,6 +91,8 @@ struct ObjectiveFilter {
 struct AreaFilter {
     TagFilter tag;
     bool is_objective = false;  // the area is an objective (14.01)
+    // M122 (D-124): no part of the area within the region ("terrain areas not within your deployment zone", D-120).
+    ScoringRegion not_within = ScoringRegion::None;
     friend bool operator==(const AreaFilter&, const AreaFilter&) = default;
 };
 
@@ -121,6 +125,8 @@ struct ScoringCount {
     Whose owner = Whose::Any;                      // operation markers: whose
     std::optional<ObjectiveFilter> marker_within_range;  // markers within range of such an objective
     bool marker_within_range_of_those = false;     // markers within range of one of "those" objectives
+    // M122 (D-124): units that destroyed one or more of that player's units this turn (or the previous one) (Punishment).
+    std::optional<Whose> destroyed_units_of;
     friend bool operator==(const ScoringCount&, const ScoringCount&) = default;
 };
 
@@ -191,6 +197,7 @@ struct ScoringCard {
     std::vector<ScoringBlock> blocks;
     std::optional<int> cap;
     std::vector<int> vp_by_round;
+    std::vector<CardRule> rules;  // M122 (D-124): the card's rules beyond scoring (JSON "rules", omitted when empty)
     friend bool operator==(const ScoringCard&, const ScoringCard&) = default;
 };
 

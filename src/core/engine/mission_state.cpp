@@ -166,6 +166,7 @@ void unit_destroyed(GameState& state, UnitId unit, std::optional<UnitId> by, boo
     if (on_battlefield) {
         ms->history.left_battlefield.push_back(LeftBattlefield{unit, u->side, battle_turn(state), LeftHow::Destroyed});
     }
+    if (by) card_rules_unit_destroyed(state, *by, events);  // M122 (D-124): "each time a friendly unit destroys a unit"
 }
 
 std::optional<UnitId> mortal_wounds_cause(const GameState& state, UnitId victim) {

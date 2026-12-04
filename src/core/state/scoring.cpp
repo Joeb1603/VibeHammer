@@ -144,4 +144,21 @@ std::optional<CardKind> card_kind_from_name(std::string_view name) {
     return from_name(name, std::array{CardKind::Primary, CardKind::Secondary}, card_kind_name);
 }
 
+std::string_view card_rule_when_name(CardRuleWhen when) {
+    switch (when) {
+        case CardRuleWhen::StartOfBattle: return "start_of_the_battle";
+        case CardRuleWhen::StartOfYourTurn: return "start_of_your_turn";
+        case CardRuleWhen::EndOfYourTurn: return "end_of_your_turn";
+        case CardRuleWhen::EachTimeYourUnitDestroysAUnit: return "each_time_your_unit_destroys_a_unit";
+        case CardRuleWhen::EachTimeYourUnitEndsAMove: return "each_time_your_unit_ends_a_move";
+    }
+    return "start_of_your_turn";
+}
+std::optional<CardRuleWhen> card_rule_when_from_name(std::string_view name) {
+    return from_name(name,
+                     std::array{CardRuleWhen::StartOfBattle, CardRuleWhen::StartOfYourTurn, CardRuleWhen::EndOfYourTurn,
+                                CardRuleWhen::EachTimeYourUnitDestroysAUnit, CardRuleWhen::EachTimeYourUnitEndsAMove},
+                     card_rule_when_name);
+}
+
 }  // namespace wh40k::core

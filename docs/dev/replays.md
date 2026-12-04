@@ -77,6 +77,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D122_Replay.DISABLED_RegenerateM120Replay
 # and m121_scoring.json (two test cards scored on M121's fixture to Side A's round 2 Movement phase, seed 121) (M121):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D123_Replay.DISABLED_RegenerateM121Replay
+# and m122_card_rules.json (four test cards' selections on M122's fixture from the start of the battle, seed 122) (M122):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D124_Replay.DISABLED_RegenerateM122Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -356,3 +358,9 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   `tests/data/scenarios/m121_scoring_44x60.json` with the Chaos Lord moved onto the Centre; seed 121; format 7, built
   with a paced Match): every answer neutral; Test Dominance scores "more objectives than your opponent" at the end of
   Side A's turn 1 and 3 VP per objective as its battle round 2 Command phase ends; to Side A's round 2 Movement phase.
+- M122 (D-124): **no format bump.** A card's rules and the selections owed are written only when set, and no shipped
+  mission has a card, so every replay stays byte for byte. New: `m122_card_rules.json` (`D124_Replay`, state form: the
+  start of the battle on `tests/data/scenarios/m122_card_rules_44x60.json`, every unit set up at the engine's proposal
+  and the scout moves skipped; seed 122; format 7, built with a paced Match): each selection the first listed; Test
+  Locate's five markers, Test Punishment's selections at the start of Side A's turns in battle rounds 1 and 2; to Side
+  A's round 2 Movement phase.

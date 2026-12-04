@@ -938,6 +938,10 @@ void to_json(Json& j, const PendingDecision& v) {
             } else if constexpr (std::is_same_v<T, decision::RemoveOperationMarker>) {
                 j["unit"] = k.unit;  // D-122 (16.01)
                 j["action"] = k.action;
+            } else if constexpr (std::is_same_v<T, decision::SelectCardItems>) {
+                j["card"] = k.card;  // D-124
+                j["rule"] = k.rule;
+                if (k.unit) j["unit"] = *k.unit;  // omitted when absent
             }
         },
         v.kind);
@@ -997,6 +1001,10 @@ void from_json(const Json& j, PendingDecision& v) {
         v.kind = decision::GainMobile{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>()};  // D-117
     } else if (kind == "RemoveOperationMarker") {
         v.kind = decision::RemoveOperationMarker{j.at("unit").get<UnitId>(), j.at("action").get<std::size_t>()};  // D-122
+    } else if (kind == "SelectCardItems") {
+        decision::SelectCardItems d{j.at("card").get<std::size_t>(), j.at("rule").get<std::size_t>(), std::nullopt};
+        if (j.contains("unit")) d.unit = j.at("unit").get<UnitId>();  // D-124
+        v.kind = d;
     } else bad_enum("PendingDecision", j);
 }
 

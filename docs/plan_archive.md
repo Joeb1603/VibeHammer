@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, and M118–M120, each moved the same way at the start of the next. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, and M118–M121, each moved the same way at the start of the next. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -8383,3 +8383,64 @@ D-120, D-121.
 **Open items**
 - For the user: the own decisions marked in D-122.
 - M121 scores from the tags, markers and completed actions.
+
+---
+
+## M121: the scoring language (D-123) ✅ (done)
+
+**Effort:** xhigh (a card's scoring as data, read from every card's box; where the rules put mission scoring; the
+Companion's combinations and caps; D-084 re-expressed and scoring identically).
+**Plan mode:** no (the batch above; the single-session run of 2026-12-04).
+**Scope:** the batch's fourth item. A mission card is data (`Mission::cards`): blocks scored in some battle rounds at one
+trigger, rows that count from a fixed vocabulary (objectives, terrain areas, units destroyed or that left the
+battlefield, units on the battlefield, completed actions, destroyed models, operation markers, table quarters) with
+filters (control, kind, home, territory, No Man's Land, tags, markers, the history's records, regions, the centre,
+ranges, "those" from the row above), a test (one or more, at least, at most, exactly, more than another count, per
+item), VP, and how a row combines with those above (`or`: the best; `cumulative`: needs the row above; the block's "up
+to"); the caps per card and per source (the Companion's 45 VP and 15 a round). Scored where 07.02, 07.03 and 08.05 put
+mission rules (after the other rules there, the turn's player first), one `MissionVpScored` per achieved row; the result
+adds the cards' VP. D-084 is a card per side built from its block and scores exactly as before.
+Not here: the cards' other rules (M122), the cards (M123-M125), the mission sequence and its five rounds (M126), the
+secondaries (M127-M128), the client's VP tracker (M133), the bot (M134).
+
+**Rules:** 07.02 (the End of Turn step), 07.03 (the end of the battle round), 08.01 and 08.05 (the Command phase), 14.02
+(control), the cards' scoring boxes (`docs/gdmissions/missions/`), the Tournament Companion (combinations, caps).
+Decisions: D-009, D-084, D-120, D-121, D-122.
+
+**Design** (D-123 has the full text)
+- *State:* `core/state/scoring.hpp` (`ScoringCard`, `ScoringBlock`, `ScoringRow`, `ScoringTest`, `ScoringCount`, the
+  filters, `VpCaps`), held in `Mission::cards` and `Mission::vp_caps`; `VpTally::cards`.
+- *Rules:* `core/rules/scoring.hpp` (`count_items`, `evaluate_block`, `block_due`, `house_scoring_card`,
+  `check_scoring_data`).
+- *Engine:* `engine/scoring.cpp` (`detail::score_mission` at the five moments: the start and end of the Command phase,
+  the End of Turn step, the end of the last battle round, the end of the battle; the caps), replacing D-084's
+  `score_objectives`; `event::MissionVpScored` (appended).
+- *JSON:* `serialization/scoring_json.cpp` (strict, defaults omitted); a mission file's `"cards"` and `"vp_caps"`.
+- *Data:* `tests/data/missions/m121_cards.json` and `tests/data/scenarios/m121_scoring_44x60.json` (M120's fixture with
+  two test cards); no shipped mission has a card.
+
+**Acceptance**
+- [x] **The vocabulary:** each set and filter counted as the cards read it. `D123_Objectives`, `D123_Areas`,
+  `D123_Markers`, `D123_History`, `D123_Units`.
+- [x] **Combining:** per, thresholds, more than, `or` (the best), cumulative with "those", `if` tests. `D123_Rows`.
+- [x] **When:** every trigger at its moment and rounds, the fifth-round clauses. `D123_Triggers`, `D123_Engine`.
+- [x] **Caps:** the block's, the card's, the source's per round and over the battle; VP over them ignored and reported.
+  `D123_Engine`.
+- [x] **D-084:** the house card is the block's; the house scenarios score as before (their replays unchanged).
+  `D123_House`, `D123_Engine`, the M86-M87 tests.
+- [x] **Data and JSON:** strict reading, the data check citing D-123, round trips, no key without cards. `D123_Json`,
+  `D123_Data`, the serialization lists.
+- [x] **Byte for byte:** no existing replay or save changed.
+- [x] **Replay:** `m121_scoring.json` (`D123_Replay`).
+- [ ] **Full `ctest`** and the identity set: at the end of the run.
+
+**Results** (D-123 has the details)
+- `tests/m121_scoring_test.cpp`: 26 tests and the replay's generator; the serialization lists gain `MissionVpScored`.
+- New replay `m121_scoring.json` (format 7, state form, 14 steps: Test Dominance's block 0 at the end of Side A's turn 1,
+  block 1 as its battle round 2 Command phase ends).
+- The milestone's tests, the M86/M90/M93/M109/M117/M119/M120 tests, the serialization and replay tests pass (every older
+  replay byte for byte); the full build, the full `ctest` and the identity set run at the end of the run.
+
+**Open items**
+- For the user: the own decisions marked in D-123.
+- M122 adds the cards' other rules; M123-M125 write the 25 primary cards in this language.

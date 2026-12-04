@@ -12,6 +12,7 @@ add_library(wh40k_core STATIC
     engine/advance.cpp
     engine/attack_flow.cpp
     engine/casualties.cpp
+    engine/card_rules.cpp
     engine/charge.cpp
     engine/command.cpp
     engine/deployment.cpp
@@ -50,6 +51,7 @@ add_library(wh40k_core STATIC
     model/unit_ability.cpp
     model/weapon.cpp
     rules/attack_sequence.cpp
+    rules/card_rules.cpp
     rules/attacks.cpp
     rules/core_abilities.cpp
     rules/random_characteristics.cpp

@@ -708,6 +708,17 @@ struct MissionVpScored {
     int total = 0;
     friend bool operator==(const MissionVpScored&, const MissionVpScored&) = default;
 };
+// M122 (D-124): a player makes a mission card rule's selection (card and rule indices; `unit` for a selection made for
+// each tagged unit): the items selected (objective or terrain area indices, or unit ids; none: they select nothing).
+struct CardItemsSelected {
+    Side side = Side::A;
+    std::size_t card = 0;
+    std::string card_name;
+    std::size_t rule = 0;
+    std::optional<UnitId> unit;
+    std::vector<std::uint32_t> items;
+    friend bool operator==(const CardItemsSelected&, const CardItemsSelected&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -741,7 +752,7 @@ using GameEvent =
                  event::SurgeMoveDeclined, event::SurgeMoveStarted, event::SurgeRolled,
                  event::AircraftPlacedInReserves, event::MobileDeclared, event::MobileRolled, event::TagAdded,
                  event::TagRemoved, event::OperationMarkerPlaced, event::OperationMarkerRemoved,
-                 event::MissionVpScored>;
+                 event::MissionVpScored, event::CardItemsSelected>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

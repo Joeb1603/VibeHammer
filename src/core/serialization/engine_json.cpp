@@ -351,6 +351,11 @@ void to_json(Json& j, const GameAction& v) {
             } else if constexpr (std::is_same_v<T, RemoveOperationMarker>) {
                 j["unit"] = a.unit;  // D-122 (16.01)
                 j["marker"] = a.marker;
+            } else if constexpr (std::is_same_v<T, SelectCardItems>) {
+                j["card"] = a.card;  // D-124
+                j["rule"] = a.rule;
+                if (a.unit) j["unit"] = *a.unit;  // omitted when absent
+                j["items"] = a.items;
             } else if constexpr (std::is_same_v<T, Embark>) {
                 j["unit"] = a.unit;  // D-113 (18.02)
                 j["transport"] = a.transport;
@@ -471,6 +476,11 @@ void from_json(const Json& j, GameAction& v) {
         v = s;
     } else if (kind == "RemoveOperationMarker") {
         v = RemoveOperationMarker{j.at("unit").get<UnitId>(), j.at("marker").get<std::size_t>()};  // D-122
+    } else if (kind == "SelectCardItems") {
+        SelectCardItems s{j.at("card").get<std::size_t>(), j.at("rule").get<std::size_t>(), std::nullopt,
+                          j.at("items").get<std::vector<std::uint32_t>>()};  // D-124
+        if (j.contains("unit")) s.unit = j.at("unit").get<UnitId>();
+        v = s;
     } else if (kind == "Embark") {
         v = Embark{j.at("unit").get<UnitId>(), j.at("transport").get<UnitId>()};  // D-113
     } else if (kind == "DeclineEmbark") {
@@ -703,6 +713,13 @@ void to_json(Json& j, const GameEvent& v) {
                 j["vp"] = e.vp;
                 if (e.ignored != 0) j["ignored"] = e.ignored;  // omitted when 0
                 j["total"] = e.total;
+            } else if constexpr (std::is_same_v<T, CardItemsSelected>) {
+                j["side"] = e.side;  // D-124
+                j["card"] = e.card;
+                j["card_name"] = e.card_name;
+                j["card_rule"] = e.rule;  // "rule" is the event's rule number
+                if (e.unit) j["unit"] = *e.unit;  // omitted when absent
+                j["items"] = e.items;
             } else if constexpr (std::is_same_v<T, TakeToTheSkiesDeclared>) {
                 j["unit"] = e.unit;  // D-115 (21.03)
                 j["move_type"] = e.move_type;
@@ -1147,6 +1164,12 @@ void from_json(const Json& j, GameEvent& v) {
                             j.at("row").get<std::size_t>(), j.at("count").get<int>(),
                             j.at("vp").get<int>(),          j.value("ignored", 0),
                             j.at("total").get<int>()};  // D-123
+    } else if (kind == "CardItemsSelected") {
+        CardItemsSelected c{j.at("side").get<Side>(), j.at("card").get<std::size_t>(),
+                            j.at("card_name").get<std::string>(), j.at("card_rule").get<std::size_t>(), std::nullopt,
+                            j.at("items").get<std::vector<std::uint32_t>>()};  // D-124
+        if (j.contains("unit")) c.unit = j.at("unit").get<UnitId>();
+        v = c;
     } else if (kind == "TakeToTheSkiesDeclared") {
         v = TakeToTheSkiesDeclared{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>(),
                                    j.at("take").get<bool>(), j.contains("hover") && j.at("hover").get<bool>()};  // D-115

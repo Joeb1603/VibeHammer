@@ -605,6 +605,13 @@ std::string body(const core::GameEvent& e) {
                                 std::to_string(x.count) + " counted; " + std::to_string(x.total) + " VP from cards)";
                 if (x.ignored > 0) s += "; " + std::to_string(x.ignored) + " VP over a cap are ignored";
                 return s;
+            } else if constexpr (std::is_same_v<T, ev::CardItemsSelected>) {
+                // M122 (D-124): "Side A selects 2 for Punishment (rule 1, for unit 4): 7, 9".
+                std::string s = side(x.side) + " selects " + std::to_string(x.items.size()) + " for " + x.card_name +
+                                " (rule " + std::to_string(x.rule + 1) +
+                                (x.unit ? ", for unit " + std::to_string(x.unit->v) : std::string()) + ")";
+                for (std::size_t i = 0; i < x.items.size(); ++i) s += (i == 0 ? ": " : ", ") + std::to_string(x.items[i]);
+                return s;
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }
