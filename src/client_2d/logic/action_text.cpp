@@ -14,6 +14,7 @@
 #include "core/rules/fight_types.hpp"
 #include "core/rules/flying.hpp"
 #include "core/rules/super_heavy_walker.hpp"
+#include "core/rules/unit_actions.hpp"
 #include "core/rules/move_types.hpp"
 #include "core/rules/shooting_types.hpp"
 #include "core/state/deployment.hpp"
@@ -321,7 +322,9 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 // 16.01 (M108, D-110): "Start action Test Beacon: Intercessor Squad (1)".
                 const std::string name = x.action < state.actions.size() ? state.actions[x.action].name
                                                                            : "action " + std::to_string(x.action + 1);
-                return "Start action " + name + ": " + unit_name(state, x.unit);
+                // M120 (D-122): "... at objective 1 (Centre)" for an action with a subject.
+                return "Start action " + name + ": " + unit_name(state, x.unit) +
+                       (x.subject ? " at " + core::subject_label(state, *x.subject) : std::string());
             } else if constexpr (std::is_same_v<T, a::Embark>) {
                 return "Embark within " + unit_name(state, x.transport) + ": " + unit_name(state, x.unit);  // 18.02
             } else if constexpr (std::is_same_v<T, a::DeclineEmbark>) {
@@ -357,6 +360,15 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 if (!x.gain) return "Don't gain MOBILE: " + unit_name(state, x.unit);
                 return "Gain MOBILE: " + unit_name(state, x.unit) +
                        " (through dense terrain; a D6 after the move, on a 1 battle-shocked)";
+            } else if constexpr (std::is_same_v<T, a::RemoveOperationMarker>) {
+                // 16.01 (M120, D-122): "Remove Side B's operation marker at objective 1 (Centre): Legionaries (1)".
+                const core::MissionState* ms = state.mission && state.mission->state ? &*state.mission->state : nullptr;
+                if (ms == nullptr || x.marker >= ms->markers.size()) {
+                    return "Remove operation marker " + std::to_string(x.marker + 1) + ": " + unit_name(state, x.unit);
+                }
+                const core::OperationMarker& m = ms->markers[x.marker];
+                return std::string("Remove Side ") + (m.owner == core::Side::A ? "A" : "B") + "'s operation marker at " +
+                       core::subject_label(state, m.place) + ": " + unit_name(state, x.unit);
             } else {
                 static_assert(sizeof(T) == 0, "unhandled action");
             }

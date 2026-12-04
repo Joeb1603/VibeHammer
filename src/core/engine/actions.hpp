@@ -15,6 +15,7 @@
 #include "core/rules/move_types.hpp"
 #include "core/rules/shooting_types.hpp"
 #include "core/state/decision.hpp"
+#include "core/state/mission_state.hpp"
 #include "core/state/stratagems.hpp"
 #include "core/types/ids.hpp"
 
@@ -283,6 +284,9 @@ struct SkipScoutMove {
 struct StartAction {
     UnitId unit;
     std::size_t action = 0;
+    // M120 (D-122): the card's "that objective" / "that terrain area" / the selected enemy unit, for an action with a
+    // subject (ActionDefinition::subject); absent for one without. JSON "subject", omitted when absent.
+    std::optional<MissionSubject> subject;
     friend bool operator==(const StartAction&, const StartAction&) = default;
 };
 // M111 (D-113): 18.02: this unit embarks within this friendly TRANSPORT. Answers Embark. Never a template.
@@ -336,6 +340,13 @@ struct GainMobile {
     bool gain = false;
     friend bool operator==(const GainMobile&, const GainMobile&) = default;
 };
+// M120 (D-122): the completing action's EFFECT removes this operation marker (an index into MissionState::markers) from
+// the battlefield (Sensor Sweep). Answers RemoveOperationMarker.
+struct RemoveOperationMarker {
+    UnitId unit;
+    std::size_t marker = 0;
+    friend bool operator==(const RemoveOperationMarker&, const RemoveOperationMarker&) = default;
+};
 }  // namespace action
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -354,7 +365,7 @@ using GameAction = std::variant<action::StartMove, action::ProposeModelMove, act
                                 action::StartScoutMove, action::SkipScoutMove, action::StartAction,
                                 action::Embark, action::DeclineEmbark, action::StartDisembark,
                                 action::CancelDisembark, action::TakeToTheSkies, action::StartSurgeMove,
-                                action::DeclineSurgeMove, action::GainMobile>;
+                                action::DeclineSurgeMove, action::GainMobile, action::RemoveOperationMarker>;
 
 [[nodiscard]] std::string_view action_name(const GameAction& a);  // also the JSON "kind"
 [[nodiscard]] std::string_view action_rule(const GameAction& a);  // e.g. "09.02"

@@ -158,6 +158,7 @@ std::string_view decision_rule(const PendingDecision& d) {
             else if constexpr (std::is_same_v<T, decision::TakeToTheSkies>) return "21.03";  // D-115
             else if constexpr (std::is_same_v<T, decision::SurgeMove>) return "21.02";       // D-115
             else if constexpr (std::is_same_v<T, decision::GainMobile>) return "24.35";      // D-117
+            else if constexpr (std::is_same_v<T, decision::RemoveOperationMarker>) return "16.01";  // D-122
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         d.kind);
@@ -201,6 +202,7 @@ std::string_view decision_name(const DecisionKind& kind) {
             else if constexpr (std::is_same_v<T, decision::TakeToTheSkies>) return "TakeToTheSkies";  // D-115
             else if constexpr (std::is_same_v<T, decision::SurgeMove>) return "SurgeMove";            // D-115
             else if constexpr (std::is_same_v<T, decision::GainMobile>) return "GainMobile";          // D-117
+            else if constexpr (std::is_same_v<T, decision::RemoveOperationMarker>) return "RemoveOperationMarker";  // D-122
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         kind);
@@ -314,6 +316,9 @@ std::string what_to_do(const PendingDecision& d) {
                 // D-117: before the move's roll and before any model moves.
                 return "select whether unit " + std::to_string(k.unit.v) + " gains MOBILE for its " +
                        std::string(move_type_name(k.move_type)) + " move (Super-Heavy Walker), or not";
+            } else if constexpr (std::is_same_v<T, decision::RemoveOperationMarker>) {
+                // D-122: the completing action's EFFECT (Sensor Sweep).
+                return "select the operation marker unit " + std::to_string(k.unit.v) + "'s action removes";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled decision");
             }

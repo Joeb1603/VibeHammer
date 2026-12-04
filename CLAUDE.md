@@ -137,8 +137,12 @@ tags (a name on an objective, a terrain area or a unit, an owner and a lifetime:
 start of the owner's next turn), operation markers attached to an objective or a terrain area, and the turn history
 (control and the units' places at the start of the turn; units and models destroyed this turn and the previous one, by
 which unit and where; units that left the battlefield; actions completed; CHARACTER models lost); four events; no shipped
-scenario keeps it, so every older file is byte for byte the same and the bot reads none of it. The finished milestones
-are in `docs/plan_archive.md`.
+scenario keeps it, so every older file is byte for byte the same and the bot reads none of it. M120 added the cards'
+actions (D-122) as data on 16.01's action card: the card's player, a subject (an objective, a terrain area or an enemy
+unit) selected at the start (`StartAction::subject`) with its conditions, "a different objective each", completion
+conditions checked in the End of Turn step, Sensor Sweep's restriction, and effects that add a tag or place or remove an
+operation marker (the marker chosen at completion, `RemoveOperationMarker`); new fields are written only when set, so
+every older file is byte for byte the same; the bot starts none. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -378,6 +382,11 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `add_tag`, `remove_tag`, `place_operation_marker`, `remove_operation_marker`) and `engine/mission_state.cpp` (the
   recording hooks: the start of each turn, every model and unit destroyed through `detail::unit_destroyed` (never push
   `UnitDestroyed` directly), embarking, 23.02, completed actions, the lifetimes' ends).
+- Mission actions (M120, D-122): the card's fields on `ActionDefinition` (`core/state/unit_actions.hpp`: subject, its
+  conditions, `different_subject`, `completes_if`, `restriction`, the effects), `core/rules/unit_actions.hpp`
+  (`action_subjects`, `start_action_problem` with a subject, `completion_problem`, the D-122 data check),
+  `engine/unit_actions.cpp` (one `StartAction` per subject, the effects through M119's mutators, the
+  `RemoveOperationMarker` decision in the End of Turn step).
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

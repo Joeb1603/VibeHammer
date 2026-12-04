@@ -260,6 +260,14 @@ struct GainMobile {
     MoveType move_type = MoveType::Normal;
     friend bool operator==(const GainMobile&, const GainMobile&) = default;
 };
+// M120 (D-122): in the End of Turn step, the unit completes its action (16.01) and the action's EFFECT removes one
+// operation marker from the battlefield (Sensor Sweep): its player selects which. Answered by
+// action::RemoveOperationMarker, one per operation marker on the battlefield, in store order.
+struct RemoveOperationMarker {
+    UnitId unit;
+    std::size_t action = 0;
+    friend bool operator==(const RemoveOperationMarker&, const RemoveOperationMarker&) = default;
+};
 }  // namespace decision
 
 // Appended at the end only: the bots' state_hash hashes the index (D-054).
@@ -275,7 +283,8 @@ using DecisionKind = std::variant<decision::MoveUnits, decision::MoveModels, dec
                                   decision::SelectDeadlyDemise, decision::PreBattleAbilities,
                                   decision::IngressMove, decision::Embark, decision::DisembarkSetUp,
                                   decision::DisembarkedMove, decision::EmergencyDisembark,
-                                  decision::TakeToTheSkies, decision::SurgeMove, decision::GainMobile>;
+                                  decision::TakeToTheSkies, decision::SurgeMove, decision::GainMobile,
+                                  decision::RemoveOperationMarker>;
 
 struct PendingDecision {
     Side side = Side::A;  // the player who must act (not necessarily the active player, 01.03)

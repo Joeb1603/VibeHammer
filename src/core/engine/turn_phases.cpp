@@ -130,6 +130,7 @@ void on_leave_stage(GameState& state, Events& events) {
         }
         // M108 (D-110): 10.04-10.07 / 15.09 After Shooting: "until the end of the phase" (set only with actions).
         // M112 (D-114): 15.03 Epic Challenge's and 15.10 Smokescreen's "until the end of the phase" too.
+        if (!state.actions.empty()) end_phase_actions(state);  // M120 (D-122): USE LIMIT's "this phase"
         for (Unit& u : state.units) {
             u.phase_flags.cannot_start_action = false;
             u.phase_flags.epic_challenge.reset();
@@ -199,7 +200,8 @@ std::optional<PendingDecision> stage_decision(const GameState& state) {
         case Stage::Consolidate:
             return fight_stage_decision(state);
         case Stage::EndOfTurn:
-            return coherency_decision(state);  // 03.03 Regaining Coherency
+            if (auto d = coherency_decision(state)) return d;  // 03.03 Regaining Coherency
+            return remove_marker_decision(state);  // M120 (D-122): an action's EFFECT removes an operation marker
         case Stage::Deploy:
             return deploy_decision(state);  // D-081: the next side sets up a unit
         case Stage::PreBattle:

@@ -912,6 +912,24 @@ void to_json(Json& j, const ActionDefinition& v) {
              {"use_limit", std::string(action_use_limit_name(v.use_limit))},
              {"completes", std::string(action_completes_name(v.completes))},
              {"effect", v.effect}};
+    // M120 (D-122): the card fields, each omitted at its default (so M108's actions write as before).
+    if (v.side) j["side"] = *v.side;
+    if (v.subject != ActionSubject::None) j["subject"] = std::string(action_subject_name(v.subject));
+    if (v.objective_kind != ObjectiveKind::Unspecified) j["objective_kind"] = std::string(objective_kind_name(v.objective_kind));
+    if (v.exclude_home_objective) j["exclude_home_objective"] = true;
+    if (v.no_own_markers) j["no_own_markers"] = true;
+    if (v.area != ActionArea::Any) j["area"] = std::string(action_area_name(v.area));
+    if (!v.not_tagged.empty()) j["not_tagged"] = v.not_tagged;
+    if (v.enemy_within_in != 0.0f) j["enemy_within_in"] = v.enemy_within_in;
+    if (v.different_subject) j["different_subject"] = true;
+    if (v.completes_if != ActionCondition::None) j["completes_if"] = std::string(action_condition_name(v.completes_if));
+    if (v.restriction != ActionRestriction::None) j["restriction"] = std::string(action_restriction_name(v.restriction));
+    if (!v.effect_tag.empty()) j["effect_tag"] = v.effect_tag;
+    if (v.effect_tag_lifetime != TagLifetime::Battle) {
+        j["effect_tag_lifetime"] = std::string(tag_lifetime_name(v.effect_tag_lifetime));
+    }
+    if (v.effect_place_marker) j["effect_place_marker"] = true;
+    if (v.effect_remove_marker) j["effect_remove_marker"] = true;
 }
 namespace {
 
@@ -934,7 +952,12 @@ namespace {
 void read_action(const Json& j, ActionDefinition& v) {
     if (!j.is_object()) throw DataError("D-110: an action is an object: " + j.dump());
     static constexpr std::string_view kKeys[] = {"name",      "starts",    "from_battle_round", "keywords",
-                                                 "within_objective_range", "use_limit", "completes", "effect"};
+                                                 "within_objective_range", "use_limit", "completes", "effect",
+                                                 // M120 (D-122)
+                                                 "side", "subject", "objective_kind", "exclude_home_objective",
+                                                 "no_own_markers", "area", "not_tagged", "enemy_within_in",
+                                                 "different_subject", "completes_if", "restriction", "effect_tag",
+                                                 "effect_tag_lifetime", "effect_place_marker", "effect_remove_marker"};
     for (const auto& [key, value] : j.items()) {
         if (std::find(std::begin(kKeys), std::end(kKeys), key) == std::end(kKeys)) {
             throw DataError("D-110: unknown field '" + key + "' in an action");
@@ -961,6 +984,34 @@ void read_action(const Json& j, ActionDefinition& v) {
         v.completes = *s;
     }
     if (const auto it = j.find("effect"); it != j.end()) it->get_to(v.effect);
+    // M120 (D-122): the card fields.
+    if (const auto it = j.find("side"); it != j.end()) {
+        if (!it->is_string() || (it->get<std::string>() != "A" && it->get<std::string>() != "B")) {
+            throw DataError("D-122: an action's side is \"A\" or \"B\", not " + it->dump());
+        }
+        v.side = it->get<Side>();
+    }
+    const auto named = [&j](const char* key, auto from_name, auto& out, const char* what) {
+        if (const auto it = j.find(key); it != j.end()) {
+            const auto x = from_name(it->template get<std::string>());
+            if (!x) throw DataError(std::string("D-122: unknown ") + what + " " + it->dump());
+            out = *x;
+        }
+    };
+    named("subject", action_subject_from_name, v.subject, "action subject");
+    named("objective_kind", objective_kind_from_name, v.objective_kind, "objective kind");
+    named("area", action_area_from_name, v.area, "action area");
+    named("completes_if", action_condition_from_name, v.completes_if, "completion condition");
+    named("restriction", action_restriction_from_name, v.restriction, "restriction");
+    named("effect_tag_lifetime", tag_lifetime_from_name, v.effect_tag_lifetime, "tag lifetime");
+    if (const auto it = j.find("exclude_home_objective"); it != j.end()) it->get_to(v.exclude_home_objective);
+    if (const auto it = j.find("no_own_markers"); it != j.end()) it->get_to(v.no_own_markers);
+    if (const auto it = j.find("not_tagged"); it != j.end()) it->get_to(v.not_tagged);
+    if (const auto it = j.find("enemy_within_in"); it != j.end()) it->get_to(v.enemy_within_in);
+    if (const auto it = j.find("different_subject"); it != j.end()) it->get_to(v.different_subject);
+    if (const auto it = j.find("effect_tag"); it != j.end()) it->get_to(v.effect_tag);
+    if (const auto it = j.find("effect_place_marker"); it != j.end()) it->get_to(v.effect_place_marker);
+    if (const auto it = j.find("effect_remove_marker"); it != j.end()) it->get_to(v.effect_remove_marker);
 }
 
 }  // namespace
@@ -1059,14 +1110,29 @@ void from_json(const Json& j, SurgeRule& v) {
         throw DataError(std::string("D-115: a bad surge rule: ") + e.what() + ": " + j.dump());
     }
 }
-void to_json(Json& j, const PerformingAction& v) { j = Json{{"action", v.action}}; }
-void from_json(const Json& j, PerformingAction& v) { j.at("action").get_to(v.action); }
+void to_json(Json& j, const PerformingAction& v) {
+    j = Json{{"action", v.action}};
+    if (v.subject) j["subject"] = *v.subject;  // D-122 (M120): omitted when absent
+}
+void from_json(const Json& j, PerformingAction& v) {
+    j.at("action").get_to(v.action);
+    v.subject.reset();
+    if (j.contains("subject")) v.subject = j.at("subject").get<MissionSubject>();
+}
+void to_json(Json& j, const ActionStartRecord& v) { j = Json{{"action", v.action}, {"subject", v.subject}}; }
+void from_json(const Json& j, ActionStartRecord& v) {
+    j.at("action").get_to(v.action);
+    j.at("subject").get_to(v.subject);
+}
 void to_json(Json& j, const ActionRecord& v) {
     j = Json{{"started_this_turn", v.started_this_turn}, {"completed", v.completed}};
+    if (!v.subjects_this_phase.empty()) j["subjects_this_phase"] = v.subjects_this_phase;  // D-122 (M120)
 }
 void from_json(const Json& j, ActionRecord& v) {
     j.at("started_this_turn").get_to(v.started_this_turn);
     j.at("completed").get_to(v.completed);
+    v.subjects_this_phase.clear();
+    if (j.contains("subjects_this_phase")) j.at("subjects_this_phase").get_to(v.subjects_this_phase);
 }
 
 void to_json(Json& j, const RangedAttackRecord& v) {

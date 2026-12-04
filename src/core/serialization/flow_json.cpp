@@ -931,6 +931,9 @@ void to_json(Json& j, const PendingDecision& v) {
             } else if constexpr (std::is_same_v<T, decision::GainMobile>) {
                 j["unit"] = k.unit;  // D-117 (24.35)
                 j["move_type"] = k.move_type;
+            } else if constexpr (std::is_same_v<T, decision::RemoveOperationMarker>) {
+                j["unit"] = k.unit;  // D-122 (16.01)
+                j["action"] = k.action;
             }
         },
         v.kind);
@@ -988,6 +991,8 @@ void from_json(const Json& j, PendingDecision& v) {
         v.kind = decision::SurgeMove{j.at("unit").get<UnitId>()};  // D-115
     } else if (kind == "GainMobile") {
         v.kind = decision::GainMobile{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>()};  // D-117
+    } else if (kind == "RemoveOperationMarker") {
+        v.kind = decision::RemoveOperationMarker{j.at("unit").get<UnitId>(), j.at("action").get<std::size_t>()};  // D-122
     } else bad_enum("PendingDecision", j);
 }
 

@@ -95,6 +95,7 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
         {Side::B, decision::TakeToTheSkies{UnitId{1}, MoveType::Charge}},              // M113 (D-115)
         {Side::B, decision::SurgeMove{UnitId{3}}},                                     // M113 (D-115)
         {Side::A, decision::GainMobile{UnitId{1}, MoveType::Advance}},                 // M115 (D-117)
+        {Side::B, decision::RemoveOperationMarker{UnitId{4}, 2}},                      // M120 (D-122)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<DecisionKind>);
     for (const auto& d : all) {
@@ -301,6 +302,7 @@ TEST(Serialization, EveryActionKindRoundTrips) {
         action::StartSurgeMove{UnitId{3}, UnitId{2}},                                             // M113 (D-115)
         action::DeclineSurgeMove{UnitId{3}},                                                      // M113 (D-115)
         action::GainMobile{UnitId{1}, true},                                                      // M115 (D-117)
+        action::RemoveOperationMarker{UnitId{2}, 1},                                              // M120 (D-122)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameAction>);
     for (const auto& a : all) {

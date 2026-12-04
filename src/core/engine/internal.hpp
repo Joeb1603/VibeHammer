@@ -478,6 +478,14 @@ void action_after_move(GameState& state, UnitId unit, MoveType type, Events& eve
 void action_after_battle_shock(GameState& state, Unit& unit, Events& events);
 // 16.01: the End of Turn step's completions (COMPLETES "end of the turn"), then the turn's USE LIMIT counts end.
 void complete_actions_at_end_of_turn(GameState& state, Events& events);
+// M120 (D-122): in the End of Turn step, after 03.03, the first unit (in unit order) whose completing action's EFFECT
+// removes an operation marker while there is one on the battlefield: its player selects it.
+[[nodiscard]] std::optional<PendingDecision> remove_marker_decision(const GameState& state);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::RemoveOperationMarker& d);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::RemoveOperationMarker& a);
+void apply_details(GameState& state, Side side, const action::RemoveOperationMarker& a, DiceSource& dice, Events& events);
+// M120 (D-122): a phase ends: the USE LIMIT's "this phase" subjects are cleared.
+void end_phase_actions(GameState& state);
 
 // ---- mission_state.cpp: M119 (D-121) the turn history; each a no-op in a game without mission state ----
 
