@@ -169,7 +169,8 @@ files and not code, and so that the bot can read the same data (Phase 5).
    objective, units wholly within a zone, a tag present, starting strength, and the like.
    *M122 (D-124) added the cards' rules beyond scoring: selections at the start of the battle, the start and the end of
    your turn, and "each time" triggers, as data making tags and operation markers.*
-5. **Primary missions.** The five decks, transcribed into that format, each with tests named after its card.
+5. **Primary missions.** *M123 (D-125): a card is a data file (`data/missions/primaries/`); Take and Hold and Purge
+   the Foe are in.* The five decks, transcribed into that format, each with tests named after its card.
 6. **Force disposition and the matrix.** Each player's disposition, taken from their detachments, picks their
    primary mission. The two players usually score different primaries, so missions are per side.
 7. **Secondary missions.** Fixed or Tactical, chosen secretly; the Tactical deck, drawing, "when drawn" rules,

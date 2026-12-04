@@ -1,0 +1,66 @@
+{
+  "kind": "vibehammer-primary-card",
+  "rule": "D-125",
+  "name": "Destroyer's Wrath",
+  "deck": "purge_the_foe",
+  "opponent_deck": "priority_assets",
+  "source": "gdmissions.app/11th/primary-missions/purge-the-foe/destroyers-wrath (structure only: names, numbers, conditions)",
+  "blocks": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 3,
+          "count": {
+            "set": "destroyed_units",
+            "side": "opponent"
+          }
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_command_phase",
+      "last_round_at_end_of_your_turn": true,
+      "rows": [
+        {
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "not_yours"
+          }
+        },
+        {
+          "vp": 6,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you"
+          },
+          "more_than": {
+            "set": "objectives",
+            "controlled_by": "opponent"
+          }
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 4,
+          "count": {
+            "set": "destroyed_units",
+            "side": "opponent"
+          },
+          "more_than": {
+            "set": "destroyed_units",
+            "side": "you",
+            "previous_turn": true
+          }
+        }
+      ]
+    }
+  ]
+}

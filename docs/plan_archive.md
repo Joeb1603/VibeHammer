@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, and M118–M121, each moved the same way at the start of the next. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, and M118–M122, each moved the same way at the start of the next. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -8444,3 +8444,66 @@ Decisions: D-009, D-084, D-120, D-121, D-122.
 **Open items**
 - For the user: the own decisions marked in D-123.
 - M122 adds the cards' other rules; M123-M125 write the 25 primary cards in this language.
+
+---
+
+## M122: card rules beyond scoring (D-124) ✅ (done)
+
+**Effort:** high (the cards' selections and "each time" rules as data; where each applies; the decisions they make).
+**Plan mode:** no (the batch above; the single-session run of 2026-12-04).
+**Scope:** the batch's fifth item. A card's rules beyond its scoring are data (`ScoringCard::rules`, `CardRule`):
+selections its player makes at the start of the battle (Locate and Deny), the start of their turn (Punishment) or the
+end of their turn (Consecrate, one for each of their units with a tag), each from the union of scoring-language counts,
+between a minimum and a maximum, with an `otherwise` branch ("If you cannot, select one enemy unit") or every candidate
+when there are fewer than the minimum; their effects make M119's tags and operation markers. "Each time" triggers apply
+at once: a friendly unit destroys a unit (Consecrate: it gets a tag), a friendly unit ends a move (Surveil the Foe: the
+opponent's operation markers within range of its objectives are removed). A selection is its player's decision
+(`SelectCardItems`); the selections owed are state (`Mission::selections_due`). Three new filters for the candidates:
+an objective without a tag, a terrain area not within a region, units that destroyed one of a player's units this or the
+previous turn.
+Not here: the 25 primary cards (M123-M125), the sequence (M126), the secondaries (M127-M128), the client's prompts
+(M133), the bot's choices beyond the first answer (M134).
+
+**Rules:** 07.02 (the Start and End of Turn steps), 07.01 (the start of the battle round), 03.01 (a move ends), the
+Rules Appendix's Destroyed, the cards' rules (`docs/gdmissions/missions/`: Punishment, Consecrate, Locate and Deny,
+Surveil the Foe). Decisions: D-009, D-120, D-121, D-122, D-123.
+
+**Design** (D-124 has the full text)
+- *State:* `core/state/card_rules.hpp` (`CardRuleWhen`, `CardRule`, `SelectionDue`), held in `ScoringCard::rules` and
+  `Mission::selections_due`; the filters `ObjectiveFilter::not_tag`, `AreaFilter::not_within`,
+  `ScoringCount::destroyed_units_of`.
+- *Rules:* `core/rules/card_rules.hpp` (`card_selection`: the candidates and how many); the data check in
+  `check_scoring_data`, citing D-124.
+- *Engine:* `engine/card_rules.cpp` (queueing the selections at their moment, the `SelectCardItems` decision and its
+  answer, the two "each time" hooks), called from `turn_phases.cpp`, `movement.cpp`, `reserves.cpp`, `transports.cpp`
+  and `mission_state.cpp`; `decision::SelectCardItems`, `action::SelectCardItems`, `event::CardItemsSelected`
+  (appended).
+- *JSON:* a card's `"rules"` and the mission's `"selections_due"`, each omitted when empty; strict, citing D-124.
+- *Data:* `tests/data/missions/m122_card_rules.json` and `tests/data/scenarios/m122_card_rules_44x60.json` (M121's
+  fixture with four test cards); no shipped mission has a card.
+
+**Acceptance**
+- [x] **Selections:** the candidates as the union of counts, the minimum and maximum, `otherwise`, every candidate when
+  fewer, one per tagged unit among the objectives it is within range of. `D124_Selection`.
+- [x] **The decision:** every subset listed largest first, templates past 256, the refusals. `D124_Legal`.
+- [x] **The moments:** the start of the battle (battle round 1 only), the start of your turn (after the tags that end
+  there), the end of your turn (before the scoring), dropped at the end of the step, passed over with nothing to
+  select. `D124_Engine`, `MC_Punishment`, `MC_Consecrate`, `MC_LocateAndDeny`.
+- [x] **"Each time":** a friendly unit destroys a unit; a friendly unit ends a move. `MC_Consecrate`, `MC_SurveilTheFoe`.
+- [x] **Data and JSON:** strict reading, the data check, round trips, nothing written without rules. `D124_Json`,
+  `D124_Data`, the serialization lists.
+- [x] **Byte for byte:** no existing replay or save changed.
+- [x] **Replay:** `m122_card_rules.json` (`D124_Replay`).
+- [ ] **Full `ctest`** and the identity set: at the end of the run.
+
+**Results** (D-124 has the details)
+- `tests/m122_card_rules_test.cpp`: 28 tests and the replay's generator; the serialization lists gain
+  `SelectCardItems` (decision and action) and `CardItemsSelected`.
+- New replay `m122_card_rules.json` (format 7, state form from the start of the battle, 22 steps: Test Locate's five
+  markers, Test Punishment's selections in battle rounds 1 and 2).
+- The milestone's tests, the M86/M119/M120/M121 tests, the serialization and replay tests pass (every older replay byte
+  for byte); the full build, the full `ctest` and the identity set run at the end of the run.
+
+**Open items**
+- For the user: the own decisions marked in D-124.
+- M123-M125 write the 25 primary cards with these rules; A Tempting Target's opponent-made selection comes with its card.

@@ -1,0 +1,101 @@
+{
+  "kind": "vibehammer-primary-card",
+  "rule": "D-125",
+  "name": "Consecrate",
+  "deck": "purge_the_foe",
+  "opponent_deck": "reconnaissance",
+  "source": "gdmissions.app/11th/primary-missions/purge-the-foe/consecrate (structure only: names, numbers, conditions)",
+  "rules": [
+    {
+      "when": "each_time_your_unit_destroys_a_unit",
+      "tag": "consecration"
+    },
+    {
+      "when": "end_of_your_turn",
+      "for_each_unit_tagged": "consecration",
+      "select": [
+        {
+          "set": "objectives",
+          "of_those": true,
+          "home": "not_yours",
+          "not_tag": {
+            "name": "consecrated"
+          }
+        }
+      ],
+      "tag": "consecrated",
+      "place_marker": true,
+      "remove_unit_tag": true
+    }
+  ],
+  "blocks": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 3,
+          "count": {
+            "set": "objectives",
+            "tag": {
+              "name": "consecrated"
+            }
+          },
+          "at_least": 1,
+          "at_most": 2
+        },
+        {
+          "link": "or",
+          "vp": 6,
+          "count": {
+            "set": "objectives",
+            "tag": {
+              "name": "consecrated"
+            }
+          },
+          "at_least": 3
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_command_phase",
+      "last_round_at_end_of_your_turn": true,
+      "rows": [
+        {
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "not_yours"
+          }
+        },
+        {
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you"
+          },
+          "more_than": {
+            "set": "objectives",
+            "controlled_by": "opponent"
+          }
+        }
+      ]
+    },
+    {
+      "when": "end_of_battle",
+      "rows": [
+        {
+          "vp": 5,
+          "count": {
+            "set": "objectives",
+            "home": "opponents",
+            "tag": {
+              "name": "consecrated"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

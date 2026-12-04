@@ -152,7 +152,10 @@ at the start of the battle, the start and the end of your turn, from the union o
 minimum, a maximum and an "otherwise", one per tagged friendly unit where the card says so, each its player's
 `SelectCardItems` decision; "each time a friendly unit destroys a unit" and "ends a move"), making M119's tags and
 operation markers; no shipped mission has a card, so every older file is byte for byte the same; the bot answers with
-the first listed. The finished milestones are in `docs/plan_archive.md`.
+the first listed. M123 started the primary cards (D-125): a card is a data file (`data/missions/primaries/<deck>/`: its
+deck, the opposing disposition, its blocks, rules and actions; card structure only), a mission file names each side's
+with `"primaries"` (a pair of the matrix); the Take and Hold and Purge the Foe decks' ten cards are in, each row tested.
+The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -181,6 +184,7 @@ data/units/*.json         unit datasheets generated from BSData (do not hand-edi
 data/scenarios/*.json     battlefield size, deployment, armies, loadouts
 data/deployments/*.json   the mission pack's six deployment maps: edges, zones of any shape, territory line (M118, D-120)
 data/missions/*.json      mission files: D-084's block with a name and typed objectives (M118, D-120)
+data/missions/primaries/  the primary mission cards, one file each under its deck's folder (M123-M125, D-125)
 data/factions.json        the custom battles' factions and their datasheets (D-079)
 data/armies/*.json        the factions' stock army lists for custom battles (units and loadouts only; D-079), Incursion and
                           Strike Force (M116, D-118)
@@ -407,6 +411,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   is `check_scoring_data`'s), `engine/card_rules.cpp` (queued in `turn_phases.cpp`'s Start of Battle Round, Start of Turn
   and End of Turn steps; the `SelectCardItems` decision; the "each time" hooks after a committed move, an ingress, a
   disembark and `detail::unit_destroyed`).
+- Primary cards (M123, D-125): `core/state/force_disposition.hpp` (the five dispositions), `core/data/primary_cards.hpp`
+  (a card file: `parse_primary_card`, `attach_primary_card`), the scenario loader's `"primaries"`; the cards in
+  `data/missions/primaries/`, each row tested as `MC_<Card>_*`.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

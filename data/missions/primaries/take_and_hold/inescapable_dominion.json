@@ -1,0 +1,62 @@
+{
+  "kind": "vibehammer-primary-card",
+  "rule": "D-125",
+  "name": "Inescapable Dominion",
+  "deck": "take_and_hold",
+  "opponent_deck": "priority_assets",
+  "source": "gdmissions.app/11th/primary-missions/take-and-hold/inescapable-dominion (structure only: names, numbers, conditions)",
+  "blocks": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you"
+          },
+          "at_least": 3
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_command_phase",
+      "last_round_at_end_of_your_turn": true,
+      "rows": [
+        {
+          "vp": 5,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you"
+          },
+          "at_least": 2
+        },
+        {
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you"
+          },
+          "more_than": {
+            "set": "objectives",
+            "controlled_by": "opponent"
+          }
+        }
+      ]
+    },
+    {
+      "when": "end_of_battle",
+      "rows": [
+        {
+          "vp": 5,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "opponents"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -4,6 +4,7 @@ add_library(wh40k_core STATIC
     data/attachment.cpp
     data/army_rules.cpp
     data/formation.cpp
+    data/primary_cards.cpp
     data/scenario_loader.cpp
     data/unit_loader.cpp
     data/zone_layout.cpp
@@ -80,6 +81,7 @@ add_library(wh40k_core STATIC
     state/decision.cpp
     state/deployment.cpp
     state/deployment_map.cpp
+    state/force_disposition.cpp
     state/flow.cpp
     state/game_state.cpp
     state/mission_queries.cpp

@@ -79,6 +79,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D123_Replay.DISABLED_RegenerateM121Replay
 # and m122_card_rules.json (four test cards' selections on M122's fixture from the start of the battle, seed 122) (M122):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D124_Replay.DISABLED_RegenerateM122Replay
+# and m123_primaries.json (Immovable Object against Unstoppable Force on M123's fixture, seed 123) (M123):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D125_Replay.DISABLED_RegenerateM123Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -364,3 +366,8 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   and the scout moves skipped; seed 122; format 7, built with a paced Match): each selection the first listed; Test
   Locate's five markers, Test Punishment's selections at the start of Side A's turns in battle rounds 1 and 2; to Side
   A's round 2 Movement phase.
+- M123 (D-125): **no format bump.** The primary cards are attached at load into the mission's cards and the actions,
+  as M121's and M120's were. New: `m123_primaries.json` (`D125_Replay`, state form: Side A's first Shoot step on
+  `tests/data/scenarios/m123_primaries_44x60.json` with the Chaos Lord moved onto the Centre; seed 123; format 7, built
+  with a paced Match): every answer neutral; Immovable Object scores 3 VP at the end of Side A's turn 1 and 5 VP for the
+  Centre as its battle round 2 Command phase ends; to Side A's round 2 Movement phase.
