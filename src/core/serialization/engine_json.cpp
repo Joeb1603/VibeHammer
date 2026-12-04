@@ -347,6 +347,10 @@ void to_json(Json& j, const GameAction& v) {
             } else if constexpr (std::is_same_v<T, StartAction>) {
                 j["unit"] = a.unit;  // D-110 (16.01)
                 j["action"] = a.action;
+                if (a.subject) j["subject"] = *a.subject;  // D-122 (M120): omitted when absent
+            } else if constexpr (std::is_same_v<T, RemoveOperationMarker>) {
+                j["unit"] = a.unit;  // D-122 (16.01)
+                j["marker"] = a.marker;
             } else if constexpr (std::is_same_v<T, Embark>) {
                 j["unit"] = a.unit;  // D-113 (18.02)
                 j["transport"] = a.transport;
@@ -462,7 +466,11 @@ void from_json(const Json& j, GameAction& v) {
     } else if (kind == "SkipScoutMove") {
         v = SkipScoutMove{j.at("unit").get<UnitId>()};  // D-108
     } else if (kind == "StartAction") {
-        v = StartAction{j.at("unit").get<UnitId>(), j.at("action").get<std::size_t>()};  // D-110
+        StartAction s{j.at("unit").get<UnitId>(), j.at("action").get<std::size_t>(), std::nullopt};  // D-110
+        if (j.contains("subject")) s.subject = j.at("subject").get<MissionSubject>();      // D-122 (M120)
+        v = s;
+    } else if (kind == "RemoveOperationMarker") {
+        v = RemoveOperationMarker{j.at("unit").get<UnitId>(), j.at("marker").get<std::size_t>()};  // D-122
     } else if (kind == "Embark") {
         v = Embark{j.at("unit").get<UnitId>(), j.at("transport").get<UnitId>()};  // D-113
     } else if (kind == "DeclineEmbark") {

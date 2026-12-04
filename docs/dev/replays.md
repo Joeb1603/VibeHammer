@@ -73,6 +73,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D120_Replay.DISABLED_RegenerateM118Replay
 # and m119_mission_state.json (the V1 battle with mission state and two objectives, stationary shooting, seed 119) (M119):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D121_Replay.DISABLED_RegenerateM119Replay
+# and m120_mission_actions.json (four card actions on M120's fixture and Sensor Sweep's marker, seed 120) (M120):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D122_Replay.DISABLED_RegenerateM120Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -339,3 +341,10 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   one on the first Intercessor; seed 119; format 7, built with a paced Match): every unit remains stationary and shoots
   with each model's first option; to the first decision of battle turn 4, where the history holds the start of the turn
   and the Termagants destroyed in battle turn 3 (battle turn 1's dropped).
+- M120 (D-122): **no format bump.** An action's card fields, a `StartAction`'s subject and the performing records'
+  subjects are written only when set, and no shipped scenario has a card action, so every replay stays byte for byte.
+  New: `m120_mission_actions.json` (`D122_Replay`, state form: Side A's first Shoot step on
+  `tests/data/scenarios/m120_card_actions_44x60.json` with six units moved by hand; seed 120; format 7, built with a
+  paced Match): Booby Trap at the centre and at the north-east ruin, Vanguard Operation at the east craters, Surveil the
+  Foe on the Screamer-killer, then B's Hive Tyrant's Sensor Sweep on the centre removing a marker at the end of its turn;
+  to the first decision of battle turn 3.

@@ -408,10 +408,44 @@ HelpEntry action_help(const core::ActionDefinition& action) {
         units += " unit";
     }
     if (action.within_objective_range) units += " within range of an objective";
+    // M120 (D-122): the card's subject, as the unit starts it.
+    switch (action.subject) {
+        case core::ActionSubject::None: break;
+        case core::ActionSubject::Objective:
+            units += std::string(" within range of one ") +
+                     (action.objective_kind == core::ObjectiveKind::Central ? "central " : "") + "objective" +
+                     (action.exclude_home_objective ? " (not your home objective)" : "") +
+                     (action.no_own_markers ? " without your operation markers" : "") +
+                     (action.not_tagged.empty() ? "" : " that is not " + action.not_tagged);
+            break;
+        case core::ActionSubject::TerrainArea:
+            units += " within one terrain area";
+            if (action.area == core::ActionArea::NotWithinYourTerritory) units += " not within your territory";
+            if (action.area == core::ActionArea::WithinOpponentsTerritory) units += " within your opponent's territory";
+            if (action.area == core::ActionArea::ObjectiveOrNotWithinYourZone) {
+                units += " that is an objective (not your home objective) or not within your deployment zone";
+            }
+            if (!action.not_tagged.empty()) units += ", not yet " + action.not_tagged;
+            break;
+        case core::ActionSubject::EnemyUnit:
+            units += " (it selects an enemy unit within " + core::format_inches(action.enemy_within_in * core::MM_PER_INCH) +
+                     " of and visible to it" + (action.not_tagged.empty() ? "" : ", not " + action.not_tagged + " this turn") +
+                     ")";
+            break;
+    }
+    if (action.different_subject) units += "; each unit that starts it this phase needs a different one";
     h.summary = "Starts: " + std::string(core::action_starts_text(action.starts)) +
                 (action.from_battle_round > 1 ? ", from battle round " + std::to_string(action.from_battle_round) : "") +
                 ". Units: " + units + ". Use limit: " + std::string(core::action_use_limit_text(action.use_limit)) +
-                ". Completes: " + std::string(core::action_completes_text(action.completes)) + "." +
+                ". Completes: " + std::string(core::action_completes_text(action.completes)) +
+                (action.completes_if == core::ActionCondition::UnitControlsSubject ? ", if your unit controls that objective"
+                 : action.completes_if == core::ActionCondition::NoEnemyWithinSubject
+                     ? ", if no enemy units are within that terrain area"
+                     : "") +
+                "." +
+                (action.restriction == core::ActionRestriction::NotWithOnlyOneMarker
+                     ? " It can't be started while there is only one operation marker on the battlefield."
+                     : "") +
                 (action.effect.empty() ? std::string() : " Effect: " + action.effect) +
                 " A unit can't start an action while battle-shocked, engaged (unless TITANIC), with OC 0, after it "
                 "Advanced or Fell Back this turn, after it shot this phase or once it started another this turn. Once "

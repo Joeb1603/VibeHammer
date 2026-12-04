@@ -124,6 +124,10 @@ std::optional<core::GameAction> preferred(const core::GameState& state, const st
     // M115 (D-117): don't gain MOBILE (listed first).
     if (std::holds_alternative<decision::GainMobile>(kind)) return first_of<action::GainMobile>(legal);
     if (std::holds_alternative<decision::SurgeMove>(kind)) return first_of<action::DeclineSurgeMove>(legal);
+    // M120 (D-122): Sensor Sweep's marker: the first one (the bot starts no action, D-110; met only after a load).
+    if (std::holds_alternative<decision::RemoveOperationMarker>(kind)) {
+        return first_of<action::RemoveOperationMarker>(legal);
+    }
     return std::nullopt;
 }
 

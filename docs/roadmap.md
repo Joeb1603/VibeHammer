@@ -155,7 +155,9 @@ files and not code, and so that the bot can read the same data (Phase 5).
    objectives or terrain areas marked as cleansed, consecrated, trapped, triangulated, surveilled, decoyed and so
    on. One mechanism (a tag on a unit, objective, terrain area or point, with an owner and a lifetime), not one field
    per card.
-3. **Mission actions.** The cards' actions (Cleanse, Booby Trap, Sensor Sweep, ...) as data on top of 16 Actions:
+3. **Mission actions.** *Done in M120 (D-122): the twelve cards' actions as data on 16.01's action card (a subject
+   selected at the start, its conditions, completion conditions, the restriction, effects that add a tag or place or
+   remove an operation marker).* The cards' actions (Cleanse, Booby Trap, Sensor Sweep, ...) as data on top of 16 Actions:
    starts, units, use limit, completes, effect, restriction.
 4. **The scoring language.** A small declarative format for a scoring rule: when it is checked (any battle round,
    second battle round onwards, end of battle), the trigger (end of your turn, end of your Command phase, ...), the

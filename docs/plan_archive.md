@@ -8233,3 +8233,89 @@ phrases (`docs/gdmissions/`). Decisions: D-009, D-081, D-084, D-087, D-094, D-11
   home objective, areas and objectives "within", the cut-out's polygon within EPS_MM/2, formations refused on maps,
   D-081's order kept, the shipped scenarios left inline, the scan in the zone's frame).
 - The manual checks by mouse on Windows: hand deployment on Search and Destroy against the cut-out, and on Dawn of War.
+
+---
+
+## M119: mission state and turn history (D-121) ✅ (done)
+
+**Effort:** high (one store for the cards' tags and markers, a turn history fed from every destruction path and turn
+boundary, and every older scenario, save and replay byte for byte).
+**Plan mode:** no (the batch above; the user reviewed this plan on 2026-12-04).
+**Scope:** the batch's second item. The state the cards create and read, and the queries on it; nothing yet creates a
+tag or a marker in play (M120's actions, M122's card rules) and nothing scores from them (M121).
+- **The gate:** a mission (file or inline block) with `"mission_state": true` gives the game a `MissionState`
+  (`Mission::state`, JSON `"state"` in `"mission"`, omitted when absent). Every shipped scenario, save and replay has
+  none, so nothing is recorded there; no format bump (format 7).
+- **Tags:** one store, `MissionTag{name, subject, owner, lifetime, turn, about}`; the subject an objective, a terrain area
+  or a unit; lifetimes Battle, EndOfTurn ("until the end of the turn") and StartOfOwnersNextTurn ("until the start of your
+  next turn"); `about` an objective (Burden of Trust's guard). The cards' tags: consecrated, cleansed, triangulated,
+  decoyed, tempting target (objectives); trapped, plundered (terrain areas); condemned, surveilled, consecration, beacon,
+  guarding (units).
+- **Operation markers:** `OperationMarker{owner, place, turn}`, each attached to an objective or a terrain area (the
+  batch's own decision); within range of an objective, within a terrain area, on the battlefield.
+- **The turn history:** the turn number (1-10); at the start of each turn, control of every objective and, for every unit
+  on the battlefield, the objectives it is within range of and the terrain areas it is within; units destroyed (by which
+  unit, where that unit was, where the destroyed unit started the turn, its starting strength); models destroyed (their
+  CHARACTER keyword and W); units that left the battlefield (destroyed, embarked or removed: the Companion's "Leaves the
+  Battlefield"); actions completed per unit; CHARACTER models destroyed during the battle. This turn's and the previous
+  turn's records are kept.
+- **Mutators** for M120 onwards (`add_tag`, `remove_tag`, `place_operation_marker`, `remove_operation_marker`) and their
+  events; tags expire at their boundary with an event.
+- **Client:** the new events' log lines (markers and tags on the board are M133's). **Bot:** reads none of it (M134).
+Not here: the cards' actions (M120), scoring (M121), start-of-turn selections and "each time" triggers (M122).
+
+**Rules:** the Rules Appendix's Destroyed and Starting Strength (app 01.02.01), 19.01.01 (an attached unit is destroyed
+with its last model), 03.03 (removed models are destroyed), 14.02 and 14.02.01 (control), 16.01 (completing an action),
+18.02 (embarking), 20.02/23.02 (removed to reserves); the Tournament Companion's "Leaves the Battlefield" and its FAQ
+(operation markers stay unless a card removes them); the cards' phrases (`docs/gdmissions/missions/`). Decisions: D-009,
+D-084, D-106, D-110, D-113, D-116, D-120.
+
+**Design** (D-121 has the full text)
+- *State:* `core/state/mission_state.hpp`: `MissionSubject`, `MissionTag`, `OperationMarker`, `TurnStart`,
+  `TurnHistory` and its records, `MissionState`; `core/state/mission_queries.{hpp,cpp}`: `battle_turn`, the queries,
+  `check_mission_state_data`.
+- *Engine:* `core/engine/mission_state.{hpp,cpp}`: the mutators; the hooks (start of turn, `model_destroyed`, 03.03's
+  removal, one `unit_destroyed` for every `UnitDestroyed`, embark, aircraft to reserves, `complete_action`, the end of the
+  turn), each a no-op without mission state; who destroyed a unit read from the flow in `OrderCasualties`' order.
+- *Data:* the mission reader's `"mission_state"`; fixtures `tests/data/missions/m119_mission_state.json` and
+  `tests/data/scenarios/m119_mission_state_44x60.json` (the terrain scenario with mission state on).
+- *Events:* `TagAdded`, `TagRemoved`, `OperationMarkerPlaced`, `OperationMarkerRemoved` (appended).
+
+**Acceptance**
+- [x] **Tags:** add, re-date, remove, queries by name, owner, subject and turn; each lifetime ends at its boundary with
+  `TagRemoved`; a destroyed unit keeps its tags. `D121_Tags`, `MC_*`.
+- [x] **Markers:** place, remove, per side; within range of an objective (and through its terrain area), within an area.
+  `D121_Markers`, `MC_*`.
+- [x] **Turn history:** each destruction path credits the right unit or none; previous-turn records last one turn;
+  control and positions at the start of the turn; leaving the battlefield; actions completed; CHARACTER and W 10+ models;
+  starting strength. `D121_TurnHistory`, `Appendix_Destroyed`, `MC_*`.
+- [x] **Serialization:** every new field and event round trips; a state without mission state writes no key; bad data
+  is refused citing D-121. `D121_Json`, the serialization lists.
+- [x] **Byte for byte:** every existing replay and save unchanged; nothing recorded without the key.
+- [x] **Client:** the log lines; a save with mission state round trips. `M119_*`.
+- [x] **Bots:** a whole bot game on the fixture plays clean and fills the history. `M119_Bots`.
+- [x] **Replay:** `m119_mission_state.json` (`D121_Replay`).
+- [x] **Identity set:** every run identical to the M118 binary in every field.
+- [x] **Full `ctest`** green.
+
+**Results** (D-121 parts 2-6 have the details)
+- `Mission::state` (`core/state/mission_state.hpp`), its queries and data check (`core/state/mission_queries.hpp`), the
+  mutators and the recording hooks (`core/engine/mission_state.hpp`, `engine/mission_state.cpp`); every `UnitDestroyed`
+  now goes through one `detail::unit_destroyed` (the event unchanged). Two fixtures (`tests/data/missions/m119_*`,
+  `tests/data/scenarios/m119_*`).
+- Rules: `tests/m119_mission_state_test.cpp`, 29 tests (and the replay's generator), with three `D121_TurnHistory` tests
+  beside their rules' fixtures (reserves destroyed at the end of battle round 3, embarking, 23.02's aircraft). Client: 2
+  `M119_*` tests. Bot: 2 `M119_Bots` tests (a whole bot game on the fixture decides exactly as without mission state,
+  decision by decision, and fills the history).
+- Saves and replays: no format bump; no existing file changed; new `m119_mission_state.json` (format 7, seed 119, state
+  form: the V1 battle with mission state and two objectives).
+- The identity set: all thirteen runs identical to the M118 binary in every field (2,600 of 2,600 games, all clean).
+  The M119 fixture in the Release arena: 50 games, all finished, 0 rejected, 0 reverted, 0 fallbacks.
+- The full `ctest` passes (Linux, Ninja/GCC).
+
+**Open items**
+- For the user: the own decisions marked in D-121 (the gate, re-dating a tag, tags kept on a destroyed unit, markers
+  through an objective's terrain area and none in an area for a 40 mm marker, Deadly Demise credited to the exploding
+  model's unit, a unit's own losses and reserves credited to none, the destroyer's place measured at the destruction,
+  two turns of records kept).
+- M120 makes the cards' actions; M121 scores from this state (the "end of the turn" tags expire after it scores).

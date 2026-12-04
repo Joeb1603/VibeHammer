@@ -208,6 +208,8 @@ void to_json(Json& j, const SurgeRule& v);  // D-115 (M113)
 void from_json(const Json& j, SurgeRule& v);
 void to_json(Json& j, const PerformingAction& v);
 void from_json(const Json& j, PerformingAction& v);
+void to_json(Json& j, const ActionStartRecord& v);  // M120 (D-122)
+void from_json(const Json& j, ActionStartRecord& v);
 void to_json(Json& j, const ActionRecord& v);
 void from_json(const Json& j, ActionRecord& v);
 void to_json(Json& j, const RangedAttackRecord& v);  // D-088 (M88)
