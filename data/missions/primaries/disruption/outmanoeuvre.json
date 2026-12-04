@@ -1,0 +1,69 @@
+{
+  "kind": "vibehammer-primary-card",
+  "rule": "D-127",
+  "name": "Outmanoeuvre",
+  "deck": "disruption",
+  "opponent_deck": "disruption",
+  "source": "gdmissions.app/11th/primary-missions/disruption/outmanoeuvre (structure only: names, numbers, conditions)",
+  "blocks": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 10,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "opponents"
+          }
+        }
+      ]
+    },
+    {
+      "last_round": 1,
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "not_yours"
+          },
+          "per": true
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "last_round": 3,
+      "when": "end_of_your_command_phase",
+      "rows": [
+        {
+          "vp": 5,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "not_yours"
+          },
+          "per": true
+        }
+      ]
+    },
+    {
+      "first_round": 4,
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 6,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "not_yours"
+          },
+          "per": true
+        }
+      ]
+    }
+  ]
+}

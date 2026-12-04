@@ -1,0 +1,61 @@
+{
+  "kind": "vibehammer-primary-card",
+  "rule": "D-127",
+  "name": "Delaying Action",
+  "deck": "disruption",
+  "opponent_deck": "purge_the_foe",
+  "source": "gdmissions.app/11th/primary-missions/disruption/delaying-action (structure only: names, numbers, conditions)",
+  "blocks": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 2,
+          "count": {
+            "set": "destroyed_units",
+            "side": "opponent"
+          },
+          "per": true
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_command_phase",
+      "last_round_at_end_of_your_turn": true,
+      "rows": [
+        {
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "not_home"
+          }
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 3,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "kind": "central"
+          },
+          "if": [
+            {
+              "count": {
+                "set": "objectives",
+                "controlled_by": "you",
+                "kind": "expansion"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
