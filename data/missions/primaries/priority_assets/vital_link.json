@@ -1,0 +1,82 @@
+{
+  "kind": "vibehammer-primary-card",
+  "rule": "D-126",
+  "name": "Vital Link",
+  "deck": "priority_assets",
+  "opponent_deck": "purge_the_foe",
+  "source": "gdmissions.app/11th/primary-missions/priority-assets/vital-link (structure only: names, numbers, conditions)",
+  "blocks": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 2,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "kind": "central"
+          }
+        },
+        {
+          "link": "cumulative",
+          "vp": 1,
+          "count": {
+            "set": "operation_markers",
+            "owner": "you",
+            "within_range_of_those": true
+          },
+          "per": true
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_command_phase",
+      "last_round_at_end_of_your_turn": true,
+      "rows": [
+        {
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "not_yours"
+          }
+        },
+        {
+          "link": "cumulative",
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "of_those": true,
+            "kind": "central"
+          }
+        }
+      ]
+    },
+    {
+      "when": "end_of_battle",
+      "rows": [
+        {
+          "vp": 10,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "opponents"
+          }
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "name": "Maintain Control",
+      "subject": "Objective",
+      "objective_kind": "central",
+      "use_limit": "OncePerTurn",
+      "effect_place_marker": true,
+      "effect": "Places an operation marker on the objective.",
+      "completes": "EndOfTurn",
+      "completes_if": "UnitControlsSubject"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "kind": "vibehammer-primary-card",
+  "rule": "D-126",
+  "name": "Sabotage",
+  "deck": "priority_assets",
+  "opponent_deck": "priority_assets",
+  "source": "gdmissions.app/11th/primary-missions/priority-assets/sabotage (structure only: names, numbers, conditions)",
+  "blocks": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 3,
+          "count": {
+            "set": "completed_actions",
+            "side": "you",
+            "action": "Sabotage"
+          },
+          "per": true
+        },
+        {
+          "link": "cumulative",
+          "vp": 2,
+          "count": {
+            "set": "units",
+            "of_those": true,
+            "within_range": {
+              "territory": "opponent"
+            }
+          },
+          "per": true
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_command_phase",
+      "last_round_at_end_of_your_turn": true,
+      "rows": [
+        {
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "not_yours"
+          }
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "name": "Sabotage",
+      "subject": "Objective",
+      "exclude_home_objective": true,
+      "use_limit": "Unlimited",
+      "different_subject": true,
+      "effect": "Commits sabotage.",
+      "completes": "EndOfTurn",
+      "completes_if": "UnitControlsSubject"
+    }
+  ]
+}

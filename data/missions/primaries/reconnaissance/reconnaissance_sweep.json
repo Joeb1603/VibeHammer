@@ -1,0 +1,62 @@
+{
+  "kind": "vibehammer-primary-card",
+  "rule": "D-126",
+  "name": "Reconnaissance Sweep",
+  "deck": "reconnaissance",
+  "opponent_deck": "take_and_hold",
+  "source": "gdmissions.app/11th/primary-missions/reconnaissance/reconnaissance-sweep (structure only: names, numbers, conditions)",
+  "blocks": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 3,
+          "count": {
+            "set": "table_quarters",
+            "side": "you",
+            "not_within_centre_in": 6
+          },
+          "at_least": 3
+        },
+        {
+          "link": "or",
+          "vp": 6,
+          "count": {
+            "set": "table_quarters",
+            "side": "you",
+            "not_within_centre_in": 6
+          },
+          "at_least": 4
+        }
+      ]
+    },
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 1,
+          "count": {
+            "set": "destroyed_units",
+            "side": "opponent"
+          },
+          "per": true
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_command_phase",
+      "last_round_at_end_of_your_turn": true,
+      "rows": [
+        {
+          "vp": 3,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "not_yours"
+          }
+        }
+      ]
+    }
+  ]
+}

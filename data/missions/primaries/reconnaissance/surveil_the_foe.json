@@ -1,0 +1,88 @@
+{
+  "kind": "vibehammer-primary-card",
+  "rule": "D-126",
+  "name": "Surveil the Foe",
+  "deck": "reconnaissance",
+  "opponent_deck": "disruption",
+  "source": "gdmissions.app/11th/primary-missions/reconnaissance/surveil-the-foe (structure only: names, numbers, conditions)",
+  "rules": [
+    {
+      "when": "each_time_your_unit_ends_a_move",
+      "remove_opponents_markers": true
+    }
+  ],
+  "blocks": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 4,
+          "count": {
+            "set": "units",
+            "side": "opponent",
+            "tag": {
+              "name": "surveilled",
+              "this_turn": true
+            },
+            "not_within_range": {
+              "with_markers": "any"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_command_phase",
+      "last_round_at_end_of_your_turn": true,
+      "rows": [
+        {
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "not_yours"
+          }
+        },
+        {
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you"
+          },
+          "more_than": {
+            "set": "objectives",
+            "controlled_by": "opponent"
+          }
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 5,
+          "count": {
+            "set": "operation_markers",
+            "owner": "opponent"
+          },
+          "at_most": 0
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "name": "Surveil the Foe",
+      "subject": "EnemyUnit",
+      "enemy_within_in": 18,
+      "not_tagged": "surveilled",
+      "use_limit": "Unlimited",
+      "completes": "Immediately",
+      "effect_tag": "surveilled",
+      "effect_tag_lifetime": "end_of_turn",
+      "effect": "Surveils an enemy unit until the end of the turn."
+    }
+  ]
+}

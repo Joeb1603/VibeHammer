@@ -1,0 +1,90 @@
+{
+  "kind": "vibehammer-primary-card",
+  "rule": "D-126",
+  "name": "Triangulation",
+  "deck": "reconnaissance",
+  "opponent_deck": "purge_the_foe",
+  "source": "gdmissions.app/11th/primary-missions/reconnaissance/triangulation (structure only: names, numbers, conditions)",
+  "blocks": [
+    {
+      "first_round": 2,
+      "when": "end_of_your_command_phase",
+      "last_round_at_end_of_your_turn": true,
+      "rows": [
+        {
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "not_yours"
+          }
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 3,
+          "count": {
+            "set": "objectives",
+            "tag": {
+              "name": "triangulated"
+            }
+          },
+          "exactly": 1
+        },
+        {
+          "link": "or",
+          "vp": 6,
+          "count": {
+            "set": "objectives",
+            "tag": {
+              "name": "triangulated"
+            }
+          },
+          "exactly": 2
+        },
+        {
+          "link": "or",
+          "vp": 10,
+          "count": {
+            "set": "objectives",
+            "tag": {
+              "name": "triangulated"
+            }
+          },
+          "at_least": 3
+        }
+      ]
+    },
+    {
+      "when": "end_of_battle",
+      "rows": [
+        {
+          "vp": 10,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you"
+          },
+          "at_least": 4
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "name": "Triangulate",
+      "from_battle_round": 2,
+      "subject": "Objective",
+      "exclude_home_objective": true,
+      "use_limit": "OncePerTurn",
+      "effect_tag": "triangulated",
+      "effect_place_marker": true,
+      "effect": "Triangulates the objective and places an operation marker on it.",
+      "completes": "EndOfTurn",
+      "completes_if": "UnitControlsSubject"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "kind": "vibehammer-primary-card",
+  "rule": "D-126",
+  "name": "Search and Scour",
+  "deck": "reconnaissance",
+  "opponent_deck": "priority_assets",
+  "source": "gdmissions.app/11th/primary-missions/reconnaissance/search-and-scour (structure only: names, numbers, conditions)",
+  "blocks": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 3,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "kind": "central"
+          }
+        },
+        {
+          "vp": 2,
+          "count": {
+            "set": "destroyed_units",
+            "side": "opponent",
+            "started_within_area": {}
+          }
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_command_phase",
+      "last_round_at_end_of_your_turn": true,
+      "rows": [
+        {
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "not_yours"
+          },
+          "per": true
+        }
+      ]
+    },
+    {
+      "when": "end_of_battle",
+      "rows": [
+        {
+          "vp": 5,
+          "count": {
+            "set": "units",
+            "side": "opponent",
+            "wholly_within": "your_territory"
+          },
+          "at_most": 0
+        }
+      ]
+    }
+  ]
+}

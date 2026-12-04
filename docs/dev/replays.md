@@ -81,6 +81,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D124_Replay.DISABLED_RegenerateM122Replay
 # and m123_primaries.json (Immovable Object against Unstoppable Force on M123's fixture, seed 123) (M123):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D125_Replay.DISABLED_RegenerateM123Replay
+# and m124_primaries.json (Search and Scour against Vanguard Operation on M124's fixture, seed 124) (M124):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D126_Replay.DISABLED_RegenerateM124Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -371,3 +373,9 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   `tests/data/scenarios/m123_primaries_44x60.json` with the Chaos Lord moved onto the Centre; seed 123; format 7, built
   with a paced Match): every answer neutral; Immovable Object scores 3 VP at the end of Side A's turn 1 and 5 VP for the
   Centre as its battle round 2 Command phase ends; to Side A's round 2 Movement phase.
+- M124 (D-126): **no format bump.** New: `m124_primaries.json` (`D126_Replay`, state form: Side A's first Shoot step on
+  `tests/data/scenarios/m124_primaries_44x60.json` with every unit parked by hand, the Chaos Lord on the Centre and Side
+  B's first Genestealers in the South-west ruin; seed 124; format 7, built with a paced Match): Search and Scour scores 3
+  VP at the end of Side A's turn 1; the Genestealers start Vanguard Operation at Side B's first Shoot step, complete it
+  and score 4; Search and Scour's 4 for the Centre as Side A's round 2 Command phase ends; every other answer neutral; to
+  Side A's round 2 Movement phase.

@@ -1,0 +1,114 @@
+{
+  "kind": "vibehammer-primary-card",
+  "rule": "D-126",
+  "name": "Extract Relic",
+  "deck": "priority_assets",
+  "opponent_deck": "disruption",
+  "source": "gdmissions.app/11th/primary-missions/priority-assets/extract-relic (structure only: names, numbers, conditions)",
+  "blocks": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 4,
+          "count": {
+            "set": "completed_actions",
+            "side": "you",
+            "action": "Sensor Sweep"
+          }
+        },
+        {
+          "vp": 3,
+          "count": {
+            "set": "destroyed_units",
+            "side": "opponent",
+            "started_within_range": {}
+          }
+        },
+        {
+          "vp": 4,
+          "count": {
+            "set": "operation_markers",
+            "owner": "opponent"
+          },
+          "exactly": 1,
+          "if": [
+            {
+              "count": {
+                "set": "units",
+                "side": "you",
+                "within_area_of_those_markers": true
+              }
+            },
+            {
+              "count": {
+                "set": "units",
+                "side": "opponent",
+                "within_area_of_those_markers": true
+              },
+              "at_most": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "first_round": 2,
+      "when": "end_of_your_command_phase",
+      "last_round_at_end_of_your_turn": true,
+      "rows": [
+        {
+          "vp": 4,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "home": "not_yours"
+          }
+        }
+      ]
+    },
+    {
+      "when": "end_of_battle",
+      "rows": [
+        {
+          "vp": 5,
+          "count": {
+            "set": "operation_markers",
+            "owner": "opponent"
+          },
+          "exactly": 1,
+          "if": [
+            {
+              "count": {
+                "set": "units",
+                "side": "you",
+                "within_area_of_those_markers": true
+              }
+            },
+            {
+              "count": {
+                "set": "units",
+                "side": "opponent",
+                "within_area_of_those_markers": true
+              },
+              "at_most": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "name": "Sensor Sweep",
+      "subject": "Objective",
+      "objective_kind": "central",
+      "use_limit": "OncePerTurn",
+      "restriction": "NotWithOnlyOneMarker",
+      "effect_remove_marker": true,
+      "effect": "Performs a sensor sweep: removes an operation marker.",
+      "completes": "EndOfTurn",
+      "completes_if": "UnitControlsSubject"
+    }
+  ]
+}

@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M122 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M123 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1 batch list; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -165,6 +165,7 @@ Open items still carried are listed under "Later" below.
 | M120 | Mission actions (open items) |
 | M121 | The scoring language (open items) |
 | M122 | Card rules beyond scoring (open items) |
+| M123 | The Take and Hold and Purge the Foe decks (open items) |
 
 ---
 
@@ -289,7 +290,7 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 - [x] M121 the scoring language (D-123)
 - [x] M122 card rules beyond scoring (D-124)
 - [x] M123 Take and Hold, Purge the Foe (D-125)
-- [ ] M124 Reconnaissance, Priority Assets
+- [x] M124 Reconnaissance, Priority Assets (D-126)
 - [ ] M125 Disruption
 - [ ] M126 force disposition, the matrix, the mission sequence (format 8)
 - [ ] M127 secondary missions, the engine
@@ -304,55 +305,54 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 
 ---
 
-## M123: the Take and Hold and Purge the Foe decks (D-125)
+## M124: the Reconnaissance and Priority Assets decks (D-126)
 
-**Effort:** high (ten primary cards as data, each row read from its card and tested).
+**Effort:** high (ten primary cards as data with their eight actions, each row read from its card and tested).
 **Plan mode:** no (the batch above; the single-session run of 2026-12-04).
-**Scope:** the batch's sixth item. A primary card is a data file (`data/missions/primaries/<deck>/<card>.json`,
-`"kind": "vibehammer-primary-card"`): its name, its deck (the force disposition that scores it), the opposing
-disposition it is drawn against, its blocks and rules in the scoring language (D-123, D-124) and its actions (M120);
-card structure only, never the cards' prose. A mission file names each side's card with `"primaries"`, which must be a
-pair of the matrix. The ten cards of the Take and Hold deck (Battlefield Dominance, Determined Acquisition, Immovable
-Object, Inescapable Dominion, Purge and Secure) and the Purge the Foe deck (Consecrate, Destroyer's Wrath, Meatgrinder,
-Punishment, Unstoppable Force), each row tested.
-Not here: the other three decks (M124-M125), choosing the cards from the dispositions (M126), the client (M133), the bot
+**Scope:** the batch's seventh item. The ten cards of the Reconnaissance deck (Gather Intel, Reconnaissance Sweep, Search
+and Scour, Surveil the Foe, Triangulation) and the Priority Assets deck (Extract Relic, Sabotage, Secure Asset, Vanguard
+Operation, Vital Link) as data files in D-125's format, with their actions (M120's definitions: Extract Intelligence,
+Surveil the Foe, Triangulate, Sensor Sweep, Sabotage, Secure Asset, Vanguard Operation, Maintain Control) and Surveil
+the Foe's rule (D-124), each row tested.
+Not here: the Disruption deck (M125), choosing the cards from the dispositions (M126), the client (M133), the bot
 (M134).
 
-**Rules:** the cards (`docs/gdmissions/missions/primary_take_and_hold.md`, `primary_purge_the_foe.md`), the matrix
-(`docs/gdmissions/force_disposition.md`), the Tournament Companion's caps. Decisions: D-120, D-121, D-123, D-124.
+**Rules:** the cards (`docs/gdmissions/missions/primary_reconnaissance.md`, `primary_priority_assets.md`), the matrix
+(`docs/gdmissions/force_disposition.md`). Decisions: D-122, D-123, D-124, D-125.
 
-**Design** (D-125 has the full text)
-- *State:* `core/state/force_disposition.hpp` (`ForceDisposition`, its names).
-- *Data:* `core/data/primary_cards.hpp` (`PrimaryCardFile`, `parse_primary_card`, `load_primary_card`,
-  `attach_primary_card`: a mirror match's shared action is one both players can perform); the scenario loader reads a
-  mission file's `"primaries"`.
-- *Cards:* `data/missions/primaries/take_and_hold/*.json`, `data/missions/primaries/purge_the_foe/*.json`.
-- *Fixture:* `tests/data/missions/m123_primaries.json` and `tests/data/scenarios/m123_primaries_44x60.json` (M121's
-  fixture with Immovable Object against Unstoppable Force and the Companion's primary caps).
+**Design** (D-126 has the full text)
+- *Cards:* `data/missions/primaries/reconnaissance/*.json`, `data/missions/primaries/priority_assets/*.json`; no engine
+  change (D-122's actions, D-123's vocabulary and D-124's rules carry every row, rule and action).
+- *Actions:* each card's action is M120's tested definition with an effect label of our own (no card text in `data/`).
+- *Fixture:* `tests/data/missions/m124_primaries.json` and `tests/data/scenarios/m124_primaries_44x60.json` (M123's
+  fixture without its scenario actions, with Search and Scour against Vanguard Operation: the only actions in play are
+  the cards').
 
 **Acceptance**
-- [x] **The files:** each loads for either player, names its deck and opponent, one card per pair, checks on a game.
-  `D125_Files`.
-- [x] **The mission file:** both sides' cards attached, a pair that is not the matrix's refused, bad files refused.
-  `D125_Files`.
-- [x] **Every row of the ten cards:** `MC_BattlefieldDominance`, `MC_DeterminedAcquisition`, `MC_ImmovableObject`,
-  `MC_InescapableDominion`, `MC_PurgeAndSecure`, `MC_Consecrate`, `MC_DestroyersWrath`, `MC_Meatgrinder`,
-  `MC_Punishment`, `MC_UnstoppableForce`.
-- [x] **Played:** the fixture's pair scores at its moments. `D125_Engine`.
+- [x] **The files:** both decks have a card against every disposition; each loads and checks (`D125_Files` covers every
+  file); the fixture's pair and its action. `D126_Files`.
+- [x] **The actions:** each is M120's definition but for its label, its player's; Sabotage's mirror action is both
+  players'. `D126_Actions`.
+- [x] **Every row of the ten cards:** `MC_GatherIntel`, `MC_ReconnaissanceSweep`, `MC_SearchAndScour`,
+  `MC_SurveilTheFoe`, `MC_Triangulation`, `MC_ExtractRelic`, `MC_Sabotage`, `MC_SecureAsset`, `MC_VanguardOperation`,
+  `MC_VitalLink`.
+- [x] **Played:** the fixture's pair scores at its moments, Side B's action started, completed and scored in the engine,
+  and not completed with an enemy unit in its terrain area. `D126_Engine`.
 - [x] **Byte for byte:** no existing replay or save changed.
-- [x] **Replay:** `m123_primaries.json` (`D125_Replay`).
+- [x] **Replay:** `m124_primaries.json` (`D126_Replay`).
 - [ ] **Full `ctest`** and the identity set: at the end of the run.
 
-**Results** (D-125 has the details)
-- `tests/m123_primaries_test.cpp`: 24 tests and the replay's generator.
-- New replay `m123_primaries.json` (format 7, state form from Side A's first Shoot step, 14 steps: Immovable Object's
-  central objective at the end of Side A's turn 1 and 5 VP for the Centre as its round 2 Command phase ends).
-- The milestone's tests, the M118/M121/M122 tests and the replay tests pass (every older replay byte for byte); the
-  full build, the full `ctest` and the identity set run at the end of the run.
+**Results** (D-126 has the details)
+- `tests/m124_primaries_test.cpp`: 36 tests and the replay's generator.
+- New replay `m124_primaries.json` (format 7, state form from Side A's first Shoot step with every unit parked, 16 steps:
+  Search and Scour's central objective at the end of Side A's turn 1, Vanguard Operation started and completed by Side
+  B's Genestealers for 4 VP, Search and Scour's 4 for the Centre as Side A's round 2 Command phase ends).
+- The milestone's tests, the M123 file tests and the replay tests pass (every older replay byte for byte); the full
+  build, the full `ctest` and the identity set run at the end of the run.
 
 **Open items**
-- For the user: the own decisions marked in D-125.
-- M124-M125 add the other fifteen cards; M126 chooses each side's card from the dispositions.
+- For the user: the own decisions marked in D-126.
+- M125 adds the Disruption deck; M126 chooses each side's card from the dispositions.
 
 ---
 

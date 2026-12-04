@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, and M118–M122, each moved the same way at the start of the next. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, and M118–M123, each moved the same way at the start of the next. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -8507,3 +8507,55 @@ Surveil the Foe). Decisions: D-009, D-120, D-121, D-122, D-123.
 **Open items**
 - For the user: the own decisions marked in D-124.
 - M123-M125 write the 25 primary cards with these rules; A Tempting Target's opponent-made selection comes with its card.
+
+---
+
+## M123: the Take and Hold and Purge the Foe decks (D-125) ✅ (done)
+
+**Effort:** high (ten primary cards as data, each row read from its card and tested).
+**Plan mode:** no (the batch above; the single-session run of 2026-12-04).
+**Scope:** the batch's sixth item. A primary card is a data file (`data/missions/primaries/<deck>/<card>.json`,
+`"kind": "vibehammer-primary-card"`): its name, its deck (the force disposition that scores it), the opposing
+disposition it is drawn against, its blocks and rules in the scoring language (D-123, D-124) and its actions (M120);
+card structure only, never the cards' prose. A mission file names each side's card with `"primaries"`, which must be a
+pair of the matrix. The ten cards of the Take and Hold deck (Battlefield Dominance, Determined Acquisition, Immovable
+Object, Inescapable Dominion, Purge and Secure) and the Purge the Foe deck (Consecrate, Destroyer's Wrath, Meatgrinder,
+Punishment, Unstoppable Force), each row tested.
+Not here: the other three decks (M124-M125), choosing the cards from the dispositions (M126), the client (M133), the bot
+(M134).
+
+**Rules:** the cards (`docs/gdmissions/missions/primary_take_and_hold.md`, `primary_purge_the_foe.md`), the matrix
+(`docs/gdmissions/force_disposition.md`), the Tournament Companion's caps. Decisions: D-120, D-121, D-123, D-124.
+
+**Design** (D-125 has the full text)
+- *State:* `core/state/force_disposition.hpp` (`ForceDisposition`, its names).
+- *Data:* `core/data/primary_cards.hpp` (`PrimaryCardFile`, `parse_primary_card`, `load_primary_card`,
+  `attach_primary_card`: a mirror match's shared action is one both players can perform); the scenario loader reads a
+  mission file's `"primaries"`.
+- *Cards:* `data/missions/primaries/take_and_hold/*.json`, `data/missions/primaries/purge_the_foe/*.json`.
+- *Fixture:* `tests/data/missions/m123_primaries.json` and `tests/data/scenarios/m123_primaries_44x60.json` (M121's
+  fixture with Immovable Object against Unstoppable Force and the Companion's primary caps).
+
+**Acceptance**
+- [x] **The files:** each loads for either player, names its deck and opponent, one card per pair, checks on a game.
+  `D125_Files`.
+- [x] **The mission file:** both sides' cards attached, a pair that is not the matrix's refused, bad files refused.
+  `D125_Files`.
+- [x] **Every row of the ten cards:** `MC_BattlefieldDominance`, `MC_DeterminedAcquisition`, `MC_ImmovableObject`,
+  `MC_InescapableDominion`, `MC_PurgeAndSecure`, `MC_Consecrate`, `MC_DestroyersWrath`, `MC_Meatgrinder`,
+  `MC_Punishment`, `MC_UnstoppableForce`.
+- [x] **Played:** the fixture's pair scores at its moments. `D125_Engine`.
+- [x] **Byte for byte:** no existing replay or save changed.
+- [x] **Replay:** `m123_primaries.json` (`D125_Replay`).
+- [ ] **Full `ctest`** and the identity set: at the end of the run.
+
+**Results** (D-125 has the details)
+- `tests/m123_primaries_test.cpp`: 24 tests and the replay's generator.
+- New replay `m123_primaries.json` (format 7, state form from Side A's first Shoot step, 14 steps: Immovable Object's
+  central objective at the end of Side A's turn 1 and 5 VP for the Centre as its round 2 Command phase ends).
+- The milestone's tests, the M118/M121/M122 tests and the replay tests pass (every older replay byte for byte); the
+  full build, the full `ctest` and the identity set run at the end of the run.
+
+**Open items**
+- For the user: the own decisions marked in D-125.
+- M124-M125 add the other fifteen cards; M126 chooses each side's card from the dispositions.
