@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-130",
+  "source": "gdmissions.app/11th/secondary-missions/forward-position (structure only: names, numbers, conditions)",
+  "name": "Forward Position",
+  "tactical": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 5,
+          "count": {
+            "set": "objectives",
+            "home": "opponents",
+            "controlled_by": "you"
+          }
+        },
+        {
+          "vp": 5,
+          "link": "or",
+          "count": {
+            "set": "objectives",
+            "kind": "expansion",
+            "not_controlled_by": "you"
+          },
+          "at_most": 0,
+          "if": [
+            {
+              "count": {
+                "set": "objectives",
+                "kind": "expansion"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "when_drawn": {
+    "redraw": "shuffle_back",
+    "optional": true,
+    "first_round": true
+  }
+}

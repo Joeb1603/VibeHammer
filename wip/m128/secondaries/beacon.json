@@ -1,0 +1,51 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-130",
+  "source": "gdmissions.app/11th/secondary-missions/beacon (structure only: names, numbers, conditions)",
+  "name": "Beacon",
+  "tactical": [
+    {
+      "when": "end_of_opponents_turn_or_last_round",
+      "rows": [
+        {
+          "vp": 3,
+          "count": {
+            "set": "units",
+            "side": "you",
+            "tag": {
+              "name": "beacon"
+            },
+            "not_within": "your_deployment_zone"
+          }
+        },
+        {
+          "vp": 5,
+          "link": "or",
+          "count": {
+            "set": "units",
+            "side": "you",
+            "tag": {
+              "name": "beacon"
+            },
+            "not_within": "your_territory"
+          }
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "when": "when_drawn",
+      "select": [
+        {
+          "set": "units",
+          "side": "you",
+          "also": "embarked"
+        }
+      ],
+      "min": 1,
+      "max": 1,
+      "tag": "beacon"
+    }
+  ]
+}

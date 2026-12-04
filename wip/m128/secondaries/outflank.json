@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-130",
+  "source": "gdmissions.app/11th/secondary-missions/outflank (structure only: names, numbers, conditions)",
+  "name": "Outflank",
+  "tactical": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 3,
+          "count": {
+            "set": "units",
+            "side": "you",
+            "within_edge_in": 6,
+            "not_within": "your_territory",
+            "not_aircraft_or_battle_shocked": true
+          }
+        },
+        {
+          "vp": 5,
+          "link": "or",
+          "count": {
+            "set": "opposite_edges",
+            "side": "you",
+            "not_aircraft_or_battle_shocked": true,
+            "within_edge_in": 6,
+            "one_not_within": "your_territory"
+          }
+        }
+      ]
+    }
+  ]
+}

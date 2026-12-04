@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-130",
+  "source": "gdmissions.app/11th/secondary-missions/no-prisoners (structure only: names, numbers, conditions)",
+  "name": "No Prisoners",
+  "tactical": [
+    {
+      "when": "end_of_a_turn",
+      "cap": 5,
+      "rows": [
+        {
+          "vp": 2,
+          "per": true,
+          "count": {
+            "set": "destroyed_units",
+            "side": "opponent"
+          }
+        }
+      ]
+    }
+  ]
+}
