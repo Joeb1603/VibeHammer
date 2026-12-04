@@ -89,21 +89,28 @@ constexpr std::size_t kMaxListedSelections = 256;
 
 void queue_card_selections(GameState& state, CardRuleWhen when, Side side) {
     if (!has_rules(state)) return;
+    for (std::size_t ci = 0; ci < state.mission->cards.size(); ++ci) {
+        // M127 (D-129): a secondary card no longer active has no rules.
+        if (state.mission->cards[ci].side == side && state.mission->cards[ci].active) {
+            queue_card_rule_selections(state, ci, when);
+        }
+    }
+}
+
+void queue_card_rule_selections(GameState& state, std::size_t ci, CardRuleWhen when) {
     Mission& m = *state.mission;
-    for (std::size_t ci = 0; ci < m.cards.size(); ++ci) {
-        if (m.cards[ci].side != side) continue;
-        for (std::size_t ri = 0; ri < m.cards[ci].rules.size(); ++ri) {
-            const CardRule& r = m.cards[ci].rules[ri];
-            if (r.when != when) continue;
-            if (r.for_each_unit_tagged.empty()) {
-                m.selections_due.push_back(SelectionDue{ci, ri, std::nullopt});
-                continue;
-            }
-            // "For each of your <tag> units": one selection each, in unit order.
-            for (const Unit& u : state.units) {
-                if (u.side == side && !is_destroyed(u) && has_tag(state, r.for_each_unit_tagged, unit_subject(u.id), side)) {
-                    m.selections_due.push_back(SelectionDue{ci, ri, u.id});
-                }
+    const Side side = m.cards[ci].side;
+    for (std::size_t ri = 0; ri < m.cards[ci].rules.size(); ++ri) {
+        const CardRule& r = m.cards[ci].rules[ri];
+        if (r.when != when) continue;
+        if (r.for_each_unit_tagged.empty()) {
+            m.selections_due.push_back(SelectionDue{ci, ri, std::nullopt});
+            continue;
+        }
+        // "For each of your <tag> units": one selection each, in unit order.
+        for (const Unit& u : state.units) {
+            if (u.side == side && !is_destroyed(u) && has_tag(state, r.for_each_unit_tagged, unit_subject(u.id), side)) {
+                m.selections_due.push_back(SelectionDue{ci, ri, u.id});
             }
         }
     }
@@ -204,7 +211,7 @@ void card_rules_unit_destroyed(GameState& state, UnitId by, Events& events) {
     if (u == nullptr || is_destroyed(*u)) return;
     const Side side = u->side;
     for (const ScoringCard& card : state.mission->cards) {
-        if (card.side != side) continue;
+        if (card.side != side || !card.active) continue;  // M127 (D-129): an inactive secondary card has no rules
         for (const CardRule& r : card.rules) {
             if (r.when != CardRuleWhen::EachTimeYourUnitDestroysAUnit) continue;
             events.push_back(add_tag(state, MissionTag{r.tag, unit_subject(by), side, r.lifetime, 0, std::nullopt}));
@@ -219,7 +226,7 @@ void card_rules_move_ended(GameState& state, UnitId unit, Events& events) {
     const Side side = u->side;
     bool remove = false;
     for (const ScoringCard& card : state.mission->cards) {
-        if (card.side != side) continue;
+        if (card.side != side || !card.active) continue;  // M127 (D-129)
         for (const CardRule& r : card.rules) {
             remove = remove || (r.when == CardRuleWhen::EachTimeYourUnitEndsAMove && r.remove_opponents_markers);
         }

@@ -35,6 +35,9 @@ void enter_stage(GameState& state, Stage stage, DiceSource& dice, Events& events
 void on_enter_stage(GameState& state, DiceSource& dice, Events& events);
 // Exit work for the current stage, before the next stage is set.
 void on_leave_stage(GameState& state, Events& events);
+// The End of Turn step's rules once its decisions are made (16.01's completions, the turn's flags, 23.02, the mission
+// scoring), before its tags end (M127, D-129: run early, before the secondary missions' decisions, with a deck).
+void end_of_turn_rules(GameState& state, Events& events);
 
 // 14.02 (D-084, M86; objectives.cpp): determine control of every objective, at the end of a phase (`end_of_phase`)
 // or of a turn; an ObjectiveControlChanged event for each change. No-op without a mission.
@@ -43,6 +46,9 @@ void update_objective_control(GameState& state, bool end_of_phase, Events& event
 // objective the turn's player controls at the start of their Command phase, VictoryPointsScored, as since M86) and
 // every mission card whose block is due (MissionVpScored), the turn's player first. No-op without a mission.
 void score_mission(GameState& state, ScoringMoment moment, Events& events);
+// M127 (D-129): a Tactical secondary card achieved: its blocks due at `moment` are scored (the caps applied); returns
+// the VP gained.
+int score_card_due_blocks(GameState& state, std::size_t card, ScoringMoment moment, Events& events);
 // M109 (D-111): 14.03: at the end of `phase` of the turn's player, just after that phase's control check (14.02.01;
 // FAQ Q19), each objective a rule of a unit controlling it secures (objectives_to_secure) is secured by its army
 // (ObjectiveSecured). Nothing without secure rules.
@@ -494,6 +500,8 @@ void end_phase_actions(GameState& state);
 // The moment `when` comes for `side`: their cards' rules of that moment are owed (Mission::selections_due), in card and
 // rule order, one per tagged friendly unit for a rule that selects for each.
 void queue_card_selections(GameState& state, CardRuleWhen when, Side side);
+// M127 (D-129): the same for one card, Mission::cards[card] (a secondary card's WHEN DRAWN selections).
+void queue_card_rule_selections(GameState& state, std::size_t card, CardRuleWhen when);
 // The step ends: the selections still owed are dropped.
 void clear_card_selections(GameState& state);
 // The first owed selection with something to select, as its player's decision (SelectCardItems).
@@ -505,6 +513,34 @@ void apply_details(GameState& state, Side side, const action::SelectCardItems& a
 void card_rules_unit_destroyed(GameState& state, UnitId by, Events& events);
 // "Each time a friendly unit ends a move": its card rules' effects (Surveil the Foe: the opponent's markers removed).
 void card_rules_move_ended(GameState& state, UnitId unit, Events& events);
+
+// ---- secondaries.cpp: M127 (D-129) the secondary missions; each a no-op without a secondary deck ----
+
+// Step 6 (Stage::SelectSecondaries): the next player to choose (Side A first), or nullopt once both have.
+[[nodiscard]] std::optional<PendingDecision> secondary_choice_decision(const GameState& state);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::ChooseSecondaryMissions& d);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::ChooseSecondaryMissions& a);
+void apply_details(GameState& state, Side side, const action::ChooseSecondaryMissions& a, DiceSource& dice, Events& events);
+// What a player owes in the current step (Secondaries::due): the start of their Command phase's two draws, the end of
+// it's swap, an achieved card at the end of a turn or of the last battle round, the turn player's discards.
+void queue_secondary_draws(GameState& state, Side side);
+void queue_secondary_swap(GameState& state, Side side);
+void queue_secondary_achieve(GameState& state, std::size_t card, ScoringMoment moment);
+void queue_secondary_discard(GameState& state, Side side);
+// The step ends: what is still owed is dropped.
+void clear_secondary_dues(GameState& state);
+// The first due that applies, as its player's decision (RollDice{SecondaryDraw} or ResolveSecondary).
+[[nodiscard]] std::optional<PendingDecision> secondary_decision(const GameState& state);
+// The answer to RollDice{SecondaryDraw}: the card drawn, then its WHEN DRAWN.
+void make_secondary_draw(GameState& state, Side side, DiceSource& dice, Events& events);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::ResolveSecondary& d);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::ResolveSecondary& a);
+void apply_details(GameState& state, Side side, const action::ResolveSecondary& a, DiceSource& dice, Events& events);
+// WHEN DRAWN's redraw of `side`'s card `name`: discarded or (once the new card is drawn) shuffled back.
+void secondary_redraw(GameState& state, Side side, const std::string& name, Events& events);
+// In the End of Turn step of a game with a secondary deck, once the step's decisions are made: its rules run (once),
+// queuing the secondary missions' decisions. Returns true when it did something.
+[[nodiscard]] bool secondary_progress(GameState& state, Events& events);
 
 // ---- mission_sequence.cpp: M126 (D-128) the Companion's mission sequence (Stage::DetermineRoles, DetermineFirstTurn) ----
 

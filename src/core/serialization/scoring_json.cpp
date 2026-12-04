@@ -470,10 +470,11 @@ void to_json(Json& j, const ScoringCard& v) {
         for (const CardRule& r : v.rules) rules.push_back(rule_json(r));
         j["rules"] = std::move(rules);
     }
+    if (!v.active) j["active"] = false;  // M127 (D-129): omitted when active
 }
 
 void from_json(const Json& j, ScoringCard& v) {
-    only_keys(j, {"name", "side", "kind", "cap", "blocks", "vp_by_round", "rules"}, "a card");
+    only_keys(j, {"name", "side", "kind", "cap", "blocks", "vp_by_round", "rules", "active"}, "a card");
     v = ScoringCard{};
     if (!j.contains("name") || !j.at("name").is_string()) fail("a card has a name");
     v.name = j.at("name").get<std::string>();
@@ -494,19 +495,193 @@ void from_json(const Json& j, ScoringCard& v) {
         if (!j.at("rules").is_array()) fail_rule("card \"" + v.name + "\" has a list of rules");
         for (const Json& r : j.at("rules")) v.rules.push_back(read_rule(r));
     }
+    if (j.contains("active")) v.active = read_bool(j.at("active"), "active");  // M127 (D-129)
 }
 
 void to_json(Json& j, const VpCaps& v) {
     j = Json::object();
     if (v.primary != VpCap{}) j["primary"] = cap_json(v.primary);
     if (v.secondary != VpCap{}) j["secondary"] = cap_json(v.secondary);
+    if (v.fixed_card) j["fixed_card"] = *v.fixed_card;  // M127 (D-129)
 }
 
 void from_json(const Json& j, VpCaps& v) {
-    only_keys(j, {"primary", "secondary"}, "the VP caps");
+    only_keys(j, {"primary", "secondary", "fixed_card"}, "the VP caps");
     v = VpCaps{};
     if (j.contains("primary")) v.primary = read_cap(j.at("primary"));
     if (j.contains("secondary")) v.secondary = read_cap(j.at("secondary"));
+    if (j.contains("fixed_card")) v.fixed_card = read_int(j.at("fixed_card"), "fixed_card");
+}
+
+// ---- M127 (D-129): the secondary missions ----
+
+namespace {
+
+[[noreturn]] void fail_secondary(const std::string& what) { throw DataError("mission JSON: D-129: " + what); }
+
+Json blocks_json(const std::vector<ScoringBlock>& blocks) {
+    Json j = Json::array();
+    for (const ScoringBlock& b : blocks) j.push_back(block_json(b));
+    return j;
+}
+
+std::vector<ScoringBlock> read_blocks(const Json& j, std::string_view what) {
+    if (!j.is_array()) fail_secondary(std::string(what) + " is a list of blocks");
+    std::vector<ScoringBlock> out;
+    for (const Json& b : j) out.push_back(read_block(b));
+    return out;
+}
+
+std::vector<std::string> read_names(const Json& j, std::string_view what) {
+    if (!j.is_array()) fail_secondary(std::string(what) + " is a list of card names");
+    std::vector<std::string> out;
+    for (const Json& n : j) {
+        if (!n.is_string()) fail_secondary(std::string(what) + " is a list of card names");
+        out.push_back(n.get<std::string>());
+    }
+    return out;
+}
+
+Json hand_json(const SecondaryHand& h) {
+    Json j = Json::object();
+    if (h.mode != SecondaryMode::Undecided) j["mode"] = std::string(secondary_mode_name(h.mode));
+    if (!h.fixed.empty()) j["fixed"] = h.fixed;
+    if (!h.deck.empty()) j["deck"] = h.deck;
+    if (!h.discarded.empty()) j["discarded"] = h.discarded;
+    if (!h.achieved.empty()) j["achieved"] = h.achieved;
+    if (h.swap_used) j["swap_used"] = true;
+    if (h.discard_cp_gained) j["discard_cp_gained"] = true;
+    return j;
+}
+
+SecondaryHand read_hand(const Json& j) {
+    only_keys(j, {"mode", "fixed", "deck", "discarded", "achieved", "swap_used", "discard_cp_gained"}, "a hand");
+    SecondaryHand h;
+    if (j.contains("mode")) h.mode = read_enum(j.at("mode"), secondary_mode_from_name, "secondary mission mode");
+    if (j.contains("fixed")) h.fixed = read_names(j.at("fixed"), "fixed");
+    if (j.contains("deck")) h.deck = read_names(j.at("deck"), "deck");
+    if (j.contains("discarded")) h.discarded = read_names(j.at("discarded"), "discarded");
+    if (j.contains("achieved")) h.achieved = read_names(j.at("achieved"), "achieved");
+    if (j.contains("swap_used")) h.swap_used = read_bool(j.at("swap_used"), "swap_used");
+    if (j.contains("discard_cp_gained")) h.discard_cp_gained = read_bool(j.at("discard_cp_gained"), "discard_cp_gained");
+    return h;
+}
+
+}  // namespace
+
+void to_json(Json& j, const SecondaryCard& v) {
+    j = Json{{"name", v.name}};
+    if (v.fixed) j["fixed"] = blocks_json(*v.fixed);
+    j["tactical"] = blocks_json(v.tactical);
+    const WhenDrawn& w = v.when_drawn;
+    if (w != WhenDrawn{}) {
+        Json wd = Json::object();
+        if (w.redraw != WhenDrawnRedraw::None) wd["redraw"] = std::string(when_drawn_redraw_name(w.redraw));
+        if (w.optional) wd["optional"] = true;
+        if (w.first_round) wd["first_round"] = true;
+        if (!w.if_active.empty()) wd["if_active"] = w.if_active;
+        if (w.if_test) {
+            Json t = Json::object();
+            write_test(t, *w.if_test);
+            wd["if"] = std::move(t);
+        }
+        j["when_drawn"] = std::move(wd);
+    }
+    if (!v.rules.empty()) {
+        Json rules = Json::array();
+        for (const CardRule& r : v.rules) rules.push_back(rule_json(r));
+        j["rules"] = std::move(rules);
+    }
+}
+
+void from_json(const Json& j, SecondaryCard& v) {
+    if (!j.is_object()) fail_secondary("a secondary card is an object");
+    only_keys(j, {"name", "fixed", "tactical", "when_drawn", "rules"}, "a secondary card");
+    v = SecondaryCard{};
+    if (!j.contains("name") || !j.at("name").is_string() || j.at("name").get<std::string>().empty()) {
+        fail_secondary("a secondary card has a name");
+    }
+    v.name = j.at("name").get<std::string>();
+    if (j.contains("fixed")) v.fixed = read_blocks(j.at("fixed"), "fixed");
+    if (!j.contains("tactical")) fail_secondary("card \"" + v.name + "\" has Tactical blocks (\"tactical\")");
+    v.tactical = read_blocks(j.at("tactical"), "tactical");
+    if (j.contains("when_drawn")) {
+        const Json& wd = j.at("when_drawn");
+        if (!wd.is_object()) fail_secondary("\"when_drawn\" is an object");
+        only_keys(wd, {"redraw", "optional", "first_round", "if_active", "if"}, "a WHEN DRAWN section");
+        WhenDrawn& w = v.when_drawn;
+        if (wd.contains("redraw")) w.redraw = read_enum(wd.at("redraw"), when_drawn_redraw_from_name, "WHEN DRAWN redraw");
+        if (wd.contains("optional")) w.optional = read_bool(wd.at("optional"), "optional");
+        if (wd.contains("first_round")) w.first_round = read_bool(wd.at("first_round"), "first_round");
+        if (wd.contains("if_active")) {
+            if (!wd.at("if_active").is_string() || wd.at("if_active").get<std::string>().empty()) {
+                fail_secondary("\"if_active\" names a card");
+            }
+            w.if_active = wd.at("if_active").get<std::string>();
+        }
+        if (wd.contains("if")) {
+            only_keys(wd.at("if"), kTestKeys, "a WHEN DRAWN test");
+            ScoringTest t;
+            read_test(wd.at("if"), t);
+            w.if_test = std::move(t);
+        }
+    }
+    if (j.contains("rules")) {
+        if (!j.at("rules").is_array()) fail_secondary("card \"" + v.name + "\" has a list of rules");
+        for (const Json& r : j.at("rules")) v.rules.push_back(read_rule(r));
+    }
+}
+
+void to_json(Json& j, const Secondaries& v) {
+    Json deck = Json::array();
+    for (const SecondaryCard& c : v.deck) deck.push_back(c);
+    j = Json{{"deck", std::move(deck)}, {"hands", Json::array({hand_json(v.hands[0]), hand_json(v.hands[1])})}};
+    if (!v.due.empty()) {
+        Json due = Json::array();
+        for (const SecondaryDue& d : v.due) {
+            Json e{{"side", d.side == Side::A ? "A" : "B"}, {"step", std::string(secondary_step_name(d.step))}};
+            if (!d.card.empty()) e["card"] = d.card;
+            if (d.moment != 0) e["moment"] = d.moment;
+            due.push_back(std::move(e));
+        }
+        j["due"] = std::move(due);
+    }
+}
+
+void from_json(const Json& j, Secondaries& v) {
+    if (!j.is_object()) fail_secondary("the secondary missions are an object");
+    only_keys(j, {"deck", "hands", "due"}, "the secondary missions");
+    v = Secondaries{};
+    if (!j.contains("deck") || !j.at("deck").is_array()) fail_secondary("the secondary missions have a deck");
+    for (const Json& c : j.at("deck")) v.deck.push_back(c.get<SecondaryCard>());
+    if (!j.contains("hands") || !j.at("hands").is_array() || j.at("hands").size() != 2) {
+        fail_secondary("the secondary missions have a hand for each player");
+    }
+    for (std::size_t i = 0; i < 2; ++i) v.hands[i] = read_hand(j.at("hands").at(i));
+    if (j.contains("due")) {
+        if (!j.at("due").is_array()) fail_secondary("\"due\" is a list");
+        for (const Json& e : j.at("due")) {
+            only_keys(e, {"side", "step", "card", "moment"}, "a secondary mission due");
+            SecondaryDue d;
+            if (!e.contains("side") || !e.at("side").is_string() ||
+                (e.at("side").get<std::string>() != "A" && e.at("side").get<std::string>() != "B")) {
+                fail_secondary("a due names its player (\"A\" or \"B\")");
+            }
+            d.side = e.at("side").get<std::string>() == "A" ? Side::A : Side::B;
+            if (!e.contains("step")) fail_secondary("a due names its step");
+            d.step = read_enum(e.at("step"), secondary_step_from_name, "secondary mission step");
+            if (e.contains("card")) {
+                if (!e.at("card").is_string()) fail_secondary("a due's card is a name");
+                d.card = e.at("card").get<std::string>();
+            }
+            if (e.contains("moment")) {
+                const int m = read_int(e.at("moment"), "moment");
+                if (m < 0 || m > 4) fail_secondary("a due's moment is 0-4");
+                d.moment = static_cast<std::uint8_t>(m);
+            }
+            v.due.push_back(std::move(d));
+        }
+    }
 }
 
 }  // namespace wh40k::core

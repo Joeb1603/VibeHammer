@@ -777,6 +777,7 @@ void to_json(Json& j, const FlowState& v) {
         for (const std::optional<int>& r : v.roll_off->rolls) rolls.push_back(r ? Json(*r) : Json(nullptr));
         j["roll_off"] = Json{{"rolls", std::move(rolls)}};
     }
+    if (v.end_of_turn_rules_done) j["end_of_turn_rules_done"] = true;  // M127 (D-129): omitted when false
 }
 void from_json(const Json& j, FlowState& v) {
     j.at("stage").get_to(v.stage);
@@ -855,6 +856,14 @@ void from_json(const Json& j, FlowState& v) {
             throw DataError("state JSON: D-128: \"roll_off\" only in stage DetermineRoles or DetermineFirstTurn");
         }
         v.roll_off = r;
+    }
+    v.end_of_turn_rules_done = false;
+    if (const auto it = j.find("end_of_turn_rules_done"); it != j.end()) {  // M127 (D-129)
+        if (!it->is_boolean()) throw DataError("state JSON: D-129: \"end_of_turn_rules_done\" is true or false");
+        if (it->get<bool>() && v.stage != Stage::EndOfTurn) {
+            throw DataError("state JSON: D-129: \"end_of_turn_rules_done\" only in stage EndOfTurn");
+        }
+        v.end_of_turn_rules_done = it->get<bool>();
     }
 }
 
@@ -963,6 +972,9 @@ void to_json(Json& j, const PendingDecision& v) {
                 j["card"] = k.card;  // D-124
                 j["rule"] = k.rule;
                 if (k.unit) j["unit"] = *k.unit;  // omitted when absent
+            } else if constexpr (std::is_same_v<T, decision::ResolveSecondary>) {
+                j["step"] = std::string(secondary_step_name(k.step));  // D-129
+                if (!k.card.empty()) j["card"] = k.card;  // omitted when empty
             }
         },
         v.kind);
@@ -1006,6 +1018,14 @@ void from_json(const Json& j, PendingDecision& v) {
         v.kind = decision::PreBattleAbilities{};  // D-108
     } else if (kind == "ChooseAttacker") {
         v.kind = decision::ChooseAttacker{};  // D-128
+    } else if (kind == "ChooseSecondaryMissions") {
+        v.kind = decision::ChooseSecondaryMissions{};  // D-129
+    } else if (kind == "ResolveSecondary") {
+        const std::optional<SecondaryStep> step = secondary_step_from_name(j.at("step").get<std::string>());
+        if (!step || *step == SecondaryStep::Draw) {
+            throw DataError("state JSON: D-129: unknown secondary mission step " + j.at("step").dump());
+        }
+        v.kind = decision::ResolveSecondary{*step, j.contains("card") ? j.at("card").get<std::string>() : std::string()};
     } else if (kind == "IngressMove") {
         v.kind = decision::IngressMove{j.at("unit").get<UnitId>()};  // D-112
     } else if (kind == "Embark") {

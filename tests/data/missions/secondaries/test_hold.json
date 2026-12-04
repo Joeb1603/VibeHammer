@@ -1,0 +1,18 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-129",
+  "source": "test-only (M127): a Fixed or Tactical card",
+  "name": "Test Hold",
+  "fixed": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [{"vp": 3, "count": {"set": "objectives", "controlled_by": "you"}, "at_least": 2}]
+    }
+  ],
+  "tactical": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [{"vp": 4, "count": {"set": "objectives", "controlled_by": "you"}, "at_least": 2}]
+    }
+  ]
+}

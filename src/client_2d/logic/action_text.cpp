@@ -68,6 +68,7 @@ std::string roll_label(core::RollKind roll) {
         case core::RollKind::Surge: return "Surge move distance";  // D-115 (21.02)
         case core::RollKind::Mobile: return "Super-Heavy Walker roll";  // D-117 (24.35)
         case core::RollKind::RollOff: return "Roll-off";  // D-128 (app 01.05.05)
+        case core::RollKind::SecondaryDraw: return "Draw a secondary mission";  // D-129
     }
     return "Roll";
 }
@@ -371,6 +372,28 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 const core::OperationMarker& m = ms->markers[x.marker];
                 return std::string("Remove Side ") + (m.owner == core::Side::A ? "A" : "B") + "'s operation marker at " +
                        core::subject_label(state, m.place) + ": " + unit_name(state, x.unit);
+            } else if constexpr (std::is_same_v<T, a::ChooseSecondaryMissions>) {
+                // M127 (D-129): "Use Tactical secondary missions" or "Use Fixed secondary missions: X and Y".
+                if (x.mode == core::SecondaryMode::Tactical) return std::string("Use Tactical secondary missions");
+                std::string s = "Use Fixed secondary missions:";
+                for (std::size_t i = 0; i < x.fixed.size(); ++i) s += (i == 0 ? " " : " and ") + x.fixed[i];
+                return s;
+            } else if constexpr (std::is_same_v<T, a::ResolveSecondary>) {
+                // M127 (D-129): the answer, by the decision's step.
+                switch (x.step) {
+                    case core::SecondaryStep::WhenDrawn:
+                        return x.card ? "Redraw " + *x.card + " (WHEN DRAWN)" : std::string("Keep the card drawn");
+                    case core::SecondaryStep::Swap:
+                        return x.card ? "Spend 1CP: discard " + *x.card + " and draw a new card" : std::string("No swap");
+                    case core::SecondaryStep::Achieve:
+                        return x.card ? "Achieve " + *x.card + ": gain its VP and discard it"
+                                      : std::string("Keep the card, without its VP");
+                    case core::SecondaryStep::Discard:
+                        return x.card ? "Discard " + *x.card : std::string("Discard no more cards");
+                    case core::SecondaryStep::Draw:
+                        break;
+                }
+                return std::string("Draw a secondary mission");
             } else if constexpr (std::is_same_v<T, a::ChooseAttacker>) {
                 // M126 (D-128): "Side A is the Attacker (Side B the Defender)".
                 const char* att = x.attacker == core::Side::A ? "Side A" : "Side B";

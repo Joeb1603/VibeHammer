@@ -29,14 +29,15 @@ enum class CardRuleWhen : std::uint8_t {
     EndOfYourTurn,               // "At the end of your turn" (Consecrate)
     EachTimeYourUnitDestroysAUnit,  // "Each time a friendly unit destroys a unit" (Consecrate)
     EachTimeYourUnitEndsAMove,      // "Each time a friendly unit ends a move" (Surveil the Foe)
+    WhenDrawn,  // M127 (D-129): a secondary card's "WHEN DRAWN" selections (Beacon, A Tempting Target, ...)
 };
 [[nodiscard]] std::string_view card_rule_when_name(CardRuleWhen when);  // also the JSON name: "start_of_the_battle", ...
 [[nodiscard]] std::optional<CardRuleWhen> card_rule_when_from_name(std::string_view name);
 
-// Whether a rule applies when its player selects something (the first three).
+// Whether a rule applies when its player selects something (the first three, and M127's WHEN DRAWN).
 [[nodiscard]] constexpr bool is_selection(CardRuleWhen when) noexcept {
     return when == CardRuleWhen::StartOfBattle || when == CardRuleWhen::StartOfYourTurn ||
-           when == CardRuleWhen::EndOfYourTurn;
+           when == CardRuleWhen::EndOfYourTurn || when == CardRuleWhen::WhenDrawn;
 }
 
 struct CardRule {

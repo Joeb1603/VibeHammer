@@ -30,7 +30,7 @@ std::vector<std::uint32_t> union_of(const GameState& state, Side side, const std
 std::optional<CardSelection> card_selection(const GameState& state, const SelectionDue& due) {
     if (!state.mission || due.card >= state.mission->cards.size()) return std::nullopt;
     const ScoringCard& card = state.mission->cards[due.card];
-    if (due.rule >= card.rules.size()) return std::nullopt;
+    if (due.rule >= card.rules.size() || !card.active) return std::nullopt;  // M127 (D-129): an inactive card
     const CardRule& rule = card.rules[due.rule];
     if (!is_selection(rule.when) || rule.select.empty()) return std::nullopt;
     std::vector<std::uint32_t> those;

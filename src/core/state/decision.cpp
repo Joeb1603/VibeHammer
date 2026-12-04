@@ -33,6 +33,7 @@ std::string_view roll_noun(RollKind roll) {
         case RollKind::Surge: return "the surge move's distance";  // D-115 (21.02)
         case RollKind::Mobile: return "the Super-Heavy Walker roll";  // D-117 (24.35)
         case RollKind::RollOff: return "the roll-off";  // D-128 (app 01.05.05)
+        case RollKind::SecondaryDraw: return "the secondary mission draw";  // D-129
     }
     return "the roll";
 }
@@ -60,6 +61,7 @@ std::string_view roll_kind_name(RollKind roll) {
         case RollKind::Surge: return "Surge";  // D-115
         case RollKind::Mobile: return "Mobile";  // D-117
         case RollKind::RollOff: return "RollOff";  // D-128
+        case RollKind::SecondaryDraw: return "SecondaryDraw";  // D-129
     }
     return "?";
 }
@@ -70,7 +72,7 @@ std::optional<RollKind> roll_kind_from_name(std::string_view name) {
                              RollKind::Damage, RollKind::Explosives, RollKind::CrushingImpact,
                              RollKind::SustainedHits, RollKind::MeleeAttacks, RollKind::FeelNoPain,
                              RollKind::DeadlyDemise, RollKind::DeadlyDemiseWounds, RollKind::Surge,
-                             RollKind::Mobile, RollKind::RollOff}) {
+                             RollKind::Mobile, RollKind::RollOff, RollKind::SecondaryDraw}) {
         if (roll_kind_name(r) == name) return r;
     }
     return std::nullopt;
@@ -97,6 +99,7 @@ std::string_view roll_rule(RollKind roll) {
         case RollKind::Surge: return "21.02";  // D-115
         case RollKind::Mobile: return "24.35";  // D-117
         case RollKind::RollOff: return "01.05.05";  // D-128: app-only (D-093)
+        case RollKind::SecondaryDraw: return "D-129";  // the Companion's Tactical Missions
     }
     return "?";
 }
@@ -164,6 +167,8 @@ std::string_view decision_rule(const PendingDecision& d) {
             else if constexpr (std::is_same_v<T, decision::RemoveOperationMarker>) return "16.01";  // D-122
             else if constexpr (std::is_same_v<T, decision::SelectCardItems>) return "D-124";
             else if constexpr (std::is_same_v<T, decision::ChooseAttacker>) return "D-128";
+            else if constexpr (std::is_same_v<T, decision::ChooseSecondaryMissions>) return "D-129";
+            else if constexpr (std::is_same_v<T, decision::ResolveSecondary>) return "D-129";
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         d.kind);
@@ -210,6 +215,8 @@ std::string_view decision_name(const DecisionKind& kind) {
             else if constexpr (std::is_same_v<T, decision::RemoveOperationMarker>) return "RemoveOperationMarker";  // D-122
             else if constexpr (std::is_same_v<T, decision::SelectCardItems>) return "SelectCardItems";  // D-124
             else if constexpr (std::is_same_v<T, decision::ChooseAttacker>) return "ChooseAttacker";    // D-128
+            else if constexpr (std::is_same_v<T, decision::ChooseSecondaryMissions>) return "ChooseSecondaryMissions";  // D-129
+            else if constexpr (std::is_same_v<T, decision::ResolveSecondary>) return "ResolveSecondary";  // D-129
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         kind);
@@ -332,6 +339,18 @@ std::string what_to_do(const PendingDecision& d) {
                        (k.unit ? ", for unit " + std::to_string(k.unit->v) : std::string()) + ")";
             } else if constexpr (std::is_same_v<T, decision::ChooseAttacker>) {
                 return "decide who will be the Attacker and who will be the Defender (the roll-off's winner)";  // D-128
+            } else if constexpr (std::is_same_v<T, decision::ChooseSecondaryMissions>) {
+                return "note down secretly Tactical or Fixed secondary missions (and which two Fixed ones)";  // D-129
+            } else if constexpr (std::is_same_v<T, decision::ResolveSecondary>) {
+                switch (k.step) {  // D-129
+                    case SecondaryStep::WhenDrawn: return "decide whether to redraw " + k.card + " (WHEN DRAWN)";
+                    case SecondaryStep::Swap:
+                        return "spend 1CP to discard an active secondary mission and draw a new one (once per battle), or not";
+                    case SecondaryStep::Achieve: return "decide whether to gain " + k.card + "'s VP and discard it (achieved)";
+                    case SecondaryStep::Discard: return "discard one or more active secondary missions for 1CP, or stop";
+                    case SecondaryStep::Draw: break;
+                }
+                return "draw a secondary mission";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled decision");
             }

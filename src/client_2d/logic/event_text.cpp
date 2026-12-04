@@ -625,6 +625,34 @@ std::string body(const core::GameEvent& e) {
                 if (!x.winner) return "The roll-off for " + what + " is a tie " + score + ": both roll again";
                 return side(*x.winner) + " wins the roll-off for " + what + " " + score +
                        (x.purpose == core::RollOffPurpose::FirstTurn ? " and takes the first turn" : std::string());
+            } else if constexpr (std::is_same_v<T, ev::SecondaryMissionsChosen>) {
+                return side(x.side) + " has chosen their secondary missions";  // M127 (D-129): secretly
+            } else if constexpr (std::is_same_v<T, ev::SecondaryMissionsRevealed>) {
+                std::string s = "Secondary missions revealed:";
+                for (const core::Side sd : {core::Side::A, core::Side::B}) {
+                    const std::size_t i = core::side_index(sd);
+                    s += " " + side(sd) + " " +
+                         (x.modes[i] == core::SecondaryMode::Fixed ? std::string("Fixed") : std::string("Tactical"));
+                    for (std::size_t k = 0; k < x.fixed[i].size(); ++k) s += (k == 0 ? " (" : ", ") + x.fixed[i][k];
+                    if (!x.fixed[i].empty()) s += ")";
+                    s += sd == core::Side::A ? ";" : "";
+                }
+                return s;
+            } else if constexpr (std::is_same_v<T, ev::SecondaryMissionDrawn>) {
+                return side(x.side) + " draws the secondary mission " + x.card;
+            } else if constexpr (std::is_same_v<T, ev::SecondaryMissionDiscarded>) {
+                switch (x.why) {
+                    case core::SecondaryDiscard::WhenDrawn: return side(x.side) + " discards " + x.card + " (WHEN DRAWN)";
+                    case core::SecondaryDiscard::ShuffledBack:
+                        return side(x.side) + " will shuffle " + x.card + " back into their deck (WHEN DRAWN)";
+                    case core::SecondaryDiscard::Swap:
+                        return side(x.side) + " spends 1CP to discard " + x.card + " (" + std::to_string(x.cp) + " CP left)";
+                    case core::SecondaryDiscard::EndOfTurn:
+                        return side(x.side) + " discards " + x.card + " (" + std::to_string(x.cp) + " CP)";
+                }
+                return side(x.side) + " discards " + x.card;
+            } else if constexpr (std::is_same_v<T, ev::SecondaryMissionAchieved>) {
+                return side(x.side) + " achieves " + x.card + ": " + std::to_string(x.vp) + " VP";
             } else if constexpr (std::is_same_v<T, ev::AttackerChosen>) {
                 // M126 (D-128): "Side A decides: Side B is the Attacker, Side A the Defender".
                 return side(x.chooser) + " decides: " + side(x.attacker) + " is the Attacker, " +

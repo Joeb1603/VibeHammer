@@ -512,6 +512,7 @@ void apply_roll(GameState& state, const StratagemWindow& w, Events& events) {
         case RollKind::Surge:  // D-115: not an attack, and 15.02 doesn't list it
         case RollKind::Mobile:  // D-117: 15.02 doesn't list it
         case RollKind::RollOff:  // D-128: 15.02 doesn't list it (a roll-off)
+        case RollKind::SecondaryDraw:  // D-129: 15.02 doesn't list it (a card drawn)
             break;
     }
     throw std::logic_error("D-096: a " + std::string(roll_kind_name(roll)) + " roll has no window after it");
@@ -545,6 +546,7 @@ event::RerolledRoll rerolled_result(const GameState& state, const StratagemWindo
         case RollKind::Surge:  // D-115: not an attack, and 15.02 doesn't list it
         case RollKind::Mobile:  // D-117: 15.02 doesn't list it
         case RollKind::RollOff:  // D-128: 15.02 doesn't list it (a roll-off)
+        case RollKind::SecondaryDraw:  // D-129: 15.02 doesn't list it (a card drawn)
             break;
     }
     throw std::logic_error("D-096: a battle-shock, Explosives or Crushing Impact roll is not re-rolled");

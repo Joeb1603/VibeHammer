@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <variant>
 #include <vector>
@@ -361,6 +362,20 @@ struct ChooseAttacker {
     Side attacker = Side::A;
     friend bool operator==(const ChooseAttacker&, const ChooseAttacker&) = default;
 };
+// M127 (D-129): step 6: Tactical (no cards), or Fixed with the two Fixed missions. Answers ChooseSecondaryMissions.
+struct ChooseSecondaryMissions {
+    SecondaryMode mode = SecondaryMode::Tactical;
+    std::vector<std::string> fixed;
+    friend bool operator==(const ChooseSecondaryMissions&, const ChooseSecondaryMissions&) = default;
+};
+// M127 (D-129): answers ResolveSecondary (`step` is the decision's). WhenDrawn: the card to redraw it, none to keep it;
+// Swap: the active card to discard for 1CP, none for no swap; Achieve: the card to gain its VP (achieved), none to keep
+// it; Discard: an active card to discard, none to stop.
+struct ResolveSecondary {
+    SecondaryStep step = SecondaryStep::Achieve;
+    std::optional<std::string> card;
+    friend bool operator==(const ResolveSecondary&, const ResolveSecondary&) = default;
+};
 }  // namespace action
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -380,7 +395,8 @@ using GameAction = std::variant<action::StartMove, action::ProposeModelMove, act
                                 action::Embark, action::DeclineEmbark, action::StartDisembark,
                                 action::CancelDisembark, action::TakeToTheSkies, action::StartSurgeMove,
                                 action::DeclineSurgeMove, action::GainMobile, action::RemoveOperationMarker,
-                                action::SelectCardItems, action::ChooseAttacker>;
+                                action::SelectCardItems, action::ChooseAttacker, action::ChooseSecondaryMissions,
+                                action::ResolveSecondary>;
 
 [[nodiscard]] std::string_view action_name(const GameAction& a);  // also the JSON "kind"
 [[nodiscard]] std::string_view action_rule(const GameAction& a);  // e.g. "09.02"

@@ -11,6 +11,7 @@
 #include "core/engine/internal.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/leadership.hpp"
+#include "core/rules/secondaries.hpp"
 #include "core/state/transports.hpp"
 
 namespace wh40k::core {
@@ -88,6 +89,9 @@ void apply_details(GameState& state, Side side, const action::RollDice& a, DiceS
             return;
         case RollKind::RollOff:
             make_roll_off_roll(state, side, dice, events);  // D-128 (app 01.05.05)
+            return;
+        case RollKind::SecondaryDraw:
+            make_secondary_draw(state, side, dice, events);  // D-129
             return;
     }
     throw std::logic_error("D-095: unknown roll");
@@ -184,6 +188,10 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
             break;
         case RollKind::RollOff:
             info.dice = 1;  // D-128 (app 01.05.05): one D6 each, the highest wins
+            break;
+        case RollKind::SecondaryDraw:
+            // D-129: the dice of one draw from the cards left (a value past the last whole multiple is rolled again).
+            info.dice = secondary_draw_dice(secondary_hand(state, state.pending->side)->deck.size());
             break;
     }
     return info;

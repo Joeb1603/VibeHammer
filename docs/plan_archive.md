@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, and M118–M125, each moved the same way at the start of the next. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, and M118–M126, each moved the same way at the start of the next. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -8656,3 +8656,59 @@ Not here: choosing the cards from the dispositions (M126), the client (M133), th
 **Open items**
 - For the user: the own decisions marked in D-127.
 - M126 chooses each side's card from the dispositions.
+
+---
+
+## M126: force disposition, the matrix and the mission sequence (D-128) ✅ (done)
+
+**Effort:** xhigh (the Companion's whole sequence before and after the battle: new stages, roll-offs, the matrix and
+layout files, the Defender-first deployment, the end of a mission-pack battle and a replay format).
+**Plan mode:** no (the batch above; the single-session run of 2026-12-04).
+**Scope:** the batch's ninth item. A mission-pack game: each side's force disposition and its primary from the matrix
+(steps 1-2), a layout (step 3-4), the Attacker and Defender by roll-off (step 5), the Defender deploying first with the
+TITANIC skip (step 8), the redeploy step (9), the first turn by roll-off (10), the pre-battle step (11), five battle
+rounds played out (13), the caps and most VP wins, equal VP a draw (14). Saves and replays go to format 8.
+Not here: secondary missions (step 6, M127-M128), the 45 layouts (M130-M132), the client (M133), the bot (M134).
+
+**Rules:** `docs/gdmissions/tournament_companion.md` (the mission sequence, steps 1-14), `force_disposition.md` (the
+matrix), `layouts.md` (the matchups), app 01.05.05 Roll Off (D-093). Decisions: D-007, D-081, D-084, D-095, D-108,
+D-120, D-121, D-123, D-125.
+
+**Design** (D-128 has the full text)
+- *Files:* `data/missions/matrix.json` (the mission, five battle rounds, the 25 primaries, the matchups' layouts),
+  `data/missions/mission_pack.json` (mission state, the caps), the layout file format (`"kind": "vibehammer-layout"`:
+  deployment map, typed objectives, terrain; `parse_layout_file`), a scenario's `"mission_pack"` (matrix, dispositions,
+  layout) expanded by the loader; `Mission::pack` (`core/state/mission_pack.hpp`).
+- *Stages:* `Stage::DetermineRoles` and `Stage::DetermineFirstTurn` (appended), each a roll-off
+  (`FlowState::roll_off`, `RollKind::RollOff`, each player's own D6, Side A first, a tie rolls again); the winner's
+  `ChooseAttacker`; events `RollOffRolled`, `RollOffResolved`, `AttackerChosen` (`engine/mission_sequence.cpp`).
+- *Deployment:* `side_to_deploy` in a mission-pack game: the Defender first, a TITANIC unit two turns.
+- *The end:* no D-007 wipe-out end; most VP wins, equal VP a draw (no points tiebreak).
+- *Format 8:* `kReplayFormatMissionSequence`; format 7 reads as 8 with the same steps; `replay_format_paced`.
+
+**Acceptance**
+- [x] **Load:** the matrix's 25 cards, a pack scenario built from the matrix, its mission and the layout, every key
+  they give refused beside it, bad dispositions, layouts and matrices refused, the JSON round trips. `D128_Load`.
+- [x] **Step 5:** the roll-off (Side A first, a tie rolls again), the winner's choice, inline play stopping at it.
+  `D128_Roles`.
+- [x] **Step 8:** the Defender first, alternating, the TITANIC skip; D-081 unchanged elsewhere. `D128_Deploy`.
+- [x] **Step 10:** the winner takes the first turn, then step 11. `D128_FirstTurn`.
+- [x] **Steps 13-14:** five rounds with an army gone, most VP wins, equal VP a draw. `D128_Battle`.
+- [x] **Format 8:** written, format 7 read as 8, both paced. `D128_Format`; the older tests that read a format-7 file
+  name it.
+- [x] **Byte for byte:** no existing replay or save changed.
+- [x] **Replay:** `m126_mission_pack.json` (`D128_Replay`).
+- [ ] **Full `ctest`** and the identity set: at the end of the run.
+
+**Results** (D-128 has the details)
+- `tests/m126_mission_sequence_test.cpp`: 16 tests and the replay's generator.
+- New replay `m126_mission_pack.json` (format 8, scenario form, seed 126, 7 steps: two tied roll-offs, Side B's win and
+  its choice of itself as the Attacker; it stops at step 8's first set-up).
+- The client's and the bot's texts and fallbacks name the new kinds (the bot makes the winner the Attacker until M134).
+- The milestone's tests and the replay tests pass (every older replay byte for byte); the full build, the full `ctest`
+  and the identity set run at the end of the run.
+
+**Open items**
+- For the user: the own decisions marked in D-128 (Side A rolls first, the layout named by the scenario, Battle Ready
+  not scored, no redeploy stage, a TITANIC unit as a unit with a TITANIC model).
+- M127 adds step 6 between steps 5 and 8; M130-M132 list each matchup's layouts in the matrix.

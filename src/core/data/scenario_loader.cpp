@@ -16,6 +16,7 @@
 #include "core/data/attachment.hpp"
 #include "core/data/formation.hpp"
 #include "core/data/primary_cards.hpp"
+#include "core/data/secondary_cards.hpp"
 #include "core/data/load_error.hpp"
 #include "core/geometry/coherency.hpp"
 #include "core/geometry/distance.hpp"
@@ -34,6 +35,7 @@
 #include "core/state/terrain.hpp"
 #include "core/rules/aircraft.hpp"
 #include "core/rules/scoring.hpp"
+#include "core/rules/secondaries.hpp"
 #include "core/rules/securing.hpp"
 #include "core/rules/surging.hpp"
 #include "core/rules/unit_actions.hpp"
@@ -319,8 +321,12 @@ Mission parse_mission(const Json& j, const std::string& where = "mission") {
             fail(where + ": D-120: a mission file's kind is \"vibehammer-mission\", not " + j.at("kind").dump());
         }
         refuse_unknown_keys(j, {"kind", "name", "rule", "source", "first_scoring_round", "kill_vp", "objectives", "mission_state",
-                                "cards", "vp_caps", "primaries"},
+                                "cards", "vp_caps", "primaries", "secondary_deck"},
                            where);
+        // M127 (D-129): a mission-pack game's deck is taken out of its mission file before this (expand_mission_pack).
+        if (j.contains("secondary_deck")) {
+            fail(where + ": D-129: a secondary deck is played only in a mission-pack game (\"mission_pack\")");
+        }
         const Json& name = require(j, "name", where);
         if (!name.is_string() || name.get<std::string>().empty()) fail(where + ": D-120: a mission file needs a name");
         m.name = name.get<std::string>();
@@ -680,7 +686,24 @@ namespace {
 struct ExpandedPack {
     Json scenario;
     MissionPack pack;
+    Json secondary_deck;          // M127 (D-129): the mission file's "secondary_deck", or null
+    std::string secondary_where;  // where it was read
 };
+
+// M127 (D-129): a mission-pack game's mission file's "secondary_deck": ["<card file>", ...], each player's deck,
+// attached once the game is built (the cards' actions with it), then checked.
+void attach_secondaries(GameState& gs, const Json& deck, const JsonFileResolver& files, const std::string& where) {
+    if (!deck.is_array() || deck.empty()) fail(where + ": D-129: 'secondary_deck' is a list of secondary card files");
+    std::vector<SecondaryCardFile> cards;
+    for (const Json& p : deck) {
+        if (!p.is_string()) fail(where + ": D-129: 'secondary_deck' is a list of secondary card files");
+        const std::string path = p.get<std::string>();
+        cards.push_back(parse_secondary_card(files(path), where + ": secondary card '" + path + "'"));
+    }
+    attach_secondary_deck(gs, cards);
+    check_actions_data(gs, where);
+    check_secondary_data(gs, where);
+}
 
 ExpandedPack expand_mission_pack(const Json& scenario, const JsonFileResolver& files) {
     for (const char* key : {"battlefield", "battle_rounds", "first_turn", "deployment", "deployment_map", "attacker",
@@ -748,6 +771,11 @@ ExpandedPack expand_mission_pack(const Json& scenario, const JsonFileResolver& f
         fail(mwhere + ": D-128: the matrix's mission is a mission file (\"kind\": \"vibehammer-mission\")");
     }
     if (mission.contains("primaries")) fail(mwhere + ": D-128: a mission-pack game's primaries come from the matrix");
+    Json secondary_deck;  // M127 (D-129): attached once the game is built
+    if (mission.is_object() && mission.contains("secondary_deck")) {
+        secondary_deck = mission.at("secondary_deck");
+        mission.erase("secondary_deck");
+    }
     if (!mission.contains("objectives") || !mission.at("objectives").is_array() || !mission.at("objectives").empty()) {
         fail(mwhere + ": D-128: a mission-pack game's objectives come from its layout: give \"objectives\": []");
     }
@@ -775,7 +803,7 @@ ExpandedPack expand_mission_pack(const Json& scenario, const JsonFileResolver& f
     out["result"] = "mission";
     out["mission"] = std::move(mission);
     out["terrain"] = layout.terrain;
-    return ExpandedPack{std::move(out), std::move(pack)};
+    return ExpandedPack{std::move(out), std::move(pack), std::move(secondary_deck), mwhere};
 }
 
 GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& resolve, const JsonFileResolver& files) {
@@ -784,6 +812,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
         ExpandedPack e = expand_mission_pack(scenario, files);
         GameState pack_game = build_game_state_impl(e.scenario, resolve, files);
         pack_game.mission->pack = std::move(e.pack);
+        if (!e.secondary_deck.is_null()) attach_secondaries(pack_game, e.secondary_deck, files, e.secondary_where);
         return pack_game;
     }
     GameState gs;

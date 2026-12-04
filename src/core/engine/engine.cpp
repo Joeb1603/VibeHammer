@@ -114,6 +114,10 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                 return std::holds_alternative<decision::SelectCardItems>(d);  // D-124
             else if constexpr (std::is_same_v<T, action::ChooseAttacker>)
                 return std::holds_alternative<decision::ChooseAttacker>(d);  // D-128
+            else if constexpr (std::is_same_v<T, action::ChooseSecondaryMissions>)
+                return std::holds_alternative<decision::ChooseSecondaryMissions>(d);  // D-129
+            else if constexpr (std::is_same_v<T, action::ResolveSecondary>)
+                return std::holds_alternative<decision::ResolveSecondary>(d);  // D-129
             else if constexpr (std::is_same_v<T, action::StartSurgeMove> || std::is_same_v<T, action::DeclineSurgeMove>)
                 return std::holds_alternative<decision::SurgeMove>(d);  // D-115 (21.02)
             else static_assert(sizeof(T) == 0, "unhandled action");
@@ -227,6 +231,7 @@ Side active_side(const GameState& state) {
         case Stage::PreBattle:  // D-108: nor is the Resolve Pre-battle Abilities step (01.03's exceptions are in turns)
         case Stage::DetermineRoles:      // D-128: nor are the mission sequence's roll-offs
         case Stage::DetermineFirstTurn:
+        case Stage::SelectSecondaries:   // D-129: nor is step 6
         case Stage::StartOfBattleRound:
         case Stage::EndOfBattleRound:
         case Stage::GameOver:

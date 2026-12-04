@@ -358,6 +358,12 @@ void to_json(Json& j, const GameAction& v) {
                 j["items"] = a.items;
             } else if constexpr (std::is_same_v<T, ChooseAttacker>) {
                 j["attacker"] = a.attacker;  // D-128
+            } else if constexpr (std::is_same_v<T, ChooseSecondaryMissions>) {
+                j["mode"] = std::string(secondary_mode_name(a.mode));  // D-129
+                if (!a.fixed.empty()) j["fixed"] = a.fixed;  // omitted when empty
+            } else if constexpr (std::is_same_v<T, ResolveSecondary>) {
+                j["step"] = std::string(secondary_step_name(a.step));  // D-129
+                if (a.card) j["card"] = *a.card;  // omitted when none
             } else if constexpr (std::is_same_v<T, Embark>) {
                 j["unit"] = a.unit;  // D-113 (18.02)
                 j["transport"] = a.transport;
@@ -485,6 +491,18 @@ void from_json(const Json& j, GameAction& v) {
         v = s;
     } else if (kind == "ChooseAttacker") {
         v = ChooseAttacker{j.at("attacker").get<Side>()};  // D-128
+    } else if (kind == "ChooseSecondaryMissions") {
+        const std::optional<SecondaryMode> mode = secondary_mode_from_name(j.at("mode").get<std::string>());
+        if (!mode) throw DataError("action JSON: D-129: unknown secondary mission mode " + j.at("mode").dump());
+        ChooseSecondaryMissions c{*mode, {}};
+        if (j.contains("fixed")) c.fixed = j.at("fixed").get<std::vector<std::string>>();
+        v = c;
+    } else if (kind == "ResolveSecondary") {
+        const std::optional<SecondaryStep> step = secondary_step_from_name(j.at("step").get<std::string>());
+        if (!step) throw DataError("action JSON: D-129: unknown secondary mission step " + j.at("step").dump());
+        ResolveSecondary r{*step, std::nullopt};
+        if (j.contains("card")) r.card = j.at("card").get<std::string>();
+        v = r;
     } else if (kind == "Embark") {
         v = Embark{j.at("unit").get<UnitId>(), j.at("transport").get<UnitId>()};  // D-113
     } else if (kind == "DeclineEmbark") {
@@ -735,6 +753,25 @@ void to_json(Json& j, const GameEvent& v) {
             } else if constexpr (std::is_same_v<T, AttackerChosen>) {
                 j["chooser"] = e.chooser;  // D-128
                 j["attacker"] = e.attacker;
+            } else if constexpr (std::is_same_v<T, SecondaryMissionsChosen>) {
+                j["side"] = e.side;  // D-129
+            } else if constexpr (std::is_same_v<T, SecondaryMissionsRevealed>) {
+                Json modes = Json::array();  // D-129
+                for (const SecondaryMode m : e.modes) modes.push_back(std::string(secondary_mode_name(m)));
+                j["modes"] = std::move(modes);
+                j["fixed"] = e.fixed;
+            } else if constexpr (std::is_same_v<T, SecondaryMissionDrawn>) {
+                j["side"] = e.side;  // D-129
+                j["card"] = e.card;
+            } else if constexpr (std::is_same_v<T, SecondaryMissionDiscarded>) {
+                j["side"] = e.side;  // D-129
+                j["card"] = e.card;
+                j["why"] = std::string(secondary_discard_name(e.why));
+                j["cp"] = e.cp;
+            } else if constexpr (std::is_same_v<T, SecondaryMissionAchieved>) {
+                j["side"] = e.side;  // D-129
+                j["card"] = e.card;
+                j["vp"] = e.vp;
             } else if constexpr (std::is_same_v<T, TakeToTheSkiesDeclared>) {
                 j["unit"] = e.unit;  // D-115 (21.03)
                 j["move_type"] = e.move_type;
@@ -1197,6 +1234,29 @@ void from_json(const Json& j, GameEvent& v) {
         }
     } else if (kind == "AttackerChosen") {
         v = AttackerChosen{j.at("chooser").get<Side>(), j.at("attacker").get<Side>()};  // D-128
+    } else if (kind == "SecondaryMissionsChosen") {
+        v = SecondaryMissionsChosen{j.at("side").get<Side>()};  // D-129
+    } else if (kind == "SecondaryMissionsRevealed") {
+        SecondaryMissionsRevealed r;  // D-129
+        const Json& modes = j.at("modes");
+        if (!modes.is_array() || modes.size() != 2) throw DataError("event JSON: D-129: two modes");
+        for (std::size_t i = 0; i < 2; ++i) {
+            const std::optional<SecondaryMode> m = secondary_mode_from_name(modes.at(i).get<std::string>());
+            if (!m) throw DataError("event JSON: D-129: unknown secondary mission mode " + modes.at(i).dump());
+            r.modes[i] = *m;
+        }
+        r.fixed = j.at("fixed").get<std::array<std::vector<std::string>, 2>>();
+        v = r;
+    } else if (kind == "SecondaryMissionDrawn") {
+        v = SecondaryMissionDrawn{j.at("side").get<Side>(), j.at("card").get<std::string>()};  // D-129
+    } else if (kind == "SecondaryMissionDiscarded") {
+        const std::optional<SecondaryDiscard> why = secondary_discard_from_name(j.at("why").get<std::string>());
+        if (!why) throw DataError("event JSON: D-129: unknown reason " + j.at("why").dump());
+        v = SecondaryMissionDiscarded{j.at("side").get<Side>(), j.at("card").get<std::string>(), *why,
+                                      j.at("cp").get<int>()};
+    } else if (kind == "SecondaryMissionAchieved") {
+        v = SecondaryMissionAchieved{j.at("side").get<Side>(), j.at("card").get<std::string>(),
+                                     j.at("vp").get<int>()};  // D-129
     } else if (kind == "TakeToTheSkiesDeclared") {
         v = TakeToTheSkiesDeclared{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>(),
                                    j.at("take").get<bool>(), j.contains("hover") && j.at("hover").get<bool>()};  // D-115

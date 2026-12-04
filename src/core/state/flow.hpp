@@ -68,15 +68,19 @@ enum class Stage : std::uint8_t {
     // Deploy, then DetermineFirstTurn, then PreBattle or battle round 1.
     DetermineRoles,
     DetermineFirstTurn,
+    // M127 (D-129): step 6 Select Secondary Missions (each player's ChooseSecondaryMissions), between DetermineRoles and
+    // Deploy in a mission-pack game whose mission has a secondary deck. Appended (state_hash hashes the integer).
+    SelectSecondaries,
 };
 
-inline constexpr std::size_t kStageCount = static_cast<std::size_t>(Stage::DetermineFirstTurn) + 1;
+inline constexpr std::size_t kStageCount = static_cast<std::size_t>(Stage::SelectSecondaries) + 1;
 
 // D-081, D-108: before the battle: not started, the armies being set up (Deploy) or the Resolve Pre-battle Abilities
 // step (PreBattle). No battle round has started.
 [[nodiscard]] constexpr bool is_before_battle(Stage stage) noexcept {
     return stage == Stage::NotStarted || stage == Stage::Deploy || stage == Stage::PreBattle ||
-           stage == Stage::DetermineRoles || stage == Stage::DetermineFirstTurn;  // M126 (D-128)
+           stage == Stage::DetermineRoles || stage == Stage::DetermineFirstTurn ||  // M126 (D-128)
+           stage == Stage::SelectSecondaries;                                         // M127 (D-129)
 }
 
 [[nodiscard]] Phase phase_of(Stage stage);
@@ -385,6 +389,10 @@ struct FlowState {
     // M126 (D-128): the roll-off in progress in Stage::DetermineRoles or DetermineFirstTurn (app 01.05.05), until its
     // winner is known and acts. JSON "roll_off", omitted when absent (never outside those two stages).
     std::optional<RollOff> roll_off{};
+    // M127 (D-129): in the End of Turn step of a game with a secondary deck, the step's rules (16.01's completions, the
+    // turn's flags, 23.02, the mission scoring) have run, before the secondary missions' decisions; reset as the step
+    // ends. JSON "end_of_turn_rules_done", omitted when false.
+    bool end_of_turn_rules_done = false;
     friend bool operator==(const FlowState&, const FlowState&) = default;
 };
 

@@ -6,6 +6,7 @@ add_library(wh40k_core STATIC
     data/formation.cpp
     data/primary_cards.cpp
     data/scenario_loader.cpp
+    data/secondary_cards.cpp
     data/unit_loader.cpp
     data/zone_layout.cpp
     dice/dice.cpp
@@ -28,6 +29,7 @@ add_library(wh40k_core STATIC
     engine/reserves.cpp
     engine/objectives.cpp
     engine/scoring.cpp
+    engine/secondaries.cpp
     engine/replay.cpp
     engine/rolls.cpp
     engine/shooting.cpp
@@ -58,6 +60,7 @@ add_library(wh40k_core STATIC
     rules/core_abilities.cpp
     rules/random_characteristics.cpp
     rules/scoring.cpp
+    rules/secondaries.cpp
     rules/securing.cpp
     rules/charge.cpp
     rules/fight.cpp
@@ -92,6 +95,7 @@ add_library(wh40k_core STATIC
     state/pre_battle.cpp
     state/queries.cpp
     state/scoring.cpp
+    state/secondary.cpp
     state/securing.cpp
     state/stratagems.cpp
     state/surging.cpp

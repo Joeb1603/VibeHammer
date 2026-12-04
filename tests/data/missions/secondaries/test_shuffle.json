@@ -1,0 +1,13 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-129",
+  "source": "test-only (M127): WHEN DRAWN in the first battle round: draw a new card and shuffle this one back (not optional)",
+  "name": "Test Shuffle",
+  "tactical": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [{"vp": 3, "count": {"set": "objectives", "controlled_by": "you"}}]
+    }
+  ],
+  "when_drawn": {"redraw": "shuffle_back", "first_round": true}
+}
