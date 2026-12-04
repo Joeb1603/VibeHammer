@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-deployment",
+  "name": "Crucible of Battle",
+  "source": "docs/gdmissions/layouts.md, measured from its 7 layouts (D-120): disruption-mirror-1.png, priority-assets-mirror-2.png, priority-assets-vs-reconnaissance-1.png, purge-the-foe-vs-reconnaissance-3.png, reconnaissance-mirror-2.png, take-and-hold-vs-disruption-2.png, take-and-hold-vs-priority-assets-1.png",
+  "battlefield_in": {"width": 44, "depth": 60},
+  "attacker": {
+    "edge": "north",
+    "zone": {
+      "parts": [
+        {
+          "polygon_in": [[0, 30], [44, 60], [0, 60]]
+        }
+      ]
+    }
+  },
+  "defender": {
+    "edge": "south",
+    "zone": {
+      "parts": [
+        {
+          "polygon_in": [[0, 0], [44, 0], [44, 30]]
+        }
+      ]
+    }
+  },
+  "territory_line_in": [[0, 15], [44, 45]]
+}

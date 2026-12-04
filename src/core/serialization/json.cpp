@@ -14,6 +14,8 @@
 #include "core/rules/securing.hpp"
 #include "core/rules/surging.hpp"
 #include "core/rules/unit_actions.hpp"
+#include "core/state/battlefield_roles.hpp"
+#include "core/state/deployment_map.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
 #include "core/serialization/json_util.hpp"
@@ -510,11 +512,13 @@ void from_json(const Json& j, DeploymentZone& v) {
     j.at("depth_mm").get_to(v.depth_mm);
 }
 void to_json(Json& j, const SideInfo& v) {
-    j = Json{{"name", v.name}, {"deployment_zone", v.deployment_zone}};
+    j = Json{{"name", v.name}};
+    if (v.deployment_zone) j["deployment_zone"] = *v.deployment_zone;  // M118 (D-120): absent on a deployment map
 }
 void from_json(const Json& j, SideInfo& v) {
     j.at("name").get_to(v.name);
-    j.at("deployment_zone").get_to(v.deployment_zone);
+    v.deployment_zone.reset();
+    if (j.contains("deployment_zone")) v.deployment_zone = j.at("deployment_zone").get<DeploymentZone>();
 }
 namespace {
 
@@ -638,6 +642,7 @@ void to_json(Json& j, const ObjectiveArea& v) {
     if (v.controller) j["controller"] = *v.controller;  // 14.02: omitted while neither player controls it
     if (v.secured_by) j["secured_by"] = *v.secured_by;  // 14.03: omitted while not secured
     if (v.marker) j["marker"] = true;                    // D-094: omitted for an area
+    if (v.kind != ObjectiveKind::Unspecified) j["kind"] = std::string(objective_kind_name(v.kind));  // D-120
 }
 void from_json(const Json& j, ObjectiveArea& v) {
     j.at("name").get_to(v.name);
@@ -649,6 +654,16 @@ void from_json(const Json& j, ObjectiveArea& v) {
     v.secured_by.reset();
     if (j.contains("secured_by")) v.secured_by = j.at("secured_by").get<Side>();
     v.marker = j.value("marker", false);
+    v.kind = ObjectiveKind::Unspecified;
+    if (j.contains("kind")) {  // M118 (D-120)
+        const std::optional<ObjectiveKind> k =
+            j.at("kind").is_string() ? objective_kind_from_name(j.at("kind").get<std::string>()) : std::nullopt;
+        if (!k || *k == ObjectiveKind::Unspecified) {
+            throw DataError("state JSON: D-120: unknown objective kind " + j.at("kind").dump() +
+                            " (the kinds are \"home\", \"central\" and \"expansion\")");
+        }
+        v.kind = *k;
+    }
 }
 void to_json(Json& j, const Mission& v) {
     j = Json{{"first_scoring_round", v.first_scoring_round},
@@ -656,6 +671,7 @@ void to_json(Json& j, const Mission& v) {
              {"kill_vp", v.kill_vp},
              {"objectives", v.objectives},
              {"objective_vp", v.objective_vp}};
+    if (!v.name.empty()) j["name"] = v.name;  // M118 (D-120): omitted when empty, so older files are unchanged
 }
 void from_json(const Json& j, Mission& v) {
     j.at("first_scoring_round").get_to(v.first_scoring_round);
@@ -663,6 +679,7 @@ void from_json(const Json& j, Mission& v) {
     j.at("kill_vp").get_to(v.kill_vp);
     j.at("objectives").get_to(v.objectives);
     j.at("objective_vp").get_to(v.objective_vp);
+    v.name = j.value("name", std::string());
 }
 
 // ---- D-087 (M88): terrain (mm, like the rest of the state) ----
@@ -686,6 +703,34 @@ void from_json(const Json& j, TerrainShape& v) {
     j.at("centre").get_to(v.centre);
     j.at("diameter_mm").get_to(v.diameter_mm);
 }
+// ---- M118 (D-120): the deployment map (mm, like the rest of the state; its geometry is derived, not stored) ----
+void to_json(Json& j, const ZoneShape& v) {
+    j = Json{{"parts", v.parts}};
+    if (!v.cutouts.empty()) j["cutouts"] = v.cutouts;
+}
+void from_json(const Json& j, ZoneShape& v) {
+    j.at("parts").get_to(v.parts);
+    v.cutouts.clear();
+    if (j.contains("cutouts")) j.at("cutouts").get_to(v.cutouts);
+}
+void to_json(Json& j, const DeploymentMap& v) {
+    j = Json{{"name", v.name},
+             {"attacker_edge", v.attacker_edge},
+             {"defender_edge", v.defender_edge},
+             {"attacker_zone", v.attacker_zone},
+             {"defender_zone", v.defender_zone},
+             {"territory_line", v.territory_line}};
+}
+void from_json(const Json& j, DeploymentMap& v) {
+    v = DeploymentMap{};
+    j.at("name").get_to(v.name);
+    j.at("attacker_edge").get_to(v.attacker_edge);
+    j.at("defender_edge").get_to(v.defender_edge);
+    j.at("attacker_zone").get_to(v.attacker_zone);
+    j.at("defender_zone").get_to(v.defender_zone);
+    j.at("territory_line").get_to(v.territory_line);
+}
+
 void to_json(Json& j, TerrainCategory v) { j = std::string(terrain_category_name(v)); }
 void from_json(const Json& j, TerrainCategory& v) {
     const std::optional<TerrainCategory> c = j.is_string() ? terrain_category_from_name(j.get<std::string>()) : std::nullopt;
@@ -917,6 +962,9 @@ void to_json(Json& j, const GameState& v) {
     if (!v.action_records[0].empty() || !v.action_records[1].empty()) j["action_records"] = v.action_records;
     if (!v.secure_rules.empty()) j["secure_rules"] = v.secure_rules;  // D-111 (M109): omitted without them
     if (!v.surge_rules.empty()) j["surge_rules"] = v.surge_rules;  // D-115 (M113): omitted without them
+    // M118 (D-120): omitted without a deployment map, so older files are unchanged.
+    if (v.deployment_map) j["deployment_map"] = *v.deployment_map;
+    if (v.attacker) j["attacker"] = *v.attacker;
 }
 void from_json(const Json& j, GameState& v) {
     j.at("scenario_name").get_to(v.scenario_name);
@@ -956,6 +1004,15 @@ void from_json(const Json& j, GameState& v) {
     check_reserves(v);
     check_embarked(v);
     check_points_data(v, "state JSON");  // D-076: the points and their bounds (undeployed units included, D-081)
+    // M118 (D-120): the deployment map (its geometry rebuilt) and the Attacker, before the mission reads the zones.
+    v.deployment_map.reset();
+    if (j.contains("deployment_map")) {
+        v.deployment_map = j.at("deployment_map").get<DeploymentMap>();
+        check_and_build_map(*v.deployment_map, v.battlefield, "state JSON");
+    }
+    v.attacker.reset();
+    if (j.contains("attacker")) v.attacker = j.at("attacker").get<Side>();
+    check_battlefield_roles_data(v, "state JSON");
     check_mission_data(v, "state JSON");  // D-084
     // M90 (D-091): an Objective Consolidation in progress names one of the mission's objectives.
     if (v.flow.move && v.flow.move->objective &&

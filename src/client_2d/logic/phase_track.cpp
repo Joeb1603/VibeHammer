@@ -4,6 +4,7 @@
 
 #include "core/engine/engine.hpp"
 #include "core/rules/securing.hpp"
+#include "core/state/battlefield_roles.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
 
@@ -107,8 +108,14 @@ std::vector<ObjectiveMark> objective_marks(const core::GameState& state) {
     if (!state.mission) return out;
     const core::ObjectiveArea* consolidating =
         state.flow.move ? core::move_objective(state, *state.flow.move) : nullptr;
-    for (const core::ObjectiveArea& a : state.mission->objectives) {
+    const std::array<std::optional<std::size_t>, 2> homes{core::home_objective(state, core::Side::A),
+                                                         core::home_objective(state, core::Side::B)};
+    for (std::size_t i = 0; i < state.mission->objectives.size(); ++i) {
+        const core::ObjectiveArea& a = state.mission->objectives[i];
         ObjectiveMark m;
+        m.kind = a.kind;  // M118 (D-120)
+        if (homes[0] == i) m.home_of = core::Side::A;
+        if (homes[1] == i) m.home_of = core::Side::B;
         m.consolidating = &a == consolidating;
         m.centre = a.centre;
         m.radius_mm = a.diameter_mm * 0.5f;  // a marker's range circle (D-094)

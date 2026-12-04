@@ -7,6 +7,7 @@
 #include "core/geometry/oval.hpp"
 #include "core/rules/aircraft.hpp"
 #include "core/rules/core_abilities.hpp"
+#include "core/state/battlefield_roles.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
 #include "core/state/transports.hpp"
@@ -14,10 +15,8 @@
 namespace wh40k::core {
 
 bool wholly_within_own_deployment_zone(const GameState& state, const Unit& unit) {
-    if (unit.models.empty()) return false;
-    const Rect zone = zone_rect(state.battlefield, state.side(unit.side).deployment_zone);
-    return std::all_of(unit.models.begin(), unit.models.end(),
-                       [&](const Model& m) { return wholly_within(zone, pose_of(m)); });  // D-009, D-074
+    // D-009, D-074; M118 (D-120): a strip's box as before, or a deployment map's zone.
+    return unit_wholly_within(zone_of(state, unit.side), unit);
 }
 
 bool can_make_scout_move(const GameState& state, const Unit& unit) {

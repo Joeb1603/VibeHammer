@@ -21,6 +21,7 @@
 #include "core/model/keywords.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/terrain.hpp"
+#include "core/state/battlefield_roles.hpp"
 #include "core/state/pre_battle.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
@@ -92,9 +93,10 @@ struct SolidFeature {
 struct SetUpView {
     Side side = Side::A;
     Rect field;
-    Rect zone;
-    // M106 (D-108): 24.20 Infiltrators: the opponent's deployment zone, as a shape to measure the 8" to.
-    TerrainShape enemy_zone;
+    // M118 (D-120): the side's zone (a strip's box as before, or a deployment map's zone).
+    RegionRef zone;
+    // M106 (D-108): 24.20 Infiltrators: the opponent's deployment zone, to measure the 8" to (and 20.04's bar).
+    RegionRef enemy_zone;
     // M110 (D-112): 20.04: the part of the battlefield more than 6" from every edge (nullopt when the battlefield is no
     // more than 12" across: then every point is within 6" of an edge).
     std::optional<TerrainShape> inner;
@@ -106,10 +108,8 @@ SetUpView make_view(const GameState& state, Side side) {
     SetUpView v;
     v.side = side;
     v.field = Rect{0.0f, 0.0f, state.battlefield.width_mm, state.battlefield.depth_mm};
-    v.zone = zone_rect(state.battlefield, state.side(side).deployment_zone);
-    const Rect ez = zone_rect(state.battlefield, state.side(opponent(side)).deployment_zone);
-    v.enemy_zone = polygon_shape({Position{ez.min_x, ez.min_y, 0.0f}, Position{ez.max_x, ez.min_y, 0.0f},
-                                  Position{ez.max_x, ez.max_y, 0.0f}, Position{ez.min_x, ez.max_y, 0.0f}});
+    v.zone = zone_of(state, side);
+    v.enemy_zone = zone_of(state, opponent(side));
     const float e = kIngressEdgeMm;
     if (state.battlefield.width_mm > 2.0f * e && state.battlefield.depth_mm > 2.0f * e) {
         const float x1 = state.battlefield.width_mm - e;
@@ -234,7 +234,7 @@ std::optional<std::string> infiltrators_problem(const SetUpView& v, const PosedM
     const std::string tail = " (Infiltrators: set it up wholly within " + side_text(v.side) +
                              "'s deployment zone, or more than 8\" from " + side_text(opponent(v.side)) +
                              "'s deployment zone and every enemy unit)";
-    if (!more_than(std::max(0.0f, shape_signed_distance(p, v.enemy_zone)), kInfiltratorsKeepAwayMm)) {
+    if (!more_than(pose_distance(v.enemy_zone, p), kInfiltratorsKeepAwayMm)) {
         return "24.20: " + model_text(m.id) + " would be within 8\" of " + side_text(opponent(v.side)) +
                "'s deployment zone" + tail;
     }
@@ -259,7 +259,7 @@ std::optional<std::string> ingress_problem(const SetUpView& v, const PosedModel&
         if (v.inner && overlaps_shape(p, *v.inner)) {
             return "20.04: " + model_text(m.id) + " is not wholly within 6\" of a battlefield edge";
         }
-        if (enemy_zone_barred && within_shape(p, v.enemy_zone)) {
+        if (enemy_zone_barred && pose_within(v.enemy_zone, p)) {
             return "20.04: " + model_text(m.id) + " would be within " + side_text(opponent(v.side)) +
                    "'s deployment zone (no model is set up there before battle round 3)";
         }
@@ -376,7 +376,7 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
             if (!wholly_within(v.field, p)) {
                 if (out == nullptr) return false;
                 on_field.push_back(SetUpProblem{"03.02: " + model_text(m.id) + " is not wholly on the battlefield", {m.id}});
-            } else if (!wholly_within(v.zone, p)) {
+            } else if (!pose_wholly_within(v.zone, p)) {
                 if (out == nullptr) return false;
                 on_field.push_back(SetUpProblem{"D-009: " + model_text(m.id) + " is not wholly within " +
                                                     side_text(v.side) + "'s deployment zone",
@@ -390,7 +390,7 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
             if (!wholly_within(v.field, p)) {
                 if (out == nullptr) return false;
                 on_field.push_back(SetUpProblem{"03.02: " + model_text(m.id) + " is not wholly on the battlefield", {m.id}});
-            } else if (!wholly_within(v.zone, p)) {
+            } else if (!pose_wholly_within(v.zone, p)) {
                 in_zone = false;
             }
         }
@@ -513,6 +513,9 @@ struct Planner {
     const GameState* state = nullptr;
     Side side = Side::A;
     DeploymentZone zone;
+    // M118 (D-120): on a deployment map, the side's battlefield edge (the scan's frame); no zone strip, no layout.
+    bool map = false;
+    BattlefieldEdge edge = BattlefieldEdge::South;
     SetUpView view;
     std::vector<UnitId> army;     // the layout's units, in id order
     std::optional<ZoneLayout> layout;  // nullopt for an east or west zone (no formation can be placed there)
@@ -522,8 +525,13 @@ Planner make_planner(const GameState& state, Side side) {
     Planner p;
     p.state = &state;
     p.side = side;
-    p.zone = state.side(side).deployment_zone;
     p.view = make_view(state, side);
+    if (state.deployment_map) {
+        p.map = true;
+        p.edge = battlefield_edge_of(state, side);
+        return p;
+    }
+    p.zone = state.side(side).deployment_zone.value();
     if (p.zone.edge != BattlefieldEdge::South && p.zone.edge != BattlefieldEdge::North) return p;
     std::vector<const Unit*> units;
     for (const Unit& u : state.units) {
@@ -616,7 +624,135 @@ std::optional<action::DeployUnit> scan(const Planner& p, const Unit& u, const Wh
     return std::nullopt;
 }
 
+// M118 (D-120): the scan on a deployment map, in the zone's own frame: local (s, t), s along the side's battlefield edge
+// and t the depth from it. The formation is D-081's (ranks parallel to the edge, gap 0), placed in a pseudo south zone
+// as scan_near's, then mapped onto the battlefield: north reflects t, west and east swap the axes (an oval then at
+// facing 90). For each rank count (the fewest coherent first, as D-081's), the formation's front from the front of the
+// zone's box back towards the edge in 1/4" steps (24.20 Infiltrators: then on past it while the front is on the
+// battlefield), and for each the centre from the box's middle outward in 1/4" steps, the lower s first. The first legal
+// spot (check_placed) wins.
+struct MapFrame {
+    BattlefieldEdge edge = BattlefieldEdge::South;
+    float width_mm = 0.0f;  // the battlefield's
+    float depth_mm = 0.0f;
+    [[nodiscard]] bool swapped() const { return edge == BattlefieldEdge::West || edge == BattlefieldEdge::East; }
+    // The battlefield in the local frame (s across, t deep).
+    [[nodiscard]] Battlefield local_field() const {
+        return swapped() ? Battlefield{depth_mm, width_mm} : Battlefield{width_mm, depth_mm};
+    }
+    [[nodiscard]] Position world(float s, float t) const {
+        switch (edge) {
+            case BattlefieldEdge::South: return Position{s, t, 0.0f};
+            case BattlefieldEdge::North: return Position{s, depth_mm - t, 0.0f};
+            case BattlefieldEdge::West: return Position{t, s, 0.0f};
+            case BattlefieldEdge::East: return Position{width_mm - t, s, 0.0f};
+        }
+        return Position{s, t, 0.0f};
+    }
+    // The world move of a local move (ds, dt).
+    void delta(float ds, float dt, float& dx, float& dy) const {
+        switch (edge) {
+            case BattlefieldEdge::South: dx = ds; dy = dt; return;
+            case BattlefieldEdge::North: dx = ds; dy = -dt; return;
+            case BattlefieldEdge::West: dx = dt; dy = ds; return;
+            case BattlefieldEdge::East: dx = -dt; dy = ds; return;
+        }
+    }
+    // A world box in the local frame: s_lo, s_hi, t_lo, t_hi.
+    void local_box(const Rect& r, float& s_lo, float& s_hi, float& t_lo, float& t_hi) const {
+        switch (edge) {
+            case BattlefieldEdge::South: s_lo = r.min_x; s_hi = r.max_x; t_lo = r.min_y; t_hi = r.max_y; return;
+            case BattlefieldEdge::North:
+                s_lo = r.min_x; s_hi = r.max_x; t_lo = depth_mm - r.max_y; t_hi = depth_mm - r.min_y; return;
+            case BattlefieldEdge::West: s_lo = r.min_y; s_hi = r.max_y; t_lo = r.min_x; t_hi = r.max_x; return;
+            case BattlefieldEdge::East:
+                s_lo = r.min_y; s_hi = r.max_y; t_lo = width_mm - r.max_x; t_hi = width_mm - r.min_x; return;
+        }
+    }
+};
+
+std::optional<action::DeployUnit> scan_map(const Planner& p, const Unit& u, const Where& where) {
+    const MapFrame frame{p.edge, p.state->battlefield.width_mm, p.state->battlefield.depth_mm};
+    const Battlefield local = frame.local_field();
+    const DeploymentZone pseudo{BattlefieldEdge::South, local.depth_mm};  // the formation's shape only
+    const bool infiltrators = where.infiltrators;  // M106 (D-108): 24.20
+    float s_lo = 0.0f;
+    float s_hi = 0.0f;
+    float t_lo = 0.0f;
+    float t_hi = 0.0f;
+    frame.local_box(p.view.zone.rect, s_lo, s_hi, t_lo, t_hi);
+    std::vector<Model> models = formation_models(u);
+    std::vector<Base> bases;
+    for (const Model& m : models) bases.push_back(m.base);
+    const float facing = frame.swapped() ? 90.0f : 0.0f;
+    std::vector<PosedModel> candidate(models.size());
+    const std::size_t n = models.size();
+    std::size_t last_per_rank = 0;
+    for (int r = 1; r <= static_cast<int>(n); ++r) {
+        const std::size_t per_rank = (n + static_cast<std::size_t>(r) - 1) / static_cast<std::size_t>(r);
+        if (per_rank == last_per_rank) continue;
+        last_per_rank = per_rank;
+        const FormationBlock block = formation_block(bases, r, local, pseudo);
+        if (!block.coherent || block.width_mm() > s_hi - s_lo + EPS_MM || block.depth_mm > t_hi - t_lo + EPS_MM) continue;
+        // The formation at centre 0 with its front rank on the pseudo zone's front line (local t = local depth).
+        place_formation(models, slot_formation(LayoutSlot{r, 0.0f, 0.0f}), local, pseudo, kWhere);
+        std::vector<PosedModel> pattern;
+        pattern.reserve(n);
+        for (const Model& m : models) {
+            pattern.push_back(PosedModel{m.id, frame.world(m.position.x, m.position.y), m.base,
+                                         stored_facing(m.base, m.base.shape == BaseShape::Round ? 0.0f : facing)});
+        }
+        const PlacedBoxes pattern_boxes = boxes_of(pattern);
+        PlacedBoxes boxes = pattern_boxes;
+        const auto try_at = [&](float s_centre, float t_front) {
+            float dx = 0.0f;
+            float dy = 0.0f;
+            frame.delta(s_centre, t_front - local.depth_mm, dx, dy);
+            for (std::size_t i = 0; i < pattern.size(); ++i) {
+                candidate[i] = pattern[i];
+                candidate[i].position.x = pattern[i].position.x + dx;
+                candidate[i].position.y = pattern[i].position.y + dy;
+                boxes.own[i] = moved_box(pattern_boxes.own[i], dx, dy);
+            }
+            boxes.block = moved_box(pattern_boxes.block, dx, dy);
+            return check_placed(p.view, u.id, candidate, boxes, where, nullptr);
+        };
+        // The centres from the middle of [lo, hi] outward, the lower first, while the formation stays within them.
+        const auto scan_row = [&](float t_front, float lo, float hi) -> bool {
+            const float middle = 0.5f * (lo + hi);
+            bool low_open = true;
+            bool high_open = true;
+            for (int step = 0; low_open || high_open; ++step) {
+                const int offset = step == 0 ? 0 : (step % 2 == 1 ? -(step + 1) / 2 : step / 2);
+                if (step > 0 && ((offset < 0 && !low_open) || (offset > 0 && !high_open))) continue;
+                const float centre = middle + static_cast<float>(offset) * kScanStepMm;
+                if (centre + block.min_x_mm < lo - EPS_MM || centre + block.max_x_mm > hi + EPS_MM) {
+                    if (offset <= 0) low_open = false;
+                    if (offset >= 0) high_open = false;
+                    continue;
+                }
+                if (try_at(centre, t_front)) return true;
+            }
+            return false;
+        };
+        for (int k = 0;; ++k) {
+            const float t_front = t_hi - static_cast<float>(k) * kScanStepMm;
+            if (t_front - block.depth_mm < t_lo - EPS_MM) break;
+            if (scan_row(t_front, s_lo, s_hi)) return action_of(u.id, candidate);
+        }
+        if (infiltrators) {
+            for (int k = 1;; ++k) {
+                const float t_front = t_hi + static_cast<float>(k) * kScanStepMm;
+                if (t_front > local.depth_mm + EPS_MM) break;
+                if (scan_row(t_front, 0.0f, local.width_mm)) return action_of(u.id, candidate);
+            }
+        }
+    }
+    return std::nullopt;
+}
+
 std::optional<action::DeployUnit> propose(const Planner& p, const Unit& u, const Where& where) {
+    if (p.map) return u.models.empty() ? std::nullopt : scan_map(p, u, where);  // M118 (D-120): no slots on a map
     if (!p.layout || u.models.empty()) return std::nullopt;  // east or west zone: no formation can be placed
     // 1. The unit's auto-layout slot, placed exactly as the scenario loader places a formation (D-079).
     if (p.layout->fits()) {
@@ -715,8 +851,10 @@ std::optional<action::DeployUnit> scan_near(const GameState& state, const SetUpV
     std::vector<Base> bases;
     for (const Model& m : models) bases.push_back(m.base);
     const DeploymentZone pseudo{BattlefieldEdge::South, field.depth_mm};  // the formation's shape only
-    const Rect zone = zone_rect(field, state.side(u.side).deployment_zone);
-    const Rect enemy = zone_rect(field, state.side(opponent(u.side)).deployment_zone);
+    // M118 (D-120): a strip's box, or a map zone's bounds (the exact checks are check_placed's).
+    const Rect zone = view.zone.rect;
+    const Rect enemy = view.enemy_zone.rect;
+    const bool map = view.enemy_zone.geometry != nullptr;
     const bool in_zone = !where.ingress && !where.disembark;
     const float e = kIngressEdgeMm;
     std::vector<PosedModel> candidate(models.size());
@@ -752,7 +890,7 @@ std::optional<action::DeployUnit> scan_near(const GameState& state, const SetUpV
                     const bool strip = y1 <= e + EPS_MM || y0 >= field.depth_mm - e - EPS_MM || x1 <= e + EPS_MM ||
                                        x0 >= field.width_mm - e - EPS_MM;
                     if (!strip) continue;
-                    if (where.enemy_zone_barred && x0 < enemy.max_x && enemy.min_x < x1 && y0 < enemy.max_y &&
+                    if (where.enemy_zone_barred && !map && x0 < enemy.max_x && enemy.min_x < x1 && y0 < enemy.max_y &&
                         enemy.min_y < y1) {
                         continue;
                     }
@@ -1001,8 +1139,9 @@ std::optional<InfiltratorsArea> infiltrators_area(const GameState& state, UnitId
     if (u == nullptr || !has_infiltrators(*u)) return std::nullopt;
     InfiltratorsArea a;
     a.side = u->side;
-    a.own_zone = zone_rect(state.battlefield, state.side(u->side).deployment_zone);
-    a.enemy_zone = zone_rect(state.battlefield, state.side(opponent(u->side)).deployment_zone);
+    a.own_zone = zone_of(state, u->side).rect;
+    a.enemy_zone = zone_of(state, opponent(u->side)).rect;
+    a.map = state.deployment_map.has_value();
     a.keep_away_mm = kInfiltratorsKeepAwayMm;
     for (const Unit& e : state.units) {
         if (e.side == u->side) continue;
@@ -1068,7 +1207,7 @@ std::optional<action::DeployUnit> propose_set_up_near(const GameState& state, Un
 Position reserves_anchor(const GameState& state, Side side) {
     const float w = state.battlefield.width_mm;
     const float d = state.battlefield.depth_mm;
-    switch (state.side(side).deployment_zone.edge) {
+    switch (battlefield_edge_of(state, side)) {  // M118 (D-120): the role's edge on a map
         case BattlefieldEdge::South: return Position{0.5f * w, 0.0f, 0.0f};
         case BattlefieldEdge::North: return Position{0.5f * w, d, 0.0f};
         case BattlefieldEdge::East: return Position{w, 0.5f * d, 0.0f};
@@ -1087,7 +1226,8 @@ std::optional<IngressArea> ingress_area(const GameState& state, UnitId unit) {
     a.keep_away_mm = kIngressKeepAwayMm;
     a.deep_strike = has_deep_strike(*u);
     a.enemy_zone_barred = ingress_bars_enemy_zone(state);
-    a.enemy_zone = zone_rect(state.battlefield, state.side(opponent(u->side)).deployment_zone);
+    a.enemy_zone = zone_of(state, opponent(u->side)).rect;
+    a.map = state.deployment_map.has_value();
     for (const Unit& e : state.units) {
         if (e.side == u->side) continue;
         for (const Model& m : e.models) a.enemy_models.push_back(posed_of(m));

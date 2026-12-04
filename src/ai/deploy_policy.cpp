@@ -13,6 +13,7 @@
 #include "core/geometry/units.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/terrain.hpp"
+#include "core/state/battlefield_roles.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/pre_battle.hpp"
 #include "simulator.hpp"
@@ -112,10 +113,13 @@ std::string inches_text(float mm) {
 // "2" east and 1" forward of" / "at": how `chosen` stands relative to `proposal` (the same models, translated).
 // M106 (D-108): every model of the set-up `a` of `unit` wholly within the unit's own deployment zone (D-009).
 bool wholly_in_zone(const core::GameState& state, const core::Unit& unit, const core::action::DeployUnit& a) {
-    const core::Rect zone = core::zone_rect(state.battlefield, state.side(unit.side).deployment_zone);
+    // M118 (D-120): the zone of any shape on a deployment map; a strip is measured as before.
+    const core::RegionRef zone = core::zone_of(state, unit.side);
     for (const core::ModelPlacement& p : a.models) {
         const core::Model* m = model_of(unit, p.model);
-        if (m == nullptr || !core::wholly_within(zone, core::BasePose{p.position, m->base, p.facing_deg})) return false;
+        if (m == nullptr || !core::pose_wholly_within(zone, core::BasePose{p.position, m->base, p.facing_deg})) {
+            return false;
+        }
     }
     return true;
 }
@@ -125,7 +129,7 @@ std::string shift_text(const core::GameState& state, core::Side side, const core
     if (chosen == proposal || chosen.models.empty()) return "at";
     const float dx = chosen.models.front().position.x - proposal.models.front().position.x;
     float dy = chosen.models.front().position.y - proposal.models.front().position.y;
-    if (state.side(side).deployment_zone.edge == core::BattlefieldEdge::North) dy = -dy;  // forward: toward the enemy
+    if (core::battlefield_edge_of(state, side) == core::BattlefieldEdge::North) dy = -dy;  // forward: toward the enemy
     std::string out;
     if (std::abs(dx) > core::EPS_MM) out += inches_text(std::abs(dx)) + (dx < 0.0f ? " west" : " east");
     if (std::abs(dy) > core::EPS_MM) {
@@ -199,7 +203,9 @@ std::vector<core::action::DeployUnit> deploy_candidates(const core::GameState& s
                                                         float beyond_front_mm) {
     const core::Unit* unit = core::find_undeployed(state, proposal.unit);
     if (unit == nullptr || proposal.models.empty()) return {proposal};
-    const core::DeploymentZone& zone = state.side(unit->side).deployment_zone;
+    // M118 (D-120): on a deployment map the engine's proposal only (as for an east or west strip).
+    if (state.deployment_map) return {proposal};
+    const core::DeploymentZone& zone = state.side(unit->side).deployment_zone.value();
     if (zone.edge != core::BattlefieldEdge::North && zone.edge != core::BattlefieldEdge::South) return {proposal};
     const core::Rect zr = core::zone_rect(state.battlefield, zone);
 
@@ -367,16 +373,17 @@ std::optional<PolicyResult> heuristic_deploy_policy(const core::GameState& state
     const bool infiltrating = infiltrate && undeployed != nullptr && core::has_infiltrators(*undeployed) &&
                               chosen_role.role != DeployRole::LongRangeShooter;
     float beyond_front_mm = 0.0f;
-    if (infiltrating) {
-        const core::Rect own = core::zone_rect(state.battlefield, state.side(side).deployment_zone);
-        const core::Rect theirs = core::zone_rect(state.battlefield, state.side(other(side)).deployment_zone);
+    if (infiltrating && !state.deployment_map) {  // M118 (D-120): on a map the candidates are the proposal alone
+        const core::Rect own = core::zone_rect(state.battlefield, state.side(side).deployment_zone.value());
+        const core::Rect theirs = core::zone_rect(state.battlefield, state.side(other(side)).deployment_zone.value());
         const float keep = core::kInfiltratorsKeepAwayMm + core::inches_to_mm(0.1f);
-        const bool south = state.side(side).deployment_zone.edge == core::BattlefieldEdge::South;
+        const bool south = state.side(side).deployment_zone->edge == core::BattlefieldEdge::South;
         beyond_front_mm = std::max(0.0f, south ? theirs.min_y - keep - own.max_y : own.min_y - (theirs.max_y + keep));
     }
     if (!enemy && (seek_cover || infiltrating)) {
         // M89 (D-090): no enemy unit set up yet: face the centre of the enemy deployment zone.
-        const core::Rect zr = core::zone_rect(state.battlefield, state.side(other(side)).deployment_zone);
+        // M118 (D-120): a map's zone by its bounds (a strip's bounds are the strip).
+        const core::Rect zr = core::zone_of(state, other(side)).rect;
         enemy = core::Position{0.5f * (zr.min_x + zr.max_x), 0.5f * (zr.min_y + zr.max_y), 0.0f};
     }
     if (!enemy) {

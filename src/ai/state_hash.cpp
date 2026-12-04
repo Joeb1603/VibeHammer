@@ -616,6 +616,8 @@ std::uint64_t state_hash(const core::GameState& state) {
             add(h, e.unit);
         }
     }
+    // The deployment zones, M118's deployment map and Attacker, and the mission's names and objective kinds (D-120) are
+    // fixed for the game and not hashed, so every state hashes as before M118.
     // state.dice is deliberately not hashed (D-054: the bot never peeks at the rolls to come).
     return h.value();
 }

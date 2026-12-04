@@ -165,15 +165,15 @@ TEST(R03_02_SetUp, TheRostersScenarioIsALegalSetUpNumberedWestToEast) {
     EXPECT_FLOAT_EQ(gs.battlefield.depth_mm, in(60));
     EXPECT_EQ(gs.battle_rounds, 5);
     EXPECT_EQ(gs.first_turn, Side::A);
-    EXPECT_EQ(gs.side(Side::A).deployment_zone.edge, BattlefieldEdge::South);
-    EXPECT_EQ(gs.side(Side::B).deployment_zone.edge, BattlefieldEdge::North);
-    EXPECT_FLOAT_EQ(gs.side(Side::A).deployment_zone.depth_mm, in(12));
-    EXPECT_FLOAT_EQ(gs.side(Side::B).deployment_zone.depth_mm, in(12));
+    EXPECT_EQ(gs.side(Side::A).deployment_zone->edge, BattlefieldEdge::South);
+    EXPECT_EQ(gs.side(Side::B).deployment_zone->edge, BattlefieldEdge::North);
+    EXPECT_FLOAT_EQ(gs.side(Side::A).deployment_zone->depth_mm, in(12));
+    EXPECT_FLOAT_EQ(gs.side(Side::B).deployment_zone->depth_mm, in(12));
     float closest_enemy = 1e9f;
     std::array<float, 2> last_x{-1.0f, -1.0f};
     for (const Unit& u : gs.units) {
         EXPECT_TRUE(unit_coherency(u).ok()) << u.id.v;  // 03.03
-        const Rect zone = zone_rect(gs.battlefield, gs.side(u.side).deployment_zone);
+        const Rect zone = zone_rect(gs.battlefield, gs.side(u.side).deployment_zone.value());
         float x = 0.0f;
         for (const Model& m : u.models) {
             EXPECT_TRUE(wholly_within(zone, pose_of(m))) << "model " << m.id.v;  // D-009

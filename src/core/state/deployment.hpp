@@ -61,9 +61,12 @@ struct SetUpProblem {
 //   2. Otherwise the first legal spot of a scan: ranks from the fewest that make the formation coherent and fit the
 //      zone upward (gap 0, facing 0); the depth behind the zone's front line from 0 in 1/4" steps; the formation's
 //      centre from the battlefield's middle outward in 1/4" steps, west before east.
-// Ovals are proposed at facing 0 only. North and south zones only (no proposal otherwise). M106 (D-108): for a unit with
-// 24.20 Infiltrators the scan goes on past the zone's front line (the depth from the front, towards the opponent, in
-// 1/4" steps while the formation's front is on the battlefield), so "no legal spot" means none there either.
+// Ovals are proposed at facing 0 only. North and south zones only (no proposal otherwise). M118 (D-120): on a
+// deployment map there are no slots; the scan runs in the zone's own frame (ranks parallel to its battlefield edge,
+// ovals at facing 90 for an east or west edge), from the front of the zone's box backwards, centre-out along the edge.
+// M106 (D-108): for a unit with 24.20 Infiltrators the scan goes on past the zone's front line (the depth from the
+// front, towards the opponent, in 1/4" steps while the formation's front is on the battlefield), so "no legal spot"
+// means none there either.
 [[nodiscard]] std::optional<action::DeployUnit> propose_set_up(const GameState& state, UnitId unit);
 
 // D-081: propose_set_up for every unit of `side` waiting to be set up, in id order, sharing one auto-layout and one
@@ -85,6 +88,8 @@ struct InfiltratorsArea {
     Rect enemy_zone;
     float keep_away_mm = 0.0f;
     std::vector<PosedModel> enemy_models;
+    // M118 (D-120): on a deployment map the zones are of any shape and own_zone / enemy_zone are their bounds.
+    bool map = false;
     friend bool operator==(const InfiltratorsArea&, const InfiltratorsArea&) = default;
 };
 [[nodiscard]] std::optional<InfiltratorsArea> infiltrators_area(const GameState& state, UnitId unit);

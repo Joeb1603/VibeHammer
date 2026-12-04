@@ -91,7 +91,9 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   by `--army-a` / `--army-b` takes the other faction's stock list for that size; with `--scenario` it exits 2.
   Since M86 (D-084) these battles play the objective mission, its block read from
   `data/scenarios/incursion_objectives_44x60.json`, as custom battles do in the client. `--mission <scenario file>`
-  (M87) reads the block from another scenario instead (for tuning the mission's numbers); with `--scenario` it exits 2.
+  (M87) reads the block from another scenario instead (for tuning the mission's numbers), or since M118 (D-120) from a
+  mission file (`data/missions/house_d084.json`: the same block with typed objectives and a name); with `--scenario` it
+  exits 2.
   M93 (D-094): with `--terrain` and no `--mission` the block is read from the terrain file (its objectives are its
   terrain areas; the objective scenario's are 14.01.01 markers, which no terrain area can be).
   `--terrain <scenario file>` (M88, D-087) fights these battles over that scenario's terrain block (e.g.

@@ -522,7 +522,7 @@ TEST(D084_Scenario, TheObjectiveScenarioIsTheRostersScenarioWithTheMission) {
     // Each home is wholly within its side's deployment zone.
     for (const Side s : {Side::A, Side::B}) {
         const ObjectiveArea& home = m.objectives[s == Side::A ? kHomeA : kHomeB];
-        const Rect zone = zone_rect(gs.battlefield, gs.side(s).deployment_zone);
+        const Rect zone = zone_rect(gs.battlefield, gs.side(s).deployment_zone.value());
         EXPECT_GE(home.centre.y - home.diameter_mm / 2, zone.min_y);
         EXPECT_LE(home.centre.y + home.diameter_mm / 2, zone.max_y);
     }

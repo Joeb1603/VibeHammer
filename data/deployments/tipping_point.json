@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-deployment",
+  "name": "Tipping Point",
+  "source": "docs/gdmissions/layouts.md, measured from its 10 layouts (D-120): disruption-mirror-2.png, disruption-vs-priority-assets-2.png, disruption-vs-purge-the-foe-2.png, disruption-vs-reconnaissance-1.png, priority-assets-mirror-3.png, priority-assets-vs-reconnaissance-2.png, purge-the-foe-mirror-2.png, reconnaissance-mirror-3.png, take-and-hold-mirror-1.png, take-and-hold-vs-reconnaissance-1.png",
+  "battlefield_in": {"width": 44, "depth": 60},
+  "attacker": {
+    "edge": "north",
+    "zone": {
+      "parts": [
+        {
+          "polygon_in": [[0, 48], [44, 48], [44, 60], [0, 60]]
+        },
+        {
+          "polygon_in": [[0, 40], [22, 40], [22, 48], [0, 48]]
+        }
+      ]
+    }
+  },
+  "defender": {
+    "edge": "south",
+    "zone": {
+      "parts": [
+        {
+          "polygon_in": [[0, 0], [44, 0], [44, 12], [0, 12]]
+        },
+        {
+          "polygon_in": [[22, 12], [44, 12], [44, 20], [22, 20]]
+        }
+      ]
+    }
+  },
+  "territory_line_in": [[0, 26], [44, 34]]
+}

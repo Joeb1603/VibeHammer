@@ -69,6 +69,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D118_Replay.DISABLED_RegenerateM116Replay
 # and m117_phase_steps.json (battle round 1 of M109's fixture, every phase step, a damaged sergeant, seed 117) (M117):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D119_Replay.DISABLED_RegenerateM117Replay
+# and m118_search_and_destroy.json (the rosters set up on the Search and Destroy deployment map, seed 118) (M118):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D120_Replay.DISABLED_RegenerateM118Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -323,3 +325,9 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   given Damaged 1 and their sergeant at 1 wound: battle round 1, every phase's start and end steps of both turns, Test
   Hold's securing, the windows declined, the Intercessors' Bolt Rifles (the sergeant's at -1 to hit); to battle round 2's
   first decision.
+- M118 (D-120): **no format bump.** A deployment map, the Attacker, objective kinds and a mission's name are written
+  only when present, and no shipped scenario has any of them, so every replay stays byte for byte. New:
+  `m118_search_and_destroy.json` (`D120_Replay`, scenario form: `tests/data/scenarios/m118_search_and_destroy_44x60.json`,
+  seed 118; format 7, built with a paced Match): the rosters on the Search and Destroy map, Side B (the Defender) setting
+  up first, its Screamer-killer by hand 0.1 mm from the cut-out circle, every other unit at the engine's proposal; to Side
+  A's first Move Units decision.

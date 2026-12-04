@@ -29,12 +29,14 @@ if (-not $crt) { throw "VC++ redist DLLs not found under $vs\VC\Redist\MSVC" }
 
 $stage = Join-Path ([System.IO.Path]::GetTempPath()) "VibeHammer_package\VibeHammer"
 if (Test-Path $stage) { Remove-Item -Recurse -Force $stage -Confirm:$false }
-New-Item -ItemType Directory -Force "$stage\data\units", "$stage\data\scenarios", "$stage\data\armies", "$stage\tests\replays" | Out-Null
+New-Item -ItemType Directory -Force "$stage\data\units", "$stage\data\scenarios", "$stage\data\armies", "$stage\data\deployments", "$stage\data\missions", "$stage\tests\replays" | Out-Null
 
 Copy-Item "$root\build\default\src\client_2d\Release\wh40k_client_2d.exe" "$stage\VibeHammer.exe"
 Copy-Item "$root\data\units\*.json" "$stage\data\units"
 Copy-Item "$root\data\scenarios\*.json" "$stage\data\scenarios"
 Copy-Item "$root\data\armies\*.json" "$stage\data\armies"   # M72: the stock army lists (D-079)
+Copy-Item "$root\data\deployments\*.json" "$stage\data\deployments"   # M118: the deployment maps (D-120)
+Copy-Item "$root\data\missions\*.json" "$stage\data\missions"         # M118: the mission files (D-120)
 Copy-Item "$root\data\factions.json" "$stage\data"
 Copy-Item "$root\tests\replays\*.json" "$stage\tests\replays"
 foreach ($dll in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') {

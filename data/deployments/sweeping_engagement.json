@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-deployment",
+  "name": "Sweeping Engagement",
+  "source": "docs/gdmissions/layouts.md, measured from its 9 layouts (D-120): disruption-mirror-3-portrait.png, disruption-vs-priority-assets-1-portrait.png, disruption-vs-purge-the-foe-3-portrait.png, priority-assets-mirror-1-portrait.png, priority-assets-vs-reconnaissance-3-portrait.png, purge-the-foe-mirror-3-portrait.png, reconnaissance-mirror-1-portrait.png, take-and-hold-vs-disruption-1-portrait.png, take-and-hold-vs-purge-the-foe-1-portrait.png",
+  "battlefield_in": {"width": 44, "depth": 60},
+  "attacker": {
+    "edge": "west",
+    "zone": {
+      "parts": [
+        {
+          "polygon_in": [[0, 0], [8, 0], [8, 30], [0, 30]]
+        },
+        {
+          "polygon_in": [[0, 30], [14, 30], [14, 60], [0, 60]]
+        }
+      ]
+    }
+  },
+  "defender": {
+    "edge": "east",
+    "zone": {
+      "parts": [
+        {
+          "polygon_in": [[30, 0], [44, 0], [44, 30], [30, 30]]
+        },
+        {
+          "polygon_in": [[36, 30], [44, 30], [44, 60], [36, 60]]
+        }
+      ]
+    }
+  },
+  "territory_line_in": [[19, 0], [25, 60]]
+}

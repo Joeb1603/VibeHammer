@@ -725,7 +725,7 @@ TEST(D079_Layout, LayoutIsALegalSetUp) {
                 EXPECT_EQ(f.at("gap_in"), 0);
                 std::vector<Model> models = gs.units[u].models;
                 place_formation(models, slot_formation(slot), gs.battlefield,
-                                gs.sides[side == std::string("A") ? 0 : 1].deployment_zone, "test");
+                                gs.sides[side == std::string("A") ? 0 : 1].deployment_zone.value(), "test");
                 for (std::size_t m = 0; m < models.size(); ++m) {
                     EXPECT_EQ(models[m].position, gs.units[u].models[m].position);
                     EXPECT_EQ(gs.units[u].models[m].facing_deg, 0.0f);

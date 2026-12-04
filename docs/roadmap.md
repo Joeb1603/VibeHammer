@@ -143,7 +143,9 @@ the batch ends with its client and bot slices.*
 The aim is that a mission is **data**, read by one scoring engine, so that the 25 primaries and 18 secondaries are
 files and not code, and so that the bot can read the same data (Phase 5).
 
-1. **Battlefield roles.** Attacker and Defender, battlefield edges, deployment zones, territory, no man's land;
+1. **Battlefield roles.** *Done in M118 (D-120): six deployment maps with zones of any shape, the Attacker and the
+   Defender, territories, No Man's Land, table quarters, the centre, typed objectives, mission files
+   (`house_d084.json`).* Attacker and Defender, battlefield edges, deployment zones, territory, no man's land;
    objectives typed as home, central and expansion; terrain areas that are objectives. Replaces D-084's fixed areas
    (the house mission stays as one more mission file, so its replays keep working).
 2. **Mission state.** Named markers and tags that cards create and read, kept generic: operation markers, and

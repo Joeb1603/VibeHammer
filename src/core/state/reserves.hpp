@@ -65,6 +65,8 @@ struct IngressArea {
     bool enemy_zone_barred = false;
     Rect enemy_zone;
     std::vector<PosedModel> enemy_models;
+    // M118 (D-120): on a deployment map the enemy zone is of any shape and enemy_zone is its bounds.
+    bool map = false;
     friend bool operator==(const IngressArea&, const IngressArea&) = default;
 };
 [[nodiscard]] std::optional<IngressArea> ingress_area(const GameState& state, UnitId unit);

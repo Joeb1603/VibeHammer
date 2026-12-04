@@ -67,6 +67,8 @@ struct ObjectiveMark {
     bool consolidating = false;          // M90 (D-091): the objective of the Objective Consolidation in progress
     float marker_radius_mm = 0.0f;       // M93 (D-094): an objective marker's own radius (20 mm); 0 for an area
     std::string label;                   // M109 (D-111): "Centre 1/1 secured" while secured
+    core::ObjectiveKind kind = core::ObjectiveKind::Unspecified;  // M118 (D-120): home, central or expansion
+    std::optional<core::Side> home_of;   // M118 (D-120): the side whose home objective it is (core::home_objective)
 };
 [[nodiscard]] std::vector<ObjectiveMark> objective_marks(const core::GameState& state);
 

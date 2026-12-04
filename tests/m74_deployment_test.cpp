@@ -777,7 +777,7 @@ void cover_zone(GameState& gs, Side side) {
     blocker.id = UnitId{1000};
     blocker.side = side;
     blocker.name = "Blocker";
-    const Rect zone = zone_rect(gs.battlefield, gs.side(side).deployment_zone);
+    const Rect zone = zone_rect(gs.battlefield, gs.side(side).deployment_zone.value());
     const Base big{BaseShape::Round, 100.0f, 0.0f};
     std::uint32_t id = 10000;
     for (float y = zone.min_y; y <= zone.max_y + 1.0f; y += 85.0f) {

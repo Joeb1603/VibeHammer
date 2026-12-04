@@ -239,7 +239,7 @@ TEST(R19_01_FormingAttachedUnits, TheBodyguardsFormationSetsUpTheWholeUnitCohere
     const GameState gs = build(fixture_json());
     for (const Unit& u : gs.units) {
         EXPECT_TRUE(unit_coherency(u).ok()) << u.name;  // 03.03: the attached unit's coherency
-        const Rect zone = zone_rect(gs.battlefield, gs.side(u.side).deployment_zone);
+        const Rect zone = zone_rect(gs.battlefield, gs.side(u.side).deployment_zone.value());
         for (const Model& m : u.models) EXPECT_TRUE(wholly_within(zone, pose_of(m))) << m.id.v;
     }
 }
