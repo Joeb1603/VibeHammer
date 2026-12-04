@@ -347,6 +347,15 @@ struct RemoveOperationMarker {
     std::size_t marker = 0;
     friend bool operator==(const RemoveOperationMarker&, const RemoveOperationMarker&) = default;
 };
+// M122 (D-124): the items selected for card `card`'s rule `rule` (for `unit`): objective or terrain area indices, or
+// unit ids, between the selection's minimum and maximum. Answers SelectCardItems.
+struct SelectCardItems {
+    std::size_t card = 0;
+    std::size_t rule = 0;
+    std::optional<UnitId> unit;
+    std::vector<std::uint32_t> items;
+    friend bool operator==(const SelectCardItems&, const SelectCardItems&) = default;
+};
 }  // namespace action
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -365,7 +374,8 @@ using GameAction = std::variant<action::StartMove, action::ProposeModelMove, act
                                 action::StartScoutMove, action::SkipScoutMove, action::StartAction,
                                 action::Embark, action::DeclineEmbark, action::StartDisembark,
                                 action::CancelDisembark, action::TakeToTheSkies, action::StartSurgeMove,
-                                action::DeclineSurgeMove, action::GainMobile, action::RemoveOperationMarker>;
+                                action::DeclineSurgeMove, action::GainMobile, action::RemoveOperationMarker,
+                                action::SelectCardItems>;
 
 [[nodiscard]] std::string_view action_name(const GameAction& a);  // also the JSON "kind"
 [[nodiscard]] std::string_view action_rule(const GameAction& a);  // e.g. "09.02"

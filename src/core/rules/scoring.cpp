@@ -12,6 +12,7 @@
 #include "core/state/mission.hpp"
 #include "core/state/mission_queries.hpp"
 #include "core/state/queries.hpp"
+#include "core/state/transports.hpp"
 
 namespace wh40k::core {
 
@@ -96,6 +97,7 @@ bool objective_passes(const GameState& state, Side you, std::size_t index, const
     if (f.no_mans_land && !objective_within_no_mans_land(state, o)) return false;
     if (f.not_controlled_at_turn_start && controlled_at_start_of_turn(state, index) == you) return false;
     if (!tag_passes(state, you, objective_subject(index), f.tag)) return false;
+    if (!f.not_tag.name.empty() && tag_passes(state, you, objective_subject(index), f.not_tag)) return false;  // D-124
     if (f.with_markers && markers_within_range_of(state, index, side_of(*f.with_markers, you)).empty()) return false;
     return true;
 }
@@ -103,6 +105,15 @@ bool objective_passes(const GameState& state, Side you, std::size_t index, const
 bool area_passes(const GameState& state, Side you, std::size_t index, const AreaFilter& f) {
     if (index >= state.terrain.size()) return false;
     if (f.is_objective && !objective_of_area(state, index)) return false;
+    if (f.not_within != ScoringRegion::None) {
+        // M122 (D-124): no part of the area within the region (D-120's within: any part).
+        const TerrainShape& shape = state.terrain[index].shape;
+        if (f.not_within == ScoringRegion::NoMansLand) {
+            if (area_within_no_mans_land(state, shape)) return false;
+        } else if (const std::optional<RegionRef> r = region_ref(state, f.not_within, you); !r || area_within(*r, shape)) {
+            return false;
+        }
+    }
     return tag_passes(state, you, area_subject(index), f.tag);
 }
 
@@ -146,6 +157,18 @@ bool unit_passes(const GameState& state, Side you, const Unit& u, const ScoringC
         return false;
     }
     if (!tag_passes(state, you, unit_subject(u.id), c.unit_tag)) return false;
+    if (c.destroyed_units_of) {
+        // M122 (D-124): "that destroyed one or more friendly units in the previous turn" (Punishment).
+        const std::optional<Side> victims = side_of(*c.destroyed_units_of, you);
+        bool destroyed = false;
+        for (const Side s : {Side::A, Side::B}) {
+            if (victims && s != *victims) continue;
+            for (const DestroyedUnit* d : units_destroyed(state, s, c.previous_turn ? WhichTurn::Previous : WhichTurn::This)) {
+                destroyed = destroyed || d->by == u.id;
+            }
+        }
+        if (!destroyed) return false;
+    }
     if (c.within_area_of_those_markers) {
         const MissionState* ms = mission_state(state);
         if (ms == nullptr) return false;
@@ -446,7 +469,7 @@ struct Needs {
 };
 
 void note_objective_filter(const ObjectiveFilter& f, Needs& needs) {
-    if (!f.tag.name.empty() || f.not_controlled_at_turn_start || f.with_markers) needs.mission_state = true;
+    if (!f.tag.name.empty() || !f.not_tag.name.empty() || f.not_controlled_at_turn_start || f.with_markers) needs.mission_state = true;
     if (f.territory != Whose::Any) needs.map = true;
 }
 
@@ -459,6 +482,7 @@ void check_objective_filter(const GameState& state, const ObjectiveFilter& f, st
         fail(where, "objective " + std::to_string(*f.index) + " is not one of the mission's objectives");
     }
     check_tag(f.tag, where);
+    check_tag(f.not_tag, where);
     note_objective_filter(f, needs);
 }
 
@@ -496,6 +520,8 @@ ScoringCount allowed_part(const ScoringCount& c) {
             a.not_within_range = c.not_within_range;
             a.unit_tag = c.unit_tag;
             a.within_area_of_those_markers = c.within_area_of_those_markers;
+            a.destroyed_units_of = c.destroyed_units_of;  // M122 (D-124), with its turn
+            if (c.destroyed_units_of) a.previous_turn = c.previous_turn;
             break;
         case ScoringSet::CompletedActions:
             a.side = c.side;
@@ -562,6 +588,8 @@ void check_count(const GameState& state, Side side, const ScoringCount& c, std::
         default: break;
     }
     if (c.set == ScoringSet::TerrainAreas || c.started_within_area) needs.terrain = true;
+    if (c.destroyed_units_of) needs.mission_state = true;
+    if (region_needs_map(c.area.not_within)) needs.map = true;
     if (c.starting_strength_at_least < 0 || c.wounds_at_least < 0) fail(where, "a minimum is negative");
     if (c.within_centre_in < 0.0f || c.not_within_centre_in < 0.0f || c.within_centre_in > 100.0f ||
         c.not_within_centre_in > 100.0f || !std::isfinite(c.within_centre_in) ||
@@ -585,6 +613,47 @@ void check_test(const GameState& state, Side side, const ScoringTest& t, std::op
     if (t.per && (t.at_least || t.at_most || t.more_than)) fail(where, "a \"per\" test has no other threshold");
     if (t.per && also) fail(where, "an \"if\" test is not \"per\"");
     if ((t.at_least && *t.at_least < 0) || (t.at_most && *t.at_most < 0)) fail(where, "a threshold is negative");
+}
+
+// M122 (D-124): a card rule beyond scoring.
+void check_card_rule(const GameState& state, Side side, const CardRule& r, std::string_view where, Needs& needs) {
+    const auto bad = [&where](const std::string& what) { throw DataError(std::string(where) + ": D-124: " + what); };
+    needs.mission_state = true;  // every rule makes tags or markers (D-121)
+    if (!is_selection(r.when)) {
+        if (!r.select.empty() || !r.otherwise.empty() || !r.for_each_unit_tagged.empty() || r.place_marker ||
+            r.remove_unit_tag) {
+            bad("an \"each time\" rule selects nothing");
+        }
+        if (r.when == CardRuleWhen::EachTimeYourUnitDestroysAUnit && (r.tag.empty() || r.remove_opponents_markers)) {
+            bad("\"each time a friendly unit destroys a unit\" tags that unit");
+        }
+        if (r.when == CardRuleWhen::EachTimeYourUnitEndsAMove && (!r.remove_opponents_markers || !r.tag.empty())) {
+            bad("\"each time a friendly unit ends a move\" removes the opponent's operation markers");
+        }
+        return;
+    }
+    if (r.select.empty()) bad("a selection names the items to select from");
+    if (r.min < 0 || r.max < 1 || r.min > r.max || r.max > 100) bad("a selection selects 0-100 items, at least one at most");
+    const ItemKind kind = item_kind(r.select.front().set);
+    const bool per_unit = !r.for_each_unit_tagged.empty();
+    for (const std::vector<ScoringCount>* list : {&r.select, &r.otherwise}) {
+        for (const ScoringCount& c : *list) {
+            if (c.set != ScoringSet::Objectives && c.set != ScoringSet::TerrainAreas && c.set != ScoringSet::Units) {
+                bad("a selection selects objectives, terrain areas or units on the battlefield");
+            }
+            if (item_kind(c.set) != kind) bad("a selection's counts select one kind of item");
+            check_count(state, side, c, per_unit ? std::optional<ItemKind>(ItemKind::Objective) : std::nullopt,
+                        std::nullopt, where, needs);
+        }
+    }
+    if (!r.otherwise.empty() && (r.otherwise_count < 1 || r.otherwise_count > 100)) bad("\"otherwise\" selects 1-100");
+    if (per_unit && kind != ItemKind::Objective) {
+        bad("a selection for each tagged unit selects objectives (those it is within range of)");
+    }
+    if (r.remove_unit_tag && !per_unit) bad("only a selection for each tagged unit removes that unit's tag");
+    if (r.place_marker && kind == ItemKind::Unit) bad("an operation marker is placed on an objective or a terrain area");
+    if (r.tag.empty() && !r.place_marker) bad("a selection tags what it selects or places a marker on it");
+    if (r.remove_opponents_markers) bad("only \"each time a friendly unit ends a move\" removes markers");
 }
 
 }  // namespace
@@ -654,6 +723,9 @@ void check_scoring_data(const GameState& state, std::string_view where) {
                 }
             }
         }
+        for (std::size_t ri = 0; ri < card.rules.size(); ++ri) {
+            check_card_rule(state, card.side, card.rules[ri], cwhere + ".rules[" + std::to_string(ri) + "]", needs);
+        }
         if (needs.mission_state && !m.state) {
             fail(cwhere, "card \"" + card.name + "\" reads the mission state (\"mission_state\": true, D-121)");
         }
@@ -661,6 +733,16 @@ void check_scoring_data(const GameState& state, std::string_view where) {
             fail(cwhere, "card \"" + card.name + "\" reads territories, which need a deployment map (D-120)");
         }
         if (needs.terrain && state.terrain.empty()) fail(cwhere, "card \"" + card.name + "\" reads terrain areas");
+    }
+    // M122 (D-124): the selections owed name a card's selection rule (and, for each tagged unit, a unit of the game).
+    for (const SelectionDue& d : m.selections_due) {
+        const bool ok = d.card < m.cards.size() && d.rule < m.cards[d.card].rules.size() &&
+                        is_selection(m.cards[d.card].rules[d.rule].when) &&
+                        d.unit.has_value() == !m.cards[d.card].rules[d.rule].for_each_unit_tagged.empty() &&
+                        (!d.unit || find_unit_anywhere(state, *d.unit) != nullptr);
+        if (!ok) {
+            throw DataError(std::string(where) + ".selections_due: D-124: a selection owed names no card rule that selects");
+        }
     }
 }
 

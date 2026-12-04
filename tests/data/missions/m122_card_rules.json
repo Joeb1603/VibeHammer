@@ -1,0 +1,201 @@
+{
+  "kind": "vibehammer-mission",
+  "name": "M122 test mission",
+  "rule": "D-124",
+  "source": "M122 (D-124) test fixture: M121's objectives (Hammer and Anvil, typed) scoring nothing as D-084 objectives, and four test cards with rules beyond scoring (selections at the start of the battle, the start and the end of a turn; 'each time' triggers)",
+  "mission_state": true,
+  "first_scoring_round": 2,
+  "kill_vp": {
+    "points": 25,
+    "vp": 0
+  },
+  "objectives": [
+    {
+      "name": "Centre",
+      "x_in": 22,
+      "y_in": 30,
+      "diameter_in": 12,
+      "vp": {
+        "A": 0,
+        "B": 0
+      },
+      "kind": "central"
+    },
+    {
+      "name": "A home",
+      "x_in": 22,
+      "y_in": 6,
+      "diameter_in": 6,
+      "vp": {
+        "A": 0,
+        "B": 0
+      },
+      "kind": "home"
+    },
+    {
+      "name": "B home",
+      "x_in": 22,
+      "y_in": 54,
+      "diameter_in": 6,
+      "vp": {
+        "A": 0,
+        "B": 0
+      },
+      "kind": "home"
+    }
+  ],
+  "cards": [
+    {
+      "name": "Test Punishment",
+      "side": "A",
+      "rules": [
+        {
+          "when": "start_of_your_turn",
+          "select": [
+            {
+              "set": "units",
+              "side": "opponent",
+              "within_range": {}
+            },
+            {
+              "set": "units",
+              "side": "opponent",
+              "destroyed_units_of": "you",
+              "previous_turn": true
+            }
+          ],
+          "min": 1,
+          "max": 3,
+          "otherwise": [
+            {
+              "set": "units",
+              "side": "opponent"
+            }
+          ],
+          "tag": "condemned",
+          "lifetime": "start_of_owners_next_turn"
+        }
+      ],
+      "blocks": [
+        {
+          "when": "end_of_a_turn",
+          "rows": [
+            {
+              "vp": 5,
+              "count": {
+                "set": "left_battlefield",
+                "side": "opponent",
+                "tag": {
+                  "name": "condemned"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Test Consecrate",
+      "side": "A",
+      "rules": [
+        {
+          "when": "each_time_your_unit_destroys_a_unit",
+          "tag": "consecration"
+        },
+        {
+          "when": "end_of_your_turn",
+          "for_each_unit_tagged": "consecration",
+          "select": [
+            {
+              "set": "objectives",
+              "of_those": true,
+              "home": "not_yours",
+              "not_tag": {
+                "name": "consecrated"
+              }
+            }
+          ],
+          "tag": "consecrated",
+          "place_marker": true,
+          "remove_unit_tag": true
+        }
+      ],
+      "blocks": [
+        {
+          "when": "end_of_your_turn",
+          "rows": [
+            {
+              "vp": 3,
+              "count": {
+                "set": "objectives",
+                "tag": {
+                  "name": "consecrated"
+                }
+              },
+              "at_least": 1,
+              "at_most": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Test Locate",
+      "side": "B",
+      "rules": [
+        {
+          "when": "start_of_the_battle",
+          "select": [
+            {
+              "set": "terrain_areas",
+              "not_within": "your_deployment_zone"
+            }
+          ],
+          "min": 5,
+          "max": 5,
+          "place_marker": true
+        }
+      ],
+      "blocks": [
+        {
+          "when": "end_of_your_turn",
+          "rows": [
+            {
+              "vp": 4,
+              "count": {
+                "set": "operation_markers",
+                "owner": "you"
+              },
+              "exactly": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Test Surveil",
+      "side": "B",
+      "rules": [
+        {
+          "when": "each_time_your_unit_ends_a_move",
+          "remove_opponents_markers": true
+        }
+      ],
+      "blocks": [
+        {
+          "when": "end_of_your_turn",
+          "rows": [
+            {
+              "vp": 2,
+              "count": {
+                "set": "operation_markers",
+                "owner": "opponent"
+              },
+              "exactly": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

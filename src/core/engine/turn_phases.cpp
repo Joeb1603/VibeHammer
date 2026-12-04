@@ -49,10 +49,18 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
     switch (stage) {
         case Stage::StartOfBattleRound:
             events.push_back(event::BattleRoundStarted{state.flow.battle_round});  // 07.01
+            if (state.flow.battle_round == 1) {
+                // M122 (D-124): the cards' "START OF THE BATTLE" rules, as the first battle round starts, the player
+                // who takes the first turn first (own decision).
+                queue_card_selections(state, CardRuleWhen::StartOfBattle, state.first_turn);
+                queue_card_selections(state, CardRuleWhen::StartOfBattle, opponent(state.first_turn));
+            }
             break;
         case Stage::StartOfTurn:
             events.push_back(event::TurnStarted{state.flow.battle_round, side});  // 07.02
             record_turn_start(state, events);  // M119 (D-121): the turn history's start of the turn
+            // M122 (D-124): the cards' "START OF YOUR TURN" rules, once the tags that last until now have ended.
+            queue_card_selections(state, CardRuleWhen::StartOfYourTurn, side);
             break;
         case Stage::StartOfCommandPhase:
             // D-084 (M86): in their own Command phase from the first scoring round, the player scores each objective
@@ -100,6 +108,8 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             // 14.02: control at the end of each turn. 14.02.01 (app-only, D-093, M92): the first thing done at the end of
             // a turn, before any other rule there, so before 03.03 Regaining Coherency (a decision, stage_decision).
             update_objective_control(state, false, events);
+            // M122 (D-124): the cards' "at the end of your turn" selections, after 03.03 and M120's marker removals.
+            queue_card_selections(state, CardRuleWhen::EndOfYourTurn, side);
             break;
         case Stage::Deploy:
             // D-081: the side that sets up first (the one taking the second turn, unless it has no units).
@@ -145,7 +155,16 @@ void on_leave_stage(GameState& state, Events& events) {
         events.push_back(event::PhaseEnded{phase_of(stage), side});
     }
     switch (stage) {
+        case Stage::StartOfBattleRound:
+        case Stage::StartOfTurn:
+            clear_card_selections(state);  // M122 (D-124): a selection not made by the step's end is dropped
+            break;
+        default:
+            break;
+    }
+    switch (stage) {
         case Stage::EndOfTurn:
+            clear_card_selections(state);  // M122 (D-124)
             // 14.02's end-of-turn control was determined on entering the step (14.02.01, D-093).
             // M108 (D-110): 16.01 COMPLETES "end of the turn", after 03.03 Regaining Coherency (own decision).
             if (!state.actions.empty()) complete_actions_at_end_of_turn(state, events);
@@ -208,7 +227,11 @@ std::optional<PendingDecision> stage_decision(const GameState& state) {
             return fight_stage_decision(state);
         case Stage::EndOfTurn:
             if (auto d = coherency_decision(state)) return d;  // 03.03 Regaining Coherency
-            return remove_marker_decision(state);  // M120 (D-122): an action's EFFECT removes an operation marker
+            if (auto d = remove_marker_decision(state)) return d;  // M120 (D-122): an EFFECT removes a marker
+            return card_selection_decision(state);  // M122 (D-124): "at the end of your turn" selections
+        case Stage::StartOfBattleRound:
+        case Stage::StartOfTurn:
+            return card_selection_decision(state);  // M122 (D-124): start of the battle, start of your turn
         case Stage::Deploy:
             return deploy_decision(state);  // D-081: the next side sets up a unit
         case Stage::PreBattle:

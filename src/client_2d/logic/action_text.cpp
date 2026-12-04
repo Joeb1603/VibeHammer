@@ -10,6 +10,7 @@
 #include "core/engine/engine.hpp"
 #include "core/engine/movement.hpp"
 #include "core/rules/attack_sequence.hpp"
+#include "core/rules/card_rules.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/fight_types.hpp"
 #include "core/rules/flying.hpp"
@@ -369,6 +370,26 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 const core::OperationMarker& m = ms->markers[x.marker];
                 return std::string("Remove Side ") + (m.owner == core::Side::A ? "A" : "B") + "'s operation marker at " +
                        core::subject_label(state, m.place) + ": " + unit_name(state, x.unit);
+            } else if constexpr (std::is_same_v<T, a::SelectCardItems>) {
+                // M122 (D-124): "Punishment: select Termagants (3), Hive Tyrant (7)", or "Consecrate: select nothing
+                // (Legionaries (1))".
+                const bool known = state.mission && x.card < state.mission->cards.size();
+                std::string s = (known ? state.mission->cards[x.card].name : "Card " + std::to_string(x.card)) + ": select ";
+                const auto sel = core::card_selection(state, core::SelectionDue{x.card, x.rule, x.unit});
+                if (x.items.empty()) s += "nothing";
+                for (std::size_t i = 0; i < x.items.size(); ++i) {
+                    if (i > 0) s += ", ";
+                    const core::ItemKind kind = sel ? sel->kind : core::ItemKind::Unit;
+                    if (kind == core::ItemKind::Objective) {
+                        s += core::subject_label(state, core::objective_subject(x.items[i]));
+                    } else if (kind == core::ItemKind::TerrainArea) {
+                        s += core::subject_label(state, core::area_subject(x.items[i]));
+                    } else {
+                        s += unit_name(state, core::UnitId{x.items[i]});
+                    }
+                }
+                if (x.unit) s += " (" + unit_name(state, *x.unit) + ")";
+                return s;
             } else {
                 static_assert(sizeof(T) == 0, "unhandled action");
             }

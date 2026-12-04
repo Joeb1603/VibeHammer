@@ -85,11 +85,12 @@ void write_objective_filter(Json& j, const ObjectiveFilter& f) {
     if (f.not_controlled_at_turn_start) j["not_controlled_at_turn_start"] = true;
     if (!f.tag.name.empty()) j["tag"] = tag_json(f.tag);
     if (f.with_markers) j["with_markers"] = std::string(whose_name(*f.with_markers));
+    if (!f.not_tag.name.empty()) j["not_tag"] = tag_json(f.not_tag);
 }
 
 const std::vector<std::string_view> kObjectiveKeys = {
     "index", "controlled_by", "kind", "home", "territory", "no_mans_land", "not_controlled_at_turn_start", "tag",
-    "with_markers"};
+    "with_markers", "not_tag"};
 
 void read_objective_filter(const Json& j, ObjectiveFilter& f) {
     if (j.contains("index")) {
@@ -111,6 +112,7 @@ void read_objective_filter(const Json& j, ObjectiveFilter& f) {
     }
     if (j.contains("tag")) f.tag = read_tag(j.at("tag"));
     if (j.contains("with_markers")) f.with_markers = read_enum(j.at("with_markers"), whose_from_name, "whose");
+    if (j.contains("not_tag")) f.not_tag = read_tag(j.at("not_tag"));
 }
 
 Json objective_filter_json(const ObjectiveFilter& f) {
@@ -130,6 +132,7 @@ Json area_filter_json(const AreaFilter& f) {
     Json j = Json::object();
     if (!f.tag.name.empty()) j["tag"] = tag_json(f.tag);
     if (f.is_objective) j["is_objective"] = true;
+    if (f.not_within != ScoringRegion::None) j["not_within"] = std::string(scoring_region_name(f.not_within));
     return j;
 }
 
@@ -137,6 +140,11 @@ AreaFilter read_area_filter(const Json& j) {
     AreaFilter f;
     if (j.contains("tag")) f.tag = read_tag(j.at("tag"));
     if (j.contains("is_objective")) f.is_objective = read_bool(j.at("is_objective"), "is_objective");
+    if (j.contains("not_within")) {
+        const ScoringRegion r = read_enum(j.at("not_within"), scoring_region_from_name, "region");
+        if (r == ScoringRegion::None) fail("not_within names a region");
+        f.not_within = r;
+    }
     return f;
 }
 
@@ -146,8 +154,8 @@ std::vector<std::string_view> count_keys(ScoringSet set) {
     switch (set) {
         case ScoringSet::Objectives:
             return {"set", "of_those", "index", "controlled_by", "kind", "home", "territory", "no_mans_land",
-                    "not_controlled_at_turn_start", "tag", "with_markers"};
-        case ScoringSet::TerrainAreas: return {"set", "of_those", "tag", "is_objective"};
+                    "not_controlled_at_turn_start", "tag", "with_markers", "not_tag"};
+        case ScoringSet::TerrainAreas: return {"set", "of_those", "tag", "is_objective", "not_within"};
         case ScoringSet::DestroyedUnits:
             return {"set", "of_those", "side", "previous_turn", "by_unit_within_range", "started_within_range",
                     "started_within_area", "starting_strength_at_least", "tag"};
@@ -155,7 +163,7 @@ std::vector<std::string_view> count_keys(ScoringSet set) {
         case ScoringSet::Units:
             return {"set", "of_those", "side", "not_aircraft_or_battle_shocked", "wholly_within", "within",
                     "not_within", "within_centre_in", "not_within_centre_in", "within_range", "not_within_range",
-                    "tag", "within_area_of_those_markers"};
+                    "tag", "within_area_of_those_markers", "destroyed_units_of", "previous_turn"};
         case ScoringSet::CompletedActions: return {"set", "of_those", "side", "previous_turn", "action"};
         case ScoringSet::DestroyedModels:
             return {"set", "of_those", "side", "previous_turn", "character", "wounds_at_least"};
@@ -171,10 +179,7 @@ Json count_json(const ScoringCount& c) {
     if (c.of_those) j["of_those"] = true;
     switch (c.set) {
         case ScoringSet::Objectives: write_objective_filter(j, c.objective); break;
-        case ScoringSet::TerrainAreas:
-            if (!c.area.tag.name.empty()) j["tag"] = tag_json(c.area.tag);
-            if (c.area.is_objective) j["is_objective"] = true;
-            break;
+        case ScoringSet::TerrainAreas: j.update(area_filter_json(c.area)); break;
         default: break;
     }
     if (c.side != Whose::Any) j["side"] = std::string(whose_name(c.side));
@@ -190,7 +195,7 @@ Json count_json(const ScoringCount& c) {
     if (c.not_aircraft_or_battle_shocked) j["not_aircraft_or_battle_shocked"] = true;
     if (c.wholly_within != ScoringRegion::None) j["wholly_within"] = std::string(scoring_region_name(c.wholly_within));
     if (c.within != ScoringRegion::None) j["within"] = std::string(scoring_region_name(c.within));
-    if (c.not_within != ScoringRegion::None) j["not_within"] = std::string(scoring_region_name(c.not_within));
+    if (c.set != ScoringSet::TerrainAreas && c.not_within != ScoringRegion::None) j["not_within"] = std::string(scoring_region_name(c.not_within));
     if (c.within_centre_in != 0.0f) j["within_centre_in"] = c.within_centre_in;
     if (c.not_within_centre_in != 0.0f) j["not_within_centre_in"] = c.not_within_centre_in;
     if (c.within_range) j["within_range"] = objective_filter_json(*c.within_range);
@@ -199,6 +204,7 @@ Json count_json(const ScoringCount& c) {
     if (c.owner != Whose::Any) j["owner"] = std::string(whose_name(c.owner));
     if (c.marker_within_range) j["within_range"] = objective_filter_json(*c.marker_within_range);
     if (c.marker_within_range_of_those) j["within_range_of_those"] = true;
+    if (c.destroyed_units_of) j["destroyed_units_of"] = std::string(whose_name(*c.destroyed_units_of));
     return j;
 }
 
@@ -235,7 +241,7 @@ ScoringCount read_count(const Json& j) {
     }
     for (const auto& [key, field] : {std::pair{"wholly_within", &c.wholly_within}, std::pair{"within", &c.within},
                                      std::pair{"not_within", &c.not_within}}) {
-        if (j.contains(key)) {
+        if (j.contains(key) && c.set != ScoringSet::TerrainAreas) {  // a terrain area's not_within is its filter's
             const ScoringRegion r = read_enum(j.at(key), scoring_region_from_name, "region");
             if (r == ScoringRegion::None) fail(std::string(key) + " names a region");
             *field = r;
@@ -260,6 +266,9 @@ ScoringCount read_count(const Json& j) {
     if (j.contains("owner")) c.owner = read_enum(j.at("owner"), whose_from_name, "whose");
     if (j.contains("within_range_of_those")) {
         c.marker_within_range_of_those = read_bool(j.at("within_range_of_those"), "within_range_of_those");
+    }
+    if (j.contains("destroyed_units_of")) {
+        c.destroyed_units_of = read_enum(j.at("destroyed_units_of"), whose_from_name, "whose");
     }
     return c;
 }
@@ -355,6 +364,82 @@ ScoringBlock read_block(const Json& j) {
     return b;
 }
 
+// ---- M122 (D-124): the card's rules beyond scoring ----
+
+[[noreturn]] void fail_rule(const std::string& what) { throw DataError("mission JSON: D-124: " + what); }
+
+Json counts_json(const std::vector<ScoringCount>& counts) {
+    Json j = Json::array();
+    for (const ScoringCount& c : counts) j.push_back(count_json(c));
+    return j;
+}
+
+std::vector<ScoringCount> read_counts(const Json& j, std::string_view what) {
+    if (!j.is_array()) fail_rule(std::string(what) + " is a list of counts");
+    std::vector<ScoringCount> out;
+    for (const Json& c : j) out.push_back(read_count(c));
+    return out;
+}
+
+Json rule_json(const CardRule& r) {
+    Json j{{"when", std::string(card_rule_when_name(r.when))}};
+    if (!r.select.empty()) j["select"] = counts_json(r.select);
+    if (r.min != 0) j["min"] = r.min;
+    if (r.max != 1) j["max"] = r.max;
+    if (!r.otherwise.empty()) j["otherwise"] = counts_json(r.otherwise);
+    if (r.otherwise_count != 1) j["otherwise_count"] = r.otherwise_count;
+    if (!r.for_each_unit_tagged.empty()) j["for_each_unit_tagged"] = r.for_each_unit_tagged;
+    if (!r.tag.empty()) j["tag"] = r.tag;
+    if (r.lifetime != TagLifetime::Battle) j["lifetime"] = std::string(tag_lifetime_name(r.lifetime));
+    if (r.place_marker) j["place_marker"] = true;
+    if (r.remove_unit_tag) j["remove_unit_tag"] = true;
+    if (r.remove_opponents_markers) j["remove_opponents_markers"] = true;
+    return j;
+}
+
+CardRule read_rule(const Json& j) {
+    if (!j.is_object()) fail_rule("a card rule must be an object, not " + j.dump());
+    for (auto it = j.begin(); it != j.end(); ++it) {
+        static const std::vector<std::string_view> keys = {
+            "when", "select", "min", "max", "otherwise", "otherwise_count", "for_each_unit_tagged", "tag", "lifetime",
+            "place_marker", "remove_unit_tag", "remove_opponents_markers"};
+        bool known = false;
+        for (const std::string_view k : keys) known = known || k == it.key();
+        if (!known) fail_rule("a card rule has an unknown key \"" + it.key() + "\"");
+    }
+    CardRule r;
+    if (!j.contains("when") || !j.at("when").is_string()) fail_rule("a card rule says when it applies (\"when\")");
+    const std::optional<CardRuleWhen> when = card_rule_when_from_name(j.at("when").get<std::string>());
+    if (!when) fail_rule("unknown card rule moment " + j.at("when").dump());
+    r.when = *when;
+    if (j.contains("select")) r.select = read_counts(j.at("select"), "select");
+    if (j.contains("min")) r.min = read_int(j.at("min"), "min");
+    if (j.contains("max")) r.max = read_int(j.at("max"), "max");
+    if (j.contains("otherwise")) r.otherwise = read_counts(j.at("otherwise"), "otherwise");
+    if (j.contains("otherwise_count")) r.otherwise_count = read_int(j.at("otherwise_count"), "otherwise_count");
+    for (const auto& [key, field] : {std::pair{"for_each_unit_tagged", &r.for_each_unit_tagged},
+                                     std::pair{"tag", &r.tag}}) {
+        if (j.contains(key)) {
+            if (!j.at(key).is_string() || j.at(key).get<std::string>().empty()) {
+                fail_rule(std::string(key) + " is a tag's name");
+            }
+            *field = j.at(key).get<std::string>();
+        }
+    }
+    if (j.contains("lifetime")) {
+        if (!j.at("lifetime").is_string()) fail_rule("a tag's lifetime is a name");
+        const std::optional<TagLifetime> l = tag_lifetime_from_name(j.at("lifetime").get<std::string>());
+        if (!l) fail_rule("unknown tag lifetime " + j.at("lifetime").dump());
+        r.lifetime = *l;
+    }
+    if (j.contains("place_marker")) r.place_marker = read_bool(j.at("place_marker"), "place_marker");
+    if (j.contains("remove_unit_tag")) r.remove_unit_tag = read_bool(j.at("remove_unit_tag"), "remove_unit_tag");
+    if (j.contains("remove_opponents_markers")) {
+        r.remove_opponents_markers = read_bool(j.at("remove_opponents_markers"), "remove_opponents_markers");
+    }
+    return r;
+}
+
 Json cap_json(const VpCap& c) {
     Json j = Json::object();
     if (c.battle) j["battle"] = *c.battle;
@@ -380,10 +465,15 @@ void to_json(Json& j, const ScoringCard& v) {
     for (const ScoringBlock& b : v.blocks) blocks.push_back(block_json(b));
     j["blocks"] = std::move(blocks);
     if (!v.vp_by_round.empty()) j["vp_by_round"] = v.vp_by_round;
+    if (!v.rules.empty()) {
+        Json rules = Json::array();
+        for (const CardRule& r : v.rules) rules.push_back(rule_json(r));
+        j["rules"] = std::move(rules);
+    }
 }
 
 void from_json(const Json& j, ScoringCard& v) {
-    only_keys(j, {"name", "side", "kind", "cap", "blocks", "vp_by_round"}, "a card");
+    only_keys(j, {"name", "side", "kind", "cap", "blocks", "vp_by_round", "rules"}, "a card");
     v = ScoringCard{};
     if (!j.contains("name") || !j.at("name").is_string()) fail("a card has a name");
     v.name = j.at("name").get<std::string>();
@@ -399,6 +489,10 @@ void from_json(const Json& j, ScoringCard& v) {
     if (j.contains("vp_by_round")) {
         if (!j.at("vp_by_round").is_array()) fail("vp_by_round is a list of VP");
         for (const Json& e : j.at("vp_by_round")) v.vp_by_round.push_back(read_int(e, "VP scored"));
+    }
+    if (j.contains("rules")) {
+        if (!j.at("rules").is_array()) fail_rule("card \"" + v.name + "\" has a list of rules");
+        for (const Json& r : j.at("rules")) v.rules.push_back(read_rule(r));
     }
 }
 

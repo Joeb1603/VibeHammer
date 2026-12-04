@@ -68,6 +68,9 @@ struct Mission {
     // per source of VP. JSON "cards" and "vp_caps", omitted when empty, so every older file reads and writes as before.
     std::vector<ScoringCard> cards;
     VpCaps vp_caps;
+    // M122 (D-124): the card rules' selections owed in the current step, in order (JSON "selections_due", omitted when
+    // empty; dropped when the step ends).
+    std::vector<SelectionDue> selections_due;
     friend bool operator==(const Mission&, const Mission&) = default;
 };
 

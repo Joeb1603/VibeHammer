@@ -128,6 +128,8 @@ std::optional<core::GameAction> preferred(const core::GameState& state, const st
     if (std::holds_alternative<decision::RemoveOperationMarker>(kind)) {
         return first_of<action::RemoveOperationMarker>(legal);
     }
+    // M122 (D-124): a mission card's selection: the first answer (the most items, the first candidates; M134 values it).
+    if (std::holds_alternative<decision::SelectCardItems>(kind)) return first_of<action::SelectCardItems>(legal);
     return std::nullopt;
 }
 

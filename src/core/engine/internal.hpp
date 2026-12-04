@@ -489,6 +489,23 @@ void apply_details(GameState& state, Side side, const action::RemoveOperationMar
 // M120 (D-122): a phase ends: the USE LIMIT's "this phase" subjects are cleared.
 void end_phase_actions(GameState& state);
 
+// ---- card_rules.cpp: M122 (D-124) the cards' rules beyond scoring; each a no-op without a card rule ----
+
+// The moment `when` comes for `side`: their cards' rules of that moment are owed (Mission::selections_due), in card and
+// rule order, one per tagged friendly unit for a rule that selects for each.
+void queue_card_selections(GameState& state, CardRuleWhen when, Side side);
+// The step ends: the selections still owed are dropped.
+void clear_card_selections(GameState& state);
+// The first owed selection with something to select, as its player's decision (SelectCardItems).
+[[nodiscard]] std::optional<PendingDecision> card_selection_decision(const GameState& state);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::SelectCardItems& d);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::SelectCardItems& a);
+void apply_details(GameState& state, Side side, const action::SelectCardItems& a, DiceSource& dice, Events& events);
+// "Each time a friendly unit destroys a unit": `by` (still on the battlefield) gets its card rules' tag.
+void card_rules_unit_destroyed(GameState& state, UnitId by, Events& events);
+// "Each time a friendly unit ends a move": its card rules' effects (Surveil the Foe: the opponent's markers removed).
+void card_rules_move_ended(GameState& state, UnitId unit, Events& events);
+
 // ---- mission_state.cpp: M119 (D-121) the turn history; each a no-op in a game without mission state ----
 
 // 07.02 Start of Turn: drops the records older than the previous turn, ends the turn player's tags that last "until the

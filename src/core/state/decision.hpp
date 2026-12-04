@@ -268,6 +268,15 @@ struct RemoveOperationMarker {
     std::size_t action = 0;
     friend bool operator==(const RemoveOperationMarker&, const RemoveOperationMarker&) = default;
 };
+// M122 (D-124): a mission card's rule asks its player to select objectives, terrain areas or units (Punishment's
+// condemned units, Locate and Deny's terrain areas, Consecrate's objective for `unit`): card `card`'s rule `rule`. The
+// candidates and how many: card_selection (core/rules/card_rules.hpp). Answered by action::SelectCardItems.
+struct SelectCardItems {
+    std::size_t card = 0;
+    std::size_t rule = 0;
+    std::optional<UnitId> unit;
+    friend bool operator==(const SelectCardItems&, const SelectCardItems&) = default;
+};
 }  // namespace decision
 
 // Appended at the end only: the bots' state_hash hashes the index (D-054).
@@ -284,7 +293,7 @@ using DecisionKind = std::variant<decision::MoveUnits, decision::MoveModels, dec
                                   decision::IngressMove, decision::Embark, decision::DisembarkSetUp,
                                   decision::DisembarkedMove, decision::EmergencyDisembark,
                                   decision::TakeToTheSkies, decision::SurgeMove, decision::GainMobile,
-                                  decision::RemoveOperationMarker>;
+                                  decision::RemoveOperationMarker, decision::SelectCardItems>;
 
 struct PendingDecision {
     Side side = Side::A;  // the player who must act (not necessarily the active player, 01.03)

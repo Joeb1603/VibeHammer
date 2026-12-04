@@ -560,6 +560,7 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
         // 21.02 After Moving: "Your unit cannot move again this phase" (`moved`); the offer is resolved.
         events.push_back(event::UnitMoveCommitted{u.id, mv.type});
         action_after_move(state, u.id, mv.type, events);  // M108 (D-110): 16.01, a move ends the action it performs
+        card_rules_move_ended(state, u.id, events);       // M122 (D-124): "each time a friendly unit ends a move"
         surge_move_committed(state);
         finish_move(state);
         return;
@@ -576,6 +577,7 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
     if (mv.type == MoveType::Normal && u.transport) u.phase_flags.made_normal_move = true;
     events.push_back(event::UnitMoveCommitted{u.id, mv.type});
     action_after_move(state, u.id, mv.type, events);  // M108 (D-110): 16.01, a move ends the action it performs
+    card_rules_move_ended(state, u.id, events);       // M122 (D-124): "each time a friendly unit ends a move"
     if (mv.type == MoveType::PileIn || mv.type == MoveType::Consolidation) {
         fight_move_committed(state, mv, events);  // 12.02 / 12.06 / 12.07 / 12.08 After Moving
     }
