@@ -289,7 +289,8 @@ TEST(D120_DeploymentMaps, ZonesAreApartOnTheirEdgesAndWhollyWithinTheirTerritori
 TEST(D120_DeploymentMaps, TheZonesAreasAreTheLayouts) {
     const double sq_in = static_cast<double>(in(1.0f)) * in(1.0f);
     const auto area_in = [&](const std::string& id, bool attacker) {
-        const MapGeometry& g = *map_file(id).map.geometry;
+        const DeploymentMapFile f = map_file(id);
+        const MapGeometry& g = *f.map.geometry;
         return region_area(attacker ? g.attacker_zone : g.defender_zone) / sq_in;
     };
     EXPECT_NEAR(area_in("tipping_point", true), 44.0 * 12.0 + 22.0 * 8.0, 0.01);
@@ -413,7 +414,8 @@ TEST(D120_Region, TheCutOutsPolygonStaysWithinHalfTheTolerance) {
 }
 
 TEST(D120_Region, WhollyWithinAtTheCircleIsExact) {
-    const MapGeometry& g = *map_file("search_and_destroy").map.geometry;
+    const DeploymentMapFile f = map_file("search_and_destroy");
+    const MapGeometry& g = *f.map.geometry;
     const double dir_x = -std::sqrt(0.5);  // into the Attacker's quarter (north-west)
     const double dir_y = std::sqrt(0.5);
     const auto at_gap = [&](double gap_mm) {
@@ -429,7 +431,8 @@ TEST(D120_Region, WhollyWithinAtTheCircleIsExact) {
 }
 
 TEST(D120_Region, RoundBasesMatchBruteForceAroundTheCutOut) {
-    const MapGeometry& g = *map_file("search_and_destroy").map.geometry;
+    const DeploymentMapFile f = map_file("search_and_destroy");
+    const MapGeometry& g = *f.map.geometry;
     const RegionGeometry& zone = g.attacker_zone;
     constexpr float kDiameter = 32.0f;
     const double r = 0.5 * kDiameter;
@@ -454,7 +457,8 @@ TEST(D120_Region, RoundBasesMatchBruteForceAroundTheCutOut) {
 }
 
 TEST(D120_Region, OvalsAtTheInnerCornerOfAnL) {
-    const MapGeometry& g = *map_file("tipping_point").map.geometry;
+    const DeploymentMapFile f = map_file("tipping_point");
+    const MapGeometry& g = *f.map.geometry;
     const RegionGeometry& zone = g.attacker_zone;  // (0,48)-(44,60) and (0,40)-(22,48)
     const Base oval{BaseShape::Oval, 35.0f, 60.0f};
     for (float x = 18.0f; x <= 26.0f; x += 0.5f) {
@@ -473,8 +477,10 @@ TEST(D120_Region, OvalsAtTheInnerCornerOfAnL) {
     EXPECT_TRUE(region_wholly_within(zone, BasePose{at(10.0f, 48.0f), oval, 90.0f}));
     EXPECT_TRUE(region_wholly_within(zone, BasePose{at(20.5f, 49.5f), oval, 45.0f}));
     EXPECT_FALSE(region_within(zone, BasePose{at(26.0f, 44.0f), oval, 0.0f}));
-    EXPECT_TRUE(region_within(zone, BasePose{at(23.0f, 46.0f), oval, 0.0f}));  // reaches x < 22"
-    EXPECT_FALSE(region_wholly_within(zone, BasePose{at(23.0f, 46.0f), oval, 0.0f}));
+    // At facing 90 its length runs west to east (D-074): it reaches x < 22"; at facing 0 it doesn't.
+    EXPECT_TRUE(region_within(zone, BasePose{at(23.0f, 46.0f), oval, 90.0f}));
+    EXPECT_FALSE(region_wholly_within(zone, BasePose{at(23.0f, 46.0f), oval, 90.0f}));
+    EXPECT_FALSE(region_within(zone, BasePose{at(23.0f, 46.0f), oval, 0.0f}));
 }
 
 // ==== D009_WithinWhollyWithin: zones, territories, quarters, No Man's Land ====
@@ -595,8 +601,10 @@ TEST(D120_Roles, TheCentreAndTheEdges) {
     // An oval by its extent across the edge.
     u.models[0].base = Base{BaseShape::Oval, 92.0f, 120.0f};
     u.models[0].position = Position{in(10.0f), in(60.0f) - 60.0f, 0.0f};
-    u.models[0].facing_deg = 90.0f;  // its length south to north: it touches the north edge
+    u.models[0].facing_deg = 0.0f;  // its length south to north (D-074): it touches the north edge
     EXPECT_NEAR(edge_gap(gs, pose_of(u.models[0]), BattlefieldEdge::North), 0.0f, 1e-3f);
+    u.models[0].facing_deg = 90.0f;  // its length west to east: 60 - 46 mm from the north edge
+    EXPECT_NEAR(edge_gap(gs, pose_of(u.models[0]), BattlefieldEdge::North), 14.0f, 1e-3f);
 }
 
 // ==== D120_Objectives: home, central and expansion objectives ====
@@ -818,10 +826,11 @@ TEST(R03_02_SetUp, OnAnEastOrWestZoneTheRanksRunAlongTheEdge) {
     ASSERT_EQ(decider(gs), Side::B);  // the side taking the second turn sets up first (D-081)
     const std::optional<action::DeployUnit> rex = propose_set_up(gs, kTyrannofex);
     ASSERT_TRUE(rex);
-    EXPECT_FLOAT_EQ(rex->models.front().facing_deg, 90.0f);  // its length along the east edge
+    EXPECT_FLOAT_EQ(rex->models.front().facing_deg, 90.0f);  // its length across the edge, as at facing 0 on a strip
     EXPECT_GE(rex->models.front().position.x, in(32.0f));
     EXPECT_TRUE(set_up_problems(gs, Side::B, *rex).empty());
-    // The 10 Termagants: two ranks of 5 along the edge (north to south), at the front of the zone (x = 32").
+    // The 10 Termagants: the fewest coherent ranks (one of 10) along the edge, north to south, at the zone's front
+    // (x = 32").
     const std::optional<action::DeployUnit> gants = propose_set_up(gs, UnitId{6});
     ASSERT_TRUE(gants);
     float min_x = in(44.0f);
@@ -833,7 +842,8 @@ TEST(R03_02_SetUp, OnAnEastOrWestZoneTheRanksRunAlongTheEdge) {
         max_y = std::max(max_y, p.position.y);
     }
     EXPECT_NEAR(min_x - 14.25f, in(32.0f), 0.01f);
-    EXPECT_GT(max_y - min_y, 4.0f * 28.0f);
+    for (const ModelPlacement& p : gants->models) EXPECT_FLOAT_EQ(p.position.x, min_x);
+    EXPECT_GT(max_y - min_y, 8.0f * 28.5f);
 }
 
 TEST(R03_02_SetUp, AModelOverlappingTheCutOutIsRefused) {

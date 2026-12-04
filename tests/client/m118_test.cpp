@@ -101,7 +101,8 @@ TEST(M118_Board, TheTerritoryLineAndTheRoleLabels) {
     EXPECT_EQ(labels[1].at, at(22.0f, 0.0f));
     const std::vector<RoleLabel> dow = role_labels(load(kDoW));
     EXPECT_EQ(dow[0].edge, BattlefieldEdge::West);
-    EXPECT_EQ(dow[0].at, at(0.0f, 30.0f));
+    EXPECT_EQ(dow[0].at, at(0.0f, 54.0f));  // 6" from the edge's north end: clear of the home objective at (6", 30")
+    EXPECT_EQ(dow[1].at, at(44.0f, 54.0f));
     EXPECT_FALSE(territory_line(load(kObjectives)));
     EXPECT_TRUE(role_labels(load(kObjectives)).empty());
 }
@@ -180,7 +181,7 @@ TEST(M118_Session, ASaveOnAMapRoundTrips) {
     GameSession session = GameSession::new_game(load(kSnD), 118);
     for (int i = 0; i < 3; ++i) {
         const GameState& s = session.state();
-        ASSERT_TRUE(session.submit(s.pending->side, legal_actions(s, s.pending->side).front()).ok());
+        ASSERT_TRUE(session.submit(legal_actions(s, session.deciding_side()).front()).ok());
     }
     const nlohmann::json save = session.to_save_json();
     const GameSession back = GameSession::from_save_json(save);
