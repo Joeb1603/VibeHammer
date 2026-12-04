@@ -7,6 +7,7 @@
 #include "core/geometry/oval.hpp"
 #include "core/geometry/region.hpp"
 #include "core/geometry/terrain_shape.hpp"
+#include "core/geometry/units.hpp"
 #include "core/state/deployment_map.hpp"
 
 namespace wh40k::client {
@@ -38,13 +39,23 @@ void outline_of_edge(const core::RegionGeometry& g, std::size_t self, const core
         for (std::size_t k = 0; k < v.size(); ++k) {
             const Vec c = core::oval_detail::to_vec(v[k]);
             const Vec e = core::oval_detail::to_vec(v[(k + 1) % v.size()]);
-            if (std::abs(core::oval_detail::cross(d, c - va)) / len > kSharedEdgeMm) continue;
-            if (std::abs(core::oval_detail::cross(d, e - va)) / len > kSharedEdgeMm) continue;
+            const Vec f = e - c;
+            const double flen = core::oval_detail::length(f);
+            if (flen <= kSharedEdgeMm) continue;
+            // The other edge's span along [a, b], then the two lines' gap at that span's ends, measured to the other
+            // edge's line: a short edge's direction is only as good as its float vertices, so neither edge's line is
+            // extended past the span they share.
             const double tc = core::oval_detail::dot(d, c - va) / (len * len);
             const double te = core::oval_detail::dot(d, e - va) / (len * len);
             const double lo = std::max(0.0, std::min(tc, te));
             const double hi = std::min(1.0, std::max(tc, te));
-            if (hi > lo) covered.emplace_back(lo, hi);
+            if (hi <= lo) continue;
+            const auto gap = [&](double t) {
+                const Vec p{va.x + d.x * t, va.y + d.y * t};
+                return std::abs(core::oval_detail::cross(f, p - c)) / flen;
+            };
+            if (gap(lo) > kSharedEdgeMm || gap(hi) > kSharedEdgeMm) continue;
+            covered.emplace_back(lo, hi);
         }
     }
     std::sort(covered.begin(), covered.end());
@@ -78,14 +89,14 @@ ZoneView zone_view(const core::GameState& state, core::Side side) {
     return v;
 }
 
-core::Position edge_middle(const core::GameState& state, core::BattlefieldEdge edge) {
+core::Position label_point(const core::GameState& state, core::BattlefieldEdge edge) {
     const float w = state.battlefield.width_mm;
     const float d = state.battlefield.depth_mm;
     switch (edge) {
         case core::BattlefieldEdge::North: return core::Position{0.5f * w, d, 0.0f};
         case core::BattlefieldEdge::South: return core::Position{0.5f * w, 0.0f, 0.0f};
-        case core::BattlefieldEdge::East: return core::Position{w, 0.5f * d, 0.0f};
-        case core::BattlefieldEdge::West: return core::Position{0.0f, 0.5f * d, 0.0f};
+        case core::BattlefieldEdge::East: return core::Position{w, d - core::inches_to_mm(6.0f), 0.0f};
+        case core::BattlefieldEdge::West: return core::Position{0.0f, d - core::inches_to_mm(6.0f), 0.0f};
     }
     return core::Position{};
 }
@@ -113,7 +124,7 @@ std::vector<RoleLabel> role_labels(const core::GameState& state) {
         l.side = s;
         l.role = s == *attacker ? core::BattleRole::Attacker : core::BattleRole::Defender;
         l.edge = core::battlefield_edge_of(state, s);
-        l.at = edge_middle(state, l.edge);
+        l.at = label_point(state, l.edge);
         l.text = std::string(l.role == core::BattleRole::Attacker ? "Attacker: " : "Defender: ") + side_text(s);
         out.push_back(std::move(l));
     }

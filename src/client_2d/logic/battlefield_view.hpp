@@ -31,12 +31,14 @@ struct ZoneView {
 // The territory line's two ends (mm); nullopt without a deployment map.
 [[nodiscard]] std::optional<std::array<core::Position, 2>> territory_line(const core::GameState& state);
 
-// "Attacker: Side A" at the middle of the Attacker's battlefield edge, and the Defender's; empty without a map.
+// "Attacker: Side A" on the Attacker's battlefield edge, and the Defender's; empty without a map. `at` is the middle of a
+// north or south edge, and an east or west edge's point 6" from its north end (the middle of those is where the home
+// objectives of the mission pack's layouts sit).
 struct RoleLabel {
     core::Side side = core::Side::A;
     core::BattleRole role = core::BattleRole::Attacker;
     core::BattlefieldEdge edge = core::BattlefieldEdge::North;
-    core::Position at;  // the middle of the edge (mm)
+    core::Position at;  // on the edge (mm), as above
     std::string text;
 };
 [[nodiscard]] std::vector<RoleLabel> role_labels(const core::GameState& state);
