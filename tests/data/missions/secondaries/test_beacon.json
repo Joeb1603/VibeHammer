@@ -6,7 +6,7 @@
   "tactical": [
     {
       "when": "end_of_opponents_turn_or_last_round",
-      "rows": [{"vp": 3, "count": {"set": "units", "side": "you", "tag": {"name": "beacon"}, "not_within": "your_zone"}}]
+      "rows": [{"vp": 3, "count": {"set": "units", "side": "you", "tag": {"name": "beacon"}, "not_within": "your_deployment_zone"}}]
     }
   ],
   "rules": [
