@@ -1,0 +1,71 @@
+{
+  "description": "M126 (D-128): a mission-pack game on tests/data/scenarios/m126_mission_pack.json (seed 126; Take and Hold against Purge the Foe from data/missions/matrix.json, the M126 test layout): the Companion's step 5, each player's roll-off D6 and the winner making itself the Attacker. Stops at step 8's first set-up, before M127's step 6.",
+  "expect": {
+    "battle_round": 0,
+    "models": [],
+    "result": null,
+    "stage": "Deploy"
+  },
+  "format": 8,
+  "initial": {
+    "scenario": "tests/data/scenarios/m126_mission_pack.json",
+    "seed": 126
+  },
+  "steps": [
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "RollOff",
+        "unit": 0
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "RollOff",
+        "unit": 0
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "RollOff",
+        "unit": 0
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "RollOff",
+        "unit": 0
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "RollOff",
+        "unit": 0
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "RollOff",
+        "unit": 0
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "attacker": "B",
+        "kind": "ChooseAttacker"
+      },
+      "side": "B"
+    }
+  ]
+}

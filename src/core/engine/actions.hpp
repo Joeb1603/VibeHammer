@@ -356,6 +356,11 @@ struct SelectCardItems {
     std::vector<std::uint32_t> items;
     friend bool operator==(const SelectCardItems&, const SelectCardItems&) = default;
 };
+// M126 (D-128): the roll-off's winner decides who will be the Attacker (the Companion's step 5). Answers ChooseAttacker.
+struct ChooseAttacker {
+    Side attacker = Side::A;
+    friend bool operator==(const ChooseAttacker&, const ChooseAttacker&) = default;
+};
 }  // namespace action
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -375,7 +380,7 @@ using GameAction = std::variant<action::StartMove, action::ProposeModelMove, act
                                 action::Embark, action::DeclineEmbark, action::StartDisembark,
                                 action::CancelDisembark, action::TakeToTheSkies, action::StartSurgeMove,
                                 action::DeclineSurgeMove, action::GainMobile, action::RemoveOperationMarker,
-                                action::SelectCardItems>;
+                                action::SelectCardItems, action::ChooseAttacker>;
 
 [[nodiscard]] std::string_view action_name(const GameAction& a);  // also the JSON "kind"
 [[nodiscard]] std::string_view action_rule(const GameAction& a);  // e.g. "09.02"

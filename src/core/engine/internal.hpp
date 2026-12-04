@@ -506,6 +506,20 @@ void card_rules_unit_destroyed(GameState& state, UnitId by, Events& events);
 // "Each time a friendly unit ends a move": its card rules' effects (Surveil the Foe: the opponent's markers removed).
 void card_rules_move_ended(GameState& state, UnitId unit, Events& events);
 
+// ---- mission_sequence.cpp: M126 (D-128) the Companion's mission sequence (Stage::DetermineRoles, DetermineFirstTurn) ----
+
+// Entering DetermineRoles or DetermineFirstTurn: a roll-off starts (FlowState::roll_off).
+void start_roll_off(GameState& state);
+// The decision the stage needs (pure): each player's roll-off D6 (Side A first), then step 5's ChooseAttacker for the
+// winner; nullopt once the step is done (the stage then ends).
+[[nodiscard]] std::optional<PendingDecision> roll_off_decision(const GameState& state);
+// The answer to RollDice{RollOff}: `side`'s D6. Once both have rolled: the winner, or on a tie both roll again; step
+// 10's winner takes the first turn.
+void make_roll_off_roll(GameState& state, Side side, DiceSource& dice, Events& events);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::ChooseAttacker& d);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::ChooseAttacker& a);
+void apply_details(GameState& state, Side side, const action::ChooseAttacker& a, DiceSource& dice, Events& events);
+
 // ---- mission_state.cpp: M119 (D-121) the turn history; each a no-op in a game without mission state ----
 
 // 07.02 Start of Turn: drops the records older than the previous turn, ends the turn player's tags that last "until the

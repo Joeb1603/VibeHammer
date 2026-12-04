@@ -56,7 +56,15 @@ inline constexpr int kReplayFormatPreBattle = 6;
 // Challenge) and at the start of the opponent's Shooting phase (15.10 Smokescreen). Formats 1 to 6 are converted: each
 // such window waiting before a recorded step or at the end is declined (format 6's steps answer everything else).
 inline constexpr int kReplayFormatLastCoreStratagems = 7;
-inline constexpr int kReplayFormatCurrent = kReplayFormatLastCoreStratagems;  // what a paced Match and a GameSession write
+// M126 (D-128): format 8 may also record a mission-pack game's mission sequence (each roll-off's RollDice{RollOff} and
+// the winner's ChooseAttacker), which format 7 never met. A format-7 file is its format-8 form with the same steps.
+inline constexpr int kReplayFormatMissionSequence = 8;
+inline constexpr int kReplayFormatCurrent = kReplayFormatMissionSequence;  // what a paced Match and a GameSession write
+
+// Formats 7 and 8 record every roll, window and answer as a step (played paced).
+[[nodiscard]] constexpr bool replay_format_paced(int format) noexcept {
+    return format == kReplayFormatLastCoreStratagems || format == kReplayFormatMissionSequence;
+}
 
 struct Replay {
     int format = kReplayFormatRollsInline;

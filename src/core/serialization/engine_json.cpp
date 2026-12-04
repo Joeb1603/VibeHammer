@@ -356,6 +356,8 @@ void to_json(Json& j, const GameAction& v) {
                 j["rule"] = a.rule;
                 if (a.unit) j["unit"] = *a.unit;  // omitted when absent
                 j["items"] = a.items;
+            } else if constexpr (std::is_same_v<T, ChooseAttacker>) {
+                j["attacker"] = a.attacker;  // D-128
             } else if constexpr (std::is_same_v<T, Embark>) {
                 j["unit"] = a.unit;  // D-113 (18.02)
                 j["transport"] = a.transport;
@@ -481,6 +483,8 @@ void from_json(const Json& j, GameAction& v) {
                           j.at("items").get<std::vector<std::uint32_t>>()};  // D-124
         if (j.contains("unit")) s.unit = j.at("unit").get<UnitId>();
         v = s;
+    } else if (kind == "ChooseAttacker") {
+        v = ChooseAttacker{j.at("attacker").get<Side>()};  // D-128
     } else if (kind == "Embark") {
         v = Embark{j.at("unit").get<UnitId>(), j.at("transport").get<UnitId>()};  // D-113
     } else if (kind == "DeclineEmbark") {
@@ -720,6 +724,17 @@ void to_json(Json& j, const GameEvent& v) {
                 j["card_rule"] = e.rule;  // "rule" is the event's rule number
                 if (e.unit) j["unit"] = *e.unit;  // omitted when absent
                 j["items"] = e.items;
+            } else if constexpr (std::is_same_v<T, RollOffRolled>) {
+                j["purpose"] = std::string(roll_off_purpose_name(e.purpose));  // D-128
+                j["side"] = e.side;
+                j["roll"] = e.roll;
+            } else if constexpr (std::is_same_v<T, RollOffResolved>) {
+                j["purpose"] = std::string(roll_off_purpose_name(e.purpose));  // D-128
+                j["rolls"] = e.rolls;
+                if (e.winner) j["winner"] = *e.winner;  // omitted on a tie
+            } else if constexpr (std::is_same_v<T, AttackerChosen>) {
+                j["chooser"] = e.chooser;  // D-128
+                j["attacker"] = e.attacker;
             } else if constexpr (std::is_same_v<T, TakeToTheSkiesDeclared>) {
                 j["unit"] = e.unit;  // D-115 (21.03)
                 j["move_type"] = e.move_type;
@@ -1170,6 +1185,18 @@ void from_json(const Json& j, GameEvent& v) {
                             j.at("items").get<std::vector<std::uint32_t>>()};  // D-124
         if (j.contains("unit")) c.unit = j.at("unit").get<UnitId>();
         v = c;
+    } else if (kind == "RollOffRolled" || kind == "RollOffResolved") {  // D-128
+        const std::optional<RollOffPurpose> purpose = roll_off_purpose_from_name(j.at("purpose").get<std::string>());
+        if (!purpose) throw DataError("event JSON: D-128: unknown roll-off purpose " + j.at("purpose").dump());
+        if (kind == "RollOffRolled") {
+            v = RollOffRolled{*purpose, j.at("side").get<Side>(), j.at("roll").get<int>()};
+        } else {
+            RollOffResolved r{*purpose, j.at("rolls").get<std::array<int, 2>>(), std::nullopt};
+            if (j.contains("winner")) r.winner = j.at("winner").get<Side>();
+            v = r;
+        }
+    } else if (kind == "AttackerChosen") {
+        v = AttackerChosen{j.at("chooser").get<Side>(), j.at("attacker").get<Side>()};  // D-128
     } else if (kind == "TakeToTheSkiesDeclared") {
         v = TakeToTheSkiesDeclared{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>(),
                                    j.at("take").get<bool>(), j.contains("hover") && j.at("hover").get<bool>()};  // D-115

@@ -797,7 +797,7 @@ Replay m119_replay(const Match& match) {
 
 TEST(D121_Replay, TheM119ReplayKeepsTheTurnHistory) {
     const Replay saved = load_replay(m119_path());
-    EXPECT_EQ(saved.format, kReplayFormatCurrent);
+    EXPECT_EQ(saved.format, kReplayFormatLastCoreStratagems);  // format 7 (8 since M126, D-128)
     const ReplayResult r = run_replay(saved, repo_root());
     ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
     EXPECT_EQ(replay_expectation(r.final_state), saved.expect);

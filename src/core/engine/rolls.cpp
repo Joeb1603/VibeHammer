@@ -31,7 +31,7 @@ ValidationResult validate_details(const GameState& state, Side, const action::Ro
     return ValidationResult::success();
 }
 
-void apply_details(GameState& state, Side, const action::RollDice& a, DiceSource& dice, Events& events) {
+void apply_details(GameState& state, Side side, const action::RollDice& a, DiceSource& dice, Events& events) {
     switch (a.roll) {
         case RollKind::Advance:
             make_advance_roll(state, dice, events);
@@ -85,6 +85,9 @@ void apply_details(GameState& state, Side, const action::RollDice& a, DiceSource
             return;
         case RollKind::Mobile:
             make_mobile_roll(state, dice, events);  // D-117 (24.35)
+            return;
+        case RollKind::RollOff:
+            make_roll_off_roll(state, side, dice, events);  // D-128 (app 01.05.05)
             return;
     }
     throw std::logic_error("D-095: unknown roll");
@@ -178,6 +181,9 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
             break;
         case RollKind::Mobile:
             info.dice = 1;  // D-117 (24.35): one D6, on a 1 the unit is battle-shocked
+            break;
+        case RollKind::RollOff:
+            info.dice = 1;  // D-128 (app 01.05.05): one D6 each, the highest wins
             break;
     }
     return info;

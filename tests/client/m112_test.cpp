@@ -111,7 +111,7 @@ TEST(M112_Session, SavesAreFormat7AndAFormat6SaveLoadsWithTheNewWindowsDeclined)
     GameSession s = replayed_until([](const GameState& gs) { return offers(gs, Stratagem::EpicChallenge); });
     ASSERT_TRUE(s.submit(action::DeclineStratagems{}).ok());
     const nlohmann::json saved = s.to_save_json();
-    EXPECT_EQ(saved.at("format").get<int>(), 7);
+    EXPECT_EQ(saved.at("format").get<int>(), 8);  // M126 (D-128): format 8 since
     EXPECT_EQ(GameSession::from_save_json(saved).state(), s.state());
     // The same save as an M111 binary wrote it: format 6, without the step that declined the new window.
     nlohmann::json old = saved;

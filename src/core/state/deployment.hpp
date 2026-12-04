@@ -22,7 +22,8 @@ namespace wh40k::core {
 // D-081: the side that sets up its next unit. The side taking the second turn first; the sides alternate while both
 // have units left (the one that has handled no more units than the other goes, S before F on a tie); then the side with
 // units left sets up the rest. A unit handled is one in `units` (set up, or not set up and destroyed), so a unit that
-// can't be set up uses its side's turn. nullopt when no unit is waiting to be set up.
+// can't be set up uses its side's turn. nullopt when no unit is waiting to be set up. M126 (D-128): in a mission-pack
+// game the Defender first, and a TITANIC unit set up counts as two turns (the Companion's step 8).
 [[nodiscard]] std::optional<Side> side_to_deploy(const GameState& state);
 
 // D-081 / 03.02: why `side` can't set up `a.unit` with `a.models`; empty when it can. Every reason is rule-cited, and

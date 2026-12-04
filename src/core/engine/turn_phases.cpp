@@ -112,8 +112,14 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             queue_card_selections(state, CardRuleWhen::EndOfYourTurn, side);
             break;
         case Stage::Deploy:
-            // D-081: the side that sets up first (the one taking the second turn, unless it has no units).
-            events.push_back(event::DeploymentStarted{side_to_deploy(state).value_or(opponent(state.first_turn))});
+            // D-081: the side that sets up first (the one taking the second turn, unless it has no units). M126 (D-128):
+            // in a mission-pack game the Defender (the Companion's step 8).
+            events.push_back(event::DeploymentStarted{side_to_deploy(state).value_or(
+                is_mission_pack(state) && state.attacker ? opponent(*state.attacker) : opponent(state.first_turn))});
+            break;
+        case Stage::DetermineRoles:
+        case Stage::DetermineFirstTurn:
+            start_roll_off(state);  // M126 (D-128): the Companion's steps 5 and 10
             break;
         case Stage::PreBattle:
             // D-108: the side that resolves first (the one taking the first turn, unless it has no units to resolve).
@@ -188,6 +194,10 @@ void on_leave_stage(GameState& state, Events& events) {
             break;
         case Stage::EndOfBattleRound:
             events.push_back(event::BattleRoundEnded{state.flow.battle_round});  // 07.03
+            break;
+        case Stage::DetermineRoles:
+        case Stage::DetermineFirstTurn:
+            state.flow.roll_off.reset();  // M126 (D-128)
             break;
         default:
             break;

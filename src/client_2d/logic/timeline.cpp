@@ -45,7 +45,7 @@ Timeline Timeline::from_replay(const core::Replay& given, const std::filesystem:
             return t;
         }
     }
-    const bool paced = replay.format == core::kReplayFormatLastCoreStratagems;
+    const bool paced = core::replay_format_paced(replay.format);  // formats 7 and 8 (D-128)
     t.frames_.push_back(first_frame(core::replay_initial_state(replay, repo_root), paced));
     // D-108: a format-1 replay plays inline and never met the Resolve Pre-battle Abilities step: each scout move is
     // skipped there, a frame of its own.

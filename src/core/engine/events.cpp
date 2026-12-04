@@ -115,6 +115,9 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::OperationMarkerRemoved>) return {"OperationMarkerRemoved", "D-121"};
     else if constexpr (std::is_same_v<T, event::MissionVpScored>) return {"MissionVpScored", "D-123"};
     else if constexpr (std::is_same_v<T, event::CardItemsSelected>) return {"CardItemsSelected", "D-124"};
+    else if constexpr (std::is_same_v<T, event::RollOffRolled>) return {"RollOffRolled", "01.05.05"};  // D-128
+    else if constexpr (std::is_same_v<T, event::RollOffResolved>) return {"RollOffResolved", "01.05.05"};
+    else if constexpr (std::is_same_v<T, event::AttackerChosen>) return {"AttackerChosen", "D-128"};
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 

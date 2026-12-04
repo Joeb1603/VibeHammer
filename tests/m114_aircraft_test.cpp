@@ -752,7 +752,7 @@ std::filesystem::path m114_path() { return repo_root() / "tests/replays/m114_air
 
 TEST(D116_Replay, TheM114ReplayArrivesShootsAndReturnsToReserves) {
     const Replay saved = load_replay(m114_path());
-    EXPECT_EQ(saved.format, kReplayFormatCurrent);  // no format bump (D-116 part 9)
+    EXPECT_EQ(saved.format, kReplayFormatLastCoreStratagems);  // no format bump (D-116 part 9)
     const ReplayResult r = run_replay(saved, repo_root());
     ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
     EXPECT_EQ(replay_expectation(r.final_state), saved.expect);

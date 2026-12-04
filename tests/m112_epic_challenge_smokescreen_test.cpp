@@ -621,11 +621,11 @@ TEST(D114_Replay, AFormat6FileDeclinesTheNewWindowsAndPlaysTheSameGame) {
     ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
     EXPECT_EQ(r.final_state, match.state());
     const Replay converted = with_roll_steps(old, repo_root());
-    EXPECT_EQ(converted.format, kReplayFormatLastCoreStratagems);
+    EXPECT_EQ(converted.format, kReplayFormatCurrent);  // 7 in M112; 8 since M126 (D-128)
     EXPECT_EQ(converted.steps, match.steps());
-    // And format 7 reads and writes.
-    EXPECT_EQ(kReplayFormatCurrent, 7);
-    EXPECT_EQ(Json(match.to_replay("x")).get<Replay>().format, 7);
+    // And format 7 reads and writes (8 written since M126, D-128).
+    EXPECT_EQ(kReplayFormatLastCoreStratagems, 7);
+    EXPECT_EQ(Json(match.to_replay("x")).get<Replay>().format, kReplayFormatCurrent);
 }
 
 TEST(D114_Replay, TheM112ReplayUsesBothStratagemsAsSteps) {

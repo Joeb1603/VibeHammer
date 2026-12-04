@@ -173,11 +173,15 @@ files and not code, and so that the bot can read the same data (Phase 5).
    the Foe are in. M124 (D-126): Reconnaissance and Priority Assets, with their actions. M125 (D-127): Disruption;
    all five decks are in.* The five decks, transcribed into that format, each with tests named after its card.
 6. **Force disposition and the matrix.** Each player's disposition, taken from their detachments, picks their
-   primary mission. The two players usually score different primaries, so missions are per side.
+   primary mission. The two players usually score different primaries, so missions are per side. *M126 (D-128): a
+   mission-pack scenario names each side's disposition (free for now) and the matrix (`data/missions/matrix.json`)
+   gives each side's primary.*
 7. **Secondary missions.** Fixed or Tactical, chosen secretly; the Tactical deck, drawing, "when drawn" rules,
    discarding, and the VP caps from the Tournament Companion.
 8. **The game sequence** from the Tournament Companion: muster, determine mission, determine layout, create the
-   battlefield, attacker and defender, secondaries, deployment, first turn, and the end-of-battle result.
+   battlefield, attacker and defender, secondaries, deployment, first turn, and the end-of-battle result. *M126
+   (D-128): all but the secondaries (M127): the layout file, the roll-offs for the Attacker and the first turn, the
+   Defender deploying first with the TITANIC skip, five rounds played out, most VP wins and equal VP a draw.*
 9. **Layouts.** Transcribe the 45 measured layout images into scenario terrain files. This is hand work checked by
    eye: render each file in the client and compare it with the image. A terrain editor (already listed under
    "Later", item 1) makes this much faster and should come first.

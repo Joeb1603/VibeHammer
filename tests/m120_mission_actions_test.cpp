@@ -707,7 +707,7 @@ Replay m120_replay(const Match& match) {
 
 TEST(D122_Replay, TheM120ReplayPerformsTheCardActions) {
     const Replay saved = load_replay(m120_path());
-    EXPECT_EQ(saved.format, kReplayFormatCurrent);
+    EXPECT_EQ(saved.format, kReplayFormatLastCoreStratagems);  // format 7 (8 since M126, D-128)
     const ReplayResult r = run_replay(saved, repo_root());
     ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
     EXPECT_EQ(replay_expectation(r.final_state), saved.expect);

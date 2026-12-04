@@ -774,6 +774,7 @@ void make_attack_roll(GameState& state, RollKind roll, DiceSource& dice, Events&
         case RollKind::DeadlyDemiseWounds:
         case RollKind::Surge:  // D-115: not an attack, and 15.02 doesn't list it
         case RollKind::Mobile:  // D-117: not an attack, and 15.02 doesn't list it
+        case RollKind::RollOff:  // D-128: not an attack, and 15.02 doesn't list it
             break;
     }
     throw std::logic_error("attack flow: an attack makes no " + std::string(roll_kind_name(roll)) + " roll");
@@ -834,6 +835,7 @@ void apply_attack_roll(GameState& state, RollKind roll, std::size_t batch, const
         case RollKind::DeadlyDemiseWounds:
         case RollKind::Surge:  // D-115: not an attack, and 15.02 doesn't list it
         case RollKind::Mobile:  // D-117: not an attack, and 15.02 doesn't list it
+        case RollKind::RollOff:  // D-128: not an attack, and 15.02 doesn't list it
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll waits in a window");
@@ -881,6 +883,7 @@ event::RerolledRoll attack_roll_result(const GameState& state, RollKind roll, st
         case RollKind::DeadlyDemiseWounds:
         case RollKind::Surge:  // D-115: not an attack, and 15.02 doesn't list it
         case RollKind::Mobile:  // D-117: not an attack, and 15.02 doesn't list it
+        case RollKind::RollOff:  // D-128: not an attack, and 15.02 doesn't list it
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll is re-rolled here");
@@ -959,6 +962,7 @@ void describe_attack_roll(const GameState& state, RollKind roll, RollDiceInfo& i
         case RollKind::DeadlyDemiseWounds:
         case RollKind::Surge:  // D-115: not an attack, and 15.02 doesn't list it
         case RollKind::Mobile:  // D-117: not an attack, and 15.02 doesn't list it
+        case RollKind::RollOff:  // D-128: not an attack, and 15.02 doesn't list it
             return;
     }
 }

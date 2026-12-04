@@ -4,6 +4,7 @@
 // rule number (event_rule). Events are returned by apply_action/start_game; they are not part of
 // GameState (D-014).
 
+#include <array>
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -719,6 +720,27 @@ struct CardItemsSelected {
     std::vector<std::uint32_t> items;
     friend bool operator==(const CardItemsSelected&, const CardItemsSelected&) = default;
 };
+// M126 (D-128): a player rolls their D6 in a roll-off (app 01.05.05): the Companion's step 5 (roles) or 10 (first turn).
+struct RollOffRolled {
+    RollOffPurpose purpose = RollOffPurpose::Roles;
+    Side side = Side::A;
+    int roll = 0;
+    friend bool operator==(const RollOffRolled&, const RollOffRolled&) = default;
+};
+// M126 (D-128): both have rolled: the winner (the highest), or none on a tie (both roll again). For the first turn the
+// winner takes the first turn (step 10).
+struct RollOffResolved {
+    RollOffPurpose purpose = RollOffPurpose::Roles;
+    std::array<int, 2> rolls{};  // by side_index
+    std::optional<Side> winner;
+    friend bool operator==(const RollOffResolved&, const RollOffResolved&) = default;
+};
+// M126 (D-128): the roll-off's winner (`chooser`) decided who is the Attacker (step 5); the other is the Defender.
+struct AttackerChosen {
+    Side chooser = Side::A;
+    Side attacker = Side::A;
+    friend bool operator==(const AttackerChosen&, const AttackerChosen&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -752,7 +774,8 @@ using GameEvent =
                  event::SurgeMoveDeclined, event::SurgeMoveStarted, event::SurgeRolled,
                  event::AircraftPlacedInReserves, event::MobileDeclared, event::MobileRolled, event::TagAdded,
                  event::TagRemoved, event::OperationMarkerPlaced, event::OperationMarkerRemoved,
-                 event::MissionVpScored, event::CardItemsSelected>;
+                 event::MissionVpScored, event::CardItemsSelected, event::RollOffRolled,
+                 event::RollOffResolved, event::AttackerChosen>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

@@ -549,6 +549,7 @@ std::optional<RerollPick> best_command_reroll(analysis::OddsCache& cache, const 
         case core::RollKind::DeadlyDemiseWounds:
         case core::RollKind::Surge:           // M113 (D-115): no window follows it (15.02 doesn't list it)
         case core::RollKind::Mobile:          // M115 (D-117): nor this one
+        case core::RollKind::RollOff:         // M126 (D-128): nor a roll-off
             break;
     }
     return std::nullopt;

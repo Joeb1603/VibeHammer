@@ -534,9 +534,11 @@ void check_undeployed(const GameState& v) {
         }
         return;
     }
-    if (v.flow.stage != Stage::NotStarted && v.flow.stage != Stage::Deploy) {
+    if (v.flow.stage != Stage::NotStarted && v.flow.stage != Stage::Deploy &&
+        v.flow.stage != Stage::DetermineRoles) {  // M126 (D-128): the roles are determined before deployment
         throw DataError("state JSON: D-081: units waiting to be set up (\"undeployed\") are only possible before battle "
-                        "round 1 (stage NotStarted or Deploy), not in stage " + std::string(stage_name(v.flow.stage)));
+                        "round 1 (stage NotStarted, DetermineRoles or Deploy), not in stage " +
+                        std::string(stage_name(v.flow.stage)));
     }
     std::vector<std::uint32_t> unit_ids;
     std::vector<std::uint32_t> model_ids;
@@ -686,6 +688,11 @@ void to_json(Json& j, const Mission& v) {
         }
         j["selections_due"] = std::move(dues);
     }
+    if (v.pack) {  // M126 (D-128): omitted outside a mission-pack game
+        j["pack"] = Json{{"dispositions", Json::array({std::string(force_disposition_name(v.pack->dispositions[0])),
+                                                       std::string(force_disposition_name(v.pack->dispositions[1]))})},
+                         {"layout", v.pack->layout}};
+    }
 }
 void from_json(const Json& j, Mission& v) {
     j.at("first_scoring_round").get_to(v.first_scoring_round);
@@ -713,6 +720,20 @@ void from_json(const Json& j, Mission& v) {
             if (d.contains("unit")) due.unit = UnitId{d.at("unit").get<std::uint32_t>()};
             v.selections_due.push_back(due);
         }
+    }
+    v.pack.reset();
+    if (const auto it = j.find("pack"); it != j.end()) {  // M126 (D-128)
+        const Json& d = it->at("dispositions");
+        if (!d.is_array() || d.size() != 2) throw DataError("state JSON: D-128: \"dispositions\" is a pair of names");
+        MissionPack pack;
+        for (std::size_t i = 0; i < 2; ++i) {
+            const std::optional<ForceDisposition> f =
+                d[i].is_string() ? force_disposition_from_name(d[i].get<std::string>()) : std::nullopt;
+            if (!f) throw DataError("state JSON: D-128: unknown force disposition " + d[i].dump());
+            pack.dispositions[i] = *f;
+        }
+        it->at("layout").get_to(pack.layout);
+        v.pack = std::move(pack);
     }
 }
 

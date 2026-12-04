@@ -781,6 +781,12 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
             card.purpose = unit + " gained MOBILE for its move (Super-Heavy Walker)";
             card.need = "On a 1 the unit is battle-shocked";
             break;
+        case core::RollKind::RollOff:  // M126 (D-128): app 01.05.05
+            card.purpose = state.flow.stage == core::Stage::DetermineFirstTurn
+                               ? "Roll-off: the winner takes the first turn"
+                               : "Roll-off: the winner decides who is the Attacker";
+            card.need = "The highest roll wins; on a tie both roll again";
+            break;
     }
     return card;
 }

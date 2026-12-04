@@ -52,7 +52,7 @@ GameSession GameSession::from_steps(core::GameState initial, const std::vector<c
 }
 
 nlohmann::json GameSession::to_save_json() const {
-    return nlohmann::json{{"format", core::kReplayFormatCurrent},  // D-096, D-097, D-099, D-108, D-114 (format 7)
+    return nlohmann::json{{"format", core::kReplayFormatCurrent},  // D-096, D-097, D-099, D-108, D-114, D-128 (format 8)
                           {"kind", "vibehammer-save"},
                           {"initial", initial()},
                           {"steps", history()},
@@ -73,8 +73,8 @@ GameSession GameSession::from_save_json(const nlohmann::json& j) {
         const bool pre_battle = format == core::kReplayFormatPreBattle;
         if (j.at("kind") != "vibehammer-save" || (!rolls_inline && !rolls_recorded && !windows_recorded &&
                                                   !reactions_recorded && !own_turn && !pre_battle &&
-                                                  format != core::kReplayFormatLastCoreStratagems)) {
-            throw core::DataError("not a VibeHammer save (format 1 to 7)");
+                                                  !core::replay_format_paced(format.get<int>()))) {
+            throw core::DataError("not a VibeHammer save (format 1 to 8)");
         }
         const core::GameState initial = j.at("initial").get<core::GameState>();
         std::vector<core::ReplayStep> steps = j.at("steps").get<std::vector<core::ReplayStep>>();

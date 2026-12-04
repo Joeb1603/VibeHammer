@@ -18,6 +18,7 @@
 #include "core/rules/fight_types.hpp"
 #include "core/rules/move_types.hpp"
 #include "core/rules/shooting_types.hpp"
+#include "core/state/mission_pack.hpp"
 #include "core/state/stratagems.hpp"
 #include "core/state/surging.hpp"
 #include "core/types/ids.hpp"
@@ -61,14 +62,21 @@ enum class Stage : std::uint8_t {
     // battle round 1. Appended after Deploy (state_hash hashes the integer): entered after the last set-up, or by
     // start_game, when a unit can make a scout move; next_stage leaves it for battle round 1.
     PreBattle,
+    // M126 (D-128): a mission-pack game's steps before the battle (the Tournament Companion's mission sequence, step 5
+    // Determine Attacker and Defender and step 10 Determine First Turn), each a roll-off (FlowState::roll_off). Appended
+    // after PreBattle (state_hash hashes the integer): start_game enters DetermineRoles; next_stage leaves it for
+    // Deploy, then DetermineFirstTurn, then PreBattle or battle round 1.
+    DetermineRoles,
+    DetermineFirstTurn,
 };
 
-inline constexpr std::size_t kStageCount = static_cast<std::size_t>(Stage::PreBattle) + 1;
+inline constexpr std::size_t kStageCount = static_cast<std::size_t>(Stage::DetermineFirstTurn) + 1;
 
 // D-081, D-108: before the battle: not started, the armies being set up (Deploy) or the Resolve Pre-battle Abilities
 // step (PreBattle). No battle round has started.
 [[nodiscard]] constexpr bool is_before_battle(Stage stage) noexcept {
-    return stage == Stage::NotStarted || stage == Stage::Deploy || stage == Stage::PreBattle;
+    return stage == Stage::NotStarted || stage == Stage::Deploy || stage == Stage::PreBattle ||
+           stage == Stage::DetermineRoles || stage == Stage::DetermineFirstTurn;  // M126 (D-128)
 }
 
 [[nodiscard]] Phase phase_of(Stage stage);
@@ -374,6 +382,9 @@ struct FlowState {
     // M113 (D-115): 21.01 / 21.02: the surge moves offered once an enemy unit has shot, in unit order; the first is being
     // resolved (its SurgeMove decision, its roll and its move). Omitted from JSON when empty.
     std::vector<SurgeOffer> surges{};
+    // M126 (D-128): the roll-off in progress in Stage::DetermineRoles or DetermineFirstTurn (app 01.05.05), until its
+    // winner is known and acts. JSON "roll_off", omitted when absent (never outside those two stages).
+    std::optional<RollOff> roll_off{};
     friend bool operator==(const FlowState&, const FlowState&) = default;
 };
 
