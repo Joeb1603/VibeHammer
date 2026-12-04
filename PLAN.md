@@ -276,7 +276,7 @@ repo's visibility, and each decision file's "own decision" marks.
 
 ---
 
-## M118: battlefield roles and the mission file (D-120)
+## M118: battlefield roles and the mission file (D-120) ✅ (done; the manual mouse checks open)
 
 **Effort:** xhigh (zones of any shape read by every set-up rule, a mission file format, the queries the cards need, and
 every older scenario, save and replay byte for byte).
@@ -331,24 +331,42 @@ phrases (`docs/gdmissions/`). Decisions: D-009, D-081, D-084, D-087, D-094, D-11
 - *Client:* `logic/battlefield_view.{hpp,cpp}`; the board and the Game panel. *Bot:* `deploy_policy`.
 
 **Acceptance**
-- [ ] **Maps:** the six files load; sample points match the table; zones are on their edge, apart and within their own
+- [x] **Maps:** the six files load; sample points match the table; zones are on their edge, apart and within their own
   territory; bad files are refused. `D120_DeploymentMaps`.
-- [ ] **Regions:** convex differences; within, wholly within and distance for round and oval bases at an L's corner and
+- [x] **Regions:** convex differences; within, wholly within and distance for round and oval bases at an L's corner and
   the cut-out, against brute force. `D120_Region`.
-- [ ] **Roles and regions:** Attacker/Defender, edges, territories, No Man's Land, quarters, the centre, units and areas
+- [x] **Roles and regions:** Attacker/Defender, edges, territories, No Man's Land, quarters, the centre, units and areas
   within each (D-009). `D120_Roles`, `D009_WithinWhollyWithin`.
-- [ ] **Objectives:** kinds load and round trip; home objectives per side; refusals. `D120_Objectives`.
-- [ ] **The mission file:** `house_d084.json` equals the objective scenario's block with kinds and a name, and plays
+- [x] **Objectives:** kinds load and round trip; home objectives per side; refusals. `D120_Objectives`.
+- [x] **The mission file:** `house_d084.json` equals the objective scenario's block with kinds and a name, and plays
   the same games. `D120_Mission`.
-- [ ] **Serialization:** the map, the attacker, kinds and name round trip; old files byte for byte. `D120_Json`.
-- [ ] **Set-up on a map:** proposals validate for both rosters on every map; the cut-out and the corners refuse and
+- [x] **Serialization:** the map, the attacker, kinds and name round trip; old files byte for byte. `D120_Json`.
+- [x] **Set-up on a map:** proposals validate for both rosters on every map; the cut-out and the corners refuse and
   accept as drawn; Scouts, Infiltrators and ingress read the map. `R03_02_SetUp`, `R24_32_Scouts`,
   `R24_20_Infiltrators`, `R20_04_Ingress`.
-- [ ] **Bots:** deploy and play a whole game on a map; the state hash ignores the static data. `M118_Bots`.
-- [ ] **Client:** zone fills, the line, the marks, hand deployment on a map, a save round trip. `M118_*`.
-- [ ] **Replay:** `m118_search_and_destroy.json` (`D120_Replay`).
-- [ ] **Identity set:** every run identical to the M117 binary in every field.
-- [ ] **Full `ctest`** green.
+- [x] **Bots:** deploy and play a whole game on a map; the state hash ignores the static data. `M118_Bots`.
+- [x] **Client:** zone fills, the line, the marks, hand deployment on a map, a save round trip. `M118_*`.
+- [x] **Replay:** `m118_search_and_destroy.json` (`D120_Replay`).
+- [x] **Identity set:** every run identical to the M117 binary in every field.
+- [x] **Full `ctest`** green.
+
+**Results** (D-120 parts 2-7 have the details)
+- Six deployment maps (`data/deployments/`), measured from the layouts' images; `data/missions/house_d084.json` is the
+  objective scenario's block with kinds and a name (`D120_Mission` pins it); two fixtures on Search and Destroy and Dawn
+  of War with the rosters' armies (`tests/data/scenarios/m118_*`) and a test mission file.
+- Rules: `tests/m118_battlefield_roles_test.cpp`, 35 tests (and the replay's generator and a timing report:
+  `legal_actions` at a map's first Deploy decision takes at most 30 ms in a Debug build, Crucible of Battle's triangles).
+  Client: 7 `M118_*` tests. Bot: 3 `M118_Bots` tests.
+- Saves and replays: no format bump; no existing file changed (every shipped scenario keeps its inline blocks); new
+  `m118_search_and_destroy.json` (format 7, seed 118).
+- The identity set: IDENTITY
+- The full `ctest` passes, CTEST (Linux, Ninja/GCC).
+
+**Open items** (D-120 part 8)
+- For the user: the own decisions marked in D-120 (the maps' measurements and edges, territory and No Man's Land, the
+  home objective, areas and objectives "within", the cut-out's polygon within EPS_MM/2, formations refused on maps,
+  D-081's order kept, the shipped scenarios left inline, the scan in the zone's frame).
+- The manual checks by mouse on Windows: hand deployment on Search and Destroy against the cut-out, and on Dawn of War.
 
 ---
 
