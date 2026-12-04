@@ -66,7 +66,7 @@ Position centroid_of(const action::DeployUnit& a) {
 // How far `a` stands behind `b` (positive: further back from the enemy), for side `side`'s zone.
 float back_of(const GameState& gs, Side side, const action::DeployUnit& a, const action::DeployUnit& b) {
     const float dy = centroid_of(a).y - centroid_of(b).y;
-    return gs.side(side).deployment_zone.edge == BattlefieldEdge::South ? -dy : dy;
+    return gs.side(side).deployment_zone->edge == BattlefieldEdge::South ? -dy : dy;
 }
 
 // One set-up decision as the bot answered it.

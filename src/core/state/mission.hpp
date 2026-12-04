@@ -5,8 +5,10 @@
 // The rules that use them are in core/state/objectives.hpp.
 
 #include <array>
+#include <cstdint>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "core/geometry/primitives.hpp"
@@ -18,6 +20,14 @@ namespace wh40k::core {
 // a model is within range of it while within 3" of it (measured to its closest part).
 inline constexpr float kObjectiveMarkerDiameterMm = 40.0f;
 inline constexpr float kObjectiveMarkerRangeMm = 3.0f * 25.4f;
+
+// M118 (D-120): the mission pack's objective types (docs/gdmissions/layouts.md: "Home", "Centre" and "Expansion"
+// icons). A home objective is the one within its player's deployment zone (home_objective,
+// core/state/battlefield_roles.hpp). Unspecified for a mission that doesn't type them (D-084's inline blocks).
+enum class ObjectiveKind : std::uint8_t { Unspecified, Home, Central, Expansion };
+
+[[nodiscard]] std::string_view objective_kind_name(ObjectiveKind kind);  // also the JSON name: "home", ...
+[[nodiscard]] std::optional<ObjectiveKind> objective_kind_from_name(std::string_view name);
 
 // 14.01: a terrain objective with no terrain effects (no terrain yet, D-084): a circular area on the battlefield. D-094:
 // or an objective marker (14.01.01), held as its range: a circle 40 mm + 2 x 3" across, so "within range" is the same
@@ -33,6 +43,8 @@ struct ObjectiveArea {
     std::optional<Side> secured_by;
     // D-094 (14.01.01): an objective marker, not a terrain or mission area. JSON "marker": true, omitted when false.
     bool marker = false;
+    // M118 (D-120): home, central or expansion. JSON "kind", omitted when Unspecified.
+    ObjectiveKind kind = ObjectiveKind::Unspecified;
     friend bool operator==(const ObjectiveArea&, const ObjectiveArea&) = default;
 };
 
@@ -45,6 +57,8 @@ struct Mission {
     int kill_vp = 1;
     std::vector<ObjectiveArea> objectives;
     std::array<int, 2> objective_vp{};  // the objective VP scored so far, indexed by side_index
+    // M118 (D-120): the mission's name ("House mission"), from a mission file. JSON "name", omitted when empty.
+    std::string name;
     friend bool operator==(const Mission&, const Mission&) = default;
 };
 

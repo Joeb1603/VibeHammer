@@ -190,6 +190,7 @@ it and publishes it.
 | `tests/` | GoogleTest suites for core, client logic and the bot, plus the saved replays |
 | `data/units/`, `data/scenarios/` | unit datasheets generated from BSData, and the scenarios |
 | `data/factions.json`, `data/armies/` | the custom battles' factions and their stock army lists |
+| `data/deployments/`, `data/missions/` | the mission pack's deployment maps and the mission files |
 | `docs/decisions.md`, `docs/decisions/` | index of the rule interpretations and design decisions (D-001 ...), one file each, cited in code |
 | `docs/rules/` | the core rules text the engine follows (private; see below) |
 | `docs/datasheets/` | the two army rosters behind the Incursion scenario (private; see below) |

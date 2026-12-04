@@ -294,7 +294,7 @@ inline core::GameAction fill_template(const core::GameState& gs, const core::Gam
         if (const std::optional<core::action::DeployUnit> p = core::propose_set_up(gs, du->unit)) {
             filled.models = p->models;
         } else {
-            const core::Rect zone = core::zone_rect(gs.battlefield, gs.side(unit->side).deployment_zone);
+            const core::Rect zone = core::zone_rect(gs.battlefield, gs.side(unit->side).deployment_zone.value());
             float x = zone.min_x + core::circumscribed_radius(unit->models.front().base);
             const float y = (zone.min_y + zone.max_y) * 0.5f;
             for (const core::Model& m : unit->models) {

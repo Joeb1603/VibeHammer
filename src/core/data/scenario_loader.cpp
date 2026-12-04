@@ -9,6 +9,7 @@
 #include <limits>
 #include <map>
 #include <string>
+#include <initializer_list>
 #include <string_view>
 #include <vector>
 
@@ -21,7 +22,9 @@
 #include "core/geometry/pose.hpp"
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
+#include "core/state/battlefield_roles.hpp"
 #include "core/state/deployment.hpp"
+#include "core/state/deployment_map.hpp"
 #include "core/state/transports.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
@@ -195,7 +198,7 @@ void check_unengaged(const GameState& gs) {
     }
 }
 
-GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& resolve);
+GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& resolve, const JsonFileResolver& files);
 
 // M104 (D-106): a core ability the engine applies must be readable: a unit whose Feel No Pain (24.12) or Deadly Demise
 // (24.08) is an unreadable instance (unit_ability::Unknown, e.g. "Feel No Pain 5+*", "Deadly Demise" without its X) is
@@ -238,8 +241,14 @@ void check_applied_abilities_readable(const GameState& state) {
 }  // namespace
 
 GameState build_game_state(const Json& scenario, const DatasheetResolver& resolve) {
+    return build_game_state(scenario, resolve, [](const std::string& path) -> Json {
+        throw DataError("scenario: D-120: '" + path + "' names a file, which needs a scenario loaded from disk (load_scenario)");
+    });
+}
+
+GameState build_game_state(const Json& scenario, const DatasheetResolver& resolve, const JsonFileResolver& files) {
     try {
-        GameState state = build_game_state_impl(scenario, resolve);
+        GameState state = build_game_state_impl(scenario, resolve, files);
         check_applied_abilities_readable(state);
         return state;
     } catch (const Json::exception& e) {
@@ -261,10 +270,36 @@ int require_int(const Json& j, const char* key, const std::string& where) {
 
 // D-084 (M86): the "mission" block, in inches like the rest of the file. Its numbers are checked against the state by
 // check_mission_data once the units are built.
-Mission parse_mission(const Json& j) {
-    const std::string where = "mission";
+// M118 (D-120): a key of `j` not in `allowed` is refused (a mission file's and a deployment map's keys).
+void refuse_unknown_keys(const Json& j, std::initializer_list<std::string_view> allowed, const std::string& where) {
+    for (auto it = j.begin(); it != j.end(); ++it) {
+        if (std::find(allowed.begin(), allowed.end(), it.key()) == allowed.end()) {
+            fail(where + ": D-120: unknown field '" + it.key() + "'");
+        }
+    }
+}
+
+// M118 (D-120): a mission file (data/missions/): "kind": "vibehammer-mission", with a "name" and the rule it plays
+// ("rule"); its other keys are D-084's block. Such a file refuses unknown keys; an inline block (no "kind") reads as
+// before, with an optional "kind" per objective.
+Mission parse_mission(const Json& j, const std::string& where = "mission") {
     if (!j.is_object()) fail(where + ": D-084: must be an object");
     Mission m;
+    const bool file = j.contains("kind");
+    if (file) {
+        if (!j.at("kind").is_string() || j.at("kind").get<std::string>() != "vibehammer-mission") {
+            fail(where + ": D-120: a mission file's kind is \"vibehammer-mission\", not " + j.at("kind").dump());
+        }
+        refuse_unknown_keys(j, {"kind", "name", "rule", "source", "first_scoring_round", "kill_vp", "objectives"}, where);
+        const Json& name = require(j, "name", where);
+        if (!name.is_string() || name.get<std::string>().empty()) fail(where + ": D-120: a mission file needs a name");
+        m.name = name.get<std::string>();
+        for (const char* key : {"rule", "source"}) {
+            if (j.contains(key) && !j.at(key).is_string()) fail(where + ": field '" + key + "' must be a string");
+        }
+    } else if (j.contains("name")) {
+        fail(where + ": D-120: a mission's name is given in a mission file (\"kind\": \"vibehammer-mission\")");
+    }
     m.first_scoring_round = require_int(j, "first_scoring_round", where);
     const Json& kill = require(j, "kill_vp", where);
     m.kill_points = require_int(kill, "points", where + ".kill_vp");
@@ -274,7 +309,18 @@ Mission parse_mission(const Json& j) {
     for (std::size_t i = 0; i < objectives.size(); ++i) {
         const Json& o = objectives[i];
         const std::string owhere = where + ".objectives[" + std::to_string(i) + "]";
+        if (file) refuse_unknown_keys(o, {"name", "x_in", "y_in", "diameter_in", "marker", "vp", "kind"}, owhere);
         ObjectiveArea a;
+        if (o.contains("kind")) {
+            // M118 (D-120): home, central or expansion.
+            const Json& k = o.at("kind");
+            const std::optional<ObjectiveKind> kind =
+                k.is_string() ? objective_kind_from_name(k.get<std::string>()) : std::nullopt;
+            if (!kind || *kind == ObjectiveKind::Unspecified) {
+                fail(owhere + ": D-120: unknown objective kind " + k.dump() + " (home, central or expansion)");
+            }
+            a.kind = *kind;
+        }
         const Json& name = require(o, "name", owhere);
         if (!name.is_string()) fail(owhere + ": field 'name' must be a string");
         a.name = name.get<std::string>();
@@ -385,7 +431,96 @@ std::vector<TerrainArea> parse_terrain(const Json& j, const GameState& gs) {
     return out;
 }
 
-GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& resolve) {
+// M118 (D-120): a deployment map file (data/deployments/), in inches: its kind, name, battlefield, the Attacker's and
+// the Defender's edge and zone (convex polygon parts, circle cut-outs) and the territory line. Unknown keys are
+// refused; check_and_build_map checks the rest and builds its geometry.
+ZoneShape parse_zone_shape(const Json& j, const std::string& where) {
+    if (!j.is_object()) fail(where + ": D-120: a zone is an object with 'parts' (and 'cutouts')");
+    refuse_unknown_keys(j, {"parts", "cutouts"}, where);
+    ZoneShape z;
+    const Json& parts = require(j, "parts", where);
+    if (!parts.is_array()) fail(where + ": D-120: 'parts' must be an array");
+    for (std::size_t i = 0; i < parts.size(); ++i) {
+        const std::string pwhere = where + ".parts[" + std::to_string(i) + "]";
+        if (!parts[i].is_object()) fail(pwhere + ": D-120: a part is {\"polygon_in\": [[x, y], ...]}");
+        refuse_unknown_keys(parts[i], {"polygon_in"}, pwhere);
+        if (!parts[i].contains("polygon_in")) fail(pwhere + ": D-120: a part is a convex polygon ('polygon_in')");
+        z.parts.push_back(parse_terrain_shape(parts[i], pwhere));
+    }
+    if (j.contains("cutouts")) {
+        const Json& cuts = j.at("cutouts");
+        if (!cuts.is_array()) fail(where + ": D-120: 'cutouts' must be an array");
+        for (std::size_t i = 0; i < cuts.size(); ++i) {
+            const std::string cwhere = where + ".cutouts[" + std::to_string(i) + "]";
+            if (!cuts[i].is_object()) fail(cwhere + ": D-120: a cut-out is {\"circle_in\": {\"x\", \"y\", \"diameter\"}}");
+            refuse_unknown_keys(cuts[i], {"circle_in"}, cwhere);
+            if (!cuts[i].contains("circle_in")) fail(cwhere + ": D-120: a cut-out is a circle ('circle_in')");
+            refuse_unknown_keys(cuts[i].at("circle_in"), {"x", "y", "diameter"}, cwhere + ".circle_in");
+            z.cutouts.push_back(parse_terrain_shape(cuts[i], cwhere));
+        }
+    }
+    return z;
+}
+
+}  // namespace
+
+DeploymentMapFile parse_deployment_map_file(const Json& j, const std::string& where) {
+    try {
+        if (!j.is_object()) fail(where + ": D-120: a deployment map is an object");
+        refuse_unknown_keys(j, {"kind", "name", "source", "battlefield_in", "attacker", "defender", "territory_line_in"},
+                            where);
+        const Json& kind = require(j, "kind", where);
+        if (!kind.is_string() || kind.get<std::string>() != "vibehammer-deployment") {
+            fail(where + ": D-120: a deployment map's kind is \"vibehammer-deployment\", not " + kind.dump());
+        }
+        DeploymentMapFile out;
+        const Json& name = require(j, "name", where);
+        if (!name.is_string()) fail(where + ": field 'name' must be a string");
+        out.map.name = name.get<std::string>();
+        if (j.contains("source") && !j.at("source").is_string()) fail(where + ": field 'source' must be a string");
+        const Json& bf = require(j, "battlefield_in", where);
+        refuse_unknown_keys(bf, {"width", "depth"}, where + ".battlefield_in");
+        out.battlefield.width_mm = inches_to_mm(require_inches(bf, "width", where + ".battlefield_in"));
+        out.battlefield.depth_mm = inches_to_mm(require_inches(bf, "depth", where + ".battlefield_in"));
+        for (const char* role : {"attacker", "defender"}) {
+            const std::string rwhere = where + "." + role;
+            const Json& r = require(j, role, where);
+            refuse_unknown_keys(r, {"edge", "zone"}, rwhere);
+            const Json& edge = require(r, "edge", rwhere);
+            if (!edge.is_string()) fail(rwhere + ": field 'edge' must be a string");
+            const BattlefieldEdge e = parse_edge(edge.get<std::string>());
+            ZoneShape z = parse_zone_shape(require(r, "zone", rwhere), rwhere + ".zone");
+            if (std::string_view(role) == "attacker") {
+                out.map.attacker_edge = e;
+                out.map.attacker_zone = std::move(z);
+            } else {
+                out.map.defender_edge = e;
+                out.map.defender_zone = std::move(z);
+            }
+        }
+        const Json& line = require(j, "territory_line_in", where);
+        if (!line.is_array() || line.size() != 2) fail(where + ": D-120: 'territory_line_in' is two [x, y] points in inches");
+        for (std::size_t i = 0; i < 2; ++i) {
+            const Json& v = line[i];
+            if (!v.is_array() || v.size() != 2 || !v[0].is_number() || !v[1].is_number()) {
+                fail(where + ": D-120: each 'territory_line_in' point is [x, y] in inches, not " + v.dump());
+            }
+            out.map.territory_line[i] = Position{inches_to_mm(v[0].get<float>()), inches_to_mm(v[1].get<float>()), 0.0f};
+        }
+        check_and_build_map(out.map, out.battlefield, "scenario: " + where);
+        return out;
+    } catch (const Json::exception& e) {
+        throw DataError("scenario: " + where + ": " + e.what());
+    }
+}
+
+DeploymentMapFile load_deployment_map_file(const std::filesystem::path& path) {
+    return parse_deployment_map_file(read_json_file(path), path.generic_string());
+}
+
+namespace {
+
+GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& resolve, const JsonFileResolver& files) {
     GameState gs;
     gs.scenario_name = require(scenario, "name", "root").get<std::string>();
 
@@ -410,7 +545,20 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             fail("root: D-076: unknown result " + r.dump() + " (the values are \"points_destroyed\" and \"mission\")");
         }
     }
-    if (scenario.contains("mission")) gs.mission = parse_mission(scenario.at("mission"));
+    if (scenario.contains("mission")) {
+        // M118 (D-120): the block, or a mission file's path (repo-relative, as unit_file).
+        const Json& mj = scenario.at("mission");
+        if (mj.is_string()) {
+            const std::string path = mj.get<std::string>();
+            const Json file = files(path);
+            if (!file.is_object() || !file.contains("kind")) {
+                fail("mission: D-120: '" + path + "' is not a mission file (\"kind\": \"vibehammer-mission\")");
+            }
+            gs.mission = parse_mission(file, "mission '" + path + "'");
+        } else {
+            gs.mission = parse_mission(mj);
+        }
+    }
     if (scenario.contains("terrain")) gs.terrain = parse_terrain(scenario.at("terrain"), gs);  // D-087 (M88)
     if (scenario.contains("actions")) {
         // M108 (D-110): the actions the units can perform (16.01), each a card; check_actions_data checks them below.
@@ -476,6 +624,26 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
         by_hand = true;
     }
 
+    // M118 (D-120): optional; a deployment map's zones in place of the sides' strips, with the Attacker named. Its units
+    // are set up by hand (D-081; own decision: no formations on a map).
+    if (scenario.contains("deployment_map")) {
+        const Json& dm = scenario.at("deployment_map");
+        if (!dm.is_string()) fail("root: D-120: 'deployment_map' is the path of a deployment map file");
+        const std::string path = dm.get<std::string>();
+        DeploymentMapFile file = parse_deployment_map_file(files(path), "deployment_map '" + path + "'");
+        if (!(file.battlefield == gs.battlefield)) {
+            fail("root: D-120: the battlefield must be the deployment map's (" + path + ")");
+        }
+        if (!by_hand) fail("root: D-120: a deployment map's units are set up by hand: give \"deployment\": \"alternating\"");
+        if (!scenario.contains("attacker")) fail("root: D-120: a deployment map needs \"attacker\": \"A\" or \"B\"");
+        const Json& a = scenario.at("attacker");
+        if (!a.is_string()) fail("root: D-120: 'attacker' must be \"A\" or \"B\"");
+        gs.attacker = parse_side(a.get<std::string>());
+        gs.deployment_map = std::move(file.map);
+    } else if (scenario.contains("attacker")) {
+        fail("root: D-120: 'attacker' needs a deployment map ('deployment_map')");
+    }
+
     const Json& sides = require(scenario, "sides", "root");
     std::uint32_t next_unit = 1;
     std::uint32_t next_model = 1;
@@ -486,14 +654,22 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
 
         SideInfo& info = gs.sides[side_index(side)];
         info.name = require(sj, "name", where).get<std::string>();
-        const Json& dz = require(sj, "deployment_zone", where);
-        info.deployment_zone.edge = parse_edge(require(dz, "edge", where).get<std::string>());
-        info.deployment_zone.depth_mm = inches_to_mm(require_inches(dz, "depth_in", where));
-        const Rect zone = zone_rect(gs.battlefield, info.deployment_zone);
-        if (by_hand && info.deployment_zone.edge != BattlefieldEdge::South &&
-            info.deployment_zone.edge != BattlefieldEdge::North) {
-            // D-081: units are set up by hand in north and south zones only (as formations and the auto-layout).
-            fail(where + ": D-081: deployment \"alternating\" needs a north or south deployment zone");
+        Rect zone;
+        if (gs.deployment_map) {
+            if (sj.contains("deployment_zone")) {
+                fail(where + ": D-120: on a deployment map the map gives the zones: give no 'deployment_zone'");
+            }
+        } else {
+            const Json& dz = require(sj, "deployment_zone", where);
+            DeploymentZone strip;
+            strip.edge = parse_edge(require(dz, "edge", where).get<std::string>());
+            strip.depth_mm = inches_to_mm(require_inches(dz, "depth_in", where));
+            info.deployment_zone = strip;
+            zone = zone_rect(gs.battlefield, strip);
+            if (by_hand && strip.edge != BattlefieldEdge::South && strip.edge != BattlefieldEdge::North) {
+                // D-081: units are set up by hand in north and south zones only (as formations and the auto-layout).
+                fail(where + ": D-081: deployment \"alternating\" needs a north or south deployment zone");
+            }
         }
 
         // D-109 (M107): the entries first (each its datasheet, models, points and 19.01 attachment), then the units
@@ -687,7 +863,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             }
             // D-109: the bodyguard's formation places every model of the attached unit.
             place_formation(unit.models, parse_formation(require(uj, "formation", uwhere), uwhere),
-                            gs.battlefield, info.deployment_zone, uwhere);
+                            gs.battlefield, info.deployment_zone.value(), uwhere);
             check_set_up(unit, zone, uwhere);
             gs.units.push_back(std::move(unit));
         }
@@ -759,6 +935,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
         }
     }
     check_points_data(gs, "scenario");  // D-076: the bound on the exact count (D-081: units to set up included)
+    check_battlefield_roles_data(gs, "scenario");  // M118 (D-120): the map and the Attacker go together
     check_mission_data(gs, "scenario");  // D-084: the mission block and result "mission" go together, in range
     check_terrain_data(gs, "scenario");  // D-087: the terrain, and no formation on a Light or Dense feature
     check_actions_data(gs, "scenario");  // D-110 (M108): the actions' cards
@@ -791,7 +968,9 @@ nlohmann::json load_terrain_block(const std::filesystem::path& scenario_path) {
 
 nlohmann::json load_mission_block(const std::filesystem::path& scenario_path) {
     const Json scenario = read_json_file(scenario_path);
-    if (!scenario.is_object() || !scenario.contains("mission")) {
+    // M118 (D-120): a mission file is its own block.
+    if (scenario.is_object() && scenario.contains("kind") && scenario.at("kind") == "vibehammer-mission") return scenario;
+    if (!scenario.is_object() || !scenario.contains("mission") || !scenario.at("mission").is_object()) {
         throw DataError("scenario " + scenario_path.generic_string() + ": D-084: no \"mission\" block");
     }
     return scenario.at("mission");
@@ -800,9 +979,9 @@ nlohmann::json load_mission_block(const std::filesystem::path& scenario_path) {
 GameState load_scenario(const std::filesystem::path& scenario_path,
                         const std::filesystem::path& repo_root) {
     const Json scenario = read_json_file(scenario_path);
-    return build_game_state(scenario, [&repo_root](const std::string& unit_file) {
-        return load_datasheet(repo_root / unit_file);
-    });
+    return build_game_state(
+        scenario, [&repo_root](const std::string& unit_file) { return load_datasheet(repo_root / unit_file); },
+        [&repo_root](const std::string& file) { return read_json_file(repo_root / file); });
 }
 
 }  // namespace wh40k::core

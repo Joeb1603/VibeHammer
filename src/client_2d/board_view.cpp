@@ -7,6 +7,7 @@
 #include <string>
 
 #include "base_shape.hpp"
+#include "battlefield_view.hpp"
 #include "core/geometry/units.hpp"
 #include "core/state/queries.hpp"
 #include "phase_track.hpp"
@@ -167,6 +168,21 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
             DrawCircleV(c, mr, ColorAlpha(tint, 0.85f));
             DrawRing(c, std::max(0.0f, mr - 1.5f * ui_scale), mr, 0.0f, 360.0f, 48, BLACK);
         }
+        if (m.kind != core::ObjectiveKind::Unspecified) {
+            // M118 (D-120): the objective's kind as a letter in its middle (H home, C central, E expansion); a home
+            // objective ringed in its owner's colour.
+            const char* letter = m.kind == core::ObjectiveKind::Home      ? "H"
+                                 : m.kind == core::ObjectiveKind::Central ? "C"
+                                                                          : "E";
+            const float ir = cam.to_px(m.marker_radius_mm > 0.0f ? m.marker_radius_mm : 20.0f);
+            if (m.home_of) {
+                DrawRing(c, ir + 1.0f * ui_scale, ir + 4.0f * ui_scale, 0.0f, 360.0f, 48, side_color(*m.home_of));
+            }
+            const int ls = 10 * std::max(1, static_cast<int>(std::lround(1.4f * ui_scale)));
+            const int lw = MeasureText(letter, ls);
+            DrawText(letter, static_cast<int>(std::lround(c.x)) - lw / 2, static_cast<int>(std::lround(c.y)) - ls / 2,
+                     ls, BLACK);
+        }
         if (m.consolidating) {  // M90 (D-091): the Objective Consolidation's area, outlined in gold
             DrawRing(c, r, r + 3.0f * ui_scale, 0.0f, 360.0f, 96, Color{240, 200, 60, 230});
         }
@@ -319,24 +335,103 @@ Color side_color(core::Side side) { return to_color(side_rgb(side)); }
 
 Color unit_color(const core::GameState& state, core::UnitId id) { return to_color(unit_tint(state, id)); }
 
+namespace {
+
+// M118 (D-120): a deployment map's zones (each convex piece filled, the outline over them), the territory line dashed,
+// and the Attacker's and the Defender's labels just inside their battlefield edges.
+void fill_map_zones(const core::GameState& state, const BoardCamera& cam, std::optional<core::Side> highlighted_zone) {
+    for (const ZoneView& z : zone_views(state)) {
+        const Color colour = ColorAlpha(side_color(z.side), highlighted_zone == z.side ? 0.34f : 0.18f);
+        for (const std::vector<core::Position>& piece : z.fill) {
+            std::vector<Vector2> fan;
+            fan.reserve(piece.size() + 1);
+            for (const core::Position& p : piece) fan.push_back(cam.to_screen(p));
+            fan.push_back(fan.front());
+            rlDisableBackfaceCulling();  // the screen's y runs down (as fill_terrain_shape)
+            DrawTriangleFan(fan.data(), static_cast<int>(fan.size()), colour);
+            rlEnableBackfaceCulling();
+        }
+    }
+}
+
+void draw_dashed(Vector2 a, Vector2 b, float thick_px, float dash_px, float gap_px, Color colour) {
+    const float dx = b.x - a.x;
+    const float dy = b.y - a.y;
+    const float len = std::sqrt(dx * dx + dy * dy);
+    if (len <= 0.0f) return;
+    for (float t = 0.0f; t < len; t += dash_px + gap_px) {
+        const float u = std::min(len, t + dash_px);
+        DrawLineEx(Vector2{a.x + dx * t / len, a.y + dy * t / len}, Vector2{a.x + dx * u / len, a.y + dy * u / len},
+                   thick_px, colour);
+    }
+}
+
+void draw_map_lines(const core::GameState& state, const BoardCamera& cam, float ui_scale,
+                    std::optional<core::Side> highlighted_zone) {
+    for (const ZoneView& z : zone_views(state)) {
+        const bool strong = highlighted_zone == z.side;
+        const Color colour = ColorAlpha(side_color(z.side), strong ? 1.0f : 0.8f);
+        for (const auto& seg : z.outline) {
+            DrawLineEx(cam.to_screen(seg[0]), cam.to_screen(seg[1]), (strong ? 3.0f : 2.0f) * ui_scale, colour);
+        }
+    }
+    if (const auto line = territory_line(state)) {
+        draw_dashed(cam.to_screen((*line)[0]), cam.to_screen((*line)[1]), 2.0f * ui_scale, 12.0f * ui_scale,
+                    8.0f * ui_scale, Color{235, 235, 225, 200});
+    }
+}
+
+void draw_role_labels(const core::GameState& state, const BoardCamera& cam, float ui_scale) {
+    const int size = 10 * std::max(1, static_cast<int>(std::lround(1.6f * ui_scale)));
+    const float inset = core::inches_to_mm(0.8f);
+    for (const RoleLabel& l : role_labels(state)) {
+        core::Position at = l.at;
+        switch (l.edge) {
+            case core::BattlefieldEdge::North: at.y -= inset; break;
+            case core::BattlefieldEdge::South: at.y += inset; break;
+            case core::BattlefieldEdge::East: at.x -= inset; break;
+            case core::BattlefieldEdge::West: at.x += inset; break;
+        }
+        const Vector2 c = cam.to_screen(at);
+        const int w = MeasureText(l.text.c_str(), size);
+        int tx = static_cast<int>(std::lround(c.x)) - w / 2;
+        if (l.edge == core::BattlefieldEdge::West) tx = static_cast<int>(std::lround(c.x));
+        if (l.edge == core::BattlefieldEdge::East) tx = static_cast<int>(std::lround(c.x)) - w;
+        const int ty = static_cast<int>(std::lround(c.y)) - size / 2;
+        DrawText(l.text.c_str(), tx + 1, ty + 1, size, BLACK);
+        DrawText(l.text.c_str(), tx, ty, size, side_color(l.side));
+    }
+}
+
+}  // namespace
+
 void draw_board(const core::GameState& state, const BoardCamera& cam,
                 const std::function<bool(core::UnitId)>& dimmed, std::optional<core::UnitId> emphasised,
                 float ui_scale, const std::function<bool(core::UnitId, core::ModelId)>& model_dimmed,
                 std::optional<core::Side> highlighted_zone) {
     const core::Rect board{0.0f, 0.0f, state.battlefield.width_mm, state.battlefield.depth_mm};
     DrawRectangleRec(cam.to_screen(board), kBoardFill);
-    for (const core::Side side : {core::Side::A, core::Side::B}) {
-        const core::Rect zone = core::zone_rect(state.battlefield, state.side(side).deployment_zone);
-        // M76: the zone a side is setting a unit up in, more strongly (D-082 part 2).
-        DrawRectangleRec(cam.to_screen(zone), ColorAlpha(side_color(side), highlighted_zone == side ? 0.34f : 0.18f));
+    if (state.deployment_map) {
+        fill_map_zones(state, cam, highlighted_zone);  // M118 (D-120)
+    } else {
+        for (const core::Side side : {core::Side::A, core::Side::B}) {
+            const core::Rect zone = core::zone_rect(state.battlefield, state.side(side).deployment_zone.value());
+            // M76: the zone a side is setting a unit up in, more strongly (D-082 part 2).
+            DrawRectangleRec(cam.to_screen(zone),
+                             ColorAlpha(side_color(side), highlighted_zone == side ? 0.34f : 0.18f));
+        }
     }
     draw_terrain_areas(state, cam, ui_scale);  // M88 (D-087)
     draw_objectives(state, cam, ui_scale);     // D-084 (M86)
     draw_grid(state.battlefield, cam);
     draw_terrain_features(state, cam, ui_scale);  // M88: over the grid, under the bases
     DrawRectangleLinesEx(cam.to_screen(board), 2.0f, kEdge);
-    if (highlighted_zone) {
-        const core::Rect zone = core::zone_rect(state.battlefield, state.side(*highlighted_zone).deployment_zone);
+    if (state.deployment_map) {
+        draw_map_lines(state, cam, ui_scale, highlighted_zone);  // M118 (D-120)
+        draw_role_labels(state, cam, ui_scale);
+    } else if (highlighted_zone) {
+        const core::Rect zone =
+            core::zone_rect(state.battlefield, state.side(*highlighted_zone).deployment_zone.value());
         DrawRectangleLinesEx(cam.to_screen(zone), 3.0f * ui_scale, side_color(*highlighted_zone));
     }
 

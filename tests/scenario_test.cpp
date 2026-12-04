@@ -61,8 +61,8 @@ TEST(D003_InitialState, ScenarioHeader) {
     EXPECT_EQ(gs.first_turn, Side::A);
     EXPECT_EQ(gs.side(Side::A).name, "Space Marines");
     EXPECT_EQ(gs.side(Side::B).name, "Tyranids");
-    EXPECT_EQ(zone_rect(gs.battlefield, gs.side(Side::A).deployment_zone), (Rect{0, 0, in(24), in(6)}));
-    EXPECT_EQ(zone_rect(gs.battlefield, gs.side(Side::B).deployment_zone),
+    EXPECT_EQ(zone_rect(gs.battlefield, gs.side(Side::A).deployment_zone.value()), (Rect{0, 0, in(24), in(6)}));
+    EXPECT_EQ(zone_rect(gs.battlefield, gs.side(Side::B).deployment_zone.value()),
               (Rect{0, in(18), in(24), in(24)}));
 }
 
@@ -187,7 +187,7 @@ TEST(D008_Formation, BothUnitsCoherentAndWhollyWithinZones) {
     const GameState gs = load_v1_scenario();
     for (const Unit& u : gs.units) {
         EXPECT_TRUE(check_coherency(placed(u)).ok()) << u.name;
-        const Rect zone = zone_rect(gs.battlefield, gs.side(u.side).deployment_zone);
+        const Rect zone = zone_rect(gs.battlefield, gs.side(u.side).deployment_zone.value());
         for (const Model& m : u.models) {
             EXPECT_TRUE(wholly_within(zone, m.position, m.base)) << u.name << " model " << m.id.v;
         }
@@ -426,8 +426,8 @@ TEST(R03_02_SetUp, StrikeScenarioLoadsSevenUnitsOnA60By44Field) {
     EXPECT_EQ(gs.first_turn, Side::A);
     EXPECT_EQ(gs.side(Side::A).name, "Space Marines");
     EXPECT_EQ(gs.side(Side::B).name, "Tyranids");
-    EXPECT_EQ(zone_rect(gs.battlefield, gs.side(Side::A).deployment_zone), (Rect{0, 0, in(60), in(12)}));
-    EXPECT_EQ(zone_rect(gs.battlefield, gs.side(Side::B).deployment_zone), (Rect{0, in(32), in(60), in(44)}));
+    EXPECT_EQ(zone_rect(gs.battlefield, gs.side(Side::A).deployment_zone.value()), (Rect{0, 0, in(60), in(12)}));
+    EXPECT_EQ(zone_rect(gs.battlefield, gs.side(Side::B).deployment_zone.value()), (Rect{0, in(32), in(60), in(44)}));
     ASSERT_EQ(gs.units.size(), 7u);
     for (std::size_t i = 0; i < 7; ++i) {
         EXPECT_EQ(gs.units[i].side, i < 3 ? Side::A : Side::B) << i;
@@ -460,7 +460,7 @@ TEST(R03_02_SetUp, StrikeScenarioIsALegalSetUp) {
     const GameState gs = load_strike();
     for (const Unit& u : gs.units) {
         EXPECT_TRUE(check_coherency(placed(u)).ok()) << u.id.v;  // 03.03, both clauses
-        const Rect zone = zone_rect(gs.battlefield, gs.side(u.side).deployment_zone);
+        const Rect zone = zone_rect(gs.battlefield, gs.side(u.side).deployment_zone.value());
         for (const Model& m : u.models) {
             EXPECT_TRUE(wholly_within(zone, m.position, m.base)) << "model " << m.id.v;
         }
@@ -525,8 +525,8 @@ TEST(R02_06_UnitComposition, RostersFixtureLoadsThirteenUnitsWithTheRosterModelC
     EXPECT_EQ(gs.first_turn, Side::A);
     EXPECT_EQ(gs.side(Side::A).name, "Chaos Space Marines");
     EXPECT_EQ(gs.side(Side::B).name, "Tyranids");
-    EXPECT_EQ(zone_rect(gs.battlefield, gs.side(Side::A).deployment_zone), (Rect{0, 0, in(44), in(12)}));
-    EXPECT_EQ(zone_rect(gs.battlefield, gs.side(Side::B).deployment_zone), (Rect{0, in(48), in(44), in(60)}));
+    EXPECT_EQ(zone_rect(gs.battlefield, gs.side(Side::A).deployment_zone.value()), (Rect{0, 0, in(44), in(12)}));
+    EXPECT_EQ(zone_rect(gs.battlefield, gs.side(Side::B).deployment_zone.value()), (Rect{0, in(48), in(44), in(60)}));
     struct Expected {
         Side side;
         const char* name;
@@ -584,7 +584,7 @@ TEST(R03_02_SetUp, RostersFixtureIsALegalSetUp) {
     float closest_enemy = 1e9f;
     for (const Unit& u : gs.units) {
         EXPECT_TRUE(check_coherency(placed(u)).ok()) << u.id.v;  // 03.03
-        const Rect zone = zone_rect(gs.battlefield, gs.side(u.side).deployment_zone);
+        const Rect zone = zone_rect(gs.battlefield, gs.side(u.side).deployment_zone.value());
         for (const Model& m : u.models) {
             EXPECT_TRUE(wholly_within(zone, m.position, m.base)) << "model " << m.id.v;  // D-009
         }
@@ -651,7 +651,7 @@ TEST(D008_Formation, TheTyrannofexOvalBaseIsPlacedByItsExtents) {
     EXPECT_EQ(m.facing_deg, 0.0f);
     EXPECT_NEAR(m.position.x, in(22), 1e-3f);
     EXPECT_NEAR(m.position.y, in(48 + 6) + 60.0f, 1e-3f);  // its south end 6" behind the front line
-    EXPECT_TRUE(wholly_within(zone_rect(gs.battlefield, gs.side(Side::B).deployment_zone), pose_of(m)));
+    EXPECT_TRUE(wholly_within(zone_rect(gs.battlefield, gs.side(Side::B).deployment_zone.value()), pose_of(m)));
 }
 
 TEST(D074_Formation, AnOvalTakesTheFormationsFacingModulo180) {
@@ -737,7 +737,7 @@ TEST(R03_02_SetUp, TheTyrannofexFixtureIsALegalSetUp) {
     float closest_enemy = 1e9f;
     for (const Unit& u : gs.units) {
         EXPECT_TRUE(unit_coherency(u).ok()) << u.id.v;  // 03.03
-        const Rect zone = zone_rect(gs.battlefield, gs.side(u.side).deployment_zone);
+        const Rect zone = zone_rect(gs.battlefield, gs.side(u.side).deployment_zone.value());
         for (const Model& m : u.models) {
             EXPECT_TRUE(wholly_within(zone, pose_of(m))) << "model " << m.id.v;  // D-009
         }

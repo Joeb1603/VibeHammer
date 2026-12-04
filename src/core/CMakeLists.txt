@@ -38,6 +38,7 @@ add_library(wh40k_core STATIC
     geometry/engagement.cpp
     geometry/oval.cpp
     geometry/path.cpp
+    geometry/region.cpp
     geometry/terrain_shape.cpp
     geometry/visibility.cpp
     geometry/visibility_oval.cpp
@@ -69,8 +70,10 @@ add_library(wh40k_core STATIC
     serialization/engine_json.cpp
     serialization/flow_json.cpp
     serialization/json.cpp
+    state/battlefield_roles.cpp
     state/decision.cpp
     state/deployment.cpp
+    state/deployment_map.cpp
     state/flow.cpp
     state/game_state.cpp
     state/objectives.cpp

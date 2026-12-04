@@ -1,6 +1,8 @@
 #include "core/state/objectives.hpp"
 
+#include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
 
 #include "core/data/load_error.hpp"
@@ -8,6 +10,7 @@
 #include "core/geometry/oval.hpp"
 #include "core/geometry/pose.hpp"
 #include "core/rules/leadership.hpp"
+#include "core/state/battlefield_roles.hpp"
 #include "core/state/points_destroyed.hpp"
 #include "core/state/queries.hpp"
 
@@ -132,6 +135,23 @@ VpTally vp_tally(const GameState& state) {
     return t;
 }
 
+std::string_view objective_kind_name(ObjectiveKind kind) {
+    switch (kind) {
+        case ObjectiveKind::Unspecified: return "unspecified";
+        case ObjectiveKind::Home: return "home";
+        case ObjectiveKind::Central: return "central";
+        case ObjectiveKind::Expansion: return "expansion";
+    }
+    return "unspecified";
+}
+
+std::optional<ObjectiveKind> objective_kind_from_name(std::string_view name) {
+    for (const ObjectiveKind k : {ObjectiveKind::Home, ObjectiveKind::Central, ObjectiveKind::Expansion}) {
+        if (objective_kind_name(k) == name) return k;
+    }
+    return std::nullopt;
+}
+
 void check_mission_data(const GameState& state, std::string_view where) {
     const bool rule = state.result_rule == ResultRule::Mission;
     if (rule != state.mission.has_value()) {
@@ -171,6 +191,23 @@ void check_mission_data(const GameState& state, std::string_view where) {
     }
     for (const int vp : m.objective_vp) {
         if (vp < 0) fail(where, "objective VP scored can't be negative (" + std::to_string(vp) + ")");
+    }
+    // M118 (D-120, own decision): a home objective lies within exactly one side's deployment zone (it is that side's
+    // home objective), and each side has at most one.
+    std::array<int, 2> homes{};
+    for (const ObjectiveArea& a : m.objectives) {
+        if (a.kind != ObjectiveKind::Home) continue;
+        const bool in_a = objective_within(zone_of(state, Side::A), a);
+        const bool in_b = objective_within(zone_of(state, Side::B), a);
+        if (in_a == in_b) {
+            throw DataError(std::string(where) + ": D-120: home objective '" + a.name + "' is within " +
+                            (in_a ? "both deployment zones" : "neither deployment zone") +
+                            " (a home objective is within its own side's zone)");
+        }
+        if (++homes[in_a ? 0 : 1] == 2) {
+            throw DataError(std::string(where) + ": D-120: side " + (in_a ? "A" : "B") +
+                            " has two home objectives (each side has at most one)");
+        }
     }
     // Every total stays far below INT_MAX: at most kMaxObjectives x kMaxObjectiveVp per scoring (32,000) over the
     // battle rounds, and kill VP at most (the sum of every unit's points / kill_points) x kill_vp.

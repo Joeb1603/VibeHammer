@@ -125,7 +125,14 @@ stock Strike Force lists (`data/armies/*_strike_force.json`), the builder's batt
 saying why not (22.01-22.04, datasheet abilities: Phase 4; 22.05 Plunging Fire and 23.03, out with the z axis by the
 user's answer of 2026-11-20); the gaps it found are filled with tests, and the app's 24.39 Damaged (-1 to every attack's
 hit rolls of a damaged model) is applied; no datasheet of ours has it, so saves and replays keep format 7 and the bot
-plays it through the engine. The finished milestones are in `docs/plan_archive.md`.
+plays it through the engine. M118 started Phase 2 (the mission system, a batch like Phase 1) with battlefield roles and
+the mission file (D-120): six deployment maps measured from the mission pack's layouts (`data/deployments/`: the
+Attacker's and Defender's edges, zones of any shape as convex parts minus circle cut-outs, the territory line); a
+scenario names one (`"deployment_map"`, `"attacker"`, hand deployment only) and the queries in
+`core/state/battlefield_roles.hpp` read zones, territories, No Man's Land, table quarters, the centre and home, central
+and expansion objectives (D-009 throughout); set-up, Scouts, Infiltrators and ingress read the map's zones; mission files
+(`data/missions/`, `house_d084.json`) carry a name and typed objectives; every older file is byte for byte the same. The
+finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -152,6 +159,8 @@ docs/decisions/D-NNN.md   one file per decision
 docs/dev/                 reference: replays, client flags, bot arena, packaging and data regeneration
 data/units/*.json         unit datasheets generated from BSData (do not hand-edit)
 data/scenarios/*.json     battlefield size, deployment, armies, loadouts
+data/deployments/*.json   the mission pack's six deployment maps: edges, zones of any shape, territory line (M118, D-120)
+data/missions/*.json      mission files: D-084's block with a name and typed objectives (M118, D-120)
 data/factions.json        the custom battles' factions and their datasheets (D-079)
 data/armies/*.json        the factions' stock army lists for custom battles (units and loadouts only; D-079), Incursion and
                           Strike Force (M116, D-118)
@@ -169,7 +178,9 @@ tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
   client/                 wh40k_client_tests: GoogleTest for wh40k_client_logic
   ai/                     wh40k_ai_tests: GoogleTest for wh40k_ai
   replays/*.json          saved replays; each must replay cleanly (regression tests, D-014)
-  data/scenarios/*.json   test-only fixture scenarios (roster units on smaller boards, custom battles; not in the client's list)
+  data/scenarios/*.json   test-only fixture scenarios (roster units on smaller boards, custom battles, M118's maps; not in
+                          the client's list)
+  data/missions/*.json    test-only mission files (M118)
   data/armies/*.json      test-only army lists (custom battles of the M73 and M77 replays)
   data/units/*.json       test-only datasheets (M111's stand-in TRANSPORTs, M112's stand-in SMOKE unit, M113's stand-in
                           FLY unit, M114's stand-in AIRCRAFT, M115's stand-in Super-Heavy Walker without a base: no
@@ -349,6 +360,11 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 - FRAME and Super-Heavy Walker (17.02, 24.35, M115, D-117): `core/rules/super_heavy_walker.hpp` (who walks super-heavy,
   what the move passes, FRAME models), `engine/movement.cpp` (the GainMobile declaration, the paths, `move_reach`, the
   D6 after the commit). A hull's footprint is data (`tools/hull_footprints.json`); a rectangle is `TODO(hull-rectangle)`.
+- Battlefield roles (M118, D-120): `core/geometry/region.hpp` (zones of any shape: convex pieces, D-009's within, wholly
+  within and distance), `core/state/deployment_map.hpp` (`GameState::deployment_map` and `attacker`; its geometry derived,
+  ignored by `==` and JSON), `core/state/battlefield_roles.hpp` (roles, edges, `zone_of`, territories, No Man's Land,
+  quarters, the centre, objectives by kind). Read a side's zone through `zone_of` (or `battlefield_edge_of`), never
+  `SideInfo::deployment_zone` alone: it is absent on a map; a strip is measured exactly as before M118.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

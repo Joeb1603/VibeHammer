@@ -32,7 +32,7 @@
 //   other faction's stock list for that size.
 // M87 (D-086): --mission <scenario file>, for --army-a / --army-b / --random-armies only: the scenario whose mission block
 //   the battles play (default data/scenarios/incursion_objectives_44x60.json, M86); for tuning the mission's numbers.
-//   With --scenario it exits 2.
+//   M118 (D-120): or a mission file (data/missions/, e.g. house_d084.json). With --scenario it exits 2.
 // M88 (D-087): --terrain <scenario file>, for --army-a / --army-b / --random-armies only: the scenario whose terrain
 //   block the battles are fought over (e.g. data/scenarios/incursion_terrain_44x60.json; its areas may link to the
 //   mission's objectives). Without it, a bare battlefield as before. With --scenario it exits 2.

@@ -4,6 +4,7 @@
 #include <variant>
 
 #include "base_shape.hpp"
+#include "battlefield_view.hpp"
 #include "core/data/formation.hpp"
 #include "core/data/load_error.hpp"
 #include "core/data/zone_layout.hpp"
@@ -20,6 +21,19 @@ namespace {
 
 float facing_for(const core::Base& base, float facing_deg) {
     return base.shape == core::BaseShape::Round ? 0.0f : core::footprint_facing_deg(facing_deg);  // D-074
+}
+
+// M118 (D-120): r minus z, as up to four boxes (the drawing of an ingress strip beside a map's enemy zone).
+std::vector<core::Rect> rect_minus(const core::Rect& r, const core::Rect& z) {
+    if (!(r.min_x < z.max_x && z.min_x < r.max_x && r.min_y < z.max_y && z.min_y < r.max_y)) return {r};
+    std::vector<core::Rect> out;
+    if (z.min_y > r.min_y) out.push_back(core::Rect{r.min_x, r.min_y, r.max_x, z.min_y});
+    if (z.max_y < r.max_y) out.push_back(core::Rect{r.min_x, z.max_y, r.max_x, r.max_y});
+    const float lo = std::max(r.min_y, z.min_y);
+    const float hi = std::min(r.max_y, z.max_y);
+    if (z.min_x > r.min_x) out.push_back(core::Rect{r.min_x, lo, z.min_x, hi});
+    if (z.max_x < r.max_x) out.push_back(core::Rect{z.max_x, lo, r.max_x, hi});
+    return out;
 }
 
 }  // namespace
@@ -63,9 +77,18 @@ std::optional<DeployPlan> DeployPlan::start(const core::GameState& state, core::
     plan.unit_ = unit;
     plan.side_ = u->side;
     std::vector<core::Model> models = u->models;
+    if (state.deployment_map) {
+        // M118 (D-120): a deployment map's zone has no front line: every model at the zone's inner point (the middle of
+        // its largest piece), for the player to spread out.
+        const core::Position at = zone_inner_point(state, u->side);
+        for (const core::Model& m : models) {
+            plan.models_.push_back(Placed{m.id, m.base, at, facing_for(m.base, m.facing_deg)});
+        }
+        return plan;
+    }
     std::vector<core::Base> bases;
     for (const core::Model& m : models) bases.push_back(m.base);
-    const core::DeploymentZone& zone = state.side(u->side).deployment_zone;
+    const core::DeploymentZone& zone = state.side(u->side).deployment_zone.value();
     core::Formation f;
     f.ranks = core::fewest_coherent_ranks(bases, state.battlefield, zone).value_or(1);
     f.centre_x_mm = state.battlefield.width_mm * 0.5f;
@@ -244,7 +267,8 @@ std::optional<InfiltratorsView> infiltrators_view(const core::GameState& state, 
     const core::Rect& z = area->enemy_zone;
     const float width = state.battlefield.width_mm;
     const float depth = state.battlefield.depth_mm;
-    const bool full_width = z.min_x <= core::EPS_MM && z.max_x >= width - core::EPS_MM;
+    // M118 (D-120): on a deployment map no open area is drawn (the zones are of any shape); the rings still are.
+    const bool full_width = !area->map && z.min_x <= core::EPS_MM && z.max_x >= width - core::EPS_MM;
     if (full_width && z.max_y >= depth - core::EPS_MM) {
         // A north zone: the open part is south of its front line, 8" back.
         const float edge = z.min_y - area->keep_away_mm;
@@ -276,6 +300,15 @@ std::optional<IngressView> ingress_view(const core::GameState& state, core::Unit
                                        core::Rect{f.max_x - e, f.min_y, f.max_x, f.max_y}};
         const core::Rect& z = area->enemy_zone;
         for (core::Rect r : strips) {
+            if (area->enemy_zone_barred && area->map) {
+                // M118 (D-120): a map's enemy zone by its bounds (the drawing only: core's check is the rule).
+                for (const core::Rect& piece : rect_minus(r, z)) {
+                    if (piece.max_x - piece.min_x > core::EPS_MM && piece.max_y - piece.min_y > core::EPS_MM) {
+                        v.open.push_back(piece);
+                    }
+                }
+                continue;
+            }
             if (area->enemy_zone_barred) {
                 // A zone across the battlefield's width (north or south) cuts each strip at its front line; any other
                 // zone takes out the strips it overlaps (the drawing only: core's check is the rule).

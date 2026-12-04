@@ -61,6 +61,7 @@
 #include "army_builder_screen.hpp"
 #include "auto_actions.hpp"
 #include "base_shape.hpp"
+#include "battlefield_view.hpp"
 #include "board_interaction.hpp"
 #include "board_view.hpp"
 #include "attach_plan.hpp"
@@ -2722,6 +2723,12 @@ private:
 
     void draw_game_info() {
         const core::GameState& s = state();
+        if (const std::optional<std::string> dep = deployment_text(s)) {  // M118 (D-120): the deployment map
+            ImGui::TextWrapped("%s", dep->c_str());
+            ImGui::SetItemTooltip("D-120: the deployment map's zones are drawn in each side's colour, the dashed line "
+                                  "splits the battlefield into the two territories, and each objective shows its kind "
+                                  "(H home, ringed in its owner's colour; C central; E expansion).");
+        }
         if (const std::optional<std::string> vp = victory_points_text(s)) {  // D-084 (M86): VP so far
             ImGui::TextWrapped("%s", vp->c_str());
             ImGui::SetItemTooltip("D-084: in your own Command phase from battle round %d, you score each objective "

@@ -10,7 +10,9 @@
 #include "core/dice/dice.hpp"
 #include "core/geometry/primitives.hpp"
 #include "core/model/unit.hpp"
+#include "core/state/battlefield.hpp"
 #include "core/state/decision.hpp"
+#include "core/state/deployment_map.hpp"
 #include "core/state/flow.hpp"
 #include "core/state/mission.hpp"
 #include "core/state/securing.hpp"
@@ -21,14 +23,6 @@
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
-
-enum class BattlefieldEdge : std::uint8_t { North, South, East, West };
-
-struct Battlefield {
-    float width_mm = 0.0f;  // along x (west -> east)
-    float depth_mm = 0.0f;  // along y (south -> north)
-    friend bool operator==(const Battlefield&, const Battlefield&) = default;
-};
 
 // A deployment zone along one battlefield edge, `depth_mm` deep, spanning the full edge.
 struct DeploymentZone {
@@ -47,7 +41,10 @@ enum class ResultRule : std::uint8_t { D007Draw, PointsDestroyed, Mission };
 
 struct SideInfo {
     std::string name;
-    DeploymentZone deployment_zone;
+    // A full-width strip along one edge (D-008). M118 (D-120): absent on a deployment map (GameState::deployment_map
+    // holds the zones then); JSON "deployment_zone", omitted when absent, so every older file is unchanged. Read a
+    // side's zone through zone_of (core/state/battlefield_roles.hpp), never this field alone.
+    std::optional<DeploymentZone> deployment_zone;
     friend bool operator==(const SideInfo&, const SideInfo&) = default;
 };
 
@@ -115,6 +112,13 @@ struct GameState {
     // scenario has one). JSON "surge_rules", omitted when empty, so every older file loads and saves unchanged. Fixed for
     // the game.
     std::vector<SurgeRule> surge_rules;
+    // M118 (D-120): the deployment map (data/deployments/), whose Attacker's and Defender's zones, edges and territory
+    // line replace the sides' strips (SideInfo::deployment_zone is then absent). JSON "deployment_map", omitted when
+    // absent, so every older file loads and saves unchanged. Fixed for the game.
+    std::optional<DeploymentMap> deployment_map;
+    // M118 (D-120): the side that is the Attacker (the Tournament Companion's step 5); the other is the Defender.
+    // Present exactly when there is a deployment map. JSON "attacker", omitted when absent.
+    std::optional<Side> attacker;
 
     [[nodiscard]] const SideInfo& side(Side s) const { return sides[side_index(s)]; }
     [[nodiscard]] const Unit* find_unit(UnitId id) const;

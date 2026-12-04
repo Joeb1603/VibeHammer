@@ -7,6 +7,7 @@
 #include <nlohmann/json.hpp>
 
 #include "core/data/datasheet.hpp"
+#include "core/state/deployment_map.hpp"
 #include "core/state/game_state.hpp"
 
 namespace wh40k::core {
@@ -26,9 +27,26 @@ using DatasheetResolver = std::function<Datasheet(const std::string& unit_file)>
 // Throws DataError on any violation.
 [[nodiscard]] GameState build_game_state(const nlohmann::json& scenario,
                                          const DatasheetResolver& resolve);
+// M118 (D-120): maps a scenario's file reference ("mission": "<path>", "deployment_map": "<path>") to its JSON.
+using JsonFileResolver = std::function<nlohmann::json(const std::string& path)>;
+// M118 (D-120): with `files` for a scenario that names a mission file or a deployment map (D-120): "mission" may be a
+// mission file's path; "deployment_map" (a deployment map file's path) with "attacker" ("A" or "B") gives the zones in
+// place of the sides' "deployment_zone" strips, the battlefield must be the map's, and "deployment": "alternating" is
+// required. The two-argument form refuses a file reference.
+[[nodiscard]] GameState build_game_state(const nlohmann::json& scenario, const DatasheetResolver& resolve,
+                                         const JsonFileResolver& files);
 
-// D-084 (M86): the "mission" block of a scenario file (custom battles copy it, custom_battle_scenario). Throws
-// DataError if the file has none.
+// M118 (D-120): a deployment map file (data/deployments/<id>.json, in inches), checked, with its geometry built for its
+// own battlefield.
+struct DeploymentMapFile {
+    DeploymentMap map;
+    Battlefield battlefield;
+};
+[[nodiscard]] DeploymentMapFile parse_deployment_map_file(const nlohmann::json& j, const std::string& where);
+[[nodiscard]] DeploymentMapFile load_deployment_map_file(const std::filesystem::path& path);
+
+// D-084 (M86): the "mission" block of a scenario file (custom battles copy it, custom_battle_scenario). M118 (D-120):
+// or a mission file (data/missions/), which is its own block. Throws DataError if the file has neither.
 [[nodiscard]] nlohmann::json load_mission_block(const std::filesystem::path& scenario_path);
 
 // D-087 (M88): the "terrain" block of a scenario file (custom battles copy it, custom_battle_scenario). Throws

@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-deployment",
+  "name": "Search and Destroy",
+  "source": "docs/gdmissions/layouts.md, measured from its 8 layouts (D-120): disruption-vs-priority-assets-3.png, disruption-vs-purge-the-foe-1.png, disruption-vs-reconnaissance-3.png, purge-the-foe-mirror-1.png, purge-the-foe-vs-priority-assets-2.png, take-and-hold-mirror-3.png, take-and-hold-vs-purge-the-foe-2.png, take-and-hold-vs-reconnaissance-3.png",
+  "battlefield_in": {"width": 44, "depth": 60},
+  "attacker": {
+    "edge": "north",
+    "zone": {
+      "parts": [
+        {
+          "polygon_in": [[0, 30], [22, 30], [22, 60], [0, 60]]
+        }
+      ],
+      "cutouts": [
+        {
+          "circle_in": {"x": 22, "y": 30, "diameter": 18}
+        }
+      ]
+    }
+  },
+  "defender": {
+    "edge": "south",
+    "zone": {
+      "parts": [
+        {
+          "polygon_in": [[22, 0], [44, 0], [44, 30], [22, 30]]
+        }
+      ],
+      "cutouts": [
+        {
+          "circle_in": {"x": 22, "y": 30, "diameter": 18}
+        }
+      ]
+    }
+  },
+  "territory_line_in": [[0, 0], [44, 60]]
+}
