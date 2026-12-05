@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-130",
+  "source": "gdmissions.app/11th/secondary-missions/a-tempting-target (structure only: names, numbers, conditions)",
+  "name": "A Tempting Target",
+  "tactical": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 5,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "tag": {
+              "name": "tempting_target"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "when": "when_drawn",
+      "opponent_selects": true,
+      "select": [
+        {
+          "set": "objectives",
+          "home": "not_home",
+          "no_mans_land": true
+        }
+      ],
+      "min": 1,
+      "max": 1,
+      "tag": "tempting_target"
+    }
+  ]
+}

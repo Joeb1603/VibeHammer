@@ -89,6 +89,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D128_Replay.DISABLED_RegenerateM126Replay
 # and m127_secondaries.json (step 6 and Side A's first draws on M127's pack scenario, seed 127) (M127):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D129_Replay.DISABLED_RegenerateM127Replay
+# and m128_secondaries.json (step 6 and Side A's first draws from the 18 cards on M128's pack scenario, seed 128) (M128):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D130_Replay.DISABLED_RegenerateM128Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -402,3 +404,9 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   `tests/data/scenarios/m127_secondaries.json`, seed 127, format 8): steps 5 and 6 (Side A Tactical, Side B Fixed), the
   armies set up, the first turn, Side A's two draws and the end of its Command phase; it stops as Side A's Movement
   phase starts.
+- M128 (D-130): no format change (a `SelectCardItems` answer or decision may carry `objective`, omitted when absent).
+  `tests/data/scenarios/m126_mission_pack.json` now names frozen copies of M126's matrix and mission (no secondary deck),
+  so `m126_mission_pack.json` is unchanged. New: `m128_secondaries.json` (`D130_Replay`, scenario form:
+  `tests/data/scenarios/m128_secondaries.json`, seed 128, format 8): steps 5 and 6 (both players Tactical), the armies
+  set up, the first turn (Side B's, by the roll-off), Side B's two draws from the 18 cards and the end of its Command
+  phase; it stops as Side B's Movement phase starts.

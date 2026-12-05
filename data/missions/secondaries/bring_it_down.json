@@ -1,0 +1,49 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-130",
+  "source": "gdmissions.app/11th/secondary-missions/bring-it-down (structure only: names, numbers, conditions)",
+  "name": "Bring It Down",
+  "fixed": [
+    {
+      "when": "end_of_a_turn",
+      "rows": [
+        {
+          "vp": 4,
+          "per": true,
+          "count": {
+            "set": "destroyed_models",
+            "side": "opponent",
+            "wounds_at_least": 10
+          }
+        }
+      ]
+    }
+  ],
+  "tactical": [
+    {
+      "when": "end_of_a_turn",
+      "rows": [
+        {
+          "vp": 5,
+          "count": {
+            "set": "destroyed_models",
+            "side": "opponent",
+            "wounds_at_least": 10
+          }
+        }
+      ]
+    }
+  ],
+  "when_drawn": {
+    "redraw": "discard",
+    "optional": true,
+    "if": {
+      "count": {
+        "set": "units",
+        "side": "opponent",
+        "model_wounds_at_least": 10
+      },
+      "at_most": 0
+    }
+  }
+}

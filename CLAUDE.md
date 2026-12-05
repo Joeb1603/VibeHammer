@@ -172,7 +172,14 @@ player draws two cards at the start of their Command phase (each `RollDice{Secon
 with WHEN DRAWN's redraws and selections, and can swap one for 1CP once per battle at the end of it; at the end of each
 turn achieving a card and the turn player's discards (1CP) are `ResolveSecondary` decisions, the turn's player first,
 Fixed cards scored as they stand (20 VP each at most); seven test cards play it until M128; every older file is byte for
-byte the same; the bot takes the first listed answer until M134. The finished milestones are in `docs/plan_archive.md`.
+byte the same; the bot takes the first listed answer until M134. M128 added the 18 secondary cards (D-130):
+card files in `data/missions/secondaries/`, the deck of `data/missions/mission_pack.json` (every mission-pack game plays
+them; the M126 fixture keeps M126's mission through frozen copies), each row tested (`MC_<Card>`); the scoring language
+gained what they read: units by starting strength, CHARACTER models and W, `also` embarked or not destroyed, within X"
+of a battlefield edge, the set `opposite_edges`, `not_controlled_by`, a tag `about_within_range`, CHARACTER models lost
+`during_battle`, and card rules the opponent selects (`opponent_selects`) or made for each objective
+(`for_each_objective`, `objective` on `SelectCardItems`); every older file is byte for byte the same. The finished
+milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -202,6 +209,7 @@ data/scenarios/*.json     battlefield size, deployment, armies, loadouts
 data/deployments/*.json   the mission pack's six deployment maps: edges, zones of any shape, territory line (M118, D-120)
 data/missions/*.json      mission files: D-084's block with a name and typed objectives (M118, D-120)
 data/missions/primaries/  the primary mission cards, one file each under its deck's folder (M123-M125, D-125)
+data/missions/secondaries/  the 18 secondary mission cards, one file each (M128, D-130)
 data/missions/matrix.json the mission pack: its mission file, each disposition's primary against each, the matchups'
                           layouts (M126, D-128); data/missions/mission_pack.json is the mission it plays
 data/factions.json        the custom battles' factions and their datasheets (D-079)
@@ -445,7 +453,8 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `core/rules/secondaries.hpp` (the active cards, WHEN DRAWN's conditions, the card a deck card becomes, the data check),
   `engine/secondaries.cpp` (step 6, the draws, WHEN DRAWN, the swap, achieving and discarding), `end_of_turn_rules`
   (`turn_phases.cpp`: with a deck the End of Turn step's rules run before its secondary decisions). A secondary card a
-  player holds is a `ScoringCard` of kind Secondary; one no longer active keeps its entry (`ScoringCard::active`).
+  player holds is a `ScoringCard` of kind Secondary; one no longer active keeps its entry (`ScoringCard::active`). The
+  18 cards (M128, D-130) are `data/missions/secondaries/`, each row tested as `MC_<Card>_*`.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

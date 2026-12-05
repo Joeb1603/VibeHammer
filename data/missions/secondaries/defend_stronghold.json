@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-130",
+  "source": "gdmissions.app/11th/secondary-missions/defend-stronghold (structure only: names, numbers, conditions)",
+  "name": "Defend Stronghold",
+  "tactical": [
+    {
+      "first_round": 2,
+      "when": "end_of_opponents_turn_or_last_round",
+      "rows": [
+        {
+          "vp": 3,
+          "count": {
+            "set": "objectives",
+            "home": "yours",
+            "controlled_by": "you"
+          }
+        },
+        {
+          "vp": 2,
+          "link": "cumulative",
+          "count": {
+            "set": "units",
+            "side": "opponent",
+            "within": "your_deployment_zone"
+          },
+          "at_most": 0
+        }
+      ]
+    }
+  ],
+  "when_drawn": {
+    "redraw": "shuffle_back",
+    "first_round": true
+  }
+}

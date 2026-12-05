@@ -1,8 +1,8 @@
 {
   "kind": "vibehammer-mission",
   "name": "Warhammer Event mission",
-  "rule": "D-128",
-  "source": "docs/gdmissions/tournament_companion.md: the mission every mission-pack game plays: mission state for the cards, no VP for an objective or a kill of its own (the primary cards score), and the Companion's step 14 caps per source of VP (primary and secondary missions 45 VP each, up to 15 VP per battle round); the objectives come from the layout and the primaries from the matrix (data/missions/matrix.json)",
+  "rule": "D-128, D-130",
+  "source": "docs/gdmissions/tournament_companion.md: the mission every mission-pack game plays: mission state for the cards, no VP for an objective or a kill of its own (the primary cards score), and the Companion's step 14 caps per source of VP (primary and secondary missions 45 VP each, up to 15 VP per battle round, 20 VP per Fixed secondary card); the objectives come from the layout and the primaries from the matrix (data/missions/matrix.json); the secondary deck is the 18 cards of data/missions/secondaries/ (M128, D-130)",
   "mission_state": true,
   "first_scoring_round": 2,
   "kill_vp": {
@@ -18,6 +18,27 @@
     "secondary": {
       "battle": 45,
       "round": 15
-    }
-  }
+    },
+    "fixed_card": 20
+  },
+  "secondary_deck": [
+    "data/missions/secondaries/a_grievous_blow.json",
+    "data/missions/secondaries/a_tempting_target.json",
+    "data/missions/secondaries/assassination.json",
+    "data/missions/secondaries/beacon.json",
+    "data/missions/secondaries/behind_enemy_lines.json",
+    "data/missions/secondaries/bring_it_down.json",
+    "data/missions/secondaries/burden_of_trust.json",
+    "data/missions/secondaries/centre_ground.json",
+    "data/missions/secondaries/cleanse.json",
+    "data/missions/secondaries/defend_stronghold.json",
+    "data/missions/secondaries/display_of_might.json",
+    "data/missions/secondaries/engage_on_all_fronts.json",
+    "data/missions/secondaries/forward_position.json",
+    "data/missions/secondaries/no_prisoners.json",
+    "data/missions/secondaries/outflank.json",
+    "data/missions/secondaries/overwhelming_force.json",
+    "data/missions/secondaries/plunder.json",
+    "data/missions/secondaries/secure_no_mans_land.json"
+  ]
 }

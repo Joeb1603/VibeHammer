@@ -1,0 +1,62 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-130",
+  "source": "gdmissions.app/11th/secondary-missions/engage-on-all-fronts (structure only: names, numbers, conditions)",
+  "name": "Engage on All Fronts",
+  "fixed": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 2,
+          "count": {
+            "set": "table_quarters",
+            "side": "you",
+            "not_aircraft_or_battle_shocked": true,
+            "not_within_centre_in": 6
+          },
+          "exactly": 3
+        },
+        {
+          "vp": 4,
+          "link": "or",
+          "count": {
+            "set": "table_quarters",
+            "side": "you",
+            "not_aircraft_or_battle_shocked": true,
+            "not_within_centre_in": 6
+          },
+          "at_least": 4
+        }
+      ]
+    }
+  ],
+  "tactical": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 3,
+          "count": {
+            "set": "table_quarters",
+            "side": "you",
+            "not_aircraft_or_battle_shocked": true,
+            "not_within_centre_in": 6
+          },
+          "exactly": 3
+        },
+        {
+          "vp": 5,
+          "link": "or",
+          "count": {
+            "set": "table_quarters",
+            "side": "you",
+            "not_aircraft_or_battle_shocked": true,
+            "not_within_centre_in": 6
+          },
+          "at_least": 4
+        }
+      ]
+    }
+  ]
+}

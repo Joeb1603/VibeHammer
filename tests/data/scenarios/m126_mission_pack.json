@@ -2,7 +2,7 @@
   "name": "M126 fixture - a mission-pack game: Take and Hold (Side A) against Purge the Foe (Side B) on the M126 test layout",
   "seed": 126,
   "mission_pack": {
-    "matrix": "data/missions/matrix.json",
+    "matrix": "tests/data/missions/m126_matrix.json",
     "dispositions": {
       "A": "take_and_hold",
       "B": "purge_the_foe"

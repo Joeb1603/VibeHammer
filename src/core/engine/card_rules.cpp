@@ -32,12 +32,14 @@ MissionSubject subject_of(ItemKind kind, std::uint32_t item) {
     }
 }
 
-// The index of the first due the decision answers (card, rule, unit), or none.
+// The index of the first due the decision answers (card, rule, unit, objective), or none.
 std::optional<std::size_t> due_index(const GameState& state, std::size_t card, std::size_t rule,
-                                     std::optional<UnitId> unit) {
+                                     std::optional<UnitId> unit, std::optional<std::size_t> objective) {
     const std::vector<SelectionDue>& dues = state.mission->selections_due;
     for (std::size_t i = 0; i < dues.size(); ++i) {
-        if (dues[i].card == card && dues[i].rule == rule && dues[i].unit == unit) return i;
+        if (dues[i].card == card && dues[i].rule == rule && dues[i].unit == unit && dues[i].objective == objective) {
+            return i;
+        }
     }
     return std::nullopt;
 }
@@ -103,14 +105,21 @@ void queue_card_rule_selections(GameState& state, std::size_t ci, CardRuleWhen w
     for (std::size_t ri = 0; ri < m.cards[ci].rules.size(); ++ri) {
         const CardRule& r = m.cards[ci].rules[ri];
         if (r.when != when) continue;
+        if (r.for_each_objective) {
+            // M128 (D-130): "For each objective, you can select ...": one selection each, in objective order.
+            for (std::size_t o = 0; o < m.objectives.size(); ++o) {
+                m.selections_due.push_back(SelectionDue{ci, ri, std::nullopt, o});
+            }
+            continue;
+        }
         if (r.for_each_unit_tagged.empty()) {
-            m.selections_due.push_back(SelectionDue{ci, ri, std::nullopt});
+            m.selections_due.push_back(SelectionDue{ci, ri, std::nullopt, std::nullopt});
             continue;
         }
         // "For each of your <tag> units": one selection each, in unit order.
         for (const Unit& u : state.units) {
             if (u.side == side && !is_destroyed(u) && has_tag(state, r.for_each_unit_tagged, unit_subject(u.id), side)) {
-                m.selections_due.push_back(SelectionDue{ci, ri, u.id});
+                m.selections_due.push_back(SelectionDue{ci, ri, u.id, std::nullopt});
             }
         }
     }
@@ -124,7 +133,7 @@ std::optional<PendingDecision> card_selection_decision(const GameState& state) {
     if (!state.mission) return std::nullopt;
     for (const SelectionDue& due : state.mission->selections_due) {
         if (const std::optional<CardSelection> s = card_selection(state, due)) {
-            return PendingDecision{s->side, decision::SelectCardItems{due.card, due.rule, due.unit}};
+            return PendingDecision{s->side, decision::SelectCardItems{due.card, due.rule, due.unit, due.objective}};
         }
     }
     return std::nullopt;
@@ -132,7 +141,7 @@ std::optional<PendingDecision> card_selection_decision(const GameState& state) {
 
 std::vector<GameAction> legal_for(const GameState& state, const decision::SelectCardItems& d) {
     std::vector<GameAction> out;
-    const std::optional<CardSelection> s = card_selection(state, SelectionDue{d.card, d.rule, d.unit});
+    const std::optional<CardSelection> s = card_selection(state, SelectionDue{d.card, d.rule, d.unit, d.objective});
     if (!s) return out;
     std::vector<std::vector<std::uint32_t>> picks;
     const int n = static_cast<int>(s->candidates.size());
@@ -147,16 +156,18 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::Select
             for (int i = 1; i < n; ++i) picks.push_back({s->candidates[static_cast<std::size_t>(i)]});
         }
     }
-    for (std::vector<std::uint32_t>& p : picks) out.push_back(action::SelectCardItems{d.card, d.rule, d.unit, std::move(p)});
+    for (std::vector<std::uint32_t>& p : picks) {
+        out.push_back(action::SelectCardItems{d.card, d.rule, d.unit, std::move(p), d.objective});
+    }
     return out;
 }
 
 ValidationResult validate_details(const GameState& state, Side, const action::SelectCardItems& a) {
     const auto& d = std::get<decision::SelectCardItems>(state.pending->kind);
-    if (a.card != d.card || a.rule != d.rule || a.unit != d.unit) {
+    if (a.card != d.card || a.rule != d.rule || a.unit != d.unit || a.objective != d.objective) {
         return ValidationResult::failure("D-124: the decision is another card rule's selection");
     }
-    const std::optional<CardSelection> s = card_selection(state, SelectionDue{d.card, d.rule, d.unit});
+    const std::optional<CardSelection> s = card_selection(state, SelectionDue{d.card, d.rule, d.unit, d.objective});
     if (!s) return ValidationResult::failure("D-124: there is nothing to select");
     const std::string& name = state.mission->cards[a.card].name;
     const int n = static_cast<int>(a.items.size());
@@ -181,10 +192,10 @@ ValidationResult validate_details(const GameState& state, Side, const action::Se
 }
 
 void apply_details(GameState& state, Side, const action::SelectCardItems& a, DiceSource&, Events& events) {
-    const std::optional<CardSelection> s = card_selection(state, SelectionDue{a.card, a.rule, a.unit});
+    const std::optional<CardSelection> s = card_selection(state, SelectionDue{a.card, a.rule, a.unit, a.objective});
     const ItemKind kind = s ? s->kind : ItemKind::Objective;
     // The due answered, and every due passed over before it, are done.
-    if (const std::optional<std::size_t> i = due_index(state, a.card, a.rule, a.unit)) {
+    if (const std::optional<std::size_t> i = due_index(state, a.card, a.rule, a.unit, a.objective)) {
         auto& dues = state.mission->selections_due;
         dues.erase(dues.begin(), dues.begin() + static_cast<std::ptrdiff_t>(*i) + 1);
     }
@@ -193,6 +204,12 @@ void apply_details(GameState& state, Side, const action::SelectCardItems& a, Dic
     events.push_back(event::CardItemsSelected{card.side, a.card, card.name, a.rule, a.unit, a.items});
     for (const std::uint32_t item : a.items) {
         const MissionSubject subject = subject_of(kind, item);
+        if (rule.for_each_objective && a.objective) {
+            // M128 (D-130): the objective is tagged, about the unit selected (Burden of Trust's guard).
+            events.push_back(
+                add_tag(state, MissionTag{rule.tag, objective_subject(*a.objective), card.side, rule.lifetime, 0, subject}));
+            continue;
+        }
         if (!rule.tag.empty()) {
             events.push_back(add_tag(state, MissionTag{rule.tag, subject, card.side, rule.lifetime, 0, std::nullopt}));
         }

@@ -1,0 +1,54 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-130",
+  "source": "gdmissions.app/11th/secondary-missions/cleanse (structure only: names, numbers, conditions)",
+  "name": "Cleanse",
+  "tactical": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 2,
+          "count": {
+            "set": "objectives",
+            "tag": {
+              "name": "cleansed",
+              "this_turn": true
+            }
+          },
+          "exactly": 1
+        },
+        {
+          "vp": 5,
+          "link": "or",
+          "count": {
+            "set": "objectives",
+            "tag": {
+              "name": "cleansed",
+              "this_turn": true
+            }
+          },
+          "at_least": 2
+        }
+      ]
+    }
+  ],
+  "when_drawn": {
+    "redraw": "shuffle_back",
+    "optional": true,
+    "if_active": "Plunder"
+  },
+  "actions": [
+    {
+      "name": "Cleanse",
+      "subject": "Objective",
+      "exclude_home_objective": true,
+      "use_limit": "Unlimited",
+      "different_subject": true,
+      "completes": "EndOfTurn",
+      "completes_if": "UnitControlsSubject",
+      "effect_tag": "cleansed",
+      "effect": "Cleanses the objective."
+    }
+  ]
+}

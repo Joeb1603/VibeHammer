@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-130",
+  "source": "gdmissions.app/11th/secondary-missions/behind-enemy-lines (structure only: names, numbers, conditions)",
+  "name": "Behind Enemy Lines",
+  "tactical": [
+    {
+      "when": "end_of_your_turn",
+      "cap": 5,
+      "rows": [
+        {
+          "vp": 3,
+          "per": true,
+          "count": {
+            "set": "units",
+            "side": "you",
+            "wholly_within": "opponents_deployment_zone",
+            "not_aircraft_or_battle_shocked": true
+          }
+        }
+      ]
+    }
+  ],
+  "when_drawn": {
+    "redraw": "shuffle_back",
+    "optional": true,
+    "first_round": true
+  }
+}

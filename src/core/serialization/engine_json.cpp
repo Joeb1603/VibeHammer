@@ -356,6 +356,7 @@ void to_json(Json& j, const GameAction& v) {
                 j["rule"] = a.rule;
                 if (a.unit) j["unit"] = *a.unit;  // omitted when absent
                 j["items"] = a.items;
+                if (a.objective) j["objective"] = *a.objective;  // M128 (D-130): omitted when absent
             } else if constexpr (std::is_same_v<T, ChooseAttacker>) {
                 j["attacker"] = a.attacker;  // D-128
             } else if constexpr (std::is_same_v<T, ChooseSecondaryMissions>) {
@@ -486,8 +487,9 @@ void from_json(const Json& j, GameAction& v) {
         v = RemoveOperationMarker{j.at("unit").get<UnitId>(), j.at("marker").get<std::size_t>()};  // D-122
     } else if (kind == "SelectCardItems") {
         SelectCardItems s{j.at("card").get<std::size_t>(), j.at("rule").get<std::size_t>(), std::nullopt,
-                          j.at("items").get<std::vector<std::uint32_t>>()};  // D-124
+                          j.at("items").get<std::vector<std::uint32_t>>(), std::nullopt};  // D-124
         if (j.contains("unit")) s.unit = j.at("unit").get<UnitId>();
+        if (j.contains("objective")) s.objective = j.at("objective").get<std::size_t>();  // M128 (D-130)
         v = s;
     } else if (kind == "ChooseAttacker") {
         v = ChooseAttacker{j.at("attacker").get<Side>()};  // D-128

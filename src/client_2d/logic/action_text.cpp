@@ -404,7 +404,7 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 // (Legionaries (1))".
                 const bool known = state.mission && x.card < state.mission->cards.size();
                 std::string s = (known ? state.mission->cards[x.card].name : "Card " + std::to_string(x.card)) + ": select ";
-                const auto sel = core::card_selection(state, core::SelectionDue{x.card, x.rule, x.unit});
+                const auto sel = core::card_selection(state, core::SelectionDue{x.card, x.rule, x.unit, x.objective});
                 if (x.items.empty()) s += "nothing";
                 for (std::size_t i = 0; i < x.items.size(); ++i) {
                     if (i > 0) s += ", ";
@@ -418,6 +418,8 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                     }
                 }
                 if (x.unit) s += " (" + unit_name(state, *x.unit) + ")";
+                // M128 (D-130): a selection for each objective names its objective.
+                if (x.objective) s += " (" + core::subject_label(state, core::objective_subject(*x.objective)) + ")";
                 return s;
             } else {
                 static_assert(sizeof(T) == 0, "unhandled action");
