@@ -390,8 +390,9 @@ TEST(D129_Draw, TheDrawIsAUniformPickFromTheDiceAValuePastTheLastFullRoundIsRoll
     std::vector<std::string> deck = kDeck;
     deck.erase(deck.begin() + 1);
     EXPECT_EQ(secondary_hand(gs, Side::A)->deck, deck);
-    // 6,5 is 34: 34 mod 6 cards = 4, the fifth card left ("Test Beacon").
-    (void)act(gs, action::RollDice{RollKind::SecondaryDraw, UnitId{0}}, {6, 5});
+    // Six cards left: one D6 (6^1 is at least 6); a 5 is 4: the fifth card left ("Test Beacon").
+    ASSERT_EQ(roll_dice_info(gs)->dice, 1);
+    (void)act(gs, action::RollDice{RollKind::SecondaryDraw, UnitId{0}}, {5});
     EXPECT_TRUE(secondary_active(gs, Side::A, "Test Beacon"));
 }
 
@@ -563,15 +564,16 @@ TEST(D129_Achieve, TheTurnsPlayerAchievesAndDiscardsFirstThenTheirOpponentAchiev
     place_at(first_unit(gs, Side::A), board_centre(gs));
     give(gs, Side::B, "Test Kills");  // end of a turn: 5VP if an enemy unit was destroyed this turn
     (void)act(gs, action::ResolveSecondary{SecondaryStep::Swap, std::nullopt});
-    play_until_secondary(gs);
-    ASSERT_EQ(gs.flow.stage, Stage::EndOfTurn);
+    // Test Kills's condition, put in place by hand during the turn (the End of Turn step queues each player's decisions
+    // as it starts): one of Side A's units destroyed this turn.
     ASSERT_TRUE(gs.mission->state.has_value());
-    // Test Kills's condition, put in place by hand: one of Side A's units destroyed this turn.
     DestroyedUnit lost;
     lost.unit = first_unit(gs, Side::A).id;
     lost.side = Side::A;
     lost.turn = battle_turn(gs);
     gs.mission->state->history.destroyed_units.push_back(lost);
+    play_until_secondary(gs);
+    ASSERT_EQ(gs.flow.stage, Stage::EndOfTurn);
     std::vector<std::pair<Side, SecondaryStep>> order;
     for (int guard = 0; guard < 10 && pending_step(gs) != nullptr; ++guard) {
         order.emplace_back(gs.pending->side, pending_step(gs)->step);
@@ -588,7 +590,8 @@ TEST(D129_Achieve, FixedCardsScoreAsTheyStandStayActiveAndAreCappedAt20VPEach) {
     GameState gs = at_battle(fixed("Test Centre", "Test Hold"), tactical());
     place_at(first_unit(gs, Side::A), board_centre(gs));
     const std::size_t centre = *secondary_card_index(gs, Side::A, "Test Centre");
-    gs.mission->cards[centre].vp_by_round = {19, 0, 0, 0, 0};
+    // 19VP put in place by hand in a later round's slot, so only the card's own cap bites (the round cap counts round 1's).
+    gs.mission->cards[centre].vp_by_round = {0, 0, 0, 0, 19};
     std::vector<GameEvent> events;
     for (int i = 0; i < 3000 && gs.pending && gs.flow.stage != Stage::StartOfTurn &&
                     !(gs.flow.stage == Stage::EndOfTurn && pending_step(gs) != nullptr);
@@ -678,7 +681,8 @@ TEST(D129_Action, ACardsActionCanBeStartedOnlyWhileTheCardIsActiveForTheUnitsPla
 // ==== D129_State: JSON ====
 
 TEST(D129_State, TheSecondariesRoundTripThroughJSON) {
-    GameState gs = with_drawn("Test Kills", "Test Centre");  // a WHEN DRAWN decision pending: a due in the state
+    GameState gs = at_battle(tactical(), tactical());
+    (void)draw(gs, "Test Kills");  // its WHEN DRAWN offered at once (D-129 part 4): dues in the state
     ASSERT_NE(pending_step(gs), nullptr);
     gs.mission->secondaries->hands[1].discarded = {"Test Hold"};
     gs.mission->secondaries->hands[1].achieved = {"Test Pair"};
@@ -689,7 +693,7 @@ TEST(D129_State, TheSecondariesRoundTripThroughJSON) {
     EXPECT_FALSE(j.at("mission").at("secondaries").at("due").empty());
     // An inactive card writes "active": false.
     GameState off = gs;
-    off.mission->cards[*secondary_card_index(off, Side::A, "Test Centre")].active = false;
+    off.mission->cards[*secondary_card_index(off, Side::A, "Test Kills")].active = false;
     const Json k = off;
     EXPECT_EQ(k.get<GameState>(), off);
     // Older files: no "secondaries", no "active".

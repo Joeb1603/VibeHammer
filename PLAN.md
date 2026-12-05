@@ -296,12 +296,7 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 - [x] M124 Reconnaissance, Priority Assets (D-126)
 - [x] M125 Disruption (D-127)
 - [x] M126 force disposition, the matrix, the mission sequence (D-128; format 8)
-- [ ] M127 secondary missions, the engine (D-129): committed as work in progress (1c74b24 and follow-ups); still to do:
-  build the test targets, run `ctest -R "D129|Replay|Serializ|D128|D124|D123|D122"`, generate
-  `tests/replays/m127_secondaries.json` (`D129_Replay.DISABLED_RegenerateM127Replay`), fill in its section's Results
-  (RESULTS_TESTS, RESULTS_STEPS) and tick this line. Paused at the user's request on 2026-12-04; the drafts of M128
-  (the 18 cards, D-130), M129 (polygon terrain objectives, 14.01) and the layout-image extractor are on the branch
-  `claude/phase2-drafts` under `wip/`.
+- [x] M127 secondary missions, the engine (D-129)
 - [ ] M128 the 18 secondary cards
 - [ ] M129 the terrain editor
 - [ ] M130 layouts 1-15
@@ -366,8 +361,8 @@ D-121, D-122, D-123, D-124, D-128.
 - [ ] **Full `ctest`** and the identity set: at the end of the run.
 
 **Results** (D-129 has the details)
-- `tests/m127_secondaries_test.cpp`: RESULTS_TESTS tests and the replay's generator.
-- New replay `m127_secondaries.json` (format 8, scenario form, seed 127, RESULTS_STEPS steps: steps 5 and 6, the armies
+- `tests/m127_secondaries_test.cpp`: 21 tests and the replay's generator.
+- New replay `m127_secondaries.json` (format 8, scenario form, seed 127, 31 steps: steps 5 and 6, the armies
   set up, the first turn, Side A's two draws and the end of its Command phase; it stops as Side A's Movement phase starts).
 - The client's and the bot's texts and fallbacks name the new kinds (the bot takes the first listed answer until M134:
   Tactical, keep, no swap, achieve, no discard).
