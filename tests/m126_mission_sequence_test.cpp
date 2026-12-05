@@ -136,8 +136,10 @@ TEST(D128_Load, TheMatrixGivesEachDispositionsCardAgainstEachOpposingDisposition
             EXPECT_EQ(c.opponent_deck, opp);
         }
     }
-    EXPECT_TRUE(m.layouts.empty());  // M130-M132 list each matchup's three layouts
-    EXPECT_EQ(matchup_layouts(m, ForceDisposition::TakeAndHold, ForceDisposition::PurgeTheFoe), nullptr);
+    // M130-M132 (D-132) list each matchup's three layouts (D128_Matrix in tests/m130_layouts_test.cpp); the
+    // frozen copy lists none.
+    EXPECT_TRUE(frozen.layouts.empty());
+    EXPECT_EQ(matchup_layouts(frozen, ForceDisposition::TakeAndHold, ForceDisposition::PurgeTheFoe), nullptr);
 }
 
 TEST(D128_Load, AMissionPackScenarioIsBuiltFromTheMatrixItsMissionAndTheLayout) {

@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M128 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M129 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1 batch list; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -171,6 +171,7 @@ Open items still carried are listed under "Later" below.
 | M126 | Force disposition, the matrix and the mission sequence (open items) |
 | M127 | Secondary missions, the engine (open items) |
 | M128 | The 18 secondary cards (open items) |
+| M129 | The terrain editor, with terrain objectives of any convex shape (open items) |
 
 ---
 
@@ -301,7 +302,7 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 - [x] M127 secondary missions, the engine (D-129)
 - [x] M128 the 18 secondary cards (D-130)
 - [x] M129 the terrain editor, with polygon terrain objectives (D-131)
-- [ ] M130 layouts 1-15
+- [x] M130 layouts 1-15, the Take and Hold matchups (D-132)
 - [ ] M131 layouts 16-30
 - [ ] M132 layouts 31-45
 - [ ] M133 the client for missions
@@ -310,63 +311,48 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 
 ---
 
-## M129: the terrain editor, with terrain objectives of any convex shape (D-131)
+## M130: layouts 1-15, the Take and Hold matchups (D-132)
 
-**Effort:** medium (a polygon on an objective through every measure of one, a layout preview in core, the editor's
-document and screen in the client).
+**Effort:** medium (fifteen layout files measured from their images, the matrix's layouts, tests, a screenshot each).
 **Plan mode:** no (the batch above; the single-session run of 2026-12-04).
-**Scope:** the batch's twelfth item, with a dependency found while planning the run: the mission pack's layouts put
-every objective on a baseplate (a rectangle, some turned), and 14.01 makes that terrain area the objective, while the
-engine's objectives were circles (D-084) or 40 mm markers (D-094). So M129 first gives an objective a convex polygon of
-its own, measured by every rule that measures an objective (14.01, 14.02, 12.08), then builds the editor that draws the
-layouts over their reference images: areas, features and objectives as rectangles at an angle or convex polygons, the
-map's zones, saved as a `vibehammer-layout` file. Not here: the 45 layouts (M130-M132), the bot's steering to a
-polygon's closest part (it keeps its circle estimate).
+**Scope:** the batch's thirteenth item. The first five matchups of `docs/gdmissions/layouts.md` (Take and Hold against
+each disposition), three layouts each, measured from the site's images (with and without measurements) into
+`data/layouts/` with the method D-132 records, listed in `data/missions/matrix.json`'s `"layouts"`. Not here: the other
+30 layouts (M131, M132), choosing a layout in the client (M133).
 
-**Rules:** 14.01 (terrain objectives: "measure to and from the closest part of it"), 14.02 (within range of a terrain
-objective: within that terrain area), 12.08 (Objective Consolidation), 13.01-13.05 (areas and features). Decisions:
-D-009, D-084, D-087, D-091, D-094, D-120, D-128.
+**Rules:** 13.01-13.05 (areas, features, categories), 14.01 (terrain objectives), 13.11 (Solid). The Companion's step 4
+("set up the terrain areas as shown in the selected layout"). Decisions: D-087, D-120, D-128, D-131.
 
-**Design** (D-131 has the full text)
-- *Core:* `ObjectiveArea::shape` (a convex polygon, absent for circles and markers), `objective_from_polygon`;
-  `objective_gap_mm` and `objective_shape` measure the polygon; `"polygon_in"` on a layout's or mission file's
-  objective, checked by `check_mission_data` (convex, on the battlefield, the derived centre and diameter); a linked
-  area takes the polygon; state JSON `"shape"`, omitted for a circle (older files byte for byte).
-- *Reach:* `MoveReach::required_any_terrain` for an Objective Consolidation on a polygon objective; the client's
-  `ReachRegion::inside_any_terrain` (shading, the drop fix).
-- *Preview:* `layout_preview_state(layout, files)` (`core/data/scenario_loader.hpp`): a layout as a game state with no
-  units, every data check run; the editor and M130-M132's tests read it.
-- *Client:* `LayoutEditor` (`client_2d/logic/layout_editor.hpp`: the document, its operations, undo, core's verdict),
-  the screen (`client_2d/layout_editor_screen.cpp`: `--layout-editor <file>`, `--reference <png>`,
-  `--reference-board x0,y0,x1,y1`); the game's board draws a polygon objective as its polygon.
-- *Own decisions:* the centre and diameter derived from the polygon, never given; numbers kept to 0.001"; the reference
-  images' battlefield pixels; the bot keeps the circle round a polygon objective.
+**Design** (D-132 has the full text)
+- *Measuring:* a plate is what a black outline encloses: a rectangle in its own frame, or a convex polygon when it is
+  no rectangle; axis-aligned edges on the labelled dots, to 0.1"; each plate averaged with its partner turned 180
+  degrees about the centre; walls and obstacles as their straight runs, clipped to their plate.
+- *Files:* `data/layouts/<image name>.json`; each objective its plate (14.01) with its area linked; the map from the
+  zones' colours; the matrix lists the matchups' layouts in the site's order. The M128 fixture keeps a frozen matrix
+  without layouts (`tests/data/missions/m128_matrix.json`).
+- *Own decisions:* the method; ruin walls dense 5" high; obstacles light; the objectives' and areas' names.
 
 **Acceptance**
-- [x] **Polygon objectives:** the gap, control, Objective Consolidation's choice, reach and validation on a polygon;
-  JSON round trip; the data checks. `D131_PolygonObjective`, `R14_01_TerrainObjective`, `R14_02_ObjectiveControl`,
-  `R12_08_ObjectiveConsolidation`, `D131_Serialization`, `D131_Load`.
-- [x] **Preview:** a layout file as a state; a bad one refused with the layout named. `D131_Preview`.
-- [x] **Editor:** rectangles, corners, mirroring, snapping, the document's operations and undo, problems, saving.
-  `M129_LayoutEditor`; the shading and drop problems on a polygon, `M129_Reach`.
-- [x] **Screen:** `xvfb-run` screenshots of the editor on the test layout and over a layout image.
-- [x] **Byte for byte:** no existing replay or save changed.
-- [x] **Replay:** `m129_polygon.json` (`D131_Replay`).
+- [x] **Each layout** loads with every data check, is on its image's map, has two home objectives (each in its zone),
+  two expansion and one or two central, is the same turned about the centre; walls dense, obstacles light.
+  `D132_Layouts`; each objective a terrain area, `R14_01_TerrainObjective`.
+- [x] **Matrix:** the five matchups' layouts in order; a mission-pack game builds on each. `D128_Matrix`.
+- [x] **By eye:** an editor screenshot of each over its image.
+- [x] **Byte for byte:** no existing replay or save changed (the M128 fixture's matrix frozen).
 - [ ] **Full `ctest`** and the identity set: at the end of the run.
 
-**Results** (D-131 has the details)
-- 15 core tests (`tests/m129_polygon_objectives_test.cpp`) and 12 client tests (`tests/client/m129_test.cpp`); the
-  replay `m129_polygon.json` has 23 steps; the run of `ctest -R "D131|M129|Replay|Serializ|D128"` (171 core tests in
-  that set), the client suite and the bot suite pass; the full `ctest` at the end of the run.
-- Screenshots (`xvfb-run`): the editor on `tests/data/layouts/m129_polygon.json`, and over the image of Take and Hold's
-  mirror layout 1 with M130's measured file: the plates on the image's, core's checks "None: the layout loads".
-- Found while testing: the editor wrote a height for every feature (D-087 gives one to a dense feature only): fixed, and
-  a feature turned dense gets 5"; a polygon objective's derived circle (round its corners) was checked against the
-  battlefield's edges, which refused a plate at the edge: only the polygon is checked now (a test); the editor's tests
-  expected a blank layout to build (core needs an objective and a feature per area: they now say so).
+**Results** (D-132 has the details)
+- 15 layout files in `data/layouts/` (227 terrain areas, 1056 features), the matrix's five Take and Hold matchups;
+  8 tests (`tests/m130_layouts_test.cpp`: `D132_Layouts`, `R14_01_TerrainObjective`, `D128_Matrix`) over the 15, and
+  the replay, serialization and mission tests (228 in that set) pass; no replay changed (no new replay: M130 adds data
+  only, and `D128_Matrix` builds a mission-pack game on each layout); the full `ctest` at the end of the run.
+- Each layout's editor screenshot over its image (`--layout-editor` with `--reference`) compared by eye: the plates on
+  the image's, the walls and obstacles on the drawn ones, core's checks "None: the layout loads".
+- Found while testing: the symmetry test caught partners that rounding and clipping left a little apart, so a plate's
+  partner is now written as its turned copy; D-087's 16 features caught a centre plate's stepped walls (joined, D-132).
 
 **Open items**
-- For the user: the own decisions marked in D-131; a run of the editor by mouse on Windows.
+- For the user: the own decisions marked in D-132; the heights of the ruins (5" for every wall).
 
 ---
 

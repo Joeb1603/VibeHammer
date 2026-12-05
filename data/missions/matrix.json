@@ -1,8 +1,8 @@
 {
   "kind": "vibehammer-mission-matrix",
   "name": "Warhammer Event missions",
-  "rule": "D-128",
-  "source": "docs/gdmissions/tournament_companion.md (the mission sequence) and force_disposition.md (the matrix): each disposition's primary mission against each opposing disposition; layouts.md's three layouts per matchup (filled in by M130-M132)",
+  "rule": "D-128, D-132",
+  "source": "docs/gdmissions/tournament_companion.md (the mission sequence) and force_disposition.md (the matrix): each disposition's primary mission against each opposing disposition; layouts.md's three layouts per matchup (data/layouts/, M130-M132, D-132)",
   "mission": "data/missions/mission_pack.json",
   "battle_rounds": 5,
   "primaries": {
@@ -42,5 +42,31 @@
       "disruption": "data/missions/primaries/disruption/outmanoeuvre.json"
     }
   },
-  "layouts": {}
+  "layouts": {
+    "take_and_hold+take_and_hold": [
+      "data/layouts/take_and_hold_mirror_1.json",
+      "data/layouts/take_and_hold_mirror_2.json",
+      "data/layouts/take_and_hold_mirror_3.json"
+    ],
+    "take_and_hold+purge_the_foe": [
+      "data/layouts/take_and_hold_vs_purge_the_foe_1.json",
+      "data/layouts/take_and_hold_vs_purge_the_foe_2.json",
+      "data/layouts/take_and_hold_vs_purge_the_foe_3.json"
+    ],
+    "take_and_hold+reconnaissance": [
+      "data/layouts/take_and_hold_vs_reconnaissance_1.json",
+      "data/layouts/take_and_hold_vs_reconnaissance_2.json",
+      "data/layouts/take_and_hold_vs_reconnaissance_3.json"
+    ],
+    "take_and_hold+priority_assets": [
+      "data/layouts/take_and_hold_vs_priority_assets_1.json",
+      "data/layouts/take_and_hold_vs_priority_assets_2.json",
+      "data/layouts/take_and_hold_vs_priority_assets_3.json"
+    ],
+    "take_and_hold+disruption": [
+      "data/layouts/take_and_hold_vs_disruption_1.json",
+      "data/layouts/take_and_hold_vs_disruption_2.json",
+      "data/layouts/take_and_hold_vs_disruption_3.json"
+    ]
+  }
 }

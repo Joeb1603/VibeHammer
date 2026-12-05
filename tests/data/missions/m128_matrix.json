@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-mission-matrix",
+  "name": "Warhammer Event missions",
+  "rule": "D-128",
+  "source": "Test-only (M130, D-132): data/missions/matrix.json as M128 left it (no layouts listed), so the M128 fixture keeps the M126 test layout",
+  "mission": "data/missions/mission_pack.json",
+  "battle_rounds": 5,
+  "primaries": {
+    "take_and_hold": {
+      "take_and_hold": "data/missions/primaries/take_and_hold/battlefield_dominance.json",
+      "purge_the_foe": "data/missions/primaries/take_and_hold/immovable_object.json",
+      "reconnaissance": "data/missions/primaries/take_and_hold/purge_and_secure.json",
+      "priority_assets": "data/missions/primaries/take_and_hold/inescapable_dominion.json",
+      "disruption": "data/missions/primaries/take_and_hold/determined_acquisition.json"
+    },
+    "purge_the_foe": {
+      "take_and_hold": "data/missions/primaries/purge_the_foe/unstoppable_force.json",
+      "purge_the_foe": "data/missions/primaries/purge_the_foe/meatgrinder.json",
+      "reconnaissance": "data/missions/primaries/purge_the_foe/consecrate.json",
+      "priority_assets": "data/missions/primaries/purge_the_foe/destroyers_wrath.json",
+      "disruption": "data/missions/primaries/purge_the_foe/punishment.json"
+    },
+    "reconnaissance": {
+      "take_and_hold": "data/missions/primaries/reconnaissance/reconnaissance_sweep.json",
+      "purge_the_foe": "data/missions/primaries/reconnaissance/triangulation.json",
+      "reconnaissance": "data/missions/primaries/reconnaissance/gather_intel.json",
+      "priority_assets": "data/missions/primaries/reconnaissance/search_and_scour.json",
+      "disruption": "data/missions/primaries/reconnaissance/surveil_the_foe.json"
+    },
+    "priority_assets": {
+      "take_and_hold": "data/missions/primaries/priority_assets/secure_asset.json",
+      "purge_the_foe": "data/missions/primaries/priority_assets/vital_link.json",
+      "reconnaissance": "data/missions/primaries/priority_assets/vanguard_operation.json",
+      "priority_assets": "data/missions/primaries/priority_assets/sabotage.json",
+      "disruption": "data/missions/primaries/priority_assets/extract_relic.json"
+    },
+    "disruption": {
+      "take_and_hold": "data/missions/primaries/disruption/death_trap.json",
+      "purge_the_foe": "data/missions/primaries/disruption/delaying_action.json",
+      "reconnaissance": "data/missions/primaries/disruption/smoke_and_mirrors.json",
+      "priority_assets": "data/missions/primaries/disruption/locate_and_deny.json",
+      "disruption": "data/missions/primaries/disruption/outmanoeuvre.json"
+    }
+  },
+  "layouts": {}
+}
