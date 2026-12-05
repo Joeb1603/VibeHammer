@@ -676,8 +676,9 @@ TEST(D095_Closure, EverySavedReplayPlaysTheSamePacedAndInline) {
         rolls += paced.steps.size() - at_once.steps.size();
     }
     EXPECT_GE(files, 32);
-    // M97 (D-099): m97_stratagems.json too; M110 (D-112): m110_reserves.json; M112 (D-114): m112's.
-    EXPECT_EQ(with_stratagems, 5);
+    // M97 (D-099): m97_stratagems.json too; M110 (D-112): m110_reserves.json; M112 (D-114): m112's; M134 (D-136):
+    // m134_mission_pack_bot_game.json (the bot plays Command Re-roll and Fire Overwatch by default).
+    EXPECT_EQ(with_stratagems, 6);
     EXPECT_GT(rolls, 500u);  // the bot games alone roll hundreds of times
 }
 
