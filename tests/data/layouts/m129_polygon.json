@@ -2,7 +2,7 @@
   "kind": "vibehammer-layout",
   "name": "M129 test layout (Hammer and Anvil, terrain objectives)",
   "rule": "D-131",
-  "source": "M129 (D-131) test fixture: five rectangular terrain objectives (baseplates; two turned 45 degrees) on Hammer and Anvil, each with a wall, as the mission pack's layouts have them (14.01: the terrain area is the objective)",
+  "source": "M129 (D-131) test fixture: five rectangular terrain objectives (baseplates; two turned 45 degrees) on Hammer and Anvil, each with a wall or an obstacle, as the mission pack's layouts have them (14.01: the terrain area is the objective)",
   "deployment_map": "data/deployments/hammer_and_anvil.json",
   "objectives": [
     {
@@ -177,7 +177,6 @@
           {
             "name": "South home wall",
             "category": "light",
-            "height_in": 2,
             "polygon_in": [
               [
                 19,
@@ -206,7 +205,6 @@
           {
             "name": "North home wall",
             "category": "light",
-            "height_in": 2,
             "polygon_in": [
               [
                 24.5,
@@ -231,12 +229,58 @@
       {
         "name": "West",
         "objective": "West",
-        "features": []
+        "features": [
+          {
+            "name": "West obstacle",
+            "category": "light",
+            "polygon_in": [
+              [
+                8.64,
+                33.19
+              ],
+              [
+                4.81,
+                29.36
+              ],
+              [
+                5.17,
+                29.01
+              ],
+              [
+                8.99,
+                32.83
+              ]
+            ]
+          }
+        ]
       },
       {
         "name": "East",
         "objective": "East",
-        "features": []
+        "features": [
+          {
+            "name": "East obstacle",
+            "category": "light",
+            "polygon_in": [
+              [
+                36.64,
+                33.19
+              ],
+              [
+                32.81,
+                29.36
+              ],
+              [
+                33.17,
+                29.01
+              ],
+              [
+                36.99,
+                32.83
+              ]
+            ]
+          }
+        ]
       }
     ]
   }
