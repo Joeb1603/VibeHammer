@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M130 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M131 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1 batch list; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -173,6 +173,7 @@ Open items still carried are listed under "Later" below.
 | M128 | The 18 secondary cards (open items) |
 | M129 | The terrain editor, with terrain objectives of any convex shape (open items) |
 | M130 | Layouts 1-15, the Take and Hold matchups (open items) |
+| M131 | Layouts 16-30, Purge the Foe's matchups and Reconnaissance's mirror (open items) |
 
 ---
 
@@ -305,33 +306,33 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 - [x] M129 the terrain editor, with polygon terrain objectives (D-131)
 - [x] M130 layouts 1-15, the Take and Hold matchups (D-132)
 - [x] M131 layouts 16-30, Purge the Foe's matchups and Reconnaissance's mirror (D-133)
-- [ ] M132 layouts 31-45
+- [x] M132 layouts 31-45, the Priority Assets and Disruption matchups: all 45 in (D-134)
 - [ ] M133 the client for missions
 - [ ] M134 the bot for missions
 - [ ] the end: full build, full `ctest`, `git diff tests/replays` new files only, the identity set, the PR merged
 
 ---
 
-## M131: layouts 16-30: Purge the Foe's matchups, Reconnaissance's mirror (D-133)
+## M132: layouts 31-45: the Priority Assets and Disruption matchups (D-134)
 
 **Effort:** medium (fifteen layout files measured from their images, the matrix's layouts, tests, a screenshot each).
 **Plan mode:** no (the batch above; the single-session run of 2026-12-04).
-**Scope:** the batch's fourteenth item: the next five matchups of `docs/gdmissions/layouts.md` (Purge the Foe's mirror
-and its matchups with Reconnaissance, Priority Assets and Disruption, then Reconnaissance's mirror), three layouts each,
-measured from the site's images (with and without measurements) into `data/layouts/` with D-132's method, listed in
-`data/missions/matrix.json`'s `"layouts"`; D-133 records this milestone's readings. Not here: the last 15 layouts
-(M132), choosing a layout in the client (M133).
+**Scope:** the batch's fifteenth item: the last five matchups of `docs/gdmissions/layouts.md` (Priority Assets against
+Reconnaissance, Disruption against Reconnaissance, Priority Assets' mirror, Disruption against Priority Assets,
+Disruption's mirror), three layouts each, measured from the site's images (with and without measurements) into
+`data/layouts/` with D-132's method, listed in `data/missions/matrix.json`'s `"layouts"`; D-134 records this milestone's
+readings. With it all 45 layouts are in. Not here: choosing a layout in the client (M133).
 
 **Rules:** 13.01-13.05 (areas, features, categories), 14.01 (terrain objectives), 13.11 (Solid). The Companion's step 4
 ("set up the terrain areas as shown in the selected layout"). Decisions: D-087, D-120, D-128, D-131, D-132.
 
-**Design** (D-132 has the method, D-133 this milestone's readings)
+**Design** (D-132 has the method, D-134 this milestone's readings)
 - *Measuring:* a plate is what a black outline encloses: a rectangle in its own frame, or a convex polygon when it is
   no rectangle; axis-aligned edges on the labelled dots, to 0.1"; each plate averaged with its partner turned 180
   degrees about the centre; walls and obstacles as their straight runs, clipped to their plate.
 - *Files:* `data/layouts/<image name>.json`; each objective its plate (14.01) with its area linked; the map from the
   zones' colours; the matrix lists the matchups' layouts in the site's order.
-- *Own decisions:* D-132's; D-133 lists any reading of these images beyond them.
+- *Own decisions:* D-132's; D-134 lists any reading of these images beyond them.
 
 **Acceptance**
 - [x] **Each layout** loads with every data check, is on its image's map, has two home objectives (each in its zone),
@@ -342,13 +343,14 @@ measured from the site's images (with and without measurements) into `data/layou
 - [x] **Byte for byte:** no existing replay or save changed.
 - [ ] **Full `ctest`** and the identity set: at the end of the run.
 
-**Results** (D-133 has the details)
-- 15 more layout files in `data/layouts/` (30 in all), the matrix's next five matchups; D-132's 8 tests over the 30
-  (29 in the `D132|R14_01|D128` set) pass; no replay changed; the full `ctest` at the end of the run.
-- Each layout's editor screenshot over its image compared by eye; two pairs of touching plates read by eye (D-133).
+**Results** (D-134 has the details)
+- The last 15 layout files: 45 in `data/layouts/` (695 terrain areas, 3162 features), every pairing of force
+  dispositions with its three layouts (a new test, `D128_Matrix.EveryPairingOfDispositionsHasItsThreeLayouts`); the
+  `D132|R14_01|D128` set (30 tests) passes over the 45; no replay changed; the full `ctest` at the end of the run.
+- Each layout's editor screenshot over its image compared by eye; no plate needed reading by eye (D-134).
 
 **Open items**
-- For the user: the own decisions marked in D-132 and D-133.
+- For the user: the own decisions marked in D-132 and D-134.
 
 ---
 

@@ -5,7 +5,9 @@
 // objective is a terrain area (its linked area's shape is the objective's polygon). D128_Matrix: the matrix lists each
 // matchup's three layouts in the site's order, and a mission-pack game builds on each.
 
+#include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <fstream>
 #include <string>
 #include <vector>
@@ -66,6 +68,21 @@ constexpr LayoutCase kLayouts[] = {
     {"data/layouts/reconnaissance_mirror_1.json", "data/deployments/sweeping_engagement.json", "reconnaissance+reconnaissance"},
     {"data/layouts/reconnaissance_mirror_2.json", "data/deployments/crucible_of_battle.json", "reconnaissance+reconnaissance"},
     {"data/layouts/reconnaissance_mirror_3.json", "data/deployments/tipping_point.json", "reconnaissance+reconnaissance"},
+    {"data/layouts/priority_assets_vs_reconnaissance_1.json", "data/deployments/crucible_of_battle.json", "reconnaissance+priority_assets"},
+    {"data/layouts/priority_assets_vs_reconnaissance_2.json", "data/deployments/tipping_point.json", "reconnaissance+priority_assets"},
+    {"data/layouts/priority_assets_vs_reconnaissance_3.json", "data/deployments/sweeping_engagement.json", "reconnaissance+priority_assets"},
+    {"data/layouts/disruption_vs_reconnaissance_1.json", "data/deployments/tipping_point.json", "reconnaissance+disruption"},
+    {"data/layouts/disruption_vs_reconnaissance_2.json", "data/deployments/dawn_of_war.json", "reconnaissance+disruption"},
+    {"data/layouts/disruption_vs_reconnaissance_3.json", "data/deployments/search_and_destroy.json", "reconnaissance+disruption"},
+    {"data/layouts/priority_assets_mirror_1.json", "data/deployments/sweeping_engagement.json", "priority_assets+priority_assets"},
+    {"data/layouts/priority_assets_mirror_2.json", "data/deployments/crucible_of_battle.json", "priority_assets+priority_assets"},
+    {"data/layouts/priority_assets_mirror_3.json", "data/deployments/tipping_point.json", "priority_assets+priority_assets"},
+    {"data/layouts/disruption_vs_priority_assets_1.json", "data/deployments/sweeping_engagement.json", "priority_assets+disruption"},
+    {"data/layouts/disruption_vs_priority_assets_2.json", "data/deployments/tipping_point.json", "priority_assets+disruption"},
+    {"data/layouts/disruption_vs_priority_assets_3.json", "data/deployments/search_and_destroy.json", "priority_assets+disruption"},
+    {"data/layouts/disruption_mirror_1.json", "data/deployments/crucible_of_battle.json", "disruption+disruption"},
+    {"data/layouts/disruption_mirror_2.json", "data/deployments/tipping_point.json", "disruption+disruption"},
+    {"data/layouts/disruption_mirror_3.json", "data/deployments/sweeping_engagement.json", "disruption+disruption"},
     // LAYOUT_CASES
 };
 
@@ -241,4 +258,23 @@ TEST(D128_Matrix, AMissionPackGameBuildsOnEachLayout) {
         EXPECT_NO_THROW(gs = build_game_state(scenario, caching_datasheet_resolver(repo_root()), files()));
         EXPECT_EQ(gs.terrain.size(), read_json(c.file).at("terrain").at("areas").size());
     }
+}
+
+// M132 (D-134): with the last 15 in, every pairing of force dispositions (25 ordered pairs, 15 matchups) lists its three
+// layouts, each a different file, and the table holds all 45.
+TEST(D128_Matrix, EveryPairingOfDispositionsHasItsThreeLayouts) {
+    const MissionMatrix matrix = parse_mission_matrix(read_json("data/missions/matrix.json"), "matrix");
+    std::vector<std::string> all;
+    for (const ForceDisposition a : kForceDispositions) {
+        for (const ForceDisposition b : kForceDispositions) {
+            const std::vector<std::string>* listed = matchup_layouts(matrix, a, b);
+            ASSERT_NE(listed, nullptr);
+            EXPECT_EQ(listed->size(), 3u);
+            for (const std::string& f : *listed) {
+                if (std::find(all.begin(), all.end(), f) == all.end()) all.push_back(f);
+            }
+        }
+    }
+    EXPECT_EQ(all.size(), 45u);
+    EXPECT_EQ(std::size(kLayouts), 45u);
 }

@@ -92,6 +92,31 @@
       "data/layouts/reconnaissance_mirror_1.json",
       "data/layouts/reconnaissance_mirror_2.json",
       "data/layouts/reconnaissance_mirror_3.json"
+    ],
+    "reconnaissance+priority_assets": [
+      "data/layouts/priority_assets_vs_reconnaissance_1.json",
+      "data/layouts/priority_assets_vs_reconnaissance_2.json",
+      "data/layouts/priority_assets_vs_reconnaissance_3.json"
+    ],
+    "reconnaissance+disruption": [
+      "data/layouts/disruption_vs_reconnaissance_1.json",
+      "data/layouts/disruption_vs_reconnaissance_2.json",
+      "data/layouts/disruption_vs_reconnaissance_3.json"
+    ],
+    "priority_assets+priority_assets": [
+      "data/layouts/priority_assets_mirror_1.json",
+      "data/layouts/priority_assets_mirror_2.json",
+      "data/layouts/priority_assets_mirror_3.json"
+    ],
+    "priority_assets+disruption": [
+      "data/layouts/disruption_vs_priority_assets_1.json",
+      "data/layouts/disruption_vs_priority_assets_2.json",
+      "data/layouts/disruption_vs_priority_assets_3.json"
+    ],
+    "disruption+disruption": [
+      "data/layouts/disruption_mirror_1.json",
+      "data/layouts/disruption_mirror_2.json",
+      "data/layouts/disruption_mirror_3.json"
     ]
   }
 }
