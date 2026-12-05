@@ -187,7 +187,8 @@ and saves it; every older file is byte for byte the same, and the bot keeps a ci
 added the Take and Hold matchups' 15 layouts (D-132): measured from the site's images (baseplates on the labelled dots,
 each the same turned 180 degrees about the centre, ruin walls dense 5" high, obstacles light, each objective its plate)
 into `data/layouts/`, listed in the matrix's `"layouts"` (the M128 fixture keeps a frozen matrix without them). M131
-added the next 15 (Purge the Foe's matchups and Reconnaissance's mirror, D-133). The
+added the next 15 (Purge the Foe's matchups and Reconnaissance's mirror, D-133), M132 the last 15 (D-134): every pairing
+of force dispositions has its three layouts. The
 finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
