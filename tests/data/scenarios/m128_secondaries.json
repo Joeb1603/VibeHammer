@@ -2,14 +2,14 @@
   "name": "M128 fixture - the M126 fixture playing data/missions/mission_pack.json with its 18 secondary cards",
   "seed": 128,
   "mission_pack": {
-    "matrix": "data/missions/matrix.json",
+    "matrix": "tests/data/missions/m128_matrix.json",
     "dispositions": {
       "A": "take_and_hold",
       "B": "purge_the_foe"
     },
     "layout": "tests/data/layouts/m126_hammer_and_anvil.json"
   },
-  "notes": "Test-only (M128, D-130): the M126 fixture on the real matrix, whose mission (data/missions/mission_pack.json) names the secondary deck of the 18 cards in data/missions/secondaries/.",
+  "notes": "Test-only (M128, D-130): the M126 fixture on the real matrix (frozen without layouts, M130), whose mission (data/missions/mission_pack.json) names the secondary deck of the 18 cards in data/missions/secondaries/.",
   "sides": {
     "A": {
       "name": "Chaos Space Marines",

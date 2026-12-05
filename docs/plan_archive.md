@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, and M118–M128, each moved the same way at the start of the next. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, and M118–M129, each moved the same way at the start of the next. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -8840,3 +8840,63 @@ caps, Card Terminology), the Rules Appendix (Starting Strength). Decisions: D-12
 
 **Open items**
 - For the user: the own decisions marked in D-130.
+
+---
+
+## M129: the terrain editor, with terrain objectives of any convex shape (D-131) ✅ (done)
+
+**Effort:** medium (a polygon on an objective through every measure of one, a layout preview in core, the editor's
+document and screen in the client).
+**Plan mode:** no (the batch above; the single-session run of 2026-12-04).
+**Scope:** the batch's twelfth item, with a dependency found while planning the run: the mission pack's layouts put
+every objective on a baseplate (a rectangle, some turned), and 14.01 makes that terrain area the objective, while the
+engine's objectives were circles (D-084) or 40 mm markers (D-094). So M129 first gives an objective a convex polygon of
+its own, measured by every rule that measures an objective (14.01, 14.02, 12.08), then builds the editor that draws the
+layouts over their reference images: areas, features and objectives as rectangles at an angle or convex polygons, the
+map's zones, saved as a `vibehammer-layout` file. Not here: the 45 layouts (M130-M132), the bot's steering to a
+polygon's closest part (it keeps its circle estimate).
+
+**Rules:** 14.01 (terrain objectives: "measure to and from the closest part of it"), 14.02 (within range of a terrain
+objective: within that terrain area), 12.08 (Objective Consolidation), 13.01-13.05 (areas and features). Decisions:
+D-009, D-084, D-087, D-091, D-094, D-120, D-128.
+
+**Design** (D-131 has the full text)
+- *Core:* `ObjectiveArea::shape` (a convex polygon, absent for circles and markers), `objective_from_polygon`;
+  `objective_gap_mm` and `objective_shape` measure the polygon; `"polygon_in"` on a layout's or mission file's
+  objective, checked by `check_mission_data` (convex, on the battlefield, the derived centre and diameter); a linked
+  area takes the polygon; state JSON `"shape"`, omitted for a circle (older files byte for byte).
+- *Reach:* `MoveReach::required_any_terrain` for an Objective Consolidation on a polygon objective; the client's
+  `ReachRegion::inside_any_terrain` (shading, the drop fix).
+- *Preview:* `layout_preview_state(layout, files)` (`core/data/scenario_loader.hpp`): a layout as a game state with no
+  units, every data check run; the editor and M130-M132's tests read it.
+- *Client:* `LayoutEditor` (`client_2d/logic/layout_editor.hpp`: the document, its operations, undo, core's verdict),
+  the screen (`client_2d/layout_editor_screen.cpp`: `--layout-editor <file>`, `--reference <png>`,
+  `--reference-board x0,y0,x1,y1`); the game's board draws a polygon objective as its polygon.
+- *Own decisions:* the centre and diameter derived from the polygon, never given; numbers kept to 0.001"; the reference
+  images' battlefield pixels; the bot keeps the circle round a polygon objective.
+
+**Acceptance**
+- [x] **Polygon objectives:** the gap, control, Objective Consolidation's choice, reach and validation on a polygon;
+  JSON round trip; the data checks. `D131_PolygonObjective`, `R14_01_TerrainObjective`, `R14_02_ObjectiveControl`,
+  `R12_08_ObjectiveConsolidation`, `D131_Serialization`, `D131_Load`.
+- [x] **Preview:** a layout file as a state; a bad one refused with the layout named. `D131_Preview`.
+- [x] **Editor:** rectangles, corners, mirroring, snapping, the document's operations and undo, problems, saving.
+  `M129_LayoutEditor`; the shading and drop problems on a polygon, `M129_Reach`.
+- [x] **Screen:** `xvfb-run` screenshots of the editor on the test layout and over a layout image.
+- [x] **Byte for byte:** no existing replay or save changed.
+- [x] **Replay:** `m129_polygon.json` (`D131_Replay`).
+- [ ] **Full `ctest`** and the identity set: at the end of the run.
+
+**Results** (D-131 has the details)
+- 15 core tests (`tests/m129_polygon_objectives_test.cpp`) and 12 client tests (`tests/client/m129_test.cpp`); the
+  replay `m129_polygon.json` has 23 steps; the run of `ctest -R "D131|M129|Replay|Serializ|D128"` (171 core tests in
+  that set), the client suite and the bot suite pass; the full `ctest` at the end of the run.
+- Screenshots (`xvfb-run`): the editor on `tests/data/layouts/m129_polygon.json`, and over the image of Take and Hold's
+  mirror layout 1 with M130's measured file: the plates on the image's, core's checks "None: the layout loads".
+- Found while testing: the editor wrote a height for every feature (D-087 gives one to a dense feature only): fixed, and
+  a feature turned dense gets 5"; a polygon objective's derived circle (round its corners) was checked against the
+  battlefield's edges, which refused a plate at the edge: only the polygon is checked now (a test); the editor's tests
+  expected a blank layout to build (core needs an objective and a feature per area: they now say so).
+
+**Open items**
+- For the user: the own decisions marked in D-131; a run of the editor by mouse on Windows.

@@ -189,7 +189,7 @@ files and not code, and so that the bot can read the same data (Phase 5).
    eye: render each file in the client and compare it with the image. A terrain editor (already listed under
    "Later", item 1) makes this much faster and should come first. *M129 (D-131): the terrain editor first
    (`--layout-editor`, over a layout image), and before it terrain objectives of any convex shape, since each layout's
-   objectives are baseplates (14.01).*
+   objectives are baseplates (14.01). M130 (D-132): the Take and Hold matchups' 15 layouts.*
 
 Done when: any pairing of dispositions on any of its three layouts can be set up and scored to the end, and each
 card's scoring is covered by tests with scripted games.

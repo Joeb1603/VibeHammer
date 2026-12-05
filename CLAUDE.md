@@ -183,7 +183,10 @@ of any convex shape and the terrain editor (D-131): an objective may be a polygo
 or mission file's `"polygon_in"`: a baseplate, 14.01), measured by every rule that measures an objective (14.02,
 12.08's 3" and its reach); `layout_preview_state` builds a layout file as a state with no units; the client's
 `--layout-editor <file>` (with `--reference <png>`) edits a layout's areas, features and objectives over its image
-and saves it; every older file is byte for byte the same, and the bot keeps a circle round a polygon objective. The
+and saves it; every older file is byte for byte the same, and the bot keeps a circle round a polygon objective. M130
+added the Take and Hold matchups' 15 layouts (D-132): measured from the site's images (baseplates on the labelled dots,
+each the same turned 180 degrees about the centre, ruin walls dense 5" high, obstacles light, each objective its plate)
+into `data/layouts/`, listed in the matrix's `"layouts"` (the M128 fixture keeps a frozen matrix without them). The
 finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -215,6 +218,7 @@ data/deployments/*.json   the mission pack's six deployment maps: edges, zones o
 data/missions/*.json      mission files: D-084's block with a name and typed objectives (M118, D-120)
 data/missions/primaries/  the primary mission cards, one file each under its deck's folder (M123-M125, D-125)
 data/missions/secondaries/  the 18 secondary mission cards, one file each (M128, D-130)
+data/layouts/*.json       the mission pack's layouts, measured from the site's images (M130-M132, D-132)
 data/missions/matrix.json the mission pack: its mission file, each disposition's primary against each, the matchups'
                           layouts (M126, D-128); data/missions/mission_pack.json is the mission it plays
 data/factions.json        the custom battles' factions and their datasheets (D-079)
