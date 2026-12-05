@@ -126,10 +126,10 @@ TEST(R14_01_TerrainObjective, TheGapIsMeasuredToThePolygon) {
 TEST(R14_02_ObjectiveControl, AModelInTheCircleRoundThePolygonButOffItDoesNotCount) {
     GameState gs = polygon_state(2.0f);
     const ObjectiveArea& a = gs.mission->objectives[0];
-    // 0.5" off the south-west corner, diagonally: inside the circle round the corners, outside the plate.
+    // 0.5" south of the middle of its south edge: inside the circle round the corners (it reaches 1.6" past the
+    // long edges), outside the plate.
     Model& m = gs.units[kMarines].models[0];
-    const float off = in(0.5f) / std::sqrt(2.0f) + kMarineRadius / std::sqrt(2.0f);
-    m.position = Position{in(8.0f) - off, south_edge_mm(2.0f) - off, 0.0f};
+    m.position = Position{a.centre.x, south_edge_mm(2.0f) - in(0.5f) - kMarineRadius, 0.0f};
     EXPECT_LT(std::hypot(m.position.x - a.centre.x, m.position.y - a.centre.y), 0.5f * a.diameter_mm);
     EXPECT_FALSE(model_within_objective(m, a));
     EXPECT_EQ(level_of_control(gs, a)[0], 0);
@@ -249,6 +249,17 @@ TEST(D131_Load, ABadPolygonObjectiveIsRefused) {
     Json own = polygon_layout();
     own["terrain"]["areas"][0]["polygon_in"] = Json::parse("[[19, 28], [25, 28], [25, 32], [19, 32]]");
     refused(own, "an area linked to an objective");
+}
+
+TEST(D131_Load, APolygonObjectiveAtTheEdgeIsOnTheBattlefieldWhereItsCircleIsNot) {
+    // 38"-44" x 28"-32": wholly on the battlefield; the circle round its corners (radius 3.6") reaches 44.6". Only the
+    // polygon is checked (as the mission pack's plates at the edges, D-132).
+    Json edge = polygon_layout();
+    edge["objectives"][0]["polygon_in"] = Json::parse("[[38, 28], [44, 28], [44, 32], [38, 32]]");
+    edge["terrain"]["areas"][0]["features"][0]["polygon_in"] = Json::parse("[[38, 28], [44, 28], [44, 28.5], [38, 28.5]]");
+    const GameState gs = layout_preview_state(edge, files());
+    const ObjectiveArea& a = gs.mission->objectives[0];
+    EXPECT_GT(a.centre.x + 0.5f * a.diameter_mm, gs.battlefield.width_mm);
 }
 
 TEST(D131_Load, AMissionFilesObjectiveCanBeAPolygon) {

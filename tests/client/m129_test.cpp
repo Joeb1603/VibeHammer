@@ -88,7 +88,10 @@ TEST(M129_LayoutEditor, MirroringAndSnapping) {
 
 TEST(M129_LayoutEditor, ABlankLayoutLoadsAndAnObjectiveBringsItsLinkedArea) {
     LayoutEditor e = blank();
-    EXPECT_FALSE(e.problem().has_value()) << *e.problem();
+    // A blank layout is not one yet: core says why (D-084: a mission has an objective), and there is no preview.
+    ASSERT_TRUE(e.problem().has_value());
+    EXPECT_NE(e.problem()->find("1..32 objectives"), std::string::npos) << *e.problem();
+    EXPECT_FALSE(e.preview().has_value());
     EXPECT_FLOAT_EQ(e.width_in(), 44.0f);
     EXPECT_FLOAT_EQ(e.depth_in(), 60.0f);
     const LayoutItemRef o = e.add_objective(core::ObjectiveKind::Central, RectIn{PointIn{22.0f, 30.0f}, 6.0f, 4.0f, 0.0f});
@@ -96,12 +99,18 @@ TEST(M129_LayoutEditor, ABlankLayoutLoadsAndAnObjectiveBringsItsLinkedArea) {
     EXPECT_EQ(e.label(o), "Objective 'Objective 1' (central)");
     ASSERT_EQ(e.json()["terrain"]["areas"].size(), 1u);
     EXPECT_EQ(e.json()["terrain"]["areas"][0]["objective"], "Objective 1");
+    // Its linked area has no feature yet (D-087: 1..16), then one.
+    ASSERT_TRUE(e.problem().has_value());
+    EXPECT_NE(e.problem()->find("0 terrain features"), std::string::npos) << *e.problem();
+    const std::optional<LayoutItemRef> wall =
+        e.add_feature(o, RectIn{PointIn{22.0f, 28.25f}, 6.0f, 0.5f, 0.0f}, core::TerrainCategory::Dense, 5.0f);
+    ASSERT_TRUE(wall.has_value());
     EXPECT_FALSE(e.problem().has_value()) << *e.problem();
     ASSERT_TRUE(e.preview().has_value());
     ASSERT_TRUE(e.preview()->mission->objectives[0].shape.has_value());
     EXPECT_EQ(e.preview()->terrain[0].shape, *e.preview()->mission->objectives[0].shape);
-    // The linked area is not an item of its own; its objective is.
-    EXPECT_EQ(e.items(), (std::vector<LayoutItemRef>{o}));
+    // The linked area is not an item of its own; its objective and the feature are.
+    EXPECT_EQ(e.items(), (std::vector<LayoutItemRef>{o, *wall}));
 }
 
 TEST(M129_LayoutEditor, PickingFindsAFeatureBeforeItsObjectiveAndArea) {
@@ -115,6 +124,9 @@ TEST(M129_LayoutEditor, PickingFindsAFeatureBeforeItsObjectiveAndArea) {
     EXPECT_EQ(e.pick(PointIn{22.0f, 30.5f}), o);
     EXPECT_EQ(e.pick(PointIn{10.0f, 20.0f}), area);
     EXPECT_FALSE(e.pick(PointIn{40.0f, 50.0f}).has_value());
+    // The area has no feature yet (D-087).
+    ASSERT_TRUE(e.problem().has_value());
+    ASSERT_TRUE(e.add_feature(area, RectIn{PointIn{10.0f, 18.0f}, 8.0f, 0.5f, 0.0f}, core::TerrainCategory::Light, 0.0f));
     EXPECT_FALSE(e.problem().has_value()) << *e.problem();
 }
 
@@ -164,6 +176,8 @@ TEST(M129_LayoutEditor, RenamingAnObjectiveRenamesItsLinkedAreaAndRemovingItRemo
     e.set_name(o, "South home");
     EXPECT_EQ(e.json()["terrain"]["areas"][0]["objective"], "South home");
     EXPECT_EQ(e.json()["terrain"]["areas"][0]["name"], "South home");
+    // A light feature has no height (D-087).
+    EXPECT_FALSE(e.json()["terrain"]["areas"][0]["features"][0].contains("height_in"));
     EXPECT_FALSE(e.problem().has_value()) << *e.problem();
     e.remove(o);
     EXPECT_TRUE(e.json()["objectives"].empty());
@@ -175,6 +189,9 @@ TEST(M129_LayoutEditor, RenamingAnObjectiveRenamesItsLinkedAreaAndRemovingItRemo
 
 TEST(M129_LayoutEditor, CoresProblemIsShownAndTheLastGoodPreviewKept) {
     LayoutEditor e = blank();
+    // An objective with a feature first, so that the layout builds (D-084, D-087).
+    const LayoutItemRef o = e.add_objective(core::ObjectiveKind::Central, RectIn{PointIn{22.0f, 30.0f}, 6.0f, 4.0f, 0.0f});
+    ASSERT_TRUE(e.add_feature(o, RectIn{PointIn{22.0f, 28.25f}, 6.0f, 0.5f, 0.0f}, core::TerrainCategory::Dense, 5.0f));
     const LayoutItemRef area = e.add_area(RectIn{PointIn{10.0f, 20.0f}, 6.0f, 4.0f, 0.0f});
     const LayoutItemRef wall =
         *e.add_feature(area, RectIn{PointIn{10.0f, 18.25f}, 6.0f, 0.5f, 0.0f}, core::TerrainCategory::Dense, 5.0f);
@@ -183,7 +200,7 @@ TEST(M129_LayoutEditor, CoresProblemIsShownAndTheLastGoodPreviewKept) {
     ASSERT_TRUE(e.problem().has_value());
     EXPECT_NE(e.problem()->find("layout"), std::string::npos) << *e.problem();
     ASSERT_TRUE(e.preview().has_value());
-    EXPECT_EQ(e.preview()->terrain.size(), 1u);
+    EXPECT_EQ(e.preview()->terrain.size(), 2u);
     e.undo();
     EXPECT_FALSE(e.problem().has_value());
 }

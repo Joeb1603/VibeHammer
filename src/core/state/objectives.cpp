@@ -216,8 +216,11 @@ void check_mission_data(const GameState& state, std::string_view where) {
         }
         if (!(a.diameter_mm > 0.0f)) fail(where, label + " needs a diameter greater than 0");
         const float r = a.diameter_mm * 0.5f;
-        if (a.centre.x - r < -EPS_MM || a.centre.y - r < -EPS_MM || a.centre.x + r > state.battlefield.width_mm + EPS_MM ||
-            a.centre.y + r > state.battlefield.depth_mm + EPS_MM) {
+        // A circle wholly on the battlefield; a polygon's derived circle (round its corners) may reach past an edge
+        // its polygon stays inside (D-131), so only the polygon is checked for it, above.
+        if (!a.shape && (a.centre.x - r < -EPS_MM || a.centre.y - r < -EPS_MM ||
+                         a.centre.x + r > state.battlefield.width_mm + EPS_MM ||
+                         a.centre.y + r > state.battlefield.depth_mm + EPS_MM)) {
             fail(where, label + " is not wholly within the battlefield");
         }
         for (const int vp : a.vp) {

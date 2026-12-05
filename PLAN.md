@@ -300,7 +300,7 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 - [x] M126 force disposition, the matrix, the mission sequence (D-128; format 8)
 - [x] M127 secondary missions, the engine (D-129)
 - [x] M128 the 18 secondary cards (D-130)
-- [ ] M129 the terrain editor
+- [x] M129 the terrain editor, with polygon terrain objectives (D-131)
 - [ ] M130 layouts 1-15
 - [ ] M131 layouts 16-30
 - [ ] M132 layouts 31-45
@@ -343,19 +343,27 @@ D-009, D-084, D-087, D-091, D-094, D-120, D-128.
   images' battlefield pixels; the bot keeps the circle round a polygon objective.
 
 **Acceptance**
-- [ ] **Polygon objectives:** the gap, control, Objective Consolidation's choice, reach and validation on a polygon;
+- [x] **Polygon objectives:** the gap, control, Objective Consolidation's choice, reach and validation on a polygon;
   JSON round trip; the data checks. `D131_PolygonObjective`, `R14_01_TerrainObjective`, `R14_02_ObjectiveControl`,
   `R12_08_ObjectiveConsolidation`, `D131_Serialization`, `D131_Load`.
-- [ ] **Preview:** a layout file as a state; a bad one refused with the layout named. `D131_Preview`.
-- [ ] **Editor:** rectangles, corners, mirroring, snapping, the document's operations and undo, problems, saving.
+- [x] **Preview:** a layout file as a state; a bad one refused with the layout named. `D131_Preview`.
+- [x] **Editor:** rectangles, corners, mirroring, snapping, the document's operations and undo, problems, saving.
   `M129_LayoutEditor`; the shading and drop problems on a polygon, `M129_Reach`.
-- [ ] **Screen:** `xvfb-run` screenshots of the editor on the test layout and over a layout image.
-- [ ] **Byte for byte:** no existing replay or save changed.
-- [ ] **Replay:** `m129_polygon.json` (`D131_Replay`).
+- [x] **Screen:** `xvfb-run` screenshots of the editor on the test layout and over a layout image.
+- [x] **Byte for byte:** no existing replay or save changed.
+- [x] **Replay:** `m129_polygon.json` (`D131_Replay`).
 - [ ] **Full `ctest`** and the identity set: at the end of the run.
 
 **Results** (D-131 has the details)
-- RESULTS
+- 15 core tests (`tests/m129_polygon_objectives_test.cpp`) and 12 client tests (`tests/client/m129_test.cpp`); the
+  replay `m129_polygon.json` has 23 steps; the run of `ctest -R "D131|M129|Replay|Serializ|D128"` (171 core tests in
+  that set), the client suite and the bot suite pass; the full `ctest` at the end of the run.
+- Screenshots (`xvfb-run`): the editor on `tests/data/layouts/m129_polygon.json`, and over the image of Take and Hold's
+  mirror layout 1 with M130's measured file: the plates on the image's, core's checks "None: the layout loads".
+- Found while testing: the editor wrote a height for every feature (D-087 gives one to a dense feature only): fixed, and
+  a feature turned dense gets 5"; a polygon objective's derived circle (round its corners) was checked against the
+  battlefield's edges, which refused a plate at the edge: only the polygon is checked now (a test); the editor's tests
+  expected a blank layout to build (core needs an objective and a feature per area: they now say so).
 
 **Open items**
 - For the user: the own decisions marked in D-131; a run of the editor by mouse on Windows.

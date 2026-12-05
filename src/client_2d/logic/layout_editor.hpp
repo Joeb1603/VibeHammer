@@ -110,7 +110,8 @@ public:
     // Moves a polygon's vertex `k` (a rectangle stops being one).
     void move_vertex(LayoutItemRef ref, std::size_t k, PointIn to);
     // Adds a rectangular area, a feature in an area (or in an objective's linked area, made if needed) and an
-    // objective with a rectangle of its own and a linked area; each named "<prefix> <n>", the first n unused.
+    // objective with a rectangle of its own and a linked area; each named "<prefix> <n>", the first n unused. Only a
+    // dense feature gets its height (D-087); a feature turned dense gets 5" if it has none, one turned otherwise loses it.
     LayoutItemRef add_area(const RectIn& r);
     std::optional<LayoutItemRef> add_feature(LayoutItemRef owner, const RectIn& r, core::TerrainCategory category,
                                              float height_in);

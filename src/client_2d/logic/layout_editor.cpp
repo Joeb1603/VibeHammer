@@ -572,7 +572,7 @@ std::optional<LayoutItemRef> LayoutEditor::add_feature(LayoutItemRef owner, cons
     Json f = Json::object();
     f["name"] = unused_name("Feature");
     f["category"] = std::string(core::terrain_category_name(category));
-    f["height_in"] = rounded(height_in);
+    if (category == core::TerrainCategory::Dense) f["height_in"] = rounded(height_in);  // D-087: dense only
     f["polygon_in"] = polygon_json(std::vector<PointIn>(c.begin(), c.end()));
     Json& features = features_of(areas_of(doc_)[area_index]);
     features.push_back(std::move(f));
@@ -740,6 +740,12 @@ void LayoutEditor::set_category(LayoutItemRef ref, core::TerrainCategory c) {
     if (j == nullptr || ref.kind != LayoutItemKind::Feature) return;
     edit();
     (*j)["category"] = std::string(core::terrain_category_name(c));
+    // D-087: only a dense feature has a height (5" when it had none: D-132's ruin walls).
+    if (c != core::TerrainCategory::Dense) {
+        j->erase("height_in");
+    } else if (!j->contains("height_in")) {
+        (*j)["height_in"] = 5.0;
+    }
     changed();
 }
 
