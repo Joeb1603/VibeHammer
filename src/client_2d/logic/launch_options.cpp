@@ -139,6 +139,25 @@ LaunchOptions parse_launch_args(const std::vector<std::string>& args) {
                     throw std::invalid_argument("out of range");
                 }
                 o.window = size;
+            } else if (key == "--layout-editor" || key == "--reference") {
+                if (value.empty()) throw std::invalid_argument("empty");
+                (key == "--layout-editor" ? o.layout_editor : o.reference) = value;
+            } else if (key == "--reference-board") {
+                // M129: x0,y0,x1,y1 in pixels, x1 > x0 and y1 > y0.
+                std::array<int, 4> b{};
+                std::size_t start = 0;
+                for (std::size_t k = 0; k < 4; ++k) {
+                    const std::size_t comma = k < 3 ? value.find(',', start) : value.size();
+                    if (comma == std::string::npos) throw std::invalid_argument("expected x0,y0,x1,y1");
+                    const std::string part = value.substr(start, comma - start);
+                    if (part.empty() || part.size() > 6 || part.find_first_not_of("0123456789") != std::string::npos) {
+                        throw std::invalid_argument("not a pixel");
+                    }
+                    b[k] = std::stoi(part);
+                    start = comma + 1;
+                }
+                if (b[2] <= b[0] || b[3] <= b[1]) throw std::invalid_argument("x1 and y1 must be past x0 and y0");
+                o.reference_board = b;
             } else if (key == "--builder") {
                 if (value != "0" && value != "1") throw std::invalid_argument("not 0 or 1");
                 o.builder = value == "1";
@@ -197,6 +216,17 @@ LaunchOptions parse_launch_args(const std::vector<std::string>& args) {
                                           std::pair{o.seed.has_value(), "--seed"}}) {
             if (given) throw std::invalid_argument(std::string("--load can't be combined with ") + flag);
         }
+    }
+    if (o.layout_editor) {
+        // M129: the terrain editor edits a layout file, not a game.
+        for (const auto& [given, flag] : {std::pair{o.scenario.has_value(), "--scenario"},
+                                          std::pair{o.replay.has_value(), "--replay"},
+                                          std::pair{o.load.has_value(), "--load"},
+                                          std::pair{o.builder || o.custom_battle(), "--builder or --army-a"}}) {
+            if (given) throw std::invalid_argument(std::string("--layout-editor can't be combined with ") + flag);
+        }
+    } else if (o.reference || o.reference_board) {
+        throw std::invalid_argument("--reference and --reference-board need --layout-editor");
     }
     if (o.builder || o.custom_battle()) {
         // M75: the builder and a custom battle make their own game; a scenario, replay or save would contradict it.

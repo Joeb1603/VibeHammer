@@ -262,6 +262,49 @@ GameState build_game_state(const Json& scenario, const DatasheetResolver& resolv
     }
 }
 
+GameState layout_preview_state(const Json& layout, const JsonFileResolver& files, const std::string& where) {
+    // A scenario as a mission-pack game builds it from the layout (expand_mission_pack), with no units: the layout's
+    // objectives scoring no VP, its map's battlefield and zones, its terrain.
+    const LayoutFile l = parse_layout_file(layout, where);
+    try {
+        const Json map = files(l.deployment_map);
+        if (!map.is_object() || !map.contains("battlefield_in")) {
+            fail("D-128: '" + l.deployment_map + "' is not a deployment map");
+        }
+        Json objectives = Json::array();
+        for (Json o : l.objectives) {
+            o["vp"] = Json{{"A", 0}, {"B", 0}};
+            objectives.push_back(std::move(o));
+        }
+        const auto side = [](const char* name) { return Json{{"name", name}, {"units", Json::array()}}; };
+        Json scenario = Json::object();
+        scenario["name"] = l.name;
+        scenario["battlefield"] = Json{{"width_in", map.at("battlefield_in").at("width")},
+                                       {"depth_in", map.at("battlefield_in").at("depth")}};
+        scenario["battle_rounds"] = 5;
+        scenario["first_turn"] = "A";
+        scenario["deployment"] = "alternating";
+        scenario["deployment_map"] = l.deployment_map;
+        scenario["attacker"] = "A";
+        scenario["result"] = "mission";
+        scenario["mission"] = Json{{"first_scoring_round", 1},
+                                   {"kill_vp", Json{{"points", 25}, {"vp", 1}}},
+                                   {"objectives", std::move(objectives)}};
+        scenario["terrain"] = l.terrain;
+        scenario["sides"] = Json{{"A", side("Side A")}, {"B", side("Side B")}};
+        return build_game_state(
+            scenario,
+            [](const std::string& unit_file) -> Datasheet {
+                fail("D-131: a layout has no units ('" + unit_file + "')");
+            },
+            files);
+    } catch (const DataError& e) {
+        throw DataError(where + ": " + e.what());
+    } catch (const Json::exception& e) {
+        throw DataError(where + ": " + e.what());
+    }
+}
+
 namespace {
 
 int require_int(const Json& j, const char* key, const std::string& where) {
@@ -312,6 +355,8 @@ void attach_primaries(GameState& gs, const Json& mission, const JsonFileResolver
 // M118 (D-120): a mission file (data/missions/): "kind": "vibehammer-mission", with a "name" and the rule it plays
 // ("rule"); its other keys are D-084's block. Such a file refuses unknown keys; an inline block (no "kind") reads as
 // before, with an optional "kind" per objective.
+TerrainShape parse_terrain_shape(const Json& j, const std::string& where);  // below (D-087)
+
 Mission parse_mission(const Json& j, const std::string& where = "mission") {
     if (!j.is_object()) fail(where + ": D-084: must be an object");
     Mission m;
@@ -357,7 +402,7 @@ Mission parse_mission(const Json& j, const std::string& where = "mission") {
     for (std::size_t i = 0; i < objectives.size(); ++i) {
         const Json& o = objectives[i];
         const std::string owhere = where + ".objectives[" + std::to_string(i) + "]";
-        if (file) refuse_unknown_keys(o, {"name", "x_in", "y_in", "diameter_in", "marker", "vp", "kind"}, owhere);
+        if (file) refuse_unknown_keys(o, {"name", "x_in", "y_in", "diameter_in", "polygon_in", "marker", "vp", "kind"}, owhere);
         ObjectiveArea a;
         if (o.contains("kind")) {
             // M118 (D-120): home, central or expansion.
@@ -372,6 +417,21 @@ Mission parse_mission(const Json& j, const std::string& where = "mission") {
         const Json& name = require(o, "name", owhere);
         if (!name.is_string()) fail(owhere + ": field 'name' must be a string");
         a.name = name.get<std::string>();
+        if (o.contains("polygon_in")) {
+            // M129 (D-131): a terrain objective of any convex shape, its area's polygon in inches (either winding).
+            for (const char* key : {"x_in", "y_in", "diameter_in", "marker"}) {
+                if (o.contains(key)) fail(owhere + ": D-131: an objective with 'polygon_in' takes no '" + key + "'");
+            }
+            const TerrainShape s = parse_terrain_shape(Json{{"polygon_in", o.at("polygon_in")}}, owhere);
+            ObjectiveArea shaped = objective_from_polygon(a.name, s.vertices);
+            shaped.kind = a.kind;
+            a = std::move(shaped);
+            const Json& vp = require(o, "vp", owhere);
+            a.vp[side_index(Side::A)] = require_int(vp, "A", owhere + ".vp");
+            a.vp[side_index(Side::B)] = require_int(vp, "B", owhere + ".vp");
+            m.objectives.push_back(std::move(a));
+            continue;
+        }
         a.centre = Position{inches_to_mm(require_inches(o, "x_in", owhere)), inches_to_mm(require_inches(o, "y_in", owhere)),
                             0.0f};
         if (o.contains("marker")) {
@@ -452,7 +512,7 @@ std::vector<TerrainArea> parse_terrain(const Json& j, const GameState& gs) {
             if (objective == nullptr) {
                 fail(awhere + ": D-087: no mission objective '" + *area.objective + "' to link the area to");
             }
-            area.shape = circle_shape(objective->centre, objective->diameter_mm);
+            area.shape = objective->shape ? *objective->shape : circle_shape(objective->centre, objective->diameter_mm);
         } else {
             area.shape = parse_terrain_shape(a, awhere);
         }
@@ -670,7 +730,7 @@ LayoutFile parse_layout_file(const Json& j, const std::string& where) {
             const std::string owhere = where + ".objectives[" + std::to_string(i) + "]";
             const Json& o = l.objectives[i];
             if (!o.is_object()) fail(owhere + ": D-128: an objective is an object");
-            refuse_unknown_keys(o, {"name", "x_in", "y_in", "diameter_in", "marker", "kind"}, owhere);
+            refuse_unknown_keys(o, {"name", "x_in", "y_in", "diameter_in", "polygon_in", "marker", "kind"}, owhere);
             if (!o.contains("kind")) fail(owhere + ": D-128: a layout's objective is typed: home, central or expansion");
         }
         l.terrain = require(j, "terrain", where);

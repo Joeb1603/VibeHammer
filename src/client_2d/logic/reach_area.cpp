@@ -158,13 +158,20 @@ ShapeShadow shifted(ShapeShadow s, float dx, float dy) {
     return s;
 }
 
-// `region`'s groups and their shapes, kept in step: inside_any_shapes empty or one group per inside_any group.
-void add_group(ReachRegion& region, std::vector<core::ReachCircle> circles, std::vector<core::ReachShape> shapes) {
+// `region`'s groups and their shapes, kept in step: inside_any_shapes empty or one group per inside_any group (and
+// M129's inside_any_terrain the same way).
+void add_group(ReachRegion& region, std::vector<core::ReachCircle> circles, std::vector<core::ReachShape> shapes,
+               std::vector<core::ReachTerrain> terrain) {
     const std::size_t before = region.inside_any.size();
     region.inside_any.push_back(std::move(circles));
-    if (shapes.empty() && region.inside_any_shapes.empty()) return;
-    region.inside_any_shapes.resize(before);
-    region.inside_any_shapes.push_back(std::move(shapes));
+    if (!shapes.empty() || !region.inside_any_shapes.empty()) {
+        region.inside_any_shapes.resize(before);
+        region.inside_any_shapes.push_back(std::move(shapes));
+    }
+    if (!terrain.empty() || !region.inside_any_terrain.empty()) {
+        region.inside_any_terrain.resize(before);
+        region.inside_any_terrain.push_back(std::move(terrain));
+    }
 }
 
 // The convex set {x : holds(x)} on a line within [lo, hi], given the part [in_lo, in_hi] known to be inside it: its
@@ -400,6 +407,11 @@ const std::vector<core::ReachShape>& group_shapes(const ReachRegion& region, std
     return g < region.inside_any_shapes.size() ? region.inside_any_shapes[g] : kNoShapes;
 }
 
+const std::vector<core::ReachTerrain>& group_terrain(const ReachRegion& region, std::size_t g) {
+    static const std::vector<core::ReachTerrain> kNoTerrain;
+    return g < region.inside_any_terrain.size() ? region.inside_any_terrain[g] : kNoTerrain;
+}
+
 bool shape_holds(const core::ReachShape& shape, const core::Position& p) {
     const float dx = p.x - shape.obstacle.position.x;
     const float dy = p.y - shape.obstacle.position.y;
@@ -503,6 +515,7 @@ ReachRegion model_region(const core::MoveReach& reach) {
     // D-074 part 3: the pairs that aren't round to round, as core's shapes; nothing at a facing the model can't turn
     // to (03.01).
     region.inside_any_shapes = reach.required_any_shapes;
+    region.inside_any_terrain = reach.required_any_terrain;  // M129 (D-131)
     region.outside_shapes = reach.forbidden_shapes;
     for (const core::ReachShape& b : reach.blocking_shapes) region.outside_shape_shadows.push_back(ShapeShadow{reach.from, b});
     // M88 (D-087): the Light and Dense features, and the shadows of the Dense ones the model can't move through.
@@ -535,7 +548,9 @@ ReachRegion unit_region(const core::GameState& state, core::UnitId unit, const c
             for (const core::ReachCircle& c : own.inside_any[k]) g.push_back(shifted(c, dx, dy));
             std::vector<core::ReachShape> gs;  // D-074 part 3
             for (const core::ReachShape& sh : group_shapes(own, k)) gs.push_back(shifted(sh, dx, dy));
-            add_group(region, std::move(g), std::move(gs));
+            std::vector<core::ReachTerrain> gt;  // M129 (D-131)
+            for (const core::ReachTerrain& t : group_terrain(own, k)) gt.push_back(shifted(t, dx, dy));
+            add_group(region, std::move(g), std::move(gs), std::move(gt));
         }
         const auto own_unit = [&](core::ModelId id) {
             for (const core::Model& o : u->models) {
@@ -598,6 +613,13 @@ std::vector<ReachSpan> reach_spans(const ReachRegion& region, float y_step_mm) {
                 const Interval e = extent(parts);
                 for (const core::ReachShape& sh : shapes) {
                     if (const auto in = shape_on_row(sh, y, e.first, e.second, tol)) chords.push_back(*in);
+                }
+            }
+            const std::vector<core::ReachTerrain>& terrain = group_terrain(region, g);  // M129 (D-131)
+            if (!terrain.empty()) {
+                const Interval e = extent(parts);
+                for (const core::ReachTerrain& t : terrain) {
+                    if (const auto in = terrain_on_row(t, y, e.first, e.second, tol)) chords.push_back(*in);
                 }
             }
             intersect_union(parts, std::move(chords));
@@ -675,10 +697,12 @@ ReachRegion trimmed_region(const ReachRegion& region) {
                line + core::reach_shape_outer_radius_mm(s.shape) + kMarginMm;
     });
     // M88: a terrain area lies inside its outer disc too.
-    std::erase_if(out.outside_terrain, [&](const core::ReachTerrain& t) {
+    const auto terrain_out_of_reach = [&](const core::ReachTerrain& t) {
         return core::centre_distance(centre, core::reach_terrain_centre(t)) >
                reach + core::reach_terrain_outer_radius_mm(t) + kMarginMm;
-    });
+    };
+    std::erase_if(out.outside_terrain, terrain_out_of_reach);
+    for (std::vector<core::ReachTerrain>& group : out.inside_any_terrain) std::erase_if(group, terrain_out_of_reach);
     std::erase_if(out.outside_terrain_shadows, [&](const TerrainShadow& s) {
         const float line = std::max(reach, core::centre_distance(centre, s.from));
         return core::centre_distance(centre, core::reach_terrain_centre(s.terrain)) >
@@ -745,6 +769,10 @@ RayRefusals::RayRefusals(const ReachRegion& region, const core::Position& origin
             bounds.push_back(core::ReachCircle{sh.obstacle.position, core::reach_shape_outer_radius_mm(sh), false,
                                                sh.model});
         }
+        for (const core::ReachTerrain& t : group_terrain(region, g)) {  // M129 (D-131): inside its outer disc too
+            bounds.push_back(core::ReachCircle{core::reach_terrain_centre(t), core::reach_terrain_outer_radius_mm(t),
+                                               false, core::ModelId{}});
+        }
         for (std::size_t i = 0; i < rays_; ++i) {
             // Perhaps inside one of the group's circles: the distances within the widened circle's closed interval.
             maybe.clear();
@@ -789,6 +817,10 @@ bool in_region(const ReachRegion& region, const core::Position& p) {
         if (!any && g < region.inside_any_shapes.size()) {  // D-074 part 3
             const std::vector<core::ReachShape>& shapes = region.inside_any_shapes[g];
             for (std::size_t i = 0; i < shapes.size() && !any; ++i) any = shape_holds(shapes[i], p);
+        }
+        if (!any && g < region.inside_any_terrain.size()) {  // M129 (D-131)
+            const std::vector<core::ReachTerrain>& terrain = region.inside_any_terrain[g];
+            for (std::size_t i = 0; i < terrain.size() && !any; ++i) any = terrain_holds(terrain[i], p);
         }
         if (!any) return false;
     }

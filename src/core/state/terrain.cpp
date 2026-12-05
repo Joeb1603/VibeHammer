@@ -92,8 +92,9 @@ void check_terrain_data(const GameState& state, std::string_view where) {
                 if (l == *area.objective) fail(where, "objective '" + l + "' is linked to two terrain areas");
             }
             linked.push_back(*area.objective);
-            if (!(area.shape == circle_shape(objective->centre, objective->diameter_mm))) {
-                fail(where, label + " must be objective '" + *area.objective + "''s circle");
+            if (!(area.shape == (objective->shape ? *objective->shape
+                                                  : circle_shape(objective->centre, objective->diameter_mm)))) {
+                fail(where, label + " must be objective '" + *area.objective + "''s area (its circle, or D-131 its polygon)");
             }
         }
         for (const TerrainFeature& f : area.features) {

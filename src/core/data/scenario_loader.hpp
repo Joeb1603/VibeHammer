@@ -83,6 +83,13 @@ struct LayoutFile {
 };
 [[nodiscard]] LayoutFile parse_layout_file(const nlohmann::json& j, const std::string& where);
 
+// M129 (D-131): a layout file as a game state with no units, for the terrain editor and the layouts' tests: its
+// deployment map's battlefield and zones (Side A the Attacker), its objectives (scoring no VP) and its terrain, with
+// every check a mission-pack game makes on them when it is built (D-120's map, D-084's and D-131's objectives, D-087's
+// terrain). Throws DataError naming the first problem.
+[[nodiscard]] GameState layout_preview_state(const nlohmann::json& layout, const JsonFileResolver& files,
+                                             const std::string& where = "layout");
+
 // D-084 (M86): the "mission" block of a scenario file (custom battles copy it, custom_battle_scenario). M118 (D-120):
 // or a mission file (data/missions/), which is its own block. Throws DataError if the file has neither.
 [[nodiscard]] nlohmann::json load_mission_block(const std::filesystem::path& scenario_path);

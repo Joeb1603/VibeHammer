@@ -349,6 +349,9 @@ ReachRegion inset(const ReachRegion& region, float mm) {
     // M88: a terrain area's threshold is a signed distance too.
     for (core::ReachTerrain& t : out.outside_terrain) t.threshold_mm += mm;
     for (TerrainShadow& s : out.outside_terrain_shadows) s.terrain.threshold_mm += mm;
+    for (auto& group : out.inside_any_terrain) {  // M129 (D-131): inside, so inward
+        for (core::ReachTerrain& t : group) t.threshold_mm -= mm;
+    }
     return out;
 }
 
@@ -422,6 +425,15 @@ void add_shapes(Pieces& p, const ReachRegion& region, const Vec* q, double limit
     };
     for (const core::ReachTerrain& t : region.outside_terrain) {
         if (terrain_near(t)) add_terrain_pieces(p, t, nullptr);
+    }
+    // M129 (D-131): a polygon objective's areas in a group: their outlines moved to the legal side (inward), so the
+    // pieces' slack is taken off twice.
+    for (const std::vector<core::ReachTerrain>& group : region.inside_any_terrain) {
+        for (core::ReachTerrain t : group) {
+            if (!terrain_near(t)) continue;
+            t.threshold_mm -= static_cast<float>(2.0 * kShapeSlackMm);
+            add_terrain_pieces(p, t, nullptr);
+        }
     }
     for (const TerrainShadow& s : region.outside_terrain_shadows) {
         const Vec f = vec(s.from);
@@ -645,7 +657,7 @@ ReachRegion fix_region(const ReachRegion& region) {
         sh.threshold_mm -= core::kEngagementRangeMm + core::EPS_MM;
         sh.engagement = false;
     }
-    if (out.inside_any_shapes.empty()) {
+    if (out.inside_any_shapes.empty() && out.inside_any_terrain.empty()) {
         std::erase_if(out.inside_any, [](const std::vector<core::ReachCircle>& group) {
             return !group.empty() &&
                    std::all_of(group.begin(), group.end(), [](const core::ReachCircle& c) { return c.engagement; });
@@ -655,18 +667,22 @@ ReachRegion fix_region(const ReachRegion& region) {
     // With shapes: a group is a "still engaged" one when every circle and shape in it is an engagement one.
     std::vector<std::vector<core::ReachCircle>> circles;
     std::vector<std::vector<core::ReachShape>> shapes;
+    std::vector<std::vector<core::ReachTerrain>> terrain;  // M129 (D-131): a group with one is never an engagement one
     for (std::size_t g = 0; g < out.inside_any.size(); ++g) {
         const std::vector<core::ReachCircle>& c = out.inside_any[g];
         const std::vector<core::ReachShape>& sh = group_shapes(out, g);
-        const bool engaged = (!c.empty() || !sh.empty()) &&
+        const std::vector<core::ReachTerrain>& te = group_terrain(out, g);
+        const bool engaged = te.empty() && (!c.empty() || !sh.empty()) &&
                              std::all_of(c.begin(), c.end(), [](const core::ReachCircle& x) { return x.engagement; }) &&
                              std::all_of(sh.begin(), sh.end(), [](const core::ReachShape& x) { return x.engagement; });
         if (engaged) continue;
         circles.push_back(c);
         shapes.push_back(sh);
+        terrain.push_back(te);
     }
     out.inside_any = std::move(circles);
     out.inside_any_shapes = std::move(shapes);
+    if (!out.inside_any_terrain.empty()) out.inside_any_terrain = std::move(terrain);
     return out;
 }
 
@@ -702,7 +718,9 @@ std::optional<DropProblem> drop_problem(const ReachRegion& region, const core::P
     for (std::size_t g = 0; g < region.inside_any.size(); ++g) {
         const std::vector<core::ReachCircle>& group = region.inside_any[g];
         const std::vector<core::ReachShape>& shapes = group_shapes(region, g);
-        if (!std::any_of(group.begin(), group.end(), inside) && !std::any_of(shapes.begin(), shapes.end(), holds)) {
+        const std::vector<core::ReachTerrain>& terrain = group_terrain(region, g);  // M129 (D-131)
+        if (!std::any_of(group.begin(), group.end(), inside) && !std::any_of(shapes.begin(), shapes.end(), holds) &&
+            !std::any_of(terrain.begin(), terrain.end(), [&](const core::ReachTerrain& t) { return terrain_holds(t, p); })) {
             return DropProblem::NotCloser;
         }
     }

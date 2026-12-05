@@ -1,0 +1,255 @@
+{
+  "name": "M129 fixture - a mission-pack game on terrain objectives: the M126 fixture on tests/data/layouts/m129_polygon.json",
+  "seed": 129,
+  "mission_pack": {
+    "matrix": "tests/data/missions/m126_matrix.json",
+    "dispositions": {
+      "A": "take_and_hold",
+      "B": "purge_the_foe"
+    },
+    "layout": "tests/data/layouts/m129_polygon.json"
+  },
+  "sides": {
+    "A": {
+      "name": "Chaos Space Marines",
+      "units": [
+        {
+          "unit_file": "data/units/legionaries.json",
+          "points": 180,
+          "models": [
+            {
+              "type": "Aspiring Champion",
+              "count": 1,
+              "weapons": [
+                "Bolt pistol",
+                "Astartes chainsword",
+                "Close combat weapon"
+              ]
+            },
+            {
+              "type": "Legionary w/ chainsword",
+              "count": 9,
+              "weapons": [
+                "Bolt pistol",
+                "Astartes chainsword",
+                "Close combat weapon"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/chaos_lord.json",
+          "points": 95,
+          "models": [
+            {
+              "type": "Chaos Lord",
+              "count": 1,
+              "weapons": [
+                "Plasma pistol",
+                "Astartes chainblade"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/chaos_terminator_squad.json",
+          "points": 370,
+          "models": [
+            {
+              "type": "Terminator Champion",
+              "count": 1,
+              "weapons": [
+                "Combi-bolter",
+                "Accursed weapon"
+              ]
+            },
+            {
+              "type": "Accursed weapon and combi-bolter",
+              "count": 9,
+              "weapons": [
+                "Combi-bolter",
+                "Accursed weapon"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/havocs.json",
+          "points": 135,
+          "models": [
+            {
+              "type": "Havoc Champion",
+              "count": 1,
+              "weapons": [
+                "Plasma gun",
+                "Astartes chainsword"
+              ]
+            },
+            {
+              "type": "Havoc w/ lascannon",
+              "count": 4,
+              "weapons": [
+                "Havoc lascannon",
+                "Close combat weapon"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/legionaries.json",
+          "points": 180,
+          "models": [
+            {
+              "type": "Aspiring Champion",
+              "count": 1,
+              "weapons": [
+                "Bolt pistol",
+                "Astartes chainsword",
+                "Close combat weapon"
+              ]
+            },
+            {
+              "type": "Legionary w/ boltgun",
+              "count": 9,
+              "weapons": [
+                "Boltgun",
+                "Bolt pistol",
+                "Close combat weapon"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "B": {
+      "name": "Tyranids",
+      "units": [
+        {
+          "unit_file": "data/units/termagants.json",
+          "points": 55,
+          "models": [
+            {
+              "type": "Termagants",
+              "count": 10,
+              "weapons": [
+                "Fleshborer",
+                "Chitinous claws and teeth"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/genestealers.json",
+          "points": 75,
+          "models": [
+            {
+              "type": "Genestealer",
+              "count": 5,
+              "weapons": [
+                "Genestealers claws and talons"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/screamer_killer.json",
+          "points": 125,
+          "models": [
+            {
+              "type": "Screamer-killer",
+              "count": 1,
+              "weapons": [
+                "Bio-plasmic scream",
+                "Screamer-killer talons"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/tyrant_guard.json",
+          "points": 80,
+          "models": [
+            {
+              "type": "Tyrant Guard",
+              "count": 3,
+              "weapons": [
+                "Scything talons and rending claws"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/hive_tyrant.json",
+          "points": 195,
+          "models": [
+            {
+              "type": "Hive Tyrant",
+              "count": 1,
+              "weapons": [
+                "Monstrous bonesword and lash whip",
+                "Monstrous scything talons"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/tyrannofex.json",
+          "points": 170,
+          "models": [
+            {
+              "type": "Tyrannofex",
+              "count": 1,
+              "weapons": [
+                "Powerful limbs",
+                "Stinger salvoes",
+                "Fleshborer hive"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/screamer_killer.json",
+          "points": 125,
+          "models": [
+            {
+              "type": "Screamer-killer",
+              "count": 1,
+              "weapons": [
+                "Bio-plasmic scream",
+                "Screamer-killer talons"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/genestealers.json",
+          "points": 75,
+          "models": [
+            {
+              "type": "Genestealer",
+              "count": 5,
+              "weapons": [
+                "Genestealers claws and talons"
+              ]
+            }
+          ]
+        },
+        {
+          "unit_file": "data/units/termagants.json",
+          "points": 55,
+          "models": [
+            {
+              "type": "Termagants",
+              "count": 10,
+              "weapons": [
+                "Fleshborer",
+                "Chitinous claws and teeth"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "notes": "Test-only (M129, D-131): the M126 fixture (its frozen matrix, tests/data/missions/m126_matrix.json) on a layout whose five objectives are rectangles (terrain objectives, 14.01). Only the unit points and loadouts are taken from the rosters (docs/datasheets/, Games Workshop copyright, not copied here)."
+}

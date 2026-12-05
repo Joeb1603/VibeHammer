@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "core/geometry/primitives.hpp"
+#include "core/geometry/terrain_shape.hpp"
 #include "core/state/mission_pack.hpp"
 #include "core/state/mission_state.hpp"
 #include "core/state/scoring.hpp"
@@ -49,8 +50,17 @@ struct ObjectiveArea {
     bool marker = false;
     // M118 (D-120): home, central or expansion. JSON "kind", omitted when Unspecified.
     ObjectiveKind kind = ObjectiveKind::Unspecified;
+    // M129 (D-131, 14.01): a terrain objective of any convex shape: its terrain area's polygon (a mission pack layout's
+    // baseplate). Every rule measures the polygon; `centre` is its vertex mean and `diameter_mm` the circle round its
+    // vertices about that centre (objective_from_polygon), for the labels and the bot's estimates. JSON "shape",
+    // omitted for a circle, so every older file reads and writes as before.
+    std::optional<TerrainShape> shape;
     friend bool operator==(const ObjectiveArea&, const ObjectiveArea&) = default;
 };
+
+// M129 (D-131): an objective whose area is the convex polygon `vertices` (mm, counter-clockwise): `shape` set, `centre`
+// the vertex mean, `diameter_mm` twice the furthest vertex's distance from it.
+[[nodiscard]] ObjectiveArea objective_from_polygon(std::string name, std::vector<Position> vertices);
 
 // D-084: the mission. Every number comes from the scenario file's "mission" block.
 struct Mission {

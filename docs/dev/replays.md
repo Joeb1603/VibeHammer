@@ -91,6 +91,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D129_Replay.DISABLED_RegenerateM127Replay
 # and m128_secondaries.json (step 6 and Side A's first draws from the 18 cards on M128's pack scenario, seed 128) (M128):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D130_Replay.DISABLED_RegenerateM128Replay
+# and m129_polygon.json (a mission-pack game on the M129 test layout, whose objectives are rectangles, seed 129) (M129):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D131_Replay.DISABLED_RegenerateM129Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -410,3 +412,8 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   `tests/data/scenarios/m128_secondaries.json`, seed 128, format 8): steps 5 and 6 (both players Tactical), the armies
   set up, the first turn (Side B's, by the roll-off), Side B's two draws from the 18 cards and the end of its Command
   phase; it stops as Side B's Movement phase starts.
+- M129 (D-131): no format change (an objective's `"shape"`, a polygon, is written only for a polygon objective). New:
+  `m129_polygon.json` (`D131_Replay`, scenario form: `tests/data/scenarios/m129_polygon_objectives.json`, seed 129,
+  format 8): a mission-pack game on `tests/data/layouts/m129_polygon.json` (five rectangular objectives, two turned 45
+  degrees): the roll-offs, the armies set up and the first turn's Command phase; it stops as the first Movement phase
+  starts.

@@ -6,7 +6,9 @@
 #include "analysis/charge_odds.hpp"
 #include "core/engine/engine.hpp"
 #include "core/geometry/distance.hpp"
+#include "core/geometry/oval.hpp"
 #include "core/geometry/pose.hpp"
+#include "core/geometry/terrain_shape.hpp"
 #include "core/rules/leadership.hpp"
 #include "core/rules/securing.hpp"
 #include "core/state/objectives.hpp"
@@ -70,6 +72,10 @@ float centroid_gap_mm(std::span<const core::Position> positions, const core::Obj
         y += p.y;
     }
     const double n = static_cast<double>(positions.size());
+    if (area.shape) {  // M129 (D-131): a terrain objective: the centroid's distance to its polygon
+        return std::max(0.0f, static_cast<float>(core::point_shape_signed_distance(
+                                  core::oval_detail::Vec{x / n, y / n}, *area.shape)));
+    }
     const double dx = x / n - area.centre.x;
     const double dy = y / n - area.centre.y;
     return std::max(0.0f, static_cast<float>(std::sqrt(dx * dx + dy * dy)) - area.diameter_mm * 0.5f);

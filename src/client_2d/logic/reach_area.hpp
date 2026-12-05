@@ -57,11 +57,17 @@ struct ReachRegion {
     std::vector<ShapeShadow> outside_shape_shadows;
     std::vector<core::ReachTerrain> outside_terrain;      // M88
     std::vector<TerrainShadow> outside_terrain_shadows;  // M88
+    // M129 (D-131): a polygon objective's areas in a group (core's required_any_terrain): empty or one group per
+    // `inside_any` group, as inside_any_shapes; a point is in group i when it is in one of its circles, shapes or these.
+    std::vector<std::vector<core::ReachTerrain>> inside_any_terrain;
     [[nodiscard]] bool has_shapes() const noexcept {
         return !inside_any_shapes.empty() || !outside_shapes.empty() || !outside_shape_shadows.empty() ||
-               !outside_terrain.empty() || !outside_terrain_shadows.empty();
+               !outside_terrain.empty() || !outside_terrain_shadows.empty() || !inside_any_terrain.empty();
     }
 };
+
+// M129 (D-131): the terrain areas of group `g` of `region.inside_any` (none when the region has none).
+[[nodiscard]] const std::vector<core::ReachTerrain>& group_terrain(const ReachRegion& region, std::size_t g);
 
 // D-074 part 3: the shapes of group `g` of `region.inside_any` (none when the region has no shapes).
 [[nodiscard]] const std::vector<core::ReachShape>& group_shapes(const ReachRegion& region, std::size_t g);
