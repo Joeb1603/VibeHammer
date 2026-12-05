@@ -743,12 +743,18 @@ struct ReachArea {
 };
 
 // D-074 part 2: keeps MoveReach::required_any_shapes either empty or one group per required_any group.
-void add_required_group(MoveReach& reach, std::vector<ReachCircle> circles, std::vector<ReachShape> shapes) {
+void add_required_group(MoveReach& reach, std::vector<ReachCircle> circles, std::vector<ReachShape> shapes,
+                        std::vector<ReachTerrain> terrain = {}) {
     const std::size_t before = reach.required_any.size();
     reach.required_any.push_back(std::move(circles));
-    if (shapes.empty() && reach.required_any_shapes.empty()) return;
-    reach.required_any_shapes.resize(before);  // the earlier groups had no shape (a no-op once they are in step)
-    reach.required_any_shapes.push_back(std::move(shapes));
+    if (!shapes.empty() || !reach.required_any_shapes.empty()) {
+        reach.required_any_shapes.resize(before);  // the earlier groups had no shape (a no-op once they are in step)
+        reach.required_any_shapes.push_back(std::move(shapes));
+    }
+    if (!terrain.empty() || !reach.required_any_terrain.empty()) {  // M129 (D-131), the same way
+        reach.required_any_terrain.resize(before);
+        reach.required_any_terrain.push_back(std::move(terrain));
+    }
 }
 
 // D-074 part 2: the "closer" threshold's start distance to `target`: from the start position at the start facing,
@@ -967,6 +973,18 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
         float before = objective_gap_mm(start_pose, *objective);
         if (!round_mover && footprint_turn_deg(start_pose.facing_deg, facing) != 0.0) {
             before = std::min(before, objective_gap_mm(BasePose{start_pose.position, m->base, facing}, *objective));
+        }
+        if (objective->shape) {
+            // M129 (D-131): a polygon objective: the centres whose base is within EPS of the polygon, or closer to it
+            // than at the start (shape_signed_distance < the threshold: objective_gap_mm's own measure), as
+            // ReachTerrains for every mover.
+            std::vector<ReachTerrain> group_terrain;
+            for (const float threshold : {EPS_MM, before - EPS_MM}) {
+                group_terrain.push_back(ReachTerrain{m->base, round_mover ? 0.0f : facing, *objective->shape, Position{},
+                                                     threshold, *mv.objective, 0});
+            }
+            add_required_group(reach, {}, {}, std::move(group_terrain));
+            return reach;
         }
         std::vector<ReachCircle> group;
         std::vector<ReachShape> group_shapes;

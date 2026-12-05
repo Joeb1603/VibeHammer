@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M127 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M128 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1 batch list; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -170,6 +170,7 @@ Open items still carried are listed under "Later" below.
 | M125 | The Disruption deck (open items) |
 | M126 | Force disposition, the matrix and the mission sequence (open items) |
 | M127 | Secondary missions, the engine (open items) |
+| M128 | The 18 secondary cards (open items) |
 
 ---
 
@@ -309,62 +310,55 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 
 ---
 
-## M128: the 18 secondary cards (D-130)
+## M129: the terrain editor, with terrain objectives of any convex shape (D-131)
 
-**Effort:** high (18 cards as data, a few additions to the scoring language for what they read, each row tested).
+**Effort:** medium (a polygon on an objective through every measure of one, a layout preview in core, the editor's
+document and screen in the client).
 **Plan mode:** no (the batch above; the single-session run of 2026-12-04).
-**Scope:** the batch's eleventh item. The 18 secondary mission cards of `docs/gdmissions/missions/secondary.md` as card
-files (`data/missions/secondaries/`), the deck of `data/missions/mission_pack.json` with the Companion's 20 VP per Fixed
-card; each card's rows tested, a Fixed card's Fixed and Tactical rows separately, and each WHEN DRAWN's conditions and
-selections. What the cards read and the language (M121, M122) did not have: units by starting strength, CHARACTER
-models and W; units embarked within a TRANSPORT on the battlefield or not destroyed; within X" of a battlefield edge and
-pairs of opposite edges; objectives not controlled by a player; a tag about a unit within range of the tagged objective;
-the CHARACTER models lost during the battle; a selection for each objective and one the opponent makes.
-Not here: the client's hand and draws (M133), the bot's choices (M134).
+**Scope:** the batch's twelfth item, with a dependency found while planning the run: the mission pack's layouts put
+every objective on a baseplate (a rectangle, some turned), and 14.01 makes that terrain area the objective, while the
+engine's objectives were circles (D-084) or 40 mm markers (D-094). So M129 first gives an objective a convex polygon of
+its own, measured by every rule that measures an objective (14.01, 14.02, 12.08), then builds the editor that draws the
+layouts over their reference images: areas, features and objectives as rectangles at an angle or convex polygons, the
+map's zones, saved as a `vibehammer-layout` file. Not here: the 45 layouts (M130-M132), the bot's steering to a
+polygon's closest part (it keeps its circle estimate).
 
-**Rules:** `docs/gdmissions/missions/secondary.md` (the 18 cards), `docs/gdmissions/tournament_companion.md` (step 14's
-caps, Card Terminology), the Rules Appendix (Starting Strength). Decisions: D-121, D-122, D-123, D-124, D-128, D-129.
+**Rules:** 14.01 (terrain objectives: "measure to and from the closest part of it"), 14.02 (within range of a terrain
+objective: within that terrain area), 12.08 (Objective Consolidation), 13.01-13.05 (areas and features). Decisions:
+D-009, D-084, D-087, D-091, D-094, D-120, D-128.
 
-**Design** (D-130 has the full text)
-- *Files:* one card file per card in `data/missions/secondaries/` (structure only: names, numbers, conditions; Cleanse's
-  and Plunder's actions are M120's definitions with an effect label of our own); `data/missions/mission_pack.json` names
-  the deck in the site's order and `"fixed_card": 20`. The M126 fixture keeps M126's mission without a deck through
-  frozen copies (`tests/data/missions/m126_matrix.json`, `m126_mission_pack.json`), so its replay plays as before.
-- *Language:* units' `starting_strength_at_least`, `character`, `model_wounds_at_least`, `also` (`embarked`,
-  `not_destroyed`) and `within_edge_in`; the set `opposite_edges` (`within_edge_in`, `one_not_within`); an objective
-  filter's `not_controlled_by`; a tag's `about_within_range`; destroyed models' `during_battle`; a card rule's
-  `opponent_selects` and `for_each_objective` (`SelectionDue::objective`, and `objective` on the `SelectCardItems`
-  decision and answer, omitted when absent). Each is read strictly, written only when set, and checked by
-  `check_scoring_data`.
-- *Own decisions:* Assassination's Fixed "While this card is active" scored at the end of each turn; "all enemy
-  CHARACTER models have been destroyed" needs one lost and none left anywhere; Forward Position's "each expansion
-  objective" needs one; Burden of Trust's guard is a tag on the objective about the unit; Outflank's opposite edges are
-  the west and east or the south and north edges.
+**Design** (D-131 has the full text)
+- *Core:* `ObjectiveArea::shape` (a convex polygon, absent for circles and markers), `objective_from_polygon`;
+  `objective_gap_mm` and `objective_shape` measure the polygon; `"polygon_in"` on a layout's or mission file's
+  objective, checked by `check_mission_data` (convex, on the battlefield, the derived centre and diameter); a linked
+  area takes the polygon; state JSON `"shape"`, omitted for a circle (older files byte for byte).
+- *Reach:* `MoveReach::required_any_terrain` for an Objective Consolidation on a polygon objective; the client's
+  `ReachRegion::inside_any_terrain` (shading, the drop fix).
+- *Preview:* `layout_preview_state(layout, files)` (`core/data/scenario_loader.hpp`): a layout as a game state with no
+  units, every data check run; the editor and M130-M132's tests read it.
+- *Client:* `LayoutEditor` (`client_2d/logic/layout_editor.hpp`: the document, its operations, undo, core's verdict),
+  the screen (`client_2d/layout_editor_screen.cpp`: `--layout-editor <file>`, `--reference <png>`,
+  `--reference-board x0,y0,x1,y1`); the game's board draws a polygon objective as its polygon.
+- *Own decisions:* the centre and diameter derived from the polygon, never given; numbers kept to 0.001"; the reference
+  images' battlefield pixels; the bot keeps the circle round a polygon objective.
 
 **Acceptance**
-- [x] **Files:** the 18 cards in the site's order, four that can be Fixed, the deck in a mission-pack game passing the
-  data check, Cleanse's and Plunder's actions M120's. `D130_Files`.
-- [x] **Cards:** every row of every card, Fixed and Tactical separately; every WHEN DRAWN's conditions and selections.
-  `MC_<Card>`.
-- [x] **Language:** each addition counted, read and written, and refused where it can't be read. `D130_Language`.
-- [x] **Engine:** a selection made by the opponent, one for each objective, one of your units; a mandatory WHEN DRAWN
-  redraw. `D130_Engine`.
-- [x] **Byte for byte:** no existing replay or save changed (the M126 fixture frozen).
-- [x] **Replay:** `m128_secondaries.json` (`D130_Replay`).
+- [ ] **Polygon objectives:** the gap, control, Objective Consolidation's choice, reach and validation on a polygon;
+  JSON round trip; the data checks. `D131_PolygonObjective`, `R14_01_TerrainObjective`, `R14_02_ObjectiveControl`,
+  `R12_08_ObjectiveConsolidation`, `D131_Serialization`, `D131_Load`.
+- [ ] **Preview:** a layout file as a state; a bad one refused with the layout named. `D131_Preview`.
+- [ ] **Editor:** rectangles, corners, mirroring, snapping, the document's operations and undo, problems, saving.
+  `M129_LayoutEditor`; the shading and drop problems on a polygon, `M129_Reach`.
+- [ ] **Screen:** `xvfb-run` screenshots of the editor on the test layout and over a layout image.
+- [ ] **Byte for byte:** no existing replay or save changed.
+- [ ] **Replay:** `m129_polygon.json` (`D131_Replay`).
 - [ ] **Full `ctest`** and the identity set: at the end of the run.
 
-**Results** (D-130 has the details)
-- `tests/m128_secondary_cards_test.cpp`: 53 tests and the replay's generator.
-- New replay `m128_secondaries.json` (format 8, scenario form, seed 128, 26 steps: steps 5 and 6 with both players
-  Tactical, the armies set up, the first turn (Side B's, by the roll-off), Side B's two draws from the 18 cards and the
-  end of its Command phase; it stops as Side B's Movement phase starts).
-- Found while testing: three of the tests' set-ups (M124's parking leaves a Side A unit in No Man's Land; a selection
-  owed must name a card rule that selects; D-129 shuffles a card back once its replacement is drawn) were corrected.
-- The milestone's tests and the replay tests pass (every older replay byte for byte); the full build, the full `ctest`
-  and the identity set run at the end of the run.
+**Results** (D-131 has the details)
+- RESULTS
 
 **Open items**
-- For the user: the own decisions marked in D-130.
+- For the user: the own decisions marked in D-131; a run of the editor by mouse on Windows.
 
 ---
 

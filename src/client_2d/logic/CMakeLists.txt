@@ -19,6 +19,7 @@ add_library(wh40k_client_logic STATIC
     event_text.cpp
     fight_move_skip.cpp
     launch_options.cpp
+    layout_editor.cpp
     melee_plan.cpp
     move_plan.cpp
     ring_outline.cpp

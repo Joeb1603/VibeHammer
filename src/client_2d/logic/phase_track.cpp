@@ -3,6 +3,8 @@
 #include <cctype>
 
 #include "core/engine/engine.hpp"
+#include "core/geometry/oval.hpp"
+#include "core/geometry/terrain_shape.hpp"
 #include "core/rules/securing.hpp"
 #include "core/state/battlefield_roles.hpp"
 #include "core/state/objectives.hpp"
@@ -119,6 +121,7 @@ std::vector<ObjectiveMark> objective_marks(const core::GameState& state) {
         m.consolidating = &a == consolidating;
         m.centre = a.centre;
         m.radius_mm = a.diameter_mm * 0.5f;  // a marker's range circle (D-094)
+        m.shape = a.shape;                   // M129 (D-131)
         if (a.marker) m.marker_radius_mm = core::kObjectiveMarkerDiameterMm * 0.5f;
         m.controller = a.controller;
         m.secured = a.secured_by.has_value();
@@ -139,10 +142,15 @@ std::vector<std::string> objective_tooltip(const core::GameState& state, const c
     std::vector<std::string> out;
     if (!state.mission) return out;
     for (const core::ObjectiveArea& a : state.mission->objectives) {
-        const float dx = p.x - a.centre.x;
-        const float dy = p.y - a.centre.y;
-        const float r = a.diameter_mm * 0.5f;
-        if (dx * dx + dy * dy > r * r) continue;
+        if (a.shape) {
+            // M129 (D-131): a terrain objective: the point in its polygon.
+            if (core::point_shape_signed_distance(core::oval_detail::to_vec(p), *a.shape) > 0.0) continue;
+        } else {
+            const float dx = p.x - a.centre.x;
+            const float dy = p.y - a.centre.y;
+            const float r = a.diameter_mm * 0.5f;
+            if (dx * dx + dy * dy > r * r) continue;
+        }
         std::string line = a.name + ": ";
         if (!a.controller) {
             line += "not controlled";

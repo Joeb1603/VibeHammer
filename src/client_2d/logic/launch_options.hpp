@@ -100,6 +100,12 @@ struct LaunchOptions {
     std::optional<core::DeploymentMode> deploy;  // --deploy (M75)
     // --open-slot <group>:<slot> (M75): in the builder, open that wargear combo of the selected unit (screenshots).
     std::optional<std::pair<std::size_t, std::size_t>> open_slot;
+    // M129 (D-131): --layout-editor <file> opens the terrain editor on a layout file (made on Save when it does not
+    // exist); --reference <png> draws a layout image under it, --reference-board x0,y0,x1,y1 the battlefield's pixels in
+    // the image (inclusive); --select <n> selects its n-th item (screenshots).
+    std::optional<std::string> layout_editor;
+    std::optional<std::string> reference;
+    std::optional<std::array<int, 4>> reference_board;
 
     // M75: a custom battle's flags were given (--army-a, --army-b, --first or --deploy).
     [[nodiscard]] bool custom_battle() const { return army_a || army_b || first || deploy; }

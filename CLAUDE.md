@@ -178,8 +178,13 @@ them; the M126 fixture keeps M126's mission through frozen copies), each row tes
 gained what they read: units by starting strength, CHARACTER models and W, `also` embarked or not destroyed, within X"
 of a battlefield edge, the set `opposite_edges`, `not_controlled_by`, a tag `about_within_range`, CHARACTER models lost
 `during_battle`, and card rules the opponent selects (`opponent_selects`) or made for each objective
-(`for_each_objective`, `objective` on `SelectCardItems`); every older file is byte for byte the same. The finished
-milestones are in `docs/plan_archive.md`.
+(`for_each_objective`, `objective` on `SelectCardItems`); every older file is byte for byte the same. M129 added terrain objectives
+of any convex shape and the terrain editor (D-131): an objective may be a polygon (`ObjectiveArea::shape`, a layout's
+or mission file's `"polygon_in"`: a baseplate, 14.01), measured by every rule that measures an objective (14.02,
+12.08's 3" and its reach); `layout_preview_state` builds a layout file as a state with no units; the client's
+`--layout-editor <file>` (with `--reference <png>`) edits a layout's areas, features and objectives over its image
+and saves it; every older file is byte for byte the same, and the bot keeps a circle round a polygon objective. The
+finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -455,6 +460,11 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`turn_phases.cpp`: with a deck the End of Turn step's rules run before its secondary decisions). A secondary card a
   player holds is a `ScoringCard` of kind Secondary; one no longer active keeps its entry (`ScoringCard::active`). The
   18 cards (M128, D-130) are `data/missions/secondaries/`, each row tested as `MC_<Card>_*`.
+- Polygon objectives and the terrain editor (M129, D-131): `ObjectiveArea::shape` and `objective_from_polygon`
+  (`core/state/mission.hpp`), measured by `objective_gap_mm` and `objective_shape` (`core/state/objectives.hpp`),
+  12.08's reach as `MoveReach::required_any_terrain` (`engine/movement.cpp`), `layout_preview_state`
+  (`core/data/scenario_loader.hpp`); the editor's document `client_2d/logic/layout_editor.hpp` (`LayoutEditor`, no
+  raylib) and its screen `client_2d/layout_editor_screen.cpp` (flags in `docs/dev/client_flags.md`).
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

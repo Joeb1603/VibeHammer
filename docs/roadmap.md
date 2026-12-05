@@ -187,7 +187,9 @@ files and not code, and so that the bot can read the same data (Phase 5).
    (D-129): step 6.*
 9. **Layouts.** Transcribe the 45 measured layout images into scenario terrain files. This is hand work checked by
    eye: render each file in the client and compare it with the image. A terrain editor (already listed under
-   "Later", item 1) makes this much faster and should come first.
+   "Later", item 1) makes this much faster and should come first. *M129 (D-131): the terrain editor first
+   (`--layout-editor`, over a layout image), and before it terrain objectives of any convex shape, since each layout's
+   objectives are baseplates (14.01).*
 
 Done when: any pairing of dispositions on any of its three layouts can be set up and scored to the end, and each
 card's scoring is covered by tests with scripted games.
@@ -285,7 +287,7 @@ One slice per engine feature, each through `GameSession::submit` as now:
 - actions, reserves and arrivals, embarking and disembarking, attaching leaders, transports' passengers;
 - ability effects made visible: which modifiers apply to a roll and why, auras drawn on the board;
 - the army builder for every faction and battle size, roster import, and a coverage warning per list;
-- the terrain editor (Phase 2 needs it early).
+- the terrain editor (Phase 2 needs it early). *Done early in M129 (D-131).*
 
 Mouse-only flows still need the user's manual pass on Windows after each.
 

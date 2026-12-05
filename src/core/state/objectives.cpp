@@ -9,6 +9,7 @@
 #include "core/geometry/distance.hpp"
 #include "core/geometry/oval.hpp"
 #include "core/geometry/pose.hpp"
+#include "core/geometry/terrain_shape.hpp"
 #include "core/rules/leadership.hpp"
 #include "core/state/battlefield_roles.hpp"
 #include "core/state/points_destroyed.hpp"
@@ -29,6 +30,8 @@ BasePose objective_area_pose(const ObjectiveArea& area) {
 }
 
 float objective_gap_mm(const BasePose& pose, const ObjectiveArea& area) {
+    // M129 (D-131): a terrain objective of any convex shape is measured to its polygon (14.01: the closest part of it).
+    if (area.shape) return std::max(0.0f, shape_signed_distance(pose, *area.shape));
     return base_distance(pose, objective_area_pose(area));
 }
 
@@ -138,6 +141,21 @@ VpTally vp_tally(const GameState& state) {
     return t;
 }
 
+ObjectiveArea objective_from_polygon(std::string name, std::vector<Position> vertices) {
+    ObjectiveArea a;
+    a.name = std::move(name);
+    a.shape = polygon_shape(std::move(vertices));
+    a.centre = shape_inner_point(*a.shape);
+    double furthest = 0.0;
+    for (const Position& v : a.shape->vertices) {
+        const double dx = static_cast<double>(v.x) - a.centre.x;
+        const double dy = static_cast<double>(v.y) - a.centre.y;
+        furthest = std::max(furthest, std::sqrt(dx * dx + dy * dy));
+    }
+    a.diameter_mm = static_cast<float>(2.0 * furthest);
+    return a;
+}
+
 std::string_view objective_kind_name(ObjectiveKind kind) {
     switch (kind) {
         case ObjectiveKind::Unspecified: return "unspecified";
@@ -180,6 +198,22 @@ void check_mission_data(const GameState& state, std::string_view where) {
     for (const ObjectiveArea& a : m.objectives) {
         const std::string label = "objective '" + a.name + "'";
         if (a.name.empty()) fail(where, "an objective needs a name");
+        if (a.shape) {
+            // M129 (D-131): a terrain objective's polygon: 3-16 vertices, convex and counter-clockwise, wholly on the
+            // battlefield, not a marker, its centre and diameter derived from it (objective_from_polygon).
+            const std::vector<Position>& v = a.shape->vertices;
+            if (a.marker) fail(where, label + ": D-131: an objective marker (14.01.01) has no polygon");
+            if (v.size() < kMinPolygonVertices || v.size() > kMaxPolygonVertices || !is_convex_ccw(v)) {
+                fail(where, label + ": D-131: an objective's polygon is convex, counter-clockwise, with 3 to 16 vertices");
+            }
+            if (!shape_wholly_within(*a.shape, Rect{0.0f, 0.0f, state.battlefield.width_mm, state.battlefield.depth_mm})) {
+                fail(where, label + " is not wholly within the battlefield");
+            }
+            const ObjectiveArea derived = objective_from_polygon(a.name, v);
+            if (!(derived.centre == a.centre) || derived.diameter_mm != a.diameter_mm) {
+                fail(where, label + ": D-131: an objective's centre and diameter are its polygon's");
+            }
+        }
         if (!(a.diameter_mm > 0.0f)) fail(where, label + " needs a diameter greater than 0");
         const float r = a.diameter_mm * 0.5f;
         if (a.centre.x - r < -EPS_MM || a.centre.y - r < -EPS_MM || a.centre.x + r > state.battlefield.width_mm + EPS_MM ||

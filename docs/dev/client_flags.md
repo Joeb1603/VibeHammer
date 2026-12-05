@@ -87,3 +87,16 @@ M102 (D-104): a melee weapon's random A is rolled before its targets: at the mel
 dice card ("Attack dice", 04.02), and the declaration then offers each weapon with its rolled A. A random [SUSTAINED HITS]
 X has its own card ("Sustained hits", 24.36) after the hit rolls. 24.23's choice is a row of buttons ("Lethal hits: N
 wound automatically" down to "Lethal hits: roll to wound for all"). No new flag.
+
+Flags added in M129 (the terrain editor, D-131):
+- `--layout-editor <file>` opens the terrain editor on a layout file (`"kind": "vibehammer-layout"`) in place of the
+  game; a file that does not exist starts a blank layout on Hammer and Anvil. It can't be combined with the game's
+  flags. `--select <n>` selects the editor's n-th item (the objectives, then the areas not linked to one, then each
+  area's features) and `--screenshot <png>` saves a frame.
+- `--reference <png>` draws a layout image under the battlefield and `--reference-board x0,y0,x1,y1` gives the
+  battlefield's pixels in it (inclusive; default the gdmissions images' 270,759,1382,2277; their "-portrait" files use
+  267,764,1384,2288).
+In the editor the mouse drags items, corners, vertices and a turn handle (one undo step each); the right or middle
+button pans and the wheel zooms; R / Shift+R turn 15 degrees (Ctrl: 1), the arrows move by the snap, M makes a copy
+turned 180 degrees about the centre, Delete removes, Ctrl+Z undoes and Ctrl+S saves. The side panel shows core's
+problem with the layout, if any (`layout_preview_state`), and the selected item's exact rectangle.

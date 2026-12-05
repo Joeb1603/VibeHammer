@@ -180,6 +180,7 @@ bool unit_within_edge(const GameState& state, const Unit& unit, BattlefieldEdge 
 }
 
 TerrainShape objective_shape(const ObjectiveArea& objective) {
+    if (objective.shape) return *objective.shape;  // M129 (D-131)
     return circle_shape(objective.centre, objective.marker ? kObjectiveMarkerDiameterMm : objective.diameter_mm);
 }
 

@@ -139,6 +139,11 @@ struct MoveReach {
     //   too), whose shadows from `from` it can't reach in one straight line. turn_blocked also counts a turn into one.
     std::vector<ReachTerrain> forbidden_terrain;
     std::vector<ReachTerrain> blocking_terrain;
+    // M129 (D-131): an Objective Consolidation (12.08) on an objective with a polygon (a terrain objective of any convex
+    // shape): its group's areas round the polygon, as ReachTerrains (`area` the objective's index, `feature` 0). Empty
+    // (no group has one) or one group per required_any group, as required_any_shapes; empty for every circle objective,
+    // so the reach is as before.
+    std::vector<std::vector<ReachTerrain>> required_any_terrain;
     friend bool operator==(const MoveReach&, const MoveReach&) = default;
 };
 // At the model's current facing.

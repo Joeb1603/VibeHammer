@@ -59,6 +59,7 @@
 #include "action_text.hpp"
 #include "army_builder.hpp"
 #include "army_builder_screen.hpp"
+#include "layout_editor_screen.hpp"
 #include "auto_actions.hpp"
 #include "base_shape.hpp"
 #include "battlefield_view.hpp"
@@ -3540,6 +3541,22 @@ int main(int argc, char** argv) {
     if (fs::exists(ui_font, font_error)) {
         ImGuiIO& io = ImGui::GetIO();
         io.FontDefault = io.Fonts->AddFontFromFileTTF(ui_font.string().c_str(), kFontSize);
+    }
+
+    if (options.layout_editor) {
+        // M129 (D-131): the terrain editor, its own loop.
+        const float scale = std::max({1.0f, dpi, by_height});
+        ImGuiStyle& style = ImGui::GetStyle();
+        style.ScaleAllSizes(scale);
+        style.FontSizeBase = kFontSize;
+        style.FontScaleDpi = scale;
+        LayoutEditorOptions editor{*options.layout_editor, options.reference, options.reference_board,
+                                   options.screenshot, std::nullopt};
+        if (options.select_unit) editor.select = *options.select_unit;
+        const int code = run_layout_editor(editor, kRepoRoot, scale);
+        rlImGuiShutdown();
+        CloseWindow();
+        return code;
     }
 
     // M38 (D-055): with no flags, the start screen and the saved settings. Any flag: a scripted run with the

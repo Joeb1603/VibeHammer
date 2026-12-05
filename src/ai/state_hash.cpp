@@ -560,6 +560,11 @@ std::uint64_t state_hash(const core::GameState& state) {
             add_opt_int(h, a.controller);
             add_opt_int(h, a.secured_by);
             if (a.marker) h.u64(0x6d61726bull);  // M93 (D-094): only for a marker, so areas hash as before
+            if (a.shape) {  // M129 (D-131): only for a terrain objective's polygon, so circles hash as before
+                h.u64(0x73686170ull);  // "shap"
+                h.u64(a.shape->vertices.size());
+                for (const core::Position& p : a.shape->vertices) add(h, p);
+            }
         }
         h.i32(m.objective_vp[0]);
         h.i32(m.objective_vp[1]);

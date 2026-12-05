@@ -649,6 +649,7 @@ void to_json(Json& j, const ObjectiveArea& v) {
     if (v.secured_by) j["secured_by"] = *v.secured_by;  // 14.03: omitted while not secured
     if (v.marker) j["marker"] = true;                    // D-094: omitted for an area
     if (v.kind != ObjectiveKind::Unspecified) j["kind"] = std::string(objective_kind_name(v.kind));  // D-120
+    if (v.shape) j["shape"] = *v.shape;  // M129 (D-131): omitted for a circle
 }
 void from_json(const Json& j, ObjectiveArea& v) {
     j.at("name").get_to(v.name);
@@ -669,6 +670,12 @@ void from_json(const Json& j, ObjectiveArea& v) {
                             " (the kinds are \"home\", \"central\" and \"expansion\")");
         }
         v.kind = *k;
+    }
+    v.shape.reset();
+    if (j.contains("shape")) {  // M129 (D-131): a terrain objective's polygon
+        TerrainShape s = j.at("shape").get<TerrainShape>();
+        if (s.is_circle()) throw DataError("state JSON: D-131: an objective's 'shape' is a polygon");
+        v.shape = std::move(s);
     }
 }
 void to_json(Json& j, const Mission& v) {

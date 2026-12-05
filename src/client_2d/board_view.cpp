@@ -152,6 +152,8 @@ void draw_unit_label(const core::Unit& unit, const std::string& label, const Boa
     draw_label(cam.to_screen(x / n, y / n), cam.to_px(radius_mm), label, dimmed, ui_scale);
 }
 
+void fill_terrain_shape(const BoardCamera& cam, const core::TerrainShape& shape, Color colour);  // below (M88)
+
 // D-084 (M86): the objective areas, filled with their controller's colour (neutral grey while neither player controls
 // one), outlined, with their name and VP just above the area (where the models standing in it don't hide it). Drawn
 // under the grid, the bases and their labels.
@@ -160,9 +162,18 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
         const Vector2 c = cam.to_screen(m.centre);
         const float r = cam.to_px(m.radius_mm);
         const Color tint = m.controller ? side_color(*m.controller) : Color{200, 200, 205, 255};
-        DrawCircleV(c, r, ColorAlpha(tint, m.controller ? 0.32f : 0.14f));
         const float thick = (m.secured ? 4.0f : 2.0f) * ui_scale;
-        DrawRing(c, std::max(0.0f, r - thick), r, 0.0f, 360.0f, 96, ColorAlpha(tint, 0.9f));
+        float label_top = c.y - r;  // the label goes just above the area
+        if (m.shape) {
+            // M129 (D-131): a terrain objective: its polygon.
+            fill_terrain_shape(cam, *m.shape, ColorAlpha(tint, m.controller ? 0.32f : 0.14f));
+            draw_world_loop(cam, m.shape->vertices, thick, ColorAlpha(tint, 0.9f));
+            for (const core::Position& v : m.shape->vertices) label_top = std::min(label_top, cam.to_screen(v).y);
+            label_top = std::max(label_top, c.y - r);
+        } else {
+            DrawCircleV(c, r, ColorAlpha(tint, m.controller ? 0.32f : 0.14f));
+            DrawRing(c, std::max(0.0f, r - thick), r, 0.0f, 360.0f, 96, ColorAlpha(tint, 0.9f));
+        }
         if (m.marker_radius_mm > 0.0f) {  // M93 (D-094): the 40 mm marker itself, inside its 3" range
             const float mr = cam.to_px(m.marker_radius_mm);
             DrawCircleV(c, mr, ColorAlpha(tint, 0.85f));
@@ -184,12 +195,16 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
                      ls, BLACK);
         }
         if (m.consolidating) {  // M90 (D-091): the Objective Consolidation's area, outlined in gold
-            DrawRing(c, r, r + 3.0f * ui_scale, 0.0f, 360.0f, 96, Color{240, 200, 60, 230});
+            if (m.shape) {
+                draw_world_loop(cam, m.shape->vertices, thick + 3.0f * ui_scale, Color{240, 200, 60, 230});
+            } else {
+                DrawRing(c, r, r + 3.0f * ui_scale, 0.0f, 360.0f, 96, Color{240, 200, 60, 230});
+            }
         }
         const int size = 10 * std::max(1, static_cast<int>(std::lround(1.6f * ui_scale)));
         const int w = MeasureText(m.label.c_str(), size);
         const int tx = static_cast<int>(std::lround(c.x)) - w / 2;
-        const int ty = static_cast<int>(std::lround(c.y - r)) - size - 2;
+        const int ty = static_cast<int>(std::lround(label_top)) - size - 2;
         DrawText(m.label.c_str(), tx + 1, ty + 1, size, BLACK);
         DrawText(m.label.c_str(), tx, ty, size, RAYWHITE);
     }

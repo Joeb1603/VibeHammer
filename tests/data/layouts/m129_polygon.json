@@ -1,0 +1,243 @@
+{
+  "kind": "vibehammer-layout",
+  "name": "M129 test layout (Hammer and Anvil, terrain objectives)",
+  "rule": "D-131",
+  "source": "M129 (D-131) test fixture: five rectangular terrain objectives (baseplates; two turned 45 degrees) on Hammer and Anvil, each with a wall, as the mission pack's layouts have them (14.01: the terrain area is the objective)",
+  "deployment_map": "data/deployments/hammer_and_anvil.json",
+  "objectives": [
+    {
+      "name": "Centre",
+      "kind": "central",
+      "polygon_in": [
+        [
+          17,
+          27
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          27,
+          33
+        ],
+        [
+          17,
+          33
+        ]
+      ]
+    },
+    {
+      "name": "South home",
+      "kind": "home",
+      "polygon_in": [
+        [
+          19,
+          4
+        ],
+        [
+          25,
+          4
+        ],
+        [
+          25,
+          8
+        ],
+        [
+          19,
+          8
+        ]
+      ]
+    },
+    {
+      "name": "North home",
+      "kind": "home",
+      "polygon_in": [
+        [
+          19,
+          52
+        ],
+        [
+          25,
+          52
+        ],
+        [
+          25,
+          56
+        ],
+        [
+          19,
+          56
+        ]
+      ]
+    },
+    {
+      "name": "West",
+      "kind": "expansion",
+      "polygon_in": [
+        [
+          7.29,
+          26.46
+        ],
+        [
+          11.54,
+          30.71
+        ],
+        [
+          8.71,
+          33.54
+        ],
+        [
+          4.46,
+          29.29
+        ]
+      ]
+    },
+    {
+      "name": "East",
+      "kind": "expansion",
+      "polygon_in": [
+        [
+          36.71,
+          33.54
+        ],
+        [
+          32.46,
+          29.29
+        ],
+        [
+          35.29,
+          26.46
+        ],
+        [
+          39.54,
+          30.71
+        ]
+      ]
+    }
+  ],
+  "terrain": {
+    "areas": [
+      {
+        "name": "Centre",
+        "objective": "Centre",
+        "features": [
+          {
+            "name": "Centre wall, south",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                17,
+                27
+              ],
+              [
+                23,
+                27
+              ],
+              [
+                23,
+                27.5
+              ],
+              [
+                17,
+                27.5
+              ]
+            ]
+          },
+          {
+            "name": "Centre wall, north",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                21,
+                32.5
+              ],
+              [
+                27,
+                32.5
+              ],
+              [
+                27,
+                33
+              ],
+              [
+                21,
+                33
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "South home",
+        "objective": "South home",
+        "features": [
+          {
+            "name": "South home wall",
+            "category": "light",
+            "height_in": 2,
+            "polygon_in": [
+              [
+                19,
+                4
+              ],
+              [
+                19.5,
+                4
+              ],
+              [
+                19.5,
+                7
+              ],
+              [
+                19,
+                7
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "North home",
+        "objective": "North home",
+        "features": [
+          {
+            "name": "North home wall",
+            "category": "light",
+            "height_in": 2,
+            "polygon_in": [
+              [
+                24.5,
+                53
+              ],
+              [
+                25,
+                53
+              ],
+              [
+                25,
+                56
+              ],
+              [
+                24.5,
+                56
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "West",
+        "objective": "West",
+        "features": []
+      },
+      {
+        "name": "East",
+        "objective": "East",
+        "features": []
+      }
+    ]
+  }
+}

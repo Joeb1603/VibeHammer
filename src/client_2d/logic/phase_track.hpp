@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "core/geometry/terrain_shape.hpp"
 #include "core/state/game_state.hpp"
 
 namespace wh40k::client {
@@ -69,6 +70,9 @@ struct ObjectiveMark {
     std::string label;                   // M109 (D-111): "Centre 1/1 secured" while secured
     core::ObjectiveKind kind = core::ObjectiveKind::Unspecified;  // M118 (D-120): home, central or expansion
     std::optional<core::Side> home_of;   // M118 (D-120): the side whose home objective it is (core::home_objective)
+    // M129 (D-131): a terrain objective's polygon (mm), drawn in place of the circle (`centre` and `radius_mm` stay the
+    // circle round it, for the label).
+    std::optional<core::TerrainShape> shape;
 };
 [[nodiscard]] std::vector<ObjectiveMark> objective_marks(const core::GameState& state);
 

@@ -8,6 +8,7 @@ add_executable(wh40k_client_2d
     decision_panel.cpp
     dice_popup.cpp
     help_widgets.cpp
+    layout_editor_screen.cpp
     overlays.cpp
     reroll_popup.cpp
     start_screen.cpp)
