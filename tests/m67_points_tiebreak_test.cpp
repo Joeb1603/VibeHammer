@@ -506,13 +506,14 @@ TEST(D076_Json, AnOldFileLoadsAndSavesTheSame) {
         // M119: m119_mission_state.json too: its embedded state plays the mission (D-084, D-121).
         // M120-M125: m120_mission_actions.json, m121_scoring.json, m122_card_rules.json and m123-m125_primaries.json
         // too: their embedded states play a mission (D-122-D-127).
+        // M133: m133_custom_mission_pack.json too: its embedded custom battle on the mission pack plays it (D-135).
         const std::string name = entry.path().filename().string();
         if (replay.initial.state && name.rfind("m72_", 0) != 0 && name.rfind("m90_", 0) != 0 &&
             name.rfind("m99_", 0) != 0 && name.rfind("m112_", 0) != 0 && name.rfind("m113_", 0) != 0 &&
             name.rfind("m114_", 0) != 0 && name.rfind("m115_", 0) != 0 && name.rfind("m116_", 0) != 0 &&
             name.rfind("m117_", 0) != 0 && name.rfind("m119_", 0) != 0 && name.rfind("m120_", 0) != 0 &&
             name.rfind("m121_", 0) != 0 && name.rfind("m122_", 0) != 0 && name.rfind("m123_", 0) != 0 &&
-            name.rfind("m124_", 0) != 0 && name.rfind("m125_", 0) != 0) {
+            name.rfind("m124_", 0) != 0 && name.rfind("m125_", 0) != 0 && name.rfind("m133_", 0) != 0) {
             ++embedded;
             EXPECT_EQ(replay.initial.state->result_rule, ResultRule::D007Draw);
         }

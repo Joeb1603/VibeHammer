@@ -1334,7 +1334,9 @@ TEST(M12_NoRulesInTheClient, OnlyTheSessionAndTimelineApplyActions) {
     // super_heavy_walker (M115, D-117): the move note says whether the move is a Super-Heavy Walker's (walks_super_heavy).
     // unit_actions (M120, D-122): an action's button and a marker's name their subject or place (subject_label).
     // card_rules (M122, D-124): a card selection's button names what can be selected (card_selection).
-    const std::regex allowed_logic_rules(R"(#\s*include\s*"core/rules/(shooting|fight)(_types)?\.hpp"|#\s*include\s*"core/rules/(move_types|attack_types|attack_sequence|attacks|core_abilities|terrain|stratagem_effects|securing|flying|super_heavy_walker|unit_actions|card_rules)\.hpp")");
+    // secondaries (M133, D-135): the Mission panel, the decision bar's hint and the step-6 picker read the deck and the
+    // hands (has_secondaries, secondary_hand, find_secondary_card, fixed_cards).
+    const std::regex allowed_logic_rules(R"(#\s*include\s*"core/rules/(shooting|fight)(_types)?\.hpp"|#\s*include\s*"core/rules/(move_types|attack_types|attack_sequence|attacks|core_abilities|terrain|stratagem_effects|securing|flying|super_heavy_walker|unit_actions|card_rules|secondaries)\.hpp")");
     int files = 0;
     for (const auto& entry : fs::recursive_directory_iterator(client)) {
         const auto ext = entry.path().extension();
