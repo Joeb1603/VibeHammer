@@ -219,6 +219,13 @@ struct MoveWeights {
     // Measured head-to-head (D-115 part 10); on only if better. No shipped datasheet has FLY or a surge rule.
     double take_to_the_skies = 0.0;
     double surge = 0.0;
+    // M134 (D-136), 0 or 1: in a mission-pack game the objectives are valued by the VP the mission's cards give for
+    // controlling them (normal/mission_values.hpp, through core's read-only scoring forecast) in the army plan's area
+    // sets, the move score's objective terms and approach, and the shooting at holders: our cards' VP as this turn ends
+    // (a term of its own, ObjectiveOutlook::next.ours_now), the opponent's then (denied), and ours and theirs as its next
+    // turn ends (held through it). At 0 a mission-pack game plays as at M133 (D-084's per-objective VP: 0 there); any
+    // other game plays the same either way. Measured head-to-head over the matrix (D-136).
+    double mission_forecast = 1.0;
 };
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or

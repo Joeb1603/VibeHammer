@@ -2,8 +2,10 @@
 
 #include <cstring>
 #include <optional>
+#include <string>
 #include <type_traits>
 #include <variant>
+#include <vector>
 
 namespace wh40k::ai {
 
@@ -45,6 +47,49 @@ template <typename T>
 void add_opt_int(Fnv1a& h, const std::optional<T>& v) {
     h.flag(v.has_value());
     if (v) h.i32(static_cast<int>(*v));
+}
+
+void add(Fnv1a& h, const std::string& s) {
+    h.u64(s.size());
+    h.bytes(s.data(), s.size());
+}
+
+void add(Fnv1a& h, const std::vector<std::string>& v) {
+    h.u64(v.size());
+    for (const std::string& s : v) add(h, s);
+}
+
+// M134 (D-136): the mission's cards (which are active, their VP) and the secondary hands and dues. Achieving, keeping
+// or discarding a card changes nothing else this hash reads, so without them M127's ResolveSecondary decisions in a row
+// looked like one state to the loop guard (D-054).
+void add_cards(Fnv1a& h, const core::Mission& m) {
+    h.u64(0x63617264ull);  // "card"
+    h.u64(m.cards.size());
+    for (const core::ScoringCard& c : m.cards) {
+        add(h, c.name);
+        h.u64(static_cast<std::uint64_t>(c.side));
+        h.flag(c.active);
+        h.u64(c.vp_by_round.size());
+        for (const int vp : c.vp_by_round) h.i32(vp);
+    }
+    h.u64(m.selections_due.size());
+    if (!m.secondaries) return;
+    for (const core::SecondaryHand& hand : m.secondaries->hands) {
+        h.u64(static_cast<std::uint64_t>(hand.mode));
+        add(h, hand.fixed);
+        add(h, hand.deck);
+        add(h, hand.discarded);
+        add(h, hand.achieved);
+        h.flag(hand.swap_used);
+        h.flag(hand.discard_cp_gained);
+    }
+    h.u64(m.secondaries->due.size());
+    for (const core::SecondaryDue& d : m.secondaries->due) {
+        h.u64(static_cast<std::uint64_t>(d.side));
+        h.u64(static_cast<std::uint64_t>(d.step));
+        add(h, d.card);
+        h.u64(d.moment);
+    }
 }
 
 void add(Fnv1a& h, const core::Unit& u) {
@@ -568,6 +613,9 @@ std::uint64_t state_hash(const core::GameState& state) {
         }
         h.i32(m.objective_vp[0]);
         h.i32(m.objective_vp[1]);
+        // M134 (D-136): only when the mission has cards or secondaries (a mission-pack game, a card file), so every
+        // other state hashes as before.
+        if (!m.cards.empty() || m.secondaries) add_cards(h, m);
     }
     // M88 (D-087): the terrain only when there is some, behind a tag, so every other state hashes as before. Fixed for
     // the game, so its shape is enough: each area's and feature's category and footprint.

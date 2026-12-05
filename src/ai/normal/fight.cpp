@@ -60,6 +60,7 @@ public:
     FightObjectives(const core::GameState& state, const MoveWeights& weights) : state_(state) {
         on_ = objective_fight_on(state, weights);
         weight_ = weights.objective * weights.objective_fight;
+        cards_ = weights.mission_forecast > 0.0;  // M134 (D-136)
     }
     [[nodiscard]] bool on() const noexcept { return on_; }
     // The delta for `unit`'s move from `state` to `after` (0 with the gate off or no scoring ahead).
@@ -90,7 +91,7 @@ private:
         for (Slot& s : slots_) {
             if (s.unit == u.id) return s;
         }
-        Slot s{u.id, fight_outlook(state_, u, weight_), 0.0};
+        Slot s{u.id, fight_outlook(state_, u, weight_, cards_), 0.0};
         if (s.outlook) s.before = terms(*s.outlook, u);
         slots_.push_back(std::move(s));
         return slots_.back();
@@ -98,6 +99,7 @@ private:
     const core::GameState& state_;
     bool on_ = false;
     double weight_ = 0.0;
+    bool cards_ = true;
     std::vector<Slot> slots_;
 };
 

@@ -95,6 +95,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D131_Replay.DISABLED_RegenerateM129Replay
 # and m133_custom_mission_pack.json (a custom battle on the mission pack: the stock Strike Force lists, seed 133) (M133):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D135_Replay.DISABLED_RegenerateM133Replay
+# and m134_mission_pack_bot_game.json (a whole bot game on the mission pack, with its fixture scenario, seed 134) (M134):
+./build/linux/tests/ai/wh40k_ai_tests --gtest_also_run_disabled_tests --gtest_filter=M134_Replay.DISABLED_RegenerateM134Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -424,3 +426,10 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   `data/layouts/priority_assets_vs_reconnaissance_2.json`, seed 133, format 8): the roll-offs, both players Tactical, the
   armies set up by hand at core's proposals, the first turn's Command phase with its draws; it stops as the first
   Movement phase starts.
+- M134 (D-136): no format change. New: `m134_mission_pack_bot_game.json` (`M134_Replay` in `wh40k_ai_tests`), a whole
+  bot game at the default weights (`mission_forecast` 1) from the test-only fixture
+  `tests/data/scenarios/m134_mission_pack.json` (the stock Incursion lists with their leaders attached, Disruption
+  against Priority Assets on the matchup's first layout; written by the same generator, and `TheFixtureIsTheStockListsOnThePack`
+  checks it is what `mission_pack_battle_scenario` makes now), seed 134, format 8: the roll-offs, the secondaries,
+  Locate and Deny's selection and five battle rounds scored by the cards. Its `TheSavedFileMatchesTheGame` checks it is
+  what the bot plays now, so a bot change that changes mission-pack play regenerates it on purpose.

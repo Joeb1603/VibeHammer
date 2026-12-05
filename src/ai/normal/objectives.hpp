@@ -62,6 +62,9 @@ private:
 struct NextScorings {
     bool theirs = false;  // the opponent's next Command phase: control at the end of our turn
     bool ours = false;    // our next one: control at the end of the opponent's next turn
+    // M134 (D-136): a mission-pack game read from its cards only: our own cards score control at the end of this, our,
+    // turn (an End of Turn step's block); false everywhere else, so the terms are as before.
+    bool ours_now = false;
 };
 [[nodiscard]] NextScorings next_scorings(const core::GameState& state, core::Side side, int turns);
 
@@ -78,6 +81,7 @@ struct AreaOutlook {
     int others = 0;           // ours without `us`: each unit where it stands, a unit the plan sends here this turn with
                               // all its OC (it hasn't moved yet: the promise that lets an area set's members coordinate)
     LevelPmf reach;           // the enemy's level of control at the end of its next turn
+    double value_us_now = 0.0;  // M134 (D-136): our cards' VP for it as this turn ends, in shares (with next.ours_now)
 };
 struct ObjectiveOutlook {
     NextScorings next;
@@ -94,7 +98,9 @@ struct ObjectiveOutlook {
 };
 // What the areas are worth to a move of `us` (its models at the move's start) in `origin`, our turn; `turns`:
 // turns_left(origin); `weight`: MoveWeights::objective. nullopt without a mission, with weight 0, or with no scoring
-// ahead.
+// ahead. M134 (D-136): with `plan.read_cards` in a mission-pack game, the values and the scorings ahead are the cards'
+// (normal/mission_values.hpp): value_them the enemy's VP as this turn ends, value_us_now ours then, value_us ours and
+// the enemy's as its next turn ends.
 // M91 (D-092): `left`, enemy units that lose models before the next check (a charge's targets after this Fight phase):
 // each one's OC counts at its surviving share, rounded to the nearest whole OC, both now and in its reach.
 struct UnitShare {
@@ -113,8 +119,10 @@ struct UnitShare {
 //   enemy's level at it being what it has in range now (its moves are over); the enemy's next scoring reads the end of
 //   our next turn, beyond the move (`theirs` false). Survival through the enemy's turn is then 1.
 // nullopt without a mission, with weight 0, or with no scoring ahead.
+// M134 (D-136): `cards` (cards_on, normal/mission_values.hpp): in a mission-pack game the values are the cards' (our VP
+// and the enemy's denied as this turn ends).
 [[nodiscard]] std::optional<ObjectiveOutlook> fight_outlook(const core::GameState& state, const core::Unit& us,
-                                                            double weight);
+                                                            double weight, bool cards = false);
 
 struct ObjectiveTerms {
     double deny = 0.0;   // the enemy's next scoring we deny by being there at the end of our turn

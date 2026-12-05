@@ -26,10 +26,10 @@ pinned data version. Legends, Crusade and the like are out for now (the user, 20
 | Core rules 01–14 | The turn sequence, the attack sequence, moves, charges, fights, 2D terrain, objectives; 10.07 Indirect Shooting since M101 | The z axis (13.06, 13.11, 22.05); every rule number has tests or a decision (M117, D-119) |
 | Core rules 15–23 | 15.01, 15.02, 15.04 (M95), 15.08, 15.09, 15.11, 15.12 (M96), 15.05, 15.06 (M97), 15.07 (M110), 15.03, 15.10 (M112: every core stratagem), 17.01 and 17.03 | auras, psychic; done since: actions (M108), attached units (M107), reserves with 15.07 Rapid Ingress (M110), transports with Firing Deck (M111), flying and surging in 2D with Hover (M113; the surge triggers as data, the factions' own in Phase 3), aircraft (M114; Plunging Fire with the z axis), FRAME and Super-Heavy Walker (M115; hull footprints as data) |
 | Core abilities (24) | All 21 weapon abilities and random A/D (M99: Anti, Devastating Wounds, Melta, Lance; M100: Lethal Hits, Psychic, Cleave, One Shot; M101: Indirect Fire, Precision; M102: a random X, random A in melee, 24.23's choice) | None in the core: the unit core abilities are applied (M104–M115, the app's Damaged in M117); see Phase 1 |
-| Missions | One house mission (D-084), scored from the scenario file | The real mission pack: 25 primaries, 18 secondaries, force dispositions, layouts |
+| Missions | The house mission (D-084) and the mission pack (M118–M134): 25 primaries, 18 secondaries, force dispositions, the matrix, 45 layouts, as data | Faction secondaries and rules that read missions (Phase 4) |
 | Armies | 11 datasheets, 2 factions in custom battles, Incursion only | About 28 faction lists, 256 detachments, well over a thousand datasheets |
 | Unit, faction and detachment rules | Loaded and shown as text; none implemented | The largest part of the whole roadmap: Phase 4 |
-| Bot | Plays the house mission, uses cover, works as an army; Command Re-roll and Insane Bravery behind keys (M95); Fire Overwatch, Heroic Intervention and Counteroffensive behind keys (M96); Explosives and Crushing Impact behind keys (M97), Crushing Impact priced in its charge planning (M98) | Mission-generic scoring, actions, Epic Challenge and Smokescreen (M112, behind keys, off), when to arrive from reserves (M110 brings them in at once; placing them and Rapid Ingress behind keys, off), riding in transports (M111 disembarks at once and never embarks; `ride` behind a key, off) and Firing Deck, taking to the skies without Hover and surge moves (M113, behind keys, off), abilities |
+| Bot | Plays the house mission and, through a read-only scoring forecast, the mission pack's cards (M134), uses cover, works as an army; Command Re-roll and Insane Bravery behind keys (M95); Fire Overwatch, Heroic Intervention and Counteroffensive behind keys (M96); Explosives and Crushing Impact behind keys (M97), Crushing Impact priced in its charge planning (M98) | Mission-generic scoring, actions, Epic Challenge and Smokescreen (M112, behind keys, off), when to arrive from reserves (M110 brings them in at once; placing them and Rapid Ingress behind keys, off), riding in transports (M111 disembarks at once and never embarks; `ride` behind a key, off) and Firing Deck, taking to the skies without Hover and surge moves (M113, behind keys, off), abilities |
 | Client | Hotseat, bot, army builder, hand deployment | A screen for every new decision, a mission and layout picker, the full army builder |
 
 Sources of rules text, and their limits:
@@ -134,7 +134,7 @@ that every rule number of `docs/rules/00_index.md` has tests named after it or a
 its TOWERING clause would work in 2D, noted for the user); 24 rule numbers tested only under other names got their own
 tests, and the app's 24.39 Damaged was applied. Phase 1 is done.*
 
-## Phase 2: the mission system (about 10–14 milestones; planned as M118–M134)
+## Phase 2: the mission system (about 10–14 milestones; planned as M118–M134) ✅ (done: M118–M134)
 
 *Planned with the user on 2026-12-03: `PLAN.md` has the batch (M118–M134), worked through like Phase 1, with the
 user's answers (answers 7-12 below). Items 1-9 map onto it; the terrain editor (Phase 6) comes before the layouts, and
@@ -192,10 +192,14 @@ files and not code, and so that the bot can read the same data (Phase 5).
    objectives are baseplates (14.01). M130 (D-132): the Take and Hold matchups' 15 layouts. M131 (D-133): the next 15. M132 (D-134): the last 15, all 45 in.*
 10. **Playing it.** The client and the bot for all of the above. *M133 (D-135): the client for missions: a custom battle on the mission pack (any pairing of dispositions, any of
    its three layouts), the Mission panel with each card's VP per battle round, the cards in words, the secondary
-   choice and card-rule pickers, operation markers and tags on the board.*
+   choice and card-rule pickers, operation markers and tags on the board. M134 (D-136): the bot for missions: a
+   read-only scoring forecast (the VP each objective is worth from the cards in play), read by its objective terms,
+   army plan and shooting in a mission-pack game, and the arena over the matrix.*
 
 Done when: any pairing of dispositions on any of its three layouts can be set up and scored to the end, and each
-card's scoring is covered by tests with scripted games.
+card's scoring is covered by tests with scripted games. *Done in M134 (D-136): every pairing builds and starts on
+each of its three layouts (`M133_CustomPack`), the arena's matrix run plays all 75 to the end of battle round 5, and
+every row of the 25 primary and 18 secondary cards is tested in scripted games (`MC_<Card>_*`). Phase 2 is done.*
 
 ## Phase 3: mustering any army (about 8–12 milestones)
 
@@ -259,7 +263,10 @@ engine feature reaches it as new legal actions. What has to change is how it val
    with one term: the VP each side can expect from the mission data in play. The engine exposes the scoring rules
    as a read-only query ("what does this side score if the turn ends like this", "which conditions are still open");
    the bot values moves by expected VP swing. With missions as data (Phase 2), a new mission needs no bot code.
-   This is what makes the bot adapt to all the mission types.
+   This is what makes the bot adapt to all the mission types. *M134 (D-136), a first step: the read-only forecast
+   (`core/rules/scoring_forecast.hpp`: the VP the active cards would score at the scorings after a turn, and each
+   objective's worth to a side), read by D-086's objective terms in place of the house mission's VP in a
+   mission-pack game; the terms themselves (reach, the enemy's distributions) are still D-086's.*
 2. **The asymmetry.** The two sides score different primaries, so the bot values its own scoring and denies its
    opponent's, each read from that side's card.
 3. **Mission actions.** Starting an action costs shooting or more; the bot weighs the VP against what the unit
@@ -273,7 +280,8 @@ engine feature reaches it as new legal actions. What has to change is how it val
    layer, so the bot sees their results without being told about each one.
 7. **Measured across the pack.** The arena runs the mission matrix: all 25 primaries, a spread of layouts and a
    spread of armies. A change must not make the bot worse on any mission family while improving another; the
-   "identity set" (`docs/dev/bot_arena.md`) grows to cover them.
+   "identity set" (`docs/dev/bot_arena.md`) grows to cover them. *M134 (D-136): the arena's `--matrix 1` (75 games:
+   every pairing on each of its layouts) and `--mission-pack`; the stock lists only, so far.*
 8. **Time.** 2,000 points with reserves and reactions is far more to search than today's 1,000; budgets and the
    p95 time per decision are re-measured at each step.
 

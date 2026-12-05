@@ -502,9 +502,13 @@ int block_last_round(const GameState& state, const ScoringBlock& block) {
 }
 
 bool block_due(const GameState& state, const ScoringBlock& block, Side side, ScoringMoment moment, Side turn_side) {
+    return block_due(state, block, side, moment, turn_side, state.flow.battle_round);
+}
+
+bool block_due(const GameState& state, const ScoringBlock& block, Side side, ScoringMoment moment, Side turn_side,
+               int round) {
     if (block.trigger == ScoringTrigger::EndOfBattle) return moment == ScoringMoment::EndOfBattle;
     if (moment == ScoringMoment::EndOfBattle) return false;
-    const int round = state.flow.battle_round;
     if (round < block.first_round || round > block_last_round(state, block)) return false;
     const bool yours = side == turn_side;
     const bool end_of_turn = moment == ScoringMoment::EndOfTurn;

@@ -81,6 +81,13 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   Lord=keyword:Fly" --stand-in "Hive Tyrant=keyword:Fly"`; `surge` measured -16 games in 400, 192-208, on the test-only
   `tests/data/scenarios/m113_surge_terrain_44x60.json`, the terrain scenario with a surge rule for BATTLELINE units). No
   shipped datasheet has FLY, Hover or a surge ability.
+  M134 (D-136) adds `mission_forecast` (0 or 1): in a mission-pack game the objective terms, the army plan's areas, the
+  approach and the shooting at holders read each objective's VP from the mission's cards (`core/rules/scoring_forecast.hpp`:
+  the VP the active cards would score with the side controlling it, less with nobody, at the scorings as this turn and
+  as the next one end), and one VP is worth 25 points. At 0 a mission-pack game plays as at M133 (D-084's per-objective
+  VP, none there: kills only). Any other game plays the same either way. Default 1
+  (measured +106 games in 300, 202-96 with 2 draws, over the matrix twice with the key off for each side in turn; better
+  on every family).
 - `--stand-in <unit name>=<ability>` (M106, repeatable): every unit of that name (set up or waiting) gets that core
   ability as a stand-in, e.g. `--stand-in Genestealers=Infiltrators`, for measuring a key no datasheet exercises. M113
   (D-115): `<unit name>=keyword:<KEYWORD>` gives it that keyword instead (e.g. `"Hive Tyrant=keyword:Fly"`).
@@ -99,6 +106,15 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   `--terrain <scenario file>` (M88, D-087) fights these battles over that scenario's terrain block (e.g.
   `data/scenarios/incursion_terrain_44x60.json`, whose areas link to the mission's objectives); without it the
   battlefield is bare as before, and with `--scenario` it exits 2 (a scenario has its own terrain).
+- Mission-pack games (M134, D-136): `--mission-pack <a>,<b>[,<layout 1-3>]` plays a custom battle on the mission pack
+  (M133's `mission_pack_battle_scenario`): Side A's and Side B's force dispositions (`take_and_hold`, `purge_the_foe`,
+  `reconnaissance`, `priority_assets`, `disruption`) and one of the matchup's three layouts (default 1); the matrix gives
+  each side's primary, the layout the battlefield, objectives and terrain; the roll-offs, the secondaries and five
+  battle rounds are played (M126-M128). `--matrix 1` instead plays game n on pairing n mod 25 (Side A
+  `kForceDispositions[p / 5]`, Side B `[p % 5]`) and layout (n / 25) mod 3 + 1, so 75 games cover every pairing on
+  each of its layouts. Both take `--army-a` / `--army-b` (default: the stock lists, Chaos Space Marines for A and the
+  Tyranids for B, at `--battle-size`), `--weights` and `--per-game`; with `--scenario`, `--random-armies`, `--first`,
+  `--deploy`, `--mission` or `--terrain` they exit 2.
 
 It exits 1 on any rejected action, reverted move or unfinished game, and 2 on a bad flag (`--a` / `--b` included: they
 went with the levels).

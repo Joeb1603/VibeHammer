@@ -44,6 +44,9 @@ enum class ScoringMoment : std::uint8_t {
 // round (its rounds and its trigger).
 [[nodiscard]] bool block_due(const GameState& state, const ScoringBlock& block, Side side, ScoringMoment moment,
                              Side turn_side);
+// M134 (D-136): the same in battle round `round` (the forecast's later turns).
+[[nodiscard]] bool block_due(const GameState& state, const ScoringBlock& block, Side side, ScoringMoment moment,
+                             Side turn_side, int round);
 
 // D-084 (re-expressed in M121): the house mission's card for `side`, built from its block: from first_scoring_round,
 // at the start of the side's Command phase, a row per objective worth VP to the side ("you control <objective>").

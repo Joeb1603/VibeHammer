@@ -17,6 +17,7 @@
 #include "core/state/objectives.hpp"
 #include "normal/army_plan.hpp"
 #include "normal/charge.hpp"
+#include "normal/mission_values.hpp"
 #include "normal/objectives.hpp"
 #include "normal/value.hpp"
 
@@ -380,7 +381,8 @@ std::optional<ShootingChoice> choose_shooting(analysis::OddsCache& cache, const 
                 if (!hold_plan) {
                     const PlanTerrain with{terrain->sight.get(), terrain->weights.plan_terrain};
                     hold_plan = army_plan(cache, state, u->side,
-                                          plan_terrain_on(state, terrain->weights) ? &with : nullptr);
+                                          plan_terrain_on(state, terrain->weights) ? &with : nullptr,
+                                          terrain->weights.mission_forecast > 0.0);
                 }
                 MoveScoreContext ctx(cache, state, id, terrain->weights, &*hold_plan, terrain->sight);
                 PlannedEnd stay;
@@ -436,19 +438,24 @@ ShootingAim::ShootingAim(analysis::OddsCache& cache, const core::GameState& stat
         sight_ = sight;
         aim_weight_ = std::clamp(terrain->weights.aim_terrain, 0.0, 1.0);
     }
-    const ArmyPlan plan = army_plan(cache, state, side, plan_terrain ? &plan_with : nullptr);
+    const ArmyPlan plan = army_plan(cache, state, side, plan_terrain ? &plan_with : nullptr,
+                                    terrain == nullptr || terrain->weights.mission_forecast > 0.0);
     for (const PlanGroup& g : plan.groups) {
         if (std::find(focus_.begin(), focus_.end(), g.target) == focus_.end()) focus_.push_back(g.target);
     }
-    // M87 (D-086): the areas the enemy would score after our turn, as things stand.
-    if (objective_fire > 0.0 && state.mission && next_scorings(state, side, turns_left(state)).theirs) {
+    // M87 (D-086): the areas the enemy would score after our turn, as things stand. M134 (D-136): in a mission-pack
+    // game read from its cards, what each is worth to the enemy's cards.
+    const bool cards = cards_on(state, plan.read_cards ? 1.0 : 0.0);
+    if (objective_fire > 0.0 && state.mission &&
+        (cards ? turns_left(state) >= 1 : next_scorings(state, side, turns_left(state)).theirs)) {
         const double rate = vp_share(state) * objective_fire;
         const std::size_t theirs = 1 - core::side_index(side);
+        const std::vector<int> vp = area_vps(state, core::opponent(side), cards);
         for (std::size_t i = 0; i < state.mission->objectives.size(); ++i) {
             const core::ObjectiveArea& area = state.mission->objectives[i];
             const std::array<int, 2> levels = core::level_of_control(state, area);
             const int lead = levels[theirs] - levels[1 - theirs];
-            if (lead > 0 && area.vp[theirs] > 0) leads_.push_back(Lead{i, lead, rate * area.vp[theirs]});
+            if (lead > 0 && vp[i] > 0) leads_.push_back(Lead{i, lead, rate * vp[i]});
         }
     }
 }

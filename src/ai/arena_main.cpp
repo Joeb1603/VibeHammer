@@ -36,11 +36,17 @@
 // M88 (D-087): --terrain <scenario file>, for --army-a / --army-b / --random-armies only: the scenario whose terrain
 //   block the battles are fought over (e.g. data/scenarios/incursion_terrain_44x60.json; its areas may link to the
 //   mission's objectives). Without it, a bare battlefield as before. With --scenario it exits 2.
+// M134 (D-136): --mission-pack <a>,<b>[,<layout 1-3>] plays the custom battle (the stock lists at --battle-size, or
+//   --army-a / --army-b) on the mission pack: Side A's and Side B's force dispositions and the matchup's layout (default
+//   1); --matrix 1 instead plays game n (from 0) on the matrix's pairing n mod 25 and its layout (n / 25) mod 3, so 75
+//   games cover every pairing on each of its layouts. Neither with --scenario, --random-armies, --first, --deploy,
+//   --mission or --terrain (the pack has its own roll-offs, set-up, mission and layout).
 // M106 (D-108): --stand-in <unit name>=<ability> (repeatable): every unit of that name (set up or waiting to be) gets
 //   that core ability as a stand-in (e.g. "Genestealers=Infiltrators"), for measuring a bot key no datasheet exercises.
 //   Without it the arena runs exactly as before. M113 (D-115): "<unit name>=keyword:<KEYWORD>" gives the unit's datasheet
 //   (every model) that keyword instead (e.g. "Termagants=keyword:Fly"), for a keyword no datasheet has.
 
+#include <algorithm>
 #include <cstdio>
 #include <exception>
 #include <sstream>
@@ -53,6 +59,7 @@
 
 #include "arena.hpp"
 #include "core/data/army_list.hpp"
+#include "core/data/datasheet.hpp"
 #include "core/data/load_error.hpp"
 #include "core/data/scenario_loader.hpp"
 #include "core/model/unit.hpp"
@@ -122,6 +129,9 @@ void apply_weights(const std::string& text, wh40k::ai::normal::MoveWeights& w) {
         } else if (key == "attach") {  // M107 (D-109): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument("attach is 0 or 1");
             w.attach = d;
+        } else if (key == "mission_forecast") {  // M134 (D-136): 0 or 1
+            if (d != 0.0 && d != 1.0) throw std::invalid_argument("mission_forecast is 0 or 1");
+            w.mission_forecast = d;
         } else if (key == "secured") {  // M109 (D-111): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument("secured is 0 or 1");
             w.secured = d;
@@ -175,6 +185,9 @@ int main(int argc, char** argv) {
     std::optional<std::string> mission;                 // M87 (D-086)
     std::optional<std::string> terrain;                 // M88 (D-087)
     std::vector<std::pair<std::string, std::string>> stand_ins;  // M106 (D-108): unit name, ability
+    std::optional<wh40k::core::MissionPackChoice> pack;  // M134 (D-136): --mission-pack
+    std::optional<int> pack_layout;                      // its layout, 1-3
+    bool matrix = false;                                 // --matrix 1
     for (int i = 1; i < argc; i += 2) {
         const std::string key = argv[i];
         if (i + 1 >= argc) {
@@ -207,6 +220,28 @@ int main(int argc, char** argv) {
                 // M116 (D-118): 25.03, for --random-armies and the stock lists of --army-a / --army-b.
                 battle_size = wh40k::core::battle_size_from_json_name(value);
                 if (!battle_size) throw std::invalid_argument("not incursion or strike_force");
+            } else if (key == "--mission-pack") {
+                // M134 (D-136): <disposition A>,<disposition B>[,<layout 1-3>].
+                std::vector<std::string> parts;
+                for (std::size_t start = 0; start <= value.size();) {
+                    const std::size_t comma = std::min(value.find(',', start), value.size());
+                    parts.push_back(value.substr(start, comma - start));
+                    start = comma + 1;
+                }
+                if (parts.size() < 2 || parts.size() > 3) throw std::invalid_argument("a,b[,layout]");
+                wh40k::core::MissionPackChoice p;
+                for (std::size_t k = 0; k < 2; ++k) {
+                    const auto d = wh40k::core::force_disposition_from_name(parts[k]);
+                    if (!d) throw std::invalid_argument("not a force disposition");
+                    p.dispositions[k] = *d;
+                }
+                pack_layout = parts.size() == 3 ? std::stoi(parts[2]) : 1;
+                if (*pack_layout < 1 || *pack_layout > 3) throw std::invalid_argument("layout 1-3");
+                pack = p;
+            } else if (key == "--matrix") {
+                const int v = std::stoi(value);
+                if (v != 0 && v != 1) throw std::invalid_argument("not 0 or 1");
+                matrix = v == 1;
             } else if (key == "--random-armies") {
                 const int v = std::stoi(value);
                 if (v != 0 && v != 1) throw std::invalid_argument("not 0 or 1");
@@ -243,6 +278,16 @@ int main(int argc, char** argv) {
         }
     }
     const bool armies = army_a.has_value() || army_b.has_value();
+    const bool on_pack = pack.has_value() || matrix;  // M134 (D-136)
+    if (pack && matrix) {
+        std::fprintf(stderr, "wh40k_bot_arena: --mission-pack can't be combined with --matrix\n");
+        return 2;
+    }
+    if (on_pack && (scenario_given || random_armies || first || deploy || mission || terrain)) {
+        std::fprintf(stderr, "wh40k_bot_arena: --mission-pack and --matrix can't be combined with --scenario, "
+                             "--random-armies, --first, --deploy, --mission or --terrain (M134, D-136)\n");
+        return 2;
+    }
     if ((armies || random_armies) && scenario_given) {
         std::fprintf(stderr, "wh40k_bot_arena: --scenario can't be combined with --army-a, --army-b or --random-armies\n");
         return 2;
@@ -251,7 +296,7 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "wh40k_bot_arena: --random-armies can't be combined with --army-a or --army-b\n");
         return 2;
     }
-    if (battle_size && !(army_a || army_b || random_armies)) {
+    if (battle_size && !(army_a || army_b || random_armies || on_pack)) {
         std::fprintf(stderr, "wh40k_bot_arena: --battle-size needs --army-a, --army-b or --random-armies (M116, D-118)\n");
         return 2;
     }
@@ -279,7 +324,58 @@ int main(int argc, char** argv) {
             return file;
         };
         wh40k::ai::ScenarioForSeed scenario_for;
-        if (armies || random_armies) {
+        if (on_pack) {
+            // M134 (D-136): the custom battle on the mission pack: the lists given, or each faction's stock list.
+            namespace core = wh40k::core;
+            const auto source = std::make_shared<wh40k::ai::ArmySource>(wh40k::ai::load_army_source(root));
+            std::optional<core::ArmyList> lists[2];
+            if (army_a) lists[0] = core::load_army(in_repo(*army_a));
+            if (army_b) lists[1] = core::load_army(in_repo(*army_b));
+            const bool sf = battle_size == core::BattleSize::StrikeForce;
+            for (std::size_t side = 0; side < 2; ++side) {
+                if (lists[side]) continue;
+                // Neither given: the Chaos Space Marines (A) against the other faction (B), as the army battles; one
+                // given: the other side plays another faction's stock list.
+                const std::string avoid = lists[1 - side] ? lists[1 - side]->faction : std::string();
+                const std::string want = lists[1 - side] ? std::string() : std::string("chaos_space_marines");
+                for (const core::Faction& f : source->factions) {
+                    if (lists[side] || f.id == avoid || (!want.empty() && f.id != want)) continue;
+                    lists[side] = core::load_army(root / (sf && !f.strike_force_army.empty() ? f.strike_force_army
+                                                                                             : f.default_army));
+                }
+                if (!lists[side]) throw core::DataError("D-079: no faction for side " + std::to_string(side));
+            }
+            const auto matrix_file = std::make_shared<core::MissionMatrix>(core::parse_mission_matrix(
+                core::read_json_file(root / "data/missions/matrix.json"), "data/missions/matrix.json"));
+            if (pack) {
+                const std::vector<std::string>* layouts =
+                    core::matchup_layouts(*matrix_file, pack->dispositions[0], pack->dispositions[1]);
+                if (layouts == nullptr || static_cast<std::size_t>(*pack_layout) > layouts->size()) {
+                    throw core::DataError("D-136: the matrix lists no such layout for the pairing");
+                }
+                pack->layout = (*layouts)[static_cast<std::size_t>(*pack_layout - 1)];
+            }
+            const std::array<bool, 2> attach{a.attaches(), b.attaches()};
+            const std::array<bool, 2> reserves{a.places_reserves(), b.places_reserves()};
+            const core::ArmyList la = *lists[0];
+            const core::ArmyList lb = *lists[1];
+            scenario = "army " + la.name + " vs " + lb.name + " on the mission pack (D-128), " +
+                       (pack ? std::string(core::force_disposition_title(pack->dispositions[0])) + " vs " +
+                                   std::string(core::force_disposition_title(pack->dispositions[1])) + ", " + pack->layout
+                             : std::string("the matrix: game n on pairing n mod 25, layout (n / 25) mod 3"));
+            if (pack) {
+                const core::GameState state =
+                    wh40k::ai::mission_pack_battle_state(*source, root, la, lb, *pack, attach, reserves);
+                scenario_for = [state](std::uint64_t) { return state; };
+            } else {
+                const std::uint64_t first_seed = seed;
+                scenario_for = [source, root, la, lb, matrix_file, attach, reserves, first_seed](std::uint64_t s) {
+                    const core::MissionPackChoice choice =
+                        wh40k::ai::matrix_choice(*matrix_file, static_cast<std::size_t>(s - first_seed));
+                    return wh40k::ai::mission_pack_battle_state(*source, root, la, lb, choice, attach, reserves);
+                };
+            }
+        } else if (armies || random_armies) {
             namespace core = wh40k::core;
             auto loaded = wh40k::ai::load_army_source(root);
             // M86 (D-084): custom and random battles play the objective scenario's mission, as in the client.

@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M132 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M133 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1 batch list; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -175,6 +175,7 @@ Open items still carried are listed under "Later" below.
 | M130 | Layouts 1-15, the Take and Hold matchups (open items) |
 | M131 | Layouts 16-30, Purge the Foe's matchups and Reconnaissance's mirror (open items) |
 | M132 | Layouts 31-45, the Priority Assets and Disruption matchups: all 45 in (open items) |
+| M133 | The client for missions (open items) |
 
 ---
 
@@ -309,81 +310,78 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 - [x] M131 layouts 16-30, Purge the Foe's matchups and Reconnaissance's mirror (D-133)
 - [x] M132 layouts 31-45, the Priority Assets and Disruption matchups: all 45 in (D-134)
 - [x] M133 the client for missions (D-135)
-- [ ] M134 the bot for missions
+- [x] M134 the bot for missions (D-136)
 - [ ] the end: full build, full `ctest`, `git diff tests/replays` new files only, the identity set, the PR merged
 
 ---
 
-## M133: the client for missions (D-135)
+## M134: the bot for missions (D-136)
 
-**Effort:** high (a custom battle on the mission pack, the mission panel, the cards in words, the secondary and card
-pickers, markers and tags on the board; logic tests and screenshots).
+**Effort:** xhigh (a read-only scoring forecast in core, the bot's objective values read from it in mission-pack games,
+the arena over the matrix, measured; Phase 2's "Done when").
 **Plan mode:** no (the batch above; the single-session run of 2026-12-04).
-**Scope:** the batch's fourteenth item: a whole mission-pack game set up and played in the client. The custom battle
-screen offers the mission pack: each side's force disposition and one of the matchup's three layouts (the matrix's);
-the game shows both primaries and every secondary card with its VP per battle round, the secondaries' hidden choice,
-the hand, the draws and discards, the operation markers and tags on the board and in the hover box, and pickers for
-the decisions a button per answer can't show well (two Fixed cards; a card rule's selection). Not here: the bot's play
-for missions (M134), the manual run by mouse on Windows (an open item).
+**Scope:** the batch's fifteenth item: the bot plays a mission-pack game for its cards. Every new decision (M126-M128:
+the roll-offs, the Attacker, the secondary choice, the draws, WHEN DRAWN, achieving and discarding, the card rules'
+selections) answered legally, as before (the first listed answer, D-128-D-130); the objectives valued by the VP the
+side's own cards and the opponent's would give for controlling each, read through a read-only forecast of the
+mission's scoring (roadmap Phase 5, item 1) in place of D-086's per-objective VP, in mission-pack games only; the
+arena over the matrix (every pairing of dispositions on each of its layouts); Phase 2's "Done when" checked. Not here
+(roadmap Phase 5, items 3-4): mission actions (the bot still starts none, M108) and playing the secondaries (which
+cards to keep, play for or discard).
 
-**Rules:** the Tournament Companion's steps 1-6 and 14 (`docs/gdmissions/tournament_companion.md`: dispositions, the
-matrix, the layout, the secret secondary choice "revealed together", the caps), 16.01 (actions). Decisions: D-024 (the
-client has no rules logic), D-079/D-081/D-082 (custom battles), D-120-D-131 (the mission system), D-135 (this one).
+**Rules:** 14.02 (control), 14.02.01 (control determined on entering a phase's end), the Tournament Companion's steps
+6 and 14 (`docs/gdmissions/tournament_companion.md`), the cards' scoring (D-123-D-130). Decisions: D-054 (the bot is a
+player), D-086 (the objective terms), D-092, D-128-D-130, D-136 (this one).
 
-**Design** (D-135 has the details)
-- *Core:* `custom_battle_scenario`'s sibling for a mission-pack game, `mission_pack_battle_scenario(a, b, factions,
-  resolve, MissionPackChoice)` (`core/data/army_list.hpp`): the two lists' units (no formations: set up by hand, the
-  Defender first) under a `"mission_pack"` block (the matrix, the dispositions, the layout), `"points_limit"` with
-  reserves; the matrix's mission, roll-offs and caps as M126-M128 play them (a matchup's layouts from M126's
-  `matchup_layouts`, named from their files by the builder).
-- *Client logic (no raylib):* `custom battle` (`ArmyBuilder::set_mission_pack`, `CustomBattleSettings::mission_pack`,
-  JSON omitted when off); `mission_view.hpp` (the Mission panel: per side its disposition, role, primary and secondary
-  cards with VP per battle round, the caps' totals, the secondary mode hidden until both have chosen, the hand, deck,
-  discards and achievements; the board's marks: operation markers and tags on objectives and terrain areas; a unit's
-  tags for its hover box); `card_text.hpp` (a card's blocks and rows in our own words, from the scoring language's
-  structure: no rules prose is stored); `mission_picks.hpp` (the secondary choice: Tactical, or two Fixed cards from a
-  list; a card rule's selection: a checklist of the candidates, min..max, checked with `validate_action`).
-- *Screens:* the custom battle screen's mission row (Objective mission or Mission pack, two disposition combos, the
-  layout combo; first turn and deployment greyed: roll-offs and set-up by hand), the sidebar's Mission header, the
-  board's marks, the decision bar's pickers, the hover box's tags; `--mission-pack <a>,<b>[,<layout 1-3>]` for a custom
-  battle on the pack from the command line (screenshots).
-- *Own decisions:* see D-135.
+**Design** (D-136 has the details)
+- *Core (read-only):* `core/rules/scoring_forecast.hpp`: `ScoringPoint` (a moment, the turn's player, the battle
+  round), `scorings_after_turn(state, turn_side, round)` (the scorings that read control as that turn ends: its End of
+  Turn step, the next player's Command phase, and at the end of the last battle round its end and the battle's),
+  `forecast_vp(state, side, points)` (the VP the side's active cards would score at those points were the battlefield
+  as it is: each due block's rows, `evaluate_block`, up to the block's cap) and `objective_values(state, side, points)`
+  (per objective, `forecast_vp` with the side controlling it less with nobody controlling it, the others as they
+  are; one scratch copy). `block_due` gains an overload with the battle round.
+- *Bot:* `src/ai/normal/mission_values.hpp`: in a mission-pack game, what an objective is worth per scoring (the
+  larger of its values after this turn and after the next) for the army plan's area sets, the move score's approach
+  and the shooting at holders, and the timed values for the objective terms (`objective_outlook`, `fight_outlook`):
+  our cards' VP as this turn ends (a new term, `ours_now`: our level against theirs at the end of our turn), theirs
+  then (denied), and ours as their next turn ends plus theirs then (held through their turn). D-086's terms elsewhere
+  unchanged. One VP is worth 25 points in a mission-pack game (D-084's rate). A key, `mission_forecast` (0 or 1): at 0
+  a mission-pack game plays as at M133; the default by measurement.
+- *Arena:* `--mission-pack <a>,<b>[,<layout 1-3>]` (a custom battle of the stock lists or `--army-a` / `--army-b` on
+  the pack, `--battle-size` as before) and `--matrix 1` (game n on the n-th of the matrix's 75 pairings and layouts, in
+  turn).
+- *Own decisions:* see D-136.
 
 **Acceptance**
-- [x] **Pickers:** every pairing of dispositions builds and starts on each of its layouts (`M133_CustomPack`); the
-  settings keep the choice and an older settings file reads as before.
-- [x] **Mission panel:** both primaries and each secondary card with VP per battle round; the secondary mode hidden
-  while the other player is choosing; the hand, deck, discards and achievements (`M133_MissionView`).
-- [x] **Cards in words:** every row of the 25 primaries and the 18 secondaries has text (`M133_CardText`).
-- [x] **Pickers in the bar:** the secondary choice and a card rule's selection make only valid answers
-  (`M133_MissionPicks`).
-- [x] **Board:** operation markers and tags drawn on their objective or terrain area; a unit's tags in its hover box
-  (`M133_MissionMarks`).
-- [x] **Replay:** `tests/replays/m133_custom_mission_pack.json` (a custom battle on the pack, to the first draws).
-- [x] **Screenshots** under `xvfb-run`: the builder's mission row, the Mission panel, markers and tags.
-- [x] **Byte for byte:** no existing replay or save changed.
-- [ ] **Full `ctest`** and the identity set: at the end of the run.
+- [x] **Forecast:** `scorings_after_turn` for each turn of a battle round and the last; `forecast_vp` equals what the
+  engine then scores for a scripted position on several cards; `objective_values` (`D136_Forecast`).
+- [x] **Bot:** the area values in a mission-pack game come from the cards, the house mission's are unchanged; whole
+  mission-pack games of bots finish with every action accepted (`M134_Bots`).
+- [x] **Arena over the matrix:** `--matrix 1` over all 75 pairings and layouts, every game finished and clean; the key
+  measured (with it against without it, both sides each way).
+- [ ] **Identity set:** unchanged (no mission-pack game in it): at the end of the run, with the full `ctest`.
+- [x] **Phase 2's "Done when":** any pairing on any of its layouts set up and scored to the end (the matrix run), each
+  card's scoring covered by tests (`MC_*`); recorded in `docs/roadmap.md`.
 
-**Results** (D-135 has the details)
-- Core: `mission_pack_battle_scenario` and `MissionPackChoice`; tests `D135_Scenario` (2: the block, no formations or
-  zones, the pack's battlefield from the layout; reserves give `"points_limit"`, the same faction twice and a layout of
-  another matchup refused) and `D135_Replay`.
-- Client logic: the builder's pack, the settings, `--mission-pack`, `card_text`, `mission_view`, `mission_picks`, the
-  bar's hints for ChooseAttacker, ResolveSecondary and RemoveOperationMarker, the Game panel's VP line with the cards'
-  VP (only when a card has scored, so every older string is the same); 12 client tests `M133_*` (75 games started in
-  `M133_CustomPack`), and the M75, M86, M107, M110, M116 and M129 client suites pass.
-- Screens: the builder's mission row (no edges named on the pack, the layouts by their place), the Mission panel
-  (first in the sidebar in a mission-pack game, after Game otherwise), the marks on the board, the pickers, the hover
-  box's tags. Screenshots under `xvfb-run` (not committed): the builder with `--builder 1 --mission-pack
-  reconnaissance,priority_assets,2`; a bot-against-bot game on the same pack at battle round 2 (`--bot both
-  --bot-steps 300 --seed 133`): both primaries and each side's four Tactical cards with VP per round, two achieved,
-  "guarded" and "beacon" tags drawn; the same game run to its end (637 bot actions) finished with Side B the victor
-  on VP.
-- `tests/replays/m133_custom_mission_pack.json`: 49 steps (format 8); `git status tests/replays` showed only the new
-  file; `ctest -R "D135|Replay|Serializ|D128|D129|D130|D131|D118|D079"`: 238 of 238 passed.
+**Results** (D-136 has the details)
+- Core: `core/rules/scoring_forecast.hpp` (`scorings_after_turn`, `forecast_vp`, `objective_values`), `block_due` with
+  a battle round; `D136_Forecast`, 6 tests.
+- Bot: `normal/mission_values.hpp` read by the objective terms (the new `ours_now` term), the army plan, the approach and
+  the shooting; one VP worth 25 points on the pack; the key `mission_forecast`, default 1. A fix found in the first
+  matrix game: the bot's state hash now reads the cards and the secondary hands (only when the mission has them), since
+  two cards achieved at one turn's end tripped D-054's loop guard. `M134_Values`, `M134_Arena`, `M134_Bots`,
+  `M134_Hash`, `M134_Replay`: 10 tests; the replay `m134_mission_pack_bot_game.json` (a whole bot game on the pack from
+  the test-only fixture `tests/data/scenarios/m134_mission_pack.json`, seed 134, 893 steps).
+- Arena (Release): `--matrix 1 --games 75` at the defaults, 75 of 75 finished at the end of battle round 5, no
+  rejection, revert or fallback (p95 26.1 ms, max 0.84 s a decision). The key head to head, 150 games each way over the
+  matrix: the side with it won 202, the side without 96, 2 draws (+106 in 300); better on every family by the key side's
+  disposition (Take and Hold 44-16, Purge the Foe 42-18, Reconnaissance 44-16, Priority Assets 40-20, Disruption 32-26).
+- Phase 2's "Done when": met (D-136 section 4; `docs/roadmap.md`).
+- The identity set and the full `ctest`: at the end of the run (below).
 
 **Open items**
-- For the user: a whole mission-pack game by mouse on Windows (the cloud session can't click); the own decisions in D-135.
+- For the user: D-136's own decisions; the bot's mission actions and secondaries (roadmap Phase 5, items 3-4).
 
 ---
 

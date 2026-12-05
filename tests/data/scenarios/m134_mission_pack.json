@@ -1,0 +1,256 @@
+{
+  "mission_pack": {
+    "dispositions": {
+      "A": "disruption",
+      "B": "priority_assets"
+    },
+    "layout": "data/layouts/disruption_vs_priority_assets_1.json",
+    "matrix": "data/missions/matrix.json"
+  },
+  "name": "Custom battle - Chaos Space Marines vs Tyranids",
+  "notes": "Test-only (M134, D-136): the stock Incursion lists (Chaos Space Marines as Side A, the Tyranids as Side B), each with its leaders attached as the bot's Muster Armies step, on the mission pack: the matrix's pairing 23 (Disruption against Priority Assets) on its first layout. Made by M134_Replay.DISABLED_RegenerateM134Replay; the replay m134_mission_pack_bot_game.json plays from it.",
+  "sides": {
+    "A": {
+      "name": "Chaos Space Marines",
+      "units": [
+        {
+          "models": [
+            {
+              "count": 1,
+              "type": "Aspiring Champion",
+              "weapons": [
+                "Bolt pistol",
+                "Astartes chainsword",
+                "Close combat weapon"
+              ]
+            },
+            {
+              "count": 9,
+              "type": "Legionary w/ chainsword",
+              "weapons": [
+                "Bolt pistol",
+                "Astartes chainsword",
+                "Close combat weapon"
+              ]
+            }
+          ],
+          "points": 180,
+          "unit_file": "data/units/legionaries.json"
+        },
+        {
+          "attached_to": 0,
+          "models": [
+            {
+              "count": 1,
+              "type": "Chaos Lord",
+              "weapons": [
+                "Plasma pistol",
+                "Astartes chainblade"
+              ]
+            }
+          ],
+          "points": 95,
+          "unit_file": "data/units/chaos_lord.json"
+        },
+        {
+          "models": [
+            {
+              "count": 1,
+              "type": "Terminator Champion",
+              "weapons": [
+                "Combi-bolter",
+                "Accursed weapon"
+              ]
+            },
+            {
+              "count": 9,
+              "type": "Accursed weapon and combi-bolter",
+              "weapons": [
+                "Combi-bolter",
+                "Accursed weapon"
+              ]
+            }
+          ],
+          "points": 370,
+          "unit_file": "data/units/chaos_terminator_squad.json"
+        },
+        {
+          "models": [
+            {
+              "count": 1,
+              "type": "Havoc Champion",
+              "weapons": [
+                "Plasma gun",
+                "Astartes chainsword"
+              ]
+            },
+            {
+              "count": 4,
+              "type": "Havoc w/ lascannon",
+              "weapons": [
+                "Havoc lascannon",
+                "Close combat weapon"
+              ]
+            }
+          ],
+          "points": 135,
+          "unit_file": "data/units/havocs.json"
+        },
+        {
+          "models": [
+            {
+              "count": 1,
+              "type": "Aspiring Champion",
+              "weapons": [
+                "Bolt pistol",
+                "Astartes chainsword",
+                "Close combat weapon"
+              ]
+            },
+            {
+              "count": 9,
+              "type": "Legionary w/ boltgun",
+              "weapons": [
+                "Boltgun",
+                "Bolt pistol",
+                "Close combat weapon"
+              ]
+            }
+          ],
+          "points": 180,
+          "unit_file": "data/units/legionaries.json"
+        }
+      ]
+    },
+    "B": {
+      "name": "Tyranids",
+      "units": [
+        {
+          "models": [
+            {
+              "count": 10,
+              "type": "Termagants",
+              "weapons": [
+                "Fleshborer",
+                "Chitinous claws and teeth"
+              ]
+            }
+          ],
+          "points": 55,
+          "unit_file": "data/units/termagants.json"
+        },
+        {
+          "models": [
+            {
+              "count": 5,
+              "type": "Genestealer",
+              "weapons": [
+                "Genestealers claws and talons"
+              ]
+            }
+          ],
+          "points": 75,
+          "unit_file": "data/units/genestealers.json"
+        },
+        {
+          "models": [
+            {
+              "count": 1,
+              "type": "Screamer-killer",
+              "weapons": [
+                "Bio-plasmic scream",
+                "Screamer-killer talons"
+              ]
+            }
+          ],
+          "points": 125,
+          "unit_file": "data/units/screamer_killer.json"
+        },
+        {
+          "models": [
+            {
+              "count": 3,
+              "type": "Tyrant Guard",
+              "weapons": [
+                "Scything talons and rending claws"
+              ]
+            }
+          ],
+          "points": 80,
+          "unit_file": "data/units/tyrant_guard.json"
+        },
+        {
+          "attached_to": 3,
+          "models": [
+            {
+              "count": 1,
+              "type": "Hive Tyrant",
+              "weapons": [
+                "Monstrous bonesword and lash whip",
+                "Monstrous scything talons"
+              ]
+            }
+          ],
+          "points": 195,
+          "unit_file": "data/units/hive_tyrant.json"
+        },
+        {
+          "models": [
+            {
+              "count": 1,
+              "type": "Tyrannofex",
+              "weapons": [
+                "Powerful limbs",
+                "Stinger salvoes",
+                "Fleshborer hive"
+              ]
+            }
+          ],
+          "points": 170,
+          "unit_file": "data/units/tyrannofex.json"
+        },
+        {
+          "models": [
+            {
+              "count": 1,
+              "type": "Screamer-killer",
+              "weapons": [
+                "Bio-plasmic scream",
+                "Screamer-killer talons"
+              ]
+            }
+          ],
+          "points": 125,
+          "unit_file": "data/units/screamer_killer.json"
+        },
+        {
+          "models": [
+            {
+              "count": 5,
+              "type": "Genestealer",
+              "weapons": [
+                "Genestealers claws and talons"
+              ]
+            }
+          ],
+          "points": 75,
+          "unit_file": "data/units/genestealers.json"
+        },
+        {
+          "models": [
+            {
+              "count": 10,
+              "type": "Termagants",
+              "weapons": [
+                "Fleshborer",
+                "Chitinous claws and teeth"
+              ]
+            }
+          ],
+          "points": 55,
+          "unit_file": "data/units/termagants.json"
+        }
+      ]
+    }
+  }
+}

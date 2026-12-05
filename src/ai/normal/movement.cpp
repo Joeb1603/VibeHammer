@@ -1363,7 +1363,8 @@ std::optional<PolicyResult> decide_move_units(analysis::OddsCache& cache, const 
         cover_on(gs, weights) ? std::make_shared<analysis::TerrainSight>(gs) : nullptr;
     if (plan == nullptr) {
         const PlanTerrain terrain{sight.get(), weights.plan_terrain};
-        own_plan = army_plan(cache, gs, side, plan_terrain_on(gs, weights) ? &terrain : nullptr);
+        own_plan = army_plan(cache, gs, side, plan_terrain_on(gs, weights) ? &terrain : nullptr,
+                             weights.mission_forecast > 0.0);
         plan = &*own_plan;
     }
     MoveScoreContext ctx(cache, gs, *unit, weights, plan, sight);

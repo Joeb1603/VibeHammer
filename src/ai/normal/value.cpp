@@ -9,6 +9,7 @@
 #include "core/model/keywords.hpp"
 #include "core/model/attached.hpp"
 #include "core/rules/core_abilities.hpp"
+#include "core/state/mission_pack.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::ai::normal {
@@ -64,8 +65,11 @@ double vp_share(const core::GameState& state) {
     if (total <= 0 || counted == 0) return 0.0;
     const double mean = static_cast<double>(total) / static_cast<double>(counted);
     const core::Mission& m = *state.mission;
+    // M134 (D-136): a mission-pack game scores no kills; a VP there is worth D-084's rate, 25 points (own decision).
     const double points_per_vp =
-        static_cast<double>(m.kill_points) / static_cast<double>(m.kill_vp > 0 ? m.kill_vp : 1);
+        core::is_mission_pack(state)
+            ? kMissionPackPointsPerVp
+            : static_cast<double>(m.kill_points) / static_cast<double>(m.kill_vp > 0 ? m.kill_vp : 1);
     return points_per_vp / mean;
 }
 

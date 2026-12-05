@@ -17,6 +17,7 @@
 
 #include "bot.hpp"
 #include "core/data/army_list.hpp"
+#include "core/data/scenario_loader.hpp"
 #include "core/engine/events.hpp"
 #include "core/state/game_state.hpp"
 #include "session.hpp"
@@ -239,6 +240,19 @@ struct ArmySource {
                                                   core::DeploymentMode mode = core::DeploymentMode::Auto,
                                                   std::array<bool, 2> attach = {false, false},
                                                   std::array<bool, 2> reserves = {false, false});
+
+// M134 (D-136): the custom battle of two army lists on the mission pack (core::mission_pack_battle_scenario through
+// build_game_state, its files read from `repo_root`): the matrix's mission and primaries, the layout, the roll-offs and
+// the set-up by hand (D-128); the bots' Muster Armies and Declare Battle Formations steps as custom_battle_state's.
+[[nodiscard]] core::GameState mission_pack_battle_state(const ArmySource& source, const std::filesystem::path& repo_root,
+                                                        const core::ArmyList& a, const core::ArmyList& b,
+                                                        const core::MissionPackChoice& pack,
+                                                        std::array<bool, 2> attach = {false, false},
+                                                        std::array<bool, 2> reserves = {false, false});
+// M134 (D-136), --matrix 1: game `n` (from 0) plays the matrix's pairing n mod 25 (Side A's disposition, then Side B's,
+// each in kForceDispositions order) on its layout (n / 25) mod 3 (the matchup's in the matrix's order): 75 games cover
+// every pairing on each of its layouts.
+[[nodiscard]] core::MissionPackChoice matrix_choice(const core::MissionMatrix& matrix, std::size_t n);
 
 // --random-armies 1: the game with `seed` is a custom battle of a random legal Chaos Space Marines army (side A) and
 // a random legal Tyranid army (side B), drawn with core::random_army_seed(side, seed).

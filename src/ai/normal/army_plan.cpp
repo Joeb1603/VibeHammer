@@ -13,6 +13,7 @@
 #include "core/geometry/engagement.hpp"
 #include "core/state/queries.hpp"
 #include "normal/charge.hpp"
+#include "normal/mission_values.hpp"
 #include "normal/objectives.hpp"
 #include "normal/value.hpp"
 #include "unit_style.hpp"
@@ -661,12 +662,21 @@ struct AreaChoice {
 
 class AreaPass {
 public:
-    AreaPass(Planner& p, const core::GameState& gs, core::Side side) : p_(p), gs_(gs) {
+    AreaPass(Planner& p, const core::GameState& gs, core::Side side, bool read_cards) : p_(p), gs_(gs) {
         const core::Mission& m = *gs.mission;
         rate_ = vp_share(gs);
         ours_ = core::side_index(side);
         first_scoring_ = m.first_scoring_round;
         theirs_scores_ = next_scorings(gs, side, turns_left(gs)).theirs;
+        // M134 (D-136): in a mission-pack game read from its cards, each area's VP per scoring is the cards' (every
+        // battle round can score, as the cards say).
+        const bool cards = cards_on(gs, read_cards ? 1.0 : 0.0);
+        vp_us_ = area_vps(gs, side, cards);
+        vp_them_ = area_vps(gs, core::opponent(side), cards);
+        if (cards) {
+            first_scoring_ = 1;
+            theirs_scores_ = turns_left(gs) >= 1;
+        }
         const int turns = p.turns();
         const std::size_t n = m.objectives.size();
         for (std::size_t i = 0; i < n; ++i) {
@@ -723,9 +733,8 @@ public:
     // turn deny.
     [[nodiscard]] AreaChoice evaluate(std::size_t vi, const std::vector<std::size_t>& members) const {
         const AreaView& v = views_[vi];
-        const core::ObjectiveArea& area = gs_.mission->objectives[v.index];
-        const double vp_us = rate_ * static_cast<double>(area.vp[ours_]);
-        const double vp_them = rate_ * static_cast<double>(area.vp[1 - ours_]);
+        const double vp_us = rate_ * static_cast<double>(vp_us_[v.index]);
+        const double vp_them = rate_ * static_cast<double>(vp_them_[v.index]);
         AreaChoice c;
         c.area = vi;
         c.members = members;
@@ -766,6 +775,8 @@ private:
     Planner& p_;
     const core::GameState& gs_;
     double rate_ = 0.0;
+    std::vector<int> vp_us_;    // M134 (D-136): each area's VP per scoring for us (D-084's, or the cards')
+    std::vector<int> vp_them_;  // for them
     std::size_t ours_ = 0;
     int first_scoring_ = 1;
     bool theirs_scores_ = false;
@@ -804,7 +815,7 @@ void assign_areas(Planner& p, const core::GameState& gs, core::Side side, ArmyPl
     const core::Stage stage = gs.flow.stage;
     if (stage <= core::Stage::StartOfCommandPhase || stage >= core::Stage::GameOver) return;
     if (p.turns() <= 0 || !(vp_share(gs) > 0.0)) return;
-    AreaPass pass(p, gs, side);
+    AreaPass pass(p, gs, side, plan.read_cards);
     std::vector<std::size_t> pool;
     for (const std::size_t u : p.ours()) {
         const UnitPlan* up = plan.find(p.unit(u).id);
@@ -914,10 +925,11 @@ const AreaSet* ArmyPlan::area_of(core::UnitId unit) const {
 ArmyPlan no_plan(const core::GameState& state, core::Side side) { return noop_plan(state, side); }
 
 ArmyPlan army_plan(analysis::OddsCache& cache, const core::GameState& state, core::Side side,
-                   const PlanTerrain* terrain) {
+                   const PlanTerrain* terrain, bool read_cards) {
     const PlanInput in(state);
     const core::GameState& gs = *in.state;
     ArmyPlan plan = noop_plan(gs, side);
+    plan.read_cards = read_cards;
     // D-083 part 1: no plan before the battle, with fewer than two of our units, or with no turn left.
     if (plan.units.size() < 2) {
         // M87 (D-086): a last unit still gets an area under a mission.

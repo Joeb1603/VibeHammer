@@ -17,6 +17,7 @@
 #include "core/state/queries.hpp"
 #include "directions.hpp"
 #include "normal/charge.hpp"
+#include "normal/mission_values.hpp"
 #include "normal/value.hpp"
 
 namespace wh40k::ai::normal {
@@ -378,7 +379,8 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
     bool line_focus = false;
     if (plan == nullptr) {
         const PlanTerrain terrain{decision_sight.get(), weights_.plan_terrain};
-        own_plan = army_plan(cache_, origin, us_.side, plan_terrain_on(origin, weights_) ? &terrain : nullptr);
+        own_plan = army_plan(cache_, origin, us_.side, plan_terrain_on(origin, weights_) ? &terrain : nullptr,
+                             weights_.mission_forecast > 0.0);
         plan = &*own_plan;
     }
     focus = followed_focus(*plan, origin, us_, weights_.follow);
@@ -526,7 +528,8 @@ void MoveScoreContext::make_area_approach(const ArmyPlan& plan, const AreaSet& s
     t.area = set.area;
     t.area_centre = area.centre;
     t.area_radius_mm = area.diameter_mm * 0.5f;
-    t.area_value = vp_share(origin_) * static_cast<double>(area.vp[core::side_index(us_.side)]);
+    // M134 (D-136): in a mission-pack game read from its cards, what it is worth to our cards.
+    t.area_value = vp_share(origin_) * static_cast<double>(area_vps(origin_, us_.side, cards_on(origin_, weights_))[set.area]);
     t.area_text = area.name + " (" + area_role(origin_, plan, set) + ")";
     t.start_gap_mm = centroid_gap_mm(positions_of(us_), area);
     const float m = us_threat_.move_mm;
