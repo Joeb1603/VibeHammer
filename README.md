@@ -1,7 +1,8 @@
 # VibeHammer
 
 A Warhammer 40,000 (11th edition) skirmish for Windows. It is a deterministic C++20 rules engine with a 2D
-top-down client that follows the core rules, played hotseat or against a bot.
+top-down client that follows the core rules, played hotseat or against a bot. It plays the mission pack too: force
+dispositions, the primary and secondary mission cards and the pack's 45 layouts (see [The mission pack](#the-mission-pack)).
 
 The default scenario is **Incursion terrain** (`incursion_terrain_44x60.json`), two armies on a 44" x 60" portrait
 battlefield with terrain:
@@ -38,7 +39,7 @@ The start screen's Scenario list has the other scenarios:
   wins.
 
 A **custom battle** plays the objective mission over the same terrain with armies you build yourself, set up
-automatically or by hand.
+automatically or by hand, or a game of the mission pack (below).
 
 On the board, each unit has its own shade of its side's colour and a number.
 
@@ -74,6 +75,27 @@ Shooting phase. With "Offer stratagems" off you are never asked. The event log c
 Before the battle, the army builder can attach a leader to a bodyguard unit and place units in strategic reserves.
 After deployment, units with Scouts can make a scout move; from battle round 2 units in reserves arrive in your
 Movement phase.
+
+## The mission pack
+
+In a custom battle, choose **Mission pack** on the Mission row. Then pick a force disposition for each side (Take and
+Hold, Purge the Foe, Reconnaissance, Priority Assets or Disruption) and one of the matchup's three layouts:
+- **The cards.** The pairing gives each side its primary mission card (25 in all). Each player chooses Tactical
+  secondaries (two drawn each Command phase from the 18 cards, swapped once for 1 CP, discarded for CP) or two Fixed
+  ones; the choice stays secret until both have chosen. Cards score VP when their conditions are met, within the
+  mission's caps.
+- **The battlefield.** The layout sets the deployment map, the objectives (each on a terrain baseplate) and the
+  ruins and obstacles. Units start some cards' actions (Sabotage, Cleanse, Sensor Sweep, ...) in the Shooting phase,
+  and the cards place operation markers and tags, drawn on the board.
+- **The sequence.** A roll-off decides the Attacker and Defender, the Defender sets up first, a roll-off decides the
+  first turn, and all five battle rounds are played: the most VP wins, equal VP is a draw.
+- **The Mission panel** in the sidebar shows both primaries and each secondary card with its VP per battle round, the
+  hand and the deck, and each card's rules in words.
+- **The bot** plays the missions: it values each objective by the VP the cards in play give for controlling it, its
+  own and the enemy's (M134). It takes the first option for its secondaries and starts no mission actions yet.
+
+The layouts were measured from the mission pack's images with the layout editor (`--layout-editor <file>`, optionally
+`--reference <png>`; `docs/dev/client_flags.md`), which edits a layout's terrain and objectives and saves the file.
 
 ## What's implemented
 
@@ -149,9 +171,12 @@ since M113, AIRCRAFT since M114, FRAME and Super-Heavy Walker since M115, Strike
 M117; several of them no unit of ours has yet), and a test checks that every one of the 156 rule numbers has tests named
 after it or a decision saying why not (M117).
 
-**Not yet:** terrain heights (floors, climbing, Plunging Fire), the real missions (the roadmap's Phase 2, next), any
-army beyond the two factions (Phase 3), and unit, faction and detachment abilities (Phase 4). `PLAN.md` lists what comes
-next.
+**The mission system is finished** (the roadmap's Phase 2, M118–M134): missions as data (actions, a scoring language,
+card rules), the 25 primary and 18 secondary cards, force dispositions and the matrix, the mission sequence, the 45
+layouts, the client's Mission panel and a bot that plays the cards.
+
+**Not yet:** terrain heights (floors, climbing, Plunging Fire), any army beyond the two factions (the roadmap's Phase 3,
+next), and unit, faction and detachment abilities (Phase 4). `PLAN.md` lists what comes next.
 
 ## Building from source
 
@@ -190,7 +215,8 @@ it and publishes it.
 | `tests/` | GoogleTest suites for core, client logic and the bot, plus the saved replays |
 | `data/units/`, `data/scenarios/` | unit datasheets generated from BSData, and the scenarios |
 | `data/factions.json`, `data/armies/` | the custom battles' factions and their stock army lists |
-| `data/deployments/`, `data/missions/` | the mission pack's deployment maps and the mission files |
+| `data/deployments/`, `data/missions/` | the mission pack's deployment maps, the mission files, the matrix and the primary and secondary cards |
+| `data/layouts/` | the mission pack's 45 layouts: battlefield, objectives and terrain |
 | `docs/decisions.md`, `docs/decisions/` | index of the rule interpretations and design decisions (D-001 ...), one file each, cited in code |
 | `docs/rules/` | the core rules text the engine follows (private; see below) |
 | `docs/datasheets/` | the two army rosters behind the Incursion scenario (private; see below) |
