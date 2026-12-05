@@ -942,8 +942,10 @@ TEST(D074_Json, OldFilesLoadTheSame) {
         EXPECT_EQ(Json(load_replay(entry.path())), saved) << entry.path().filename();
         // M72: m72_custom_battle_round2.json is a new file whose random play turns the Tyrannofexes (D-074).
         // M74: m74_hand_deployment.json is a new file that sets its Tyrannofex up at an angle (D-081).
+        // M134: m134_mission_pack_bot_game.json is a new bot game whose set-up by hand turns oval bases (D-081, D-136).
         const std::string name = entry.path().filename().string();
-        if (name.rfind("m65_", 0) != 0 && name.rfind("m72_", 0) != 0 && name.rfind("m74_", 0) != 0) {
+        if (name.rfind("m65_", 0) != 0 && name.rfind("m72_", 0) != 0 && name.rfind("m74_", 0) != 0 &&
+            name.rfind("m134_", 0) != 0) {
             EXPECT_EQ(text.str().find("facing"), std::string::npos) << entry.path().filename();
         }
     }
