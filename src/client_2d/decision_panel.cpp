@@ -176,6 +176,7 @@ void DecisionPanel::sync(const GameSession& session) {
     rerolls_ = RerollPicks(session.state());  // M61: inactive unless the decision is RerollWoundRolls
     retargets_ = RetargetPicks(session.state());  // M93: inactive unless the decision is RetargetAttacks
     stratagems_ = StratagemPicks(session.state());  // M95: inactive unless a reaction window is pending
+    missions_ = MissionPicks(session.state());      // M133: inactive unless a secondary choice or card selection
     auto_move_message_.clear();
     for (const core::GameAction& t : view_.templates) {
         if (const auto* s = std::get_if<core::action::Shoot>(&t)) {
@@ -324,6 +325,8 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         ImGui::EndTable();
         return chosen;
     }
+    // M133 (D-135): the secondary choice and a card rule's selection, picked from lists.
+    if (missions_.active()) return draw_mission_picks(session);
     // D-030: a lone button with no editor is the bar's main action, drawn large on the right.
     const bool lone = view.buttons.size() == 1 && view.templates.empty();
     if (!begin_bar(lone ? action_label(gs, view.buttons.front()) : std::string())) return std::nullopt;
@@ -383,6 +386,72 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
             if (row.button(action_label(gs, view.buttons[i]))) chosen = view.buttons[i];
             ImGui::PopID();
         }
+    }
+    ImGui::EndTable();
+    return chosen;
+}
+
+// M133 (D-135): the secondary choice (Tactical, or two Fixed cards ticked in a list; hover a card for what it scores
+// as a Fixed mission) and a card rule's selection (its candidates ticked, min to max). The answers are checked with
+// core's validate_action before they are offered (GameSession::submit checks them again).
+std::optional<core::GameAction> DecisionPanel::draw_mission_picks(const GameSession& session) {
+    const core::GameState& gs = session.state();
+    std::optional<core::GameAction> chosen;
+    const bool secondary = missions_.kind() == MissionPicks::Kind::SecondaryChoice;
+    if (!begin_bar(secondary ? "Use Fixed: Engage on All Fronts and Behind Enemy Lines" : "Select these (99)")) {
+        return std::nullopt;
+    }
+    headline(gs, session.pending()->side, core::describe(gs, *session.pending()));
+    ImGui::TextWrapped("%s", missions_.hint().c_str());
+    const float em = ImGui::GetFontSize();
+    const std::size_t n = secondary ? missions_.fixed_cards().size() : missions_.items().size();
+    const int columns = std::max(1, static_cast<int>(ImGui::GetContentRegionAvail().x / (em * 13.0f)));
+    if (n > 0 && ImGui::BeginTable("##picks", columns, ImGuiTableFlags_SizingStretchSame)) {
+        for (std::size_t i = 0; i < n; ++i) {
+            ImGui::TableNextColumn();
+            ImGui::PushID(static_cast<int>(i));
+            if (secondary) {
+                bool picked = missions_.fixed_picked(i);
+                if (ImGui::Checkbox(missions_.fixed_cards()[i].c_str(), &picked)) missions_.toggle_fixed(i);
+                if (ImGui::BeginItemTooltip()) {
+                    ImGui::PushTextWrapPos(em * 30.0f);
+                    ImGui::TextColored(kHighlight, "%s as a Fixed mission", missions_.fixed_cards()[i].c_str());
+                    for (const std::string& line : missions_.fixed_lines(i)) ImGui::TextUnformatted(line.c_str());
+                    ImGui::PopTextWrapPos();
+                    ImGui::EndTooltip();
+                }
+            } else {
+                bool picked = missions_.items()[i].picked;
+                if (ImGui::Checkbox(missions_.items()[i].label.c_str(), &picked)) missions_.toggle_item(i);
+            }
+            ImGui::PopID();
+        }
+        ImGui::EndTable();
+    }
+    ImGui::TableNextColumn();
+    ButtonRow row;
+    const auto offer = [&](const std::string& label, const core::GameAction& action) {
+        const std::optional<std::string> problem = MissionPicks::problem(gs, action);
+        ImGui::BeginDisabled(problem.has_value());
+        if (row.button(label)) chosen = action;
+        ImGui::EndDisabled();
+        if (problem) ImGui::SetItemTooltip("%s", problem->c_str());
+    };
+    if (secondary) {
+        offer("Use Tactical missions", MissionPicks::tactical());
+        ImGui::SetItemTooltip("Draw two cards at the start of each of your Command phases (from %zu cards).",
+                              missions_.deck_names().size());
+        if (const std::optional<core::GameAction> fixed = missions_.fixed_choice()) {
+            offer(action_label(gs, *fixed), *fixed);
+        } else {
+            ImGui::BeginDisabled();
+            row.button("Use Fixed missions (tick two cards)");
+            ImGui::EndDisabled();
+        }
+    } else {
+        const core::GameAction pick = missions_.selection();
+        offer("Select these (" + std::to_string(missions_.picked_count()) + ")", pick);
+        ImGui::SetItemTooltip("%s", action_label(gs, pick).c_str());
     }
     ImGui::EndTable();
     return chosen;

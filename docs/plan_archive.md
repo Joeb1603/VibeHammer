@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, and M118–M131, each moved the same way at the start of the next. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, and M118–M132, each moved the same way at the start of the next. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -8985,3 +8985,44 @@ measured from the site's images (with and without measurements) into `data/layou
 
 **Open items**
 - For the user: the own decisions marked in D-132 and D-133.
+
+---
+
+## M132: layouts 31-45: the Priority Assets and Disruption matchups (D-134) ✅ (done)
+
+**Effort:** medium (fifteen layout files measured from their images, the matrix's layouts, tests, a screenshot each).
+**Plan mode:** no (the batch above; the single-session run of 2026-12-04).
+**Scope:** the batch's fifteenth item: the last five matchups of `docs/gdmissions/layouts.md` (Priority Assets against
+Reconnaissance, Disruption against Reconnaissance, Priority Assets' mirror, Disruption against Priority Assets,
+Disruption's mirror), three layouts each, measured from the site's images (with and without measurements) into
+`data/layouts/` with D-132's method, listed in `data/missions/matrix.json`'s `"layouts"`; D-134 records this milestone's
+readings. With it all 45 layouts are in. Not here: choosing a layout in the client (M133).
+
+**Rules:** 13.01-13.05 (areas, features, categories), 14.01 (terrain objectives), 13.11 (Solid). The Companion's step 4
+("set up the terrain areas as shown in the selected layout"). Decisions: D-087, D-120, D-128, D-131, D-132.
+
+**Design** (D-132 has the method, D-134 this milestone's readings)
+- *Measuring:* a plate is what a black outline encloses: a rectangle in its own frame, or a convex polygon when it is
+  no rectangle; axis-aligned edges on the labelled dots, to 0.1"; each plate averaged with its partner turned 180
+  degrees about the centre; walls and obstacles as their straight runs, clipped to their plate.
+- *Files:* `data/layouts/<image name>.json`; each objective its plate (14.01) with its area linked; the map from the
+  zones' colours; the matrix lists the matchups' layouts in the site's order.
+- *Own decisions:* D-132's; D-134 lists any reading of these images beyond them.
+
+**Acceptance**
+- [x] **Each layout** loads with every data check, is on its image's map, has two home objectives (each in its zone),
+  two expansion and one or two central, is the same turned about the centre; walls dense, obstacles light.
+  `D132_Layouts`; each objective a terrain area, `R14_01_TerrainObjective`.
+- [x] **Matrix:** the five matchups' layouts in order; a mission-pack game builds on each. `D128_Matrix`.
+- [x] **By eye:** an editor screenshot of each over its image.
+- [x] **Byte for byte:** no existing replay or save changed.
+- [ ] **Full `ctest`** and the identity set: at the end of the run.
+
+**Results** (D-134 has the details)
+- The last 15 layout files: 45 in `data/layouts/` (695 terrain areas, 3162 features), every pairing of force
+  dispositions with its three layouts (a new test, `D128_Matrix.EveryPairingOfDispositionsHasItsThreeLayouts`); the
+  `D132|R14_01|D128` set (30 tests) passes over the 45; no replay changed; the full `ctest` at the end of the run.
+- Each layout's editor screenshot over its image compared by eye; no plate needed reading by eye (D-134).
+
+**Open items**
+- For the user: the own decisions marked in D-132 and D-134.

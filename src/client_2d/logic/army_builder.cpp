@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "core/data/army_rules.hpp"
+#include "core/data/datasheet.hpp"
 #include "core/data/load_error.hpp"
 
 namespace wh40k::client {
@@ -56,7 +57,13 @@ bool same_path(const fs::path& a, const fs::path& b) {
 
 core::GameState custom_battle_state(const CustomBattleSetup& setup, const std::vector<core::Faction>& factions,
                                     const core::DatasheetResolver& resolve, const nlohmann::json* mission,
-                                    const nlohmann::json* terrain) {
+                                    const nlohmann::json* terrain, const fs::path& data_root) {
+    if (setup.mission_pack) {
+        // M133 (D-135): the mission pack's sequence decides the first turn and the set-up (D-128).
+        return core::build_game_state(
+            core::mission_pack_battle_scenario(setup.armies[0], setup.armies[1], factions, resolve, *setup.mission_pack),
+            resolve, [&data_root](const std::string& file) { return core::read_json_file(data_root / file); });
+    }
     return core::build_game_state(core::custom_battle_scenario(setup.armies[0], setup.armies[1], setup.first_turn,
                                                                factions, resolve, setup.deployment, mission, terrain),
                                   resolve);
@@ -91,6 +98,13 @@ ArmyBuilder::ArmyBuilder(fs::path data_root)
         source_[i] = factions_[i].default_army;
     }
     refresh_files();
+    // M133 (D-135): the mission pack is offered when its matrix can be read.
+    try {
+        matrix_ = core::parse_mission_matrix(core::read_json_file(data_root_ / core::MissionPackChoice{}.matrix),
+                                             "matrix '" + core::MissionPackChoice{}.matrix + "'");
+    } catch (const std::exception&) {
+        matrix_.reset();
+    }
 }
 
 void ArmyBuilder::apply(const CustomBattleSettings& settings) {
@@ -113,6 +127,8 @@ void ArmyBuilder::apply(const CustomBattleSettings& settings) {
     play_mode_ = settings.play_mode;
     selected_side_ = Side::A;
     selected_unit_.reset();
+    // M133 (D-135): a pack the matrix no longer offers (another layout, no matrix) is off.
+    if (set_mission_pack(settings.mission_pack)) pack_.reset();
 }
 
 CustomBattleSettings ArmyBuilder::settings() const {
@@ -128,7 +144,101 @@ CustomBattleSettings ArmyBuilder::settings() const {
     s.first_turn = first_turn_;
     s.deployment = deployment_;
     s.play_mode = play_mode_;
+    s.mission_pack = pack_;  // M133 (D-135)
     return s;
+}
+
+// ---- M133 (D-135): the mission pack ----
+
+std::string ArmyBuilder::file_name(const std::string& path) const {
+    if (const auto it = names_.find(path); it != names_.end()) return it->second;
+    std::string name = fs::path(path).stem().string();
+    try {
+        const nlohmann::json j = core::read_json_file(data_root_ / path);
+        if (j.is_object() && j.contains("name") && j.at("name").is_string()) name = j.at("name").get<std::string>();
+    } catch (const std::exception&) {
+        // the file's stem stands in for an unreadable file (the battle itself then fails with the reason)
+    }
+    names_.emplace(path, name);
+    return name;
+}
+
+std::optional<std::string> ArmyBuilder::set_mission_pack(std::optional<core::MissionPackChoice> pack) {
+    if (!pack) {
+        pack_.reset();
+        return std::nullopt;
+    }
+    if (!matrix_) return "D-135: the mission pack's matrix (" + core::MissionPackChoice{}.matrix + ") can't be read";
+    if (pack->matrix != core::MissionPackChoice{}.matrix) return "D-135: the mission pack is played from " +
+                                                                 core::MissionPackChoice{}.matrix;
+    const std::vector<std::string>* listed = core::matchup_layouts(*matrix_, pack->dispositions[0], pack->dispositions[1]);
+    if (listed == nullptr || std::find(listed->begin(), listed->end(), pack->layout) == listed->end()) {
+        return "D-128: '" + pack->layout + "' is not one of the matrix's layouts for " +
+               std::string(core::force_disposition_title(pack->dispositions[0])) + " against " +
+               std::string(core::force_disposition_title(pack->dispositions[1]));
+    }
+    pack_ = std::move(pack);
+    return std::nullopt;
+}
+
+std::optional<std::string> ArmyBuilder::use_mission_pack() {
+    if (pack_) return std::nullopt;
+    core::MissionPackChoice p;
+    if (matrix_) {
+        if (const auto* listed = core::matchup_layouts(*matrix_, p.dispositions[0], p.dispositions[1]);
+            listed != nullptr && !listed->empty()) {
+            p.layout = listed->front();
+        }
+    }
+    return set_mission_pack(p);
+}
+
+std::optional<std::string> ArmyBuilder::set_disposition(Side side, core::ForceDisposition disposition) {
+    if (!pack_) return std::string("D-135: the battle is not played on the mission pack");
+    core::MissionPackChoice p = *pack_;
+    p.dispositions[core::side_index(side)] = disposition;
+    const std::size_t place = pack_layout_index().value_or(0);
+    const auto* listed = core::matchup_layouts(*matrix_, p.dispositions[0], p.dispositions[1]);
+    if (listed == nullptr || listed->empty()) {
+        return "D-128: the matrix has no layout for " + std::string(core::force_disposition_title(p.dispositions[0])) +
+               " against " + std::string(core::force_disposition_title(p.dispositions[1]));
+    }
+    p.layout = (*listed)[std::min(place, listed->size() - 1)];
+    return set_mission_pack(p);
+}
+
+std::optional<std::string> ArmyBuilder::set_pack_layout(std::size_t index) {
+    if (!pack_) return std::string("D-135: the battle is not played on the mission pack");
+    const std::vector<LayoutOption> layouts = pack_layouts();
+    if (index >= layouts.size()) return "D-128: the matchup has " + std::to_string(layouts.size()) + " layouts";
+    core::MissionPackChoice p = *pack_;
+    p.layout = layouts[index].path;
+    return set_mission_pack(p);
+}
+
+std::vector<LayoutOption> ArmyBuilder::pack_layouts() const {
+    std::vector<LayoutOption> out;
+    if (!pack_ || !matrix_) return out;
+    if (const auto* listed = core::matchup_layouts(*matrix_, pack_->dispositions[0], pack_->dispositions[1])) {
+        for (const std::string& path : *listed) out.push_back(LayoutOption{path, file_name(path)});
+    }
+    return out;
+}
+
+std::optional<std::size_t> ArmyBuilder::pack_layout_index() const {
+    if (!pack_) return std::nullopt;
+    const std::vector<LayoutOption> layouts = pack_layouts();
+    for (std::size_t i = 0; i < layouts.size(); ++i) {
+        if (layouts[i].path == pack_->layout) return i;
+    }
+    return std::nullopt;
+}
+
+std::string ArmyBuilder::pack_primary(Side side) const {
+    if (!pack_ || !matrix_) return {};
+    const std::size_t own = static_cast<std::size_t>(pack_->dispositions[core::side_index(side)]);
+    const std::size_t opp = static_cast<std::size_t>(pack_->dispositions[core::side_index(core::opponent(side))]);
+    return file_name(matrix_->primaries[own][opp]);
 }
 
 // ---- Helpers ----
@@ -851,15 +961,18 @@ std::optional<std::string> ArmyBuilder::start_problem() const {
 
 bool ArmyBuilder::can_start() const { return !start_problem().has_value(); }
 
-CustomBattleSetup ArmyBuilder::setup() const { return CustomBattleSetup{armies_, first_turn_, deployment_}; }
+CustomBattleSetup ArmyBuilder::setup() const {
+    return CustomBattleSetup{armies_, first_turn_, deployment_, pack_};
+}
 
 nlohmann::json ArmyBuilder::battle_scenario() const {
+    if (pack_) return core::mission_pack_battle_scenario(armies_[0], armies_[1], factions_, resolve_, *pack_);  // D-135
     return core::custom_battle_scenario(armies_[0], armies_[1], first_turn_, factions_, resolve_, deployment_, mission(),
                                         terrain());
 }
 
 core::GameState ArmyBuilder::battle_state() const {
-    return custom_battle_state(setup(), factions_, resolve_, mission(), terrain());
+    return custom_battle_state(setup(), factions_, resolve_, mission(), terrain(), data_root_);
 }
 
 void ArmyBuilder::load_mission(const fs::path& scenario_file) { mission_ = core::load_mission_block(scenario_file); }

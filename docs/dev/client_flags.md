@@ -22,6 +22,13 @@ Flags added in M75–M76 (custom battles, D-082):
   deployment decision, moved from core's proposal (inches), one model optionally put at (x, y). `--turn` also turns
   a model being placed.
 
+Flag added in M133 (the client for missions, D-135):
+- `--mission-pack <a>,<b>[,<layout 1-3>]` plays the custom battle on the mission pack: Side A's and Side B's force
+  dispositions (`take_and_hold`, `purge_the_foe`, `reconnaissance`, `priority_assets`, `disruption`) and the matchup's
+  layout (1-3 in the matrix's order, default 1). With `--army-a` / `--army-b` (or the stock lists) it starts the game
+  (the roll-off for the Attacker first); with `--builder 1` it preloads the builder's mission row. `--first` and
+  `--deploy` don't apply (the roll-offs decide the first turn, every unit is set up by hand).
+
 Flag added in M95 (reaction windows, D-096):
 - `--dice-popups 0|1` sets "Show dice pop-ups" for the run (a scripted run's defaults have it on). With 0 a human's
   rolls are made for them and a window after a roll shows in its own pop-up.

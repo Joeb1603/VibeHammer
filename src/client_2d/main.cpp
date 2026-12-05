@@ -60,6 +60,8 @@
 #include "army_builder.hpp"
 #include "army_builder_screen.hpp"
 #include "layout_editor_screen.hpp"
+#include "mission_panel.hpp"
+#include "mission_view.hpp"
 #include "auto_actions.hpp"
 #include "base_shape.hpp"
 #include "battlefield_view.hpp"
@@ -74,6 +76,7 @@
 #include "core/data/scenario_loader.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/movement.hpp"
+#include "core/state/mission_pack.hpp"
 #include "core/engine/replay.hpp"
 #include "core/geometry/pose.hpp"
 #include "core/geometry/units.hpp"
@@ -274,7 +277,7 @@ public:
                 // M75 (D-082): a custom battle is rebuilt from its setup (the two lists, first turn, deployment).
                 const core::GameState initial =
                     custom_battle_state(*custom_setup_, builder_->factions(), builder_->resolver(), builder_->mission(),
-                                        builder_->terrain());
+                                        builder_->terrain(), builder_->data_root());  // M133: a pack's files
                 start_session(GameSession::new_game(initial, settings_.seed, auto_roll_sides(), auto_decline_sides()));
                 status_ = "New game: " + initial.scenario_name + ", seed " + std::to_string(settings_.seed) + ". " +
                           players_text();
@@ -1804,7 +1807,8 @@ private:
             if (inside && std::find(kinds.begin(), kinds.end(), c.kind) == kinds.end()) kinds.push_back(c.kind);
         }
         const std::vector<std::string> terrain = terrain_tooltip(state(), at);  // M88 (D-087)
-        const std::vector<std::string> objectives = objective_tooltip(state(), at);  // M109 (D-111)
+        std::vector<std::string> objectives = objective_tooltip(state(), at);  // M109 (D-111)
+        for (std::string& line : mission_tooltip(state(), at)) objectives.push_back(std::move(line));  // M133 (D-135)
         if (kinds.empty() && terrain.empty() && objectives.empty()) return;
         ImGui::BeginTooltip();
         ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
@@ -1857,6 +1861,9 @@ private:
         if (h.unit->battle_shocked) ImGui::TextColored(ImVec4(1, 0.5f, 0.3f, 1), "Battle-shocked");
         if (const std::optional<std::string> doing = performing_text(state(), *h.unit)) {  // M108 (D-110)
             ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "%s", doing->c_str());
+        }
+        for (const std::string& tag : unit_tag_lines(state(), h.unit->id)) {  // M133 (D-135): the cards' tags
+            ImGui::TextColored(ImVec4(0.95f, 0.85f, 0.45f, 1.0f), "Tag: %s", tag.c_str());
         }
         if (const std::optional<std::string> secures = secure_rules_text(state(), *h.unit)) {  // M109 (D-111)
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
@@ -2687,7 +2694,15 @@ private:
         }
         const float frame = ImGui::GetFrameHeightWithSpacing();
         // D-030: the decision (or the replay controls) is in the action bar over the board.
+        // M133 (D-135): the Mission panel, first in a mission-pack game (its cards are the game's VP), else after Game.
+        const std::optional<MissionPanelView> mission = mission_panel_view(state());
+        const bool pack = core::is_mission_pack(state());
+        const auto draw_mission = [&mission] {
+            if (mission && ImGui::CollapsingHeader("Mission", ImGuiTreeNodeFlags_DefaultOpen)) draw_mission_panel(*mission);
+        };
+        if (pack) draw_mission();
         if (ImGui::CollapsingHeader("Game", ImGuiTreeNodeFlags_DefaultOpen)) draw_game_info();
+        if (!pack) draw_mission();
         ImGui::SeparatorText("Log");
         const float files_h = files_open_ ? frame * 6.0f : frame;
         const float log_h = std::max(frame * 4.0f, ImGui::GetContentRegionAvail().y - files_h);

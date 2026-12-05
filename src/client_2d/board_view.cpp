@@ -5,11 +5,14 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "base_shape.hpp"
 #include "battlefield_view.hpp"
 #include "core/geometry/units.hpp"
 #include "core/state/queries.hpp"
+#include "mission_view.hpp"
 #include "phase_track.hpp"
 #include "terrain_view.hpp"
 
@@ -153,6 +156,51 @@ void draw_unit_label(const core::Unit& unit, const std::string& label, const Boa
 }
 
 void fill_terrain_shape(const BoardCamera& cam, const core::TerrainShape& shape, Color colour);  // below (M88)
+
+// M133 (D-135): the cards' operation markers and tags, stacked under the middle of their objective, terrain area or
+// unit: a marker as a diamond in its owner's colour (with the count when there are several), a tag as a small label
+// on a dark plate edged in its owner's colour. Hover the place for the details (mission_tooltip, the unit's hover box).
+void draw_mission_marks(const core::GameState& state, const BoardCamera& cam, float ui_scale) {
+    const std::vector<MissionMark> marks = mission_marks(state);
+    const int size = 10 * std::max(1, static_cast<int>(std::lround(1.2f * ui_scale)));
+    const float line = static_cast<float>(size) + 6.0f * ui_scale;
+    std::vector<std::pair<core::MissionSubject, int>> stacked;  // marks drawn per subject so far
+    for (const MissionMark& m : marks) {
+        int k = 0;
+        const auto it = std::find_if(stacked.begin(), stacked.end(), [&m](const auto& p) { return p.first == m.subject; });
+        if (it == stacked.end()) {
+            stacked.emplace_back(m.subject, 1);
+        } else {
+            k = it->second++;
+        }
+        const Vector2 c = cam.to_screen(m.at);
+        const float y = c.y + line * (1.0f + static_cast<float>(k));
+        const Color owner = m.owner ? side_color(*m.owner) : Color{200, 200, 205, 255};
+        if (m.marker) {
+            const float r = 7.0f * ui_scale;
+            const Vector2 top{c.x - 20.0f * ui_scale, y - r};
+            const Vector2 left{top.x - r, y};
+            const Vector2 bottom{top.x, y + r};
+            const Vector2 right{top.x + r, y};
+            DrawTriangle(top, left, bottom, owner);
+            DrawTriangle(top, bottom, right, owner);
+            DrawLineV(top, left, BLACK);
+            DrawLineV(left, bottom, BLACK);
+            DrawLineV(bottom, right, BLACK);
+            DrawLineV(right, top, BLACK);
+        }
+        const std::string text = m.marker ? (m.count > 1 ? std::to_string(m.count) + " markers" : std::string("marker"))
+                                          : m.text;
+        const int w = MeasureText(text.c_str(), size);
+        const float x = m.marker ? c.x - 10.0f * ui_scale : c.x - static_cast<float>(w) * 0.5f;
+        const Rectangle plate{x - 3.0f * ui_scale, y - static_cast<float>(size) * 0.5f - 2.0f * ui_scale,
+                              static_cast<float>(w) + 6.0f * ui_scale, static_cast<float>(size) + 4.0f * ui_scale};
+        DrawRectangleRec(plate, Color{20, 20, 24, 200});
+        DrawRectangleLinesEx(plate, 1.5f * ui_scale, owner);
+        DrawText(text.c_str(), static_cast<int>(std::lround(x)), static_cast<int>(std::lround(y)) - size / 2, size,
+                 RAYWHITE);
+    }
+}
 
 // D-084 (M86): the objective areas, filled with their controller's colour (neutral grey while neither player controls
 // one), outlined, with their name and VP just above the area (where the models standing in it don't hide it). Drawn
@@ -463,6 +511,7 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
             draw_unit_label(unit, style->label, cam, dimmed && dimmed(unit.id), ui_scale);
         }
     }
+    draw_mission_marks(state, cam, ui_scale);  // M133 (D-135): over everything
 }
 
 void draw_ghost_unit(const BoardCamera& cam, const std::vector<GhostBase>& bases, Color tint, const std::string& label,

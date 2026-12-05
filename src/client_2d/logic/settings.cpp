@@ -5,6 +5,7 @@
 #include <exception>
 #include <fstream>
 #include <system_error>
+#include <utility>
 
 namespace wh40k::client {
 namespace {
@@ -57,8 +58,40 @@ json custom_battle_to_json(const CustomBattleSettings& s) {
     if (s.deployment != d.deployment) j["deployment"] = kDeploymentKeys[static_cast<std::size_t>(s.deployment)];
     if (s.play_mode != d.play_mode) j["play_mode"] = kModeKeys[static_cast<std::size_t>(s.play_mode)];
     if (s.battle_size != d.battle_size) j["battle_size"] = core::battle_size_json_name(s.battle_size);  // D-118
+    if (s.mission_pack) {  // M133 (D-135)
+        const core::MissionPackChoice& p = *s.mission_pack;
+        json pack{{"dispositions",
+                   {{"A", core::force_disposition_name(p.dispositions[0])},
+                    {"B", core::force_disposition_name(p.dispositions[1])}}},
+                  {"layout", p.layout}};
+        if (p.matrix != core::MissionPackChoice{}.matrix) pack["matrix"] = p.matrix;
+        j["mission_pack"] = std::move(pack);
+    }
     return j;
 }
+
+namespace {
+
+// M133 (D-135): the settings' mission pack, or nullopt when it isn't one.
+std::optional<core::MissionPackChoice> read_mission_pack(const json& j) {
+    const auto it = j.find("mission_pack");
+    if (it == j.end() || !it->is_object()) return std::nullopt;
+    core::MissionPackChoice p;
+    read_string(*it, "matrix", p.matrix);
+    read_string(*it, "layout", p.layout);
+    const auto d = it->find("dispositions");
+    if (d == it->end() || !d->is_object() || p.layout.empty()) return std::nullopt;
+    for (const auto& [key, index] : {std::pair<const char*, std::size_t>{"A", 0}, {"B", 1}}) {
+        const auto v = d->find(key);
+        if (v == d->end() || !v->is_string()) return std::nullopt;
+        const auto f = core::force_disposition_from_name(v->get<std::string>());
+        if (!f) return std::nullopt;
+        p.dispositions[index] = *f;
+    }
+    return p;
+}
+
+}  // namespace
 
 CustomBattleSettings custom_battle_from_json(const json& j) {
     CustomBattleSettings s;
@@ -75,6 +108,7 @@ CustomBattleSettings custom_battle_from_json(const json& j) {
     if (const auto it = j.find("battle_size"); it != j.end() && it->is_string()) {  // M116 (D-118)
         if (const auto size = core::battle_size_from_json_name(it->get<std::string>())) s.battle_size = *size;
     }
+    s.mission_pack = read_mission_pack(j);  // M133 (D-135)
     return s;
 }
 

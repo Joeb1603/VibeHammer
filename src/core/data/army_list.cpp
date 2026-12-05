@@ -1244,4 +1244,55 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
     return out;
 }
 
+Json mission_pack_battle_scenario(const ArmyList& a, const ArmyList& b, const std::vector<Faction>& factions,
+                                  const DatasheetResolver& resolve, const MissionPackChoice& pack) {
+    if (const auto p = battle_problems(a, b); !p.empty()) throw DataError("custom battle: " + p.front());
+    Json sides = Json::object();
+    std::vector<std::string> names;
+    bool any_reserves = false;  // M110 (D-112)
+    for (const Side side : {Side::A, Side::B}) {
+        const ArmyList& list = side == Side::A ? a : b;
+        const std::string sname = side == Side::A ? "A" : "B";
+        const Faction* faction = find_faction(factions, list.faction);
+        if (faction == nullptr) throw DataError("custom battle: D-079: side " + sname + ": unknown faction '" + list.faction + "'");
+        if (const auto p = army_problems(list, *faction, resolve); !p.empty()) {
+            throw DataError("custom battle: side " + sname + ": " + p.front().reason);
+        }
+        Json units = Json::array();
+        std::map<std::string, int> copies;
+        for (const ArmyUnit& u : list.units) {
+            const Datasheet sheet = resolve(u.unit_file);
+            Json unit{{"unit_file", u.unit_file}, {"points", unit_points(sheet, u, copies[u.unit_file]++)}, {"models", u.models}};
+            // D-128: set up by hand on the layout's map, so no formation; the rest as custom_battle_scenario's.
+            if (u.attached_to) {
+                unit["attached_to"] = *u.attached_to;  // D-109
+            } else if (u.embarked_in) {
+                unit["embarked_in"] = *u.embarked_in;  // D-113 (18.01)
+            } else if (u.reserves) {
+                unit["reserves"] = true;  // D-112 (20.01)
+                any_reserves = true;
+            }
+            units.push_back(std::move(unit));
+        }
+        const std::string name = list.name.empty() ? faction->name : list.name;
+        names.push_back(name);
+        sides[sname] = Json{{"name", name}, {"units", std::move(units)}};
+    }
+    Json dispositions = Json::object();
+    for (const Side side : {Side::A, Side::B}) {
+        dispositions[side == Side::A ? "A" : "B"] = force_disposition_name(pack.dispositions[side_index(side)]);
+    }
+    Json out{{"name", "Custom battle - " + names[0] + " vs " + names[1]},
+             {"mission_pack", {{"matrix", pack.matrix}, {"dispositions", dispositions}, {"layout", pack.layout}}},
+             {"sides", sides},
+             {"notes",
+              battle_text(a.battle_size) + " as a mission-pack game (D-128, D-135): " +
+                  std::string(force_disposition_title(pack.dispositions[0])) + " (Side A) against " +
+                  std::string(force_disposition_title(pack.dispositions[1])) + " (Side B) on " + pack.layout +
+                  "; roll-offs for the Attacker and the first turn, the armies set up by hand (the Defender first), "
+                  "primary and secondary missions, five battle rounds, the most VP wins."}};
+    if (any_reserves) out["points_limit"] = battle_size_points(a.battle_size);  // D-112, D-118 (25.03)
+    return out;
+}
+
 }  // namespace wh40k::core

@@ -42,6 +42,7 @@ private:
     void draw_group(ArmyBuilder& b, core::Side side, std::size_t unit, std::size_t group, const GroupView& g,
                     const ModelTypeView& type, int type_groups);
     void draw_battle_options(ArmyBuilder& b, AppSettings& s, BuilderRequest& out);
+    void draw_mission_options(ArmyBuilder& b);  // M133 (D-135)
     void note(const std::optional<std::string>& refusal);
 
     std::string message_;  // the last refused edit, or what the last Save / Load did
