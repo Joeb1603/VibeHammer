@@ -15,6 +15,7 @@
 #include "core/state/queries.hpp"
 #include "normal/army_plan.hpp"
 #include "normal/charge.hpp"
+#include "normal/mission_values.hpp"
 #include "normal/value.hpp"
 
 namespace wh40k::ai::normal {
@@ -152,7 +153,19 @@ std::optional<ObjectiveOutlook> objective_outlook(const core::GameState& origin,
     if (!origin.mission || !(weight > 0.0)) return std::nullopt;
     ObjectiveOutlook o;
     o.next = next_scorings(origin, us.side, turns);
-    if (!o.next.ours && !o.next.theirs) return std::nullopt;
+    // M134 (D-136): in a mission-pack game read from its cards, the scorings ahead are those of the cards.
+    const bool cards = plan.read_cards && cards_on(origin, 1.0);
+    std::optional<CardValues> card;
+    if (cards) {
+        card = card_values(origin, us.side);
+        const auto any = [](const std::vector<int>& v) {
+            return std::any_of(v.begin(), v.end(), [](int x) { return x > 0; });
+        };
+        o.next.theirs = any(card->theirs_now);
+        o.next.ours = any(card->ours_next) || any(card->theirs_next);
+        o.next.ours_now = any(card->ours_now);
+    }
+    if (!o.next.ours && !o.next.theirs && !o.next.ours_now) return std::nullopt;
     // M109 (D-111): a rule of the moving unit's that secures at the end of this, our, Movement phase.
     if (!origin.secure_rules.empty() && core::phase_of(origin.flow.stage) == core::Phase::Movement &&
         core::turn_side(origin) == us.side) {
@@ -168,8 +181,14 @@ std::optional<ObjectiveOutlook> objective_outlook(const core::GameState& origin,
     for (std::size_t i = 0; i < areas.size(); ++i) {
         AreaOutlook a;
         a.index = i;
-        a.value_us = rate * static_cast<double>(areas[i].vp[ours]);
-        a.value_them = rate * static_cast<double>(areas[i].vp[theirs]);
+        if (card) {
+            a.value_us = rate * static_cast<double>(card->ours_next[i] + card->theirs_next[i]);
+            a.value_them = rate * static_cast<double>(card->theirs_now[i]);
+            a.value_us_now = rate * static_cast<double>(card->ours_now[i]);
+        } else {
+            a.value_us = rate * static_cast<double>(areas[i].vp[ours]);
+            a.value_them = rate * static_cast<double>(areas[i].vp[theirs]);
+        }
         o.areas.push_back(std::move(a));
     }
     // Our other units: where they stand, or with all their OC on the area the plan sends them to this turn.
@@ -219,11 +238,14 @@ std::optional<ObjectiveOutlook> objective_outlook(const core::GameState& origin,
     return o;
 }
 
-std::optional<ObjectiveOutlook> fight_outlook(const core::GameState& state, const core::Unit& us, double weight) {
+std::optional<ObjectiveOutlook> fight_outlook(const core::GameState& state, const core::Unit& us, double weight,
+                                              bool cards) {
     if (!state.mission || !(weight > 0.0)) return std::nullopt;
     const int turns = turns_left(state);
     if (core::turn_side(state) == us.side) {
-        return objective_outlook(state, us, no_plan(state, us.side), turns, weight);
+        ArmyPlan plan = no_plan(state, us.side);
+        plan.read_cards = cards;
+        return objective_outlook(state, us, plan, turns, weight);
     }
     // The enemy's turn: our next Command phase reads control at the end of this turn.
     ObjectiveOutlook o;
@@ -234,6 +256,14 @@ std::optional<ObjectiveOutlook> fight_outlook(const core::GameState& state, cons
     const int our_round = round + (enemy_second ? 1 : 0);
     o.next.ours = turns >= 1 && our_round <= state.battle_rounds && our_round >= first;
     o.next.theirs = false;
+    // M134 (D-136): in a mission-pack game read from its cards, control at the end of this turn is worth our cards' VP
+    // and the enemy's we deny, at the scorings after it.
+    std::optional<CardValues> card;
+    if (cards && cards_on(state, 1.0)) {
+        card = card_values(state, us.side);
+        o.next.ours = std::any_of(card->ours_now.begin(), card->ours_now.end(), [](int x) { return x > 0; }) ||
+                      std::any_of(card->theirs_now.begin(), card->theirs_now.end(), [](int x) { return x > 0; });
+    }
     if (!o.next.ours) return std::nullopt;
     const double rate = vp_share(state) * weight;
     if (!(rate > 0.0)) return std::nullopt;
@@ -242,8 +272,12 @@ std::optional<ObjectiveOutlook> fight_outlook(const core::GameState& state, cons
     for (std::size_t i = 0; i < areas.size(); ++i) {
         AreaOutlook a;
         a.index = i;
-        a.value_us = rate * static_cast<double>(areas[i].vp[ours]);
-        a.value_them = rate * static_cast<double>(areas[i].vp[1 - ours]);
+        if (card) {
+            a.value_us = rate * static_cast<double>(card->ours_now[i] + card->theirs_now[i]);
+        } else {
+            a.value_us = rate * static_cast<double>(areas[i].vp[ours]);
+            a.value_them = rate * static_cast<double>(areas[i].vp[1 - ours]);
+        }
         o.areas.push_back(std::move(a));
     }
     for (const core::Unit& f : state.units) {
@@ -299,6 +333,12 @@ ObjectiveTerms objective_terms(const ObjectiveOutlook& outlook, const core::Game
             } else {
                 t.score += a.value_us * (a.reach.p_below(mine) - a.reach.p_below(others));
             }
+        }
+        if (outlook.next.ours_now && a.value_us_now > 0.0) {
+            // M134 (D-136): our cards score control at the end of this turn (14.02: our level greater than theirs).
+            const double with = a.others + oc > a.them_now ? 1.0 : 0.0;
+            const double without = a.others > a.them_now ? 1.0 : 0.0;
+            t.score += a.value_us_now * (with - without);
         }
     }
     return t;

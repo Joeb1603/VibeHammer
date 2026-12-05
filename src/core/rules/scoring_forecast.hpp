@@ -1,0 +1,40 @@
+#pragma once
+
+// M134 (D-136): a read-only forecast of a mission's scoring (roadmap Phase 5, item 1): what a side's cards would score
+// at the scorings that read the battlefield as a turn ends, were it as it is now, and what controlling each objective
+// is worth to them there. The bot values objectives with it in a mission-pack game; nothing here changes the state.
+
+#include <span>
+#include <vector>
+
+#include "core/rules/scoring.hpp"
+#include "core/state/game_state.hpp"
+
+namespace wh40k::core {
+
+// One scoring: a moment of `turn_side`'s turn in battle round `round` (ScoringMoment, as the engine scores).
+struct ScoringPoint {
+    ScoringMoment moment = ScoringMoment::EndOfTurn;
+    Side turn_side = Side::A;
+    int round = 1;
+    friend bool operator==(const ScoringPoint&, const ScoringPoint&) = default;
+};
+
+// The scorings that read the battlefield as `turn_side`'s turn in battle round `round` ends (14.02.01: control is
+// determined as each phase ends, and nothing moves between the end of a turn and the next Command phase's end): that
+// turn's End of Turn step, then the next player's Command phase (its start and its end), or, after the last battle
+// round's second turn, the end of that round and of the battle. Empty outside 1 .. battle_rounds.
+[[nodiscard]] std::vector<ScoringPoint> scorings_after_turn(const GameState& state, Side turn_side, int round);
+
+// The VP `side`'s cards would score at `points` were the battlefield as in `state`: each active card's blocks due there
+// (block_due), its achieved rows (evaluate_block), up to the block's cap, the card's cap left and the source's battle
+// and battle-round caps (Mission::vp_caps; a round's cap counts what was scored in the current round only when the
+// point is in it). D-084's house card counts as the engine scores it (no cap). A Tactical secondary card counts as if
+// achieved.
+[[nodiscard]] int forecast_vp(const GameState& state, Side side, std::span<const ScoringPoint> points);
+
+// Per objective (Mission::objectives order): forecast_vp with `side` controlling it less forecast_vp with nobody
+// controlling it, every other objective as it is (14.02); never below 0. Empty without a mission.
+[[nodiscard]] std::vector<int> objective_values(const GameState& state, Side side, std::span<const ScoringPoint> points);
+
+}  // namespace wh40k::core

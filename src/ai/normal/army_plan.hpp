@@ -113,6 +113,9 @@ struct ArmyPlan {
     // M87 (D-086): under a mission, in our turn, the area sets for the units no group took (in the order they were
     // assigned); empty otherwise. `active` is about the groups only.
     std::vector<AreaSet> areas;
+    // M134 (D-136): in a mission-pack game, the areas are valued by the mission's cards (MoveWeights::mission_forecast;
+    // normal/mission_values.hpp), here and in what reads the plan (the objective outlook, the shooting at holders).
+    bool read_cards = true;
     [[nodiscard]] const UnitPlan* find(core::UnitId unit) const;
     [[nodiscard]] const PlanGroup* group_of(core::UnitId unit) const;
     [[nodiscard]] const AreaSet* area_of(core::UnitId unit) const;
@@ -131,8 +134,9 @@ struct PlanTerrain {
     double weight = 0.0;
 };
 
+// M134 (D-136): `read_cards`, MoveWeights::mission_forecast above 0 (ArmyPlan::read_cards).
 [[nodiscard]] ArmyPlan army_plan(analysis::OddsCache& cache, const core::GameState& state, core::Side side,
-                                 const PlanTerrain* terrain = nullptr);
+                                 const PlanTerrain* terrain = nullptr, bool read_cards = true);
 
 // The no-op plan (army_plan's answer before the battle or with fewer than two units): every unit of `side` with its
 // closest enemy unit and no partners, inactive. D-085 (M85): what the pre-batch generation (Generation::M77) read, so the

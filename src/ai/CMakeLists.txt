@@ -22,6 +22,7 @@ add_library(wh40k_ai STATIC
     normal/move_score.cpp
     normal/movement.cpp
     normal/normal_bot.cpp
+    normal/mission_values.cpp
     normal/objectives.cpp
     normal/reserves.cpp
     normal/transports.cpp

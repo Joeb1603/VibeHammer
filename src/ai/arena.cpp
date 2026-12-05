@@ -8,6 +8,7 @@
 #include <variant>
 
 #include "auto_actions.hpp"
+#include "core/data/datasheet.hpp"
 #include "core/data/load_error.hpp"
 #include "core/data/scenario_loader.hpp"
 #include "core/engine/actions.hpp"
@@ -587,6 +588,36 @@ core::GameState custom_battle_state(const ArmySource& source, const core::ArmyLi
                                                                source.mission ? &*source.mission : nullptr,
                                                                source.terrain ? &*source.terrain : nullptr),
                                   source.resolve);
+}
+
+core::GameState mission_pack_battle_state(const ArmySource& source, const std::filesystem::path& repo_root,
+                                          const core::ArmyList& a_list, const core::ArmyList& b_list,
+                                          const core::MissionPackChoice& pack, std::array<bool, 2> attach,
+                                          std::array<bool, 2> reserves) {
+    const auto mustered = [&source](const core::ArmyList& list, bool on, bool to_reserves) {
+        const core::Faction* f = core::find_faction(source.factions, list.faction);
+        if (f == nullptr) return list;
+        const core::ArmyList aircraft = place_aircraft(list, source.resolve);  // 23.01
+        core::ArmyList out = on ? attach_leaders(aircraft, *f, source.resolve) : aircraft;
+        return to_reserves ? place_reserves(out, *f, source.resolve) : out;
+    };
+    const core::ArmyList a = mustered(a_list, attach[0], reserves[0]);
+    const core::ArmyList b = mustered(b_list, attach[1], reserves[1]);
+    return core::build_game_state(
+        core::mission_pack_battle_scenario(a, b, source.factions, source.resolve, pack), source.resolve,
+        [repo_root](const std::string& file) { return core::read_json_file(repo_root / file); });
+}
+
+core::MissionPackChoice matrix_choice(const core::MissionMatrix& matrix, std::size_t n) {
+    const std::size_t pairing = n % 25;
+    core::MissionPackChoice pack;
+    pack.dispositions = {core::kForceDispositions[pairing / 5], core::kForceDispositions[pairing % 5]};
+    const std::vector<std::string>* layouts = core::matchup_layouts(matrix, pack.dispositions[0], pack.dispositions[1]);
+    if (layouts == nullptr || layouts->empty()) {
+        throw core::DataError("D-136: the matrix lists no layout for a pairing of force dispositions");
+    }
+    pack.layout = (*layouts)[(n / 25) % layouts->size()];
+    return pack;
 }
 
 core::GameState random_armies_battle(const ArmySource& source, std::uint64_t seed, core::Side first_turn,

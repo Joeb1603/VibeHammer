@@ -164,7 +164,7 @@ the battlefield, objectives and terrain from the layout; the game starts with a 
 (`Stage::DetermineRoles`, each player's own `RollDice{RollOff}`, the winner's `ChooseAttacker`), the Defender deploys
 first (a TITANIC unit skips its player's next set-up), a roll-off decides the first turn (`Stage::DetermineFirstTurn`),
 five battle rounds are played out with no wipe-out end, and most VP wins, equal VP a draw; saves and replays are format 8
-(format 7 reads as 8 with the same steps); the bot makes itself the Attacker (the first listed answer until M134). M127
+(format 7 reads as 8 with the same steps); the bot makes itself the Attacker (the first listed answer; D-136). M127
 added the secondary missions' engine (D-129): a mission-pack game's mission file names a deck (`"secondary_deck"`,
 secondary card files: Fixed and Tactical blocks, WHEN DRAWN, rules, actions); step 6 (`Stage::SelectSecondaries`) has
 each player choose Tactical or two Fixed cards (`ChooseSecondaryMissions`, Side A first, revealed together); a Tactical
@@ -172,8 +172,8 @@ player draws two cards at the start of their Command phase (each `RollDice{Secon
 with WHEN DRAWN's redraws and selections, and can swap one for 1CP once per battle at the end of it; at the end of each
 turn achieving a card and the turn player's discards (1CP) are `ResolveSecondary` decisions, the turn's player first,
 Fixed cards scored as they stand (20 VP each at most); seven test cards play it until M128; every older file is byte for
-byte the same; the bot takes the first listed answer until M134. M128 added the 18 secondary cards (D-130):
-card files in `data/missions/secondaries/`, the deck of `data/missions/mission_pack.json` (every mission-pack game plays
+byte the same; the bot takes the first listed answer (D-136: choosing well is roadmap Phase 5). M128 added the 18
+secondary cards (D-130): card files in `data/missions/secondaries/`, the deck of `data/missions/mission_pack.json` (every mission-pack game plays
 them; the M126 fixture keeps M126's mission through frozen copies), each row tested (`MC_<Card>`); the scoring language
 gained what they read: units by starting strength, CHARACTER models and W, `also` embarked or not destroyed, within X"
 of a battlefield edge, the set `opposite_edges`, `not_controlled_by`, a tag `about_within_range`, CHARACTER models lost
@@ -193,7 +193,11 @@ pack (`mission_pack_battle_scenario`: the two lists under a `"mission_pack"` blo
 the matchup's layouts in the builder, `--mission-pack`), the sidebar's Mission panel (both primaries and each secondary
 card with VP per battle round, the secondary choice hidden from both until revealed together, the hand and deck), the
 cards in our own words from their structure, pickers for the secondary choice and a card rule's selection, and
-operation markers and tags on the board; every older file is byte for byte the same. The
+operation markers and tags on the board; every older file is byte for byte the same. M134 ended Phase 2 with the bot
+for missions (D-136): a read-only scoring forecast in core (`core/rules/scoring_forecast.hpp`: the scorings after a
+turn, the VP the active cards would score there, each objective's worth), read by the bot's objective terms, army plan,
+approach and shooting in a mission-pack game (`mission_forecast`, on by default: it measured better), and the arena over the
+matrix (`--mission-pack`, `--matrix 1`); every other game plays as before (the identity set). The
 finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -482,6 +486,10 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   stored), `mission_view.hpp` (the Mission panel's view, the board's marks, tag and hover lines), `mission_picks.hpp`
   (the secondary choice and a card rule's checklist, checked with `validate_action`); the screens
   `client_2d/mission_panel.cpp`, `board_view.cpp`'s `draw_mission_marks`, `decision_panel.cpp`'s `draw_mission_picks`.
+- The bot for missions (M134, D-136): `core/rules/scoring_forecast.hpp` (`scorings_after_turn`, `forecast_vp`,
+  `objective_values`: read-only, one scratch copy), `ai/normal/mission_values.hpp` (`cards_on`, `card_values`: the four
+  timed values per objective, `area_vps`), read by `objectives.cpp`, `army_plan.cpp`, `move_score.cpp` and
+  `shooting.cpp`; the arena's `mission_pack_battle_state` and `matrix_choice` (`ai/arena.hpp`).
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

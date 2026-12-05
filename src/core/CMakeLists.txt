@@ -60,6 +60,7 @@ add_library(wh40k_core STATIC
     rules/core_abilities.cpp
     rules/random_characteristics.cpp
     rules/scoring.cpp
+    rules/scoring_forecast.cpp
     rules/secondaries.cpp
     rules/securing.cpp
     rules/charge.cpp

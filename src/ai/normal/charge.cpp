@@ -783,10 +783,11 @@ namespace {
 // M91 (D-092): the army plan of a charge decision (plan_terrain with a sight of its own), and its objectives.
 ArmyPlan charge_plan(analysis::OddsCache& cache, const core::GameState& state, core::Side side,
                      const MoveWeights& weights) {
-    if (!plan_terrain_on(state, weights)) return army_plan(cache, state, side);
+    const bool cards = weights.mission_forecast > 0.0;  // M134 (D-136)
+    if (!plan_terrain_on(state, weights)) return army_plan(cache, state, side, nullptr, cards);
     analysis::TerrainSight sight(state);
     const PlanTerrain terrain{&sight, weights.plan_terrain};
-    return army_plan(cache, state, side, &terrain);
+    return army_plan(cache, state, side, &terrain, cards);
 }
 
 std::optional<ChargeObjectives> charge_objectives(const core::GameState& state, const MoveWeights& weights,

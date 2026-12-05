@@ -29,7 +29,9 @@ namespace wh40k::ai::normal {
 // M87 (D-086): what one victory point of the D-084 mission is worth in shares: the points destroyed one kill VP stands
 // for (kill_points / kill_vp; kill_points when kill VP is 0) over the mean points of every unit (both sides, destroyed
 // ones too, as share_weight). Then a side's share margin plus its objective VP x this rate is its VP margin in shares.
-// 0 without a mission, or when a unit has no points.
+// 0 without a mission, or when a unit has no points. M134 (D-136): in a mission-pack game (no kill VP),
+// kMissionPackPointsPerVp points a VP.
+inline constexpr double kMissionPackPointsPerVp = 25.0;
 [[nodiscard]] double vp_share(const core::GameState& state);
 
 // `model_equivalents` of `unit` as a share of its starting strength, times its share_weight (D-077).
