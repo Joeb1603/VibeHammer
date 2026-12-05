@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-130",
+  "source": "gdmissions.app/11th/secondary-missions/secure-no-man-s-land (structure only: names, numbers, conditions)",
+  "name": "Secure No Man's Land",
+  "tactical": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 5,
+          "at_least": 2,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "no_mans_land": true,
+            "home": "not_yours"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -972,6 +972,7 @@ void to_json(Json& j, const PendingDecision& v) {
                 j["card"] = k.card;  // D-124
                 j["rule"] = k.rule;
                 if (k.unit) j["unit"] = *k.unit;  // omitted when absent
+                if (k.objective) j["objective"] = *k.objective;  // M128 (D-130): omitted when absent
             } else if constexpr (std::is_same_v<T, decision::ResolveSecondary>) {
                 j["step"] = std::string(secondary_step_name(k.step));  // D-129
                 if (!k.card.empty()) j["card"] = k.card;  // omitted when empty
@@ -1045,8 +1046,10 @@ void from_json(const Json& j, PendingDecision& v) {
     } else if (kind == "RemoveOperationMarker") {
         v.kind = decision::RemoveOperationMarker{j.at("unit").get<UnitId>(), j.at("action").get<std::size_t>()};  // D-122
     } else if (kind == "SelectCardItems") {
-        decision::SelectCardItems d{j.at("card").get<std::size_t>(), j.at("rule").get<std::size_t>(), std::nullopt};
+        decision::SelectCardItems d{j.at("card").get<std::size_t>(), j.at("rule").get<std::size_t>(), std::nullopt,
+                                    std::nullopt};
         if (j.contains("unit")) d.unit = j.at("unit").get<UnitId>();  // D-124
+        if (j.contains("objective")) d.objective = j.at("objective").get<std::size_t>();  // M128 (D-130)
         v.kind = d;
     } else bad_enum("PendingDecision", j);
 }

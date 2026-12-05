@@ -278,6 +278,7 @@ struct SelectCardItems {
     std::size_t card = 0;
     std::size_t rule = 0;
     std::optional<UnitId> unit;
+    std::optional<std::size_t> objective;  // M128 (D-130): the objective a selection for each objective is for
     friend bool operator==(const SelectCardItems&, const SelectCardItems&) = default;
 };
 // M126 (D-128): the Companion's step 5: the winner of the roll-off decides who will be the Attacker and who will be the

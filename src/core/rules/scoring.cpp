@@ -1,6 +1,7 @@
 #include "core/rules/scoring.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <string>
 
@@ -45,7 +46,16 @@ bool tag_passes(const GameState& state, Side you, const MissionSubject& subject,
     const std::optional<Side> by = side_of(f.by, you);
     const int now = battle_turn(state);
     return std::any_of(ms->tags.begin(), ms->tags.end(), [&](const MissionTag& t) {
-        return t.name == f.name && t.subject == subject && (!by || t.owner == *by) && (!f.this_turn || t.turn == now);
+        if (t.name != f.name || t.subject != subject || (by && t.owner != *by) || (f.this_turn && t.turn != now)) {
+            return false;
+        }
+        if (!f.about_within_range) return true;
+        // M128 (D-130): the unit the tag is about is on the battlefield within range of the tagged objective.
+        if (!t.about || t.about->kind != SubjectKind::Unit || subject.kind != SubjectKind::Objective) return false;
+        const Unit* u = state.find_unit(UnitId{t.about->index});
+        if (u == nullptr || is_destroyed(*u)) return false;
+        const std::vector<std::size_t> in_range = objectives_in_range(state, *u);
+        return std::find(in_range.begin(), in_range.end(), std::size_t{subject.index}) != in_range.end();
     });
 }
 
@@ -76,6 +86,7 @@ bool objective_passes(const GameState& state, Side you, std::size_t index, const
     const ObjectiveArea& o = state.mission->objectives[index];
     if (f.index && *f.index != index) return false;
     if (const std::optional<Side> c = side_of(f.controlled_by, you); c && o.controller != *c) return false;
+    if (const std::optional<Side> c = side_of(f.not_controlled_by, you); c && o.controller == *c) return false;  // D-130
     if (f.kind && o.kind != *f.kind) return false;
     if (f.home != HomeFilter::Any) {
         const std::optional<std::size_t> mine = home_objective(state, you);
@@ -138,11 +149,32 @@ std::optional<std::size_t> marker_area(const GameState& state, const OperationMa
     return std::nullopt;
 }
 
+// M128 (D-130): within X of one or more battlefield edges (any model, D-009).
+bool unit_within_any_edge(const GameState& state, const Unit& u, float mm) {
+    for (const BattlefieldEdge e : {BattlefieldEdge::North, BattlefieldEdge::South, BattlefieldEdge::East,
+                                    BattlefieldEdge::West}) {
+        if (unit_within_edge(state, u, e, mm)) return true;
+    }
+    return false;
+}
+
 // A unit on the battlefield against the unit filters (side, exclusions, regions, the centre, objectives, tags, the
 // terrain area of "those" markers).
 bool unit_passes(const GameState& state, Side you, const Unit& u, const ScoringCount& c, const Items& those) {
     if (const std::optional<Side> s = side_of(c.side, you); s && u.side != *s) return false;
     if (c.not_aircraft_or_battle_shocked && (is_aircraft(u) || u.battle_shocked)) return false;
+    // M128 (D-130): a starting strength of X or more; one or more CHARACTER models, or models with W of X or more
+    // (D-106's per-model characteristics; destroyed models are removed from Unit::models); within X" of an edge.
+    if (u.starting_strength < c.starting_strength_at_least) return false;
+    if (c.character && std::none_of(u.models.begin(), u.models.end(), [&u](const Model& m) { return is_character(u, m); })) {
+        return false;
+    }
+    if (c.model_wounds_at_least > 0 &&
+        std::none_of(u.models.begin(), u.models.end(),
+                     [&c](const Model& m) { return m.characteristics.wounds >= c.model_wounds_at_least; })) {
+        return false;
+    }
+    if (c.within_edge_in > 0.0f && !unit_within_any_edge(state, u, inches_to_mm(c.within_edge_in))) return false;
     if (c.wholly_within != ScoringRegion::None && !unit_in_region(state, u, c.wholly_within, you, true)) return false;
     if (c.within != ScoringRegion::None && !unit_in_region(state, u, c.within, you, false)) return false;
     if (c.not_within != ScoringRegion::None && unit_in_region(state, u, c.not_within, you, false)) return false;
@@ -250,6 +282,59 @@ Items unit_items(const GameState& state, Side you, const ScoringCount& c, const 
         if (is_destroyed(u)) continue;  // D-123: units on the battlefield
         if (unit_passes(state, you, u, c, those)) out.push_back(u.id.v);
     }
+    if (c.also == AlsoUnits::None) return out;
+    // M128 (D-130): also the units embarked within a TRANSPORT on the battlefield, or every unit not destroyed
+    // (embarked anywhere, in strategic reserves); by unit id.
+    for (const EmbarkedUnit& e : state.embarked) {
+        const Unit* transport = state.find_unit(e.transport);
+        const bool on_battlefield = transport != nullptr && !is_destroyed(*transport);
+        if ((on_battlefield || c.also == AlsoUnits::NotDestroyed) && !is_destroyed(e.unit) &&
+            unit_passes(state, you, e.unit, c, those)) {
+            out.push_back(e.unit.id.v);
+        }
+    }
+    if (c.also == AlsoUnits::NotDestroyed) {
+        for (const Unit& u : state.reserves) {
+            if (!is_destroyed(u) && unit_passes(state, you, u, c, those)) out.push_back(u.id.v);
+        }
+    }
+    std::sort(out.begin(), out.end());
+    return out;
+}
+
+// M128 (D-130): Outflank's "two or more friendly units ... are within 6" of opposite battlefield edges and one or more
+// of those units is not within your territory". A pair of opposite edges (0: the west and east edges, 1: the south and
+// north edges; the Designer's Note: "those parallel to each other") counts when two different units passing the
+// count's unit filters are within X" of its two edges, one of each, and (with `one_not_within`) one or both of them are
+// not within that region.
+Items opposite_edge_items(const GameState& state, Side you, const ScoringCount& c) {
+    Items out;
+    ScoringCount filters = c;
+    filters.within_edge_in = 0.0f;
+    const float mm = inches_to_mm(c.within_edge_in);
+    std::vector<const Unit*> units;
+    for (const Unit& u : state.units) {
+        if (!is_destroyed(u) && unit_passes(state, you, u, filters, {})) units.push_back(&u);
+    }
+    const std::array<std::array<BattlefieldEdge, 2>, 2> pairs{{{BattlefieldEdge::West, BattlefieldEdge::East},
+                                                               {BattlefieldEdge::South, BattlefieldEdge::North}}};
+    for (std::size_t p = 0; p < pairs.size(); ++p) {
+        bool found = false;
+        for (const Unit* a : units) {
+            if (found || !unit_within_edge(state, *a, pairs[p][0], mm)) continue;
+            for (const Unit* b : units) {
+                if (b->id.v == a->id.v || !unit_within_edge(state, *b, pairs[p][1], mm)) continue;
+                if (c.one_not_within != ScoringRegion::None &&
+                    unit_in_region(state, *a, c.one_not_within, you, false) &&
+                    unit_in_region(state, *b, c.one_not_within, you, false)) {
+                    continue;
+                }
+                found = true;
+                break;
+            }
+        }
+        if (found) out.push_back(static_cast<std::uint32_t>(p));
+    }
     return out;
 }
 
@@ -271,6 +356,14 @@ Items destroyed_model_items(const GameState& state, Side you, const ScoringCount
     if (ms == nullptr) return out;
     const int turn = turn_number(state, which_turn(c));
     const std::optional<Side> s = side_of(c.side, you);
+    if (c.during_battle) {
+        // M128 (D-130): the CHARACTER models that player has lost during the battle (D-121's count), as 0 .. n-1.
+        if (!s) return out;
+        for (int i = 0; i < ms->history.character_models_destroyed[side_index(*s)]; ++i) {
+            out.push_back(static_cast<std::uint32_t>(i));
+        }
+        return out;
+    }
     for (std::size_t i = 0; i < ms->history.destroyed_models.size(); ++i) {
         const DestroyedModel& m = ms->history.destroyed_models[i];
         if (m.turn != turn || (s && m.side != *s)) continue;
@@ -363,6 +456,7 @@ Items count_items(const GameState& state, Side side, const ScoringCount& count, 
         case ScoringSet::DestroyedModels: out = destroyed_model_items(state, side, count); break;
         case ScoringSet::OperationMarkers: out = marker_items(state, side, count, those); break;
         case ScoringSet::TableQuarters: out = quarter_items(state, side, count); break;
+        case ScoringSet::OppositeEdges: out = opposite_edge_items(state, side, count); break;
     }
     if (count.of_those) {
         Items narrowed;
@@ -474,7 +568,9 @@ void note_objective_filter(const ObjectiveFilter& f, Needs& needs) {
 }
 
 void check_tag(const TagFilter& t, std::string_view where) {
-    if (t.name.empty() && (t.by != Whose::You || t.this_turn)) fail(where, "a tag filter needs the tag's name");
+    if (t.name.empty() && (t.by != Whose::You || t.this_turn || t.about_within_range)) {
+        fail(where, "a tag filter needs the tag's name");
+    }
 }
 
 void check_objective_filter(const GameState& state, const ObjectiveFilter& f, std::string_view where, Needs& needs) {
@@ -522,6 +618,11 @@ ScoringCount allowed_part(const ScoringCount& c) {
             a.within_area_of_those_markers = c.within_area_of_those_markers;
             a.destroyed_units_of = c.destroyed_units_of;  // M122 (D-124), with its turn
             if (c.destroyed_units_of) a.previous_turn = c.previous_turn;
+            a.starting_strength_at_least = c.starting_strength_at_least;  // M128 (D-130)
+            a.character = c.character;
+            a.model_wounds_at_least = c.model_wounds_at_least;
+            a.also = c.also;
+            a.within_edge_in = c.within_edge_in;
             break;
         case ScoringSet::CompletedActions:
             a.side = c.side;
@@ -533,6 +634,7 @@ ScoringCount allowed_part(const ScoringCount& c) {
             a.previous_turn = c.previous_turn;
             a.character = c.character;
             a.wounds_at_least = c.wounds_at_least;
+            a.during_battle = c.during_battle;  // M128 (D-130)
             break;
         case ScoringSet::OperationMarkers:
             a.owner = c.owner;
@@ -543,6 +645,12 @@ ScoringCount allowed_part(const ScoringCount& c) {
             a.side = c.side;
             a.not_aircraft_or_battle_shocked = c.not_aircraft_or_battle_shocked;
             a.not_within_centre_in = c.not_within_centre_in;
+            break;
+        case ScoringSet::OppositeEdges:  // M128 (D-130)
+            a.side = c.side;
+            a.not_aircraft_or_battle_shocked = c.not_aircraft_or_battle_shocked;
+            a.within_edge_in = c.within_edge_in;
+            a.one_not_within = c.one_not_within;
             break;
     }
     return a;
@@ -570,6 +678,10 @@ void check_count(const GameState& state, Side side, const ScoringCount& c, std::
     check_objective_filter(state, c.objective, where, needs);
     check_tag(c.area.tag, where);
     check_tag(c.unit_tag, where);
+    if (c.area.tag.about_within_range || c.unit_tag.about_within_range ||
+        (c.started_within_area && c.started_within_area->tag.about_within_range)) {
+        fail(where, "only an objective's tag is about a unit within range of it (D-130)");
+    }
     for (const auto* f : {&c.by_unit_within_range, &c.started_within_range, &c.within_range, &c.not_within_range,
                           &c.marker_within_range}) {
         if (*f) check_objective_filter(state, **f, where, needs);
@@ -590,7 +702,26 @@ void check_count(const GameState& state, Side side, const ScoringCount& c, std::
     if (c.set == ScoringSet::TerrainAreas || c.started_within_area) needs.terrain = true;
     if (c.destroyed_units_of) needs.mission_state = true;
     if (region_needs_map(c.area.not_within)) needs.map = true;
-    if (c.starting_strength_at_least < 0 || c.wounds_at_least < 0) fail(where, "a minimum is negative");
+    if (c.starting_strength_at_least < 0 || c.wounds_at_least < 0 || c.model_wounds_at_least < 0) {
+        fail(where, "a minimum is negative");
+    }
+    // M128 (D-130).
+    if (c.within_edge_in < 0.0f || c.within_edge_in > 100.0f || !std::isfinite(c.within_edge_in)) {
+        fail(where, "a distance from the battlefield edges must be 0-100\"");
+    }
+    if (c.set == ScoringSet::OppositeEdges && c.within_edge_in <= 0.0f) {
+        fail(where, "an opposite_edges count says how close to the edges its units are (within_edge_in)");
+    }
+    if (region_needs_map(c.one_not_within)) needs.map = true;
+    if (c.also != AlsoUnits::None &&
+        (c.wholly_within != ScoringRegion::None || c.within != ScoringRegion::None ||
+         c.not_within != ScoringRegion::None || c.within_centre_in > 0.0f || c.not_within_centre_in > 0.0f ||
+         c.within_range || c.not_within_range || c.within_area_of_those_markers || c.within_edge_in > 0.0f)) {
+        fail(where, "a count of units not on the battlefield takes no filter on where they are (D-130)");
+    }
+    if (c.during_battle && (!c.character || c.side == Whose::Any || c.previous_turn || c.wounds_at_least != 0)) {
+        fail(where, "\"during_battle\" counts the CHARACTER models one player has lost (D-130)");
+    }
     if (c.within_centre_in < 0.0f || c.not_within_centre_in < 0.0f || c.within_centre_in > 100.0f ||
         c.not_within_centre_in > 100.0f || !std::isfinite(c.within_centre_in) ||
         !std::isfinite(c.not_within_centre_in)) {
@@ -621,7 +752,7 @@ void check_card_rule(const GameState& state, Side side, const CardRule& r, std::
     needs.mission_state = true;  // every rule makes tags or markers (D-121)
     if (!is_selection(r.when)) {
         if (!r.select.empty() || !r.otherwise.empty() || !r.for_each_unit_tagged.empty() || r.place_marker ||
-            r.remove_unit_tag) {
+            r.remove_unit_tag || r.for_each_objective || r.opponent_selects) {
             bad("an \"each time\" rule selects nothing");
         }
         if (r.when == CardRuleWhen::EachTimeYourUnitDestroysAUnit && (r.tag.empty() || r.remove_opponents_markers)) {
@@ -654,6 +785,14 @@ void check_card_rule(const GameState& state, Side side, const CardRule& r, std::
     if (r.place_marker && kind == ItemKind::Unit) bad("an operation marker is placed on an objective or a terrain area");
     if (r.tag.empty() && !r.place_marker) bad("a selection tags what it selects or places a marker on it");
     if (r.remove_opponents_markers) bad("only \"each time a friendly unit ends a move\" removes markers");
+    // M128 (D-130).
+    if (r.for_each_objective && (kind != ItemKind::Unit || per_unit || r.tag.empty() || r.place_marker ||
+                                 !r.otherwise.empty())) {
+        bad("a selection for each objective selects units and tags that objective (D-130)");
+    }
+    if (r.opponent_selects && (per_unit || r.for_each_objective)) {
+        bad("an opponent's selection is one selection (D-130)");
+    }
 }
 
 }  // namespace
@@ -739,7 +878,10 @@ void check_scoring_data(const GameState& state, std::string_view where) {
         const bool ok = d.card < m.cards.size() && d.rule < m.cards[d.card].rules.size() &&
                         is_selection(m.cards[d.card].rules[d.rule].when) &&
                         d.unit.has_value() == !m.cards[d.card].rules[d.rule].for_each_unit_tagged.empty() &&
-                        (!d.unit || find_unit_anywhere(state, *d.unit) != nullptr);
+                        (!d.unit || find_unit_anywhere(state, *d.unit) != nullptr) &&
+                        // M128 (D-130): one per objective for a selection for each objective.
+                        d.objective.has_value() == m.cards[d.card].rules[d.rule].for_each_objective &&
+                        (!d.objective || *d.objective < m.objectives.size());
         if (!ok) {
             throw DataError(std::string(where) + ".selections_due: D-124: a selection owed names no card rule that selects");
         }

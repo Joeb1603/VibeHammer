@@ -45,13 +45,16 @@ enum class ScoringSet : std::uint8_t {
     DestroyedModels,
     OperationMarkers,
     TableQuarters,
+    // M128 (D-130): pairs of opposite battlefield edges (0: the west and east edges, 1: the south and north edges) with
+    // two different units (the count's unit filters) within X" of them, one of each edge (Outflank).
+    OppositeEdges,
 };
 [[nodiscard]] std::string_view scoring_set_name(ScoringSet set);  // also the JSON name: "objectives", ...
 [[nodiscard]] std::optional<ScoringSet> scoring_set_from_name(std::string_view name);
 
 // The kind of item a set yields ("those" items are of one kind): units destroyed, units that left, units on the
 // battlefield and units that completed an action are all units.
-enum class ItemKind : std::uint8_t { Objective, TerrainArea, Unit, Model, Marker, Quarter };
+enum class ItemKind : std::uint8_t { Objective, TerrainArea, Unit, Model, Marker, Quarter, EdgePair };
 [[nodiscard]] ItemKind item_kind(ScoringSet set);
 
 // An objective's home filter: any, your home objective, your opponent's, excluding your home objective, excluding both.
@@ -64,11 +67,14 @@ enum class ScoringRegion : std::uint8_t { None, YourTerritory, OpponentsTerritor
 [[nodiscard]] std::string_view scoring_region_name(ScoringRegion region);  // "your_territory", ...
 [[nodiscard]] std::optional<ScoringRegion> scoring_region_from_name(std::string_view name);
 
-// A tag the item carries (D-121): its name, by whose army, made this turn only.
+// A tag the item carries (D-121): its name, by whose army, made this turn only, and (M128, D-130) for a tag on an
+// objective, whether the unit it is `about` is on the battlefield within range of that objective (Burden of Trust: "while
+// that unit is within range of that objective").
 struct TagFilter {
     std::string name;  // empty: no filter
     Whose by = Whose::You;
     bool this_turn = false;
+    bool about_within_range = false;
     friend bool operator==(const TagFilter&, const TagFilter&) = default;
 };
 
@@ -84,6 +90,7 @@ struct ObjectiveFilter {
     TagFilter tag;
     std::optional<Whose> with_markers;      // one or more operation markers (that player's; Any: either) within range
     TagFilter not_tag;                      // M122 (D-124): without this tag ("that has not been consecrated")
+    Whose not_controlled_by = Whose::Any;   // M128 (D-130): not controlled by that player (Forward Position's "each")
     friend bool operator==(const ObjectiveFilter&, const ObjectiveFilter&) = default;
 };
 
@@ -95,6 +102,14 @@ struct AreaFilter {
     ScoringRegion not_within = ScoringRegion::None;
     friend bool operator==(const AreaFilter&, const AreaFilter&) = default;
 };
+
+// M128 (D-130): the units a units count counts beyond those on the battlefield: none, also those embarked within a
+// TRANSPORT that is on the battlefield (Beacon: "on the battlefield or embarked within a TRANSPORT on the battlefield"),
+// or every unit of the army not destroyed, embarked or in strategic reserves too (Assassination: "all enemy CHARACTER
+// models have been destroyed"). Such a count takes no filter on where a unit is (check_scoring_data).
+enum class AlsoUnits : std::uint8_t { None, Embarked, NotDestroyed };
+[[nodiscard]] std::string_view also_units_name(AlsoUnits also);  // also the JSON name: "none", "embarked", "not_destroyed"
+[[nodiscard]] std::optional<AlsoUnits> also_units_from_name(std::string_view name);
 
 // A count: a set, its filters and whether it narrows "those" items (the rows above's, or, in an `if` test, its row's).
 // Only the filters of its set apply (check_scoring_data refuses the rest).
@@ -108,9 +123,9 @@ struct ScoringCount {
     std::optional<ObjectiveFilter> by_unit_within_range;     // destroyed by a unit within range of such an objective
     std::optional<ObjectiveFilter> started_within_range;     // destroyed units that started the turn within range
     std::optional<AreaFilter> started_within_area;           // destroyed units that started the turn within such an area
-    int starting_strength_at_least = 0;            // destroyed units (Rules Appendix: Starting Strength)
+    int starting_strength_at_least = 0;            // destroyed units, units (M128) (Rules Appendix: Starting Strength)
     TagFilter unit_tag;                            // units, destroyed, left: a tag on the unit
-    bool character = false;                        // destroyed models: CHARACTER models
+    bool character = false;                        // destroyed models: CHARACTER models; units (M128): with one or more
     int wounds_at_least = 0;                       // destroyed models: W of at least
     std::string action;                            // completed actions: the action's name (16.01, D-122)
     bool not_aircraft_or_battle_shocked = false;   // units, quarters: excluding AIRCRAFT and battle-shocked units
@@ -127,6 +142,12 @@ struct ScoringCount {
     bool marker_within_range_of_those = false;     // markers within range of one of "those" objectives
     // M122 (D-124): units that destroyed one or more of that player's units this turn (or the previous one) (Punishment).
     std::optional<Whose> destroyed_units_of;
+    // M128 (D-130):
+    int model_wounds_at_least = 0;                 // units: with one or more models of W at least X (Bring It Down)
+    AlsoUnits also = AlsoUnits::None;              // units: also embarked or not on the battlefield (see AlsoUnits)
+    float within_edge_in = 0.0f;                   // units, opposite edges: within X" of a battlefield edge (Outflank)
+    ScoringRegion one_not_within = ScoringRegion::None;  // opposite edges: one of the two units not within the region
+    bool during_battle = false;                    // destroyed models: the CHARACTER models lost during the battle
     friend bool operator==(const ScoringCount&, const ScoringCount&) = default;
 };
 

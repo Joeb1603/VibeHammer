@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-130",
+  "source": "gdmissions.app/11th/secondary-missions/plunder (structure only: names, numbers, conditions)",
+  "name": "Plunder",
+  "tactical": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 5,
+          "count": {
+            "set": "terrain_areas",
+            "tag": {
+              "name": "plundered",
+              "this_turn": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "when_drawn": {
+    "redraw": "shuffle_back",
+    "optional": true,
+    "if_active": "Cleanse"
+  },
+  "actions": [
+    {
+      "name": "Plunder",
+      "subject": "TerrainArea",
+      "area": "NotWithinYourTerritory",
+      "use_limit": "OncePerTurn",
+      "completes": "Immediately",
+      "effect_tag": "plundered",
+      "effect": "Plunders the terrain area."
+    }
+  ]
+}

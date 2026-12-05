@@ -39,6 +39,7 @@ std::string_view scoring_set_name(ScoringSet set) {
         case ScoringSet::DestroyedModels: return "destroyed_models";
         case ScoringSet::OperationMarkers: return "operation_markers";
         case ScoringSet::TableQuarters: return "table_quarters";
+        case ScoringSet::OppositeEdges: return "opposite_edges";
     }
     return "objectives";
 }
@@ -46,7 +47,8 @@ std::optional<ScoringSet> scoring_set_from_name(std::string_view name) {
     return from_name(name,
                      std::array{ScoringSet::Objectives, ScoringSet::TerrainAreas, ScoringSet::DestroyedUnits,
                                 ScoringSet::LeftBattlefield, ScoringSet::Units, ScoringSet::CompletedActions,
-                                ScoringSet::DestroyedModels, ScoringSet::OperationMarkers, ScoringSet::TableQuarters},
+                                ScoringSet::DestroyedModels, ScoringSet::OperationMarkers, ScoringSet::TableQuarters,
+                                ScoringSet::OppositeEdges},
                      scoring_set_name);
 }
 
@@ -61,8 +63,21 @@ ItemKind item_kind(ScoringSet set) {
         case ScoringSet::DestroyedModels: return ItemKind::Model;
         case ScoringSet::OperationMarkers: return ItemKind::Marker;
         case ScoringSet::TableQuarters: return ItemKind::Quarter;
+        case ScoringSet::OppositeEdges: return ItemKind::EdgePair;
     }
     return ItemKind::Objective;
+}
+
+std::string_view also_units_name(AlsoUnits also) {
+    switch (also) {
+        case AlsoUnits::None: return "none";
+        case AlsoUnits::Embarked: return "embarked";
+        case AlsoUnits::NotDestroyed: return "not_destroyed";
+    }
+    return "none";
+}
+std::optional<AlsoUnits> also_units_from_name(std::string_view name) {
+    return from_name(name, std::array{AlsoUnits::None, AlsoUnits::Embarked, AlsoUnits::NotDestroyed}, also_units_name);
 }
 
 std::string_view home_filter_name(HomeFilter home) {

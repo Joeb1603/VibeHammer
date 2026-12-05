@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-130",
+  "source": "gdmissions.app/11th/secondary-missions/display-of-might (structure only: names, numbers, conditions)",
+  "name": "Display of Might",
+  "tactical": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 2,
+          "count": {
+            "set": "units",
+            "side": "you",
+            "wholly_within": "no_mans_land",
+            "not_aircraft_or_battle_shocked": true
+          },
+          "more_than": {
+            "set": "units",
+            "side": "opponent",
+            "wholly_within": "no_mans_land",
+            "not_aircraft_or_battle_shocked": true
+          }
+        }
+      ]
+    },
+    {
+      "when": "end_of_opponents_turn",
+      "rows": [
+        {
+          "vp": 5,
+          "count": {
+            "set": "units",
+            "side": "you",
+            "wholly_within": "no_mans_land",
+            "not_aircraft_or_battle_shocked": true
+          },
+          "more_than": {
+            "set": "units",
+            "side": "opponent",
+            "wholly_within": "no_mans_land",
+            "not_aircraft_or_battle_shocked": true
+          }
+        }
+      ]
+    }
+  ]
+}

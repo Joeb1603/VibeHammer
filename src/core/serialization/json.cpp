@@ -686,6 +686,7 @@ void to_json(Json& j, const Mission& v) {
         for (const SelectionDue& d : v.selections_due) {
             Json dj{{"card", d.card}, {"rule", d.rule}};
             if (d.unit) dj["unit"] = d.unit->v;
+            if (d.objective) dj["objective"] = *d.objective;  // M128 (D-130): omitted when absent
             dues.push_back(std::move(dj));
         }
         j["selections_due"] = std::move(dues);
@@ -721,6 +722,7 @@ void from_json(const Json& j, Mission& v) {
             d.at("card").get_to(due.card);
             d.at("rule").get_to(due.rule);
             if (d.contains("unit")) due.unit = UnitId{d.at("unit").get<std::uint32_t>()};
+            if (d.contains("objective")) due.objective = d.at("objective").get<std::size_t>();  // M128 (D-130)
             v.selections_due.push_back(due);
         }
     }

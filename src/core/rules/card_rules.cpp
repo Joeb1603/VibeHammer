@@ -33,6 +33,11 @@ std::optional<CardSelection> card_selection(const GameState& state, const Select
     if (due.rule >= card.rules.size() || !card.active) return std::nullopt;  // M127 (D-129): an inactive card
     const CardRule& rule = card.rules[due.rule];
     if (!is_selection(rule.when) || rule.select.empty()) return std::nullopt;
+    // M128 (D-130): a selection for each objective names its objective.
+    if (rule.for_each_objective != due.objective.has_value() ||
+        (due.objective && *due.objective >= state.mission->objectives.size())) {
+        return std::nullopt;
+    }
     std::vector<std::uint32_t> those;
     if (due.unit) {
         // "For each of your <tag> units, ... one objective it is within range of": that unit, still on the battlefield
@@ -58,7 +63,9 @@ std::optional<CardSelection> card_selection(const GameState& state, const Select
     min = std::min(min, n);
     max = std::min(max, n);
     if (n == 0 || max == 0) return std::nullopt;
-    return CardSelection{card.side, item_kind(rule.select.front().set), std::move(candidates), min, max};
+    // M128 (D-130): "Your opponent selects ...".
+    const Side chooser = rule.opponent_selects ? opponent(card.side) : card.side;
+    return CardSelection{chooser, item_kind(rule.select.front().set), std::move(candidates), min, max};
 }
 
 }  // namespace wh40k::core

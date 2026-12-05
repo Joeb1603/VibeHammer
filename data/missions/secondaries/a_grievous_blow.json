@@ -1,0 +1,49 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-130",
+  "source": "gdmissions.app/11th/secondary-missions/a-grievous-blow (structure only: names, numbers, conditions)",
+  "name": "A Grievous Blow",
+  "fixed": [
+    {
+      "when": "end_of_a_turn",
+      "rows": [
+        {
+          "vp": 4,
+          "per": true,
+          "count": {
+            "set": "destroyed_units",
+            "side": "opponent",
+            "starting_strength_at_least": 13
+          }
+        }
+      ]
+    }
+  ],
+  "tactical": [
+    {
+      "when": "end_of_a_turn",
+      "rows": [
+        {
+          "vp": 5,
+          "count": {
+            "set": "destroyed_units",
+            "side": "opponent",
+            "starting_strength_at_least": 13
+          }
+        }
+      ]
+    }
+  ],
+  "when_drawn": {
+    "redraw": "discard",
+    "optional": true,
+    "if": {
+      "count": {
+        "set": "units",
+        "side": "opponent",
+        "starting_strength_at_least": 13
+      },
+      "at_most": 0
+    }
+  }
+}

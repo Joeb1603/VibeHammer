@@ -64,15 +64,23 @@ struct CardRule {
     // EachTimeYourUnitEndsAMove: remove that player's operation markers within range of each objective the unit is
     // within range of ("the opponent": Surveil the Foe).
     bool remove_opponents_markers = false;
+    // M128 (D-130): the card player's opponent makes the selection ("Your opponent selects one objective ... to be your
+    // tempting target"); what it makes is still the card player's.
+    bool opponent_selects = false;
+    // M128 (D-130): "For each objective, you can select one friendly unit on the battlefield to guard that objective":
+    // one selection for each objective (in order), whose `tag` goes on that objective, `about` the unit selected.
+    bool for_each_objective = false;
     friend bool operator==(const CardRule&, const CardRule&) = default;
 };
 
 // A selection owed (Mission::selections_due, state): card `card`'s rule `rule`, for `unit` when the rule selects for
-// each tagged unit. Resolved in order, each as its player's decision (SelectCardItems).
+// each tagged unit, for `objective` (M128, D-130) when it selects for each objective. Resolved in order, each as its
+// player's decision (SelectCardItems).
 struct SelectionDue {
     std::size_t card = 0;
     std::size_t rule = 0;
     std::optional<UnitId> unit;
+    std::optional<std::size_t> objective;
     friend bool operator==(const SelectionDue&, const SelectionDue&) = default;
 };
 

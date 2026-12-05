@@ -1,0 +1,56 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-130",
+  "source": "gdmissions.app/11th/secondary-missions/burden-of-trust (structure only: names, numbers, conditions)",
+  "name": "Burden of Trust",
+  "tactical": [
+    {
+      "when": "end_of_opponents_turn_or_last_round",
+      "cap": 5,
+      "rows": [
+        {
+          "vp": 2,
+          "per": true,
+          "count": {
+            "set": "objectives",
+            "controlled_by": "you",
+            "tag": {
+              "name": "guarded",
+              "about_within_range": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "when": "when_drawn",
+      "for_each_objective": true,
+      "select": [
+        {
+          "set": "units",
+          "side": "you"
+        }
+      ],
+      "min": 0,
+      "max": 1,
+      "tag": "guarded",
+      "lifetime": "start_of_owners_next_turn"
+    },
+    {
+      "when": "start_of_your_turn",
+      "for_each_objective": true,
+      "select": [
+        {
+          "set": "units",
+          "side": "you"
+        }
+      ],
+      "min": 0,
+      "max": 1,
+      "tag": "guarded",
+      "lifetime": "start_of_owners_next_turn"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "kind": "vibehammer-secondary-card",
+  "rule": "D-130",
+  "source": "gdmissions.app/11th/secondary-missions/centre-ground (structure only: names, numbers, conditions)",
+  "name": "Centre Ground",
+  "tactical": [
+    {
+      "when": "end_of_your_turn",
+      "rows": [
+        {
+          "vp": 3,
+          "count": {
+            "set": "units",
+            "side": "you",
+            "within_centre_in": 3,
+            "not_aircraft_or_battle_shocked": true
+          },
+          "if": [
+            {
+              "count": {
+                "set": "units",
+                "side": "opponent",
+                "within_centre_in": 3
+              },
+              "at_most": 0
+            }
+          ]
+        },
+        {
+          "vp": 5,
+          "link": "or",
+          "count": {
+            "set": "units",
+            "side": "you",
+            "within_centre_in": 3,
+            "not_aircraft_or_battle_shocked": true
+          },
+          "if": [
+            {
+              "count": {
+                "set": "units",
+                "side": "opponent",
+                "within_centre_in": 6
+              },
+              "at_most": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

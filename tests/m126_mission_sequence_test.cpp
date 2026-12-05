@@ -40,7 +40,10 @@ using Json = nlohmann::json;
 namespace {
 
 constexpr const char* kFixture = "tests/data/scenarios/m126_mission_pack.json";
-constexpr const char* kMatrix = "data/missions/matrix.json";
+// M128 (D-130): the fixture plays frozen copies of the matrix and the mission as M126 left them (no secondary deck).
+constexpr const char* kMatrix = "tests/data/missions/m126_matrix.json";
+constexpr const char* kMissionFile = "tests/data/missions/m126_mission_pack.json";
+constexpr const char* kRealMatrix = "data/missions/matrix.json";
 constexpr const char* kLayout = "tests/data/layouts/m126_hammer_and_anvil.json";
 
 GameState fixture() { return load_scenario(repo_root() / kFixture, repo_root()); }
@@ -117,8 +120,12 @@ GameState at_first_turn_roll_off() {
 // ==== D128_Load: the matrix, the layout and a mission-pack scenario ====
 
 TEST(D128_Load, TheMatrixGivesEachDispositionsCardAgainstEachOpposingDisposition) {
-    const MissionMatrix m = parse_mission_matrix(read_json_file(repo_root() / kMatrix), kMatrix);
+    const MissionMatrix m = parse_mission_matrix(read_json_file(repo_root() / kRealMatrix), kRealMatrix);
     EXPECT_EQ(m.mission, "data/missions/mission_pack.json");
+    // The frozen copy (D-130) is the same matrix playing M126's mission.
+    const MissionMatrix frozen = parse_mission_matrix(read_json_file(repo_root() / kMatrix), kMatrix);
+    EXPECT_EQ(frozen.mission, kMissionFile);
+    EXPECT_EQ(frozen.primaries, m.primaries);
     EXPECT_EQ(m.battle_rounds, 5);  // step 13
     for (const ForceDisposition own : kForceDispositions) {
         for (const ForceDisposition opp : kForceDispositions) {
@@ -241,9 +248,9 @@ TEST(D128_Load, ABadDispositionLayoutOrMatrixIsRefused) {
     }
     {
         // The pack's mission takes its objectives from the layout.
-        Json mission = read_json_file(repo_root() / "data/missions/mission_pack.json");
+        Json mission = read_json_file(repo_root() / kMissionFile);
         mission["objectives"] = read_json_file(repo_root() / "tests/data/missions/m125_primaries.json")["objectives"];
-        EXPECT_NE(load_problem(fixture_json(), {{"data/missions/mission_pack.json", mission}})
+        EXPECT_NE(load_problem(fixture_json(), {{kMissionFile, mission}})
                       .find("objectives come from its layout"),
                   std::string::npos);
     }
