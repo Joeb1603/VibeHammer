@@ -380,3 +380,9 @@ M119 (D-121) adds the mission state (tags, operation markers, the turn history),
 The proof: all thirteen runs, 200 games each (2,600 games), at the defaults are identical to the M118 binary in every
 field, all clean. The M119 fixture (`tests/data/scenarios/m119_mission_state_44x60.json`): 50 games, all finished and
 clean. The M119 binary is the reference for every run.
+
+M120-M134 (D-122-D-136, the rest of Phase 2, one run) change play only in mission-pack games and under a mission with
+cards, which no run of the set has. The proof, at the end of the run: all thirteen runs, 200 games each (2,600 games),
+at the defaults are identical to the M119 binary in every field, all clean. From M134 the set adds the matrix
+(`--matrix 1 --games 75`: every pairing of force dispositions on each of its layouts, the stock Incursion lists): 75 of
+75 finished and clean with the M134 binary, the reference for every run.

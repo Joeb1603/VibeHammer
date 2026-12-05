@@ -311,7 +311,11 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 - [x] M132 layouts 31-45, the Priority Assets and Disruption matchups: all 45 in (D-134)
 - [x] M133 the client for missions (D-135)
 - [x] M134 the bot for missions (D-136)
-- [ ] the end: full build, full `ctest`, `git diff tests/replays` new files only, the identity set, the PR merged
+- [x] the end: full build, full `ctest`, `git diff tests/replays` new files only, the identity set, the PR merged
+  (2026-12-05: the full Debug build clean; the full `ctest` found five checks the run had outgrown, fixed in their
+  milestones' follow-up commits (D076's and D074's old-file lists, D-081's message, D-024's client allowlist, D095's
+  stratagem count), then all 2,719 tests passed (the 93 disabled generators and searches not run); `tests/replays/` 12 new files, none changed; the identity set, 13 runs of 200
+  games at the defaults, all 2,600 identical to the M119 binary in every field and clean; the matrix 75 of 75 clean.)
 
 ---
 
@@ -360,7 +364,7 @@ player), D-086 (the objective terms), D-092, D-128-D-130, D-136 (this one).
   mission-pack games of bots finish with every action accepted (`M134_Bots`).
 - [x] **Arena over the matrix:** `--matrix 1` over all 75 pairings and layouts, every game finished and clean; the key
   measured (with it against without it, both sides each way).
-- [ ] **Identity set:** unchanged (no mission-pack game in it): at the end of the run, with the full `ctest`.
+- [x] **Identity set:** unchanged (no mission-pack game in it): at the end of the run, with the full `ctest`.
 - [x] **Phase 2's "Done when":** any pairing on any of its layouts set up and scored to the end (the matrix run), each
   card's scoring covered by tests (`MC_*`); recorded in `docs/roadmap.md`.
 
@@ -378,7 +382,8 @@ player), D-086 (the objective terms), D-092, D-128-D-130, D-136 (this one).
   matrix: the side with it won 202, the side without 96, 2 draws (+106 in 300); better on every family by the key side's
   disposition (Take and Hold 44-16, Purge the Foe 42-18, Reconnaissance 44-16, Priority Assets 40-20, Disruption 32-26).
 - Phase 2's "Done when": met (D-136 section 4; `docs/roadmap.md`).
-- The identity set and the full `ctest`: at the end of the run (below).
+- The identity set and the full `ctest`: at the end of the run (below): all 2,600 games identical to the M119 binary,
+  all clean; the full `ctest` green.
 
 **Open items**
 - For the user: D-136's own decisions; the bot's mission actions and secondaries (roadmap Phase 5, items 3-4).
