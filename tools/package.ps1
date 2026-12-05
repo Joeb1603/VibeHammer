@@ -29,7 +29,7 @@ if (-not $crt) { throw "VC++ redist DLLs not found under $vs\VC\Redist\MSVC" }
 
 $stage = Join-Path ([System.IO.Path]::GetTempPath()) "VibeHammer_package\VibeHammer"
 if (Test-Path $stage) { Remove-Item -Recurse -Force $stage -Confirm:$false }
-New-Item -ItemType Directory -Force "$stage\data\units", "$stage\data\scenarios", "$stage\data\armies", "$stage\data\deployments", "$stage\data\missions", "$stage\tests\replays" | Out-Null
+New-Item -ItemType Directory -Force "$stage\data\units", "$stage\data\scenarios", "$stage\data\armies", "$stage\data\deployments", "$stage\data\missions", "$stage\data\layouts", "$stage\tests\replays" | Out-Null
 
 Copy-Item "$root\build\default\src\client_2d\Release\wh40k_client_2d.exe" "$stage\VibeHammer.exe"
 Copy-Item "$root\data\units\*.json" "$stage\data\units"
@@ -38,8 +38,13 @@ Copy-Item "$root\data\armies\*.json" "$stage\data\armies"   # M72: the stock arm
 Copy-Item "$root\data\deployments\*.json" "$stage\data\deployments"   # M118: the deployment maps (D-120)
 Copy-Item "$root\data\missions\*.json" "$stage\data\missions"         # M118: the mission files (D-120)
 Copy-Item -Recurse "$root\data\missions\primaries" "$stage\data\missions"  # M123: the primary cards (D-125)
+Copy-Item -Recurse "$root\data\missions\secondaries" "$stage\data\missions"  # M128: the secondary cards (D-130)
+Copy-Item "$root\data\layouts\*.json" "$stage\data\layouts"         # M130-M132: the 45 layouts (D-132)
 Copy-Item "$root\data\factions.json" "$stage\data"
 Copy-Item "$root\tests\replays\*.json" "$stage\tests\replays"
+# The test-only scenarios, missions, layouts, lists and stand-in datasheets some replays start from (our own fixtures,
+# no GW text), so every example replay loads in the replay viewer.
+Copy-Item -Recurse "$root\tests\data" "$stage\tests"
 foreach ($dll in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') {
     Copy-Item (Join-Path $crt.FullName $dll) $stage
 }
@@ -56,10 +61,11 @@ How to play
      - Watch bot vs bot: the bot plays both sides. In any game with a bot, the sidebar has
        "Pause the bots" (key P); the bar above the board has Step (one action, or the bot's
        next dice roll) and the bot speed (keys N, + and -).
-     - Custom battle...: build an army for each side (Chaos Space Marines against Tyranids, up
-       to 1000 points, with the datasheets' points, unit sizes, wargear options and limits),
-       choose who takes the first turn, then play hotseat, against the bot or bot vs bot on the
-       44" x 60" Incursion battlefield. Deployment: "Auto-place" sets the armies up for you;
+     - Custom battle...: build an army for each side (Chaos Space Marines against Tyranids, at
+       Incursion (1000 points) or Strike Force (2000 points), with the datasheets' points, unit
+       sizes, wargear options and limits), then play hotseat, against the bot or bot vs bot on the
+       44" x 60" battlefield. The Mission row picks the objective mission, points destroyed, or
+       the Mission pack (see below). Deployment: "Auto-place" sets the armies up for you;
        "Place by hand" has the sides set up one unit at a time (drag a unit, Shift-drag one
        model, Q / E turn an oval; the bot sets its own units up). Save and Load keep your lists
        in an "armies" folder created next to the exe.
@@ -92,6 +98,17 @@ How to play
      While dragging a model on an oval base (the Tyrannofex), Q / E turn it 15 degrees and
      Shift+mouse wheel 5 degrees; let go without moving to turn it where it stands.
 
+The mission pack
+  In a custom battle, choose "Mission pack" on the Mission row, a force disposition for each
+  side (Take and Hold, Purge the Foe, Reconnaissance, Priority Assets, Disruption) and one of
+  the matchup's three layouts. Each side gets its primary mission card from the matrix; the
+  layout sets the battlefield, the deployment zones, the objectives and the terrain. The game
+  starts with a roll-off for Attacker and Defender, each player chooses Tactical or two Fixed
+  secondary missions (kept secret until both have chosen), the Defender sets up first, a
+  roll-off decides the first turn, and all five battle rounds are played: most VP wins. The
+  sidebar's Mission panel shows both primaries and the secondaries with their VP per battle
+  round; operation markers and tags are drawn on the board.
+
 The bot
   Speed: Slow, Normal, Fast or Instant; it can be changed during the game. The bot's dice
   pop-ups roll and continue by
@@ -102,8 +119,8 @@ Settings
   The start screen's options are saved in vibehammer_settings.json next to VibeHammer.exe.
   Delete that file to go back to the defaults.
 
-Keep the "data" folder next to VibeHammer.exe - the game loads its units, scenarios, factions
-and stock army lists (data\armies) from it.
+Keep the "data" folder next to VibeHammer.exe - the game loads its units, scenarios, factions,
+stock army lists (data\armies), missions and layouts from it.
 "tests/replays" holds example games you can load in the replay viewer.
 Saved games go in a "saves" folder created next to the exe.
 
