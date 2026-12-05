@@ -186,7 +186,8 @@ or mission file's `"polygon_in"`: a baseplate, 14.01), measured by every rule th
 and saves it; every older file is byte for byte the same, and the bot keeps a circle round a polygon objective. M130
 added the Take and Hold matchups' 15 layouts (D-132): measured from the site's images (baseplates on the labelled dots,
 each the same turned 180 degrees about the centre, ruin walls dense 5" high, obstacles light, each objective its plate)
-into `data/layouts/`, listed in the matrix's `"layouts"` (the M128 fixture keeps a frozen matrix without them). The
+into `data/layouts/`, listed in the matrix's `"layouts"` (the M128 fixture keeps a frozen matrix without them). M131
+added the next 15 (Purge the Foe's matchups and Reconnaissance's mirror, D-133). The
 finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay

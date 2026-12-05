@@ -1,0 +1,1969 @@
+{
+  "kind": "vibehammer-layout",
+  "name": "Purge the Foe vs Reconnaissance: Layout 1",
+  "rule": "D-132",
+  "source": "the mission pack's layout image purge-the-foe-vs-reconnaissance-1.png (gdmissions.app), measured from the image: baseplates as rectangles with their corners on the labelled dots, ruin walls dense 5\" high, obstacles light (M130-M132, D-132)",
+  "deployment_map": "data/deployments/hammer_and_anvil.json",
+  "objectives": [
+    {
+      "name": "Attacker home",
+      "kind": "home",
+      "polygon_in": [
+        [
+          13.0,
+          45.0
+        ],
+        [
+          24.5,
+          45.0
+        ],
+        [
+          24.5,
+          52.0
+        ],
+        [
+          13.0,
+          52.0
+        ]
+      ]
+    },
+    {
+      "name": "Defender home",
+      "kind": "home",
+      "polygon_in": [
+        [
+          31.0,
+          15.0
+        ],
+        [
+          19.5,
+          15.0
+        ],
+        [
+          19.5,
+          8.0
+        ],
+        [
+          31.0,
+          8.0
+        ]
+      ]
+    },
+    {
+      "name": "North centre",
+      "kind": "central",
+      "polygon_in": [
+        [
+          17.95,
+          39.1
+        ],
+        [
+          17.55,
+          34.45
+        ],
+        [
+          17.9,
+          30.95
+        ],
+        [
+          20.65,
+          31.45
+        ],
+        [
+          29.55,
+          36.9
+        ],
+        [
+          29.5,
+          39.0
+        ]
+      ]
+    },
+    {
+      "name": "South centre",
+      "kind": "central",
+      "polygon_in": [
+        [
+          26.05,
+          20.9
+        ],
+        [
+          26.45,
+          25.55
+        ],
+        [
+          26.1,
+          29.05
+        ],
+        [
+          23.35,
+          28.55
+        ],
+        [
+          14.45,
+          23.1
+        ],
+        [
+          14.5,
+          21.0
+        ]
+      ]
+    },
+    {
+      "name": "East expansion",
+      "kind": "expansion",
+      "polygon_in": [
+        [
+          32.7,
+          29.3
+        ],
+        [
+          40.0,
+          29.3
+        ],
+        [
+          40.0,
+          41.0
+        ],
+        [
+          32.7,
+          41.0
+        ]
+      ]
+    },
+    {
+      "name": "West expansion",
+      "kind": "expansion",
+      "polygon_in": [
+        [
+          11.3,
+          30.7
+        ],
+        [
+          4.0,
+          30.7
+        ],
+        [
+          4.0,
+          19.0
+        ],
+        [
+          11.3,
+          19.0
+        ]
+      ]
+    }
+  ],
+  "terrain": {
+    "areas": [
+      {
+        "name": "Attacker home",
+        "objective": "Attacker home",
+        "features": [
+          {
+            "name": "Attacker home wall 1",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                23.75,
+                47.2
+              ],
+              [
+                24.25,
+                47.2
+              ],
+              [
+                24.25,
+                51.45
+              ],
+              [
+                23.75,
+                51.45
+              ]
+            ]
+          },
+          {
+            "name": "Attacker home wall 2",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                23.0,
+                46.75
+              ],
+              [
+                24.49,
+                46.75
+              ],
+              [
+                24.49,
+                47.2
+              ],
+              [
+                23.0,
+                47.2
+              ]
+            ]
+          },
+          {
+            "name": "Attacker home wall 3",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                23.0,
+                46.2
+              ],
+              [
+                23.5,
+                46.2
+              ],
+              [
+                23.5,
+                46.75
+              ],
+              [
+                23.0,
+                46.75
+              ]
+            ]
+          },
+          {
+            "name": "Attacker home wall 4",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                23.75,
+                46.25
+              ],
+              [
+                24.25,
+                46.25
+              ],
+              [
+                24.25,
+                46.75
+              ],
+              [
+                23.75,
+                46.75
+              ]
+            ]
+          },
+          {
+            "name": "Attacker home wall 5",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                23.0,
+                45.75
+              ],
+              [
+                24.49,
+                45.75
+              ],
+              [
+                24.49,
+                46.2
+              ],
+              [
+                23.0,
+                46.2
+              ]
+            ]
+          },
+          {
+            "name": "Attacker home wall 6",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                19.55,
+                45.15
+              ],
+              [
+                24.49,
+                45.15
+              ],
+              [
+                24.49,
+                45.7
+              ],
+              [
+                19.55,
+                45.7
+              ]
+            ]
+          },
+          {
+            "name": "Attacker home obstacle 1",
+            "category": "light",
+            "polygon_in": [
+              [
+                13.25,
+                45.7
+              ],
+              [
+                13.75,
+                45.7
+              ],
+              [
+                13.75,
+                47.95
+              ],
+              [
+                13.25,
+                47.95
+              ]
+            ]
+          },
+          {
+            "name": "Attacker home obstacle 2",
+            "category": "light",
+            "polygon_in": [
+              [
+                13.25,
+                45.25
+              ],
+              [
+                15.0,
+                45.25
+              ],
+              [
+                15.0,
+                45.7
+              ],
+              [
+                13.25,
+                45.7
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Defender home",
+        "objective": "Defender home",
+        "features": [
+          {
+            "name": "Defender home wall 1",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                20.25,
+                12.8
+              ],
+              [
+                19.75,
+                12.8
+              ],
+              [
+                19.75,
+                8.55
+              ],
+              [
+                20.25,
+                8.55
+              ]
+            ]
+          },
+          {
+            "name": "Defender home wall 2",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                21.0,
+                13.25
+              ],
+              [
+                19.51,
+                13.25
+              ],
+              [
+                19.51,
+                12.8
+              ],
+              [
+                21.0,
+                12.8
+              ]
+            ]
+          },
+          {
+            "name": "Defender home wall 3",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                21.0,
+                13.8
+              ],
+              [
+                20.5,
+                13.8
+              ],
+              [
+                20.5,
+                13.25
+              ],
+              [
+                21.0,
+                13.25
+              ]
+            ]
+          },
+          {
+            "name": "Defender home wall 4",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                20.25,
+                13.75
+              ],
+              [
+                19.75,
+                13.75
+              ],
+              [
+                19.75,
+                13.25
+              ],
+              [
+                20.25,
+                13.25
+              ]
+            ]
+          },
+          {
+            "name": "Defender home wall 5",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                21.0,
+                14.25
+              ],
+              [
+                19.51,
+                14.25
+              ],
+              [
+                19.51,
+                13.8
+              ],
+              [
+                21.0,
+                13.8
+              ]
+            ]
+          },
+          {
+            "name": "Defender home wall 6",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                24.45,
+                14.85
+              ],
+              [
+                19.51,
+                14.85
+              ],
+              [
+                19.51,
+                14.3
+              ],
+              [
+                24.45,
+                14.3
+              ]
+            ]
+          },
+          {
+            "name": "Defender home obstacle 1",
+            "category": "light",
+            "polygon_in": [
+              [
+                30.75,
+                14.3
+              ],
+              [
+                30.25,
+                14.3
+              ],
+              [
+                30.25,
+                12.05
+              ],
+              [
+                30.75,
+                12.05
+              ]
+            ]
+          },
+          {
+            "name": "Defender home obstacle 2",
+            "category": "light",
+            "polygon_in": [
+              [
+                30.75,
+                14.75
+              ],
+              [
+                29.0,
+                14.75
+              ],
+              [
+                29.0,
+                14.3
+              ],
+              [
+                30.75,
+                14.3
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "North centre",
+        "objective": "North centre",
+        "features": [
+          {
+            "name": "North centre wall 1",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                18.26,
+                38.244
+              ],
+              [
+                23.01,
+                38.201
+              ],
+              [
+                23.014,
+                38.701
+              ],
+              [
+                18.264,
+                38.744
+              ]
+            ]
+          },
+          {
+            "name": "North centre wall 2",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                18.228,
+                34.744
+              ],
+              [
+                18.728,
+                34.74
+              ],
+              [
+                18.76,
+                38.24
+              ],
+              [
+                18.26,
+                38.244
+              ]
+            ]
+          },
+          {
+            "name": "North centre obstacle 1",
+            "category": "light",
+            "polygon_in": [
+              [
+                27.51,
+                38.26
+              ],
+              [
+                29.26,
+                38.244
+              ],
+              [
+                29.265,
+                38.744
+              ],
+              [
+                27.515,
+                38.76
+              ]
+            ]
+          },
+          {
+            "name": "North centre obstacle 2",
+            "category": "light",
+            "polygon_in": [
+              [
+                28.749,
+                36.999
+              ],
+              [
+                29.249,
+                36.994
+              ],
+              [
+                29.26,
+                38.244
+              ],
+              [
+                28.76,
+                38.249
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "South centre",
+        "objective": "South centre",
+        "features": [
+          {
+            "name": "South centre wall 1",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                25.74,
+                21.756
+              ],
+              [
+                20.99,
+                21.799
+              ],
+              [
+                20.986,
+                21.299
+              ],
+              [
+                25.736,
+                21.256
+              ]
+            ]
+          },
+          {
+            "name": "South centre wall 2",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                25.772,
+                25.256
+              ],
+              [
+                25.272,
+                25.26
+              ],
+              [
+                25.24,
+                21.76
+              ],
+              [
+                25.74,
+                21.756
+              ]
+            ]
+          },
+          {
+            "name": "South centre obstacle 1",
+            "category": "light",
+            "polygon_in": [
+              [
+                16.49,
+                21.74
+              ],
+              [
+                14.74,
+                21.756
+              ],
+              [
+                14.735,
+                21.256
+              ],
+              [
+                16.485,
+                21.24
+              ]
+            ]
+          },
+          {
+            "name": "South centre obstacle 2",
+            "category": "light",
+            "polygon_in": [
+              [
+                15.251,
+                23.001
+              ],
+              [
+                14.751,
+                23.006
+              ],
+              [
+                14.74,
+                21.756
+              ],
+              [
+                15.24,
+                21.751
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "East expansion",
+        "objective": "East expansion",
+        "features": [
+          {
+            "name": "East expansion wall 1",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                36.55,
+                40.25
+              ],
+              [
+                39.75,
+                40.25
+              ],
+              [
+                39.75,
+                40.75
+              ],
+              [
+                36.55,
+                40.75
+              ]
+            ]
+          },
+          {
+            "name": "East expansion wall 2",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                39.25,
+                34.5
+              ],
+              [
+                39.75,
+                34.5
+              ],
+              [
+                39.75,
+                40.25
+              ],
+              [
+                39.25,
+                40.25
+              ]
+            ]
+          },
+          {
+            "name": "East expansion wall 3",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                33.3,
+                30.25
+              ],
+              [
+                33.75,
+                30.25
+              ],
+              [
+                33.75,
+                32.5
+              ],
+              [
+                33.3,
+                32.5
+              ]
+            ]
+          },
+          {
+            "name": "East expansion wall 4",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                33.3,
+                29.8
+              ],
+              [
+                39.5,
+                29.8
+              ],
+              [
+                39.5,
+                30.25
+              ],
+              [
+                33.3,
+                30.25
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "West expansion",
+        "objective": "West expansion",
+        "features": [
+          {
+            "name": "West expansion wall 1",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                7.45,
+                19.75
+              ],
+              [
+                4.25,
+                19.75
+              ],
+              [
+                4.25,
+                19.25
+              ],
+              [
+                7.45,
+                19.25
+              ]
+            ]
+          },
+          {
+            "name": "West expansion wall 2",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                4.75,
+                25.5
+              ],
+              [
+                4.25,
+                25.5
+              ],
+              [
+                4.25,
+                19.75
+              ],
+              [
+                4.75,
+                19.75
+              ]
+            ]
+          },
+          {
+            "name": "West expansion wall 3",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                10.7,
+                29.75
+              ],
+              [
+                10.25,
+                29.75
+              ],
+              [
+                10.25,
+                27.5
+              ],
+              [
+                10.7,
+                27.5
+              ]
+            ]
+          },
+          {
+            "name": "West expansion wall 4",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                10.7,
+                30.2
+              ],
+              [
+                4.5,
+                30.2
+              ],
+              [
+                4.5,
+                29.75
+              ],
+              [
+                10.7,
+                29.75
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Area 1",
+        "polygon_in": [
+          [
+            7.0,
+            46.5
+          ],
+          [
+            8.7,
+            46.5
+          ],
+          [
+            8.7,
+            53.0
+          ],
+          [
+            7.0,
+            53.0
+          ]
+        ],
+        "features": [
+          {
+            "name": "Area 1 wall 1",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                7.3,
+                52.75
+              ],
+              [
+                8.69,
+                52.75
+              ],
+              [
+                8.69,
+                52.99
+              ],
+              [
+                7.3,
+                52.99
+              ]
+            ]
+          },
+          {
+            "name": "Area 1 wall 2",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                7.3,
+                47.25
+              ],
+              [
+                7.75,
+                47.25
+              ],
+              [
+                7.75,
+                52.75
+              ],
+              [
+                7.3,
+                52.75
+              ]
+            ]
+          },
+          {
+            "name": "Area 1 wall 3",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                8.25,
+                47.25
+              ],
+              [
+                8.69,
+                47.25
+              ],
+              [
+                8.69,
+                52.75
+              ],
+              [
+                8.25,
+                52.75
+              ]
+            ]
+          },
+          {
+            "name": "Area 1 wall 4",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                7.3,
+                46.75
+              ],
+              [
+                8.69,
+                46.75
+              ],
+              [
+                8.69,
+                47.25
+              ],
+              [
+                7.3,
+                47.25
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Area 2",
+        "polygon_in": [
+          [
+            33.0,
+            48.0
+          ],
+          [
+            38.9,
+            48.0
+          ],
+          [
+            38.9,
+            49.9
+          ],
+          [
+            33.0,
+            49.9
+          ]
+        ],
+        "features": [
+          {
+            "name": "Area 2 obstacle 1",
+            "category": "light",
+            "polygon_in": [
+              [
+                33.75,
+                49.0
+              ],
+              [
+                38.25,
+                49.0
+              ],
+              [
+                38.25,
+                49.45
+              ],
+              [
+                33.75,
+                49.45
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Area 3",
+        "polygon_in": [
+          [
+            27.0,
+            44.0
+          ],
+          [
+            33.0,
+            44.0
+          ],
+          [
+            33.0,
+            48.0
+          ],
+          [
+            27.0,
+            48.0
+          ]
+        ],
+        "features": [
+          {
+            "name": "Area 3 wall 1",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                27.01,
+                46.75
+              ],
+              [
+                28.0,
+                46.75
+              ],
+              [
+                28.0,
+                47.2
+              ],
+              [
+                27.01,
+                47.2
+              ]
+            ]
+          },
+          {
+            "name": "Area 3 wall 2",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                27.5,
+                46.2
+              ],
+              [
+                28.0,
+                46.2
+              ],
+              [
+                28.0,
+                46.75
+              ],
+              [
+                27.5,
+                46.75
+              ]
+            ]
+          },
+          {
+            "name": "Area 3 wall 3",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                27.01,
+                45.75
+              ],
+              [
+                28.0,
+                45.75
+              ],
+              [
+                28.0,
+                46.2
+              ],
+              [
+                27.01,
+                46.2
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Area 4",
+        "polygon_in": [
+          [
+            3.0,
+            43.1
+          ],
+          [
+            8.9,
+            43.1
+          ],
+          [
+            8.9,
+            47.0
+          ],
+          [
+            3.0,
+            47.0
+          ]
+        ],
+        "features": [
+          {
+            "name": "Area 4 obstacle 1",
+            "category": "light",
+            "polygon_in": [
+              [
+                3.25,
+                46.25
+              ],
+              [
+                5.0,
+                46.25
+              ],
+              [
+                5.0,
+                46.75
+              ],
+              [
+                3.25,
+                46.75
+              ]
+            ]
+          },
+          {
+            "name": "Area 4 obstacle 2",
+            "category": "light",
+            "polygon_in": [
+              [
+                3.25,
+                44.0
+              ],
+              [
+                3.75,
+                44.0
+              ],
+              [
+                3.75,
+                46.25
+              ],
+              [
+                3.25,
+                46.25
+              ]
+            ]
+          },
+          {
+            "name": "Area 4 obstacle 3",
+            "category": "light",
+            "polygon_in": [
+              [
+                8.3,
+                43.75
+              ],
+              [
+                8.75,
+                43.75
+              ],
+              [
+                8.75,
+                46.0
+              ],
+              [
+                8.3,
+                46.0
+              ]
+            ]
+          },
+          {
+            "name": "Area 4 obstacle 4",
+            "category": "light",
+            "polygon_in": [
+              [
+                7.0,
+                43.25
+              ],
+              [
+                8.75,
+                43.25
+              ],
+              [
+                8.75,
+                43.75
+              ],
+              [
+                7.0,
+                43.75
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Area 5",
+        "polygon_in": [
+          [
+            4.642,
+            34.246
+          ],
+          [
+            14.636,
+            36.737
+          ],
+          [
+            13.958,
+            39.454
+          ],
+          [
+            3.964,
+            36.963
+          ]
+        ],
+        "features": [
+          {
+            "name": "Area 5 wall 1",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                7.663,
+                37.627
+              ],
+              [
+                10.089,
+                38.232
+              ],
+              [
+                10.031,
+                38.465
+              ],
+              [
+                7.605,
+                37.86
+              ]
+            ]
+          },
+          {
+            "name": "Area 5 wall 2",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                10.088,
+                36.17
+              ],
+              [
+                10.573,
+                36.291
+              ],
+              [
+                10.089,
+                38.232
+              ],
+              [
+                9.604,
+                38.111
+              ]
+            ]
+          },
+          {
+            "name": "Area 5 wall 3",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                8.147,
+                35.687
+              ],
+              [
+                8.632,
+                35.808
+              ],
+              [
+                8.149,
+                37.748
+              ],
+              [
+                7.663,
+                37.627
+              ]
+            ]
+          },
+          {
+            "name": "Area 5 wall 4",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                8.268,
+                35.201
+              ],
+              [
+                10.694,
+                35.806
+              ],
+              [
+                10.573,
+                36.291
+              ],
+              [
+                8.147,
+                35.687
+              ]
+            ]
+          },
+          {
+            "name": "Area 5 obstacle 1",
+            "category": "light",
+            "polygon_in": [
+              [
+                4.424,
+                35.325
+              ],
+              [
+                8.014,
+                36.22
+              ],
+              [
+                7.905,
+                36.657
+              ],
+              [
+                4.315,
+                35.762
+              ]
+            ]
+          },
+          {
+            "name": "Area 5 obstacle 2",
+            "category": "light",
+            "polygon_in": [
+              [
+                10.44,
+                36.825
+              ],
+              [
+                14.079,
+                37.732
+              ],
+              [
+                13.97,
+                38.169
+              ],
+              [
+                10.331,
+                37.262
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Area 6",
+        "polygon_in": [
+          [
+            39.358,
+            25.754
+          ],
+          [
+            29.364,
+            23.263
+          ],
+          [
+            30.042,
+            20.546
+          ],
+          [
+            40.036,
+            23.037
+          ]
+        ],
+        "features": [
+          {
+            "name": "Area 6 wall 1",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                36.337,
+                22.373
+              ],
+              [
+                33.911,
+                21.768
+              ],
+              [
+                33.969,
+                21.535
+              ],
+              [
+                36.395,
+                22.14
+              ]
+            ]
+          },
+          {
+            "name": "Area 6 wall 2",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                33.912,
+                23.83
+              ],
+              [
+                33.427,
+                23.709
+              ],
+              [
+                33.911,
+                21.768
+              ],
+              [
+                34.396,
+                21.889
+              ]
+            ]
+          },
+          {
+            "name": "Area 6 wall 3",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                35.853,
+                24.313
+              ],
+              [
+                35.368,
+                24.192
+              ],
+              [
+                35.851,
+                22.252
+              ],
+              [
+                36.337,
+                22.373
+              ]
+            ]
+          },
+          {
+            "name": "Area 6 wall 4",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                35.732,
+                24.799
+              ],
+              [
+                33.306,
+                24.194
+              ],
+              [
+                33.427,
+                23.709
+              ],
+              [
+                35.853,
+                24.313
+              ]
+            ]
+          },
+          {
+            "name": "Area 6 obstacle 1",
+            "category": "light",
+            "polygon_in": [
+              [
+                39.576,
+                24.675
+              ],
+              [
+                35.986,
+                23.78
+              ],
+              [
+                36.095,
+                23.343
+              ],
+              [
+                39.685,
+                24.238
+              ]
+            ]
+          },
+          {
+            "name": "Area 6 obstacle 2",
+            "category": "light",
+            "polygon_in": [
+              [
+                33.56,
+                23.175
+              ],
+              [
+                29.921,
+                22.268
+              ],
+              [
+                30.03,
+                21.831
+              ],
+              [
+                33.669,
+                22.738
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Area 7",
+        "polygon_in": [
+          [
+            41.0,
+            16.9
+          ],
+          [
+            35.1,
+            16.9
+          ],
+          [
+            35.1,
+            13.0
+          ],
+          [
+            41.0,
+            13.0
+          ]
+        ],
+        "features": [
+          {
+            "name": "Area 7 obstacle 1",
+            "category": "light",
+            "polygon_in": [
+              [
+                40.75,
+                13.75
+              ],
+              [
+                39.0,
+                13.75
+              ],
+              [
+                39.0,
+                13.25
+              ],
+              [
+                40.75,
+                13.25
+              ]
+            ]
+          },
+          {
+            "name": "Area 7 obstacle 2",
+            "category": "light",
+            "polygon_in": [
+              [
+                40.75,
+                16.0
+              ],
+              [
+                40.25,
+                16.0
+              ],
+              [
+                40.25,
+                13.75
+              ],
+              [
+                40.75,
+                13.75
+              ]
+            ]
+          },
+          {
+            "name": "Area 7 obstacle 3",
+            "category": "light",
+            "polygon_in": [
+              [
+                35.7,
+                16.25
+              ],
+              [
+                35.25,
+                16.25
+              ],
+              [
+                35.25,
+                14.0
+              ],
+              [
+                35.7,
+                14.0
+              ]
+            ]
+          },
+          {
+            "name": "Area 7 obstacle 4",
+            "category": "light",
+            "polygon_in": [
+              [
+                37.0,
+                16.75
+              ],
+              [
+                35.25,
+                16.75
+              ],
+              [
+                35.25,
+                16.25
+              ],
+              [
+                37.0,
+                16.25
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Area 8",
+        "polygon_in": [
+          [
+            17.0,
+            16.0
+          ],
+          [
+            11.0,
+            16.0
+          ],
+          [
+            11.0,
+            12.0
+          ],
+          [
+            17.0,
+            12.0
+          ]
+        ],
+        "features": [
+          {
+            "name": "Area 8 wall 1",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                16.99,
+                13.25
+              ],
+              [
+                16.0,
+                13.25
+              ],
+              [
+                16.0,
+                12.8
+              ],
+              [
+                16.99,
+                12.8
+              ]
+            ]
+          },
+          {
+            "name": "Area 8 wall 2",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                16.5,
+                13.8
+              ],
+              [
+                16.0,
+                13.8
+              ],
+              [
+                16.0,
+                13.25
+              ],
+              [
+                16.5,
+                13.25
+              ]
+            ]
+          },
+          {
+            "name": "Area 8 wall 3",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                16.99,
+                14.25
+              ],
+              [
+                16.0,
+                14.25
+              ],
+              [
+                16.0,
+                13.8
+              ],
+              [
+                16.99,
+                13.8
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Area 9",
+        "polygon_in": [
+          [
+            11.0,
+            12.0
+          ],
+          [
+            5.1,
+            12.0
+          ],
+          [
+            5.1,
+            10.1
+          ],
+          [
+            11.0,
+            10.1
+          ]
+        ],
+        "features": [
+          {
+            "name": "Area 9 obstacle 1",
+            "category": "light",
+            "polygon_in": [
+              [
+                10.25,
+                11.0
+              ],
+              [
+                5.75,
+                11.0
+              ],
+              [
+                5.75,
+                10.55
+              ],
+              [
+                10.25,
+                10.55
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Area 10",
+        "polygon_in": [
+          [
+            37.0,
+            13.5
+          ],
+          [
+            35.3,
+            13.5
+          ],
+          [
+            35.3,
+            7.0
+          ],
+          [
+            37.0,
+            7.0
+          ]
+        ],
+        "features": [
+          {
+            "name": "Area 10 wall 1",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                36.7,
+                7.25
+              ],
+              [
+                35.31,
+                7.25
+              ],
+              [
+                35.31,
+                7.01
+              ],
+              [
+                36.7,
+                7.01
+              ]
+            ]
+          },
+          {
+            "name": "Area 10 wall 2",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                36.7,
+                12.75
+              ],
+              [
+                36.25,
+                12.75
+              ],
+              [
+                36.25,
+                7.25
+              ],
+              [
+                36.7,
+                7.25
+              ]
+            ]
+          },
+          {
+            "name": "Area 10 wall 3",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                35.75,
+                12.75
+              ],
+              [
+                35.31,
+                12.75
+              ],
+              [
+                35.31,
+                7.25
+              ],
+              [
+                35.75,
+                7.25
+              ]
+            ]
+          },
+          {
+            "name": "Area 10 wall 4",
+            "category": "dense",
+            "height_in": 5,
+            "polygon_in": [
+              [
+                36.7,
+                13.25
+              ],
+              [
+                35.31,
+                13.25
+              ],
+              [
+                35.31,
+                12.75
+              ],
+              [
+                36.7,
+                12.75
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

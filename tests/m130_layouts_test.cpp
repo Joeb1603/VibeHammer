@@ -51,6 +51,21 @@ constexpr LayoutCase kLayouts[] = {
     {"data/layouts/take_and_hold_vs_disruption_1.json", "data/deployments/sweeping_engagement.json", "take_and_hold+disruption"},
     {"data/layouts/take_and_hold_vs_disruption_2.json", "data/deployments/crucible_of_battle.json", "take_and_hold+disruption"},
     {"data/layouts/take_and_hold_vs_disruption_3.json", "data/deployments/hammer_and_anvil.json", "take_and_hold+disruption"},
+    {"data/layouts/purge_the_foe_mirror_1.json", "data/deployments/search_and_destroy.json", "purge_the_foe+purge_the_foe"},
+    {"data/layouts/purge_the_foe_mirror_2.json", "data/deployments/tipping_point.json", "purge_the_foe+purge_the_foe"},
+    {"data/layouts/purge_the_foe_mirror_3.json", "data/deployments/sweeping_engagement.json", "purge_the_foe+purge_the_foe"},
+    {"data/layouts/purge_the_foe_vs_reconnaissance_1.json", "data/deployments/hammer_and_anvil.json", "purge_the_foe+reconnaissance"},
+    {"data/layouts/purge_the_foe_vs_reconnaissance_2.json", "data/deployments/dawn_of_war.json", "purge_the_foe+reconnaissance"},
+    {"data/layouts/purge_the_foe_vs_reconnaissance_3.json", "data/deployments/crucible_of_battle.json", "purge_the_foe+reconnaissance"},
+    {"data/layouts/purge_the_foe_vs_priority_assets_1.json", "data/deployments/dawn_of_war.json", "purge_the_foe+priority_assets"},
+    {"data/layouts/purge_the_foe_vs_priority_assets_2.json", "data/deployments/search_and_destroy.json", "purge_the_foe+priority_assets"},
+    {"data/layouts/purge_the_foe_vs_priority_assets_3.json", "data/deployments/hammer_and_anvil.json", "purge_the_foe+priority_assets"},
+    {"data/layouts/disruption_vs_purge_the_foe_1.json", "data/deployments/search_and_destroy.json", "purge_the_foe+disruption"},
+    {"data/layouts/disruption_vs_purge_the_foe_2.json", "data/deployments/tipping_point.json", "purge_the_foe+disruption"},
+    {"data/layouts/disruption_vs_purge_the_foe_3.json", "data/deployments/sweeping_engagement.json", "purge_the_foe+disruption"},
+    {"data/layouts/reconnaissance_mirror_1.json", "data/deployments/sweeping_engagement.json", "reconnaissance+reconnaissance"},
+    {"data/layouts/reconnaissance_mirror_2.json", "data/deployments/crucible_of_battle.json", "reconnaissance+reconnaissance"},
+    {"data/layouts/reconnaissance_mirror_3.json", "data/deployments/tipping_point.json", "reconnaissance+reconnaissance"},
     // LAYOUT_CASES
 };
 

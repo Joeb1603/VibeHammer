@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M129 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M130 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1 batch list; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -172,6 +172,7 @@ Open items still carried are listed under "Later" below.
 | M127 | Secondary missions, the engine (open items) |
 | M128 | The 18 secondary cards (open items) |
 | M129 | The terrain editor, with terrain objectives of any convex shape (open items) |
+| M130 | Layouts 1-15, the Take and Hold matchups (open items) |
 
 ---
 
@@ -303,7 +304,7 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 - [x] M128 the 18 secondary cards (D-130)
 - [x] M129 the terrain editor, with polygon terrain objectives (D-131)
 - [x] M130 layouts 1-15, the Take and Hold matchups (D-132)
-- [ ] M131 layouts 16-30
+- [x] M131 layouts 16-30, Purge the Foe's matchups and Reconnaissance's mirror (D-133)
 - [ ] M132 layouts 31-45
 - [ ] M133 the client for missions
 - [ ] M134 the bot for missions
@@ -311,26 +312,26 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 
 ---
 
-## M130: layouts 1-15, the Take and Hold matchups (D-132)
+## M131: layouts 16-30: Purge the Foe's matchups, Reconnaissance's mirror (D-133)
 
 **Effort:** medium (fifteen layout files measured from their images, the matrix's layouts, tests, a screenshot each).
 **Plan mode:** no (the batch above; the single-session run of 2026-12-04).
-**Scope:** the batch's thirteenth item. The first five matchups of `docs/gdmissions/layouts.md` (Take and Hold against
-each disposition), three layouts each, measured from the site's images (with and without measurements) into
-`data/layouts/` with the method D-132 records, listed in `data/missions/matrix.json`'s `"layouts"`. Not here: the other
-30 layouts (M131, M132), choosing a layout in the client (M133).
+**Scope:** the batch's fourteenth item: the next five matchups of `docs/gdmissions/layouts.md` (Purge the Foe's mirror
+and its matchups with Reconnaissance, Priority Assets and Disruption, then Reconnaissance's mirror), three layouts each,
+measured from the site's images (with and without measurements) into `data/layouts/` with D-132's method, listed in
+`data/missions/matrix.json`'s `"layouts"`; D-133 records this milestone's readings. Not here: the last 15 layouts
+(M132), choosing a layout in the client (M133).
 
 **Rules:** 13.01-13.05 (areas, features, categories), 14.01 (terrain objectives), 13.11 (Solid). The Companion's step 4
-("set up the terrain areas as shown in the selected layout"). Decisions: D-087, D-120, D-128, D-131.
+("set up the terrain areas as shown in the selected layout"). Decisions: D-087, D-120, D-128, D-131, D-132.
 
-**Design** (D-132 has the full text)
+**Design** (D-132 has the method, D-133 this milestone's readings)
 - *Measuring:* a plate is what a black outline encloses: a rectangle in its own frame, or a convex polygon when it is
   no rectangle; axis-aligned edges on the labelled dots, to 0.1"; each plate averaged with its partner turned 180
   degrees about the centre; walls and obstacles as their straight runs, clipped to their plate.
 - *Files:* `data/layouts/<image name>.json`; each objective its plate (14.01) with its area linked; the map from the
-  zones' colours; the matrix lists the matchups' layouts in the site's order. The M128 fixture keeps a frozen matrix
-  without layouts (`tests/data/missions/m128_matrix.json`).
-- *Own decisions:* the method; ruin walls dense 5" high; obstacles light; the objectives' and areas' names.
+  zones' colours; the matrix lists the matchups' layouts in the site's order.
+- *Own decisions:* D-132's; D-133 lists any reading of these images beyond them.
 
 **Acceptance**
 - [x] **Each layout** loads with every data check, is on its image's map, has two home objectives (each in its zone),
@@ -338,21 +339,16 @@ each disposition), three layouts each, measured from the site's images (with and
   `D132_Layouts`; each objective a terrain area, `R14_01_TerrainObjective`.
 - [x] **Matrix:** the five matchups' layouts in order; a mission-pack game builds on each. `D128_Matrix`.
 - [x] **By eye:** an editor screenshot of each over its image.
-- [x] **Byte for byte:** no existing replay or save changed (the M128 fixture's matrix frozen).
+- [x] **Byte for byte:** no existing replay or save changed.
 - [ ] **Full `ctest`** and the identity set: at the end of the run.
 
-**Results** (D-132 has the details)
-- 15 layout files in `data/layouts/` (227 terrain areas, 1056 features), the matrix's five Take and Hold matchups;
-  8 tests (`tests/m130_layouts_test.cpp`: `D132_Layouts`, `R14_01_TerrainObjective`, `D128_Matrix`) over the 15, and
-  the replay, serialization and mission tests (228 in that set) pass; no replay changed (no new replay: M130 adds data
-  only, and `D128_Matrix` builds a mission-pack game on each layout); the full `ctest` at the end of the run.
-- Each layout's editor screenshot over its image (`--layout-editor` with `--reference`) compared by eye: the plates on
-  the image's, the walls and obstacles on the drawn ones, core's checks "None: the layout loads".
-- Found while testing: the symmetry test caught partners that rounding and clipping left a little apart, so a plate's
-  partner is now written as its turned copy; D-087's 16 features caught a centre plate's stepped walls (joined, D-132).
+**Results** (D-133 has the details)
+- 15 more layout files in `data/layouts/` (30 in all), the matrix's next five matchups; D-132's 8 tests over the 30
+  (29 in the `D132|R14_01|D128` set) pass; no replay changed; the full `ctest` at the end of the run.
+- Each layout's editor screenshot over its image compared by eye; two pairs of touching plates read by eye (D-133).
 
 **Open items**
-- For the user: the own decisions marked in D-132; the heights of the ruins (5" for every wall).
+- For the user: the own decisions marked in D-132 and D-133.
 
 ---
 

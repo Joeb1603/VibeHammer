@@ -67,6 +67,31 @@
       "data/layouts/take_and_hold_vs_disruption_1.json",
       "data/layouts/take_and_hold_vs_disruption_2.json",
       "data/layouts/take_and_hold_vs_disruption_3.json"
+    ],
+    "purge_the_foe+purge_the_foe": [
+      "data/layouts/purge_the_foe_mirror_1.json",
+      "data/layouts/purge_the_foe_mirror_2.json",
+      "data/layouts/purge_the_foe_mirror_3.json"
+    ],
+    "purge_the_foe+reconnaissance": [
+      "data/layouts/purge_the_foe_vs_reconnaissance_1.json",
+      "data/layouts/purge_the_foe_vs_reconnaissance_2.json",
+      "data/layouts/purge_the_foe_vs_reconnaissance_3.json"
+    ],
+    "purge_the_foe+priority_assets": [
+      "data/layouts/purge_the_foe_vs_priority_assets_1.json",
+      "data/layouts/purge_the_foe_vs_priority_assets_2.json",
+      "data/layouts/purge_the_foe_vs_priority_assets_3.json"
+    ],
+    "purge_the_foe+disruption": [
+      "data/layouts/disruption_vs_purge_the_foe_1.json",
+      "data/layouts/disruption_vs_purge_the_foe_2.json",
+      "data/layouts/disruption_vs_purge_the_foe_3.json"
+    ],
+    "reconnaissance+reconnaissance": [
+      "data/layouts/reconnaissance_mirror_1.json",
+      "data/layouts/reconnaissance_mirror_2.json",
+      "data/layouts/reconnaissance_mirror_3.json"
     ]
   }
 }
