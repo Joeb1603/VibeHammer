@@ -8,6 +8,7 @@ add_library(wh40k_client_logic STATIC
     auto_fight_move.cpp
     base_shape.cpp
     board_interaction.cpp
+    card_text.cpp
     casualty_order.cpp
     casualty_picks.cpp
     casualty_plan.cpp
@@ -21,6 +22,8 @@ add_library(wh40k_client_logic STATIC
     launch_options.cpp
     layout_editor.cpp
     melee_plan.cpp
+    mission_picks.cpp
+    mission_view.cpp
     move_plan.cpp
     ring_outline.cpp
     overlay_plan.cpp

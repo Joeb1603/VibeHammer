@@ -16,6 +16,7 @@
 #include "deploy_plan.hpp"
 #include "core/engine/actions.hpp"
 #include "melee_plan.hpp"
+#include "mission_picks.hpp"
 #include "reroll_picks.hpp"
 #include "retarget_picks.hpp"
 #include "stratagem_picks.hpp"
@@ -90,6 +91,7 @@ private:
                                                       std::optional<core::ModelId> selected_model);
     void draw_melee_grid(const core::GameState& gs, MeleePlan& plan, std::optional<core::ModelId> selected_model);
     void sync(const GameSession& session);  // rebuild the editors when the game moves on
+    std::optional<core::GameAction> draw_mission_picks(const GameSession& session);  // M133 (D-135)
 
     std::optional<std::size_t> synced_step_;  // the session step the editors were built for
     DecisionView view_;                        // legal actions for that step, split (not rebuilt per frame)
@@ -99,6 +101,7 @@ private:
     RerollPicks rerolls_;                     // M61: the [TWIN-LINKED] re-roll picks (D-072)
     RetargetPicks retargets_;                 // M93: the new targets per weapon (04.03.03, D-093)
     StratagemPicks stratagems_;               // M95: the reaction window's picks (D-096)
+    MissionPicks missions_;                   // M133: the secondary choice and card selections (D-135)
     std::optional<core::UnitId> hovered_reaction_unit_;  // M96 (D-097)
     std::optional<EffectChoice> hovered_effect_;          // M97 (D-099)
     bool undo_step_available_ = false;  // D-039

@@ -1,0 +1,94 @@
+#pragma once
+
+// M133 (D-135): what the client shows of a mission's cards (the Mission panel), and the operation markers and tags
+// it draws on the board. Display only (D-024): read from GameState, never changed. The secondary choice is secret until
+// both players have made it (the Tournament Companion's step 6, "revealed together"): while one player is still
+// choosing, neither player's choice is shown.
+
+#include <array>
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "core/state/game_state.hpp"
+
+namespace wh40k::client {
+
+// One mission card a player holds, with the VP it has scored in each battle round so far.
+struct CardVpView {
+    std::size_t card = 0;  // index into Mission::cards
+    std::string name;
+    bool primary = true;
+    bool fixed = false;    // a Fixed secondary mission (else Tactical, for a secondary)
+    bool active = true;    // a secondary no longer active (discarded, achieved) keeps its VP
+    std::string status;    // "active", "achieved", "discarded", "set aside"
+    std::vector<int> vp_by_round;  // one per battle round of the battle (0 where it scored nothing)
+    int total = 0;
+    std::vector<std::string> lines;  // what it scores, in words (card_text.hpp)
+    friend bool operator==(const CardVpView&, const CardVpView&) = default;
+};
+
+// One player's side of the panel.
+struct SideMissionView {
+    core::Side side = core::Side::A;
+    std::string title;                       // "Side A (Chaos Space Marines)"
+    std::optional<std::string> disposition;  // "Take and Hold" (a mission-pack game)
+    std::optional<std::string> role;         // "Attacker" or "Defender", once decided
+    int cp = 0;
+    std::vector<CardVpView> primaries;
+    // The secondary missions (a game with a secondary deck): "Choosing...", "Chosen (secret until both have chosen)",
+    // "Fixed" or "Tactical"; empty without secondaries.
+    std::string secondary_mode;
+    bool secondary_hidden = false;
+    std::vector<CardVpView> secondaries;  // active ones first, then the others; empty while hidden
+    std::size_t deck_left = 0;            // Tactical: cards left to draw
+    bool swap_used = false;               // the once-per-battle 1CP swap
+    int primary_vp = 0;                   // the primary cards' VP
+    int secondary_vp = 0;                 // the secondary cards' VP
+    int other_vp = 0;                     // objectives and kills outside the cards (D-084's house mission)
+    int total_vp = 0;
+    friend bool operator==(const SideMissionView&, const SideMissionView&) = default;
+};
+
+struct MissionPanelView {
+    std::string mission;                  // the mission's name
+    std::optional<std::string> layout;    // a mission-pack game's layout
+    int battle_rounds = 0;
+    std::array<SideMissionView, 2> sides;
+    std::vector<std::string> caps;        // "Primary missions: up to 45 VP, 15 a battle round", ...
+    friend bool operator==(const MissionPanelView&, const MissionPanelView&) = default;
+};
+
+// The panel, or nullopt when the mission has no cards and is not a mission-pack game (the house mission's VP line in the
+// Game panel is enough then; D-084's block becomes a card per side, M121, so a game with cards that are only the house
+// cards is shown too).
+[[nodiscard]] std::optional<MissionPanelView> mission_panel_view(const core::GameState& state);
+
+// An operation marker or a tag drawn on the board: on an objective or a terrain area (at its middle), or on a unit
+// (at its models' middle). `text` is the label: "2 markers", "consecrated" (a tag's name with spaces for underscores).
+struct MissionMark {
+    core::MissionSubject subject;
+    core::Position at;                    // mm
+    std::optional<core::Side> owner;
+    bool marker = false;                  // an operation marker (else a tag)
+    int count = 1;                        // markers of that owner there
+    std::string text;
+    friend bool operator==(const MissionMark&, const MissionMark&) = default;
+};
+// Every mark, objectives first, then terrain areas, then units (a unit not on the battlefield has none drawn); markers
+// before tags; in the mission state's order. Empty without mission state.
+[[nodiscard]] std::vector<MissionMark> mission_marks(const core::GameState& state);
+
+// A unit's tags for its hover box: "condemned (Side B's card, until the start of Side B's next turn)". Empty when it has
+// none.
+[[nodiscard]] std::vector<std::string> unit_tag_lines(const core::GameState& state, core::UnitId unit);
+
+// The board hover text over an objective or a terrain area: its operation markers and tags, one line each ("Side A's
+// operation marker", "consecrated by Side A"). Empty when it has none.
+[[nodiscard]] std::vector<std::string> subject_mark_lines(const core::GameState& state, const core::MissionSubject& subject);
+
+// The board hover over `p` (mm): for each objective and terrain area `p` is in that has marks, "<name>: <mark line>".
+[[nodiscard]] std::vector<std::string> mission_tooltip(const core::GameState& state, const core::Position& p);
+
+}  // namespace wh40k::client

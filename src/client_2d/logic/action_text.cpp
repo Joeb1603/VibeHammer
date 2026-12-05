@@ -22,6 +22,8 @@
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
 #include "core/state/transports.hpp"
+#include "card_text.hpp"
+#include "core/rules/secondaries.hpp"
 #include "move_plan.hpp"
 #include "unit_style.hpp"
 
@@ -464,6 +466,52 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
              "with any other enemy unit. It can't move again this phase.";
         (void)d;
         return s;
+    }
+    return mission_hint(state);  // M133 (D-135)
+}
+
+std::optional<std::string> mission_hint(const core::GameState& state) {
+    if (!state.pending) return std::nullopt;
+    if (std::holds_alternative<core::decision::ChooseAttacker>(state.pending->kind)) {
+        // The Tournament Companion's step 5 (M126, D-128).
+        return std::string("You won the roll-off: decide who is the Attacker and who is the Defender. The Attacker's "
+                           "edge is the layout's top edge; the Defender sets up first and the Attacker redeploys "
+                           "first. Then a second roll-off decides who takes the first turn.");
+    }
+    if (const auto* d = std::get_if<core::decision::ResolveSecondary>(&state.pending->kind)) {
+        // M127 (D-129): the card in words (card_text.hpp).
+        std::string s;
+        switch (d->step) {
+            case core::SecondaryStep::WhenDrawn:
+                s = d->card + "'s WHEN DRAWN lets you discard it and draw a new card instead. ";
+                break;
+            case core::SecondaryStep::Swap:
+                s = "Once per battle, at the end of your Command phase, you can spend 1CP to discard one of your active "
+                    "secondary missions and draw a new one. ";
+                break;
+            case core::SecondaryStep::Achieve:
+                s = d->card + ": its conditions are met. Achieve it to gain its VP now and discard it, or keep it "
+                              "(without the VP) to try again later. ";
+                break;
+            case core::SecondaryStep::Discard:
+                s = "At the end of your turn you can discard any of your active secondary missions; discarding gains "
+                    "1CP once this turn. ";
+                break;
+            case core::SecondaryStep::Draw:
+                break;
+        }
+        if (!d->card.empty()) {
+            if (const core::SecondaryCard* card = core::find_secondary_card(state, d->card)) {
+                const std::vector<std::string> lines =
+                    secondary_card_lines(*card, core::SecondaryMode::Tactical, state.battle_rounds);
+                for (std::size_t i = 0; i < lines.size(); ++i) s += (i == 0 ? "" : " | ") + lines[i];
+            }
+        }
+        return s;
+    }
+    if (std::holds_alternative<core::decision::RemoveOperationMarker>(state.pending->kind)) {
+        // M120 (D-122): an action's effect at completion.
+        return std::string("The action completed: pick the operation marker it removes (16.01).");
     }
     return std::nullopt;
 }

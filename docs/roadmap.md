@@ -190,6 +190,9 @@ files and not code, and so that the bot can read the same data (Phase 5).
    "Later", item 1) makes this much faster and should come first. *M129 (D-131): the terrain editor first
    (`--layout-editor`, over a layout image), and before it terrain objectives of any convex shape, since each layout's
    objectives are baseplates (14.01). M130 (D-132): the Take and Hold matchups' 15 layouts. M131 (D-133): the next 15. M132 (D-134): the last 15, all 45 in.*
+10. **Playing it.** The client and the bot for all of the above. *M133 (D-135): the client for missions: a custom battle on the mission pack (any pairing of dispositions, any of
+   its three layouts), the Mission panel with each card's VP per battle round, the cards in words, the secondary
+   choice and card-rule pickers, operation markers and tags on the board.*
 
 Done when: any pairing of dispositions on any of its three layouts can be set up and scored to the end, and each
 card's scoring is covered by tests with scripted games.

@@ -9,6 +9,7 @@
 #include <array>
 #include <cstddef>
 #include <filesystem>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -29,6 +30,8 @@ struct CustomBattleSetup {
     std::array<core::ArmyList, 2> armies;
     core::Side first_turn = core::Side::A;
     core::DeploymentMode deployment = core::DeploymentMode::Auto;
+    // M133 (D-135): played as a mission-pack game (the first turn and deployment then come from its sequence).
+    std::optional<core::MissionPackChoice> mission_pack;
     friend bool operator==(const CustomBattleSetup&, const CustomBattleSetup&) = default;
 };
 
@@ -36,11 +39,21 @@ struct CustomBattleSetup {
 // Throws core::DataError when the setup can't be played (the same factions, an unknown faction, a list problem).
 // D-084 (M86): with `mission` (a scenario file's "mission" block) the battle plays the objective mission.
 // D-087 (M88): with `terrain` (a scenario file's "terrain" block) the battlefield has that terrain.
+// M133 (D-135): a setup with a mission pack is core's mission_pack_battle_scenario instead (`mission` and `terrain`
+// unused), its matrix, cards and layout read under `data_root`.
 [[nodiscard]] core::GameState custom_battle_state(const CustomBattleSetup& setup,
                                                   const std::vector<core::Faction>& factions,
                                                   const core::DatasheetResolver& resolve,
                                                   const nlohmann::json* mission = nullptr,
-                                                  const nlohmann::json* terrain = nullptr);
+                                                  const nlohmann::json* terrain = nullptr,
+                                                  const std::filesystem::path& data_root = {});
+
+// M133 (D-135): one of a matchup's layouts in the matrix, for the custom battle's layout combo.
+struct LayoutOption {
+    std::string path;  // relative to the data root, as the matrix lists it
+    std::string name;  // the layout file's name ("Take and Hold Mirror: Layout 1")
+    friend bool operator==(const LayoutOption&, const LayoutOption&) = default;
+};
 
 // A problem of one side's list, attached to its unit where it has one (army_problems), else to the army.
 struct BuilderProblem {
@@ -251,6 +264,27 @@ public:
     void set_mission(std::optional<nlohmann::json> mission) { mission_ = std::move(mission); }
     [[nodiscard]] const nlohmann::json* mission() const { return mission_ ? &*mission_ : nullptr; }
 
+    // ---- M133 (D-135): the mission pack ----
+    // Whether <data root>/data/missions/matrix.json was read (the custom battle screen offers the mission pack).
+    [[nodiscard]] bool pack_available() const { return matrix_.has_value(); }
+    // On (a choice: its layout must be one of the matrix's for its matchup) or off (nullopt: the objective mission or
+    // points, as before). Refused (nothing changes) without the matrix or for a layout not of the matchup.
+    std::optional<std::string> set_mission_pack(std::optional<core::MissionPackChoice> pack);
+    // On with Take and Hold for both and the matchup's first layout (the screen's "Mission pack" choice).
+    std::optional<std::string> use_mission_pack();
+    // A side's force disposition (step 1); the layout becomes the new matchup's at the same place (1 to 3).
+    std::optional<std::string> set_disposition(core::Side side, core::ForceDisposition disposition);
+    // The matchup's `index`-th layout (step 3).
+    std::optional<std::string> set_pack_layout(std::size_t index);
+    [[nodiscard]] const std::optional<core::MissionPackChoice>& mission_pack() const { return pack_; }
+    // The layouts of the matchup of the current dispositions, in the matrix's order (empty with the pack off).
+    [[nodiscard]] std::vector<LayoutOption> pack_layouts() const;
+    // The chosen layout's place among pack_layouts() (nullopt with the pack off).
+    [[nodiscard]] std::optional<std::size_t> pack_layout_index() const;
+    // The primary mission card a side plays (the matrix's card of its disposition against the other's): its name, from
+    // the card file; empty with the pack off.
+    [[nodiscard]] std::string pack_primary(core::Side side) const;
+
     // D-087 (M88): the terrain the battle is fought over: the "terrain" block of a scenario file (the client gives it
     // data/scenarios/incursion_terrain_44x60.json's, whose areas link to that mission's objectives). Without one (the
     // default) the battlefield is bare, as before. load_terrain throws core::DataError if the file has no terrain.
@@ -273,6 +307,10 @@ private:
     std::filesystem::path data_root_;
     std::optional<nlohmann::json> mission_;  // D-084 (M86)
     std::optional<nlohmann::json> terrain_;  // D-087 (M88)
+    std::optional<core::MissionMatrix> matrix_;          // M133 (D-135): data/missions/matrix.json, when readable
+    std::optional<core::MissionPackChoice> pack_;        // M133 (D-135)
+    [[nodiscard]] std::string file_name(const std::string& path) const;  // a JSON file's "name" (cached)
+    mutable std::map<std::string, std::string> names_;  // M133: file names read so far
     std::vector<core::Faction> factions_;
     core::DatasheetResolver resolve_;
     std::array<core::ArmyList, 2> armies_;

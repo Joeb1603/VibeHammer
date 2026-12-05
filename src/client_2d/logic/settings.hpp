@@ -37,6 +37,9 @@ struct CustomBattleSettings {
     GameMode play_mode = GameMode::Hotseat;
     // M116 (D-118): 25.03's battle size of both lists (JSON "battle_size", omitted at Incursion).
     core::BattleSize battle_size = core::BattleSize::Incursion;
+    // M133 (D-135): played as a mission-pack game: the dispositions and the layout (JSON "mission_pack", omitted when
+    // off; its "matrix" omitted at the default, data/missions/matrix.json).
+    std::optional<core::MissionPackChoice> mission_pack;
 
     friend bool operator==(const CustomBattleSettings&, const CustomBattleSettings&) = default;
 };

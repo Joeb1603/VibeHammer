@@ -183,6 +183,27 @@ LaunchOptions parse_launch_args(const std::vector<std::string>& args) {
                 if (value == "auto") o.deploy = core::DeploymentMode::Auto;
                 else if (value == "hand") o.deploy = core::DeploymentMode::Hand;
                 else throw std::invalid_argument("not auto or hand");
+            } else if (key == "--mission-pack") {
+                // M133 (D-135): <disposition A>,<disposition B>[,<layout 1-3>].
+                CliMissionPack p;
+                std::vector<std::string> parts;
+                std::size_t start = 0;
+                while (start <= value.size()) {
+                    const std::size_t comma = std::min(value.find(',', start), value.size());
+                    parts.push_back(value.substr(start, comma - start));
+                    start = comma + 1;
+                }
+                if (parts.size() < 2 || parts.size() > 3) throw std::invalid_argument("expected a,b[,layout]");
+                for (std::size_t k = 0; k < 2; ++k) {
+                    const auto d = core::force_disposition_from_name(parts[k]);
+                    if (!d) throw std::invalid_argument("not a force disposition");
+                    p.dispositions[k] = *d;
+                }
+                if (parts.size() == 3) {
+                    if (parts[2] != "1" && parts[2] != "2" && parts[2] != "3") throw std::invalid_argument("not 1, 2 or 3");
+                    p.layout = static_cast<std::size_t>(std::stoul(parts[2])) - 1;
+                }
+                o.mission_pack = p;
             } else if (key == "--pick-dice" || key == "--pick-models" || key == "--click-units") {
                 std::vector<std::size_t> items;
                 std::size_t start = 0;
@@ -230,7 +251,8 @@ LaunchOptions parse_launch_args(const std::vector<std::string>& args) {
     }
     if (o.builder || o.custom_battle()) {
         // M75: the builder and a custom battle make their own game; a scenario, replay or save would contradict it.
-        const char* what = o.builder ? "--builder 1" : o.army_a ? "--army-a" : o.army_b ? "--army-b" : o.first ? "--first" : "--deploy";
+        const char* what = o.builder ? "--builder 1" : o.army_a ? "--army-a" : o.army_b ? "--army-b" : o.first ? "--first"
+                           : o.deploy ? "--deploy" : "--mission-pack";
         for (const auto& [given, flag] : {std::pair{o.scenario.has_value(), "--scenario"},
                                           std::pair{o.replay.has_value(), "--replay"},
                                           std::pair{o.load.has_value(), "--load"}, std::pair{o.builder && o.menu, "--menu 1"}}) {
@@ -279,6 +301,15 @@ void apply_launch_armies(const LaunchOptions& options, ArmyBuilder& builder) {
     }
     if (options.first) builder.set_first_turn(*options.first);
     if (options.deploy) builder.set_deployment(*options.deploy);
+    if (options.mission_pack) {
+        // M133 (D-135): the mission pack with the two dispositions and the matchup's layout.
+        std::optional<std::string> refused = builder.use_mission_pack();
+        for (const core::Side side : {core::Side::A, core::Side::B}) {
+            if (!refused) refused = builder.set_disposition(side, options.mission_pack->dispositions[core::side_index(side)]);
+        }
+        if (!refused) refused = builder.set_pack_layout(options.mission_pack->layout);
+        if (refused) throw std::invalid_argument("invalid value for --mission-pack (" + *refused + ")");
+    }
     if (!options.builder) {
         if (const auto problem = builder.start_problem()) {
             throw std::invalid_argument("the custom battle can't start: " + *problem);

@@ -188,7 +188,12 @@ added the Take and Hold matchups' 15 layouts (D-132): measured from the site's i
 each the same turned 180 degrees about the centre, ruin walls dense 5" high, obstacles light, each objective its plate)
 into `data/layouts/`, listed in the matrix's `"layouts"` (the M128 fixture keeps a frozen matrix without them). M131
 added the next 15 (Purge the Foe's matchups and Reconnaissance's mirror, D-133), M132 the last 15 (D-134): every pairing
-of force dispositions has its three layouts. The
+of force dispositions has its three layouts. M133 added the client for missions (D-135): a custom battle on the mission
+pack (`mission_pack_battle_scenario`: the two lists under a `"mission_pack"` block, each side's disposition and one of
+the matchup's layouts in the builder, `--mission-pack`), the sidebar's Mission panel (both primaries and each secondary
+card with VP per battle round, the secondary choice hidden from both until revealed together, the hand and deck), the
+cards in our own words from their structure, pickers for the secondary choice and a card rule's selection, and
+operation markers and tags on the board; every older file is byte for byte the same. The
 finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -471,6 +476,12 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   12.08's reach as `MoveReach::required_any_terrain` (`engine/movement.cpp`), `layout_preview_state`
   (`core/data/scenario_loader.hpp`); the editor's document `client_2d/logic/layout_editor.hpp` (`LayoutEditor`, no
   raylib) and its screen `client_2d/layout_editor_screen.cpp` (flags in `docs/dev/client_flags.md`).
+- The client for missions (M133, D-135): `mission_pack_battle_scenario` and `MissionPackChoice`
+  (`core/data/army_list.hpp`); in `client_2d/logic/`: the builder's pack (`ArmyBuilder::use_mission_pack`,
+  `set_disposition`, `set_pack_layout`), `card_text.hpp` (a card in words, from its structure only: no card text is
+  stored), `mission_view.hpp` (the Mission panel's view, the board's marks, tag and hover lines), `mission_picks.hpp`
+  (the secondary choice and a card rule's checklist, checked with `validate_action`); the screens
+  `client_2d/mission_panel.cpp`, `board_view.cpp`'s `draw_mission_marks`, `decision_panel.cpp`'s `draw_mission_picks`.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

@@ -69,6 +69,12 @@ struct CliWindow {
     friend bool operator==(const CliWindow&, const CliWindow&) = default;
 };
 
+// M133 (D-135): --mission-pack's dispositions (by side_index) and the layout's place in the matchup (0-2).
+struct CliMissionPack {
+    std::array<core::ForceDisposition, 2> dispositions{};
+    std::size_t layout = 0;
+};
+
 struct LaunchOptions {
     std::optional<std::string> replay;
     std::optional<std::size_t> frame;
@@ -107,8 +113,12 @@ struct LaunchOptions {
     std::optional<std::string> reference;
     std::optional<std::array<int, 4>> reference_board;
 
-    // M75: a custom battle's flags were given (--army-a, --army-b, --first or --deploy).
-    [[nodiscard]] bool custom_battle() const { return army_a || army_b || first || deploy; }
+    // M133 (D-135): --mission-pack <a>,<b>[,<n>]: the custom battle on the mission pack, with those force dispositions
+    // (take_and_hold, purge_the_foe, reconnaissance, priority_assets, disruption) and the matchup's n-th layout (1-3).
+    std::optional<CliMissionPack> mission_pack;
+
+    // M75: a custom battle's flags were given (--army-a, --army-b, --first or --deploy; M133: --mission-pack).
+    [[nodiscard]] bool custom_battle() const { return army_a || army_b || first || deploy || mission_pack; }
 };
 
 // argv[1..]: "--key value" pairs.

@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M131 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M132 are done; Phase 1 of the roadmap ended with M117, and M118 began Phase 2. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1 batch list; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -174,6 +174,7 @@ Open items still carried are listed under "Later" below.
 | M129 | The terrain editor, with terrain objectives of any convex shape (open items) |
 | M130 | Layouts 1-15, the Take and Hold matchups (open items) |
 | M131 | Layouts 16-30, Purge the Foe's matchups and Reconnaissance's mirror (open items) |
+| M132 | Layouts 31-45, the Priority Assets and Disruption matchups: all 45 in (open items) |
 
 ---
 
@@ -307,50 +308,82 @@ the end, then one PR for the run, rebase-merged. Progress (ticked with the miles
 - [x] M130 layouts 1-15, the Take and Hold matchups (D-132)
 - [x] M131 layouts 16-30, Purge the Foe's matchups and Reconnaissance's mirror (D-133)
 - [x] M132 layouts 31-45, the Priority Assets and Disruption matchups: all 45 in (D-134)
-- [ ] M133 the client for missions
+- [x] M133 the client for missions (D-135)
 - [ ] M134 the bot for missions
 - [ ] the end: full build, full `ctest`, `git diff tests/replays` new files only, the identity set, the PR merged
 
 ---
 
-## M132: layouts 31-45: the Priority Assets and Disruption matchups (D-134)
+## M133: the client for missions (D-135)
 
-**Effort:** medium (fifteen layout files measured from their images, the matrix's layouts, tests, a screenshot each).
+**Effort:** high (a custom battle on the mission pack, the mission panel, the cards in words, the secondary and card
+pickers, markers and tags on the board; logic tests and screenshots).
 **Plan mode:** no (the batch above; the single-session run of 2026-12-04).
-**Scope:** the batch's fifteenth item: the last five matchups of `docs/gdmissions/layouts.md` (Priority Assets against
-Reconnaissance, Disruption against Reconnaissance, Priority Assets' mirror, Disruption against Priority Assets,
-Disruption's mirror), three layouts each, measured from the site's images (with and without measurements) into
-`data/layouts/` with D-132's method, listed in `data/missions/matrix.json`'s `"layouts"`; D-134 records this milestone's
-readings. With it all 45 layouts are in. Not here: choosing a layout in the client (M133).
+**Scope:** the batch's fourteenth item: a whole mission-pack game set up and played in the client. The custom battle
+screen offers the mission pack: each side's force disposition and one of the matchup's three layouts (the matrix's);
+the game shows both primaries and every secondary card with its VP per battle round, the secondaries' hidden choice,
+the hand, the draws and discards, the operation markers and tags on the board and in the hover box, and pickers for
+the decisions a button per answer can't show well (two Fixed cards; a card rule's selection). Not here: the bot's play
+for missions (M134), the manual run by mouse on Windows (an open item).
 
-**Rules:** 13.01-13.05 (areas, features, categories), 14.01 (terrain objectives), 13.11 (Solid). The Companion's step 4
-("set up the terrain areas as shown in the selected layout"). Decisions: D-087, D-120, D-128, D-131, D-132.
+**Rules:** the Tournament Companion's steps 1-6 and 14 (`docs/gdmissions/tournament_companion.md`: dispositions, the
+matrix, the layout, the secret secondary choice "revealed together", the caps), 16.01 (actions). Decisions: D-024 (the
+client has no rules logic), D-079/D-081/D-082 (custom battles), D-120-D-131 (the mission system), D-135 (this one).
 
-**Design** (D-132 has the method, D-134 this milestone's readings)
-- *Measuring:* a plate is what a black outline encloses: a rectangle in its own frame, or a convex polygon when it is
-  no rectangle; axis-aligned edges on the labelled dots, to 0.1"; each plate averaged with its partner turned 180
-  degrees about the centre; walls and obstacles as their straight runs, clipped to their plate.
-- *Files:* `data/layouts/<image name>.json`; each objective its plate (14.01) with its area linked; the map from the
-  zones' colours; the matrix lists the matchups' layouts in the site's order.
-- *Own decisions:* D-132's; D-134 lists any reading of these images beyond them.
+**Design** (D-135 has the details)
+- *Core:* `custom_battle_scenario`'s sibling for a mission-pack game, `mission_pack_battle_scenario(a, b, factions,
+  resolve, MissionPackChoice)` (`core/data/army_list.hpp`): the two lists' units (no formations: set up by hand, the
+  Defender first) under a `"mission_pack"` block (the matrix, the dispositions, the layout), `"points_limit"` with
+  reserves; the matrix's mission, roll-offs and caps as M126-M128 play them (a matchup's layouts from M126's
+  `matchup_layouts`, named from their files by the builder).
+- *Client logic (no raylib):* `custom battle` (`ArmyBuilder::set_mission_pack`, `CustomBattleSettings::mission_pack`,
+  JSON omitted when off); `mission_view.hpp` (the Mission panel: per side its disposition, role, primary and secondary
+  cards with VP per battle round, the caps' totals, the secondary mode hidden until both have chosen, the hand, deck,
+  discards and achievements; the board's marks: operation markers and tags on objectives and terrain areas; a unit's
+  tags for its hover box); `card_text.hpp` (a card's blocks and rows in our own words, from the scoring language's
+  structure: no rules prose is stored); `mission_picks.hpp` (the secondary choice: Tactical, or two Fixed cards from a
+  list; a card rule's selection: a checklist of the candidates, min..max, checked with `validate_action`).
+- *Screens:* the custom battle screen's mission row (Objective mission or Mission pack, two disposition combos, the
+  layout combo; first turn and deployment greyed: roll-offs and set-up by hand), the sidebar's Mission header, the
+  board's marks, the decision bar's pickers, the hover box's tags; `--mission-pack <a>,<b>[,<layout 1-3>]` for a custom
+  battle on the pack from the command line (screenshots).
+- *Own decisions:* see D-135.
 
 **Acceptance**
-- [x] **Each layout** loads with every data check, is on its image's map, has two home objectives (each in its zone),
-  two expansion and one or two central, is the same turned about the centre; walls dense, obstacles light.
-  `D132_Layouts`; each objective a terrain area, `R14_01_TerrainObjective`.
-- [x] **Matrix:** the five matchups' layouts in order; a mission-pack game builds on each. `D128_Matrix`.
-- [x] **By eye:** an editor screenshot of each over its image.
+- [x] **Pickers:** every pairing of dispositions builds and starts on each of its layouts (`M133_CustomPack`); the
+  settings keep the choice and an older settings file reads as before.
+- [x] **Mission panel:** both primaries and each secondary card with VP per battle round; the secondary mode hidden
+  while the other player is choosing; the hand, deck, discards and achievements (`M133_MissionView`).
+- [x] **Cards in words:** every row of the 25 primaries and the 18 secondaries has text (`M133_CardText`).
+- [x] **Pickers in the bar:** the secondary choice and a card rule's selection make only valid answers
+  (`M133_MissionPicks`).
+- [x] **Board:** operation markers and tags drawn on their objective or terrain area; a unit's tags in its hover box
+  (`M133_MissionMarks`).
+- [x] **Replay:** `tests/replays/m133_custom_mission_pack.json` (a custom battle on the pack, to the first draws).
+- [x] **Screenshots** under `xvfb-run`: the builder's mission row, the Mission panel, markers and tags.
 - [x] **Byte for byte:** no existing replay or save changed.
 - [ ] **Full `ctest`** and the identity set: at the end of the run.
 
-**Results** (D-134 has the details)
-- The last 15 layout files: 45 in `data/layouts/` (695 terrain areas, 3162 features), every pairing of force
-  dispositions with its three layouts (a new test, `D128_Matrix.EveryPairingOfDispositionsHasItsThreeLayouts`); the
-  `D132|R14_01|D128` set (30 tests) passes over the 45; no replay changed; the full `ctest` at the end of the run.
-- Each layout's editor screenshot over its image compared by eye; no plate needed reading by eye (D-134).
+**Results** (D-135 has the details)
+- Core: `mission_pack_battle_scenario` and `MissionPackChoice`; tests `D135_Scenario` (2: the block, no formations or
+  zones, the pack's battlefield from the layout; reserves give `"points_limit"`, the same faction twice and a layout of
+  another matchup refused) and `D135_Replay`.
+- Client logic: the builder's pack, the settings, `--mission-pack`, `card_text`, `mission_view`, `mission_picks`, the
+  bar's hints for ChooseAttacker, ResolveSecondary and RemoveOperationMarker, the Game panel's VP line with the cards'
+  VP (only when a card has scored, so every older string is the same); 12 client tests `M133_*` (75 games started in
+  `M133_CustomPack`), and the M75, M86, M107, M110, M116 and M129 client suites pass.
+- Screens: the builder's mission row (no edges named on the pack, the layouts by their place), the Mission panel
+  (first in the sidebar in a mission-pack game, after Game otherwise), the marks on the board, the pickers, the hover
+  box's tags. Screenshots under `xvfb-run` (not committed): the builder with `--builder 1 --mission-pack
+  reconnaissance,priority_assets,2`; a bot-against-bot game on the same pack at battle round 2 (`--bot both
+  --bot-steps 300 --seed 133`): both primaries and each side's four Tactical cards with VP per round, two achieved,
+  "guarded" and "beacon" tags drawn; the same game run to its end (637 bot actions) finished with Side B the victor
+  on VP.
+- `tests/replays/m133_custom_mission_pack.json`: 49 steps (format 8); `git status tests/replays` showed only the new
+  file; `ctest -R "D135|Replay|Serializ|D128|D129|D130|D131|D118|D079"`: 238 of 238 passed.
 
 **Open items**
-- For the user: the own decisions marked in D-132 and D-134.
+- For the user: a whole mission-pack game by mouse on Windows (the cloud session can't click); the own decisions in D-135.
 
 ---
 

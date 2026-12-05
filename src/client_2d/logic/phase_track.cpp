@@ -70,9 +70,13 @@ std::optional<GameOverText> game_over_text(const core::GameState& state) {
         const core::VpTally vp = state.result->vp ? *state.result->vp : core::vp_tally(state);
         const auto one = [&](core::Side s) {
             const std::size_t i = core::side_index(s);
+            // M133 (D-135): the mission cards' VP too, when there are any (as the result's reason).
+            const std::string cards = vp.cards[0] != 0 || vp.cards[1] != 0
+                                          ? " + " + std::to_string(vp.cards[i]) + " from mission cards"
+                                          : std::string();
             return std::string(s == core::Side::A ? "Side A (" : "Side B (") + state.side(s).name + ") " +
                    std::to_string(vp.total[i]) + " (" + std::to_string(vp.objectives[i]) + " objectives + " +
-                   std::to_string(vp.kills[i]) + " kills)";
+                   std::to_string(vp.kills[i]) + " kills" + cards + ")";
         };
         t.vp = "Victory points: " + one(core::Side::A) + ", " + one(core::Side::B);
     }
@@ -99,8 +103,11 @@ std::optional<std::string> victory_points_text(const core::GameState& state) {
     const core::VpTally vp = state.result && state.result->vp ? *state.result->vp : core::vp_tally(state);
     const auto one = [&vp](core::Side s) {
         const std::size_t i = core::side_index(s);
+        // M133 (D-135): the mission cards' VP too, when there are any.
+        const std::string cards =
+            vp.cards[0] != 0 || vp.cards[1] != 0 ? " + " + std::to_string(vp.cards[i]) + " cards" : std::string();
         return std::string(s == core::Side::A ? "Side A " : "Side B ") + std::to_string(vp.total[i]) + " (" +
-               std::to_string(vp.objectives[i]) + " + " + std::to_string(vp.kills[i]) + " kills)";
+               std::to_string(vp.objectives[i]) + " + " + std::to_string(vp.kills[i]) + " kills" + cards + ")";
     };
     return "Victory points: " + one(core::Side::A) + ", " + one(core::Side::B);
 }

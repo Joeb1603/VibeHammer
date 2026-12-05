@@ -93,6 +93,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D130_Replay.DISABLED_RegenerateM128Replay
 # and m129_polygon.json (a mission-pack game on the M129 test layout, whose objectives are rectangles, seed 129) (M129):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D131_Replay.DISABLED_RegenerateM129Replay
+# and m133_custom_mission_pack.json (a custom battle on the mission pack: the stock Strike Force lists, seed 133) (M133):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D135_Replay.DISABLED_RegenerateM133Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -417,3 +419,8 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   format 8): a mission-pack game on `tests/data/layouts/m129_polygon.json` (five rectangular objectives, two turned 45
   degrees): the roll-offs, the armies set up and the first turn's Command phase; it stops as the first Movement phase
   starts.
+- M133 (D-135): no format change. New: `m133_custom_mission_pack.json` (`D135_Replay`, the initial state embedded:
+  `mission_pack_battle_scenario` of the two stock Strike Force lists, Reconnaissance against Priority Assets on
+  `data/layouts/priority_assets_vs_reconnaissance_2.json`, seed 133, format 8): the roll-offs, both players Tactical, the
+  armies set up by hand at core's proposals, the first turn's Command phase with its draws; it stops as the first
+  Movement phase starts.

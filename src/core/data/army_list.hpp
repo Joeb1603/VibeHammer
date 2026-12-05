@@ -6,6 +6,7 @@
 // two lists into a rosters-style scenario (44"x60" portrait, Incursion, D-076's points result) for build_game_state,
 // with formations from the auto-layout (zone_layout.hpp). Read-only and deterministic.
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -18,6 +19,7 @@
 
 #include "core/data/datasheet.hpp"
 #include "core/data/scenario_loader.hpp"
+#include "core/state/force_disposition.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -243,5 +245,25 @@ struct RandomArmyStats {
                                                     DeploymentMode mode = DeploymentMode::Auto,
                                                     const nlohmann::json* mission = nullptr,
                                                     const nlohmann::json* terrain = nullptr);
+
+// M133 (D-135): a custom battle played as a mission-pack game (M126, D-128): the matrix file, each side's force
+// disposition (by side_index) and one of the matrix's layouts for that matchup (its path).
+struct MissionPackChoice {
+    std::string matrix = "data/missions/matrix.json";
+    std::array<ForceDisposition, 2> dispositions{ForceDisposition::TakeAndHold, ForceDisposition::TakeAndHold};
+    std::string layout;
+    friend bool operator==(const MissionPackChoice&, const MissionPackChoice&) = default;
+};
+
+// M133 (D-135): the custom battle of the two lists as a mission-pack scenario for build_game_state: the lists' units
+// with their points, attachments, reserves and transports (no formations: a mission-pack game is set up by hand, the
+// Defender first, D-128), side names as custom_battle_scenario's, and a "mission_pack" block of `pack` (the matrix's
+// mission, the layout's battlefield, objectives and terrain, the roll-offs for the roles and the first turn);
+// "points_limit" (25.03) when a unit is in strategic reserves. Throws DataError as custom_battle_scenario does, and
+// build_game_state checks the pack (an unknown file, a layout not of the matchup).
+[[nodiscard]] nlohmann::json mission_pack_battle_scenario(const ArmyList& a, const ArmyList& b,
+                                                          const std::vector<Faction>& factions,
+                                                          const DatasheetResolver& resolve,
+                                                          const MissionPackChoice& pack);
 
 }  // namespace wh40k::core

@@ -102,17 +102,26 @@ BuilderRequest ArmyBuilderScreen::draw(ArmyBuilder& b, AppSettings& s, const std
     ImGui::PopFont();
     ImGui::SameLine(0.0f, em * 1.5f);
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + em * 0.55f);
-    ImGui::TextDisabled("%s: up to %d points a side. 44\" x 60\", 12\" zones on the south (A) and north (B) "
-                        "edges, %d battle rounds, %s%s.",
-                        std::string(core::battle_size_name(b.battle_size())).c_str(),
-                        core::battle_size_points(b.battle_size()), core::kCustomBattleRounds,
-                        b.mission() != nullptr
-                            ? "the objective mission: VP for objectives and kills, then points destroyed (D-084)"
-                            : "decided on points destroyed (D-076)",
-                        b.terrain() != nullptr ? "; fought over terrain: ruins, barricades and craters (D-087)" : "");
+    if (b.mission_pack()) {
+        // M133 (D-135): the mission pack's sequence.
+        ImGui::TextDisabled("%s: up to %d points a side on the mission pack: roll-offs for the roles and the first "
+                            "turn, set up by hand, primary and secondary missions, %d battle rounds, the most VP wins "
+                            "(D-128).",
+                            std::string(core::battle_size_name(b.battle_size())).c_str(),
+                            core::battle_size_points(b.battle_size()), core::kCustomBattleRounds);
+    } else {
+        ImGui::TextDisabled("%s: up to %d points a side. 44\" x 60\", 12\" zones on the south (A) and north (B) "
+                            "edges, %d battle rounds, %s%s.",
+                            std::string(core::battle_size_name(b.battle_size())).c_str(),
+                            core::battle_size_points(b.battle_size()), core::kCustomBattleRounds,
+                            b.mission() != nullptr
+                                ? "the objective mission: VP for objectives and kills, then points destroyed (D-084)"
+                                : "decided on points destroyed (D-076)",
+                            b.terrain() != nullptr ? "; fought over terrain: ruins, barricades and craters (D-087)" : "");
+    }
 
-    // The three columns over everything but the battle options at the bottom.
-    const float bottom = ImGui::GetFrameHeightWithSpacing() * 3.0f + ImGui::GetStyle().ItemSpacing.y * 3.0f + em;
+    // The three columns over everything but the battle options at the bottom (M133: four rows with the mission's).
+    const float bottom = ImGui::GetFrameHeightWithSpacing() * 4.0f + ImGui::GetStyle().ItemSpacing.y * 4.0f + em;
     const float height = std::max(em * 12.0f, ImGui::GetContentRegionAvail().y - bottom);
     constexpr ImGuiTableFlags kTable = ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp;
     if (ImGui::BeginTable("##columns", 3, kTable, ImVec2(0.0f, height))) {
@@ -151,7 +160,8 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
     const core::ArmyList& list = b.list(side);
     const std::vector<BuilderProblem>& problems = problems_[si];
 
-    ImGui::TextColored(to_imvec(side_rgb(side)), "%s", side_title(side));
+    // M133 (D-135): on the mission pack the roles decide the edges (step 5), so no edge is named.
+    ImGui::TextColored(to_imvec(side_rgb(side)), "%s", b.mission_pack() ? side_name(side) : side_title(side));
     if (b.edited(side)) {
         ImGui::SameLine();
         ImGui::TextDisabled("(edited)");
@@ -556,6 +566,7 @@ void ArmyBuilderScreen::draw_battle_options(ArmyBuilder& b, AppSettings& s, Buil
     const float em = ImGui::GetFontSize();
     const float gap = em * 2.0f;
     ImGui::Separator();
+    draw_mission_options(b);  // M133 (D-135)
     // Row 1: battle size, first turn, deployment, bot level.
     ImGui::AlignTextToFramePadding();
     ImGui::TextUnformatted("Battle size:");  // M116 (D-118): 25.03
@@ -569,6 +580,8 @@ void ArmyBuilderScreen::draw_battle_options(ArmyBuilder& b, AppSettings& s, Buil
                           "Incursion, 3 at Strike Force; double for BATTLELINE, 1 for an EPIC HERO). A side still on its "
                           "stock list takes the stock list for the size.");
     ImGui::SameLine(0.0f, gap);
+    // M133 (D-135): on the mission pack a roll-off decides the first turn and the armies are set up by hand (D-128).
+    ImGui::BeginDisabled(b.mission_pack().has_value());
     ImGui::TextUnformatted("First turn:");
     for (const Side side : {Side::A, Side::B}) {
         ImGui::SameLine();
@@ -589,6 +602,7 @@ void ArmyBuilderScreen::draw_battle_options(ArmyBuilder& b, AppSettings& s, Buil
     ImGui::SetItemTooltip("The sides take turns setting up one unit at a time, the side taking the second turn first; "
                           "once one side is done, the other sets up the rest (D-081). Drag each unit into place in "
                           "your deployment zone, or auto-place it.");
+    ImGui::EndDisabled();
 
     // Row 2: how it is played, then Back and Start.
     ImGui::AlignTextToFramePadding();
@@ -630,6 +644,74 @@ void ArmyBuilderScreen::draw_battle_options(ArmyBuilder& b, AppSettings& s, Buil
     } else {
         ImGui::TextColored(kOkColour, "Both armies are ready.");
     }
+}
+
+// M133 (D-135): the battle's mission: the objective mission (D-084, as before) or the mission pack: each side's force
+// disposition (the Tournament Companion's step 1), its primary mission from the matrix (step 2) and one of the matchup's
+// three layouts (step 3).
+void ArmyBuilderScreen::draw_mission_options(ArmyBuilder& b) {
+    const float em = ImGui::GetFontSize();
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted("Mission:");
+    ImGui::SameLine();
+    if (ImGui::RadioButton(b.mission() != nullptr ? "Objective mission" : "Points destroyed", !b.mission_pack())) {
+        note(b.set_mission_pack(std::nullopt));
+    }
+    ImGui::SetItemTooltip("%s", b.mission() != nullptr
+                                    ? "The house objective mission: VP for objectives and kills, then points destroyed "
+                                      "(D-084), on the 44\" x 60\" battlefield with 12\" zones."
+                                    : "Decided on points destroyed (D-076).");
+    ImGui::SameLine();
+    ImGui::BeginDisabled(!b.pack_available());
+    if (ImGui::RadioButton("Mission pack", b.mission_pack().has_value())) note(b.use_mission_pack());
+    ImGui::EndDisabled();
+    ImGui::SetItemTooltip("The mission pack (D-128): each side picks a force disposition, which gives its primary "
+                          "mission against the other's; one of the matchup's three layouts; secondary missions; the "
+                          "most VP after five battle rounds wins.");
+    if (!b.mission_pack()) return;
+    const core::MissionPackChoice pack = *b.mission_pack();
+    for (const Side side : {Side::A, Side::B}) {
+        ImGui::SameLine(0.0f, em * 1.2f);
+        ImGui::TextColored(to_imvec(side_rgb(side)), "%s:", side_name(side));
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(em * 9.0f);
+        ImGui::PushID(static_cast<int>(core::side_index(side)));
+        const core::ForceDisposition own = pack.dispositions[core::side_index(side)];
+        if (ImGui::BeginCombo("##disposition", std::string(core::force_disposition_title(own)).c_str())) {
+            for (const core::ForceDisposition d : core::kForceDispositions) {
+                if (ImGui::Selectable(std::string(core::force_disposition_title(d)).c_str(), d == own)) {
+                    note(b.set_disposition(side, d));
+                }
+            }
+            ImGui::EndCombo();
+        }
+        ImGui::PopID();
+        ImGui::SetItemTooltip("%s's force disposition. Its primary mission: %s.", side_name(side),
+                              b.pack_primary(side).c_str());
+    }
+    ImGui::SameLine(0.0f, em * 1.2f);
+    ImGui::TextUnformatted("Layout:");
+    ImGui::SameLine();
+    const std::vector<LayoutOption> layouts = b.pack_layouts();
+    const std::optional<std::size_t> chosen = b.pack_layout_index();
+    // "Take and Hold Mirror: Layout 1" shows as "Layout 1": the matchup is the two dispositions'.
+    const auto short_name = [](const std::string& name) {
+        const std::size_t colon = name.rfind(": ");
+        return colon == std::string::npos ? name : name.substr(colon + 2);
+    };
+    ImGui::SetNextItemWidth(em * 7.0f);
+    if (ImGui::BeginCombo("##layout", chosen ? short_name(layouts[*chosen].name).c_str() : pack.layout.c_str())) {
+        for (std::size_t i = 0; i < layouts.size(); ++i) {
+            if (ImGui::Selectable(short_name(layouts[i].name).c_str(), chosen == i)) note(b.set_pack_layout(i));
+            ImGui::SetItemTooltip("%s", layouts[i].name.c_str());
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SetItemTooltip("%s (%s): the matchup's layouts in the matrix give the battlefield, deployment zones, "
+                          "objectives and terrain.",
+                          chosen ? layouts[*chosen].name.c_str() : "", pack.layout.c_str());
+    ImGui::SameLine(0.0f, em * 1.2f);
+    ImGui::TextDisabled("Primaries: %s (A), %s (B)", b.pack_primary(Side::A).c_str(), b.pack_primary(Side::B).c_str());
 }
 
 }  // namespace wh40k::client
