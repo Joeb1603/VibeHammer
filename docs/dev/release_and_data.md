@@ -8,7 +8,7 @@ Moved verbatim from `CLAUDE.md` in M84. `CLAUDE.md` keeps a pointer here; read t
   stages the exe, VC++ runtime DLLs, `data/` and `tests/replays/` with a README, smoke-tests the staged exe, and
   writes `VibeHammer.zip` in the repo root (gitignored). The staged `data/` includes `data/factions.json` and the
   stock lists in `data/armies/` (M72); the builder saves a player's lists in `armies/` next to the exe (gitignored
-  as `/armies/` in the repo). The exe looks for `data/` next to itself first, then the source tree. Never add `docs/rules/`, `docs/datasheets/` or the PDF to the package.
+  as `/armies/` in the repo). The exe looks for `data/` next to itself first, then the source tree.
 - To publish a GitHub release (M52, D-063): set the version in `CMakeLists.txt` and `src/core/version.cpp`, write
   `docs/releases/vX.Y.Z.md`, then push tag `vX.Y.Z` (or run the Release workflow by hand with that tag). Cloud
   sessions can't push tags (the git proxy refuses them): they start it with

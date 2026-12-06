@@ -9129,8 +9129,6 @@ the user on 2026-12-03.
   the seeded dice at draw time, so no deck order is stored for anyone to read.
 - **Scope:** the engine, then a client milestone and a bot milestone, so that a whole mission-pack game can be played
   against the bot.
-- **Open: the repo's visibility.** It is public (checked 2026-12-03) while `docs/rules/`, `docs/gdmissions/`,
-  `docs/wahapedia/` and `docs/datasheets/` are tracked; the user decides later.
 
 **Own decisions made while planning** (M118's decision file lists them for review):
 - a home objective is the one in that player's deployment zone (the layouts' red and blue home icons);
@@ -9210,8 +9208,8 @@ its scenarios, saves and replays load and play as now.
 **Done when** (the roadmap): any pairing of dispositions, on any of its three layouts, can be set up and scored to the
 end, and each card's scoring is covered by tests with scripted games.
 
-The order may change when a milestone finds a dependency; say so in the milestone's section. Open for the user: the
-repo's visibility, and each decision file's "own decision" marks.
+The order may change when a milestone finds a dependency; say so in the milestone's section. Open for the user:
+each decision file's "own decision" marks.
 
 **Single-session run, 2026-12-04.** The user's ruling of 2026-12-04: M120-M134 are done back to back in one session.
 `CLAUDE.md`'s "one milestone per session, `/clear` between them" is waived for this run; a milestone is finished,

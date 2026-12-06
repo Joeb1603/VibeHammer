@@ -32,7 +32,8 @@ other datasheets, other game modes and the non-weapon subtrees (Mark of Chaos, i
 are dropped. Anything else in scope is warned about, and the datasheet then gets no list_building.
 --fetched keeps a file's existing "fetched" date when it is regenerated.
 
-Downloads are cached in data/.cache/bsdata/<sha>/ (gitignored). The output records the
+Catalogues are read from data/bsdata/catalogues/ (gitignored); data/bsdata/source.json names the BSData
+commit they are, and --ref must match it. The output records the
 exact commit it came from, so re-running with --ref <sha> reproduces it.
 """
 from __future__ import annotations
@@ -50,7 +51,9 @@ from pathlib import Path
 REPO = "BSData/wh40k-11e"
 GAME_SYSTEM = "Warhammer 40,000.json"
 ROOT = Path(__file__).resolve().parent.parent
-CACHE = ROOT / "data" / ".cache" / "bsdata"
+BSDATA = ROOT / "data" / "bsdata"            # gitignored: GW copyright, keep local
+CATALOGUES = BSDATA / "catalogues"           # one BSData commit's catalogue files, as BSData names them
+SOURCE = BSDATA / "source.json"              # which commit CATALOGUES holds, and where it came from
 
 
 def http_get(url: str) -> bytes:
@@ -66,13 +69,27 @@ def resolve_ref(ref: str | None) -> str:
     return data["sha"]
 
 
+def local_commit() -> str | None:
+    """The BSData commit data/bsdata/catalogues/ holds, or None when there is none yet."""
+    if not SOURCE.exists():
+        return None
+    return json.loads(SOURCE.read_text(encoding="utf-8"))["commit"]
+
+
 def load_catalogue(name: str, sha: str) -> dict:
-    path = CACHE / sha / name
+    held = local_commit()
+    if held is not None and held != sha:
+        raise SystemExit(f"data/bsdata/ holds BSData commit {held[:10]}, not {sha[:10]}: "
+                         "replace data/bsdata/catalogues/ and source.json with that commit first")
+    path = CATALOGUES / name
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         url = f"https://raw.githubusercontent.com/{REPO}/{sha}/{urllib.parse.quote(name)}"
         print(f"downloading {name} @ {sha[:10]}", file=sys.stderr)
         path.write_bytes(http_get(url))
+        if held is None:
+            SOURCE.write_text(json.dumps({"repo": f"https://github.com/{REPO}", "commit": sha}, indent=2) + "\n",
+                              encoding="utf-8")
     doc = json.loads(path.read_text(encoding="utf-8"))
     return doc.get("catalogue") or doc.get("gameSystem") or doc
 

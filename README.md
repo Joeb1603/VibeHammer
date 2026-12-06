@@ -218,8 +218,8 @@ it and publishes it.
 | `data/deployments/`, `data/missions/` | the mission pack's deployment maps, the mission files, the matrix and the primary and secondary cards |
 | `data/layouts/` | the mission pack's 45 layouts: battlefield, objectives and terrain |
 | `docs/decisions.md`, `docs/decisions/` | index of the rule interpretations and design decisions (D-001 ...), one file each, cited in code |
-| `docs/rules/` | the core rules text the engine follows (private; see below) |
-| `docs/datasheets/` | the two army rosters behind the Incursion scenario (private; see below) |
+| `docs/rules/` | the core rules text the engine follows (GW copyright; see below) |
+| `docs/datasheets/` | the two army rosters behind the Incursion scenario (GW copyright; see below) |
 | `docs/dev/` | developer reference: replays, client flags, the bot arena, packaging and data regeneration |
 | `PLAN.md`, `docs/plan_archive.md` | the milestone plan (current and upcoming), and the finished milestones |
 | `CLAUDE.md` | the architecture and conventions |
@@ -228,5 +228,4 @@ it and publishes it.
 
 Warhammer 40,000 and its rules are © Games Workshop. VibeHammer is an unofficial fan project and is not
 endorsed by Games Workshop. `docs/rules/` and `docs/datasheets/` hold Games Workshop's copyrighted text and
-are committed only because this repository is private. Never publish them, and never include them in a
-release. The scenario files keep only each unit's points and loadout.
+are kept for development.

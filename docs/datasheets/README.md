@@ -11,5 +11,4 @@ datasheets (weapons, abilities, keywords) and the detachment and core stratagems
 
 These are reference only. The engine never reads them: unit data still comes from BSData through
 `tools/fetch_bsdata.py` into `data/units/` (do not hand-edit those). Like `docs/rules/`, this is
-Games Workshop's copyrighted content, committed only because the repository is private. Never publish it
-or include it in a release package.
+Games Workshop's copyrighted content.

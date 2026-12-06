@@ -388,10 +388,8 @@ The order may change when a milestone finds a dependency; say so in the mileston
 Open for the user:
 - each decision file's "own decision" marks;
 - the manual mouse checks of M140 and M141;
-- the repo's visibility: public on 2026-12-06, with `data/units/` about to hold the ability text of about 1,100
-  datasheets;
 - an alternative to the hand-offs: a small workflow on GitHub's Linux runners that runs the same command and commits the
-  output to the milestone's branch. Its minutes are free while the repo is public. Say so and M135 adds it.
+  output to the milestone's branch. Say so and M135 adds it.
 
 ---
 

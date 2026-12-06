@@ -324,7 +324,7 @@ Answered by the user on 2026-11-20:
 3. **What "any army" leaves out:** Legends and similar content; standard legal units only for now.
 
 4. **Where the army rules text comes from.** Answered on 2026-11-25 (M95), from the fetch tool's cache of the pinned
-   commit (`data/.cache/bsdata/0f9035541630ae6d83869bab34b63d909767d081/`, gitignored, downloaded in M59). BSData's
+   commit (`data/bsdata/catalogues/`, gitignored, downloaded in M59 to `data/.cache/bsdata/<sha>/` and moved on 2026-12-06; `data/bsdata/source.json` names the commit). BSData's
    repository itself can't be reached from a cloud session: the session's GitHub access only reaches the user's own
    repositories, so adding BSData was refused and the git proxy refuses an anonymous read. At that commit:
    - **army rules** are there, as shared rules: Chaos Space Marines' Dark Pacts; the Tyranids' Synapse, Shadow in
@@ -368,8 +368,6 @@ Still open:
 
 5. **Faction order** after Chaos Space Marines and Tyranids.
 6. **Networking** ("Later", item 6) is not on this roadmap. Is it part of "complete"?
-13. **The repo's visibility:** it is public while the Games Workshop texts under `docs/` are tracked (2026-12-03; still
-   public on 2026-12-06, before Phase 3 adds every faction's datasheets to `data/units/`); the user decides later.
 
 ## What this adds up to
 

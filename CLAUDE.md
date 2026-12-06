@@ -212,14 +212,14 @@ README.md                 overview for people visiting the repo (play, build, la
 PLAN.md                   current and upcoming milestones, with acceptance criteria
 docs/plan_archive.md      the finished milestones M0–M134, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
-docs/rules/               verbatim 11th ed Core Rules, one file per section (tracked: private repo only)
+docs/rules/               verbatim 11th ed Core Rules, one file per section (GW copyright)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
-docs/datasheets/          the two New Recruit army rosters behind rosters_44x60.json (GW copyright: private repo only)
+docs/datasheets/          the two New Recruit army rosters behind rosters_44x60.json (GW copyright)
 docs/gdmissions/          gdmissions.app's 11th ed pages as Markdown: core rules incl. app-only entries, missions, layouts,
-                          detachments, changelogs (third-party, unverified; GW copyright: private repo only)
+                          detachments, changelogs (third-party, unverified; GW copyright)
   00_index.md             what is in each file
 docs/wahapedia/           Wahapedia's 11th ed data export (CSV): datasheets, faction and detachment rules, enhancements,
-                          stratagems (third-party, unverified; GW copyright: private repo only); 00_index.md describes it
+                          stratagems (third-party, unverified; GW copyright); 00_index.md describes it
 docs/decisions.md         index of rule interpretations and design decisions (D-001 ...), cited in code
 docs/decisions/D-NNN.md   one file per decision
 docs/dev/                 reference: replays, client flags, bot arena, packaging and data regeneration
@@ -281,14 +281,14 @@ cmake --build build/linux && (cd build/linux && ctest)
 ```
 GCC's `-Wshadow=local` stands in for MSVC's shadowing warnings, but not every MSVC warning has a GCC twin (an unused
 generic-lambda parameter, C4100). The `Windows build` workflow (`.github/workflows/windows.yml`) builds with MSVC and
-runs every test, on demand only (since 2026-12-06: the private repo's Actions minutes are metered, Windows counts
+runs every test, on demand only (since 2026-12-06: Actions minutes are metered, Windows counts
 double and a run takes 2-3 hours). While working, avoid what MSVC flags and GCC doesn't (shadowing, unused parameters,
 narrowing conversions); start a run (`gh api -X POST repos/{owner}/{repo}/actions/workflows/windows.yml/dispatches -f
 ref=main`) before a release or after a change likely to trip MSVC, and fix a red one first. The Release workflow
 builds and runs every test itself.
 Regenerating `tests/replays/` (on purpose only) and the rules for saved replays: `docs/dev/replays.md`.
 
-- Packaging (`tools\package.ps1`; never add `docs/rules/`, `docs/datasheets/` or the PDF to the package), GitHub
+- Packaging (`tools\package.ps1`), GitHub
   releases and regenerating `docs/rules/` and `data/units/` (`tools/extract_rules.py`, `tools/fetch_bsdata.py`, the
   pinned BSData sha) are in `docs/dev/release_and_data.md`.
 - Dependencies come from CMake `FetchContent` pinned to exact tags: raylib, Dear ImGui, rlImGui, nlohmann_json, GoogleTest.
@@ -540,9 +540,8 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 - Don't add dependencies beyond those listed without asking.
 - Don't edit `data/units/*.json` by hand. Re-run the fetch tool, or put overrides in the scenario file.
 - Never commit the PDF or `rules-summary.txt`. They are gitignored on purpose (Games Workshop copyright).
-- `docs/rules/` is no longer gitignored and may be committed, because the repo is private and will stay that way. It is still Games Workshop's copyrighted text: never make the repo public or copy `docs/rules/` anywhere public. If the repo ever goes public, add `docs/rules/` back to `.gitignore` and remove it from the history first.
-- `docs/gdmissions/` (scraped from gdmissions.app) is Games Workshop's copyrighted text as well, under the same rules. It is a
+- `docs/rules/` is no longer gitignored and may be committed. It is Games Workshop's copyrighted text.
+- `docs/gdmissions/` (scraped from gdmissions.app) is Games Workshop's copyrighted text as well. It is a
   third-party transcription: `docs/rules/` stays the source of truth, and its app-only entries are unverified.
-- `docs/wahapedia/` (Wahapedia's data export) is Games Workshop's copyrighted text too, under the same rules: never copy it
-  into `data/`, the package or a release. It is a third-party transcription, unverified; `docs/rules/` stays the source of truth.
-- `docs/datasheets/` (the New Recruit roster exports) is Games Workshop's copyrighted text too. The same rules apply: never copy it into `data/`, the package or a release, and the scenario file keeps only unit points and loadouts.
+- `docs/wahapedia/` (Wahapedia's data export) is Games Workshop's copyrighted text too. It is a third-party transcription, unverified; `docs/rules/` stays the source of truth.
+- `docs/datasheets/` (the New Recruit roster exports) is Games Workshop's copyrighted text too.

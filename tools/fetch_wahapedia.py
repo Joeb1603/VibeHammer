@@ -9,8 +9,7 @@ documents them in "Export Data Specs.xlsx" (https://wahapedia.ru/wh40k11ed/the-r
 This script downloads the spec and every file it lists, one at a time, with retries. Text fields
 (description, legend, ...) hold HTML as shown on the site.
 
-The data is Games Workshop's copyrighted text in a third-party transcription: keep it in the private
-repo only, never in data/, the package or a release. docs/rules/ stays the source of truth.
+The data is Games Workshop's copyrighted text in a third-party transcription. docs/rules/ stays the source of truth.
 """
 import argparse
 import pathlib

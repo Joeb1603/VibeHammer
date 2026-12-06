@@ -4,7 +4,7 @@ rules-summary.txt
 # Verbatim rules text extracted from the PDF. Regenerate with:
 #   python tools/extract_rules.py
 
-# ---- Data tool cache ----
+# ---- data cache ----
 data/.cache/
 
 # ---- CMake / build output ----
