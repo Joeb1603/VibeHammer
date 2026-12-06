@@ -224,6 +224,8 @@ docs/decisions.md         index of rule interpretations and design decisions (D-
 docs/decisions/D-NNN.md   one file per decision
 docs/dev/                 reference: replays, client flags, bot arena, packaging and data regeneration
 data/units/*.json         unit datasheets generated from BSData (do not hand-edit)
+data/bsdata/              BSData's wh40k-11e catalogues at the pinned commit, read by the fetch tool; source.json names
+                          the commit and the mirror (BSData's repos were removed 2026-11-12; GW copyright)
 data/scenarios/*.json     battlefield size, deployment, armies, loadouts
 data/deployments/*.json   the mission pack's six deployment maps: edges, zones of any shape, territory line (M118, D-120)
 data/missions/*.json      mission files: D-084's block with a name and typed objectives (M118, D-120)

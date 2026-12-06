@@ -32,7 +32,7 @@ other datasheets, other game modes and the non-weapon subtrees (Mark of Chaos, i
 are dropped. Anything else in scope is warned about, and the datasheet then gets no list_building.
 --fetched keeps a file's existing "fetched" date when it is regenerated.
 
-Catalogues are read from data/bsdata/catalogues/ (gitignored); data/bsdata/source.json names the BSData
+Catalogues are read from data/bsdata/catalogues/ (committed: BSData's repos are gone since 2026-11-12); data/bsdata/source.json names the BSData
 commit they are, and --ref must match it. The output records the
 exact commit it came from, so re-running with --ref <sha> reproduces it.
 """
@@ -51,7 +51,7 @@ from pathlib import Path
 REPO = "BSData/wh40k-11e"
 GAME_SYSTEM = "Warhammer 40,000.json"
 ROOT = Path(__file__).resolve().parent.parent
-BSDATA = ROOT / "data" / "bsdata"            # gitignored: GW copyright, keep local
+BSDATA = ROOT / "data" / "bsdata"            # committed: the only copy we can rely on (GW copyright)
 CATALOGUES = BSDATA / "catalogues"           # one BSData commit's catalogue files, as BSData names them
 SOURCE = BSDATA / "source.json"              # which commit CATALOGUES holds, and where it came from
 

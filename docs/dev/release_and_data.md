@@ -30,6 +30,9 @@ Legionaries, Chaos Terminator Squad, Havocs) come from the same tool and catalog
 name and the output file in the same way.
 
 Each unit JSON records the BSData commit it came from in `source.commit` (all of them at `0f9035541630...` today). Pin to that sha unless you are deliberately updating the data.
+The tool reads the catalogues from `data/bsdata/catalogues/`, committed to the repo: BSData's repos were removed after
+a DMCA notice (2026-11-12), so `data/bsdata/source.json` names the commit and the mirror they were copied from, and
+`--ref` must match its commit. To move to another commit, replace the catalogues and `source.json` together.
 Pass `--fetched <YYYY-MM-DD>` to keep a file's existing `source.fetched` date when regenerating it. Since M71 the tool
 also writes a `list_building` block (points by unit size, wargear slots, costs and limits, copy limits; D-079) for the
 nine roster datasheets and Termagants. Since M103 (D-105) it applies an ability's name modifiers ("Deadly Demise D3")
