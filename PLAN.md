@@ -194,9 +194,10 @@ section 25 is the Rules Appendix). With it come 19.01 (attaching), 18.01 (transp
 Support) and the Tournament Companion's step 1 (the force disposition). Planned with the user on 2026-12-06.
 
 **The user's answers (2026-12-06).**
-- **BSData from Windows.** Cloud sessions can't read BSData (`add_repo` refused again on 2026-12-06). So the user runs the
-  fetch tool on Windows at each hand-off (below) and pushes its output. The cloud sessions write the tool, test it on
-  synthetic BSData nodes, and work from the committed output.
+- **BSData in the repo.** BSData's repositories were removed after a DMCA notice (2026-11-12), and cloud sessions could
+  never reach them. The user committed the pinned commit's catalogues to `data/bsdata/` (from a mirror;
+  `data/bsdata/source.json` names the commit and the mirror), and the fetch tool reads them there. Every milestone runs
+  in the cloud; none needs a run on Windows.
 - **All factions at once.** Every faction catalogue is converted and committed: about 1,100 non-Legends datasheets,
   10–15 MB of JSON. Phase 4's faction order (the roadmap's question 5) stays open.
 - **Datasheets the engine can't play: committed and flagged.**
@@ -205,17 +206,14 @@ Support) and the Tournament Companion's step 1 (the force disposition). Planned 
     list and to both players before the game (the roadmap's Phase 4, item 2).
 - **Roster import: a structured New Recruit export.** Its JSON, or a BattleScribe `.ros`/`.rosz`, matched by BSData ids.
   Before M141 the user adds one or two samples with a Warlord and enhancements to `docs/datasheets/`.
+- **Hull footprints researched.** BSData and Wahapedia give no size for a "Hull" model or a base of "-" or "Unique".
+  M136 looks up published dimensions, cites a source for each entry in `tools/hull_footprints.json` and marks it for the
+  user's spot-check. A datasheet without a sourced footprint stays unloadable and flagged.
+- **Data updates without BSData.** M143 builds the swap-in of a new catalogue set (a mirror or a successor project, if
+  one appears) with its diff, and a drift report against Wahapedia's latest export. The data stays at the pin until a
+  catalogue source exists.
 - **Batch mode: like Phases 1 and 2.** Each milestone starts without asking. A rule the text leaves open is decided
   conservatively and marked "own decision" in that milestone's decision file. Everything else in `CLAUDE.md` holds.
-
-**Hand-offs.** A milestone that changes what the fetch tool writes has two halves:
-1. The cloud half writes the tool and its tests, pushes the milestone's branch and ends with the user's command.
-2. The user pulls that branch on Windows and runs `python tools/fetch_bsdata.py --all`, at the pin in
-   `data/bsdata_pin.json`. They commit the output and push.
-3. The next session finishes the milestone against the real output and merges its PR. A fix found there goes round
-   again.
-
-The hand-offs are M135, M136, M137 and M143. The other milestones need none.
 
 **Own decisions made while planning** (M135's decision file lists them for review):
 - **BSData is the only source written into `data/`.** `docs/gdmissions/` and `docs/wahapedia/` are cross-checks: the
@@ -233,7 +231,8 @@ The hand-offs are M135, M136, M137 and M143. The other milestones need none.
   - Every path in the repo is rewritten.
   - A user's file with an old flat path (a saved list, the settings) still loads, through a fixed alias table of the
     eleven.
-- **The pin `0f90355` stays until M143,** so the datasheets, detachments and enhancements all come from one version.
+- **The pin is `data/bsdata/source.json`'s commit (`0f90355`),** so the datasheets, detachments and enhancements all
+  come from one version until M143 swaps in another set.
 - **The sweep tests keep their claims on the eleven.** These are the tests that sweep `data/units/` with "our
   datasheets" claims (D071, D102, D105, D116, D117). Their claims over every datasheet become columns of the report,
   checked against the files by a test.
@@ -263,6 +262,23 @@ The hand-offs are M135, M136, M137 and M143. The other milestones need none.
   the Warlord.
 - **Change rate:** 15 data versions in five months (v867–v995, `docs/gdmissions/changelog/`).
 
+**What the catalogues hold** (`data/bsdata/`, checked 2026-12-06): 47 files (36 faction catalogues, 9 libraries, the
+game system and `source.json`, about 49 MB).
+- **Links:** every catalogue and entry link resolves. The eight Chaos catalogues link "Chaos - Daemons Library", which
+  is committed as `Chaos - Chaos Daemons Library.json` (the same id), so the tool resolves links by id (M135).
+- **Datasheets:** 1,098 non-Legends (1,012 distinct names); Legends entries are named "[Legends]" (389).
+- **Detachments:** all 256, each with its DP (a "Detachment Points" cost), its force dispositions as categories, a "3DP
+  Detachment" category and its rule text. The names match gdmissions' apart from punctuation.
+- **Enhancements:** 791 with points and an "Enhancements" cost of 1 (Wahapedia: 817). Their stat effects are BSData
+  modifiers, for Phase 4.
+- **The game system:** the Warlord, Battle Size (Incursion and Strike Force; Onslaught hidden) and Force Disposition
+  entries; Leader associations on the datasheets.
+- **Transports:** 70 datasheets with a Transport profile (Wahapedia: 91 non-Legends with transport text, of its 128).
+- **Bases:** 902 read today; 68 need the tool to read "~32mm", "60mm Flying" or "75x42mm Oval"; 111 are "Hull" and 17
+  have no size.
+- **Not in BSData:** stratagems (Phase 4 reads them from `docs/wahapedia/`), hull dimensions (M136) and roster samples
+  (M141).
+
 **The batch, in order.** Each milestone gets:
 - its full section here when it starts (scope, rules, design, acceptance);
 - a decision file (D-137 onwards);
@@ -271,15 +287,13 @@ The hand-offs are M135, M136, M137 and M143. The other milestones need none.
 - the full `ctest` and the identity set;
 - then a PR merged into `main`.
 
-1. **M135: bulk datasheets and the coverage report** (high; hand-off).
-   - *Tool:* `--all` converts every datasheet of every faction catalogue: its top-level entry links and entries of type
-     unit or model, not hidden, not excluded.
+1. **M135: bulk datasheets and the coverage report** (high).
+   - *Tool:* `--all` converts every datasheet of every faction catalogue in `data/bsdata/catalogues/`: its top-level
+     entry links and entries of type unit or model, not hidden, not excluded.
+     - Catalogue links resolve by id (the Chaos catalogues' "Chaos - Daemons Library").
      - A failure is caught and reported per datasheet instead of ending the run.
-     - Output goes under `data/units/<catalogue>/` and `data/catalogues/<catalogue>.json`, with the pin in
-       `data/bsdata_pin.json`.
-     - It also writes a probe, `docs/dev/bsdata_probe/`, for M136 and M137 to be written against. The probe holds the
-       shapes of the node kinds the tool doesn't read yet (detachments, enhancements, force dispositions, the Warlord,
-       transports, roster constraints, hull bases): an example or two each, with rule text cut to its first words.
+     - Output goes under `data/units/<catalogue>/` and `data/catalogues/<catalogue>.json`; the pin is
+       `data/bsdata/source.json`'s.
    - *Report:* `docs/dev/coverage/datasheets.md` and `.json`, generated. Per catalogue it counts datasheets listed,
      converted, loaded by the engine, with `list_building`, excluded, and not converted (and why). It lists refused
      weapon profiles and why, and unreadable core abilities.
@@ -291,22 +305,24 @@ The hand-offs are M135, M136, M137 and M143. The other milestones need none.
      - `D137_Datasheets`: every file loads, or fails, exactly as the report says;
      - the tool's tests on synthetic nodes (the lister, the failure capture, the folders);
      - the full `ctest`, and the identity set unchanged.
-2. **M136: the fetch tool's datasheet gaps** (high; hand-off).
+2. **M136: the fetch tool's datasheet gaps** (high).
    - *Gaps, from M135's report:*
      - "Hunter" profiles;
      - characteristic modifiers and hidden conditions beyond the unit's own identity;
      - abilities on model and wargear entries;
      - mixed ranged/melee profiles;
-     - bases with no size, and the hull table (sourced);
+     - bases: "~32mm", "60mm Flying" and "75x42mm Oval" read; the hull table researched for the 111 "Hull" and 17
+       sizeless datasheets, with a source per entry, marked for the user's spot-check;
      - a weapon name shared with different data.
    - *`list_building` for every faction:* each faction's non-weapon subtrees in place of the Chaos-only list,
      battle-size modifiers beyond Incursion, the copy surcharge, and wargear limits.
    - Points are cross-checked against Wahapedia.
    - *Acceptance:*
-     - every datasheet loads unless the report names a data absence;
+     - every datasheet loads unless the report names a data absence (no sourced footprint); the 128 counted before
+       and after;
      - every datasheet that loads has `list_building` or a reported reason;
      - the counts before and after are recorded in D-138.
-3. **M137: the roster data** (high; hand-off). Per faction catalogue the fetch tool reads:
+3. **M137: the roster data** (high). Per faction catalogue the fetch tool reads:
    - detachments: DP with the chapter overrides, force dispositions, rule text for display, and the "must include /
      cannot include" restrictions;
    - enhancements: points, Upgrade, the detachment, and restrictions (keywords; Leader or Support only);
@@ -316,7 +332,9 @@ The hand-offs are M135, M136, M137 and M143. The other milestones need none.
    - attachment lists with their detachment conditions (D-109's Pactbound branch).
 
    The tool cross-checks them against `docs/gdmissions/detachments.md` and Wahapedia (DP, dispositions, enhancement
-   points, pairings, capacities) in `docs/dev/coverage/roster_data.md`.
+   points, pairings, capacities) in `docs/dev/coverage/roster_data.md`. The report accounts for the differences the
+   catalogue check found: 791 enhancements against Wahapedia's 817, and 70 Transport profiles against its 91
+   non-Legends transports.
    - *Acceptance:*
      - every faction's detachments and enhancements are read;
      - the 256 detachments agree, or each difference is listed;
@@ -370,14 +388,17 @@ The hand-offs are M135, M136, M137 and M143. The other milestones need none.
      against bot to the end with every action accepted, on the house mission and on the pack.
    - *Acceptance:* the soak is clean for every faction (the second half of Phase 3's "Done when"); the identity set is
      unchanged.
-9. **M143: updating the data** (high; hand-off).
-   - `tools/fetch_bsdata.py --update <sha>` moves the pin and regenerates everything.
+9. **M143: data updates: the swap-in tool and the drift report** (high).
+   - `tools/fetch_bsdata.py --swap <dir>` replaces `data/bsdata/` with a new catalogue set and its `source.json`, and
+     regenerates everything.
    - It diffs against the committed files and writes the change list, `docs/dev/data_changes/<date>_<sha>.md`:
      datasheets added and removed, points, profiles, keywords, abilities, detachments, enhancements.
    - It re-runs the reports and the stock lists' checks. A list made illegal is reported, not silently changed.
    - The scenarios and replays from before keep their datasheets through frozen copies at the old pin (M128's
      pattern), so every replay and the identity set hold.
-   - Run once for real, to the latest BSData commit.
+   - Tested on a synthetic modified catalogue set; no real swap until a catalogue source exists.
+   - A drift report, `docs/dev/coverage/drift.md`, against Wahapedia's latest export (`tools/fetch_wahapedia.py`):
+     points, DP, dispositions, enhancements, and datasheets added or removed since the pin.
    - Update `docs/dev/release_and_data.md`, and record Phase 3's "Done when" as checked in `docs/roadmap.md`.
 
 **Done when** (the roadmap): every faction's catalogue converts with a coverage report, and a legal 2,000-point list of
@@ -388,8 +409,7 @@ The order may change when a milestone finds a dependency; say so in the mileston
 Open for the user:
 - each decision file's "own decision" marks;
 - the manual mouse checks of M140 and M141;
-- an alternative to the hand-offs: a small workflow on GitHub's Linux runners that runs the same command and commits the
-  output to the milestone's branch. Say so and M135 adds it.
+- the spot-check of the researched hull footprints (M136).
 
 ---
 
