@@ -1,14 +1,13 @@
-# Builds VibeHammer with MSVC and runs every test on Windows, for each pull request into main and each push to main.
-# Cloud sessions build only on Linux with GCC, and MSVC's /W4 /WX flags warnings GCC does not (shadowing, unused
-# parameters): the Windows build broke silently from M95 until the v0.2.0 release found it. A newer push to the same
-# branch cancels the run in progress, so a batch of merges builds once.
+# Builds VibeHammer with MSVC and runs every test on Windows. Cloud sessions build only on Linux with GCC, and MSVC's
+# /W4 /WX flags warnings GCC does not (shadowing, unused parameters): the Windows build broke silently from M95 until
+# the v0.2.0 release found it.
+# On demand only (2026-12-06): the repository is private, so Actions minutes are metered and Windows runners count
+# double, and a build takes 2-3 hours; running on every pull request and push spent a month's minutes in a week. Start
+# it from the Actions tab, or `gh api -X POST repos/{owner}/{repo}/actions/workflows/windows.yml/dispatches -f ref=main`,
+# before a release or after a change likely to trip MSVC-only warnings. The Release workflow builds and tests itself.
 name: Windows build
 
 on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

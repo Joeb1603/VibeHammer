@@ -281,9 +281,11 @@ cmake --build build/linux && (cd build/linux && ctest)
 ```
 GCC's `-Wshadow=local` stands in for MSVC's shadowing warnings, but not every MSVC warning has a GCC twin (an unused
 generic-lambda parameter, C4100). The `Windows build` workflow (`.github/workflows/windows.yml`) builds with MSVC and
-runs every test on each pull request into `main` and each push to it. A run takes about an hour, so don't wait for it
-to merge; at the start of each session check `main`'s latest run (`gh api repos/{owner}/{repo}/commits/main/check-runs`)
-and fix a red one first.
+runs every test, on demand only (since 2026-12-06: the private repo's Actions minutes are metered, Windows counts
+double and a run takes 2-3 hours). While working, avoid what MSVC flags and GCC doesn't (shadowing, unused parameters,
+narrowing conversions); start a run (`gh api -X POST repos/{owner}/{repo}/actions/workflows/windows.yml/dispatches -f
+ref=main`) before a release or after a change likely to trip MSVC, and fix a red one first. The Release workflow
+builds and runs every test itself.
 Regenerating `tests/replays/` (on purpose only) and the rules for saved replays: `docs/dev/replays.md`.
 
 - Packaging (`tools\package.ps1`; never add `docs/rules/`, `docs/datasheets/` or the PDF to the package), GitHub
