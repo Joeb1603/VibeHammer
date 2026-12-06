@@ -128,5 +128,30 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 130
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Canoptek Doomstalker",
+        "fixed": [
+          "Doomsday blaster",
+          "Doomstalker limbs",
+          "Twin gauss flayer"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

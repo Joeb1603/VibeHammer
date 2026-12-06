@@ -37,6 +37,40 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Khorne",
+      "text": "Add 2 to the Strength characteristic of this model's hellforged weapons.",
+      "wargear": "Khorne",
+      "model_types": [
+        "Maulerfiend"
+      ]
+    },
+    {
+      "name": "Nurgle",
+      "text": "Add 1 to this model's Toughness characteristic.",
+      "wargear": "Nurgle",
+      "model_types": [
+        "Maulerfiend"
+      ]
+    },
+    {
+      "name": "Slaanesh",
+      "text": "Add 2\" to this model's Move characteristic.",
+      "wargear": "Slaanesh",
+      "model_types": [
+        "Maulerfiend"
+      ]
+    },
+    {
+      "name": "Tzeentch",
+      "text": "Add 3 to the Attacks characteristic of this model's infernal cannon.",
+      "wargear": "Tzeentch",
+      "model_types": [
+        "Maulerfiend"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

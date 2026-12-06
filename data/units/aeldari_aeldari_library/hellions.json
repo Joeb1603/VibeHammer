@@ -36,6 +36,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Phantasm Grenade Launcher",
+      "text": "The bearer’s unit has the ^^**Smoke**^^ and ^^**Grenades**^^ keywords.",
+      "wargear": "Phantasm Grenade Launcher",
+      "model_types": [
+        "Heliarch"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10
@@ -54,7 +64,10 @@
         "Ld": 7,
         "OC": 1
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Hellglaive",
         "Splinter Pods"
@@ -77,7 +90,10 @@
         "Ld": 7,
         "OC": 1
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Splinter Pods",
         "Hellglaive"

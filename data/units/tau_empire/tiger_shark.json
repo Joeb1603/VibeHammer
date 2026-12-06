@@ -37,6 +37,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Transport bay",
+      "text": "The bearer has the TRANSPORT keyword and has a transport capacity of 12 TACTICAL DRONES models.",
+      "wargear": "Transport bay",
+      "model_types": [
+        "Tiger Shark"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

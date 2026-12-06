@@ -54,7 +54,10 @@
         "Ld": 7,
         "OC": 3
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Twin tesla destructor",
         "Armoured bulk",
@@ -136,5 +139,48 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 100
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Annihilation Barge",
+        "fixed": [
+          "Twin tesla destructor",
+          "Armoured bulk"
+        ],
+        "slots": [
+          {
+            "name": "Secondary weapon",
+            "default": "Gauss cannon",
+            "options": [
+              {
+                "name": "Gauss cannon",
+                "weapons": [
+                  "Gauss cannon"
+                ]
+              },
+              {
+                "name": "Tesla cannon",
+                "weapons": [
+                  "Tesla cannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

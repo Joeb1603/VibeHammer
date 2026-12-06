@@ -53,7 +53,15 @@
       "name": "Convergence of Dominion Starstele",
       "min": 1,
       "max": 3,
-      "stats": null,
+      "stats": {
+        "M": null,
+        "T": 9,
+        "Sv": 3,
+        "InSv": null,
+        "W": 7,
+        "Ld": 8,
+        "OC": 0
+      },
       "base": null,
       "default_weapons": [
         "Transdimensional abductor"

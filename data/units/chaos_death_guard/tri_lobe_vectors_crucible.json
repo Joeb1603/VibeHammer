@@ -25,6 +25,80 @@
       "text": "This unit can be attached to the following units: ^^**Plague Marines, Poxwalkers**^^"
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Foul Infusion",
+      "text": "While this model is leading a unit, weapons equipped by models in that unit have the [Lethal Hits] ability. In addition, each time a model in that unit makes an attack, a Critical hit is scored on an unmodified Hit roll of 5+, instead of only 6.",
+      "wargear": "Foul Infusion",
+      "model_types": [
+        "Tri-lobe Vector"
+      ]
+    },
+    {
+      "name": "Malicious Calculations",
+      "text": "While this model is leading a unit, each time a model in that unit makes an attack, you can ignore any or all modifiers to that attack's Ballistic Skill or Weapon Skill characteristics and/or any or all modifiers to the Hit roll.",
+      "wargear": "Malicious Calculations",
+      "model_types": [
+        "Tri-lobe Vector"
+      ]
+    },
+    {
+      "name": "Putrefying Stink",
+      "text": "Enemy models cannot start or end an Advance move within 9\" of this model.",
+      "wargear": "Putrefying Stink",
+      "model_types": [
+        "Tri-lobe Vector"
+      ]
+    },
+    {
+      "name": "Shroud of Disease",
+      "text": "While this model is leading a unit, that unit cannot be targeted by ranged attacks unless the attacking model is within 18\".",
+      "wargear": "Shroud of Disease",
+      "model_types": [
+        "Tri-lobe Vector"
+      ]
+    },
+    {
+      "name": "Sickening Vitality",
+      "text": "While this model is leading a unit, add 1\" to the Move characteristic of models in that unit and you can re-roll Advance and Charge rolls made for that unit.",
+      "wargear": "Sickening Vitality",
+      "model_types": [
+        "Tri-lobe Vector"
+      ]
+    },
+    {
+      "name": "Tainted Narthecium",
+      "text": "While this model is leading a unit, in your Command phase, you can return one destroyed Bodyguard model to that unit.",
+      "wargear": "Tainted Narthecium",
+      "model_types": [
+        "Tri-lobe Vector"
+      ]
+    },
+    {
+      "name": "Tocsin of Misery (Aura)",
+      "text": "In the Battle-shock step of your opponent's Command phase, if an enemy unit that is below its Starting Strength is within 9\" of one or more models with this ability, that enemy unit must take a Battle-shock test, subtracting 1 from that test if it is a ^^**Psyker**^^ unit.",
+      "wargear": "Tocsin of Misery",
+      "model_types": [
+        "Tri-lobe Vector"
+      ]
+    },
+    {
+      "name": "Unclean Icon",
+      "text": "While this model is leading a unit, add 1 to the Objective Control characteristic of models in that unit.",
+      "wargear": "Unclean Icon",
+      "model_types": [
+        "Tri-lobe Vector"
+      ]
+    },
+    {
+      "name": "Vector of Disease",
+      "text": "While this model is leading a unit, melee weapons equipped by models in that unit have the [Sustained Hits 1] and [Lance] abilities.",
+      "wargear": "Vector of Disease",
+      "model_types": [
+        "Tri-lobe Vector"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 3,
     "max_models": 3

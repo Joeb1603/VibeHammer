@@ -108,5 +108,29 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 50
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Zodgrod Wortsnagga",
+        "fixed": [
+          "Da Grabzappa",
+          "Squigstoppa"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

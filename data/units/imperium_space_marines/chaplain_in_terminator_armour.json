@@ -60,6 +60,16 @@
     "Terminator Assault Squad",
     "Terminator Squad"
   ],
+  "entry_abilities": [
+    {
+      "name": "Relic Shield",
+      "text": "Add 1 to the bearer's Wounds characteristic.",
+      "wargear": "Relic Shield",
+      "model_types": [
+        "Chaplain in Terminator Armour"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

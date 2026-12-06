@@ -109,5 +109,28 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 95
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "The Masque of Slaanesh",
+        "fixed": [
+          "Serrated claws"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

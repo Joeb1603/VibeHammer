@@ -82,6 +82,11 @@ void spend_one_shot_weapons(GameState& state, std::span<const WeaponSelection> s
 // or nullopt if the profile can be used.
 [[nodiscard]] std::optional<std::string> unimplemented_ability_problem(const WeaponProfile& weapon);
 
+// App 04.01.03 Multiple Weapon Profiles (M136, D-138): "Hunter profiles can only target units with the specified
+// keywords": a Hunter profile (WeaponProfile::hunter) and a target unit without any one of them (has_any_keyword: an
+// attached unit has a keyword while one of its models has it, D-109). Rule-cited reason, or nullopt.
+[[nodiscard]] std::optional<std::string> hunter_problem(const WeaponProfile& weapon, const Unit& target);
+
 // 24.36 [SUSTAINED HITS X]: the X of an attack profile, 0 without the ability. D-071: with two instances
 // (24.02 Duplicated Abilities, the controlling player selects one) the highest is used.
 // M102 (D-104): 0 when the instance used has a random X; random_sustained_hits gives it (rolled per critical hit).

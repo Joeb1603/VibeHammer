@@ -162,5 +162,47 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 40
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Lieutenant in Phobos Armour",
+        "fixed": [
+          "Monomolecular Combat Blades"
+        ],
+        "slots": [
+          {
+            "name": "Ranged Weapon",
+            "default": "Special-issue Bolt Pistol",
+            "options": [
+              {
+                "name": "Special-issue Bolt Pistol",
+                "weapons": [
+                  "Special-issue Bolt Pistol"
+                ]
+              },
+              {
+                "name": "Master-crafted Bolt Carbine",
+                "weapons": [
+                  "Master-crafted Bolt Carbine"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

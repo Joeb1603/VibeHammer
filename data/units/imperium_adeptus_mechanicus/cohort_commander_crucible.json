@@ -39,6 +39,104 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Serberys Raiders, Serberys Sulphurhounds**^^",
+      "wargear": "Cybercanid Mount",
+      "model_types": [
+        "Cohort Commander [Crucible]"
+      ]
+    },
+    {
+      "name": "Scouts",
+      "text": "This ability always takes the form **Scouts X\"**. In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following: \n- If that unit is in **strategic reserves**, you can set up that unit anywhere that is wholly within your deployment zone. \n- If that unit is wholly within your deployment zone, it can make a **scout move**. \n- If that unit is embarked within a **DEDICATED TRANSPORT** that is wholly within your deployment zone, and if every model embarked within that **DEDICATED TRANSPORT** has the Scouts ability, that **DEDICATED TRANSPORT** can make a **scout move**.",
+      "wargear": "Cybercanid Mount",
+      "model_types": [
+        "Cohort Commander [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Kastelan Robots**^^\n\n\nYou can attach this model to a ^^**Kastelan Robots**^^ unit, even if one or more ^^**Cybernetica Datasmith**^^ models have been attached to it. In such cases, if that Bodyguard unit is destroyed, the Leader units attached to it become separate units with their original Starting Strengths. While attached to a ^^**Kastelan Robots**^^ unit, this model loses the ^^**Infantry**^^ keyword and models in that unit have the Doctrina Imperatives Faction ability.",
+      "wargear": "Cybernetica Overseer",
+      "model_types": [
+        "Cohort Commander [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Pteraxii Skystalkers, Pteraxii Sterylizors**^^",
+      "wargear": "Flight Pack",
+      "model_types": [
+        "Cohort Commander [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Flight Pack",
+      "model_types": [
+        "Cohort Commander [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Sicarian Infiltrators, Sicarian Ruststalkers**^^",
+      "wargear": "Stilt Limbs",
+      "model_types": [
+        "Cohort Commander [Crucible]"
+      ]
+    },
+    {
+      "name": "Infiltrators",
+      "text": "During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units.",
+      "wargear": "Stilt Limbs",
+      "model_types": [
+        "Cohort Commander [Crucible]"
+      ]
+    },
+    {
+      "name": "Stealth",
+      "text": "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08).",
+      "wargear": "Stilt Limbs",
+      "model_types": [
+        "Cohort Commander [Crucible]"
+      ]
+    },
+    {
+      "name": "Control Edict",
+      "text": "While this model is leading a unit, each time a model in that unit makes an attack, you can re-roll the Hit roll.",
+      "wargear": "Control Edict",
+      "model_types": [
+        "Cohort Commander [Crucible]"
+      ]
+    },
+    {
+      "name": "Galvanic Field",
+      "text": "While this model is leading a unit, weapons equipped by models in that unit have the [^^Lethal Hits^^] ability.",
+      "wargear": "Galvanic Field",
+      "model_types": [
+        "Cohort Commander [Crucible]"
+      ]
+    },
+    {
+      "name": "Omnissiah's Blessing",
+      "text": "In your Command phase, select one friendly ^^**Adeptus Mechanicus**^^ model within 3\" of this model. That model regains up to D3 lost wounds and, if it is a ^^**Vehicle**^^ model, until the start of your next Command phase, that model has the Feel No Pain 5+ ability. Each model can only be selected for this ability once per Command phase.",
+      "wargear": "Omnissiah's Blessing",
+      "model_types": [
+        "Cohort Commander [Crucible]"
+      ]
+    },
+    {
+      "name": "Seekers of Divine Arcana",
+      "text": "While this model is leading a unit, add 1 to the Objective Control characteristic of models in that unit.",
+      "wargear": "Seekers of Divine Arcana",
+      "model_types": [
+        "Cohort Commander [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

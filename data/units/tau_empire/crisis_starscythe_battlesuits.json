@@ -39,6 +39,34 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Marker Drone",
+      "text": "The bearer’s unit has the **^^Markerlight^^** keyword and can act as an Observer unit for another unit even if it Advanced this turn.",
+      "wargear": "Marker Drone",
+      "model_types": [
+        "Crisis Starscythe Shas’ui",
+        "Crisis Starscythe Shas’vre"
+      ]
+    },
+    {
+      "name": "Shield Drone",
+      "text": "Add 1 to the bearer’s Wounds characteristic.",
+      "wargear": "Shield Drone",
+      "model_types": [
+        "Crisis Starscythe Shas’ui",
+        "Crisis Starscythe Shas’vre"
+      ]
+    },
+    {
+      "name": "Guardian Drone",
+      "text": "Each time a model makes a ranged attack that targets the bearer’s unit, subtract 1 from the Wound roll.",
+      "wargear": "Guardian Drone",
+      "model_types": [
+        "Crisis Starscythe Shas’vre"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 3,
     "max_models": 3

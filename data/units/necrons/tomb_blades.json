@@ -40,6 +40,40 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Shieldvanes",
+      "text": "The bearer has a Save characteristic of 3+ and a Move characteristic of 8\".",
+      "wargear": "Shieldvanes",
+      "model_types": [
+        "Tomb Blade"
+      ]
+    },
+    {
+      "name": "Shadowloom",
+      "text": "The bearer has the Stealth ability.",
+      "wargear": "Shadowloom",
+      "model_types": [
+        "Tomb Blade"
+      ]
+    },
+    {
+      "name": "Stealth",
+      "text": "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08).",
+      "wargear": "Shadowloom",
+      "model_types": [
+        "Tomb Blade"
+      ]
+    },
+    {
+      "name": "Nebuloscope",
+      "text": "Ranged weapons equipped by the bearer have the [IGNORES COVER] ability.",
+      "wargear": "Nebuloscope",
+      "model_types": [
+        "Tomb Blade"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 3,
     "max_models": 6
@@ -58,7 +92,10 @@
         "Ld": 7,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Twin gauss blaster"

@@ -146,5 +146,35 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 140
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Storm Speeder Thunderstrike",
+        "fixed": [
+          "Stormfury Missile Launcher",
+          "Thunderstrike Las-talon",
+          "Thunderstrike Icarus Rocket Pod",
+          "Armoured Impact"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

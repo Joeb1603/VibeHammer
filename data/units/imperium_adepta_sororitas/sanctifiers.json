@@ -44,6 +44,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Simulacrum Imperialis",
+      "text": "At the end of your Command phase, for each objective marker you control that has one or more units from your army with this ability within range of it, roll one D6: on a 4+, you gain 1 Miracle dice showing a value equal to that result.",
+      "wargear": "Simulacrum Imperialis",
+      "model_types": [
+        "Sanctifier w/ simulacrum imperialis"
+      ]
+    },
+    {
+      "name": "Salvationist Medikit",
+      "text": "In your Command phase, if the bearer is on the battlefield, you can return up to D3 destroyed models (excluding ^^**Character models^^**) to this unit.",
+      "wargear": "Salvationist Medikit",
+      "model_types": [
+        "Salvationist"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 9,
     "max_models": 11
@@ -53,8 +71,19 @@
       "name": "Sanctifier w/ simulacrum imperialis",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 6,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Ministorum hand flamer"
@@ -68,8 +97,19 @@
       "name": "Sanctifier w/ two hand flamers",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 6,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Ministorum hand flamer"
@@ -83,8 +123,19 @@
       "name": "Missionary w/ plasma gun",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 6,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Sanctifier melee weapon"
       ],
@@ -99,8 +150,19 @@
       "name": "Sanctifier w/ hand flamer",
       "min": 4,
       "max": 4,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 6,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Sanctifier melee weapon",
         "Ministorum hand flamer"
@@ -114,8 +176,19 @@
       "name": "Miraculist",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 6,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Holy fire",
         "Burning hands"
@@ -129,8 +202,19 @@
       "name": "Death Cult Assassin",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 6,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Death Cult blades"
       ],
@@ -142,8 +226,19 @@
       "name": "Missionary w/ flamer",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 6,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Sanctifier melee weapon",
         "Ministorum flamer"
@@ -157,8 +252,19 @@
       "name": "Salvationist",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 6,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Close combat weapon"
       ],

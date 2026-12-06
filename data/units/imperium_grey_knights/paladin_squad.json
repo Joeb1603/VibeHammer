@@ -33,6 +33,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Ancient's Banner",
+      "text": "Add 1 to the Objective Control characteristic of models in the bearer’s unit.",
+      "wargear": "Ancient's Banner",
+      "model_types": [
+        "Paladin with Ancient's Banner"
+      ]
+    },
+    {
+      "name": "Apothecary's narthecium",
+      "text": "In your Command phase, if the bearer is not destroyed, you can return 1 destroyed model (excluding ^^**Characters^^**) to the bearer’s unit.",
+      "wargear": "Apothecary's narthecium",
+      "model_types": [
+        "Paladin with Narthecium"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 4,
     "max_models": 10

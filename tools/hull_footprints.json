@@ -1,4 +1,14 @@
 {
-  "note": "M115 (D-117): 17.02 FRAME. The footprints of models without a base (BSData's \"Hull\"), measured by us (not GW text): a model profile's name to its hull's length and width in mm. tools/fetch_bsdata.py writes such a model's base as an oval of these sizes marked \"hull\" (the engine's footprints are round or oval: a rectangle is TODO(hull-rectangle)). No datasheet we fetch has a hull yet, so the table is empty.",
+  "note": "M115 (D-117), M136 (D-138): 17.02. The footprints of models BSData gives no base size for (\"Hull\", \"-\", \"Unique\" or no base text), researched by us (not GW text). \"kits\": one footprint per model kit (its hull's length and width in mm), shared by every model profile of that kit, each with its source and marked for the user's spot-check; \"footprints\": a model profile's name to its sizes (none). tools/fetch_bsdata.py writes such a model's base as an oval of these sizes marked \"hull\" (the engine's footprints are round or oval: a rectangle is TODO(hull-rectangle)). A profile in neither list stays null (the loader refuses it) and the coverage report lists it as unsourced. M136's research found a citable size for one kit only: GW publishes no hull sizes, and in the cloud session only search summaries could be read (pages could not be fetched); every other hull waits for a source or the user's measurement.",
+  "kits": [
+    {
+      "kit": "Rhino (the plastic Rhino hull: Rhino, Chaos Rhino, Sororitas Rhino, Imperial Rhino, Anathema Psykana Rhino)",
+      "length_mm": 115,
+      "width_mm": 75,
+      "source": "https://www.danireon.com/en-us/blogs/news/what-scale-is-warhammer-40k (\"about 11.5cm long and 7.5cm wide\"; read through a web search summary on 2026-12-06, the page itself could not be fetched)",
+      "spot_check": true,
+      "profiles": ["Rhino", "Chaos Rhino", "Sororitas Rhino", "Imperial Rhino", "Anathema Psykana Rhino"]
+    }
+  ],
   "footprints": {}
 }

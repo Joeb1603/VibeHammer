@@ -39,8 +39,19 @@
       "name": "Warrior w/ gauss flayer",
       "min": 0,
       "max": 20,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 4,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Gauss flayer",
         "Close combat weapon"
@@ -54,8 +65,19 @@
       "name": "Warrior w/ gauss reaper",
       "min": 0,
       "max": 20,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 4,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Gauss reaper",
         "Close combat weapon"
@@ -117,5 +139,42 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 85
+      },
+      {
+        "min_models": 11,
+        "points": 190
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Warrior w/ gauss flayer",
+        "fixed": [
+          "Gauss flayer",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Warrior w/ gauss reaper",
+        "fixed": [
+          "Gauss reaper",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

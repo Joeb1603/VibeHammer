@@ -68,7 +68,7 @@
         "M": 12,
         "T": 11,
         "Sv": 3,
-        "InSv": "5*",
+        "InSv": null,
         "W": 28,
         "Ld": 6,
         "OC": 10
@@ -152,5 +152,34 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 370
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Chaos Cerastus Knight Acheron",
+        "fixed": [
+          "Acheron flame cannon",
+          "Reaper chainfist",
+          "Twin heavy bolter"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

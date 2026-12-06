@@ -41,8 +41,19 @@
       "name": "Brôkhyr Thunderkyn",
       "min": 3,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Bolt cannon"

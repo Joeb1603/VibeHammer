@@ -67,7 +67,11 @@
         "Ld": 5,
         "OC": 4
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 95.0,
+        "length_mm": 150.0
+      },
       "default_weapons": [
         "Arachnus Blaze Carronade",
         "Armoured hull"

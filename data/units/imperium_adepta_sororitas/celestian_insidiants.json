@@ -35,6 +35,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Denuncia Oratory",
+      "text": "Each time the bearer’s unit’s quarry is destroyed, you can select a new unit from your opponent’s army to be its quarry.",
+      "wargear": "Denuncia Oratory",
+      "model_types": [
+        "Insidiant w/ denuncia"
+      ]
+    },
+    {
+      "name": "Simulacrum Imperialis",
+      "text": "At the end of your Command phase, for each objective marker you control that has one or more units from your army with this ability within range of it, roll one D6: on a 4+, you gain 1 Miracle dice showing a value equal to that result.",
+      "wargear": "Simulacrum imperialis",
+      "model_types": [
+        "Insidiant w/ simulacrum"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 10,
     "max_models": 10
@@ -71,8 +89,19 @@
       "name": "Insidiant",
       "min": 2,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 3,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Condemnor bolt pistol",
         "Null mace"
@@ -86,8 +115,19 @@
       "name": "Insidiant w/ hand flamer",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 3,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Ministorum hand flamer",
         "Null mace"
@@ -101,8 +141,19 @@
       "name": "Insidiant w/ blessed sword",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 3,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Blessed sword"
       ],
@@ -114,8 +165,19 @@
       "name": "Insidiant w/ virge of admonition",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 3,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Virge of admonition"
       ],
@@ -127,8 +189,19 @@
       "name": "Insidiant w/ denuncia",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 3,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Null mace"
       ],
@@ -140,8 +213,19 @@
       "name": "Insidiant w/ simulacrum",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 3,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Null mace",
         "Condemnor bolt pistol"

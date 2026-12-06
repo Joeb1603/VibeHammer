@@ -187,5 +187,83 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 245
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Land Raider",
+        "fixed": [
+          "Armoured Tracks",
+          "Twin heavy bolter",
+          "Godhammer Lascannon"
+        ],
+        "slots": [
+          {
+            "name": "Hunter-killer missile",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Hunter-killer missile",
+                "weapons": [
+                  "Hunter-killer missile"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Multi-melta",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Multi-melta",
+                "weapons": [
+                  "Multi-melta"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Storm bolter",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Storm bolter",
+                "weapons": [
+                  "Storm bolter"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

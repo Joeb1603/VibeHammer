@@ -41,8 +41,19 @@
       "name": "Purifier",
       "min": 2,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 2,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Nemesis force weapon",
         "Storm bolter",
@@ -58,8 +69,19 @@
       "name": "Purifier w/ incinerator",
       "min": 0,
       "max": 4,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 2,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Incinerator",
@@ -75,8 +97,19 @@
       "name": "Purifier w/ psilencer",
       "min": 0,
       "max": 4,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 2,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Psilencer",
@@ -92,8 +125,19 @@
       "name": "Purifier w/ psycannon",
       "min": 0,
       "max": 4,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 2,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Psycannon",
@@ -109,8 +153,19 @@
       "name": "Knight of the Flame",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 2,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Nemesis force weapon",
         "Storm bolter",

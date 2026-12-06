@@ -258,5 +258,133 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 160
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Leman Russ Exterminator",
+        "fixed": [
+          "Exterminator autocannon",
+          "Armoured tracks"
+        ],
+        "slots": [
+          {
+            "name": "Lascannon",
+            "default": "Lascannon",
+            "options": [
+              {
+                "name": "Lascannon",
+                "weapons": [
+                  "Lascannon"
+                ],
+                "points": 5
+              },
+              {
+                "name": "Heavy bolter",
+                "weapons": [
+                  "Heavy bolter"
+                ]
+              },
+              {
+                "name": "Heavy flamer",
+                "weapons": [
+                  "Heavy flamer"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Sponsons",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "2 Heavy Bolters",
+                "weapons": [
+                  "Heavy bolter"
+                ]
+              },
+              {
+                "name": "2 Heavy Flamers",
+                "weapons": [
+                  "Heavy flamer"
+                ]
+              },
+              {
+                "name": "2 Multi-meltas",
+                "weapons": [
+                  "Multi-melta"
+                ],
+                "points": 5
+              },
+              {
+                "name": "2 Plasma Cannons",
+                "weapons": [
+                  "Plasma cannon"
+                ],
+                "points": 5
+              }
+            ]
+          },
+          {
+            "name": "Pintle Mount",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Storm bolter",
+                "weapons": [
+                  "Storm bolter"
+                ]
+              },
+              {
+                "name": "Heavy stubber",
+                "weapons": [
+                  "Heavy stubber"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Hunter-killer missile",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Hunter-killer missile",
+                "weapons": [
+                  "Hunter-killer missile"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

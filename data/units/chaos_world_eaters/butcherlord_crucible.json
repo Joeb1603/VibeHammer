@@ -39,6 +39,104 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Goremongers**^^",
+      "wargear": "Augmetic Legs",
+      "model_types": [
+        "Butcherlord [Crucible]"
+      ]
+    },
+    {
+      "name": "Infiltrators",
+      "text": "During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units.",
+      "wargear": "Augmetic Legs",
+      "model_types": [
+        "Butcherlord [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Eightbound, Exalted Eightbound**^^",
+      "wargear": "Daemonheart",
+      "model_types": [
+        "Butcherlord [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Jump Pack",
+      "model_types": [
+        "Butcherlord [Crucible]"
+      ]
+    },
+    {
+      "name": "Lone Operative",
+      "text": "Unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within 12\" of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within 12\" of this unit. \nIf this ability takes the form **Lone Operative X\"**, unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within **X\"** of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within **X\"** of this unit.",
+      "wargear": "Jump Pack",
+      "model_types": [
+        "Butcherlord [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Terminator Squad**^^",
+      "wargear": "Terminator Armour",
+      "model_types": [
+        "Butcherlord [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Terminator Armour",
+      "model_types": [
+        "Butcherlord [Crucible]"
+      ]
+    },
+    {
+      "name": "Bellowed Challenge",
+      "text": "Melee weapons (excluding Devastating Wounds weapons) equipped by models in this unit gain the [^^ANTI-MONSTER^^ 4+] and [^^ANTI-VEHICLE^^ 4+] abilities.",
+      "wargear": "Bellowed Challenge",
+      "model_types": [
+        "Butcherlord [Crucible]"
+      ]
+    },
+    {
+      "name": "Forwards, for Blood",
+      "text": "While this model is leading a unit, you can re-roll Advance rolls made for that unit and each time that unit makes a Blood Surge move, you can re-roll the D6 used to determine how far models in that unit move.",
+      "wargear": "Forwards, for Blood",
+      "model_types": [
+        "Butcherlord [Crucible]"
+      ]
+    },
+    {
+      "name": "Lord of Slaughter",
+      "text": "Once per battle round, one unit from your army with this ability can be targeted with a Strategem for 0CP, even if a different unit from your army has already been targeted with that Stratagem this phase.",
+      "wargear": "Lord of Slaughter",
+      "model_types": [
+        "Butcherlord [Crucible]"
+      ]
+    },
+    {
+      "name": "Murderous Insight",
+      "text": "Each time an attack made by this unit destroys an enemy unit, roll one D6: on a 4+, you gain 1CP.",
+      "wargear": "Murderous Insight",
+      "model_types": [
+        "Butcherlord [Crucible]"
+      ]
+    },
+    {
+      "name": "Rage Eternal",
+      "text": "While this model is leading a unit, in your Command phase, you can return one destroyed Bodyguard model to that unit.",
+      "wargear": "Rage Eternal",
+      "model_types": [
+        "Butcherlord [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

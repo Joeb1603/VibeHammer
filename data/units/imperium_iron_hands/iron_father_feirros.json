@@ -168,5 +168,31 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 85
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Iron Father Feirros",
+        "fixed": [
+          "Gorgon's Wrath",
+          "Harrowhand",
+          "Medusan Manipuli",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

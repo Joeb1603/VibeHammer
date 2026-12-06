@@ -205,5 +205,70 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 280
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 30
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Telemon Heavy Dreadnought",
+        "fixed": [
+          "Spiculus bolt launcher"
+        ],
+        "slots": [
+          {
+            "name": "Wargear Options",
+            "default": "Dual Fists and 2 Projectors",
+            "options": [
+              {
+                "name": "Dual Fists and 2 Projectors",
+                "weapons": [
+                  "Dual Caestus Fists",
+                  "Twin Neutronium Cascade Projectors"
+                ]
+              },
+              {
+                "name": "Adrathic Desolator, 1 Fist and 1 Projectors",
+                "weapons": [
+                  "Adrathic Desolator",
+                  "Caestus Fist",
+                  "Twin Neutronium Cascade Projectors"
+                ]
+              },
+              {
+                "name": "Arachnus Storm Cannon, 1 Fist and 1 Projectors",
+                "weapons": [
+                  "Arachnus Storm Cannon",
+                  "Caestus Fist",
+                  "Twin Neutronium Cascade Projectors"
+                ]
+              },
+              {
+                "name": "Iliastus Accelerator Culverin, 1 Fist and 1 Projectors",
+                "weapons": [
+                  "Iliastus accelerator culverin",
+                  "Caestus Fist",
+                  "Twin Neutronium Cascade Projectors"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

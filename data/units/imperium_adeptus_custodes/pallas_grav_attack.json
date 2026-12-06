@@ -62,7 +62,11 @@
         "Ld": 5,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 70.0,
+        "length_mm": 105.0
+      },
       "default_weapons": [
         "Armoured hull",
         "Twin Arachnus Blaze Cannon"
@@ -125,5 +129,47 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 135
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Pallas Grav-attack",
+        "fixed": [
+          "Armoured hull"
+        ],
+        "slots": [
+          {
+            "name": "Hull weapon",
+            "default": "Twin Arachnus Blaze Cannon",
+            "options": [
+              {
+                "name": "Twin Iliastus Accelerator Fusil",
+                "weapons": [
+                  "Twin Iliastus Accelerator Fusil"
+                ]
+              },
+              {
+                "name": "Twin Arachnus Blaze Cannon",
+                "weapons": [
+                  "Twin Arachnus Blaze Cannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

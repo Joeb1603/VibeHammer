@@ -173,5 +173,84 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 165
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Castigator",
+        "fixed": [
+          "Heavy bolter",
+          "Armoured tracks"
+        ],
+        "slots": [
+          {
+            "name": "Main gun",
+            "default": "Castigator autocannons",
+            "options": [
+              {
+                "name": "Castigator autocannons",
+                "weapons": [
+                  "Castigator autocannons"
+                ]
+              },
+              {
+                "name": "Castigator battle cannon",
+                "weapons": [
+                  "Castigator battle cannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Storm bolter",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Storm bolter",
+                "weapons": [
+                  "Storm bolter"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Hunter-Killer Missile",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Hunter-Killer Missile",
+                "weapons": [
+                  "Hunter-Killer Missile"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

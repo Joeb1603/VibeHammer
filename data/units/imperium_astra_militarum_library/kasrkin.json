@@ -27,6 +27,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Melta mine",
+      "text": "Once per battle, at the start of any phase, you can select one enemy unit within 3\" of the bearer and roll one D6: on a 2+, that enemy unit suffers D3 mortal wounds, or 2D3 mortal wounds instead if it is a **^^Vehicle^^** unit.",
+      "wargear": "Melta mine",
+      "model_types": [
+        "Kasrkin Trooper w/ Hot-shot laspistol and melta mine"
+      ]
+    },
+    {
+      "name": "Vox-caster",
+      "text": "Each time you target the bearer’s unit with a Stratagem, roll one D6, adding 1 to the result if there are one or more friendly **^^Officer^^** models within 6\": on a 5+, you gain 1CP",
+      "wargear": "Vox-caster",
+      "model_types": [
+        "Kasrkin Trooper w/ Vox-caster"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 10,
     "max_models": 10
@@ -139,7 +157,7 @@
     {
       "name": "Kasrkin Trooper w/ Flamer",
       "min": 0,
-      "max": null,
+      "max": 2,
       "stats": {
         "M": 6,
         "T": 3,
@@ -165,7 +183,7 @@
     {
       "name": "Kasrkin Trooper w/ Plasma gun",
       "min": 0,
-      "max": null,
+      "max": 2,
       "stats": {
         "M": 6,
         "T": 3,
@@ -191,7 +209,7 @@
     {
       "name": "Kasrkin Trooper w/ Hot-shot volley gun",
       "min": 0,
-      "max": null,
+      "max": 2,
       "stats": {
         "M": 6,
         "T": 3,
@@ -217,7 +235,7 @@
     {
       "name": "Kasrkin Trooper w/ Meltagun",
       "min": 0,
-      "max": null,
+      "max": 2,
       "stats": {
         "M": 6,
         "T": 3,
@@ -243,7 +261,7 @@
     {
       "name": "Kasrkin Trooper w/ Grenade launcher",
       "min": 0,
-      "max": null,
+      "max": 2,
       "stats": {
         "M": 6,
         "T": 3,

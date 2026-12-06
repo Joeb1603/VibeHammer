@@ -41,6 +41,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Broad spectrum data-tether",
+      "text": "The bearer loses the SMOKE keyword, but each time you target the bearer with a Stratagem, roll one D6: on a 5+, you gain 1CP.",
+      "wargear": "Broad spectrum data-tether",
+      "model_types": [
+        "Onager Dunecrawler"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

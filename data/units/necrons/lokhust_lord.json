@@ -50,6 +50,32 @@
     "Lokhust Destroyers",
     "Lokhust Heavy Destroyers"
   ],
+  "entry_abilities": [
+    {
+      "name": "Nanoscarab amulet",
+      "text": "The bearer has the Feel No Pain 5+ ability.",
+      "wargear": "Nanoscarab amulet",
+      "model_types": [
+        "Lokhust Lord"
+      ]
+    },
+    {
+      "name": "Feel No Pain",
+      "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
+      "wargear": "Nanoscarab amulet",
+      "model_types": [
+        "Lokhust Lord"
+      ]
+    },
+    {
+      "name": "Resurrection orb",
+      "text": "(Once per battle, per unit) At the end of any phase, you can use this ability. If you do, this unit resurrects: \n- When a unit resurrects, that unit’s Reanimation Protocols activate, but that unit heals D6 wounds (instead of D3 wounds). You cannot resurrect more than one unit per turn.",
+      "wargear": "Resurrection orb",
+      "model_types": [
+        "Lokhust Lord"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1
@@ -68,7 +94,10 @@
         "Ld": 6,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Staff of light"
       ],

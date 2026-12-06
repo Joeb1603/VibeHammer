@@ -38,6 +38,32 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Comms array",
+      "text": "Each time you target the bearer’s unit with a Stratagem, roll one D6: on a 5+, you gain 1CP.",
+      "wargear": "Comms array",
+      "model_types": [
+        "Hernkyn Pioneer w/ comms array"
+      ]
+    },
+    {
+      "name": "Pan-spectral scanner",
+      "text": "Each time a model in the bearer's unit makes a ranged attack, re-roll a Hit roll of 1.",
+      "wargear": "Pan-spectral scanner",
+      "model_types": [
+        "Hernkyn Pioneer w/ pan-spectral scanner"
+      ]
+    },
+    {
+      "name": "Rollbar searchlight",
+      "text": "Each time a model in the bearer's unit makes a ranged attack, you can ignore any or all modifiers to the Hit roll.",
+      "wargear": "Rollbar searchlight",
+      "model_types": [
+        "Hernkyn Pioneer w/ searchlight"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 3,
     "max_models": 6
@@ -47,8 +73,20 @@
       "name": "Hernkyn Pioneer",
       "min": 0,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 6,
+        "Sv": 4,
+        "InSv": null,
+        "W": 3,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 52.5,
+        "length_mm": 90.0
+      },
       "default_weapons": [
         "Bolt revolver",
         "Bolt shotgun",
@@ -66,8 +104,20 @@
       "name": "Hernkyn Pioneer w/ comms array",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 6,
+        "Sv": 4,
+        "InSv": null,
+        "W": 3,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 52.5,
+        "length_mm": 90.0
+      },
       "default_weapons": [
         "Bolt revolver",
         "Bolt shotgun",
@@ -85,8 +135,20 @@
       "name": "Hernkyn Pioneer w/ pan-spectral scanner",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 6,
+        "Sv": 4,
+        "InSv": null,
+        "W": 3,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 52.5,
+        "length_mm": 90.0
+      },
       "default_weapons": [
         "Bolt revolver",
         "Bolt shotgun",
@@ -104,8 +166,20 @@
       "name": "Hernkyn Pioneer w/ searchlight",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 6,
+        "Sv": 4,
+        "InSv": null,
+        "W": 3,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 52.5,
+        "length_mm": 90.0
+      },
       "default_weapons": [
         "Bolt revolver",
         "Bolt shotgun",
@@ -123,8 +197,20 @@
       "name": "Hernkyn Pioneer w/ HYLas rotary cannon",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 6,
+        "Sv": 4,
+        "InSv": null,
+        "W": 3,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 52.5,
+        "length_mm": 90.0
+      },
       "default_weapons": [
         "HYLas rotary cannon",
         "Bolt revolver",
@@ -144,8 +230,20 @@
       "name": "Hernkyn Pioneer w/ ion beamer",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 6,
+        "Sv": 4,
+        "InSv": null,
+        "W": 3,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 52.5,
+        "length_mm": 90.0
+      },
       "default_weapons": [
         "Ion beamer",
         "Bolt revolver",

@@ -31,6 +31,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Banner of Macragge",
+      "text": "- At the end of your Movement phase, if this unit is controlling an objective, that objective is secured.\n- (Once per battle, per army) When this unit is selected to fight, you can use this ability. If you do, this unit’s melee attacks have +1 A and S.",
+      "wargear": "Banner of Macragge",
+      "model_types": [
+        "Chapter Ancient"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 6

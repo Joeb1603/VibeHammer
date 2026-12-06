@@ -37,6 +37,18 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Storm Shield",
+      "text": "The bearer has a Wounds characteristic of 4.",
+      "wargear": "Storm Shield",
+      "model_types": [
+        "Deathwatch Terminator",
+        "Deathwatch Terminator w/ Heavy Weapon",
+        "Deathwatch Terminator Sergeant"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10
@@ -209,7 +221,10 @@
           "AP": -2,
           "D": 3,
           "abilities": [],
-          "condition": "Hunter: Monster/Vehicle"
+          "hunter": [
+            "MONSTER",
+            "VEHICLE"
+          ]
         }
       ]
     },

@@ -81,7 +81,7 @@
           "A": 1,
           "skill": 2,
           "S": 5,
-          "AP": null,
+          "AP": 0,
           "D": "D3+2",
           "abilities": [
             "Extra Attacks",
@@ -106,5 +106,29 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 120
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "The Red Terror",
+        "fixed": [
+          "Gaping maw",
+          "Scything talons"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

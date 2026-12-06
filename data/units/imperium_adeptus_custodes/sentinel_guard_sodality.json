@@ -43,6 +43,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Praesidium Shield",
+      "text": "Attacks that target this unit with a S greater than this unit's T have -1 to **wound rolls**.",
+      "wargear": "Praesidium Shield",
+      "model_types": [
+        "Sentinel Guard"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 3,
     "max_models": 3

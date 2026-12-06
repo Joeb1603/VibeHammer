@@ -35,8 +35,19 @@
       "name": "Possessed",
       "min": 0,
       "max": 10,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 9,
+        "T": 6,
+        "Sv": 3,
+        "InSv": 5,
+        "W": 3,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Hideous mutations"
       ],

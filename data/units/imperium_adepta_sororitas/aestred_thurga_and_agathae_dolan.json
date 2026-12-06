@@ -44,6 +44,22 @@
     "Retributor Squad",
     "Sisters Novitiate Squad"
   ],
+  "entry_abilities": [
+    {
+      "name": "Auto-Tapestry of the Emperor's Judgement",
+      "text": "While this unit is leading a unit and contains an Aestred Thurga model, weapons equipped by models in that unit have the [DEVASTATING WOUNDS] ability.",
+      "model_types": [
+        "Aestred Thurga"
+      ]
+    },
+    {
+      "name": "Recount the Deeds of the Saints",
+      "text": "While this unit is leading a unit and contains an Agathae Dolan model, each time that unit destroys an enemy unit, you gain 1 Miracle dice. When that Agathae Dolan model is destroyed, you gain D3 Miracle dice.",
+      "model_types": [
+        "Agathae Dolan"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 2,
     "max_models": 2

@@ -74,7 +74,10 @@
         "Ld": 6,
         "OC": 1
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Bolt pistol",
         "Power sword and Manus Mortis"
@@ -118,5 +121,29 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 65
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Commissar Graves on Foot",
+        "fixed": [
+          "Bolt pistol",
+          "Power sword and Manus Mortis"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

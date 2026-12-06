@@ -58,7 +58,10 @@
         "Ld": 7,
         "OC": 5
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Doomsday cannon",
         "Gauss flayer array",
@@ -123,5 +126,34 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 200
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 30
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Doomsday Ark",
+        "fixed": [
+          "Doomsday cannon",
+          "Gauss flayer array",
+          "Armoured bulk"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

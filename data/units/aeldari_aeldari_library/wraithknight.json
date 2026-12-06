@@ -43,6 +43,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Scattershield",
+      "text": "The bearer has a 4+ invulnerable save and each time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of that attack.",
+      "wargear": "Scattershield",
+      "model_types": [
+        "Wraithknight"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

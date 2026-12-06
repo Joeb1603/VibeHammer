@@ -25,6 +25,17 @@
       "text": "Each time a model in this unit makes an attack, re-roll a Hit roll of 1. If the target of that attack does not have the IMPERIUM or CHAOS keywords, you can re-roll the Hit roll instead."
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Storm Shield",
+      "text": "This model has a 4+ InSv.",
+      "wargear": "Storm Shield",
+      "model_types": [
+        "Veteran w/ Storm shield and boltgun",
+        "Veteran w/ Storm shield and power weapon"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10

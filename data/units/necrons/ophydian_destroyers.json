@@ -44,8 +44,19 @@
       "name": "Ophydian Destroyer",
       "min": 3,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 10,
+        "T": 5,
+        "Sv": 4,
+        "InSv": null,
+        "W": 3,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 50.0
+      },
       "default_weapons": [
         "Ophydian hyperphase weapons"
       ],

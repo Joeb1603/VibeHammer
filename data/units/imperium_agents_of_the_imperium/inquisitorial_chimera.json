@@ -210,5 +210,114 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 60
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 3,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Inquisitorial Chimera",
+        "fixed": [
+          "Lasgun array",
+          "Armoured tracks"
+        ],
+        "slots": [
+          {
+            "name": "Hull weapon",
+            "default": "Heavy bolter",
+            "options": [
+              {
+                "name": "Heavy bolter",
+                "weapons": [
+                  "Heavy bolter"
+                ]
+              },
+              {
+                "name": "Heavy flamer",
+                "weapons": [
+                  "Heavy flamer"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Pintle weapon",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Storm bolter",
+                "weapons": [
+                  "Storm bolter"
+                ]
+              },
+              {
+                "name": "Heavy stubber",
+                "weapons": [
+                  "Heavy stubber"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Turret weapon",
+            "default": "Multi-laser",
+            "options": [
+              {
+                "name": "Multi-laser",
+                "weapons": [
+                  "Multi-laser"
+                ]
+              },
+              {
+                "name": "Heavy bolter",
+                "weapons": [
+                  "Heavy bolter"
+                ]
+              },
+              {
+                "name": "Heavy flamer",
+                "weapons": [
+                  "Heavy flamer"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Hunter-killer missile",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Hunter-killer missile",
+                "weapons": [
+                  "Hunter-killer missile"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

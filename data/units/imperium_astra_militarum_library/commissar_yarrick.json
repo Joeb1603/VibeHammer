@@ -171,5 +171,32 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 110
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Commissar Yarrick",
+        "fixed": [
+          "Laspistol",
+          "Power sword",
+          "Power klaw",
+          "Bale Eye",
+          "Storm bolter"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

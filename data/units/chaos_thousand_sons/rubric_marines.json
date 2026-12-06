@@ -28,6 +28,15 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Cabal of Sorcerers",
+      "text": "If your army Faction is ^^**Thousand Sons^^**, at the start of your Shooting phase, one or more models from your army with this ability can attempt Rituals. To do so, select one model from your army with this ability that has not yet attempted a Ritual this turn and select one Ritual no model from your army has attempted to manifest this turn, then take a Psychic test by following the sequence below:\n\n1. Roll 2D6\n2. Optionally, roll one additional D6 (Channel the Warp). Then, if one or more doubles or triples were rolled during this test, that model's unit suffers D3 mortal wounds.\n3. If that model is not destroyed, the combined total of all the dice rolled during this test is the Psychic test result. If this equals or exceeds the Warp Charge value of the Ritual being attempted, that model manifests that Ritual and you resolve its effects.",
+      "model_types": [
+        "Aspiring Sorcerer"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10
@@ -66,8 +75,19 @@
       "name": "Rubric Marine w/ inferno boltgun",
       "min": 0,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 3,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Inferno boltgun",
         "Close combat weapon"
@@ -81,8 +101,19 @@
       "name": "Rubric Marine w/ warpflamer",
       "min": 0,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 3,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Warpflamer",
         "Close combat weapon"
@@ -96,8 +127,19 @@
       "name": "Rubric Marine w/ soulreaper cannon",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 3,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Soulreaper cannon",
         "Close combat weapon"

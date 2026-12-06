@@ -47,8 +47,19 @@
       "name": "Beast of Nurgle",
       "min": 1,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 9,
+        "Sv": 6,
+        "InSv": 5,
+        "W": 7,
+        "Ld": 7,
+        "OC": 3
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Putrid appendages"
       ],

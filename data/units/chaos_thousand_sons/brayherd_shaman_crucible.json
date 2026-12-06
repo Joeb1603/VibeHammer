@@ -52,6 +52,80 @@
   "bodyguards": [
     "Tzaangors"
   ],
+  "entry_abilities": [
+    {
+      "name": "Leader",
+      "text": "This model can lead the following unit: ^^**Scarab Occult Terminators**^^",
+      "wargear": "Terminator Armour",
+      "model_types": [
+        "Brayherd Shaman [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Terminator Armour",
+      "model_types": [
+        "Brayherd Shaman [Crucible]"
+      ]
+    },
+    {
+      "name": "Arcane Shield (Psychic)",
+      "text": "While this model is leading a unit, models in that unit have a 4+ invulnerable save.",
+      "wargear": "Arcane Shield (Psychic)",
+      "model_types": [
+        "Brayherd Shaman [Crucible]"
+      ]
+    },
+    {
+      "name": "Binding Tendrils (Psychic)",
+      "text": "In your Shooting phase, after this model has shot, select one enemy ^^**Infantry**^^ unit hit by one or more of those attacks made with a Psychic weapon. Until the start of your next turn, that unit is ensnared. While a unit is ensnared, subtract 2 from its Move characteristic and subtrsact 2 from Charge rolls made for it.",
+      "wargear": "Binding Tendrils (Psychic)",
+      "model_types": [
+        "Brayherd Shaman [Crucible]"
+      ]
+    },
+    {
+      "name": "Empyric Guidance (Psychic)",
+      "text": "Weapons equipped by models in this unit have the [LETHAL HITS] ability.",
+      "wargear": "Empyric Guidance (Psychic)",
+      "model_types": [
+        "Brayherd Shaman [Crucible]"
+      ]
+    },
+    {
+      "name": "Malefic Will",
+      "text": "Weapons equipped by models in this unit have the [SUSTAINED HITS 1] ability.",
+      "wargear": "Malefic Will",
+      "model_types": [
+        "Brayherd Shaman [Crucible]"
+      ]
+    },
+    {
+      "name": "Marked by Fate (Psychic)",
+      "text": "In your Shooting phase, after this model has shot, select one enemy unit hit by one or more of those attacks made by a Psychic weapon. Until the end of the phase, each time a friendly ^^**Thousand Sons**^^ unit makes an attack that targets that enemy unit, add 1 to the Hit roll.",
+      "wargear": "Marked by Fate (Psychic)",
+      "model_types": [
+        "Brayherd Shaman [Crucible]"
+      ]
+    },
+    {
+      "name": "Swathed in Illusion",
+      "text": "This unit can only be selected as the target of a ranged attack if the attacking model is within 18\".",
+      "wargear": "Swathed in Illusion",
+      "model_types": [
+        "Brayherd Shaman [Crucible]"
+      ]
+    },
+    {
+      "name": "Twisted Sorceries (Psychic)",
+      "text": "Once per battle, in your Shooting phase or the Fight phase, this model can use this ability. If it does, until the end of the phase, improve the Strength and Attacks characteristic of Psychic weapons equipped by this model by 3.",
+      "wargear": "Twisted Sorceries (Psychic)",
+      "model_types": [
+        "Brayherd Shaman [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

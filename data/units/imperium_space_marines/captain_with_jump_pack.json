@@ -67,6 +67,16 @@
     "Talonstrike Kill Team",
     "Vanguard Veteran Squad with Jump Packs"
   ],
+  "entry_abilities": [
+    {
+      "name": "Relic Shield",
+      "text": "Add 1 to the bearer's Wounds characteristic.",
+      "wargear": "Relic Shield",
+      "model_types": [
+        "Captain with Jump Pack"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

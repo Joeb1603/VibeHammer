@@ -43,6 +43,96 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Broadside Battlesuit",
+      "text": "**^^Battlesuit Veteran^^** only. Change this model's Move characteristic to 5\", its Toughness characteristic to 6, its Save characteristic to 2+, and its Wounds characteristic to 10. Remove the **^^Infantry^^** keyword, add the **^^Vehicle^^** and **^^Walker^^** keywords, and remove the Infiltrators and Stealth abilities. It can be equipped with up to three ranged weapons, and replace the list of units this model can be attached to: **^^Broadside Battlesuits^^**.",
+      "wargear": "Broadside Battlesuit",
+      "model_types": [
+        "Shas'nel [Crucible]"
+      ]
+    },
+    {
+      "name": "Kalamandra",
+      "text": "**^^Kinband Champion^^** only. Change this model's Move characteristic to 12\", its Toughness characteristic to 5, its Save characteristic to 5+, its Wounds characteristic to 6, and it is equipped with 1 kalamandra's bite in addition to the weapons you choose in Step 4. Remove the **^^Infantry^^** keyword, add the **^^Mounted^^** keyword and it gains the Lone Operative ability.",
+      "wargear": "Kalamandra",
+      "model_types": [
+        "Shas'nel [Crucible]"
+      ]
+    },
+    {
+      "name": "Lone Operative",
+      "text": "Unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within 12\" of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within 12\" of this unit. \nIf this ability takes the form **Lone Operative X\"**, unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within **X\"** of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within **X\"** of this unit.",
+      "wargear": "Kalamandra",
+      "model_types": [
+        "Shas'nel [Crucible]"
+      ]
+    },
+    {
+      "name": "Krootox",
+      "text": "**^^Kinband Champion^^** only. Change this model's Toughness characteristic to 6, its Save characteristic to 5+ and its Wounds characteristic to 7, and it is equipped with 1 Rampager fists in addition to the weapons you choose in Step 4. Remove the **^^Infantry^^** keyword, add the **^^Mounted^^** keyword, and replace the list of units this model can be attached to: **^^Krootox Rampagers^^**, **^^Krootox Riders^^**.",
+      "wargear": "Krootox",
+      "model_types": [
+        "Shas'nel [Crucible]"
+      ]
+    },
+    {
+      "name": "Veteran Scout",
+      "text": "**^^Shas'nel^^** only. Change this model's Move characteristic to 7\", it gains the Scouts 7\" ability, and replace the list of units this model can be attached to: **^^Pathfinder Team^^**.",
+      "wargear": "Veteran Scout",
+      "model_types": [
+        "Shas'nel [Crucible]"
+      ]
+    },
+    {
+      "name": "Scouts",
+      "text": "This ability always takes the form **Scouts X\"**. In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following: \n- If that unit is in **strategic reserves**, you can set up that unit anywhere that is wholly within your deployment zone. \n- If that unit is wholly within your deployment zone, it can make a **scout move**. \n- If that unit is embarked within a **DEDICATED TRANSPORT** that is wholly within your deployment zone, and if every model embarked within that **DEDICATED TRANSPORT** has the Scouts ability, that **DEDICATED TRANSPORT** can make a **scout move**.",
+      "wargear": "Veteran Scout",
+      "model_types": [
+        "Shas'nel [Crucible]"
+      ]
+    },
+    {
+      "name": "Ritual Butchery",
+      "text": "**^^Kinband Champion^^** only. While this model is leading a unit, melee weapons equipped by models in that unit have the **[SUSTAINED HITS 1]** ability.",
+      "wargear": "Ritual Butchery",
+      "model_types": [
+        "Shas'nel [Crucible]"
+      ]
+    },
+    {
+      "name": "Fire and Fade",
+      "text": "**^^Kinband Champion^^** only. In your Shooting phase, after this unit has shot, if it is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 6\". If it does, until the end of the turn, this unit is not eligible to declare a charge.",
+      "wargear": "Fire and Fade",
+      "model_types": [
+        "Shas'nel [Crucible]"
+      ]
+    },
+    {
+      "name": "Cunning Ambush",
+      "text": "After both players have deployed their armies, you can redeploy this model's unit and one other friendly **^^T'au Empire^^** unit. When doing so, any of those units can be placed into Strategic Reserves, regardless of how many units are already in Strategic Reserves.",
+      "wargear": "Cunning Ambush",
+      "model_types": [
+        "Shas'nel [Crucible]"
+      ]
+    },
+    {
+      "name": "Warrior Bond",
+      "text": "Once per battle, at the start of any phase, you can select one friendly **^^T'au Empire^^** unit that is Battle-shocked and within 12\" of this model. That unit is no longer Battle-shocked.",
+      "wargear": "Warrior Bond",
+      "model_types": [
+        "Shas'nel [Crucible]"
+      ]
+    },
+    {
+      "name": "Fire Discipline",
+      "text": "Each time this unit makes a ranged attack, re-roll a Hit roll of 1.",
+      "wargear": "Fire Discipline",
+      "model_types": [
+        "Shas'nel [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

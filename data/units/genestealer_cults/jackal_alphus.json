@@ -37,9 +37,6 @@
       "core": true
     }
   ],
-  "bodyguards": [
-    "Atalan Jackals"
-  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

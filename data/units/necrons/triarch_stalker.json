@@ -155,5 +155,57 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 110
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Triarch Stalker",
+        "fixed": [
+          "Stalker's forelimbs"
+        ],
+        "slots": [
+          {
+            "name": "Weapon",
+            "default": "Heat ray",
+            "options": [
+              {
+                "name": "Heat ray",
+                "weapons": [
+                  "Heat ray"
+                ]
+              },
+              {
+                "name": "Particle shredder",
+                "weapons": [
+                  "Particle shredder"
+                ]
+              },
+              {
+                "name": "Heavy gauss cannon array",
+                "weapons": [
+                  "Heavy gauss cannon array"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

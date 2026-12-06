@@ -86,7 +86,11 @@
         "Ld": 5,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 42.0,
+        "length_mm": 75.0
+      },
       "default_weapons": [
         "Interceptor lance",
         "Salvo launcher"
@@ -149,5 +153,51 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 205
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Shield-Captain on Dawneagle Jetbike",
+        "fixed": [
+          "Interceptor lance"
+        ],
+        "slots": [
+          {
+            "name": "equipped with",
+            "default": "Salvo launcher",
+            "options": [
+              {
+                "name": "Hurricane bolter",
+                "weapons": [
+                  "Hurricane bolter"
+                ]
+              },
+              {
+                "name": "Salvo launcher",
+                "weapons": [
+                  "Salvo launcher"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

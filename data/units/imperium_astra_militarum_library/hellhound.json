@@ -208,5 +208,97 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 115
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Hellhound",
+        "fixed": [
+          "Armoured tracks"
+        ],
+        "slots": [
+          {
+            "name": "Heavy Flamer",
+            "default": "Heavy flamer",
+            "options": [
+              {
+                "name": "Heavy flamer",
+                "weapons": [
+                  "Heavy flamer"
+                ]
+              },
+              {
+                "name": "Multi-melta",
+                "weapons": [
+                  "Multi-melta"
+                ]
+              },
+              {
+                "name": "Heavy bolter",
+                "weapons": [
+                  "Heavy bolter"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Inferno Cannon",
+            "default": "Inferno cannon",
+            "options": [
+              {
+                "name": "Chem cannon",
+                "weapons": [
+                  "Chem cannon"
+                ]
+              },
+              {
+                "name": "Inferno cannon",
+                "weapons": [
+                  "Inferno cannon"
+                ]
+              },
+              {
+                "name": "Melta cannon",
+                "weapons": [
+                  "Melta cannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Hunter-killer missile",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Hunter-killer missile",
+                "weapons": [
+                  "Hunter-killer missile"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

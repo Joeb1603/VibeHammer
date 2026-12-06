@@ -169,5 +169,32 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 135
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Intranzia Fraye",
+        "fixed": [
+          "Heavy bolter",
+          "Melta missile array",
+          "Mace of Saint Praxedes",
+          "Throne of Blame",
+          "Ministorum heavy flamer"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

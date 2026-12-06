@@ -200,5 +200,71 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 190
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Repulsor",
+        "fixed": [
+          "Armoured Hull",
+          "Hunter-slayer missile",
+          "Defensive Array"
+        ],
+        "slots": [
+          {
+            "name": "Hull Weapon",
+            "default": "Twin heavy bolter",
+            "options": [
+              {
+                "name": "Twin lascannon",
+                "weapons": [
+                  "Twin lascannon"
+                ]
+              },
+              {
+                "name": "Twin heavy bolter",
+                "weapons": [
+                  "Twin heavy bolter"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Turret Weapon",
+            "default": "Heavy Onslaught Gatling Cannon",
+            "options": [
+              {
+                "name": "Heavy Onslaught Gatling Cannon",
+                "weapons": [
+                  "Heavy Onslaught Gatling Cannon"
+                ]
+              },
+              {
+                "name": "Las-talon",
+                "weapons": [
+                  "Las-talon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

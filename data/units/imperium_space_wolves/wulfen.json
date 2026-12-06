@@ -31,6 +31,15 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Death Totem",
+      "text": "This unit's melee attacks can re-roll **hit rolls** of 1.",
+      "model_types": [
+        "Wulfen w/Death Totem"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10

@@ -40,6 +40,48 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Phantasm Grenade Launcher",
+      "text": "The bearer’s unit has the ^^**Smoke**^^ keyword.",
+      "wargear": "Phantasm Grenade Launcher",
+      "model_types": [
+        "Kabalite Archsybarite"
+      ]
+    },
+    {
+      "name": "Kabalite icon",
+      "text": "While the bearer's unit is not Battle-shocked, add 1 to the bearer's Objective Control characteristic.",
+      "wargear": "Kabalite icon",
+      "model_types": [
+        "Kabalite Archsybarite"
+      ]
+    },
+    {
+      "name": "Stimm-needler",
+      "text": "Once per turn, the first time a saving throw is failed for a model in the bearer's unit, change the Damage characteristic of that attack to 0.",
+      "wargear": "Stimm-needler",
+      "model_types": [
+        "Kabalite Agent with stimm-needler"
+      ]
+    },
+    {
+      "name": "Anti",
+      "text": "This ability always takes the form **[ANTI-X Y+]**. Each time an attack is made with an **[ANTI]** weapon, if the target unit has the keyword denoted by **X**, an unmodified **wound roll** of **Y+** is a **critical wound**.\n***Example:** An attack made with an **[ANTI-VEHICLE 4+]** weapon against a ^^**Vehicle**^^ unit will result in a **critical wound** on an unmodified **wound roll** of 4+, while an attack made with an **[ANTI-PSYKER 2+]** weapon against a ^^**Psyker**^^ unit will result in a **critical wound** on an unmodified **wound roll** of 2+.*",
+      "wargear": "Stimm-needler",
+      "model_types": [
+        "Kabalite Agent with stimm-needler"
+      ]
+    },
+    {
+      "name": "Pistol",
+      "text": "**[PISTOL]** and **[CLOSE-QUARTERS]** are identical for all rules purposes. \n\nUnits containing one or more models with a **[CLOSE-QUARTERS]** weapon can shoot using **close-quarters shooting** (10.06). When using another **shooting type**, for each model in that unit (excluding **MONSTER/VEHICLE** models), you can only select one of the following to make attacks with: \n- One or more of its **[CLOSE-QUARTERS]** weapons. \n- One or more of its other ranged weapons.",
+      "wargear": "Stimm-needler",
+      "model_types": [
+        "Kabalite Agent with stimm-needler"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 10,
     "max_models": 10

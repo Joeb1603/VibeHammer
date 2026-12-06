@@ -187,5 +187,31 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 315
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Shalaxi Helbane",
+        "fixed": [
+          "Lash of Slaanesh",
+          "Pavane of Slaanesh",
+          "Snapping claws",
+          "Soulpiercer"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -51,6 +51,24 @@
     "Retributor Squad",
     "Sisters Novitiate Squad"
   ],
+  "entry_abilities": [
+    {
+      "name": "Null Rod",
+      "text": "Models in the bearer’s unit have the Feel No Pain 4+ ability against mortal wounds and Psychic Attacks.",
+      "wargear": "Null Rod",
+      "model_types": [
+        "Canoness"
+      ]
+    },
+    {
+      "name": "Rod of Office",
+      "text": "Each time a model in the bearer's unit makes an attack, re-roll a Hit roll of 1.",
+      "wargear": "Rod of Office",
+      "model_types": [
+        "Canoness"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

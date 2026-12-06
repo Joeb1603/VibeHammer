@@ -157,5 +157,56 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 95
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Brotherhood Librarian",
+        "fixed": [
+          "Nemesis force weapon",
+          "Vortex of Doom"
+        ],
+        "slots": [
+          {
+            "name": "Wargear",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Combi-weapon",
+                "weapons": [
+                  "Combi-weapon"
+                ]
+              },
+              {
+                "name": "Storm bolter",
+                "weapons": [
+                  "Storm bolter"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

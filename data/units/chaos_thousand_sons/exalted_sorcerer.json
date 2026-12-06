@@ -127,7 +127,7 @@
         {
           "name": "Force weapon",
           "range_in": null,
-          "A": 4,
+          "A": 5,
           "skill": 2,
           "S": 6,
           "AP": -1,
@@ -155,5 +155,47 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 100
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Exalted Sorcerer",
+        "fixed": [
+          "Astral Blast",
+          "Force weapon",
+          "Inferno bolt pistol"
+        ],
+        "slots": [
+          {
+            "name": "Prosperine khopesh",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Prosperine khopesh",
+                "weapons": [
+                  "Prosperine khopesh"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

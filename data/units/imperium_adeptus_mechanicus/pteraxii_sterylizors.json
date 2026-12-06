@@ -73,8 +73,19 @@
       "name": "Pteraxii Sterylizors",
       "min": 4,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 4,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Pteraxii talons",
         "Phosphor torch"
@@ -153,5 +164,47 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 75
+      },
+      {
+        "min_models": 6,
+        "points": 150
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Pteraxii Sterylizor Alpha",
+        "fixed": [
+          "Flechette blaster",
+          "Taser goad",
+          "Pteraxii talons"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Pteraxii Sterylizors",
+        "fixed": [
+          "Pteraxii talons",
+          "Phosphor torch"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

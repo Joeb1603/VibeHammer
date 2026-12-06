@@ -43,6 +43,95 @@
   "bodyguards": [
     "Cadian Shock Troops"
   ],
+  "entry_abilities": [
+    {
+      "name": "Sharp Eyes, Light Fingers",
+      "text": "**RATLINGS** unit only. When this unit is **selected to shoot**, enemy units have +6\" **detection range** until this unit has shot.",
+      "wargear": "Sharp Eyes, Light Fingers",
+      "model_types": [
+        "Cadian Commander"
+      ]
+    },
+    {
+      "name": "Exemplar of Duty",
+      "text": "**COMMISSAR** model only. This model has **Feel No Pain 4+**.",
+      "wargear": "Exemplar of Duty",
+      "model_types": [
+        "Cadian Commander"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units:\n- **OGRYN SQUAD**\n- **BULLGRYN SQUAD**",
+      "wargear": "Exemplar of Duty",
+      "model_types": [
+        "Cadian Commander"
+      ]
+    },
+    {
+      "name": "Feel No Pain",
+      "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
+      "wargear": "Exemplar of Duty",
+      "model_types": [
+        "Cadian Commander"
+      ]
+    },
+    {
+      "name": "Recon Star",
+      "text": "**ASTRA MILITARUM INFANTRY PLATOON** unit only. In your first Movement phase, this unit can make an **ingress move**.",
+      "wargear": "Recon Star",
+      "model_types": [
+        "Cadian Commander"
+      ]
+    },
+    {
+      "name": "Long-range Scout",
+      "text": "SCOUT SENTINEL unit only. This unit has **Infiltrators**.",
+      "wargear": "Long-range Scout",
+      "model_types": [
+        "Cadian Commander"
+      ]
+    },
+    {
+      "name": "Infiltrators",
+      "text": "During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units.",
+      "wargear": "Long-range Scout",
+      "model_types": [
+        "Cadian Commander"
+      ]
+    },
+    {
+      "name": "Feel No Pain 4+",
+      "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
+      "model_types": [
+        "Cadian Commander"
+      ]
+    },
+    {
+      "name": "Regimental Standard",
+      "text": "Add 1 to the Objective Control characteristic of models in the bearer’s unit.",
+      "wargear": "Regimental standard",
+      "model_types": [
+        "Cadian Veteran Guardsman w/ Regimental standard"
+      ]
+    },
+    {
+      "name": "Master Vox",
+      "text": "Each time the **^^Officer^^** in the bearer’s unit issues an Order, it can issue it to an eligible unit up to 24\" away.",
+      "wargear": "Master vox",
+      "model_types": [
+        "Cadian Veteran Guardsman w/ Master vox"
+      ]
+    },
+    {
+      "name": "Medi-pack",
+      "text": "At the start of your Command phase, if the bearer's unit is below its Starting Strength, you can return up to D3 destroyed **^^Platoon^^** (excluding **^^Characters^^**) to this unit.",
+      "wargear": "Medi-pack",
+      "model_types": [
+        "Cadian Veteran Guardsman w/ Medi-pack"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 5

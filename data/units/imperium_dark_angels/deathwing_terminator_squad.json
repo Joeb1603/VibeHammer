@@ -206,7 +206,10 @@
           "AP": -2,
           "D": 3,
           "abilities": [],
-          "condition": "Hunter: Monster/Vehicle"
+          "hunter": [
+            "MONSTER",
+            "VEHICLE"
+          ]
         }
       ]
     },

@@ -37,6 +37,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Nanoscarab Projector",
+      "text": "Once per battle round, when a friendly ^^**Necrons^^** unit within 3\" of the bearer activates its Reanimation Protocols, the bearer can use this ability. If it does, that unit reanimates 1 additional wound.",
+      "wargear": "Nanoscarab projector",
+      "model_types": [
+        "Canoptek Macrocyte w/ atomiser beam"
+      ]
+    },
+    {
+      "name": "Accelerator Mandible",
+      "text": "At the start of the Fight phase, select one friendly ^^**Canoptek^^** unit within 3\" of the bearer’s unit. Until the end of the phase, improve the Weapon Skill characteristic of weapons equipped by models in that unit by 1.",
+      "wargear": "Accelerator mandible",
+      "model_types": [
+        "Canoptek Macrocyte w/ accelerator mandible"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 5
@@ -46,8 +64,19 @@
       "name": "Canoptek Macrocyte w/ atomiser beam",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 8,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 8,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Atomiser beam",
         "Claws"
@@ -61,8 +90,19 @@
       "name": "Canoptek Macrocyte w/ tesla caster",
       "min": 0,
       "max": 5,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 8,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 8,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Tesla caster",
         "Claws"
@@ -76,8 +116,19 @@
       "name": "Canoptek Macrocyte w/ accelerator mandible",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 8,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 8,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Claws"
       ],
@@ -89,8 +140,19 @@
       "name": "Canoptek Macrocyte w/ gauss scalpel",
       "min": 0,
       "max": 5,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 8,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 8,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Gauss scalpel",
         "Claws"

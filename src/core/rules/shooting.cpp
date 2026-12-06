@@ -192,6 +192,7 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
                                           ShootingType type, const Unit& target, TargetFacts& facts) {
     const bool close_quarters = type == ShootingType::CloseQuarters;
     const bool snap = type == ShootingType::Snap;
+    if (auto p = hunter_problem(profile, target)) return p;  // app 04.01.03 (M136, D-138)
     if (snap && !within_snap_range(unit, target)) {
         return "15.09: " + unit_label(target.id) + " is not within 24\" of " + unit_label(unit.id) +
                " (snap shooting)";
@@ -248,6 +249,7 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
 bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profile, ShootingType type,
                const Unit& target, TargetFacts& facts) {
     const bool close_quarters = type == ShootingType::CloseQuarters;
+    if (hunter_problem(profile, target)) return false;  // app 04.01.03 (M136, D-138)
     if (type == ShootingType::Snap && (!within_snap_range(unit, target) || facts.target_engaged(target))) {
         return false;  // 15.09, 04.02 (07.02.01: no 17.03 exception)
     }

@@ -165,5 +165,32 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 125
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Commissar Graves",
+        "fixed": [
+          "Prefectus heavy stubber",
+          "Enforcer crew",
+          "Armoured hull",
+          "Chiron gatling cannon",
+          "Power sword and Manus Mortis"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -204,7 +204,14 @@ started Phase 3 (mustering any army, a batch like Phases 1 and 2) with every fac
 catalogue's offer in `data/catalogues/`, and writes the coverage report (`docs/dev/coverage/datasheets.md`) with the
 engine's verdict on each file (`core/data/datasheet_check.hpp`, the `wh40k_datasheet_check` tool; `D137_Datasheets`
 checks it); the eleven datasheets of before moved into their folders byte for byte, and their old flat paths still load
-through a fixed alias table (`core/data/unit_files.hpp`). The
+through a fixed alias table (`core/data/unit_files.hpp`). M136 filled the fetch tool's gaps (D-138): 968 of 1,086
+datasheets load (each other one a data absence the report names: a hull without a sourced footprint, a model type
+without a profile), 509 with `list_building` (each other one with its reason in the report); unit profiles and
+characteristic modifiers read as fetched, "Hunter: X/Y" profiles as `WeaponProfile::hunter` (app 04.01.03, checked by
+`hunter_problem` when shooting and fighting), abilities on model and wargear entries as display-only
+`"entry_abilities"`, flying, "~" and oval bases, the hull table by kit (`tools/hull_footprints.json`: one sourced kit,
+awaiting the user's spot-check), optional wargear as slots with a `"None"` option, and the points cross-checked against
+`docs/wahapedia/`. The
 finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -249,7 +256,8 @@ data/armies/*.json        the factions' stock army lists for custom battles (uni
                           Strike Force (M116, D-118)
 tools/extract_rules.py    PDF -> docs/rules/   (needs pdftotext on PATH)
 tools/fetch_bsdata.py     BSData wh40k-11e -> data/units/ (`--all`: every catalogue, the catalogue files, the report)
-tools/hull_footprints.json  the footprints of models without a base ("Hull"), read by the fetch tool (M115, D-117)
+tools/hull_footprints.json  the footprints of models without a base ("Hull"), by kit with a source, read by the fetch
+                          tool (M115, D-117; M136, D-138)
 tools/test_fetch_bsdata.py  its unit tests on synthetic BSData nodes (CTest D105_FetchTool, when Python 3 is found)
 tools/fetch_wahapedia.py  Wahapedia's 11th ed data export -> docs/wahapedia/
 tools/package.ps1         Release build -> VibeHammer.zip for sending the game to someone

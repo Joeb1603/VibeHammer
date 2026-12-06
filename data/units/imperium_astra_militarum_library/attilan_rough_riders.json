@@ -61,7 +61,7 @@
     {
       "name": "Rough Rider w/ Goad lance",
       "min": 0,
-      "max": null,
+      "max": 2,
       "stats": {
         "M": 12,
         "T": 4,

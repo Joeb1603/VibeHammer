@@ -187,5 +187,38 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 65
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Grimnyr",
+        "fixed": [
+          "Ancestral ward stave",
+          "Ancestral Wrath"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "CORV",
+        "fixed": [
+          "Autoch-pattern bolter",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -69,7 +69,10 @@
         "Ld": 8,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Sharp quills"
       ],
@@ -96,5 +99,28 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 75
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "The Blue Scribes",
+        "fixed": [
+          "Sharp quills"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

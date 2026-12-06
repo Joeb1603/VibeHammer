@@ -30,6 +30,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Pulsa Rokkit (Once per battle, per unit)",
+      "text": "In your Shooting phase, when this unit is **selected to shoot**, you can select one enemy **MONSTER/VEHICLE** unit within 24\" of this unit. If you do, this unit's attacks that target that unit have:\n- +1 **AP**.\n- **[LETHAL HITS]**.",
+      "wargear": "Pulsa Rokkit",
+      "model_types": [
+        "Tankbusta w/ Pulsa rokkit"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 6,
     "max_models": 6
@@ -186,7 +196,10 @@
           "AP": -2,
           "D": 3,
           "abilities": [],
-          "condition": "Hunter: MONSTER/VEHICLE)"
+          "hunter": [
+            "MONSTER",
+            "VEHICLE"
+          ]
         },
         {
           "name": "Smash Hammer - Standard",
@@ -212,7 +225,10 @@
           "AP": -2,
           "D": 3,
           "abilities": [],
-          "condition": "Hunter: MONSTER/VEHICLE)"
+          "hunter": [
+            "MONSTER",
+            "VEHICLE"
+          ]
         },
         {
           "name": "Busta Rokkit Launcha - Standard",

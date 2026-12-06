@@ -81,13 +81,13 @@
         "diameter_mm": 32.0
       },
       "default_weapons": [
-        "Slugga",
+        "Slugga (Nob)",
         "Kustom Choppa"
       ],
       "weapon_options": [
         "Kustom Choppa",
         "Power Klaw",
-        "Slugga"
+        "Slugga (Nob)"
       ]
     }
   ],
@@ -122,6 +122,23 @@
           "AP": -1,
           "D": 1,
           "abilities": []
+        }
+      ]
+    },
+    "Slugga (Nob)": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Slugga",
+          "range_in": 12,
+          "A": 1,
+          "skill": 5,
+          "S": 4,
+          "AP": 0,
+          "D": 1,
+          "abilities": [
+            "CLOSE-QUARTERS"
+          ]
         }
       ]
     },

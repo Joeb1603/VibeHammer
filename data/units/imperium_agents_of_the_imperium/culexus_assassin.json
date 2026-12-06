@@ -57,6 +57,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Esoteric Explosives",
+      "text": "Each time this model is targeted with the Grenades Stratagem, 1 mortal wound is inflicted for each D6 roll of 3+ instead of for each 4+",
+      "wargear": "Esoteric Explosives",
+      "model_types": [
+        "Culexus Assassin"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

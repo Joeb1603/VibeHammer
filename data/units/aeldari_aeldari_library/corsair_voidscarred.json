@@ -34,6 +34,32 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Channeler stones",
+      "text": "Once per turn, the first time a saving throw is failed for the bearer’s unit, change the Damage characteristic of that attack to 0.",
+      "wargear": "Channeler stones",
+      "model_types": [
+        "Soul Weaver"
+      ]
+    },
+    {
+      "name": "Faolchú",
+      "text": "Ranged weapons equipped by models in the bearer’s unit have the **[IGNORES COVER]** ability.",
+      "wargear": "Faolchú",
+      "model_types": [
+        "Voidscarred with Faolchú"
+      ]
+    },
+    {
+      "name": "Mistshield",
+      "text": "The bearer has a 4+ invulnerable save.",
+      "wargear": "Mistshield",
+      "model_types": [
+        "Voidscarred Felarch"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10

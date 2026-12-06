@@ -52,6 +52,47 @@
   "bodyguards": [
     "Tempestus Scions"
   ],
+  "entry_abilities": [
+    {
+      "name": "Regimental Standard",
+      "text": "Add 1 to the Objective Control characteristic of models in the bearer’s unit.",
+      "wargear": "Regimental standard",
+      "model_types": [
+        "Tempestus Scion w/ Regimental Standard"
+      ]
+    },
+    {
+      "name": "Master Vox",
+      "text": "Each time the **^^Officer^^** in the bearer’s unit issues an Order, it can issue it to an eligible unit up to 24\" away.",
+      "wargear": "Master vox",
+      "model_types": [
+        "Tempestus Scion w/ Master Vox"
+      ]
+    },
+    {
+      "name": "Medi-pack",
+      "text": "At the start of your Command phase, if the bearer's unit is below its Starting Strength, you can return up to D3 destroyed Tempestus Scions models to this unit.",
+      "wargear": "Medi-pack",
+      "model_types": [
+        "Tempestus Scion w/ Medi-pack"
+      ]
+    },
+    {
+      "name": "Command Rod",
+      "text": "While the bearer is leading a unit, that unit can be affected by up to two different Orders at the same time.",
+      "wargear": "Command rod",
+      "model_types": [
+        "Tempestor Prime"
+      ]
+    },
+    {
+      "name": "Feel No Pain 4+",
+      "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
+      "model_types": [
+        "Tempestor Prime"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 5

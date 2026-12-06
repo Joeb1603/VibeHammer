@@ -194,5 +194,65 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 60
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Tech-Priest Dominus",
+        "fixed": [
+          "Omnissian axe"
+        ],
+        "slots": [
+          {
+            "name": "Replace macrostubber",
+            "default": "Macrostubber",
+            "options": [
+              {
+                "name": "Macrostubber",
+                "weapons": [
+                  "Macrostubber"
+                ]
+              },
+              {
+                "name": "Phosphor serpenta",
+                "weapons": [
+                  "Phosphor serpenta"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Replace volkite blaster",
+            "default": "Volkite blaster",
+            "options": [
+              {
+                "name": "Eradication ray",
+                "weapons": [
+                  "Eradication ray"
+                ]
+              },
+              {
+                "name": "Volkite blaster",
+                "weapons": [
+                  "Volkite blaster"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -77,5 +77,26 @@
       "weapon_options": []
     }
   ],
-  "weapons": {}
+  "weapons": {},
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 100
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Feculent Gnarlmaw",
+        "fixed": [],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
+  }
 }

@@ -121,6 +121,10 @@ WeaponProfile parse_profile(const Json& j, WeaponKind weapon_kind_default, const
     for (const std::string& a : string_list(j, "abilities", where)) {
         p.abilities.push_back(parse_weapon_ability(a));
     }
+    // App 04.01.03 (M136, D-138): a Hunter profile's keywords, the fetch tool's "hunter" (D-070's "condition" stays
+    // for a condition it can't read).
+    p.hunter = string_list(j, "hunter", where);
+    if (j.contains("hunter") && p.hunter.empty()) fail(where, "04.01.03 (D-138): 'hunter' must name a keyword");
     return p;
 }
 
@@ -357,8 +361,9 @@ ListBuilding parse_list_building(const Json& j, const Datasheet& ds, const std::
                         list_fail(slot_where, "two options are named '" + o.name + "'");
                     }
                     o.weapons = string_list(oj, "weapons", slot_where);
-                    if (o.weapons.empty()) {
-                        list_fail(slot_where, "option '" + o.name + "' gives no weapon");
+                    // M136 (D-138): an optional slot's "None" takes nothing; every other option gives a weapon.
+                    if (o.weapons.empty() && o.name != "None") {
+                        list_fail(slot_where, "option '" + o.name + "' gives no weapon (only \"None\" may)");
                     }
                     for (const std::string& w : o.weapons) {
                         check_weapon(w, slot_where + " option '" + o.name + "'");
@@ -491,8 +496,8 @@ Datasheet parse_datasheet_impl(const Json& j) {
         }
         for (const Json& pj : profiles) {
             if (pj.contains("condition")) {
-                // D-070: a profile that applies only against some targets ("Hunter: Monster/Vehicle")
-                // is not implemented; it is left out so it can never be selected, and recorded.
+                // D-070: a profile that applies only against some targets is not implemented; it is left out so
+                // it can never be selected, and recorded. M136 (D-138): a Hunter profile is "hunter" instead.
                 ds.conditional_profiles.push_back(
                     ConditionalProfile{weapon_name, require_string(pj, "name", weapon_where),
                                        require_string(pj, "condition", weapon_where)});

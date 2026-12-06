@@ -38,6 +38,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Sacred Banner",
+      "text": "You can re-roll Advance and Charge rolls made for the bearer’s unit.",
+      "wargear": "Sacred Banner",
+      "model_types": [
+        "Zephyrim Superior"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10

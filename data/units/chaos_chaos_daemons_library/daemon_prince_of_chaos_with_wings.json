@@ -47,6 +47,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Seductive Gambit",
+      "text": "Each time this unit ends a Charge move, you can declare it will perform a Seductive Gambit. If you do, until the end of the turn, this unit does not have the Fights First ability, but instead, each time a model in this unit makes an attack, you can re‑roll the Hit roll and you can re‑roll a Wound roll of 1.",
+      "wargear": "Slaanesh",
+      "model_types": [
+        "Daemon Prince of Chaos with wings"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

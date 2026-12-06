@@ -39,6 +39,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Tidewall Defence Platform",
+      "text": "If equipped with a Tidewall defence platform, this FORTIFICATION has a Wounds characteristic of 15.",
+      "wargear": "Tidewall Defence Platform",
+      "model_types": [
+        "Tidewall Shieldline"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

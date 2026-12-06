@@ -50,6 +50,48 @@
   "bodyguards": [
     "Chaos Terminator Squad"
   ],
+  "entry_abilities": [
+    {
+      "name": "Khorne",
+      "text": "Add 2 to the Strength characteristic of this model's hellforged weapons.",
+      "wargear": "Khorne",
+      "model_types": [
+        "Sorcerer in Terminator Armour"
+      ]
+    },
+    {
+      "name": "Nurgle",
+      "text": "Add 1 to this model's Toughness characteristic.",
+      "wargear": "Nurgle",
+      "model_types": [
+        "Sorcerer in Terminator Armour"
+      ]
+    },
+    {
+      "name": "Slaanesh",
+      "text": "Add 2\" to this model's Move characteristic.",
+      "wargear": "Slaanesh",
+      "model_types": [
+        "Sorcerer in Terminator Armour"
+      ]
+    },
+    {
+      "name": "Tzeentch",
+      "text": "Add 3 to the Attacks characteristic of this model's infernal cannon.",
+      "wargear": "Tzeentch",
+      "model_types": [
+        "Sorcerer in Terminator Armour"
+      ]
+    },
+    {
+      "name": "Chaos Familiar",
+      "text": "Once per battle, when an attack is allocated to the bearer, you can change the Damage characteristic to 0.",
+      "wargear": "Chaos Familiar",
+      "model_types": [
+        "Sorcerer in Terminator Armour"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

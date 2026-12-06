@@ -52,6 +52,16 @@
     "Hybrid Metamorphs",
     "Neophyte Hybrids"
   ],
+  "entry_abilities": [
+    {
+      "name": "Alchemicus Familiar",
+      "text": "Once per battle, when the bearer’s unit is selected to fight, the bearer can use its alchemicus familiar. If it does, until the end of the phase, each time a model in the bearer's unit makes an attack that targets an INFANTRY unit, add 1 to the Wound roll",
+      "wargear": "Alchemicus familiar",
+      "model_types": [
+        "Biophagus"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

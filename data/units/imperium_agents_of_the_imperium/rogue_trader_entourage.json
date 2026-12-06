@@ -42,6 +42,16 @@
     "Imperial Navy Breachers",
     "Voidsmen-at-Arms"
   ],
+  "entry_abilities": [
+    {
+      "name": "Healing Serum",
+      "text": "At the start of your Command phase, if the bearer's unit is below its Starting Strength, you can return up to D3 destroyed models (excluding CHARACTERS) to the bearer's unit.",
+      "wargear": "Healing Serum",
+      "model_types": [
+        "Rejuvenant Adept"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 4,
     "max_models": 4

@@ -40,8 +40,19 @@
       "name": "Krootox Rampagers",
       "min": 3,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 6,
+        "Sv": 5,
+        "InSv": null,
+        "W": 5,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 50.0
+      },
       "default_weapons": [
         "Hunting blades",
         "Kroot pistol and hunting javelins",
@@ -108,5 +119,38 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 85
+      },
+      {
+        "min_models": 4,
+        "points": 170
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Krootox Rampagers",
+        "fixed": [
+          "Hunting blades",
+          "Kroot pistol and hunting javelins",
+          "Rampager fists"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

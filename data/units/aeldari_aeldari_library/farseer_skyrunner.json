@@ -66,7 +66,10 @@
         "Ld": 6,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Eldritch Storm",
         "Shuriken Pistol",

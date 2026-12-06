@@ -474,6 +474,67 @@ D-109, D-115-D-118 (the sweeps' claims), D-137 (this one).
 
 ---
 
+## M136: the fetch tool's datasheet gaps (D-138)
+
+**Scope:** the gaps M135's coverage report found in `tools/fetch_bsdata.py`, so that every datasheet at the pin loads
+unless BSData lacks the data (a hull without a sourced footprint, a model type without any profile), and every one that
+loads has `list_building` or a reported reason; the hull table researched; the points cross-checked against
+`docs/wahapedia/`. Not here: the roster data (M137), datasheet abilities' effects (Phase 4), the z axis.
+
+**Rules:** app 04.01.03 (Multiple Weapon Profiles: a Hunter profile can only target units with the specified keywords,
+D-093), 02 (datasheets: characteristics, wargear, bases), 17.02 (a model without a base plays on its hull, D-117), 25.03
+(points and the unit limits of a battle size, D-118). Decisions: D-070, D-071, D-079, D-105, D-117, D-118, D-137, D-138.
+
+**Design** (D-138 has the details)
+- *Profiles:* a model type without its own Unit profile takes the unit's (one, or the one named after it, or the one
+  no other model type is named after, or a same-named model type's); InSv "N*" (an ability's conditional save) keeps
+  only its unconditional part; a characteristic modifier is applied when its conditions are known for the datasheet
+  as fetched (ancestors, other game modes, Crusade and weapon modifications, detachments and enhancements not chosen);
+  `set`, `increment`, `decrement` and `append` are read.
+- *Weapons:* "Hunter: X/Y" profiles are written as `"hunter": [...]` keywords and loaded (04.01.03): such a profile
+  can only target a unit with one of them (shooting and fighting); a weapon name shared with different data gets the
+  model type's name (or a number) appended; a mixed ranged/melee weapon keeps a type per profile.
+- *Abilities* on model and wargear entries are written in `"entry_abilities"` (display only, never typed or applied).
+- *Bases:* "Nmm Flying", "~Nmm", "AxBmm Oval" read; a "Hull", "-", "Unique" or missing base takes a footprint from
+  `tools/hull_footprints.json`, keyed by datasheet and model type, each entry with its source and `"spot_check"`.
+- *The crash:* a nested wargear slot without a default (the Lieutenant) reads its first entry (done instead: the slot
+  fails with a reason, so the datasheet converts and loads; D-138 section 6).
+- *`list_building`:* copy limits in scope roster, size brackets in scope self, battle-size modifiers on the copy limit
+  (Strike Force and Incursion), visibility modifiers dropped, the copy surcharge's other shapes, the non-weapon subtrees
+  of every faction; a datasheet without `list_building` names the first reason in the report.
+- *Report:* load failures split into gaps and data absences; Hull/sizeless counts (sourced, unsourced); the
+  `list_building` reasons; the points cross-check against Wahapedia (`datasheets_models_cost.csv`).
+
+**Acceptance**
+- [x] Every datasheet loads unless the report names a data absence; the 128 Hull and sizeless datasheets counted
+  before and after.
+- [x] Every datasheet that loads has `list_building` or a reported reason.
+- [x] The counts before and after recorded in D-138.
+- [x] The eleven byte for byte the same (or D-138 says why), every replay and the identity set unchanged.
+- [x] `R04_01_03_Hunter*` tests; the tool's tests on synthetic nodes for each gap; `D137_Datasheets`; the full `ctest`.
+
+**Results** (D-138 has the details)
+- At the pin: 1,086 datasheets listed (2 Crusade variants now excluded), all 1,086 converted (the Lieutenant too); 968
+  load (M135: 735), 509 with `list_building` (178); the 118 that don't load are data absences the report names (116
+  hull or sizeless datasheets with no sourced footprint, 2 model types with no Unit profile in BSData), 0 gaps; the 459
+  that load without `list_building` each name their reason. Sizeless: 126 datasheets, 10 sourced (the Rhino kit), 116
+  unsourced. 14 refused weapon profiles (abilities the engine doesn't know, on datasheets that now load), 46 unreadable
+  core abilities. Points against Wahapedia: 507 agree, 1 differs (Canis Rex), 1 not in Wahapedia.
+- The eleven: nine byte for byte the same; the Chaos Lord and the Chaos Terminator Squad gain a display-only
+  `"entry_abilities"` block, which the loader ignores.
+- Tests: `R04_01_03_Hunter` (4), `D138_Hunter` (4), `D138_OptionalSlots` (2), `D138_Report` (1); the tool's `D138_*`
+  classes (29 tests). The full `ctest`:
+  2,741 tests, all passed (93 disabled).
+- The identity set: all thirteen runs, 200 games each (2,600), identical to the M135 binary in every field, all clean;
+  the matrix (`--matrix 1 --games 75`) 75 of 75 identical, finished and clean. No replay or save changed.
+
+**Open items**
+- For the user: D-138's own decisions; the Rhino kit's footprint (115 x 75 mm, `"spot_check": true`); the 116 hull and
+  sizeless datasheets that need a measured footprint (the report lists them; GW publishes none and the cloud session
+  could read no page); Canis Rex's model count; the Captain with Jump Pack's "Sustained Hits" with no X in BSData.
+
+---
+
 ## Later (post-V1, rough order)
 The long-range map from here to a full game with any army on any mission (phases, order, open questions) is
 `docs/roadmap.md`. The items below are the nearer, smaller ones; each roadmap item still becomes a milestone here first.

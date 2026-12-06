@@ -149,7 +149,10 @@
           "AP": -2,
           "D": 3,
           "abilities": [],
-          "condition": "Hunter: MONSTER/VEHICLE)"
+          "hunter": [
+            "MONSTER",
+            "VEHICLE"
+          ]
         },
         {
           "name": "Smash Hammer - Standard",

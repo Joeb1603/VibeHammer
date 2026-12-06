@@ -28,6 +28,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Nuncio-aquila",
+      "text": "Once per battle, at the start of any Command phase, you can select one objective marker within 6\" of the bearer. All enemy units (excluding MONSTERS and VEHICLES) within range of that objective marker must take a Battle-shock test. Each objective marker can only be targeted by this ability once per turn.",
+      "wargear": "Nuncio-aquila",
+      "model_types": [
+        "Proctor Subductor"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 11,
     "max_models": 11

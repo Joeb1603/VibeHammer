@@ -187,5 +187,63 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 90
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Captain in Terminator Armour",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Weapon 1",
+            "default": "Storm bolter",
+            "options": [
+              {
+                "name": "Combi-weapon",
+                "weapons": [
+                  "Combi-weapon"
+                ]
+              },
+              {
+                "name": "Storm bolter",
+                "weapons": [
+                  "Storm bolter"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Weapon 2",
+            "default": "Relic Weapon",
+            "options": [
+              {
+                "name": "Relic Fist",
+                "weapons": [
+                  "Relic Fist"
+                ]
+              },
+              {
+                "name": "Relic Weapon",
+                "weapons": [
+                  "Relic Weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

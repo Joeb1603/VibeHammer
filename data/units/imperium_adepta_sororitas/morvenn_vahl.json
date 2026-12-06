@@ -38,10 +38,6 @@
       "core": true
     }
   ],
-  "bodyguards": [
-    "Paragon Warsuits",
-    "Reliquant Knight [Crucible]"
-  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

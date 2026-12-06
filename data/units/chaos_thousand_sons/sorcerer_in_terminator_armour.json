@@ -119,7 +119,7 @@
         {
           "name": "Force weapon",
           "range_in": null,
-          "A": 4,
+          "A": 5,
           "skill": 3,
           "S": 6,
           "AP": -1,

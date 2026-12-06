@@ -231,7 +231,7 @@
     {
       "name": "Wolf Guard Headtakers",
       "id": "0f93-6850-8f14-a351",
-      "path": "data/units/imperium_space_wolves/wolf_guard_headtakers_0f9368508f14a351.json"
+      "excluded": "Crusade"
     },
     {
       "name": "Wolf Scouts",
@@ -644,7 +644,7 @@
       "name": "Lieutenant",
       "id": "ce15-e87e-7cff-b129",
       "via": "Imperium - Space Marines",
-      "error": "TypeError: can only concatenate str (not \"NoneType\") to str"
+      "path": "data/units/imperium_space_marines/lieutenant.json"
     },
     {
       "name": "Relic Terminator Squad [Legends]",

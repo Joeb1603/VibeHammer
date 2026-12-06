@@ -36,9 +36,20 @@
     {
       "name": "Kataphron Destroyer (Heavy grav-cannon & Cognis flamer)",
       "min": 0,
-      "max": null,
-      "stats": null,
-      "base": null,
+      "max": 6,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 3,
+        "InSv": 6,
+        "W": 3,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Heavy grav cannon",
         "Cognis flamer",
@@ -53,9 +64,20 @@
     {
       "name": "Kataphron Destroyer (Heavy grav-cannon & phosphor blaster)",
       "min": 0,
-      "max": null,
-      "stats": null,
-      "base": null,
+      "max": 6,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 3,
+        "InSv": 6,
+        "W": 3,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Heavy grav cannon",
         "Phosphor blaster",
@@ -70,9 +92,20 @@
     {
       "name": "Kataphron Destroyer (Kataphron plasma culverin & Phosphor blaster)",
       "min": 0,
-      "max": null,
-      "stats": null,
-      "base": null,
+      "max": 6,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 3,
+        "InSv": 6,
+        "W": 3,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Phosphor blaster",
         "Close combat weapon",
@@ -87,9 +120,20 @@
     {
       "name": "Kataphron Destroyer (Kataphron plasma culverin & Cognis flamer)",
       "min": 0,
-      "max": null,
-      "stats": null,
-      "base": null,
+      "max": 6,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 3,
+        "InSv": 6,
+        "W": 3,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Cognis flamer",
@@ -198,5 +242,64 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 100
+      },
+      {
+        "min_models": 4,
+        "points": 200
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Kataphron Destroyer (Heavy grav-cannon & Cognis flamer)",
+        "fixed": [
+          "Heavy grav cannon",
+          "Cognis flamer",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kataphron Destroyer (Heavy grav-cannon & phosphor blaster)",
+        "fixed": [
+          "Heavy grav cannon",
+          "Phosphor blaster",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kataphron Destroyer (Kataphron plasma culverin & Phosphor blaster)",
+        "fixed": [
+          "Phosphor blaster",
+          "Close combat weapon",
+          "Kataphron plasma culverin"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kataphron Destroyer (Kataphron plasma culverin & Cognis flamer)",
+        "fixed": [
+          "Close combat weapon",
+          "Cognis flamer",
+          "Kataphron plasma culverin"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -51,6 +51,16 @@
     "Outrider Squad",
     "Ravenwing Black Knights"
   ],
+  "entry_abilities": [
+    {
+      "name": "Master of the Ravenwing",
+      "text": "**^^Ravenwing^^** model only. This model's unit can declare a charge in a turn in which it Advanced, and you can re-roll Charge rolls made for that unit.",
+      "wargear": "Master of the Ravenwing",
+      "model_types": [
+        "Sammael"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1
@@ -69,7 +79,10 @@
         "Ld": 6,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Master-crafted plasma cannon",
         "Twin storm bolter",

@@ -42,6 +42,144 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Deathmarks**^^",
+      "wargear": "Dimensional Oubliette",
+      "model_types": [
+        "Dynastic Conqueror [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Dimensional Oubliette",
+      "model_types": [
+        "Dynastic Conqueror [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Flayed Ones**^^",
+      "wargear": "Flayer Curse",
+      "model_types": [
+        "Dynastic Conqueror [Crucible]"
+      ]
+    },
+    {
+      "name": "Infiltrators",
+      "text": "During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units.",
+      "wargear": "Flayer Curse",
+      "model_types": [
+        "Dynastic Conqueror [Crucible]"
+      ]
+    },
+    {
+      "name": "Stealth",
+      "text": "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08).",
+      "wargear": "Flayer Curse",
+      "model_types": [
+        "Dynastic Conqueror [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Triarch Praetorians**^^",
+      "wargear": "Gravity Displacement Pack",
+      "model_types": [
+        "Dynastic Conqueror [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Gravity Displacement Pack",
+      "model_types": [
+        "Dynastic Conqueror [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Ophydian Destroyers**^^",
+      "wargear": "Ophydian Lord",
+      "model_types": [
+        "Dynastic Conqueror [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Ophydian Lord",
+      "model_types": [
+        "Dynastic Conqueror [Crucible]"
+      ]
+    },
+    {
+      "name": "Harbinger of Despair",
+      "text": "Once per battle round, at the start of a phase during your turn, you can select one enemy unit within 18\" of this model. That unit must make a Battle-shock test, subtracting 1 from the test when it does so.",
+      "wargear": "Harbinger of Despair",
+      "model_types": [
+        "Dynastic Conqueror [Crucible]"
+      ]
+    },
+    {
+      "name": "Harbinger of Destruction",
+      "text": "Each time a model in this unit makes a ranged attack, an unmodified Hit roll of 5+ scores a Critical Hit.",
+      "wargear": "Harbinger of Destruction",
+      "model_types": [
+        "Dynastic Conqueror [Crucible]"
+      ]
+    },
+    {
+      "name": "Living Lightning",
+      "text": "In your Shooting phase, select one enemy unit within 18\" of and visible to this model and roll 4 D6: for each 4+, that enemy unit suffers 1 mortal wound.",
+      "wargear": "Living Lightning",
+      "model_types": [
+        "Dynastic Conqueror [Crucible]"
+      ]
+    },
+    {
+      "name": "Timesplinter Mantle",
+      "text": "While this model is leading a unit, each time an attack targets that unit, subtract 1 from the Hit roll.",
+      "wargear": "Timesplinter Mantle",
+      "model_types": [
+        "Dynastic Conqueror [Crucible]"
+      ]
+    },
+    {
+      "name": "Adaptive Strategy",
+      "text": "This model's unit is eligible to shoot and declare a charge in a turn in which it Fell Back.",
+      "wargear": "Adaptive Strategy",
+      "model_types": [
+        "Dynastic Conqueror [Crucible]"
+      ]
+    },
+    {
+      "name": "Engrammatic Logic",
+      "text": "Once per battle, at the start of any phase, you can select one friendly ^^**Necrons**^^ unit that is Battle-shocked and within 12\" of this model. That unit is no longer Battle-shocked.",
+      "wargear": "Engrammatic Logic",
+      "model_types": [
+        "Dynastic Conqueror [Crucible]"
+      ]
+    },
+    {
+      "name": "My Will Be Done",
+      "text": "Once per battle round, one unit from your army with this ability can be targeted with a Stratagem for 0CP, even if you have already targeted a different unit with that Stratagem this phase.",
+      "wargear": "My Will Be Done",
+      "model_types": [
+        "Dynastic Conqueror [Crucible]"
+      ]
+    },
+    {
+      "name": "United in Destruction",
+      "text": "While this model is leading a unit, melee weapons equipped by models in that unit have the [^^Lethal Hits^^] ability.",
+      "wargear": "United in Destruction",
+      "model_types": [
+        "Dynastic Conqueror [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1
@@ -65,11 +203,13 @@
         "diameter_mm": 40.0
       },
       "default_weapons": [
-        "Abyssal lance"
+        "Abyssal lance (Dynastic Conqueror [Crucible])"
       ],
       "weapon_options": [
         "Abyssal lance",
+        "Abyssal lance (Dynastic Conqueror [Crucible])",
         "Chronomancer's stave",
+        "Chronomancer's stave (Dynastic Conqueror [Crucible])",
         "Close combat weapon",
         "Enmitic annihilator",
         "Enmitic exterminator",
@@ -86,10 +226,13 @@
         "Particle caster",
         "Particle shredder",
         "Plasmic lance",
+        "Plasmic lance (Dynastic Conqueror [Crucible])",
         "Relic gauss blaster",
         "Rod of covenant",
+        "Rod of covenant (Dynastic Conqueror [Crucible])",
         "Skorpekh hyperphase weapons",
         "Staff of light",
+        "Staff of light (Dynastic Conqueror [Crucible])",
         "Stalker's forelimbs",
         "Tachyon arrow",
         "Voidblade",
@@ -365,6 +508,36 @@
         }
       ]
     },
+    "Abyssal lance (Dynastic Conqueror [Crucible])": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Abyssal lance",
+          "range_in": null,
+          "A": 1,
+          "skill": 4,
+          "S": 6,
+          "AP": -3,
+          "D": 3,
+          "abilities": []
+        }
+      ]
+    },
+    "Chronomancer's stave (Dynastic Conqueror [Crucible])": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Chronomancer's stave",
+          "range_in": null,
+          "A": 3,
+          "skill": 4,
+          "S": 5,
+          "AP": -1,
+          "D": 1,
+          "abilities": []
+        }
+      ]
+    },
     "Hyperphase sword": {
       "type": "melee",
       "profiles": [
@@ -475,6 +648,36 @@
         }
       ]
     },
+    "Plasmic lance (Dynastic Conqueror [Crucible])": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Plasmic lance",
+          "range_in": null,
+          "A": 2,
+          "skill": 4,
+          "S": 7,
+          "AP": -3,
+          "D": 2,
+          "abilities": []
+        }
+      ]
+    },
+    "Rod of covenant (Dynastic Conqueror [Crucible])": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Rod of covenant",
+          "range_in": null,
+          "A": 3,
+          "skill": 3,
+          "S": 5,
+          "AP": -2,
+          "D": 2,
+          "abilities": []
+        }
+      ]
+    },
     "Ophydian hyperphase weapons": {
       "type": "melee",
       "profiles": [
@@ -486,6 +689,21 @@
           "S": 4,
           "AP": -2,
           "D": 2,
+          "abilities": []
+        }
+      ]
+    },
+    "Staff of light (Dynastic Conqueror [Crucible])": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Staff of light",
+          "range_in": null,
+          "A": 4,
+          "skill": 2,
+          "S": 5,
+          "AP": -2,
+          "D": 1,
           "abilities": []
         }
       ]

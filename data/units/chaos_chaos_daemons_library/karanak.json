@@ -58,6 +58,24 @@
   "bodyguards": [
     "Flesh Hounds"
   ],
+  "entry_abilities": [
+    {
+      "name": "Brass Collar of Bloody Vengeance",
+      "text": "The bearer has the Feel No Pain 3+ ability against Psychic Attacks and mortal wounds.",
+      "wargear": "Brass Collar of Bloody Vengeance",
+      "model_types": [
+        "Karanak"
+      ]
+    },
+    {
+      "name": "Feel No Pain",
+      "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
+      "wargear": "Brass Collar of Bloody Vengeance",
+      "model_types": [
+        "Karanak"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

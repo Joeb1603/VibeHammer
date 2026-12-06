@@ -44,6 +44,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Drakolithe (Once per battle, per token)",
+      "text": "When an enemy unit ends a move within 8\" of this unit, if this unit is **unengaged** or if that enemy unit ended that move **engaged** with this unit, you can use this ability. If you do, roll one D6:\n- On a 3+, that enemy unit suffers 1 **mortal wound**.\n\n*Place one Drakolithe token next to the unit for each Drakolithe the unit is equipped with, removing one each time this ability is used.*",
+      "wargear": "Drakolithe (Once per battle, per token)",
+      "model_types": [
+        "Leystalker"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

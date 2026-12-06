@@ -47,9 +47,20 @@
     {
       "name": "Sicarian Infiltrator (Power weapon & stubcarbine)",
       "min": 0,
-      "max": null,
-      "stats": null,
-      "base": null,
+      "max": 10,
+      "stats": {
+        "M": 8,
+        "T": 4,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Power weapon",
         "Stubcarbine"
@@ -62,9 +73,20 @@
     {
       "name": "Sicarian Infiltrator (Taser goad & flechette blaster)",
       "min": 0,
-      "max": null,
-      "stats": null,
-      "base": null,
+      "max": 10,
+      "stats": {
+        "M": 8,
+        "T": 4,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Flechette blaster",
         "Taser goad"
@@ -77,9 +99,20 @@
     {
       "name": "Sicarian Infiltrator Princeps (Power weapon & stub carbine)",
       "min": 0,
-      "max": null,
-      "stats": null,
-      "base": null,
+      "max": 10,
+      "stats": {
+        "M": 8,
+        "T": 4,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Power weapon",
         "Stubcarbine"
@@ -92,9 +125,20 @@
     {
       "name": "Sicarian Infiltrator Princeps (Taser goad & flechette blaster)",
       "min": 0,
-      "max": null,
-      "stats": null,
-      "base": null,
+      "max": 10,
+      "stats": {
+        "M": 8,
+        "T": 4,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Taser goad",
         "Flechette blaster"
@@ -172,5 +216,64 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 75
+      },
+      {
+        "min_models": 6,
+        "points": 155
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Sicarian Infiltrator (Power weapon & stubcarbine)",
+        "fixed": [
+          "Power weapon",
+          "Stubcarbine"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sicarian Infiltrator (Taser goad & flechette blaster)",
+        "fixed": [
+          "Flechette blaster",
+          "Taser goad"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sicarian Infiltrator Princeps (Power weapon & stub carbine)",
+        "fixed": [
+          "Power weapon",
+          "Stubcarbine"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sicarian Infiltrator Princeps (Taser goad & flechette blaster)",
+        "fixed": [
+          "Taser goad",
+          "Flechette blaster"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

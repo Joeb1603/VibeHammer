@@ -176,5 +176,73 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 220
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Chaos Land Raider",
+        "fixed": [
+          "Armoured tracks",
+          "Soulshatter lascannon",
+          "Twin inferno heavy bolter"
+        ],
+        "slots": [
+          {
+            "name": "Pintle weapon",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Inferno combi-bolter",
+                "weapons": [
+                  "Inferno combi-bolter"
+                ]
+              },
+              {
+                "name": "Inferno combi-weapon",
+                "weapons": [
+                  "Inferno combi-weapon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Havoc launcher",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Havoc launcher",
+                "weapons": [
+                  "Havoc launcher"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

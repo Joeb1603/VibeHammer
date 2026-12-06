@@ -143,6 +143,10 @@ struct WeaponProfile {
     int armour_penetration = 0;     // AP (0 or negative)
     DiceExpr damage;                // D
     std::vector<WeaponAbility> abilities;
+    // App 04.01.03 Multiple Weapon Profiles (M136, D-138): a Hunter profile ("Chainfist - Hunter: Monster/Vehicle")
+    // can only target units with one of these keywords; empty for every other profile. JSON "hunter", omitted when
+    // empty.
+    std::vector<std::string> hunter;
 
     template <typename T>
     [[nodiscard]] bool has() const {

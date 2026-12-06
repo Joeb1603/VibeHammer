@@ -41,8 +41,19 @@
       "name": "Arco-Flagellant",
       "min": 3,
       "max": 10,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 3,
+        "Sv": 7,
+        "InSv": 6,
+        "W": 2,
+        "Ld": 8,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Arco-flails"
       ],

@@ -37,6 +37,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Fabricator Claw Array (Aura)",
+      "text": "While a friendly NECRONS VEHICLE unit is within 6\" of the bearer, models in that unit have the Feel No Pain 6+ ability.",
+      "wargear": "Fabricator claw array",
+      "model_types": [
+        "Canoptek Spyder"
+      ]
+    },
+    {
+      "name": "Gloom Prism (Aura)",
+      "text": "While a friendly **^^Necrons^^** unit is within 6\" of the bearer, models in that unit have the Feel No Pain 5+ ability against mortal wounds and Psychic Attacks.",
+      "wargear": "Gloom prism",
+      "model_types": [
+        "Canoptek Spyder"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 2

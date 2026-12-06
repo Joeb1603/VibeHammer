@@ -50,6 +50,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Nullstone Field Generator (Aura)",
+      "text": "While a friendly ^^**Necrons^^** unit is within 6\" of the bearer, models in that unit have the Feel No Pain 5+ ability against mortal wounds and Psychic Attacks.",
+      "wargear": "Nullstone field generator",
+      "model_types": [
+        "Nekrosor Ammentar"
+      ]
+    },
+    {
+      "name": "Feel No Pain 5+*",
+      "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
+      "wargear": "Nullstone field generator",
+      "model_types": [
+        "Nekrosor Ammentar"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

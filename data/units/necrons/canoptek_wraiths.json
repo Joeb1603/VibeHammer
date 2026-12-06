@@ -41,8 +41,19 @@
       "name": "Wraith w/ claws and beamer",
       "min": 0,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 10,
+        "T": 6,
+        "Sv": 3,
+        "InSv": 4,
+        "W": 4,
+        "Ld": 8,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 50.0
+      },
       "default_weapons": [
         "Vicious claws",
         "Transdimensional beamer"
@@ -56,8 +67,19 @@
       "name": "Wraith w/ claws and particle caster",
       "min": 0,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 10,
+        "T": 6,
+        "Sv": 3,
+        "InSv": 4,
+        "W": 4,
+        "Ld": 8,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 50.0
+      },
       "default_weapons": [
         "Vicious claws",
         "Particle caster"
@@ -71,8 +93,19 @@
       "name": "Wraith w/ claws",
       "min": 0,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 10,
+        "T": 6,
+        "Sv": 3,
+        "InSv": 4,
+        "W": 4,
+        "Ld": 8,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 50.0
+      },
       "default_weapons": [
         "Vicious claws"
       ],
@@ -84,8 +117,19 @@
       "name": "Wraith w/ coils",
       "min": 0,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 10,
+        "T": 6,
+        "Sv": 3,
+        "InSv": 4,
+        "W": 4,
+        "Ld": 8,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 50.0
+      },
       "default_weapons": [
         "Whip coils"
       ],
@@ -97,8 +141,19 @@
       "name": "Wraith w/ coils and beamer",
       "min": 0,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 10,
+        "T": 6,
+        "Sv": 3,
+        "InSv": 4,
+        "W": 4,
+        "Ld": 8,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 50.0
+      },
       "default_weapons": [
         "Transdimensional beamer",
         "Whip coils"
@@ -112,8 +167,19 @@
       "name": "Wraith w/ coils and particle caster",
       "min": 0,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 10,
+        "T": 6,
+        "Sv": 3,
+        "InSv": 4,
+        "W": 4,
+        "Ld": 8,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 50.0
+      },
       "default_weapons": [
         "Particle caster",
         "Whip coils"
@@ -188,5 +254,80 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 95
+      },
+      {
+        "min_models": 4,
+        "points": 220
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Wraith w/ claws and beamer",
+        "fixed": [
+          "Vicious claws",
+          "Transdimensional beamer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Wraith w/ claws and particle caster",
+        "fixed": [
+          "Vicious claws",
+          "Particle caster"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Wraith w/ claws",
+        "fixed": [
+          "Vicious claws"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Wraith w/ coils",
+        "fixed": [
+          "Whip coils"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Wraith w/ coils and beamer",
+        "fixed": [
+          "Transdimensional beamer",
+          "Whip coils"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Wraith w/ coils and particle caster",
+        "fixed": [
+          "Particle caster",
+          "Whip coils"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

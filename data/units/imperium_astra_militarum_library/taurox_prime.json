@@ -197,5 +197,91 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 75
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 3,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Taurox Prime",
+        "fixed": [
+          "Armoured tracks"
+        ],
+        "slots": [
+          {
+            "name": "Storm bolter",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Storm bolter",
+                "weapons": [
+                  "Storm bolter"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Taurox Battle Cannon",
+            "default": "Taurox battle cannon",
+            "options": [
+              {
+                "name": "Taurox battle cannon",
+                "weapons": [
+                  "Taurox battle cannon"
+                ]
+              },
+              {
+                "name": "Taurox gatling cannon",
+                "weapons": [
+                  "Taurox gatling cannon"
+                ]
+              },
+              {
+                "name": "Taurox missile launcher",
+                "weapons": [
+                  "Taurox missile launcher"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Twin Taurox Hot-Shot Volley Gun",
+            "default": "Twin Taurox hot-shot volley gun",
+            "options": [
+              {
+                "name": "Twin Taurox hot-shot volley gun",
+                "weapons": [
+                  "Twin Taurox hot-shot volley gun"
+                ]
+              },
+              {
+                "name": "Twin autocannon",
+                "weapons": [
+                  "Twin autocannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

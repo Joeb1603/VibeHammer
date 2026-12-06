@@ -37,8 +37,19 @@
       "name": "Kataphron Breacher (Heavy arc rifle & arc claw)",
       "min": 0,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 7,
+        "Sv": 3,
+        "InSv": 6,
+        "W": 3,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Arc claw",
         "Heavy arc rifle"
@@ -52,8 +63,19 @@
       "name": "Kataphron Breacher (Heavy arc rifle & hydraulic claw)",
       "min": 0,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 7,
+        "Sv": 3,
+        "InSv": 6,
+        "W": 3,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Hydraulic claw",
         "Heavy arc rifle"
@@ -67,8 +89,19 @@
       "name": "Kataphron Breacher (Torsion cannon & arc claw)",
       "min": 0,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 7,
+        "Sv": 3,
+        "InSv": 6,
+        "W": 3,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Arc claw",
         "Torsion cannon"
@@ -82,8 +115,19 @@
       "name": "Kataphron Breacher (Torsion cannon & hydraulic claw)",
       "min": 0,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 7,
+        "Sv": 3,
+        "InSv": 6,
+        "W": 3,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Hydraulic claw",
         "Torsion cannon"
@@ -163,5 +207,60 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 140
+      },
+      {
+        "min_models": 4,
+        "points": 290
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Kataphron Breacher (Heavy arc rifle & arc claw)",
+        "fixed": [
+          "Arc claw",
+          "Heavy arc rifle"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kataphron Breacher (Heavy arc rifle & hydraulic claw)",
+        "fixed": [
+          "Hydraulic claw",
+          "Heavy arc rifle"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kataphron Breacher (Torsion cannon & arc claw)",
+        "fixed": [
+          "Arc claw",
+          "Torsion cannon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kataphron Breacher (Torsion cannon & hydraulic claw)",
+        "fixed": [
+          "Hydraulic claw",
+          "Torsion cannon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

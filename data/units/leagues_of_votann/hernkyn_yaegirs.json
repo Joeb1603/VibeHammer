@@ -46,8 +46,19 @@
       "name": "Hernkyn Yaegir w/ bolt shotgun",
       "min": 0,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Bolt shotgun",
         "Close combat weapon"
@@ -61,8 +72,19 @@
       "name": "Hernkyn Yaegir w/ APM launcher",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "APM launcher",
         "Close combat weapon"
@@ -76,8 +98,19 @@
       "name": "Hernkyn Yaegir w/ magna-coil rifle",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Magna-coil rifle",
         "Close combat weapon"
@@ -91,8 +124,19 @@
       "name": "Hernkyn Yaegir w/ revolver and knife",
       "min": 0,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Bolt revolver",
         "Plasma knife",
@@ -108,8 +152,19 @@
       "name": "Yaegir Theyn",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Close combat weapon",
         "Bolt shotgun"

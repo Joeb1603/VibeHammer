@@ -60,6 +60,16 @@
     "Subductor Squad",
     "Vigilant Squad"
   ],
+  "entry_abilities": [
+    {
+      "name": "Glovodan Psyber-eagle",
+      "text": "In your Command phase, you can select one enemy unit within 18\" of the bearer. Until the start of your next Command phase, that unit cannot have the Benefit of Cover.",
+      "wargear": "Glovodan Psyber-eagle",
+      "model_types": [
+        "Inquisitor Coteaz"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

@@ -31,6 +31,41 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Cluster Caltrops",
+      "text": "Each time you roll to inflict wounds using this unit’s Eviscerating Fly-by ability, you can re-roll one D6 for each model in this unit equipped with cluster caltrops.",
+      "wargear": "Cluster Caltrops",
+      "model_types": [
+        "Reaver",
+        "Reaver with Blaster",
+        "Reaver with Heat Lance",
+        "Arena Champion"
+      ]
+    },
+    {
+      "name": "Grav Talon",
+      "text": "The bearer’s melee weapons have an Armour Penetration characteristic of -2 and the ^^**[Lethal Hits]**^^ ability.",
+      "wargear": "Grav Talon",
+      "model_types": [
+        "Reaver",
+        "Reaver with Blaster",
+        "Reaver with Heat Lance",
+        "Arena Champion"
+      ]
+    },
+    {
+      "name": "Lethal Hits",
+      "text": "Each time an attack made with a **[LETHAL HITS]** weapon results in a **critical hit**, you can choose for that attack to automatically wound the target. \n***Designer’s Note:** Choosing to automatically wound the target means that no **wound roll** is made for that attack. You may decide against this, as it means that attack cannot result in a **critical wound** and so cannot trigger other abilities such as [DEVASTATING WOUNDS].*",
+      "wargear": "Grav Talon",
+      "model_types": [
+        "Reaver",
+        "Reaver with Blaster",
+        "Reaver with Heat Lance",
+        "Arena Champion"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 3,
     "max_models": 6
@@ -49,7 +84,10 @@
         "Ld": 7,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Splinter Rifle",
         "Splinter Pistol",
@@ -74,7 +112,10 @@
         "Ld": 7,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Splinter Pistol",
         "Bladevanes",
@@ -99,7 +140,10 @@
         "Ld": 7,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Splinter Pistol",
         "Bladevanes",
@@ -124,7 +168,10 @@
         "Ld": 7,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Splinter Pistol",
         "Bladevanes",

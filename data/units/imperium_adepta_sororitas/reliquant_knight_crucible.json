@@ -42,6 +42,88 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Repentia Squad**^^",
+      "wargear": "Absolver of Sin",
+      "model_types": [
+        "Reliquant Knight [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Mortifiers**^^",
+      "wargear": "Absolver of Sin",
+      "model_types": [
+        "Reliquant Knight [Crucible]"
+      ]
+    },
+    {
+      "name": "Cherub",
+      "text": "Once per battle, after this model's unit has performed a Act of Faith, you gain 1 Miracle dice.",
+      "wargear": "Cherub",
+      "model_types": [
+        "Reliquant Knight [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Seraphim Squad, Zephyrim Squad**^^",
+      "wargear": "Jump Pack",
+      "model_types": [
+        "Reliquant Knight [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Jump Pack",
+      "model_types": [
+        "Reliquant Knight [Crucible]"
+      ]
+    },
+    {
+      "name": "Divine Authority",
+      "text": "Each time a model in this unit makes an attack, re-roll a Hit roll of 1.",
+      "wargear": "Divine Authority",
+      "model_types": [
+        "Reliquant Knight [Crucible]"
+      ]
+    },
+    {
+      "name": "Fury of the Righteous",
+      "text": "While this model is leading a unit, weapons equipped by models in that unit have the [^^Lethal Hits^^] ability.",
+      "wargear": "Fury of the Righteous",
+      "model_types": [
+        "Reliquant Knight [Crucible]"
+      ]
+    },
+    {
+      "name": "Laud Hailer",
+      "text": "Once per battle, at the start of any phase, you can select one friendly ^^**Adepta Sororitas**^^ unit that is Battle-shocked and within 12\" of this model. That unit is no longer Battle-shocked.",
+      "wargear": "Laud Hailer",
+      "model_types": [
+        "Reliquant Knight [Crucible]"
+      ]
+    },
+    {
+      "name": "Shield of the Righteous",
+      "text": "Models in this unit have a 4+ invulnerable save.",
+      "wargear": "Shield of the Righteous",
+      "model_types": [
+        "Reliquant Knight [Crucible]"
+      ]
+    },
+    {
+      "name": "Unflinching Determination",
+      "text": "While this model is leading a unit, add 1 to the Objective Control characteristic of models in that unit.",
+      "wargear": "Unflinching Determination",
+      "model_types": [
+        "Reliquant Knight [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

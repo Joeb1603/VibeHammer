@@ -61,7 +61,10 @@
         "Ld": 6,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Twin Shuriken Catapult",
         "Witchblade",
@@ -88,7 +91,10 @@
         "Ld": 6,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Shuriken Pistol",
         "Twin Shuriken Catapult",
@@ -208,5 +214,46 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 45
+      },
+      {
+        "min_models": 2,
+        "points": 90
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Warlock Skyrunner with Witchblade",
+        "fixed": [
+          "Twin Shuriken Catapult",
+          "Witchblade",
+          "Shuriken Pistol",
+          "Destructor"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Warlock Skyrunner with Singing Spear",
+        "fixed": [
+          "Shuriken Pistol",
+          "Twin Shuriken Catapult",
+          "Destructor",
+          "Singing Spear"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

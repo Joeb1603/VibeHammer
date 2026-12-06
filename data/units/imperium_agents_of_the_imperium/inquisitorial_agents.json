@@ -35,8 +35,19 @@
       "name": "Agent",
       "min": 2,
       "max": 10,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Agent melee weapon",
         "Agent firearm"
@@ -50,8 +61,19 @@
       "name": "Agent w/ plasma pistol",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Plasma pistol",
         "Agent melee weapon",
@@ -67,8 +89,19 @@
       "name": "Agent w/ eviscerator",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Eviscerator",
         "Agent melee weapon",
@@ -84,8 +117,19 @@
       "name": "Agent w/ mystic stave",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Mystic stave",
         "Agent melee weapon",
@@ -101,8 +145,19 @@
       "name": "Servitor w/ heavy bolter",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Heavy bolter",
         "Agent melee weapon"
@@ -116,8 +171,19 @@
       "name": "Servitor w/ multi-melta",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Agent melee weapon",
         "Multi-melta"
@@ -131,8 +197,19 @@
       "name": "Servitor w/ plasma cannon",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Plasma cannon",
         "Agent melee weapon"

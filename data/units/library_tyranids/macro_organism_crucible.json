@@ -38,6 +38,160 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Burrowing Claws",
+      "text": "Change this model's Move characteristic to 10\", add the **^^Vanguard Invader^^** keyword, and it gains the Deep Strike ability. If it is an **^^Infantry^^** model, replace the list of units this model can be attached to: **^^Raveners^^**.",
+      "wargear": "Burrowing Claws",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Burrowing Claws",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Floating Horror",
+      "text": "**^^Node Organism^^** only. Add the **^^Fly^^** keyword, and replace the list of units this model can be attached to: **^^Venomthropes^^**, **^^Zoanthropes^^**.",
+      "wargear": "Floating Horror",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Armoured Shell",
+      "text": "**^^Macro Organism^^** only. Change this model's Save characteristic to 2+, and change its Deadly Demise D3 ability to Deadly Demise D6.",
+      "wargear": "Armoured Shell",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader-beast",
+      "text": "This model has a 4+ invulnerable save, add the **^^Psyker^^** and **^^Synapse^^** keywords, and it gains the Shadow in the Warp ability. If it is an **^^Infantry^^** model, add the following unit to the list of units this model can be attached to: **^^Neurogaunts^^**.",
+      "wargear": "Leader-beast",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Shadow in the Warp",
+      "text": "If your Army Faction is **TYRANIDS**, once per battle, in either player’s Command phase, if one or more units from your army with this ability are on the battlefield, you can unleash the Shadow in the Warp. When you do, each enemy unit on the battlefield must take a Battle‑shock test. Each time an enemy unit takes such a Battle‑shock test, if it is within 6\" of one or more **SYNAPSE** units from your army, subtract 1 from that test.",
+      "wargear": "Leader-beast",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Vanguard-beast",
+      "text": "**^^Node Organism^^** only. Change this model's Move characteristic to 8\", add the **^^Vanguard Invader^^** keyword, and it gains the Fights First, Infiltrators, Lone Operative and Stealth abilities. Replace the list of units this model can be attached to: **^^Hormagaunts^^**, **^^Von Ryan's Leapers^^**.",
+      "wargear": "Vanguard-beast",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Stealth",
+      "text": "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08).",
+      "wargear": "Vanguard-beast",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Fights First",
+      "text": "While every model in a unit has this ability, that unit is a **Fights First** unit. \nSee the Resolve Fights First Combats step in the Fight phase (12.04).",
+      "wargear": "Vanguard-beast",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Infiltrators",
+      "text": "During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units.",
+      "wargear": "Vanguard-beast",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Lone Operative",
+      "text": "Unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within 12\" of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within 12\" of this unit. \nIf this ability takes the form **Lone Operative X\"**, unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within **X\"** of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within **X\"** of this unit.",
+      "wargear": "Vanguard-beast",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Winged Biomorph",
+      "text": "**^^Node Organism^^** or **^^Prime Organism^^** only. Change this model's Move characteristic to 12\", add the **^^Fly^^** and **^^Vanguard Invader^^** keywords, and it gains the Deep Strike ability. If it is an **^^Infantry^^** model, replace the list of units this model can be attached to: **^^Gargoyles^^**.",
+      "wargear": "Winged Biomorph",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Winged Biomorph",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Synaptic Senses (Psychic)",
+      "text": "**^^Psyker^^** only. Ranged weapons equipped by models in this unit have the **[LETHAL HITS]** ability.",
+      "wargear": "Synaptic Senses (Psychic)",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Lethal Hits",
+      "text": "Each time an attack made with a **[LETHAL HITS]** weapon results in a **critical hit**, you can choose for that attack to automatically wound the target. \n***Designer’s Note:** Choosing to automatically wound the target means that no **wound roll** is made for that attack. You may decide against this, as it means that attack cannot result in a **critical wound** and so cannot trigger other abilities such as [DEVASTATING WOUNDS].*",
+      "wargear": "Synaptic Senses (Psychic)",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Fear of the Unseen (Aura)",
+      "text": "While an enemy unit is within 6\" of this model, worsen the Leadership characteristic of models in that unit by 1. In addition, in the Battle-shock step of your opponent's Command phase, if such an enemy unit is below its Starting Strength, it must take a Battle-shock test.",
+      "wargear": "Fear of the Unseen (Aura)",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Feeder Tendrils",
+      "text": "Each time a melee attack made a model in this unit destroys an enemy **^^Character^^** model, you gain 1CP.",
+      "wargear": "Feeder Tendrils",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Hyperstimulation",
+      "text": "You can re-roll Advance and Charge rolls made for this unit.",
+      "wargear": "Hyperstimulation",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    },
+    {
+      "name": "Psychic Terror (Psychic)",
+      "text": "**^^Psyker^^** only. If one or more models from your army with this ability are on the battlefield when you unleash the Shadow in the Warp, subtract 1 from the Battle-shock test each enemy unit on the battlefield must take as a result.",
+      "wargear": "Psychic Terror (Psychic)",
+      "model_types": [
+        "Macro Organism [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

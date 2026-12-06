@@ -34,8 +34,19 @@
       "name": "Flash Gitz",
       "min": 4,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 4,
+        "InSv": null,
+        "W": 3,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Choppa",
         "Snazzgun"
@@ -49,8 +60,19 @@
       "name": "Kaptin",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 4,
+        "InSv": null,
+        "W": 3,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Choppa",
         "Snazzgun"

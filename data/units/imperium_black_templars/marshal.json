@@ -179,5 +179,47 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 80
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Marshal",
+        "fixed": [
+          "Master-crafted Power Weapon"
+        ],
+        "slots": [
+          {
+            "name": "Ranged Weapon",
+            "default": "Plasma Pistol",
+            "options": [
+              {
+                "name": "Plasma Pistol",
+                "weapons": [
+                  "Plasma Pistol"
+                ]
+              },
+              {
+                "name": "Combi-weapon",
+                "weapons": [
+                  "Combi-weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

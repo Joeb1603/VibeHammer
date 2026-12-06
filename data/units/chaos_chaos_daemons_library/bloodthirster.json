@@ -202,5 +202,59 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 320
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Bloodthirster",
+        "fixed": [
+          "Hellfire breath"
+        ],
+        "slots": [
+          {
+            "name": "Replace great axe",
+            "default": "Great axe of Khorne",
+            "options": [
+              {
+                "name": "Great axe of Khorne",
+                "weapons": [
+                  "Great axe of Khorne"
+                ]
+              },
+              {
+                "name": "Axe and flail",
+                "weapons": [
+                  "Axe of Khorne",
+                  "Bloodflail"
+                ]
+              },
+              {
+                "name": "Axe and lash",
+                "weapons": [
+                  "Axe of Khorne",
+                  "Lash of Khorne"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

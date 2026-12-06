@@ -60,7 +60,7 @@
         "M": 8,
         "T": 13,
         "Sv": 2,
-        "InSv": "5*",
+        "InSv": null,
         "W": 30,
         "Ld": 6,
         "OC": 10
@@ -183,5 +183,77 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 725
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 75
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Acastus Knight Porphyrion",
+        "fixed": [
+          "Twin magna lascannon",
+          "Titanic feet"
+        ],
+        "slots": [
+          {
+            "name": "Acastus Autocannons",
+            "default": "2 Acastus autocannons",
+            "options": [
+              {
+                "name": "2 Acastus autocannons",
+                "weapons": [
+                  "Acastus autocannon"
+                ]
+              },
+              {
+                "name": "1 Acastus autocannon and 1 lascannon",
+                "weapons": [
+                  "Acastus autocannon",
+                  "Lascannon"
+                ]
+              },
+              {
+                "name": "2 Lascannons",
+                "weapons": [
+                  "Lascannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Acastus Ironstorm Missile Pod",
+            "default": "Acastus ironstorm missile pod",
+            "options": [
+              {
+                "name": "Acastus ironstorm missile pod",
+                "weapons": [
+                  "Acastus ironstorm missile pod"
+                ]
+              },
+              {
+                "name": "Helios defence missiles",
+                "weapons": [
+                  "Helios defence missiles"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

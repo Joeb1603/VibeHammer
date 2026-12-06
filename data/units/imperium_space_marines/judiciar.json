@@ -75,7 +75,7 @@
         "M": 6,
         "T": 5,
         "Sv": 3,
-        "InSv": "4*",
+        "InSv": null,
         "W": 4,
         "Ld": 6,
         "OC": 1
@@ -130,5 +130,29 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 50
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Judiciar",
+        "fixed": [
+          "Executioner Relic Blade",
+          "Absolvor bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

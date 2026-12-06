@@ -63,7 +63,7 @@
         "M": 10,
         "T": 11,
         "Sv": 3,
-        "InSv": "4*",
+        "InSv": null,
         "W": 26,
         "Ld": 6,
         "OC": 10
@@ -190,5 +190,36 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 385
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Knight Defender",
+        "fixed": [
+          "Twin incendine combustor",
+          "Conversion beam obliterator",
+          "Plasma executor",
+          "Phosphor blaster",
+          "Titanic feet"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

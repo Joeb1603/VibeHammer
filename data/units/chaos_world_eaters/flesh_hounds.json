@@ -28,6 +28,26 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Collar of Khorne",
+      "text": "The bearer has the Feel No Pain 3+ ability against Psychic Attacks.",
+      "wargear": "Collar of Khorne",
+      "model_types": [
+        "Flesh Hound",
+        "Gore Hound"
+      ]
+    },
+    {
+      "name": "Feel No Pain",
+      "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
+      "wargear": "Collar of Khorne",
+      "model_types": [
+        "Flesh Hound",
+        "Gore Hound"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10
@@ -37,8 +57,20 @@
       "name": "Flesh Hound",
       "min": 4,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 4,
+        "Sv": 7,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 35.5,
+        "length_mm": 60.0
+      },
       "default_weapons": [
         "Gore-drenched fangs"
       ],
@@ -50,8 +82,20 @@
       "name": "Gore Hound",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 4,
+        "Sv": 7,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 35.5,
+        "length_mm": 60.0
+      },
       "default_weapons": [
         "Burning roar",
         "Gore-drenched fangs"

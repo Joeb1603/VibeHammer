@@ -42,6 +42,160 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Cameleoline Cloak",
+      "text": "(^^**INFANTRY**^^ only):\nThis model gains the Infiltrators and Stealth abilities, and replace the list of units this model can be attached to:\n• Rangers",
+      "wargear": "Cameleoline Cloak",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units:\n■ Rangers",
+      "wargear": "Cameleoline Cloak",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Infiltrators",
+      "text": "During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units.",
+      "wargear": "Cameleoline Cloak",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Stealth",
+      "text": "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08).",
+      "wargear": "Cameleoline Cloak",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Corsair Raider",
+      "text": "(^^**INFANTRY**^^ only):\nThis model gains the Scouts 7\" ability, adds the ^^**ANHRATHE**^^ keyword, and replace the list of units this model can be attached to:\n• Corsair Voidreavers\n• Corsair Voidscarred",
+      "wargear": "Corsair Raider",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units:\n■ Corsair Voidreavers\n■ Corsair Voidscarred",
+      "wargear": "Corsair Raider",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Scouts",
+      "text": "This ability always takes the form **Scouts X\"**. In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following: \n- If that unit is in **strategic reserves**, you can set up that unit anywhere that is wholly within your deployment zone. \n- If that unit is wholly within your deployment zone, it can make a **scout move**. \n- If that unit is embarked within a **DEDICATED TRANSPORT** that is wholly within your deployment zone, and if every model embarked within that **DEDICATED TRANSPORT** has the Scouts ability, that **DEDICATED TRANSPORT** can make a **scout move**.",
+      "wargear": "Corsair Raider",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Heavy Aspect Armour",
+      "text": "(^^**INFANTRY**^^ only):\nChange this model’s Save characteristic to 3+. Add the following units to the list of units this model can be attached to:\n• Dark Reapers\n• Dire Avengers\n• Fire Dragons\n• Howling Banshees\n• Striking Scorpions",
+      "wargear": "Heavy Aspect Armour",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units:\n■ Guardian Defenders\n■ Storm Guardian\n■ Warlock Conclave\n■ Dark Reapers\n■ Dire Avengers\n■ Fire Dragons\n■ Howling Banshees\n■ Striking Scorpions",
+      "wargear": "Heavy Aspect Armour",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Path of the Witch",
+      "text": "The model gains the ^^**PSYKER**^^ keyword.",
+      "wargear": "Path of the Witch",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Skyrunner's Heavy Aspect armour",
+      "text": "(^^**MOUNTED**^^ only):\nChange this model’s Save characteristic to 3+. Add the following unit to the list of units this model can be attached to:\n• Shining Spears",
+      "wargear": "Skyrunner's Heavy Aspect armour",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Wayleaper's Heavy Aspect Armour",
+      "text": "(^^**INFANTRY**^^ only):\nChange this model’s Move characteristic to 14\", its Save characteristic to 3+, it gains the Deep Strike ability, and add the ^^**FLY**^^ and ^^**JUMP PACK**^^ keywords.\nReplace the list of units this model can be attached to:\n• Swooping Hawks\n• Warp Spiders",
+      "wargear": "Wayleaper's Heavy Aspect Armour",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units:\n■ Swooping Hawks\n■ Warp Spiders",
+      "wargear": "Wayleaper's Heavy Aspect Armour",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Wayleaper's Heavy Aspect Armour",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Doomseer",
+      "text": "(^^**PSYKER**^^ only):\nEach time a model in this unit makes an attack, add 1 to the Hit roll.",
+      "wargear": "Doomseer",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Outcast",
+      "text": "(^^**INFANTRY**^^ and ^^**MOUNTED **^^ only):\nThis model has the Lone Operative ability.",
+      "wargear": "Outcast",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Lone Operative",
+      "text": "Unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within 12\" of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within 12\" of this unit. \nIf this ability takes the form **Lone Operative X\"**, unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within **X\"** of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within **X\"** of this unit.",
+      "wargear": "Outcast",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Superlative Strategist",
+      "text": "You can re-roll Advance rolls made for this model’s unit, and you can re-roll any rolls made for that unit while it is performing an Agile Manoeuvre.",
+      "wargear": "Superlative Strategist",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    },
+    {
+      "name": "Warden of Fate",
+      "text": "(^^**PSYKER**^^ only):\nEach time a ranged attack targets this unit, models in that unit have the Benefit of Cover.",
+      "wargear": "Warden of Fate",
+      "model_types": [
+        "Craftworld Warleader [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1
@@ -88,8 +242,10 @@
         "Shuriken Catapult",
         "Shuriken Pistol",
         "Singing Spear",
+        "Singing Spear (Craftworld Warleader [Crucible])",
         "Star Glaive",
         "Star Lance",
+        "Star Lance (Craftworld Warleader [Crucible])",
         "Starcannon",
         "Twin Shuriken Catapult",
         "Witch Staff",
@@ -507,6 +663,41 @@
           "abilities": [
             "Assault",
             "Lethal Hits"
+          ]
+        }
+      ]
+    },
+    "Singing Spear (Craftworld Warleader [Crucible])": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Singing Spear",
+          "range_in": 12,
+          "A": 1,
+          "skill": 2,
+          "S": 9,
+          "AP": 0,
+          "D": 3,
+          "abilities": [
+            "Assault",
+            "Psychic"
+          ]
+        }
+      ]
+    },
+    "Star Lance (Craftworld Warleader [Crucible])": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Star Lance",
+          "range_in": 6,
+          "A": 1,
+          "skill": 2,
+          "S": 9,
+          "AP": -3,
+          "D": 3,
+          "abilities": [
+            "Assault"
           ]
         }
       ]

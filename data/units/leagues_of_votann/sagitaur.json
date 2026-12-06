@@ -190,5 +190,59 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 85
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 3,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Sagitaur",
+        "fixed": [
+          "Armoured wheels",
+          "Twin bolt cannon"
+        ],
+        "slots": [
+          {
+            "name": "Turret weapon",
+            "default": "HYLas beam cannon",
+            "options": [
+              {
+                "name": "HYLas beam cannon",
+                "weapons": [
+                  "HYLas beam cannon"
+                ]
+              },
+              {
+                "name": "L7 missile launcher and Sagitaur missile launcher",
+                "weapons": [
+                  "Sagitaur missile launcher",
+                  "L7 missile launcher"
+                ]
+              },
+              {
+                "name": "MATR autocannon",
+                "weapons": [
+                  "MATR autocannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

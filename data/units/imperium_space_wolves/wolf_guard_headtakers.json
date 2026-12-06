@@ -36,6 +36,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Storm Shield",
+      "text": "This model has a 4+ InSv.",
+      "wargear": "Storm shield",
+      "model_types": [
+        "Wolf Guard Headtaker w/ Storm Shield"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 3,
     "max_models": 12

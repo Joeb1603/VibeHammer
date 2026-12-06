@@ -39,6 +39,22 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Deadly Demise",
+      "text": "This ability always takes the form **Deadly Demise X**. Each time a model in this unit is **destroyed**, after the units embarked within it (if any) have made their **emergency disembark moves**, roll one D6. On a 6, that model suffers a **deadly demise**; each unit within 6\" of that model suffers a number of **mortal wounds** denoted by **X** (if this is a random number, roll separately for each unit within 6\"). \n***Example:** An Impulsor with a unit of Intercessors embarked within it is **destroyed** by ranged attacks. First, any unresolved attacks made by the attacking unit are resolved. Then the Intercessors make an **emergency disembark move**. Then the roll is made for the **Deadly Demise** ability, and on a 6, that ability is resolved. Finally, the Impulsor is removed from the battlefield.*",
+      "model_types": [
+        "Szarekh"
+      ]
+    },
+    {
+      "name": "Triarchal Menhirs",
+      "text": "If this unit’s Szarekh model is destroyed, all of this unit’s remaining Triarchal Menhir models are also destroyed.",
+      "model_types": [
+        "Triarchal Menhir"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 3,
     "max_models": 3
@@ -181,5 +197,39 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 420
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Szarekh",
+        "fixed": [
+          "Sceptre of Eternal Glory",
+          "Staff of Stars",
+          "Weapons of the Final Triarch"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Triarchal Menhir",
+        "fixed": [
+          "Annihilator beam",
+          "Armoured bulk"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -246,6 +246,7 @@ void to_json(Json& j, const WeaponProfile& v) {
         abilities.push_back(std::move(e));
     }
     j["abilities"] = std::move(abilities);
+    if (!v.hunter.empty()) j["hunter"] = v.hunter;  // app 04.01.03 (M136, D-138): omitted when empty
 }
 void from_json(const Json& j, WeaponProfile& v) {
     j.at("name").get_to(v.name);
@@ -262,6 +263,8 @@ void from_json(const Json& j, WeaponProfile& v) {
         ability::from_json(e, a);
         v.abilities.push_back(std::move(a));
     }
+    v.hunter.clear();
+    if (const auto it = j.find("hunter"); it != j.end()) it->get_to(v.hunter);  // app 04.01.03 (M136, D-138)
 }
 
 void to_json(Json& j, const Weapon& v) {

@@ -118,8 +118,19 @@
       "name": "E-COG",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 5,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Plasma torch"
       ],
@@ -131,8 +142,19 @@
       "name": "E-COG",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 5,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Manipulator arms"
       ],
@@ -281,5 +303,63 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 70
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Brôkhyr Iron-master",
+        "fixed": [
+          "Graviton hammer",
+          "Graviton rifle"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "E-COG",
+        "fixed": [
+          "Autoch-pattern bolt pistol",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "E-COG",
+        "fixed": [
+          "Plasma torch"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "E-COG",
+        "fixed": [
+          "Manipulator arms"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Ironkin Assistant",
+        "fixed": [
+          "Las-beam cutter",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -434,5 +434,168 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 95
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Tempestus Aquilon",
+        "fixed": [
+          "Hot-shot lascarbine",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tempestus Aquilon w/ 2 Hot-shot laspistols",
+        "fixed": [
+          "Hot-shot laspistol",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tempestus Aquilon w/ 1 Hot-shot laspistol",
+        "fixed": [
+          "Hot-shot laspistol",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tempestus Aquilon w/ Hot-shot long-las",
+        "fixed": [
+          "Hot-shot long las",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tempestus Aquilon w/ Special weapon",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Special weapon",
+            "default": "Plasma carbine",
+            "options": [
+              {
+                "name": "Plasma carbine",
+                "weapons": [
+                  "Plasma carbine"
+                ]
+              },
+              {
+                "name": "Melta carbine",
+                "weapons": [
+                  "Melta carbine"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Tempestor Aquilon",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Hot-shot Lascarbine",
+            "default": "Hot-shot lascarbine",
+            "options": [
+              {
+                "name": "Hot-shot lascarbine",
+                "weapons": [
+                  "Hot-shot lascarbine"
+                ]
+              },
+              {
+                "name": "Chainsword",
+                "weapons": [
+                  "Chainsword"
+                ]
+              },
+              {
+                "name": "Power weapon",
+                "weapons": [
+                  "Power weapon"
+                ]
+              },
+              {
+                "name": "Hot-shot laspistol",
+                "weapons": [
+                  "Hot-shot laspistol"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Pistol",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Hot-shot laspistol",
+                "weapons": [
+                  "Hot-shot laspistol"
+                ]
+              },
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Sentry Flamer",
+            "default": "Sentry flamer",
+            "options": [
+              {
+                "name": "Sentry flamer",
+                "weapons": [
+                  "Sentry flamer"
+                ]
+              },
+              {
+                "name": "Sentry hot-shot volley gun",
+                "weapons": [
+                  "Sentry hot-shot volley gun"
+                ]
+              },
+              {
+                "name": "Sentry grenade launcher",
+                "weapons": [
+                  "Sentry grenade launcher"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

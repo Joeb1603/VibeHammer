@@ -83,11 +83,11 @@
       },
       "default_weapons": [
         "Twin power fist",
-        "Flamestorm Gauntlets"
+        "Flamestorm Gauntlets (Aggressor Sergeant)"
       ],
       "weapon_options": [
         "Auto Boltstorm Gauntlets",
-        "Flamestorm Gauntlets",
+        "Flamestorm Gauntlets (Aggressor Sergeant)",
         "Fragstorm grenade launcher",
         "Twin power fist"
       ]
@@ -173,6 +173,39 @@
           "D": 1,
           "abilities": [
             "Blast 2",
+            "Torrent",
+            "Twin-linked"
+          ]
+        }
+      ]
+    },
+    "Flamestorm Gauntlets (Aggressor Sergeant)": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Flamestorm Gauntlets",
+          "range_in": 12,
+          "A": 3,
+          "skill": null,
+          "S": 4,
+          "AP": -1,
+          "D": 1,
+          "abilities": [
+            "Blast 2",
+            "Torrent",
+            "Twin-linked"
+          ]
+        },
+        {
+          "name": "Flamestorm Gauntlets - Close-quarters",
+          "range_in": 12,
+          "A": 3,
+          "skill": null,
+          "S": 4,
+          "AP": -1,
+          "D": 1,
+          "abilities": [
+            "Close-quarters",
             "Torrent",
             "Twin-linked"
           ]

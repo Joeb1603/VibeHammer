@@ -60,7 +60,11 @@
         "Ld": 5,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 42.0,
+        "length_mm": 75.0
+      },
       "default_weapons": [
         "Solarite Power Lance",
         "Lastrum Bolt Cannon"
@@ -159,5 +163,63 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 2,
+        "points": 260
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Gyrfalcon Jetbike",
+        "fixed": [
+          "Solarite Power Lance"
+        ],
+        "slots": [
+          {
+            "name": "Unit weapons",
+            "default": "Lastrum Bolt Cannon",
+            "options": [
+              {
+                "name": "Adrathic Devastator",
+                "weapons": [
+                  "Adrathic Devastator"
+                ]
+              },
+              {
+                "name": "Lastrum Bolt Cannon",
+                "weapons": [
+                  "Lastrum Bolt Cannon"
+                ]
+              },
+              {
+                "name": "Twin Corvae Las-pulser",
+                "weapons": [
+                  "Twin Corvae Las-pulser"
+                ]
+              },
+              {
+                "name": "Arachnus Volley Cannon",
+                "weapons": [
+                  "Arachnus Volley Cannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

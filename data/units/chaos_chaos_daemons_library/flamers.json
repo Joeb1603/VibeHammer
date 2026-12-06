@@ -59,8 +59,19 @@
       "name": "Flamer",
       "min": 2,
       "max": 5,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 9,
+        "T": 4,
+        "Sv": 7,
+        "InSv": 4,
+        "W": 3,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Flickering Flames",
         "Flamer mouths"
@@ -74,8 +85,19 @@
       "name": "Pyrocaster",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 9,
+        "T": 4,
+        "Sv": 7,
+        "InSv": 4,
+        "W": 3,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Flamer mouths",
         "Flickering Flames"
@@ -121,5 +143,42 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 65
+      },
+      {
+        "min_models": 4,
+        "points": 130
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Flamer",
+        "fixed": [
+          "Flickering Flames",
+          "Flamer mouths"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Pyrocaster",
+        "fixed": [
+          "Flamer mouths",
+          "Flickering Flames"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

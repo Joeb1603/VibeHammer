@@ -66,7 +66,7 @@
     {
       "name": "Celestian Sacresant (Anointed Halberd)",
       "min": 0,
-      "max": null,
+      "max": 9,
       "stats": {
         "M": 6,
         "T": 3,
@@ -92,7 +92,7 @@
     {
       "name": "Celestian Sacresant (Hallowed Mace)",
       "min": 0,
-      "max": null,
+      "max": 9,
       "stats": {
         "M": 6,
         "T": 3,
@@ -250,5 +250,107 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 75
+      },
+      {
+        "min_models": 6,
+        "points": 150
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Sacresant Superior",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Melee Weapon",
+            "default": "Hallowed Mace",
+            "options": [
+              {
+                "name": "Spear of the Faithful",
+                "weapons": [
+                  "Spear of the Faithful"
+                ]
+              },
+              {
+                "name": "Anointed Halberd",
+                "weapons": [
+                  "Anointed Halberd"
+                ]
+              },
+              {
+                "name": "Hallowed Mace",
+                "weapons": [
+                  "Hallowed Mace"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Pistols",
+            "default": "Bolt pistol",
+            "options": [
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Inferno pistol",
+                "weapons": [
+                  "Inferno pistol"
+                ]
+              },
+              {
+                "name": "Ministorum hand flamer",
+                "weapons": [
+                  "Ministorum hand flamer"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Celestian Sacresant (Anointed Halberd)",
+        "fixed": [
+          "Anointed Halberd",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Celestian Sacresant (Hallowed Mace)",
+        "fixed": [
+          "Hallowed Mace",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -68,7 +68,7 @@
         "M": 10,
         "T": 11,
         "Sv": 3,
-        "InSv": "5*",
+        "InSv": null,
         "W": 26,
         "Ld": 6,
         "OC": 10
@@ -269,5 +269,101 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 395
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Knight Crusader",
+        "fixed": [
+          "Avenger gatling cannon",
+          "Heavy flamer",
+          "Titanic feet"
+        ],
+        "slots": [
+          {
+            "name": "Thermal Cannon",
+            "default": "Thermal cannon",
+            "options": [
+              {
+                "name": "Rapid-fire battlecannon and Questoris heavy stubber",
+                "weapons": [
+                  "Questoris heavy stubber",
+                  "Rapid-fire battle cannon"
+                ],
+                "points": 15
+              },
+              {
+                "name": "Thermal cannon",
+                "weapons": [
+                  "Thermal cannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Carapace-mounted Weapon",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Twin Icarus autocannon",
+                "weapons": [
+                  "Twin Icarus autocannon"
+                ]
+              },
+              {
+                "name": "Ironstorm missile pod",
+                "weapons": [
+                  "Ironstorm missile pod"
+                ]
+              },
+              {
+                "name": "Stormspear rocket pod",
+                "weapons": [
+                  "Stormspear rocket pod"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Meltagun",
+            "default": "Meltagun",
+            "options": [
+              {
+                "name": "Meltagun",
+                "weapons": [
+                  "Meltagun"
+                ]
+              },
+              {
+                "name": "Questoris heavy stubber",
+                "weapons": [
+                  "Questoris heavy stubber"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

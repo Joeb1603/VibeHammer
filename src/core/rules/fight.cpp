@@ -161,6 +161,7 @@ std::optional<std::string> declaration_problem(const GameState& state, const Uni
         }
         if (const Unit* target = state.find_unit(t.unit)) {
             if (auto p = aircraft_melee_problem(unit, *model, *target)) return p;  // M114 (D-116): 23.04
+            if (auto p = hunter_problem(profile, *target)) return p;               // app 04.01.03 (M136, D-138)
         }
         if (d.targets.size() > 1 && t.attacks < 1) {
             return "04.02: declare at least one attack against each target (Splitting Melee Attacks)";
@@ -542,6 +543,8 @@ std::vector<MeleeDeclaration> melee_options(const GameState& state, const Unit& 
                     continue;  // D-104: a random A is offered once it is rolled (random_attack_weapon_options)
                 }
                 for (const UnitId target : engaged) {
+                    const Unit* t = state.find_unit(target);
+                    if (t != nullptr && hunter_problem(profile, *t)) continue;  // app 04.01.03 (M136, D-138)
                     out.push_back(MeleeDeclaration{m.id, w, p, {MeleeTarget{target, a}}});
                 }
             }

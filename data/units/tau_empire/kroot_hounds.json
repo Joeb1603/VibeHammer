@@ -49,8 +49,19 @@
       "name": "Kroot Hounds",
       "min": 5,
       "max": 10,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 3,
+        "Sv": 6,
+        "InSv": null,
+        "W": 1,
+        "Ld": 8,
+        "OC": 0
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Ripping fangs"
       ],

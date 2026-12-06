@@ -68,7 +68,7 @@
         "M": 8,
         "T": 12,
         "Sv": 3,
-        "InSv": "5*",
+        "InSv": null,
         "W": 28,
         "Ld": 6,
         "OC": 10
@@ -202,5 +202,56 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 390
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Knight Valiant",
+        "fixed": [
+          "Conflagration cannon",
+          "Thundercoil harpoon",
+          "Titanic feet",
+          "Twin meltagun"
+        ],
+        "slots": [
+          {
+            "name": "Carapace-mounted Weapons",
+            "default": "2 shieldbreaker missile launchers and twin siegebreaker cannon",
+            "options": [
+              {
+                "name": "2 shieldbreaker missile launchers and twin siegebreaker cannon",
+                "weapons": [
+                  "Shieldbreaker missile launcher",
+                  "Twin siegebreaker cannon"
+                ]
+              },
+              {
+                "name": "Shieldbreaker missile launcher and 2 twin siegebreaker cannons",
+                "weapons": [
+                  "Shieldbreaker missile launcher",
+                  "Twin siegebreaker cannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

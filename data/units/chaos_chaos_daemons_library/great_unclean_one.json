@@ -205,5 +205,69 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 265
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Great Unclean One",
+        "fixed": [
+          "Putrid vomit"
+        ],
+        "slots": [
+          {
+            "name": "Bilesword / Bell",
+            "default": "Bilesword",
+            "options": [
+              {
+                "name": "Bilesword",
+                "weapons": [
+                  "Bilesword"
+                ]
+              },
+              {
+                "name": "Doomsday bell",
+                "weapons": [
+                  "Doomsday bell"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Flail / Bileblade",
+            "default": "Plague flail",
+            "options": [
+              {
+                "name": "Plague flail",
+                "weapons": [
+                  "Plague flail"
+                ]
+              },
+              {
+                "name": "Bileblade",
+                "weapons": [
+                  "Bileblade"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

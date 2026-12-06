@@ -59,8 +59,20 @@
       "name": "Hellflayer",
       "min": 1,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 14,
+        "T": 6,
+        "Sv": 5,
+        "InSv": 5,
+        "W": 7,
+        "Ld": 7,
+        "OC": 3
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 92.0,
+        "length_mm": 120.0
+      },
       "default_weapons": [
         "Lashes of torment",
         "Seeker tongues",

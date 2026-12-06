@@ -237,5 +237,82 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 95
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Lord Exultant",
+        "fixed": [
+          "Close combat weapon",
+          "Bolt pistol"
+        ],
+        "slots": [
+          {
+            "name": "Plasma Pistol",
+            "default": "Plasma pistol",
+            "options": [
+              {
+                "name": "Rapture lash",
+                "weapons": [
+                  "Rapture lash"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Power fist",
+                "weapons": [
+                  "Power fist"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Phoenix Power Spear",
+            "default": "Phoenix power spear",
+            "options": [
+              {
+                "name": "Phoenix power spear",
+                "weapons": [
+                  "Phoenix power spear"
+                ]
+              },
+              {
+                "name": "Master-crafted power sword",
+                "weapons": [
+                  "Master-crafted power sword"
+                ]
+              },
+              {
+                "name": "Screamer pistol",
+                "weapons": [
+                  "Screamer pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -39,8 +39,19 @@
       "name": "Immortal",
       "min": 0,
       "max": 10,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 5,
+        "Sv": 3,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Gauss blaster"

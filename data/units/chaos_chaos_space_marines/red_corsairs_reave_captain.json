@@ -51,6 +51,40 @@
     "Nemesis Claw",
     "Red Corsairs Raiders"
   ],
+  "entry_abilities": [
+    {
+      "name": "Khorne",
+      "text": "Add 2 to the Strength characteristic of this model's hellforged weapons.",
+      "wargear": "Khorne",
+      "model_types": [
+        "Red Corsairs Reave-captain"
+      ]
+    },
+    {
+      "name": "Nurgle",
+      "text": "Add 1 to this model's Toughness characteristic.",
+      "wargear": "Nurgle",
+      "model_types": [
+        "Red Corsairs Reave-captain"
+      ]
+    },
+    {
+      "name": "Slaanesh",
+      "text": "Add 2\" to this model's Move characteristic.",
+      "wargear": "Slaanesh",
+      "model_types": [
+        "Red Corsairs Reave-captain"
+      ]
+    },
+    {
+      "name": "Tzeentch",
+      "text": "Add 3 to the Attacks characteristic of this model's infernal cannon.",
+      "wargear": "Tzeentch",
+      "model_types": [
+        "Red Corsairs Reave-captain"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1
@@ -165,5 +199,63 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 65
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Red Corsairs Reave-captain",
+        "fixed": [
+          "Bolt pistol"
+        ],
+        "slots": [
+          {
+            "name": "Melee weapon",
+            "default": "Power sword",
+            "options": [
+              {
+                "name": "Power sword",
+                "weapons": [
+                  "Power sword"
+                ]
+              },
+              {
+                "name": "Power maul",
+                "weapons": [
+                  "Power maul"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Plasma pistol",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

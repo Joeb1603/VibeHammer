@@ -65,6 +65,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Reletavistic Tether",
+      "text": "In your turn, when this unit makes an ingress/advance move using its Transdimensional Displacement ability, this unit can end that move more than 6\" horizontally from all enemy units (instead of more than 8\"). When this unit ends that move within 8\" of an enemy unit, this unit is not eligible to declare a charge until the end of the turn.",
+      "wargear": "Reletavistic Tether",
+      "model_types": [
+        "Transcendent C'tan"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

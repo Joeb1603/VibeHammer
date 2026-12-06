@@ -30,6 +30,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Teleport crest",
+      "text": "Models in the bearer's unit have the Deep Strike ability.",
+      "wargear": "Teleport crest",
+      "model_types": [
+        "Hesyr"
+      ]
+    },
+    {
+      "name": "Weavefield crest",
+      "text": "Models in the bearer's unit have a 5+ invulnerable save.",
+      "wargear": "Weavefield crest",
+      "model_types": [
+        "Hesyr"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10
@@ -68,7 +86,7 @@
     {
       "name": "Einhyr Hearthguard",
       "min": 0,
-      "max": null,
+      "max": 9,
       "stats": {
         "M": 5,
         "T": 5,

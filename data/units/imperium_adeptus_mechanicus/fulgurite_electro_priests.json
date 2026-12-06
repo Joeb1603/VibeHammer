@@ -42,8 +42,19 @@
       "name": "Fulgurite Electro-Priests",
       "min": 5,
       "max": 10,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 7,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Electroleech stave"
       ],
@@ -70,5 +81,32 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 65
+      },
+      {
+        "min_models": 6,
+        "points": 130
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Fulgurite Electro-Priests",
+        "fixed": [
+          "Electroleech stave"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

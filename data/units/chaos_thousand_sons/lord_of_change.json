@@ -165,5 +165,56 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 320
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Lord of Change",
+        "fixed": [
+          "Bolt of Change",
+          "Staff of Tzeentch"
+        ],
+        "slots": [
+          {
+            "name": "Wargear",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Rod of sorcery",
+                "weapons": [
+                  "Rod of sorcery"
+                ]
+              },
+              {
+                "name": "Baleful sword",
+                "weapons": [
+                  "Baleful sword"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

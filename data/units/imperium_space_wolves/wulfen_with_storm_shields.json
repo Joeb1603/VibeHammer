@@ -32,6 +32,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Storm Shield",
+      "text": "This model has a 4+ InSv.",
+      "wargear": "Storm shield",
+      "model_types": [
+        "Wulfen w/Death Totem",
+        "Wulfen w/Auto-launcher"
+      ]
+    },
+    {
+      "name": "Death Totem",
+      "text": "This unit's melee attacks can re-roll **hit rolls** of 1.",
+      "model_types": [
+        "Wulfen w/Death Totem"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10
@@ -115,7 +133,10 @@
           "abilities": [
             "Devastating Wounds"
           ],
-          "condition": "Hunter: Monster/Vehicle)"
+          "hunter": [
+            "MONSTER",
+            "VEHICLE"
+          ]
         }
       ]
     },

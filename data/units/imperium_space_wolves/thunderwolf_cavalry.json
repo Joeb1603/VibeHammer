@@ -27,6 +27,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Storm Shield",
+      "text": "This model has a 4+ InSv.",
+      "wargear": "Storm shield",
+      "model_types": [
+        "Thunderwolf w/ boltgun and storm shield"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 3,
     "max_models": 6

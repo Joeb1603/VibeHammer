@@ -178,5 +178,54 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 160
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Bjorn the Fell-Handed",
+        "fixed": [
+          "Trueclaw",
+          "Heavy Flamer"
+        ],
+        "slots": [
+          {
+            "name": "Ranged weapon",
+            "default": "Assault cannon",
+            "options": [
+              {
+                "name": "Assault cannon",
+                "weapons": [
+                  "Assault cannon"
+                ]
+              },
+              {
+                "name": "Multi-melta",
+                "weapons": [
+                  "Multi-melta"
+                ]
+              },
+              {
+                "name": "Helfrost cannon",
+                "weapons": [
+                  "Helfrost cannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

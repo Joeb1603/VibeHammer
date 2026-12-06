@@ -34,6 +34,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Blizzard shield",
+      "text": "The bearer has a 4+ invulnerable save.",
+      "wargear": "Blizzard shield",
+      "model_types": [
+        "Venerable Dreadnought"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

@@ -48,6 +48,24 @@
     "Einhyr Hearthguard",
     "Hearthkyn Warriors"
   ],
+  "entry_abilities": [
+    {
+      "name": "Rampart crest",
+      "text": "While the bearer is leading a unit, models in that unit have a 5+ invulnerable save.",
+      "wargear": "Rampart crest",
+      "model_types": [
+        "Kâhl"
+      ]
+    },
+    {
+      "name": "Teleport crest",
+      "text": "While the bearer is leading a unit, models in that unit have the Deep Strike ability.",
+      "wargear": "Teleport crest",
+      "model_types": [
+        "Kâhl"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

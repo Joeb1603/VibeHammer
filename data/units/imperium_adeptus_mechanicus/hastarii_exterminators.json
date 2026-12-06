@@ -55,7 +55,10 @@
         "Ld": 7,
         "OC": 1
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Power weapon",
         "Hastarii arc blaster",
@@ -80,7 +83,10 @@
         "Ld": 7,
         "OC": 1
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Hastarii arc blaster",
         "Eradication caster",
@@ -171,5 +177,44 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 100
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Hastarii Exterminator Alpha",
+        "fixed": [
+          "Power weapon",
+          "Hastarii arc blaster",
+          "Eradication caster"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Hastarii Exterminator",
+        "fixed": [
+          "Hastarii arc blaster",
+          "Eradication caster",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

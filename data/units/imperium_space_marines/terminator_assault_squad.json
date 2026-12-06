@@ -41,6 +41,17 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Storm Shield",
+      "text": "The bearer has a Wounds characteristic of 4.",
+      "wargear": "Storm Shield",
+      "model_types": [
+        "Assault Terminator w/ Thunder Hammer & Storm Shield",
+        "Assault Terminator Sergeant"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10

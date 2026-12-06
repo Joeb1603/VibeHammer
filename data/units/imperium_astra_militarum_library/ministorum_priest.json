@@ -145,5 +145,46 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 35
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Ministorum Priest",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Zealot's Vindicator",
+            "default": "Zealot's vindicator",
+            "options": [
+              {
+                "name": "Zealot's vindicator",
+                "weapons": [
+                  "Zealot's vindicator"
+                ]
+              },
+              {
+                "name": "Holy pistol and power weapon",
+                "weapons": [
+                  "Holy pistol",
+                  "Power weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

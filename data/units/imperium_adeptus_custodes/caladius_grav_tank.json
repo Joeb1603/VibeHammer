@@ -67,7 +67,11 @@
         "Ld": 5,
         "OC": 4
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 95.0,
+        "length_mm": 150.0
+      },
       "default_weapons": [
         "Twin Iliastus Accelerator Cannon",
         "Armoured hull",
@@ -152,5 +156,52 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 230
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 30
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Caladius Grav-tank",
+        "fixed": [
+          "Twin Iliastus Accelerator Cannon",
+          "Armoured hull"
+        ],
+        "slots": [
+          {
+            "name": "Hull weapon",
+            "default": "Twin Lastrum Bolt Cannon",
+            "options": [
+              {
+                "name": "Twin Lastrum Bolt Cannon",
+                "weapons": [
+                  "Twin Lastrum Bolt Cannon"
+                ]
+              },
+              {
+                "name": "Twin Neutronium Cascade Projectors",
+                "weapons": [
+                  "Twin Neutronium Cascade Projectors"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -31,6 +31,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Phantasm Grenade Launcher",
+      "text": "The bearer’s unit has the ^^**Smoke**^^ and ^^**Grenades**^^ keywords.",
+      "wargear": "Phantasm Grenade Launcher",
+      "model_types": [
+        "Sybarite"
+      ]
+    },
+    {
+      "name": "Kabalite Icon",
+      "text": "While the bearer's unit is not Battle-shocked, add 1 to the bearer's Objective Control characteristic.",
+      "wargear": "Kabalite Icon",
+      "model_types": [
+        "Sybarite"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 10,
     "max_models": 10

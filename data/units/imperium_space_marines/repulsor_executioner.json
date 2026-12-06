@@ -197,5 +197,55 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 260
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Repulsor Executioner",
+        "fixed": [
+          "Armoured Hull",
+          "Heavy Onslaught Gatling Cannon",
+          "Twin heavy bolter",
+          "Defensive Array"
+        ],
+        "slots": [
+          {
+            "name": "Turret Weapon",
+            "default": "Macro Plasma Incinerator",
+            "options": [
+              {
+                "name": "Heavy Laser Destroyer",
+                "weapons": [
+                  "Heavy Laser Destroyer"
+                ],
+                "points": 10
+              },
+              {
+                "name": "Macro Plasma Incinerator",
+                "weapons": [
+                  "Macro Plasma Incinerator"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

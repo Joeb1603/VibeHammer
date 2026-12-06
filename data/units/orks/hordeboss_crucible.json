@@ -42,6 +42,96 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Rokkit Pack",
+      "text": "**^^Hordeboss^^** only. Change this model's Move characteristic to 12\", add the **^^Jump Pack^^** and **^^Fly^^** keywords, and it gains the Deep Strike ability. Replace the list of units this model can be attached to: **^^Stormboyz^^**",
+      "wargear": "Rokkit Pack",
+      "model_types": [
+        "Hordeboss [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Rokkit Pack",
+      "model_types": [
+        "Hordeboss [Crucible]"
+      ]
+    },
+    {
+      "name": "Warbike",
+      "text": "**^^Hordeboss^^** or **^^Warphead^^** only. Change this model's Move characteristic to 12\", its Toughness and Wounds characteristic to 6, its Save characteristic to 4+, and it is equipped with 1 twin dakkagun in addition to the weapons you choose in Step 4. Remove the **^^Infantry^^** keyword, add the **^^Mounted^^**keyword, and replace the list of units this model can be attached to: **^^Warbikers^^**.",
+      "wargear": "Warbike",
+      "model_types": [
+        "Hordeboss [Crucible]"
+      ]
+    },
+    {
+      "name": "Top-tier Gubbinz",
+      "text": "**^^Hordeboss^^** only. Add the **^^Mek^^** keyword. Replace the list of units this model can be attached to: **^^Burna Boyz^^**, **^^Flash Gitz^^**, **^^Kommandos^^**, **^^Lootaz^^**, **^^Mek Gunz^^**, **^^Tankbustas^^**.",
+      "wargear": "Top-tier Gubbinz",
+      "model_types": [
+        "Hordeboss [Crucible]"
+      ]
+    },
+    {
+      "name": "Smasha Squig",
+      "text": "**^^Hordeboss^^** or **^^Warphead^^** only. Change this model's Move characteristic to 10\", its Toughness characteristic  to 7, its Save characteristic to 4+, its Wounds characteristic to 6, and it is equipped with 1 squig jaws in addition to the weapons you choose in Step 4. Remove the **^^Infantry^^** keyword, add the **^^Mounted^^** and **^^Beast Snagga^^** keywords, and replace the list of units this model can be attached to: **^^Squighog Boyz^^**.",
+      "wargear": "Smasha Squig",
+      "model_types": [
+        "Hordeboss [Crucible]"
+      ]
+    },
+    {
+      "name": "Thunderous Dakkastorm",
+      "text": "In your Shooting phase, after this model has shot, select on enemy unit hit by one or more of those attacks; that unit must take a Battle-shock test.",
+      "wargear": "Thunderous Dakkastorm",
+      "model_types": [
+        "Hordeboss [Crucible]"
+      ]
+    },
+    {
+      "name": "Dok's Toolz",
+      "text": "**^^Hordeboss^^** or **^^Upstart Gretchin^^** only. While this model is leading a unit, models in that unit have the Feel No Pain 5+ ability.",
+      "wargear": "Dok's Toolz",
+      "model_types": [
+        "Hordeboss [Crucible]"
+      ]
+    },
+    {
+      "name": "Kustom Force Field",
+      "text": "**^^Hordeboss^^** only. While the bearer is leading a unit, models in that unit have a 4+ invulnerable save against ranged attacks.",
+      "wargear": "Kustom Force Field",
+      "model_types": [
+        "Hordeboss [Crucible]"
+      ]
+    },
+    {
+      "name": "Malicious Opportunist",
+      "text": "**^^Upstart Gretchin^^** only. While this model is leading a unit, each time a model in that unit makes an attack, add 1 to the Hit roll and add 1 to the Wound roll.",
+      "wargear": "Malicious Opportunist",
+      "model_types": [
+        "Hordeboss [Crucible]"
+      ]
+    },
+    {
+      "name": "Might is Right",
+      "text": "**^^Hordeboss^^** only. While this model is leading a unit, each time a model in that unit makes a melee attack, add 1 to the Hit roll.",
+      "wargear": "Might is Right",
+      "model_types": [
+        "Hordeboss [Crucible]"
+      ]
+    },
+    {
+      "name": "Roar of Mork (Psychic)",
+      "text": "**^^Warphead^^** only. In your opponent's Command phase, you can select one enemy unit within 18\" of and visible to this Psyker and roll one D6: on a 1, this unit suffers D3 mortal wounds; on a 2+, until the start of your opponent's next Command phase, that enemy unit is confrazzled. While a unit is confrazzled, each time a Battle-shock or Leadership test is taken for it, subtract 2 from that test.",
+      "wargear": "Roar of Mork (Psychic)",
+      "model_types": [
+        "Hordeboss [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1
