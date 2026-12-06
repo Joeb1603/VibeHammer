@@ -21,7 +21,7 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: windows-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     defaults:
       run:
         shell: pwsh
