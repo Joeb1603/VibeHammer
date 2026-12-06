@@ -44,7 +44,7 @@ jobs:
         run: |
           cmake -S . -B build/default -G "$env:GENERATOR" -A x64
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          cmake --build build/default --config Release --parallel
+          cmake --build build/default --config Release
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Test (Release)

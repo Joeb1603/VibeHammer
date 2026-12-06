@@ -9,8 +9,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# MSBuild builds projects in parallel but a project's files one at a time; /MP compiles them in parallel too (the
-# Windows CI build outgrew its 2-hour limit at v0.3.0 without it). Ninja and GCC already compile per file.
+# /MP compiles a project's files in parallel (MSBuild alone compiles them one at a time; the Windows CI build outgrew
+# its 2-hour limit at v0.3.0 without it). The workflows build one project at a time (no --parallel): projects in
+# parallel on top of /MP starved the 4-core runner until it stopped answering. Ninja and GCC already compile per file.
 if(MSVC)
     add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/MP>)
 endif()
