@@ -21,9 +21,20 @@ Moved verbatim from `CLAUDE.md` in M84. `CLAUDE.md` keeps a pointer here; read t
 
 ```powershell
 python tools/extract_rules.py                # rebuild docs/rules/ from 11th-ed-core-rules.pdf
-python tools/fetch_bsdata.py "Imperium - Space Marines.json" "Intercessor Squad" data/units/intercessor_squad.json --ref <sha>
-python tools/fetch_bsdata.py "Tyranids.json" "Termagants" data/units/termagants.json --ref <sha>
+# M135 (D-137): every datasheet of every catalogue, the catalogue files and the coverage report (build first):
+python tools/fetch_bsdata.py --all --checker build/linux/src/tools/wh40k_datasheet_check
+python tools/fetch_bsdata.py "Imperium - Space Marines.json" "Intercessor Squad" data/units/imperium_space_marines/intercessor_squad.json --ref <sha>
+python tools/fetch_bsdata.py "Tyranids.json" "Termagants" data/units/tyranids/termagants.json --ref <sha>
 ```
+
+Since M135 (D-137) `--all` converts every datasheet every catalogue in `data/bsdata/catalogues/` offers (Legends and
+unconditionally hidden entries excluded) into `data/units/<catalogue>/<datasheet>.json`, in the folder of the
+catalogue that defines it (written once), lists what each catalogue offers in `data/catalogues/<catalogue>.json`, and
+with `--checker` (the `wh40k_datasheet_check` executable, built with the project) writes the coverage report,
+`docs/dev/coverage/datasheets.md` and `.json`; `D137_Datasheets` checks the files against it, so rerun it whenever a
+datasheet or the loader changes. It reads the pin only, keeps a regenerated file's `fetched` date and removes files no
+datasheet is written to any more. A conversion that fails is reported for its datasheet and the run goes on. The
+single-datasheet form below still works (its output path is yours to give).
 
 The nine roster units (M59: Hive Tyrant, Genestealers, Tyrant Guard, Screamer-killer, Tyrannofex, Chaos Lord,
 Legionaries, Chaos Terminator Squad, Havocs) come from the same tool and catalogues (D-070). Pass the BSData entry

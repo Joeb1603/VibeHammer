@@ -60,7 +60,7 @@ struct ArmyModelGroup {
 };
 
 struct ArmyUnit {
-    std::string unit_file;  // repo-relative, e.g. "data/units/legionaries.json"
+    std::string unit_file;  // repo-relative, e.g. "data/units/chaos_chaos_space_marines/legionaries.json"
     std::vector<ArmyModelGroup> models;
     // D-109 (M107): 19.01: a leader or support unit attached to the bodyguard unit at this index of the list (JSON
     // "attached_to", after "unit_file", omitted when nullopt: not attached).

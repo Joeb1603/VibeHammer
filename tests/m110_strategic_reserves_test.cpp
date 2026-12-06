@@ -77,7 +77,7 @@ std::string load_problem(const Json& j) {
 // The fixture with a Genestealers unit (Scouts 8") added to Side B, in reserves or not (unit 6).
 Json with_genestealers(bool reserves) {
     Json j = fixture_json();
-    Json g{{"unit_file", "data/units/genestealers.json"},
+    Json g{{"unit_file", "data/units/tyranids/genestealers.json"},
            {"points", 75},
            {"models", {{{"type", "Genestealer"}, {"count", 5}, {"weapons", {"Genestealers claws and talons"}}}}}};
     if (reserves) {
@@ -229,12 +229,12 @@ TEST(R20_01_PlacingUnitsInStrategicReserves, AUnitInReservesTakesNoFormationAndA
     // D-109: an attached unit goes with its bodyguard's flag.
     Json l = fixture_json();
     l["sides"]["A"]["units"] = Json::array(
-        {Json{{"unit_file", "data/units/legionaries.json"},
+        {Json{{"unit_file", "data/units/chaos_chaos_space_marines/legionaries.json"},
               {"points", 90},
               {"models", {{{"type", "Aspiring Champion"}, {"count", 1}, {"weapons", {"Bolt pistol", "Astartes chainsword", "Close combat weapon"}}},
                           {{"type", "Legionary w/ chainsword"}, {"count", 4}, {"weapons", {"Bolt pistol", "Astartes chainsword", "Close combat weapon"}}}}},
               {"formation", {{"ranks", 1}, {"gap_in", 0}, {"centre_x_in", 22}, {"anchor", "zone_front"}}}},
-         Json{{"unit_file", "data/units/chaos_lord.json"},
+         Json{{"unit_file", "data/units/chaos_chaos_space_marines/chaos_lord.json"},
               {"points", 75},
               {"attached_to", 0},
               {"reserves", true},
@@ -613,18 +613,19 @@ TEST(R24_09_DeepStrike, OnlyWhenEveryModelHasIt) {
     // Legionaries with a stand-in Deep Strike, led by a Chaos Lord without it (D-109: abilities per model).
     Json j = fixture_json();
     j["sides"]["A"]["units"][2] =
-        Json{{"unit_file", "data/units/legionaries.json"},
+        Json{{"unit_file", "data/units/chaos_chaos_space_marines/legionaries.json"},
              {"points", 90},
              {"reserves", true},
              {"models", {{{"type", "Aspiring Champion"}, {"count", 1}, {"weapons", {"Bolt pistol", "Astartes chainsword", "Close combat weapon"}}},
                          {{"type", "Legionary w/ chainsword"}, {"count", 4}, {"weapons", {"Bolt pistol", "Astartes chainsword", "Close combat weapon"}}}}}};
-    Json lord{{"unit_file", "data/units/chaos_lord.json"},
+    Json lord{{"unit_file", "data/units/chaos_chaos_space_marines/chaos_lord.json"},
               {"points", 75},
               {"attached_to", 2},
               {"models", {{{"type", "Chaos Lord"}, {"count", 1}, {"weapons", {"Plasma pistol", "Astartes chainblade"}}}}}};
     const DatasheetResolver stand_in = [](const std::string& f) {
         Datasheet d = load_datasheet(repo_root() / f);
-        if (f == "data/units/legionaries.json") d.abilities.push_back(make_ability_text("Deep Strike", "stand-in (M110)"));
+        if (f == "data/units/chaos_chaos_space_marines/legionaries.json")
+            d.abilities.push_back(make_ability_text("Deep Strike", "stand-in (M110)"));
         return d;
     };
     const GameState alone = build_game_state(j, stand_in);

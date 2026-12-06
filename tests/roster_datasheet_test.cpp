@@ -24,7 +24,7 @@ const Datasheet& sheet(const std::string& file) {
     static std::map<std::string, Datasheet> cache;
     auto it = cache.find(file);
     if (it == cache.end()) {
-        it = cache.emplace(file, load_datasheet(repo_root() / ("data/units/" + file + ".json"))).first;
+        it = cache.emplace(file, load_datasheet(repo_root() / wh40k::test::shipped_unit_file(file))).first;
     }
     return it->second;
 }

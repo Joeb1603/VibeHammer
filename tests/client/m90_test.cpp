@@ -132,7 +132,7 @@ TEST(M90_Text, TheActionEventAndBoardNameTheObjective) {
 
 TEST(M90_Builder, TheFlamersCanBePicked) {
     ArmyBuilder b(wh40k::test::repo_root());
-    ASSERT_FALSE(b.add_unit(Side::A, "data/units/havocs.json"));
+    ASSERT_FALSE(b.add_unit(Side::A, "data/units/chaos_chaos_space_marines/havocs.json"));
     const std::size_t havocs = b.list(Side::A).units.size() - 1;
     bool offered = false;
     for (const GroupView& g : b.groups(Side::A, havocs)) {
@@ -146,7 +146,7 @@ TEST(M90_Builder, TheFlamersCanBePicked) {
     }
     EXPECT_TRUE(offered);
     // The Terminators' Heavy weapon type (a Heavy flamer) can be added.
-    ASSERT_FALSE(b.add_unit(Side::A, "data/units/chaos_terminator_squad.json"));
+    ASSERT_FALSE(b.add_unit(Side::A, "data/units/chaos_chaos_space_marines/chaos_terminator_squad.json"));
     const std::size_t terminators = b.list(Side::A).units.size() - 1;
     EXPECT_FALSE(b.add_model_type(Side::A, terminators, "Heavy weapon").has_value());
 }

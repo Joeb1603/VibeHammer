@@ -39,12 +39,12 @@ GameState stock_battle(Side first) {
 // Zones 1" apart (24" x 25", 12" zones): Intercessors (A, unit 1) and Termagants (B, unit 2); B sets up first.
 GameState zones_one_inch_apart() {
     const nlohmann::json intercessors{
-        {"unit_file", "data/units/intercessor_squad.json"},
+        {"unit_file", "data/units/imperium_space_marines/intercessor_squad.json"},
         {"models",
          {{{"type", "Intercessor Sergeant"}, {"count", 1}, {"weapons", {"Bolt Rifle", "Bolt pistol", "Knives and Fists"}}},
           {{"type", "Intercessor"}, {"count", 4}, {"weapons", {"Bolt Rifle", "Bolt pistol", "Knives and Fists"}}}}}};
     const nlohmann::json termagants{
-        {"unit_file", "data/units/termagants.json"},
+        {"unit_file", "data/units/tyranids/termagants.json"},
         {"models", {{{"type", "Termagants"}, {"count", 10}, {"weapons", {"Fleshborer", "Chitinous claws and teeth"}}}}}};
     const nlohmann::json s{
         {"name", "M76 fixture"},

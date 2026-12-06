@@ -73,7 +73,7 @@ std::string state_refusal(const nlohmann::json& state) {
 }
 
 nlohmann::json intercessors(int points = 0) {
-    nlohmann::json u{{"unit_file", "data/units/intercessor_squad.json"},
+    nlohmann::json u{{"unit_file", "data/units/imperium_space_marines/intercessor_squad.json"},
                      {"models",
                       {{{"type", "Intercessor Sergeant"}, {"count", 1}, {"weapons", {"Bolt Rifle", "Bolt pistol", "Knives and Fists"}}},
                        {{"type", "Intercessor"}, {"count", 4}, {"weapons", {"Bolt Rifle", "Bolt pistol", "Knives and Fists"}}}}}};
@@ -82,7 +82,7 @@ nlohmann::json intercessors(int points = 0) {
 }
 
 nlohmann::json termagants(int points = 0) {
-    nlohmann::json u{{"unit_file", "data/units/termagants.json"},
+    nlohmann::json u{{"unit_file", "data/units/tyranids/termagants.json"},
                      {"models", {{{"type", "Termagants"}, {"count", 10}, {"weapons", {"Fleshborer", "Chitinous claws and teeth"}}}}}};
     if (points > 0) u["points"] = points;
     return u;

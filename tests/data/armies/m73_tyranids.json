@@ -5,7 +5,7 @@
   "faction": "tyranids",
   "units": [
     {
-      "unit_file": "data/units/hive_tyrant.json",
+      "unit_file": "data/units/tyranids/hive_tyrant.json",
       "models": [
         {
           "type": "Hive Tyrant",
@@ -18,7 +18,7 @@
       ]
     },
     {
-      "unit_file": "data/units/hive_tyrant.json",
+      "unit_file": "data/units/tyranids/hive_tyrant.json",
       "models": [
         {
           "type": "Hive Tyrant",

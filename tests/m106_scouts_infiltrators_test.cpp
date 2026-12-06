@@ -109,12 +109,12 @@ float min_y(const Unit& u) {
 // or two Termagants units of 10 (B).
 GameState v1_by_hand(bool split_gants) {
     const Json intercessors{
-        {"unit_file", "data/units/intercessor_squad.json"},
+        {"unit_file", "data/units/imperium_space_marines/intercessor_squad.json"},
         {"models",
          {{{"type", "Intercessor Sergeant"}, {"count", 1}, {"weapons", {"Bolt Rifle", "Bolt pistol", "Knives and Fists"}}},
           {{"type", "Intercessor"}, {"count", 4}, {"weapons", {"Bolt Rifle", "Bolt pistol", "Knives and Fists"}}}}}};
     const auto gants = [](int count) {
-        return Json{{"unit_file", "data/units/termagants.json"},
+        return Json{{"unit_file", "data/units/tyranids/termagants.json"},
                     {"models", {{{"type", "Termagants"}, {"count", count}, {"weapons", {"Fleshborer", "Chitinous claws and teeth"}}}}}};
     };
     Json b_units = split_gants ? Json::array({gants(10), gants(10)}) : Json::array({gants(10)});

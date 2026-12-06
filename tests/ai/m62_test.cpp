@@ -34,7 +34,7 @@ using wh40k::test::select;
 namespace {
 
 WeaponProfile weapon_profile(const char* unit, const char* weapon) {
-    return load_datasheet(repo_root() / (std::string("data/units/") + unit + ".json")).find_weapon(weapon)->profiles.at(0);
+    return load_datasheet(repo_root() / wh40k::test::shipped_unit_file(unit)).find_weapon(weapon)->profiles.at(0);
 }
 
 GameState duel() { return load_scenario(repo_root() / wh40k::test::kHavocsVsTyrantFixture, repo_root()); }
@@ -43,7 +43,7 @@ GameState duel() { return load_scenario(repo_root() / wh40k::test::kHavocsVsTyra
 GameState duel_with_cannon() {
     GameState gs = duel();
     gs.units[1].models[0].weapons[0] =
-        *load_datasheet(repo_root() / "data/units/hive_tyrant.json").find_weapon("Heavy venom cannon");
+        *load_datasheet(repo_root() / "data/units/tyranids/hive_tyrant.json").find_weapon("Heavy venom cannon");
     return gs;
 }
 

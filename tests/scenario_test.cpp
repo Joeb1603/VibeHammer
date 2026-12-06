@@ -620,7 +620,7 @@ namespace {
 nlohmann::json rosters_with_tyrannofex(const std::string& formation) {
     nlohmann::json s = read_json_file(repo_root() / wh40k::test::kRostersFixture);
     nlohmann::json unit = nlohmann::json::parse(R"({
-        "unit_file": "data/units/tyrannofex.json",
+        "unit_file": "data/units/tyranids/tyrannofex.json",
         "models": [{"type": "Tyrannofex", "count": 1,
                     "weapons": ["Stinger salvoes", "Fleshborer hive", "Powerful limbs"]}]})");
     unit["formation"] = nlohmann::json::parse(formation);

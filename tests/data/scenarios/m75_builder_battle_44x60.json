@@ -44,7 +44,7 @@
             }
           ],
           "points": 180,
-          "unit_file": "data/units/legionaries.json"
+          "unit_file": "data/units/chaos_chaos_space_marines/legionaries.json"
         },
         {
           "formation": {
@@ -64,7 +64,7 @@
             }
           ],
           "points": 95,
-          "unit_file": "data/units/chaos_lord.json"
+          "unit_file": "data/units/chaos_chaos_space_marines/chaos_lord.json"
         },
         {
           "formation": {
@@ -92,7 +92,7 @@
             }
           ],
           "points": 370,
-          "unit_file": "data/units/chaos_terminator_squad.json"
+          "unit_file": "data/units/chaos_chaos_space_marines/chaos_terminator_squad.json"
         },
         {
           "formation": {
@@ -120,7 +120,7 @@
             }
           ],
           "points": 135,
-          "unit_file": "data/units/havocs.json"
+          "unit_file": "data/units/chaos_chaos_space_marines/havocs.json"
         },
         {
           "formation": {
@@ -159,7 +159,7 @@
             }
           ],
           "points": 180,
-          "unit_file": "data/units/legionaries.json"
+          "unit_file": "data/units/chaos_chaos_space_marines/legionaries.json"
         }
       ]
     },
@@ -196,7 +196,7 @@
             }
           ],
           "points": 55,
-          "unit_file": "data/units/termagants.json"
+          "unit_file": "data/units/tyranids/termagants.json"
         },
         {
           "formation": {
@@ -215,7 +215,7 @@
             }
           ],
           "points": 75,
-          "unit_file": "data/units/genestealers.json"
+          "unit_file": "data/units/tyranids/genestealers.json"
         },
         {
           "formation": {
@@ -235,7 +235,7 @@
             }
           ],
           "points": 125,
-          "unit_file": "data/units/screamer_killer.json"
+          "unit_file": "data/units/tyranids/screamer_killer.json"
         },
         {
           "formation": {
@@ -254,7 +254,7 @@
             }
           ],
           "points": 80,
-          "unit_file": "data/units/tyrant_guard.json"
+          "unit_file": "data/units/tyranids/tyrant_guard.json"
         },
         {
           "formation": {
@@ -274,7 +274,7 @@
             }
           ],
           "points": 195,
-          "unit_file": "data/units/hive_tyrant.json"
+          "unit_file": "data/units/tyranids/hive_tyrant.json"
         },
         {
           "formation": {
@@ -295,7 +295,7 @@
             }
           ],
           "points": 190,
-          "unit_file": "data/units/tyrannofex.json"
+          "unit_file": "data/units/tyranids/tyrannofex.json"
         },
         {
           "formation": {
@@ -315,7 +315,7 @@
             }
           ],
           "points": 125,
-          "unit_file": "data/units/screamer_killer.json"
+          "unit_file": "data/units/tyranids/screamer_killer.json"
         },
         {
           "formation": {
@@ -335,7 +335,7 @@
             }
           ],
           "points": 75,
-          "unit_file": "data/units/genestealers.json"
+          "unit_file": "data/units/tyranids/genestealers.json"
         },
         {
           "formation": {
@@ -356,7 +356,7 @@
             }
           ],
           "points": 55,
-          "unit_file": "data/units/termagants.json"
+          "unit_file": "data/units/tyranids/termagants.json"
         }
       ]
     }

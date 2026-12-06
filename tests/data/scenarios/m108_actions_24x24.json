@@ -15,7 +15,7 @@
       },
       "units": [
         {
-          "unit_file": "data/units/intercessor_squad.json",
+          "unit_file": "data/units/imperium_space_marines/intercessor_squad.json",
           "models": [
             {
               "type": "Intercessor Sergeant",
@@ -53,7 +53,7 @@
       },
       "units": [
         {
-          "unit_file": "data/units/termagants.json",
+          "unit_file": "data/units/tyranids/termagants.json",
           "models": [
             {
               "type": "Termagants",

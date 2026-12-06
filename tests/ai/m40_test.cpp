@@ -44,7 +44,8 @@ const Unit& termagants(const GameState& gs) { return wh40k::test::unit_of(gs, Si
 
 std::vector<Weapon> all_weapons() {
     std::vector<Weapon> out;
-    for (const char* file : {"data/units/intercessor_squad.json", "data/units/termagants.json"}) {
+    for (const char* file :
+         {"data/units/imperium_space_marines/intercessor_squad.json", "data/units/tyranids/termagants.json"}) {
         const Datasheet d = load_datasheet(wh40k::test::repo_root() / file);
         out.insert(out.end(), d.weapons.begin(), d.weapons.end());
     }

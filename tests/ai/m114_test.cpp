@@ -51,7 +51,7 @@ TEST(M114_Muster, AircraftUnitsGoIntoStrategicReserves) {
     fighter.unit_file = "tests/data/units/m114_stand_in_aircraft.json";
     fighter.models = {ArmyModelGroup{"Stand-in Fighter", 1, {}}};
     ArmyUnit marines;
-    marines.unit_file = "data/units/intercessor_squad.json";
+    marines.unit_file = "data/units/imperium_space_marines/intercessor_squad.json";
     list.units = {marines, fighter};
     const ArmyList placed = place_aircraft(list, resolver());
     EXPECT_FALSE(placed.units[0].reserves);

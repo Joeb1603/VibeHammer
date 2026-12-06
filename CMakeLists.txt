@@ -23,6 +23,7 @@ include(Dependencies)
 enable_testing()
 
 add_subdirectory(src/core)
+add_subdirectory(src/tools)
 add_subdirectory(src/client_2d/logic)
 add_subdirectory(src/ai)
 add_subdirectory(src/client_2d)

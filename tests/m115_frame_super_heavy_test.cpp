@@ -112,7 +112,7 @@ const BasePose walker_pose(const GameState& gs) { return pose_of(gs.find_unit(kW
 // ---- the fixture and our data ----
 
 TEST(D117_Fixture, NoShippedDatasheetHasFrameAHullOrSuperHeavyWalker) {
-    for (const auto& entry : std::filesystem::directory_iterator(repo_root() / "data/units")) {
+    for (const auto& entry : wh40k::test::shipped_unit_files()) {
         if (entry.path().extension() != ".json") continue;
         const Datasheet ds = load_datasheet(entry.path());
         for (const std::string& k : ds.keywords) {

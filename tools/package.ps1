@@ -28,10 +28,11 @@ if (-not $crt) { throw "VC++ redist DLLs not found under $vs\VC\Redist\MSVC" }
 
 $stage = Join-Path ([System.IO.Path]::GetTempPath()) "VibeHammer_package\VibeHammer"
 if (Test-Path $stage) { Remove-Item -Recurse -Force $stage -Confirm:$false }
-New-Item -ItemType Directory -Force "$stage\data\units", "$stage\data\scenarios", "$stage\data\armies", "$stage\data\deployments", "$stage\data\missions", "$stage\data\layouts", "$stage\tests\replays" | Out-Null
+New-Item -ItemType Directory -Force "$stage\data", "$stage\data\scenarios", "$stage\data\armies", "$stage\data\deployments", "$stage\data\missions", "$stage\data\layouts", "$stage\tests\replays" | Out-Null
 
 Copy-Item "$root\build\default\src\client_2d\Release\wh40k_client_2d.exe" "$stage\VibeHammer.exe"
-Copy-Item "$root\data\units\*.json" "$stage\data\units"
+Copy-Item -Recurse "$root\data\units" "$stage\data"            # M135: one folder per catalogue (D-137)
+Copy-Item -Recurse "$root\data\catalogues" "$stage\data"       # M135: what each catalogue offers (D-137)
 Copy-Item "$root\data\scenarios\*.json" "$stage\data\scenarios"
 Copy-Item "$root\data\armies\*.json" "$stage\data\armies"   # M72: the stock army lists (D-079)
 Copy-Item "$root\data\deployments\*.json" "$stage\data\deployments"   # M118: the deployment maps (D-120)

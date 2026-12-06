@@ -195,7 +195,7 @@ TEST(D116_Fixture, AircraftUnitsStartInStrategicReserves) {
 
 TEST(D116_Fixture, NoShippedDatasheetIsAircraft) {
     // D-116 part 1: the rules are tested on a stand-in because no datasheet of ours is AIRCRAFT.
-    for (const auto& entry : std::filesystem::directory_iterator(repo_root() / "data/units")) {
+    for (const auto& entry : wh40k::test::shipped_unit_files()) {
         if (entry.path().extension() != ".json") continue;
         const Json j = read_json_file(entry.path());
         for (const auto& k : j.at("keywords")) {

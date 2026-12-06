@@ -163,22 +163,22 @@ ArmyList stock_csm() { return load_army(repo_root() / "data/armies/chaos_space_m
 // ==== The data (D-109 part 2) ====
 
 TEST(D109_Data, TheLeadersBodyguardsComeFromBSData) {
-    const Datasheet lord = load_datasheet(repo_root() / "data/units/chaos_lord.json");
+    const Datasheet lord = load_datasheet(repo_root() / "data/units/chaos_chaos_space_marines/chaos_lord.json");
     EXPECT_EQ(lord.bodyguards, (std::vector<std::string>{"Chosen", "Legionaries", "Nemesis Claw", "Red Corsairs Raiders"}));
     EXPECT_EQ(leader_role(lord), AttachedRole::Leader);
-    const Datasheet tyrant = load_datasheet(repo_root() / "data/units/hive_tyrant.json");
+    const Datasheet tyrant = load_datasheet(repo_root() / "data/units/tyranids/hive_tyrant.json");
     EXPECT_EQ(tyrant.bodyguards, std::vector<std::string>{"Tyrant Guard"});
     EXPECT_EQ(leader_role(tyrant), AttachedRole::Leader);
     for (const char* f : {"legionaries", "havocs", "chaos_terminator_squad", "termagants", "genestealers", "tyrant_guard",
                           "screamer_killer", "tyrannofex", "intercessor_squad"}) {
-        const Datasheet ds = load_datasheet(repo_root() / (std::string("data/units/") + f + ".json"));
+        const Datasheet ds = load_datasheet(repo_root() / wh40k::test::shipped_unit_file(f));
         EXPECT_TRUE(ds.bodyguards.empty()) << f;
         EXPECT_FALSE(leader_role(ds).has_value()) << f;
     }
 }
 
 TEST(D109_Data, BodyguardsWithoutLeaderOrSupportAreCorruptData) {
-    Json j = read_json_file(repo_root() / "data/units/havocs.json");
+    Json j = read_json_file(repo_root() / "data/units/chaos_chaos_space_marines/havocs.json");
     j["bodyguards"] = {"Legionaries"};
     try {
         (void)parse_datasheet(j);
@@ -189,9 +189,9 @@ TEST(D109_Data, BodyguardsWithoutLeaderOrSupportAreCorruptData) {
 }
 
 TEST(D109_Data, CannotLeadNamesTheRuleAndTheBodyguards) {
-    const Datasheet lord = load_datasheet(repo_root() / "data/units/chaos_lord.json");
-    const Datasheet legionaries = load_datasheet(repo_root() / "data/units/legionaries.json");
-    const Datasheet havocs = load_datasheet(repo_root() / "data/units/havocs.json");
+    const Datasheet lord = load_datasheet(repo_root() / "data/units/chaos_chaos_space_marines/chaos_lord.json");
+    const Datasheet legionaries = load_datasheet(repo_root() / "data/units/chaos_chaos_space_marines/legionaries.json");
+    const Datasheet havocs = load_datasheet(repo_root() / "data/units/chaos_chaos_space_marines/havocs.json");
     EXPECT_FALSE(cannot_lead(lord, legionaries).has_value());
     EXPECT_EQ(cannot_lead(lord, havocs).value(),
               "19.01: Chaos Lord can't lead Havocs (it can lead Chosen, Legionaries, Nemesis Claw, Red Corsairs Raiders)");
@@ -329,7 +329,7 @@ TEST(R24_34_Support, ASupportUnitIsThePartAfterTheLeaderAndOneIsAllowed) {
     // "Stand-in Support"), listed first and attached to the first Legionaries with the real Chaos Lord.
     const DatasheetResolver resolve = [](const std::string& unit_file) {
         if (unit_file != "stand-in/support.json") return load_datasheet(repo_root() / unit_file);
-        Datasheet ds = load_datasheet(repo_root() / "data/units/chaos_lord.json");
+        Datasheet ds = load_datasheet(repo_root() / "data/units/chaos_chaos_space_marines/chaos_lord.json");
         ds.name = "Stand-in Support";
         std::erase_if(ds.abilities, [](const AbilityText& a) {
             return a.ability && std::holds_alternative<unit_ability::Leader>(*a.ability);

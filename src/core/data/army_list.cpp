@@ -12,6 +12,7 @@
 
 #include "core/data/army_rules.hpp"
 #include "core/data/load_error.hpp"
+#include "core/data/unit_files.hpp"
 #include "core/data/zone_layout.hpp"
 #include "core/geometry/units.hpp"
 #include "core/rules/attacks.hpp"
@@ -332,7 +333,7 @@ void to_json(Json& j, const ArmyUnit& v) {
     if (v.embarked_in) j["embarked_in"] = *v.embarked_in;  // D-113: omitted when not embarked
 }
 void from_json(const Json& j, ArmyUnit& v) {
-    v.unit_file = j.at("unit_file").get<std::string>();
+    v.unit_file = canonical_unit_file(j.at("unit_file").get<std::string>());  // D-137: an old flat path reads as new
     v.attached_to.reset();
     if (j.contains("attached_to")) {
         const Json& a = j.at("attached_to");
@@ -389,6 +390,7 @@ void from_json(const Json& j, Faction& v) {
     v.name = j.at("name").get<std::string>();
     v.faction_keyword = j.at("faction_keyword").get<std::string>();
     v.unit_files = j.at("unit_files").get<std::vector<std::string>>();
+    for (std::string& f : v.unit_files) f = canonical_unit_file(f);  // D-137
     v.default_army = j.at("default_army").get<std::string>();
     v.strike_force_army = j.contains("strike_force_army") ? j.at("strike_force_army").get<std::string>() : "";  // D-118
 }
@@ -492,7 +494,8 @@ const Faction* find_faction(const std::vector<Faction>& factions, std::string_vi
 
 DatasheetResolver caching_datasheet_resolver(const std::filesystem::path& repo_root) {
     auto cache = std::make_shared<std::map<std::string, Datasheet>>();
-    return [cache, repo_root](const std::string& unit_file) {
+    return [cache, repo_root](const std::string& file) {
+        const std::string unit_file = canonical_unit_file(file);  // D-137
         auto it = cache->find(unit_file);
         if (it == cache->end()) it = cache->emplace(unit_file, load_datasheet(repo_root / unit_file)).first;
         return it->second;

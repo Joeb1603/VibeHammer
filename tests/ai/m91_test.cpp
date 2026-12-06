@@ -204,7 +204,7 @@ GameState havocs_in_ruin(bool one_model) {
     GameState gs = mf::fixture(false, Side::A);
     mf::place_rank(gs.units[mf::kHavocs], 39.5f, 8.0f);
     // The Hive Tyrant with its datasheet's heavy venom cannon (36"): a reply from beyond the Havocs' 15" if they're seen.
-    const Datasheet tyrant = load_datasheet(repo_root() / "data/units/hive_tyrant.json");
+    const Datasheet tyrant = load_datasheet(repo_root() / "data/units/tyranids/hive_tyrant.json");
     gs.units[mf::kTyrant].models[0].weapons.push_back(*tyrant.find_weapon("Heavy venom cannon"));
     if (one_model) {
         // One lascannon Havoc (the champion, first, carries a plasma gun).

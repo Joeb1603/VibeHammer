@@ -55,11 +55,11 @@ bool cited(const std::string& reason) {
 const Datasheet& sheet(const std::string& name) {
     static std::map<std::string, Datasheet> cache;
     auto it = cache.find(name);
-    if (it == cache.end()) it = cache.emplace(name, army_resolver()("data/units/" + name + ".json")).first;
+    if (it == cache.end()) it = cache.emplace(name, army_resolver()(wh40k::test::shipped_unit_file(name))).first;
     return it->second;
 }
 
-std::string file(const std::string& name) { return "data/units/" + name + ".json"; }
+std::string file(const std::string& name) { return wh40k::test::shipped_unit_file(name); }
 
 // M99 (D-101): the datasheet from the refusal tests' data (support/army_fixtures.hpp): D-079 part 1's refused weapons
 // carry an ability the engine doesn't know there, so they are refused whatever the engine has learned since.
@@ -449,11 +449,14 @@ TEST(D079_Faction, OtherFactionsUnitsRefused) {
     std::vector<ArmyProblem> problems = army_problems(a, csm(), army_resolver());
     ASSERT_EQ(problems.size(), 1u);
     EXPECT_EQ(problems[0].unit, std::optional<std::size_t>(1));
-    EXPECT_EQ(problems[0].reason, "D-079: 'data/units/termagants.json' is not a Chaos Space Marines datasheet");
-    a.units[1] = ArmyUnit{"data/units/intercessor_squad.json", {}};
+    EXPECT_EQ(problems[0].reason,
+              "D-079: 'data/units/tyranids/termagants.json' is not a Chaos Space Marines datasheet");
+    a.units[1] = ArmyUnit{"data/units/imperium_space_marines/intercessor_squad.json", {}};
     problems = army_problems(a, csm(), army_resolver());
     ASSERT_EQ(problems.size(), 1u);
-    EXPECT_EQ(problems[0].reason, "D-079: 'data/units/intercessor_squad.json' is not a Chaos Space Marines datasheet");
+    EXPECT_EQ(
+        problems[0].reason,
+        "D-079: 'data/units/imperium_space_marines/intercessor_squad.json' is not a Chaos Space Marines datasheet");
     // A list of the other faction.
     EXPECT_TRUE(has(reasons(army_problems(wh40k::test::stock_army(tyranids()), csm(), army_resolver())),
                     "D-079: the list is for faction 'tyranids', not Chaos Space Marines"));
@@ -587,7 +590,8 @@ TEST(D079_Defaults, NewUnitsSkipRefusedWeapons) {
     EXPECT_EQ(real_lord->models, (std::vector<ArmyModelGroup>{group("Chaos Lord", 1, {"Daemon hammer", "Plasma pistol"})}));
     EXPECT_EQ(unit_points(sheet("chaos_lord"), *real_lord, 0), 95);
     // No list data: no new unit.
-    EXPECT_EQ(default_unit(army_resolver()("data/units/intercessor_squad.json"), "data/units/intercessor_squad.json"),
+    EXPECT_EQ(default_unit(army_resolver()("data/units/imperium_space_marines/intercessor_squad.json"),
+                           "data/units/imperium_space_marines/intercessor_squad.json"),
               std::nullopt);
 }
 

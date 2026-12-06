@@ -91,7 +91,7 @@ bool casualties_pending(const GameState& gs, std::size_t unit) {
 GameState round_trip(const GameState& gs) { return Json(gs).get<GameState>(); }
 
 WeaponProfile roster_profile(const char* unit, const char* weapon, std::size_t p = 0) {
-    return load_datasheet(repo_root() / (std::string("data/units/") + unit + ".json")).find_weapon(weapon)->profiles.at(p);
+    return load_datasheet(repo_root() / wh40k::test::shipped_unit_file(unit)).find_weapon(weapon)->profiles.at(p);
 }
 
 Unit unit_with_keywords(std::vector<std::string> keywords) {
@@ -712,12 +712,13 @@ constexpr std::uint64_t kM99Seed = 7;  // picked by D101_Replay.DISABLED_SearchM
 ArmyList m99_replay_csm() {
     ArmyList l{"Chaos Space Marines (M99 replay)", "chaos_space_marines", {}};
     // D-079: an army needs a CHARACTER unit. The Lord (Daemon hammer, [DEVASTATING WOUNDS]) takes no part here.
-    l.units.push_back({"data/units/chaos_lord.json", {wh40k::test::group("Chaos Lord", 1, {"Daemon hammer", "Plasma pistol"})}});
-    l.units.push_back({"data/units/chaos_terminator_squad.json",
+    l.units.push_back({"data/units/chaos_chaos_space_marines/chaos_lord.json",
+                       {wh40k::test::group("Chaos Lord", 1, {"Daemon hammer", "Plasma pistol"})}});
+    l.units.push_back({"data/units/chaos_chaos_space_marines/chaos_terminator_squad.json",
                        {wh40k::test::group("Terminator Champion", 1, {"Accursed weapon", "Combi-weapon"}),
                         wh40k::test::group("Accursed weapon and combi-weapon", 3, {"Accursed weapon", "Combi-weapon"}),
                         wh40k::test::group("Heavy weapon", 1, {"Reaper autocannon", "Accursed weapon"})}});
-    l.units.push_back({"data/units/havocs.json",
+    l.units.push_back({"data/units/chaos_chaos_space_marines/havocs.json",
                        {wh40k::test::group("Havoc Champion", 1, {"Astartes chainsword", "Meltagun"}),
                         wh40k::test::group("Havoc w/ heavy bolter", 4, {"Havoc heavy bolter", "Close combat weapon"})}});
     return l;
@@ -725,9 +726,9 @@ ArmyList m99_replay_csm() {
 
 ArmyList m99_replay_tyranids() {
     ArmyList l{"Tyranids (M99 replay)", "tyranids", {}};
-    l.units.push_back({"data/units/termagants.json",
+    l.units.push_back({"data/units/tyranids/termagants.json",
                        {wh40k::test::group("Termagants", 10, {"Chitinous claws and teeth", "Fleshborer"})}});
-    l.units.push_back({"data/units/hive_tyrant.json",
+    l.units.push_back({"data/units/tyranids/hive_tyrant.json",
                        {wh40k::test::group("Hive Tyrant", 1, {"Monstrous bonesword and lash whip", "Monstrous scything talons"})}});
     return l;
 }

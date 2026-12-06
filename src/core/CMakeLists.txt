@@ -3,10 +3,12 @@ add_library(wh40k_core STATIC
     data/army_list.cpp
     data/attachment.cpp
     data/army_rules.cpp
+    data/datasheet_check.cpp
     data/formation.cpp
     data/primary_cards.cpp
     data/scenario_loader.cpp
     data/secondary_cards.cpp
+    data/unit_files.cpp
     data/unit_loader.cpp
     data/zone_layout.cpp
     dice/dice.cpp

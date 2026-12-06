@@ -213,7 +213,7 @@ it and publishes it.
 | `src/client_2d/` | the raylib and Dear ImGui client; `logic/` holds its raylib-free code |
 | `src/ai/` | `wh40k_ai`: the bot, plus `wh40k_bot_arena` for bot vs bot statistics |
 | `tests/` | GoogleTest suites for core, client logic and the bot, plus the saved replays |
-| `data/units/`, `data/scenarios/` | unit datasheets generated from BSData, and the scenarios |
+| `data/units/`, `data/catalogues/`, `data/scenarios/` | unit datasheets generated from BSData (one folder per catalogue; coverage in `docs/dev/coverage/datasheets.md`), what each catalogue offers, and the scenarios |
 | `data/bsdata/` | BSData's catalogues at the pinned commit, which the fetch tool reads (GW copyright) |
 | `data/factions.json`, `data/armies/` | the custom battles' factions and their stock army lists |
 | `data/deployments/`, `data/missions/` | the mission pack's deployment maps, the mission files, the matrix and the primary and secondary cards |

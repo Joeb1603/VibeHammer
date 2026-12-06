@@ -34,8 +34,8 @@ TEST(M116_ArmyBuilder, TheBattleSizeSwitchesTheStockListsAndTheLimits) {
     ArmyBuilder b(wh40k::test::repo_root());
     EXPECT_EQ(b.battle_size(), BattleSize::Incursion);
     EXPECT_EQ(b.source(Side::A), "data/armies/chaos_space_marines_incursion.json");
-    ASSERT_TRUE(add_view(b, Side::A, "data/units/havocs.json"));
-    EXPECT_EQ(add_view(b, Side::A, "data/units/havocs.json")->limit, 2);
+    ASSERT_TRUE(add_view(b, Side::A, "data/units/chaos_chaos_space_marines/havocs.json"));
+    EXPECT_EQ(add_view(b, Side::A, "data/units/chaos_chaos_space_marines/havocs.json")->limit, 2);
     b.set_battle_size(BattleSize::StrikeForce);
     EXPECT_EQ(b.battle_size(), BattleSize::StrikeForce);
     EXPECT_EQ(b.source(Side::A), "data/armies/chaos_space_marines_strike_force.json");
@@ -44,10 +44,10 @@ TEST(M116_ArmyBuilder, TheBattleSizeSwitchesTheStockListsAndTheLimits) {
     EXPECT_TRUE(b.problems(Side::A).empty());
     EXPECT_TRUE(b.problems(Side::B).empty());
     EXPECT_GT(b.points(Side::A), 1000);
-    EXPECT_EQ(add_view(b, Side::A, "data/units/havocs.json")->limit, 3);
-    EXPECT_EQ(add_view(b, Side::A, "data/units/legionaries.json")->limit, 6);
+    EXPECT_EQ(add_view(b, Side::A, "data/units/chaos_chaos_space_marines/havocs.json")->limit, 3);
+    EXPECT_EQ(add_view(b, Side::A, "data/units/chaos_chaos_space_marines/legionaries.json")->limit, 6);
     // The stock list has three Havocs: a fourth is refused.
-    const std::optional<std::string> refused = b.add_unit(Side::A, "data/units/havocs.json");
+    const std::optional<std::string> refused = b.add_unit(Side::A, "data/units/chaos_chaos_space_marines/havocs.json");
     ASSERT_TRUE(refused);
     EXPECT_TRUE(contains(*refused, "25.03 (D-118): a Strike Force army may include at most 3 'Havocs' units"));
     // The battle starts at Strike Force.

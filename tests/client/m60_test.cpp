@@ -269,7 +269,7 @@ TEST(M60_DefaultPlans, NeverDefaultsToAHazardousProfileEvenWhenItIsListedFirst) 
     // BSData lists the Intercessors' "Plasma pistol - supercharge" before "- standard". Stand-in: every Intercessor
     // carries one instead of its Bolt Rifle and bolt pistol (a single loadout).
     GameState gs = wh40k::test::shoot_step_state();
-    const Datasheet ds = load_datasheet(repo_root() / "data/units/intercessor_squad.json");
+    const Datasheet ds = load_datasheet(repo_root() / "data/units/imperium_space_marines/intercessor_squad.json");
     const Weapon* pistol = ds.find_weapon("Plasma pistol");
     ASSERT_NE(pistol, nullptr);
     ASSERT_TRUE(pistol->profiles[0].has<ability::Hazardous>());

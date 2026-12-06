@@ -88,7 +88,7 @@ bool any_has(const std::vector<std::string>& reasons, const std::string& part) {
 }
 
 Json marines_entry() {
-    return Json{{"unit_file", "data/units/intercessor_squad.json"},
+    return Json{{"unit_file", "data/units/imperium_space_marines/intercessor_squad.json"},
                 {"points", 90},
                 {"models",
                  {{{"type", "Intercessor Sergeant"}, {"count", 1}, {"weapons", {"Bolt Rifle", "Bolt pistol", "Knives and Fists"}}},
@@ -217,13 +217,15 @@ TEST(R18_01_TransportCapacity, ModelsTakeTheirSpacesAndOnlyEligibleModelsEmbark)
     EXPECT_EQ(unit_spaces(*t.transport, marines), 5);
     // A Chaos Terminator Squad (TERMINATOR: 2 spaces each) takes 10: it fits an empty transport, not beside 5 more.
     Json j = fixture_json();
-    j["sides"]["A"]["units"][1] = Json{{"unit_file", "data/units/chaos_terminator_squad.json"},
-                                       {"points", 185},
-                                       {"embarked_in", 0},
-                                       {"models",
-                                        {{{"type", "Terminator Champion"}, {"count", 1}, {"weapons", {"Combi-bolter", "Accursed weapon"}}},
-                                         {{"type", "Accursed weapon and combi-bolter"}, {"count", 4},
-                                          {"weapons", {"Combi-bolter", "Accursed weapon"}}}}}};
+    j["sides"]["A"]["units"][1] =
+        Json{{"unit_file", "data/units/chaos_chaos_space_marines/chaos_terminator_squad.json"},
+             {"points", 185},
+             {"embarked_in", 0},
+             {"models",
+              {{{"type", "Terminator Champion"}, {"count", 1}, {"weapons", {"Combi-bolter", "Accursed weapon"}}},
+               {{"type", "Accursed weapon and combi-bolter"},
+                {"count", 4},
+                {"weapons", {"Combi-bolter", "Accursed weapon"}}}}}};
     const GameState terminators = build(j);
     EXPECT_EQ(spaces_used(terminators, kTransport), 10);
     Json too_many = j;
@@ -235,7 +237,7 @@ TEST(R18_01_TransportCapacity, ModelsTakeTheirSpacesAndOnlyEligibleModelsEmbark)
         << over;
     // A MONSTER isn't INFANTRY: not eligible.
     Json tyrant = fixture_json();
-    tyrant["sides"]["A"]["units"][1] = Json{{"unit_file", "data/units/hive_tyrant.json"},
+    tyrant["sides"]["A"]["units"][1] = Json{{"unit_file", "data/units/tyranids/hive_tyrant.json"},
                                             {"points", 195},
                                             {"embarked_in", 0},
                                             {"models", {{{"type", "Hive Tyrant"}, {"count", 1}, {"weapons", {"Monstrous scything talons", "Heavy venom cannon"}}}}}};
@@ -331,13 +333,13 @@ TEST(R18_01_TransportCapacity, AnArmyListCarriesEmbarkedInIntoTheCustomBattle) {
     ArmyList list;
     list.name = "Riders";
     list.faction = "test";
-    list.units.push_back(ArmyUnit{"data/units/chaos_lord.json",
+    list.units.push_back(ArmyUnit{"data/units/chaos_chaos_space_marines/chaos_lord.json",
                                   {{"Chaos Lord", 1, {"Daemon hammer", "Plasma pistol"}}}, std::nullopt, false, std::nullopt});
     list.units.push_back(ArmyUnit{kTransportFile, {{"Stand-in Transport", 1, {"Stand-in hull bolter", "Armoured hull"}}},
                                   std::nullopt, false, std::nullopt});
-    ArmyUnit legionaries{"data/units/legionaries.json", {}, std::nullopt, false, 1};
-    const Datasheet lsheet = load_datasheet(repo_root() / "data/units/legionaries.json");
-    legionaries.models = default_unit(lsheet, "data/units/legionaries.json").value().models;
+    ArmyUnit legionaries{"data/units/chaos_chaos_space_marines/legionaries.json", {}, std::nullopt, false, 1};
+    const Datasheet lsheet = load_datasheet(repo_root() / "data/units/chaos_chaos_space_marines/legionaries.json");
+    legionaries.models = default_unit(lsheet, "data/units/chaos_chaos_space_marines/legionaries.json").value().models;
     list.units.push_back(legionaries);
     // JSON: "embarked_in" after "reserves", omitted when absent.
     const Json uj = list.units[2];
@@ -360,8 +362,12 @@ TEST(R18_01_TransportCapacity, AnArmyListCarriesEmbarkedInIntoTheCustomBattle) {
     bad.units[2].reserves = true;
     EXPECT_FALSE(transport_problems(bad, resolver()).empty());
     // The custom battle's scenario writes it, and the game starts with the unit embarked.
-    Faction faction{"test", "Test", "Heretic Astartes",
-                    {"data/units/chaos_lord.json", kTransportFile, "data/units/legionaries.json"}, ""};
+    Faction faction{"test",
+                    "Test",
+                    "Heretic Astartes",
+                    {"data/units/chaos_chaos_space_marines/chaos_lord.json", kTransportFile,
+                     "data/units/chaos_chaos_space_marines/legionaries.json"},
+                    ""};
     const std::vector<ArmyProblem> problems = army_problems(list, faction, resolver());
     EXPECT_TRUE(problems.empty()) << (problems.empty() ? "" : problems.front().reason);
 }
@@ -1039,8 +1045,8 @@ constexpr UnitId kDedicated{6};
 
 TEST(R24_31_Scouts, ADedicatedTransportWhoseEmbarkedModelsAllHaveScoutsMakesAScoutMove) {
     GameState gs = build(with_dedicated_transport(
-        "data/units/genestealers.json", Json{{{"type", "Genestealer"}, {"count", 5}, {"weapons", {"Genestealers claws and talons"}}}},
-        75));
+        "data/units/tyranids/genestealers.json",
+        Json{{{"type", "Genestealer"}, {"count", 5}, {"weapons", {"Genestealers claws and talons"}}}}, 75));
     const Unit& t = *gs.find_unit(kDedicated);
     EXPECT_EQ(scout_move_mm(t), std::nullopt);  // the transport has no Scouts of its own
     EXPECT_FLOAT_EQ(dedicated_transport_scouts_mm(gs, t).value(), in(8.0f));
@@ -1052,7 +1058,8 @@ TEST(R24_31_Scouts, ADedicatedTransportWhoseEmbarkedModelsAllHaveScoutsMakesASco
     (void)apply_action(gs, Side::B, action::StartScoutMove{kDedicated});
     EXPECT_FLOAT_EQ(max_move_distance_mm(gs, gs.find_unit(kDedicated)->models.front().id).value(), in(8.0f));
     // Without Scouts aboard, no scout move.
-    const GameState plain = build(with_dedicated_transport("data/units/intercessor_squad.json", marines_entry()["models"], 90));
+    const GameState plain = build(with_dedicated_transport("data/units/imperium_space_marines/intercessor_squad.json",
+                                                           marines_entry()["models"], 90));
     EXPECT_FALSE(can_make_scout_move(plain, *plain.find_unit(kDedicated)));
 }
 

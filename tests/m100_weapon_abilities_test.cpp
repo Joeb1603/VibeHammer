@@ -86,7 +86,7 @@ Unit unit_with_keywords(std::vector<std::string> keywords) {
 }
 
 WeaponProfile roster_profile(const char* unit, const char* weapon, std::size_t p = 0) {
-    return load_datasheet(repo_root() / (std::string("data/units/") + unit + ".json")).find_weapon(weapon)->profiles.at(p);
+    return load_datasheet(repo_root() / wh40k::test::shipped_unit_file(unit)).find_weapon(weapon)->profiles.at(p);
 }
 
 GameState round_trip(const GameState& gs) { return Json(gs).get<GameState>(); }
@@ -547,7 +547,7 @@ TEST(R24_26_OneShot, ASpentMeleeWeaponLeavesTheModelUnableToFight) {
 // ==== the roster and old files ====
 
 TEST(D102_Roster, NoRosterWeaponIsRefusedAnyMore) {
-    for (const auto& entry : std::filesystem::directory_iterator(repo_root() / "data/units")) {
+    for (const auto& entry : wh40k::test::shipped_unit_files()) {
         const Datasheet ds = load_datasheet(entry.path());
         for (const Weapon& w : ds.weapons) {
             for (const WeaponProfile& p : w.profiles) {

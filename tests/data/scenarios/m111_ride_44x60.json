@@ -37,7 +37,7 @@
           }
         },
         {
-          "unit_file": "data/units/intercessor_squad.json",
+          "unit_file": "data/units/imperium_space_marines/intercessor_squad.json",
           "points": 90,
           "embarked_in": 0,
           "models": [
@@ -62,7 +62,7 @@
           ]
         },
         {
-          "unit_file": "data/units/intercessor_squad.json",
+          "unit_file": "data/units/imperium_space_marines/intercessor_squad.json",
           "points": 90,
           "models": [
             {
@@ -101,7 +101,7 @@
       },
       "units": [
         {
-          "unit_file": "data/units/termagants.json",
+          "unit_file": "data/units/tyranids/termagants.json",
           "points": 55,
           "models": [
             {
@@ -121,7 +121,7 @@
           }
         },
         {
-          "unit_file": "data/units/termagants.json",
+          "unit_file": "data/units/tyranids/termagants.json",
           "points": 55,
           "models": [
             {
@@ -141,7 +141,7 @@
           }
         },
         {
-          "unit_file": "data/units/screamer_killer.json",
+          "unit_file": "data/units/tyranids/screamer_killer.json",
           "points": 125,
           "models": [
             {

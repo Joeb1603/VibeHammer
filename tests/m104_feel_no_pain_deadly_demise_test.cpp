@@ -465,7 +465,7 @@ TEST(R24_08_DeadlyDemise, AnUnreadableOneIsReportedNotIgnored) {
 
 TEST(R24_08_DeadlyDemise, TheDatasheetsInstances) {
     const auto instances = [](const char* file) {
-        return deadly_demise(load_datasheet(repo_root() / (std::string("data/units/") + file + ".json")).abilities);
+        return deadly_demise(load_datasheet(repo_root() / wh40k::test::shipped_unit_file(file)).abilities);
     };
     EXPECT_EQ(instances("hive_tyrant"), std::vector<DiceExpr>{parse_dice_expr("D3")});
     EXPECT_EQ(instances("screamer_killer"), std::vector<DiceExpr>{DiceExpr::fixed(1)});

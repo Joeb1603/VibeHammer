@@ -51,13 +51,14 @@ std::string text_of(const std::filesystem::path& p) {
 ArmyList stock_sf(const Faction& f) { return load_army(repo_root() / f.strike_force_army); }
 
 ArmyUnit havocs() {
-    return ArmyUnit{"data/units/havocs.json",
+    return ArmyUnit{"data/units/chaos_chaos_space_marines/havocs.json",
                     {ArmyModelGroup{"Havoc Champion", 1, {"Plasma gun", "Astartes chainsword"}},
                      ArmyModelGroup{"Havoc w/ lascannon", 4, {"Havoc lascannon", "Close combat weapon"}}}};
 }
 
 ArmyUnit lord() {
-    return ArmyUnit{"data/units/chaos_lord.json", {ArmyModelGroup{"Chaos Lord", 1, {"Plasma pistol", "Astartes chainblade"}}}};
+    return ArmyUnit{"data/units/chaos_chaos_space_marines/chaos_lord.json",
+                    {ArmyModelGroup{"Chaos Lord", 1, {"Plasma pistol", "Astartes chainblade"}}}};
 }
 
 }  // namespace
@@ -66,14 +67,14 @@ TEST(R25_03_SelectBattleSize, PointsTotalsAndUnitLimits) {
     EXPECT_EQ(battle_size_points(BattleSize::Incursion), 1000);
     EXPECT_EQ(battle_size_points(BattleSize::StrikeForce), 2000);
     EXPECT_EQ(battle_size_name(BattleSize::StrikeForce), "Strike Force");
-    const Datasheet gants = load_datasheet(repo_root() / "data/units/termagants.json");
-    const Datasheet havoc = load_datasheet(repo_root() / "data/units/havocs.json");
+    const Datasheet gants = load_datasheet(repo_root() / "data/units/tyranids/termagants.json");
+    const Datasheet havoc = load_datasheet(repo_root() / "data/units/chaos_chaos_space_marines/havocs.json");
     EXPECT_EQ(unit_limit(havoc, BattleSize::Incursion), 2);
     EXPECT_EQ(unit_limit(havoc, BattleSize::StrikeForce), 3);
     EXPECT_EQ(unit_limit(gants, BattleSize::Incursion), 4);   // BATTLELINE: double
     EXPECT_EQ(unit_limit(gants, BattleSize::StrikeForce), 6);
     // Every EPIC HERO has a unit limit of 1, regardless of the battle size.
-    Json j = read_json_file(repo_root() / "data/units/chaos_lord.json");
+    Json j = read_json_file(repo_root() / "data/units/chaos_chaos_space_marines/chaos_lord.json");
     j["keywords"].push_back("Epic Hero");
     const Datasheet hero = parse_datasheet(j);
     EXPECT_EQ(unit_limit(hero, BattleSize::Incursion), 1);
