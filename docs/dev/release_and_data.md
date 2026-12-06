@@ -10,7 +10,10 @@ Moved verbatim from `CLAUDE.md` in M84. `CLAUDE.md` keeps a pointer here; read t
   stock lists in `data/armies/` (M72); the builder saves a player's lists in `armies/` next to the exe (gitignored
   as `/armies/` in the repo). The exe looks for `data/` next to itself first, then the source tree. Never add `docs/rules/`, `docs/datasheets/` or the PDF to the package.
 - To publish a GitHub release (M52, D-063): set the version in `CMakeLists.txt` and `src/core/version.cpp`, write
-  `docs/releases/vX.Y.Z.md`, then push tag `vX.Y.Z` (or run the Release workflow by hand with that tag).
+  `docs/releases/vX.Y.Z.md`, then push tag `vX.Y.Z` (or run the Release workflow by hand with that tag). Cloud
+  sessions can't push tags (the git proxy refuses them): they start it with
+  `gh api -X POST repos/{owner}/{repo}/actions/workflows/release.yml/dispatches -f ref=main -f "inputs[tag]=vX.Y.Z"`.
+  The `Windows build` workflow runs on demand only (Actions minutes); the Release workflow builds and runs every test.
   `.github/workflows/release.yml` builds on Windows, runs ctest, packages and attaches
   `VibeHammer-vX.Y.Z-windows-x64.zip`.
 
