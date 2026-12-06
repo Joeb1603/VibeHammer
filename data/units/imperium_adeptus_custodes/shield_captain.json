@@ -70,6 +70,24 @@
     "Sagittarum Custodians Sodality [Legends]",
     "Sentinel Guard Sodality"
   ],
+  "entry_abilities": [
+    {
+      "name": "Praesidium Shield",
+      "text": "Attacks allocated to this model have -1 **D**.",
+      "wargear": "Paragon Blade & Praesidium Shield",
+      "model_types": [
+        "Shield-Captain"
+      ]
+    },
+    {
+      "name": "Praesidium Shield",
+      "text": "Attacks allocated to this model have -1 **D**.",
+      "wargear": "Pyrithite Spear & Praesidium shield",
+      "model_types": [
+        "Shield-Captain"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1
@@ -215,5 +233,63 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 180
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Shield-Captain",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Wargear",
+            "default": "Pyrithite Spear & Praesidium shield",
+            "options": [
+              {
+                "name": "Paragon Blade & Praesidium Shield",
+                "weapons": [
+                  "Paragon Blade & Praesidium Shield"
+                ],
+                "points": 25
+              },
+              {
+                "name": "Pyrithite Spear & Praesidium shield",
+                "weapons": [
+                  "Pyrithite Spear & Praesidium shield"
+                ],
+                "points": 25
+              },
+              {
+                "name": "Guardian Spear",
+                "weapons": [
+                  "Guardian Spear"
+                ]
+              },
+              {
+                "name": "Castellan Axe",
+                "weapons": [
+                  "Castellan Axe"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -118,5 +118,29 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 105
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Jain Zar",
+        "fixed": [
+          "Silent Death",
+          "The Blade of Destruction"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -62,6 +62,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Animus Damper",
+      "text": "Once per turn, at the start of your opponent’s Shooting phase, select one enemy ^^**Vehicle^^** unit visible to the bearer. That unit must take a Leadership test. Until the end of the phase, each time a model in that unit makes an attack, subtract 1 from the Hit roll and, if that Leadership test was failed, subtract 1 from the Wound roll as well.",
+      "wargear": "Animus Damper",
+      "model_types": [
+        "C'tan Shard of the Void Dragon"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

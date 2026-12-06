@@ -48,6 +48,24 @@
   "bodyguards": [
     "Einhyr Hearthguard"
   ],
+  "entry_abilities": [
+    {
+      "name": "Weavefield crest",
+      "text": "The bearer has a 4+ invulnerable save.",
+      "wargear": "Weavefield crest",
+      "model_types": [
+        "Einhyr Champion"
+      ]
+    },
+    {
+      "name": "Teleport crest",
+      "text": "While the bearer is leading a unit, models in that unit have the Deep Strike ability.",
+      "wargear": "Teleport crest",
+      "model_types": [
+        "Einhyr Champion"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

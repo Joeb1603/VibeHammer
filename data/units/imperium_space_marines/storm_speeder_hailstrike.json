@@ -110,7 +110,8 @@
           "AP": -1,
           "D": 1,
           "abilities": [
-            "Blast 2"
+            "Blast 2",
+            "Ignores Cover"
           ]
         }
       ]
@@ -127,7 +128,7 @@
           "AP": -1,
           "D": 1,
           "abilities": [
-            "Devastating Wounds: non-Monster/Vehicle"
+            "Devastating Wounds: non-Monster/VehicleIgnores Cover"
           ]
         }
       ]
@@ -147,5 +148,35 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 110
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Storm Speeder Hailstrike",
+        "fixed": [
+          "Ironhail Heavy Stubber Array",
+          "Fragstorm Grenade Launchers",
+          "Onslaught gatling cannon",
+          "Armoured Impact"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

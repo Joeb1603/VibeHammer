@@ -38,6 +38,40 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Khorne",
+      "text": "Add 2 to the Strength characteristic of this model's hellforged weapons.",
+      "wargear": "Khorne",
+      "model_types": [
+        "Chaos Predator Destructor"
+      ]
+    },
+    {
+      "name": "Nurgle",
+      "text": "Add 1 to this model's Toughness characteristic.",
+      "wargear": "Nurgle",
+      "model_types": [
+        "Chaos Predator Destructor"
+      ]
+    },
+    {
+      "name": "Slaanesh",
+      "text": "Add 2\" to this model's Move characteristic.",
+      "wargear": "Slaanesh",
+      "model_types": [
+        "Chaos Predator Destructor"
+      ]
+    },
+    {
+      "name": "Tzeentch",
+      "text": "Add 3 to the Attacks characteristic of this model's infernal cannon.",
+      "wargear": "Tzeentch",
+      "model_types": [
+        "Chaos Predator Destructor"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1
@@ -190,5 +224,94 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 145
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Chaos Predator Destructor",
+        "fixed": [
+          "Predator autocannon",
+          "Armoured tracks"
+        ],
+        "slots": [
+          {
+            "name": "Pintle weapon",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Combi-bolter",
+                "weapons": [
+                  "Combi-bolter"
+                ]
+              },
+              {
+                "name": "Combi-weapon",
+                "weapons": [
+                  "Combi-weapon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Sponsons",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "2 heavy bolters",
+                "weapons": [
+                  "Heavy bolter"
+                ]
+              },
+              {
+                "name": "2 lascannons",
+                "weapons": [
+                  "Lascannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Havoc launcher",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Havoc launcher",
+                "weapons": [
+                  "Havoc launcher"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

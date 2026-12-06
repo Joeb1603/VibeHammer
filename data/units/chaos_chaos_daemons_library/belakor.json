@@ -162,5 +162,29 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 390
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Be'lakor",
+        "fixed": [
+          "Betraying Shades",
+          "The Blade of Shadows"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

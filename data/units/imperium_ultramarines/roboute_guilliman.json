@@ -140,5 +140,29 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 415
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Roboute Guilliman",
+        "fixed": [
+          "Hand of Dominion",
+          "The Emperor's Sword"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

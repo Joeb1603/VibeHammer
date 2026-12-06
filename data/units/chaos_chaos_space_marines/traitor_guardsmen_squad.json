@@ -36,8 +36,19 @@
       "name": "Traitor Sergeant",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Corrupted pistol"
@@ -54,8 +65,19 @@
       "name": "Guardsman w/ lasgun",
       "min": 0,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Lasgun",
         "Close combat weapon"
@@ -69,8 +91,19 @@
       "name": "Guardsman w/ flamer",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Flamer"
@@ -84,8 +117,19 @@
       "name": "Guardsman w/ plasma gun",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Plasma gun",
         "Close combat weapon"
@@ -99,8 +143,19 @@
       "name": "Guardsman w/ meltagun",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Meltagun",
         "Close combat weapon"
@@ -114,8 +169,19 @@
       "name": "Guardsman w/ Cultist sniper rifle",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Cultist sniper rifle",
         "Close combat weapon"
@@ -129,8 +195,19 @@
       "name": "Guardsman w/ Cultist grenade launcher",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Cultist grenade launcher",
         "Close combat weapon"

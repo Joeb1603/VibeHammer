@@ -151,5 +151,52 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 420
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Monolith",
+        "fixed": [
+          "Particle whip",
+          "Portal of exile"
+        ],
+        "slots": [
+          {
+            "name": "Weapons",
+            "default": "Four gauss flux arcs",
+            "options": [
+              {
+                "name": "Four death rays",
+                "weapons": [
+                  "Death ray"
+                ]
+              },
+              {
+                "name": "Four gauss flux arcs",
+                "weapons": [
+                  "Gauss flux arc"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

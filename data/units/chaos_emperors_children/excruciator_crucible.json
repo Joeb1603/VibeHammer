@@ -41,6 +41,80 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Infiltrators",
+      "text": "During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units.",
+      "wargear": "Perfect Poise",
+      "model_types": [
+        "Excruciator [Crucible]"
+      ]
+    },
+    {
+      "name": "Scouts",
+      "text": "This ability always takes the form **Scouts X\"**. In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following: \n- If that unit is in **strategic reserves**, you can set up that unit anywhere that is wholly within your deployment zone. \n- If that unit is wholly within your deployment zone, it can make a **scout move**. \n- If that unit is embarked within a **DEDICATED TRANSPORT** that is wholly within your deployment zone, and if every model embarked within that **DEDICATED TRANSPORT** has the Scouts ability, that **DEDICATED TRANSPORT** can make a **scout move**.",
+      "wargear": "Perfect Poise",
+      "model_types": [
+        "Excruciator [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following unit: ^^**Emperor's Children Terminator Squad.**^^",
+      "wargear": "Terminator Armour",
+      "model_types": [
+        "Excruciator [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Terminator Armour",
+      "model_types": [
+        "Excruciator [Crucible]"
+      ]
+    },
+    {
+      "name": "Doom Siren",
+      "text": "In your Shooting phase, after this model's unit has shot, select one enemy ^^**Infantry**^^ unit hit by one or more of those attacks and roll three D6: for each 4+, that enemy unit suffers 1 mortal wound. If an enemy unit suffers one or more mortal wounds as a result of this ability, it must take a Battle-shock test.",
+      "wargear": "Doom Siren",
+      "model_types": [
+        "Excruciator [Crucible]"
+      ]
+    },
+    {
+      "name": "Feverish Butchery",
+      "text": "Each time a model in this unit makes a melee attack, add 1 to the Wound roll.",
+      "wargear": "Feverish Butchery",
+      "model_types": [
+        "Excruciator [Crucible]"
+      ]
+    },
+    {
+      "name": "Obsessive Annunciation",
+      "text": "While this model is leading a unit, ranged weapons equipped by models in that unit have the [^^Sustained Hits 1^^] ability.",
+      "wargear": "Obsessive Annunciation",
+      "model_types": [
+        "Excruciator [Crucible]"
+      ]
+    },
+    {
+      "name": "Perfectionists",
+      "text": "While this model is leading a unit, weapons equipped by models in that unit have the [^^Lethal Hits^^] ability.",
+      "wargear": "Perfectionists",
+      "model_types": [
+        "Excruciator [Crucible]"
+      ]
+    },
+    {
+      "name": "Sickening Stimulation",
+      "text": "While this model is leading a unit, in your Command phase, you can return one destroyed model (excluding ^^**Character**^^ models) to that unit.",
+      "wargear": "Sickening Stimulation",
+      "model_types": [
+        "Excruciator [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

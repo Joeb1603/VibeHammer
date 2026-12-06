@@ -50,7 +50,10 @@
         "Ld": 6,
         "OC": 1
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Bolt pistol",
         "Ceramite Fists",
@@ -75,7 +78,10 @@
         "Ld": 6,
         "OC": 1
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Bolt pistol",
         "Ceramite Fists",
@@ -100,7 +106,10 @@
         "Ld": 6,
         "OC": 1
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Multi-melta",
         "Ceramite Fists",

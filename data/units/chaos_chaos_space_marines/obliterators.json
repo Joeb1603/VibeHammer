@@ -40,8 +40,19 @@
       "name": "Obliterator",
       "min": 2,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 4,
+        "T": 7,
+        "Sv": 2,
+        "InSv": 5,
+        "W": 5,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 50.0
+      },
       "default_weapons": [
         "Crushing fists",
         "Fleshmetal guns"

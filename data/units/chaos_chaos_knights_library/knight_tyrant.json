@@ -67,7 +67,7 @@
         "M": 8,
         "T": 12,
         "Sv": 3,
-        "InSv": "5*",
+        "InSv": null,
         "W": 28,
         "Ld": 6,
         "OC": 10
@@ -250,5 +250,74 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 390
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Knight Tyrant",
+        "fixed": [
+          "Titanic feet",
+          "Twin daemonbreath meltagun"
+        ],
+        "slots": [
+          {
+            "name": "Carapace weapons",
+            "default": "2 Gheiststrike missile launchers and 1 twin desecrator cannon",
+            "options": [
+              {
+                "name": "2 Gheiststrike missile launchers and 1 twin desecrator cannon",
+                "weapons": [
+                  "Gheiststrike missile launcher",
+                  "Twin desecrator cannon"
+                ]
+              },
+              {
+                "name": "2 twin desecrator cannons and 1 gheiststrike missile launcher",
+                "weapons": [
+                  "Gheiststrike missile launcher",
+                  "Twin desecrator cannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Main weapons",
+            "default": "Brimstone volcano lance and ectoplasma decimator",
+            "options": [
+              {
+                "name": "Brimstone volcano lance and ectoplasma decimator",
+                "weapons": [
+                  "Brimstone volcano lance",
+                  "Ectoplasma decimator"
+                ]
+              },
+              {
+                "name": "Darkflame cannon and warpshock harpoon",
+                "weapons": [
+                  "Darkflame cannon",
+                  "Warpshock harpoon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

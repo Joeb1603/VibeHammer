@@ -37,6 +37,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Anchorite Sarcophagus",
+      "text": "The bearer has a Move characteristic of 7\" and a Save Characteristic of 3+.",
+      "wargear": "Anchorite Sarcophagus",
+      "model_types": [
+        "Mortifier"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 2
@@ -168,7 +178,7 @@
           "name": "Mortifier flamer",
           "range_in": 12,
           "A": "D6",
-          "skill": "n/a",
+          "skill": "N/A",
           "S": 5,
           "AP": 0,
           "D": 1,

@@ -37,6 +37,64 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Marker Drone",
+      "text": "The bearer’s unit has the **^^Markerlight^^** keyword and can act as an Observer unit for another unit even if it Advanced this turn.",
+      "wargear": "Marker Drone",
+      "model_types": [
+        "Pathfinder Shas'ui"
+      ]
+    },
+    {
+      "name": "Shield Drone",
+      "text": "Add 1 to the bearer’s Wounds characteristic.",
+      "wargear": "Shield Drone",
+      "model_types": [
+        "Pathfinder Shas'ui"
+      ]
+    },
+    {
+      "name": "Guardian Drone",
+      "text": "Each time a model makes a ranged attack that targets the bearer’s unit, subtract 1 from the Wound roll.",
+      "wargear": "Guardian Drone",
+      "model_types": [
+        "Pathfinder Shas'ui"
+      ]
+    },
+    {
+      "name": "Grav-inhibitor Drone",
+      "text": "Each time an enemy unit selects the bearer's unit as the target of a charge, subtract 2 from the Charge roll (this is not cumulative with any other negative modifiers to that Charge roll).",
+      "wargear": "Grav-inhibitor drone",
+      "model_types": [
+        "Pathfinder Shas'ui"
+      ]
+    },
+    {
+      "name": "Pulse Accelerator Drone",
+      "text": "Add 6\" to the Range characteristic of pulse carbines equipped by models in the bearer’s unit.",
+      "wargear": "Pulse accelerator drone",
+      "model_types": [
+        "Pathfinder Shas'ui"
+      ]
+    },
+    {
+      "name": "Recon Drone",
+      "text": "The bearer is equipped with 1 drone burst cannon and the bearer’s unit has the Infiltrators ability.",
+      "wargear": "Recon drone",
+      "model_types": [
+        "Pathfinder Shas'ui"
+      ]
+    },
+    {
+      "name": "Infiltrators",
+      "text": "During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units.",
+      "wargear": "Recon drone",
+      "model_types": [
+        "Pathfinder Shas'ui"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 10,
     "max_models": 10

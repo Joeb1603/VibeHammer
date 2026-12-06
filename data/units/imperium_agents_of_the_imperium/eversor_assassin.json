@@ -53,6 +53,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Intra-neural Biotech",
+      "text": "You can target this unit with the **Heroic Intervention stratagem**, regardless of any other uses of that **stratagem** this phase. If you do: \n- That use is -1 CP. \n- That use does not prevent any uses of that stratagem on other units this phase.",
+      "wargear": "Intra-neural Biotech",
+      "model_types": [
+        "Eversor Assassin"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

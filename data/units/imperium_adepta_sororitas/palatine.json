@@ -147,5 +147,47 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 50
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Palatine",
+        "fixed": [
+          "Palatine blade"
+        ],
+        "slots": [
+          {
+            "name": "Pistols",
+            "default": "Bolt pistol",
+            "options": [
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

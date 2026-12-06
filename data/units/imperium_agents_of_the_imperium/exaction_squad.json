@@ -28,6 +28,40 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Nuncio-aquila",
+      "text": "Once per battle, at the start of any Command phase, you can select one objective marker within 6\" of the bearer. All enemy units (excluding MONSTERS and VEHICLES) within range of that objective marker must take a Battle-shock test. Each objective marker can only be targeted by this ability once per turn.",
+      "wargear": "Nuncio-aquila",
+      "model_types": [
+        "Proctor-Exactant"
+      ]
+    },
+    {
+      "name": "Arbites medi-kit",
+      "text": "At the start of your Command phase, if the bearer's unit is below its Starting Strength, you can return up to D3 destroyed Exaction Vigilants to this unit.",
+      "wargear": "Arbites medi-kit",
+      "model_types": [
+        "Exaction Vigilant w/ medi-kit"
+      ]
+    },
+    {
+      "name": "Feel No Pain",
+      "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
+      "wargear": "Arbites medi-kit",
+      "model_types": [
+        "Exaction Vigilant w/ medi-kit"
+      ]
+    },
+    {
+      "name": "Soulguilt scanner",
+      "text": "Ranged weapons equipped by models in the bearer’s unit have the [IGNORES COVER] ability.",
+      "wargear": "Soulguilt scanner",
+      "model_types": [
+        "Exaction Vigilant w/ soulguilt scanner"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 11,
     "max_models": 11
@@ -37,8 +71,19 @@
       "name": "Proctor-Exactant",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Close combat weapon",
         "Arbites combat shotgun",
@@ -78,8 +123,19 @@
       "name": "Exaction Vigilant w/ medi-kit",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Arbites combat shotgun",
         "Close combat weapon",
@@ -95,8 +151,19 @@
       "name": "Exaction Vigilant w/ excruciator maul",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Excruciator maul",
         "Arbites combat shotgun",
@@ -114,8 +181,19 @@
       "name": "Exaction Vigilant w/ soulguilt scanner",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Arbites combat shotgun",
         "Close combat weapon",
@@ -131,8 +209,19 @@
       "name": "Exaction Vigilant w/ shotgun",
       "min": 4,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Arbites combat shotgun",
         "Close combat weapon",
@@ -148,8 +237,19 @@
       "name": "Exaction Vigilant w/ grenade launcher",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Arbites grenade launcher",
         "Close combat weapon",
@@ -165,8 +265,19 @@
       "name": "Exaction Vigilant w/ executioner shotgun",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Executioner shotgun",
         "Close combat weapon",
@@ -182,8 +293,19 @@
       "name": "Exaction Vigilant w/ heavy stubber",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Heavy stubber",
         "Close combat weapon",
@@ -199,8 +321,19 @@
       "name": "Exaction Vigilant w/ webber",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Webber",
         "Close combat weapon",

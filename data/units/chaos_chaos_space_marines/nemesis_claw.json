@@ -36,6 +36,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Voice eater",
+      "text": "Enemy units (excluding MONSTERS and VEHICLES) cannot be targeted with Stratagems while they are within Engagement Range of the bearer’s unit.",
+      "wargear": "Voice eater",
+      "model_types": [
+        "Legionary w/ voice eater"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10
@@ -45,8 +55,19 @@
       "name": "Visionary",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Nostraman chainblade",
         "Bolt pistol"
@@ -63,8 +84,19 @@
       "name": "Legionary w/ boltgun",
       "min": 0,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Boltgun",
         "Bolt pistol",
@@ -80,8 +112,19 @@
       "name": "Legionary w/ chainsword",
       "min": 0,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Astartes chainsword",
         "Bolt pistol",
@@ -97,8 +140,19 @@
       "name": "Legionary w/ heavy weapon",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Bolt pistol",
         "Close combat weapon",
@@ -115,8 +169,19 @@
       "name": "Legionary w/ special weapon",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Bolt pistol",
         "Close combat weapon",
@@ -134,8 +199,19 @@
       "name": "Legionary w/ accursed weapon",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Bolt pistol",
         "Accursed weapon",
@@ -151,8 +227,19 @@
       "name": "Legionary w/ Nostraman chainglaive",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Nostraman chainglaive",
         "Bolt pistol",
@@ -168,8 +255,19 @@
       "name": "Legionary w/ paired accursed weapons",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Bolt pistol",
         "Paired accursed weapons",
@@ -185,8 +283,19 @@
       "name": "Legionary w/ voice eater",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 5,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Astartes chainsword",
         "Bolt pistol",

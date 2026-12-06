@@ -62,6 +62,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Quantum Goad",
+      "text": "This model is eligible to declare a charge in a turn in which it Advanced.",
+      "wargear": "Quantum Goad",
+      "model_types": [
+        "C'tan Shard of the Nightbringer"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

@@ -371,7 +371,7 @@
     {
       "name": "Lieutenant",
       "id": "ce15-e87e-7cff-b129",
-      "error": "TypeError: can only concatenate str (not \"NoneType\") to str"
+      "path": "data/units/imperium_space_marines/lieutenant.json"
     },
     {
       "name": "Relic Terminator Squad [Legends]",

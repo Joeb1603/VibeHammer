@@ -39,6 +39,128 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Chaos Bikers**^^.",
+      "wargear": "Combat Bike",
+      "model_types": [
+        "Exalted Champion [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Possessed**^^.",
+      "wargear": "Daemon Host",
+      "model_types": [
+        "Exalted Champion [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Raptors**^^.",
+      "wargear": "Jump Pack",
+      "model_types": [
+        "Exalted Champion [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Jump Pack",
+      "model_types": [
+        "Exalted Champion [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Chaos Terminator Squad**^^.",
+      "wargear": "Terminator",
+      "model_types": [
+        "Exalted Champion [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Terminator",
+      "model_types": [
+        "Exalted Champion [Crucible]"
+      ]
+    },
+    {
+      "name": "Daemonkin (Psychic)",
+      "text": "Add 1 to Advance and Charge rolls made for this unit.",
+      "wargear": "Daemonkin (Psychic)",
+      "model_types": [
+        "Exalted Champion [Crucible]"
+      ]
+    },
+    {
+      "name": "Dark Zealotry",
+      "text": "Each time a model in this unit makes a melee attack, add 1 to the Wound roll.",
+      "wargear": "Dark Zealotry",
+      "model_types": [
+        "Exalted Champion [Crucible]"
+      ]
+    },
+    {
+      "name": "Lord of Chaos",
+      "text": "Once per battle round, one unit from your army with this ability can be targeted with a Stratagem for 0CP, even if a different unit from your army has been targeted with that Stratagem this phase.",
+      "wargear": "Lord of Chaos",
+      "model_types": [
+        "Exalted Champion [Crucible]"
+      ]
+    },
+    {
+      "name": "Master of Mechanisms",
+      "text": "In your Command phase, select one friendly ^^**Heretic Astartes Vehicle**^^ model within 3\" of this model. That ^^**Vehicle**^^ model regains up to D3 lost wounds and, until the start of your next Command phase, each time that ^^**Vehicle**^^ makes an attack, add 1 to the Hit roll. Each model can only be selected for this ability once per Command phase.",
+      "wargear": "Master of Mechanisms",
+      "model_types": [
+        "Exalted Champion [Crucible]"
+      ]
+    },
+    {
+      "name": "Prescience (Psychic)",
+      "text": "Each time an attack targets this unit, subtract 1 from the Hit roll.",
+      "wargear": "Prescience (Psychic)",
+      "model_types": [
+        "Exalted Champion [Crucible]"
+      ]
+    },
+    {
+      "name": "Khorne",
+      "text": "Add 2 to the Strength characteristic of this model's hellforged weapons.",
+      "wargear": "Khorne",
+      "model_types": [
+        "Exalted Champion [Crucible]"
+      ]
+    },
+    {
+      "name": "Nurgle",
+      "text": "Add 1 to this model's Toughness characteristic.",
+      "wargear": "Nurgle",
+      "model_types": [
+        "Exalted Champion [Crucible]"
+      ]
+    },
+    {
+      "name": "Slaanesh",
+      "text": "Add 2\" to this model's Move characteristic.",
+      "wargear": "Slaanesh",
+      "model_types": [
+        "Exalted Champion [Crucible]"
+      ]
+    },
+    {
+      "name": "Tzeentch",
+      "text": "Add 3 to the Attacks characteristic of this model's infernal cannon.",
+      "wargear": "Tzeentch",
+      "model_types": [
+        "Exalted Champion [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1
@@ -76,6 +198,7 @@
         "Chainfist",
         "Close combat weapon",
         "Combi-bolter",
+        "Combi-bolter (Exalted Champion [Crucible])",
         "Combi-weapon",
         "Daemon hammer",
         "Exalted weapon",
@@ -480,6 +603,23 @@
           "AP": 0,
           "D": 1,
           "abilities": []
+        }
+      ]
+    },
+    "Combi-bolter (Exalted Champion [Crucible])": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Combi-bolter",
+          "range_in": 24,
+          "A": 2,
+          "skill": 2,
+          "S": 4,
+          "AP": 0,
+          "D": 1,
+          "abilities": [
+            "Rapid Fire 2"
+          ]
         }
       ]
     },

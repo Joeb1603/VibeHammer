@@ -55,7 +55,10 @@
         "Ld": 7,
         "OC": 1
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Hastarii phosphor blaster",
         "Neutron fusil",
@@ -80,7 +83,10 @@
         "Ld": 7,
         "OC": 1
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Hastarii phosphor blaster",
@@ -156,5 +162,44 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 105
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Hastarii Fusilier Alpha",
+        "fixed": [
+          "Hastarii phosphor blaster",
+          "Neutron fusil",
+          "Power weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Hastarii Fusilier",
+        "fixed": [
+          "Close combat weapon",
+          "Hastarii phosphor blaster",
+          "Neutron fusil"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

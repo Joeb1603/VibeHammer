@@ -59,7 +59,12 @@
         "Ld": 6,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 75,
+        "length_mm": 115,
+        "hull": true
+      },
       "default_weapons": [
         "Armoured tracks",
         "Inferno combi-bolter"
@@ -141,5 +146,72 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 80
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 3,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Chaos Rhino",
+        "fixed": [
+          "Armoured tracks",
+          "Inferno combi-bolter"
+        ],
+        "slots": [
+          {
+            "name": "Pintle weapon",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Inferno combi-bolter",
+                "weapons": [
+                  "Inferno combi-bolter"
+                ]
+              },
+              {
+                "name": "Inferno combi-weapon",
+                "weapons": [
+                  "Inferno combi-weapon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Havoc launcher",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Havoc launcher",
+                "weapons": [
+                  "Havoc launcher"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

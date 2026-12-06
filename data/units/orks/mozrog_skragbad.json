@@ -107,7 +107,10 @@
           "abilities": [
             "LETHAL HITS"
           ],
-          "condition": "Hunter: MONSTER/VEHICLE)"
+          "hunter": [
+            "MONSTER",
+            "VEHICLE"
+          ]
         },
         {
           "name": "Gutrippa - Standard",
@@ -140,5 +143,30 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 170
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Mozrog Skragbad",
+        "fixed": [
+          "Big Chompa’s Jaws",
+          "Gutrippa",
+          "Thump Gun"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

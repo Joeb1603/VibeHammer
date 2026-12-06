@@ -70,7 +70,7 @@
         "M": 12,
         "T": 10,
         "Sv": 3,
-        "InSv": "5*",
+        "InSv": null,
         "W": 18,
         "Ld": 6,
         "OC": 8
@@ -220,5 +220,95 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 265
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Knight Destrier",
+        "fixed": [
+          "Questoris heavy stubber",
+          "Titanic feet"
+        ],
+        "slots": [
+          {
+            "name": "Chastiser Gatling Cannon",
+            "default": "Chastiser gatling cannon",
+            "options": [
+              {
+                "name": "Chastiser gatling cannon",
+                "weapons": [
+                  "Chastiser gatling cannon"
+                ]
+              },
+              {
+                "name": "Bellatus reaper chainsword",
+                "weapons": [
+                  "Bellatus reaper chainsword"
+                ]
+              },
+              {
+                "name": "Thundershock spear",
+                "weapons": [
+                  "Thundershock spear"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Frag Bombard",
+            "default": "Frag bombard",
+            "options": [
+              {
+                "name": "Frag bombard",
+                "weapons": [
+                  "Frag bombard"
+                ]
+              },
+              {
+                "name": "Thundershock spear",
+                "weapons": [
+                  "Thundershock spear"
+                ]
+              },
+              {
+                "name": "Bellatus reaper chainsword",
+                "weapons": [
+                  "Bellatus reaper chainsword"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "weapons": [
+              "Bellatus reaper chainsword"
+            ],
+            "max": 1
+          },
+          {
+            "weapons": [
+              "Thundershock spear"
+            ],
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "unit_limits": []
   }
 }

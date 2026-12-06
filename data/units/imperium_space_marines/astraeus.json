@@ -58,7 +58,7 @@
         "M": 10,
         "T": 12,
         "Sv": 2,
-        "InSv": "5*",
+        "InSv": null,
         "W": 24,
         "Ld": 6,
         "OC": 8
@@ -233,5 +233,72 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 550
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 75
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Astraeus",
+        "fixed": [
+          "Twin macro-accelerator cannon",
+          "Armoured Hull",
+          "Ironhail Heavy Stubber",
+          "Storm bolter"
+        ],
+        "slots": [
+          {
+            "name": "Hull weapon",
+            "default": "Twin heavy bolter",
+            "options": [
+              {
+                "name": "Twin heavy bolter",
+                "weapons": [
+                  "Twin heavy bolter"
+                ]
+              },
+              {
+                "name": "Twin lascannon",
+                "weapons": [
+                  "Twin lascannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Sponson weapons",
+            "default": "Two Astraeus las-rippers",
+            "options": [
+              {
+                "name": "Two Astraeus las-rippers",
+                "weapons": [
+                  "Astraeus las-ripper"
+                ]
+              },
+              {
+                "name": "Two plasma eradicators",
+                "weapons": [
+                  "Plasma eradicator"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

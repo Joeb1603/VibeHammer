@@ -41,6 +41,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Cult Icon",
+      "text": "In your Command phase, you can return up to D3 destroyed models to the bearer’s unit. If the bearer’s unit is within range of an objective marker you control, you can return up to 3 destroyed models to that unit instead. This ability cannot be used to return destroyed CHARACTER models in Attached units and any [ONE SHOT] weapons equipped with by returned models that were shot before they were destroyed are still considered to have been shot.",
+      "wargear": "Cult icon",
+      "model_types": [
+        "Hybrid Metamorph w/ Cult Icon"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10
@@ -49,7 +59,7 @@
     {
       "name": "Hybrid Metamorph w/ Autopistol",
       "min": 0,
-      "max": null,
+      "max": 9,
       "stats": {
         "M": 6,
         "T": 4,
@@ -75,7 +85,7 @@
     {
       "name": "Hybrid Metamorph w/ Cult Icon",
       "min": 0,
-      "max": null,
+      "max": 1,
       "stats": {
         "M": 6,
         "T": 4,
@@ -99,7 +109,7 @@
     {
       "name": "Hybrid Metamorph w/ Hand Flamer",
       "min": 0,
-      "max": null,
+      "max": 9,
       "stats": {
         "M": 6,
         "T": 4,

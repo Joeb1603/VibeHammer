@@ -96,7 +96,7 @@
     {
       "name": "Emperor's Champion (Anointed)",
       "id": "85b9-b304-a55c-30ef",
-      "path": "data/units/imperium_black_templars/emperors_champion_anointed.json"
+      "excluded": "Crusade"
     },
     {
       "name": "Aggressor Squad",
@@ -504,7 +504,7 @@
       "name": "Lieutenant",
       "id": "ce15-e87e-7cff-b129",
       "via": "Imperium - Space Marines",
-      "error": "TypeError: can only concatenate str (not \"NoneType\") to str"
+      "path": "data/units/imperium_space_marines/lieutenant.json"
     },
     {
       "name": "Relic Terminator Squad [Legends]",

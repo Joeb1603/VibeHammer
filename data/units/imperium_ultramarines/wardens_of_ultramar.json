@@ -368,5 +368,74 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 6,
+        "points": 115
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Ancient Gadriel",
+        "fixed": [
+          "Bolt Rifle",
+          "Ceramite Fists"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran Sergeant Metaurus",
+        "fixed": [
+          "Heavy Bolt Pistol",
+          "Master-crafted power weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Gaius Silva",
+        "fixed": [
+          "Archeotech Laspistol",
+          "Power Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Aemelia Minervas",
+        "fixed": [
+          "Archeotech Laspistol",
+          "Power Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Dainal Kornelius",
+        "fixed": [
+          "Astropathic Blast",
+          "Force Stave"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Lucia Vestha",
+        "fixed": [
+          "Ultramarian Combat Weapons",
+          "Archeotech Laspistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

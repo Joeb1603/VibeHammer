@@ -149,5 +149,52 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 540
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 30
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Seraptek Heavy Construct",
+        "fixed": [
+          "Titanic forelimbs"
+        ],
+        "slots": [
+          {
+            "name": "Weapons",
+            "default": "Two singularity generators",
+            "options": [
+              {
+                "name": "Two singularity generators",
+                "weapons": [
+                  "Singularity generator"
+                ]
+              },
+              {
+                "name": "Two synaptic obliterators and two transdimensional projectors",
+                "weapons": [
+                  "Synaptic obliterator",
+                  "Transdimensional projector"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

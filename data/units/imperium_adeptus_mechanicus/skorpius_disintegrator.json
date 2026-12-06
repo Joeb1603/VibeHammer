@@ -159,5 +159,50 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 160
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Skorpius Disintegrator",
+        "fixed": [
+          "Cognis heavy stubber",
+          "Disruptor missile launcher",
+          "Armoured hull"
+        ],
+        "slots": [
+          {
+            "name": "equipped with",
+            "default": "Belleros energy cannon",
+            "options": [
+              {
+                "name": "Belleros energy cannon",
+                "weapons": [
+                  "Belleros energy cannon"
+                ]
+              },
+              {
+                "name": "Ferrumite cannon",
+                "weapons": [
+                  "Ferrumite cannon"
+                ],
+                "points": 10
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

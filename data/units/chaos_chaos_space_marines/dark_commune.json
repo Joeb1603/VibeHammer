@@ -48,6 +48,16 @@
     "Cultist Mob with Firearms [Legends]",
     "Negavolt Cultists [Legends]"
   ],
+  "entry_abilities": [
+    {
+      "name": "Chaos icon",
+      "text": "Each time the bearer’s unit takes a Leadership test for the Dark Pacts ability, you can re-roll that test.",
+      "wargear": "Chaos icon",
+      "model_types": [
+        "Iconarch"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 5

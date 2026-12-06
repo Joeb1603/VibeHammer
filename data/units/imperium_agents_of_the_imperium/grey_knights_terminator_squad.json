@@ -39,6 +39,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Narthecium",
+      "text": "In your Command phase, you can return 1 destroyed model (excluding CHARACTERS) to the bearer's unit.",
+      "wargear": "Narthecium",
+      "model_types": [
+        "Terminator w/ narthecium"
+      ]
+    },
+    {
+      "name": "Ancient's Banner",
+      "text": "Add 1 to the Objective Control characteristic of models in the bearer's unit.",
+      "wargear": "Ancient's Banner",
+      "model_types": [
+        "Terminator w/ Ancient's Banner"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 5
@@ -48,8 +66,19 @@
       "name": "Terminator Justicar",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 2,
+        "InSv": 4,
+        "W": 3,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Storm bolter",
         "Nemesis force weapon"
@@ -63,8 +92,19 @@
       "name": "Terminator",
       "min": 0,
       "max": 4,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 2,
+        "InSv": 4,
+        "W": 3,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Storm bolter",
         "Nemesis force weapon"
@@ -78,8 +118,19 @@
       "name": "Terminator w/ heavy weapon",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 2,
+        "InSv": 4,
+        "W": 3,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Nemesis force weapon",
         "Incinerator"
@@ -95,8 +146,19 @@
       "name": "Terminator w/ narthecium",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 2,
+        "InSv": 4,
+        "W": 3,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Nemesis force weapon"
       ],
@@ -108,8 +170,19 @@
       "name": "Terminator w/ Ancient's Banner",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 2,
+        "InSv": 4,
+        "W": 3,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Storm bolter",
         "Nemesis force weapon"

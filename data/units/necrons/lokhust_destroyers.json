@@ -40,8 +40,19 @@
       "name": "Lokhust Destroyer",
       "min": 1,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 8,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 3,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Gauss cannon",
         "Close combat weapon"
@@ -85,5 +96,45 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 40
+      },
+      {
+        "min_models": 2,
+        "points": 55
+      },
+      {
+        "min_models": 3,
+        "points": 80
+      },
+      {
+        "min_models": 4,
+        "points": 190
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 30
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Lokhust Destroyer",
+        "fixed": [
+          "Gauss cannon",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

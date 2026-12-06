@@ -72,7 +72,11 @@
         "Ld": 5,
         "OC": 5
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 95.0,
+        "length_mm": 150.0
+      },
       "default_weapons": [
         "Armoured hull",
         "Twin Arachnus Blaze Cannon",
@@ -156,5 +160,52 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 225
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Coronus Grav-carrier",
+        "fixed": [
+          "Armoured hull",
+          "Twin Arachnus Blaze Cannon"
+        ],
+        "slots": [
+          {
+            "name": "Hull weapon",
+            "default": "Twin Lastrum Bolt Cannon",
+            "options": [
+              {
+                "name": "Twin Lastrum Bolt Cannon",
+                "weapons": [
+                  "Twin Lastrum Bolt Cannon"
+                ]
+              },
+              {
+                "name": "Twin Neutronium Cascade Projectors",
+                "weapons": [
+                  "Twin Neutronium Cascade Projectors"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

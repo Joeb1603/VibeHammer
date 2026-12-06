@@ -17,6 +17,22 @@
     "Invader ATV"
   ],
   "abilities": [],
+  "entry_abilities": [
+    {
+      "name": "Aggressive Reconnaissance",
+      "text": "In your Shooting phase, this unit's ranged attacks that target an enemy unit that is not within 6\" of any other enemy units have +1 to wound rolls.",
+      "model_types": [
+        "Invader ATV"
+      ]
+    },
+    {
+      "name": "Combat Doctrines",
+      "text": "At the start of your Command phase, you can select one Combat Doctrine listed below. If you do, that Combat Doctrine is active for friendly ADEPTUS ASTARTES units with this ability until the start of your next Command Phase\n\n\nAssault Doctrine\nWhen this unit is selected to make an Advance move, that Advance move does not prevent this unit from being eligible to declare a charge. \n\n\nDevastator Doctrine\nThis unit's ranged attacks have [ASSAULT]\n\n\nTactical Doctrine\nWhen this unit is selected to make a Fall-back move, that Fall-back move does not prevent this unit from being eligible to shoot and eligible to declare a charge. \n\n\nUnless otherwise stated. \n- You can only select each Combat Doctrine once per battle\n- Only one Combat Doctrine can be active for each unit. If a rule make a Combat Doctrine active for a unit, any Combat Doctrine previously active for that unit is no longer active for that unit. \n\n",
+      "model_types": [
+        "Invader ATV"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 2

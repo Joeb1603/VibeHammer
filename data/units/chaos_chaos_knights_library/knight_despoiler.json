@@ -68,7 +68,7 @@
         "M": 10,
         "T": 11,
         "Sv": 3,
-        "InSv": "5*",
+        "InSv": null,
         "W": 26,
         "Ld": 6,
         "OC": 10
@@ -320,5 +320,147 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 360
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 30
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Knight Despoiler",
+        "fixed": [
+          "Titanic feet"
+        ],
+        "slots": [
+          {
+            "name": "Carapace weapon",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Havoc missile pod",
+                "weapons": [
+                  "Havoc missile pod"
+                ]
+              },
+              {
+                "name": "Ruinspear rocket pod",
+                "weapons": [
+                  "Ruinspear rocket pod"
+                ]
+              },
+              {
+                "name": "Hellstorm autocannons",
+                "weapons": [
+                  "Hellstorm autocannons"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Replace reaper chainsword",
+            "default": "Reaper chainsword",
+            "options": [
+              {
+                "name": "Gatling cannon and flamer",
+                "weapons": [
+                  "Despoiler gatling cannon",
+                  "Heavy darkflamer"
+                ],
+                "points": 25
+              },
+              {
+                "name": "Battle cannon and heavy stubber",
+                "weapons": [
+                  "Despoiler battle cannon",
+                  "Diabolus heavy stubber"
+                ],
+                "points": 10
+              },
+              {
+                "name": "Reaper chainsword",
+                "weapons": [
+                  "Reaper chainsword"
+                ]
+              },
+              {
+                "name": "Daemonbreath thermal cannon",
+                "weapons": [
+                  "Daemonbreath thermal cannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Replace warpstrike claw",
+            "default": "Warpstrike claw",
+            "options": [
+              {
+                "name": "Gatling cannon and flamer",
+                "weapons": [
+                  "Despoiler gatling cannon",
+                  "Heavy darkflamer"
+                ],
+                "points": 25
+              },
+              {
+                "name": "Battle cannon and heavy stubber",
+                "weapons": [
+                  "Despoiler battle cannon",
+                  "Diabolus heavy stubber"
+                ],
+                "points": 10
+              },
+              {
+                "name": "Warpstrike claw",
+                "weapons": [
+                  "Warpstrike claw"
+                ]
+              },
+              {
+                "name": "Daemonbreath thermal cannon",
+                "weapons": [
+                  "Daemonbreath thermal cannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Shoulder weapon",
+            "default": "Daemonbreath meltagun",
+            "options": [
+              {
+                "name": "Diabolus heavy stubber",
+                "weapons": [
+                  "Diabolus heavy stubber"
+                ]
+              },
+              {
+                "name": "Daemonbreath meltagun",
+                "weapons": [
+                  "Daemonbreath meltagun"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

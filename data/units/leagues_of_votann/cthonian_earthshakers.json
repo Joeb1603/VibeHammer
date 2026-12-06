@@ -28,6 +28,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Geomantic Hunters",
+      "text": "Up to twice per battle, in your Shooting phase, when this unit is selected to shoot, it can use this ability. If it does, until the end of the phase, each time a model in this unit makes an attack with its breacher ordnance, you can re-roll the Wound roll.",
+      "wargear": "Breacher ordnance",
+      "model_types": [
+        "Cthonian Earthshaker"
+      ]
+    },
+    {
+      "name": "Destabilising Quakes",
+      "text": "In your Shooting phase, after this unit has shot, select one enemy unit hit by one or more of those attacks made with its tremor shells. That unit must take a Battle-shock test, subtracting 1 from the result.",
+      "wargear": "Tremor shells",
+      "model_types": [
+        "Cthonian Earthshaker"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 2,
     "max_models": 2
@@ -134,5 +152,48 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 2,
+        "points": 100
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Cthonian Earthshaker",
+        "fixed": [
+          "Plasma picks",
+          "Autoch-pattern bolt pistol"
+        ],
+        "slots": [
+          {
+            "name": "Main weapon",
+            "default": "Breacher ordnance",
+            "options": [
+              {
+                "name": "Breacher ordnance",
+                "weapons": [
+                  "Breacher ordnance"
+                ]
+              },
+              {
+                "name": "Tremor shells",
+                "weapons": [
+                  "Tremor shells"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -366,5 +366,74 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 6,
+        "points": 95
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Ibram Gaunt",
+        "fixed": [
+          "Gaunt's chainsword",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tanith Ghost w/ Corbec's hot-shot lascarbine",
+        "fixed": [
+          "Corbec's hot-shot lascarbine",
+          "Straight silver knife"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tanith Ghost w/ Larkin's long-las",
+        "fixed": [
+          "Larkin's long-las",
+          "Straight silver knife"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tanith Ghost w/ Mkoll's Straight Silver Knife",
+        "fixed": [
+          "Lascarbine",
+          "Mkoll's straight silver knife"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tanith Ghost w/ Rawne's lascarbine",
+        "fixed": [
+          "Rawne's lascarbine",
+          "Straight silver knife"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tanith Ghost w/ Bragg's autocannon",
+        "fixed": [
+          "Bragg's autocannon",
+          "Straight silver knife"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

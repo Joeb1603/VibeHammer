@@ -176,5 +176,75 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 100
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 3,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Immolator",
+        "fixed": [
+          "Heavy Bolter",
+          "Armoured tracks"
+        ],
+        "slots": [
+          {
+            "name": "Immolator Weapons",
+            "default": "Immolation Flamers",
+            "options": [
+              {
+                "name": "Immolation Flamers",
+                "weapons": [
+                  "Immolation Flamers"
+                ]
+              },
+              {
+                "name": "Twin Heavy Bolter",
+                "weapons": [
+                  "Twin Heavy Bolter"
+                ]
+              },
+              {
+                "name": "Twin Multi-melta",
+                "weapons": [
+                  "Twin Multi-melta"
+                ],
+                "points": 15
+              }
+            ]
+          },
+          {
+            "name": "Hunter-Killer Missile",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Hunter-Killer Missile",
+                "weapons": [
+                  "Hunter-Killer Missile"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -36,6 +36,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Icon of Despair (Aura)",
+      "text": "While an enemy unit is within 6\" of the bearer, worsen the Leadership characteristic of models in that unit by 1.",
+      "wargear": "Icon of Despair",
+      "model_types": [
+        "Deathshroud Terminator Champion"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 3,
     "max_models": 6
@@ -45,8 +55,19 @@
       "name": "Deathshroud Terminator Champion",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 7,
+        "Sv": 2,
+        "InSv": 4,
+        "W": 4,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Manreaper",
         "Plaguespurt gauntlet"
@@ -60,8 +81,19 @@
       "name": "Deathshroud Terminator",
       "min": 2,
       "max": 5,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 7,
+        "Sv": 2,
+        "InSv": 4,
+        "W": 4,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Plaguespurt gauntlet",
         "Manreaper"

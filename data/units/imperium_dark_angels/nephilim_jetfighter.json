@@ -161,5 +161,49 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 200
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Nephilim Jetfighter",
+        "fixed": [
+          "Blacksword missiles",
+          "Avenger mega bolter",
+          "Armoured Hull"
+        ],
+        "slots": [
+          {
+            "name": "Main Weapon",
+            "default": "Twin heavy bolter",
+            "options": [
+              {
+                "name": "Nephilim lascannons",
+                "weapons": [
+                  "Nephilim lascannons"
+                ]
+              },
+              {
+                "name": "Twin heavy bolter",
+                "weapons": [
+                  "Twin heavy bolter"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -33,6 +33,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Vox-caster",
+      "text": "Each time you target the bearer’s unit with a Stratagem, roll one D6, adding 1 to the result if there are one or more friendly **^^Officer^^** models within 6\": on a 5+, you gain 1CP",
+      "wargear": "Vox-caster",
+      "model_types": [
+        "Tempestus Scion w/ Vox-caster"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10

@@ -174,5 +174,69 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 90
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Blood Angels Captain",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Melee",
+            "default": "Master-crafted Chainsword",
+            "options": [
+              {
+                "name": "Master-crafted Chainsword",
+                "weapons": [
+                  "Master-crafted Chainsword"
+                ]
+              },
+              {
+                "name": "Power fist",
+                "weapons": [
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Relic Weapon",
+                "weapons": [
+                  "Relic Weapon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Pistol",
+            "default": "Heavy Bolt Pistol",
+            "options": [
+              {
+                "name": "Heavy Bolt Pistol",
+                "weapons": [
+                  "Heavy Bolt Pistol"
+                ]
+              },
+              {
+                "name": "Inferno pistol",
+                "weapons": [
+                  "Inferno pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

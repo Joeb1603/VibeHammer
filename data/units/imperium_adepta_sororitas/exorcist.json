@@ -155,5 +155,68 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 175
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 40
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Exorcist",
+        "fixed": [
+          "Heavy Bolter",
+          "Armoured tracks"
+        ],
+        "slots": [
+          {
+            "name": "Main Weapon",
+            "default": "Exorcist Missile Launcher",
+            "options": [
+              {
+                "name": "Exorcist Missile Launcher",
+                "weapons": [
+                  "Exorcist Missile Launcher"
+                ]
+              },
+              {
+                "name": "Exorcist Conflagration Rockets",
+                "weapons": [
+                  "Exorcist Conflagration Rockets"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Hunter-Killer Missile",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Hunter-Killer Missile",
+                "weapons": [
+                  "Hunter-Killer Missile"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

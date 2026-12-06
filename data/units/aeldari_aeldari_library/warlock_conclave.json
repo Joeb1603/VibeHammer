@@ -195,5 +195,44 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 2,
+        "points": 55
+      },
+      {
+        "min_models": 3,
+        "points": 110
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Warlock with Witchblade",
+        "fixed": [
+          "Witchblade",
+          "Shuriken Pistol",
+          "Destructor"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Warlock with Singing Spear",
+        "fixed": [
+          "Singing Spear",
+          "Shuriken Pistol",
+          "Destructor"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -61,6 +61,16 @@
   "bodyguards": [
     "Death Company Marines with Jump Packs"
   ],
+  "entry_abilities": [
+    {
+      "name": "Relic Shield",
+      "text": "This model has +1 W.",
+      "wargear": "Relic Shield",
+      "model_types": [
+        "Death Company Captain with Jump Pack"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

@@ -37,8 +37,19 @@
       "name": "Aviarch",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 10,
+        "T": 4,
+        "Sv": 5,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Divining spear"
       ],
@@ -52,8 +63,19 @@
       "name": "Divining spear Enlightened",
       "min": 0,
       "max": 5,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 10,
+        "T": 4,
+        "Sv": 5,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Divining spear"
       ],
@@ -65,8 +87,19 @@
       "name": "Pistol and chainsword Enlightened",
       "min": 0,
       "max": 5,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 10,
+        "T": 4,
+        "Sv": 5,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Autopistol",
         "Chainsword"

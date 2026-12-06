@@ -52,6 +52,144 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Jetbike",
+      "text": "(^^**ARCHTORMENTOR**^^ only): Change this model’s Move characteristic to 16\", its Toughness characteristic to 4, and its Wounds characteristic to 5. Add the **^^Fly^^** and **^^Mounted^^** keywords, and replace the list of units this model can be attached to: ^^**REAVERS**^^.",
+      "wargear": "Jetbike",
+      "model_types": [
+        "Flesh Crafter [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units:\n■ Reavers",
+      "wargear": "Jetbike",
+      "model_types": [
+        "Flesh Crafter [Crucible]"
+      ]
+    },
+    {
+      "name": "Kabal Overlord",
+      "text": "(^^**ARCHTORMENTOR**^^ only): Change this model’s Move characteristic to 7\", and its Leadership characteristic to 6+. Remove the **^^Wych Cult^^** keyword, add the **^^Kabal^^** keyword, and replace the list of units this model can be attached to: ^^**HAND OF THE ARCHON, INCUBI, KABALITE WARRIORS**^^.",
+      "wargear": "Kabal Overlord",
+      "model_types": [
+        "Flesh Crafter [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units:\n■ Hand of the Archon\n■ Incubi\n■ Kabalite Warriors",
+      "wargear": "Kabal Overlord",
+      "model_types": [
+        "Flesh Crafter [Crucible]"
+      ]
+    },
+    {
+      "name": "Pseudovian Form",
+      "text": "Change this model’s Move characteristic to 14\", add the **^^Fly^^** and **^^Jump Pack^^** keywords, and it gains the Deep Strike ability. Replace the list of units this model can be attached to: ^^**SCOURGES WITH HEAVY WEAPONS, SCOURGES WITH SHARDCARBINES**^^.",
+      "wargear": "Pseudovian Form",
+      "model_types": [
+        "Flesh Crafter [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units:\n■ Scourges with Heavy Weapons\n■ Scourges with Shardcarbines",
+      "wargear": "Pseudovian Form",
+      "model_types": [
+        "Flesh Crafter [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Pseudovian Form",
+      "model_types": [
+        "Flesh Crafter [Crucible]"
+      ]
+    },
+    {
+      "name": "Skyboard",
+      "text": "(^^**ARCHTORMENTOR**^^ only): Change this model’s Move characteristic to 14\", its Toughness characteristic to 4, and its Wounds characteristic to 5. Add the **^^Fly^^** and **^^Mounted^^** keywords, it gains the Deep Strike ability, and replace the list of units this model can be attached to: ^^**HELLIONS**^^.",
+      "wargear": "Skyboard",
+      "model_types": [
+        "Flesh Crafter [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units:\n■ Hellions",
+      "wargear": "Skyboard",
+      "model_types": [
+        "Flesh Crafter [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Skyboard",
+      "model_types": [
+        "Flesh Crafter [Crucible]"
+      ]
+    },
+    {
+      "name": "Conduit of Cruelty",
+      "text": "This unit is always Empowered — you do not need to spend any Pain tokens to activate this unit’s Pain abilities.",
+      "wargear": "Conduit of Cruelty",
+      "model_types": [
+        "Flesh Crafter [Crucible]"
+      ]
+    },
+    {
+      "name": "Darkglass Prism",
+      "text": "Each time this unit disembarks from a ^^**TRANSPORT**^^, until the end of the turn, enemy units cannot use the Fire Overwatch Stratagem to shoot at this unit.",
+      "wargear": "Darkglass Prism",
+      "model_types": [
+        "Flesh Crafter [Crucible]"
+      ]
+    },
+    {
+      "name": "Fear Incarnate (Aura)",
+      "text": "While an enemy unit is within 6\" of this model, worsen the Leadership characteristic of models in that unit by 1. In addition, in the Battle-shock step of your opponent’s Command phase, if such an enemy unit is below its Starting Strength, it must take a Battle-shock test.",
+      "wargear": "Fear Incarnate (Aura)",
+      "model_types": [
+        "Flesh Crafter [Crucible]"
+      ]
+    },
+    {
+      "name": "Overwhelming Avarice",
+      "text": "While this model is leading a unit, each time a model in that unit makes a Pile-in or Consolidation move, it can move up to 6\" instead of up to 3\".",
+      "wargear": "Overwhelming Avarice",
+      "model_types": [
+        "Flesh Crafter [Crucible]"
+      ]
+    },
+    {
+      "name": "Sadistic Epicurean",
+      "text": "Each time an enemy unit is destroyed by this model’s unit, gain 1 Pain Token.",
+      "wargear": "Sadistic Epicurean",
+      "model_types": [
+        "Flesh Crafter [Crucible]"
+      ]
+    },
+    {
+      "name": "Storm of Blades",
+      "text": "While this model is leading a unit, melee weapons equipped by models in that unit have the ^^**[SUSTAINED HITS 1]**^^ ability.",
+      "wargear": "Storm of Blades",
+      "model_types": [
+        "Flesh Crafter [Crucible]"
+      ]
+    },
+    {
+      "name": "Twisting the Knife",
+      "text": "Each time this model makes an attack that targets a unit that is below its Starting Strength, you can re-roll the Hit roll. If that target is Below Half-strength, you can re-roll the Wound roll as well.",
+      "wargear": "Twisting the Knife",
+      "model_types": [
+        "Flesh Crafter [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

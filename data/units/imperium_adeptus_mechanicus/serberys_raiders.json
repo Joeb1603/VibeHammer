@@ -37,6 +37,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Enhanced data-tether",
+      "text": "Each time you select the bearer’s unit as the target of a Stratagem, roll one D6: on a 5+, you gain 1CP.",
+      "wargear": "Enhanced data-tether",
+      "model_types": [
+        "Serberys Raider w/ data-tether"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 3,
     "max_models": 6
@@ -46,8 +56,20 @@
       "name": "Serberys Raider Alpha",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 4,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 35.5,
+        "length_mm": 60.0
+      },
       "default_weapons": [
         "Galvanic carbine",
         "Cavalry sabre & clawed limbs",
@@ -63,8 +85,20 @@
       "name": "Serberys Raider",
       "min": 1,
       "max": 5,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 4,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 35.5,
+        "length_mm": 60.0
+      },
       "default_weapons": [
         "Cavalry sabre & clawed limbs",
         "Galvanic carbine"
@@ -78,8 +112,20 @@
       "name": "Serberys Raider w/ data-tether",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 4,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 35.5,
+        "length_mm": 60.0
+      },
       "default_weapons": [
         "Cavalry sabre & clawed limbs",
         "Galvanic carbine"

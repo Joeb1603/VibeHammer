@@ -249,5 +249,122 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 290
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Rogal Dorn Commander",
+        "fixed": [
+          "Armoured tracks",
+          "Heavy stubber"
+        ],
+        "slots": [
+          {
+            "name": "Castigator Gatling Cannon",
+            "default": "Castigator gatling cannon",
+            "options": [
+              {
+                "name": "Castigator gatling cannon",
+                "weapons": [
+                  "Castigator gatling cannon"
+                ]
+              },
+              {
+                "name": "Pulveriser cannon",
+                "weapons": [
+                  "Pulveriser cannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Hull Weapons",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "2 Meltaguns",
+                "weapons": [
+                  "Meltagun"
+                ]
+              },
+              {
+                "name": "2 Additional Heavy Stubbers",
+                "weapons": [
+                  "Heavy stubber"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Sponsons",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "2 Multi-meltas",
+                "weapons": [
+                  "Multi-melta"
+                ]
+              },
+              {
+                "name": "2 Heavy Bolters",
+                "weapons": [
+                  "Heavy bolter"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Twin Battle Cannon",
+            "default": "Twin battle cannon",
+            "options": [
+              {
+                "name": "Oppressor cannon and coaxial autocannon",
+                "weapons": [
+                  "Coaxial autocannon",
+                  "Oppressor cannon"
+                ]
+              },
+              {
+                "name": "Twin battle cannon",
+                "weapons": [
+                  "Twin battle cannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "weapons": [
+              "Heavy stubber"
+            ],
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -41,9 +41,20 @@
     {
       "name": "Sicarian Ruststalker (Transonic razor & chordclaw)",
       "min": 0,
-      "max": null,
-      "stats": null,
-      "base": null,
+      "max": 10,
+      "stats": {
+        "M": 8,
+        "T": 4,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Transonic razor & chordclaw"
       ],
@@ -54,9 +65,20 @@
     {
       "name": "Sicarian Ruststalker (Transonic blades)",
       "min": 0,
-      "max": null,
-      "stats": null,
-      "base": null,
+      "max": 10,
+      "stats": {
+        "M": 8,
+        "T": 4,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Transonic blades"
       ],
@@ -67,9 +89,20 @@
     {
       "name": "Sicarian Ruststalker Princeps (Transonic blades & chordclaw)",
       "min": 0,
-      "max": null,
-      "stats": null,
-      "base": null,
+      "max": 10,
+      "stats": {
+        "M": 8,
+        "T": 4,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Transonic blades & chordclaw"
       ],
@@ -80,9 +113,20 @@
     {
       "name": "Sicarian Ruststalker Princeps (Transonic razor & chordclaw)",
       "min": 0,
-      "max": null,
-      "stats": null,
-      "base": null,
+      "max": 10,
+      "stats": {
+        "M": 8,
+        "T": 4,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 2,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Transonic razor & chordclaw"
       ],
@@ -147,5 +191,60 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 75
+      },
+      {
+        "min_models": 6,
+        "points": 160
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Sicarian Ruststalker (Transonic razor & chordclaw)",
+        "fixed": [
+          "Transonic razor & chordclaw"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sicarian Ruststalker (Transonic blades)",
+        "fixed": [
+          "Transonic blades"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sicarian Ruststalker Princeps (Transonic blades & chordclaw)",
+        "fixed": [
+          "Transonic blades & chordclaw"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sicarian Ruststalker Princeps (Transonic razor & chordclaw)",
+        "fixed": [
+          "Transonic razor & chordclaw"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

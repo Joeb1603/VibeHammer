@@ -35,6 +35,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Slabshield",
+      "text": "The bearer has a Wounds characteristic of 7.",
+      "wargear": "Slabshield",
+      "model_types": [
+        "Ogryn Bodyguard"
+      ]
+    },
+    {
+      "name": "Brute Shield",
+      "text": "The bearer has a 4+ invulnerable save.",
+      "wargear": "Brute shield",
+      "model_types": [
+        "Ogryn Bodyguard"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

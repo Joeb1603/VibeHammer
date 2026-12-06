@@ -48,7 +48,10 @@
         "Ld": 7,
         "OC": 1
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Mechanicus pistol",
         "Dataspikes"
@@ -62,8 +65,19 @@
       "name": "Gun Servitor w/ heavy arc rifle",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 4,
+        "Sv": 4,
+        "InSv": 6,
+        "W": 1,
+        "Ld": 8,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Heavy arc rifle",
         "Servo-claw"
@@ -77,8 +91,19 @@
       "name": "Gun Servitor w/ heavy bolter",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 4,
+        "Sv": 4,
+        "InSv": 6,
+        "W": 1,
+        "Ld": 8,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Heavy bolter",
         "Servo-claw"
@@ -92,8 +117,19 @@
       "name": "Combat Servitor w/ incendine igniter",
       "min": 0,
       "max": 3,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 4,
+        "Sv": 4,
+        "InSv": 6,
+        "W": 1,
+        "Ld": 8,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Incendine igniter",
         "Servo-claw"
@@ -107,8 +143,19 @@
       "name": "Combat Servitor w/ meltagun",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 4,
+        "Sv": 4,
+        "InSv": 6,
+        "W": 1,
+        "Ld": 8,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Meltagun",
         "Servo-claw"
@@ -122,8 +169,19 @@
       "name": "Combat Servitor w/ phophor blaster",
       "min": 2,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 4,
+        "Sv": 4,
+        "InSv": 6,
+        "W": 1,
+        "Ld": 8,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Phosphor blaster",
         "Servo-claw"
@@ -272,5 +330,78 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 9,
+        "points": 75
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Servitor Underseer",
+        "fixed": [
+          "Mechanicus pistol",
+          "Dataspikes"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Gun Servitor w/ heavy arc rifle",
+        "fixed": [
+          "Heavy arc rifle",
+          "Servo-claw"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Gun Servitor w/ heavy bolter",
+        "fixed": [
+          "Heavy bolter",
+          "Servo-claw"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Combat Servitor w/ incendine igniter",
+        "fixed": [
+          "Incendine igniter",
+          "Servo-claw"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Combat Servitor w/ meltagun",
+        "fixed": [
+          "Meltagun",
+          "Servo-claw"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Combat Servitor w/ phophor blaster",
+        "fixed": [
+          "Phosphor blaster",
+          "Servo-claw"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

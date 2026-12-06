@@ -45,8 +45,19 @@
       "name": "Poxwalker",
       "min": 10,
       "max": 20,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 4,
+        "Sv": 7,
+        "InSv": null,
+        "W": 1,
+        "Ld": 8,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Improvised weapons"
       ],

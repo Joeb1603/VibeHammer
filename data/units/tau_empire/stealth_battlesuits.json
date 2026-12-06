@@ -45,6 +45,41 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Homing Beacon",
+      "text": "Once per battle, you can use the Rapid Ingress Stratagem for 0CP. The target must be set up within 3\" of the bearer’s unit and more than 8\" away from all enemy units.\n**Designer’s Note:** *Place a Homing Beacon token next to this unit, removing it once this ability is used.*",
+      "wargear": "Homing beacon",
+      "model_types": [
+        "Stealth Shas'ui w/ burst cannon",
+        "Stealth Shas'ui w/ fusion blaster"
+      ]
+    },
+    {
+      "name": "Marker Drone",
+      "text": "The bearer’s unit has the **^^Markerlight^^** keyword and can act as an Observer unit for another unit even if it Advanced this turn.",
+      "wargear": "Marker Drone",
+      "model_types": [
+        "Stealth Shas'vre"
+      ]
+    },
+    {
+      "name": "Shield Drone",
+      "text": "Add 1 to the bearer’s Wounds characteristic.",
+      "wargear": "Shield Drone",
+      "model_types": [
+        "Stealth Shas'vre"
+      ]
+    },
+    {
+      "name": "Guardian Drone",
+      "text": "Each time a model makes a ranged attack that targets the bearer’s unit, subtract 1 from the Wound roll.",
+      "wargear": "Guardian Drone",
+      "model_types": [
+        "Stealth Shas'vre"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 5

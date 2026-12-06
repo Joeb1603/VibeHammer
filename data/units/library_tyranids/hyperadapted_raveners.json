@@ -55,6 +55,15 @@
   "bodyguards": [
     "Raveners"
   ],
+  "entry_abilities": [
+    {
+      "name": "Shadow in the Warp",
+      "text": "If your Army Faction is **TYRANIDS**, once per battle, in either player’s Command phase, if one or more units from your army with this ability are on the battlefield, you can unleash the Shadow in the Warp. When you do, each enemy unit on the battlefield must take a Battle‑shock test. Each time an enemy unit takes such a Battle‑shock test, if it is within 6\" of one or more **SYNAPSE** units from your army, subtract 1 from that test.",
+      "model_types": [
+        "Ravener Prime"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 5

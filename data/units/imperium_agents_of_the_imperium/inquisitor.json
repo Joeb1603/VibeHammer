@@ -55,6 +55,24 @@
     "Subductor Squad",
     "Vigilant Squad"
   ],
+  "entry_abilities": [
+    {
+      "name": "Blessed Wardings",
+      "text": "While this model is leading a unit, models in that unit have a 6+ invulnerable save.",
+      "wargear": "Blessed wardings",
+      "model_types": [
+        "Inquisitor"
+      ]
+    },
+    {
+      "name": "Psychic gifts",
+      "text": "The bearer has the PSYKER keyword.",
+      "wargear": "Psychic gifts",
+      "model_types": [
+        "Inquisitor"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

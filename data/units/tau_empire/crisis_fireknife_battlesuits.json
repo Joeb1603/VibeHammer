@@ -39,6 +39,34 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Marker Drone",
+      "text": "The bearer’s unit has the **^^Markerlight^^** keyword and can act as an Observer unit for another unit even if it Advanced this turn.",
+      "wargear": "Marker Drone",
+      "model_types": [
+        "Crisis Fireknife Shas’ui",
+        "Crisis Fireknife Shas’vre"
+      ]
+    },
+    {
+      "name": "Shield Drone",
+      "text": "Add 1 to the bearer’s Wounds characteristic.",
+      "wargear": "Shield Drone",
+      "model_types": [
+        "Crisis Fireknife Shas’ui",
+        "Crisis Fireknife Shas’vre"
+      ]
+    },
+    {
+      "name": "Guardian Drone",
+      "text": "Each time a model makes a ranged attack that targets the bearer’s unit, subtract 1 from the Wound roll.",
+      "wargear": "Guardian Drone",
+      "model_types": [
+        "Crisis Fireknife Shas’vre"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 3,
     "max_models": 3
@@ -68,6 +96,7 @@
       "weapon_options": [
         "Battlesuit fists",
         "Missile pod",
+        "Missile pod (Crisis Fireknife Shas’ui)",
         "Plasma rifle",
         "Twin pulse carbine"
       ]
@@ -91,11 +120,12 @@
       },
       "default_weapons": [
         "Battlesuit fists",
-        "Missile pod"
+        "Missile pod (Crisis Fireknife Shas’vre)"
       ],
       "weapon_options": [
         "Battlesuit fists",
         "Missile pod",
+        "Missile pod (Crisis Fireknife Shas’vre)",
         "Plasma rifle",
         "Twin pulse carbine"
       ]
@@ -161,6 +191,36 @@
           "S": 8,
           "AP": -3,
           "D": 3,
+          "abilities": []
+        }
+      ]
+    },
+    "Missile pod (Crisis Fireknife Shas’ui)": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Missile pod",
+          "range_in": 30,
+          "A": 2,
+          "skill": 4,
+          "S": 7,
+          "AP": -1,
+          "D": 2,
+          "abilities": []
+        }
+      ]
+    },
+    "Missile pod (Crisis Fireknife Shas’vre)": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Missile pod",
+          "range_in": 30,
+          "A": 2,
+          "skill": 4,
+          "S": 7,
+          "AP": -1,
+          "D": 2,
           "abilities": []
         }
       ]

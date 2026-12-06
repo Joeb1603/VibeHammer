@@ -58,7 +58,10 @@
         "Ld": 6,
         "OC": 3
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Plasma storm battery",
         "Armoured Hull",
@@ -155,5 +158,52 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 150
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Land Speeder Vengeance",
+        "fixed": [
+          "Plasma storm battery",
+          "Armoured Hull"
+        ],
+        "slots": [
+          {
+            "name": "Main Weapon",
+            "default": "Heavy Bolter",
+            "options": [
+              {
+                "name": "Assault Cannon",
+                "weapons": [
+                  "Assault Cannon"
+                ]
+              },
+              {
+                "name": "Heavy Bolter",
+                "weapons": [
+                  "Heavy Bolter"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

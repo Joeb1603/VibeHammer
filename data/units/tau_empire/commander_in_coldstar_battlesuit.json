@@ -55,6 +55,56 @@
     "Crisis Starscythe Battlesuits",
     "Crisis Sunforge Battlesuits"
   ],
+  "entry_abilities": [
+    {
+      "name": "Marker Drone",
+      "text": "The bearer’s unit has the **^^Markerlight^^** keyword and can act as an Observer unit for another unit even if it Advanced this turn.",
+      "wargear": "Marker Drone",
+      "model_types": [
+        "Commander in Coldstar Battlesuit"
+      ]
+    },
+    {
+      "name": "Shield Drone",
+      "text": "Add 1 to the bearer’s Wounds characteristic.",
+      "wargear": "Shield Drone",
+      "model_types": [
+        "Commander in Coldstar Battlesuit"
+      ]
+    },
+    {
+      "name": "Guardian Drone",
+      "text": "Each time a model makes a ranged attack that targets the bearer’s unit, subtract 1 from the Wound roll.",
+      "wargear": "Guardian Drone",
+      "model_types": [
+        "Commander in Coldstar Battlesuit"
+      ]
+    },
+    {
+      "name": "Battlesuit Support System",
+      "text": "The bearer’s unit is eligible to shoot in a turn in which it Fell Back, but when doing so only models equipped with this wargear can make ranged attacks.",
+      "wargear": "Battlesuit support system",
+      "model_types": [
+        "Commander in Coldstar Battlesuit"
+      ]
+    },
+    {
+      "name": "Shield Generator",
+      "text": "The bearer has a 4+ invulnerable save.",
+      "wargear": "Shield generator",
+      "model_types": [
+        "Commander in Coldstar Battlesuit"
+      ]
+    },
+    {
+      "name": "Weapon Support System",
+      "text": "Each time the bearer makes a ranged attack, you can ignore any or all modifiers to the Hit roll.",
+      "wargear": "Weapon support system",
+      "model_types": [
+        "Commander in Coldstar Battlesuit"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1
@@ -89,6 +139,7 @@
         "Fusion blaster",
         "High-output burst cannon",
         "Missile pod",
+        "Missile pod (Commander in Coldstar Battlesuit)",
         "Plasma rifle",
         "T'au flamer",
         "Twin pulse carbine"
@@ -155,6 +206,21 @@
           "S": 5,
           "AP": 0,
           "D": 1,
+          "abilities": []
+        }
+      ]
+    },
+    "Missile pod (Commander in Coldstar Battlesuit)": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Missile pod",
+          "range_in": 30,
+          "A": 2,
+          "skill": 3,
+          "S": 7,
+          "AP": -1,
+          "D": 2,
           "abilities": []
         }
       ]

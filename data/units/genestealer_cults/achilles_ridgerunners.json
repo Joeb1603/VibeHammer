@@ -30,6 +30,40 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Flare Launcher",
+      "text": "The bearer’s unit has the SMOKE keyword and you can target it with the Smokescreen Stratagem for 0CP.",
+      "wargear": "Flare launcher",
+      "model_types": [
+        "Achilles Ridgerunner"
+      ]
+    },
+    {
+      "name": "Spotter",
+      "text": "The bearer’s ranged weapons have a Ballistic Skill characteristic of 3+.",
+      "wargear": "Spotter",
+      "model_types": [
+        "Achilles Ridgerunner"
+      ]
+    },
+    {
+      "name": "Survey Augur",
+      "text": "Each time the bearer’s unit has shot, select one enemy unit that was hit by one or more attacks made by the bearer this phase. Until the end of the phase, each time a friendly GENESTEALER CULTS model makes an attack against that unit, that attack has the [IGNORES COVER] ability.",
+      "wargear": "Survey augur",
+      "model_types": [
+        "Achilles Ridgerunner"
+      ]
+    },
+    {
+      "name": "Ignores Cover",
+      "text": "Each time an attack is made with an **[IGNORES COVER]** weapon, the target cannot have the **benefit of cover** against that attack (13.08), including from rules that give a model or unit the **benefit of cover** (e.g. **Stealth**).",
+      "wargear": "Survey augur",
+      "model_types": [
+        "Achilles Ridgerunner"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 2

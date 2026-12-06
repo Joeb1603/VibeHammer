@@ -36,8 +36,19 @@
       "name": "Flawless Blade",
       "min": 3,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 8,
+        "T": 5,
+        "Sv": 3,
+        "InSv": 5,
+        "W": 3,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Blissblade",
         "Bolt pistol"
@@ -81,5 +92,33 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 95
+      },
+      {
+        "min_models": 4,
+        "points": 190
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Flawless Blade",
+        "fixed": [
+          "Blissblade",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

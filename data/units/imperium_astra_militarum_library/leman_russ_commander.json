@@ -384,5 +384,181 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 195
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Leman Russ Commander",
+        "fixed": [
+          "Armoured tracks"
+        ],
+        "slots": [
+          {
+            "name": "Leman Russ Battle Cannon",
+            "default": "Leman Russ battle cannon",
+            "options": [
+              {
+                "name": "Leman Russ battle cannon",
+                "weapons": [
+                  "Leman Russ battle cannon"
+                ]
+              },
+              {
+                "name": "Demolisher battle cannon",
+                "weapons": [
+                  "Demolisher battle cannon"
+                ],
+                "points": 15
+              },
+              {
+                "name": "Vanquisher battle cannon",
+                "weapons": [
+                  "Vanquisher battle cannon"
+                ]
+              },
+              {
+                "name": "Eradicator nova cannon",
+                "weapons": [
+                  "Eradicator nova cannon"
+                ]
+              },
+              {
+                "name": "Executioner plasma cannon",
+                "weapons": [
+                  "Executioner plasma cannon"
+                ]
+              },
+              {
+                "name": "Punisher gatling cannon",
+                "weapons": [
+                  "Punisher gatling cannon"
+                ]
+              },
+              {
+                "name": "Exterminator autocannon",
+                "weapons": [
+                  "Exterminator autocannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Lascannon",
+            "default": "Lascannon",
+            "options": [
+              {
+                "name": "Heavy bolter",
+                "weapons": [
+                  "Heavy bolter"
+                ]
+              },
+              {
+                "name": "Lascannon",
+                "weapons": [
+                  "Lascannon"
+                ],
+                "points": 5
+              },
+              {
+                "name": "Heavy flamer",
+                "weapons": [
+                  "Heavy flamer"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Sponsons",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "2 Heavy bolters",
+                "weapons": [
+                  "Heavy bolter"
+                ]
+              },
+              {
+                "name": "2 Heavy flamers",
+                "weapons": [
+                  "Heavy flamer"
+                ]
+              },
+              {
+                "name": "2 Multi-meltas",
+                "weapons": [
+                  "Multi-melta"
+                ],
+                "points": 5
+              },
+              {
+                "name": "2 Plasma cannons",
+                "weapons": [
+                  "Plasma cannon"
+                ],
+                "points": 5
+              }
+            ]
+          },
+          {
+            "name": "Pintle Mount",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Storm bolter",
+                "weapons": [
+                  "Storm bolter"
+                ]
+              },
+              {
+                "name": "Heavy stubber",
+                "weapons": [
+                  "Heavy stubber"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Hunter-killer missile",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Hunter-killer missile",
+                "weapons": [
+                  "Hunter-killer missile"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

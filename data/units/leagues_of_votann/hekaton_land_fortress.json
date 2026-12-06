@@ -45,6 +45,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Pan spectral scanner",
+      "text": "Each time a model in the bearer's unit makes a ranged attack, re-roll a Hit roll of 1.",
+      "wargear": "Pan spectral scanner",
+      "model_types": [
+        "Hekaton Land Fortress"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

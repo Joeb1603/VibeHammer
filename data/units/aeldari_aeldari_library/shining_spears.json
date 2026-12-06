@@ -28,6 +28,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Shimmershield",
+      "text": "The bearer has a 4+ invulnerable save.",
+      "wargear": "Shimmershield",
+      "model_types": [
+        "Shining Spear Exarch"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 3,
     "max_models": 6
@@ -46,7 +56,10 @@
         "Ld": 6,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Twin Shuriken Catapult",
         "Laser Lance"
@@ -69,7 +82,10 @@
         "Ld": 6,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Laser Lance",
         "Twin Shuriken Catapult"

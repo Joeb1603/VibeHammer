@@ -52,6 +52,16 @@
     "Intercessor Squad",
     "Wolf Guard Headtakers"
   ],
+  "entry_abilities": [
+    {
+      "name": "Storm Shield",
+      "text": "This model has +1 W.",
+      "wargear": "Storm Shield",
+      "model_types": [
+        "Wolf Guard Battle Leader"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

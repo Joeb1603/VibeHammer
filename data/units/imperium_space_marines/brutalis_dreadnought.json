@@ -190,5 +190,70 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 160
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Brutalis Dreadnought",
+        "fixed": [
+          "Twin Icarus ironhail heavy stubber"
+        ],
+        "slots": [
+          {
+            "name": "Melee Weapon Option",
+            "default": "Brutalis Fists & Brutalis Bolt Rifles",
+            "options": [
+              {
+                "name": "Brutalis Fists & Brutalis Bolt Rifles",
+                "weapons": [
+                  "Brutalis Fists",
+                  "Bolt Rifles"
+                ]
+              },
+              {
+                "name": "Brutalis Talons",
+                "weapons": [
+                  "Brutalis Talons"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Ranged Weapon Option",
+            "default": "Twin heavy bolter",
+            "options": [
+              {
+                "name": "Twin Multi-melta",
+                "weapons": [
+                  "Twin Multi-melta"
+                ]
+              },
+              {
+                "name": "Twin heavy bolter",
+                "weapons": [
+                  "Twin heavy bolter"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

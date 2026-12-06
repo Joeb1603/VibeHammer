@@ -67,6 +67,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Lord of Deceit (Aura)",
+      "text": "Each time your opponent targets a unit from their army with a Stratagem, if that unit is within 12\" of this model, increase the cost of that use of that Stratagem by 1CP.",
+      "wargear": "Singularity Matrix",
+      "model_types": [
+        "C'tan Shard of the Deceiver"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

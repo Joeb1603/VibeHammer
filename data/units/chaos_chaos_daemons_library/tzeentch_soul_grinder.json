@@ -85,7 +85,10 @@
         "Ld": 7,
         "OC": 5
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 160.0
+      },
       "default_weapons": [
         "Warp gaze",
         "Harvester cannon",

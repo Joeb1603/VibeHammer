@@ -53,6 +53,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Micromelta Rounds",
+      "text": "This model’s exitus rifle has the [ANTI‑MONSTER 4+] and [ANTI‑VEHICLE 4+] abilities.",
+      "wargear": "Micromelta Rounds",
+      "model_types": [
+        "Vindicare Assassin"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

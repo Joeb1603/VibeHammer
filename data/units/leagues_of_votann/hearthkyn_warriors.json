@@ -40,6 +40,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Weavefield crest",
+      "text": "Models in the bearer's unit have a 5+ invulnerable save.",
+      "wargear": "Weavefield crest",
+      "model_types": [
+        "Theyn"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 10,
     "max_models": 10
@@ -49,8 +59,19 @@
       "name": "Theyn",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 5,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Close combat weapon",
         "Autoch-pattern bolt pistol",
@@ -69,8 +90,19 @@
       "name": "Hearthkyn Warrior w/ bolter",
       "min": 0,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 5,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Autoch-pattern bolt pistol",
         "Close combat weapon",
@@ -86,8 +118,19 @@
       "name": "Hearthkyn Warrior w/ ion blaster",
       "min": 0,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 5,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Autoch-pattern bolt pistol",
         "Close combat weapon",
@@ -103,8 +146,19 @@
       "name": "Hearthkyn Warrior w/ plasma knife",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 5,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Autoch-pattern bolt pistol",
         "Close combat weapon",
@@ -120,8 +174,19 @@
       "name": "Hearthkyn Warrior w/ HYLas rotary cannon",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 5,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Autoch-pattern bolt pistol",
         "Close combat weapon",
@@ -137,8 +202,19 @@
       "name": "Hearthkyn Warrior w/ HYLas auto rifle",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 5,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Autoch-pattern bolt pistol",
         "Close combat weapon",
@@ -154,8 +230,19 @@
       "name": "Hearthkyn Warrior w/ L7 missile launcher",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 5,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Autoch-pattern bolt pistol",
         "Close combat weapon",
@@ -171,8 +258,19 @@
       "name": "Hearthkyn Warrior w/ magna-rail rifle",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 5,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Autoch-pattern bolt pistol",
         "Close combat weapon",
@@ -188,8 +286,19 @@
       "name": "Hearthkyn Warrior w/ EtaCarn plasma beamer",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 5,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Autoch-pattern bolt pistol",
         "Close combat weapon",

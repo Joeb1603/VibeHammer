@@ -187,5 +187,65 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 110
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Captain on Bike",
+        "fixed": [
+          "Twin bolt rifle"
+        ],
+        "slots": [
+          {
+            "name": "Pistol",
+            "default": "Heavy Bolt Pistol",
+            "options": [
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol",
+                "weapons": [
+                  "Heavy Bolt Pistol"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Melee",
+            "default": "Master-crafted power weapon",
+            "options": [
+              {
+                "name": "Thunder Hammer",
+                "weapons": [
+                  "Thunder Hammer"
+                ]
+              },
+              {
+                "name": "Master-crafted power weapon",
+                "weapons": [
+                  "Master-crafted power weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

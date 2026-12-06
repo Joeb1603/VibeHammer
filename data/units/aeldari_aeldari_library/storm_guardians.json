@@ -33,6 +33,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Serpent Shield",
+      "text": "Models in the bearer’s unit have a 5+ invulnerable save.",
+      "wargear": "Serpent Shield",
+      "model_types": [
+        "Serpent's Scale Platform"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 11,
     "max_models": 11

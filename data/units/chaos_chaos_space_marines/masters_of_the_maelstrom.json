@@ -47,6 +47,15 @@
     "Legionaries",
     "Red Corsairs Raiders"
   ],
+  "entry_abilities": [
+    {
+      "name": "Choice Samples",
+      "text": "While this unit's Garreon the Corpsemaster model is on the battlefield, in your Command phase, select one of the following: you can return one destroyed model (excluding ^^**Character**^^ models) to this unit, or, if one or more ^^**Heretic Astartes Infantry**^^ units from your army are below Starting Strength and within 3\" of this unit, you gain 1CP.",
+      "model_types": [
+        "Garreon the Corpsemaster"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 5
@@ -350,5 +359,65 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 150
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Garreon the Corpsemaster",
+        "fixed": [
+          "Absolver bolt pistol",
+          "Reductor array"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Garlon Souleater",
+        "fixed": [
+          "Mind Wrench",
+          "Force stave"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Katar Garrix",
+        "fixed": [
+          "Axe of Ending",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Captain Sargotta",
+        "fixed": [
+          "Power sabre",
+          "Laspistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "The Enforcer",
+        "fixed": [
+          "Londaxi maimer",
+          "Bionic gauntlet"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -68,7 +68,7 @@
         "M": 10,
         "T": 11,
         "Sv": 3,
-        "InSv": "5*",
+        "InSv": null,
         "W": 26,
         "Ld": 6,
         "OC": 10
@@ -176,5 +176,52 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 350
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Knight Desecrator",
+        "fixed": [
+          "Desecrator laser destructor",
+          "Diabolus heavy stubber"
+        ],
+        "slots": [
+          {
+            "name": "Replace reaper chainsword",
+            "default": "Reaper chainsword",
+            "options": [
+              {
+                "name": "Reaper chainsword",
+                "weapons": [
+                  "Reaper chainsword"
+                ]
+              },
+              {
+                "name": "Warpstrike claw",
+                "weapons": [
+                  "Warpstrike claw"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

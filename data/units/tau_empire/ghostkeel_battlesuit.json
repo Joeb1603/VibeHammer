@@ -60,6 +60,32 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Unmasking Suite",
+      "text": "**GHOSTKEEL BATTLESUIT/PATHFINDER TEAM/STEALTH BATTLESUITS** unit only. When this unit is **selected to shoot**, you can select one enemy unit within 24\" of this unit. That enemy unit has +9\" **detection range** until this unit has shot.",
+      "wargear": "Unmasking Suite",
+      "model_types": [
+        "Ghostkeel Battlesuit"
+      ]
+    },
+    {
+      "name": "Negation Emitters",
+      "text": "**STEALTH BATTLESUITS** unit only. This unit has -3\" **detection range**.",
+      "wargear": "Negation Emitters",
+      "model_types": [
+        "Ghostkeel Battlesuit"
+      ]
+    },
+    {
+      "name": "Battlesuit Support System",
+      "text": "The bearer is eligible to shoot in a turn in which it Fell Back but it loses the **^^Smoke^^** keyword.",
+      "wargear": "Battlesuit support system",
+      "model_types": [
+        "Ghostkeel Battlesuit"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

@@ -55,7 +55,10 @@
         "Ld": 7,
         "OC": 3
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Prism Cannon",
         "Wraithbone hull",

@@ -49,6 +49,16 @@
     "Ynnari Incubi",
     "Ynnari Kabalite Warriors"
   ],
+  "entry_abilities": [
+    {
+      "name": "Shadow Field",
+      "text": "You cannot re-roll invulnerable saving throws made for the bearer. The first time an invulnerable saving throw made for the bearer is failed, until the end of the battle, the bearer has no invulnerable saving throw.",
+      "wargear": "Shadow Field",
+      "model_types": [
+        "Ynnari Archon"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1
@@ -62,7 +72,7 @@
         "M": 8,
         "T": 3,
         "Sv": 4,
-        "InSv": "2*",
+        "InSv": null,
         "W": 4,
         "Ld": 6,
         "OC": 1

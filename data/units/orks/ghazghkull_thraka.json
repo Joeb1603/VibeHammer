@@ -148,5 +148,30 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 290
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Ghazghkull Thraka",
+        "fixed": [
+          "Adamantine 'Eadbutt",
+          "Mork’s Roar",
+          "Gork’s Klaw"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -59,6 +59,64 @@
     "Armoured Sentinels",
     "Scout Sentinels"
   ],
+  "entry_abilities": [
+    {
+      "name": "Brute Shield",
+      "text": "**^^Augmented Bone 'Ead^^** only. This model has a 4+ invulnerable save.",
+      "wargear": "Brute Shield",
+      "model_types": [
+        "Sentinel Commander [Crucible]"
+      ]
+    },
+    {
+      "name": "Extra Armour",
+      "text": "**^^Sentinel Commander^^** only. Change this model's Move characteristic to 8\", change its Toughness characteristic to 8, change its Save characteristic to 2+, and it loses the Scouts 9\" ability.",
+      "wargear": "Extra Armour",
+      "model_types": [
+        "Sentinel Commander [Crucible]"
+      ]
+    },
+    {
+      "name": "Noble Steed",
+      "text": "**^^Front-line Commander^^** only. Change this model's Move characteristic to 12\", change its Toughness characteristic to 4, change its Save characteristic to 4+. Remove the **^^Infantry^^** keyword, add the **^^Mounted^^** keyword, and add to the list of units this model can be attached to: **^^Attilan Rough Riders^^**, **^^Death Riders^^**.",
+      "wargear": "Noble Steed",
+      "model_types": [
+        "Sentinel Commander [Crucible]"
+      ]
+    },
+    {
+      "name": "Slabshield",
+      "text": "**^^Augmented Bone 'Ead^^** only. Change this model's Wounds characteristic to 7.",
+      "wargear": "Slabshield",
+      "model_types": [
+        "Sentinel Commander [Crucible]"
+      ]
+    },
+    {
+      "name": "Martial Zealot",
+      "text": "Melee weapons equipped by models in this unit have the **[SUSTAINED HITS 1]** ability.",
+      "wargear": "Martial Zealot",
+      "model_types": [
+        "Sentinel Commander [Crucible]"
+      ]
+    },
+    {
+      "name": "Dauntless Veteran",
+      "text": "You can re-roll Battle-shock tests taken for this unit.",
+      "wargear": "Dauntless Veteran",
+      "model_types": [
+        "Sentinel Commander [Crucible]"
+      ]
+    },
+    {
+      "name": "Fire Coordinator",
+      "text": "Ranged weapons equipped by models in this unit have the **[SUSTAINED HITS 1]** ability.",
+      "wargear": "Fire Coordinator",
+      "model_types": [
+        "Sentinel Commander [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1
@@ -112,8 +170,10 @@
         "Power fist",
         "Power weapon",
         "Ripper gun",
+        "Ripper gun (Sentinel Commander [Crucible])",
         "Sentinel chainsaw",
-        "Zealot's vindicator"
+        "Zealot's vindicator",
+        "Zealot's vindicator (Sentinel Commander [Crucible])"
       ]
     }
   ],
@@ -506,6 +566,21 @@
         }
       ]
     },
+    "Ripper gun (Sentinel Commander [Crucible])": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Ripper gun",
+          "range_in": null,
+          "A": 5,
+          "skill": 3,
+          "S": 6,
+          "AP": -1,
+          "D": 1,
+          "abilities": []
+        }
+      ]
+    },
     "Sentinel chainsaw": {
       "type": "melee",
       "profiles": [
@@ -517,6 +592,21 @@
           "S": 6,
           "AP": -1,
           "D": 1,
+          "abilities": []
+        }
+      ]
+    },
+    "Zealot's vindicator (Sentinel Commander [Crucible])": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Zealot's vindicator",
+          "range_in": null,
+          "A": 4,
+          "skill": 3,
+          "S": 5,
+          "AP": -1,
+          "D": 2,
           "abilities": []
         }
       ]

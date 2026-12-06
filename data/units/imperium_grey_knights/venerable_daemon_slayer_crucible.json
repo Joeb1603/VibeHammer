@@ -46,6 +46,120 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Order of Purifiers",
+      "text": "**^^Infantry^^** only. Add the **^^Purifier^^** keyword, and add to the list of units this model can be attached to: **^^Purifiers^^**.",
+      "wargear": "Order of Purifiers",
+      "model_types": [
+        "Venerable Daemon Slayer [Crucible]"
+      ]
+    },
+    {
+      "name": "Personal Teleporter",
+      "text": "**^^Infantry^^** only. Change this model's Move characteristic to 12\", and add the **^^Fly^^** keyword. Replace the list of units this model can be attached to: **^^Interceptor Squad^^**.",
+      "wargear": "Personal Teleporter",
+      "model_types": [
+        "Venerable Daemon Slayer [Crucible]"
+      ]
+    },
+    {
+      "name": "Prognosticars' Foresight",
+      "text": "This model has the Scouts 6\" ability.",
+      "wargear": "Prognosticars' Foresight",
+      "model_types": [
+        "Venerable Daemon Slayer [Crucible]"
+      ]
+    },
+    {
+      "name": "Scouts",
+      "text": "This ability always takes the form **Scouts X\"**. In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following: \n- If that unit is in **strategic reserves**, you can set up that unit anywhere that is wholly within your deployment zone. \n- If that unit is wholly within your deployment zone, it can make a **scout move**. \n- If that unit is embarked within a **DEDICATED TRANSPORT** that is wholly within your deployment zone, and if every model embarked within that **DEDICATED TRANSPORT** has the Scouts ability, that **DEDICATED TRANSPORT** can make a **scout move**.",
+      "wargear": "Prognosticars' Foresight",
+      "model_types": [
+        "Venerable Daemon Slayer [Crucible]"
+      ]
+    },
+    {
+      "name": "Terminator Armour",
+      "text": "**^^Infantry^^** only. Change this model's Move characteristic to 5\", its Toughness and Wounds characteristics to 5, and add the **^^Terminator^^** keyword. Replace the list of units this model can be attached to: **^^Brotherhood Terminator Squad^^**, **^^Paladin Squad^^**.",
+      "wargear": "Terminator Armour",
+      "model_types": [
+        "Venerable Daemon Slayer [Crucible]"
+      ]
+    },
+    {
+      "name": "Eye of Judgement (Psychic)",
+      "text": "Each time this model makes an attack, you can re-roll the Wound roll.",
+      "wargear": "Eye of Judgement (Psychic)",
+      "model_types": [
+        "Venerable Daemon Slayer [Crucible]"
+      ]
+    },
+    {
+      "name": "Blessing of the Omnissiah",
+      "text": "**^^Infantry^^** only. In your Command phase, you can select one friendly **^^Grey Knights Vehicle^^** model within 3\" of this model. That model regains up to D3 lost wounds and, until the start of your next Command phase, each time that model makes an attack, add 1 to the Hit roll. Each model can only be selected for this ability once per turn.",
+      "wargear": "Blessing of the Omnissiah",
+      "model_types": [
+        "Venerable Daemon Slayer [Crucible]"
+      ]
+    },
+    {
+      "name": "Zealous Path",
+      "text": "While this model is leading a unit, you can re-roll Charge rolls made for that unit.",
+      "wargear": "Zealous Path",
+      "model_types": [
+        "Venerable Daemon Slayer [Crucible]"
+      ]
+    },
+    {
+      "name": "Clarion of Haste (Psychic)",
+      "text": "While this model is leading a unit, that unit is eligible to declare a charge in a turn in which it Advanced.",
+      "wargear": "Clarion of Haste (Psychic)",
+      "model_types": [
+        "Venerable Daemon Slayer [Crucible]"
+      ]
+    },
+    {
+      "name": "Haloed in Soulfire (Psychic)",
+      "text": "While this model is leading a unit, that unit can only be selected as the target of a ranged attack if the attack model is within 18\".",
+      "wargear": "Haloed in Soulfire (Psychic)",
+      "model_types": [
+        "Venerable Daemon Slayer [Crucible]"
+      ]
+    },
+    {
+      "name": "Hammerhand (Psychic)",
+      "text": "While this model is leading a unit, melee weapons equipped by models in that unit have the **[LETHAL HITS]** ability.",
+      "wargear": "Hammerhand (Psychic)",
+      "model_types": [
+        "Venerable Daemon Slayer [Crucible]"
+      ]
+    },
+    {
+      "name": "Litanies of Sanctity",
+      "text": "Once per battle, at the start of any phase, you can select one friendly ^^**Grey Knights^^** unit that is Battle-shocked and within 12\" of this model. That unit is no longer Battle-shocked.",
+      "wargear": "Litanies of Sanctity",
+      "model_types": [
+        "Venerable Daemon Slayer [Crucible]"
+      ]
+    },
+    {
+      "name": "Sanctic Hood",
+      "text": "Models in this unit have the Feel No Pain 4+ against Psychic Attacks.",
+      "wargear": "Sanctic Hood",
+      "model_types": [
+        "Venerable Daemon Slayer [Crucible]"
+      ]
+    },
+    {
+      "name": "Warrior Strategist",
+      "text": "Once per battle round, one model from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP.",
+      "wargear": "Warrior Strategist",
+      "model_types": [
+        "Venerable Daemon Slayer [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

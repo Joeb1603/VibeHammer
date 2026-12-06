@@ -38,6 +38,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Vox-caster",
+      "text": "Each time you target the bearer’s unit with a Stratagem, roll one D6, adding 1 to the result if there are one or more friendly **^^Officer^^** models within 6\": on a 5+, you gain 1CP.",
+      "wargear": "Vox-caster",
+      "model_types": [
+        "Recon Trooper w/ Vox-caster"
+      ]
+    },
+    {
+      "name": "Vox-relay beacon",
+      "text": "At the start of the battle, you can set up one Vox‑relay Beacon token for this unit anywhere on the battlefield that is not in your opponent’s deployment zone. While a friendly **^^Astra Militarum Regiment^^** unit is within 6\" of that token, **^^Officer^^** units from your army can issue orders to that **^^Regiment^^** unit as if the **^^Officer^^** unit was within 6\" of it. At the end of every phase, If an enemy unit is within 1\" of a Vox‑relay Beacon token you set up, that token is removed from the battlefield.",
+      "wargear": "Vox-relay beacon",
+      "model_types": [
+        "Recon Trooper w/ Vox-caster"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 10,
     "max_models": 10

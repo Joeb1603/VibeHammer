@@ -33,6 +33,17 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Storm Shield",
+      "text": "This model has +1 W.",
+      "wargear": "Storm shield",
+      "model_types": [
+        "Wolf Guard Terminator Pack Leader",
+        "Wolf Guard Terminator w/ storm shield"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10

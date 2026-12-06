@@ -160,5 +160,31 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 130
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Kravek Morne",
+        "fixed": [
+          "Baleflamer",
+          "Combi-bolter",
+          "Last Argument and power fist",
+          "Servo-harness"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -40,6 +40,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Helix Gauntlet",
+      "text": "In your Command phase, this unit heals D3 wounds.",
+      "wargear": "Helix Gauntlet",
+      "model_types": [
+        "Kill Team Infiltrator w/ helix gauntlet"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 10,
     "max_models": 11

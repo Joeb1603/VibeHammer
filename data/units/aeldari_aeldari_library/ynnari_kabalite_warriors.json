@@ -32,6 +32,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Phantasm Grenade Launcher",
+      "text": "The bearer’s unit has the Grenades keyword.",
+      "wargear": "Phantasm Grenade Launcher",
+      "model_types": [
+        "Sybarite"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 10,
     "max_models": 10

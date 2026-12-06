@@ -23,6 +23,16 @@
       "text": "In your Shooting phase, each time this unit is selected to shoot, after this unit has shot, select one enemy unit hit by one or more of those attacks. Until the start of your next turn, that unit is Afflicted."
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Icon of Despair",
+      "text": "While an enemy unit is within 6\" of the bearer, worsen the Leadership characteristic of models in that unit by 1.",
+      "wargear": "Icon of Despair",
+      "model_types": [
+        "Plague Marine w/ icon of despair"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10
@@ -32,8 +42,19 @@
       "name": "Plague Champion",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Plague knives",
         "Boltgun"
@@ -52,8 +73,19 @@
       "name": "Plague Marine w/ bubotic weapons",
       "min": 0,
       "max": 4,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Plague knives",
         "Bubotic weapons"
@@ -67,8 +99,19 @@
       "name": "Plague Marine w/ heavy plague weapon",
       "min": 0,
       "max": 4,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Plague knives",
         "Heavy plague weapon"
@@ -82,8 +125,19 @@
       "name": "Plague Marine w/ blight launcher",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Blight launcher",
         "Plague knives"
@@ -97,8 +151,19 @@
       "name": "Plague Marine w/ boltgun",
       "min": 0,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Plague knives",
         "Boltgun"
@@ -112,8 +177,19 @@
       "name": "Plague Marine w/ plague spewer",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Plague spewer",
         "Plague knives"
@@ -127,8 +203,19 @@
       "name": "Plague Marine w/ icon of despair",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Plague knives",
         "Boltgun"
@@ -142,8 +229,19 @@
       "name": "Plague Marine w/ meltagun",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Plague knives",
         "Meltagun"
@@ -157,8 +255,19 @@
       "name": "Plague Marine w/ plague belcher",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Plague belcher",
         "Plague knives"
@@ -172,8 +281,19 @@
       "name": "Plague Marine w/ plasma gun",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Plague knives",
         "Plasma gun"

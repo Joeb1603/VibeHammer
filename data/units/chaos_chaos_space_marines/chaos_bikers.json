@@ -26,6 +26,96 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Warp Stalker",
+      "text": "You can re-roll Advance and Charge rolls made for this model's unit.",
+      "wargear": "Warp Stalker",
+      "model_types": [
+        "Biker Champion"
+      ]
+    },
+    {
+      "name": "Unholy Speed",
+      "text": "Add 1 to Advance and Charge rolls made for this model's unit.",
+      "wargear": "Unholy Speed",
+      "model_types": [
+        "Biker Champion"
+      ]
+    },
+    {
+      "name": "Mutant Form",
+      "text": "Add 1 to this model's Wounds characteristic.",
+      "wargear": "Mutant Form",
+      "model_types": [
+        "Biker Champion"
+      ]
+    },
+    {
+      "name": "Massive Fangs",
+      "text": "Melee weapons equipped by this model have the **[LANCE]** ability.",
+      "wargear": "Massive Fangs",
+      "model_types": [
+        "Biker Champion"
+      ]
+    },
+    {
+      "name": "Lance",
+      "text": "Each time an attack is made with a **[LANCE]** weapon, if the attacking model’s unit made a **charge move** this turn, add 1 to the **wound roll**.",
+      "wargear": "Massive Fangs",
+      "model_types": [
+        "Biker Champion"
+      ]
+    },
+    {
+      "name": "Eightfold Eyes",
+      "text": "Once per turn, you can re-roll one Hit roll, one Wound roll, one Damage roll or one saving throw made for this model.",
+      "wargear": "Eightfold Eyes",
+      "model_types": [
+        "Biker Champion"
+      ]
+    },
+    {
+      "name": "Daemonic Flesh",
+      "text": "Add 1 to this model's Toughness characteristic.",
+      "wargear": "Daemonic Flesh",
+      "model_types": [
+        "Biker Champion"
+      ]
+    },
+    {
+      "name": "Scorpion Tail",
+      "text": "Add 1 to the Attacks characteristic of melee weapons equipped by this model.",
+      "wargear": "Scorpion Tail",
+      "model_types": [
+        "Biker Champion"
+      ]
+    },
+    {
+      "name": "Iron-hard Talons",
+      "text": "Improve the Armour Penetration characteristic of melee weapons equipped by this model by 1.",
+      "wargear": "Iron-hard Talons",
+      "model_types": [
+        "Biker Champion"
+      ]
+    },
+    {
+      "name": "Dark Blessing",
+      "text": "Once per battle, at the start of your opponent's Shooting phase, this model can use this ability. If it does, until the end of the phase, this model's unit has the Stealth ability.",
+      "wargear": "Dark Blessing",
+      "model_types": [
+        "Biker Champion"
+      ]
+    },
+    {
+      "name": "Stealth",
+      "text": "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08).",
+      "wargear": "Dark Blessing",
+      "model_types": [
+        "Biker Champion"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 3,
     "max_models": 6
@@ -68,8 +158,20 @@
       "name": "Biker w/ combi-bolter and bolt pistol",
       "min": 0,
       "max": 5,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 3,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 42.0,
+        "length_mm": 75.0
+      },
       "default_weapons": [
         "Combi-bolter",
         "Bolt pistol",
@@ -85,8 +187,20 @@
       "name": "Biker w/ combi-bolter and chainsword",
       "min": 0,
       "max": 5,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 3,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 42.0,
+        "length_mm": 75.0
+      },
       "default_weapons": [
         "Combi-bolter",
         "Astartes chainsword",
@@ -102,8 +216,20 @@
       "name": "Biker w/ flamer",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 3,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 42.0,
+        "length_mm": 75.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Combi-bolter",
@@ -122,8 +248,20 @@
       "name": "Biker w/ meltagun",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 3,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 42.0,
+        "length_mm": 75.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Combi-bolter",
@@ -142,8 +280,20 @@
       "name": "Biker w/ plasma gun",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 3,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 42.0,
+        "length_mm": 75.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Combi-bolter",
@@ -162,8 +312,20 @@
       "name": "Biker w/ combi-weapon",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 3,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 42.0,
+        "length_mm": 75.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Combi-weapon",

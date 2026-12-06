@@ -159,5 +159,49 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 105
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Land Speeder",
+        "fixed": [
+          "Stormfury Missile Launcher",
+          "Armoured Impact",
+          "Multi-melta"
+        ],
+        "slots": [
+          {
+            "name": "Weapon Option",
+            "default": "Onslaught gatling cannon",
+            "options": [
+              {
+                "name": "Pyrecannon",
+                "weapons": [
+                  "Pyrecannon"
+                ]
+              },
+              {
+                "name": "Onslaught gatling cannon",
+                "weapons": [
+                  "Onslaught gatling cannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -130,5 +130,51 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 45
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Ynnari Succubus",
+        "fixed": [
+          "Succubus weapons"
+        ],
+        "slots": [
+          {
+            "name": "Pistol Choice",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Splinter Pistol",
+                "weapons": [
+                  "Splinter Pistol"
+                ]
+              },
+              {
+                "name": "Blast Pistol",
+                "weapons": [
+                  "Blast Pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

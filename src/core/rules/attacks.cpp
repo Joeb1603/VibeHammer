@@ -125,6 +125,16 @@ WeaponSelection select_weapon_target(const GameState& state, ModelId attacker, s
     return sel;
 }
 
+std::optional<std::string> hunter_problem(const WeaponProfile& weapon, const Unit& target) {
+    if (weapon.hunter.empty() || has_any_keyword(target, weapon.hunter)) return std::nullopt;
+    std::string keywords;
+    for (std::size_t i = 0; i < weapon.hunter.size(); ++i) {
+        keywords += (i == 0 ? "" : (i + 1 == weapon.hunter.size() ? " or " : ", ")) + weapon.hunter[i];
+    }
+    return "04.01.03 (app, D-138): '" + weapon.name + "' is a Hunter profile; it can only target units with " +
+           keywords + ", and unit " + std::to_string(target.id.v) + " has none of them";
+}
+
 std::optional<std::string> unimplemented_ability_problem(const WeaponProfile& weapon) {
     // D-069: a random A or D is rolled; M102 (D-104): a random A on a melee weapon too, after Select Weapons and before
     // Select Targets. [TWIN-LINKED] (24.38) is implemented since M61 (D-072); [DEVASTATING WOUNDS] (24.10), [ANTI-X Y+]

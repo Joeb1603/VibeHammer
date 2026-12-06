@@ -189,5 +189,54 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 135
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Invictor Tactical Warsuit",
+        "fixed": [
+          "Invictor Fist",
+          "Ironhail Heavy Stubbers",
+          "Fragstorm grenade launcher",
+          "Heavy Bolter"
+        ],
+        "slots": [
+          {
+            "name": "Main Weapon",
+            "default": "Incendium Cannon",
+            "options": [
+              {
+                "name": "Incendium Cannon",
+                "weapons": [
+                  "Incendium Cannon"
+                ]
+              },
+              {
+                "name": "Twin Ironhail Autocannon",
+                "weapons": [
+                  "Twin Ironhail Autocannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

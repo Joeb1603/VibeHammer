@@ -29,6 +29,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Nuncio-aquila",
+      "text": "Once per battle, at the start of any Command phase, you can select one objective marker within 6\" of the bearer. All enemy units (excluding MONSTERS and VEHICLES) within range of that objective marker must take a Battle-shock test. Each objective marker can only be targeted by this ability once per turn.",
+      "wargear": "Nuncio-aquila",
+      "model_types": [
+        "Proctor-Vigilant"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 11,
     "max_models": 11
@@ -38,8 +48,19 @@
       "name": "Proctor-Vigilant",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Close combat weapon",
         "Arbites combat shotgun",
@@ -79,8 +100,19 @@
       "name": "Vigilant w/ shotgun",
       "min": 7,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Arbites combat shotgun",
         "Close combat weapon",
@@ -96,8 +128,19 @@
       "name": "Vigilant w/ grenade launcher",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Arbites grenade launcher",
         "Close combat weapon",
@@ -113,8 +156,19 @@
       "name": "Vigilant w/ executioner shotgun",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Executioner shotgun",
         "Close combat weapon",
@@ -130,8 +184,19 @@
       "name": "Vigilant w/ heavy stubber",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Heavy stubber",
         "Close combat weapon",
@@ -147,8 +212,19 @@
       "name": "Vigilant w/ webber",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Webber",
         "Close combat weapon",

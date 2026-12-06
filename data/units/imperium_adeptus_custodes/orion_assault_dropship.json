@@ -150,5 +150,35 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 690
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 50
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Orion Assault Dropship",
+        "fixed": [
+          "Arachnus heavy blaze cannon",
+          "Armoured hull",
+          "Spiculus heavy bolt launcher",
+          "Twin lastrum bolt cannon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

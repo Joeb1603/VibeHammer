@@ -47,6 +47,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Thunderhawk Cluster Bombs",
+      "text": "Each time the bearer ends a Normal move, you can select one enemy unit it moved over during that move and roll six D6: for each 3+, that unit suffers 1 mortal wound.",
+      "wargear": "Thunderhawk cluster bombs",
+      "model_types": [
+        "Thunderhawk Gunship"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

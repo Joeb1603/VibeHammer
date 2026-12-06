@@ -51,6 +51,208 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Murderer's Cowl",
+      "text": "This unit is eligible to shoot and declare a charge in a turn in which it Advanced.",
+      "wargear": "Daemon of Blood",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Shadow's Caress",
+      "text": "Enemy units cannot use the Fire Overwatch Stratagem to shoot at this unit.",
+      "wargear": "Daemon of Excess",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Gloam Rot",
+      "text": "Each time an attack targets this unit, if the Strength characteristic of that attack is greater than this unit’s Toughness characteristic, subtract 1 from the Wound roll.",
+      "wargear": "Daemon of Plague",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Penumbral Puppetry",
+      "text": "This unit has **Stealth**. Each time a melee attack targets this unit, subtract 1 from the Hit roll.",
+      "wargear": "Daemon of Change",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Collar of Khorne",
+      "text": "This model has the Feel No Pain 3+ ability against Psychic Attacks.",
+      "wargear": "Collar of Khorne",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Feel No Pain",
+      "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
+      "wargear": "Collar of Khorne",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following unit: ^^**Bloodcrushers**^^",
+      "wargear": "Juggernaught of Khorne",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following unit: ^^**Nurglings**^^",
+      "wargear": "Giggling Balemite",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following unit: ^^**Plague Drones**^^",
+      "wargear": "Rotfly",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following unit: ^^**Seekers**^^",
+      "wargear": "Steed of Slaanesh",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Scouts",
+      "text": "This ability always takes the form **Scouts X\"**. In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following: \n- If that unit is in **strategic reserves**, you can set up that unit anywhere that is wholly within your deployment zone. \n- If that unit is wholly within your deployment zone, it can make a **scout move**. \n- If that unit is embarked within a **DEDICATED TRANSPORT** that is wholly within your deployment zone, and if every model embarked within that **DEDICATED TRANSPORT** has the Scouts ability, that **DEDICATED TRANSPORT** can make a **scout move**.",
+      "wargear": "Steed of Slaanesh",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following unit: ^^**Screamers**^^",
+      "wargear": "Disc of Tzeentch",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Eldritch Flames",
+      "text": "In your Shooting phase, after this model has shot, select one enemy unit that was hit by one or more of those attacks. Until the end of the phase, that enemy unit cannot have the Benefit of Cover.",
+      "wargear": "Eldritch Flames",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Bloodmarked",
+      "text": "At the start of the Fight phase, select one enemy unit within 18\" of and visible to this model. Until the end of the phase, each time a friendly ^^**Khorne**^^ unit makes an attack which targets that unit, improve the Strength, Armour Penetration and Damage characteristics of that attack by 1.",
+      "wargear": "Bloodmarked",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Rage-fuelled Strength",
+      "text": "Each time a model in this unit makes an attack, add 1 to the Wound roll.",
+      "wargear": "Rage-fuelled Strength",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Restless Prey-seeker",
+      "text": "You can re-roll Advance and Charge rolls made for this unit.",
+      "wargear": "Restless Prey-seeker",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Jolly Gutpipes",
+      "text": "While this model is leading a unit, add 1\" to the Move characteristic of models in that unit and you can re-roll Advance moves made for it.",
+      "wargear": "Jolly Gutpipes",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Keep Counting!",
+      "text": "Melee weapons equipped by models in this unit have the [^^Sustained Hits 1^^] ability.",
+      "wargear": "Keep Counting!",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Meet Your Quota!",
+      "text": "While this model's unit is not Battle-shocked, add 1 to the Objective Control characteristic of models in that unit.",
+      "wargear": "Meet Your Quota!",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Discordant Disruption (Aura)",
+      "text": "While an enemy ^^**Psyker**^^ unit is within 12\" of this model, Psychic weapons equipped by models in that unit have the [^^Hazardous^^] ability.",
+      "wargear": "Discordant Disruption",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Sadistic Savagery",
+      "text": "Melee weapons equipped by models in this unit have the [^^Sustained Hits 1^^] ability.",
+      "wargear": "Sadistic Savagery",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Swallow Energy",
+      "text": "Models in this unit have the Feel No Pain 4+ ability against mortal wounds and Psychic Attacks.",
+      "wargear": "Swallow Energy",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Blazing Warpfire",
+      "text": "Ranged weapons equipped by models in this unit have the [^^Assault^^] ability",
+      "wargear": "Blazing Warpfire",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Malefic Deceit",
+      "text": "Each time an attack is made against this unit, subtract 1 from the Hit roll.",
+      "wargear": "Malefic Deceit",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    },
+    {
+      "name": "Rider of the Immaterial Winds",
+      "text": "Once per battle, at the end of your opponent's turn, if this model's unit is not within Engagement Range of one or more enemy units, you can remove that unit from the battlefield and place it into Strategic Reserves.",
+      "wargear": "Rider of the Immaterial Winds",
+      "model_types": [
+        "Daemonic Herald [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1
@@ -78,7 +280,7 @@
         "Juggernaut's bladed horn",
         "Bladed axle",
         "Arcane Fireball",
-        "Hellforged weapons"
+        "Hellforged weapons (3)"
       ],
       "weapon_options": [
         "Acidic maw",
@@ -93,7 +295,13 @@
         "Foul balesword",
         "Foul mouthparts",
         "Hellforged weapons",
+        "Hellforged weapons (2)",
+        "Hellforged weapons (3)",
+        "Hellforged weapons (Daemonic Herald [Crucible])",
         "Infernal cannon",
+        "Infernal cannon (2)",
+        "Infernal cannon (3)",
+        "Infernal cannon (Daemonic Herald [Crucible])",
         "Juggernaut's bladed horn",
         "Lashes of torment",
         "Lashing tongue",
@@ -198,6 +406,23 @@
         }
       ]
     },
+    "Infernal cannon (Daemonic Herald [Crucible])": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Infernal cannon",
+          "range_in": 24,
+          "A": 3,
+          "skill": 2,
+          "S": 5,
+          "AP": -1,
+          "D": 2,
+          "abilities": [
+            "Lethal Hits"
+          ]
+        }
+      ]
+    },
     "Death's heads": {
       "type": "ranged",
       "profiles": [
@@ -230,6 +455,35 @@
           "abilities": [
             "Pistol",
             "Torrent"
+          ]
+        }
+      ]
+    },
+    "Hellforged weapons (Daemonic Herald [Crucible])": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Hellforged weapons - strike",
+          "range_in": null,
+          "A": 7,
+          "skill": 2,
+          "S": 8,
+          "AP": -2,
+          "D": 3,
+          "abilities": [
+            "Lethal Hits"
+          ]
+        },
+        {
+          "name": "Hellforged weapons - sweep",
+          "range_in": null,
+          "A": 14,
+          "skill": 2,
+          "S": 6,
+          "AP": -1,
+          "D": 1,
+          "abilities": [
+            "Lethal Hits"
           ]
         }
       ]
@@ -338,6 +592,23 @@
         }
       ]
     },
+    "Infernal cannon (2)": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Infernal cannon",
+          "range_in": 24,
+          "A": 3,
+          "skill": 2,
+          "S": 5,
+          "AP": -1,
+          "D": 2,
+          "abilities": [
+            "Precision"
+          ]
+        }
+      ]
+    },
     "Lashes of torment": {
       "type": "ranged",
       "profiles": [
@@ -392,6 +663,33 @@
         }
       ]
     },
+    "Hellforged weapons (2)": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Hellforged weapons - strike",
+          "range_in": null,
+          "A": 6,
+          "skill": 2,
+          "S": 8,
+          "AP": -2,
+          "D": 3,
+          "abilities": [
+            "Precision"
+          ]
+        },
+        {
+          "name": "Hellforged weapons - sweep",
+          "range_in": null,
+          "A": 12,
+          "skill": 2,
+          "S": 6,
+          "AP": 0,
+          "D": 1,
+          "abilities": []
+        }
+      ]
+    },
     "Ravaging claws": {
       "type": "melee",
       "profiles": [
@@ -427,6 +725,21 @@
         }
       ]
     },
+    "Infernal cannon (3)": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Infernal cannon",
+          "range_in": 24,
+          "A": 3,
+          "skill": 3,
+          "S": 5,
+          "AP": -2,
+          "D": 2,
+          "abilities": []
+        }
+      ]
+    },
     "Arcane Fireball": {
       "type": "ranged",
       "profiles": [
@@ -453,6 +766,37 @@
           "abilities": [
             "Devastating Wounds",
             "Hazardous",
+            "Psychic"
+          ]
+        }
+      ]
+    },
+    "Hellforged weapons (3)": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Hellforged weapons - strike",
+          "range_in": null,
+          "A": 6,
+          "skill": 2,
+          "S": 8,
+          "AP": -2,
+          "D": 3,
+          "abilities": [
+            "Devastating Wounds",
+            "Psychic"
+          ]
+        },
+        {
+          "name": "Hellforged weapons - sweep",
+          "range_in": null,
+          "A": 12,
+          "skill": 2,
+          "S": 6,
+          "AP": -1,
+          "D": 1,
+          "abilities": [
+            "Devastating Wounds",
             "Psychic"
           ]
         }

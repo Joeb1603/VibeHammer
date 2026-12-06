@@ -161,5 +161,31 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 105
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Suboden Khan",
+        "fixed": [
+          "Onslaught Gatling Cannon",
+          "Stormtooth",
+          "Power Sword",
+          "Heavy Bolt Pistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

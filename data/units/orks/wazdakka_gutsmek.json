@@ -169,5 +169,31 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 200
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Wazdakka Gutsmek",
+        "fixed": [
+          "Fixit's Wrench",
+          "Psyko-gatler",
+          "Grabba Dragga",
+          "Speeding Bulk and Flaming Exhaust"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

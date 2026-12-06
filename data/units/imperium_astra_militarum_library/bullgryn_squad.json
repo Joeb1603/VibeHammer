@@ -27,6 +27,26 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Slabshield",
+      "text": "The bearer has a Wounds characteristic of 4.",
+      "wargear": "Slabshield",
+      "model_types": [
+        "Bullgryn",
+        "Bullgryn Bone 'ead"
+      ]
+    },
+    {
+      "name": "Brute Shield",
+      "text": "The bearer has a 4+ invulnerable save.",
+      "wargear": "Brute shield",
+      "model_types": [
+        "Bullgryn",
+        "Bullgryn Bone 'ead"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 3,
     "max_models": 6
@@ -35,7 +55,7 @@
     {
       "name": "Bullgryn",
       "min": 0,
-      "max": null,
+      "max": 5,
       "stats": {
         "M": 6,
         "T": 6,

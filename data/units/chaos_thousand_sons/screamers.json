@@ -43,8 +43,19 @@
       "name": "Screamer",
       "min": 3,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 14,
+        "T": 4,
+        "Sv": 6,
+        "InSv": 4,
+        "W": 3,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Lamprey bite"
       ],

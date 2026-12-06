@@ -149,5 +149,47 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 60
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Tech-Priest Manipulus",
+        "fixed": [
+          "Omnissian staff"
+        ],
+        "slots": [
+          {
+            "name": "Replace magnarail lance",
+            "default": "Magnarail lance",
+            "options": [
+              {
+                "name": "Magnarail lance",
+                "weapons": [
+                  "Magnarail lance"
+                ]
+              },
+              {
+                "name": "Transonic cannon",
+                "weapons": [
+                  "Transonic cannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -93,7 +93,10 @@
         "Ld": 6,
         "OC": 1
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 50.0
+      },
       "default_weapons": [
         "Gauntlets of Ultramar"
       ],
@@ -149,5 +152,28 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 180
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Marneus Calgar",
+        "fixed": [
+          "Gauntlets of Ultramar"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

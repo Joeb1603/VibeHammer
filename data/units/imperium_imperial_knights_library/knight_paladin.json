@@ -63,7 +63,7 @@
         "M": 10,
         "T": 11,
         "Sv": 3,
-        "InSv": "5*",
+        "InSv": null,
         "W": 26,
         "Ld": 6,
         "OC": 10
@@ -245,5 +245,98 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 375
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Knight Paladin",
+        "fixed": [
+          "Questoris heavy stubber",
+          "Rapid-fire battle cannon"
+        ],
+        "slots": [
+          {
+            "name": "Carapace-mounted Weapon",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Twin Icarus autocannon",
+                "weapons": [
+                  "Twin Icarus autocannon"
+                ]
+              },
+              {
+                "name": "Ironstorm missile pod",
+                "weapons": [
+                  "Ironstorm missile pod"
+                ]
+              },
+              {
+                "name": "Stormspear rocket pod",
+                "weapons": [
+                  "Stormspear rocket pod"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Meltagun",
+            "default": "Meltagun",
+            "options": [
+              {
+                "name": "Meltagun",
+                "weapons": [
+                  "Meltagun"
+                ]
+              },
+              {
+                "name": "Questoris heavy stubber",
+                "weapons": [
+                  "Questoris heavy stubber"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Reaper Chainsword",
+            "default": "Reaper chainsword",
+            "options": [
+              {
+                "name": "Reaper chainsword",
+                "weapons": [
+                  "Reaper chainsword"
+                ]
+              },
+              {
+                "name": "Thunderstrike gauntlet",
+                "weapons": [
+                  "Thunderstrike gauntlet"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

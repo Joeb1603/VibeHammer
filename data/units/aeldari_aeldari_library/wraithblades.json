@@ -26,6 +26,16 @@
       "text": "While this unit is within 12\" of one or more friendly Aeldari Psyker models, models in this unit have a Leadership characteristic of 6+ and each time a model in this unit makes an attack, add 1 to the Hit roll."
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Forceshield",
+      "text": "The bearer has a 4+ invulnerable save.",
+      "wargear": "Forceshield",
+      "model_types": [
+        "Wraithblade"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 5

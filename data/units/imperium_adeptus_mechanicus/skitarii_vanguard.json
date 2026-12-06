@@ -28,6 +28,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Omnispex",
+      "text": "Ranged weapons equipped by models in the bearer’s unit have the IGNORES COVER ability.",
+      "wargear": "Omnispex",
+      "model_types": [
+        "Skitarii Vanguard w/ omnispex"
+      ]
+    },
+    {
+      "name": "Enhanced data-tether",
+      "text": "Each time you select the bearer’s unit as the target of a Stratagem, roll one D6: on a 5+, you gain 1CP.",
+      "wargear": "Enhanced data-tether",
+      "model_types": [
+        "Skitarii Vanguard w/ data-tether"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 10,
     "max_models": 14
@@ -37,8 +55,19 @@
       "name": "Skitarii Vanguard Alpha",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Radium carbine"
@@ -54,8 +83,19 @@
       "name": "Skitarii Vanguard w/ radium carbine",
       "min": 9,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Radium carbine",
         "Close combat weapon"
@@ -95,8 +135,19 @@
       "name": "Skitarii Vanguard w/ arc rifle",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Arc rifle",
         "Close combat weapon"
@@ -110,8 +161,19 @@
       "name": "Skitarii Vanguard w/ plasma caliver",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Plasma caliver",
         "Close combat weapon"
@@ -125,8 +187,19 @@
       "name": "Skitarii Vanguard w/ omnispex",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Radium carbine",
         "Close combat weapon"
@@ -140,8 +213,19 @@
       "name": "Skitarii Vanguard w/ data-tether",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 4,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Radium carbine",
         "Close combat weapon"

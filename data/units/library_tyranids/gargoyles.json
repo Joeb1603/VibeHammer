@@ -52,7 +52,10 @@
         "Ld": 8,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Blinding venom",
         "Fleshborer"
@@ -96,5 +99,33 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 75
+      },
+      {
+        "min_models": 11,
+        "points": 150
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Gargoyles",
+        "fixed": [
+          "Blinding venom",
+          "Fleshborer"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

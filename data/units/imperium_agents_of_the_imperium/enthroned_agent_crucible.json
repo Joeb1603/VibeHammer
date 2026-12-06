@@ -39,6 +39,104 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Exaction Squad, Imperium Battleline, Imperial Navy Breachers, Inquisitorial Agents, Sisters of Battle Squad, Subductor Squad, Vigilant Squad**^^",
+      "wargear": "Ordo Hereticus",
+      "model_types": [
+        "Enthroned Agent [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Exaction Squad, Grey Knights Terminator Squad, Imperium Battleline, Imperial Navy Breachers, Inquisitorial Agents, Subductor Squad, Vigilant Squad**^^",
+      "wargear": "Ordo Malleus",
+      "model_types": [
+        "Enthroned Agent [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Deathwatch Kill Team, Exaction Squad, Imperium Battleline, Imperial Navy Breachers, Inquisitorial Agents, Subductor Squad, Vigilant Squad**^^",
+      "wargear": "Ordo Xenos",
+      "model_types": [
+        "Enthroned Agent [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Imperial Navy Breachers, Voidsmen-at-Arms**^^",
+      "wargear": "Rogue Trader",
+      "model_types": [
+        "Enthroned Agent [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Kill Team**^^ (excluding ^^**Fly, Gravis**^^ and ^^**Terminator**^^)",
+      "wargear": "The Long Vigil",
+      "model_types": [
+        "Enthroned Agent [Crucible]"
+      ]
+    },
+    {
+      "name": "Backroom Deals",
+      "text": "While this model is leading a unit, models in that unit have the Infiltrators ability.",
+      "wargear": "Backroom Deals",
+      "model_types": [
+        "Enthroned Agent [Crucible]"
+      ]
+    },
+    {
+      "name": "Holy Hatred",
+      "text": "Melee weapons equipped by models in this unit have the [Sustained Hits 1] ability.",
+      "wargear": "Holy Hatred",
+      "model_types": [
+        "Enthroned Agent [Crucible]"
+      ]
+    },
+    {
+      "name": "Sustained Hits",
+      "text": "This ability always takes the form **[SUSTAINED HITS X]**. Each time an attack made with a **[SUSTAINED HITS]** weapon results in a **critical hit**, that attack results in a number of additional hits on the target as denoted by **X**.\n***Example:** An attack made with a **[SUSTAINED HITS 2]** weapon results in a **critical hit**. That attack therefore hits the target three times (once from the **critical hit**, and twice more from the **[SUSTAINED HITS 2]** ability).*",
+      "wargear": "Holy Hatred",
+      "model_types": [
+        "Enthroned Agent [Crucible]"
+      ]
+    },
+    {
+      "name": "Nowhere to Hide",
+      "text": "Ranged weapons equipped by models in this unit have the [Lethal Hits] ability.",
+      "wargear": "Nowhere to Hide",
+      "model_types": [
+        "Enthroned Agent [Crucible]"
+      ]
+    },
+    {
+      "name": "Lethal Hits",
+      "text": "Each time an attack made with a **[LETHAL HITS]** weapon results in a **critical hit**, you can choose for that attack to automatically wound the target. \n***Designer’s Note:** Choosing to automatically wound the target means that no **wound roll** is made for that attack. You may decide against this, as it means that attack cannot result in a **critical wound** and so cannot trigger other abilities such as [DEVASTATING WOUNDS].*",
+      "wargear": "Nowhere to Hide",
+      "model_types": [
+        "Enthroned Agent [Crucible]"
+      ]
+    },
+    {
+      "name": "Oracular Gifts",
+      "text": "This model has the ^^**Psyker**^^ keyword. Enemy units that are set up on the battlefield as Reinforcements cannot be set up within 12\" of this model.",
+      "wargear": "Oracular Gifts",
+      "model_types": [
+        "Enthroned Agent [Crucible]"
+      ]
+    },
+    {
+      "name": "Termination",
+      "text": "Each time a model in this unit makes an attack that targets a unit that is below Half-Strength, add 1 to the Hit roll.",
+      "wargear": "Termination",
+      "model_types": [
+        "Enthroned Agent [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

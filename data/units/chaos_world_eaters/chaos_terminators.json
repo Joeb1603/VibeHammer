@@ -42,8 +42,19 @@
       "name": "Terminator Champion",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 6,
+        "Sv": 2,
+        "InSv": 4,
+        "W": 3,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Combi-bolter",
         "Accursed weapon"
@@ -61,8 +72,19 @@
       "name": "Combi-bolter, accursed weapon",
       "min": 0,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 6,
+        "Sv": 2,
+        "InSv": 4,
+        "W": 3,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Combi-bolter",
         "Accursed weapon"
@@ -76,8 +98,19 @@
       "name": "Combi-bolter, chainfist",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 6,
+        "Sv": 2,
+        "InSv": 4,
+        "W": 3,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Chainfist",
         "Combi-bolter"
@@ -91,8 +124,19 @@
       "name": "Combi-bolter, power fist",
       "min": 0,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 6,
+        "Sv": 2,
+        "InSv": 4,
+        "W": 3,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Combi-bolter",
         "Power fist"
@@ -106,8 +150,19 @@
       "name": "Combi-weapon, accursed weapon",
       "min": 0,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 6,
+        "Sv": 2,
+        "InSv": 4,
+        "W": 3,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Combi-weapon",
         "Accursed weapon"
@@ -121,8 +176,19 @@
       "name": "Combi-weapon, chainfist",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 6,
+        "Sv": 2,
+        "InSv": 4,
+        "W": 3,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Chainfist",
         "Combi-weapon"
@@ -136,8 +202,19 @@
       "name": "Combi-weapon, power fist",
       "min": 0,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 6,
+        "Sv": 2,
+        "InSv": 4,
+        "W": 3,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Combi-weapon",
         "Power fist"
@@ -151,8 +228,19 @@
       "name": "Paired accursed weapons",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 6,
+        "Sv": 2,
+        "InSv": 4,
+        "W": 3,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Paired accursed weapons"
       ],
@@ -163,9 +251,20 @@
     {
       "name": "Heavy weapon",
       "min": 0,
-      "max": null,
-      "stats": null,
-      "base": null,
+      "max": 2,
+      "stats": {
+        "M": 7,
+        "T": 6,
+        "Sv": 2,
+        "InSv": 4,
+        "W": 3,
+        "Ld": 6,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Accursed weapon",
         "Reaper autocannon"

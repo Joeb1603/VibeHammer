@@ -42,6 +42,104 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Dirtcycle",
+      "text": "Change this model's Move characteristic to 12\", its Toughness characteristic to 4, remove the **^^Infantry^^** keyword, and add the **^^Mounted^^** keyword. Remove the Deep Strike and Infiltrators abilities (if applicable), it gains the Scouts 9\" and Stealth abilities, and replace the list of units this model can be attached to: **^^Atalan Jackals^^**.",
+      "wargear": "Dirtcycle",
+      "model_types": [
+        "Cult Insurrectionist [Crucible]"
+      ]
+    },
+    {
+      "name": "Stealth",
+      "text": "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08).",
+      "wargear": "Dirtcycle",
+      "model_types": [
+        "Cult Insurrectionist [Crucible]"
+      ]
+    },
+    {
+      "name": "Scouts",
+      "text": "This ability always takes the form **Scouts X\"**. In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following: \n- If that unit is in **strategic reserves**, you can set up that unit anywhere that is wholly within your deployment zone. \n- If that unit is wholly within your deployment zone, it can make a **scout move**. \n- If that unit is embarked within a **DEDICATED TRANSPORT** that is wholly within your deployment zone, and if every model embarked within that **DEDICATED TRANSPORT** has the Scouts ability, that **DEDICATED TRANSPORT** can make a **scout move**.",
+      "wargear": "Dirtcycle",
+      "model_types": [
+        "Cult Insurrectionist [Crucible]"
+      ]
+    },
+    {
+      "name": "Shepherd of the Blessed",
+      "text": "Replace the list of units this model can be attached to: **^^Aberrants^^**.",
+      "wargear": "Shepherd of the Blessed",
+      "model_types": [
+        "Cult Insurrectionist [Crucible]"
+      ]
+    },
+    {
+      "name": "Voice of New Truths",
+      "text": "In your Command phase, one model from your army with this ability can use it. If it does, select one enemy unit within 18\" of it; that enemy unit must take a Battle-shock test.",
+      "wargear": "Voice of New Truths",
+      "model_types": [
+        "Cult Insurrectionist [Crucible]"
+      ]
+    },
+    {
+      "name": "Blessed Venom",
+      "text": "Melee weapons equipped by models in this unit have the **[ANTI-INFANTRY 3+]** ability",
+      "wargear": "Blessed Venom",
+      "model_types": [
+        "Cult Insurrectionist [Crucible]"
+      ]
+    },
+    {
+      "name": "Elusive",
+      "text": "Once per turn, when an enemy unit ends a Normal, Advance or Fall Back move within 9\" of this model, if this model is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 6\".",
+      "wargear": "Elusive",
+      "model_types": [
+        "Cult Insurrectionist [Crucible]"
+      ]
+    },
+    {
+      "name": "Insidious Evasion",
+      "text": "At the end of your opponent's Fight phase, if this unit is not within Engagement Range of any enemy units, once per battle, you may remove this unit from the battlefield and place it into Strategic Reserves.",
+      "wargear": "Insidious Evasion",
+      "model_types": [
+        "Cult Insurrectionist [Crucible]"
+      ]
+    },
+    {
+      "name": "Psychic Spoor",
+      "text": "At the start of the first battle round, select one enemy unit to be this model's prey. Each time this model makes an attack that targets it prey, you can re-roll the Hit roll and you can re-roll the Wound roll.",
+      "wargear": "Psychic Spoor",
+      "model_types": [
+        "Cult Insurrectionist [Crucible]"
+      ]
+    },
+    {
+      "name": "Shadow Killer",
+      "text": "If this model is no part of an Attached unit and if this model is equipped with no ranged weapons (excluding pistols), enemy units cannot use the Fire Overwatch Stratagem to shoot at this model.",
+      "wargear": "Shadow Killer",
+      "model_types": [
+        "Cult Insurrectionist [Crucible]"
+      ]
+    },
+    {
+      "name": "Spiritual Leader",
+      "text": "Once per battle, at the start of any phase, you can select one friendly **^^Genestealer Cults^^** unit that is Battle-shocked and within 12\" of this model. That unit is no longer Battle-shocked.",
+      "wargear": "Spiritual Leader",
+      "model_types": [
+        "Cult Insurrectionist [Crucible]"
+      ]
+    },
+    {
+      "name": "Twisted Science",
+      "text": "While this model is leading a unit, melee weapons equipped by models in that unit have the **[LETHAL HITS]** ability.",
+      "wargear": "Twisted Science",
+      "model_types": [
+        "Cult Insurrectionist [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

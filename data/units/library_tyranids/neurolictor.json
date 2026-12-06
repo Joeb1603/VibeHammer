@@ -60,6 +60,48 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Encircling Horrors",
+      "text": "**NEUROLICTOR/LICTOR/VON RYAN’S LEAPERS** unit only. In your opponent’s Movement phase, when an enemy unit ends a move within 8\" of this unit, this unit can make a **normal move** of up to D3+3\".",
+      "wargear": "Encircling Horrors",
+      "model_types": [
+        "Neurolictor"
+      ]
+    },
+    {
+      "name": "Cryptophotaic Camouflage",
+      "text": "**VON RYAN’S LEAPERS** unit only. This unit has ‑3\" **detection range**.",
+      "wargear": "Cryptophotaic Camouflage",
+      "model_types": [
+        "Neurolictor"
+      ]
+    },
+    {
+      "name": "Destabilising Predation",
+      "text": "**NORN EMISSARY** unit only. This unit’s ranged attacks have **[ANTI‑CHARACTER 2+]**.",
+      "wargear": "Destabilising Predation",
+      "model_types": [
+        "Neurolictor"
+      ]
+    },
+    {
+      "name": "Anti",
+      "text": "This ability always takes the form **[ANTI-X Y+]**. Each time an attack is made with an **[ANTI]** weapon, if the target unit has the keyword denoted by **X**, an unmodified **wound roll** of **Y+** is a **critical wound**.\n***Example:** An attack made with an **[ANTI-VEHICLE 4+]** weapon against a ^^**Vehicle**^^ unit will result in a **critical wound** on an unmodified **wound roll** of 4+, while an attack made with an **[ANTI-PSYKER 2+]** weapon against a ^^**Psyker**^^ unit will result in a **critical wound** on an unmodified **wound roll** of 2+.*",
+      "wargear": "Destabilising Predation",
+      "model_types": [
+        "Neurolictor"
+      ]
+    },
+    {
+      "name": "Synaptoprescience",
+      "text": "**NORN ASSIMILATOR** unit only. This unit has 4+ **InSv**.",
+      "wargear": "Synaptoprescience",
+      "model_types": [
+        "Neurolictor"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

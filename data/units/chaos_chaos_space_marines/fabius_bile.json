@@ -52,6 +52,15 @@
     "Negavolt Cultists [Legends]",
     "Red Corsairs Raiders"
   ],
+  "entry_abilities": [
+    {
+      "name": "Leader",
+      "text": "Before the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it. Unless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it.",
+      "model_types": [
+        "Fabius Bile"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 2,
     "max_models": 2

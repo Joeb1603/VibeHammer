@@ -63,7 +63,10 @@
         "Ld": 7,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Macro-Scalpel",
         "Twin Splinter Cannon"

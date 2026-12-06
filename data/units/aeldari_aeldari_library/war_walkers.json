@@ -28,6 +28,15 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Crystalline Targeting",
+      "text": "In your Shooting phase, after this unit has shot, select one enemy unit hit by one or more of those attacks. Until the end of the phase, each time a friendly ^^Aeldari^^ unit makes an attack that targets that enemy unit, improve the Armour Penetration characteristic of that attack by 1. Each unit can only be selected for that ability once per turn.",
+      "model_types": [
+        "War Walker"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 2

@@ -31,6 +31,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Oversight Drone",
+      "text": "Once per battle, when the bearer’s unit is selected to shoot, until the end of the phase, ranged weapons equipped by models in this unit have the [IGNORES COVER] ability.\n\nDesigner’s Note: Place an Oversight Drone token next to the bearer, removing it once this ability has been used.",
+      "wargear": "Oversight Drone",
+      "model_types": [
+        "Vespid Strain Leader"
+      ]
+    },
+    {
+      "name": "Ignores Cover",
+      "text": "Each time an attack is made with an **[IGNORES COVER]** weapon, the target cannot have the **benefit of cover** against that attack (13.08), including from rules that give a model or unit the **benefit of cover** (e.g. **Stealth**).",
+      "wargear": "Oversight Drone",
+      "model_types": [
+        "Vespid Strain Leader"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10
@@ -40,8 +58,19 @@
       "name": "Vespid Strain Leader",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 4,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Stingwing claws",
         "Neutron blaster"
@@ -55,8 +84,19 @@
       "name": "Vespid Stingwings w/ Neutron Blaster",
       "min": 4,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 4,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Stingwing claws",
         "Neutron blaster"
@@ -70,8 +110,19 @@
       "name": "Vespid Stingwings w/ T'au Flamer",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 4,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "T'au flamer",
         "Stingwing claws"
@@ -85,8 +136,19 @@
       "name": "Vespid Stingwings w/ Neutron Grenade Launcher",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 4,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Neutron grenade launcher",
         "Stingwing claws"
@@ -100,8 +162,19 @@
       "name": "Vespid Stingwings w/ Neutron Rail Rifle",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 4,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Neutron rail rifle",
         "Stingwing claws"

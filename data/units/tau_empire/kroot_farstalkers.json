@@ -33,6 +33,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Pech'ra",
+      "text": "Ranged weapons equipped by the bearer’s unit have the **[IGNORES COVER]** ability.",
+      "wargear": "Pech'ra",
+      "model_types": [
+        "Kroot Farstalker w/ Farstalker firearm and Pech'ra"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 12,
     "max_models": 12
@@ -42,8 +52,19 @@
       "name": "Kroot Hounds",
       "min": 2,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 12,
+        "T": 3,
+        "Sv": 6,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 0
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Ripping fangs"
       ],
@@ -55,8 +76,19 @@
       "name": "Kroot Farstalker",
       "min": 8,
       "max": 8,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 3,
+        "Sv": 6,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Farstalker firearm",
         "Kroot pistol",
@@ -72,8 +104,19 @@
       "name": "Kroot Farstalker w/ Farstalker firearm and Pech'ra",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 3,
+        "Sv": 6,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Kroot pistol",
         "Farstalker firearm",
@@ -88,9 +131,20 @@
     {
       "name": "Kroot Farstalker w/ Dvorgite skinner",
       "min": 0,
-      "max": null,
-      "stats": null,
-      "base": null,
+      "max": 1,
+      "stats": {
+        "M": 7,
+        "T": 3,
+        "Sv": 6,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Dvorgite skinner",
         "Kroot pistol",
@@ -105,9 +159,20 @@
     {
       "name": "Kroot Farstalker w/ Londaxi tribalest",
       "min": 0,
-      "max": null,
-      "stats": null,
-      "base": null,
+      "max": 1,
+      "stats": {
+        "M": 7,
+        "T": 3,
+        "Sv": 6,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Londaxi tribalest",
         "Kroot pistol",
@@ -122,9 +187,20 @@
     {
       "name": "Kroot Farstalker",
       "min": 0,
-      "max": null,
-      "stats": null,
-      "base": null,
+      "max": 1,
+      "stats": {
+        "M": 7,
+        "T": 3,
+        "Sv": 6,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Farstalker firearm",
         "Kroot pistol",

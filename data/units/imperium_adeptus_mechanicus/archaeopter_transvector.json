@@ -43,6 +43,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Chaff Launcher",
+      "text": "The bearer has the Smoke keyword.�",
+      "wargear": "Chaff Launcher",
+      "model_types": [
+        "Archaeopter Transvector"
+      ]
+    },
+    {
+      "name": "Command Uplink",
+      "text": "Each time you select the bearer’s unit as the target of a Stratagem, roll one D6: on a 5+, you gain 1CP.",
+      "wargear": "Command Uplink",
+      "model_types": [
+        "Archaeopter Transvector"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

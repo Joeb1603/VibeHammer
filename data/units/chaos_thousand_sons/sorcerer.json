@@ -154,5 +154,51 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 100
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Sorcerer",
+        "fixed": [
+          "Pandaemonic Delusion",
+          "Force weapon",
+          "Inferno bolt pistol"
+        ],
+        "slots": [
+          {
+            "name": "Prosperine khopesh",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Prosperine khopesh",
+                "weapons": [
+                  "Prosperine khopesh"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

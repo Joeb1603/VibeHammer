@@ -100,7 +100,8 @@
           "AP": -3,
           "D": "D3+3",
           "abilities": [
-            "One Shot"
+            "One Shot",
+            "Assault"
           ]
         }
       ]
@@ -117,7 +118,8 @@
           "AP": -1,
           "D": 1,
           "abilities": [
-            "Rapid Fire 2"
+            "Rapid Fire 2",
+            "Assault"
           ]
         }
       ]
@@ -198,5 +200,105 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 135
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Baal Predator",
+        "fixed": [
+          "Armoured Tracks"
+        ],
+        "slots": [
+          {
+            "name": "Sponson Weapons",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "2 Heavy Flamers",
+                "weapons": [
+                  "Heavy Flamer"
+                ]
+              },
+              {
+                "name": "2 Heavy Bolters",
+                "weapons": [
+                  "Heavy Bolter"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Turret Weapon",
+            "default": "Twin Assault Cannon",
+            "options": [
+              {
+                "name": "Baal Flamestorm Cannon",
+                "weapons": [
+                  "Baal Flamestorm Cannon"
+                ]
+              },
+              {
+                "name": "Twin Assault Cannon",
+                "weapons": [
+                  "Twin Assault Cannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Hunter-killer missile",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Hunter-killer missile",
+                "weapons": [
+                  "Hunter-killer missile"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Storm bolter",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Storm bolter",
+                "weapons": [
+                  "Storm bolter"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -40,8 +40,19 @@
       "name": "Krootox Rider w/ repeater cannon",
       "min": 0,
       "max": 3,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 6,
+        "Sv": 5,
+        "InSv": null,
+        "W": 5,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 50.0
+      },
       "default_weapons": [
         "Krootox fists",
         "Repeater cannon",
@@ -57,8 +68,19 @@
       "name": "Krootox Rider w/ tanglecannon",
       "min": 0,
       "max": 3,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 6,
+        "Sv": 5,
+        "InSv": null,
+        "W": 5,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 50.0
+      },
       "default_weapons": [
         "Krootox fists",
         "Tanglecannon",

@@ -44,6 +44,48 @@
     "Vigilator Squad",
     "Witchseeker Squad"
   ],
+  "entry_abilities": [
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Allarus Custodians**^^",
+      "wargear": "Allarus Terminator Armour",
+      "model_types": [
+        "Null Maiden [Crucible]"
+      ]
+    },
+    {
+      "name": "Abyssal Void",
+      "text": "Models in this unit have the Lone Operative ability.",
+      "wargear": "Abyssal Void",
+      "model_types": [
+        "Null Maiden [Crucible]"
+      ]
+    },
+    {
+      "name": "Lone Operative",
+      "text": "Unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within 12\" of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within 12\" of this unit. \nIf this ability takes the form **Lone Operative X\"**, unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within **X\"** of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within **X\"** of this unit.",
+      "wargear": "Abyssal Void",
+      "model_types": [
+        "Null Maiden [Crucible]"
+      ]
+    },
+    {
+      "name": "Singular Expertise",
+      "text": "While this model is not leading a unit, each time this model makes a melee attack, you can re-roll the Hit roll and you can re-roll the Wound roll.",
+      "wargear": "Singular Expertise",
+      "model_types": [
+        "Null Maiden [Crucible]"
+      ]
+    },
+    {
+      "name": "Swift Onslaught",
+      "text": "While this model is leading a unit, you can re-roll Charge rolls made for that unit.",
+      "wargear": "Swift Onslaught",
+      "model_types": [
+        "Null Maiden [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1
@@ -64,20 +106,24 @@
       },
       "base": null,
       "default_weapons": [
-        "Guardian spear"
+        "Guardian spear (Null Maiden [Crucible])"
       ],
       "weapon_options": [
         "Balistus grenade launcher",
         "Castellan axe",
+        "Castellan axe (Null Maiden [Crucible])",
         "Close combat weapon",
         "Executioner greatblade",
         "Guardian spear",
+        "Guardian spear (Null Maiden [Crucible])",
         "Interceptor lance",
         "Master-crafted boltgun",
         "Misericordia",
         "Pyrithite spear",
+        "Pyrithite spear (Null Maiden [Crucible])",
         "Salvo launcher",
         "Sentinel blade",
+        "Sentinel blade (Null Maiden [Crucible])",
         "Vaultswords",
         "Vertus hurricane bolter",
         "Witchseeker flamer"
@@ -206,6 +252,21 @@
         }
       ]
     },
+    "Guardian spear (Null Maiden [Crucible])": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Guardian spear",
+          "range_in": null,
+          "A": 7,
+          "skill": 2,
+          "S": 7,
+          "AP": -2,
+          "D": 2,
+          "abilities": []
+        }
+      ]
+    },
     "Close combat weapon": {
       "type": "melee",
       "profiles": [
@@ -239,6 +300,21 @@
         }
       ]
     },
+    "Castellan axe (Null Maiden [Crucible])": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Castellan axe",
+          "range_in": null,
+          "A": 6,
+          "skill": 2,
+          "S": 9,
+          "AP": -1,
+          "D": 3,
+          "abilities": []
+        }
+      ]
+    },
     "Interceptor lance": {
       "type": "melee",
       "profiles": [
@@ -256,6 +332,21 @@
         }
       ]
     },
+    "Pyrithite spear (Null Maiden [Crucible])": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Pyrithite spear",
+          "range_in": null,
+          "A": 7,
+          "skill": 2,
+          "S": 7,
+          "AP": -2,
+          "D": 2,
+          "abilities": []
+        }
+      ]
+    },
     "Misericordia": {
       "type": "melee",
       "profiles": [
@@ -270,6 +361,21 @@
           "abilities": [
             "Extra Attacks"
           ]
+        }
+      ]
+    },
+    "Sentinel blade (Null Maiden [Crucible])": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Sentinel blade",
+          "range_in": null,
+          "A": 7,
+          "skill": 2,
+          "S": 6,
+          "AP": -2,
+          "D": 1,
+          "abilities": []
         }
       ]
     },

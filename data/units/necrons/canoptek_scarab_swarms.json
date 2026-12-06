@@ -45,8 +45,19 @@
       "name": "Canoptek Scarab Swarm",
       "min": 3,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 10,
+        "T": 2,
+        "Sv": 6,
+        "InSv": null,
+        "W": 4,
+        "Ld": 8,
+        "OC": 0
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Feeder mandibles"
       ],
@@ -73,5 +84,32 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 40
+      },
+      {
+        "min_models": 4,
+        "points": 80
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Canoptek Scarab Swarm",
+        "fixed": [
+          "Feeder mandibles"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

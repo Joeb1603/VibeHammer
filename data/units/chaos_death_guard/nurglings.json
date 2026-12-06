@@ -42,8 +42,19 @@
       "name": "Nurgling Swarm",
       "min": 3,
       "max": 6,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 3,
+        "Sv": 7,
+        "InSv": 5,
+        "W": 4,
+        "Ld": 8,
+        "OC": 0
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Diseased claws and teeth"
       ],

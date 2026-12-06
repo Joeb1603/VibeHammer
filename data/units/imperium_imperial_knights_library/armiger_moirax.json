@@ -43,6 +43,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Gyro-optimised Actuators",
+      "text": "**ARMIGER** unit only. This unit has **MOBILE**.",
+      "wargear": "Gyro-optimised Actuators",
+      "model_types": [
+        "Armiger Moirax"
+      ]
+    },
+    {
+      "name": "Ancestral Overbleed",
+      "text": "**ARMIGER** unit only. When you target this unit with the **Fire Overwatch/Heroic Intervention stratagem**, that use is ‑1 **CP**.",
+      "wargear": "Ancestral Overbleed",
+      "model_types": [
+        "Armiger Moirax"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1
@@ -56,7 +74,7 @@
         "M": 12,
         "T": 9,
         "Sv": 3,
-        "InSv": "5*",
+        "InSv": null,
         "W": 14,
         "Ld": 7,
         "OC": 6

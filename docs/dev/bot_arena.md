@@ -392,3 +392,9 @@ read through an alias table) and adds every other faction's datasheets, which no
 the ten of `data/factions.json`). The proof: all thirteen runs, 200 games each (2,600 games), at the defaults are
 identical to the M134 binary in every field, all clean; the matrix 75 of 75 finished and clean. The M135 binary is the
 reference for every run.
+
+M136 (D-138) fills the fetch tool's gaps: every other faction's datasheets change, and of the eleven only the Chaos Lord
+and the Chaos Terminator Squad gain a display-only `"entry_abilities"` block the loader ignores; Hunter profiles
+(`WeaponProfile::hunter`) are on none of the ten the runs draw from. The proof: all thirteen runs, 200 games each (2,600
+games), at the defaults are identical to the M135 binary in every field, all clean; the matrix 75 of 75 identical,
+finished and clean. The M136 binary is the reference for every run.

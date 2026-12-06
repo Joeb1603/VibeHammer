@@ -49,6 +49,16 @@
     "Einhyr Hearthguard",
     "Hearthkyn Warriors"
   ],
+  "entry_abilities": [
+    {
+      "name": "Rampart crest",
+      "text": "While the bearer is leading a unit, models in that unit have a 5+ invulnerable save.",
+      "wargear": "Rampart crest",
+      "model_types": [
+        "Ûthar the Destined"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

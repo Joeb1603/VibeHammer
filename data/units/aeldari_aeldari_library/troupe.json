@@ -98,7 +98,7 @@
     {
       "name": "Player with Fusion Pistol",
       "min": 0,
-      "max": null,
+      "max": 11,
       "stats": {
         "M": 8,
         "T": 3,
@@ -125,7 +125,7 @@
     {
       "name": "Player with Neuro Disruptor",
       "min": 0,
-      "max": null,
+      "max": 11,
       "stats": {
         "M": 8,
         "T": 3,

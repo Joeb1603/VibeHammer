@@ -155,5 +155,48 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 45
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Sydonian Skatros",
+        "fixed": [
+          "Sydonian Feet",
+          "Mechanicus pistol"
+        ],
+        "slots": [
+          {
+            "name": "Replace Radium Jezzail",
+            "default": "Radium Jezzail",
+            "options": [
+              {
+                "name": "Radium Jezzail",
+                "weapons": [
+                  "Radium Jezzail"
+                ]
+              },
+              {
+                "name": "Skatros transuranic arquebus",
+                "weapons": [
+                  "Skatros transuranic arquebus"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

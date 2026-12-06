@@ -48,8 +48,19 @@
       "name": "Flayed One",
       "min": 0,
       "max": 10,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 5,
+        "T": 4,
+        "Sv": 4,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 28.5
+      },
       "default_weapons": [
         "Flayer claws"
       ],
@@ -77,5 +88,32 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 55
+      },
+      {
+        "min_models": 6,
+        "points": 100
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Flayed One",
+        "fixed": [
+          "Flayer claws"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

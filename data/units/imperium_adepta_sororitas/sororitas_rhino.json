@@ -61,7 +61,12 @@
         "Ld": 7,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 75,
+        "length_mm": 115,
+        "hull": true
+      },
       "default_weapons": [
         "Armoured tracks",
         "Storm bolter"
@@ -123,5 +128,50 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 65
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 3,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Sororitas Rhino",
+        "fixed": [
+          "Armoured tracks",
+          "Storm bolter"
+        ],
+        "slots": [
+          {
+            "name": "Hunter-Killer Missile",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Hunter-Killer Missile",
+                "weapons": [
+                  "Hunter-Killer Missile"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

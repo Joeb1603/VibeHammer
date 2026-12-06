@@ -48,6 +48,112 @@
     "Nobz",
     "Tankbustas"
   ],
+  "entry_abilities": [
+    {
+      "name": "Wimp-kickaz",
+      "text": "**NOBZ** unit only. When an enemy unit **engaged** with this unit is selected to make a **fall-back move**:\n- That enemy unit must select the **desperate escape** mode.\n- If this unit is **riled up**, that enemy unit has -1 to the **hazard rolls** made for that **desperate escape**.",
+      "wargear": "Wimp-kickaz",
+      "model_types": [
+        "Big Mek with Shokk Attack Gun"
+      ]
+    },
+    {
+      "name": "'Ardboyz",
+      "text": "**BOYZ** unit only. This unit has 4+ **Sv**.",
+      "wargear": "'Ardboyz",
+      "model_types": [
+        "Big Mek with Shokk Attack Gun"
+      ]
+    },
+    {
+      "name": "Minefield Detail",
+      "text": "**GRETCHIN** unit only. While this unit is not embarked, this unit has Scouts 6\".",
+      "wargear": "Minefield Detail",
+      "model_types": [
+        "Big Mek with Shokk Attack Gun"
+      ]
+    },
+    {
+      "name": "Extra Sneaky",
+      "text": "**GRETCHIN** unit only. This unit has -3\" **detection range**.",
+      "wargear": "Extra Sneaky",
+      "model_types": [
+        "Big Mek with Shokk Attack Gun"
+      ]
+    },
+    {
+      "name": "Throat-slittas",
+      "text": "**KOMMANDOS/STORMBOYZ** unit only. This unit's melee attacks have **[LETHAL HITS: non-MONSTER/VEHICLE]**.",
+      "wargear": "Throat-slittas",
+      "model_types": [
+        "Big Mek with Shokk Attack Gun"
+      ]
+    },
+    {
+      "name": "Supa-snazz Dakka",
+      "text": "**FLASH GITZ** unit only. This unit's Snazzgun weapons have **[RAPID FIRE 1]**.",
+      "wargear": "Supa-snazz Dakka",
+      "model_types": [
+        "Big Mek with Shokk Attack Gun"
+      ]
+    },
+    {
+      "name": "Enhanced Runt-maw",
+      "text": "**BIG MEK WITH SHOKK ATTACK GUN** model only. When this unit has shot, select one enemy unit hit by those attacks. That unit is **infested with Snotlings** until the start of your next turn.\n- While an enemy unit is **infested with Snotlings**, that unit has -1 to **leadership rolls**.",
+      "wargear": "Enhanced Runt-maw",
+      "model_types": [
+        "Big Mek with Shokk Attack Gun"
+      ]
+    },
+    {
+      "name": "Temperamental Shokka",
+      "text": "**BIG MEK WITH SHOKK ATTACK GUN** model only. In your Shooting phase, when this unit is **selected to shoot**, you can roll one D6:\n- On a 1, this model's Shokk Attack Gun weapon has **[TORRENT]**, and when this unit has shot, this model is **destroyed**.\n- On a 2-5, this model's Shokk Attack Gun weapon has +1 **A**.\n- One a 6, this model's Shokk Attack Gun wepon has **SUSTAINED HITS 2]**.",
+      "wargear": "Temperamental Shokka",
+      "model_types": [
+        "Big Mek with Shokk Attack Gun"
+      ]
+    },
+    {
+      "name": "Targetin' Gizmos",
+      "text": "**WAGON** unit only. While a **BIG MEK** model is embarked within this unit:\n- This unit's ranged attacks have **[IGNORES COVER]**.\n- If this unit is **riled up**, this unit's ranged attacks have **[SUSTAINED HITS 1]**.",
+      "wargear": "Targetin' Gizmos",
+      "model_types": [
+        "Big Mek with Shokk Attack Gun"
+      ]
+    },
+    {
+      "name": "Boss Boomer",
+      "text": "**WAGON** unit only. While a **WARBOSS** model is embarked within this unit, this unit has that **WARBOSS** model's **Intimidating Motivation/Keep Huntin'** ability.",
+      "wargear": "Boss Boomer",
+      "model_types": [
+        "Big Mek with Shokk Attack Gun"
+      ]
+    },
+    {
+      "name": "Smoky Gubbinz",
+      "text": "**SPEED FREEKS** unit only (excluding **AIRCRAFT** units). When an attack targets a unit that is not **fully visible** to the attacking model because of a model in this unit, the target has the **benefit of cover** against that attack.",
+      "wargear": "Smoky Gubbinz",
+      "model_types": [
+        "Big Mek with Shokk Attack Gun"
+      ]
+    },
+    {
+      "name": "Impulsive Recon",
+      "text": "**ORKS AIRCRAFT** unit only. In your first Movement phase, this unit can make an **ingress move**.",
+      "wargear": "Impulsive Recon",
+      "model_types": [
+        "Big Mek with Shokk Attack Gun"
+      ]
+    },
+    {
+      "name": "Flyboss",
+      "text": "**ORKS AIRCRAFT** unit only.\n- This unit has **CHARACTER**.\n- When this unit ends an **ingress move**, each friendly **ORKS AIRCRAFT/DEFFKOPTAS** unit within 6\" of this unit is **riled up** until the start of your next turn.",
+      "wargear": "Flyboss",
+      "model_types": [
+        "Big Mek with Shokk Attack Gun"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

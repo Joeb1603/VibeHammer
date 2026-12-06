@@ -31,6 +31,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Sacred Banner",
+      "text": "You can re-roll Advance and Charge rolls made for the bearer’s unit.",
+      "wargear": "Sacred Banner",
+      "model_types": [
+        "Novitiate with Sacred Banner"
+      ]
+    },
+    {
+      "name": "Simulacrum Imperialis",
+      "text": "At the end of your Command phase, for each objective marker you control that has one or more units from your army with this ability within range of it, roll one D6: on a 4+, you gain 1 Miracle dice showing a value equal to that result.",
+      "wargear": "Simulacrum Imperialis",
+      "model_types": [
+        "Novitiate with Simulacrum Imperialis"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 10,
     "max_models": 10

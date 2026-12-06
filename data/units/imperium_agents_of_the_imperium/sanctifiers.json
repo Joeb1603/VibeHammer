@@ -40,6 +40,24 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Salvationist Medikit",
+      "text": "In your Command phase, if the bearer is on the battlefield, you can return up to D3 destroyed models (excluding ^^**Character models^^**) to this unit.",
+      "wargear": "Salvationist Medikit",
+      "model_types": [
+        "Salvationist"
+      ]
+    },
+    {
+      "name": "Simulacrum Imperialis",
+      "text": "Improve the Leadership characteristic of models in the bearer’s unit by 1.",
+      "wargear": "Simulacrum Imperialis",
+      "model_types": [
+        "Sanctifier w/ simulacrum imperialis"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 9,
     "max_models": 11
@@ -49,8 +67,19 @@
       "name": "Miraculist",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 6,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Holy fire",
         "Burning hands"
@@ -64,8 +93,19 @@
       "name": "Salvationist",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 6,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Close combat weapon"
       ],
@@ -77,8 +117,19 @@
       "name": "Death Cult Assassin",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 6,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Death Cult blades"
       ],
@@ -90,8 +141,19 @@
       "name": "Missionary w/ plasma gun",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 6,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Sanctifier melee weapon",
         "Plasma gun"
@@ -107,8 +169,19 @@
       "name": "Missionary w/ flamer",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 6,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Sanctifier melee weapon",
         "Ministorum flamer"
@@ -122,8 +195,19 @@
       "name": "Sanctifier w/ hand flamer",
       "min": 4,
       "max": 4,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 6,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Sanctifier melee weapon",
         "Ministorum hand flamer"
@@ -137,8 +221,19 @@
       "name": "Sanctifier w/ two hand flamers",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 6,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Ministorum hand flamer"
@@ -152,8 +247,19 @@
       "name": "Sanctifier w/ simulacrum imperialis",
       "min": 0,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 6,
+        "InSv": 5,
+        "W": 1,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
       "default_weapons": [
         "Close combat weapon",
         "Ministorum hand flamer"

@@ -55,6 +55,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Smoke Launcher",
+      "text": "The bearer has the ^^**Smoke**^^ keyword.",
+      "wargear": "Smoke launcher",
+      "model_types": [
+        "Kapricus Carrier"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

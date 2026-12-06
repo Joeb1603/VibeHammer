@@ -188,5 +188,53 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 385
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Questoris Knight Magaera",
+        "fixed": [
+          "Phased plasma-fusil",
+          "Lightning cannon"
+        ],
+        "slots": [
+          {
+            "name": "Reaper Chainsword",
+            "default": "Reaper chainsword",
+            "options": [
+              {
+                "name": "Hekaton siege claw and twin rad cleanser",
+                "weapons": [
+                  "Hekaton siege claw",
+                  "Twin rad cleanser"
+                ]
+              },
+              {
+                "name": "Reaper chainsword",
+                "weapons": [
+                  "Reaper chainsword"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -33,6 +33,16 @@
       "text": "Once per battle, when this unit is selected to shoot, until the end of the phase, ranged weapons equipped by this unit gain the [Ignores Cover] ability."
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Endurant shield",
+      "text": "The bearer has a 4+ invulnerable save.",
+      "wargear": "Endurant shield",
+      "model_types": [
+        "Navis Armsman w/ heavy shotgun"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 10,
     "max_models": 10

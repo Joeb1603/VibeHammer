@@ -32,6 +32,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Cult Icon",
+      "text": "In your Command phase, you can return up to 3 destroyed models to the bearer’s unit. If the bearer’s unit is within range of an objective marker you control, you can return up to D3+3 destroyed models to that unit instead. This ability cannot be used to return destroyed CHARACTER models in Attached units and any [ONE SHOT] weapons equipped with by returned models that were shot before they were destroyed are still considered to have been shot.",
+      "wargear": "Cult Icon",
+      "model_types": [
+        "Neophyte Hybrid w/ Hybrid Firearm & Cult Icon"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 10,
     "max_models": 20
@@ -96,7 +106,7 @@
     {
       "name": "Neophyte Hybrid w/ Heavy Weapon",
       "min": 0,
-      "max": null,
+      "max": 4,
       "stats": {
         "M": 6,
         "T": 3,
@@ -126,7 +136,7 @@
     {
       "name": "Neophyte Hybrid w/ Special Weapon",
       "min": 0,
-      "max": null,
+      "max": 4,
       "stats": {
         "M": 6,
         "T": 3,

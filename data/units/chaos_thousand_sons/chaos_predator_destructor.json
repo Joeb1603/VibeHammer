@@ -191,5 +191,94 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 140
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Chaos Predator Destructor",
+        "fixed": [
+          "Predator autocannon",
+          "Armoured tracks"
+        ],
+        "slots": [
+          {
+            "name": "Pintle weapon",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Inferno combi-bolter",
+                "weapons": [
+                  "Inferno combi-bolter"
+                ]
+              },
+              {
+                "name": "Inferno combi-weapon",
+                "weapons": [
+                  "Inferno combi-weapon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Sponsons",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "2 inferno heavy bolters",
+                "weapons": [
+                  "Inferno heavy bolter"
+                ]
+              },
+              {
+                "name": "2 lascannons",
+                "weapons": [
+                  "Lascannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Havoc launcher",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Havoc launcher",
+                "weapons": [
+                  "Havoc launcher"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

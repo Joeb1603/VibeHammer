@@ -53,6 +53,24 @@
     "Ynnari Incubi",
     "Ynnari Kabalite Warriors"
   ],
+  "entry_abilities": [
+    {
+      "name": "Shadowfield",
+      "text": "While this model has an **InSv**, this unit cannot re‑roll **save rolls**. When this model loses a wound (excluding from **mortal wounds**), this model has no **InSv** until the end of the battle.",
+      "wargear": "Shadowfield",
+      "model_types": [
+        "Archon"
+      ]
+    },
+    {
+      "name": "Soul Trap",
+      "text": "Add 1 to the Attacks and Strength characteristics of the bearer's melee weapons. The first time the bearer makes a melee attack that destroys an enemy model, after all the bearer's attacks have been resolved, until the end of the battle, add an additional 1 to the Attacks and Strength characteristics of the bearer's melee weapons.",
+      "wargear": "Soul Trap",
+      "model_types": [
+        "Archon"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1
@@ -66,7 +84,7 @@
         "M": 7,
         "T": 3,
         "Sv": 4,
-        "InSv": "2*",
+        "InSv": null,
         "W": 4,
         "Ld": 6,
         "OC": 1

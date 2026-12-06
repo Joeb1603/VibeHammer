@@ -111,5 +111,40 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 60
+      },
+      {
+        "min_models": 4,
+        "points": 120
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Ogryn",
+        "fixed": [
+          "Ripper gun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Ogryn Bone 'ead",
+        "fixed": [
+          "Ripper gun"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

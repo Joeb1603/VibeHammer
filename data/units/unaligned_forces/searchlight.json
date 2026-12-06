@@ -40,5 +40,26 @@
       "weapon_options": []
     }
   ],
-  "weapons": {}
+  "weapons": {},
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 10
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Searchlight",
+        "fixed": [],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
+  }
 }

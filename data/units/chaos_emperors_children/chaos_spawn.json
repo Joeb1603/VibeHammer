@@ -40,8 +40,19 @@
       "name": "Chaos Spawn",
       "min": 2,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 10,
+        "T": 5,
+        "Sv": 4,
+        "InSv": null,
+        "W": 4,
+        "Ld": 7,
+        "OC": 1
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 50.0
+      },
       "default_weapons": [
         "Hideous Mutations"
       ],

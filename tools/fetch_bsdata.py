@@ -150,11 +150,89 @@ def children(idx: Index, node: dict, key: str) -> list[dict]:
     return [idx.deref(c) for c in out]
 
 
-def apply_modifiers(profile: dict, ancestry: set[str], where: str) -> dict:
+class ModContext:
+    """M136 (D-138): what a characteristic modifier's conditions may read for the datasheet as fetched: the unit's own
+    ancestry (root-entry), the entries it can select (their counts depend on the loadout: unknown), and the index."""
+
+    def __init__(self, idx: "Index", unit: dict):
+        self.idx = idx
+        self.unit_ancestry = ancestry_of(unit)
+        self.selectable: set[str] = set()
+        self._walk(unit, 0)
+
+    def _walk(self, node: dict, depth: int) -> None:
+        for k in kids(self.idx, node):   # D-070's skipped subtrees (Crusade, Weapon Modifications, ...) left out
+            for key in ("id", "_link_id"):
+                if k.get(key):
+                    self.selectable.add(k[key])
+            if depth < 32:
+                self._walk(k, depth + 1)
+
+
+BATTLE_SIZES = {"d62d-db22-4893-4bc0", "baf8-997f-e323-a090", "4204-82d0-908c-a62a"}  # Incursion, Strike Force, Onslaught
+
+
+def char_condition(c: dict, ancestry: set[str], ctx: ModContext | None) -> bool | None:
+    """M136 (D-138): one condition of a characteristic modifier, or None when it can't be known for the datasheet as
+    fetched (a count of the loadout's own selections, a battle size, another datasheet in the army)."""
+    kind, scope, field, child = c.get("type"), c.get("scope"), c.get("field"), c.get("childId")
+    if child in OTHER_FORCES and kind in ("instanceOf", "notInstanceOf"):
+        return kind == "notInstanceOf"   # D-079: Boarding Actions and Crusade forces are other game modes
+    if kind in ("instanceOf", "notInstanceOf"):
+        if scope == "ancestor":
+            hit = child in ancestry
+        elif scope in ("root-entry", "unit") and ctx is not None:
+            hit = child in ctx.unit_ancestry
+        else:
+            return None
+        return hit if kind == "instanceOf" else not hit
+    if ctx is None or kind not in COMPARISONS:
+        return None
+    if field == "associations":
+        return COMPARISONS[kind](0, float(c.get("value", 0)))   # D-105: no unit is attached to a datasheet
+    if field != "selections" or child in ctx.selectable or child in BATTLE_SIZES:
+        return None
+    node = ctx.idx.by_id.get(child)
+    if not isinstance(node, dict) or is_datasheet(node) or not (
+            node.get("type") == "upgrade" or "selectionEntries" in node or "entryLinks" in node):
+        return None   # a model count, a category, another datasheet: not known
+    return COMPARISONS[kind](0, float(c.get("value", 0)))   # Crusade upgrades, detachments, enhancements: none taken
+
+
+def char_group(conds: list[dict], groups: list[dict], how: str, ancestry: set[str], ctx: ModContext | None) -> bool | None:
+    vals = [char_condition(c, ancestry, ctx) for c in conds]
+    vals += [char_group(g.get("conditions", []), g.get("conditionGroups", []), g.get("type", "and"), ancestry, ctx)
+             for g in groups]
+    if how == "or":
+        return True if any(v is True for v in vals) else (None if any(v is None for v in vals) else False)
+    return False if any(v is False for v in vals) else (None if any(v is None for v in vals) else True)
+
+
+_NUMBER_TEXT = re.compile(r'^(-?\d+)(["+]?)$')
+
+
+def modified_text(text: str, m: dict) -> str | None:
+    """M136 (D-138): a characteristic's text after a set, increment, decrement or append; None when it can't be done."""
+    kind, value = m.get("type"), m.get("value")
+    if kind == "set":
+        return "" if value is None else str(value)  # BSData leaves out an empty value: the text is cleared
+    if kind in ("increment", "decrement"):
+        n = _NUMBER_TEXT.match(text.strip())
+        if n is None or value is None:
+            return None
+        step = int(float(value)) * (1 if kind == "increment" else -1)
+        return f"{int(n.group(1)) + step}{n.group(2)}"
+    if kind == "append":
+        base = text.strip()
+        return str(value) if base in ("", "-") else f"{base}{m.get('join', '')}{value}"
+    return None
+
+
+def apply_modifiers(profile: dict, ancestry: set[str], where: str, ctx: ModContext | None = None) -> dict:
     """D-070: BSData changes some characteristics with modifiers, e.g. "set A to 5 when an ancestor
-    is a HAVOCS unit" on the shared Astartes chainsword profile. Only modifiers whose conditions are
-    all instanceOf / notInstanceOf an ancestor (the unit, its model or their categories) are applied;
-    any other modifier of a characteristic is reported and left out."""
+    is a HAVOCS unit" on the shared Astartes chainsword profile. M136 (D-138): a set, increment, decrement or append
+    whose conditions are known for the datasheet as fetched (char_condition) is applied; any other modifier of a
+    characteristic is reported and left out."""
     mods = profile.get("modifiers", [])
     by_type = {c.get("typeId"): c.get("name") for c in profile.get("characteristics", [])}
     if not any(m.get("field") in by_type for m in mods):
@@ -165,20 +243,22 @@ def apply_modifiers(profile: dict, ancestry: set[str], where: str) -> dict:
         field = m.get("field")
         if field not in by_type:
             continue  # e.g. "hidden": not a characteristic
-        conds = m.get("conditions", [])
-        readable = (not m.get("conditionGroups") and m.get("type") == "set" and
-                    all(c.get("type") in ("instanceOf", "notInstanceOf") and c.get("scope") == "ancestor"
-                        for c in conds))
-        if not readable:
+        hit = None if m.get("repeats") or m.get("type") not in ("set", "increment", "decrement", "append") else \
+            char_group(m.get("conditions", []), m.get("conditionGroups", []), "and", ancestry, ctx)
+        if hit is None:
             print(f"warning: {where}: profile '{profile.get('name')}': '{m.get('type')}' modifier of "
-                  f"{by_type[field]} not applied (only 'set' with ancestor instanceOf conditions is read)",
+                  f"{by_type[field]} not applied (its conditions depend on more than the datasheet as fetched)",
                   file=sys.stderr)
             continue
-        hit = all((c.get("childId") in ancestry) == (c.get("type") == "instanceOf") for c in conds)
         if hit:
             for c in out["characteristics"]:
                 if c.get("typeId") == field:
-                    c["$text"] = str(m.get("value"))
+                    new = modified_text(c.get("$text", ""), m)
+                    if new is None:
+                        print(f"warning: {where}: profile '{profile.get('name')}': '{m.get('type')}' modifier of "
+                              f"{by_type[field]} not applied to '{c.get('$text', '')}'", file=sys.stderr)
+                    else:
+                        c["$text"] = new
     return out
 
 
@@ -214,10 +294,20 @@ HULL_FOOTPRINTS = Path(__file__).resolve().parent / "hull_footprints.json"
 _hull_footprints: dict | None = None
 
 
+def footprint_table(doc: dict) -> dict:
+    """M136 (D-138): a table's footprints by model profile name: its "footprints" (name -> sizes) and its "kits" (one
+    researched footprint shared by every profile of the same model kit, with its source)."""
+    out = dict(doc.get("footprints", {}))
+    for kit in doc.get("kits", []):
+        for name in kit["profiles"]:
+            out[name] = {"length_mm": kit["length_mm"], "width_mm": kit["width_mm"]}
+    return out
+
+
 def hull_footprints() -> dict:
     global _hull_footprints
     if _hull_footprints is None:
-        _hull_footprints = json.loads(HULL_FOOTPRINTS.read_text(encoding="utf-8")).get("footprints", {})
+        _hull_footprints = footprint_table(json.loads(HULL_FOOTPRINTS.read_text(encoding="utf-8")))
     return _hull_footprints
 
 
@@ -232,10 +322,20 @@ def hull_base(name: str, footprints: dict) -> dict | None:
     return {"shape": "oval", "diameter_mm": _mm(width), "length_mm": _mm(length), "hull": True}
 
 
+# M136 (D-138): a base text BSData gives no size for: the model has no base of its own size in the data, so it takes a
+# footprint from tools/hull_footprints.json like a hull (17.02, D-117), or stays null.
+SIZELESS_BASES = {"hull", "-", "unique", ""}
+# M136 (D-138): "60mm Flying" is a round base of 60 mm on a flying stand; "~32mm" an approximate round base, read as its
+# number; "75x42mm Oval" an oval as "75x42mm".
+_BASE_SUFFIX = re.compile(r"\s+(?:flying|oval)$", re.IGNORECASE)
+
+
 def parse_base(text: str, name: str | None = None, footprints: dict | None = None) -> dict | None:
     t = text.strip()
-    if t.lower() == "hull" and name is not None:
-        return hull_base(name, hull_footprints() if footprints is None else footprints)  # M115 (D-117): 17.02
+    if t.lower() in SIZELESS_BASES and name is not None:
+        # M115 (D-117): 17.02; M136 (D-138): "-", "Unique" and no base text too
+        return hull_base(name, hull_footprints() if footprints is None else footprints)
+    t = _BASE_SUFFIX.sub("", t).removeprefix("~").strip()   # M136 (D-138)
     if m := _ROUND_BASE.match(t):
         return {"shape": "round", "diameter_mm": float(m.group(1))}
     if m := _OVAL_BASE.match(t):
@@ -247,21 +347,41 @@ def parse_base(text: str, name: str | None = None, footprints: dict | None = Non
     return None
 
 
+def invulnerable(text: str) -> int | str | None:
+    """M136 (D-138): InSv. A starred value ("4+*", "2*") is a save an ability of the datasheet grants under its own
+    conditions (against ranged attacks only, until a failed save, ...): datasheet abilities are Phase 4's, so only the
+    unconditional part is written ("4* / 6" -> 6), and none when there is no such part."""
+    parts = [p.strip() for p in text.split("/")]
+    plain = [p for p in parts if p and "*" not in p and "(" not in p]   # "5 (Ranged)": conditional too
+    if len(parts) > 1 or "*" in text or "(" in text:
+        if len(plain) > 1:
+            return text  # two unconditional values: left for the loader to refuse
+        return num(plain[0], "+") if plain else None
+    return num(text, "+")
+
+
 def parse_unit_profile(p: dict) -> dict:
     c = chars(p)
     base_text = c.get("Base", "")
     base = parse_base(base_text, p.get("name"))
-    if base is None and base_text.strip():
-        hint = (" (17.02: add its hull's footprint to tools/hull_footprints.json)"
-                if base_text.strip().lower() == "hull" else "")
+    if base is not None and base_text.strip().lower() in SIZELESS_BASES:
+        print(f"note: '{p.get('name')}': base '{base_text}': footprint from tools/hull_footprints.json (D-138)",
+              file=sys.stderr)
+    if base is None:
+        sizeless = base_text.strip().lower() in SIZELESS_BASES
+        hint = (" (17.02: add its footprint to tools/hull_footprints.json)" if sizeless else "")
         print(f"warning: '{p.get('name')}': can't read base '{base_text}'; writing null (the loader refuses it){hint}",
+              file=sys.stderr)
+    insv = c.get("InSv", "")
+    if "*" in insv or "/" in insv or "(" in insv:
+        print(f"note: '{p.get('name')}': InSv '{insv}' is conditional; written as its unconditional part (D-138)",
               file=sys.stderr)
     return {
         "stats": {
             "M": num(c.get("M", ""), '"'),
             "T": num(c.get("T", "")),
             "Sv": num(c.get("Sv", ""), "+"),
-            "InSv": num(c.get("InSv", ""), "+"),
+            "InSv": invulnerable(insv),
             "W": num(c.get("W", "")),
             "Ld": num(c.get("LD", c.get("Ld", "")), "+"),
             "OC": num(c.get("OC", "")),
@@ -284,26 +404,47 @@ def parse_weapon_profile(p: dict) -> dict:
         "name": name,
         "range_in": None if melee else num(c.get("Range", ""), '"'),
         "A": num(c.get("A", "")),
-        "skill": num(c.get("WS" if melee else "BS", ""), "+"),
+        "skill": skill_value(c.get("WS" if melee else "BS", "")),
         "S": num(c.get("S", "")),
-        "AP": num(c.get("AP", "")),
+        "AP": ap_value(c.get("AP", ""), name),
         "D": num(c.get("D", "")),
         "abilities": kw,
     }
     if m := _HUNTER.search(name):
-        out["condition"] = m.group(1).strip()
+        # M136 (D-138): app 04.01.03: a Hunter profile can only target units with the keywords it names
+        # ("Smash Hammer - Hunter (Hunter: MONSTER/VEHICLE)" -> ["MONSTER", "VEHICLE"]); D-070's "condition" stays for
+        # one whose keywords can't be read.
+        keywords = [k.strip().upper() for k in re.split(r"[/,]", m.group(1).removeprefix("Hunter:").strip(" )"))]
+        if keywords and all(re.fullmatch(r"[A-Z][A-Z' -]*", k) for k in keywords):
+            out["hunter"] = keywords
+        else:
+            out["condition"] = m.group(1).strip()
     return out
+
+
+def skill_value(text: str) -> int | str | None:
+    v = num(text, "+")
+    return "N/A" if isinstance(v, str) and v.lower() == "n/a" else v   # M136 (D-138): "n/a" as "N/A" ([TORRENT])
+
+
+def ap_value(text: str, name: str) -> int | str | None:
+    """M136 (D-138): AP "-" (the Red Terror's gaping maw, in BSData and Wahapedia alike) is no AP modifier: 0."""
+    v = num(text)
+    if v is None and text.strip() == "-":
+        print(f"note: weapon profile '{name}': AP '-' written as 0 (D-138)", file=sys.stderr)
+        return 0
+    return v
 
 
 def profile_kind(p: dict) -> str:
     return "melee" if p["typeName"] == "Melee Weapons" else "ranged"
 
 
-def weapon_from_entry(idx: Index, entry: dict, ancestry: set[str]) -> tuple[str, dict] | None:
+def weapon_from_entry(idx: Index, entry: dict, ancestry: set[str], ctx: ModContext | None = None) -> tuple[str, dict] | None:
     # D-070: profiles on the entry itself, then profiles reached through infoLinks of type "profile".
     candidates = list(entry.get("profiles", []))
     candidates += [idx.deref(l) for l in entry.get("infoLinks", []) if l.get("type") == "profile"]
-    profs = [apply_modifiers(p, ancestry, f"weapon '{entry.get('name')}'")
+    profs = [apply_modifiers(p, ancestry, f"weapon '{entry.get('name')}'", ctx)
              for p in candidates if p.get("typeName") in WEAPON_TYPES]
     if not profs:
         return None
@@ -346,24 +487,96 @@ def ancestry_of(node: dict) -> set[str]:
     return {node["id"]} | {l["targetId"] for l in node.get("categoryLinks", []) if l.get("targetId")}
 
 
-def collect_model(idx: Index, model: dict, weapons: dict, unit_ancestry: set[str]) -> dict:
+def unit_profiles(idx: Index, node: dict) -> list[dict]:
+    profiles = node.get("profiles", []) + [idx.deref(l) for l in node.get("infoLinks", [])]
+    return [p for p in profiles if p.get("typeName") == "Unit"]
+
+
+def fallback_unit_profile(idx: Index, model: dict, unit: dict | None, siblings: list[dict]) -> dict | None:
+    """M136 (D-138): the Unit profile of a model type that has none of its own. BSData puts some on the unit entry (the
+    Bloodletters, Chaos Spawn): the unit's only one; else the one named after the model type; else the one no other
+    model type is named after. Failing those, a model type of the same name that has its own (the second E-COG)."""
+    own = unit_profiles(idx, unit) if unit is not None else []
+    if len(own) == 1:
+        return own[0]
+    named = [p for p in own if p.get("name") == model.get("name")]
+    if len(named) == 1:
+        return named[0]
+    names = {m.get("name") for m in siblings}
+    unclaimed = [p for p in own if p.get("name") not in names]
+    if own and len(unclaimed) == 1:
+        return unclaimed[0]
+    for m in siblings:
+        if m is not model and m.get("name") == model.get("name") and unit_profiles(idx, m):
+            return unit_profiles(idx, m)[0]
+    return None
+
+
+def note_entry_abilities(idx: Index, entry: dict, model_name: str, out: list, wargear: bool) -> None:
+    """M136 (D-138): the abilities a model type's own entry or one of its wargear entries carries (BSData's Abilities
+    profiles and rule links on them, not the unit's): written in "entry_abilities" for display, never typed or applied
+    (a datasheet ability's effect is Phase 4's; a core ability per model or per wargear needs more than the unit's
+    list). One record per ability and wargear, listing the model types it is on."""
+    found = [p for p in entry.get("profiles", []) if p.get("typeName") == "Abilities"]
+    weapon = any(p.get("typeName") in WEAPON_TYPES for p in entry.get("profiles", []) +
+                 [idx.deref(l) for l in entry.get("infoLinks", []) if l.get("type") == "profile"])
+    for link in entry.get("infoLinks", []):
+        tgt = idx.deref(link)
+        # A weapon's rule links explain its keywords ([PISTOL], [HAZARDOUS]): not abilities of the model.
+        if tgt.get("typeName") == "Abilities" or (link.get("type") == "rule" and tgt is not link and not weapon):
+            found.append({**tgt, "name": tgt.get("name", link.get("name")), "hidden": link.get("hidden") or tgt.get("hidden")})
+    for p in found:
+        if p.get("hidden"):
+            continue
+        text = p.get("description") or chars(p).get("Description", "")
+        rec = {"name": p.get("name", ""), "text": text}
+        if wargear:
+            rec["wargear"] = entry.get("name", "")
+        old = next((r for r in out if {k: v for k, v in r.items() if k != "model_types"} == rec), None)
+        if old is None:
+            out.append({**rec, "model_types": [model_name]})
+        elif model_name not in old["model_types"]:
+            old["model_types"].append(model_name)
+
+
+def weapon_key(weapons: dict, name: str, data: dict, model_name: str) -> str:
+    """M136 (D-138): the key a weapon is written under. A name already taken by different data (a profile changed by a
+    modifier for one model type, or two entries of one name) gets the model type's name appended, then a number."""
+    if weapons.get(name, data) == data:
+        return name
+    for key in [f"{name} ({model_name})"] + [f"{name} ({n})" for n in range(2, 100)]:
+        if weapons.get(key, data) == data:
+            return key
+    raise ValueError(f"too many weapons named '{name}'")
+
+
+def collect_model(idx: Index, model: dict, weapons: dict, unit_ancestry: set[str], unit: dict | None = None,
+                  siblings: list[dict] | None = None, renames: dict | None = None,
+                  entry_abilities: list | None = None) -> dict:
     ancestry = unit_ancestry | ancestry_of(model)
-    profiles = model.get("profiles", []) + [idx.deref(l) for l in model.get("infoLinks", [])]
-    unit_prof = next((p for p in profiles if p.get("typeName") == "Unit"), None)
+    ctx = ModContext(idx, unit) if unit is not None else None
+    unit_prof = next(iter(unit_profiles(idx, model)), None)
+    if unit_prof is None:
+        unit_prof = fallback_unit_profile(idx, model, unit, siblings or [])
     if unit_prof:
-        unit_prof = apply_modifiers(unit_prof, ancestry, f"model '{model.get('name')}'")
+        unit_prof = apply_modifiers(unit_prof, ancestry, f"model '{model.get('name')}'", ctx)
     info = parse_unit_profile(unit_prof) if unit_prof else {"stats": None, "base": None}
     default, options = [], []
 
     def record(e: dict, selected: bool) -> None:
-        w = weapon_from_entry(idx, e, ancestry)
+        if entry_abilities is not None:
+            note_entry_abilities(idx, e, model["name"], entry_abilities, wargear=True)
+        w = weapon_from_entry(idx, e, ancestry, ctx)
         if w:
-            if w[0] in weapons and weapons[w[0]] != w[1]:
-                print(f"warning: two different weapons named '{w[0]}'; keeping the first", file=sys.stderr)
-            weapons.setdefault(w[0], w[1])
-            options.append(w[0])
-            if selected and w[0] not in default:
-                default.append(w[0])
+            key = weapon_key(weapons, w[0], w[1], model["name"])
+            if key != w[0]:
+                print(f"note: two different weapons named '{w[0]}'; this one is '{key}' (D-138)", file=sys.stderr)
+                if renames is not None:
+                    renames[(model.get("id"), e.get("id"), e.get("_link_id"))] = key
+            weapons.setdefault(key, w[1])
+            options.append(key)
+            if selected and key not in default:
+                default.append(key)
 
     # D-070: wargear is read at any depth. A node is in the default loadout when its parent is and
     # it is a min-1 entry, or it is the default entry of a required (min-1) group. Groups without a
@@ -394,13 +607,22 @@ def collect_model(idx: Index, model: dict, weapons: dict, unit_ancestry: set[str
 
     visit(model, True)
     single = model.get("type") == "model" and model.get("_unit_is_model")
+    if entry_abilities is not None and not single:
+        note_entry_abilities(idx, model, model["name"], entry_abilities, wargear=False)
+    most = constraint(model, "max")
+    if most is None and unit is not None:
+        # M136 (D-138): a maximum BSData scopes to the unit (at most 2 of the special weapon troopers together) is
+        # this model type's most too; with none at all, extract_entry derives it from the composition.
+        most = next((v for sc in (unit.get("id"), "unit") if sc and (v := constraint(model, "max", sc)) is not None),
+                    None)
     return {
         "name": model["name"],
         "min": 1 if single else (constraint(model, "min") or 0),
-        "max": 1 if single else constraint(model, "max"),
+        "max": 1 if single else most,
         **info,
         "default_weapons": default,
         "weapon_options": sorted(set(options)),
+        "_base_text": chars(unit_prof).get("Base", "").strip() if unit_prof else None,
     }
 
 
@@ -653,7 +875,10 @@ def extract_entry(unit: dict, cats: list[dict], idx: Index) -> dict:
         model_nodes = [{**unit, "_unit_is_model": True}]  # D-070: a single model is min 1 / max 1
     else:
         find_models(idx, unit, model_nodes)
-    models = [collect_model(idx, m, weapons, ancestry_of(unit)) for m in model_nodes]
+    renames: dict = {}
+    entry_abilities: list = []
+    models = [collect_model(idx, m, weapons, ancestry_of(unit), unit, model_nodes, renames, entry_abilities)
+              for m in model_nodes]
 
     if unit.get("type") == "model":
         comp_min, comp_max = 1, 1
@@ -661,6 +886,22 @@ def extract_entry(unit: dict, cats: list[dict], idx: Index) -> dict:
         comp_min, comp_max = composition(idx, unit)
         if comp_min == 0:
             comp_min = None
+    for m in models:
+        known = [o["base"] for o in models if o is not m and o["base"] is not None]
+        if m["base"] is None and m.pop("_base_text", None) == "" and known and all(b == known[0] for b in known):
+            # M136 (D-138): a model type whose profile gives no base text at all takes the base every other model type
+            # of the unit has (the Sanguinary Guard with an inferno pistol: 40mm like the rest).
+            m["base"] = dict(known[0])
+            print(f"note: '{unit_name}' model type '{m['name']}': no base text; the unit's other model types' base "
+                  "(D-138)", file=sys.stderr)
+    for m in models:
+        m.pop("_base_text", None)
+        if m["max"] is None and comp_max is not None:
+            # M136 (D-138): a model type without a maximum of its own (the Bullgryns beside their Bone 'ead): the
+            # most the composition leaves it once every other model type has its minimum.
+            m["max"] = comp_max - sum(o["min"] for o in models if o is not m)
+            print(f"note: '{unit_name}' model type '{m['name']}': no maximum in BSData; {m['max']} from the "
+                  "composition (D-138)", file=sys.stderr)
     for m in models:
         if m["max"] is None or m["base"] is None or m["stats"] is None:
             print(f"warning: '{unit_name}' model type '{m['name']}' has a missing max, base or profile; "
@@ -676,14 +917,22 @@ def extract_entry(unit: dict, cats: list[dict], idx: Index) -> dict:
         "abilities": abilities,
     }
     bodyguards = read_bodyguards(idx, cats, unit, unit_name)
+    if bodyguards and not any(a["name"] in ("Leader", "Support") for a in abilities):
+        # M136 (D-138): a Leading association without the Leader (24.22) or Support (24.34) rule (the Jackal Alphus,
+        # Morvenn Vahl at the pin): BSData's data disagrees with itself; the datasheet loads without bodyguards.
+        print(f"warning: '{unit_name}': bodyguards {bodyguards} left out: the datasheet has neither the Leader nor "
+              "the Support rule (D-138)", file=sys.stderr)
+        bodyguards = []
     if bodyguards:
         out["bodyguards"] = bodyguards  # D-109 (M107): 19.01
+    if entry_abilities:
+        out["entry_abilities"] = entry_abilities  # M136 (D-138): display only
     out |= {
         "composition": {"min_models": comp_min, "max_models": comp_max},
         "model_types": models,
         "weapons": weapons,
     }
-    lb = read_list_building(idx, unit, comp_min, comp_max, models)
+    lb = read_list_building(idx, unit, comp_min, comp_max, models, renames)
     if lb is not None:
         out["list_building"] = lb  # D-079
     return out
@@ -697,6 +946,7 @@ def extract_entry(unit: dict, cats: list[dict], idx: Index) -> dict:
 
 PTS = "51b2-306e-1021-d207"                    # the "pts" cost type
 INCURSION = "d62d-db22-4893-4bc0"              # battle size "1. Incursion (1000 Point limit)"
+STRIKE_FORCE = "baf8-997f-e323-a090"           # battle size "2. Strike Force (2000 Point limit)" (M136, D-138)
 OTHER_FORCES = {"1d6e-2579-8e7f-1ed4",         # Boarding Actions
                 "cac3-71d1-ea4b-795d"}         # Crusade Force
 # D-079: subtrees that hold no weapon option of the datasheet; checked to cost 0 and hold no weapon.
@@ -787,8 +1037,10 @@ def find_model_lnodes(idx: Index, raw: dict, out: list[LNode]) -> None:
 
 
 class ListReader:
-    def __init__(self, idx: Index, unit: dict, model_nodes: list[LNode], model_types: list[dict]):
+    def __init__(self, idx: Index, unit: dict, model_nodes: list[LNode], model_types: list[dict],
+                 renames: dict | None = None):
         self.idx = idx
+        self.renames = renames or {}
         self.unit = LNode(idx, unit)
         self.uid = unit["id"]
         self.single = unit.get("type") == "model"
@@ -802,6 +1054,10 @@ class ListReader:
         self.per_model: dict[str, list[dict]] = {}
         self.carriers: dict[str, set[str]] = {}
         self._index_carriers(self.unit, 0)
+
+    def wname(self, model: LNode, e: LNode) -> str:
+        """M136 (D-138): the weapon key collect_model wrote this entry of this model type under."""
+        return self.renames.get((model.id, e.id, e.link_id), e.name)
 
     def fail(self, where: str, what: str) -> None:
         self.unread.append(f"{where}: {what}")
@@ -909,35 +1165,47 @@ class ListReader:
         for c in u.cons:
             if self.dropped_constraint(c):
                 continue
-            if (c.get("field") == "selections" and c.get("scope") == "force" and c.get("type") == "max"
+            # M136 (D-138): an EPIC HERO's "max 1" is scoped to the roster: one army, so the same limit.
+            if (c.get("field") == "selections" and c.get("scope") in ("force", "roster") and c.get("type") == "max"
                     and copies_id is None):
                 copies_id, copies = c.get("id"), int(float(c["value"]))
             else:
                 self.fail(u.name, f"constraint {c}")
-        brackets, surcharge = [], None
+        brackets, surcharge, strike_force = [], None, None
         for m in u.mods:
-            if self.dropped_modifier(m):
+            if self.dropped_modifier(m) or self.visibility_modifier(m):
                 continue
             conds = m.get("conditions", [])
             plain = not m.get("conditionGroups") and not m.get("repeats") and len(conds) == 1
             c = conds[0] if plain else {}
+            # M136 (D-138): a size bracket scoped to the unit or to "self" (the same selection); "equalTo" the
+            # composition's maximum is the top bracket.
             if (plain and m.get("field") == PTS and m.get("type") == "set" and c.get("childId") == "model"
-                    and c.get("field") == "selections" and c.get("scope") == self.uid
-                    and c.get("type") in ("atLeast", "greaterThan")):
+                    and c.get("field") == "selections" and c.get("scope") in (self.uid, "self")
+                    and (c.get("type") in ("atLeast", "greaterThan")
+                         or (c.get("type") == "equalTo" and int(float(c["value"])) == comp_max))):
                 n = int(float(c["value"])) + (1 if c["type"] == "greaterThan" else 0)
                 brackets.append({"min_models": n, "points": int(float(m["value"]))})
             elif m.get("field") == PTS and m.get("type") == "increment" and self.surcharge_shape(m):
                 k = m["conditionGroups"][0]["localConditionGroups"][0]["value"]
                 surcharge = {"earlier_copies": int(float(k)), "points": int(float(m["value"]))}
             elif (plain and copies_id and m.get("field") == copies_id and m.get("type") == "set"
-                    and c.get("childId") == INCURSION and c.get("scope") == "roster"
+                    and c.get("childId") == INCURSION and c.get("scope") in ("roster", "force")
                     and c.get("type") == "atLeast" and float(c.get("value", 0)) == 1):
-                incursion = int(float(m["value"]))
+                incursion = int(float(m["value"]))   # M136 (D-138): scoped to the force too
+            elif (plain and copies_id and m.get("field") == copies_id and m.get("type") == "set"
+                    and c.get("childId") == STRIKE_FORCE and c.get("scope") in ("roster", "force")
+                    and c.get("type") == "atLeast" and float(c.get("value", 0)) == 1):
+                strike_force = int(float(m["value"]))   # M136 (D-138): 25.03, the default battle size's own limit
             else:
                 self.fail(u.name, f"modifier {m}")
         self.check_modgroups(u, u.name)
         if copies is None:
-            self.fail(u.name, "no copy limit (a max on selections in scope force)")
+            # M136 (D-138): BSData gives this datasheet no copy limit: 25.03's unit limit from its keywords (3, 2 at
+            # Incursion; doubled for BATTLELINE and DEDICATED TRANSPORT; 1 for an EPIC HERO).
+            copies, incursion = unit_limit_25_03(u.raw)
+            print(f"note: D-079: {u.name}: no copy limit in BSData; 25.03's {copies} ({incursion} at Incursion) "
+                  "from its keywords (D-138)", file=sys.stderr)
         if not self.single:
             self.check_unit_children(u)
 
@@ -951,10 +1219,24 @@ class ListReader:
         out = {"points": points}
         if surcharge:
             out["copy_surcharge"] = surcharge
+        if strike_force is not None:
+            copies = strike_force   # D-118: "default" is the Strike Force limit (the battle sizes are two)
         out["max_copies"] = {"default": copies, "incursion": copies if incursion is None else incursion}
         out["wargear"] = wargear
         out["unit_limits"] = self.unit_limits
         return out
+
+    def visibility_modifier(self, m: dict) -> bool:
+        """M136 (D-138): a hide or show of the datasheet itself that depends on the army or the game mode (Crucible
+        characters behind a roster option, Agents behind a primary catalogue, a detachment's units): what a builder
+        lists, not a rule of the unit's list."""
+        if m.get("field") != "hidden" or m.get("repeats"):
+            return False
+        conds = flat_conditions(m)
+        return bool(conds) and all(c.get("scope") in ("roster", "force", "primary-catalogue") or
+                                   self.idx.by_id.get(c.get("scope")) is not None and c.get("scope") not in
+                                   self.own_ids() and c.get("type") in ("instanceOf", "notInstanceOf")
+                                   for c in conds)
 
     def surcharge_shape(self, m: dict) -> bool:
         """D-079: +X when at least K selections in the force come before this one and are this datasheet."""
@@ -970,7 +1252,10 @@ class ListReader:
         return (lg.get("type") == "atLeast" and lg.get("scope") == "parent" and lg.get("field") == "selections"
                 and not lg.get("conditionGroups") and len(lc) == 2
                 and any(c.get("type") == "before" and c.get("childId") == "any" for c in lc)
-                and any(c.get("type") == "instanceOf" and c.get("childId") == self.uid for c in lc))
+                and any(c.get("type") == "instanceOf" and (c.get("childId") == self.uid or (
+                    # M136 (D-138): or the category named after the datasheet (the Fiends' surcharge)
+                    c.get("childId") in ancestry_of(self.unit.raw) and c.get("childName") == self.unit.name))
+                        for c in lc))
 
     def check_unit_children(self, node: LNode) -> None:
         """Unit-level children: model types, the groups holding them (02.06, D-070), skipped subtrees."""
@@ -1038,14 +1323,30 @@ class ListReader:
                         places.append([o["_entries"] for o in slot["options"]])
                 elif lo is None and hi is None:
                     self.visit(model, k, kw, fixed, slots, places)   # a container, such as "Wargear"
+                elif not lo and hi == 1:
+                    # M136 (D-138): an optional group (take at most one): a slot whose default is "None".
+                    slot = self.read_slot(model, k, kw, in_composite=False)
+                    if slot:
+                        slot = optional_slot(slot)
+                        slots.append(slot)
+                        places.append([o["_entries"] for o in slot["options"]])
                 else:
                     self.fail(kw, f"a group with min {lo} and max {hi}")
+            elif k.weapon() and not k.bound("min") and k.bound("max") == 1 and k.pts() >= 0 and not any(
+                    m.get("field") == PTS for m in k.mods):
+                # M136 (D-138): an optional weapon (at most one, none by default): a slot of "None" and the weapon.
+                self.check_entry(model, k, kw, in_composite=False)
+                self.only_skipped_kids(k, kw)
+                slot = optional_slot({"name": k.name, "default": k.name, "options": [
+                    {"name": k.name, "weapons": [self.wname(model, k)], "points": int(k.pts()), "_entries": [k]}]})
+                slots.append(slot)
+                places.append([o["_entries"] for o in slot["options"]])
             elif not k.weapon() or (k.bound("min") or 0) < 1 or k.pts() != 0:
                 self.fail(kw, "an entry outside a slot that is not a required weapon without points")
             else:
                 self.check_entry(model, k, kw, in_composite=False)
                 self.only_skipped_kids(k, kw)
-                fixed.append(k.name)
+                fixed.append(self.wname(model, k))
                 places.append([[k]])
 
     def check_group(self, g: LNode, where: str) -> None:
@@ -1089,6 +1390,10 @@ class ListReader:
         if not options or len(set(names)) != len(names):
             self.fail(where, f"slot '{g.name}' has no options, or two of one name")
             return None
+        if default is None:
+            # M136 (D-138): the default entry gave no option (the Lieutenant's nested slot crashed here before).
+            self.fail(where, f"slot '{g.name}': its default entry gives no option")
+            return None
         return {"name": g.name, "default": default, "options": options}
 
     def option_combos(self, model: LNode, e: LNode, where: str, in_composite: bool) -> tuple[list, int]:
@@ -1098,7 +1403,7 @@ class ListReader:
         if any(m.get("field") == PTS for m in e.mods):
             self.fail(where, "a points modifier on an option")
         self.check_entry(model, e, where, in_composite)
-        weapons, ents, nested = ([e.name], [e], []) if e.weapon() else ([], [], [])
+        weapons, ents, nested = ([self.wname(model, e)], [e], []) if e.weapon() else ([], [], [])
         pts = e.pts()
         for k in e.kids():
             kw = f"{where}/{k.name}"
@@ -1116,7 +1421,7 @@ class ListReader:
                     self.fail(kw, "a points modifier on a composite part")
                 self.check_entry(model, k, kw, in_composite=True)
                 self.only_skipped_kids(k, kw)
-                weapons.append(k.name)
+                weapons.append(self.wname(model, k))
                 ents.append(k)
                 pts += k.pts()
             else:
@@ -1170,7 +1475,7 @@ class ListReader:
     def per_model_max(self, model: LNode, e: LNode, c: dict, mods: list[dict], where: str) -> None:
         value = int(float(c["value"]))
         shared = c.get("shared", True)
-        rec = {"key": e.id if shared else e.link_id, "shared": shared, "weapon": e.name, "id": e.id,
+        rec = {"key": e.id if shared else e.link_id, "shared": shared, "weapon": self.wname(model, e), "id": e.id,
                "max": value, "excludes": None, "where": where}
         for m in mods:
             conds = flat_conditions(m)
@@ -1191,6 +1496,9 @@ class ListReader:
     def unit_max(self, e: LNode, c: dict, mods: list[dict], where: str) -> None:
         value = int(float(c["value"]))
         if e.weapon():
+            if any(k[1] == e.id for k in self.renames):
+                self.fail(where, f"'{e.name}' is written under several names (D-138); it can't be counted by name")
+                return
             if self.carriers.get(e.name, set()) - {e.id}:
                 self.fail(where, f"'{e.name}' comes from several BSData entries; it can't be counted by name")
                 return
@@ -1286,7 +1594,29 @@ class ListReader:
         return out
 
 
-def read_list_building(idx: Index, unit: dict, comp_min, comp_max, model_types: list[dict]) -> dict | None:
+NONE_OPTION = "None"   # M136 (D-138): the option of an optional slot that takes nothing
+
+
+def unit_limit_25_03(unit: dict) -> tuple[int, int]:
+    """M136 (D-138): 25.03's unit limit (Strike Force, Incursion) for a datasheet's keywords."""
+    names = {l.get("name", "").strip().lower() for l in unit.get("categoryLinks", [])}
+    if "epic hero" in names:
+        return 1, 1
+    factor = 2 if names & {"battleline", "dedicated transport"} else 1
+    return 3 * factor, 2 * factor
+
+
+def optional_slot(slot: dict) -> dict:
+    """M136 (D-138): a slot of up to one choice: "None" (no weapon, the default: BSData selects nothing) and its
+    options."""
+    if any(o["name"] == NONE_OPTION for o in slot["options"]):
+        raise ValueError(f"slot '{slot['name']}' already has an option named '{NONE_OPTION}'")
+    return {"name": slot["name"], "default": NONE_OPTION,
+            "options": [{"name": NONE_OPTION, "weapons": [], "points": 0, "_entries": []}] + slot["options"]}
+
+
+def read_list_building(idx: Index, unit: dict, comp_min, comp_max, model_types: list[dict],
+                       renames: dict | None = None) -> dict | None:
     """D-079: the datasheet's list_building block, or None (with warnings) when anything in scope is
     unrecognised."""
     if unit.get("type") == "model":
@@ -1294,7 +1624,7 @@ def read_list_building(idx: Index, unit: dict, comp_min, comp_max, model_types: 
     else:
         nodes = []
         find_model_lnodes(idx, unit, nodes)
-    reader = ListReader(idx, unit, nodes, model_types)
+    reader = ListReader(idx, unit, nodes, model_types, renames or {})
     lb = None
     if comp_min is None or comp_max is None or [n.name for n in nodes] != [m["name"] for m in model_types]:
         reader.fail(unit.get("name", "?"), "the model types or the composition were not read")
@@ -1349,6 +1679,8 @@ def exclusion(link: dict | None, entry: dict) -> str | None:
     names = [entry.get("name", "")] + ([link.get("name", "")] if link else [])
     if any("[Legends]" in n for n in names):
         return "Legends"
+    if "crusade variant" in (entry.get("comment") or "").lower():
+        return "Crusade"   # M136 (D-138): BSData's Crusade variant of a datasheet (Wolf Guard Headtakers, ...)
     if entry.get("hidden") or (link or {}).get("hidden"):
         return "hidden"
     return None
@@ -1585,6 +1917,87 @@ def run_checker(checker: Path, files: list[str], root: Path = ROOT) -> dict[str,
     return json.loads(done.stdout)
 
 
+WAHAPEDIA = ROOT / "docs" / "wahapedia"
+_ORDINAL = re.compile(r"YOUR (\d+)(?:ST|ND|RD|TH)\+?(?: TO (\d+)(?:ST|ND|RD|TH))? UNITS? COSTS?", re.IGNORECASE)
+_MODELS = re.compile(r"^(\d+) models?$")
+
+
+def name_key(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower())
+
+
+def wahapedia_costs(folder: Path = WAHAPEDIA) -> dict[str, list[dict]]:
+    """M136 (D-138): Wahapedia's unit costs (a cross-check only, D-137 section 1), by datasheet name: per non-Legends
+    datasheet {"faction", "points": {models: points} of the first copies, "surcharge": {"earlier_copies", "points"}}."""
+    sheets: dict[str, tuple[str, str]] = {}
+    row = re.compile(r"^(\d{9})\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|")
+    for line in (folder / "Datasheets.csv").read_text(encoding="utf-8-sig").splitlines():
+        if (m := row.match(line)) and m.group(5).strip().lower() != "true":
+            sheets[m.group(1)] = (m.group(2), m.group(3))
+    costs: dict[str, dict] = {}
+    tier: dict[str, int] = {}
+    for line in (folder / "Datasheets_models_cost.csv").read_text(encoding="utf-8-sig").splitlines()[1:]:
+        parts = line.split("|")
+        if len(parts) < 4 or parts[0] not in sheets:
+            continue
+        sid, desc, cost = parts[0], parts[2].strip(), parts[3].strip()
+        c = costs.setdefault(sid, {"points": {}, "later": {}, "earlier_copies": None})
+        if m := _ORDINAL.match(desc):
+            first = int(m.group(1))
+            tier[sid] = 0 if first == 1 else 1
+            if first > 1:
+                c["earlier_copies"] = first - 1
+        elif (m := _MODELS.match(desc)) and cost.isdigit():
+            (c["points"] if tier.get(sid, 0) == 0 else c["later"])[int(m.group(1))] = int(cost)
+    out: dict[str, list[dict]] = {}
+    for sid, c in costs.items():
+        if not c["points"]:
+            continue
+        rec = {"faction": sheets[sid][1], "points": c["points"]}
+        diffs = {c["later"][n] - p for n, p in c["points"].items() if n in c["later"]}
+        if c["earlier_copies"] and len(diffs) == 1:
+            rec["surcharge"] = {"earlier_copies": c["earlier_copies"], "points": diffs.pop()}
+        out.setdefault(name_key(sheets[sid][0]), []).append(rec)
+    return out
+
+
+def ours_at(points: list[dict], models: int) -> int | None:
+    fit = [b["points"] for b in points if b["min_models"] <= models]
+    return fit[-1] if fit else None
+
+
+def points_crosscheck(sheets: list[dict], root: Path = ROOT, folder: Path = WAHAPEDIA) -> dict:
+    """M136 (D-138): every datasheet with list_building against Wahapedia's costs: agrees (some Wahapedia datasheet of
+    the name has the same points at each of its unit sizes and the same copy surcharge), differs (listed), or has no
+    Wahapedia datasheet of its name."""
+    if not (folder / "Datasheets_models_cost.csv").exists():
+        return {"agree": 0, "differ": [], "not_in_wahapedia": []}
+    wh = wahapedia_costs(folder)
+    agree, differ, missing = 0, [], []
+    for s in sheets:
+        if not s.get("engine", {}).get("list_building"):
+            continue
+        lb = json.loads((root / s["path"]).read_text(encoding="utf-8"))["list_building"]
+        ours = {"points": lb["points"], "surcharge": lb.get("copy_surcharge")}
+        cands = wh.get(name_key(s["name"]), [])
+        if not cands:
+            missing.append(s["path"])
+            continue
+
+        def same(c: dict) -> bool:
+            return all(ours_at(ours["points"], n) == p for n, p in c["points"].items()) and \
+                c.get("surcharge") == ours["surcharge"]
+        if any(same(c) for c in cands):
+            agree += 1
+        else:
+            differ.append({"path": s["path"], "ours": {str(b["min_models"]): b["points"] for b in ours["points"]} |
+                           ({"surcharge": ours["surcharge"]} if ours["surcharge"] else {}),
+                           "wahapedia": [{"faction": c["faction"], **{str(n): p for n, p in sorted(c["points"].items())},
+                                          **({"surcharge": c["surcharge"]} if c.get("surcharge") else {})}
+                                         for c in cands]})
+    return {"agree": agree, "differ": differ, "not_in_wahapedia": missing}
+
+
 def coverage_report(cs: CatalogueSet, run: dict, verdicts: dict[str, dict], sha: str) -> tuple[dict, str]:
     """D-137: the coverage report as JSON and Markdown."""
     records = run["datasheets"]
@@ -1592,7 +2005,7 @@ def coverage_report(cs: CatalogueSet, run: dict, verdicts: dict[str, dict], sha:
     for stem in sorted(run["offers"], key=lambda s: (cs.is_library(s), s)):
         lst = run["offers"][stem]
         row = {"catalogue": stem, "library": cs.is_library(stem), "offered": 0, "own": 0, "imported": 0,
-               "excluded_legends": 0, "excluded_hidden": 0, "excluded_missing": 0, "converted": 0, "loads": 0, "list_building": 0,
+               "excluded_legends": 0, "excluded_hidden": 0, "excluded_crusade": 0, "excluded_missing": 0, "converted": 0, "loads": 0, "list_building": 0,
                "not_converted": 0,
                "written_here": sum(1 for r in records.values() if r["catalogue"] == stem and r["path"])}
         for o in lst:
@@ -1601,7 +2014,7 @@ def coverage_report(cs: CatalogueSet, run: dict, verdicts: dict[str, dict], sha:
                 row["excluded_legends"] += 1
                 continue
             if why:
-                row["excluded_missing" if why == "missing" else "excluded_hidden"] += 1
+                row[{"missing": "excluded_missing", "Crusade": "excluded_crusade"}.get(why, "excluded_hidden")] += 1
                 continue
             row["offered"] += 1
             row["imported" if o["via"] else "own"] += 1
@@ -1643,13 +2056,35 @@ def coverage_report(cs: CatalogueSet, run: dict, verdicts: dict[str, dict], sha:
         "not_converted": len(sheets) - len(converted),
         "excluded_legends": sum(1 for e in excluded if e["reason"] == "Legends"),
         "excluded_hidden": sum(1 for e in excluded if e["reason"] == "hidden"),
+        "excluded_crusade": sum(1 for e in excluded if e["reason"] == "Crusade"),
         "excluded_missing": sum(1 for e in excluded if e["reason"] == "missing"),
         "refused_profiles": sum(len(s["engine"].get("refused_profiles", [])) for s in converted),
         "unreadable_abilities": sum(len(s["engine"].get("unreadable_abilities", [])) for s in converted),
     }
+    # M136 (D-138): a load failure is a data absence (BSData has no size or no profile for a model) or a gap of ours;
+    # a datasheet that loads without list_building names the first thing D-079's reader didn't recognise.
+    for s in converted:
+        e = s["engine"]
+        if not e["loads"]:
+            why = data_absence(e.get("problem", ""), s["notes"])
+            if why:
+                s["absence"] = why
+        elif not e.get("list_building"):
+            s["list_building_reason"] = list_building_reason(s["notes"])
+        size = sizeless_state(s["notes"])
+        if size:
+            s["sizeless"] = size
+    totals["data_absences"] = sum(1 for s in converted if "absence" in s)
+    totals["gaps"] = totals["converted"] - totals["loads"] - totals["data_absences"]
+    totals["sizeless"] = {k: sum(1 for s in converted if s.get("sizeless") == k) for k in ("sourced", "unsourced")}
+    totals["without_list_building_reported"] = sum(1 for s in converted if "list_building_reason" in s)
+    cross = points_crosscheck(converted)
+    totals["points_crosscheck"] = {"agree": cross["agree"], "differ": len(cross["differ"]),
+                                   "not_in_wahapedia": len(cross["not_in_wahapedia"])}
     report = {"kind": "vibehammer-datasheet-coverage", "commit": sha,
-              "note": "Generated by tools/fetch_bsdata.py --all (D-137) - do not hand-edit.",
-              "totals": totals, "catalogues": rows, "datasheets": sheets, "excluded": excluded}
+              "note": "Generated by tools/fetch_bsdata.py --all (D-137, D-138) - do not hand-edit.",
+              "totals": totals, "catalogues": rows, "datasheets": sheets, "excluded": excluded,
+              "points_crosscheck": cross}
     return report, coverage_markdown(report)
 
 
@@ -1667,7 +2102,8 @@ def coverage_markdown(r: dict) -> str:
         f"- Datasheets (distinct, written once in the folder of the catalogue that defines them): {t['datasheets']}",
         f"- Converted: {t['converted']}; not converted: {t['not_converted']}",
         f"- Loaded by the engine: {t['loads']}; with `list_building`: {t['list_building']}",
-        f"- Excluded: {t['excluded_legends']} Legends, {t['excluded_hidden']} hidden; links to no entry: "
+        f"- Excluded: {t['excluded_legends']} Legends, {t['excluded_hidden']} hidden, {t['excluded_crusade']} Crusade "
+        "variants; links to no entry: "
         f"{t['excluded_missing']}",
         f"- Refused weapon profiles: {t['refused_profiles']}; unreadable core abilities: {t['unreadable_abilities']}",
         "",
@@ -1701,6 +2137,31 @@ def coverage_markdown(r: dict) -> str:
             key = reason_kind(s["engine"].get("problem", ""), s["notes"])
             reasons[key] = reasons.get(key, 0) + 1
     out += ["", "By kind:", ""] + [f"- {k}: {v}" for k, v in sorted(reasons.items(), key=lambda kv: (-kv[1], kv[0]))]
+    out += ["", f"Data absences (M136, D-138): {t['data_absences']}; gaps of ours: {t['gaps']}. Models BSData gives no "
+            f"base size for (\"Hull\", \"-\", \"Unique\", none): {t['sizeless']['sourced'] + t['sizeless']['unsourced']} "
+            f"datasheets, {t['sizeless']['sourced']} with a sourced footprint in `tools/hull_footprints.json` (each "
+            f"marked for the user's spot-check), {t['sizeless']['unsourced']} unsourced (flagged above, they don't load)."]
+    out += ["", "## Loads without `list_building` (D-079, M136)", "",
+            f"{t['without_list_building_reported']} datasheets load without list data; each names the first thing "
+            "D-079's reader doesn't recognise (`list_building_reason` in `datasheets.json`). By kind:", ""]
+    lb_kinds: dict[str, int] = {}
+    for s in conv:
+        if "list_building_reason" in s:
+            k = lb_reason_kind(s["list_building_reason"])
+            lb_kinds[k] = lb_kinds.get(k, 0) + 1
+    out += [f"- {md_cell(k)}: {v}" for k, v in sorted(lb_kinds.items(), key=lambda kv: (-kv[1], kv[0]))]
+    pc = r["points_crosscheck"]
+    out += ["", "## Points against Wahapedia (M136, D-138)", "",
+            "Every datasheet with `list_building` against `docs/wahapedia/Datasheets_models_cost.csv` (a cross-check "
+            "only; BSData's points are written): the points at each unit size Wahapedia lists and the copy surcharge.",
+            "", f"- Agree: {pc['agree']}; differ: {len(pc['differ'])}; no Wahapedia datasheet of the name: "
+            f"{len(pc['not_in_wahapedia'])}", ""]
+    if pc["differ"]:
+        out += ["| Datasheet | Ours | Wahapedia |", "|---|---|---|"]
+        out += [f"| `{d['path']}` | {md_cell(json.dumps(d['ours']))} | {md_cell(json.dumps(d['wahapedia']))} |"
+                for d in pc["differ"]]
+    if pc["not_in_wahapedia"]:
+        out += ["", "Not in Wahapedia: " + ", ".join(f"`{p}`" for p in pc["not_in_wahapedia"])]
     out += ["", "## Refused weapon profiles (D-071)", "", "| Datasheet | Weapon | Profile | Reason |", "|---|---|---|---|"]
     rows = [f"| `{s['path']}` | {md_cell(p['weapon'])} | {md_cell(p['profile'])} | {md_cell(p['reason'])} |"
             for s in conv for p in s["engine"].get("refused_profiles", [])]
@@ -1724,8 +2185,50 @@ def coverage_markdown(r: dict) -> str:
     return "\n".join(out) + "\n"
 
 
+def data_absence(problem: str, notes: list[str]) -> str | None:
+    """M136 (D-138): the data BSData lacks for a datasheet that doesn't load, or None for a gap of ours."""
+    if "base is null" in problem and any("can't read base" in n and "hull_footprints" in n for n in notes):
+        return "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)"
+    if "missing field 'T'" in problem and any("has a missing max, base or profile" in n for n in notes):
+        return "a model type with no Unit profile in BSData (D-138)"
+    return None
+
+
+def list_building_reason(notes: list[str]) -> str:
+    """M136 (D-138): the first data D-079's reader didn't recognise."""
+    for n in notes:
+        if n.startswith("warning: D-079: ") and "no list_building written" not in n and "slots don't cover" not in n \
+                and "slot defaults differ" not in n:
+            return n.removeprefix("warning: D-079: ")
+    return "no list_building (D-079)"
+
+
+def sizeless_state(notes: list[str]) -> str | None:
+    # A model type with no base text that took its siblings' base (extract_entry) is not left unsourced.
+    unread = sum("can't read base ''" in n and "hull_footprints" in n for n in notes)
+    unread -= sum("no base text; the unit's other model types' base" in n for n in notes)
+    if unread > 0 or any("can't read base '" in n and "can't read base ''" not in n and "hull_footprints" in n
+                         for n in notes):
+        return "unsourced"
+    if any("footprint from tools/hull_footprints.json" in n for n in notes):
+        return "sourced"
+    return None
+
+
 def md_cell(text: str) -> str:
     return str(text).replace("|", "\\|").replace("\n", " ")
+
+
+def lb_reason_kind(reason: str) -> str:
+    """M136 (D-138): a list_building reason without names and BSData's dictionaries, for the report's tally."""
+    text = re.sub(r"^[^:]*: ", "", reason, count=1)
+    if m := re.match(r"(modifier|constraint) (\{.*)", text):
+        f = re.search(r"'field': '([^']*)'", m.group(2))
+        t = re.search(r"'type': '([^']*)'", m.group(2))
+        field = f.group(1) if f else "?"
+        field = "pts" if field == PTS else ("another cost or constraint" if re.match(r"^[0-9a-f]{3,4}-", field) else field)
+        return f"a {m.group(1)} ('{t.group(1) if t else '?'}' of {field})"
+    return re.sub(r"\d+", "N", re.sub(r"'[^']*'", "'…'", text))[:120]
 
 
 def reason_kind(problem: str, notes: list[str]) -> str:

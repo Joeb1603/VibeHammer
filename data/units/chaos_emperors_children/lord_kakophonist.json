@@ -128,5 +128,55 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 70
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Lord Kakophonist",
+        "fixed": [
+          "Screamer pistol"
+        ],
+        "slots": [
+          {
+            "name": "Weapons",
+            "default": "Power sword",
+            "options": [
+              {
+                "name": "Power sword",
+                "weapons": [
+                  "Power sword"
+                ]
+              },
+              {
+                "name": "Screamer pistol and close combat weapon",
+                "weapons": [
+                  "Close combat weapon",
+                  "Screamer pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "weapons": [
+              "Screamer pistol"
+            ],
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "unit_limits": []
   }
 }

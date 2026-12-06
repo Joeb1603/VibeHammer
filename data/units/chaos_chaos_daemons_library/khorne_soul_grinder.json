@@ -80,7 +80,10 @@
         "Ld": 7,
         "OC": 5
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 160.0
+      },
       "default_weapons": [
         "Torrent of burning blood",
         "Harvester cannon",

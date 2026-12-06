@@ -29,6 +29,16 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Paired Krumpas",
+      "text": "Attacks made with this model's Kustom Krumpa weapon can re-roll **hit rolls** and **wound rolls**.",
+      "wargear": "Paired Krumpas",
+      "model_types": [
+        "Nob w/ Kustom Krumpa and Paired Krumpas"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10

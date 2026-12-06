@@ -73,7 +73,10 @@
         "Ld": 6,
         "OC": 1
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Bladevanes",
         "Splinter Cannon",

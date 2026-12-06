@@ -45,6 +45,376 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Heavy Jump Pack and Mk X Gravis Armour",
+      "text": "**^^Infantry^^** only. Change this model's Move characteristic to 10\", its Toughness characteristic to 6 and its Wounds characteristic to 5. Remove the **^^Tacticus^^** keyword, add the **^^Jump Pack^^**, **^^Fly^^** and **^^Gravis^^** keywords, it gains the Deep Strike ability and replace the list of units this model can be attached to: **^^Inceptor Squad^^**.",
+      "wargear": "Heavy Jump Pack and Mk X Gravis Armour",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Heavy Jump Pack and Mk X Gravis Armour",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Jump Pack",
+      "text": "**^^Infantry^^** only. Change this model's Move characteristic to 12\", add the **^^Fly^^** and **^^Jump Pack^^** keywords, it gains the Deep Strike ability and replace the list of units this model can be attached to: **^^Assault Intercessors with Jump Packs^^**, **^^Vanguard Veteran Squad with Jump Packs^^**.",
+      "wargear": "Jump Pack",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Jump Pack",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Mk X Gravis Armour",
+      "text": "**^^Infantry^^** only. Change this model's Move characteristic to 5\", its Toughness characteristic to 6 and its Wounds characteristic to 5. Remove the **^^Tacticus^^** keyword, add the **^^Gravis^^** keyword and replace the list of units this model can be attached to: **^^Gravis^^** (excluding **^^Fly^^**).",
+      "wargear": "Mk X Gravis Armour",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Mk X Phobos Armour",
+      "text": "**^^Infantry^^** only. This model gains the Infiltrators and Stealth abilities, remove the **^^Tacticus^^** keyword, add the **^^Phobos^^** keyword, and replace the list of units this model can be attached to: **^^Eliminator Squad^^**, **^^Incursor Squad^^**, **^^Infiltrator Squad^^**, **^^Reiver Squad^^**, **^^Scout Squad^^**.",
+      "wargear": "Mk X Phobos Armour",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Infiltrators",
+      "text": "During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units.",
+      "wargear": "Mk X Phobos Armour",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Stealth",
+      "text": "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08).",
+      "wargear": "Mk X Phobos Armour",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Raider-pattern Bike",
+      "text": "**^^Infantry^^** only. Change this model's Move characteristic to 12\", its Toughness characteristic to 5 and its Wounds characteristic to 5. Remove the **^^Infantry^^** and **^^Tacticus^^** keywords, add the **^^Mounted^^** keyword, it is equipped with 1 twin bolt rifle in addition to the weapons you choose in the next step, and replace the list of units this model can be attached to: **^^Outrider Squad^^**.",
+      "wargear": "Raider-pattern Bike",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Terminator Armor",
+      "text": "**^^Infantry^^** only. Change this model's Move characteristic to 5\", its Toughness characteristic to 5, its Save characteristic to 2+, and its Wounds characteristic to 5. Remove the **^^Tacticus^^** keyword, add the **^^Terminator^^** keyword, it has a 4+ invulnerable save, it gains the Deep Strike ability, and replace the list of units this model can be attached to: **^^Terminator Assault Squad^^**, **^^Terminator Squad^^**.",
+      "wargear": "Terminator Armor",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Terminator Armor",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Ravenwing Bike",
+      "text": "**^^Infantry^^** only. Change this model's Move characteristic to 12\", its Toughness characteristic to 5 and its Wounds characteristic to 5. Remove the **^^Infantry^^** and **^^Tacticus^^** keywords, add the **^^Mounted^^** keyword, and it has a 5+ invulnerable save, it is equipped with 1 plasma talon or 1 Astartes grenade launcher in addition to the weapons you choose in Step 4, and change the list of units this model can be attached to: **^^Outrider Squad^^**, **^^Ravenwing Black Knights^^**.",
+      "wargear": "Ravenwing Bike",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Invulnerable Save (5+)",
+      "text": "This model has a 5+ invulnerable save.",
+      "wargear": "Ravenwing Bike",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Death Companion",
+      "text": "**^^Infantry^^** only. This model gains the Feel No Pain 6+ ability and unless it's unit is within 12\" of one or more friendly **^^Chaplain^^** models, it cannot be selected to Fall Back and its Objective Control characteristic is 0. Add the **^^Death Company^^** keyword, and change the list of units this model can be attached to: ^^**Death Company Marines^^**, ^^**Death Company Marines with Bolt Rifles^^**.",
+      "wargear": "Death Companion",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Feel No Pain",
+      "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
+      "wargear": "Death Companion",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Death Companion with Jump Pack",
+      "text": "**^^Infantry^^** only. Change this model's Move characteristic to 12\", it gains the Deep Strike and Feel No Pain 6+ abilities, and unless it's unit is within 12\" of one or more friendly **^^Chaplain^^** models, it cannot be selected to Fall Back and its Objective Control characteristic is 0. Add the **^^Death Company^^**, **^^Fly^^** and **^^Jump Pack^^** keywords, and change the list of units this model can be attached to: ^^**Death Company Marines with Jump Packs^^**.",
+      "wargear": "Death Companion with Jump Pack",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Feel No Pain",
+      "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
+      "wargear": "Death Companion with Jump Pack",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Death Companion with Jump Pack",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Hero of the Golden Host",
+      "text": "**^^Champion of the Chapter^^** only. Change this model's Move characteristic to 12\", it gains the Deep Strike ability. Add the **^^Fly^^** and **^^Jump Pack^^** keywords, and change the list of units this model can be attached to: ^^**Sanguinary Guard^^**.",
+      "wargear": "Hero of the Golden Host",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Hero of the Golden Host",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Venerable Death Companion",
+      "text": "**^^Dreadnought^^** only. This model gains the Feel No Pain 6+ ability and unless it's unit is within 12\" of one or more friendly **^^Chaplain^^** models, it cannot be selected to Fall Back and its Objective Control characteristic is 0. Add the **^^Death Company^^** keyword.",
+      "wargear": "Venerable Death Companion",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Feel No Pain",
+      "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
+      "wargear": "Venerable Death Companion",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Venerable Librarian",
+      "text": "**^^Dreadnought^^** only. Add the **^^Psyker^^** keyword, and you can choose one additional ranged weapon for your model to be equipped with, which must be a Psychic weapon.",
+      "wargear": "Venerable Librarian",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Curse of the Wulfen",
+      "text": "**^^Champion of the Chapter^^** only. Change this model's Move characteristic to 9\", change its Toughness characteristic to 6, and change its Save characteristic to 4+. Remove the **^^Tacticus^^** keyword, add the **^^Wulfen^^** keyword and replace the list of units this model can be attached to: **^^Wulfen^^**, **^^Wulfen with Storm Shields^^**.",
+      "wargear": "Curse of the Wulfen",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Fenrisian Terminator Armor",
+      "text": "**^^Infantry^^** only. Change this model's Move characteristic to 5\", its Toughness characteristic to 5, its Save characteristic to 2+, and its Wounds characteristic to 5. Remove the **^^Tacticus^^** keyword, add the **^^Terminator^^** keyword, it has a 4+ invulnerable save, it gains the Deep Strike ability, and replace the list of units this model can be attached to: **^^Wolf Guard Terminators^^**.",
+      "wargear": "Fenrisian Terminator Armor",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Deep Strike",
+      "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "wargear": "Fenrisian Terminator Armor",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Thunderwolf Mount",
+      "text": "**^^Champion of the Chapter^^** only. Change this model's Move characteristic to 12\", its Toughness characteristic to 6, and its Wounds characteristic to 7. Remove the **^^Infantry^^** and **^^Tacticus^^** keywords and add the **^^Mounted^^** keyword. It is equipped with 1 teeth and claws in addition to the weapons you choose in Step 4, and replace the list of units this model can be attached to: **^^Thunderwolf Cavalry^^**.",
+      "wargear": "Thunderwolf Mount",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Wolf Lord's Chosen",
+      "text": "**^^Infantry^^** only. Change this model's Move characteristic to 7\", and add the list of units this model can be attached to: **^^Blood Claws^^**, **^^Grey Hunters^^**, **^^Wolf Guard Headtakers^^**.",
+      "wargear": "Wolf Lord's Chosen",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Adamantine Will",
+      "text": "While this model is leading a unit, models in that unit have the Feel No Pain 4+ ability against Psychic Attacks",
+      "wargear": "Adamantine Will",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Astartes Banner",
+      "text": "Add 1 to the Objective Control characteristic of models in this unit.",
+      "wargear": "Astartes Banner",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Blessing of the Omnissiah",
+      "text": "In your Command phase, you can select one friendly Adeptus Astartes Vehicle model within 3\" of this model. That model regains up to D3 lost wounds and, until the start of your next Command phase, each time that Vehicle model makes an attack, add 1 to the Hit roll. Each model can only be selected for this ability once per turn.",
+      "wargear": "Blessing of the Omnissiah",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Litany of Hate",
+      "text": "Each time a model in this unit makes a melee attack, add 1 to the Wound roll.",
+      "wargear": "Litany of Hate",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Narthecium",
+      "text": "While this model is leading a unit, in your Command phase, you can return 1 destroyed model (excluding Character models) to that unit.",
+      "wargear": "Narthecium",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Rites of Battle",
+      "text": "Once per battle round, one unit from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP.",
+      "wargear": "Rites of Battle",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Tactical Precision",
+      "text": "Weapons equipped by models in this unit have the [Lethal Hits] ability.",
+      "wargear": "Tactical Precision",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Ravenwing Hunter",
+      "text": "While this model is leading a unit, that unit is eligible to shoot and declare a charge in a turn in which it Advanced.",
+      "wargear": "Ravenwing Hunter",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Tortuous Revelation (Psychic)",
+      "text": "In your Shooting phase, you can select one enemy unit within 18\" of this model. That enemy unit must take a Battle-Shock test.",
+      "wargear": "Tortuous Revelation (Psychic)",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Blood Chalice",
+      "text": "While this model is leading a unit, improve the Armour Penetration characteristic of melee weapons equipped by models in that unit by 1.",
+      "wargear": "Blood Chalice",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Forlorn Hero",
+      "text": "While this model is leading a unit, unless that unit starts the battle embarked within a Transport, models in that unit have the Scouts 6\" ability.",
+      "wargear": "Forlorn Hero",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Storm Shield",
+      "text": "This model has a 4+ Invulnerable save.",
+      "wargear": "Storm Shield",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Armour of Faith",
+      "text": "Once per phase, when an attack is allocated to this model, and the saving throw is failed, you can change the Damage characteristic of that attack to 0.",
+      "wargear": "Armour of Faith",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Condemnatory Annihilation",
+      "text": "Each time this model's unit has fought, if one or more enemy units were destroyed as a result of those attacks, each enemy unit within 6\" of this model must take a Battle-Shock test.",
+      "wargear": "Condemnatory Annihilation",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Inspirational Exemplar",
+      "text": "While this model is leading a unit, each time a model in that unit makes a melee attack, an unmodified Hit roll of 5+ scores a Critical Hit.",
+      "wargear": "Inspirational Exemplar",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Remorseless Persecution",
+      "text": "While this model is leading a unit, that unit is eligible to declare a chare in a turn in which it Advanced.",
+      "wargear": "Remorseless Persecution",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Vehement Aggression",
+      "text": "While this model is leading a unit, each time that unit is selected to fight, take a Leadership test for that unit: if passed, until the end of the phase, each time a model in that unit makes an attack, you can re-roll the Hit roll; if failed, until the end of the phase, each time a model in that unit makes an attack, re-roll a Hit roll of 1.",
+      "wargear": "Vehement Aggression",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    },
+    {
+      "name": "Vengeful Exhortation",
+      "text": "While this model is leading a unit, each time a model in that unit is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 4+, do not remove it from play, the destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play.",
+      "wargear": "Vengeful Exhortation",
+      "model_types": [
+        "Librarius Adept [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

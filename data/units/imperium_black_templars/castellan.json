@@ -176,5 +176,63 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 75
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Castellan",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Melee Weapon",
+            "default": "Master-crafted Power Weapon",
+            "options": [
+              {
+                "name": "Chainsword",
+                "weapons": [
+                  "Chainsword"
+                ]
+              },
+              {
+                "name": "Master-crafted Power Weapon",
+                "weapons": [
+                  "Master-crafted Power Weapon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Ranged Weapon",
+            "default": "Combi-weapon",
+            "options": [
+              {
+                "name": "Heavy Bolt Pistol",
+                "weapons": [
+                  "Heavy Bolt Pistol"
+                ]
+              },
+              {
+                "name": "Combi-weapon",
+                "weapons": [
+                  "Combi-weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

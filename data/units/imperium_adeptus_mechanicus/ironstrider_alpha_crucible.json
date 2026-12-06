@@ -56,6 +56,40 @@
     "Sydonian Dragoons with taser lances",
     "Sydonian Skatros"
   ],
+  "entry_abilities": [
+    {
+      "name": "Control Edict",
+      "text": "While this model is leading a unit, each time a model in that unit makes an attack, you can re-roll the Hit roll.",
+      "wargear": "Control Edict",
+      "model_types": [
+        "Ironstrider Alpha [Crucible]"
+      ]
+    },
+    {
+      "name": "Galvanic Field",
+      "text": "While this model is leading a unit, weapons equipped by models in that unit have the [^^Lethal Hits^^] ability.",
+      "wargear": "Galvanic Field",
+      "model_types": [
+        "Ironstrider Alpha [Crucible]"
+      ]
+    },
+    {
+      "name": "Omnissiah's Blessing",
+      "text": "In your Command phase, select one friendly ^^**Adeptus Mechanicus**^^ model within 3\" of this model. That model regains up to D3 lost wounds and, if it is a ^^**Vehicle**^^ model, until the start of your next Command phase, that model has the Feel No Pain 5+ ability. Each model can only be selected for this ability once per Command phase.",
+      "wargear": "Omnissiah's Blessing",
+      "model_types": [
+        "Ironstrider Alpha [Crucible]"
+      ]
+    },
+    {
+      "name": "Seekers of Divine Arcana",
+      "text": "While this model is leading a unit, add 1 to the Objective Control characteristic of models in that unit.",
+      "wargear": "Seekers of Divine Arcana",
+      "model_types": [
+        "Ironstrider Alpha [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1

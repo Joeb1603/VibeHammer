@@ -112,7 +112,10 @@
           "AP": -2,
           "D": "D6",
           "abilities": [],
-          "condition": "Hunter: MONSTER/VEHICLE)"
+          "hunter": [
+            "MONSTER",
+            "VEHICLE"
+          ]
         },
         {
           "name": "Beastchoppa - Standard",
@@ -163,5 +166,51 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 140
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Beastboss on Squigosaur",
+        "fixed": [
+          "Squigosaur’s jaws",
+          "Beastchoppa",
+          "Slugga"
+        ],
+        "slots": [
+          {
+            "name": "Thump Gun",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Thump Gun",
+                "weapons": [
+                  "Thump Gun"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

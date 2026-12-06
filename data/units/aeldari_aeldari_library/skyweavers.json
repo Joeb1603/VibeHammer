@@ -57,7 +57,10 @@
         "Ld": 6,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Close Combat Weapon",
         "Shuriken Cannon",
@@ -153,5 +156,69 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 2,
+        "points": 90
+      },
+      {
+        "min_models": 3,
+        "points": 180
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Skyweaver",
+        "fixed": [
+          "Close Combat Weapon"
+        ],
+        "slots": [
+          {
+            "name": "Bike Weapon",
+            "default": "Shuriken Cannon",
+            "options": [
+              {
+                "name": "Skyweaver Haywire Cannon",
+                "weapons": [
+                  "Skyweaver Haywire Cannon"
+                ]
+              },
+              {
+                "name": "Shuriken Cannon",
+                "weapons": [
+                  "Shuriken Cannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Rider Weapon",
+            "default": "Star Bolas",
+            "options": [
+              {
+                "name": "Star Bolas",
+                "weapons": [
+                  "Star Bolas"
+                ]
+              },
+              {
+                "name": "Zephyrglaive",
+                "weapons": [
+                  "Zephyrglaive"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

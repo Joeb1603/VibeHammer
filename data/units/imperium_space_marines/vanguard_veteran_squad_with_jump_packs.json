@@ -39,6 +39,17 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Combat Shield",
+      "text": "This model has a 5+ InvSv",
+      "wargear": "Combat Shield",
+      "model_types": [
+        "Vanguard Veteran Sergeant with Jump Pack",
+        "Vanguard Veteran wtih Jump Packs w/ Shield"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10

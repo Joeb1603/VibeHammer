@@ -36,6 +36,15 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Subterranean Explosives",
+      "text": "In your Shooting phase, after this unit has shot, select one enemy unit (excluding ^^**Monsters**^^ and ^^**Vehicles^^**) that was hit by one or more of those attacks made with a mole grenade launcher. Until the start of your next Shooting phase, that enemy unit cannot be targeted with the Fire Overwatch Stratagem.",
+      "model_types": [
+        "Beserk w/ mole grenade launcher"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 5,
     "max_models": 10

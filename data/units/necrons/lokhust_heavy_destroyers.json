@@ -40,8 +40,19 @@
       "name": "Destroyer w/ enmitic exterminator",
       "min": 0,
       "max": 3,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 8,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 4,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Enmitic exterminator",
         "Close combat weapon"
@@ -55,8 +66,19 @@
       "name": "Destroyer w/ gauss destructor",
       "min": 0,
       "max": 3,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 8,
+        "T": 6,
+        "Sv": 3,
+        "InSv": null,
+        "W": 4,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 60.0
+      },
       "default_weapons": [
         "Gauss destructor",
         "Close combat weapon"

@@ -34,6 +34,29 @@
     "Outrider Squad",
     "Ravenwing Black Knights"
   ],
+  "entry_abilities": [
+    {
+      "name": "Astartes Banner",
+      "text": "While this unit contains a Ravenwing Ancient, this unit has +1 OC.",
+      "model_types": [
+        "Ravenwing Ancient"
+      ]
+    },
+    {
+      "name": "Narthecium",
+      "text": "While this unit contains a ^^**Ravenwing Apothecary**^^, in your Command phase, this unit heals D3+1 wounds.",
+      "model_types": [
+        "Ravenwing Apothecary"
+      ]
+    },
+    {
+      "name": "Honour or Death",
+      "text": "While this unit contains a Ravenwing Champion:\n\n\n- This unit has +1 to advance rolls and charge rolls.\n- When you target this unit with the Heroic Intervention stratagem, that use is -1CP.",
+      "model_types": [
+        "Ravenwing Champion"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 3,
     "max_models": 3

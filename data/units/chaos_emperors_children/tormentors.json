@@ -42,8 +42,19 @@
       "name": "Obsessionist",
       "min": 1,
       "max": 1,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 5,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Bolt pistol",
         "Power sword"
@@ -59,8 +70,19 @@
       "name": "Tormentor",
       "min": 4,
       "max": 9,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 5,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Boltgun",
         "Close combat weapon"
@@ -74,8 +96,19 @@
       "name": "Tormentor w/ plasma gun",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 5,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Plasma gun",
         "Close combat weapon"
@@ -89,8 +122,19 @@
       "name": "Tormentor w/ meltagun",
       "min": 0,
       "max": 2,
-      "stats": null,
-      "base": null,
+      "stats": {
+        "M": 7,
+        "T": 5,
+        "Sv": 3,
+        "InSv": null,
+        "W": 2,
+        "Ld": 6,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 32.0
+      },
       "default_weapons": [
         "Meltagun",
         "Close combat weapon"

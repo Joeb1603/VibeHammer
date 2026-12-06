@@ -38,6 +38,120 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Cthonian Beserks**^^",
+      "wargear": "Cthonian Augmentations",
+      "model_types": [
+        "Living Ancestor [Crucible]"
+      ]
+    },
+    {
+      "name": "Feel No Pain",
+      "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
+      "wargear": "Cthonian Augmentations",
+      "model_types": [
+        "Living Ancestor [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Einhyr Hearthguard**^^",
+      "wargear": "Exoarmour",
+      "model_types": [
+        "Living Ancestor [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Brôkhyr Thunderkyn**^^",
+      "wargear": "Exoframe",
+      "model_types": [
+        "Living Ancestor [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Hernkyn Yaegirs**^^",
+      "wargear": "Yaegir",
+      "model_types": [
+        "Living Ancestor [Crucible]"
+      ]
+    },
+    {
+      "name": "Infiltrators",
+      "text": "During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units.",
+      "wargear": "Yaegir",
+      "model_types": [
+        "Living Ancestor [Crucible]"
+      ]
+    },
+    {
+      "name": "Leader",
+      "text": "This model can be attached to the following units: ^^**Hernkyn Pioneers**^^",
+      "wargear": "Magna-coil Bike",
+      "model_types": [
+        "Living Ancestor [Crucible]"
+      ]
+    },
+    {
+      "name": "Scouts",
+      "text": "This ability always takes the form **Scouts X\"**. In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following: \n- If that unit is in **strategic reserves**, you can set up that unit anywhere that is wholly within your deployment zone. \n- If that unit is wholly within your deployment zone, it can make a **scout move**. \n- If that unit is embarked within a **DEDICATED TRANSPORT** that is wholly within your deployment zone, and if every model embarked within that **DEDICATED TRANSPORT** has the Scouts ability, that **DEDICATED TRANSPORT** can make a **scout move**.",
+      "wargear": "Magna-coil Bike",
+      "model_types": [
+        "Living Ancestor [Crucible]"
+      ]
+    },
+    {
+      "name": "Barrier Tech Repulsion",
+      "text": "Each time a ranged attack targets this unit, subtract 1 from the Hit roll.",
+      "wargear": "Barrier Tech Repulsion",
+      "model_types": [
+        "Living Ancestor [Crucible]"
+      ]
+    },
+    {
+      "name": "Exemplar of the Einhyr",
+      "text": "While this model is leading a unit, add 1 to Advance and Charge rolls made for that unit.",
+      "wargear": "Exemplar of the Einhyr",
+      "model_types": [
+        "Living Ancestor [Crucible]"
+      ]
+    },
+    {
+      "name": "Forgewrought Expertise",
+      "text": "At the end of your Movement phase, this model can repair one friendly ^^**Leagues of Votann Vehicle, Exoframe**^^ or **^^Ironkin Steeljacks**^^ unit within 3\" of it. One model in that unit regains up to D3 lost wounds. Each unit can only be repaired once per turn.",
+      "wargear": "Forgewrought Expertise",
+      "model_types": [
+        "Living Ancestor [Crucible]"
+      ]
+    },
+    {
+      "name": "Kindred Hero",
+      "text": "While this model is leading a unit, weapons equipped by models in that unit have the [^^Lethal Hits^^] ability.",
+      "wargear": "Kindred Hero",
+      "model_types": [
+        "Living Ancestor [Crucible]"
+      ]
+    },
+    {
+      "name": "Rampart Crest",
+      "text": "While the bearer is leading a unit, models in that unit have a 5+ invulnerable save.",
+      "wargear": "Rampart Crest",
+      "model_types": [
+        "Living Ancestor [Crucible]"
+      ]
+    },
+    {
+      "name": "Teleport Crest",
+      "text": "While the bearer is leading a unit, models in that unit have the Deep Strike ability.",
+      "wargear": "Teleport Crest",
+      "model_types": [
+        "Living Ancestor [Crucible]"
+      ]
+    }
+  ],
   "composition": {
     "min_models": 1,
     "max_models": 1
@@ -68,6 +182,7 @@
         "Ancestral ward stave",
         "Autoch-pattern bolt pistol",
         "Autoch-pattern bolter",
+        "Autoch-pattern bolter (Living Ancestor [Crucible])",
         "Autoch-pattern combi-bolter",
         "Bolt cannon",
         "Bolt revolver",
@@ -341,6 +456,23 @@
           "D": 1,
           "abilities": [
             "Devastating Wounds"
+          ]
+        }
+      ]
+    },
+    "Autoch-pattern bolter (Living Ancestor [Crucible])": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Autoch-pattern bolter",
+          "range_in": 24,
+          "A": 2,
+          "skill": 3,
+          "S": 4,
+          "AP": 0,
+          "D": 1,
+          "abilities": [
+            "Pistol"
           ]
         }
       ]
