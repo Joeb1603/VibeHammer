@@ -204,7 +204,7 @@ TEST(D115_Fixture, TheStandInFlyUnitAndTheSurgeRuleLoad) {
 TEST(D115_Fixture, NoShippedDatasheetHasFlyHoverOrASurgeAbility) {
     // Why the stand-ins: no unit in data/units/ meets any of M113's rules, so shipped play is unchanged.
     std::size_t sheets = 0;
-    for (const auto& entry : std::filesystem::directory_iterator(repo_root() / "data/units")) {
+    for (const auto& entry : wh40k::test::shipped_unit_files()) {
         if (entry.path().extension() != ".json") continue;
         const Datasheet d = load_datasheet(entry.path());
         ++sheets;

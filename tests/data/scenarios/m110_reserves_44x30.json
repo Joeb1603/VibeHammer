@@ -10,7 +10,7 @@
       "deployment_zone": { "edge": "south", "depth_in": 6 },
       "units": [
         {
-          "unit_file": "data/units/intercessor_squad.json",
+          "unit_file": "data/units/imperium_space_marines/intercessor_squad.json",
           "points": 90,
           "models": [
             { "type": "Intercessor Sergeant", "count": 1, "weapons": ["Bolt Rifle", "Bolt pistol", "Knives and Fists"] },
@@ -19,7 +19,7 @@
           "formation": { "ranks": 1, "gap_in": 0, "centre_x_in": 22, "anchor": "zone_front" }
         },
         {
-          "unit_file": "data/units/intercessor_squad.json",
+          "unit_file": "data/units/imperium_space_marines/intercessor_squad.json",
           "points": 90,
           "reserves": true,
           "models": [
@@ -28,7 +28,7 @@
           ]
         },
         {
-          "unit_file": "data/units/chaos_terminator_squad.json",
+          "unit_file": "data/units/chaos_chaos_space_marines/chaos_terminator_squad.json",
           "points": 185,
           "reserves": true,
           "models": [
@@ -43,7 +43,7 @@
       "deployment_zone": { "edge": "north", "depth_in": 6 },
       "units": [
         {
-          "unit_file": "data/units/termagants.json",
+          "unit_file": "data/units/tyranids/termagants.json",
           "points": 55,
           "models": [
             { "type": "Termagants", "count": 10, "weapons": ["Fleshborer", "Chitinous claws and teeth"] }
@@ -51,7 +51,7 @@
           "formation": { "ranks": 2, "gap_in": 0, "centre_x_in": 22, "anchor": "zone_front" }
         },
         {
-          "unit_file": "data/units/termagants.json",
+          "unit_file": "data/units/tyranids/termagants.json",
           "points": 55,
           "reserves": true,
           "models": [

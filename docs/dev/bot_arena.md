@@ -386,3 +386,9 @@ cards, which no run of the set has. The proof, at the end of the run: all thirte
 at the defaults are identical to the M119 binary in every field, all clean. From M134 the set adds the matrix
 (`--matrix 1 --games 75`: every pairing of force dispositions on each of its layouts, the stock Incursion lists): 75 of
 75 finished and clean with the M134 binary, the reference for every run.
+
+M135 (D-137) moves the eleven datasheets into their catalogues' folders (byte for byte the same files; old flat paths
+read through an alias table) and adds every other faction's datasheets, which no run draws from (the random armies keep
+the ten of `data/factions.json`). The proof: all thirteen runs, 200 games each (2,600 games), at the defaults are
+identical to the M134 binary in every field, all clean; the matrix 75 of 75 finished and clean. The M135 binary is the
+reference for every run.

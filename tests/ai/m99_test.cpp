@@ -31,7 +31,7 @@ using wh40k::test::repo_root;
 namespace {
 
 WeaponProfile roster_profile(const char* unit, const char* weapon, std::size_t p = 0) {
-    return load_datasheet(repo_root() / (std::string("data/units/") + unit + ".json")).find_weapon(weapon)->profiles.at(p);
+    return load_datasheet(repo_root() / wh40k::test::shipped_unit_file(unit)).find_weapon(weapon)->profiles.at(p);
 }
 
 // The exact outcome against 20,000 engine batches (as M40's grid checks it): the means within 2% of the target's
@@ -55,16 +55,17 @@ void expect_matches_samples(const Volley& volley, const Unit& target, const std:
 // autocannon, Havocs and Legionaries with a Meltagun ([MELTA 2]).
 ArmyList m99_csm() {
     ArmyList l{"Chaos Space Marines (M99)", "chaos_space_marines", {}};
-    l.units.push_back({"data/units/chaos_lord.json", {group("Chaos Lord", 1, {"Daemon hammer", "Plasma pistol"})}});
-    l.units.push_back({"data/units/chaos_terminator_squad.json",
+    l.units.push_back({"data/units/chaos_chaos_space_marines/chaos_lord.json",
+                       {group("Chaos Lord", 1, {"Daemon hammer", "Plasma pistol"})}});
+    l.units.push_back({"data/units/chaos_chaos_space_marines/chaos_terminator_squad.json",
                        {group("Terminator Champion", 1, {"Chainfist", "Combi-weapon"}),
                         group("Accursed weapon and combi-weapon", 2, {"Accursed weapon", "Combi-weapon"}),
                         group("Power fist and combi-weapon", 1, {"Power fist", "Combi-weapon"}),
                         group("Heavy weapon", 1, {"Reaper autocannon", "Accursed weapon"})}});
-    l.units.push_back({"data/units/havocs.json",
+    l.units.push_back({"data/units/chaos_chaos_space_marines/havocs.json",
                        {group("Havoc Champion", 1, {"Astartes chainsword", "Meltagun"}),
                         group("Havoc w/ heavy bolter", 4, {"Havoc heavy bolter", "Close combat weapon"})}});
-    l.units.push_back({"data/units/legionaries.json",
+    l.units.push_back({"data/units/chaos_chaos_space_marines/legionaries.json",
                        {group("Aspiring Champion", 1, {"Close combat weapon", "Bolt pistol", "Boltgun"}),
                         group("Legionary w/ boltgun", 3, {"Boltgun", "Bolt pistol", "Close combat weapon"}),
                         group("Legionary w/ other weapon", 1, {"Bolt pistol", "Close combat weapon", "Meltagun"})}});
@@ -74,13 +75,15 @@ ArmyList m99_csm() {
 // Tyranids with two Stranglewebs (D6 attacks, [TORRENT], [DEVASTATING WOUNDS]) among the Termagants.
 ArmyList m99_tyranids() {
     ArmyList l{"Tyranids (M99)", "tyranids", {}};
-    l.units.push_back({"data/units/hive_tyrant.json",
+    l.units.push_back({"data/units/tyranids/hive_tyrant.json",
                        {group("Hive Tyrant", 1, {"Monstrous bonesword and lash whip", "Monstrous scything talons"})}});
-    l.units.push_back({"data/units/termagants.json",
+    l.units.push_back({"data/units/tyranids/termagants.json",
                        {group("Termagants", 18, {"Chitinous claws and teeth", "Fleshborer"}),
                         group("Termagant w/ Strangleweb", 2, {"Strangleweb", "Chitinous claws and teeth"})}});
-    l.units.push_back({"data/units/genestealers.json", {group("Genestealer", 5, {"Genestealers claws and talons"})}});
-    l.units.push_back({"data/units/tyrant_guard.json", {group("Tyrant Guard", 3, {"Scything talons and rending claws"})}});
+    l.units.push_back(
+        {"data/units/tyranids/genestealers.json", {group("Genestealer", 5, {"Genestealers claws and talons"})}});
+    l.units.push_back(
+        {"data/units/tyranids/tyrant_guard.json", {group("Tyrant Guard", 3, {"Scything talons and rending claws"})}});
     return l;
 }
 

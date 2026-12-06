@@ -118,7 +118,7 @@ Replay m60_replay(std::uint64_t seed, bool& ok, std::string& problem) {
         "has lost wounds first), then the four Havocs left fight back. Other casualties in unit order. Stops at Side "
         "B's first Consolidate decision.";
     GameState init = load_scenario(repo_root() / wh40k::test::kHavocsVsTyrantFixture, repo_root());
-    const Datasheet tyrant_sheet = load_datasheet(repo_root() / "data/units/hive_tyrant.json");
+    const Datasheet tyrant_sheet = load_datasheet(repo_root() / "data/units/tyranids/hive_tyrant.json");
     init.units[1].models[0].weapons[0] = *tyrant_sheet.find_weapon("Heavy venom cannon");
     init.dice.seed = seed;
     r.initial.state = init;
@@ -336,7 +336,7 @@ Replay m62_replay(std::uint64_t seed, bool& ok, std::string& problem) {
         "rolled (D3) when the attacks are resolved, then +1 [BLAST] for the five models (04.03, 24.05); casualties in "
         "unit order. Every other decision takes the first legal action. Stops at Side B's first Charge decision.";
     GameState init = load_scenario(repo_root() / wh40k::test::kHavocsVsTyrantFixture, repo_root());
-    const Datasheet tyrant_sheet = load_datasheet(repo_root() / "data/units/hive_tyrant.json");
+    const Datasheet tyrant_sheet = load_datasheet(repo_root() / "data/units/tyranids/hive_tyrant.json");
     init.units[1].models[0].weapons[0] = *tyrant_sheet.find_weapon("Heavy venom cannon");
     init.dice.seed = seed;
     r.initial.state = init;

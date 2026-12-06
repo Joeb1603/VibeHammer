@@ -131,14 +131,14 @@ TEST(M75_ArmyBuilder, AddUnitUsesPlayableDefaults) {
         // M99 (D-101): on the real data the Lord keeps its BSData default, the Daemon hammer ([DEVASTATING WOUNDS]).
         ArmyBuilder real = builder();
         const std::size_t n = real.list(Side::A).units.size();
-        ASSERT_FALSE(real.add_unit(Side::A, "data/units/chaos_lord.json"));
+        ASSERT_FALSE(real.add_unit(Side::A, "data/units/chaos_chaos_space_marines/chaos_lord.json"));
         EXPECT_TRUE(carries(real.list(Side::A).units[n], "Daemon hammer"));
     }
     ArmyBuilder b = refusal_builder();
     const std::size_t before = b.list(Side::A).units.size();
-    ASSERT_FALSE(b.add_unit(Side::A, "data/units/chaos_lord.json"));
-    ASSERT_FALSE(b.add_unit(Side::A, "data/units/havocs.json"));
-    ASSERT_FALSE(b.add_unit(Side::A, "data/units/chaos_terminator_squad.json"));
+    ASSERT_FALSE(b.add_unit(Side::A, "data/units/chaos_chaos_space_marines/chaos_lord.json"));
+    ASSERT_FALSE(b.add_unit(Side::A, "data/units/chaos_chaos_space_marines/havocs.json"));
+    ASSERT_FALSE(b.add_unit(Side::A, "data/units/chaos_chaos_space_marines/chaos_terminator_squad.json"));
     const auto& units = b.list(Side::A).units;
     ASSERT_EQ(units.size(), before + 3);
     EXPECT_EQ(b.selected_side(), Side::A);
@@ -158,7 +158,7 @@ TEST(M75_ArmyBuilder, AddUnitUsesPlayableDefaults) {
     }
     // A datasheet of the other faction is refused, and nothing changes.
     const ArmyList list = b.list(Side::A);
-    const auto refused = b.add_unit(Side::A, "data/units/termagants.json");
+    const auto refused = b.add_unit(Side::A, "data/units/tyranids/termagants.json");
     ASSERT_TRUE(refused);
     EXPECT_NE(refused->find("D-079"), std::string::npos);
     EXPECT_EQ(b.list(Side::A), list);
@@ -168,14 +168,14 @@ TEST(M75_ArmyBuilder, RefusedOptionsAreGreyedWithTheReason) {
     {
         // M99 (D-101): on the real data the Lord's Daemon hammer and the Havoc Champion's Meltagun can be picked.
         ArmyBuilder real = builder();
-        const std::size_t lord = unit_of(real, Side::A, "data/units/chaos_lord.json");
+        const std::size_t lord = unit_of(real, Side::A, "data/units/chaos_chaos_space_marines/chaos_lord.json");
         EXPECT_FALSE(real.groups(Side::A, lord)[0].slots[0].options[0].refusal);
         EXPECT_FALSE(real.set_option(Side::A, lord, 0, 0, 0));
-        const std::size_t havocs = unit_of(real, Side::A, "data/units/havocs.json");
+        const std::size_t havocs = unit_of(real, Side::A, "data/units/chaos_chaos_space_marines/havocs.json");
         for (const OptionView& o : real.groups(Side::A, havocs)[0].slots[1].options) EXPECT_FALSE(o.refusal) << o.name;
     }
     ArmyBuilder b = refusal_builder();
-    const std::size_t lord = unit_of(b, Side::A, "data/units/chaos_lord.json");
+    const std::size_t lord = unit_of(b, Side::A, "data/units/chaos_chaos_space_marines/chaos_lord.json");
     const std::vector<GroupView> groups = b.groups(Side::A, lord);
     ASSERT_EQ(groups.size(), 1u);
     ASSERT_EQ(groups[0].slots.size(), 2u);
@@ -201,7 +201,7 @@ TEST(M75_ArmyBuilder, RefusedOptionsAreGreyedWithTheReason) {
     EXPECT_EQ(b.groups(Side::A, lord)[0].slots[0].chosen, 1u);
     EXPECT_TRUE(b.edited(Side::A));
     // The Havoc Champion's Meltagun is refused; the rest of that slot is pickable (M90: the Flamer too, D-091).
-    const std::size_t havocs = unit_of(b, Side::A, "data/units/havocs.json");
+    const std::size_t havocs = unit_of(b, Side::A, "data/units/chaos_chaos_space_marines/havocs.json");
     const std::vector<GroupView> havoc_groups = b.groups(Side::A, havocs);
     const SlotView& ranged = havoc_groups[0].slots[1];
     for (const OptionView& o : ranged.options) {
@@ -209,7 +209,7 @@ TEST(M75_ArmyBuilder, RefusedOptionsAreGreyedWithTheReason) {
     }
     // Option points: the Tyrannofex's Rupture cannon (+20) and Acid spray (+10).
     ArmyBuilder t = builder();
-    const std::size_t rex = unit_of(t, Side::B, "data/units/tyrannofex.json");
+    const std::size_t rex = unit_of(t, Side::B, "data/units/tyranids/tyrannofex.json");
     const std::vector<GroupView> rex_groups = t.groups(Side::B, rex);
     const SlotView& cannon = rex_groups[0].slots[0];
     EXPECT_EQ(cannon.options[0].name, "Rupture cannon");
@@ -225,15 +225,15 @@ TEST(M75_ArmyBuilder, UnavailableModelTypesHaveReasons) {
     {
         // M99 (D-101): on the real data every Terminator type and the Strangleweb Termagant can be taken.
         ArmyBuilder real = builder();
-        ASSERT_FALSE(real.add_unit(Side::A, "data/units/chaos_terminator_squad.json"));
+        ASSERT_FALSE(real.add_unit(Side::A, "data/units/chaos_chaos_space_marines/chaos_terminator_squad.json"));
         for (const ModelTypeView& t : real.model_types(Side::A, real.list(Side::A).units.size() - 1)) {
             EXPECT_FALSE(t.unavailable) << t.name;
         }
-        const std::size_t gants = unit_of(real, Side::B, "data/units/termagants.json");
+        const std::size_t gants = unit_of(real, Side::B, "data/units/tyranids/termagants.json");
         EXPECT_FALSE(type_view(real.model_types(Side::B, gants), "Termagant w/ Strangleweb").unavailable);
     }
     ArmyBuilder b = refusal_builder();
-    ASSERT_FALSE(b.add_unit(Side::A, "data/units/chaos_terminator_squad.json"));
+    ASSERT_FALSE(b.add_unit(Side::A, "data/units/chaos_chaos_space_marines/chaos_terminator_squad.json"));
     const std::size_t terminators = b.list(Side::A).units.size() - 1;
     const std::vector<ModelTypeView> types = b.model_types(Side::A, terminators);
     const core::Datasheet sheet = *b.datasheet(Side::A, terminators);
@@ -260,9 +260,9 @@ TEST(M75_ArmyBuilder, UnavailableModelTypesHaveReasons) {
     EXPECT_TRUE(type_view(types, "Terminator Champion").has_options);
     EXPECT_FALSE(type_view(types, "Paired accursed weapons").has_options);
     // The Tyranid and Legionary ones.
-    const std::size_t gants = unit_of(b, Side::B, "data/units/termagants.json");
+    const std::size_t gants = unit_of(b, Side::B, "data/units/tyranids/termagants.json");
     EXPECT_TRUE(type_view(b.model_types(Side::B, gants), "Termagant w/ Strangleweb").unavailable);
-    const std::size_t legionaries = unit_of(b, Side::A, "data/units/legionaries.json");
+    const std::size_t legionaries = unit_of(b, Side::A, "data/units/chaos_chaos_space_marines/legionaries.json");
     EXPECT_TRUE(type_view(b.model_types(Side::A, legionaries), "Legionary w/ balefire tome").unavailable);
     EXPECT_FALSE(type_view(b.model_types(Side::A, legionaries), "Legionary w/ other weapon").unavailable);
 }
@@ -280,7 +280,7 @@ TEST(M75_ArmyBuilder, CountsStayWithinTheDatasheet) {
     EXPECT_EQ(b.unit_points(Side::A, legionaries), 95);
     EXPECT_TRUE(b.edited(Side::A));
     // The model type's own range: Havoc w/ lascannon is 0-4.
-    const std::size_t havocs = unit_of(b, Side::A, "data/units/havocs.json");
+    const std::size_t havocs = unit_of(b, Side::A, "data/units/chaos_chaos_space_marines/havocs.json");
     EXPECT_TRUE(b.set_count(Side::A, havocs, 1, 5));
     // Below the unit's minimum is allowed while editing (to swap a type), as a problem until it's fixed.
     ASSERT_FALSE(b.set_count(Side::A, havocs, 1, 3));
@@ -357,9 +357,9 @@ TEST(M75_ArmyBuilder, SplitGroupGivesTwoSpecials) {
 TEST(M75_ArmyBuilder, ProblemsShowCopyPointsAndCharacterLimits) {
     ArmyBuilder b = builder();
     // Copies: two more Legionaries (Battleline: 4 at Incursion), then the add-unit list and Copy refuse.
-    ASSERT_FALSE(b.add_unit(Side::A, "data/units/legionaries.json"));
+    ASSERT_FALSE(b.add_unit(Side::A, "data/units/chaos_chaos_space_marines/legionaries.json"));
     ASSERT_FALSE(b.duplicate_unit(Side::A, 0));
-    const auto refused = b.add_unit(Side::A, "data/units/legionaries.json");
+    const auto refused = b.add_unit(Side::A, "data/units/chaos_chaos_space_marines/legionaries.json");
     ASSERT_TRUE(refused);
     EXPECT_NE(refused->find("at most 4 'Legionaries'"), std::string::npos);
     EXPECT_TRUE(b.duplicate_unit(Side::A, 0));
@@ -368,12 +368,12 @@ TEST(M75_ArmyBuilder, ProblemsShowCopyPointsAndCharacterLimits) {
     EXPECT_GT(b.points(Side::A), 1000);
     EXPECT_TRUE(has_problem(b.problems(Side::A), "D-079: the army costs"));
     // A CHARACTER: without the Chaos Lord the army has none.
-    ASSERT_FALSE(b.remove_unit(Side::A, unit_of(b, Side::A, "data/units/chaos_lord.json")));
+    ASSERT_FALSE(b.remove_unit(Side::A, unit_of(b, Side::A, "data/units/chaos_chaos_space_marines/chaos_lord.json")));
     EXPECT_TRUE(has_problem(b.problems(Side::A), "at least one CHARACTER"));
     // A list with a third Chaos Lord (loaded, as the builder can't add it): the copy problem, on that unit.
     TempDir dir;
     ArmyList lords = b.list(Side::A);
-    lords.units.assign(3, core::ArmyUnit{"data/units/chaos_lord.json",
+    lords.units.assign(3, core::ArmyUnit{"data/units/chaos_chaos_space_marines/chaos_lord.json",
                                          {{"Chaos Lord", 1, {"Plasma pistol", "Astartes chainblade"}}}});
     core::save_army(lords, dir.file("lords.json"));
     ASSERT_FALSE(b.load(Side::A, dir.file("lords.json")));
@@ -481,7 +481,7 @@ TEST(M75_ArmyBuilder, CanStartOnlyWithoutProblems) {
     EXPECT_TRUE(b.can_start());
     EXPECT_NO_THROW((void)b.battle_state());
     // A model type swap in progress (a Havoc short) blocks the start until it is finished.
-    const std::size_t havocs = unit_of(b, Side::A, "data/units/havocs.json");
+    const std::size_t havocs = unit_of(b, Side::A, "data/units/chaos_chaos_space_marines/havocs.json");
     ASSERT_FALSE(b.set_count(Side::A, havocs, 1, 3));
     EXPECT_FALSE(b.can_start());
     EXPECT_EQ(b.start_problem()->rfind("Side A: ", 0), 0u);
@@ -501,7 +501,7 @@ TEST(M75_ArmyBuilder, ThePreviewIsTheUnitAsTheBattleBuildsIt) {
     EXPECT_EQ(rex->models[0].weapons, in_battle.models[0].weapons);
     EXPECT_EQ(rex->keywords, in_battle.keywords);
     // Not while the unit has problems of its own.
-    const std::size_t havocs = unit_of(b, Side::A, "data/units/havocs.json");
+    const std::size_t havocs = unit_of(b, Side::A, "data/units/chaos_chaos_space_marines/havocs.json");
     ASSERT_FALSE(b.set_count(Side::A, havocs, 1, 3));
     EXPECT_FALSE(b.preview_unit(Side::A, havocs));
 }

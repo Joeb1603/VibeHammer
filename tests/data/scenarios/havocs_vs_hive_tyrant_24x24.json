@@ -15,7 +15,7 @@
       },
       "units": [
         {
-          "unit_file": "data/units/havocs.json",
+          "unit_file": "data/units/chaos_chaos_space_marines/havocs.json",
           "models": [
             {
               "type": "Havoc Champion",
@@ -51,7 +51,7 @@
       },
       "units": [
         {
-          "unit_file": "data/units/hive_tyrant.json",
+          "unit_file": "data/units/tyranids/hive_tyrant.json",
           "models": [
             {
               "type": "Hive Tyrant",

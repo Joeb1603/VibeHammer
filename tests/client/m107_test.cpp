@@ -118,7 +118,7 @@ TEST(M107_ArmyBuilder, AttachmentsFollowTheirBodyguardsWhenUnitsAreRemovedOrCopi
     EXPECT_EQ(b.list(Side::A).units[2].attached_to, std::optional<std::size_t>{5});
     ASSERT_EQ(b.remove_unit(Side::A, 0), std::nullopt);
     EXPECT_EQ(b.list(Side::A).units[1].attached_to, std::optional<std::size_t>{4});
-    EXPECT_EQ(b.list(Side::A).units[4].unit_file, "data/units/legionaries.json");
+    EXPECT_EQ(b.list(Side::A).units[4].unit_file, "data/units/chaos_chaos_space_marines/legionaries.json");
     ASSERT_EQ(b.remove_unit(Side::A, 4), std::nullopt);  // its bodyguard removed: not attached
     EXPECT_FALSE(b.list(Side::A).units[1].attached_to.has_value());
 }

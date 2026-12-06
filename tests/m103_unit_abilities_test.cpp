@@ -261,37 +261,38 @@ TEST(R24_02_DuplicatedAbilities, ScoutsPerModelFollowsTheRulesExamples) {
 // ---- The regenerated datasheets (D-105: BSData's name modifiers and hidden conditions, D-070) ----
 
 TEST(D105_Datasheets, NameModifiersGiveTheX) {
-    const Datasheet tyrant = load_datasheet(repo_root() / "data/units/hive_tyrant.json");
+    const Datasheet tyrant = load_datasheet(repo_root() / "data/units/tyranids/hive_tyrant.json");
     ASSERT_NE(find(tyrant.abilities, "Deadly Demise D3"), nullptr);  // the roster's "Deadly Demise D3" (D-070)
     EXPECT_EQ(deadly_demise(tyrant.abilities), (std::vector<DiceExpr>{parse_dice_expr("D3")}));
     EXPECT_EQ(core_ability_instances<ua::Leader>(tyrant.abilities).size(), 2u);  // a profile and the core rule
     EXPECT_EQ(find(tyrant.abilities, "Synapse")->ability, std::nullopt);
-    EXPECT_EQ(deadly_demise(load_datasheet(repo_root() / "data/units/screamer_killer.json").abilities),
+    EXPECT_EQ(deadly_demise(load_datasheet(repo_root() / "data/units/tyranids/screamer_killer.json").abilities),
               (std::vector<DiceExpr>{DiceExpr::fixed(1)}));
-    EXPECT_EQ(deadly_demise(load_datasheet(repo_root() / "data/units/tyrannofex.json").abilities),
+    EXPECT_EQ(deadly_demise(load_datasheet(repo_root() / "data/units/tyranids/tyrannofex.json").abilities),
               (std::vector<DiceExpr>{parse_dice_expr("D6")}));
-    const Datasheet genestealers = load_datasheet(repo_root() / "data/units/genestealers.json");
+    const Datasheet genestealers = load_datasheet(repo_root() / "data/units/tyranids/genestealers.json");
     EXPECT_EQ(scouts_inches(genestealers.abilities), 8);  // the roster's "Scouts 8"" (D-070)
 }
 
 TEST(D105_Datasheets, StealthIsHiddenWithoutChameleonic) {
     // D-070: BSData hides the Genestealers' Stealth unless the Chameleonic enhancement is taken by an attached leader;
     // the datasheet as fetched has neither, so the roster doesn't show it and neither does the file.
-    const Datasheet genestealers = load_datasheet(repo_root() / "data/units/genestealers.json");
+    const Datasheet genestealers = load_datasheet(repo_root() / "data/units/tyranids/genestealers.json");
     EXPECT_FALSE(has_core_ability<ua::Stealth>(genestealers.abilities));
     EXPECT_EQ(find(genestealers.abilities, "Stealth"), nullptr);
 }
 
 TEST(D105_Datasheets, EveryCoreAbilityInTheDataIsReadable) {
-    for (const auto& entry : std::filesystem::directory_iterator(repo_root() / "data/units")) {
+    for (const auto& entry : wh40k::test::shipped_unit_files()) {
         const Datasheet ds = load_datasheet(entry.path());
         EXPECT_TRUE(unreadable_core_abilities(ds.abilities).empty()) << entry.path();
     }
-    const Datasheet terminators = load_datasheet(repo_root() / "data/units/chaos_terminator_squad.json");
+    const Datasheet terminators =
+        load_datasheet(repo_root() / "data/units/chaos_chaos_space_marines/chaos_terminator_squad.json");
     EXPECT_TRUE(has_core_ability<ua::DeepStrike>(terminators.abilities));
     // The V1 units have no core ability: their rule links are faction and detachment rules.
-    for (const char* v1 : {"intercessor_squad.json", "termagants.json"}) {
-        for (const AbilityText& a : load_datasheet(repo_root() / "data/units" / v1).abilities) {
+    for (const char* v1 : {"intercessor_squad", "termagants"}) {
+        for (const AbilityText& a : load_datasheet(repo_root() / wh40k::test::shipped_unit_file(v1)).abilities) {
             EXPECT_EQ(a.ability, std::nullopt) << a.name;
         }
     }

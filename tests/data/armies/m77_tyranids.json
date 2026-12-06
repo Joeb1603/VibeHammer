@@ -5,7 +5,7 @@
   "faction": "tyranids",
   "units": [
     {
-      "unit_file": "data/units/hive_tyrant.json",
+      "unit_file": "data/units/tyranids/hive_tyrant.json",
       "models": [
         {
           "type": "Hive Tyrant",
@@ -18,7 +18,7 @@
       ]
     },
     {
-      "unit_file": "data/units/termagants.json",
+      "unit_file": "data/units/tyranids/termagants.json",
       "models": [
         {
           "type": "Termagants",
@@ -31,7 +31,7 @@
       ]
     },
     {
-      "unit_file": "data/units/genestealers.json",
+      "unit_file": "data/units/tyranids/genestealers.json",
       "models": [
         {
           "type": "Genestealer",
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "unit_file": "data/units/tyrant_guard.json",
+      "unit_file": "data/units/tyranids/tyrant_guard.json",
       "models": [
         {
           "type": "Tyrant Guard",
@@ -55,7 +55,7 @@
       ]
     },
     {
-      "unit_file": "data/units/tyrannofex.json",
+      "unit_file": "data/units/tyranids/tyrannofex.json",
       "models": [
         {
           "type": "Tyrannofex",

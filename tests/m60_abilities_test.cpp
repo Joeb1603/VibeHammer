@@ -706,7 +706,7 @@ TEST(D071_UnknownAbilities, TheAttackSequenceRefusesToResolveOne) {
 
 TEST(D071_UnknownAbilities, EveryRosterProfileWithAnUnknownAbilityIsRefused) {
     int refused = 0;
-    for (const auto& entry : std::filesystem::directory_iterator(repo_root() / "data/units")) {
+    for (const auto& entry : wh40k::test::shipped_unit_files()) {
         const Datasheet ds = load_datasheet(entry.path());
         for (const Weapon& w : ds.weapons) {
             for (const WeaponProfile& p : w.profiles) {

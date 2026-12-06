@@ -378,9 +378,9 @@ TEST(R24_18_IgnoresCover, IsUsedUpAtTargetSelectionSoItDoesNotSplitBatches) {
 
 TEST(R24_18_IgnoresCover, TheFlamersCanBeSelected) {
     for (const auto& [file, weapon] : std::vector<std::pair<std::string, std::string>>{
-             {"data/units/legionaries.json", "Flamer"},
-             {"data/units/havocs.json", "Flamer"},
-             {"data/units/chaos_terminator_squad.json", "Heavy flamer"}}) {
+             {"data/units/chaos_chaos_space_marines/legionaries.json", "Flamer"},
+             {"data/units/chaos_chaos_space_marines/havocs.json", "Flamer"},
+             {"data/units/chaos_chaos_space_marines/chaos_terminator_squad.json", "Heavy flamer"}}) {
         const Datasheet ds = load_datasheet(wh40k::test::repo_root() / file);
         const Weapon* w = ds.find_weapon(weapon);
         ASSERT_NE(w, nullptr) << file;

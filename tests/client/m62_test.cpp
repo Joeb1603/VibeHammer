@@ -219,8 +219,8 @@ TEST(M62_CasualtyPicks, RandomDamageMarksAreMaximaAndLaterOnesProvisional) {
 }
 
 TEST(M62_RulesHelp, RandomCharacteristicsHaveHelpCitingD069) {
-    const Datasheet scream_sheet = load_datasheet(repo_root() / "data/units/screamer_killer.json");
-    const Datasheet havocs = load_datasheet(repo_root() / "data/units/havocs.json");
+    const Datasheet scream_sheet = load_datasheet(repo_root() / "data/units/tyranids/screamer_killer.json");
+    const Datasheet havocs = load_datasheet(repo_root() / "data/units/chaos_chaos_space_marines/havocs.json");
     const WeaponProfile& scream = scream_sheet.find_weapon("Bio-plasmic scream")->profiles.at(0);
     const WeaponProfile& lascannon = havocs.find_weapon("Havoc lascannon")->profiles.at(0);
     const auto a = random_attacks_help(scream);

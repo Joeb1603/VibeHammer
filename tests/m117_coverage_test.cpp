@@ -81,7 +81,7 @@ DatasheetResolver resolver() {
 
 std::vector<std::filesystem::path> unit_files() {
     std::vector<std::filesystem::path> out;
-    for (const auto& e : std::filesystem::directory_iterator(repo_root() / "data/units")) {
+    for (const auto& e : wh40k::test::shipped_unit_files()) {
         if (e.path().extension() == ".json") out.push_back(e.path());
     }
     std::sort(out.begin(), out.end());
@@ -297,8 +297,9 @@ TEST(R02_01_DatasheetName, EveryUnitIsNamedAfterItsDatasheet) {
 }
 
 TEST(R02_01_DatasheetName, UnitsWithTheSameDatasheetNameShareOneUnitLimit) {
-    const ArmyUnit lord{"data/units/chaos_lord.json", {ArmyModelGroup{"Chaos Lord", 1, {"Plasma pistol", "Astartes chainblade"}}}};
-    const ArmyUnit havocs{"data/units/havocs.json",
+    const ArmyUnit lord{"data/units/chaos_chaos_space_marines/chaos_lord.json",
+                        {ArmyModelGroup{"Chaos Lord", 1, {"Plasma pistol", "Astartes chainblade"}}}};
+    const ArmyUnit havocs{"data/units/chaos_chaos_space_marines/havocs.json",
                           {ArmyModelGroup{"Havoc Champion", 1, {"Plasma gun", "Astartes chainsword"}},
                            ArmyModelGroup{"Havoc w/ lascannon", 4, {"Havoc lascannon", "Close combat weapon"}}}};
     ArmyList two{"Two", "chaos_space_marines", {lord, havocs, havocs}};
@@ -325,7 +326,8 @@ TEST(R02_03_Abilities, EveryDatasheetsAbilitiesAreLoadedWithTheirText) {
     // The units carry their datasheets' abilities; the Intercessors' own Bolter Discipline is text only (unit-specific
     // abilities are out of scope, CLAUDE.md).
     const GameState gs = load_v1_scenario();
-    const Datasheet intercessors = load_datasheet(repo_root() / "data/units/intercessor_squad.json");
+    const Datasheet intercessors =
+        load_datasheet(repo_root() / "data/units/imperium_space_marines/intercessor_squad.json");
     EXPECT_EQ(gs.units[kMarines].abilities, intercessors.abilities);
     const auto bolter = std::find_if(gs.units[kMarines].abilities.begin(), gs.units[kMarines].abilities.end(),
                                      [](const AbilityText& a) { return a.name == "Bolter Discipline"; });

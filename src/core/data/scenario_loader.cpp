@@ -17,6 +17,7 @@
 #include "core/data/formation.hpp"
 #include "core/data/primary_cards.hpp"
 #include "core/data/secondary_cards.hpp"
+#include "core/data/unit_files.hpp"
 #include "core/data/load_error.hpp"
 #include "core/geometry/coherency.hpp"
 #include "core/geometry/distance.hpp"
@@ -1044,7 +1045,8 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
         std::vector<Entry> entries;
         const Json& units_j = require(sj, "units", where);
         for (const Json& uj : units_j) {
-            const std::string unit_file = require(uj, "unit_file", where).get<std::string>();
+            // D-137 (M135): an old flat path of the eleven reads as its folder's.
+            const std::string unit_file = canonical_unit_file(require(uj, "unit_file", where).get<std::string>());
             Entry e;
             e.ds = resolve(unit_file);
             const std::string uwhere = where + " unit '" + e.ds.name + "'";
@@ -1339,7 +1341,10 @@ GameState load_scenario(const std::filesystem::path& scenario_path,
                         const std::filesystem::path& repo_root) {
     const Json scenario = read_json_file(scenario_path);
     return build_game_state(
-        scenario, [&repo_root](const std::string& unit_file) { return load_datasheet(repo_root / unit_file); },
+        scenario,
+        [&repo_root](const std::string& unit_file) {
+            return load_datasheet(repo_root / canonical_unit_file(unit_file));
+        },
         [&repo_root](const std::string& file) { return read_json_file(repo_root / file); });
 }
 

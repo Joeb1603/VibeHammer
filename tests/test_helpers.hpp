@@ -1,8 +1,13 @@
 #pragma once
 
 #include <filesystem>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <vector>
 
 #include "core/data/scenario_loader.hpp"
+#include "core/data/unit_files.hpp"
 #include "core/geometry/coherency.hpp"
 #include "core/geometry/units.hpp"
 #include "core/state/game_state.hpp"
@@ -24,6 +29,23 @@ inline core::PlacedModel placed(std::uint32_t id, core::Position pos,
 }
 
 inline std::filesystem::path repo_root() { return std::filesystem::path(WH40K_REPO_ROOT); }
+
+// M135 (D-137): the eleven datasheets of M134 (D-137's alias table), each in its catalogue's folder since M135. The
+// sweep tests' claims on "our datasheets" are claims on these eleven; over every datasheet they are the coverage
+// report's columns (docs/dev/coverage/datasheets.md), which D137_Datasheets checks.
+inline std::string shipped_unit_file(std::string_view stem) {
+    const std::string tail = "/" + std::string(stem) + ".json";
+    for (const core::LegacyUnitFile& l : core::legacy_unit_files()) {
+        const std::string_view p = l.path;
+        if (p.size() >= tail.size() && p.substr(p.size() - tail.size()) == tail) return std::string(p);
+    }
+    throw std::logic_error("not one of the eleven datasheets: " + std::string(stem));
+}
+inline std::vector<std::filesystem::directory_entry> shipped_unit_files() {
+    std::vector<std::filesystem::directory_entry> out;
+    for (const core::LegacyUnitFile& l : core::legacy_unit_files()) out.emplace_back(repo_root() / l.path);
+    return out;
+}
 
 inline core::GameState load_v1_scenario() {
     return core::load_scenario(repo_root() / "data/scenarios/v1_skirmish.json", repo_root());

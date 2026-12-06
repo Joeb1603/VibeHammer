@@ -66,12 +66,19 @@ inline const std::filesystem::path& refused_data_root() {
         fs::remove_all(dir);
         fs::create_directories(dir / "data");
         fs::copy(repo_root() / "data" / "factions.json", dir / "data" / "factions.json");
-        for (const char* sub : {"units", "armies", "scenarios"}) {
+        for (const char* sub : {"armies", "scenarios"}) {
             fs::copy(repo_root() / "data" / sub, dir / "data" / sub, fs::copy_options::recursive);
+        }
+        // M135 (D-137): the factions' datasheets are the eleven, each in its catalogue's folder (not every datasheet).
+        for (const auto& sheet : wh40k::test::shipped_unit_files()) {
+            const fs::path to = dir / fs::relative(sheet.path(), repo_root());
+            fs::create_directories(to.parent_path());
+            fs::copy_file(sheet.path(), to);
         }
         const std::vector<std::string> weapons = {"Daemon hammer", "Combi-weapon",  "Chainfist",  "Reaper autocannon",
                                                   "Meltagun",      "Balefire tome", "Strangleweb"};
-        for (const auto& entry : fs::directory_iterator(dir / "data" / "units")) {
+        for (const auto& entry : fs::recursive_directory_iterator(dir / "data" / "units")) {
+            if (!entry.is_regular_file()) continue;
             std::ifstream in(entry.path(), std::ios::binary);
             nlohmann::json j = nlohmann::json::parse(in);
             in.close();
@@ -108,25 +115,26 @@ inline core::ArmyModelGroup group(std::string type, int count, std::vector<std::
 // melee weapon and a plasma pistol champion; 5 Legionaries with the plasma pistol and chainsword special.
 inline core::ArmyList showcase_csm() {
     core::ArmyList l{"Chaos Space Marines (showcase)", "chaos_space_marines", {}};
-    l.units.push_back({"data/units/chaos_lord.json", {group("Chaos Lord", 1, {"Accursed weapon", "Power fist"})}});
-    l.units.push_back({"data/units/havocs.json",
+    l.units.push_back({"data/units/chaos_chaos_space_marines/chaos_lord.json",
+                       {group("Chaos Lord", 1, {"Accursed weapon", "Power fist"})}});
+    l.units.push_back({"data/units/chaos_chaos_space_marines/havocs.json",
                        {group("Havoc Champion", 1, {"Power fist", "Power fist"}),
                         group("Havoc w/ autocannon", 1, {"Havoc autocannon", "Close combat weapon"}),
                         group("Havoc w/ reaper chaincannon", 1, {"Havoc reaper chaincannon", "Close combat weapon"}),
                         group("Havoc w/ missile launcher", 1, {"Havoc missile launcher", "Close combat weapon"}),
                         group("Havoc w/ heavy bolter", 1, {"Havoc heavy bolter", "Close combat weapon"})}});
-    l.units.push_back({"data/units/chaos_terminator_squad.json",
+    l.units.push_back({"data/units/chaos_chaos_space_marines/chaos_terminator_squad.json",
                        {group("Terminator Champion", 1, {"Paired accursed weapons"}),
                         group("Power fist and combi-bolter", 5, {"Combi-bolter", "Power fist"}),
                         group("Paired accursed weapons", 1, {"Paired accursed weapons"}),
                         group("Accursed weapon and combi-bolter", 3, {"Combi-bolter", "Accursed weapon"})}});
-    l.units.push_back({"data/units/legionaries.json",
+    l.units.push_back({"data/units/chaos_chaos_space_marines/legionaries.json",
                        {group("Aspiring Champion", 1, {"Plasma pistol", "Accursed weapon", "Close combat weapon"}),
                         group("Legionary w/ other weapon", 1, {"Bolt pistol", "Close combat weapon", "Reaper chaincannon"}),
                         group("Legionary w/ other weapon", 1, {"Bolt pistol", "Close combat weapon", "Missile launcher"}),
                         group("Legionary w/ heavy melee weapon", 1, {"Heavy melee weapon", "Bolt pistol", "Close combat weapon"}),
                         group("Legionary w/ chainsword", 6, {"Astartes chainsword", "Bolt pistol", "Close combat weapon"})}});
-    l.units.push_back({"data/units/legionaries.json",
+    l.units.push_back({"data/units/chaos_chaos_space_marines/legionaries.json",
                        {group("Aspiring Champion", 1, {"Heavy melee weapon", "Boltgun", "Close combat weapon"}),
                         group("Legionary w/ other weapon", 1,
                               {"Bolt pistol", "Close combat weapon", "Astartes chainsword", "Plasma pistol"}),
@@ -139,22 +147,22 @@ inline core::ArmyList showcase_csm() {
 // with Acid spray; 10 Termagants with Fleshborers.
 inline core::ArmyList showcase_tyranids() {
     core::ArmyList l{"Tyranids (showcase)", "tyranids", {}};
-    l.units.push_back({"data/units/hive_tyrant.json",
+    l.units.push_back({"data/units/tyranids/hive_tyrant.json",
                        {group("Hive Tyrant", 1, {"Monstrous scything talons", "Monstrous scything talons"})}});
-    l.units.push_back({"data/units/termagants.json",
+    l.units.push_back({"data/units/tyranids/termagants.json",
                        {group("Termagants", 8, {"Chitinous claws and teeth", "Termagant spinefist"}),
                         group("Termagants", 8, {"Chitinous claws and teeth", "Termagant devourer"}),
                         group("Termagant w/ Shardlauncher", 2, {"Shardlauncher", "Chitinous claws and teeth"}),
                         group("Termagant w/ Spike rifle", 2, {"Spike rifle", "Chitinous claws and teeth"})}});
-    l.units.push_back({"data/units/tyrant_guard.json",
+    l.units.push_back({"data/units/tyranids/tyrant_guard.json",
                        {group("Tyrant Guard", 2, {"Scything talons and rending claws"}),
                         group("Tyrant Guard", 2, {"Bone cleaver, lash whip and rending claws"}),
                         group("Tyrant Guard", 2, {"Crushing claws and rending claws"})}});
-    l.units.push_back({"data/units/tyrannofex.json",
+    l.units.push_back({"data/units/tyranids/tyrannofex.json",
                        {group("Tyrannofex", 1, {"Powerful limbs", "Stinger salvoes", "Rupture cannon"})}});
-    l.units.push_back({"data/units/tyrannofex.json",
+    l.units.push_back({"data/units/tyranids/tyrannofex.json",
                        {group("Tyrannofex", 1, {"Powerful limbs", "Stinger salvoes", "Acid spray"})}});
-    l.units.push_back({"data/units/termagants.json",
+    l.units.push_back({"data/units/tyranids/termagants.json",
                        {group("Termagants", 10, {"Fleshborer", "Chitinous claws and teeth"})}});
     return l;
 }

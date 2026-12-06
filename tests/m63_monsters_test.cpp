@@ -476,7 +476,7 @@ TEST(R17_03_ShootingAtEngagedMonsters, ThePenaltyForCloseQuartersWeaponsOfAUnitN
 
 TEST(R17_03_ShootingAtEngagedMonsters, BlastIsRefused) {
     GameState gs = mf::at_side_a_shooting();
-    const Datasheet havocs = load_datasheet(repo_root() / "data/units/havocs.json");
+    const Datasheet havocs = load_datasheet(repo_root() / "data/units/chaos_chaos_space_marines/havocs.json");
     Model& havoc = gs.units[mf::kHavocs].models[1];
     havoc.weapons[0] = *havocs.find_weapon("Havoc missile launcher");  // frag [BLAST], krak
     ASSERT_TRUE(havoc.weapons[0].profiles[0].has<ability::Blast>());
@@ -533,7 +533,7 @@ TEST(R17_03_ShootingAtEngagedMonsters, TheCapWithCloseQuartersShooting) {
 TEST(R17_03_ShootingAtEngagedMonsters, CloseQuartersWeaponsOfAMonsterEngagedWithItHaveNeither) {
     // Both exceptions at once: a [CLOSE-QUARTERS] weapon at a unit its unit is engaged with (10.06, 17.03).
     GameState gs = vehicle_havocs_engaged_with_the_tyrant();
-    const Datasheet havocs = load_datasheet(repo_root() / "data/units/havocs.json");
+    const Datasheet havocs = load_datasheet(repo_root() / "data/units/chaos_chaos_space_marines/havocs.json");
     gs.units[mf::kHavocs].models[0].weapons[0] = *havocs.find_weapon("Plasma pistol");
     const ShotDeclaration pistol{gs.units[mf::kHavocs].models[0].id, 0, 0, id_of(gs, mf::kTyrant)};
     expect_valid(gs, Side::A, action::Shoot{id_of(gs, mf::kHavocs), ShootingType::CloseQuarters, {pistol}});

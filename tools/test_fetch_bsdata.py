@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """M103 (D-105): unit tests for tools/fetch_bsdata.py's ability name modifiers and hidden conditions; M107 (D-109):
-the bodyguard lists read from BSData's Leading / Supporting associations; M115 (D-117): hull footprints (17.02).
+the bodyguard lists read from BSData's Leading / Supporting associations; M115 (D-117): hull footprints (17.02);
+M135 (D-137): --all's lister, its failure capture and its folders.
 
 Synthetic BSData nodes only (no download, no cache), so CTest can run it anywhere Python 3 is found:
     python tools/test_fetch_bsdata.py
@@ -10,7 +11,9 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -227,6 +230,169 @@ class R17_02_Frame(unittest.TestCase):
             info = fb.parse_unit_profile({"name": "Unlisted Hull", "characteristics": [{"name": "Base", "$text": "Hull"}]})
         self.assertIsNone(info["base"])
         self.assertIn("tools/hull_footprints.json", err.getvalue())
+
+
+# ---- D-137 (M135): --all over a synthetic catalogue set ----
+
+GAME_SYSTEM = {"gameSystem": {"id": "gs", "name": "Game", "sharedSelectionEntries": [
+    {"id": "gs-unbound", "name": "Unbound Thing", "type": "unit"}],
+    "entryLinks": [{"id": "gsl-1", "name": "Unbound Thing", "targetId": "gs-unbound", "type": "selectionEntry"}]}}
+
+
+def unit(eid: str, name: str, **kw) -> dict:
+    return {"id": eid, "name": name, "type": "unit", **kw}
+
+
+def link(lid: str, target: str, **kw) -> dict:
+    return {"id": lid, "name": "?", "targetId": target, "type": "selectionEntry", **kw}
+
+
+LIBRARY = {"catalogue": {"id": "lib-id", "name": "Chaos - Daemons Library", "library": True,
+                         "sharedSelectionEntries": [unit("d-1", "Bloodletters"), unit("d-2", "Daemon Prince")],
+                         "entryLinks": [link("ll-1", "d-1")]}}
+FACTION = {"catalogue": {
+    "id": "fac-id", "name": "Chaos - Space Marines", "library": False,
+    # BSData names the library "Chaos - Daemons Library"; its file is "Chaos - Chaos Daemons Library.json": by id.
+    "catalogueLinks": [{"name": "Chaos - Daemons Library", "targetId": "lib-id", "importRootEntries": True}],
+    "sharedSelectionEntries": [
+        unit("u-1", "Legionaries"), unit("u-2", "Chaos Lord [Legends]"), unit("u-3", "Old Squad", hidden=True),
+        unit("u-4", "Broken", categoryLinks=[None]), unit("u-5", "Legionaries"),
+        {"id": "up-1", "name": "Detachment", "type": "upgrade"}],
+    "entryLinks": [link("l-1", "u-1"), link("l-2", "u-2"), link("l-3", "u-3"), link("l-4", "u-4"), link("l-5", "u-5"),
+                   link("l-6", "d-2"), link("l-7", "up-1"), link("l-8", "nowhere")]}}
+
+
+def catalogue_set(tmp: Path) -> "fb.CatalogueSet":
+    folder = tmp / "catalogues"
+    folder.mkdir()
+    for name, doc in (("Warhammer 40,000", GAME_SYSTEM), ("Chaos - Chaos Daemons Library", LIBRARY),
+                      ("Chaos - Space Marines", FACTION)):
+        (folder / f"{name}.json").write_text(json.dumps(doc), encoding="utf-8")
+    return fb.CatalogueSet(folder)
+
+
+class D137_Lister(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.cs = catalogue_set(Path(self.tmp.name))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_a_catalogue_link_resolves_by_id_whatever_the_file_is_called(self):
+        self.assertEqual(self.cs.context("Chaos - Space Marines"),
+                         ["Chaos - Space Marines", "Chaos - Chaos Daemons Library", "Warhammer 40,000"])
+
+    def test_the_faction_catalogues_are_neither_libraries_nor_the_game_system(self):
+        self.assertEqual(self.cs.faction_catalogues(), ["Chaos - Space Marines"])
+        self.assertEqual(self.cs.game_system, "Warhammer 40,000")
+
+    def test_a_catalogue_offers_its_own_datasheets_then_the_imported_root_entries(self):
+        offered = [(o["id"], o["via"]) for o in self.cs.offered("Chaos - Space Marines")]
+        # Upgrades are no datasheets; a link to no entry is listed (as missing); d-2 is the faction's own link.
+        self.assertEqual(offered, [("u-1", None), ("u-2", None), ("u-3", None), ("u-4", None), ("u-5", None),
+                                   ("d-2", None), ("nowhere", None), ("d-1", "Chaos - Chaos Daemons Library")])
+
+    def test_legends_and_unconditionally_hidden_datasheets_are_excluded(self):
+        self.assertEqual(fb.exclusion(None, unit("x", "Chaos Lord [Legends]")), "Legends")
+        self.assertEqual(fb.exclusion({"name": "X [Legends]"}, unit("x", "X")), "Legends")
+        self.assertEqual(fb.exclusion(None, unit("x", "X", hidden=True)), "hidden")
+        self.assertEqual(fb.exclusion({"hidden": True}, unit("x", "X")), "hidden")
+        # A conditional hide (Boarding Actions, a detachment) is no exclusion.
+        self.assertIsNone(fb.exclusion(None, unit("x", "X", modifiers=[{"field": "hidden", "type": "set",
+                                                                         "value": True}])))
+
+
+class D137_Folders(unittest.TestCase):
+    def test_names_become_file_names(self):
+        self.assertEqual(fb.slug("Imperium - Space Marines"), "imperium_space_marines")
+        self.assertEqual(fb.slug("T'au Empire"), "tau_empire")
+        self.assertEqual(fb.slug("Warhammer 40,000"), "warhammer_40000")
+        self.assertEqual(fb.slug("Screamer-killer"), "screamer_killer")
+        self.assertEqual(fb.slug("Kâhl"), "kahl")
+        self.assertEqual(fb.slug("Archtormentor [Crucible]"), "archtormentor_crucible")
+
+    def test_each_datasheet_is_written_once_in_its_defining_catalogues_folder(self):
+        with tempfile.TemporaryDirectory() as t:
+            tmp = Path(t)
+            cs = catalogue_set(tmp)
+            paths = fb.assign_paths(cs, {"u-1", "u-5", "d-1", "d-2"})
+            self.assertEqual(paths["u-1"], "data/units/chaos_space_marines/legionaries.json")
+            self.assertEqual(paths["u-5"], "data/units/chaos_space_marines/legionaries_u5.json")  # the same name
+            self.assertEqual(paths["d-1"], "data/units/chaos_chaos_daemons_library/bloodletters.json")
+            self.assertEqual(paths["d-2"], "data/units/chaos_chaos_daemons_library/daemon_prince.json")
+
+
+class D137_Run(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.cs = catalogue_set(self.root)
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.run_ = fb.convert_all(self.cs, "sha1", "2026-12-06", self.root, log=lambda *_: None)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_a_failure_is_reported_for_its_datasheet_and_the_run_goes_on(self):
+        recs = self.run_["datasheets"]
+        self.assertIsNone(recs["u-4"]["path"])
+        self.assertIn("AttributeError", recs["u-4"]["error"])
+        self.assertTrue((self.root / recs["u-1"]["path"]).exists())
+        self.assertTrue((self.root / recs["d-1"]["path"]).exists())
+
+    def test_the_excluded_and_the_game_systems_datasheets_are_not_converted(self):
+        self.assertEqual(sorted(self.run_["datasheets"]), ["d-1", "d-2", "u-1", "u-4", "u-5"])
+
+    def test_the_file_records_the_pin_and_its_defining_catalogue(self):
+        d = json.loads((self.root / "data/units/chaos_chaos_daemons_library/bloodletters.json").read_text("utf-8"))
+        self.assertEqual(d["source"]["commit"], "sha1")
+        self.assertEqual(d["source"]["catalogue"], "Chaos - Chaos Daemons Library.json")
+        self.assertEqual(d["source"]["fetched"], "2026-12-06")
+        self.assertEqual(d["name"], "Bloodletters")
+
+    def test_a_regenerated_file_keeps_its_fetched_date(self):
+        path = self.root / "data/units/chaos_space_marines/legionaries.json"
+        d = json.loads(path.read_text("utf-8"))
+        d["source"]["fetched"] = "2026-11-08"
+        path.write_text(json.dumps(d), encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()):
+            fb.convert_all(self.cs, "sha1", "2026-12-06", self.root, log=lambda *_: None)
+        self.assertEqual(json.loads(path.read_text("utf-8"))["source"]["fetched"], "2026-11-08")
+
+    def test_the_catalogue_file_lists_what_it_offers_by_path(self):
+        c = json.loads((self.root / "data/catalogues/chaos_space_marines.json").read_text("utf-8"))
+        self.assertEqual(c["kind"], "vibehammer-catalogue")
+        self.assertEqual(c["links"], [{"name": "Chaos - Daemons Library", "file": "Chaos - Chaos Daemons Library.json",
+                                       "import_root_entries": True}])
+        by_id = {x["id"]: x for x in c["datasheets"]}
+        self.assertEqual(by_id["u-1"]["path"], "data/units/chaos_space_marines/legionaries.json")
+        self.assertEqual(by_id["u-2"]["excluded"], "Legends")
+        self.assertEqual(by_id["u-3"]["excluded"], "hidden")
+        self.assertIn("error", by_id["u-4"])
+        self.assertEqual(by_id["d-1"]["via"], "Chaos - Chaos Daemons Library")
+        self.assertEqual(by_id["nowhere"]["excluded"], "no such entry")
+
+    def test_the_report_counts_per_catalogue(self):
+        verdicts = {r["path"]: {"loads": r["id"] != "d-2", "list_building": False}
+                    for r in self.run_["datasheets"].values() if r["path"]}
+        report, md = fb.coverage_report(self.cs, self.run_, verdicts, "sha1")
+        row = next(r for r in report["catalogues"] if r["catalogue"] == "Chaos - Space Marines")
+        self.assertEqual((row["offered"], row["own"], row["imported"], row["converted"], row["loads"],
+                          row["not_converted"], row["excluded_legends"], row["excluded_hidden"], row["written_here"]),
+                         (5, 4, 1, 4, 3, 1, 1, 1, 2))
+        self.assertEqual(row["excluded_missing"], 1)
+        self.assertEqual(report["totals"]["datasheets"], 5)
+        self.assertEqual(report["totals"]["not_converted"], 1)
+        self.assertIn("| Chaos - Space Marines | 5 | 4 | 1 | 4 | 3 | 0 | 1 | 1 | 1 | 2 |", md)
+        self.assertIn("Broken", md)
+
+    def test_a_load_failures_kind_names_the_base_text(self):
+        problem = "datasheet 'Rhino' model type 'Rhino': D-070: base is null (the fetch tool could not read it)"
+        notes = ["warning: 'Rhino': can't read base 'Hull'; writing null (the loader refuses it)"]
+        self.assertIn("Hull", fb.reason_kind(problem, notes))
+        self.assertEqual(fb.reason_kind("datasheet 'Emperor's Champion' model type 'X': missing field 'T'", []),
+                         "missing field 'T'")
 
 
 if __name__ == "__main__":

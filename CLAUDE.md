@@ -197,7 +197,14 @@ operation markers and tags on the board; every older file is byte for byte the s
 for missions (D-136): a read-only scoring forecast in core (`core/rules/scoring_forecast.hpp`: the scorings after a
 turn, the VP the active cards would score there, each objective's worth), read by the bot's objective terms, army plan,
 approach and shooting in a mission-pack game (`mission_forecast`, on by default: it measured better), and the arena over the
-matrix (`--mission-pack`, `--matrix 1`); every other game plays as before (the identity set). The
+matrix (`--mission-pack`, `--matrix 1`); every other game plays as before (the identity set). M135
+started Phase 3 (mustering any army, a batch like Phases 1 and 2) with every faction's datasheets (D-137):
+`tools/fetch_bsdata.py --all` converts every datasheet every catalogue offers (Legends and hidden entries excluded) into
+`data/units/<catalogue>/<datasheet>.json`, once, in the folder of the catalogue that defines it, lists each
+catalogue's offer in `data/catalogues/`, and writes the coverage report (`docs/dev/coverage/datasheets.md`) with the
+engine's verdict on each file (`core/data/datasheet_check.hpp`, the `wh40k_datasheet_check` tool; `D137_Datasheets`
+checks it); the eleven datasheets of before moved into their folders byte for byte, and their old flat paths still load
+through a fixed alias table (`core/data/unit_files.hpp`). The
 finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -223,7 +230,10 @@ docs/wahapedia/           Wahapedia's 11th ed data export (CSV): datasheets, fac
 docs/decisions.md         index of rule interpretations and design decisions (D-001 ...), cited in code
 docs/decisions/D-NNN.md   one file per decision
 docs/dev/                 reference: replays, client flags, bot arena, packaging and data regeneration
-data/units/*.json         unit datasheets generated from BSData (do not hand-edit)
+  coverage/               the generated datasheet coverage report (M135, D-137)
+data/units/<catalogue>/*.json  unit datasheets generated from BSData, one folder per defining catalogue (do not
+                          hand-edit; M135, D-137)
+data/catalogues/*.json    what each BSData catalogue offers, by path (generated; M135, D-137)
 data/bsdata/              BSData's wh40k-11e catalogues at the pinned commit, read by the fetch tool; source.json names
                           the commit and the mirror (BSData's repos were removed 2026-11-12; GW copyright)
 data/scenarios/*.json     battlefield size, deployment, armies, loadouts
@@ -238,12 +248,13 @@ data/factions.json        the custom battles' factions and their datasheets (D-0
 data/armies/*.json        the factions' stock army lists for custom battles (units and loadouts only; D-079), Incursion and
                           Strike Force (M116, D-118)
 tools/extract_rules.py    PDF -> docs/rules/   (needs pdftotext on PATH)
-tools/fetch_bsdata.py     BSData wh40k-11e -> data/units/
+tools/fetch_bsdata.py     BSData wh40k-11e -> data/units/ (`--all`: every catalogue, the catalogue files, the report)
 tools/hull_footprints.json  the footprints of models without a base ("Hull"), read by the fetch tool (M115, D-117)
 tools/test_fetch_bsdata.py  its unit tests on synthetic BSData nodes (CTest D105_FetchTool, when Python 3 is found)
 tools/fetch_wahapedia.py  Wahapedia's 11th ed data export -> docs/wahapedia/
 tools/package.ps1         Release build -> VibeHammer.zip for sending the game to someone
 src/core/                 wh40k_core: headless rules library
+src/tools/                wh40k_datasheet_check: the engine's verdict on datasheet files, for the coverage report
 src/client_2d/            wh40k_client_2d: raylib + Dear ImGui executable (hotseat play + replay viewer)
   logic/                  wh40k_client_logic: the client's raylib-free code (GameSession, editors) (D-024)
 src/ai/                   wh40k_ai: the bot opponent, headless (D-054); wh40k_bot_arena exe (bot vs bot stats)
@@ -540,7 +551,7 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 - Bot strength is measured with the Release `wh40k_bot_arena`. Its flags, the bot scenarios and the "identity set"
   that bot changes must keep (proved with `--per-game`) are in `docs/dev/bot_arena.md`.
 - Don't add dependencies beyond those listed without asking.
-- Don't edit `data/units/*.json` by hand. Re-run the fetch tool, or put overrides in the scenario file.
+- Don't edit `data/units/**/*.json` by hand. Re-run the fetch tool, or put overrides in the scenario file.
 - Never commit the PDF or `rules-summary.txt`. They are gitignored on purpose (Games Workshop copyright).
 - `docs/rules/` is no longer gitignored and may be committed. It is Games Workshop's copyrighted text.
 - `docs/gdmissions/` (scraped from gdmissions.app) is Games Workshop's copyrighted text as well. It is a

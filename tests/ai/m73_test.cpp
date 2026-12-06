@@ -106,7 +106,7 @@ TEST(M73_Weights, BothSidesOfOneDatasheetStayAtOne) {
     // A Chaos Lord against two Hive Tyrants: one datasheet a side, so every weight is 1 even with points (M67's
     // arithmetic, as before).
     ArmyList lord{"Lord", "chaos_space_marines", {}};
-    lord.units.push_back({"data/units/chaos_lord.json",
+    lord.units.push_back({"data/units/chaos_chaos_space_marines/chaos_lord.json",
                           {wh40k::test::group("Chaos Lord", 1, {"Accursed weapon", "Plasma pistol"})}});
     const GameState gs = wh40k::test::custom_battle(lord, fixture_army("m73_tyranids.json"));
     for (const Unit& u : gs.units) {

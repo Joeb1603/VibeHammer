@@ -9,7 +9,7 @@
       "deployment_zone": { "edge": "south", "depth_in": 6 },
       "units": [
         {
-          "unit_file": "data/units/intercessor_squad.json",
+          "unit_file": "data/units/imperium_space_marines/intercessor_squad.json",
           "models": [
             { "type": "Intercessor Sergeant", "count": 1, "weapons": ["Bolt Rifle", "Bolt pistol", "Knives and Fists"] },
             { "type": "Intercessor", "count": 4, "weapons": ["Bolt Rifle", "Bolt pistol", "Knives and Fists"] }
@@ -23,7 +23,7 @@
       "deployment_zone": { "edge": "north", "depth_in": 6 },
       "units": [
         {
-          "unit_file": "data/units/termagants.json",
+          "unit_file": "data/units/tyranids/termagants.json",
           "models": [
             { "type": "Termagants", "count": 10, "weapons": ["Fleshborer", "Chitinous claws and teeth"] }
           ],

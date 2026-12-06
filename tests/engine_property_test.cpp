@@ -539,8 +539,10 @@ namespace {
 // real one.)
 GameState rosters_with_new_abilities(float closer_in) {
     GameState gs = wh40k::test::load_rosters_fixture_closer(closer_in);
-    const Datasheet havocs = load_datasheet(wh40k::test::repo_root() / "data/units/havocs.json");
-    const Datasheet legionaries = load_datasheet(wh40k::test::repo_root() / "data/units/legionaries.json");
+    const Datasheet havocs =
+        load_datasheet(wh40k::test::repo_root() / "data/units/chaos_chaos_space_marines/havocs.json");
+    const Datasheet legionaries =
+        load_datasheet(wh40k::test::repo_root() / "data/units/chaos_chaos_space_marines/legionaries.json");
     const Weapon* havoc_bolter = havocs.find_weapon("Havoc heavy bolter");
     const Weapon* heavy_bolter = legionaries.find_weapon("Heavy bolter");
     EXPECT_TRUE(havoc_bolter != nullptr && heavy_bolter != nullptr);
@@ -611,7 +613,7 @@ namespace {
 // bio-plasmic scream (random A, refused until M62).
 GameState rosters_with_twin_linked(float closer_in) {
     GameState gs = wh40k::test::load_rosters_fixture_closer(closer_in);
-    const Datasheet tyrannofex = load_datasheet(wh40k::test::repo_root() / "data/units/tyrannofex.json");
+    const Datasheet tyrannofex = load_datasheet(wh40k::test::repo_root() / "data/units/tyranids/tyrannofex.json");
     const Weapon* hive = tyrannofex.find_weapon("Fleshborer hive");
     EXPECT_TRUE(hive != nullptr);
     for (Unit& u : gs.units) {
@@ -817,13 +819,13 @@ TEST(D004_LegalActions, RandomPlayWithHandDeployment) {
         });
     };
     const auto fixture = [](float width, float depth, float zone_a, float zone_b, int a_units, int b_units) {
-        nlohmann::json intercessors{{"unit_file", "data/units/intercessor_squad.json"},
+        nlohmann::json intercessors{{"unit_file", "data/units/imperium_space_marines/intercessor_squad.json"},
                                     {"models",
                                      {{{"type", "Intercessor Sergeant"}, {"count", 1},
                                        {"weapons", {"Bolt Rifle", "Bolt pistol", "Knives and Fists"}}},
                                       {{"type", "Intercessor"}, {"count", 4},
                                        {"weapons", {"Bolt Rifle", "Bolt pistol", "Knives and Fists"}}}}}};
-        nlohmann::json termagants{{"unit_file", "data/units/termagants.json"},
+        nlohmann::json termagants{{"unit_file", "data/units/tyranids/termagants.json"},
                                   {"models", {{{"type", "Termagants"}, {"count", 10},
                                                {"weapons", {"Fleshborer", "Chitinous claws and teeth"}}}}}};
         nlohmann::json a = nlohmann::json::array();

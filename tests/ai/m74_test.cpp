@@ -283,10 +283,10 @@ BotChoice m74_choice(const GameState& gs, Side side) {
 // D-081: a 12" x 24" battlefield whose south zone (2.5" deep) holds two lines of 10 Termagants but not a third (side A,
 // units 1-3), against one Intercessor Squad (side B, unit 4).
 GameState narrow_zone() {
-    const nlohmann::json termagants{{"unit_file", "data/units/termagants.json"},
+    const nlohmann::json termagants{{"unit_file", "data/units/tyranids/termagants.json"},
                                     {"models", {{{"type", "Termagants"}, {"count", 10},
                                                  {"weapons", {"Fleshborer", "Chitinous claws and teeth"}}}}}};
-    const nlohmann::json intercessors{{"unit_file", "data/units/intercessor_squad.json"},
+    const nlohmann::json intercessors{{"unit_file", "data/units/imperium_space_marines/intercessor_squad.json"},
                                       {"models",
                                        {{{"type", "Intercessor Sergeant"}, {"count", 1},
                                          {"weapons", {"Bolt Rifle", "Bolt pistol", "Knives and Fists"}}},

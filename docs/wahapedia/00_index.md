@@ -81,7 +81,7 @@ a BOM, a header row, a trailing empty column on every row; ids are strings (keep
 - **Core stratagems appear more than once.** The 75 faction-less stratagems mix the core ones with the Boarding
   Actions and other expansions' versions (e.g. three COMMAND RE-ROLLs). The core book's are `type` "Core Stratagem"
   or "Core – ..."; compare with `docs/rules/` section 15, which wins.
-- **Checked:** Intercessor Squad's model profiles, bases and weapon list match `data/units/intercessor_squad.json`
+- **Checked:** Intercessor Squad's model profiles, bases and weapon list match `data/units/imperium_space_marines/intercessor_squad.json`
   (BSData), with the Bolt Rifle's two 11th edition modes; the 256 matched-play detachments match the count in `docs/roadmap.md`. Nothing else is verified yet.
 - **Text, not mechanics.** Abilities, rules and stratagems are prose in HTML. Implementing them is Phase 4's effect
   layer; this only supplies the wording.

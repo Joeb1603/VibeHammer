@@ -104,7 +104,8 @@ void rank_at(Unit& u, float x_in, float y_in) { mf::place_rank(u, x_in, y_in); }
 float radius_in(const Unit& u) { return mm_to_inches(base_radius(u.models.front().base)); }
 
 Weapon datasheet_weapon(const char* unit_file, const char* name) {
-    return *load_datasheet(repo_root() / "data/units" / unit_file).find_weapon(name);
+    return *load_datasheet(repo_root() / wh40k::test::shipped_unit_file(std::filesystem::path(unit_file).stem().string()))
+                .find_weapon(name);
 }
 
 // The volley's batches as the engine gathers them for these declarations (D-006: identical attacks are one batch).

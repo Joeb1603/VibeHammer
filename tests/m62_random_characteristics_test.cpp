@@ -527,7 +527,7 @@ TEST(D069_RandomCharacteristics, ResolveAttackBatchRollsLikeTheEngine) {
     for (std::uint64_t seed = 1; seed <= 12; ++seed) {
         GameState gs = load_scenario(repo_root() / wh40k::test::kHavocsVsTyrantFixture, repo_root());
         gs.units[1].models[0].weapons[0] =
-            *load_datasheet(repo_root() / "data/units/hive_tyrant.json").find_weapon("Heavy venom cannon");
+            *load_datasheet(repo_root() / "data/units/tyranids/hive_tyrant.json").find_weapon("Heavy venom cannon");
         gs.first_turn = Side::B;
         start_game(gs);
         apply_action(gs, Side::B, action::StartMove{gs.units[1].id, MoveType::RemainStationary, std::nullopt});
@@ -570,7 +570,7 @@ TEST(D069_RandomCharacteristics, ResolveAttackBatchRollsLikeTheEngine) {
 
 TEST(D069_RandomCharacteristics, TheRosterWeaponsWithARandomAOrDCanBeSelected) {
     const auto profile = [](const char* unit, const char* weapon, std::size_t p = 0) {
-        return load_datasheet(repo_root() / (std::string("data/units/") + unit + ".json")).find_weapon(weapon)->profiles.at(p);
+        return load_datasheet(repo_root() / wh40k::test::shipped_unit_file(unit)).find_weapon(weapon)->profiles.at(p);
     };
     for (const WeaponProfile& p :
          {profile("havocs", "Havoc lascannon"), profile("screamer_killer", "Bio-plasmic scream"),

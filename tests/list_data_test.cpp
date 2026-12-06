@@ -33,7 +33,7 @@ const Datasheet& sheet(const std::string& file) {
     static std::map<std::string, Datasheet> cache;
     auto it = cache.find(file);
     if (it == cache.end()) {
-        it = cache.emplace(file, load_datasheet(repo_root() / ("data/units/" + file + ".json"))).first;
+        it = cache.emplace(file, load_datasheet(repo_root() / wh40k::test::shipped_unit_file(file))).first;
     }
     return it->second;
 }
@@ -440,8 +440,9 @@ TEST(D079_ListData, StockRostersCost960And955) {
 }
 
 TEST(D079_ListData, MalformedListDataIsADataError) {
-    const Json terminators = read_json_file(repo_root() / "data/units/chaos_terminator_squad.json");
-    const Json rex = read_json_file(repo_root() / "data/units/tyrannofex.json");
+    const Json terminators =
+        read_json_file(repo_root() / "data/units/chaos_chaos_space_marines/chaos_terminator_squad.json");
+    const Json rex = read_json_file(repo_root() / "data/units/tyranids/tyrannofex.json");
     ASSERT_NO_THROW((void)parse_datasheet(terminators));
     ASSERT_NO_THROW((void)parse_datasheet(rex));
     struct Case {
@@ -521,11 +522,12 @@ TEST(D079_ListData, MalformedListDataIsADataError) {
 // ---- 02.02: files without list data ----
 
 TEST(R02_02_Datasheet, FilesWithoutListDataStillLoad) {
-    const Datasheet intercessors = load_datasheet(repo_root() / "data/units/intercessor_squad.json");
+    const Datasheet intercessors =
+        load_datasheet(repo_root() / "data/units/imperium_space_marines/intercessor_squad.json");
     EXPECT_FALSE(intercessors.list_building.has_value());
     EXPECT_EQ(intercessors.model_types.size(), 3u);
 
-    Json rex = read_json_file(repo_root() / "data/units/tyrannofex.json");
+    Json rex = read_json_file(repo_root() / "data/units/tyranids/tyrannofex.json");
     rex.erase("list_building");
     const Datasheet without = parse_datasheet(rex);
     EXPECT_FALSE(without.list_building.has_value());

@@ -12,11 +12,12 @@ namespace {
 
 // Loaded once and kept alive, so pointers/references into them stay valid within a test.
 const Datasheet& intercessors() {
-    static const Datasheet ds = load_datasheet(repo_root() / "data/units/intercessor_squad.json");
+    static const Datasheet ds =
+        load_datasheet(repo_root() / "data/units/imperium_space_marines/intercessor_squad.json");
     return ds;
 }
 const Datasheet& termagants() {
-    static const Datasheet ds = load_datasheet(repo_root() / "data/units/termagants.json");
+    static const Datasheet ds = load_datasheet(repo_root() / "data/units/tyranids/termagants.json");
     return ds;
 }
 

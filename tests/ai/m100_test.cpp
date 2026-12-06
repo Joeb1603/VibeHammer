@@ -58,12 +58,13 @@ AttackProfile bolt(std::vector<WeaponAbility> abilities) {
 // Legionaries with the Balefire tome ([PSYCHIC]), and the rest of a legal list.
 ArmyList tome_csm() {
     ArmyList l{"Chaos Space Marines (M100)", "chaos_space_marines", {}};
-    l.units.push_back({"data/units/chaos_lord.json", {group("Chaos Lord", 1, {"Accursed weapon", "Plasma pistol"})}});
-    l.units.push_back({"data/units/legionaries.json",
+    l.units.push_back({"data/units/chaos_chaos_space_marines/chaos_lord.json",
+                       {group("Chaos Lord", 1, {"Accursed weapon", "Plasma pistol"})}});
+    l.units.push_back({"data/units/chaos_chaos_space_marines/legionaries.json",
                        {group("Aspiring Champion", 1, {"Close combat weapon", "Bolt pistol", "Boltgun"}),
                         group("Legionary w/ boltgun", 3, {"Boltgun", "Bolt pistol", "Close combat weapon"}),
                         group("Legionary w/ balefire tome", 1, {"Balefire tome", "Bolt pistol", "Close combat weapon"})}});
-    l.units.push_back({"data/units/havocs.json",
+    l.units.push_back({"data/units/chaos_chaos_space_marines/havocs.json",
                        {group("Havoc Champion", 1, {"Astartes chainsword", "Flamer"}),
                         group("Havoc w/ heavy bolter", 4, {"Havoc heavy bolter", "Close combat weapon"})}});
     return l;
@@ -125,8 +126,9 @@ TEST(M100_Odds, ProfileSupportedKnowsASpentOneShotWeapon) {
 }
 
 TEST(M100_Odds, APsychicWeaponIgnoresCoverInTheHypotheticalVolley) {
-    const WeaponProfile tome =
-        load_datasheet(repo_root() / "data/units/legionaries.json").find_weapon("Balefire tome")->profiles.at(0);
+    const WeaponProfile tome = load_datasheet(repo_root() / "data/units/chaos_chaos_space_marines/legionaries.json")
+                                   .find_weapon("Balefire tome")
+                                   ->profiles.at(0);
     ASSERT_TRUE(tome.has<ability::Psychic>());
     GameState gs = wh40k::test::load_v1_scenario();
     Unit shooter = gs.units[0];

@@ -5,7 +5,7 @@
   "faction": "chaos_space_marines",
   "units": [
     {
-      "unit_file": "data/units/legionaries.json",
+      "unit_file": "data/units/chaos_chaos_space_marines/legionaries.json",
       "models": [
         {
           "type": "Aspiring Champion",
@@ -28,7 +28,7 @@
       ]
     },
     {
-      "unit_file": "data/units/chaos_lord.json",
+      "unit_file": "data/units/chaos_chaos_space_marines/chaos_lord.json",
       "models": [
         {
           "type": "Chaos Lord",
@@ -41,7 +41,7 @@
       ]
     },
     {
-      "unit_file": "data/units/chaos_terminator_squad.json",
+      "unit_file": "data/units/chaos_chaos_space_marines/chaos_terminator_squad.json",
       "models": [
         {
           "type": "Terminator Champion",
@@ -62,7 +62,7 @@
       ]
     },
     {
-      "unit_file": "data/units/havocs.json",
+      "unit_file": "data/units/chaos_chaos_space_marines/havocs.json",
       "models": [
         {
           "type": "Havoc Champion",
@@ -83,7 +83,7 @@
       ]
     },
     {
-      "unit_file": "data/units/legionaries.json",
+      "unit_file": "data/units/chaos_chaos_space_marines/legionaries.json",
       "models": [
         {
           "type": "Aspiring Champion",
