@@ -201,7 +201,12 @@ card's scoring is covered by tests with scripted games. *Done in M134 (D-136): e
 each of its three layouts (`M133_CustomPack`), the arena's matrix run plays all 75 to the end of battle round 5, and
 every row of the 25 primary and 18 secondary cards is tested in scripted games (`MC_<Card>_*`). Phase 2 is done.*
 
-## Phase 3: mustering any army (about 8–12 milestones)
+## Phase 3: mustering any army (about 8–12 milestones; planned as M135–M143)
+
+*Planned with the user on 2026-12-06: `PLAN.md` has the batch (M135–M143), worked through like Phases 1 and 2, with
+the user's answers (answers 14-17 below). Items 1-5 map onto it in order: M135-M136 (item 1), M137-M138 (item 2), M139
+(item 3), M140-M142 (item 4, with the bot's slice), M143 (item 5). BSData can't be read from a cloud session, so the
+milestones that change the fetch tool's output hand off to the user, who runs it on Windows.*
 
 1. **Bulk datasheets.** Run the fetch tool over whole BSData catalogues instead of one unit at a time, with a
    coverage report: datasheets converted, datasheets refused and why. Finish the fetch tool's known gaps (the
@@ -348,12 +353,23 @@ Answered by the user on 2026-12-03, while planning Phase 2 (`PLAN.md`, "Phase 2 
 11. **Secret secondary choices:** revealed together; hidden by the client, never read by the bot; no stored deck order.
 12. **Scope:** Phase 2 ends with a client and a bot slice, so a mission-pack game can be played against the bot.
 
+Answered by the user on 2026-12-06, while planning Phase 3 (`PLAN.md`, "Phase 3 of the roadmap"):
+
+14. **Where BSData comes from:** cloud sessions can't read it (`add_repo` refused), so the user runs the fetch tool on
+    Windows at each of the batch's hand-offs and pushes its output.
+15. **Which factions:** all of them at once; Phase 4's order (question 5) stays open.
+16. **Datasheets the engine can't play yet:** every converted datasheet is committed; one that doesn't load is listed
+    in the coverage report and greyed out in the builder with its reason; one that loads can be mustered, with its
+    refused weapons and unimplemented abilities shown on the list.
+17. **Roster import:** a structured New Recruit export (its JSON, or a BattleScribe `.ros`/`.rosz`), matched by BSData
+    ids; the user adds samples to `docs/datasheets/` before M141.
+
 Still open:
 
 5. **Faction order** after Chaos Space Marines and Tyranids.
 6. **Networking** ("Later", item 6) is not on this roadmap. Is it part of "complete"?
-13. **The repo's visibility:** it is public while the Games Workshop texts under `docs/` are tracked (2026-12-03); the
-   user decides later.
+13. **The repo's visibility:** it is public while the Games Workshop texts under `docs/` are tracked (2026-12-03; still
+   public on 2026-12-06, before Phase 3 adds every faction's datasheets to `data/units/`); the user decides later.
 
 ## What this adds up to
 
