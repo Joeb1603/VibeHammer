@@ -204,9 +204,10 @@ every row of the 25 primary and 18 secondary cards is tested in scripted games (
 ## Phase 3: mustering any army (about 8–12 milestones; planned as M135–M143)
 
 *Planned with the user on 2026-12-06: `PLAN.md` has the batch (M135–M143), worked through like Phases 1 and 2, with
-the user's answers (answers 14-17 below). Items 1-5 map onto it in order: M135-M136 (item 1), M137-M138 (item 2), M139
-(item 3), M140-M142 (item 4, with the bot's slice), M143 (item 5). BSData can't be read from a cloud session, so the
-milestones that change the fetch tool's output hand off to the user, who runs it on Windows.*
+the user's answers (answers 14-19 below). Items 1-5 map onto it in order: M135-M136 (item 1), M137-M138 (item 2), M139
+(item 3), M140-M142 (item 4, with the bot's slice), M143 (item 5). BSData's repositories were removed on 2026-11-12, so
+the pinned commit's catalogues are committed in `data/bsdata/` and every milestone runs in the cloud, with no
+hand-offs.*
 
 1. **Bulk datasheets.** Run the fetch tool over whole BSData catalogues instead of one unit at a time, with a
    coverage report: datasheets converted, datasheets refused and why. Finish the fetch tool's known gaps (the
@@ -222,7 +223,8 @@ milestones that change the fetch tool's output hand off to the user, who runs it
    bring a list they already have.
 5. **Updating the data.** A repeatable way to move the pinned BSData commit forward: regenerate, diff, list what
    changed (the site's faction changelog in `docs/gdmissions/changelog/` shows how often this happens: 15 data
-   versions in five months).
+   versions in five months). BSData's repositories are gone (2026-11-12), so M143 swaps in a new catalogue set when a
+   source appears, and reports drift against Wahapedia's export meanwhile.
 
 Done when: every faction's catalogue converts with a coverage report, and a legal 2,000-point list of any faction
 can be built, saved, loaded and deployed.
@@ -356,13 +358,18 @@ Answered by the user on 2026-12-03, while planning Phase 2 (`PLAN.md`, "Phase 2 
 Answered by the user on 2026-12-06, while planning Phase 3 (`PLAN.md`, "Phase 3 of the roadmap"):
 
 14. **Where BSData comes from:** cloud sessions can't read it (`add_repo` refused), so the user runs the fetch tool on
-    Windows at each of the batch's hand-offs and pushes its output.
+    Windows at each of the batch's hand-offs and pushes its output. *Superseded the same day: the user committed the
+    catalogues to `data/bsdata/` (from a mirror, `data/bsdata/source.json`), so there are no hand-offs.*
 15. **Which factions:** all of them at once; Phase 4's order (question 5) stays open.
 16. **Datasheets the engine can't play yet:** every converted datasheet is committed; one that doesn't load is listed
     in the coverage report and greyed out in the builder with its reason; one that loads can be mustered, with its
     refused weapons and unimplemented abilities shown on the list.
 17. **Roster import:** a structured New Recruit export (its JSON, or a BattleScribe `.ros`/`.rosz`), matched by BSData
     ids; the user adds samples to `docs/datasheets/` before M141.
+18. **Hull footprints:** Claude researches published dimensions for the "Hull" and sizeless datasheets (M136), cites a
+    source for each and marks it for the user's spot-check; one without a source stays unloadable and flagged.
+19. **Data updates without BSData:** a swap-in tool for a new catalogue set, with its change list, and a drift report
+    against Wahapedia's latest export (M143); no real swap until a catalogue source exists.
 
 Still open:
 
