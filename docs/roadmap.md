@@ -227,7 +227,16 @@ hand-offs.*
    source appears, and reports drift against Wahapedia's export meanwhile.
 
 Done when: every faction's catalogue converts with a coverage report, and a legal 2,000-point list of any faction
-can be built, saved, loaded and deployed.
+can be built, saved, loaded and deployed. *Done in M143 (D-145): every catalogue converts with the coverage report
+(M135-M136: 968 of 1,086 datasheets load, each other one a data absence the report names); a legal Strike Force roster
+of every musterable faction is built, saved, loaded, deployed and played to the end by M142's soak with its follow-up
+(34 of 34 factions, 102 of 102 games on the house mission and 102 of 102 on the pack; the two Titanicus catalogues have
+no detachment). Item 5 is `tools/fetch_bsdata.py --swap` (a new catalogue set in, frozen copies at the old pin for older
+files, the change list) and the drift report against Wahapedia's latest export (`--drift`); no real swap yet, for want
+of a catalogue source. Phase 3 is done. Left for Phase 4: every detachment rule, enhancement effect, datasheet and
+faction ability and stratagem (shown as text and flagged on the lists), the three datasheets with an unreadable Feel No
+Pain, the 118 datasheets that don't load (hull footprints, model types without a profile), and the factions' order
+(question 5).*
 
 ## Phase 4: army rules as data (open-ended; the bulk of the project)
 
@@ -315,7 +324,7 @@ Mouse-only flows still need the user's manual pass on Windows after each.
 - Bot-against-bot soak games across factions and missions, run in the arena, checking only that every game ends
   legally: the cheapest way to find rules that break each other.
 - A full game by mouse on Windows for each new kind of decision.
-- Data updates as a routine (Phase 3 item 5), with the coverage table re-generated.
+- Data updates as a routine (Phase 3 item 5, M143: `--swap` and `--drift`), with the coverage table re-generated.
 
 ## Decisions and open questions
 

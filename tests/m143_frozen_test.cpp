@@ -7,6 +7,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -83,6 +84,8 @@ TEST(D145_Frozen, AFrozenPathIsNotADifferentDatasheet) {
     ArmyList list = load_army(repo_root() / f.strike_force_army);
     list.units.front().unit_file = frozen("data/units/orks/gorkanaut.json");
     const std::vector<ArmyProblem> problems = army_problems(list, f, frozen_resolver());
-    ASSERT_FALSE(problems.empty());
-    EXPECT_NE(problems.front().reason.find("25.04"), std::string::npos) << problems.front().reason;
+    const bool not_offered = std::any_of(problems.begin(), problems.end(), [](const ArmyProblem& p) {
+        return p.unit == 0u && p.reason.starts_with("25.04") && p.reason.find("is not a datasheet") != std::string::npos;
+    });
+    EXPECT_TRUE(not_offered);
 }
