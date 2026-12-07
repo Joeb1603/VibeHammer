@@ -380,6 +380,15 @@ Answered by the user on 2026-12-06, while planning Phase 3 (`PLAN.md`, "Phase 3 
 19. **Data updates without BSData:** a swap-in tool for a new catalogue set, with its change list, and a drift report
     against Wahapedia's latest export (M143); no real swap until a catalogue source exists.
 
+Answered by the user on 2026-12-07, after a review of Phase 3's open questions (`docs/dev/reviews/2026-12-07_phase3_review.md`):
+
+20. **Corrections over BSData:** a small table of per-entry corrections, each citing its source (Wahapedia's export,
+    the Munitorum Field Manual), is allowed. BSData stays the source of `data/`; a correction overrides one entry with
+    its evidence.
+21. **Next:** a Phase 3 fix-up milestone (M144) before Phase 4 is planned. The review found that "Towering Example"
+    lets the Titanicus catalogues be mustered (no detachment; a Titan as Warlord; Take and Hold), against D-140/D-144.
+    Canis Rex is one starting model. The review's section 3 has the proposed scope.
+
 Still open:
 
 5. **Faction order** after Chaos Space Marines and Tyranids.
