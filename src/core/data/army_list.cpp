@@ -15,6 +15,7 @@
 #include "core/data/catalogue.hpp"
 #include "core/data/load_error.hpp"
 #include "core/data/muster.hpp"
+#include "core/data/random_unit.hpp"
 #include "core/data/unit_files.hpp"
 #include "core/data/zone_layout.hpp"
 #include "core/geometry/units.hpp"
@@ -32,21 +33,7 @@ constexpr int kArmyFormatRoster = 2;  // M139 (D-141): with the roster (25.01-25
 constexpr const char* kArmyKind = "vibehammer-army";
 constexpr const char* kFactionsKind = "vibehammer-factions";
 
-// SplitMix64: random_army's own generator (deterministic, independent of the game's dice).
-class SplitMix64 {
-public:
-    explicit SplitMix64(std::uint64_t seed) : state_(seed) {}
-    std::uint64_t next() {
-        std::uint64_t z = (state_ += 0x9E3779B97F4A7C15ull);
-        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
-        z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
-        return z ^ (z >> 31);
-    }
-    std::size_t below(std::size_t n) { return n == 0 ? 0 : static_cast<std::size_t>(next() % n); }
-
-private:
-    std::uint64_t state_;
-};
+using detail::SplitMix64;  // M142 (D-144): core/data/random_unit.hpp
 
 bool iequals(std::string_view a, std::string_view b) {
     return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](char x, char y) {
@@ -309,16 +296,16 @@ std::optional<ArmyUnit> random_unit_once(const Datasheet& ds, const std::string&
     return unit;
 }
 
-std::optional<ArmyUnit> random_unit(const Datasheet& ds, const std::string& file, SplitMix64& rng) {
+[[noreturn]] void bad_army(const std::string& what) { throw DataError("army: " + what); }
+
+}  // namespace
+
+std::optional<ArmyUnit> detail::random_unit(const Datasheet& ds, const std::string& file, SplitMix64& rng) {
     for (int tries = 0; tries < 20; ++tries) {
         if (auto u = random_unit_once(ds, file, rng)) return u;
     }
     return default_unit(ds, file);
 }
-
-[[noreturn]] void bad_army(const std::string& what) { throw DataError("army: " + what); }
-
-}  // namespace
 
 // ---- JSON ----
 
@@ -1389,7 +1376,7 @@ ArmyList random_army_within(const Faction& faction, const DatasheetResolver& res
         const auto try_add = [&](const std::string& file) {
             const Datasheet& ds = sheets.at(file);
             if (copies[file] >= unit_limit(ds, size)) return false;  // M116 (D-118): 25.03
-            const std::optional<ArmyUnit> unit = random_unit(ds, file, rng);
+            const std::optional<ArmyUnit> unit = detail::random_unit(ds, file, rng);
             if (!unit) return false;
             const int cost = unit_points(ds, *unit, copies[file]);
             if (points + cost > points_limit) return false;

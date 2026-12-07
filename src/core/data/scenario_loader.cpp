@@ -261,21 +261,30 @@ const char* applied_ability_rule(const std::string& ability) {
     return nullptr;  // not applied yet: shown only (D-105)
 }
 
+}  // namespace
+
+std::optional<std::string> refused_ability_problem(const std::vector<AbilityText>& abilities,
+                                                   const std::string& unit_name) {
+    for (const unit_ability::Unknown& a : unreadable_core_abilities(abilities)) {
+        const char* rule = applied_ability_rule(a.ability);
+        if (rule == nullptr) continue;
+        const std::string decision = (a.ability == "Feel No Pain" || a.ability == "Deadly Demise") ? "D-106"
+                                     : (a.ability == "Scouts" || a.ability == "Infiltrators")      ? "D-108"
+                                     : a.ability == "Deep Strike"                                  ? "D-112"
+                                     : a.ability == "Firing Deck"                                  ? "D-113"
+                                                                                                    : "D-107";
+        return std::string(rule) + ": unit '" + unit_name + "' has \"" + a.text + "\", whose " + a.ability +
+               " can't be read; the engine applies " + a.ability + ", so the unit is refused (" + decision + ")";
+    }
+    return std::nullopt;
+}
+
+namespace {
+
 void check_applied_abilities_readable(const GameState& state) {
     const auto check = [](const Unit& u) {
         // D-109 (M107): every part of an attached unit.
-        for (const unit_ability::Unknown& a : unreadable_core_abilities(all_part_abilities(u))) {
-            const char* rule = applied_ability_rule(a.ability);
-            if (rule == nullptr) continue;
-            const std::string decision = (a.ability == "Feel No Pain" || a.ability == "Deadly Demise") ? "D-106"
-                                         : (a.ability == "Scouts" || a.ability == "Infiltrators")      ? "D-108"
-                                         : a.ability == "Deep Strike"                                  ? "D-112"
-                                         : a.ability == "Firing Deck"                                  ? "D-113"
-                                                                                                        : "D-107";
-            throw DataError(std::string(rule) + ": unit '" + u.name + "' has \"" + a.text + "\", whose " + a.ability +
-                            " can't be read; the engine applies " + a.ability + ", so the unit is refused (" + decision +
-                            ")");
-        }
+        if (const auto p = refused_ability_problem(all_part_abilities(u), u.name)) throw DataError(*p);
     };
     for (const Unit& u : state.units) check(u);
     for (const Unit& u : state.undeployed) check(u);

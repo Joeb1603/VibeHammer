@@ -417,7 +417,10 @@ Open for the user:
   battle with the imported list;
 - check a real New Recruit export (.rosz, and its JSON export) against M141's import (D-143: only synthetic rosters
   built from our catalogues were tested; New Recruit's JSON shape is assumed);
-- the spot-check of the researched hull footprints (M136).
+- the spot-check of the researched hull footprints (M136);
+- M142 (D-144): Adeptus Custodes can't be drawn for random armies or the soak until Phase 4 reads "Feel No Pain X+*"
+  (21 datasheets left out, listed in D-144); `army_problems` still accepts a list with such a datasheet, which
+  `build_game_state` then refuses (the builder and an import can make one): whether the list check should refuse it.
 
 ---
 
@@ -809,6 +812,57 @@ enhancements) and the Tournament Companion's step 1 (the disposition), checked b
 - [x] Every older file, replay and the identity set unchanged; the full `ctest`.
 - [ ] A real New Recruit export checked: none in `docs/datasheets/` (only HTML printouts), so "Open for the user".
 
+
+---
+
+## M142: the bot musters any army (D-144)
+
+**Scope:** random legal format-2 lists (a roster) for any faction catalogue and either battle size; the arena's random
+armies for any pair of factions, on the house mission and on the mission pack; a soak that musters, saves, loads,
+deploys and plays a random Strike Force roster of every faction, bot against bot, to the end; the engine and bot
+failures it finds, each fixed with a test named after its rule or decision, or, when a fix needs a whole new rule area,
+the datasheet excluded from random lists with a reported reason and listed for Phase 4. Not here: choosing a good army
+(the bot's list building is random, as D-079's), detachment rules and enhancement effects (Phase 4), the builder (M140).
+
+**Rules:** app 25.01-25.04 (the roster: army faction, battle size, detachments within DP, units available, unit and
+category limits, the Warlord, enhancements and their limit) and the Tournament Companion's step 1 (the disposition),
+all checked by M139's `army_problems` / `muster_problems`; 19.01, 24.22, 24.34 (support units attached), 18.01 (each
+DEDICATED TRANSPORT carries a unit), 20.01 and 23.01 (reserves, AIRCRAFT) as the bot's Muster step does them now.
+Decisions: D-079, D-109, D-112, D-113, D-116, D-118, D-136, D-141, D-142, D-143, D-144 (this one).
+
+**Design** (D-144 has the details)
+- *Core* (`core/data/random_roster.hpp`): `random_roster_army(faction, resolve, seed, size)` draws, deterministically
+  from `seed` (D-079's SplitMix64): detachments within the battle size's DP (an Incursion army's 3DP detachment alone;
+  a tag's maximum kept), a disposition they give, an army faction keyword, a Warlord unit (a CHARACTER datasheet with
+  that keyword that may be the Warlord), then random units of the units available (25.04) within the points and 25.03's
+  limits, enhancements up to the limit on CHARACTER units (Upgrades on any unit) within their bearer conditions, every
+  support unit attached to a bodyguard it can lead, every DEDICATED TRANSPORT given a unit to carry, each attempt kept
+  only when `army_problems` is empty. `random_roster_exclusions()`: the datasheets left out with their reason (Phase 4).
+  The format-1 `random_army` is untouched, so the identity set's `--random-armies 1` keeps its ten-datasheet pool.
+- *The arena:* `--faction-a <id|any>` / `--faction-b <id|any>` with `--random-armies 1` draw random rosters of those
+  factions (`any`: a faction per game, from the seed); `--mission-pack roster[,<layout>]` plays them on the pack with
+  the dispositions their rosters record. `--soak 1` runs the soak (below); the bots' Muster step (`attach`,
+  `reserves`, 23.01) works on a roster as on any list.
+- *The soak* (`ai/soak.hpp`, `--soak 1`): for every faction of the faction index (D-142) in order, a random Strike
+  Force roster is built (its seed from the run's seed and the faction), written as an army file, read back (equal, and
+  legal), and played against the next faction's roster: once on the house mission (the objective scenario's block, the
+  auto-layout) and once on the pack (the rosters' dispositions, a layout of the matchup), every action accepted and the
+  game finished. A test plays a sample (`D144_Soak`); the full run's results are recorded in D-144.
+
+**Acceptance**
+- [x] `D144_RandomRoster` (`tests/m142_random_roster_test.cpp`): a random roster of every drawable faction at both
+  battle sizes is legal, deterministic, saved and loaded the same; its parts (DP, disposition, Warlord, enhancements,
+  support units attached, transports); the Titanicus catalogues not musterable and Adeptus Custodes not drawn, with why.
+- [x] The arena's random rosters for any pair of factions, on the house mission and the pack (`D144_Arena`; Release runs
+  of 100 games with `any`, by hand, over terrain and on the pack, all clean).
+- [x] The soak (`D144_Soak` a sample; the full run `--soak 1 --games 3` at Strike Force): 33 of 33 drawn factions clean,
+  house mission 99 of 99 games and pack 99 of 99 clean. Its finding (a roster legal by `army_problems` that
+  `build_game_state` refuses: an unreadable Feel No Pain) is settled by leaving those 21 datasheets out for Phase 4,
+  which leaves Adeptus Custodes undrawn; the two Titanicus catalogues can't be mustered (no detachment, D-140). D-144
+  has the list.
+- [x] The identity set unchanged (2,600 games and the matrix's 75 identical to M141, all clean); every replay holds; the
+  full `ctest`.
+- No replay: no fixed flow plays differently (as M139-M141).
 ---
 
 ## Later (post-V1, rough order)
