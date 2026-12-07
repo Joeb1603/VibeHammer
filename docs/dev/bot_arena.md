@@ -403,3 +403,8 @@ M137 (D-139) adds the roster data to the catalogue files and a transport block t
 draw from (the eleven are byte for byte the same); no code the arena runs changed. The proof: all thirteen runs, 200
 games each (2,600 games), at the defaults identical to the M136 binary in every field, all clean; the matrix 75 of 75
 identical, finished and clean.
+
+M138 (D-140) adds the catalogue reader and its queries (`core/data/catalogue.hpp`), which nothing the arena runs reads,
+and `Datasheet::transport_text`, which none of the datasheets the runs draw from has. The proof: all thirteen runs, 200
+games each (2,600 games), at the defaults identical to the M137 binary in every field, all clean; the matrix 75 of 75
+identical, finished and clean.
