@@ -172,6 +172,15 @@ LaunchOptions parse_launch_args(const std::vector<std::string>& args) {
                     }
                 }
                 o.open_slot = std::pair{static_cast<std::size_t>(std::stoul(g)), static_cast<std::size_t>(std::stoul(sl))};
+            } else if (key == "--open-add") {
+                const std::string side = value.substr(0, value.find(':'));
+                if (side != "A" && side != "B") throw std::invalid_argument("expected A or B, then :search");
+                o.open_add = std::pair{side == "A" ? core::Side::A : core::Side::B,
+                                       value.find(':') == std::string::npos ? std::string()
+                                                                            : value.substr(value.find(':') + 1)};
+            } else if (key == "--open-detachments") {
+                if (value != "A" && value != "B") throw std::invalid_argument("expected A or B");
+                o.open_detachments = value == "A" ? core::Side::A : core::Side::B;
             } else if (key == "--army-a" || key == "--army-b") {
                 if (value.empty()) throw std::invalid_argument("empty");
                 (key == "--army-a" ? o.army_a : o.army_b) = value;
@@ -278,7 +287,8 @@ void apply_launch_armies(const LaunchOptions& options, ArmyBuilder& builder) {
         } catch (const std::exception& e) {
             throw std::invalid_argument(std::string("invalid value for ") + flag + ": '" + *file + "' (" + e.what() + ")");
         }
-        if (core::find_faction(builder.factions(), lists[core::side_index(side)]->faction) == nullptr) {
+        // M140 (D-142): data/factions.json's factions and every faction catalogue's.
+        if (builder.ensure_faction(lists[core::side_index(side)]->faction)) {
             throw std::invalid_argument(std::string("invalid value for ") + flag + ": '" + *file + "' (D-079: unknown faction '" +
                                         lists[core::side_index(side)]->faction + "')");
         }

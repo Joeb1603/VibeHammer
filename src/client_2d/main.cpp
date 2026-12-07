@@ -709,6 +709,12 @@ public:
     void open_slot(std::optional<std::pair<std::size_t, std::size_t>> slot) {
         if (slot) builder_screen_.open_slot(slot->first, slot->second);
     }
+    // --open-add, --open-detachments (M140): open a side's add-unit list or detachment list in the builder.
+    void open_builder_lists(const std::optional<std::pair<core::Side, std::string>>& add,
+                            std::optional<core::Side> detachments) {
+        if (add) builder_screen_.open_add(add->first, add->second);
+        if (detachments) builder_screen_.open_detachments(*detachments);
+    }
     // --turn (M66): a scripted drag of that model, turned, for screenshots.
     void cli_turn(std::optional<CliTurn> turn) { cli_turn_ = turn; }
     // --deploy-unit (M76): a unit placed by hand, moved, for screenshots.
@@ -3599,6 +3605,7 @@ int main(int argc, char** argv) {
     app.cli_turn(options.turn);            // M66
     app.cli_deploy_unit(options.deploy_unit);  // M76
     app.open_slot(options.open_slot);      // M75
+    app.open_builder_lists(options.open_add, options.open_detachments);  // M140
 
     // --screenshot: render a few frames (ImGui needs them for layout), save the last one, exit.
     int frames_left = options.screenshot ? 4 : -1;
