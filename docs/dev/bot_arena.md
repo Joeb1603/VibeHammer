@@ -398,3 +398,8 @@ and the Chaos Terminator Squad gain a display-only `"entry_abilities"` block the
 (`WeaponProfile::hunter`) are on none of the ten the runs draw from. The proof: all thirteen runs, 200 games each (2,600
 games), at the defaults are identical to the M135 binary in every field, all clean; the matrix 75 of 75 identical,
 finished and clean. The M136 binary is the reference for every run.
+
+M137 (D-139) adds the roster data to the catalogue files and a transport block to 81 datasheets, none of which the runs
+draw from (the eleven are byte for byte the same); no code the arena runs changed. The proof: all thirteen runs, 200
+games each (2,600 games), at the defaults identical to the M136 binary in every field, all clean; the matrix 75 of 75
+identical, finished and clean.

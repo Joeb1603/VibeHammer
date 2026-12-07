@@ -62,6 +62,14 @@
       ]
     }
   ],
+  "transport": {
+    "capacity": 12,
+    "keywords": [
+      "Deathwatch",
+      "Infantry"
+    ],
+    "text": "This model has a transport capacity of 12 DEATHWATCH INFANTRY models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

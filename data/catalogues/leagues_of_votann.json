@@ -281,5 +281,563 @@
       "via": "Unaligned Forces",
       "path": "data/units/unaligned_forces/breaching_robot.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "Hearthband",
+      "id": "1077-70a1-0570-5685",
+      "dp": 3,
+      "dispositions": [
+        "reconnaissance",
+        "priority_assets"
+      ],
+      "three_dp": true,
+      "tags": [
+        {
+          "name": "Hearthband",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Methodical Annihilation",
+          "text": "Each time a ^^**Leagues of Votann^^** model from your army makes an attack with a weapon that targets the closest eligible target or a target that is within Engagement Range of that model’s unit: \n- Re‑roll a Wound roll of 1. \n- If your unit is a ^^**Kâhl, Einhyr Hearthguard^^** or ^^**Ûthar the Destined^^** unit, improve the Armour Penetration characteristic of that attack by 1."
+        }
+      ]
+    },
+    {
+      "name": "Persecution Prospect",
+      "id": "e73f-ac86-44b1-c3f2",
+      "dp": 2,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Assailed From Every Angle",
+          "text": "^^**Leagues of Votann^^** units from your army have the following ability:\n\n**Guerrilla Adepts:** In your Shooting phase, just after this unit is selected to shoot, this unit can use this ability. If it does, select one enemy unit (excluding ^^**Monsters^^** and ^^**Vehicles^^**). Until the end of the phase, attacks made by models in this unit can only attack that enemy unit (and only if it is an eligible target) and, after resolving those attacks, if one or more of those attacks hit that enemy unit, until the start of your next Shooting phase, that enemy unit is assailed (this simply labels that unit for the purposes of this ability and some Enhancements or Stratagems). If that unit is already assailed, until the start of your next Shooting phase, it is also pinned. While a unit is pinned, subtract 2\" from its Move characteristic and subtract 2 from Charge rolls made for it."
+        }
+      ]
+    },
+    {
+      "name": "Needgaârd Oathband",
+      "id": "01b8-fa17-620e-8e79",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Martial Leverage",
+          "text": "Each time an enemy unit is destroyed, you gain 1YP."
+        }
+      ]
+    },
+    {
+      "name": "Hearthfyre Arsenal",
+      "id": "768a-d0b6-e9a1-c221",
+      "dp": 2,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Optimal Application",
+          "text": "At the end of your Command phase, you gain 1YP for each objective marker you control that is not within your deployment zone and has one or more ^^**Iron-Master^^** and/or ^^**Memnyr Strategist^^** models from your army within range of it (to a maximum of 2YP gained from this Detachment rule per turn).\n\nIn your Shooting phase, each time a ^^**Brôkhyr, Ironkin Steeljacks^^** or ^^**Arkanyst Evaluator^^** unit from your army is selected to shoot, you can spend 1YP. If you do, until the end of the phase, each time a model in that unit makes an attack, re-roll a Hit roll of 1."
+        }
+      ]
+    },
+    {
+      "name": "Dêlve Assault Shift",
+      "id": "faf5-7477-8cdc-679f",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Fury from the Dêlve",
+          "text": "^^**Cthonian Beserks^^** units from your army have the Deep Strike ability."
+        }
+      ]
+    },
+    {
+      "name": "Brandfast Oathband",
+      "id": "437f-0cb8-194f-a716",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Mobile Sensor Relays",
+          "text": "^^**Leagues of Votann Transport^^** units from your army have the following ability:\n\n**Firebase Control (Aura):** While a friendly ^^**Leagues of Votann Infantry^^** unit is wholly within 6\" of this ^^**Transport^^**, ranged weapons equipped by models in that ^^**Infantry^^** unit have the [^^**sustained hits 1^^**] ability."
+        }
+      ]
+    },
+    {
+      "name": "Mercenary Oathband",
+      "id": "b36b-1a84-3f57-2063",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Ruthless Reinvestment",
+          "text": "Your ^^**Leagues of Votann^^** units do not have the Hostile Acquisition or Fortify Takeover abilities except as described in this rule. At the start of the battle, your ^^**Leagues of Votann^^** units have the Hostile Acquisition ability. At the end of your Command phase, you can spend 3YP. If you do, ^^**Leagues of Votann^^** units from your army lose the Hostile Acquisition ability and gain the Fortify Takeover ability, or vice versa."
+        }
+      ]
+    },
+    {
+      "name": "Armoured Trailblazers",
+      "id": "39c2-616a-92c8-ad9d",
+      "dp": 1,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Sagitaur Spearhead",
+          "text": "Friendly **^^Sagitaur^^** units have **Scouts 6\"**."
+        }
+      ]
+    },
+    {
+      "name": "Farseekers",
+      "id": "273e-953c-a337-ec5d",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Eye of the Hunt",
+          "text": "Friendly **HERNKYN** units’ ranged attacks that target a unit within 12\" have +1 to **hit rolls**."
+        }
+      ]
+    },
+    {
+      "name": "Hearthguard Covenant",
+      "id": "ccdf-fb88-9ae3-aa6c",
+      "dp": 1,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "tags": [
+        {
+          "name": "Hearthguard",
+          "max": 1
+        },
+        {
+          "name": "Hearthband",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Avatars of the Ancestors",
+          "text": "Friendly **KÂHL/EINHYR CHAMPION/EINHYR HEARTHGUARD/ÛTHAR THE DESTINED** units’ ranged attacks that target a unit within 9\" can re‑roll **wound rolls** of 1."
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "Bastion Shield",
+      "id": "7d25-b49e-85d4-d20a",
+      "points": 25,
+      "detachments": [
+        "Hearthband"
+      ],
+      "text": "Each time a ranged attack targets the bearer’s unit, if the attacking model is within 12\" of the bearer’s unit, worsen the Armour Penetration characteristic of that attack by 1. If you spend 1YP, until the end of the phase, if the attacking model is within 18\" of the bearer’s unit, worsen the Armour Penetration characteristic of that attack by 1 instead."
+    },
+    {
+      "name": "High Kâhl",
+      "id": "0af8-8b93-2b39-2559",
+      "points": 30,
+      "detachments": [
+        "Hearthband"
+      ],
+      "bearer": {
+        "keyword": "Kâhl"
+      },
+      "text": "Each time a model in the bearer’s unit is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 4+, do not remove it from play. The destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play."
+    },
+    {
+      "name": "Ironskein",
+      "id": "ef91-2506-ac67-5a93",
+      "points": 10,
+      "detachments": [
+        "Hearthband"
+      ],
+      "text": "Add 2 to the bearer’s Wounds characteristic."
+    },
+    {
+      "name": "Quake Multigenerator",
+      "id": "2697-5d0d-5125-1bfb",
+      "points": 15,
+      "detachments": [
+        "Hearthband"
+      ],
+      "bearer": {
+        "keyword": "Kâhl"
+      },
+      "text": "In your Shooting phase, after the bearer has shot, select one enemy unit (excluding TITANIC units) hit by one or more of those attacks. Until the start of your next turn, that enemy unit is suppressed. While a unit is suppressed, each time a model in that unit makes an attack, subtract 1 from the Hit roll."
+    },
+    {
+      "name": "Eye For Weakness",
+      "id": "2908-04e0-3f3c-dfab",
+      "points": 25,
+      "detachments": [
+        "Persecution Prospect"
+      ],
+      "text": "Each time a model in the bearer's unit makes an attack that targets an assailed unit, add 1 to the Wound roll."
+    },
+    {
+      "name": "Nomad Strategist",
+      "id": "6194-dfd6-e9af-6585",
+      "points": 20,
+      "detachments": [
+        "Persecution Prospect"
+      ],
+      "text": "Once per battle, at the end of your opponent's Fight phase, if the bearer is on the battlefield, it can use this Enhancement. If it does, select one ^^**Hernkyn^^** unit from your army, and, for every 2YP you just spent, select up to one additional ^^**Hernkyn^^** unit from your army. You can remove those units from the battlefield and place them into Strategic Reserves. You cannot select a unit that is within Engagement Range of one or more enemy units (excluding assailed units)."
+    },
+    {
+      "name": "Surgical Saboteur",
+      "id": "b031-0da4-5d52-dd4f",
+      "points": 10,
+      "detachments": [
+        "Persecution Prospect"
+      ],
+      "text": "In your Shooting phase, after this model has shot, select one ^^**Monster^^** or ^^**Vehicle^^** unit hit by one or more of those attacks; until the start of your next Shooting phase, that model is pinned."
+    },
+    {
+      "name": "Writ of Acquisition",
+      "id": "5e4b-a70c-c422-6c61",
+      "points": 10,
+      "detachments": [
+        "Persecution Prospect"
+      ],
+      "text": "In your Shooting phase, after the bearer's unit has shot, you gain 1YP for each assailed unit hit by one or more of those attacks (to a maximum of 3YP)."
+    },
+    {
+      "name": "Ancestral Crest",
+      "id": "0817-8eb3-9b75-ad7e",
+      "points": 15,
+      "detachments": [
+        "Needgaârd Oathband"
+      ],
+      "text": "Once per turn, when you target the bearer's unit with the Command Re-roll Stratagem, the bearer can use this Enhancement. If it does, spend 1YP and reduces the CP cost of that Stratagem by 1CP."
+    },
+    {
+      "name": "Dead Reckoning",
+      "id": "7c61-0dcb-0802-cb98",
+      "points": 10,
+      "detachments": [
+        "Needgaârd Oathband"
+      ],
+      "text": "**^^Leagues of Votann^^** model only. At the end of the turn, if the bearer is on the battlefield and you spent no YP in that turn, you gain 1YP."
+    },
+    {
+      "name": "Iron Ambassador",
+      "id": "d187-cd04-8370-8612",
+      "points": 5,
+      "detachments": [
+        "Needgaârd Oathband"
+      ],
+      "unread": "its hide depends on more than the bearer's keywords and the detachment (D-139)",
+      "text": "**^^Leagues of Votann^^** model equipped with an Autoch-pattern combi-bolter only. Once per battle, when the bearer's unit is selected to shoot, the bearer can use this Enhancement. If it does, spend up to 3YP, and, until the end of the phase, add the number of YP you just spent to the Damage characteristic of the bearer's ranged weapons."
+    },
+    {
+      "name": "Oathbound Speculator",
+      "id": "9c61-9b04-2baf-1c12",
+      "points": 30,
+      "detachments": [
+        "Needgaârd Oathband"
+      ],
+      "text": "Each time a model in the bearer's unit makes an attack, re-roll a Wound roll of 1. Each time the bearer's unit is selected to shoot or fight, you can spend 3YP. If you do, until the end of the phase, each time a model in the bearer's unit makes an attack, add 1 to the Wound roll."
+    },
+    {
+      "name": "Calculated Tenacity",
+      "id": "2e1b-db01-0680-e689",
+      "points": 15,
+      "detachments": [
+        "Hearthfyre Arsenal"
+      ],
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Memnyr Strategist"
+          },
+          {
+            "datasheet": "Brôkhyr Iron-master"
+          }
+        ]
+      },
+      "text": "While the bearer is leading a unit, add 1 to the Objective Control characteristic of models in that unit."
+    },
+    {
+      "name": "Fârstryder Node",
+      "id": "0fee-7c71-5cba-f038",
+      "points": 20,
+      "detachments": [
+        "Hearthfyre Arsenal"
+      ],
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Memnyr Strategist"
+          },
+          {
+            "datasheet": "Brôkhyr Iron-master"
+          }
+        ]
+      },
+      "text": "Models in the bearer's unit have the Deep Strike abilty."
+    },
+    {
+      "name": "Graviton Vault",
+      "id": "a1f6-2251-28e7-5735",
+      "points": 5,
+      "detachments": [
+        "Hearthfyre Arsenal"
+      ],
+      "bearer": {
+        "datasheet": "Brôkhyr Iron-master"
+      },
+      "text": "In your Shooting phase, after the bearer has shot, and in the Fight phase, after the bearer has fought, select one enemy ^^**Monster^^** or ^^**Vehicle**^^ unit hit by one or more of those attacks. Until the start of your next turn, that enemy unit is suppressed. While a unit is suppressed, each time a model in that unit makes an attack, subtract 1 from the Hit roll."
+    },
+    {
+      "name": "Mantle of Elders",
+      "id": "b3fd-908e-84c1-ae06",
+      "points": 10,
+      "detachments": [
+        "Hearthfyre Arsenal"
+      ],
+      "bearer": {
+        "keyword": "Memnyr Strategist"
+      },
+      "text": "Each time the bearer's unit is selected to shoot, if you spend YP using the Optimal Application Detachment rule when doing so, you can roll one D6: on a 2+, you gain 1YP."
+    },
+    {
+      "name": "Dêlvwerke Navigator",
+      "id": "1b78-e427-3c50-e81d",
+      "points": 25,
+      "detachments": [
+        "Dêlve Assault Shift"
+      ],
+      "text": "In the Reinforcements step of your Movement phase, the bearer can use this Enhancement. If it does, select one friendly ^^**Cthonian Beserks^^** unit visible to the bearer and then spend any number of YP. Return one destroyed model (excluding ^^**Character**^^ models) to that unit, and then, for every 2YP you just spent, return up to one additional destroyed model (excluding ^^**Character**^^ models) to that unit."
+    },
+    {
+      "name": "Multiwave System Jammer",
+      "id": "97da-2424-fa61-1bdf",
+      "points": 10,
+      "detachments": [
+        "Dêlve Assault Shift"
+      ],
+      "text": "Once per battle, in your Movement phase, if the bearer is on the battlefield, it can use this Enhancement. If it does, select one friendly ^^**Cthonian^^** unit that is in Reserves. Until the end of the phase, for the purposes of setting up that unit on the battlefield, treat the current battle round number as one higher than it actually is."
+    },
+    {
+      "name": "Piledriver",
+      "id": "71cf-2707-fc5f-5f50",
+      "points": 15,
+      "detachments": [
+        "Dêlve Assault Shift"
+      ],
+      "text": "Each time the bearer's unit is selected to fight, the bearer can use this Enhancement. If it does, spend up to 2YP and, until the end of the phase, add the number of YP you just spent to the Damage characteristic of the bearer's melee weapons."
+    },
+    {
+      "name": "Quake Supervisor",
+      "id": "fe19-a88f-cca8-bd73",
+      "points": 20,
+      "detachments": [
+        "Dêlve Assault Shift"
+      ],
+      "text": "While the bearer is within 3\" of one or more friendly ^^**Leagues of Votann Artillery^^** units, the bearer has the Lone Operative ability, and each time one of those ^^**Artillery^^** units makes a ranged attack that targets an enemy unit visible to the bearer, add 1 to the Hit roll."
+    },
+    {
+      "name": "Precursive Judgement",
+      "id": "90c6-b425-91a8-6e52",
+      "points": 15,
+      "detachments": [
+        "Brandfast Oathband"
+      ],
+      "bearer": {
+        "keyword": "Kâhl"
+      },
+      "text": "While the bearer's unit is wholly within 6\" of one or more friendly ^^**Leagues of Votann Transport^^** units, you can target the bearer's unit with the Fire Overwatch Stratagem for 0CP and hits are scored on an unmodified Hit roll of 5+ while resolving that Stratagem."
+    },
+    {
+      "name": "Signature Restoration",
+      "id": "74ca-8eea-42de-d435",
+      "points": 5,
+      "detachments": [
+        "Brandfast Oathband"
+      ],
+      "bearer": {
+        "datasheet": "Brôkhyr Iron-master"
+      },
+      "text": "Each time a friendly ^^**Leagues of Votann^^** model is repaired using the bearer's Forgewrought Expertise ability, that model regains one additional lost wound."
+    },
+    {
+      "name": "Tactical Alchemy",
+      "id": "8238-3c39-4e2b-c050",
+      "points": 10,
+      "detachments": [
+        "Brandfast Oathband"
+      ],
+      "bearer": {
+        "keyword": "Kâhl"
+      },
+      "text": "In your Command phase, if the bearer's unit is in range of one or more objective markers you control that are not in your deployment zone, you can spend 1YP. If you do, roll one D6: on a 4+, you gain 1CP."
+    },
+    {
+      "name": "Trivârg Cyber Implant",
+      "id": "3383-7b1a-0d06-7cf3",
+      "points": 40,
+      "detachments": [
+        "Brandfast Oathband"
+      ],
+      "text": "In your Shooting phase, each time the bearer's unit is selected to shoot, if it disembarked from a ^^**Transport^^** this turn, or if you spend 2YP, until the end of the phase, ranged weapons equipped by model in that unit have the [**^^Sustained Hits 2^^**] ability."
+    },
+    {
+      "name": "Asset Manipulator",
+      "id": "874b-263c-74b0-1804",
+      "points": 25,
+      "detachments": [
+        "Mercenary Oathband"
+      ],
+      "text": "At the start of the Command phase, you can spend 3YP. If you do, until the end of the turn, while an enemy unit is within 3” of the bearer, subtract 1 from the Objective Control characteristic of models in that enemy unit."
+    },
+    {
+      "name": "Etacarn SB9 Targeting Implant",
+      "id": "201a-6d33-642b-89ea",
+      "points": 15,
+      "detachments": [
+        "Mercenary Oathband"
+      ],
+      "text": "Each time a model in the bearer’s unit makes an attack, re‑roll a Hit roll of 1. Each time the bearer’s unit is selected to shoot or fight, you can spend 3YP. If you do, until the end of the phase, each time a model in the bearer’s unit makes an attack, that attack has the [SUSTAINED HITS 1] ability."
+    },
+    {
+      "name": "Mercenary Prospector",
+      "id": "ff2a-7cd5-c926-912a",
+      "points": 20,
+      "detachments": [
+        "Mercenary Oathband"
+      ],
+      "bearer": {
+        "keyword": "Kâhl"
+      },
+      "text": "Each time an enemy unit is destroyed by the bearer’s unit, gain 2YP."
+    },
+    {
+      "name": "Metaphysical Brokerage",
+      "id": "ef82-544b-6cf9-48b5",
+      "points": 20,
+      "detachments": [
+        "Mercenary Oathband"
+      ],
+      "bearer": {
+        "keyword": "Memnyr Strategist"
+      },
+      "text": "At the end of your turn, if the bearer is on the battlefield and you gained fewer than 3YP this turn, you gain an amount of YP equal to the difference."
+    },
+    {
+      "name": "Optimised Attack Lines",
+      "id": "5e68-0685-59e6-34f1",
+      "points": 15,
+      "detachments": [
+        "Armoured Trailblazers"
+      ],
+      "upgrade": true,
+      "text": "This unit has MOBILE."
+    },
+    {
+      "name": "Saturation Rounds",
+      "id": "6a72-3574-4f55-1bc4",
+      "points": 15,
+      "detachments": [
+        "Armoured Trailblazers"
+      ],
+      "upgrade": true,
+      "text": "This unit’s ranged attacks have [IGNORES COVER]."
+    },
+    {
+      "name": "Pan-spectral Lockons",
+      "id": "df55-c20a-27f8-c415",
+      "points": 10,
+      "detachments": [
+        "Farseekers"
+      ],
+      "upgrade": true,
+      "text": "In your Shooting phase, you can select one **visible** enemy unit within 12\" of this unit. That enemy unit is **spotted**: \n- While a unit is spotted, that unit has +3\" **detection range**."
+    },
+    {
+      "name": "Shroudwërke Talismans",
+      "id": "c839-8281-c627-ecba",
+      "points": 15,
+      "detachments": [
+        "Farseekers"
+      ],
+      "upgrade": true,
+      "text": "This unit has -3\" **detection range**."
+    },
+    {
+      "name": "High Kâhl",
+      "id": "d549-0bca-9575-9c8e",
+      "points": 30,
+      "detachments": [
+        "Hearthguard Covenant"
+      ],
+      "bearer": {
+        "keyword": "Kâhl"
+      },
+      "text": "In the Fight phase, when a model in this unit is **destroyed**, if this unit has not been **selected to fight** this phase, roll one D6: on a 4+, do not remove that model from the battlefield; after this unit has fought, or at the end of the phase (whichever comes first), that model is removed from the battlefield."
+    },
+    {
+      "name": "Ironskein",
+      "id": "aece-b6eb-2068-df38",
+      "points": 10,
+      "detachments": [
+        "Hearthguard Covenant"
+      ],
+      "bearer": {
+        "keyword": "Kâhl"
+      },
+      "text": "This model has +2**W**."
+    }
+  ],
+  "warlord": [],
+  "allies": [
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Kinhost Commander [Crucible]",
+        "Living Ancestor [Crucible]",
+        "Steeljack Elder [Crucible]"
+      ],
+      "imported": 0
+    }
   ]
 }

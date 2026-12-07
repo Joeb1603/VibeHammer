@@ -1,0 +1,4911 @@
+{
+  "kind": "vibehammer-roster-data-report",
+  "commit": "0f9035541630ae6d83869bab34b63d909767d081",
+  "catalogues": [
+    {
+      "catalogue": "Aeldari - Craftworlds",
+      "detachments": 15,
+      "enhancements": 52,
+      "warlord_must": 0,
+      "warlord_cannot": 2,
+      "allies": 1,
+      "category_limits": 2
+    },
+    {
+      "catalogue": "Aeldari - Drukhari",
+      "detachments": 9,
+      "enhancements": 30,
+      "warlord_must": 0,
+      "warlord_cannot": 4,
+      "allies": 0,
+      "category_limits": 3
+    },
+    {
+      "catalogue": "Chaos - Chaos Daemons",
+      "detachments": 9,
+      "enhancements": 29,
+      "warlord_must": 1,
+      "warlord_cannot": 13,
+      "allies": 4,
+      "category_limits": 13
+    },
+    {
+      "catalogue": "Chaos - Chaos Knights",
+      "detachments": 8,
+      "enhancements": 28,
+      "warlord_must": 0,
+      "warlord_cannot": 36,
+      "allies": 4,
+      "category_limits": 10
+    },
+    {
+      "catalogue": "Chaos - Chaos Space Marines",
+      "detachments": 17,
+      "enhancements": 62,
+      "warlord_must": 1,
+      "warlord_cannot": 48,
+      "allies": 4,
+      "category_limits": 14
+    },
+    {
+      "catalogue": "Chaos - Death Guard",
+      "detachments": 9,
+      "enhancements": 28,
+      "warlord_must": 1,
+      "warlord_cannot": 17,
+      "allies": 3,
+      "category_limits": 8
+    },
+    {
+      "catalogue": "Chaos - Emperor's Children",
+      "detachments": 10,
+      "enhancements": 34,
+      "warlord_must": 1,
+      "warlord_cannot": 17,
+      "allies": 3,
+      "category_limits": 8
+    },
+    {
+      "catalogue": "Chaos - Thousand Sons",
+      "detachments": 9,
+      "enhancements": 30,
+      "warlord_must": 1,
+      "warlord_cannot": 17,
+      "allies": 3,
+      "category_limits": 8
+    },
+    {
+      "catalogue": "Chaos - Titanicus Traitoris",
+      "detachments": 0,
+      "enhancements": 0,
+      "warlord_must": 0,
+      "warlord_cannot": 48,
+      "allies": 3,
+      "category_limits": 11
+    },
+    {
+      "catalogue": "Chaos - World Eaters",
+      "detachments": 8,
+      "enhancements": 26,
+      "warlord_must": 1,
+      "warlord_cannot": 17,
+      "allies": 3,
+      "category_limits": 8
+    },
+    {
+      "catalogue": "Genestealer Cults",
+      "detachments": 9,
+      "enhancements": 30,
+      "warlord_must": 1,
+      "warlord_cannot": 19,
+      "allies": 1,
+      "category_limits": 4
+    },
+    {
+      "catalogue": "Imperium - Adepta Sororitas",
+      "detachments": 8,
+      "enhancements": 25,
+      "warlord_must": 1,
+      "warlord_cannot": 34,
+      "allies": 4,
+      "category_limits": 12
+    },
+    {
+      "catalogue": "Imperium - Adeptus Custodes",
+      "detachments": 13,
+      "enhancements": 29,
+      "warlord_must": 1,
+      "warlord_cannot": 35,
+      "allies": 4,
+      "category_limits": 10
+    },
+    {
+      "catalogue": "Imperium - Adeptus Mechanicus",
+      "detachments": 10,
+      "enhancements": 34,
+      "warlord_must": 2,
+      "warlord_cannot": 35,
+      "allies": 4,
+      "category_limits": 10
+    },
+    {
+      "catalogue": "Imperium - Adeptus Titanicus",
+      "detachments": 0,
+      "enhancements": 0,
+      "warlord_must": 0,
+      "warlord_cannot": 34,
+      "allies": 3,
+      "category_limits": 9
+    },
+    {
+      "catalogue": "Imperium - Agents of the Imperium",
+      "detachments": 5,
+      "enhancements": 16,
+      "warlord_must": 0,
+      "warlord_cannot": 23,
+      "allies": 3,
+      "category_limits": 7
+    },
+    {
+      "catalogue": "Imperium - Astra Militarum",
+      "detachments": 11,
+      "enhancements": 38,
+      "warlord_must": 2,
+      "warlord_cannot": 37,
+      "allies": 4,
+      "category_limits": 10
+    },
+    {
+      "catalogue": "Imperium - Black Templars",
+      "detachments": 19,
+      "enhancements": 41,
+      "warlord_must": 0,
+      "warlord_cannot": 37,
+      "allies": 5,
+      "category_limits": 11
+    },
+    {
+      "catalogue": "Imperium - Blood Angels",
+      "detachments": 19,
+      "enhancements": 41,
+      "warlord_must": 0,
+      "warlord_cannot": 37,
+      "allies": 5,
+      "category_limits": 11
+    },
+    {
+      "catalogue": "Imperium - Dark Angels",
+      "detachments": 19,
+      "enhancements": 41,
+      "warlord_must": 1,
+      "warlord_cannot": 38,
+      "allies": 5,
+      "category_limits": 11
+    },
+    {
+      "catalogue": "Imperium - Deathwatch",
+      "detachments": 16,
+      "enhancements": 36,
+      "warlord_must": 0,
+      "warlord_cannot": 35,
+      "allies": 5,
+      "category_limits": 10
+    },
+    {
+      "catalogue": "Imperium - Grey Knights",
+      "detachments": 9,
+      "enhancements": 30,
+      "warlord_must": 0,
+      "warlord_cannot": 34,
+      "allies": 4,
+      "category_limits": 10
+    },
+    {
+      "catalogue": "Imperium - Imperial Fists",
+      "detachments": 17,
+      "enhancements": 37,
+      "warlord_must": 0,
+      "warlord_cannot": 37,
+      "allies": 5,
+      "category_limits": 11
+    },
+    {
+      "catalogue": "Imperium - Imperial Knights",
+      "detachments": 8,
+      "enhancements": 26,
+      "warlord_must": 0,
+      "warlord_cannot": 20,
+      "allies": 4,
+      "category_limits": 10
+    },
+    {
+      "catalogue": "Imperium - Iron Hands",
+      "detachments": 17,
+      "enhancements": 37,
+      "warlord_must": 0,
+      "warlord_cannot": 37,
+      "allies": 5,
+      "category_limits": 11
+    },
+    {
+      "catalogue": "Imperium - Raven Guard",
+      "detachments": 17,
+      "enhancements": 37,
+      "warlord_must": 0,
+      "warlord_cannot": 37,
+      "allies": 5,
+      "category_limits": 11
+    },
+    {
+      "catalogue": "Imperium - Salamanders",
+      "detachments": 17,
+      "enhancements": 37,
+      "warlord_must": 0,
+      "warlord_cannot": 37,
+      "allies": 5,
+      "category_limits": 11
+    },
+    {
+      "catalogue": "Imperium - Space Marines",
+      "detachments": 16,
+      "enhancements": 33,
+      "warlord_must": 0,
+      "warlord_cannot": 37,
+      "allies": 4,
+      "category_limits": 11
+    },
+    {
+      "catalogue": "Imperium - Space Wolves",
+      "detachments": 19,
+      "enhancements": 41,
+      "warlord_must": 0,
+      "warlord_cannot": 38,
+      "allies": 5,
+      "category_limits": 11
+    },
+    {
+      "catalogue": "Imperium - Ultramarines",
+      "detachments": 17,
+      "enhancements": 37,
+      "warlord_must": 1,
+      "warlord_cannot": 37,
+      "allies": 5,
+      "category_limits": 13
+    },
+    {
+      "catalogue": "Imperium - White Scars",
+      "detachments": 17,
+      "enhancements": 37,
+      "warlord_must": 0,
+      "warlord_cannot": 37,
+      "allies": 5,
+      "category_limits": 11
+    },
+    {
+      "catalogue": "Leagues of Votann",
+      "detachments": 10,
+      "enhancements": 34,
+      "warlord_must": 0,
+      "warlord_cannot": 0,
+      "allies": 1,
+      "category_limits": 2
+    },
+    {
+      "catalogue": "Necrons",
+      "detachments": 12,
+      "enhancements": 38,
+      "warlord_must": 0,
+      "warlord_cannot": 4,
+      "allies": 1,
+      "category_limits": 7
+    },
+    {
+      "catalogue": "Orks",
+      "detachments": 15,
+      "enhancements": 38,
+      "warlord_must": 1,
+      "warlord_cannot": 0,
+      "allies": 1,
+      "category_limits": 2
+    },
+    {
+      "catalogue": "T'au Empire",
+      "detachments": 7,
+      "enhancements": 23,
+      "warlord_must": 1,
+      "warlord_cannot": 0,
+      "allies": 1,
+      "category_limits": 2
+    },
+    {
+      "catalogue": "Tyranids",
+      "detachments": 10,
+      "enhancements": 34,
+      "warlord_must": 0,
+      "warlord_cannot": 1,
+      "allies": 1,
+      "category_limits": 2
+    }
+  ],
+  "detachments": {
+    "read": 256,
+    "agree": 255,
+    "differences": [
+      {
+        "name": "Brood Brother Auxilia",
+        "catalogue": "Genestealer Cults",
+        "ours": {
+          "dp": 2,
+          "dispositions": [
+            "take_and_hold"
+          ]
+        },
+        "gdmissions": null,
+        "wahapedia": [
+          {
+            "dp": 2,
+            "dispositions": [
+              "take_and_hold"
+            ]
+          }
+        ]
+      }
+    ],
+    "wahapedia_only": [],
+    "wahapedia": 256,
+    "chapter_overrides": [
+      {
+        "detachment": "Stormlance Task Force",
+        "chapter": "Black Templars",
+        "wahapedia_dp": 2,
+        "catalogue": "Imperium - Black Templars",
+        "ours": 1
+      },
+      {
+        "detachment": "Stormlance Task Force",
+        "chapter": "Blood Angels",
+        "wahapedia_dp": 2,
+        "catalogue": "Imperium - Blood Angels",
+        "ours": 1
+      },
+      {
+        "detachment": "Stormlance Task Force",
+        "chapter": "Deathwatch",
+        "wahapedia_dp": 2,
+        "catalogue": "Imperium - Deathwatch",
+        "ours": 1
+      }
+    ]
+  },
+  "enhancements": {
+    "costed_in_bsdata": {
+      "entries": 791,
+      "links": 2
+    },
+    "read": 806,
+    "uncosted": 17,
+    "upgrade": 82,
+    "wahapedia": 817,
+    "matched": 806,
+    "names_differ": [
+      {
+        "wahapedia": "TL-4Ø9",
+        "ours": "TL-409",
+        "detachment": "Lords of the Forge"
+      },
+      {
+        "wahapedia": "Autoclavic Denunciation",
+        "ours": "Autoclavic Denounciation",
+        "detachment": "Rad-Zone Corps"
+      },
+      {
+        "wahapedia": "Sharp Eyes",
+        "ours": "Sharp Eyes, Light Fingers",
+        "detachment": "Abhuman Auxiliaries"
+      },
+      {
+        "wahapedia": "Master Repugnomancer (Aura)",
+        "ours": "Master Repugnomancer [Aura]",
+        "detachment": "Covenite Coterie"
+      },
+      {
+        "wahapedia": "Sublime Prescience",
+        "ours": "Sublime Presence",
+        "detachment": "Rapid Evisceration"
+      },
+      {
+        "wahapedia": "Biomorph Adaptation",
+        "ours": "Biomorph Adaption",
+        "detachment": "Biosanctic Broodsurge"
+      },
+      {
+        "wahapedia": "The Ephemeral Tome",
+        "ours": "Ephemeral Tome",
+        "detachment": "Banishers"
+      },
+      {
+        "wahapedia": "The Sixty-sixth Seal",
+        "ours": "Sixty-sixth Seal",
+        "detachment": "Banishers"
+      },
+      {
+        "wahapedia": "Fârstrydr Node",
+        "ours": "Fârstryder Node",
+        "detachment": "Hearthfyre Arsenal"
+      },
+      {
+        "wahapedia": "Relocational Optimiser",
+        "ours": "Prelocational Optimiser",
+        "detachment": "The Phaeron's Armoury"
+      },
+      {
+        "wahapedia": "Panoply of the Cursed Knight",
+        "ours": "Panoply of the Cursed Knights",
+        "detachment": "Houndpack Lance"
+      },
+      {
+        "wahapedia": "The Thief of Secrets",
+        "ours": "Thief of Secrets",
+        "detachment": "Black Spear Task Force"
+      },
+      {
+        "wahapedia": "Diabolic Savant",
+        "ours": "Diabolic Servant",
+        "detachment": "Changehost of Deceit"
+      },
+      {
+        "wahapedia": "The Perplexing Cloak",
+        "ours": "Perplexing Cloak",
+        "detachment": "Warpforged Cabal"
+      },
+      {
+        "wahapedia": "Incandaeum",
+        "ours": "Incandeum",
+        "detachment": "Grand Coven"
+      },
+      {
+        "wahapedia": "The Stave Abominus",
+        "ours": "Stave Abominus",
+        "detachment": "Rubricae Phalanx"
+      },
+      {
+        "wahapedia": "Naturalised Camouflage",
+        "ours": "Naturalised Camoflage",
+        "detachment": "Unending Swarm"
+      },
+      {
+        "wahapedia": "Instinctive Defence",
+        "ours": "Instinctive Defense",
+        "detachment": "Assimilation Swarm"
+      }
+    ],
+    "points_differ": [
+      {
+        "name": "Prescient Flash",
+        "detachment": "Angelic Inheritors",
+        "ours": 20,
+        "wahapedia": 25
+      }
+    ],
+    "upgrade_differs": [
+      {
+        "name": "Memento Moritoi",
+        "detachment": "Might of the Moritoi",
+        "ours": false,
+        "wahapedia": true
+      },
+      {
+        "name": "Augury Uplink",
+        "detachment": "Might of the Moritoi",
+        "ours": false,
+        "wahapedia": true
+      },
+      {
+        "name": "Hagiomnifex",
+        "detachment": "Sanctified Orators",
+        "ours": false,
+        "wahapedia": true
+      }
+    ],
+    "wahapedia_only_detachment_absent": [],
+    "wahapedia_only": [
+      "Animus Damper (Pantheon of Woe)",
+      "Decoy Targets (Veiled Blade Elimination Force)",
+      "Esoteric Explosives (Veiled Blade Elimination Force)",
+      "Intraneural Biotech (Veiled Blade Elimination Force)",
+      "Lancet of the Worldsore (Contagion Engines)",
+      "Micromelta Rounds (Veiled Blade Elimination Force)",
+      "Parasitic Woe‑Reaper (Contagion Engines)",
+      "Quantum Goad (Pantheon of Woe)",
+      "Reletavistic Tether (Pantheon of Woe)",
+      "Singularity Matrix (Pantheon of Woe)"
+    ],
+    "ours_only": []
+  },
+  "pairings": {
+    "enhancements": [
+      {
+        "enhancement": "Abhuman Detail",
+        "wahapedia": [
+          "BULLGRYN SQUAD",
+          "OGRYN SQUAD"
+        ],
+        "ours": [
+          "Bullgryn Squad",
+          "Cadian Shock Troops",
+          "Catachan Jungle Fighters",
+          "Death Korps Grenadier Squad [Legends]",
+          "Death Korps of Krieg",
+          "Kasrkin",
+          "Krieg Combat Engineers",
+          "Ogryn Squad",
+          "Tempestus Scions"
+        ],
+        "agrees": true
+      },
+      {
+        "enhancement": "Exemplar of Duty",
+        "wahapedia": [
+          "BULLGRYN SQUAD",
+          "OGRYN SQUAD"
+        ],
+        "ours": [
+          "Bullgryn Squad",
+          "Cadian Shock Troops",
+          "Catachan Jungle Fighters",
+          "Death Korps Grenadier Squad [Legends]",
+          "Death Korps of Krieg",
+          "Kasrkin",
+          "Krieg Combat Engineers",
+          "Ogryn Squad",
+          "Tempestus Scions"
+        ],
+        "agrees": true
+      },
+      {
+        "enhancement": "Catechism of Divine Penitence",
+        "wahapedia": [
+          "REPENTIA SQUAD"
+        ],
+        "ours": [
+          "Arco-Flagellants",
+          "Battle Sisters Squad",
+          "Celestian Insidiants",
+          "Celestian Sacresants",
+          "Crusaders [Legends]",
+          "Dominion Squad",
+          "Repentia Squad",
+          "Retributor Squad",
+          "Sanctifiers",
+          "Sisters Novitiate Squad"
+        ],
+        "agrees": true
+      },
+      {
+        "enhancement": "Pact of Cursed Pinions",
+        "wahapedia": [
+          "WARP TALONS"
+        ],
+        "ours": [
+          "Raptors",
+          "Warp Talons"
+        ],
+        "agrees": true
+      },
+      {
+        "enhancement": "Sorrowscent Vulture",
+        "wahapedia": [
+          "WARP TALONS"
+        ],
+        "ours": [
+          "Raptors",
+          "Warp Talons"
+        ],
+        "agrees": true
+      },
+      {
+        "enhancement": "Exalted Patron",
+        "wahapedia": [
+          "FLAWLESS BLADES"
+        ],
+        "ours": [
+          "Flawless Blades",
+          "Infractors",
+          "Tormentors"
+        ],
+        "agrees": true
+      },
+      {
+        "enhancement": "Murdermind",
+        "wahapedia": [
+          "LOKHUST DESTROYERS",
+          "LOKHUST HEAVY DESTROYERS",
+          "OPHYDIAN DESTROYERS",
+          "SKORPEKH DESTROYERS"
+        ],
+        "ours": [
+          "Canoptek Macrocytes",
+          "Canoptek Wraiths",
+          "Immortals",
+          "Lokhust Destroyers",
+          "Lokhust Heavy Destroyers",
+          "Necron Warriors",
+          "Ophydian Destroyers",
+          "Skorpekh Destroyers"
+        ],
+        "agrees": true
+      },
+      {
+        "enhancement": "Kaptin's Hat",
+        "wahapedia": [
+          "FLASH GITZ"
+        ],
+        "ours": [
+          "Beast Snagga Boyz",
+          "Boyz",
+          "Breaka Boyz",
+          "Flash Gitz",
+          "Meganobz",
+          "Mek Gunz",
+          "Nobz",
+          "Tankbustas"
+        ],
+        "agrees": true
+      },
+      {
+        "enhancement": "Kill Kommanda",
+        "wahapedia": [
+          "KOMMANDOS"
+        ],
+        "ours": [
+          "Beast Snagga Boyz",
+          "Boyz",
+          "Breaka Boyz",
+          "Flash Gitz",
+          "Kommandos",
+          "Meganobz",
+          "Mek Gunz",
+          "Nobz",
+          "Tankbustas"
+        ],
+        "agrees": true
+      },
+      {
+        "enhancement": "Wolf-Touched",
+        "wahapedia": [
+          "WULFEN WITH STORM SHIELDS"
+        ],
+        "ours": [
+          "Assault Intercessor Squad",
+          "Bladeguard Veteran Squad",
+          "Blood Claws",
+          "Grey Hunters",
+          "Intercessor Squad",
+          "Murderfang",
+          "Wolf Guard Headtakers",
+          "Wulfen",
+          "Wulfen Dreadnought",
+          "Wulfen with Storm Shields"
+        ],
+        "agrees": true
+      },
+      {
+        "enhancement": "Bray Lord",
+        "wahapedia": [
+          "TZAANGORS"
+        ],
+        "ours": [
+          "Rubric Marines",
+          "Scarab Occult Terminators",
+          "Tzaangors"
+        ],
+        "agrees": true
+      },
+      {
+        "enhancement": "Butcher Lord",
+        "wahapedia": [
+          "GOREMONGERS",
+          "JAKHALS"
+        ],
+        "ours": [
+          "Eightbound",
+          "Exalted Eightbound",
+          "Goremongers",
+          "Jakhals",
+          "Khorne Berzerkers"
+        ],
+        "agrees": true
+      },
+      {
+        "enhancement": "Disciple of Khorne",
+        "wahapedia": [
+          "BLOODCRUSHERS",
+          "FLESH HOUNDS"
+        ],
+        "ours": [
+          "Bloodcrushers",
+          "Eightbound",
+          "Exalted Eightbound",
+          "Flesh Hounds",
+          "Khorne Berzerkers"
+        ],
+        "agrees": true
+      }
+    ],
+    "enhancement_pairings": 33,
+    "detachments": [
+      {
+        "detachment": "Pactbound Zealots",
+        "leaders": 21,
+        "unread": 21
+      }
+    ]
+  },
+  "transports": {
+    "read": 81,
+    "blocks": 53,
+    "wahapedia": 91,
+    "wahapedia_names": 65,
+    "names": 65,
+    "datasheets": [
+      {
+        "name": "Falcon",
+        "path": "data/units/aeldari_aeldari_library/falcon.json",
+        "block": false,
+        "capacity": 6,
+        "wahapedia": [
+          6
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Raider",
+        "path": "data/units/aeldari_aeldari_library/raider.json",
+        "block": true,
+        "capacity": 11,
+        "wahapedia": [
+          11
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Starweaver",
+        "path": "data/units/aeldari_aeldari_library/starweaver.json",
+        "block": true,
+        "capacity": 6,
+        "wahapedia": [
+          6
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Venom",
+        "path": "data/units/aeldari_aeldari_library/venom.json",
+        "block": true,
+        "capacity": 6,
+        "wahapedia": [
+          6
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Wave Serpent",
+        "path": "data/units/aeldari_aeldari_library/wave_serpent.json",
+        "block": false,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Ynnari Raider",
+        "path": "data/units/aeldari_aeldari_library/ynnari_raider.json",
+        "block": false,
+        "capacity": 11,
+        "wahapedia": [
+          11
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Ynnari Venom",
+        "path": "data/units/aeldari_aeldari_library/ynnari_venom.json",
+        "block": false,
+        "capacity": 6,
+        "wahapedia": [
+          6
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Chaos Land Raider",
+        "path": "data/units/chaos_chaos_space_marines/chaos_land_raider.json",
+        "block": false,
+        "capacity": 12,
+        "wahapedia": [
+          12,
+          14
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Chaos Rhino",
+        "path": "data/units/chaos_chaos_space_marines/chaos_rhino.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Chaos Land Raider",
+        "path": "data/units/chaos_death_guard/chaos_land_raider.json",
+        "block": true,
+        "capacity": 14,
+        "wahapedia": [
+          12,
+          14
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Chaos Rhino",
+        "path": "data/units/chaos_death_guard/chaos_rhino.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Chaos Land Raider",
+        "path": "data/units/chaos_emperors_children/chaos_land_raider.json",
+        "block": false,
+        "capacity": 14,
+        "wahapedia": [
+          12,
+          14
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Chaos Rhino",
+        "path": "data/units/chaos_emperors_children/chaos_rhino.json",
+        "block": false,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Chaos Land Raider",
+        "path": "data/units/chaos_thousand_sons/chaos_land_raider.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12,
+          14
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Chaos Rhino",
+        "path": "data/units/chaos_thousand_sons/chaos_rhino.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Chaos Land Raider",
+        "path": "data/units/chaos_world_eaters/chaos_land_raider.json",
+        "block": true,
+        "capacity": 14,
+        "wahapedia": [
+          12,
+          14
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Chaos Rhino",
+        "path": "data/units/chaos_world_eaters/chaos_rhino.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Goliath Rockgrinder",
+        "path": "data/units/genestealer_cults/goliath_rockgrinder.json",
+        "block": true,
+        "capacity": 6,
+        "wahapedia": [
+          6
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Goliath Truck",
+        "path": "data/units/genestealer_cults/goliath_truck.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Immolator",
+        "path": "data/units/imperium_adepta_sororitas/immolator.json",
+        "block": false,
+        "capacity": 6,
+        "wahapedia": [
+          6
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Sororitas Rhino",
+        "path": "data/units/imperium_adepta_sororitas/sororitas_rhino.json",
+        "block": false,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Anathema Psykana Rhino",
+        "path": "data/units/imperium_adeptus_custodes/anathema_psykana_rhino.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Coronus Grav-carrier",
+        "path": "data/units/imperium_adeptus_custodes/coronus_grav_carrier.json",
+        "block": true,
+        "capacity": 8,
+        "wahapedia": [
+          8
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Orion Assault Dropship",
+        "path": "data/units/imperium_adeptus_custodes/orion_assault_dropship.json",
+        "block": false,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Archaeopter Transvector",
+        "path": "data/units/imperium_adeptus_mechanicus/archaeopter_transvector.json",
+        "block": false,
+        "capacity": 11,
+        "wahapedia": [
+          11
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Skorpius Dunerider",
+        "path": "data/units/imperium_adeptus_mechanicus/skorpius_dunerider.json",
+        "block": false,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Corvus Blackstar",
+        "path": "data/units/imperium_agents_of_the_imperium/corvus_blackstar.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Imperial Rhino",
+        "path": "data/units/imperium_agents_of_the_imperium/imperial_rhino.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Inquisitorial Chimera",
+        "path": "data/units/imperium_agents_of_the_imperium/inquisitorial_chimera.json",
+        "block": false,
+        "capacity": 13,
+        "wahapedia": [
+          13
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Sisters of Battle Immolator",
+        "path": "data/units/imperium_agents_of_the_imperium/sisters_of_battle_immolator.json",
+        "block": true,
+        "capacity": 6,
+        "wahapedia": [
+          6
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Banehammer",
+        "path": "data/units/imperium_astra_militarum_library/banehammer.json",
+        "block": true,
+        "capacity": 26,
+        "wahapedia": [
+          26
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Centaur RSV",
+        "path": "data/units/imperium_astra_militarum_library/centaur_rsv.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Chimera",
+        "path": "data/units/imperium_astra_militarum_library/chimera.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Doomhammer",
+        "path": "data/units/imperium_astra_militarum_library/doomhammer.json",
+        "block": true,
+        "capacity": 26,
+        "wahapedia": [
+          26
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Stormlord",
+        "path": "data/units/imperium_astra_militarum_library/stormlord.json",
+        "block": true,
+        "capacity": 40,
+        "wahapedia": [
+          40
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Taurox",
+        "path": "data/units/imperium_astra_militarum_library/taurox.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Taurox Prime",
+        "path": "data/units/imperium_astra_militarum_library/taurox_prime.json",
+        "block": false,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Valkyrie",
+        "path": "data/units/imperium_astra_militarum_library/valkyrie.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Impulsor",
+        "path": "data/units/imperium_black_templars/impulsor.json",
+        "block": true,
+        "capacity": 7,
+        "wahapedia": [
+          7
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Repulsor",
+        "path": "data/units/imperium_black_templars/repulsor.json",
+        "block": true,
+        "capacity": 14,
+        "wahapedia": [
+          14
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Repulsor Executioner",
+        "path": "data/units/imperium_black_templars/repulsor_executioner.json",
+        "block": true,
+        "capacity": 7,
+        "wahapedia": [
+          7
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Grey Knights Thunderhawk Gunship",
+        "path": "data/units/imperium_grey_knights/grey_knights_thunderhawk_gunship.json",
+        "block": true,
+        "capacity": 30,
+        "wahapedia": [
+          30
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Land Raider",
+        "path": "data/units/imperium_grey_knights/land_raider.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12,
+          14
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Land Raider Crusader",
+        "path": "data/units/imperium_grey_knights/land_raider_crusader.json",
+        "block": true,
+        "capacity": 16,
+        "wahapedia": [
+          16
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Land Raider Redeemer",
+        "path": "data/units/imperium_grey_knights/land_raider_redeemer.json",
+        "block": true,
+        "capacity": 14,
+        "wahapedia": [
+          14
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Razorback",
+        "path": "data/units/imperium_grey_knights/razorback.json",
+        "block": true,
+        "capacity": 6,
+        "wahapedia": [
+          6
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Rhino",
+        "path": "data/units/imperium_grey_knights/rhino.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Stormraven Gunship",
+        "path": "data/units/imperium_grey_knights/stormraven_gunship.json",
+        "block": false,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Corvus Blackstar",
+        "path": "data/units/imperium_space_marines/corvus_blackstar.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Drop Pod",
+        "path": "data/units/imperium_space_marines/drop_pod.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Impulsor",
+        "path": "data/units/imperium_space_marines/impulsor.json",
+        "block": true,
+        "capacity": 7,
+        "wahapedia": [
+          7
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Land Raider",
+        "path": "data/units/imperium_space_marines/land_raider.json",
+        "block": true,
+        "capacity": 14,
+        "wahapedia": [
+          12,
+          14
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Land Raider Crusader",
+        "path": "data/units/imperium_space_marines/land_raider_crusader.json",
+        "block": true,
+        "capacity": 16,
+        "wahapedia": [
+          16
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Land Raider Redeemer",
+        "path": "data/units/imperium_space_marines/land_raider_redeemer.json",
+        "block": true,
+        "capacity": 14,
+        "wahapedia": [
+          14
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Repulsor",
+        "path": "data/units/imperium_space_marines/repulsor.json",
+        "block": true,
+        "capacity": 14,
+        "wahapedia": [
+          14
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Repulsor Executioner",
+        "path": "data/units/imperium_space_marines/repulsor_executioner.json",
+        "block": true,
+        "capacity": 7,
+        "wahapedia": [
+          7
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Rhino",
+        "path": "data/units/imperium_space_marines/rhino.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Thunderhawk Gunship",
+        "path": "data/units/imperium_space_marines/thunderhawk_gunship.json",
+        "block": false,
+        "capacity": 30,
+        "wahapedia": [
+          30
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Hekaton Land Fortress",
+        "path": "data/units/leagues_of_votann/hekaton_land_fortress.json",
+        "block": true,
+        "capacity": 14,
+        "wahapedia": [
+          14
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Kapricus Carrier",
+        "path": "data/units/leagues_of_votann/kapricus_carrier.json",
+        "block": false,
+        "capacity": 5,
+        "wahapedia": [
+          5
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Sagitaur",
+        "path": "data/units/leagues_of_votann/sagitaur.json",
+        "block": true,
+        "capacity": 6,
+        "wahapedia": [
+          6
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Tyrannocyte",
+        "path": "data/units/library_tyranids/tyrannocyte.json",
+        "block": false,
+        "capacity": 20,
+        "wahapedia": [
+          20
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Ghost Ark",
+        "path": "data/units/necrons/ghost_ark.json",
+        "block": false,
+        "capacity": 10,
+        "wahapedia": [
+          10
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Night Scythe",
+        "path": "data/units/necrons/night_scythe.json",
+        "block": false,
+        "capacity": 1,
+        "wahapedia": [
+          1
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Battlewagon",
+        "path": "data/units/orks/battlewagon.json",
+        "block": true,
+        "capacity": 22,
+        "wahapedia": [
+          22
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Big'ed Bossbunka",
+        "path": "data/units/orks/biged_bossbunka.json",
+        "block": true,
+        "capacity": 11,
+        "wahapedia": [
+          11
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Gargantuan Squiggoth",
+        "path": "data/units/orks/gargantuan_squiggoth.json",
+        "block": true,
+        "capacity": 22,
+        "wahapedia": [
+          22
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Gorkanaut",
+        "path": "data/units/orks/gorkanaut.json",
+        "block": false,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Gunwagon",
+        "path": "data/units/orks/gunwagon.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Hunta Rig",
+        "path": "data/units/orks/hunta_rig.json",
+        "block": false,
+        "capacity": 22,
+        "wahapedia": [
+          22
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Kill Rig",
+        "path": "data/units/orks/kill_rig.json",
+        "block": false,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Morkanaut",
+        "path": "data/units/orks/morkanaut.json",
+        "block": false,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Stompa",
+        "path": "data/units/orks/stompa.json",
+        "block": true,
+        "capacity": 22,
+        "wahapedia": [
+          22
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Trukk",
+        "path": "data/units/orks/trukk.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Devilfish",
+        "path": "data/units/tau_empire/devilfish.json",
+        "block": true,
+        "capacity": 12,
+        "wahapedia": [
+          12
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Manta",
+        "path": "data/units/tau_empire/manta.json",
+        "block": false,
+        "capacity": null,
+        "wahapedia": [],
+        "agrees": true
+      },
+      {
+        "name": "Tidewall Droneport",
+        "path": "data/units/tau_empire/tidewall_droneport.json",
+        "block": true,
+        "capacity": 11,
+        "wahapedia": [
+          11
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Tidewall Gunrig",
+        "path": "data/units/tau_empire/tidewall_gunrig.json",
+        "block": true,
+        "capacity": 11,
+        "wahapedia": [
+          11
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Tidewall Shieldline",
+        "path": "data/units/tau_empire/tidewall_shieldline.json",
+        "block": false,
+        "capacity": 11,
+        "wahapedia": [
+          11
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Harridan",
+        "path": "data/units/tyranids/harridan.json",
+        "block": false,
+        "capacity": 20,
+        "wahapedia": [
+          20
+        ],
+        "agrees": true
+      },
+      {
+        "name": "Hierophant",
+        "path": "data/units/tyranids/hierophant.json",
+        "block": false,
+        "capacity": 20,
+        "wahapedia": [
+          20
+        ],
+        "agrees": true
+      }
+    ],
+    "wahapedia_only": []
+  },
+  "warlord": {
+    "must": 17,
+    "cannot": 30,
+    "unknown": 0,
+    "allies_only": 100,
+    "wahapedia": [
+      {
+        "datasheet": "Abaddon the Despoiler",
+        "wahapedia": "must",
+        "ours": "must",
+        "why": "its Warlord entry has a minimum of 1"
+      },
+      {
+        "datasheet": "Angron",
+        "wahapedia": "must",
+        "ours": "must",
+        "why": "its Warlord entry has a minimum of 1"
+      },
+      {
+        "datasheet": "Be'lakor",
+        "wahapedia": "must",
+        "ours": "must",
+        "why": "its Warlord entry has a minimum of 1"
+      },
+      {
+        "datasheet": "Belisarius Cawl",
+        "wahapedia": "must",
+        "ours": "must",
+        "why": "its Warlord entry has a minimum of 1"
+      },
+      {
+        "datasheet": "Commander Shadowsun",
+        "wahapedia": "must",
+        "ours": "must",
+        "why": "its Warlord entry has a minimum of 1"
+      },
+      {
+        "datasheet": "C'tan Shard of the Deceiver",
+        "wahapedia": "cannot",
+        "ours": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "C'tan Shard of the Nightbringer",
+        "wahapedia": "cannot",
+        "ours": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "C'tan Shard of the Void Dragon",
+        "wahapedia": "cannot",
+        "ours": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Deathleaper",
+        "wahapedia": "cannot",
+        "ours": "cannot",
+        "why": "its Warlord entry is hidden"
+      },
+      {
+        "datasheet": "Exalted Flamer",
+        "wahapedia": "cannot",
+        "ours": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Fulgrim",
+        "wahapedia": "must",
+        "ours": "must",
+        "why": "its Warlord entry has a minimum of 1"
+      },
+      {
+        "datasheet": "Ghazghkull Thraka",
+        "wahapedia": "must",
+        "ours": "must",
+        "why": "its Warlord entry has a minimum of 1"
+      },
+      {
+        "datasheet": "Lion El'Jonson",
+        "wahapedia": "must",
+        "ours": "must",
+        "why": "its Warlord entry has a minimum of 1"
+      },
+      {
+        "datasheet": "Lord Solar Leontus",
+        "wahapedia": "must",
+        "ours": "must",
+        "why": "its Warlord entry has a minimum of 1"
+      },
+      {
+        "datasheet": "Magnus the Red",
+        "wahapedia": "must",
+        "ours": "must",
+        "why": "its Warlord entry has a minimum of 1"
+      },
+      {
+        "datasheet": "Mortarion",
+        "wahapedia": "must",
+        "ours": "must",
+        "why": "its Warlord entry has a minimum of 1"
+      },
+      {
+        "datasheet": "Morvenn Vahl",
+        "wahapedia": "must",
+        "ours": "must",
+        "why": "its Warlord entry has a minimum of 1"
+      },
+      {
+        "datasheet": "Murderfang",
+        "wahapedia": "cannot",
+        "ours": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Nork Deddog",
+        "wahapedia": "cannot",
+        "ours": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Ogryn Bodyguard",
+        "wahapedia": "cannot",
+        "ours": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Patriarch",
+        "wahapedia": "must",
+        "ours": "must",
+        "why": "its Warlord entry has a minimum of 1"
+      },
+      {
+        "datasheet": "Roboute Guilliman",
+        "wahapedia": "must",
+        "ours": "must",
+        "why": "its Warlord entry has a minimum of 1"
+      },
+      {
+        "datasheet": "Sly Marbo",
+        "wahapedia": "cannot",
+        "ours": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Solitaire",
+        "wahapedia": "cannot",
+        "ours": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Sydonian Skatros",
+        "wahapedia": "cannot",
+        "ours": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "The Silent King",
+        "wahapedia": "must",
+        "ours": null,
+        "why": null
+      },
+      {
+        "datasheet": "Thulia Ghuld",
+        "wahapedia": "must",
+        "ours": "must",
+        "why": "its Warlord entry has a minimum of 1"
+      },
+      {
+        "datasheet": "Trajann Valoris",
+        "wahapedia": "must",
+        "ours": "must",
+        "why": "its Warlord entry has a minimum of 1"
+      },
+      {
+        "datasheet": "Transcendent C'tan",
+        "wahapedia": "cannot",
+        "ours": "cannot",
+        "why": "no Warlord entry"
+      }
+    ],
+    "ours_only": [
+      {
+        "datasheet": "Bloodthirster",
+        "rule": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Callidus Assassin",
+        "rule": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Culexus Assassin",
+        "rule": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Eversor Assassin",
+        "rule": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Great Unclean One",
+        "rule": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Kairos Fateweaver",
+        "rule": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Keeper of Secrets",
+        "rule": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Knight-Centura",
+        "rule": "cannot",
+        "why": "its Warlord entry is hidden"
+      },
+      {
+        "datasheet": "Lieutenant with Combi-weapon",
+        "rule": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Lord of Change",
+        "rule": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Militarum Tempestus Command Squad",
+        "rule": "must",
+        "why": "its Warlord entry has a minimum of 1"
+      },
+      {
+        "datasheet": "Ravenwing Command Squad",
+        "rule": "cannot",
+        "why": "its Warlord entry is hidden"
+      },
+      {
+        "datasheet": "Rotigus",
+        "rule": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Shalaxi Helbane",
+        "rule": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Skarbrand",
+        "rule": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Vindicare Assassin",
+        "rule": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Watch Captain Artemis",
+        "rule": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Watch Master",
+        "rule": "cannot",
+        "why": "no Warlord entry"
+      },
+      {
+        "datasheet": "Ynnari Archon",
+        "rule": "cannot",
+        "why": "no Warlord entry"
+      }
+    ]
+  },
+  "allies": [
+    {
+      "catalogue": "Aeldari - Craftworlds",
+      "allies": [
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 0
+        }
+      ]
+    },
+    {
+      "catalogue": "Aeldari - Drukhari",
+      "allies": [],
+      "category_limits": [
+        {
+          "category": "Harlequin Allies",
+          "per": "points",
+          "incursion": null,
+          "strike_force": null,
+          "with_detachment": {
+            "Reaper's Wager": {
+              "incursion": 500,
+              "strike_force": 1000
+            }
+          },
+          "imported": 0
+        },
+        {
+          "category": "Corsairs and Travelling Players",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "with_detachment": {
+            "Reaper's Wager": {
+              "incursion": null,
+              "strike_force": null
+            }
+          },
+          "imported": 0
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 0
+        }
+      ]
+    },
+    {
+      "catalogue": "Chaos - Chaos Daemons",
+      "allies": [
+        {
+          "catalogue": "Chaos - Chaos Knights Library",
+          "datasheets": 20
+        },
+        {
+          "catalogue": "Chaos - Chaos Daemons Library",
+          "datasheets": 59
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "War Dog",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 6
+        },
+        {
+          "category": "Abhorrent",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 7
+        },
+        {
+          "category": "Acastus",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 2
+        },
+        {
+          "category": "Cerastus",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 4
+        },
+        {
+          "category": "Soul Grinder",
+          "per": "units",
+          "incursion": 2,
+          "strike_force": 3,
+          "imported": 4
+        },
+        {
+          "category": "Khorne non-Battleline",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 12
+        },
+        {
+          "category": "Nurgle non-Battleline",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 11
+        },
+        {
+          "category": "Slaanesh non-Battleline",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 12
+        },
+        {
+          "category": "Tzeentch non-Battleline",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 12
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Heretic Astartes",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 1000,
+          "imported": 0
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 3
+        }
+      ]
+    },
+    {
+      "catalogue": "Chaos - Chaos Knights",
+      "allies": [
+        {
+          "catalogue": "Chaos - Chaos Knights Library",
+          "datasheets": 20
+        },
+        {
+          "catalogue": "Chaos - Chaos Daemons Library",
+          "datasheets": 59
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Wretched Thralls",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 500,
+          "imported": 0
+        },
+        {
+          "category": "Soul Grinder",
+          "per": "units",
+          "incursion": 2,
+          "strike_force": 3,
+          "imported": 4
+        },
+        {
+          "category": "Khorne non-Battleline",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 12
+        },
+        {
+          "category": "Nurgle non-Battleline",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 11
+        },
+        {
+          "category": "Slaanesh non-Battleline",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 12
+        },
+        {
+          "category": "Tzeentch non-Battleline",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 12
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Heretic Astartes",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 1000,
+          "imported": 0
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 3
+        }
+      ]
+    },
+    {
+      "catalogue": "Chaos - Chaos Space Marines",
+      "allies": [
+        {
+          "catalogue": "Chaos - Chaos Knights Library",
+          "datasheets": 20
+        },
+        {
+          "catalogue": "Chaos - Chaos Daemons Library",
+          "datasheets": 59
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Cults of the Dark Gods",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 0
+        },
+        {
+          "category": "War Dog",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 6
+        },
+        {
+          "category": "Abhorrent",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 7
+        },
+        {
+          "category": "Acastus",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 2
+        },
+        {
+          "category": "Cerastus",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 4
+        },
+        {
+          "category": "Soul Grinder",
+          "per": "units",
+          "incursion": 2,
+          "strike_force": 3,
+          "imported": 4
+        },
+        {
+          "category": "Khorne non-Battleline",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 12
+        },
+        {
+          "category": "Nurgle non-Battleline",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 11
+        },
+        {
+          "category": "Slaanesh non-Battleline",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 12
+        },
+        {
+          "category": "Tzeentch non-Battleline",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 12
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Legiones Daemonica",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 59
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 3
+        }
+      ]
+    },
+    {
+      "catalogue": "Chaos - Death Guard",
+      "allies": [
+        {
+          "catalogue": "Chaos - Chaos Knights Library",
+          "datasheets": 20
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Faction: Plague Legions",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 1000,
+          "imported": 0
+        },
+        {
+          "category": "War Dog",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 6
+        },
+        {
+          "category": "Abhorrent",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 7
+        },
+        {
+          "category": "Acastus",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 2
+        },
+        {
+          "category": "Cerastus",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 4
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 0
+        }
+      ]
+    },
+    {
+      "catalogue": "Chaos - Emperor's Children",
+      "allies": [
+        {
+          "catalogue": "Chaos - Chaos Knights Library",
+          "datasheets": 20
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Faction: Legions of Excess",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 1000,
+          "imported": 0
+        },
+        {
+          "category": "War Dog",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 6
+        },
+        {
+          "category": "Abhorrent",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 7
+        },
+        {
+          "category": "Acastus",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 2
+        },
+        {
+          "category": "Cerastus",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 4
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 0
+        }
+      ]
+    },
+    {
+      "catalogue": "Chaos - Thousand Sons",
+      "allies": [
+        {
+          "catalogue": "Chaos - Chaos Knights Library",
+          "datasheets": 20
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Faction: Scintillating Legions",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 1000,
+          "imported": 0
+        },
+        {
+          "category": "War Dog",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 6
+        },
+        {
+          "category": "Abhorrent",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 7
+        },
+        {
+          "category": "Acastus",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 2
+        },
+        {
+          "category": "Cerastus",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 4
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 0
+        }
+      ]
+    },
+    {
+      "catalogue": "Chaos - Titanicus Traitoris",
+      "allies": [
+        {
+          "catalogue": "Chaos - Chaos Daemons Library",
+          "datasheets": 59
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Chaos - Chaos Knights Library",
+          "datasheets": 20
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Soul Grinder",
+          "per": "units",
+          "incursion": 2,
+          "strike_force": 3,
+          "imported": 4
+        },
+        {
+          "category": "Khorne non-Battleline",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 12
+        },
+        {
+          "category": "Nurgle non-Battleline",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 11
+        },
+        {
+          "category": "Slaanesh non-Battleline",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 12
+        },
+        {
+          "category": "Tzeentch non-Battleline",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 12
+        },
+        {
+          "category": "War Dog",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 6
+        },
+        {
+          "category": "Abhorrent",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 7
+        },
+        {
+          "category": "Acastus",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 2
+        },
+        {
+          "category": "Cerastus",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 3
+        }
+      ]
+    },
+    {
+      "catalogue": "Chaos - World Eaters",
+      "allies": [
+        {
+          "catalogue": "Chaos - Chaos Knights Library",
+          "datasheets": 20
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Faction: Blood Legions",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 1000,
+          "imported": 0
+        },
+        {
+          "category": "War Dog",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 6
+        },
+        {
+          "category": "Abhorrent",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 7
+        },
+        {
+          "category": "Acastus",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 2
+        },
+        {
+          "category": "Cerastus",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 4
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 0
+        }
+      ]
+    },
+    {
+      "catalogue": "Genestealer Cults",
+      "allies": [
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Tyranids",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 1000,
+          "imported": 0
+        },
+        {
+          "category": "Faction: Astra Militarum",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 1000,
+          "imported": 0
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 0
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Adepta Sororitas",
+      "allies": [
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        },
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Ministorum Priest",
+          "per": "units",
+          "incursion": 2,
+          "strike_force": 3,
+          "imported": 1
+        },
+        {
+          "category": "Sanctifiers",
+          "per": "units",
+          "incursion": 2,
+          "strike_force": 3,
+          "imported": 1
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 3
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Adeptus Custodes",
+      "allies": [
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        },
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 3
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Adeptus Mechanicus",
+      "allies": [
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        },
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 3
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Adeptus Titanicus",
+      "allies": [
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        },
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 3
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Agents of the Imperium",
+      "allies": [
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        },
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 0
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 0
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 0
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 0
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Astra Militarum",
+      "allies": [
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        },
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 3
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Black Templars",
+      "allies": [
+        {
+          "catalogue": "Imperium - Space Marines",
+          "datasheets": 82
+        },
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        },
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Faction: Deathwatch",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 500,
+          "imported": 10
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 6
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Blood Angels",
+      "allies": [
+        {
+          "catalogue": "Imperium - Space Marines",
+          "datasheets": 82
+        },
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        },
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Faction: Deathwatch",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 500,
+          "imported": 10
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 6
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Dark Angels",
+      "allies": [
+        {
+          "catalogue": "Imperium - Space Marines",
+          "datasheets": 82
+        },
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        },
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Faction: Deathwatch",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 500,
+          "imported": 10
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 6
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Deathwatch",
+      "allies": [
+        {
+          "catalogue": "Imperium - Space Marines",
+          "datasheets": 82
+        },
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        },
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 6
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Grey Knights",
+      "allies": [
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        },
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 3
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Imperial Fists",
+      "allies": [
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        },
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        },
+        {
+          "catalogue": "Imperium - Space Marines",
+          "datasheets": 82
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Faction: Deathwatch",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 500,
+          "imported": 10
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 6
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Imperial Knights",
+      "allies": [
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        },
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Adeptus Mechanicus",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 500,
+          "imported": 0
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 3
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Iron Hands",
+      "allies": [
+        {
+          "catalogue": "Imperium - Space Marines",
+          "datasheets": 82
+        },
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        },
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Faction: Deathwatch",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 500,
+          "imported": 10
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 6
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Raven Guard",
+      "allies": [
+        {
+          "catalogue": "Imperium - Space Marines",
+          "datasheets": 82
+        },
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        },
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Faction: Deathwatch",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 500,
+          "imported": 10
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 6
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Salamanders",
+      "allies": [
+        {
+          "catalogue": "Imperium - Space Marines",
+          "datasheets": 82
+        },
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        },
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Faction: Deathwatch",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 500,
+          "imported": 10
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 6
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Space Marines",
+      "allies": [
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        },
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Faction: Deathwatch",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 500,
+          "imported": 0
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 3
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Space Wolves",
+      "allies": [
+        {
+          "catalogue": "Imperium - Space Marines",
+          "datasheets": 82
+        },
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        },
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Faction: Deathwatch",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 500,
+          "imported": 10
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 6
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - Ultramarines",
+      "allies": [
+        {
+          "catalogue": "Imperium - Space Marines",
+          "datasheets": 82
+        },
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        },
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Sicarius",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 0
+        },
+        {
+          "category": "Titus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 0
+        },
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Faction: Deathwatch",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 500,
+          "imported": 10
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 6
+        }
+      ]
+    },
+    {
+      "catalogue": "Imperium - White Scars",
+      "allies": [
+        {
+          "catalogue": "Imperium - Space Marines",
+          "datasheets": 82
+        },
+        {
+          "catalogue": "Imperium - Agents of the Imperium",
+          "datasheets": 32
+        },
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        },
+        {
+          "catalogue": "Library - Titans",
+          "datasheets": 4
+        },
+        {
+          "catalogue": "Imperium - Imperial Knights - Library",
+          "datasheets": 22
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Assigned Agents - Character",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 17
+        },
+        {
+          "category": "Draxus",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Coteaz",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Greyfax",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 1
+        },
+        {
+          "category": "Assigned Agents - Retinue",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 10
+        },
+        {
+          "category": "Assigned Agents - Requisitioned",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 2
+        },
+        {
+          "category": "Titanic Support",
+          "per": "units",
+          "incursion": 1,
+          "strike_force": 1,
+          "imported": 4
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Faction: Imperial Knights",
+          "per": "units",
+          "incursion": null,
+          "strike_force": null,
+          "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+          "imported": 22
+        },
+        {
+          "category": "Faction: Deathwatch",
+          "per": "points",
+          "incursion": 500,
+          "strike_force": 500,
+          "imported": 10
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 6
+        }
+      ]
+    },
+    {
+      "catalogue": "Leagues of Votann",
+      "allies": [
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 0
+        }
+      ]
+    },
+    {
+      "catalogue": "Necrons",
+      "allies": [
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Reanimator",
+          "per": "units",
+          "incursion": 2,
+          "strike_force": 3,
+          "imported": 0
+        },
+        {
+          "category": "Spyders",
+          "per": "units",
+          "incursion": 2,
+          "strike_force": 3,
+          "imported": 0
+        },
+        {
+          "category": "Scarab Swarms",
+          "per": "units",
+          "incursion": 2,
+          "strike_force": 3,
+          "imported": 0
+        },
+        {
+          "category": "Wraiths",
+          "per": "units",
+          "incursion": 2,
+          "strike_force": 3,
+          "imported": 0
+        },
+        {
+          "category": "Doomstalker",
+          "per": "units",
+          "incursion": 2,
+          "strike_force": 3,
+          "imported": 0
+        },
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 0
+        }
+      ]
+    },
+    {
+      "catalogue": "Orks",
+      "allies": [
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 0
+        }
+      ]
+    },
+    {
+      "catalogue": "T'au Empire",
+      "allies": [
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 0
+        }
+      ]
+    },
+    {
+      "catalogue": "Tyranids",
+      "allies": [
+        {
+          "catalogue": "Unaligned Forces",
+          "datasheets": 3
+        }
+      ],
+      "category_limits": [
+        {
+          "category": "Faction: Unaligned Forces",
+          "per": "points",
+          "incursion": 250,
+          "strike_force": 500,
+          "imported": 2
+        },
+        {
+          "category": "Crucible",
+          "per": "units",
+          "incursion": 3,
+          "strike_force": 3,
+          "imported": 0
+        }
+      ]
+    }
+  ]
+}

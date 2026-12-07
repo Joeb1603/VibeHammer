@@ -73,6 +73,7 @@
       ]
     }
   ],
+  "transport_text": "This model has a transport capacity of 12 Heretic Astartes Infantry (excluding Obliterator and Jump Pack models). Each Possessed, Mutilators and Terminator model takes up the space of 2 models.",
   "composition": {
     "min_models": 1,
     "max_models": 1

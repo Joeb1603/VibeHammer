@@ -34,6 +34,19 @@
       "core": true
     }
   ],
+  "transport": {
+    "capacity": 12,
+    "keywords": [
+      "T'au Empire",
+      "Infantry"
+    ],
+    "excluded_keywords": [
+      "Battlesuit",
+      "Kroot",
+      "Vespid Stingwings"
+    ],
+    "text": "This model has a transport capacity of 12 T'AU EMPIRE INFANTRY models. It cannot transport BATTLESUIT, KROOT or VESPID STINGWINGS models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

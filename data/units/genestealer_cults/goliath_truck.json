@@ -33,6 +33,14 @@
       "core": true
     }
   ],
+  "transport": {
+    "capacity": 12,
+    "keywords": [
+      "Genestealer Cults",
+      "Infantry"
+    ],
+    "text": "This model has a transport capacity of 12 GENESTEALER CULTS INFANTRY models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

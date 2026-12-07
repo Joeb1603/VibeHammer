@@ -465,5 +465,917 @@
       "via": "Unaligned Forces",
       "path": "data/units/unaligned_forces/breaching_robot.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "Slaanesh's Chosen",
+      "id": "8635-b1cc-e7bb-e8a1",
+      "dp": 1,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Internal Rivalries",
+          "text": "^^**Emperor's Children Character**^^ units from your army can ignore any or all modifiers to their Move characteristic and any or all modifiers to Advance and Charge rolls made for them.\n\nAt the start of the battle, your **^^Warlord^^**'s unit is your army's Favoured Champions. The first time in each player's turn that an **^^Emperor's Children Character**^^ unit from your army destroys an enemy unit, after resolving all of its attacks, that **^^Character**^^ unit becomes your army's Favoured Champions, replacing the old one.\n\nEach time a model in your army's Favoured Champions unit makes an attack, you can re-roll the Wound roll."
+        }
+      ]
+    },
+    {
+      "name": "Peerless Bladesmen",
+      "id": "faf3-053d-d290-a3d9",
+      "dp": 2,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Exquisite Swordsmanship",
+          "text": "Each time an ^^**Emperor's Children**^^ unit from your army is selected to fight, if it made a Charge move this turn, select one of the abilities below. While resolving those attacks, melee weapons equipped by models in that unit have the ability:\n- [^^Lethal Hits^^]\n- [^^Sustained Hits 1^^]"
+        }
+      ]
+    },
+    {
+      "name": "Rapid Evisceration",
+      "id": "26ff-306a-fca9-ebfd",
+      "dp": 2,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Mechanised Murder",
+          "text": "Each time an ^^**Emperor's Children^^** model from your army makes an attack, if it is a ^^**Transport^^** model or disembarked from a ^^**Transport^^** this turn, re-roll a Hit roll of 1 and re-roll a Wound roll of 1."
+        }
+      ]
+    },
+    {
+      "name": "Coterie of the Conceited",
+      "id": "9db8-cf55-983f-9671",
+      "dp": 3,
+      "dispositions": [
+        "purge_the_foe",
+        "priority_assets"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "Pledges to the Dark Prince",
+          "text": "At the start of the battle round, if your **^^Warlord^^** is on the battlefield, you must pledge a number to Slaanesh representing how many enemy units will be destroyed this battle round. At the end of the battle round, if the number of enemy units destroyed this battle round is greater than or equal to your pledge, you gain a number of Pact points equal to your pledge. Otherwise, you do not gain any Pact points this battle round and your **^^Warlord**^^ model suffers D3 mortal wounds.\n\n**^^Emperor's Children^^** units from your army gain a bonus depending on how many Pact points you have gained during the battle, as shown below (these are all cumulative).\n\n1+: Each time a model in this unit makes an attack, re-roll a Hit roll of 1.\n3+: Each time a model in this unit makes an attack, re-roll a Wound roll of 1.\n5+: Melee weapons equipped by models in this unit have the [^^Lethal Hits^^] and [^^Sustained Hits 1^^]] abilities.\n7+: Each time a model in this unit makes an attack, a Critical Hit is scored on an unmodified Hit roll of 5+."
+        }
+      ]
+    },
+    {
+      "name": "Mercurial Host",
+      "id": "ae45-3e0d-eac7-7edb",
+      "dp": 2,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Quicksilver Grace",
+          "text": "You can re-roll Advance rolls made for **^^Emperor's Children^^** units from your army."
+        }
+      ]
+    },
+    {
+      "name": "Carnival of Excess",
+      "id": "3c9e-2156-254e-66e8",
+      "dp": 3,
+      "dispositions": [
+        "priority_assets",
+        "disruption"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "Daemonic Empowerment",
+          "text": "- While an ^^**Emperor's Children^^** unit from your army is within 6\" of one or more friendly ^^**Legions of Excess**^^ units, it is Empowered.\n- While a ^^**Legions of Excess**^^ unit from your army is within 6\" of one or more friendly  ^^**Emperor's Children^^** units, it is Empowered.\n\nWhile a unit from your army is Empowered, weapons equipped by models in that unit have the [^^Sustained Hits 1^^] ability. If such a weapon already has that ability, each time an attack is made with that weapon, an unmodified Hit roll of 5+ scores a Critical Hit."
+        }
+      ],
+      "only_with": [
+        "Daemonettes",
+        "Fiends",
+        "Keeper of Secrets",
+        "Seekers",
+        "Shalaxi Helbane"
+      ]
+    },
+    {
+      "name": "Court of the Phoenician",
+      "id": "12b9-2601-5150-66f4",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Sensational Performance",
+          "text": "^^**Emperor’s Children^^** units from your army have the following ability: \n**Sensational Performance**: Each time this unit is selected to fight, if this unit made a Charge move this turn, it can use this ability. If it does, until the end of the phase: \n- This unit cannot target a unit it was within Engagement Range of at the start of the turn. \n- This unit cannot target a unit that was the target of another unit’s attack this phase. \n- Improve the Strength and Armour Penetration characteristics of this unit’s melee weapons by 1."
+        },
+        {
+          "name": "Master of the Pageant",
+          "text": "Once per battle round, when you target a ^^**Fulgrim^^** unit from your army with the Sinuous Breach or Prideful Superiority Stratagem, you can reduce the CP cost of that use of that Stratagem by 1CP."
+        }
+      ]
+    },
+    {
+      "name": "Elegant Brutes",
+      "id": "8aff-09e5-5ff7-e9f2",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Eager to Kill",
+          "text": "When a friendly **EMPEROR’S CHILDREN TERMINATOR** unit is set up, that unit has +1 to **charge rolls** until the end of the turn."
+        }
+      ]
+    },
+    {
+      "name": "Frenzied Host",
+      "id": "9a0b-73fb-c56f-babc",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Frantic Focus",
+          "text": "When a friendly EMPEROR’S CHILDREN BATTLELINE unit is selected to make an advance/fall‑back move, that unit's BATTLELINE models' attacks have [SUSTAINED HITS 1] until the end of the turn."
+        }
+      ]
+    },
+    {
+      "name": "Spectacle of Slaughter",
+      "id": "68d6-d094-a5d3-9bb5",
+      "dp": 1,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Entitled to Victory",
+          "text": "Friendly **FLAWLESS BLADES** units have **Fights First**."
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "Eager to Prove",
+      "id": "b846-443f-45e9-d2f4",
+      "points": 15,
+      "detachments": [
+        "Slaanesh's Chosen"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "You can re-roll Charge rolls made for the bearer's unit. While the bearer's unit is your army's Favoured Champions, add 2\" to the Move characteristic of models in that unit."
+    },
+    {
+      "name": "Proud and Vainglorious",
+      "id": "9885-a9c2-6a2c-9da0",
+      "points": 20,
+      "detachments": [
+        "Slaanesh's Chosen"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "You can re-roll Battle-shock and Leadership tests taken for the bearer's unit. While the bearer's unit is your army's Favoured Champions, add 1 to the Objective Control characteristics of models in that unit."
+    },
+    {
+      "name": "Repulsed by Weakness",
+      "id": "0bd8-0ae9-8584-ecb4",
+      "points": 25,
+      "detachments": [
+        "Slaanesh's Chosen"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "Each time an enemy unit (excluding **^^Monster**^^ and ^^**Vehicle**^^ units) within Engagement Range of the bearer's unit Falls Back, models in that enemy unit must take Desperate Escape tests. When doing so, if the bearer's unit is your army's Favoured Champions, subtract 1 from each of those Desperate Escape tests."
+    },
+    {
+      "name": "Slayer of Champions",
+      "id": "5524-2326-c5c1-e188",
+      "points": 15,
+      "detachments": [
+        "Slaanesh's Chosen"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "The bearer's melee weapons have the [^^Precision^^] ability, and each time the bearer makes a melee attack that targets a ^^**Character**^^ unit, improve the Strength and Armour Penetration characteristics of that attack by 1."
+    },
+    {
+      "name": "Blinding Speed",
+      "id": "d2db-5680-3844-8286",
+      "points": 25,
+      "detachments": [
+        "Peerless Bladesmen"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "Once per battle, at the start of the Fight phase, the bearer can use this Enhancement. If it does so, until the end of the phase, models in the bearer's unit have the Fights First ability."
+    },
+    {
+      "name": "Distortion",
+      "id": "e83e-a805-5a10-df20",
+      "points": 25,
+      "detachments": [
+        "Peerless Bladesmen"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "Add 1 to the Attacks and Damage characteristics of melee weapons equipped by the bearer."
+    },
+    {
+      "name": "Faultless Opportunist",
+      "id": "ff3a-6be4-e450-7902",
+      "points": 15,
+      "detachments": [
+        "Peerless Bladesmen"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "You can target this unit with the **Heroic Intervention stratagem**, regardless of any other uses of that stratagem this phase. If you do: \n- That use is -1 CP. \n- That use does not prevent any uses of that **stratagem** on other units this phase."
+    },
+    {
+      "name": "Rise to the Challenge",
+      "id": "63af-738c-632a-22ee",
+      "points": 30,
+      "detachments": [
+        "Peerless Bladesmen"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Emperor's Children"
+          },
+          {
+            "keyword": "Infantry"
+          }
+        ]
+      },
+      "text": "Once per battle, at the end of the Fight phase, if the bearer is within Engagement Range of three or more enemy models, it can use this Enhancement. If it does, the bearer can fight one additional time. When doing so, you can select one ability using the Exquisite Swordsmanship Detachment rule to apply to those attacks."
+    },
+    {
+      "name": "Accomplished Tactician",
+      "id": "6ac4-b6b5-c72e-c6f0",
+      "points": 35,
+      "detachments": [
+        "Rapid Evisceration"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Infantry"
+      },
+      "text": "Once per turn, in your opponent's Shooting phase, just after an enemy unit has shot, you can select one friendly **^^Emperor's Children**^^ unit within 9\" of the bearer that was hit by one or more of those attacks, then select one friendly **^^Transport**^^ that unit is wholly within 6\" of and is able to embark within. That **^^Emperor's Children**^^ unit can embark in that **^^Transport**^^."
+    },
+    {
+      "name": "Heretek Adept",
+      "id": "b7ae-e36a-f771-71ba",
+      "points": 35,
+      "detachments": [
+        "Rapid Evisceration"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Emperor's Children"
+          },
+          {
+            "keyword": "Infantry"
+          }
+        ]
+      },
+      "text": "Once per battle round, when a saving throw is failed for a friendly **^^Emperor's Children Vehicle**^^ model within 6\" of the bearer, you can change the Damage characteristic of that attack to 0."
+    },
+    {
+      "name": "Spearhead Striker",
+      "id": "ec33-5c60-4896-f3a9",
+      "points": 20,
+      "detachments": [
+        "Rapid Evisceration"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Emperor's Children"
+          },
+          {
+            "keyword": "Infantry"
+          }
+        ]
+      },
+      "text": "Each time the bearer disembarks from a **^^Transport**^^, until the end of the turn, you can re-roll Charge rolls made for the bearer's unit and enemy units cannot use the Fire Overwatch Stratagem to shoot at the bearer's unit."
+    },
+    {
+      "name": "Sublime Presence",
+      "id": "336d-3ff2-42d5-e7d0",
+      "points": 25,
+      "detachments": [
+        "Rapid Evisceration"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Emperor's Children"
+          },
+          {
+            "keyword": "Infantry"
+          }
+        ]
+      },
+      "text": "Once per turn, in your Movement phase, the bearer can use this Enhancement. If it does, select one friendly **^^Emperor's Children Transport**^^ that is in Strategic Reserves. Until the end of the phase, for the purposes of setting up that **^^Transport**^^ on the battlefield, treat the current battle round number as being one higher than it actually is."
+    },
+    {
+      "name": "Pledge of Dark Glory",
+      "id": "96ce-821e-570d-4ed4",
+      "points": 25,
+      "detachments": [
+        "Coterie of the Conceited"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "While the bearer is leading a unit, improve the Leadership and Objective Control characteristics of models in that unit by 1."
+    },
+    {
+      "name": "Pledge of Eternal Servitude",
+      "id": "481c-fd3f-f851-c1f4",
+      "points": 25,
+      "detachments": [
+        "Coterie of the Conceited"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "The first time the bearer is destroyed, take a Leadership test for the bearer at the end of the phase. if that test is passed, set the bearer back up on the battlefield as close as possible to where it was destroyed and not within Engagement Range of any enemy units, with D6 wounds remaining (up to its Wounds characteristic)."
+    },
+    {
+      "name": "Pledge of Mortal Pain",
+      "id": "8033-d9bc-5e16-cc15",
+      "points": 15,
+      "detachments": [
+        "Coterie of the Conceited"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "At the start of your Shooting phase, select one enemy unit within 12\" of and visible to the bearer. That unit must take a Leadership test, subtracting 2 from the result if it is Battle-shocked: if failed, that enemy unit suffers 3 mortal wounds."
+    },
+    {
+      "name": "Pledge of Unholy Fortune",
+      "id": "88b7-8def-835d-259d",
+      "points": 30,
+      "detachments": [
+        "Coterie of the Conceited"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "Once per turn, after making a Hit roll, a Wound roll or a saving throw for a model in the bearer's unit, if the bearer is not Battle-shocked, it can use this Enhancement. If it does, treat the result as an unmodified roll of 6 instead."
+    },
+    {
+      "name": "Intoxicating Musk",
+      "id": "9019-ad76-2166-e240",
+      "points": 20,
+      "detachments": [
+        "Mercurial Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "Each time a melee attack targets the bearer's unit, if the Strength characteristic of that attack is greater than the Toughness characteristic of that unit, subtract 1 from the Wound roll."
+    },
+    {
+      "name": "Loathsome Dexterity",
+      "id": "c463-1bc6-623d-08fd",
+      "points": 10,
+      "detachments": [
+        "Mercurial Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "Each time a model in the bearer's unit makes a Normal, Advance or Fall Back move, it can move through enemy models. When doing so, it can move within Engagement Range of such models, but cannot end that move within Engagement Range of them, and any Desperate Escape test is automatically passed."
+    },
+    {
+      "name": "Steeped in Suffering",
+      "id": "eac7-57c3-db74-558b",
+      "points": 20,
+      "detachments": [
+        "Mercurial Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "Each time a model in the bearer's unit makes an attack that targets an enemy unit below its Starting Strength, add 1 to the Hit roll. If that target is also Below Half-Strength, add 1 to the Wound roll as well."
+    },
+    {
+      "name": "Tactical Perfection",
+      "id": "5e38-6ec6-6a34-ab23",
+      "points": 15,
+      "detachments": [
+        "Mercurial Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "After both players have deployed their armies, select up to two **^^Emperor's Children**^^ units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves if you wish, regardless of how many units are already in Strategic Reserves."
+    },
+    {
+      "name": "Dark Blessings",
+      "id": "5e67-143c-4a82-df8a",
+      "points": 10,
+      "detachments": [
+        "Carnival of Excess"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Infantry"
+      },
+      "text": "Once per battle, just after an enemy unit has selected its targets, the bearer can use this Enhancement. If it does, until the end of the phase, the bearer has a 3+ invulnerable save."
+    },
+    {
+      "name": "Empyric Suffusion",
+      "id": "1336-bc76-85d0-11de",
+      "points": 15,
+      "detachments": [
+        "Carnival of Excess"
+      ],
+      "max": 1,
+      "bearer": {
+        "not": {
+          "keyword": "Keeper of Secrets"
+        }
+      },
+      "text": "When you target this unit with the **Heroic Intervention stratagem**, that use is -1 CP."
+    },
+    {
+      "name": "Possessed Blade",
+      "id": "2f9f-6de5-bb22-815d",
+      "points": 35,
+      "detachments": [
+        "Carnival of Excess"
+      ],
+      "max": 1,
+      "bearer": {
+        "not": {
+          "keyword": "Keeper of Secrets"
+        }
+      },
+      "text": "At the start of the battle, select one melee weapon equipped by the bearer; add 1 to the Attacks characteristic of that weapon. In addition, each time the bearer is selected to fight, it can use this Enhancement. If it does, when resolving those attacks add 1 to the Damage characteristic of that weapon and that weapon has the [^^Devastating Wounds^^] and [^^Hazardous^^] abilities."
+    },
+    {
+      "name": "Warp Walker",
+      "id": "c1af-55bd-1303-dbb7",
+      "points": 35,
+      "detachments": [
+        "Carnival of Excess"
+      ],
+      "max": 1,
+      "text": "Each time the bearer's unit Advances, do not make an Advance roll. Instead, until the end of the phase, add 6\" to the Movement characteristic of models in that unit. Each time a model in the bearer's unit makes a Normal, Advance or Fall Back move, it can move through enemy models. When doing so, it can move within Engagement Range of such models, but cannot end that move within Engagement Range of them, and any Desperate Escape test is automatically passed."
+    },
+    {
+      "name": "Exalted Patron",
+      "id": "f432-1ac7-b753-8f9b",
+      "points": 15,
+      "detachments": [
+        "Court of the Phoenician"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Lord Exultant"
+      },
+      "text": "Add 1\" to the Move characteristic of the bearer.",
+      "attachments": [
+        {
+          "leader": "Lord Exultant",
+          "bodyguards": [
+            "Flawless Blades",
+            "Infractors",
+            "Tormentors"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Soulstain Made Manifest",
+      "id": "8cd3-11be-e902-d3cb",
+      "points": 15,
+      "detachments": [
+        "Court of the Phoenician"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "At the start of the Fight phase, you can select one enemy unit within Engagement Range of the bearer; that unit must take a Battle‑shock test, subtracting 1 from the result."
+    },
+    {
+      "name": "Spiritsliver",
+      "id": "81b8-40c9-607b-379a",
+      "points": 20,
+      "detachments": [
+        "Court of the Phoenician"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Emperor's Children"
+          },
+          {
+            "keyword": "Daemon Prince"
+          }
+        ]
+      },
+      "text": "Add 1 to the Strength and Attacks characteristics of the bearer’s melee weapons."
+    },
+    {
+      "name": "Tears of the Phoenix",
+      "id": "fcc0-7ead-c5b8-e6dd",
+      "points": 25,
+      "detachments": [
+        "Court of the Phoenician"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "Each time a model in the bearer’s unit makes a melee attack, you can ignore any or all modifiers to that attack’s Weapon Skill characteristic and any or all modifiers to the Hit roll and Wound roll."
+    },
+    {
+      "name": "Cacophonic Accompaniment",
+      "id": "4e22-a9c2-ea6a-3d25",
+      "points": 20,
+      "detachments": [
+        "Elegant Brutes"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Emperor's Children"
+          },
+          {
+            "keyword": "Lord Kakophonist"
+          }
+        ]
+      },
+      "text": "- This model has Deep Strike. \n- This unit’s ranged attacks have [IGNORES COVER].\n\nEach time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+    },
+    {
+      "name": "Frenzied Ferocity",
+      "id": "c8fb-474a-1f47-4274",
+      "points": 15,
+      "detachments": [
+        "Elegant Brutes"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "This unit's attacks have [SUSTAINED HITS 1]."
+    },
+    {
+      "name": "Euphoric Crown",
+      "id": "c78c-3a87-d94a-0a09",
+      "points": 20,
+      "detachments": [
+        "Frenzied Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Emperor's Children"
+          },
+          {
+            "keyword": "Lord Exultant"
+          }
+        ]
+      },
+      "text": "This model’s melee attacks have +1 S."
+    },
+    {
+      "name": "Howling Plate",
+      "id": "7e08-5fd7-185d-9f06",
+      "points": 20,
+      "detachments": [
+        "Frenzied Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Emperor's Children"
+          },
+          {
+            "keyword": "Lord Exultant"
+          }
+        ]
+      },
+      "text": "This unit’s ranged attacks have +1 AP."
+    },
+    {
+      "name": "Beguiling Grotesquerie",
+      "id": "e243-6183-edac-f4c1",
+      "points": 15,
+      "detachments": [
+        "Spectacle of Slaughter"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "Enemy units cannot target this unit with **snap shooting** attacks."
+    },
+    {
+      "name": "Eager Patrons",
+      "id": "6c92-d70d-63c5-485f",
+      "points": 20,
+      "detachments": [
+        "Spectacle of Slaughter"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "bearer": {
+        "keyword": "Emperor's Children"
+      },
+      "text": "This unit has +2\" **M**."
+    }
+  ],
+  "warlord": [
+    {
+      "datasheet": "Fulgrim",
+      "path": "data/units/chaos_emperors_children/fulgrim.json",
+      "rule": "must",
+      "why": "its Warlord entry has a minimum of 1"
+    },
+    {
+      "datasheet": "Shalaxi Helbane",
+      "path": "data/units/chaos_emperors_children/shalaxi_helbane.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Keeper of Secrets",
+      "path": "data/units/chaos_emperors_children/keeper_of_secrets.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Daemonic Charioteer [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/daemonic_charioteer_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Daemonic Herald [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/daemonic_herald_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Immortal Champion [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/immortal_champion_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Acheron",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_acheron.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Atrapos",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_atrapos.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Castigator",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_castigator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Lancer",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_lancer.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Questoris Knight Magaera",
+      "path": "data/units/chaos_chaos_knights_library/chaos_questoris_knight_magaera.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Questoris Knight Styrix",
+      "path": "data/units/chaos_chaos_knights_library/chaos_questoris_knight_styrix.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Abominant",
+      "path": "data/units/chaos_chaos_knights_library/knight_abominant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Desecrator",
+      "path": "data/units/chaos_chaos_knights_library/knight_desecrator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Despoiler",
+      "path": "data/units/chaos_chaos_knights_library/knight_despoiler.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Rampager",
+      "path": "data/units/chaos_chaos_knights_library/knight_rampager.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Tyrant",
+      "path": "data/units/chaos_chaos_knights_library/knight_tyrant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Ruinator",
+      "path": "data/units/chaos_chaos_knights_library/knight_ruinator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Chaos - Chaos Knights Library",
+      "datasheets": 20
+    },
+    {
+      "catalogue": "Library - Titans",
+      "datasheets": 4
+    },
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Faction: Legions of Excess",
+      "per": "points",
+      "incursion": 500,
+      "strike_force": 1000,
+      "datasheets": [
+        "Daemonettes",
+        "Daemonic Charioteer [Crucible]",
+        "Daemonic Herald [Crucible]",
+        "Fiends",
+        "Immortal Champion [Crucible]",
+        "Keeper of Secrets",
+        "Seekers",
+        "Shalaxi Helbane"
+      ],
+      "imported": 0
+    },
+    {
+      "category": "War Dog",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "War Dog Brigand",
+        "War Dog Executioner",
+        "War Dog Huntsman",
+        "War Dog Karnivore",
+        "War Dog Moirax",
+        "War Dog Stalker"
+      ],
+      "imported": 6
+    },
+    {
+      "category": "Abhorrent",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Questoris Knight Magaera",
+        "Chaos Questoris Knight Styrix",
+        "Knight Abominant",
+        "Knight Desecrator",
+        "Knight Despoiler",
+        "Knight Rampager",
+        "Knight Ruinator"
+      ],
+      "imported": 7
+    },
+    {
+      "category": "Acastus",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Acastus Knight Asterius",
+        "Chaos Acastus Knight Porphyrion"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Cerastus",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Cerastus Knight Acheron",
+        "Chaos Cerastus Knight Atrapos",
+        "Chaos Cerastus Knight Castigator",
+        "Chaos Cerastus Knight Lancer"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Titanic Support",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Reaver Titan",
+        "Warbringer Nemesis Titan",
+        "Warhound Titan",
+        "Warlord Titan"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Champion of Excess [Crucible]",
+        "Daemonic Charioteer [Crucible]",
+        "Daemonic Herald [Crucible]",
+        "Excruciator [Crucible]",
+        "Flawless Champion [Crucible]",
+        "Immortal Champion [Crucible]"
+      ],
+      "imported": 0
+    }
   ]
 }

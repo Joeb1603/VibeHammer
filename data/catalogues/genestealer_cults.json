@@ -931,5 +931,1051 @@
       "via": "Unaligned Forces",
       "path": "data/units/unaligned_forces/breaching_robot.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "Host of Ascension",
+      "id": "0a79-5968-68f0-56b5",
+      "dp": 3,
+      "dispositions": [
+        "take_and_hold",
+        "reconnaissance"
+      ],
+      "three_dp": true,
+      "tags": [
+        {
+          "name": "Hosts",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "A Perfect Ambush",
+          "text": "Each time a GENESTEALER CULTS unit from your army is set up on the battlefield as Reinforcements, until the end of your next Fight phase, weapons equipped by models in that unit have the [SUSTAINED HITS 1] and [IGNORES COVER] abilities"
+        },
+        {
+          "name": "Ignores Cover",
+          "text": "Each time an attack is made with an **[IGNORES COVER]** weapon, the target cannot have the **benefit of cover** against that attack (13.08), including from rules that give a model or unit the **benefit of cover** (e.g. **Stealth**)."
+        },
+        {
+          "name": "Sustained Hits",
+          "text": "This ability always takes the form **[SUSTAINED HITS X]**. Each time an attack made with a **[SUSTAINED HITS]** weapon results in a **critical hit**, that attack results in a number of additional hits on the target as denoted by **X**.\n***Example:** An attack made with a **[SUSTAINED HITS 2]** weapon results in a **critical hit**. That attack therefore hits the target three times (once from the **critical hit**, and twice more from the **[SUSTAINED HITS 2]** ability).*"
+        }
+      ]
+    },
+    {
+      "name": "Xenocreed Congregation",
+      "id": "536a-b3ea-7597-81bb",
+      "dp": 2,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Unquestioning Fanaticism",
+          "text": "For each **ACOLYTE HYBRIDS**, **HYBRID METAMORPHS**, and **NEOPHYTE HYBRID** unit from your army, while one or more **CHARACTER** models are leading that unit, you can re-roll Advance and Charge rolls made for it. If that **CHARACTER** model is a **MAGUS**, **PRIMUS**, or **ACOLYTE ICONWARD**, that model has the Feel No Pain 3+ ability while leading that unit."
+        }
+      ]
+    },
+    {
+      "name": "Biosanctic Broodsurge",
+      "id": "ff11-0fa4-2950-380e",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Hypermorphic Fury",
+          "text": "Add 1 to Charge rolls made for **^^Aberrants^^**, **^^Biophagus^^** and **^^Purestrain Genestealers^^** units from your army. In addition, each time such a unit is selected to fight, if it made a Charge move this turn, until the end of the phase, add 1 to the Attacks characteristic of melee weapons equipped by the models in that unit."
+        }
+      ]
+    },
+    {
+      "name": "Outlander Claw",
+      "id": "59e2-4fec-2b00-b1e8",
+      "dp": 2,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Rapid Takeover",
+          "text": "While a **GENESTEALER CULTS MOUNTED/VEHICLE** model from your army is not Battle‑shocked, add 1 to its Objective Control characteristic. In addition, at the end of your Command phase, if one or more **ATALAN JACKALS** units from your army are within range of an **objective** you control, that **objective** remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase."
+        }
+      ]
+    },
+    {
+      "name": "Brood Brother Auxilia",
+      "id": "0a59-1d64-257c-04fb",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Brood Brothers",
+          "text": "You can include **^^Astra Militarum^^** units in your army, even though they do not have the **^^Genestealer Cult^^** Faction keyword. The combined points cost of such units you can include in your army is:\n\n- Incursion: Up to 500 pts\n- Strike Force: Up to 1000 pts\n- Onslaught: Up to 1500 pts\n\nA **GENESTEALER CULTS** model must be your **WARLORD**, and **ASTRA MILITARUM** models from your army lose the Voice of Command ability if they have it. You cannot include units with any of the following keywords in your army using this rule: **AIRCRAFT**; **COMMISSAR**; **EPIC HERO**; **MILITARUM TEMPESTUS**; **OGRYN**; **RATLING**; **TECH‑PRIEST ENGINSEER**; **MINISTORUM PRIEST**."
+        },
+        {
+          "name": "Integrated Tactics",
+          "text": "Each time an **^^Astra Militarum^^** unit from your army is selected to shoot, you can select one enemy unit within 18\" of and visible to that unit. If you do, until the end of the phase, models in that **^^Astra Militarum^^** unit can only target that enemy unit (and only if it is an eligible target) and that enemy unit is caught in overlapping fire. While an enemy unit is caught in overlapping fire, each time a **^^Genestealer Cult^^** model from your army targets that enemy unit with a ranged attack, add 1 to the Hit roll."
+        }
+      ],
+      "only_with": [
+        "Aegis Defence Line",
+        "Armoured Sentinels",
+        "Artillery Team",
+        "Attilan Rough Riders",
+        "Baneblade",
+        "Banehammer",
+        "Banesword",
+        "Basilisk",
+        "Cadian Castellan",
+        "Cadian Command Squad",
+        "Cadian Heavy Weapons Squad",
+        "Cadian Recon Squad",
+        "Cadian Shock Troops",
+        "Catachan Command Squad",
+        "Catachan Heavy Weapons Squad",
+        "Catachan Jungle Fighters",
+        "Centaur RSV",
+        "Chimera",
+        "Cyclops Demolition Vehicle",
+        "Death Korps of Krieg",
+        "Death Riders",
+        "Deathstrike",
+        "Doomhammer",
+        "Field Ordnance Battery",
+        "Hellhammer",
+        "Hellhound",
+        "Hippogriff AFV",
+        "Hydra",
+        "Kasrkin",
+        "Krieg Combat Engineers",
+        "Krieg Command Squad",
+        "Krieg Heavy Weapons Squad",
+        "Leman Russ Battle Tank",
+        "Leman Russ Commander",
+        "Leman Russ Demolisher",
+        "Leman Russ Eradicator",
+        "Leman Russ Executioner",
+        "Leman Russ Exterminator",
+        "Leman Russ Punisher",
+        "Leman Russ Vanquisher",
+        "Manticore",
+        "Primaris Psyker",
+        "Rogal Dorn Battle Tank",
+        "Rogal Dorn Commander",
+        "Scout Sentinels",
+        "Shadowsword",
+        "Stormlord",
+        "Stormsword",
+        "Taurox",
+        "Taurox Prime",
+        "Valkyrie",
+        "Wyvern"
+      ]
+    },
+    {
+      "name": "Final Day",
+      "id": "cb2f-554e-1162-75d5",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "The Star Children's Blessings",
+          "text": "You can include TYRANIDS VANGUARD INVADER units (excluding AIRCRAFT, BROODLORD and GENESTEALERS units) in your army. The combined points cost of such units depends on your battle size:\n\n■ Incursion: Up to 500 pts\n■ Strike Force: Up to 1000 pts\n■ Onslaught: Up to 1500 pts\n\nNo TYRANIDS models from your army can be your WARLORD."
+        },
+        {
+          "name": "Psionic Parasitism",
+          "text": "At the end of your Movement phase, for each TYRANIDS SYNAPSE unit from your army, you can select one friendly GENESTEALER CULTS unit (excluding PURESTRAIN GENESTEALER and PATRIARCH units) and one friendly TYRANIDS unit each within 9\" of and visible to that SYNAPSE unit. If you do, that GENESTEALER CULTS unit from your army suffers D3+1 mortal wounds and one model in the selected TYRANIDS unit regains up to that many lost wounds and until the start of your next Movement phase, each time a model in the selected TYRANIDS unit makes an attack, add 1 to the Hit roll.\n\nTYRANIDS units from your army have the following ability:\n\nCatalyst (Aura): While an enemy unit is within 6\" of this unit, each time a friendly GENESTEALER CULTS unit makes an attack that targets that enemy unit, add 1 to the Hit roll."
+        }
+      ],
+      "only_with": [
+        "Deathleaper",
+        "Gargoyles",
+        "Hyperadapted Raveners",
+        "Lictor",
+        "Mawloc",
+        "Neurolictor",
+        "Parasite of Mortrex",
+        "Raveners",
+        "The Red Terror",
+        "Trygon",
+        "Tyrannocyte",
+        "Von Ryan's Leapers",
+        "Winged Hive Tyrant",
+        "Winged Tyranid Prime"
+      ]
+    },
+    {
+      "name": "Heroes of the Uprising",
+      "id": "fc4a-2c42-6f33-0347",
+      "dp": 1,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Killer Reputation",
+          "text": "Friendly **KELERMORPH/LOCUS/REDUCTUS SABOTEUR/SANCTUS** models have **KILLER**.\n- Friendly **KILLER** models’ attacks can:\n-- Re‑roll **hit rolls** of 1.\n-- Re‑roll **wound rolls** of 1."
+        }
+      ]
+    },
+    {
+      "name": "Purestrain Broodswarm",
+      "id": "7acd-d099-e648-0838",
+      "dp": 1,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Enemy Within",
+          "text": "At the end of your opponent’s Fight phase, friendly **unengaged PURESTRAIN GENESTEALER** units can be placed in **strategic reserves**.\n\nThis **detachment** has the **PURESTRAIN** tag and cannot be taken with another **PURESTRAIN detachment**."
+        }
+      ]
+    },
+    {
+      "name": "Xenocult Masses",
+      "id": "deed-cbf8-1ac5-0294",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "tags": [
+        {
+          "name": "Hosts",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Hordes of the Faithful",
+          "text": "In your Command phase, if a friendly **NEOPHYTE HYBRIDS** unit is within a **terrain area**, that unit **heals** 3 wounds.\n\nThis **detachment** has the **HOSTS** tag and cannot be taken with another **HOSTS detachment**."
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "A Chink in Their Armour",
+      "id": "ca5f-020c-44b1-586b",
+      "points": 20,
+      "detachments": [
+        "Host of Ascension"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Genestealer Cults"
+      },
+      "text": "**^^Genestealer Cults^^** model only. Each time the bearer is set up on the battlefield as Reinforcements, until the end of your next Fight phase, ranged weapons equipped in the bearer's unit have the **[LETHAL HITS]** ability.\n\nEach time an attack made with a **[LETHAL HITS]** weapon results in a **critical hit**, you can choose for that attack to automatically wound the target. \n***Designer’s Note:** Choosing to automatically wound the target means that no **wound roll** is made for that attack. You may decide against this, as it means that attack cannot result in a **critical wound** and so cannot trigger other abilities such as [DEVASTATING WOUNDS].*"
+    },
+    {
+      "name": "Assassination Edict",
+      "id": "4136-84c7-ed34-09a6",
+      "points": 15,
+      "detachments": [
+        "Host of Ascension"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Genestealer Cults"
+      },
+      "text": "**^^Genestealer Cults^^** model only. Each time a model in the bearer's unit makes an attack that targets a **^^Character^^** unit, add 1 to the Hit roll."
+    },
+    {
+      "name": "Our Time is Nigh",
+      "id": "7402-e585-d7cf-913e",
+      "points": 20,
+      "detachments": [
+        "Host of Ascension"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Genestealer Cults"
+      },
+      "text": "**^^Genestealer Cults^^** model only. Once per battle, when the bearer's unit declares a charge, the bearer can use the Enhancement. If it does, until the end of the phase, add 2 to Charge rolls made for the bearer's unit."
+    },
+    {
+      "name": "Prowling Agitant",
+      "id": "de75-d3a6-0cac-1903",
+      "points": 15,
+      "detachments": [
+        "Host of Ascension"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Genestealer Cults"
+      },
+      "text": "**GENESTEALER CULTS** model only. In your opponent's Movement phase, if an enemy unit ends a move within 8” of this unit, if this unit is not within Engagement Range of one or more enemy units, this unit can make a Normal move of up to D6”."
+    },
+    {
+      "name": "Deeds That Speak to the Masses",
+      "id": "f29d-ed84-546b-52aa",
+      "points": 25,
+      "detachments": [
+        "Xenocreed Congregation"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "datasheet": "Magus"
+          },
+          {
+            "datasheet": "Primus"
+          },
+          {
+            "datasheet": "Acolyte Iconward"
+          }
+        ]
+      },
+      "text": "**MAGUS**, **PRIMUS** or **ACOLYTE ICONWARD** model only. You start the battle with 2 additional Resurgence points."
+    },
+    {
+      "name": "Denunciator of Tyrants",
+      "id": "b388-884e-b19d-d041",
+      "points": 25,
+      "detachments": [
+        "Xenocreed Congregation"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "datasheet": "Magus"
+          },
+          {
+            "datasheet": "Primus"
+          },
+          {
+            "datasheet": "Acolyte Iconward"
+          }
+        ]
+      },
+      "text": "**^^Magus, Primus or Acolyte Iconward^^** model only. Each time a model in the bearer's unit makes an attack that targets a **^^Character^^** unit, add 1 to the Hit Roll and add 1 to the Wound roll."
+    },
+    {
+      "name": "Gene-sire's Reliquant",
+      "id": "aab2-2d7b-9bd6-100f",
+      "points": 5,
+      "detachments": [
+        "Xenocreed Congregation"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "datasheet": "Magus"
+          },
+          {
+            "datasheet": "Primus"
+          },
+          {
+            "datasheet": "Acolyte Iconward"
+          }
+        ]
+      },
+      "text": "**^^Magus, Primus or Acolyte Iconward^^** model only. You can re-roll Battle-shock tests taken for the bearer's unit."
+    },
+    {
+      "name": "Incendiary Inspiration",
+      "id": "7157-1369-82b0-1ae0",
+      "points": 15,
+      "detachments": [
+        "Xenocreed Congregation"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "datasheet": "Magus"
+          },
+          {
+            "datasheet": "Primus"
+          },
+          {
+            "datasheet": "Acolyte Iconward"
+          }
+        ]
+      },
+      "text": "**^^Magus, Primus or Acolyte Iconward^^** model only. The bearer's unit is eligible to declare a charge in a turn in which it Advanced."
+    },
+    {
+      "name": "Alien Majesty",
+      "id": "826e-321d-6d5d-a609",
+      "points": 15,
+      "detachments": [
+        "Biosanctic Broodsurge"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "datasheet": "Abominant"
+          },
+          {
+            "datasheet": "Biophagus"
+          },
+          {
+            "datasheet": "Patriarch"
+          }
+        ]
+      },
+      "text": "**^^Abominant^^**, **^^Biophagus^^** or **^^Patriarch^^** model only. While an enemy unit is in within Engagement Range of the bearer's unit, subtract 1 from the Objective Control characteristic of models in that enemy unit (to a minimum of 1)."
+    },
+    {
+      "name": "Biomorph Adaption",
+      "id": "460b-5456-314e-7a7e",
+      "points": 25,
+      "detachments": [
+        "Biosanctic Broodsurge"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "datasheet": "Abominant"
+          },
+          {
+            "datasheet": "Patriarch"
+          }
+        ]
+      },
+      "text": "**^^Abominant ^^** or **^^Patriarch^^** model only. Improve the Armour Penetration and Damage characteristics of melee weapons equipped by the bearer by 1."
+    },
+    {
+      "name": "Mutagenic Regeneration",
+      "id": "f560-221b-afe7-5d77",
+      "points": 10,
+      "detachments": [
+        "Biosanctic Broodsurge"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "datasheet": "Abominant"
+          },
+          {
+            "datasheet": "Biophagus"
+          },
+          {
+            "datasheet": "Patriarch"
+          }
+        ]
+      },
+      "text": "**^^Abominant^^**, **^^Biophagus^^** or **^^Patriarch^^** model only. In each Command phase, one model in the bearer's unit regains 1 lost wound."
+    },
+    {
+      "name": "Predatory Instincts",
+      "id": "affd-7c8d-8e66-a56d",
+      "points": 20,
+      "detachments": [
+        "Biosanctic Broodsurge"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "datasheet": "Abominant"
+          },
+          {
+            "datasheet": "Biophagus"
+          },
+          {
+            "datasheet": "Patriarch"
+          }
+        ]
+      },
+      "text": "**ABOMINANT**, **BIOPHAGUS** or **PATRIARCH** model only.\n- Models in the bearer's unit have the Infiltrators ability.\n- You can target this unit with the **Heroic Intervention stratagem**, regardless of any other uses of that **stratagem** this phase. If you do:\n-- That use is ‑1 CP.\n-- That use does not prevent any uses of that **stratagem** on other units this phase."
+    },
+    {
+      "name": "Assault Commando",
+      "id": "faa3-d92a-6214-26f6",
+      "points": 15,
+      "detachments": [
+        "Outlander Claw"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Genestealer Cults"
+      },
+      "text": "**^^Genestealer Cults^^** model only. Each time a model in the bearer's unit makes a ranged attack, if it disembarked from a **^^Transport^^** this turn, you can re-roll the Hit roll."
+    },
+    {
+      "name": "Cartographic Data-leech",
+      "id": "40bc-293e-9c00-be28",
+      "points": 10,
+      "detachments": [
+        "Outlander Claw"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Genestealer Cults"
+      },
+      "text": "**^^Genestealer Cults^^** model only. While the bearer is embarked within a **^^Transport^^**, each time that **^^Transport^^** is selected to shoot, until end of the phase, improve the Ballistic Skill characteristic of ranged weapons equipped by that **^^Transport^^** as a result of the Firing Deck ability by 1."
+    },
+    {
+      "name": "Serpentine Tactics",
+      "id": "19da-2c3c-bc07-93c3",
+      "points": 10,
+      "detachments": [
+        "Outlander Claw"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Genestealer Cults"
+          },
+          {
+            "keyword": "Mounted"
+          }
+        ]
+      },
+      "text": "**^^Genestealer Cults Mounted^^** model only. The bearer's unit is eligible to shoot in a turn in which it Fell Back."
+    },
+    {
+      "name": "Starfall Shells",
+      "id": "97f4-3a22-fb1c-def6",
+      "points": 10,
+      "detachments": [
+        "Outlander Claw"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Genestealer Cults"
+          },
+          {
+            "keyword": "Mounted"
+          }
+        ]
+      },
+      "text": "**^^Genestealer Cults Mounted^^** model only. In your Shooting phase, after the bearer has shot, select one enemy unit by one or more of those attacks made with a cult sniper rifle. Until the start of your next Shooting phase, each time a model in that enemy unit makes an attack, subtract 1 from the Hit roll."
+    },
+    {
+      "name": "Adaptive Reprisal",
+      "id": "fe46-d8ec-37ec-104f",
+      "points": 15,
+      "detachments": [
+        "Brood Brother Auxilia"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Genestealer Cults"
+          },
+          {
+            "keyword": "Infantry"
+          }
+        ]
+      },
+      "text": "**GENESTEALER CULTS INFANTRY** model only. When you target this unit with the **Heroic Intervention stratagem**, that use is ‑1 CP."
+    },
+    {
+      "name": "Fire-point Commander",
+      "id": "5ff4-2297-eba0-a0aa",
+      "points": 10,
+      "detachments": [
+        "Brood Brother Auxilia"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Genestealer Cults"
+          },
+          {
+            "keyword": "Infantry"
+          }
+        ]
+      },
+      "text": "**^^Genestealer Cults Infantry^^** model only. Each time you target the bearer's unit with the Fire Overwatch Stratagem, while resolving that stratagem, hits are successfully scored on a 5+."
+    },
+    {
+      "name": "Martial Espionage",
+      "id": "e449-31fc-f5eb-e697",
+      "points": 25,
+      "detachments": [
+        "Brood Brother Auxilia"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Genestealer Cults"
+          },
+          {
+            "keyword": "Infantry"
+          }
+        ]
+      },
+      "text": "**^^Genestealer Cults Infantry^^** model only. Once Per turn, when a friendly **^^Astra Militarum Infantry^^** or **^^Astra Militarum Mounted^^**unit within 9\" of the bearer is selected to shoot, the bearer can use this Enhancement. If it does, until the end of the phase, improve the Armour Penetration characteristic of ranged weapons equipped by models in that unit by 1."
+    },
+    {
+      "name": "The Hero Returned",
+      "id": "42ae-8e75-ce9d-af5b",
+      "points": 20,
+      "detachments": [
+        "Brood Brother Auxilia"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Genestealer Cults"
+          },
+          {
+            "keyword": "Infantry"
+          }
+        ]
+      },
+      "text": "**^^Genestealer Cults Infantry^^** model only. Improve the Leadership and Objective Control characteristic of models in the bearer's unit by 1"
+    },
+    {
+      "name": "Enraptured Damnation",
+      "id": "69e3-01eb-348d-fb96",
+      "points": 10,
+      "detachments": [
+        "Final Day"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "keyword": "Genestealer Cults"
+          }
+        ]
+      },
+      "text": "**^^Genestealer Cults^^** model only. Enemy units cannot use the Fire Overwatch Stratagem to shoot at the bearer’s unit."
+    },
+    {
+      "name": "Inhuman Integration",
+      "id": "ab88-d94b-3bc8-e572",
+      "points": 20,
+      "detachments": [
+        "Final Day"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "keyword": "Genestealer Cults"
+          }
+        ]
+      },
+      "text": "**^^Genestealer Cults^^** model only. Weapons equipped by models in the bearer’s unit have the **[SUSTAINED HITS 1]** ability while targeting an enemy unit within 6\" of one or more friendly **^^Tyranids^^**units.\n\nThis ability always takes the form **[SUSTAINED HITS X]**. Each time an attack made with a **[SUSTAINED HITS]** weapon results in a **critical hit**, that attack results in a number of additional hits on the target as denoted by **X**.\n***Example:** An attack made with a **[SUSTAINED HITS 2]** weapon results in a **critical hit**. That attack therefore hits the target three times (once from the **critical hit**, and twice more from the **[SUSTAINED HITS 2]** ability).*"
+    },
+    {
+      "name": "Synaptic Auger",
+      "id": "bd48-bac0-5ea2-74d6",
+      "points": 15,
+      "detachments": [
+        "Final Day"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "keyword": "Tyranids"
+          }
+        ]
+      },
+      "text": "**^^Tyranids^^** model only. Each time the bearer would regain one or more lost wounds from the Psionic Parasitism Detachment rule, it regains up to twice that number of lost wounds instead."
+    },
+    {
+      "name": "Vanguard Tyrant",
+      "id": "9a17-3f82-3890-5576",
+      "points": 25,
+      "detachments": [
+        "Final Day"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "keyword": "Winged Hive Tyrant"
+          }
+        ]
+      },
+      "text": "**^^Winged Hive Tyrant^^** model only. Improve the Strength and Armour Penetration characteristics of melee weapons equipped by the bearer by 1."
+    },
+    {
+      "name": "Contraband Munitions",
+      "id": "6a6f-6505-ae1d-d6cc",
+      "points": 20,
+      "detachments": [
+        "Heroes of the Uprising"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Reductus Saboteur"
+          },
+          {
+            "keyword": "Kelermorph"
+          }
+        ]
+      },
+      "text": "**KELERMORPH/REDUCTUS SABOTEUR** model only. This unit’s ranged attacks have +2 **S**."
+    },
+    {
+      "name": "Gene-tailored Toxins",
+      "id": "c620-fc0f-0cab-4a7d",
+      "points": 35,
+      "detachments": [
+        "Heroes of the Uprising"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Locus"
+          },
+          {
+            "keyword": "Sanctus"
+          }
+        ]
+      },
+      "text": "**LOCUS/SANCTUS** model only. This model’s attacks have +1 **D**."
+    },
+    {
+      "name": "Mark of the Star Children",
+      "id": "1a3f-3ea5-9cf0-ab8f",
+      "points": 30,
+      "detachments": [
+        "Purestrain Broodswarm"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Purestrain Genestealers"
+      },
+      "text": "**PURESTRAIN GENESTEALERS** unit only. This unit has:\n- +1 **T**.\n- 4+ **Sv**.\n- This unit’s melee attacks have +1 **S**."
+    },
+    {
+      "name": "Talons of the Sire",
+      "id": "e065-889f-2f27-5140",
+      "points": 15,
+      "detachments": [
+        "Purestrain Broodswarm"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Patriarch"
+      },
+      "text": "**PATRIARCH** model only. This unit’s attacks can re‑roll **wound rolls** of 1."
+    },
+    {
+      "name": "Devious Disguises",
+      "id": "5398-3d10-e060-16a2",
+      "points": 15,
+      "detachments": [
+        "Xenocult Masses"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Neophyte Hybrids"
+      },
+      "text": "**NEOPHYTE HYBRIDS** unit only. This unit has ‑3\" **detection range**."
+    },
+    {
+      "name": "Inspired to Greatness",
+      "id": "9ff2-d63f-aaa9-8da8",
+      "points": 15,
+      "detachments": [
+        "Xenocult Masses"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Magus"
+          },
+          {
+            "keyword": "Primus"
+          }
+        ]
+      },
+      "text": "**MAGUS/PRIMUS** model only. This unit’s attacks can re‑roll **damage rolls**."
+    }
+  ],
+  "warlord": [
+    {
+      "datasheet": "Patriarch",
+      "path": "data/units/genestealer_cults/patriarch.json",
+      "rule": "must",
+      "why": "its Warlord entry has a minimum of 1"
+    },
+    {
+      "datasheet": "Cadian Castellan",
+      "path": "data/units/imperium_astra_militarum_library/cadian_castellan.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Cadian Command Squad",
+      "path": "data/units/imperium_astra_militarum_library/cadian_command_squad.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Primaris Psyker",
+      "path": "data/units/imperium_astra_militarum_library/primaris_psyker.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Leman Russ Commander",
+      "path": "data/units/imperium_astra_militarum_library/leman_russ_commander.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Winged Tyranid Prime",
+      "path": "data/units/library_tyranids/winged_tyranid_prime.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Deathleaper",
+      "path": "data/units/library_tyranids/deathleaper.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Parasite of Mortrex",
+      "path": "data/units/library_tyranids/parasite_of_mortrex.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Krieg Command Squad",
+      "path": "data/units/imperium_astra_militarum_library/krieg_command_squad.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Catachan Command Squad",
+      "path": "data/units/imperium_astra_militarum_library/catachan_command_squad.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Rogal Dorn Commander",
+      "path": "data/units/imperium_astra_militarum_library/rogal_dorn_commander.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Winged Hive Tyrant",
+      "path": "data/units/library_tyranids/winged_hive_tyrant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Hyperadapted Raveners",
+      "path": "data/units/library_tyranids/hyperadapted_raveners.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Macro Organism [Crucible]",
+      "path": "data/units/library_tyranids/macro_organism_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Node Organism [Crucible]",
+      "path": "data/units/library_tyranids/node_organism_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Prime Organism [Crucible]",
+      "path": "data/units/library_tyranids/prime_organism_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "The Red Terror",
+      "path": "data/units/library_tyranids/the_red_terror.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Augmented Bone 'Ead [Crucible]",
+      "path": "data/units/imperium_astra_militarum_library/augmented_bone_ead_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Front-line Commander [Crucible]",
+      "path": "data/units/imperium_astra_militarum_library/front_line_commander_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Sentinel Commander [Crucible]",
+      "path": "data/units/imperium_astra_militarum_library/sentinel_commander_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Faction: Tyranids",
+      "per": "points",
+      "incursion": 500,
+      "strike_force": 1000,
+      "datasheets": [
+        "Deathleaper",
+        "Gargoyles",
+        "Hyperadapted Raveners",
+        "Lictor",
+        "Macro Organism [Crucible]",
+        "Mawloc",
+        "Neurolictor",
+        "Node Organism [Crucible]",
+        "Parasite of Mortrex",
+        "Prime Organism [Crucible]",
+        "Raveners",
+        "Ripper Swarms (Parasite of Mortrex)",
+        "The Red Terror",
+        "Trygon",
+        "Tyrannocyte",
+        "Von Ryan's Leapers",
+        "Winged Hive Tyrant",
+        "Winged Tyranid Prime"
+      ],
+      "imported": 0
+    },
+    {
+      "category": "Faction: Astra Militarum",
+      "per": "points",
+      "incursion": 500,
+      "strike_force": 1000,
+      "datasheets": [
+        "Aegis Defence Line",
+        "Armoured Sentinels",
+        "Artillery Team",
+        "Attilan Rough Riders",
+        "Augmented Bone 'Ead [Crucible]",
+        "Baneblade",
+        "Banehammer",
+        "Banesword",
+        "Basilisk",
+        "Cadian Castellan",
+        "Cadian Command Squad",
+        "Cadian Heavy Weapons Squad",
+        "Cadian Recon Squad",
+        "Cadian Shock Troops",
+        "Catachan Command Squad",
+        "Catachan Heavy Weapons Squad",
+        "Catachan Jungle Fighters",
+        "Centaur RSV",
+        "Chimera",
+        "Cyclops Demolition Vehicle",
+        "Death Korps of Krieg",
+        "Death Riders",
+        "Deathstrike",
+        "Doomhammer",
+        "Field Ordnance Battery",
+        "Front-line Commander [Crucible]",
+        "Hellhammer",
+        "Hellhound",
+        "Hippogriff AFV",
+        "Hydra",
+        "Kasrkin",
+        "Krieg Combat Engineers",
+        "Krieg Command Squad",
+        "Krieg Heavy Weapons Squad",
+        "Leman Russ Battle Tank",
+        "Leman Russ Commander",
+        "Leman Russ Demolisher",
+        "Leman Russ Eradicator",
+        "Leman Russ Executioner",
+        "Leman Russ Exterminator",
+        "Leman Russ Punisher",
+        "Leman Russ Vanquisher",
+        "Manticore",
+        "Primaris Psyker",
+        "Rogal Dorn Battle Tank",
+        "Rogal Dorn Commander",
+        "Scout Sentinels",
+        "Sentinel Commander [Crucible]",
+        "Shadowsword",
+        "Stormlord",
+        "Stormsword",
+        "Taurox",
+        "Taurox Prime",
+        "Valkyrie",
+        "Wyvern"
+      ],
+      "imported": 0
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Augmented Bone 'Ead [Crucible]",
+        "Cult Guerrilla [Crucible]",
+        "Cult Insurrectionist [Crucible]",
+        "Front-line Commander [Crucible]",
+        "Macro Organism [Crucible]",
+        "Node Organism [Crucible]",
+        "Prime Organism [Crucible]",
+        "Sentinel Commander [Crucible]",
+        "Voice of the Patriarch [Crucible]"
+      ],
+      "imported": 0
+    }
   ]
 }

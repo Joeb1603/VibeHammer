@@ -41,6 +41,18 @@
       "core": true
     }
   ],
+  "transport": {
+    "capacity": 12,
+    "keywords": [
+      "World Eaters",
+      "Infantry"
+    ],
+    "excluded_keywords": [
+      "Possessed",
+      "Terminator"
+    ],
+    "text": "This model has a transport capacity of 12 World Eaters Infantry models. It cannot transport Possessed or Terminator models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

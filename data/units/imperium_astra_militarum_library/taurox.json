@@ -29,6 +29,23 @@
       "core": true
     }
   ],
+  "transport": {
+    "capacity": 12,
+    "keywords": [
+      "Astra Militarum",
+      "Infantry"
+    ],
+    "excluded_keywords": [
+      "Artillery"
+    ],
+    "costs": [
+      {
+        "keyword": "Ogryn",
+        "models": 3
+      }
+    ],
+    "text": "This model has a transport capacity of 12 Astra Militarum Infantry models. Each Ogryn model takes up the space of 3 models. It cannot transport Artillery models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

@@ -40,6 +40,14 @@ links resolved by id; it lists each catalogue's offer in data/catalogues/<catalo
 the coverage report docs/dev/coverage/datasheets.md and .json with the engine's verdict on every file. A datasheet whose
 conversion fails is reported and the run goes on.
 
+M137 (D-139): each faction catalogue's file also holds its roster data (25.03, 25.04, 19.01): "detachments" (DP,
+force dispositions, rules, tags, the must/cannot-include restrictions, the pairings they change), "enhancements"
+(points, detachments, Upgrade, maximum, the bearer's restrictions, the pairings they add), "warlord" (the datasheets that
+must or cannot be the Warlord), "allies" and "category_limits" (the caps per battle size); a datasheet with BSData's
+Transport profile gets M111's "transport" block (18.01), or "transport_text" where the block can't hold it; --all also
+writes docs/dev/coverage/roster_data.md and .json, cross-checked against docs/gdmissions/ and docs/wahapedia/ (read,
+never copied).
+
 Catalogues are read from data/bsdata/catalogues/ (committed: BSData's repos are gone since 2026-11-12); data/bsdata/source.json names the BSData
 commit they are, and --ref must match it. The output records the
 exact commit it came from, so re-running with --ref <sha> reproduces it.
@@ -49,6 +57,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import datetime as dt
+import difflib
 import io
 import itertools
 import json
@@ -110,6 +119,7 @@ def load_catalogue(name: str, sha: str) -> dict:
 class Index:
     def __init__(self, cats: list[dict]):
         self.by_id: dict[str, dict] = {}
+        self.gainable: dict[str, set[str]] = {}   # M137: gainable_categories' cache
         for c in cats:
             self._walk(c)
 
@@ -759,17 +769,24 @@ def is_datasheet(node: dict | None) -> bool:
     return node is not None and node.get("type") in ("unit", "model") and bool(node.get("name"))
 
 
-def assoc_condition(c: dict, candidate: dict, leader: dict, idx: Index) -> bool | None:
+def assoc_condition(c: dict, candidate: dict, leader: dict, idx: Index, selected=None) -> bool | None:
+    """`selected` (M137, D-139): (the detachments and enhancements chosen, every detachment and enhancement id); a
+    count of one of those, in any scope, is 1 when it is chosen and 0 otherwise. None: D-109's reading."""
     kind, scope, field, child = c.get("type"), c.get("scope"), c.get("field"), c.get("childId")
     if child in OTHER_FORCES and kind in ("instanceOf", "notInstanceOf"):
         return kind == "notInstanceOf"
+    if selected is not None and child in selected[1] and kind in COMPARISONS:
+        return COMPARISONS[kind](1 if child in selected[0] else 0, float(c.get("value", 0)))
     if kind in ("instanceOf", "notInstanceOf"):
         if scope == "self":
-            hit = child in ancestry_of(candidate)
+            whose = candidate
         elif scope == "root-entry":
-            hit = child in ancestry_of(leader)
+            whose = leader
         else:
             return None
+        hit = child in ancestry_of(whose)
+        if selected is not None and not hit and child in gainable_categories(idx, whose):
+            return None   # D-139: a category a selection adds (a Mark of Chaos): not known before mustering
         return hit if kind == "instanceOf" else not hit
     if kind in COMPARISONS and field == "selections" and scope in ("force", "roster"):
         if is_datasheet(idx.by_id.get(child)):
@@ -778,11 +795,46 @@ def assoc_condition(c: dict, candidate: dict, leader: dict, idx: Index) -> bool 
     return None
 
 
+def gainable_categories(idx: Index, entry: dict) -> set[str]:
+    """M137 (D-139): the categories a selection in a datasheet's entry adds to it (BSData's "add category" modifiers,
+    through entry links: a Mark of Chaos), cached on the entry's id."""
+    cache = idx.gainable
+    if entry["id"] in cache:
+        return cache[entry["id"]]
+    out: set[str] = set()
+    seen: set[str] = set()
+
+    def visit(node: dict, depth: int) -> None:
+        if depth > 8 or node.get("id") in seen:
+            return
+        seen.add(node.get("id"))
+        for m in modifiers_of(node):
+            if m.get("type") == "add" and m.get("field") == "category":
+                out.add(m.get("value"))
+        for k in ("selectionEntries", "selectionEntryGroups", "entryLinks"):
+            for c in node.get(k, []) or []:
+                target = idx.by_id.get(c["targetId"]) if k == "entryLinks" and c.get("targetId") else c
+                if target is not None:
+                    visit(target, depth + 1)
+                if k == "entryLinks":
+                    for m in modifiers_of(c):
+                        if m.get("type") == "add" and m.get("field") == "category":
+                            out.add(m.get("value"))
+
+    for k in ("selectionEntries", "selectionEntryGroups", "entryLinks"):
+        for c in entry.get(k, []) or []:
+            target = idx.by_id.get(c["targetId"]) if k == "entryLinks" and c.get("targetId") else c
+            if target is not None:
+                visit(target, 1)
+    cache[entry["id"]] = out
+    return out
+
+
 def assoc_group(conds: list[dict], groups: list[dict], how: str, candidate: dict, leader: dict,
-                idx: Index) -> bool | None:
-    vals = [assoc_condition(c, candidate, leader, idx) for c in conds]
+                idx: Index, selected=None) -> bool | None:
+    vals = [assoc_condition(c, candidate, leader, idx, selected) for c in conds]
     vals += [assoc_group(g.get("conditions", []), g.get("conditionGroups", []), g.get("type", "and"), candidate,
-                         leader, idx) for g in groups]
+                         leader, idx, selected) for g in groups]
     if how == "or":
         return True if any(v is True for v in vals) else (None if any(v is None for v in vals) else False)
     return False if any(v is False for v in vals) else (None if any(v is None for v in vals) else True)
@@ -798,8 +850,9 @@ def assoc_targets(node: dict, out: set[str]) -> None:
         assoc_targets(g, out)
 
 
-def read_bodyguards(idx: Index, cats: list[dict], unit: dict, unit_name: str) -> list[str]:
-    """D-109: the names of the datasheets this leader or support datasheet can lead, sorted; [] for none."""
+def read_bodyguards(idx: Index, cats: list[dict], unit: dict, unit_name: str, selected=None) -> list[str]:
+    """D-109: the names of the datasheets this leader or support datasheet can lead, sorted; [] for none. M137
+    (D-139): with `selected`, as an army with those detachments and enhancements would read it."""
     found: list[dict] = []
 
     def visit(node: dict, depth: int) -> None:
@@ -819,13 +872,181 @@ def read_bodyguards(idx: Index, cats: list[dict], unit: dict, unit_name: str) ->
         candidates = [e for c in cats for e in c.get("sharedSelectionEntries", []) + c.get("selectionEntries", [])
                       if is_datasheet(e) and ancestry_of(e) & targets and e is not unit]
         for cand in candidates:
-            ok = assoc_group(a.get("conditions", []), a.get("conditionGroups", []), "and", cand, unit, idx)
+            ok = assoc_group(a.get("conditions", []), a.get("conditionGroups", []), "and", cand, unit, idx, selected)
             if ok is None:
                 print(f"warning: '{unit_name}' {a.get('name')} '{cand['name']}': conditions not evaluated; "
                       "left out (D-109)", file=sys.stderr)
             elif ok:
                 names.add(cand["name"])
     return sorted(names)
+
+
+# ---------------------------------------------------------------------------------------------------
+# M137 (D-139): BSData's Transport profile read into M111's "transport" block (18.01, D-113 part 2). The block holds
+# one capacity of models with every keyword of a list, minus excluded keywords, with models taking more space by
+# keyword; a text that says more (alternatives with "or", a second capacity, a Wounds characteristic, a typo) is not
+# guessed: it is written as "transport_text" (display only) with the reason.
+# ---------------------------------------------------------------------------------------------------
+TRANSPORT_PROFILE = "74f8-5443-9d6d-1f1e"   # the game system's "Transport" profile type
+_KEYWORD_CACHE: dict[int, tuple[list[dict], dict[str, str]]] = {}
+
+
+def known_keywords(cats: list[dict]) -> dict[str, str]:
+    """Every category name of the catalogues (a "Faction: " prefix dropped), by its lower-case form."""
+    key = id(cats)
+    if key not in _KEYWORD_CACHE or _KEYWORD_CACHE[key][0] is not cats:   # the list is kept: its id stays its own
+        out: dict[str, str] = {}
+        for c in cats:
+            for e in c.get("categoryEntries", []) or []:
+                n = (e.get("name") or "").removeprefix("Faction: ").strip()
+                if n:
+                    out.setdefault(keyword_key(n), n)
+        _KEYWORD_CACHE[key] = (cats, out)
+    return _KEYWORD_CACHE[key][1]
+
+
+def keyword_key(text: str) -> str:
+    return re.sub(r"\s+", " ", text.replace("\u2019", "'").replace("\u2011", "-")).strip().lower()
+
+
+def plain_text(text: str) -> str:
+    """BSData's markup (**bold**, ^^keyword^^) and non-breaking spaces dropped, runs of spaces made one."""
+    t = text.replace("**", "").replace("^^", "").replace("\u00a0", " ").replace("\u2019", "'")
+    t = "\n\n".join(re.sub(r"[ \t]+", " ", p).strip() for p in re.split(r"\n\s*\n", t))
+    return re.sub(r" +([.,)])", r"\1", t).strip()
+
+
+def split_keywords(phrase: str, known: dict[str, str]) -> list[str] | None:
+    """A phrase of keywords ("Adeptus Astartes Infantry") as the known keywords it is made of, longest first, or None
+    when a word is left over."""
+    words = keyword_key(phrase).split(" ")
+    out, i = [], 0
+    while i < len(words):
+        for j in range(len(words), i, -1):
+            hit = known.get(" ".join(words[i:j]))
+            if hit is not None:
+                out.append(hit)
+                i = j
+                break
+        else:
+            return None
+    return out
+
+
+def keyword_items(text: str, known: dict[str, str]) -> list[str] | None:
+    """A list of single keywords ("TERMINATOR, JUMP PACK or POSSESSED") or None when an item is not one keyword."""
+    out = []
+    for item in re.split(r",\s*|\s*/\s*|\s+or\s+|\s+and\s+", text.strip()):
+        item = re.sub(r"\s+models?$", "", item.strip(), flags=re.IGNORECASE)
+        if not item:
+            continue
+        kws = split_keywords(item, known)
+        if kws is None or len(kws) != 1:
+            return None
+        out.append(kws[0])
+    return out or None
+
+
+_CAPACITY = re.compile(r"^This (?:model|fortification) has a transport capacity of (\d+) (.+?) models?"
+                       r"(?: \(excluding (.+?)\))?$", re.IGNORECASE)
+_CANNOT = re.compile(r"^(?:It|This model) cannot transport (.+?)$", re.IGNORECASE)
+_EACH = re.compile(r"^Each (.+?) takes? (?:up )?the space of (\d+) models?$", re.IGNORECASE)
+
+
+def parse_transport(text: str, known: dict[str, str]) -> tuple[dict | None, str]:
+    """M137 (D-139): a Transport profile's text as M111's block, or (None, why not)."""
+    shown = plain_text(text)
+    paras = shown.split("\n\n")
+    if "transport capacity of" not in paras[0].lower():
+        return None, "no capacity in its first paragraph (a passenger's rule)"
+    if any("transport capacity" in p.lower() for p in paras[1:]):
+        return None, "a second capacity"
+    block: dict = {"capacity": 0, "keywords": [], "excluded_keywords": [], "costs": []}
+    sentences = [x.strip() for x in re.split(r"(?<=[a-z0-9)])\.(?:\s+|$)", paras[0], flags=re.IGNORECASE) if x.strip()]
+    for sentence in sentences:
+        sentence = sentence.rstrip(".")
+        parts = re.split(r"\s+and each\s+", sentence, flags=re.IGNORECASE)
+        parts = [parts[0]] + [f"Each {p}" for p in parts[1:]]
+        for part in parts:
+            if m := _CAPACITY.match(part):
+                if block["capacity"]:
+                    return None, "a second capacity"
+                phrase = m.group(2)
+                if re.search(r"\bor\b|\band\b|,|/|<", phrase, re.IGNORECASE):
+                    return None, f"alternatives in '{phrase}'"
+                kws = split_keywords(phrase, known)
+                if kws is None:
+                    return None, f"a keyword not known in '{phrase}'"
+                block["capacity"] = int(m.group(1))
+                block["keywords"] = kws
+                if m.group(3):
+                    ex = keyword_items(m.group(3), known)
+                    if ex is None:
+                        return None, f"an exclusion that is not a list of keywords: '{m.group(3)}'"
+                    block["excluded_keywords"] += ex
+            elif m := _CANNOT.match(part):
+                ex = keyword_items(m.group(1), known)
+                if ex is None:
+                    return None, f"an exclusion that is not a list of keywords: '{m.group(1)}'"
+                block["excluded_keywords"] += ex
+            elif m := _EACH.match(part):
+                items = keyword_items(m.group(1), known)
+                if items is None:
+                    return None, f"a model taking more space that is not a list of keywords: '{m.group(1)}'"
+                block["costs"] += [{"keyword": k, "models": int(m.group(2))} for k in items]
+            else:
+                return None, f"a sentence the reader doesn't know: '{part[:80]}'"
+    if not 1 <= block["capacity"] <= 100:
+        return None, "no capacity of 1 to 100 models"
+    if any(not 2 <= c["models"] <= 10 for c in block["costs"]):
+        return None, "a model taking the space of more than 10 or fewer than 2 models"
+    for k in ("excluded_keywords", "costs"):
+        if not block[k]:
+            del block[k]
+    block["text"] = shown
+    return block, ""
+
+
+def transport_profiles(idx: Index, unit: dict, model_nodes: list[dict]) -> list[str]:
+    """The Capacity text of every Transport profile on the datasheet's entry and its model entries, in order, once; and
+    the text of an Abilities profile that states a transport capacity instead (D-139: the Space Marines' Land Raider
+    and Drop Pod, the Sororitas Rhino and Immolator, the Banehammer)."""
+    out: list[str] = []
+    for node in [unit] + [m for m in model_nodes if m is not unit]:
+        for p in node.get("profiles", []) + [idx.deref(l) for l in node.get("infoLinks", [])]:
+            if p.get("typeId") == TRANSPORT_PROFILE or p.get("typeName") == "Transport":
+                text = chars(p).get("Capacity", "").strip()
+            elif p.get("typeName") == "Abilities" and \
+                    plain_text(chars(p).get("Description", "")).startswith("This model has a transport capacity"):
+                text = chars(p).get("Description", "").strip()
+            else:
+                continue
+            if text and text not in out:
+                out.append(text)
+    return out
+
+
+def read_transport(idx: Index, cats: list[dict], unit: dict, model_nodes: list[dict], keywords: list[str],
+                   comp_max: int | None, unit_name: str) -> dict:
+    """M137 (D-139): {"transport": block} or {"transport_text": text} or {} (no Transport profile)."""
+    texts = transport_profiles(idx, unit, model_nodes)
+    if not texts:
+        return {}
+    text = "\n\n".join(texts)
+    if len(texts) > 1:
+        why = "several Transport profiles"
+        block = None
+    elif not any(k.lower() == "transport" for k in keywords):
+        block, why = None, "not a TRANSPORT (a passenger's rule)"
+    elif comp_max != 1:
+        block, why = None, "a TRANSPORT unit of more than one model (D-113 part 2)"
+    else:
+        block, why = parse_transport(text, known_keywords(cats))
+    if block is None:
+        print(f"note: '{unit_name}': Transport profile not read into a capacity: {why}; written as transport_text "
+              "(D-139)", file=sys.stderr)
+        return {"transport_text": plain_text(text)}
+    return {"transport": block}
 
 
 def extract(unit_name: str, cats: list[dict], idx: Index) -> dict:
@@ -927,6 +1148,7 @@ def extract_entry(unit: dict, cats: list[dict], idx: Index) -> dict:
         out["bodyguards"] = bodyguards  # D-109 (M107): 19.01
     if entry_abilities:
         out["entry_abilities"] = entry_abilities  # M136 (D-138): display only
+    out |= read_transport(idx, cats, unit, model_nodes, keywords, comp_max, unit_name)  # M137 (D-139): 18.01
     out |= {
         "composition": {"min_models": comp_min, "max_models": comp_max},
         "model_types": models,
@@ -1875,6 +2097,7 @@ def convert_all(cs: CatalogueSet, sha: str, fetched: str, root: Path = ROOT, log
         if old not in written and existing_fetched(old) is not None:
             old.unlink()
             log(f"removed {old.relative_to(root)}")
+    roster = roster_data(cs, {"datasheets": records})   # M137 (D-139)
     for stem, lst in offers.items():
         node = cs.nodes[stem]
         listing = []
@@ -1901,8 +2124,9 @@ def convert_all(cs: CatalogueSet, sha: str, fetched: str, root: Path = ROOT, log
             "library": bool(node.get("library")),
             "links": links,
             "datasheets": listing,
+            **roster.get(stem, {}),
         })
-    return {"datasheets": records, "offers": offers}
+    return {"datasheets": records, "offers": offers, "roster": roster}
 
 
 def run_checker(checker: Path, files: list[str], root: Path = ROOT) -> dict[str, dict]:
@@ -2246,6 +2470,1092 @@ def reason_kind(problem: str, notes: list[str]) -> str:
     return text[:160]
 
 
+# ---------------------------------------------------------------------------------------------------
+# M137 (D-139): the roster data of each faction catalogue (app 25.03, 25.04; 19.01; the Companion's step 1): its
+# detachments, enhancements, Warlord rules, allies and their caps, and the pairings a detachment or an enhancement
+# adds, written into data/catalogues/<catalogue>.json; cross-checked against docs/gdmissions/ and docs/wahapedia/ in
+# docs/dev/coverage/roster_data.md and .json. BSData's conditions are evaluated for one army (RosterContext): what the
+# army is not known to hold is never guessed.
+# ---------------------------------------------------------------------------------------------------
+DP_COST = "82ae-1066-5107-6ae0"                # the "Detachment Points" cost type
+ENHANCEMENT_COST = "f759-1bc4-cb3a-f0d2"       # the "Enhancements" cost type
+ONSLAUGHT = "4204-82d0-908c-a62a"              # battle size "3. Onslaught" (hidden)
+ARMY_ROSTER = "bb9d-299a-ed60-2d8a"            # the matched-play force entry
+WARLORD_CATEGORY = "5c0e-4c31-d51b-e470"
+CHARACTER_CATEGORY = "9cfd-1c32-585f-7d5c"
+THREE_DP_CATEGORY = "7d80-2de5-816e-9d2b"      # "3DP Detachment" (25.03: an Incursion army's only detachment)
+DISPOSITIONS = {"1cc1-f11a-4e8f-1bcc": "take_and_hold", "6fe0-3dbe-f7e0-10bb": "purge_the_foe",
+                "b4a7-5083-fe94-4d24": "reconnaissance", "0936-9767-1cc7-52ae": "priority_assets",
+                "ecf8-cf72-7d5b-1b5b": "disruption"}   # core's file names (force_disposition.hpp)
+DISPOSITION_ORDER = list(DISPOSITIONS.values())
+BATTLE_SIZES = {"incursion": INCURSION, "strike_force": STRIKE_FORCE}
+BEARER_SCOPES = {"ancestor", "root-entry", "parent", "unit", "model", "model-or-unit", "self"}
+
+
+def neg(x):
+    """The negation of a condition value: a bool, None (unknown) or an expression on the bearer."""
+    if x is None or isinstance(x, bool):
+        return None if x is None else not x
+    if "not" in x:
+        return x["not"]
+    if "all" in x:
+        return {"any": [neg(y) for y in x["all"]]}
+    if "any" in x:
+        return {"all": [neg(y) for y in x["any"]]}
+    return {"not": x}
+
+
+def combine(vals: list, how: str):
+    """BSData's and/or over condition values (bool, None, expressions)."""
+    exprs: list[dict] = []
+    for v in vals:
+        if isinstance(v, dict) and v not in exprs:
+            exprs.append(v)   # the same keyword tested by three conditions is one term
+    if how == "or":
+        if any(v is True for v in vals):
+            return True
+        if any(v is None for v in vals):
+            return None
+        return False if not exprs else (exprs[0] if len(exprs) == 1 else {"any": exprs})
+    if any(v is False for v in vals):
+        return False
+    if any(v is None for v in vals):
+        return None
+    return True if not exprs else (exprs[0] if len(exprs) == 1 else {"all": exprs})
+
+
+class RosterData:
+    """Everything the roster readers share: every catalogue's nodes by id, the detachments, the enhancements and
+    where they sit, the forces and the configuration entries of the game system."""
+
+    def __init__(self, cs: CatalogueSet):
+        self.cs = cs
+        self.idx = Index([cs.nodes[s] for s in cs.nodes])
+        self.cat_id = {s: n.get("id") for s, n in cs.nodes.items()}
+        self.detachments: dict[str, dict] = {}
+        self.enhancements: dict[str, dict] = {}
+        self.enhancement_links: dict[str, list[list[dict]]] = {}   # an enhancement's chains through entry links
+        self.forces: set[str] = set(OTHER_FORCES) | {ARMY_ROSTER}
+        self.config: set[str] = set()
+        self.categories: dict[str, dict] = {}
+        for stem, node in cs.nodes.items():
+            for c in node.get("categoryEntries", []) or []:
+                self.categories.setdefault(c["id"], c)
+            self._walk(node, [], stem)
+        gs = cs.nodes.get(cs.game_system or "", {})
+        self._forces(gs)
+        for e in gs.get("sharedSelectionEntries", []) + gs.get("selectionEntries", []):
+            if e.get("type") == "upgrade":
+                self._config(e)
+        for node in cs.nodes.values():
+            for root in node.get("entryLinks", []) + node.get("selectionEntries", []):
+                target = self.idx.by_id.get(root.get("targetId", "")) if "targetId" in root else root
+                if target is not None and target.get("type") == "upgrade":
+                    self._config(target)   # the roster's configuration: Show/Hide Options, Crusade Faction, ...
+
+    def _forces(self, node: dict) -> None:
+        for f in node.get("forceEntries", []) or []:
+            self.forces.add(f["id"])
+            self._forces(f)
+
+    def _config(self, node: dict) -> None:
+        if node.get("id") not in BATTLE_SIZES.values() and node.get("id") != ONSLAUGHT:
+            self.config.add(node.get("id"))
+        for k in ("selectionEntries", "selectionEntryGroups"):
+            for c in node.get(k, []) or []:
+                self._config(c)
+
+    def _walk(self, node: dict, chain: list[dict], stem: str, in_group: bool = False) -> None:
+        # an entry link's own child entries too (the Hunting Warpack's two enhancements), never its target
+        for key in ("sharedSelectionEntries", "selectionEntries", "sharedSelectionEntryGroups", "selectionEntryGroups",
+                    "entryLinks"):
+            for c in node.get(key, []) or []:
+                here = chain + [c]
+                if (c.get("name") or "").lower().startswith("crusade"):
+                    self._config(c)   # Crusade's selections (another game mode): never in a matched-play army
+                for cost_type, table in ((DP_COST, self.detachments), (ENHANCEMENT_COST, self.enhancements)):
+                    if cost_of(c, cost_type) and c["id"] not in table:
+                        table[c["id"]] = {"node": c, "chain": here, "stem": stem}
+                target = self.idx.by_id.get(c["targetId"]) if key == "entryLinks" and c.get("targetId") else None
+                if target is not None and cost_of(target, ENHANCEMENT_COST):
+                    self.enhancement_links.setdefault(target["id"], []).append(here + [target])
+                if in_group and c.get("type") == "upgrade" and c["id"] not in self.enhancements:
+                    # D-139: an entry of an "Enhancements" group without the Enhancements cost (Agents of the
+                    # Imperium's): an enhancement all the same, marked "uncosted"
+                    self.enhancements[c["id"]] = {"node": c, "chain": here, "stem": stem, "uncosted": True}
+                group = "type" not in c and c.get("name") == "Enhancements"
+                self._walk(c, here, stem, in_group or group)
+
+    def name_of(self, eid: str | None) -> str:
+        node = self.idx.by_id.get(eid or "")
+        return (node or {}).get("name") or (eid or "?")
+
+
+def cost_of(node: dict, cost_type: str) -> float:
+    for c in node.get("costs", []) or []:
+        if c.get("typeId") == cost_type:
+            return float(c.get("value") or 0)
+    return 0.0
+
+
+class RosterContext:
+    """M137 (D-139): BSData's conditions evaluated for one army: its primary catalogue, its battle size, the detachments
+    and enhancements chosen; matched play (the Army Roster force, no Crusade or Boarding Actions), the configuration
+    toggles off. `datasheet`: the entry a bearer-scoped condition reads (its own id and categories); `symbolic`: such a
+    condition becomes an expression on the bearer instead (an enhancement's restrictions). Anything else is unknown."""
+
+    def __init__(self, rd: RosterData, primary: str, size: str = "strike_force", chosen=frozenset(),
+                 datasheet: dict | None = None, symbolic: bool = False, alone: bool = False):
+        self.rd, self.primary, self.size, self.chosen = rd, primary, size, frozenset(chosen)
+        self.datasheet, self.symbolic = datasheet, symbolic
+        self.alone = alone   # no other datasheet counted (the Warlord rules: 25.04's "one of them")
+
+    def count(self, child: str) -> int | None:
+        if child in BATTLE_SIZES.values() or child == ONSLAUGHT:
+            return 1 if child == BATTLE_SIZES[self.size] else 0
+        if child in self.rd.forces:
+            return 1 if child == ARMY_ROSTER else 0
+        if child in self.chosen:
+            return 1
+        if child in self.rd.detachments or child in self.rd.enhancements or child in self.rd.config:
+            return 0
+        if self.alone and (child in self.rd.categories or is_datasheet(self.rd.idx.by_id.get(child))):
+            return 1 if self.datasheet is not None and child in ancestry_of(self.datasheet) else 0
+        return None
+
+    def literal(self, child: str):
+        """A bearer fact: has the keyword (a category) or is the datasheet or model (an entry)."""
+        if self.datasheet is not None:
+            return child in ancestry_of(self.datasheet)
+        if not self.symbolic:
+            return None
+        cat = self.rd.categories.get(child)
+        if cat is not None:
+            return {"keyword": cat.get("name", "?").removeprefix("Faction: ")}
+        node = self.rd.idx.by_id.get(child)
+        if node is None:
+            return None
+        return {"datasheet" if is_datasheet(node) else "model": node.get("name", "?")}
+
+    def condition(self, c: dict):
+        kind, scope, child = c.get("type"), c.get("scope"), c.get("childId") or ""
+        value = float(c.get("value", 0) or 0)
+        if scope == "primary-catalogue":
+            if kind in ("instanceOf", "notInstanceOf"):
+                hit = child == self.rd.cat_id.get(self.primary)
+                return hit if kind == "instanceOf" else not hit
+            return None
+        n = self.count(child)
+        if n is not None:
+            if kind == "instanceOf":
+                return n >= 1
+            if kind == "notInstanceOf":
+                return n < 1
+            return COMPARISONS[kind](n, value) if kind in COMPARISONS else None
+        if scope in BEARER_SCOPES and c.get("field", "selections") == "selections":
+            if kind in ("instanceOf", "notInstanceOf"):
+                lit = self.literal(child)
+                return lit if kind == "instanceOf" else neg(lit)
+            if kind in ("lessThan", "atLeast", "greaterThan") and child in self.rd.categories:
+                has = {"lessThan": value <= 1, "atLeast": value <= 1, "greaterThan": value < 1}[kind]
+                if not has:
+                    return None
+                lit = self.literal(child)
+                return lit if kind != "lessThan" else neg(lit)
+        return None
+
+    def group(self, conds: list[dict], groups: list[dict], how: str = "and"):
+        vals = [self.condition(c) for c in conds]
+        vals += [self.group(g.get("conditions", []), g.get("conditionGroups", []), g.get("type", "and")) for g in groups]
+        return combine(vals, how)
+
+    def applies(self, m: dict):
+        if m.get("repeats"):
+            return None
+        return self.group(m.get("conditions", []), m.get("conditionGroups", []), "and")
+
+    def hidden(self, nodes: list[dict]):
+        """Whether a chain of nodes (a link, its entry, the groups around it) is hidden: True, False, None or an
+        expression on the bearer that hides it."""
+        state = False
+        for node in nodes:
+            if node.get("hidden"):
+                return True
+            for m in modifiers_of(node):
+                if m.get("field") != "hidden" or m.get("type") != "set":
+                    continue
+                c = self.applies(m)
+                if str(m.get("value")).lower() == "true":
+                    state = combine([state, c], "or")
+                else:
+                    state = combine([state, neg(c)], "and")
+        return state
+
+    def constraint_value(self, node: dict, constraint_: dict) -> float | None:
+        """A constraint's value after the node's modifiers of it; None when a modifier's conditions are unknown."""
+        v = float(constraint_.get("value", 0))
+        for m in modifiers_of(node):
+            if m.get("field") != constraint_.get("id"):
+                continue
+            c = self.applies(m)
+            if c is False:
+                continue
+            if c is not True:
+                return None
+            x = float(m.get("value", 0))
+            v = {"set": x, "increment": v + x, "decrement": v - x, "multiply": v * x}.get(m.get("type"), None)
+            if v is None:
+                return None
+        return v
+
+
+def modifiers_of(node: dict) -> list[dict]:
+    """A node's modifiers, those of its modifier groups included (their conditions and'ed in)."""
+    out = list(node.get("modifiers", []) or [])
+    for g in node.get("modifierGroups", []) or []:
+        for m in modifiers_of(g):
+            out.append({**m, "conditions": m.get("conditions", []) + g.get("conditions", []),
+                        "conditionGroups": m.get("conditionGroups", []) + g.get("conditionGroups", [])})
+    return out
+
+
+def referenced(nodes: list[dict], ids) -> list[str]:
+    """The ids of `ids` that a chain's modifiers' conditions name, in order, once."""
+    out: list[str] = []
+
+    def visit(x: dict) -> None:
+        for c in x.get("conditions", []) or []:
+            if c.get("childId") in ids and c["childId"] not in out:
+                out.append(c["childId"])
+        for g in x.get("conditionGroups", []) or []:
+            visit(g)
+    for n in nodes:
+        for m in modifiers_of(n):
+            visit(m)
+        for a in n.get("associations", []) or []:
+            visit(a)
+    return out
+
+
+def rule_texts(rd: RosterData, node: dict) -> list[dict]:
+    """A detachment's or enhancement's rules for display: its rules, rule links and ability profiles."""
+    out = []
+    for r in node.get("rules", []) or []:
+        out.append({"name": r.get("name", ""), "text": r.get("description", "")})
+    for p in node.get("profiles", []) or []:
+        if p.get("typeName") == "Abilities":
+            out.append({"name": p.get("name", ""), "text": chars(p).get("Description", "")})
+    for l in node.get("infoLinks", []) or []:
+        t = rd.idx.by_id.get(l.get("targetId", ""))
+        if t is None:
+            continue
+        text = t.get("description") or chars(t).get("Description", "")
+        out.append({"name": l.get("name") or t.get("name", ""), "text": text})
+    return [r for i, r in enumerate(out) if r not in out[:i]]
+
+
+def subtree_chains(rd: RosterData, node: dict, chain: list[dict], ids: dict, out: list, depth: int = 0) -> None:
+    """Every (chain, id) under a node whose entry is one of `ids`, through entry links (the link and its target both
+    in the chain)."""
+    if depth > 8:
+        return
+    for key in ("selectionEntries", "selectionEntryGroups", "entryLinks"):
+        for c in node.get(key, []) or []:
+            here = chain + [c]
+            target = c
+            if "targetId" in c:
+                target = rd.idx.by_id.get(c["targetId"])
+                if target is None:
+                    continue
+                here = here + [target]
+            if target.get("id") in ids:
+                out.append((here, target["id"]))
+                continue
+            subtree_chains(rd, target, here, ids, out, depth + 1)
+
+
+def catalogue_roots(cs: CatalogueSet, stem: str) -> list[tuple[str, dict]]:
+    """A faction catalogue's root entries and those of the catalogues it imports root entries from (D-137), each with
+    the catalogue whose root it is."""
+    out, seen = [], set()
+
+    def visit(s: str) -> None:
+        if s in seen:
+            return
+        seen.add(s)
+        node = cs.nodes[s]
+        out.extend((s, e) for e in node.get("entryLinks", []) + node.get("selectionEntries", []))
+        for l in node.get("catalogueLinks", []):
+            t = cs.resolve_link(l)
+            if l.get("importRootEntries") and t is not None and t != cs.game_system:
+                visit(t)
+    visit(stem)
+    return out
+
+
+def read_detachments(rd: RosterData, stem: str) -> list[dict]:
+    """M137 (D-139): the detachments a faction catalogue offers (app 25.04: those available to the army faction): every
+    entry with a DP cost under its root upgrades, not hidden for it; BSData's order."""
+    found = detachment_chains(rd, [(stem, e) for e in rd.cs.nodes[stem].get("entryLinks", []) +
+                                   rd.cs.nodes[stem].get("selectionEntries", [])])
+    if not found:
+        # A catalogue without detachments of its own (a Space Marine chapter) takes those of a catalogue it imports
+        # whose detachments' conditions name it (D-139): none names the Titanicus catalogues.
+        me = rd.cat_id.get(stem)
+        for other in dict.fromkeys(s for s, _ in catalogue_roots(rd.cs, stem) if s != stem):
+            theirs = detachment_chains(rd, [(other, e) for e in rd.cs.nodes[other].get("entryLinks", []) +
+                                            rd.cs.nodes[other].get("selectionEntries", [])])
+            if any(c.get("childId") == me for chain, _ in theirs for n in chain for m in modifiers_of(n)
+                   for c in flat_conditions(m)):
+                found += theirs
+    out, seen = [], set()
+    for chain, did in found:
+        if did in seen:
+            continue
+        ctx = RosterContext(rd, stem)
+        h = ctx.hidden(chain)
+        if h is True or isinstance(h, dict):
+            continue
+        seen.add(did)
+        node = rd.detachments[did]["node"]
+        base = cost_of(node, DP_COST)
+        dp = ctx_cost(ctx, node, DP_COST)
+        cats_ = [l.get("targetId") for l in node.get("categoryLinks", [])]
+        rec = {"name": node["name"], "id": did, "dp": int(dp) if dp is not None else None,
+               "dispositions": sorted({DISPOSITIONS[c] for c in cats_ if c in DISPOSITIONS},
+                                      key=DISPOSITION_ORDER.index)}
+        if dp is None or dp != base:
+            rec["dp_bsdata"] = int(base)   # a DP cost modifier keyed on the army (a chapter's override)
+        if THREE_DP_CATEGORY in cats_:
+            rec["three_dp"] = True
+        tags = []
+        for c in cats_:
+            if c in DISPOSITIONS or c == THREE_DP_CATEGORY:
+                continue
+            entry = rd.categories.get(c, {})
+            limit = next((x.get("value") for x in entry.get("constraints", []) if x.get("type") == "max"), None)
+            tags.append({"name": entry.get("name", rd.name_of(c))} | ({"max": int(limit)} if limit is not None else {}))
+        if tags:
+            rec["tags"] = tags
+        if h is None:
+            rec["unread"] = "whether it is available depends on more than the army's catalogue (D-139)"
+        rec["rules"] = rule_texts(rd, node)
+        out.append(rec)
+    return out
+
+
+def detachment_chains(rd: RosterData, roots: list[tuple[str, dict]]) -> list:
+    found: list = []
+    for _, root in roots:
+        target = rd.idx.by_id.get(root.get("targetId", "")) if "targetId" in root else root
+        if target is None or target.get("type") in DATASHEET_TYPES:
+            continue
+        chain = [root] + ([target] if target is not root else [])
+        if target.get("id") in rd.detachments:
+            found.append((chain, target["id"]))
+        else:
+            subtree_chains(rd, target, chain, rd.detachments, found)
+    return found
+
+
+def ctx_cost(ctx: RosterContext, node: dict, cost_type: str) -> float | None:
+    v = cost_of(node, cost_type)
+    for m in modifiers_of(node):
+        if m.get("field") != cost_type or m.get("type") not in ("set", "increment", "decrement"):
+            continue
+        c = ctx.applies(m)
+        if c is False:
+            continue
+        if c is not True:
+            return None
+        x = float(m.get("value", 0))
+        v = {"set": x, "increment": v + x, "decrement": v - x}[m["type"]]
+    return v
+
+
+def offered_datasheets(cs: CatalogueSet, stem: str, written: dict[str, str]) -> list[dict]:
+    """The datasheets a catalogue offers and converted (D-137), with the link it offers each through."""
+    out = []
+    for o in cs.offered(stem):
+        if o["entry"] is None or exclusion(o["link"], o["entry"]) is not None or o["id"] not in written:
+            continue
+        out.append({**o, "path": written[o["id"]]})
+    return out
+
+
+def detachment_restrictions(rd: RosterData, stem: str, dets: list[dict], sheets: list[dict]) -> None:
+    """25.04's "must include / cannot include" as BSData writes them: a datasheet hidden only with the detachment
+    (cannot include), one hidden only without it (only with it), and BSData's error modifiers naming it."""
+    ids = {d["id"] for d in dets}
+    by_id = {d["id"]: d for d in dets}
+    for s in sheets:
+        chain = [n for n in (s["link"], s["entry"]) if n is not None]
+        named = [d for d in referenced(chain, ids)]
+        if not named:
+            continue
+        base = RosterContext(rd, stem, datasheet=s["entry"]).hidden(chain)
+        for did in named:
+            with_ = RosterContext(rd, stem, chosen={did}, datasheet=s["entry"]).hidden(chain)
+            if base is False and with_ is True:
+                by_id[did].setdefault("cannot_include", []).append(s["entry"]["name"])
+            elif base is True and with_ is False:
+                by_id[did].setdefault("only_with", []).append(s["entry"]["name"])
+    for c in rd.cs.context(stem):
+        for node, _ in walk_nodes(rd.cs.nodes[c]):
+            for m in modifiers_of(node):
+                if m.get("type") != "add" or m.get("field") != "error":
+                    continue
+                for did in referenced([{"modifiers": [m]}], ids):
+                    e = {"text": str(m.get("value", "")), "on": node.get("name", "?")}
+                    if e not in by_id[did].setdefault("errors", []):
+                        by_id[did]["errors"].append(e)
+    for d in dets:
+        for k in ("cannot_include", "only_with"):
+            if k in d:
+                d[k] = sorted(set(d[k]))
+
+
+def walk_nodes(o, parent=None):
+    if isinstance(o, dict):
+        yield o, parent
+        for v in o.values():
+            if isinstance(v, (dict, list)):
+                yield from walk_nodes(v, o)
+    elif isinstance(o, list):
+        for v in o:
+            yield from walk_nodes(v, parent)
+
+
+def bearer_text(x) -> str:
+    if "keyword" in x:
+        return x["keyword"].upper()
+    if "datasheet" in x or "model" in x:
+        return x.get("datasheet") or x.get("model")
+    if "not" in x:
+        return f"not {bearer_text(x['not'])}"
+    if "any" in x:
+        return "(" + " or ".join(bearer_text(y) for y in x["any"]) + ")"
+    return "(" + " and ".join(bearer_text(y) for y in x["all"]) + ")"
+
+
+def read_enhancements(rd: RosterData, stem: str, dets: list[dict]) -> list[dict]:
+    """M137 (D-139): the enhancements of a faction catalogue's detachments (25.04): each enhancement visible with one of
+    them chosen; its points, detachments, Upgrade, maximum, the bearer's restrictions, its text."""
+    det_ids = [d["id"] for d in dets]
+    names = {d["id"]: d["name"] for d in dets}
+    out = []
+    for eid, info in rd.enhancements.items():
+        node = info["node"]
+        found, bearer, unread = [], None, None
+        # where it sits, and every group that links it (Space Marines' Beacon Angelis, linked from two detachments')
+        for chain in [info["chain"]] + rd.enhancement_links.get(eid, []):
+            named = set(referenced(chain, set(rd.detachments)))
+            for did in det_ids:
+                if did not in named or names[did] in found:
+                    continue
+                h = RosterContext(rd, stem, chosen={did}, symbolic=True).hidden(chain)
+                if h is True:
+                    continue
+                if h is None:
+                    unread = "its hide depends on more than the bearer's keywords and the detachment (D-139)"
+                found.append(names[did])
+                if isinstance(h, dict):
+                    bearer = neg(h)
+        order_of = list(names.values())
+        found.sort(key=order_of.index)
+        if not found:
+            continue
+        rec = {"name": node["name"], "id": eid, "points": int(cost_of(node, PTS)), "detachments": found}
+        if info.get("uncosted"):
+            rec["uncosted"] = True
+        if any(m.get("type") == "divide" and m.get("field") == ENHANCEMENT_COST for m in modifiers_of(node)):
+            rec["upgrade"] = True
+        most = next((int(c["value"]) for c in node.get("constraints", []) if c.get("type") == "max"
+                     and c.get("scope") == "roster"), None)
+        if most is not None:
+            rec["max"] = most
+        if bearer is not None:
+            rec["bearer"] = bearer
+        if unread:
+            rec["unread"] = unread
+        rec["text"] = "\n\n".join(r["text"] for r in rule_texts(rd, node) if r["text"])
+        out.append(rec)
+    order = {d: i for i, d in enumerate(names.values())}
+    return sorted(out, key=lambda r: (order[r["detachments"][0]], r["name"], r["id"]))
+
+
+def warlord_nodes(rd: RosterData, entry: dict) -> list[list[dict]]:
+    """The chains to every Warlord entry inside a datasheet's entry."""
+    found: list = []
+    ids = {i for i, n in rd.idx.by_id.items() if n.get("type") == "upgrade" and
+           (n.get("name") == "Warlord" or any(l.get("targetId") == WARLORD_CATEGORY for l in n.get("categoryLinks", [])))}
+    subtree_chains(rd, entry, [], ids, found)
+    return [c for c, _ in found]
+
+
+def read_warlord(rd: RosterData, stem: str, sheets: list[dict]) -> list[dict]:
+    """M137 (D-139): 25.04's Warlord rules of a catalogue's CHARACTER datasheets: "must" (its Warlord entry has a
+    minimum of 1 for this army), "cannot" (no Warlord entry, or one always hidden), or "unknown" (BSData's conditions
+    depend on more than the army's catalogue and battle size); a datasheet that can be the Warlord is not listed."""
+    out = []
+    for s in sheets:
+        entry = s["entry"]
+        if CHARACTER_CATEGORY not in ancestry_of(entry):
+            continue
+        chains = warlord_nodes(rd, entry)
+        ctx = RosterContext(rd, stem, datasheet=entry, alone=True)
+        rule, why = "cannot", "no Warlord entry"
+        states = []
+        for chain in chains:
+            h = ctx.hidden(chain)
+            least = 0.0
+            for n in chain[-2:]:
+                for c in n.get("constraints", []) or []:
+                    if c.get("type") == "min" and c.get("scope") == "parent":
+                        v = ctx.constraint_value(n, c)
+                        least = None if v is None or least is None else max(least, v)
+            states.append((h, least))
+        if states:
+            visible = [l for h, l in states if h is False]
+            if any(h is None or isinstance(h, dict) for h, _ in states):
+                rule, why = "unknown", "its Warlord entry's hide depends on the army's other units"
+            elif not visible:
+                rule, why = "cannot", "its Warlord entry is hidden"
+            elif any(l is None for l in visible):
+                rule, why = "unknown", "its Warlord entry's minimum depends on the army's other units"
+            elif any(l >= 1 for l in visible):
+                rule, why = "must", "its Warlord entry has a minimum of 1"
+            else:
+                continue
+        out.append({"datasheet": entry["name"], "path": s["path"], "rule": rule, "why": why})
+    return out
+
+
+_UNREAD_CANDIDATE = re.compile(r"^warning: '.*?' \S+ '(.*)': conditions not evaluated", re.MULTILINE)
+
+
+def read_attachments(rd: RosterData, stem: str, sheets: list[dict], dets: list[dict], enhs: list[dict]) -> None:
+    """M137 (D-139): 19.01's pairings while a detachment or an enhancement is chosen: a leader's Leading / Supporting
+    association re-read with that selection chosen (D-109's Pactbound branch). Written on the selection when they
+    differ from the datasheet's own "bodyguards": the leader's whole list while it is chosen, and the candidates whose
+    conditions can't be known (left out: never lead on a guess)."""
+    known = set(rd.detachments) | set(rd.enhancements)
+    targets = {d["id"]: d for d in dets} | {e["id"]: e for e in enhs}
+    contexts: dict[str, tuple[list[dict], Index]] = {}
+    for s in sheets:
+        entry = s["entry"]
+        assoc_nodes: list[dict] = []
+        collect_associations(rd.idx, entry, assoc_nodes, 0)
+        named = [i for i in referenced(assoc_nodes, known) if i in targets]
+        if not named:
+            continue
+        home = rd.cs.defined_in[entry["id"]]
+        if home not in contexts:
+            cats = [rd.cs.nodes[c] for c in rd.cs.context(home)]
+            contexts[home] = (cats, Index(cats))
+        cats, idx = contexts[home]
+        with contextlib.redirect_stderr(io.StringIO()):
+            own = read_bodyguards(idx, cats, entry, entry["name"])
+        for i in named:
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                with_ = read_bodyguards(idx, cats, entry, entry["name"], (frozenset({i}), known))
+            unread = sorted(set(_UNREAD_CANDIDATE.findall(err.getvalue())))
+            if with_ != own or unread:
+                rec = {"leader": entry["name"], "bodyguards": with_}
+                if unread:
+                    rec["unread"] = unread
+                targets[i].setdefault("attachments", []).append(rec)
+
+
+def collect_associations(idx: Index, node: dict, out: list, depth: int) -> None:
+    if node.get("associations"):
+        out.append({"associations": node["associations"]})
+    if depth < 3:
+        for c in children(idx, node, "selectionEntries") + children(idx, node, "selectionEntryGroups"):
+            if c.get("type") == "model" or "selectionEntries" in c or "entryLinks" in c:
+                collect_associations(idx, c, out, depth + 1)
+
+
+def carriers(rd: RosterData, stem: str, sheets: list[dict], category: str) -> list[dict]:
+    """The offered datasheets that carry a category for this army: a category link, or a modifier adding it."""
+    out = []
+    for s in sheets:
+        chain = [n for n in (s["link"], s["entry"]) if n is not None]
+        has = any(l.get("targetId") == category for n in chain for l in n.get("categoryLinks", []))
+        if not has:
+            ctx = RosterContext(rd, stem, datasheet=s["entry"])
+            has = any(m.get("type") in ("add", "set-primary") and m.get("field") == "category" and
+                      m.get("value") == category and ctx.applies(m) is True for n in chain for m in modifiers_of(n))
+        if has:
+            out.append(s)
+    return out
+
+
+def read_allies(rd: RosterData, stem: str, sheets: list[dict], dets: list[dict]) -> tuple[list[dict], list[dict]]:
+    """M137 (D-139): the catalogues a faction catalogue imports datasheets from (D-137's via) with their counts, and the
+    category limits in its catalogues that cover its datasheets (points or units, per battle size; with a detachment
+    that changes them). A limit on one datasheet's own category is its unit limit (25.03, list_building), left out."""
+    allies: dict[str, int] = {}
+    for s in sheets:
+        if s["via"]:
+            allies[s["via"]] = allies.get(s["via"], 0) + 1
+    det_ids = {d["id"]: d["name"] for d in dets}
+    limits = []
+    seen = set()
+    for c in rd.cs.context(stem):
+        node = rd.cs.nodes[c]
+        holders = [(e, e) for e in node.get("categoryEntries", []) or []]
+        for f in node.get("forceEntries", []) or []:
+            if f.get("id") == ARMY_ROSTER:
+                holders += [(l, rd.categories.get(l.get("targetId"), {})) for l in f.get("categoryLinks", [])]
+        for holder, cat in holders:
+            cid = cat.get("id")
+            for con in holder.get("constraints", []) or []:
+                if con.get("type") != "max" or con.get("scope") not in ("force", "roster") or (cid, con["id"]) in seen:
+                    continue
+                per = "points" if con.get("field") == PTS else ("units" if con.get("field") == "selections" else None)
+                if per is None:
+                    continue
+                covered = carriers(rd, stem, sheets, cid)
+                if not covered:
+                    continue
+                if len(covered) == 1 and covered[0]["entry"]["name"] == cat.get("name"):
+                    continue
+                seen.add((cid, con["id"]))
+                values = {size: RosterContext(rd, stem, size).constraint_value(holder, con) for size in BATTLE_SIZES}
+                rec = {"category": cat.get("name", "?"), "per": per}
+                rec |= {size: (None if v is None else (None if v < 0 else int(v))) for size, v in values.items()}
+                if any(v is None for v in values.values()):
+                    rec["unknown"] = "a modifier's conditions depend on the army's other units (D-139)"
+                variants = {}
+                for did in referenced([holder], det_ids):
+                    alt = {size: RosterContext(rd, stem, size, {did}).constraint_value(holder, con) for size in BATTLE_SIZES}
+                    alt = {k: (None if v is None or v < 0 else int(v)) for k, v in alt.items()}
+                    if alt != {k: rec[k] for k in BATTLE_SIZES}:
+                        variants[det_ids[did]] = alt
+                if variants:
+                    rec["with_detachment"] = variants
+                if all(rec[k] is None for k in BATTLE_SIZES) and not variants and "unknown" not in rec:
+                    continue   # no limit for this army
+                rec["datasheets"] = sorted({s["entry"]["name"] for s in covered})
+                rec["imported"] = sum(1 for s in covered if s["via"])
+                limits.append(rec)
+    return [{"catalogue": k, "datasheets": v} for k, v in allies.items()], limits
+
+
+def roster_data(cs: CatalogueSet, run: dict) -> dict[str, dict]:
+    """M137 (D-139): every faction catalogue's roster data, by file stem."""
+    rd = RosterData(cs)
+    written = {i: r["path"] for i, r in run["datasheets"].items() if r.get("path")}
+    out = {}
+    for stem in cs.faction_catalogues():
+        sheets = offered_datasheets(cs, stem, written)
+        dets = read_detachments(rd, stem)
+        detachment_restrictions(rd, stem, dets, sheets)
+        enhs = read_enhancements(rd, stem, dets)
+        read_attachments(rd, stem, sheets, dets, enhs)
+        allies, limits = read_allies(rd, stem, sheets, dets)
+        out[stem] = {"detachments": dets, "enhancements": enhs, "warlord": read_warlord(rd, stem, sheets),
+                     "allies": allies, "category_limits": limits}
+    return out
+
+
+# M137 (D-139): the roster data's cross-check against docs/gdmissions/ and docs/wahapedia/ (read only, never copied).
+GDMISSIONS = ROOT / "docs" / "gdmissions"
+DISPOSITION_NAMES = {"take and hold": "take_and_hold", "purge the foe": "purge_the_foe",
+                     "reconnaissance": "reconnaissance", "priority assets": "priority_assets", "disruption": "disruption"}
+_CAPACITY_NUMBER = re.compile(r"transport capacity of (\d+)", re.IGNORECASE)
+_WARLORD_TEXT = re.compile(r"(must|cannot|can't)\s+be\s+(?:selected as\s+)?your\s+warlord", re.IGNORECASE)
+
+
+def wahapedia_rows(name: str, folder: Path = WAHAPEDIA) -> list[dict]:
+    text = (folder / name).read_text(encoding="utf-8-sig")
+    lines = text.split("\n")
+    head = lines[0].split("|")
+    out = []
+    for line in lines[1:]:
+        if line.strip():
+            out.append(dict(zip(head, line.split("|"))))
+    return out
+
+
+def strip_html(text: str) -> str:
+    return re.sub(r"<[^>]+>", "", text or "")
+
+
+def dispositions_of(text: str, sep: str) -> list[str]:
+    return sorted(DISPOSITION_NAMES[t.strip().lower()] for t in text.split(sep) if t.strip())
+
+
+def gdmissions_detachments(folder: Path = GDMISSIONS) -> dict[str, list[dict]]:
+    """The site's DP table (docs/gdmissions/detachments.md), by detachment name key."""
+    out: dict[str, list[dict]] = {}
+    section = ""
+    for line in (folder / "detachments.md").read_text(encoding="utf-8").splitlines():
+        if line.startswith("### "):
+            section = line[4:].strip()
+        cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("|") else []
+        if len(cells) == 3 and cells[2].isdigit():
+            name = re.sub(r"\\x([0-9a-fA-F]{2})", lambda m: chr(int(m.group(1), 16)), cells[0])   # the scrape's escapes
+            out.setdefault(name_key(name), []).append(
+                {"faction": section, "dp": int(cells[2]), "dispositions": dispositions_of(cells[1], "/")})
+    return out
+
+
+def unique_by_id(roster: dict, key: str) -> list[dict]:
+    seen: dict[str, dict] = {}
+    for stem in sorted(roster):
+        for rec in roster[stem][key]:
+            row = seen.setdefault(rec["id"], {**rec, "catalogues": []})
+            row["catalogues"].append(stem)
+            if key == "enhancements":   # one entry, offered for a different detachment in another catalogue
+                row["detachments"] = row["detachments"] + [d for d in rec["detachments"] if d not in row["detachments"]]
+    return list(seen.values())
+
+
+def costed_enhancements(cs: CatalogueSet) -> dict:
+    """BSData's entries with the Enhancements cost, in every catalogue (the plan's 791), and the entry links that carry
+    it themselves (each read as an enhancement of its own)."""
+    entries: set[str] = set()
+    links: set[str] = set()
+
+    def walk(node: dict) -> None:
+        for k in ("sharedSelectionEntries", "selectionEntries", "sharedSelectionEntryGroups", "selectionEntryGroups",
+                  "entryLinks"):
+            for c in node.get(k, []) or []:
+                if cost_of(c, ENHANCEMENT_COST):
+                    (links if "targetId" in c else entries).add(c["id"])
+                walk(c)
+    for node in cs.nodes.values():
+        walk(node)
+    return {"entries": len(entries), "links": len(links)}
+
+
+def detachment_crosscheck(roster: dict, gdm: dict, folder: Path) -> dict:
+    wah: dict[str, list[dict]] = {}
+    for row in wahapedia_rows("Detachments.csv", folder):
+        if row.get("dp", "").strip():
+            wah.setdefault(name_key(row["name"]), []).append(
+                {"id": row["id"], "name": row["name"], "dp": int(row["dp"]),
+                 "dispositions": dispositions_of(row["force_disposition"], ",")})
+    dets = unique_by_id(roster, "detachments")
+    rows, agree = [], 0
+    matched_wah: set[str] = set()
+    for d in sorted(dets, key=lambda x: (x["catalogues"][0], x["name"])):
+        ours = {"dp": d["dp"], "dispositions": sorted(d["dispositions"])}
+        g = gdm.get(name_key(d["name"]), [])
+        w = wah.get(name_key(d["name"]), [])
+        matched_wah |= {x["id"] for x in w}
+        g_ok = any(x["dp"] == ours["dp"] and x["dispositions"] == ours["dispositions"] for x in g)
+        w_ok = any(x["dp"] == ours["dp"] and x["dispositions"] == ours["dispositions"] for x in w)
+        if g_ok and w_ok:
+            agree += 1
+            continue
+        rows.append({"name": d["name"], "catalogue": d["catalogues"][0], "ours": ours,
+                     "gdmissions": [{"dp": x["dp"], "dispositions": x["dispositions"]} for x in g] or None,
+                     "wahapedia": [{"dp": x["dp"], "dispositions": x["dispositions"]} for x in w] or None})
+    wah_only = sorted(x["name"] for lst in wah.values() for x in lst if x["id"] not in matched_wah)
+    chapter = []
+    by_id = {r["id"]: r for r in wahapedia_rows("Detachments.csv", folder)}
+    for row in wahapedia_rows("Detachments_chapter_dp.csv", folder):
+        det = by_id.get(row["detachment_id"], {})
+        stem = next((s for s in roster if s.split(" - ")[-1] == row["keyword"]), None)   # the chapter's catalogue
+        ours = next((x for x in roster.get(stem, {}).get("detachments", [])
+                     if name_key(x["name"]) == name_key(det.get("name", ""))), None)
+        chapter.append({"detachment": det.get("name"), "chapter": row["keyword"], "wahapedia_dp": int(row["dp"]),
+                        "catalogue": stem, "ours": (ours or {}).get("dp")})
+    return {"read": len(dets), "agree": agree, "differences": rows, "wahapedia_only": wah_only,
+            "wahapedia": sum(len(v) for v in wah.values()), "chapter_overrides": chapter}
+
+
+def enhancement_key(name: str) -> str:
+    """A name key without the labels the two sources add to some names: "(Aura)", "(Upgrade)", "(one per army)"."""
+    return name_key(re.sub(r"\((?:aura|upgrade|one per army)\)", "", name, flags=re.IGNORECASE))
+
+
+def enhancement_crosscheck(roster: dict, folder: Path) -> dict:
+    dets = {r["id"]: r for r in wahapedia_rows("Detachments.csv", folder) if r.get("dp", "").strip()}
+    wah = [r for r in wahapedia_rows("Enhancements.csv", folder) if r.get("detachment_id") in dets]
+    enhs = unique_by_id(roster, "enhancements")
+    ours_by = {}
+    for e in enhs:
+        for d in e["detachments"]:
+            ours_by.setdefault((enhancement_key(e["name"]), name_key(d)), e)
+    our_det_keys = {name_key(d["name"]) for s in roster.values() for d in s["detachments"]}
+    matched: set[str] = set()
+    points_diff, upgrade_diff, missing_det, missing_enh, names_differ, unmatched = [], [], [], [], [], []
+
+    def compare(w: dict, e: dict, det: str) -> None:
+        cost = int(w["cost"]) if w["cost"].strip().isdigit() else None
+        if cost != e["points"]:
+            points_diff.append({"name": e["name"], "detachment": det, "ours": e["points"], "wahapedia": cost})
+        if (w["upgrade"].strip().lower() == "true") != bool(e.get("upgrade")):
+            upgrade_diff.append({"name": e["name"], "detachment": det, "ours": bool(e.get("upgrade")),
+                                 "wahapedia": w["upgrade"].strip().lower() == "true"})
+    for w in wah:
+        det = dets[w["detachment_id"]]["name"]
+        e = ours_by.get((enhancement_key(w["name"]), name_key(det)))
+        if e is None:
+            unmatched.append(w)
+            continue
+        matched.add(e["id"])
+        compare(w, e, det)
+    for w in unmatched:   # then a close name in the same detachment (a spelling: "Incandeum", "Incandaeum")
+        det = dets[w["detachment_id"]]["name"]
+        key = enhancement_key(w["name"]).removeprefix("the")
+        best = max(((difflib.SequenceMatcher(None, key, enhancement_key(e["name"]).removeprefix("the")).ratio(), e)
+                    for e in enhs if e["id"] not in matched and name_key(det) in map(name_key, e["detachments"])),
+                   key=lambda x: x[0], default=(0.0, None))
+        e = best[1]
+        if e is None or (best[0] < 0.75 and key not in enhancement_key(e["name"])):
+            (missing_enh if name_key(det) in our_det_keys else missing_det).append(f"{w['name']} ({det})")
+            continue
+        matched.add(e["id"])
+        names_differ.append({"wahapedia": w["name"], "ours": e["name"], "detachment": det})
+        compare(w, e, det)
+    ours_only = sorted(f"{e['name']} ({', '.join(e['detachments'])})" for e in enhs if e["id"] not in matched)
+    return {"read": len(enhs), "uncosted": sum(1 for e in enhs if e.get("uncosted")),
+            "upgrade": sum(1 for e in enhs if e.get("upgrade")), "wahapedia": len(wah), "matched": len(matched),
+            "names_differ": names_differ, "points_differ": points_diff, "upgrade_differs": upgrade_diff,
+            "wahapedia_only_detachment_absent": sorted(missing_det), "wahapedia_only": sorted(missing_enh),
+            "ours_only": ours_only}
+
+
+def pairing_crosscheck(roster: dict, folder: Path) -> dict:
+    dets = {r["id"] for r in wahapedia_rows("Detachments.csv", folder) if r.get("dp", "").strip()}
+    enhs = unique_by_id(roster, "enhancements")
+    by_name = {enhancement_key(e["name"]): e for e in enhs}
+    rows = []
+    for w in wahapedia_rows("Enhancements.csv", folder):
+        if w.get("detachment_id") not in dets or not (w.get("support_leader") or "").strip():
+            continue
+        named = sorted({strip_html(a) for a in re.findall(r'<a class="kwbOne"[^>]*>(.*?)</a>', w["support_leader"])})
+        e = by_name.get(enhancement_key(w["name"]))
+        ours = sorted({b for a in (e or {}).get("attachments", []) for b in a["bodyguards"]})
+        lost = [n for n in named if name_key(n) not in {name_key(b) for b in ours}]
+        rows.append({"enhancement": w["name"], "wahapedia": named, "ours": ours, "agrees": e is not None and not lost})
+    dets_with = [{"detachment": d["name"], "leaders": len(d["attachments"]),
+                  "unread": sum(1 for a in d["attachments"] if a.get("unread"))}
+                 for d in unique_by_id(roster, "detachments") if d.get("attachments")]
+    return {"enhancements": rows, "enhancement_pairings": sum(len(e.get("attachments", [])) for e in enhs),
+            "detachments": dets_with}
+
+
+def transport_crosscheck(run: dict, root: Path, folder: Path) -> dict:
+    sources = {r["id"]: r["name"] for r in wahapedia_rows("Source.csv", folder)}
+    wah = {}
+    for row in wahapedia_rows("Datasheets.csv", folder):
+        if strip_html(row.get("transport", "")).strip() and "Legends" not in sources.get(row.get("source_id"), ""):
+            m = _CAPACITY_NUMBER.search(strip_html(row["transport"]))
+            w = wah.setdefault(name_key(row["name"]), {"name": row["name"], "capacities": [], "rows": 0})
+            w["rows"] += 1
+            if m and int(m.group(1)) not in w["capacities"]:
+                w["capacities"].append(int(m.group(1)))
+    ours = []
+    for rec in sorted(run["datasheets"].values(), key=lambda r: r["path"] or ""):
+        if not rec["path"]:
+            continue
+        data = json.loads((root / rec["path"]).read_text(encoding="utf-8"))
+        if "transport" in data or "transport_text" in data:
+            block = data.get("transport")
+            m = _CAPACITY_NUMBER.search(data.get("transport_text", ""))
+            ours.append({"name": rec["name"], "path": rec["path"], "block": block is not None,
+                         "capacity": block["capacity"] if block else (int(m.group(1)) if m else None)})
+    rows = []
+    for o in ours:
+        w = wah.get(name_key(o["name"]))
+        o["wahapedia"] = sorted(w["capacities"]) if w else None
+        o["agrees"] = w is not None and (o["capacity"] in w["capacities"] or (not w["capacities"] and
+                                                                              o["capacity"] is None))
+        rows.append(o)
+    ours_keys = {name_key(o["name"]) for o in ours}
+    return {"read": len(ours), "blocks": sum(1 for o in ours if o["block"]),
+            "wahapedia": sum(w["rows"] for w in wah.values()), "wahapedia_names": len(wah),
+            "names": len(ours_keys),
+            "datasheets": rows, "wahapedia_only": sorted(v["name"] for k, v in wah.items() if k not in ours_keys)}
+
+
+def warlord_crosscheck(roster: dict, run: dict, folder: Path) -> dict:
+    """Per datasheet: must if a catalogue says so; cannot if every faction catalogue that offers it says so (a hidden
+    Warlord entry in some catalogues only is an ally's, counted apart)."""
+    sheets = {r["id"]: r for r in wahapedia_rows("Datasheets.csv", folder)}
+    sources = {r["id"]: r["name"] for r in wahapedia_rows("Source.csv", folder)}
+    wah: dict[str, tuple[str, str]] = {}
+    for a in wahapedia_rows("Datasheets_abilities.csv", folder):
+        m = _WARLORD_TEXT.search(strip_html(a.get("description", "")))
+        sheet = sheets.get(a["datasheet_id"])
+        if m and sheet and "Legends" not in sources.get(sheet.get("source_id"), ""):
+            wah[name_key(sheet["name"])] = (sheet["name"], "must" if m.group(1).lower() == "must" else "cannot")
+    path_of = {i: r["path"] for i, r in run["datasheets"].items() if r.get("path")}
+    offered: dict[str, set[str]] = {}
+    for stem in roster:
+        for o in run["offers"].get(stem, []):
+            if o["id"] in path_of:
+                offered.setdefault(path_of[o["id"]], set()).add(stem)
+    rules: dict[str, dict[str, dict]] = {}
+    for stem in sorted(roster):
+        for w in roster[stem]["warlord"]:
+            rules.setdefault(w["path"], {})[stem] = w
+    ours: dict[str, dict] = {}
+    allies_only = 0
+    for path, by_stem in rules.items():
+        must = next((w for w in by_stem.values() if w["rule"] == "must"), None)
+        if must is not None:
+            ours[path] = must
+        elif set(by_stem) >= offered.get(path, set()):
+            ours[path] = next(iter(by_stem.values()))
+        else:
+            allies_only += 1
+    by_key = {name_key(w["datasheet"]): w for w in ours.values()}
+    rows = []
+    for k, (name, rule) in sorted(wah.items()):
+        o = by_key.get(k)
+        rows.append({"datasheet": o["datasheet"] if o else name, "wahapedia": rule, "ours": o["rule"] if o else None,
+                     "why": o["why"] if o else None})
+    extra = sorted((w["datasheet"], w["rule"], w["why"]) for k, w in by_key.items() if k not in wah)
+    return {"must": sum(1 for w in ours.values() if w["rule"] == "must"),
+            "cannot": sum(1 for w in ours.values() if w["rule"] == "cannot"),
+            "unknown": sum(1 for w in ours.values() if w["rule"] not in ("must", "cannot")),
+            "allies_only": allies_only,
+            "wahapedia": rows, "ours_only": [{"datasheet": d, "rule": r, "why": y} for d, r, y in extra]}
+
+
+def roster_report(cs: CatalogueSet, run: dict, sha: str, root: Path = ROOT, folder: Path = WAHAPEDIA,
+                  gdm_folder: Path = GDMISSIONS) -> tuple[dict, str]:
+    """M137 (D-139): docs/dev/coverage/roster_data.json and .md."""
+    roster = run["roster"]
+    report = {
+        "kind": "vibehammer-roster-data-report", "commit": sha,
+        "catalogues": [{"catalogue": stem, "detachments": len(r["detachments"]), "enhancements": len(r["enhancements"]),
+                        "warlord_must": sum(1 for w in r["warlord"] if w["rule"] == "must"),
+                        "warlord_cannot": sum(1 for w in r["warlord"] if w["rule"] == "cannot"),
+                        "allies": len(r["allies"]), "category_limits": len(r["category_limits"])}
+                       for stem, r in sorted(roster.items())],
+        "detachments": detachment_crosscheck(roster, gdmissions_detachments(gdm_folder), folder),
+        "enhancements": {"costed_in_bsdata": costed_enhancements(cs), **enhancement_crosscheck(roster, folder)},
+        "pairings": pairing_crosscheck(roster, folder),
+        "transports": transport_crosscheck(run, root, folder),
+        "warlord": warlord_crosscheck(roster, run, folder),
+        "allies": [{"catalogue": stem, "allies": r["allies"], "category_limits": [
+            {k: v for k, v in c.items() if k != "datasheets"} for c in r["category_limits"]]}
+            for stem, r in sorted(roster.items())],
+    }
+    return report, roster_markdown(report)
+
+
+def roster_markdown(r: dict) -> str:
+    d, e, p, t, w = r["detachments"], r["enhancements"], r["pairings"], r["transports"], r["warlord"]
+    out = [
+        "# Roster data coverage",
+        "",
+        f"Generated by `tools/fetch_bsdata.py --all` (M137, D-139) from BSData commit `{r['commit'][:10]}`; do not "
+        "hand-edit. BSData is the only source of `data/`: `docs/gdmissions/` and `docs/wahapedia/` are read here as "
+        "cross-checks only. `D139_RosterData` checks the catalogue files against `roster_data.json`.",
+        "",
+        "## Per catalogue",
+        "",
+        "| Catalogue | Detachments | Enhancements | Must be Warlord | Cannot be Warlord | Allies | Category limits |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    out += [f"| {c['catalogue']} | {c['detachments']} | {c['enhancements']} | {c['warlord_must']} | "
+            f"{c['warlord_cannot']} | {c['allies']} | {c['category_limits']} |" for c in r["catalogues"]]
+    out += ["", "## Detachments (25.03)", "",
+            f"{d['read']} distinct detachments read (a Space Marine chapter offers Space Marines' as well as its own); "
+            f"Wahapedia lists {d['wahapedia']} with DP. {d['agree']} agree with both gdmissions and Wahapedia on DP and "
+            f"force dispositions; the others:", ""]
+    out += [f"- {x['name']} ({x['catalogue']}): ours {x['ours']['dp']} DP {', '.join(x['ours']['dispositions'])}; "
+            f"gdmissions {fmt_dp(x['gdmissions'])}; Wahapedia {fmt_dp(x['wahapedia'])}" for x in d["differences"]] or \
+        ["None."]
+    out += ["", "Wahapedia detachments with DP that BSData has no detachment of that name for:", ""]
+    out += [f"- {n}" for n in d["wahapedia_only"]] or ["None."]
+    out += ["", "Wahapedia's chapter DP overrides (`Detachments_chapter_dp.csv`): BSData has none, so the chapter "
+            "pays the detachment's own DP (gdmissions agrees with BSData):", ""]
+    out += [f"- {c['detachment']} for {c['chapter']}: Wahapedia {c['wahapedia_dp']} DP, ours {c['ours']} DP "
+            f"(in {c['catalogue']})"
+            for c in d["chapter_overrides"]] or ["None."]
+    out += ["", "## Enhancements (25.04)", "",
+            f"BSData has {e['costed_in_bsdata']['entries']} entries with the Enhancements cost, and "
+            f"{e['costed_in_bsdata']['links']} entry links that carry it (each an enhancement of its own detachment); "
+            f"{e['read']} distinct enhancements "
+            f"are read for the faction catalogues' detachments ({e['uncosted']} of them in an \"Enhancements\" group "
+            f"without that cost, marked `uncosted`; {e['upgrade']} Upgrades). Wahapedia lists {e['wahapedia']} for its "
+            f"detachments with DP: {e['wahapedia'] - len(e['wahapedia_only']) - len(e['wahapedia_only_detachment_absent'])}"
+            f" of them match one of ours in the same detachment ({e['matched']} of ours: one entry can serve two "
+            f"detachments), {len(e['names_differ'])} by a close name; the other "
+            f"{len(e['wahapedia_only']) + len(e['wahapedia_only_detachment_absent'])} are listed below. Close names:",
+            ""]
+    out += [f"- {x['wahapedia']} (Wahapedia), {x['ours']} (ours): {x['detachment']}" for x in e["names_differ"]] or \
+        ["None."]
+    out += ["", f"Points that differ ({len(e['points_differ'])}):", ""]
+    out += [f"- {x['name']} ({x['detachment']}): ours {x['ours']}, Wahapedia {x['wahapedia']}"
+            for x in e["points_differ"]] or ["None."]
+    out += ["", f"Upgrade that differs ({len(e['upgrade_differs'])}):", ""]
+    out += [f"- {x['name']} ({x['detachment']}): ours {x['ours']}, Wahapedia {x['wahapedia']}"
+            for x in e["upgrade_differs"]] or ["None."]
+    out += ["", f"Wahapedia only, its detachment not in BSData ({len(e['wahapedia_only_detachment_absent'])}):", ""]
+    out += [f"- {x}" for x in e["wahapedia_only_detachment_absent"]] or ["None."]
+    out += ["", f"Wahapedia only, its detachment read ({len(e['wahapedia_only'])}). BSData puts these on the bearer's "
+            "datasheet as an option (the Assassins' Veiled Blade, the C'tan's Pantheon of Woe) or behind a selection "
+            "the detachment's rule makes (Contagion Engines' \"Contagion Engine\"), so no condition ties them to their "
+            "detachment:", ""]
+    out += [f"- {x}" for x in e["wahapedia_only"]] or ["None."]
+    out += ["", f"Ours only ({len(e['ours_only'])}):", ""]
+    out += [f"- {x}" for x in e["ours_only"]] or ["None."]
+    out += ["", "## Pairings (19.01)", "",
+            f"{p['enhancement_pairings']} leader lists an enhancement changes. Wahapedia's `support_leader` column "
+            "against ours (the bodyguards the bearer can lead):", ""]
+    out += [f"- {x['enhancement']}: Wahapedia {', '.join(x['wahapedia'])}; "
+            f"{'agrees' if x['agrees'] else 'ours: ' + (', '.join(x['ours']) or 'none')}" for x in p["enhancements"]]
+    out += ["", "Detachments that change a leader's list:", ""]
+    out += [f"- {x['detachment']}: {x['leaders']} leaders ({x['unread']} with candidates whose conditions can't be "
+            "known before mustering, left out)" for x in p["detachments"]] or ["None."]
+    agree = sum(1 for x in t["datasheets"] if x["agrees"])
+    out += ["", "## Transports (18.01)", "",
+            f"{t['read']} datasheets state a transport capacity in BSData: {t['blocks']} as M111's `transport` block, "
+            f"{t['read'] - t['blocks']} as `transport_text` (an Abilities profile that states a capacity counts: "
+            f"D-139). They have {t['names']} distinct names (the five legions' Chaos Land Raiders and Rhinos are "
+            f"separate datasheets). Wahapedia has {t['wahapedia']} non-Legends transport rows under "
+            f"{t['wahapedia_names']} distinct names (a datasheet listed in several factions is a row in each); "
+            f"{agree} of ours agree with a capacity Wahapedia gives that name.", "",
+            "| Datasheet | Block | Capacity | Wahapedia |", "|---|---|---:|---:|"]
+    out += [f"| {x['name']} | {'yes' if x['block'] else 'text'} | {fmt_cap(x['capacity'], '-')} | "
+            f"{', '.join(map(str, x['wahapedia'] or [])) or '-'} |" for x in t["datasheets"]]
+    out += ["", f"Wahapedia's transports BSData states no capacity for ({len(t['wahapedia_only'])}):", ""]
+    out += [f"- {x}" for x in t["wahapedia_only"]] or ["None."]
+    out += ["", "## Warlord (25.04)", "",
+            f"Datasheets (distinct): {w['must']} must be the Warlord, {w['cannot']} cannot in every faction catalogue "
+            f"that offers them, {w['unknown']} unknown; {w['allies_only']} more cannot only where they are allies (each "
+            "catalogue's file lists them). Wahapedia's \"must / cannot be your WARLORD\" abilities (non-Legends) "
+            "against ours:", ""]
+    out += [f"- {x['datasheet']}: Wahapedia {x['wahapedia']}, ours {x['ours'] or 'no rule'}"
+            + (f" ({x['why']})" if x["why"] else "") for x in w["wahapedia"]]
+    out += ["", "Ours only:", ""]
+    out += [f"- {x['datasheet']}: {x['rule']} ({x['why']})" for x in w["ours_only"]] or ["None."]
+    out += ["", "## Allies and category limits (25.03)", "",
+            "| Catalogue | Allies (catalogue: datasheets) | Limits (category: per, Incursion, Strike Force) |",
+            "|---|---|---|"]
+    for a in r["allies"]:
+        allies = "; ".join(f"{x['catalogue']}: {x['datasheets']}" for x in a["allies"]) or "-"
+        limits = "; ".join(f"{c['category']}: {c['per']}, {fmt_cap(c['incursion'])}, {fmt_cap(c['strike_force'])}"
+                           + "".join(f" (with {k}: {fmt_cap(v['incursion'])}, {fmt_cap(v['strike_force'])})"
+                                     for k, v in (c.get("with_detachment") or {}).items())
+                           + (" (unknown)" if c.get("unknown") else "")
+                           for c in a["category_limits"]) or "-"
+        out.append(f"| {a['catalogue']} | {md_cell(allies)} | {md_cell(limits)} |")
+    return "\n".join(out) + "\n"
+
+
+def fmt_dp(rows) -> str:
+    if not rows:
+        return "none"
+    return "; ".join(f"{x['dp']} DP {', '.join(x['dispositions'])}" for x in rows)
+
+
+def fmt_cap(v, none: str = "no cap") -> str:
+    return none if v is None else str(v)
+
+
 def run_all(args) -> None:
     sha = local_commit()
     if sha is None:
@@ -2258,6 +3568,12 @@ def run_all(args) -> None:
     recs = run["datasheets"].values()
     print(f"converted {sum(1 for r in recs if r['path'])} of {len(run['datasheets'])} datasheets "
           f"({sum(1 for r in recs if not r['path'])} failed)")
+    roster_json, roster_md = roster_report(cs, run, sha)   # M137 (D-139): needs no checker
+    write_json(COVERAGE / "roster_data.json", roster_json)
+    (COVERAGE / "roster_data.md").write_text(roster_md, encoding="utf-8", newline="\n")
+    d, e, t = roster_json["detachments"], roster_json["enhancements"], roster_json["transports"]
+    print(f"roster: {d['read']} detachments ({d['agree']} agree), {e['read']} enhancements, "
+          f"{t['read']} transports ({t['blocks']} blocks)")
     if args.checker is None:
         print("no --checker: the coverage report was not written", file=sys.stderr)
         return

@@ -54,6 +54,7 @@
       "core": true
     }
   ],
+  "transport_text": "This model has a transport capacity of 1 NECRONS INFANTRY unit.",
   "composition": {
     "min_models": 1,
     "max_models": 1

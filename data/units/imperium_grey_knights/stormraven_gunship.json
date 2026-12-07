@@ -37,6 +37,7 @@
       "core": true
     }
   ],
+  "transport_text": "This model has a transport capacity of 12 Grey Knights Infantry models and 1 Grey Knights Venerable Dreadnought model. Each Terminator model takes up the space of 2 models.",
   "composition": {
     "min_models": 1,
     "max_models": 1

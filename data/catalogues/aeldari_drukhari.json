@@ -258,5 +258,1045 @@
       "id": "b5a1-7e2b-7a1d-bbda",
       "path": "data/units/aeldari_aeldari_library/flesh_crafter_crucible.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "Realspace Raiders",
+      "id": "e299-e560-ccec-eeb3",
+      "dp": 2,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Alliance of Agony",
+          "text": "At the start of the battle, you gain 2 Pain tokens for each of the following combinations your army contains (these do not need to be in the same Attached unit):\n■ One or more **^^Archon^^** models and one or more **^^Kabalite Warriors^^** units.\n■ One or more **^^Succubus^^** models and one or more **^^Wyches^^** units.\n■ One or more **^^Haemonculus^^** models and one or more **^^Wracks^^** units.\n\nDesigner’s Note: These are all cumulative, so if your army contains at least one of all of the combinations listed above, you start the battle with 6 Pain tokens."
+        },
+        {
+          "name": "Corsairs and Travelling Players",
+          "text": "If your Army Faction is **DRUKHARI**, you can include **HARLEQUINS** and **ANHRATHE** units in your army, even though they do not have the **DRUKHARI** Faction keyword. The combined points value of **HARLEQUINS** and/or **ANHRATHE** units you can include in your army depends on the battle size, as follows:\n- Incursion: Up to 250 pts\n- Strike Force: Up to 500 pts\n- Onslaught: Up to 750 pts\nNo **HARLEQUINS** or **ANHRATHE** models included in your army in this way can be your WARLORD, and they cannot be given Enhancements."
+        }
+      ]
+    },
+    {
+      "name": "Skysplinter Assault",
+      "id": "7596-e2c8-71fb-1b4f",
+      "dp": 2,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Rain of Cruelty",
+          "text": "Each time a ^^**Drukhari**^^ unit from your army disembarks from a ^^**Transport**^^, until the end of the turn:\nRanged weapons equipped by models in that disembarking units have the ^^**[Ignores Cover]**^^ ability.\nMelee weapons equipped by models in that disembarking unit have the ^^**[Lance]**^^ ability."
+        },
+        {
+          "name": "Corsairs and Travelling Players",
+          "text": "If your Army Faction is **DRUKHARI**, you can include **HARLEQUINS** and **ANHRATHE** units in your army, even though they do not have the **DRUKHARI** Faction keyword. The combined points value of **HARLEQUINS** and/or **ANHRATHE** units you can include in your army depends on the battle size, as follows:\n- Incursion: Up to 250 pts\n- Strike Force: Up to 500 pts\n- Onslaught: Up to 750 pts\nNo **HARLEQUINS** or **ANHRATHE** models included in your army in this way can be your WARLORD, and they cannot be given Enhancements."
+        }
+      ]
+    },
+    {
+      "name": "Reaper's Wager",
+      "id": "e688-8140-bc36-3cee",
+      "dp": 3,
+      "dispositions": [
+        "purge_the_foe",
+        "priority_assets"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "Callous Competition",
+          "text": "At the start of the battle, Drukhari units from your army are winning the wager.\nEach time a Drukhari unit from your army destroys an enemy unit, Drukhari units from your army are winning the wager.\nEach time a Harlequins unit from your army destroys an enemy unit, Harlequin units from your army are winning the wager.\nWhile Drukhari units from your army are winning the wager, Harlequin units from your army are losing the wager, and vice versa.\nEach time a Drukhari or Harlequins model from your army makes an attack, if that model’s unit is winning the wager, re-roll a Hit roll of 1. If that model's unit is losing the wager, re‑roll a Hit roll of 1 and re‑roll a Wound roll of 1 instead."
+        }
+      ],
+      "cannot_include": [
+        "Corsair Skyreavers",
+        "Corsair Voidreavers",
+        "Corsair Voidscarred",
+        "Starfangs"
+      ]
+    },
+    {
+      "name": "Covenite Coterie",
+      "id": "47c7-52f9-c23d-1e4e",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Stitchflesh Abominations",
+          "text": "Each time an attack targets a **^^Haemonculus Covens^^** unit from your army, if the Strength characteristic of that attack is greater than the Toughness characteristic of your unit, subtract 1 from the Wound roll."
+        },
+        {
+          "name": "Corsairs and Travelling Players",
+          "text": "If your Army Faction is **DRUKHARI**, you can include **HARLEQUINS** and **ANHRATHE** units in your army, even though they do not have the **DRUKHARI** Faction keyword. The combined points value of **HARLEQUINS** and/or **ANHRATHE** units you can include in your army depends on the battle size, as follows:\n- Incursion: Up to 250 pts\n- Strike Force: Up to 500 pts\n- Onslaught: Up to 750 pts\nNo **HARLEQUINS** or **ANHRATHE** models included in your army in this way can be your WARLORD, and they cannot be given Enhancements."
+        }
+      ]
+    },
+    {
+      "name": "Kabalite Cartel",
+      "id": "b033-0c01-012e-fcca",
+      "dp": 2,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Murderous Agenda",
+          "text": "At the start of the first battle round, select one of the Contracts from below, then select one unit from your opponent's army that matches the 'Contract' description in the Contract. Until that Contract is completed, that unit is your Contract unit and ^^**Kabal**^^ and ^^**Blades For Hire**^^ units from your army have the ability stated in that Contract. At the start of your Command phase, if your Contract unit is destroyed, that Contract is completed and you gain 3 Pain tokens.\n\n**Trophy Hunters**\n**Contract:** One ^^**Character**^^ unit.\n**Ability:** Each time a ^^**Kabal**^^ or ^^**Blades for Hire**^^ model in this unit makes an attack that targets the Contract unit, that attack has the ^^**[Precision]**^^ ability.\n\n**Sow Fear and Terror**\n**Contract:** One ^^**Infantry**^^ or ^^**Mounted**^^ unit (excluding units containing only ^^**Character**^^ models). At the start of Your Command phase, this Contract is completed if all non-^^**Character**^^ models in that unit are destroyed.\n**Ability:** Each time a ^^**Kabal**^^ or ^^**Blades for Hire**^^ model in this unit makes an attack that targets an ^^**Infantry**^^ or ^^**Mounted**^^ unit, that attack has the ^^**[Sustained Hits 1]**^^ ability.\n\n**Show of Strength**\n**Contract:** One ^^**Monster**^^ or ^^**Vehicle**^^ unit.\n**Ability:** Each time a ^^**Kabal**^^ or ^^**Blades for Hire**^^ model in this unit makes an attack that targets a ^^**Monster**^^ or ^^**Vehicle**^^ unit, that attack has the ^^**[Lethal Hits]**^^ ability."
+        },
+        {
+          "name": "Corsairs and Travelling Players",
+          "text": "If your Army Faction is **DRUKHARI**, you can include **HARLEQUINS** and **ANHRATHE** units in your army, even though they do not have the **DRUKHARI** Faction keyword. The combined points value of **HARLEQUINS** and/or **ANHRATHE** units you can include in your army depends on the battle size, as follows:\n- Incursion: Up to 250 pts\n- Strike Force: Up to 500 pts\n- Onslaught: Up to 750 pts\nNo **HARLEQUINS** or **ANHRATHE** models included in your army in this way can be your WARLORD, and they cannot be given Enhancements."
+        }
+      ]
+    },
+    {
+      "name": "Spectacle of Spite",
+      "id": "7008-2116-f479-a791",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Combat Drugs",
+          "text": "At the start of your Command phase, select which Combat Drugs will be active for your army until the start of your next Command phase. To do so, either select one from the list below (you cannot select the same Combat Drug more than once per battle), or randomly select two by rolling two D6. When doing so randomly, Combat Drugs you have previously selected can become active again, but if you randomly select one that is already active for your army, it has no additional effect.\n\n\n**1. Adrenalight**\nAdd 1 to the Attacks characteristic of melee weapons equipped by ^^**Wych Cult**^^ models from your army.\n\n\n**2. Hypex**\nAdd 2\" to the Move characteristic of ^^**Wych Cult**^^ models from your army.\n\n\n**3. Serpentin**\nImprove the Weapon Skill characteristic of melee weapons equipped by ^^**Wych Cult**^^ models from your army by 1.\n\n\n**4. Painbringer**\nAdd 1 to the Toughness characteristic of ^^**Wych CUlt**^^ models from your army.\n\n\n**5. Grave Lotus**\nAdd 1 to the Strength characteristic of melee weapons equipped by ^^**Wych Cult**^^ models from your army.\n\n\n**6. Splintermind**\nImprove the Leadership characteristic of ^^**Wych Cult**^^ models from your army by 1, and improve the Ballistic Skill characteristic of ranged weapons equipped by ^^**Wych Cult**^^ models from your army by 1."
+        },
+        {
+          "name": "Corsairs and Travelling Players",
+          "text": "If your Army Faction is **DRUKHARI**, you can include **HARLEQUINS** and **ANHRATHE** units in your army, even though they do not have the **DRUKHARI** Faction keyword. The combined points value of **HARLEQUINS** and/or **ANHRATHE** units you can include in your army depends on the battle size, as follows:\n- Incursion: Up to 250 pts\n- Strike Force: Up to 500 pts\n- Onslaught: Up to 750 pts\nNo **HARLEQUINS** or **ANHRATHE** models included in your army in this way can be your WARLORD, and they cannot be given Enhancements."
+        }
+      ]
+    },
+    {
+      "name": "Exhibition of Slaughter",
+      "id": "7d47-b713-955c-1bf0",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Exacting Cruelty",
+          "text": "Friendly **WYCH CULT** units' melee attacks have **[LETHAL HITS: non-MONSTER/VEHICLE]**.\n\nThis **detachment** has the **WYCH CULT** tag and cannot be taken with another **WYCH CULT detachment**."
+        },
+        {
+          "name": "Corsairs and Travelling Players",
+          "text": "If your Army Faction is **DRUKHARI**, you can include **HARLEQUINS** and **ANHRATHE** units in your army, even though they do not have the **DRUKHARI** Faction keyword. The combined points value of **HARLEQUINS** and/or **ANHRATHE** units you can include in your army depends on the battle size, as follows:\n- Incursion: Up to 250 pts\n- Strike Force: Up to 500 pts\n- Onslaught: Up to 750 pts\nNo **HARLEQUINS** or **ANHRATHE** models included in your army in this way can be your WARLORD, and they cannot be given Enhancements."
+        }
+      ]
+    },
+    {
+      "name": "Kabalite Agonysts",
+      "id": "c649-7147-7e69-5db6",
+      "dp": 1,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Contracted Harvest",
+          "text": "Friendly **BLADES FOR HIRE/KABAL** units’ ranged attacks have **[SUSTAINED HITS 1: non-MONSTER/VEHICLE]**.\n\nThis **detachment** has the **KABAL** tag and cannot be taken with another **KABAL detachment**."
+        },
+        {
+          "name": "Corsairs and Travelling Players",
+          "text": "If your Army Faction is **DRUKHARI**, you can include **HARLEQUINS** and **ANHRATHE** units in your army, even though they do not have the **DRUKHARI** Faction keyword. The combined points value of **HARLEQUINS** and/or **ANHRATHE** units you can include in your army depends on the battle size, as follows:\n- Incursion: Up to 250 pts\n- Strike Force: Up to 500 pts\n- Onslaught: Up to 750 pts\nNo **HARLEQUINS** or **ANHRATHE** models included in your army in this way can be your WARLORD, and they cannot be given Enhancements."
+        }
+      ]
+    },
+    {
+      "name": "Tools of Torment",
+      "id": "1653-ad59-40e0-a08f",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Darkest Artifice",
+          "text": "Attacks that target friendly **CRONOS/TALOS** units with a **S** greater than that unit’s **T** have ‑1 to **wound rolls**.\n\n\nThis **detachment** has the **COVENS** tag and cannot be taken with another **COVENS detachment**."
+        },
+        {
+          "name": "Corsairs and Travelling Players",
+          "text": "If your Army Faction is **DRUKHARI**, you can include **HARLEQUINS** and **ANHRATHE** units in your army, even though they do not have the **DRUKHARI** Faction keyword. The combined points value of **HARLEQUINS** and/or **ANHRATHE** units you can include in your army depends on the battle size, as follows:\n- Incursion: Up to 250 pts\n- Strike Force: Up to 500 pts\n- Onslaught: Up to 750 pts\nNo **HARLEQUINS** or **ANHRATHE** models included in your army in this way can be your WARLORD, and they cannot be given Enhancements."
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "Crucible of Malediction",
+      "id": "651b-340c-8698-732d",
+      "points": 15,
+      "detachments": [
+        "Realspace Raiders"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Haemonculus"
+          }
+        ]
+      },
+      "text": "**^^Haemonculus^^** model only. Once per battle, in your Shooting phase, the bearer can use this Enhancement. If it does, you can spend 1 Pain token. Then, each enemy unit within 12\" of the bearer must take a Battle-shock test, subtracting 1 from that test if you spent 1 Pain token. Each time a **^^Psyker^^** unit fails that test, it suffers 3 mortal wounds."
+    },
+    {
+      "name": "Dark Vitality",
+      "id": "715-eb25-e05a-dda9",
+      "points": 20,
+      "detachments": [
+        "Realspace Raiders"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Drukhari"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "**^^Drukhari^^** model only. The bearer's unit is always Empowered - you do not need to spend any Pain tokens to activate that unit's Pain abilities"
+    },
+    {
+      "name": "Eye of Spite",
+      "id": "5158-7f1e-824c-3627",
+      "points": 15,
+      "detachments": [
+        "Realspace Raiders"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Succubus"
+          }
+        ]
+      },
+      "text": "**^^Succubus^^** model only. Improve the Attacks and Armour Penetration characteristics of the bearer’s melee weapons by 1. Each time the bearer's unit is selected to fight, you can spend 1 Pain token; if you do, until the end of the phase, improve the Attacks and Armour Penetration characteristics of the bearer’s melee weapons by 2 instead."
+    },
+    {
+      "name": "Labyrinthine Cunning",
+      "id": "3779-7a56-8add-3c27",
+      "points": 25,
+      "detachments": [
+        "Realspace Raiders"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Archon"
+          }
+        ]
+      },
+      "text": "**^^Archon^^** model only. At the start of your Command phase, if the bearer is on the battlefield, you can do one of the following:\nSpend 1 Pain token and gain 1CP.\nRoll one D6: on a 4+, you gain 1CP."
+    },
+    {
+      "name": "Nightmare Shroud",
+      "id": "894c-7f9e-5f07-1dc3",
+      "points": 20,
+      "detachments": [
+        "Skysplinter Assault"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Drukhari"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "^^**Drukhari**^^ model only. Each time the bearer’s unit disembarks from a ^^**Transport**^^, until the end of the turn, enemy units cannot use the Fire Overwatch Stratagem to shoot at the bearer’s unit."
+    },
+    {
+      "name": "Phantasmal Smoke",
+      "id": "389c-195a-faaa-3bd6",
+      "points": 15,
+      "detachments": [
+        "Skysplinter Assault"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Drukhari"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "^^**Drukhari**^^ model only. While the bearer’s unit is wholly within 6\" of a friendly ^^**Drukhari Transport**^^:\nModels in the bearer’s unit have the  Stealth ability\nEach time a ranged attack targets the bearer's unit, models in that unit have the Benefit of Cover against that attack."
+    },
+    {
+      "name": "Sadistic Fulcrum",
+      "id": "3151-c2de-c0cc-b8d0",
+      "points": 15,
+      "detachments": [
+        "Skysplinter Assault"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Drukhari"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "^^**Drukhari**^^ model only. Each time you spend 1 Pain token to Empower the bearer’s unit in the Shooting phase, select one friendly ^^**Drukhari Transport**^^ within 6\" of the bearer’s unit; until the end of the phase, each time that ^^**Transport**^^ makes an attack, you can re-roll the Hit roll."
+    },
+    {
+      "name": "Spiteful Raider",
+      "id": "c049-95f9-58cb-b70a",
+      "points": 10,
+      "detachments": [
+        "Skysplinter Assault"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Drukhari"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "^^**Drukhari**^^ model only. Each time the bearer’s unit destroys an enemy unit in the Fight phase, if that enemy unit was within range of one or more objective markers when the bearer’s unit was selected to fight, you gain 1 additional Pain token."
+    },
+    {
+      "name": "Archraider",
+      "id": "8a73-4f00-0bb8-9298",
+      "points": 15,
+      "detachments": [
+        "Reaper's Wager"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "any": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Harlequins"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "^^**Harlequins**^^ or ^^**Drukhari**^^ model only. In the Declare Battle Formations step, if the bearer starts the battle embarked within a ^^**Dedicated Transport**^^, that ^^**Dedicated Transport**^^ has the Scouts 9\" ability."
+    },
+    {
+      "name": "Conductor of Torment",
+      "id": "25d9-822d-ff7f-53b5",
+      "points": 20,
+      "detachments": [
+        "Reaper's Wager"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Character"
+              },
+              {
+                "any": [
+                  {
+                    "keyword": "Drukhari"
+                  },
+                  {
+                    "keyword": "Harlequins"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "keyword": "Drukhari"
+          }
+        ]
+      },
+      "text": "^^**Drukhari**^^ model only. In your Command phase, you can do one of the following:\n■ If your ^^**Drukhari**^^ units are currently losing the wager, you can gain 1 Pain token. If you do, ^^**Drukhari**^^ units from your army are now winning the wager.\n■ If your ^^**Drukhari**^^ units are currently winning the wager, you can discard 1 Pain token. If you do, ^^**Harlequins**^^ units from your army are now winning the wager."
+    },
+    {
+      "name": "Reaper's Cowl",
+      "id": "4483-1caf-6caa-d571",
+      "points": 25,
+      "detachments": [
+        "Reaper's Wager"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Character"
+              },
+              {
+                "any": [
+                  {
+                    "keyword": "Drukhari"
+                  },
+                  {
+                    "keyword": "Harlequins"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "keyword": "Harlequins"
+          }
+        ]
+      },
+      "text": "^^**Harlequins**^^ model only. Models in the bearer’s unit have the Stealth and Infiltrators abilities."
+    },
+    {
+      "name": "Webway walker",
+      "id": "acb4-8fc5-8c22-82f2",
+      "points": 15,
+      "detachments": [
+        "Reaper's Wager"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "any": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Harlequins"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "^^**Harlequins**^^ or ^^**Drukhari**^^ model only. Models in the bearer’s unit have the Deep Strike ability. Each time the bearer’s unit is set up on the battlefield using the Deep Strike ability, if that unit is currently losing the wager, until the end of the turn, you can re‑roll Charge rolls made for that unit."
+    },
+    {
+      "name": "Master Artisan",
+      "id": "8650-1a6c-82ee-1243",
+      "points": 20,
+      "detachments": [
+        "Covenite Coterie"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Haemonculus"
+          }
+        ]
+      },
+      "text": "^^**Haemonculus**^^ model only. Add 1 to the bearer's Wounds characteristic and add 1 to the Toughness characteristic of models in the bearer's unit."
+    },
+    {
+      "name": "Master Nemesine",
+      "id": "7d78-1fd9-b1ab-f8bc",
+      "points": 5,
+      "detachments": [
+        "Covenite Coterie"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Haemonculus"
+          }
+        ]
+      },
+      "text": "^^**Haemonculus**^^ model only. The bearer's weapons have the ^^**[Anti-Beast 2+]**^^ and ^^**[Anti-Monster 4+]**^^ abilities."
+    },
+    {
+      "name": "Master Regenesist",
+      "id": "1cbe-8230-62e6-55ed",
+      "points": 25,
+      "detachments": [
+        "Covenite Coterie"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Haemonculus"
+          }
+        ]
+      },
+      "text": "^^**Haemonculus**^^ model only. Each time the bearer uses its Fleshcraft ability, you can return up to D3+3 destroyed Bodyguard models to the bearer's unit instead of D3+1."
+    },
+    {
+      "name": "Master Repugnomancer [Aura]",
+      "id": "2cb1-da69-7c94-4bd2",
+      "points": 15,
+      "detachments": [
+        "Covenite Coterie"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Haemonculus"
+          }
+        ]
+      },
+      "text": "^^**Haemonculus**^^ model only. Add 3\" to the range of the bearer's Fear Incarnate ability, and each time a friendly ^^**Drukhari**^^ within 9\" of the bearer fails a Battle-shock test or is destroyed, roll one D6; on a 4+, you gain 1 Pain token."
+    },
+    {
+      "name": "Informant Network",
+      "id": "14ff-7d7e-2433-71fc",
+      "points": 30,
+      "detachments": [
+        "Kabalite Cartel"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Archon"
+          }
+        ]
+      },
+      "text": "^^**Archon**^^ model only. At the start of the Declare Battle Formations step, select up to three ^^**Kabalite Warriors**^^ and/or ^^**Hand of the Archon**^^ units from your army; those units gain the Infiltrators ability."
+    },
+    {
+      "name": "Leechbite Plate",
+      "id": "7166-b2d0-75ef-5fe7",
+      "points": 5,
+      "detachments": [
+        "Kabalite Cartel"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Archon"
+          }
+        ]
+      },
+      "text": "^^**Archon**^^ model only. The bearer has a Save characteristic of 3+. At the start of either player's Command phase, you can spend 1 Pain token; if you do, the bearer regains all of its lost wounds."
+    },
+    {
+      "name": "Towering Arrogance",
+      "id": "f775-311c-a54a-308a",
+      "points": 20,
+      "detachments": [
+        "Kabalite Cartel"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Archon"
+          }
+        ]
+      },
+      "text": "^^**Archon**^^ models only. While the bearer is leading a unit, improve the Leadership and Objective Control characteristics of models in that unit by 1."
+    },
+    {
+      "name": "Webway Awl",
+      "id": "9754-99a2-5d48-bb74",
+      "points": 25,
+      "detachments": [
+        "Kabalite Cartel"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Archon"
+          }
+        ]
+      },
+      "text": "^^**Archon**^^ model only. Models in the bearer's unit have the Deep Strike ability, and you can target the bearer's unit with the Rapid Ingress Stratagem for 0CP."
+    },
+    {
+      "name": "Chronoshard",
+      "id": "0246-f867-40c3-b190",
+      "points": 15,
+      "detachments": [
+        "Spectacle of Spite"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Succubus"
+          }
+        ]
+      },
+      "text": "^^** Succubus**^^ model only. Once per battle, at the start of the Fight phase, the bearer can use this Enhancement. If it does, until the end of the phase, models in the bearer's unit have the Fights First ability."
+    },
+    {
+      "name": "Morghenna's Curse",
+      "id": "d1b4-483d-6dc9-7290",
+      "points": 20,
+      "detachments": [
+        "Spectacle of Spite"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Succubus"
+          }
+        ]
+      },
+      "text": "^^**Succubus**^^ model only. Improve the Armour Penetration and Damage characteristics of the bearer's melee weapons by 1."
+    },
+    {
+      "name": "Periapt of Torments",
+      "id": "d0fe-007a-1800-d7c2",
+      "points": 25,
+      "detachments": [
+        "Spectacle of Spite"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Succubus"
+          }
+        ]
+      },
+      "text": "^^**Succubus**^^ model only. Enemy units cannot use the Fire Overwatch stratagem to shoot at the bearer's unit."
+    },
+    {
+      "name": "Pharmacophex",
+      "id": "bd2d-64aa-6077-a6ce",
+      "points": 15,
+      "detachments": [
+        "Spectacle of Spite"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Succubus"
+          }
+        ]
+      },
+      "text": "^^**Succubus**^^ model only. At the start of your Command phase, after selecting which Combat Drugs will be active for your army, roll one D6 and consult the Combat Drugs list. The result rolled applies to the bearer's unit until the start of your next Command phase in addition to any other Combat Drugs that are active for your army. If you randomly select one that is already active for your army, it has no additional effect."
+    },
+    {
+      "name": "Hyperstimm Trafficker",
+      "id": "104c-74f2-b459-f657",
+      "points": 20,
+      "detachments": [
+        "Exhibition of Slaughter"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Succubus"
+          }
+        ]
+      },
+      "text": "**SUCCUBUS** model only. This unit has +1 **T**."
+    },
+    {
+      "name": "Periapt of Torments",
+      "id": "c8af-ef33-9ff2-d116",
+      "points": 20,
+      "detachments": [
+        "Exhibition of Slaughter"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Succubus"
+          }
+        ]
+      },
+      "text": "**SUCCUBUS** model only. Enemy units cannot target this unit with **snap shooting** attacks."
+    },
+    {
+      "name": "Contempt For Rivals",
+      "id": "9dce-13f4-fe52-14ce",
+      "points": 20,
+      "detachments": [
+        "Kabalite Agonysts"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Archon"
+          }
+        ]
+      },
+      "text": "**ARCHON** model only. This unit’s attacks have **[PRECISION]**."
+    },
+    {
+      "name": "Towering Arrogance",
+      "id": "0330-3784-e24f-a068",
+      "points": 15,
+      "detachments": [
+        "Kabalite Agonysts"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Archon"
+          }
+        ]
+      },
+      "text": "**ARCHON** model only. This unit has:\n- +1 **Ld** and **OC**."
+    },
+    {
+      "name": "Elixir of the Corpse Courts",
+      "id": "ad7a-ddc5-ffb8-e30c",
+      "points": 15,
+      "detachments": [
+        "Tools of Torment"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Cronos"
+          },
+          {
+            "keyword": "Talos"
+          }
+        ]
+      },
+      "text": "**CRONOS/TALOS** unit only. This unit has **5+ InSv**."
+    },
+    {
+      "name": "Gnarlskin Experimentor",
+      "id": "4b6b-1170-ac8b-e76b",
+      "points": 20,
+      "detachments": [
+        "Tools of Torment"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Drukhari"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Haemonculus"
+          }
+        ]
+      },
+      "text": "**HAEMONCULUS** model only. Attacks that target this unit with a **S** greater than your unit’s **T** have ‑1 to **wound rolls**."
+    }
+  ],
+  "warlord": [
+    {
+      "datasheet": "Death Jester",
+      "path": "data/units/aeldari_aeldari_library/death_jester.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Solitaire",
+      "path": "data/units/aeldari_aeldari_library/solitaire.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Shadowseer",
+      "path": "data/units/aeldari_aeldari_library/shadowseer.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Troupe Master",
+      "path": "data/units/aeldari_aeldari_library/troupe_master.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    }
+  ],
+  "allies": [],
+  "category_limits": [
+    {
+      "category": "Harlequin Allies",
+      "per": "points",
+      "incursion": null,
+      "strike_force": null,
+      "with_detachment": {
+        "Reaper's Wager": {
+          "incursion": 500,
+          "strike_force": 1000
+        }
+      },
+      "datasheets": [
+        "Death Jester",
+        "Shadowseer",
+        "Skyweavers",
+        "Solitaire",
+        "Starweaver",
+        "Troupe",
+        "Troupe Master",
+        "Voidweaver"
+      ],
+      "imported": 0
+    },
+    {
+      "category": "Corsairs and Travelling Players",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "with_detachment": {
+        "Reaper's Wager": {
+          "incursion": null,
+          "strike_force": null
+        }
+      },
+      "datasheets": [
+        "Corsair Voidreavers",
+        "Corsair Voidscarred",
+        "Death Jester",
+        "Shadowseer",
+        "Skyweavers",
+        "Solitaire",
+        "Starweaver",
+        "Troupe",
+        "Troupe Master",
+        "Voidweaver"
+      ],
+      "imported": 0
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Archtormentor [Crucible]",
+        "Flesh Crafter [Crucible]"
+      ],
+      "imported": 0
+    }
   ]
 }

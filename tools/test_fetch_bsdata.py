@@ -2,7 +2,9 @@
 """M103 (D-105): unit tests for tools/fetch_bsdata.py's ability name modifiers and hidden conditions; M107 (D-109):
 the bodyguard lists read from BSData's Leading / Supporting associations; M115 (D-117): hull footprints (17.02);
 M135 (D-137): --all's lister, its failure capture and its folders; M136 (D-138): the datasheet gaps (bases, profiles,
-characteristic modifiers, Hunter profiles, weapon names, entry abilities, list_building's new shapes, the cross-check).
+characteristic modifiers, Hunter profiles, weapon names, entry abilities, list_building's new shapes, the cross-check);
+M137 (D-139): the roster data (detachments, enhancements, the Warlord rules, the pairings a detachment changes, allies
+and their caps, transport capacities) and its cross-check's readers.
 
 Synthetic BSData nodes only (no download, no cache), so CTest can run it anywhere Python 3 is found:
     python tools/test_fetch_bsdata.py
@@ -734,6 +736,192 @@ class D138_Report(unittest.TestCase):
         self.assertEqual(got["agree"], 1)
         self.assertEqual([d["path"] for d in got["differ"]], ["havocs_b.json"])
         self.assertEqual(got["not_in_wahapedia"], ["old.json"])   # a Legends datasheet is no match
+
+
+# ---- D-139 (M137): the roster data ----
+
+KEYWORDS = [{"categoryEntries": [{"id": f"k-{i}", "name": n} for i, n in enumerate(
+    ("Faction: Heretic Astartes", "Infantry", "Jump Pack", "Terminator", "Obliterator", "Transport"))]}]
+
+
+def cost(type_id: str, value: float) -> dict:
+    return {"name": "?", "typeId": type_id, "value": value}
+
+
+def hide_unless(child: str, scope: str = "force") -> dict:
+    return {"type": "set", "field": "hidden", "value": True,
+            "conditions": [{"type": "lessThan", "scope": scope, "field": "selections", "childId": child, "value": 1}]}
+
+
+def hide_if_not(child: str, scope: str) -> dict:
+    return {"type": "set", "field": "hidden", "value": True,
+            "conditions": [{"type": "notInstanceOf", "scope": scope, "field": "selections", "childId": child,
+                            "value": 1}]}
+
+
+def roster_set(tmp: Path) -> tuple["fb.CatalogueSet", dict]:
+    """A game system, an ally library and a faction catalogue with two detachments (and one hidden for it), three
+    enhancements, a Warlord entry, a leader whose list a detachment changes, and an ally cap per battle size."""
+    character, warlord_cat = fb.CHARACTER_CATEGORY, fb.WARLORD_CATEGORY
+    game = {"gameSystem": {"id": "gs", "name": "Game", "categoryEntries": [
+        {"id": "1cc1-f11a-4e8f-1bcc", "name": "Take and Hold"}, {"id": "6fe0-3dbe-f7e0-10bb", "name": "Purge the Foe"},
+        {"id": character, "name": "Character"}, {"id": warlord_cat, "name": "Warlord"},
+        {"id": "cat-legion", "name": "Faction: Legion"}, {"id": "cat-ally", "name": "Faction: Allies", "constraints": [
+            {"id": "con-ally", "type": "max", "scope": "roster", "field": fb.PTS, "value": 500}],
+         "modifiers": [{"type": "set", "field": "con-ally", "value": 250, "conditions": [
+             {"type": "instanceOf", "scope": "roster", "field": "selections", "childId": fb.INCURSION, "value": 1}]}]}],
+        "forceEntries": [{"id": fb.ARMY_ROSTER, "name": "Army Roster"}]}}
+    library = {"catalogue": {"id": "lib-r", "name": "Allies Library", "library": True, "sharedSelectionEntries": [
+        unit("ally-1", "Daemon", categoryLinks=[{"targetId": "cat-ally"}])], "entryLinks": [link("al-1", "ally-1")]}}
+    warlord = {"id": "wl", "name": "Warlord", "type": "upgrade", "categoryLinks": [{"targetId": warlord_cat}]}
+    char = [{"targetId": character}, {"targetId": "cat-legion"}]
+    leading = {"name": "Leading", "conditionGroups": [{"type": "or", "conditionGroups": [
+        {"type": "and", "conditions": [{"type": "lessThan", "scope": "force", "field": "selections",
+                                         "childId": "det-a", "value": 1}], "conditionGroups": [self_is("squad")]},
+        {"type": "and", "conditions": [{"type": "atLeast", "scope": "force", "field": "selections",
+                                         "childId": "det-a", "value": 1}],
+         "conditionGroups": [self_is("squad", "elite")]}]}]}
+    faction = {"catalogue": {
+        "id": "fac-r", "name": "Chaos - Legion", "library": False,
+        "catalogueLinks": [{"name": "Allies Library", "targetId": "lib-r", "importRootEntries": True}],
+        "sharedSelectionEntries": [
+            warlord,
+            unit("abaddon", "Abaddon", categoryLinks=char, entryLinks=[link("wl-1", "wl", constraints=[
+                {"id": "min-1", "type": "min", "scope": "parent", "field": "selections", "value": 1}])]),
+            unit("lord", "Lord", categoryLinks=char, entryLinks=[link("wl-2", "wl")], associations=[leading]),
+            unit("shard", "Shard", categoryLinks=char),
+            unit("squad", "Squad", categoryLinks=[{"targetId": "cat-legion"}]),
+            unit("elite", "Elite", categoryLinks=[{"targetId": "cat-legion"}]),
+            {"id": "det-root", "name": "Detachment", "type": "upgrade", "selectionEntries": [
+                {"id": "det-a", "name": "Raiders", "type": "upgrade", "costs": [cost(fb.DP_COST, 1)],
+                 "categoryLinks": [{"targetId": "1cc1-f11a-4e8f-1bcc"}],
+                 "rules": [{"name": "Raid", "description": "Raid text."}]},
+                {"id": "det-b", "name": "Siege", "type": "upgrade", "costs": [cost(fb.DP_COST, 3)],
+                 "categoryLinks": [{"targetId": "1cc1-f11a-4e8f-1bcc"}, {"targetId": "6fe0-3dbe-f7e0-10bb"}]},
+                {"id": "det-c", "name": "Elsewhere", "type": "upgrade", "costs": [cost(fb.DP_COST, 1)],
+                 "modifiers": [hide_if_not("other-catalogue", "primary-catalogue")]}]},
+            {"id": "enh-root", "name": "Enhancements", "type": "upgrade", "selectionEntryGroups": [
+                {"id": "enh-group", "name": "Enhancements", "selectionEntries": [
+                    {"id": "enh-1", "name": "Blade", "type": "upgrade",
+                     "costs": [cost(fb.PTS, 15), cost(fb.ENHANCEMENT_COST, 1)],
+                     "modifiers": [hide_unless("det-a"), hide_if_not("cat-legion", "ancestor")]},
+                    {"id": "enh-2", "name": "Crown", "type": "upgrade",
+                     "costs": [cost(fb.PTS, 20), cost(fb.ENHANCEMENT_COST, 1)],
+                     "constraints": [{"id": "max-1", "type": "max", "scope": "roster", "value": 1}],
+                     "modifiers": [hide_unless("det-b"),
+                                   {"type": "divide", "field": fb.ENHANCEMENT_COST, "value": 2}]},
+                    {"id": "enh-3", "name": "Relic", "type": "upgrade", "costs": [cost(fb.PTS, 10)],
+                     "modifiers": [hide_unless("det-a")]}]}]}],
+        "entryLinks": [link(f"fl-{i}", t) for i, t in enumerate(
+            ("abaddon", "lord", "shard", "squad", "elite", "det-root", "enh-root"))]}}
+    folder = tmp / "catalogues"
+    folder.mkdir()
+    for name, doc in (("Warhammer 40,000", game), ("Allies Library", library), ("Chaos - Legion", faction)):
+        (folder / f"{name}.json").write_text(json.dumps(doc), encoding="utf-8")
+    cs = fb.CatalogueSet(folder)
+    run = {"datasheets": {i: {"path": f"data/units/{i}.json"}
+                          for i in ("abaddon", "lord", "shard", "squad", "elite", "ally-1")}}
+    with contextlib.redirect_stderr(io.StringIO()):
+        return cs, fb.roster_data(cs, run)["Chaos - Legion"]
+
+
+class D139_Roster(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.cs, cls.r = roster_set(Path(cls.tmp.name))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_a_detachment_has_its_dp_dispositions_and_rules(self):
+        dets = {d["name"]: d for d in self.r["detachments"]}
+        self.assertEqual(sorted(dets), ["Raiders", "Siege"])   # Elsewhere is hidden for this catalogue
+        self.assertEqual((dets["Raiders"]["dp"], dets["Raiders"]["dispositions"]), (1, ["take_and_hold"]))
+        self.assertEqual(dets["Raiders"]["rules"], [{"name": "Raid", "text": "Raid text."}])
+        self.assertEqual((dets["Siege"]["dp"], dets["Siege"]["dispositions"]), (3, ["take_and_hold", "purge_the_foe"]))
+
+    def test_an_enhancement_has_its_detachment_points_and_bearer(self):
+        enh = {e["name"]: e for e in self.r["enhancements"]}
+        self.assertEqual((enh["Blade"]["points"], enh["Blade"]["detachments"]), (15, ["Raiders"]))
+        self.assertEqual(enh["Blade"]["bearer"], {"keyword": "Legion"})
+        self.assertNotIn("upgrade", enh["Blade"])
+
+    def test_an_upgrade_is_marked_with_its_maximum(self):
+        crown = next(e for e in self.r["enhancements"] if e["name"] == "Crown")
+        self.assertEqual((crown["detachments"], crown["upgrade"], crown["max"]), (["Siege"], True, 1))
+
+    def test_an_entry_of_an_enhancements_group_without_the_cost_is_read_as_uncosted(self):
+        relic = next(e for e in self.r["enhancements"] if e["name"] == "Relic")
+        self.assertEqual((relic["detachments"], relic.get("uncosted")), (["Raiders"], True))
+
+    def test_the_warlord_rules(self):
+        rules = {w["datasheet"]: (w["rule"], w["why"]) for w in self.r["warlord"]}
+        self.assertEqual(rules, {"Abaddon": ("must", "its Warlord entry has a minimum of 1"),
+                                 "Shard": ("cannot", "no Warlord entry")})   # the Lord can be: not listed
+
+    def test_a_detachment_that_changes_a_leaders_list(self):
+        raiders = next(d for d in self.r["detachments"] if d["name"] == "Raiders")
+        self.assertEqual(raiders["attachments"], [{"leader": "Lord", "bodyguards": ["Elite", "Squad"]}])
+        siege = next(d for d in self.r["detachments"] if d["name"] == "Siege")
+        self.assertNotIn("attachments", siege)
+
+    def test_allies_and_their_cap_per_battle_size(self):
+        self.assertEqual(self.r["allies"], [{"catalogue": "Allies Library", "datasheets": 1}])
+        cap = next(c for c in self.r["category_limits"] if c["category"] == "Faction: Allies")
+        self.assertEqual((cap["per"], cap["incursion"], cap["strike_force"], cap["datasheets"], cap["imported"]),
+                         ("points", 250, 500, ["Daemon"], 1))
+
+
+class D139_Transport(unittest.TestCase):
+    def setUp(self):
+        self.known = fb.known_keywords(KEYWORDS)
+
+    def test_capacity_keywords_exclusions_and_costs(self):
+        block, why = fb.parse_transport(
+            "This model has a transport capacity of 12 ^^**Heretic Astartes Infantry**^^ models. It cannot transport "
+            "^^**Jump Pack**^^ or ^^**Obliterator**^^ models. Each ^^**Terminator**^^ model takes up the space of 2 "
+            "models.", self.known)
+        self.assertEqual(why, "")
+        self.assertEqual((block["capacity"], block["keywords"], block["excluded_keywords"], block["costs"]),
+                         (12, ["Heretic Astartes", "Infantry"], ["Jump Pack", "Obliterator"],
+                          [{"keyword": "Terminator", "models": 2}]))
+
+    def test_a_text_the_block_cant_hold_is_refused_with_its_reason(self):
+        block, why = fb.parse_transport("This model has a transport capacity of 6 models from the following units: "
+                                        "Foo.", self.known)
+        self.assertIsNone(block)
+        self.assertIn("doesn't know", why)
+
+    def test_an_abilities_profile_that_states_a_capacity_counts(self):
+        node = {"id": "u", "name": "Drop Pod", "profiles": [
+            {"name": "Transport", "typeName": "Abilities", "characteristics": [
+                {"name": "Description", "$text": "This model has a transport capacity of 12 Infantry models."}]},
+            {"name": "Deep Strike", "typeName": "Abilities", "characteristics": [
+                {"name": "Description", "$text": "It can be set up anywhere."}]}]}
+        self.assertEqual(fb.transport_profiles(fb.Index([node]), node, []),
+                         ["This model has a transport capacity of 12 Infantry models."])
+
+
+class D139_Report(unittest.TestCase):
+    def test_the_gdmissions_table_is_read_with_its_escapes(self):
+        with tempfile.TemporaryDirectory() as t:
+            folder = Path(t)
+            (folder / "detachments.md").write_text(
+                "### Votann\n\n| Detachment | Force disposition | DP |\n|---|---|---|\n"
+                "| D\\xealve Assault Shift | Purge the Foe | 2 |\n| Twin | Take and Hold / Priority Assets | 3 |\n",
+                encoding="utf-8")
+            got = fb.gdmissions_detachments(folder)
+        self.assertEqual(got[fb.name_key("Dêlve Assault Shift")],
+                         [{"faction": "Votann", "dp": 2, "dispositions": ["purge_the_foe"]}])
+        self.assertEqual(got["twin"][0]["dispositions"], ["priority_assets", "take_and_hold"])
+
+    def test_enhancement_names_match_without_the_sources_labels(self):
+        self.assertEqual(fb.enhancement_key("No Escape (Aura)"), fb.enhancement_key("No Escape"))
+        self.assertEqual(fb.enhancement_key("Augury Uplink (one per army)"), fb.enhancement_key("Augury Uplink"))
+        self.assertEqual(fb.enhancement_key("Artificer Sarcophagus (Upgrade)"),
+                         fb.enhancement_key("Artificer Sarcophagus"))
 
 
 if __name__ == "__main__":

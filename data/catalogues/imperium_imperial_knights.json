@@ -651,5 +651,798 @@
       "via": "Library - Titans",
       "path": "data/units/library_titans/warlord_titan.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "Valourstrike Lance",
+      "id": "e424-58f3-8e79-19a6",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Bold Gallantry",
+          "text": "Each time an **IMPERIAL KNIGHTS** unit from your army Advances, until the end of the turn, ranged weapons equipped by **IMPERIAL KNIGHTS** models from your army have the **[ASSAULT]** ability."
+        },
+        {
+          "name": "Assault",
+          "text": "Units containing one or more models with an **[ASSAULT]** weapon can shoot using **assault shooting** (10.05)."
+        }
+      ]
+    },
+    {
+      "name": "Questor Forgepact",
+      "id": "9a4a-a4c8-a16a-c969",
+      "dp": 1,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Cogbound Alliance",
+          "text": "Friendly **IMPERIAL KNIGHTS** models have the **Assisted Targeting (Aura)** ability.\n\nFriendly **TECH-PRIEST** models have the **Sacristan Pledge** ability:"
+        },
+        {
+          "name": "Mechanicus Allies",
+          "text": "You can include **TECH-PRIEST DOMINUS/TECH-PRIEST MANIPULUS/MARSHAL/RANGERS/VANGUARD** units in your army. The combined points value of such units cannot exceed 500 points."
+        },
+        {
+          "name": "Sacristan Pledge",
+          "text": "In your Command phase, you can select one friendly **IMPERIAL KNIGHTS** model within 3\" of this model that has not been selected by this ability this phase. If you do, that model **heals** D3 wounds."
+        },
+        {
+          "name": "Assisted Targeting (Aura)",
+          "text": "While a friendly **ADEPTUS MECHANICUS** unit is within 6\" of this model, that **ADEPTUS MECHANICUS** unit’s ranged attacks have:\n- +1 **BS**.\n- **[HEAVY]**"
+        }
+      ],
+      "only_with": [
+        "Skitarii Marshal",
+        "Skitarii Rangers",
+        "Skitarii Vanguard",
+        "Tech-Priest Dominus",
+        "Tech-Priest Manipulus"
+      ]
+    },
+    {
+      "name": "Gate Warden Lance",
+      "id": "884c-fbb7-9f22-1297",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Dauntless Defenders",
+          "text": "At the start of the first battle round, select two objectives to be your foundations. Place a circular 40mm foundation marker in each one. When you draw a line from any part of one your foundation markers to any part of the other, if any part of a model’s base (or any part of a model’s hull, for a model without a base) crosses that line, that model’s unit is said to be on your defensive line.\n\nWhile an **IMPERIAL KNIGHTS** unit from your army is on your defensive line, that unit has the Against the Horde ability.\n"
+        },
+        {
+          "name": "Against the Horde",
+          "text": "Each time a model in this unit makes an attack that targets a visible enemy unit, you can ignore any or all modifiers to the Hit roll, and weapons equipped by models in this unit have the **[SUSTAINED HITS 1]** ability."
+        },
+        {
+          "name": "Sustained Hits",
+          "text": "This ability always takes the form **[SUSTAINED HITS X]**. Each time an attack made with a **[SUSTAINED HITS]** weapon results in a **critical hit**, that attack results in a number of additional hits on the target as denoted by **X**.\n***Example:** An attack made with a **[SUSTAINED HITS 2]** weapon results in a **critical hit**. That attack therefore hits the target three times (once from the **critical hit**, and twice more from the **[SUSTAINED HITS 2]** ability).*"
+        }
+      ]
+    },
+    {
+      "name": "Questoris Companions",
+      "id": "a692-b024-09d9-b79f",
+      "dp": 3,
+      "dispositions": [
+        "take_and_hold",
+        "reconnaissance"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "Heroes of Legend",
+          "text": "At the start of your turn, if your current Oath is fulfilled, determine an additional Oath, with the exception that you cannot select a Deed or Quality you have already selected (if you are randomly selecting the Deed and/or Quality and roll any result that you have already selected, select a Deed or Quality you have not already selected instead). If you cannot determine an additional Oath because you have already selected each Deed and each Quality, do not determine an additional Oath.\n\nThe Qualities from Oaths you have fulfilled continue to apply to all models in your army with the Code Chivalric ability. When the Deed for an additional Oath is completed, you instead gain 1CP, regardless of how you selected the Deed or Quality."
+        },
+        {
+          "name": "Valour's Reward",
+          "text": "The Enhancements for this detachment can become expended. You cannot use such Enhancements while they are expended. Each time you fulfil your Oath, each expended Enhancement is no longer expended."
+        }
+      ]
+    },
+    {
+      "name": "Spearhead-at-Arms",
+      "id": "d469-239c-7e4c-4210",
+      "dp": 2,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "tags": [
+        {
+          "name": "Armigers",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Knightly Teachings",
+          "text": "Each time a model from your army uses its Bondsman ability, if no other model from your army has used that Bondsman ability that turn, you can select up to three friendly **^^Armiger^^** models (instead of one) within 12\" of that model, or within 15\" of that model while your army is Honoured (you still cannot select a model that is already being affected by a Bondsman ability). Until the start of your next Command phase, those models are affected by that Bondsman ability."
+        },
+        {
+          "name": "Keywords",
+          "text": "**^^Armiger^^** models from your army gain the **^^Battleline^^** keyword."
+        }
+      ]
+    },
+    {
+      "name": "Freeblade Company",
+      "id": "4e8e-50db-0d32-423c",
+      "dp": 3,
+      "dispositions": [
+        "purge_the_foe",
+        "priority_assets"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "Knights of Legend",
+          "text": "**^^Imperial Knights^^** models from your army have the Feel No Pain 6+ ability. In addition, at the start of your Command phase, each **^^Imperial Knights^^** model from your army regains 1 lost wound."
+        },
+        {
+          "name": "Feel No Pain",
+          "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+        }
+      ]
+    },
+    {
+      "name": "Dominus Foebreakers",
+      "id": "d3a1-4b10-4d2c-d44f",
+      "dp": 1,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Rain of Devastation",
+          "text": "Friendly **IMPERIAL KNIGHTS DOMINUS** units’ attacks that target a unit in a **terrain area** have +1 to **hit rolls**."
+        }
+      ]
+    },
+    {
+      "name": "Throne-bonded Outriders",
+      "id": "9671-eaea-ccf2-c122",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "tags": [
+        {
+          "name": "Armigers",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Driven From Their Lairs",
+          "text": "While a friendly **ARMIGER** unit is affected by a **Bondsman** ability, that unit’s ranged attacks have **[IGNORES COVER]**.\n\nThis **detachment** has the **ARMIGERS** tag and cannot be taken with another **ARMIGERS detachment**."
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "Bearer of the Evanescent Ion",
+      "id": "85e3-f8df-1f17-8c19",
+      "points": 15,
+      "detachments": [
+        "Valourstrike Lance"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. At the end of your Movement phase, select one other **^^Imperial Knights^^** model from your army that is within 12\" of and visible to the bearer. Until the start of your next Movement phase, that selected model has the Stealth ability.\n\nIf every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08)."
+    },
+    {
+      "name": "Bearer of the Iron Chalice",
+      "id": "56fc-6e31-3aec-9b74",
+      "points": 20,
+      "detachments": [
+        "Valourstrike Lance"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. At the end of your Movement phase, select one other **^^Imperial Knights^^** model from your army that is within 12\" of and visible to the bearer. That selected model regains up to D3 lost wounds, or up to 3 lost wounds if your army is Honoured."
+    },
+    {
+      "name": "Bearer of the Judicant's Helm",
+      "id": "fbf6-98bd-fbdb-ea84",
+      "points": 25,
+      "detachments": [
+        "Valourstrike Lance"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. At the start of your Shooting phase, select one other **^^Imperial Knights^^** model from your army that is within 12\" of and visible to the bearer. Until the end of the phase, ranged weapons equipped by that selected model have the **[IGNORES COVER]** ability.\n\nEach time an attack is made with an **[IGNORES COVER]** weapon, the target cannot have the **benefit of cover** against that attack (13.08), including from rules that give a model or unit the **benefit of cover** (e.g. **Stealth**)."
+    },
+    {
+      "name": "Bearer of the Lancer's Sigil",
+      "id": "f896-b511-a8f-9664",
+      "points": 25,
+      "detachments": [
+        "Valourstrike Lance"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. At the start of your Charge phase, select one other **^^Imperial Knights^^** model from your army that is within 12\" of and visible to the bearer. Until the end of the phase, you can re-roll Charge rolls made for that selected model."
+    },
+    {
+      "name": "Knight of the Opus Machina (Aura)",
+      "id": "19ae-50d7-bfa6-1e5b",
+      "points": 15,
+      "detachments": [
+        "Questor Forgepact"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**IMPERIAL KNIGHTS** model only. While a friendly **ADEPTUS MECHANICUS** unit is within 6\" of this model, that **ADEPTUS MECHANICUS** unit’s melee attacks have +1 **WS** and **AP**."
+    },
+    {
+      "name": "Magos Questoris",
+      "id": "0f43-39c6-8a98-6817",
+      "points": 20,
+      "detachments": [
+        "Questor Forgepact"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Tech-Priest"
+      },
+      "text": "**TECH-PRIEST** model only. When using this model’s **Sacristan Pledge** ability, the selected **IMPERIAL KNIGHTS** model **heals** 2 additional wounds."
+    },
+    {
+      "name": "Acquisitor-at-Arms",
+      "id": "68eb-3ce1-7a5d-008f",
+      "points": 15,
+      "detachments": [
+        "Gate Warden Lance"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. While the bearer is on your defensive line and there are no enemy units on your defensive line, add the bearer's Objective Control characteristic to that of each model affected by the bearer's Bondsman ability."
+    },
+    {
+      "name": "Augury Halo",
+      "id": "dd28-68de-d553-65dc",
+      "points": 20,
+      "detachments": [
+        "Gate Warden Lance"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. Each time the bearer makes a ranged attack, while the bearer is on your defensive line, weapons equipped by the bearer have the **[IGNORES COVER]** ability.\n\nEach time an attack is made with an **[IGNORES COVER]** weapon, the target cannot have the **benefit of cover** against that attack (13.08), including from rules that give a model or unit the **benefit of cover** (e.g. **Stealth**)."
+    },
+    {
+      "name": "Purgation's Hand",
+      "id": "dfd9-4dac-a3ec-eb24",
+      "points": 20,
+      "detachments": [
+        "Gate Warden Lance"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. Each time the bearer makes a melee attack, if the bearer is on your defensive line, re-roll a Hit roll of 1 and re-roll a Wound roll of 1."
+    },
+    {
+      "name": "Vengeful Tread",
+      "id": "3af2-8a70-176e-7a21",
+      "points": 15,
+      "detachments": [
+        "Gate Warden Lance"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. Once per turn, you can target the bearer with the Tank Shock Stratagem for 0CP."
+    },
+    {
+      "name": "Crushing Condemnation",
+      "id": "8dbe-ae93-0e32-a88e",
+      "points": 10,
+      "detachments": [
+        "Questoris Companions"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. When the bearer is selected to fight, after resolving its attacks, if one or more enemy units were destroyed by those attacks, the bearer can use this Enhancement. If it does, this Enhancement is expended, then select one enemy unit that is not within Engagement Range of any units from your army and is within 12\" of and visible to the bearer. Roll six D6: for each 4+, that enemy unit suffers 1 mortal wound."
+    },
+    {
+      "name": "Herald of Triumph",
+      "id": "e2df-198c-65de-8ea2",
+      "points": 15,
+      "detachments": [
+        "Questoris Companions"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. When the bearer ends a Charge move, it can use this Enhancement. If it does, this Enhancement is expended, the each enemy unit within Engagement Range of the bearer must take a Battle-shock test, subtracting 1 from the result."
+    },
+    {
+      "name": "Pennant of Silvered Fury",
+      "id": "e32b-dd13-2971-d571",
+      "points": 15,
+      "detachments": [
+        "Questoris Companions"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. When the bearer is selected to fight, it can use this Enhancement. If it does, this Enhancement is expended, then until the end of the phase, melee equipped by the bearer have the **[SUSTAINED HITS 2]** ability.\n\nThis ability always takes the form **[SUSTAINED HITS X]**. Each time an attack made with a **[SUSTAINED HITS]** weapon results in a **critical hit**, that attack results in a number of additional hits on the target as denoted by **X**.\n***Example:** An attack made with a **[SUSTAINED HITS 2]** weapon results in a **critical hit**. That attack therefore hits the target three times (once from the **critical hit**, and twice more from the **[SUSTAINED HITS 2]** ability).*"
+    },
+    {
+      "name": "Wyrmslayer Divination",
+      "id": "9ec7-8ac0-7ed3-0daf",
+      "points": 10,
+      "detachments": [
+        "Questoris Companions"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. In your Shooting phase, when the bearer is selected to shoot, it can use this Enhancement. If it does, this Enhancement is expended, then until the end of the phase, each time it makes an attack that targets a unit that can **^^Fly^^**, you can re-roll the Hit roll."
+    },
+    {
+      "name": "Fables of Nightmare",
+      "id": "cb31-4f07-bc8b-e2d1",
+      "points": 10,
+      "detachments": [
+        "Spearhead-at-Arms"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. While two or more **^^Armiger^^** models are under the effects of the bearer's Bondsman ability, melee weapons equipped by those **^^Armiger^^** models have the **[PRECISION]** ability.\n\nWhile resolving attacks made with one or more **[PRECISION]** weapons, at the start of the Allocation Order step (05.03), if the target unit contains one or more **CHARACTER** models **visible** to one or more of the attacking models, the active player can select one allocation group that contains one of those **visible CHARACTER** models. If they do, until those attacks are resolved, or until that **CHARACTER** group is **destroyed** (whichever happens first), that **CHARACTER** group is the current allocation group."
+    },
+    {
+      "name": "Martial Tuition",
+      "id": "ca5f-beba-df87-6775",
+      "points": 15,
+      "detachments": [
+        "Spearhead-at-Arms"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. While two or more **^^Armiger^^** models are under the effects of the bearer's Bondsman ability, once per turn, you can target one of those **^^Armiger^^** models with the Counter-offensive Stratagem for 0CP."
+    },
+    {
+      "name": "Mentor's Pride",
+      "id": "9c04-1f2e-f1af-e30e",
+      "points": 20,
+      "detachments": [
+        "Spearhead-at-Arms"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. While two or more **^^Armiger^^** models are under the effects of the bearer's Bondsman ability, each time each of those **^^Armiger^^** models makes an attack, you can re-roll a Hit roll of 1."
+    },
+    {
+      "name": "Tales of Heroism",
+      "id": "12b4-b735-b6ee-debe",
+      "points": 10,
+      "detachments": [
+        "Spearhead-at-Arms"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. While two or more **^^Armiger^^** models are under the effects of the bearer's Bondsman ability, each time one of those **^^Armiger^^** models makes a melee attack, you can ignore any or all modifiers to the Hit roll and/or the Wound roll."
+    },
+    {
+      "name": "Bringer of Justice",
+      "id": "cc5a-e1bc-3dd8-f367",
+      "points": 30,
+      "detachments": [
+        "Freeblade Company"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. Improve the Attacks characteristic of melee weapons equipped by the bearer by 2, and each time the bearer makes a melee attack, add 1 to the Hit roll."
+    },
+    {
+      "name": "Hunter's Eye",
+      "id": "e584-f803-7858-05bc",
+      "points": 25,
+      "detachments": [
+        "Freeblade Company"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. Ranged weapons equipped by the bearer have the **[IGNORES COVER]** ability.\n\nEach time an attack is made with an **[IGNORES COVER]** weapon, the target cannot have the **benefit of cover** against that attack (13.08), including from rules that give a model or unit the **benefit of cover** (e.g. **Stealth**)."
+    },
+    {
+      "name": "Mysterious Guardian",
+      "id": "35da-aa05-fc7f-9b1d",
+      "points": 35,
+      "detachments": [
+        "Freeblade Company"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. (Once per battle, per army) At the end of your opponent’s turn, if this unit is unengaged, you can use this ability. If you do:\n- Place this unit in **strategic reserves**.\n- This unit has **Deep Strike** until the start of your next Shooting phase.\n- This unit must make an **ingress move** in your next Movement phase (including in your first turn).\n\nEach time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+    },
+    {
+      "name": "Sanctuary",
+      "id": "cb31-e496-08de-77d4",
+      "points": 20,
+      "detachments": [
+        "Freeblade Company"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Imperial Knights"
+      },
+      "text": "**^^Imperial Knights^^** model only. The bearer has a 5+ invulnerable save."
+    },
+    {
+      "name": "Archeotech Autoloaders",
+      "id": "f816-8784-a7d3-d0ad",
+      "points": 25,
+      "detachments": [
+        "Dominus Foebreakers"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Dominus"
+      },
+      "text": "**IMPERIAL KNIGHTS DOMINUS** model only. This unit can re‑roll rolls to determine the **A** of a weapon."
+    },
+    {
+      "name": "Blessed Plate",
+      "id": "297a-15d7-86f4-da68",
+      "points": 30,
+      "detachments": [
+        "Dominus Foebreakers"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Dominus"
+      },
+      "text": "**IMPERIAL KNIGHTS DOMINUS** model only. This model has +1 **T**."
+    },
+    {
+      "name": "Ancestral Overbleed",
+      "id": "5183-4b40-363a-3ac2",
+      "points": 10,
+      "detachments": [
+        "Throne-bonded Outriders"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Armiger"
+      },
+      "text": "**ARMIGER** unit only. When you target this unit with the **Fire Overwatch/Heroic Intervention stratagem**, that use is ‑1 **CP**."
+    },
+    {
+      "name": "Gyro-optimised Actuators",
+      "id": "0972-93fd-02cd-8604",
+      "points": 15,
+      "detachments": [
+        "Throne-bonded Outriders"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Armiger"
+      },
+      "text": "**ARMIGER** unit only. This unit has **MOBILE**."
+    }
+  ],
+  "warlord": [
+    {
+      "datasheet": "Tech-Priest Manipulus",
+      "path": "data/units/imperium_adeptus_mechanicus/tech_priest_manipulus.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Skitarii Marshal",
+      "path": "data/units/imperium_adeptus_mechanicus/skitarii_marshal.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Tech-Priest Dominus",
+      "path": "data/units/imperium_adeptus_mechanicus/tech_priest_dominus.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Vindicare Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/vindicare_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Culexus Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/culexus_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Eversor Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/eversor_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Callidus Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/callidus_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Rogue Trader Entourage",
+      "path": "data/units/imperium_agents_of_the_imperium/rogue_trader_entourage.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Draxus",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_draxus.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Coteaz",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_coteaz.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Greyfax",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_greyfax.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Navigator",
+      "path": "data/units/imperium_agents_of_the_imperium/navigator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Ministorum Priest",
+      "path": "data/units/imperium_agents_of_the_imperium/ministorum_priest.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Watch Master",
+      "path": "data/units/imperium_agents_of_the_imperium/watch_master.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Watch Captain Artemis",
+      "path": "data/units/imperium_agents_of_the_imperium/watch_captain_artemis.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Martial Agent [Crucible]",
+      "path": "data/units/imperium_agents_of_the_imperium/martial_agent_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Deathwatch Agent [Crucible]",
+      "path": "data/units/imperium_agents_of_the_imperium/deathwatch_agent_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Enthroned Agent [Crucible]",
+      "path": "data/units/imperium_agents_of_the_imperium/enthroned_agent_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Kroyle",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_kroyle.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Imperium - Imperial Knights - Library",
+      "datasheets": 22
+    },
+    {
+      "catalogue": "Imperium - Agents of the Imperium",
+      "datasheets": 32
+    },
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    },
+    {
+      "catalogue": "Library - Titans",
+      "datasheets": 4
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Assigned Agents - Character",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Callidus Assassin",
+        "Culexus Assassin",
+        "Deathwatch Agent [Crucible]",
+        "Enthroned Agent [Crucible]",
+        "Eversor Assassin",
+        "Inquisitor",
+        "Inquisitor Coteaz",
+        "Inquisitor Draxus",
+        "Inquisitor Greyfax",
+        "Inquisitor Kroyle",
+        "Martial Agent [Crucible]",
+        "Ministorum Priest",
+        "Navigator",
+        "Rogue Trader Entourage",
+        "Vindicare Assassin",
+        "Watch Captain Artemis",
+        "Watch Master"
+      ],
+      "imported": 17
+    },
+    {
+      "category": "Draxus",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Inquisitor Draxus"
+      ],
+      "imported": 1
+    },
+    {
+      "category": "Coteaz",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Inquisitor Coteaz"
+      ],
+      "imported": 1
+    },
+    {
+      "category": "Greyfax",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Inquisitor Greyfax"
+      ],
+      "imported": 1
+    },
+    {
+      "category": "Assigned Agents - Retinue",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Aquila Kill Team",
+        "Corvus Blackstar",
+        "Deathwatch Kill Team",
+        "Exaction Squad",
+        "Imperial Navy Breachers",
+        "Inquisitorial Agents",
+        "Sanctifiers",
+        "Subductor Squad",
+        "Vigilant Squad",
+        "Voidsmen-at-Arms"
+      ],
+      "imported": 10
+    },
+    {
+      "category": "Assigned Agents - Requisitioned",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Grey Knights Terminator Squad",
+        "Sisters of Battle Squad"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Titanic Support",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Reaver Titan",
+        "Warbringer Nemesis Titan",
+        "Warhound Titan",
+        "Warlord Titan"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Faction: Adeptus Mechanicus",
+      "per": "points",
+      "incursion": 500,
+      "strike_force": 500,
+      "datasheets": [
+        "Skitarii Marshal",
+        "Skitarii Rangers",
+        "Skitarii Vanguard",
+        "Tech-Priest Dominus",
+        "Tech-Priest Manipulus"
+      ],
+      "imported": 0
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Deathwatch Agent [Crucible]",
+        "Enthroned Agent [Crucible]",
+        "Martial Agent [Crucible]"
+      ],
+      "imported": 3
+    }
   ]
 }

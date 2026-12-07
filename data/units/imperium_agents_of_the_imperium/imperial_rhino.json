@@ -39,6 +39,18 @@
       "core": true
     }
   ],
+  "transport": {
+    "capacity": 12,
+    "keywords": [
+      "Agents of the Imperium",
+      "Infantry"
+    ],
+    "excluded_keywords": [
+      "Terminator",
+      "Officio Assassinorum"
+    ],
+    "text": "This model has a transport capacity of 12 AGENTS OF THE IMPERIUM INFANTRY models. It cannot transport TERMINATOR or OFFICIO ASSASSINORUM models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

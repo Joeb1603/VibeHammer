@@ -42,6 +42,7 @@
       "core": true
     }
   ],
+  "transport_text": "This model has a transport capacity of 20 GARGOYLES models and 1 WINGED TYRANID PRIME model.",
   "composition": {
     "min_models": 1,
     "max_models": 1

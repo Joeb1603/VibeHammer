@@ -55,6 +55,31 @@
       ]
     }
   ],
+  "transport": {
+    "capacity": 14,
+    "keywords": [
+      "Leagues of Votann",
+      "Infantry"
+    ],
+    "excluded_keywords": [
+      "Artillery"
+    ],
+    "costs": [
+      {
+        "keyword": "Exoarmour",
+        "models": 2
+      },
+      {
+        "keyword": "Exoframe",
+        "models": 2
+      },
+      {
+        "keyword": "Ironkin Steeljacks",
+        "models": 2
+      }
+    ],
+    "text": "This model has a transport capacity of 14 LEAGUES OF VOTANN INFANTRY models. Each EXOARMOUR, EXOFRAME or IRONKIN STEELJACKS model takes up the space of 2 models. It cannot transport ARTILLERY models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

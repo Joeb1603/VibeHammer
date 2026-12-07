@@ -521,5 +521,925 @@
       "via": "Unaligned Forces",
       "path": "data/units/unaligned_forces/breaching_robot.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "War Horde",
+      "id": "496c-ddb9-3e71-e0b3",
+      "dp": 3,
+      "dispositions": [
+        "take_and_hold",
+        "purge_the_foe"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "Get Stuck In",
+          "text": "Friendly **ORKS** units' melee attacks have **[SUSTAINED HITS 1]**."
+        }
+      ]
+    },
+    {
+      "name": "Da Big Hunt",
+      "id": "80e6-2190-9767-a7ed",
+      "dp": 1,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Da Hunt Is On",
+          "text": "Friendly **BEAST SNAGGA** units' attacks that targets a **MONSTER/VEHICLE** unit have +1 **AP**."
+        }
+      ]
+    },
+    {
+      "name": "Dread Mob",
+      "id": "807c-9732-5465-5ca5",
+      "dp": 1,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Try Dat Button!",
+          "text": "In your Shooting phase or the Fight phase, when a friendly **ORKS WALKER** unit (excluding **TITANIC** units) is **selected to attack**, you can use this ability. If you do, roll either one D6 or two D6 (keep re-rolling duplicate results). This unit's attacks have the relevant rule(s).\n\nIf you rolled two D6, when this unit has attacked, this unit makes one **hazard roll**."
+        }
+      ]
+    },
+    {
+      "name": "Green Tide",
+      "id": "795f-b961-9504-bd08",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Mob-handed Brutality",
+          "text": "- Friendly **BOYZ** units' melee attacks have **[SUSTAINED HITS 1]**.\n- If a friendly **ORKS INFANTRY** unit made a **charge move** this turn, that unit's melee attacks have **[LETHAL HITS: non-MONSTER/VEHICLE]**."
+        }
+      ]
+    },
+    {
+      "name": "Bully Boyz",
+      "id": "4b17-a73a-7a0a-a265",
+      "dp": 1,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Displays of Savagery",
+          "text": "Friendly **MEGANOBZ/NOBZ** units' melee attacks have **[SUSTAINED HITS 1]**."
+        }
+      ]
+    },
+    {
+      "name": "Kult of Speed",
+      "id": "b404-44f-e9b4-7fe2",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Adrenaline Junkies",
+          "text": "- Friendly **WARBIKERS** units have **BATTLELINE**.\n- When a friendly **SPEED FREEKS** unit is selected to make an **advance/fall-back move**:\n    - That unit's ranged attacks have **[ASSAULT]** until the end of the turn.\n    - That move does not prevent that unit from being **eligible to declare a charge**."
+        }
+      ]
+    },
+    {
+      "name": "Taktikal Brigade",
+      "id": "fdd5-9868-a9ee-e9f1",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Suspiciously Well Organised",
+          "text": "Friendly **STORMBOYZ** units have **BATTLELINE**.\n- When a friendly **BOYZ/KOMMANDOS/STORMBOYZ** unit is selected to make an **fall‑back move**, that **fall-back move** does not prevent that unit from being **eligible to declare a charge**."
+        }
+      ]
+    },
+    {
+      "name": "Blitz Brigade",
+      "id": "63cc-721f-b263-9d4a",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Unstoppable Momentum",
+          "text": "- Friendly **WAGON** units can re-roll **charge rolls**.\n- When a friendly **WAGON** unit is selected to make an **advance move**, that unit can change **advance rolls** to a 6."
+        }
+      ]
+    },
+    {
+      "name": "Runt Swarm",
+      "id": "7b06-be3a-9754-1bd4",
+      "dp": 1,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Sneaky Little Gitz",
+          "text": "- Friendly **GRETCHIN** units have **BATTLELINE**.\n- When a friendly **GRETCHIN** unit is selected to make an **advance/fall-back move**, that move does not prevent this unit from being **eligible to start an action**."
+        }
+      ]
+    },
+    {
+      "name": "Shoota Boyz",
+      "id": "fca1-ecdf-4e4a-df41",
+      "dp": 1,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Dakka! Dakka! Dakka!",
+          "text": "Friendly **ORKS INFANTRY** units’ ranged attacks have **[ASSAULT]**.\n- While this unit is **riled up**, +3\" **R**."
+        }
+      ]
+    },
+    {
+      "name": "Wreckas",
+      "id": "f782-e3f1-c132-fe52",
+      "dp": 1,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Wreckin' and Lootin'",
+          "text": "In your Shooting phase, when a friendly **BREAKA BOYZ/FLASH GITZ/TANKBUSTAS** unit is **selected to shoot**, if any of the following apply, that unit's attacks can re-roll **hit rolls** of 1:\n- That unit is within range of an **objective**.\n- The target of that attack is within range of an **objective**."
+        }
+      ]
+    },
+    {
+      "name": "Madcap Meks",
+      "id": "9ae4-56d1-1fd8-adcf",
+      "dp": 1,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Unpredictable Genius",
+          "text": "In your Shooting phase, when all of a friendly **BIG MEK/MEK GUNS/MORKANAUT/WAZBOM BLASTAJET** unit's ranged attacks target a single enemy unit: roll one D6:\n\n"
+        }
+      ]
+    },
+    {
+      "name": "Flyboyz",
+      "id": "7c3c-fb9c-8689-8c7a",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Skyborne Loons",
+          "text": "- Friendly **ORKS AIRCRAFT** do not count towards the combined points value of your **strategic reserves** units.\n- While a friendly **ORKS AIRCRAFT/DEFFKOPTAS** unit is **riled up**, this unit's ranged attacks have +1 to **hit rolls**."
+        }
+      ]
+    },
+    {
+      "name": "Brute Bosses",
+      "id": "09b2-b286-7608-d613",
+      "dp": 1,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "'Ard As Nails",
+          "text": "When a friendly **WARBOSS** model is **destroyed**, if this unit has not been **selected to fight** this phase, roll one D6, with +1 to the roll if your unit is **riled up**:\n- On a 3+, do not remove this **WARBOSS** model from the battlefield. When this unit has fought, or at the end of the phase (whichever comes first), this **WARBOSS** model is removed from the battlefield."
+        }
+      ]
+    },
+    {
+      "name": "Wurrband",
+      "id": "1b34-af6b-8900-61b5",
+      "dp": 1,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Powers of Da Waaagh!",
+          "text": "Friendly **ORKS PSYKER** models' **[PSYCHIC]** attacks have:\n- +1 **S**.\n- +1 **S** for every 5 models in this unit (or embarked within this model).\n\nFriendly **ORKS PSYKER** models have the **Roar of Mork** and **Visions of Violence psychic abilities** "
+        },
+        {
+          "name": "Roar of Mork (psychic level 1)",
+          "text": ""
+        },
+        {
+          "name": "Visions of Violence (psychic level 1)",
+          "text": ""
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "Da Boss Is Watchin'",
+      "id": "bfd3-e26-ad9d-3079",
+      "points": 25,
+      "detachments": [
+        "War Horde"
+      ],
+      "max": 1,
+      "text": "**ORKS** model only. (Once per battle, per army) In your Movement phase, you can use this ability. If you do, this unit is **riled up** until the start of your next turn."
+    },
+    {
+      "name": "Follow Me Ladz",
+      "id": "ed0c-e9cb-399f-a5a2",
+      "points": 20,
+      "detachments": [
+        "War Horde"
+      ],
+      "max": 1,
+      "text": "**ORKS** model only. This unit has +2\" **M**."
+    },
+    {
+      "name": "Headwoppa’s Killchoppa",
+      "id": "40fb-e485-dca0-cb12",
+      "points": 15,
+      "detachments": [
+        "War Horde"
+      ],
+      "max": 1,
+      "text": "**ORKS** model only. If this unit made a **charge move** this turn, this model's melee attacks have +1 **AP**."
+    },
+    {
+      "name": "Kunnin’ But Brutal",
+      "id": "e201-253f-1f52-e389",
+      "points": 20,
+      "detachments": [
+        "War Horde"
+      ],
+      "max": 1,
+      "text": "**ORKS** model only. When this unit is selected to make a **fall-back move**, that **fall-back move** does not prevent this unit from being **eligible to shoot/declare a charge**."
+    },
+    {
+      "name": "Glory Hog",
+      "id": "3fee-786-514d-b129",
+      "points": 25,
+      "detachments": [
+        "Da Big Hunt"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Beast Snagga"
+      },
+      "text": "**BEAST SNAGGA** model only. When this unit is selected to make a **fall-back move**, that **fall-back move** does not prevent this unit from being **eligible to declare a charge**."
+    },
+    {
+      "name": "It Came From Da Drops",
+      "id": "3000-401c-cb1c-b4dd",
+      "points": 20,
+      "detachments": [
+        "Da Big Hunt"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Beastboss on Squigosaur"
+      },
+      "text": "**BEASTBOSS ON SQUIGOSAUR** model only. This model has +1 **T**."
+    },
+    {
+      "name": "Cybork Boosta",
+      "id": "f3f0-a73b-d062-9dc6",
+      "points": 10,
+      "detachments": [
+        "Dread Mob"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Big Mek"
+          },
+          {
+            "keyword": "Mek"
+          }
+        ]
+      },
+      "text": "**BIG MEK/MEK** model only. This model has +2\" **M**."
+    },
+    {
+      "name": "Dreadherder",
+      "id": "3924-3f8-745d-7097",
+      "points": 30,
+      "detachments": [
+        "Dread Mob"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Big Mek"
+      },
+      "text": "**BIG MEK** model only. While this model is within 3\" of a friendly **ORKS WALKER** unit (excluding **BIG MEK** units):\n- This model has **Lone Operative**.\n- In your Shooting phase, you can select one friendly **ORKS WALKER** unit within 3\" of this model. That unit's attacks can re-roll **hit rolls** of 1 until the end of the turn."
+    },
+    {
+      "name": "'Ardboyz",
+      "id": "a475-b136-890b-c69e",
+      "points": 25,
+      "detachments": [
+        "Green Tide"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Boyz"
+      },
+      "text": "**BOYZ** unit only. This unit has 4+ **Sv**."
+    },
+    {
+      "name": "Ferocious Show-off",
+      "id": "647-4242-1022-5d0a",
+      "points": 15,
+      "detachments": [
+        "Green Tide"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Infantry"
+      },
+      "text": "**ORKS INFANTRY** model only. This model's melee attacks have:\n- +1 **A**.\n- <ins>Or:</ins> If this unit has 11+ models, +2 **A**."
+    },
+    {
+      "name": "Tellyporta Boss",
+      "id": "b44f-e2fb-29d5-72f5",
+      "points": 20,
+      "detachments": [
+        "Bully Boyz"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Mega Armour"
+      },
+      "text": "**MEGA ARMOUR** model only. This unit (excluding **VEHICLE** units) has **Deep Strike**."
+    },
+    {
+      "name": "Wimp-kickaz",
+      "id": "1831-efc5-03fd-25c1",
+      "points": 15,
+      "detachments": [
+        "Bully Boyz"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Nobz"
+      },
+      "text": "**NOBZ** unit only. When an enemy unit **engaged** with this unit is selected to make a **fall-back move**:\n- That enemy unit must select the **desperate escape** mode.\n- If this unit is **riled up**, that enemy unit has -1 to the **hazard rolls** made for that **desperate escape**."
+    },
+    {
+      "name": "Competitive Streak",
+      "id": "3ed-27a1-e50f-f0da",
+      "points": 15,
+      "detachments": [
+        "Kult of Speed"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Deffkilla Wartrike"
+      },
+      "text": "**DEFFKILLA WARTRIKE** model only. This unit can re-roll **charge rolls**."
+    },
+    {
+      "name": "Smoky Gubbinz",
+      "id": "5ecd-f403-5178-fd54",
+      "points": 10,
+      "detachments": [
+        "Kult of Speed"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Speed Freeks"
+          },
+          {
+            "not": {
+              "keyword": "Aircraft"
+            }
+          }
+        ]
+      },
+      "text": "**SPEED FREEKS** unit only (excluding **AIRCRAFT** units). When an attack targets a unit that is not **fully visible** to the attacking model because of a model in this unit, the target has the **benefit of cover** against that attack."
+    },
+    {
+      "name": "Kill Kommanda",
+      "id": "2381-390e-5e7d-0426",
+      "points": 20,
+      "detachments": [
+        "Taktikal Brigade"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "any": [
+              {
+                "keyword": "Warboss"
+              },
+              {
+                "keyword": "Big Mek"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**BIG MEK/WARBOSS INFANTRY** model only. While this unit is part of an attached unit, this model has:\n- **Infiltrators**.\n- **Stealth**.\n\nIf every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08).\n\nDuring deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units.",
+      "attachments": [
+        {
+          "leader": "Big Mek in Mega Armour",
+          "bodyguards": [
+            "Kommandos",
+            "Meganobz",
+            "Mek Gunz"
+          ]
+        },
+        {
+          "leader": "Big Mek with Shokk Attack Gun",
+          "bodyguards": [
+            "Boyz",
+            "Kommandos",
+            "Mek Gunz",
+            "Nobz",
+            "Tankbustas"
+          ]
+        },
+        {
+          "leader": "Warboss",
+          "bodyguards": [
+            "Boyz",
+            "Breaka Boyz",
+            "Kommandos",
+            "Nobz"
+          ]
+        },
+        {
+          "leader": "Warboss in Mega Armour",
+          "bodyguards": [
+            "Kommandos",
+            "Meganobz"
+          ]
+        },
+        {
+          "leader": "Big Mek",
+          "bodyguards": [
+            "Boyz",
+            "Breaka Boyz",
+            "Flash Gitz",
+            "Kommandos",
+            "Mek Gunz",
+            "Nobz",
+            "Tankbustas"
+          ]
+        },
+        {
+          "leader": "Beastboss",
+          "bodyguards": [
+            "Beast Snagga Boyz",
+            "Kommandos"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Throat-slittas",
+      "id": "3d0e-9ca8-451d-5dc2",
+      "points": 15,
+      "detachments": [
+        "Taktikal Brigade"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Kommandos"
+          },
+          {
+            "keyword": "Stormboyz"
+          }
+        ]
+      },
+      "text": "**KOMMANDOS/STORMBOYZ** unit only. This unit's melee attacks have **[LETHAL HITS: non-MONSTER/VEHICLE]**."
+    },
+    {
+      "name": "Boss Boomer",
+      "id": "637d-28e4-6831-aa7a",
+      "points": 10,
+      "detachments": [
+        "Blitz Brigade"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Wagon"
+      },
+      "text": "**WAGON** unit only. While a **WARBOSS** model is embarked within this unit, this unit has that **WARBOSS** model's **Intimidating Motivation/Keep Huntin'** ability."
+    },
+    {
+      "name": "Targetin' Gizmos",
+      "id": "49a8-06a7-c692-fc7b",
+      "points": 25,
+      "detachments": [
+        "Blitz Brigade"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Wagon"
+      },
+      "text": "**WAGON** unit only. While a **BIG MEK** model is embarked within this unit:\n- This unit's ranged attacks have **[IGNORES COVER]**.\n- If this unit is **riled up**, this unit's ranged attacks have **[SUSTAINED HITS 1]**."
+    },
+    {
+      "name": "Extra Sneaky",
+      "id": "8ba4-a299-ac96-fbc5",
+      "points": 10,
+      "detachments": [
+        "Runt Swarm"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Gretchin"
+      },
+      "text": "**GRETCHIN** unit only. This unit has -3\" **detection range**."
+    },
+    {
+      "name": "Minefield Detail",
+      "id": "06da-d011-874b-bf75",
+      "points": 10,
+      "detachments": [
+        "Runt Swarm"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Gretchin"
+      },
+      "text": "**GRETCHIN** unit only. While this unit is not embarked, this unit has Scouts 6\"."
+    },
+    {
+      "name": "Supa-glowy Fing",
+      "id": "10f9-eb42-632e-3a6f",
+      "points": 25,
+      "detachments": [
+        "Shoota Boyz"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "not": {
+              "keyword": "Weirdboy"
+            }
+          }
+        ]
+      },
+      "text": "Each time a unit is selected to shoot, after that unit has resolved all of its attacks, make two **hazard rolls** for that unit for each **[SUPA-HAZARDOUS]** weapon you selected in the Select Weapons step.\n\n**ORKS INFANTRY** model only (excluding **WEIRDBOY** models). This model’s ranged attacks have:\n- **[ANTI-INFANTRY 4+}**\n\n- **[DEVASTATING WOUNDS]**.\n- **[SUPA-HAZARDOUS]**."
+    },
+    {
+      "name": "Targetin' Squigs",
+      "id": "8128-b57a-74a5-c36b",
+      "points": 20,
+      "detachments": [
+        "Shoota Boyz"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Big Mek"
+          },
+          {
+            "keyword": "Bigboss"
+          },
+          {
+            "keyword": "Warboss"
+          }
+        ]
+      },
+      "text": "**BIG MEK/BIGBOSS/WARBOSS** model only. This unit's ranged attacks (excluding **[TORRENT]** attacks) have +3\" **R**."
+    },
+    {
+      "name": "Kaptin's Hat",
+      "id": "7d3c-eecc-1311-4e7e",
+      "points": 25,
+      "detachments": [
+        "Wreckas"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "any": [
+              {
+                "keyword": "Big Mek"
+              },
+              {
+                "keyword": "Warboss"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**BIG MEK/WARBOSS INFANTRY** model only. When both players have deployed their armies, you can redeploy up to three friendly **ORKS INFANTRY** units. When doing so, you can set those units up in **strategic reserves**, regardless of how many units are already in **strategic reserves**.",
+      "attachments": [
+        {
+          "leader": "Big Mek in Mega Armour",
+          "bodyguards": [
+            "Flash Gitz",
+            "Meganobz",
+            "Mek Gunz"
+          ]
+        },
+        {
+          "leader": "Big Mek with Shokk Attack Gun",
+          "bodyguards": [
+            "Boyz",
+            "Flash Gitz",
+            "Mek Gunz",
+            "Nobz",
+            "Tankbustas"
+          ]
+        },
+        {
+          "leader": "Warboss",
+          "bodyguards": [
+            "Boyz",
+            "Breaka Boyz",
+            "Flash Gitz",
+            "Nobz"
+          ]
+        },
+        {
+          "leader": "Warboss in Mega Armour",
+          "bodyguards": [
+            "Flash Gitz",
+            "Meganobz"
+          ]
+        },
+        {
+          "leader": "Beastboss",
+          "bodyguards": [
+            "Beast Snagga Boyz",
+            "Flash Gitz"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Supa-snazz Dakka",
+      "id": "217d-4d10-bad0-1d6e",
+      "points": 25,
+      "detachments": [
+        "Wreckas"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Flash Gitz"
+      },
+      "text": "**FLASH GITZ** unit only. This unit's Snazzgun weapons have **[RAPID FIRE 1]**."
+    },
+    {
+      "name": "Enhanced Runt-maw",
+      "id": "685d-9a51-d750-261c",
+      "points": 10,
+      "detachments": [
+        "Madcap Meks"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Big Mek with Shokk Attack Gun"
+      },
+      "text": "**BIG MEK WITH SHOKK ATTACK GUN** model only. When this unit has shot, select one enemy unit hit by those attacks. That unit is **infested with Snotlings** until the start of your next turn.\n- While an enemy unit is **infested with Snotlings**, that unit has -1 to **leadership rolls**."
+    },
+    {
+      "name": "Mekwaaagh! Mastermind",
+      "id": "e6ce-9af9-9883-c269",
+      "points": 30,
+      "detachments": [
+        "Madcap Meks"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Big Mek"
+      },
+      "text": "**BIG MEK** model only. This unit is **riled up**."
+    },
+    {
+      "name": "Temperamental Shokka",
+      "id": "bc26-0d3f-87e6-1e9f",
+      "points": 20,
+      "detachments": [
+        "Madcap Meks"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Big Mek with Shokk Attack Gun"
+      },
+      "text": "**BIG MEK WITH SHOKK ATTACK GUN** model only. In your Shooting phase, when this unit is **selected to shoot**, you can roll one D6:\n- On a 1, this model's Shokk Attack Gun weapon has **[TORRENT]**, and when this unit has shot, this model is **destroyed**.\n- On a 2-5, this model's Shokk Attack Gun weapon has +1 **A**.\n- One a 6, this model's Shokk Attack Gun wepon has **SUSTAINED HITS 2]**."
+    },
+    {
+      "name": "Flyboss",
+      "id": "4f3f-f78f-1b26-0189",
+      "points": 20,
+      "detachments": [
+        "Flyboyz"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Aircraft"
+      },
+      "text": "**ORKS AIRCRAFT** unit only.\n- This unit has **CHARACTER**.\n- When this unit ends an **ingress move**, each friendly **ORKS AIRCRAFT/DEFFKOPTAS** unit within 6\" of this unit is **riled up** until the start of your next turn."
+    },
+    {
+      "name": "Impulsive Recon",
+      "id": "aa88-0f70-fb17-5d4a",
+      "points": 15,
+      "detachments": [
+        "Flyboyz"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Aircraft"
+      },
+      "text": "**ORKS AIRCRAFT** unit only. In your first Movement phase, this unit can make an **ingress move**."
+    },
+    {
+      "name": "Blitzboss",
+      "id": "65f7-96e2-592c-819d",
+      "points": 20,
+      "detachments": [
+        "Brute Bosses"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Warboss"
+      },
+      "text": "**WARBOSS** model only. A **TRANSPORT** unit (excluding **WALKER** units) this unit is embarked within has:\n- +2\" **M**.\n- 5+ **InSv**."
+    },
+    {
+      "name": "Brutal But Kunnin'",
+      "id": "1a5d-7811-73df-2724",
+      "points": 30,
+      "detachments": [
+        "Brute Bosses"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Warboss"
+      },
+      "text": "**WARBOSS** model only. This model's melee attacks have +1 **D**."
+    },
+    {
+      "name": "Da Gobshot Thunderbuss",
+      "id": "1776-bf60-6198-7d1d",
+      "points": 20,
+      "detachments": [
+        "Brute Bosses"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Warboss"
+      },
+      "text": ""
+    },
+    {
+      "name": "Morgog's Finkin' Cap",
+      "id": "cdbb-d4b7-580e-0413",
+      "points": 50,
+      "detachments": [
+        "Brute Bosses"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Warboss"
+      },
+      "text": "**WARBOSS** model only. (Once per battle, per army) At the end of your opponent's Movement phase, if this unit is **unengaged**, this unit can make a **normal move** of:\n- Up to D6\".\n- If this unit is **riled up**, you can re-roll that D6."
+    },
+    {
+      "name": "Proper Killy",
+      "id": "55ac-3d8b-443f-ff63",
+      "points": 15,
+      "detachments": [
+        "Brute Bosses"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Warboss"
+      },
+      "text": "**WARBOSS** model only. This model can re-roll **hit rolls** of 1."
+    },
+    {
+      "name": "Surly As A Squiggoth",
+      "id": "c26f-7506-afbf-4b71",
+      "points": 25,
+      "detachments": [
+        "Brute Bosses"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "keyword": "Warboss"
+          }
+        ]
+      },
+      "text": "**INFANTRY WARBOSS** model only. (Once per battle, per army) At the end of phase in which this model is **destroyed**, roll one D6:\n- On a 2+, set this model back up on the battlefield as close as possible to where it was **destroyed**, **unengaged**, with 3 wounds remaining."
+    },
+    {
+      "name": "'Eadbanger",
+      "id": "d7a1-b719-0a67-2b10",
+      "points": 15,
+      "detachments": [
+        "Wurrband"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Psyker"
+      },
+      "text": ""
+    },
+    {
+      "name": "Da Krunch",
+      "id": "f2d7-e5cc-ac0a-9a47",
+      "points": 10,
+      "detachments": [
+        "Wurrband"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Psyker"
+      },
+      "text": ""
+    },
+    {
+      "name": "Warphead",
+      "id": "e336-1cf0-5c14-2a2d",
+      "points": 25,
+      "detachments": [
+        "Wurrband"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Psyker"
+      },
+      "text": "**ORKS PSYKER** model only. This model:\n- Has **psyker level 2**.\n- Has **Deadly Demise D6**.\n- Can re-roll **psychic rolls**.\n\nThis ability always takes the form **Deadly Demise X**. Each time a model in this unit is **destroyed**, after the units embarked within it (if any) have made their **emergency disembark moves**, roll one D6. On a 6, that model suffers a **deadly demise**; each unit within 6\" of that model suffers a number of **mortal wounds** denoted by **X** (if this is a random number, roll separately for each unit within 6\"). \n***Example:** An Impulsor with a unit of Intercessors embarked within it is **destroyed** by ranged attacks. First, any unresolved attacks made by the attacking unit are resolved. Then the Intercessors make an **emergency disembark move**. Then the roll is made for the **Deadly Demise** ability, and on a 6, that ability is resolved. Finally, the Impulsor is removed from the battlefield.*"
+    }
+  ],
+  "warlord": [
+    {
+      "datasheet": "Ghazghkull Thraka",
+      "path": "data/units/orks/ghazghkull_thraka.json",
+      "rule": "must",
+      "why": "its Warlord entry has a minimum of 1"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Hordeboss [Crucible]",
+        "Upstart Gretchin [Crucible]",
+        "Warphead [Crucible]"
+      ],
+      "imported": 0
+    }
   ]
 }

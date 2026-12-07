@@ -50,6 +50,14 @@
       "core": true
     }
   ],
+  "transport": {
+    "capacity": 12,
+    "keywords": [
+      "Anathema Psykana",
+      "Infantry"
+    ],
+    "text": "This model has a transport capacity of 12 ANATHEMA PSYKANA INFANTRY models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

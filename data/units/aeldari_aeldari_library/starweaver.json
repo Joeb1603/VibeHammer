@@ -48,6 +48,14 @@
       "core": true
     }
   ],
+  "transport": {
+    "capacity": 6,
+    "keywords": [
+      "Harlequins",
+      "Infantry"
+    ],
+    "text": "This model has a transport capacity of 6 Harlequins Infantry models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

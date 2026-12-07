@@ -732,5 +732,495 @@
       "via": "Chaos - Chaos Knights Library",
       "path": "data/units/chaos_chaos_knights_library/knight_ruinator.json"
     }
+  ],
+  "detachments": [],
+  "enhancements": [],
+  "warlord": [
+    {
+      "datasheet": "Be'lakor",
+      "path": "data/units/chaos_chaos_daemons_library/belakor.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Bloodmaster",
+      "path": "data/units/chaos_chaos_daemons_library/bloodmaster.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Bloodthirster",
+      "path": "data/units/chaos_chaos_daemons_library/bloodthirster.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Changecaster",
+      "path": "data/units/chaos_chaos_daemons_library/changecaster.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Contorted Epitome",
+      "path": "data/units/chaos_chaos_daemons_library/contorted_epitome.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Daemon Prince of Chaos",
+      "path": "data/units/chaos_chaos_daemons_library/daemon_prince_of_chaos.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Daemon Prince of Chaos with wings",
+      "path": "data/units/chaos_chaos_daemons_library/daemon_prince_of_chaos_with_wings.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Epidemius",
+      "path": "data/units/chaos_chaos_daemons_library/epidemius.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Exalted Flamer",
+      "path": "data/units/chaos_chaos_daemons_library/exalted_flamer.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Fateskimmer",
+      "path": "data/units/chaos_chaos_daemons_library/fateskimmer.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Fluxmaster",
+      "path": "data/units/chaos_chaos_daemons_library/fluxmaster.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Great Unclean One",
+      "path": "data/units/chaos_chaos_daemons_library/great_unclean_one.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Horticulous Slimux",
+      "path": "data/units/chaos_chaos_daemons_library/horticulous_slimux.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Infernal Enrapturess",
+      "path": "data/units/chaos_chaos_daemons_library/infernal_enrapturess.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Kairos Fateweaver",
+      "path": "data/units/chaos_chaos_daemons_library/kairos_fateweaver.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Karanak",
+      "path": "data/units/chaos_chaos_daemons_library/karanak.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Keeper of Secrets",
+      "path": "data/units/chaos_chaos_daemons_library/keeper_of_secrets.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Lord of Change",
+      "path": "data/units/chaos_chaos_daemons_library/lord_of_change.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Poxbringer",
+      "path": "data/units/chaos_chaos_daemons_library/poxbringer.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Rendmaster on Blood Throne",
+      "path": "data/units/chaos_chaos_daemons_library/rendmaster_on_blood_throne.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Rotigus",
+      "path": "data/units/chaos_chaos_daemons_library/rotigus.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Shalaxi Helbane",
+      "path": "data/units/chaos_chaos_daemons_library/shalaxi_helbane.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Skarbrand",
+      "path": "data/units/chaos_chaos_daemons_library/skarbrand.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Skullmaster",
+      "path": "data/units/chaos_chaos_daemons_library/skullmaster.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Skulltaker",
+      "path": "data/units/chaos_chaos_daemons_library/skulltaker.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Sloppity Bilepiper",
+      "path": "data/units/chaos_chaos_daemons_library/sloppity_bilepiper.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Spoilpox Scrivener",
+      "path": "data/units/chaos_chaos_daemons_library/spoilpox_scrivener.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Syll'esske",
+      "path": "data/units/chaos_chaos_daemons_library/syllesske.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "The Blue Scribes",
+      "path": "data/units/chaos_chaos_daemons_library/the_blue_scribes.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "The Changeling",
+      "path": "data/units/chaos_chaos_daemons_library/the_changeling.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "The Masque of Slaanesh",
+      "path": "data/units/chaos_chaos_daemons_library/the_masque_of_slaanesh.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Tormentbringer",
+      "path": "data/units/chaos_chaos_daemons_library/tormentbringer.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Tranceweaver",
+      "path": "data/units/chaos_chaos_daemons_library/tranceweaver.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Daemonic Herald [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/daemonic_herald_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Daemonic Charioteer [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/daemonic_charioteer_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Immortal Champion [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/immortal_champion_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Acheron",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_acheron.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Atrapos",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_atrapos.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Castigator",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_castigator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Lancer",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_lancer.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Questoris Knight Magaera",
+      "path": "data/units/chaos_chaos_knights_library/chaos_questoris_knight_magaera.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Questoris Knight Styrix",
+      "path": "data/units/chaos_chaos_knights_library/chaos_questoris_knight_styrix.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Abominant",
+      "path": "data/units/chaos_chaos_knights_library/knight_abominant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Desecrator",
+      "path": "data/units/chaos_chaos_knights_library/knight_desecrator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Despoiler",
+      "path": "data/units/chaos_chaos_knights_library/knight_despoiler.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Rampager",
+      "path": "data/units/chaos_chaos_knights_library/knight_rampager.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Tyrant",
+      "path": "data/units/chaos_chaos_knights_library/knight_tyrant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Ruinator",
+      "path": "data/units/chaos_chaos_knights_library/knight_ruinator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Chaos - Chaos Daemons Library",
+      "datasheets": 59
+    },
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    },
+    {
+      "catalogue": "Chaos - Chaos Knights Library",
+      "datasheets": 20
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Soul Grinder",
+      "per": "units",
+      "incursion": 2,
+      "strike_force": 3,
+      "datasheets": [
+        "Khorne Soul Grinder",
+        "Nurgle Soul Grinder",
+        "Slaanesh Soul Grinder",
+        "Tzeentch Soul Grinder"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Khorne non-Battleline",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Bloodcrushers",
+        "Bloodmaster",
+        "Bloodthirster",
+        "Flesh Hounds",
+        "Karanak",
+        "Khorne Soul Grinder",
+        "Rendmaster on Blood Throne",
+        "Skarbrand",
+        "Skull Altar",
+        "Skull Cannon",
+        "Skullmaster",
+        "Skulltaker"
+      ],
+      "imported": 12
+    },
+    {
+      "category": "Nurgle non-Battleline",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Beasts of Nurgle",
+        "Epidemius",
+        "Feculent Gnarlmaw",
+        "Great Unclean One",
+        "Horticulous Slimux",
+        "Nurgle Soul Grinder",
+        "Plague Drones",
+        "Poxbringer",
+        "Rotigus",
+        "Sloppity Bilepiper",
+        "Spoilpox Scrivener"
+      ],
+      "imported": 11
+    },
+    {
+      "category": "Slaanesh non-Battleline",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Contorted Epitome",
+        "Fiends",
+        "Hellflayers",
+        "Infernal Enrapturess",
+        "Keeper of Secrets",
+        "Seekers",
+        "Shalaxi Helbane",
+        "Slaanesh Soul Grinder",
+        "Syll'esske",
+        "The Masque of Slaanesh",
+        "Tormentbringer",
+        "Tranceweaver"
+      ],
+      "imported": 12
+    },
+    {
+      "category": "Tzeentch non-Battleline",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Burning Chariot",
+        "Changecaster",
+        "Exalted Flamer",
+        "Fateskimmer",
+        "Flamers",
+        "Fluxmaster",
+        "Kairos Fateweaver",
+        "Lord of Change",
+        "Screamers",
+        "The Blue Scribes",
+        "The Changeling",
+        "Tzeentch Soul Grinder"
+      ],
+      "imported": 12
+    },
+    {
+      "category": "War Dog",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "War Dog Brigand",
+        "War Dog Executioner",
+        "War Dog Huntsman",
+        "War Dog Karnivore",
+        "War Dog Moirax",
+        "War Dog Stalker"
+      ],
+      "imported": 6
+    },
+    {
+      "category": "Abhorrent",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Questoris Knight Magaera",
+        "Chaos Questoris Knight Styrix",
+        "Knight Abominant",
+        "Knight Desecrator",
+        "Knight Despoiler",
+        "Knight Rampager",
+        "Knight Ruinator"
+      ],
+      "imported": 7
+    },
+    {
+      "category": "Acastus",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Acastus Knight Asterius",
+        "Chaos Acastus Knight Porphyrion"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Cerastus",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Cerastus Knight Acheron",
+        "Chaos Cerastus Knight Atrapos",
+        "Chaos Cerastus Knight Castigator",
+        "Chaos Cerastus Knight Lancer"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Daemonic Charioteer [Crucible]",
+        "Daemonic Herald [Crucible]",
+        "Immortal Champion [Crucible]"
+      ],
+      "imported": 3
+    }
   ]
 }

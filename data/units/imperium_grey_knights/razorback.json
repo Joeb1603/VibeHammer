@@ -29,6 +29,17 @@
       "core": true
     }
   ],
+  "transport": {
+    "capacity": 6,
+    "keywords": [
+      "Grey Knights",
+      "Infantry"
+    ],
+    "excluded_keywords": [
+      "Terminator"
+    ],
+    "text": "This model has a transport capacity of 6 Grey Knights Infantry models. It cannot transport Terminator models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

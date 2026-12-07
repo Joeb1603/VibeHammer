@@ -41,6 +41,7 @@
       "core": true
     }
   ],
+  "transport_text": "This model has a transport capacity of 12 Emperor's Children Infantrymodels (excluding Terminator and Flawless Blade models).",
   "composition": {
     "min_models": 1,
     "max_models": 1

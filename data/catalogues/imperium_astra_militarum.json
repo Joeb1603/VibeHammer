@@ -1316,5 +1316,1357 @@
       "via": "Library - Titans",
       "path": "data/units/library_titans/warlord_titan.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "Combined Arms",
+      "id": "67ce-ebd5-b428-e4f7",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Born Soldiers",
+          "text": "Each time a model in a **^^Regiment^^** unit from your army makes a ranged attack that targets a visible unit (excluding **^^Monsters^^** and **^^Vehicles^^**) that attack has the **[LETHAL HITS]** ability.\n\nEach time a model in a **^^Squadron^^** unit from your army makes a ranged attack that targets a visible **^^Monster^^** or **^^Vehicle^^** unit, that attack has the **[LETHAL HITS]** ability."
+        },
+        {
+          "name": "Lethal Hits",
+          "text": "Each time an attack made with a **[LETHAL HITS]** weapon results in a **critical hit**, you can choose for that attack to automatically wound the target. \n***Designer’s Note:** Choosing to automatically wound the target means that no **wound roll** is made for that attack. You may decide against this, as it means that attack cannot result in a **critical wound** and so cannot trigger other abilities such as [DEVASTATING WOUNDS].*"
+        }
+      ]
+    },
+    {
+      "name": "Bridgehead Strike",
+      "id": "7afb-a0f6-b95d-e791",
+      "dp": 1,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Fire Zone Purge",
+          "text": "- If a friendly **MILITARUM TEMPESTUS OFFICER** model is your **WARLORD**, friendly **TEMPESTUS SCIONS** units have:\n-- **BATTLELINE**.\n-- +1 **OC**.\n- When a friendly **MILITARUM TEMPESTUS** unit is **selected to shoot**, if that unit was set up this turn, that unit’s ranged attacks have +1 to **hit rolls**."
+        }
+      ]
+    },
+    {
+      "name": "Siege Regiment",
+      "id": "87b5-6072-b2c5-0cdc",
+      "dp": 2,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Artillery Support",
+          "text": "At the start of the battle round, select one of the following types of artillery support.\n\n- **Creeping Barrage:** Roll one D6 for each enemy unit that is more than 12\" from every model from your army that is on the battlefield: On a 5+, until the end of the battle round, that unit is shaken. While a unit is shaken, subtract 2\" from its Move characteristic and subtract 2 from Charge rolls made for it. The maximum number of units that can be shaken by this rule in each battle round depends on the battle size, as shown below.\n\n- **Incendiary Bombardment:** Select a number of enemy units more than 12\" from every model from your army that is on the battlefield. Until the end of the battle round, those enemy units are scattered. While a unit is scattered, it cannot have the Benefit of Cover. The maximum number of units you can select this way depends on the battle size, as shown below.\n\n- **Smoke Shells:** Select a number of units from your army. Until the end of the battle round, those units have the Stealth ability. The maximum number of units you can select in this way depends on the battle size, as shown below.\n\n**Battle Size - Maximum Number of Units**\nIncursion - 2\nStrike Force - 3\nOnslaught - 4"
+        },
+        {
+          "name": "Stealth",
+          "text": "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08)."
+        }
+      ]
+    },
+    {
+      "name": "Mechanised Assault",
+      "id": "05ed-772d-bd3a-a790",
+      "dp": 2,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Armoured Fist",
+          "text": "Each time an **^^Astra Militarum^^** model from your army makes a ranged attack in a turn in which it disembarked from a **^^Transport^^**, add 1 to the Wound roll."
+        }
+      ]
+    },
+    {
+      "name": "Hammer of the Emperor",
+      "id": "97fc-2d9c-9008-f363",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Iron Tread",
+          "text": "Each time a **^^Squadron^^** unit from your army Advances, do not make an Advance roll for it; until the end of the phase, add 6\" to the Move characteristics of models in that unit, and when making that Advance move, that unit can move within Engagement Range of enemy models but cannot end that move within Engagement Range of enemy models."
+        }
+      ]
+    },
+    {
+      "name": "Recon Element",
+      "id": "3d9f-5d9a-4a18-21aa",
+      "dp": 2,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "tags": [
+        {
+          "name": "Recon",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Masters of Camouflage",
+          "text": "Friendly **ASTRA MILITARUM** units (excluding **TITANIC** units) have **Stealth**."
+        }
+      ]
+    },
+    {
+      "name": "Grizzled Company",
+      "id": "cc4e-a30b-f987-c984",
+      "dp": 3,
+      "dispositions": [
+        "purge_the_foe",
+        "priority_assets"
+      ],
+      "three_dp": true,
+      "tags": [
+        {
+          "name": "Abhuman",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Ruthless Discipline",
+          "text": "Add 1 to the number of Orders each **^^Astra Militarum Officer^^** model from your army can issue, as stated on their datasheet.\n\nWhile an **^^Astra Militarum^^** unit from your army is affected by an Order, each time a model in that unit makes an attack, re‑roll a Hit roll of 1."
+        }
+      ]
+    },
+    {
+      "name": "Steel Hammer",
+      "id": "419a-c366-aa63-ebb5",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Ceaseless Cannonade",
+          "text": "Each time an **^^Astra Militarum Titanic^^** or **^^Astra Militarum Squadron^^** unit from your army is selected to shoot, models in that unit can target enemy units within Engagement Range of that unit (including with Blast weapons), provided no other friendly units are also within Engagement Range of that enemy unit. When doing so, such models do not suffer the penalty to their Hit rolls for being within Engagement Range of one or more enemy units (excluding attacks made with Indirect Fire weapons)."
+        },
+        {
+          "name": "Keywords",
+          "text": "In the Muster Armies step, you can select one or more **^^Astra Militarum Titanic^^** units from your army to gain the **^^Character^^** keyword.\n\n**Designer’s Note:** *This means that the selected units can be given Enhancements, and one of them can be selected as your **^^Warlord^^**.*"
+        }
+      ]
+    },
+    {
+      "name": "Armoured Infantry",
+      "id": "d071-6e6b-dde6-dcf4",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Squadron Command",
+          "text": "Add **^^Squadron^^** to the list of units each **^^Officer^^** unit from your army can issue Orders to. Add the Order below to those listed in the Voice of Command ability."
+        },
+        {
+          "name": "Keywords",
+          "text": "**^^Astra Militarum Squadron^^** units from your army have the **^^Armoured Skirmisher^^** keyword (excluding **^^Artillery^^** units and units containing one or more models with a Wounds characteristic of 13 or higher)."
+        }
+      ]
+    },
+    {
+      "name": "Abhuman Auxiliaries",
+      "id": "57a9-88a1-84c1-e421",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "tags": [
+        {
+          "name": "Abhuman",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Absolutist Principles",
+          "text": "Friendly **BULLGRYN SQUAD/OGRYN SQUAD/RATLINGS** units have **ABHUMAN**.\n- Friendly **COMMISSAR** models can:\n-- Issue the Take Aim! Order.\n-- Issue 1 Order to a friendly **ABHUMAN** unit.\nThis **detachment** has the **ABHUMAN** tag and cannot be taken with another **ABHUMAN detachment**."
+        }
+      ]
+    },
+    {
+      "name": "Designation Force",
+      "id": "1aca-af79-006f-bf56",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "tags": [
+        {
+          "name": "Recon",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Designated Targets",
+          "text": "Friendly **SCOUT SENTINEL/ASTRA MILITARUM INFANTRY SMOKE** units have the Signal Flares ability.\n\nThis **detachment** has the **RECON** tag and cannot be taken with another **RECON detachment**."
+        },
+        {
+          "name": "Signal Flares",
+          "text": "In your Shooting phase, this unit can select one **visible** enemy unit within 12\". That enemy unit is **designated**:\n▪ While a unit is **designated**, that unit has +3\" **detection range**."
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "Death Mask of Ollanius",
+      "id": "c955-175d-be85-537e",
+      "points": 10,
+      "detachments": [
+        "Combined Arms"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Officer"
+      },
+      "text": "**^^Officer^^** model only. While the bearer’s unit is Battle-shocked, subtract 1 from the Objective Control characteristic of models in that unit, instead of changing it to 0"
+    },
+    {
+      "name": "Drill Commander",
+      "id": "272b-eecc-fd09-6723",
+      "points": 20,
+      "detachments": [
+        "Combined Arms"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Officer"
+      },
+      "text": "**^^Officer^^** model only. While the bearer is leading a unit, each time a model in that unit makes a ranged attack, if that unit Remained Stationary this turn, a Critical Hit is scored on a successful unmodified Hit roll of 5+."
+    },
+    {
+      "name": "Grand Strategist",
+      "id": "c637-e130-e2f9-ba98",
+      "points": 15,
+      "detachments": [
+        "Combined Arms"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Officer"
+      },
+      "text": "**^^Officer^^** model only. In your Command phase, the bearer can issue one additional Order."
+    },
+    {
+      "name": "Reactive Command",
+      "id": "8002-5863-16-cb86",
+      "points": 15,
+      "detachments": [
+        "Combined Arms"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Officer"
+      },
+      "text": "**^^Officer^^** model only. Each time an enemy unit is set up within 8\" of the bearer's unit, the bearer can issue one Order. This is not counted towards the number of Orders the bearer can issue each battle round."
+    },
+    {
+      "name": "Bombast-class Vox-array",
+      "id": "7fb7-808e-aae6-534e",
+      "points": 15,
+      "detachments": [
+        "Bridgehead Strike"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Officer"
+          },
+          {
+            "keyword": "Militarum Tempestus"
+          }
+        ]
+      },
+      "text": "**MILITARUM TEMPESTUS OFFICER** model only. When this model issues an **Order**, if this unit has the **Master Vox** wargear ability, this model can issue that **Order** to up to three different **REGIMENT** units, instead of only one."
+    },
+    {
+      "name": "Priority-drop Beacon",
+      "id": "9b12-3ad1-60ca-055f",
+      "points": 25,
+      "detachments": [
+        "Bridgehead Strike"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Officer"
+          },
+          {
+            "keyword": "Militarum Tempestus"
+          }
+        ]
+      },
+      "text": "**MILITARUM TEMPESTUS OFFICER** model only. In your first Movement phase, this unit can make an **ingress move**."
+    },
+    {
+      "name": "Eager Advance",
+      "id": "4199-f04e-9a61-d6bf",
+      "points": 20,
+      "detachments": [
+        "Siege Regiment"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "keyword": "Officer"
+          }
+        ]
+      },
+      "text": "**^^Infantry Officer^^** model only. While the bearer is leading a **^^Regiment^^** unit, that unit has the Scouts 6\" ability.\n\nThis ability always takes the form **Scouts X\"**. In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following: \n- If that unit is in **strategic reserves**, you can set up that unit anywhere that is wholly within your deployment zone. \n- If that unit is wholly within your deployment zone, it can make a **scout move**. \n- If that unit is embarked within a **DEDICATED TRANSPORT** that is wholly within your deployment zone, and if every model embarked within that **DEDICATED TRANSPORT** has the Scouts ability, that **DEDICATED TRANSPORT** can make a **scout move**."
+    },
+    {
+      "name": "Flash Grenades",
+      "id": "5533-55b8-e634-b527",
+      "points": 20,
+      "detachments": [
+        "Siege Regiment"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "keyword": "Officer"
+          }
+        ]
+      },
+      "text": "**^^Infantry Officer^^** model only. Enemy units cannot use the Fire Overwatch Stratagem to shoot at the bearer's unit."
+    },
+    {
+      "name": "Legacy Sidearm",
+      "id": "91de-20e5-0ada-41c1",
+      "points": 10,
+      "detachments": [
+        "Siege Regiment"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "keyword": "Officer"
+          }
+        ]
+      },
+      "text": "**^^Infantry Officer^^** model only. Add 2 to the Attacks characteristics of the bearer's Pistols."
+    },
+    {
+      "name": "Stalwart's Honours",
+      "id": "b7bb-68f4-3164-b885",
+      "points": 15,
+      "detachments": [
+        "Siege Regiment"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Officer"
+      },
+      "text": "**^^Officer^^** model only. While the bearer is leading a unit, when that unit is issued an Order, it is also affected by the Take Cover! Order."
+    },
+    {
+      "name": "Bold Leadership",
+      "id": "10ae-86a4-b14e-0c7c",
+      "points": 25,
+      "detachments": [
+        "Mechanised Assault"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "keyword": "Officer"
+          }
+        ]
+      },
+      "text": "**^^Infantry Officer^^** model only. If you control an objective marker at the end of your Command phase, and the bearer's unit (or any **^^Transport^^** it is embarked within) is within range of that objective marker, that objective marker remains under your control, even if you have no models within range of it, until your opponent controls it at the start or end of any turn."
+    },
+    {
+      "name": "Sacred Unguents",
+      "id": "43fb-787b-0109-8113",
+      "points": 10,
+      "detachments": [
+        "Mechanised Assault"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Tech-Priest Enginseer"
+      },
+      "text": "**^^Astra Militarum Tech-Priest Enginseer^^** model only. At the start of your Shooting phase, select one **^^Transport^^** from your army (excluding **^^Aircraft^^** and **^^Titanic^^** units) within 3\" of the bearer. Until the end of the phase, each time that **^^Transport^^** makes an attack, you can re-roll the Hit roll."
+    },
+    {
+      "name": "Smoke Grenades",
+      "id": "4700-2746-5308-73fe",
+      "points": 10,
+      "detachments": [
+        "Mechanised Assault"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "keyword": "Officer"
+          }
+        ]
+      },
+      "text": "**^^Infantry Officer^^** model only. The bearer's unit has the Benefit of Cover and the Stealth ability while the bearer's unit is wholly within 3\" of one or more friendly **^^Transport^^** models.\n\nIf every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08)."
+    },
+    {
+      "name": "Vanguard Honours",
+      "id": "b372-b46e-c9ad-9f52",
+      "points": 15,
+      "detachments": [
+        "Mechanised Assault"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "keyword": "Officer"
+          }
+        ]
+      },
+      "text": "**^^Infantry Officer^^** model only. The bearer's unit can disembark from a **^^Transport^^** after it has Advanced. If it does, it counts as having made a Normal move that phase, and cannot declare a charge in the same turn, but can otherwise act normally in the remainder of the turn."
+    },
+    {
+      "name": "Calm Under Fire",
+      "id": "82ac-a1d3-9ecd-9c7c",
+      "points": 15,
+      "detachments": [
+        "Hammer of the Emperor"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Vehicle"
+          },
+          {
+            "keyword": "Officer"
+          }
+        ]
+      },
+      "text": "**^^Vehicle Officer^^** model only. Once per turn, after the bearer issues an Order to a **^^Squadron^^** unit from your army, it can issue the same Order to another **^^Squadron^^** unit from your army."
+    },
+    {
+      "name": "Indomitable Steed",
+      "id": "8ed2-677e-770f-6910",
+      "points": 15,
+      "detachments": [
+        "Hammer of the Emperor"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Vehicle"
+          },
+          {
+            "keyword": "Officer"
+          }
+        ]
+      },
+      "text": "**^^Vehicle Officer^^** model only. The bearer has the Feel No Pain 6+ ability.\n\nThis ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+    },
+    {
+      "name": "Regimental Banner",
+      "id": "9d7c-79d0-2008-dd87",
+      "points": 20,
+      "detachments": [
+        "Hammer of the Emperor"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Vehicle"
+          },
+          {
+            "keyword": "Officer"
+          }
+        ]
+      },
+      "text": "**^^Vehicle Officer^^** model only. Add 3 to the bearer's Objective Control characteristic."
+    },
+    {
+      "name": "Veteran Crew",
+      "id": "1774-035e-411f-dc6a",
+      "points": 20,
+      "detachments": [
+        "Hammer of the Emperor"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Vehicle"
+          },
+          {
+            "keyword": "Officer"
+          }
+        ]
+      },
+      "text": "**^^Vehicle Officer^^** model only. Each time a model in the bearer's unit makes a ranged attack, re-roll a Hit roll of 1."
+    },
+    {
+      "name": "Guerrilla Honours",
+      "id": "c29e-da2e-a187-6750",
+      "points": 25,
+      "detachments": [
+        "Recon Element"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "keyword": "Officer"
+          }
+        ]
+      },
+      "text": "**^^Infantry Officer^^** model only. After both players have deployed their armies, if the bearer is on the battlefield, select up to three other **^^Astra Militarum Infantry^^** units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves if you wish, regardless of how many units are already in Strategic Reserves."
+    },
+    {
+      "name": "Scare Gas Grenades",
+      "id": "d1ea-5117-d482-5e9b",
+      "points": 5,
+      "detachments": [
+        "Recon Element"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "keyword": "Astra Militarum"
+          }
+        ]
+      },
+      "text": "**^^Astra Militarum Infantry^^** model only. Once per battle, at the start of any phase, the bearer can use this Enhancement. If it does, select one enemy unit within 8\" of the bearer's unit (excluding **^^Monster^^** and **^^Vehicle^^** units); that unit must take a Battle-shock test."
+    },
+    {
+      "name": "Survival Gear",
+      "id": "bfd1-6dcc-cc8d-a011",
+      "points": 5,
+      "detachments": [
+        "Recon Element"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "keyword": "Astra Militarum"
+          }
+        ]
+      },
+      "text": "**^^Astra Militarum Infantry^^** model only. The bearer has the Scouts 6\" ability.\n\nThis ability always takes the form **Scouts X\"**. In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following: \n- If that unit is in **strategic reserves**, you can set up that unit anywhere that is wholly within your deployment zone. \n- If that unit is wholly within your deployment zone, it can make a **scout move**. \n- If that unit is embarked within a **DEDICATED TRANSPORT** that is wholly within your deployment zone, and if every model embarked within that **DEDICATED TRANSPORT** has the Scouts ability, that **DEDICATED TRANSPORT** can make a **scout move**."
+    },
+    {
+      "name": "Tripwires",
+      "id": "f45d-6783-d9e2-7547",
+      "points": 20,
+      "detachments": [
+        "Recon Element"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "keyword": "Astra Militarum"
+          }
+        ]
+      },
+      "text": "**^^Astra Militarum Infantry^^** model only. Each time an enemy **^^Infantry^^** or **^^Mounted^^** unit ends a Normal, Advance, Charge, or Fall Back move within 8\" of the bearer's unit, roll a D6; on a 4+, until the start of your next turn, that enemy unit is stunned. While a unit is stunned, each time a model in that unit makes an attack, subtract 1 from the Hit roll."
+    },
+    {
+      "name": "Abhuman Detail",
+      "id": "4d65-dad2-8df9-10fa",
+      "points": 20,
+      "detachments": [
+        "Grizzled Company"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Commissar"
+      },
+      "text": "**^^Commissar^^** model only. Add the **^^Ogryn^^** keyword to the list of units this model can issue Orders too (as stated on its datasheet).\n\nIn the Declare Battle Formations step, the bearer can be attached to an **^^Ogryn Squad^^** or **^^Bullgryn squad^^** unit.",
+      "attachments": [
+        {
+          "leader": "Commissar",
+          "bodyguards": [
+            "Bullgryn Squad",
+            "Cadian Shock Troops",
+            "Catachan Jungle Fighters",
+            "Death Korps Grenadier Squad [Legends]",
+            "Death Korps of Krieg",
+            "Kasrkin",
+            "Krieg Combat Engineers",
+            "Ogryn Squad",
+            "Tempestus Scions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Aquilan Eye",
+      "id": "2dbd-2e75-155c-936f",
+      "points": 20,
+      "detachments": [
+        "Grizzled Company"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Astra Militarum"
+          },
+          {
+            "keyword": "Officer"
+          }
+        ]
+      },
+      "text": "**^^Astra Militarum Officer^^** model only. Each time you select an Order for the bearer to issue, you can select the Order below:\n\n**Target Weak Spot (Order):** Each time a model in this unit makes a ranged attack that targets an enemy unit within 12\", improve the Armour Penetration characteristic of that attack by 1."
+    },
+    {
+      "name": "Laud Hailer",
+      "id": "1712-afc7-0611-0189",
+      "points": 10,
+      "detachments": [
+        "Grizzled Company"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Astra Militarum"
+          },
+          {
+            "keyword": "Officer"
+          }
+        ]
+      },
+      "text": "**^^Astra Militarum Officer^^** model only. Each time you select a unit for this **^^Officer^^** model to issue an Order to, that unit can be within 12\" instead of within 6\"."
+    },
+    {
+      "name": "Spec Ops Veteran",
+      "id": "0b3e-6398-9ca6-7aeb",
+      "points": 15,
+      "detachments": [
+        "Grizzled Company"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "keyword": "Officer"
+          },
+          {
+            "keyword": "Astra Militarum"
+          }
+        ]
+      },
+      "text": "**^^Astra Militarum Infantry Officer^^** model only. Each time you select an Order for the bearer to issue, you can select the Order below:\n\n**Move to the Shadows (Order):** Each time a ranged attack targets this unit, until those attacks are resolved, models in this unit have the Stealth ability.\n\nIf every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08)."
+    },
+    {
+      "name": "Assault Hatches",
+      "id": "e714-c3e9-5f0e-7d37",
+      "points": 25,
+      "detachments": [
+        "Steel Hammer"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Astra Militarum"
+          },
+          {
+            "keyword": "Titanic"
+          },
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "Transport"
+          }
+        ]
+      },
+      "text": "**^^Astra Militarum Titanic Character Transport^^** model only. Each time a unit disembarks from the bearer after it has made a Normal move, that unit is still eligible to declare a charge this turn."
+    },
+    {
+      "name": "Battalion Commander",
+      "id": "7b32-186e-71f6-6727",
+      "points": 30,
+      "detachments": [
+        "Steel Hammer"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Astra Militarum"
+          },
+          {
+            "keyword": "Titanic"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "**^^Astra Militarum Titanic Character^^** model only. The bearer has the Voice of Command ability and the **^^Officer^^** keyword, and can issue up to 2 Orders to **^^Astra Militarum Titanic^^** and **^^Squadron^^** units."
+    },
+    {
+      "name": "Engine Speaker",
+      "id": "76ae-9c80-259a-7516",
+      "points": 15,
+      "detachments": [
+        "Steel Hammer"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Tech-Priest Enginseer"
+          },
+          {
+            "keyword": "Astra Militarum"
+          }
+        ]
+      },
+      "text": "**^^Astra Militarum Tech‑Priest Enginseer^^** model only. Each time the bearer uses its Omnissiah’s Blessing ability, until the start of your next Command phase, add 3\" to the Move characteristic of the selected Vehicle model."
+    },
+    {
+      "name": "Titan Killer",
+      "id": "8015-96f5-8474-f0a3",
+      "points": 20,
+      "detachments": [
+        "Steel Hammer"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Astra Militarum"
+          },
+          {
+            "keyword": "Titanic"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "**^^Astra Militarum Titanic Character^^** model only. Each time the bearer makes a ranged attack, you can re‑roll the Damage roll."
+    },
+    {
+      "name": "Exemplary Officer",
+      "id": "0691-f2dc-f688-bbe2",
+      "points": 20,
+      "detachments": [
+        "Armoured Infantry"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "keyword": "Officer"
+          }
+        ]
+      },
+      "text": "**^^Infantry Officer^^** model only. Each time the bearer issues an Order to its own unit, you can select up to two other **^^Platoon^^** units within 3\" of the bearer’s unit. That Order is also issued to each of those units."
+    },
+    {
+      "name": "Grand Strategist",
+      "id": "467f-efca-7dce-54bc",
+      "points": 25,
+      "detachments": [
+        "Armoured Infantry"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Officer"
+      },
+      "text": "**^^Officer^^** model only. After both players have deployed their armies, if the bearer’s unit (or any **^^Transport^^** it is embarked within) is on the battlefield, select up to two units with the **^^Regiment^^** or **^^Squadron^^** keywords from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves, regardless of how many units are already in Strategic Reserves."
+    },
+    {
+      "name": "Master Manoeuvrist",
+      "id": "9a82-eebc-f495-1889",
+      "points": 15,
+      "detachments": [
+        "Armoured Infantry"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "keyword": "Officer"
+          }
+        ]
+      },
+      "text": "**^^Infantry Officer^^** model only. At the end of your opponent’s Fight phase, if the bearer’s unit is not within Engagement Range of one or more enemy units and every model in that unit is within 3\" of an **^^Astra Militarum Transport^^** from your army, it can embark within that **^^Transport^^**."
+    },
+    {
+      "name": "Omnissian Unguents (Aura)",
+      "id": "5e6a-4b27-dc41-63cc",
+      "points": 35,
+      "detachments": [
+        "Armoured Infantry"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Astra Militarum"
+          },
+          {
+            "keyword": "Tech-Priest Enginseer"
+          }
+        ]
+      },
+      "text": "**^^Astra Militarum Tech‑Priest Enginseer^^** model only. While a friendly **^^Armoured Skirmisher^^** unit is within 3\" of the bearer, that unit has the Feel No Pain 5+ ability.\n\nThis ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+    },
+    {
+      "name": "Exemplar of Duty",
+      "id": "f5d4-b4fb-2a44-9165",
+      "points": 10,
+      "detachments": [
+        "Abhuman Auxiliaries"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Commissar"
+      },
+      "text": "**COMMISSAR** model only. This model has **Feel No Pain 4+**.\n\nThis model can be attached to the following units:\n- **OGRYN SQUAD**\n- **BULLGRYN SQUAD**\n\nThis ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
+      "attachments": [
+        {
+          "leader": "Commissar",
+          "bodyguards": [
+            "Bullgryn Squad",
+            "Cadian Shock Troops",
+            "Catachan Jungle Fighters",
+            "Death Korps Grenadier Squad [Legends]",
+            "Death Korps of Krieg",
+            "Kasrkin",
+            "Krieg Combat Engineers",
+            "Ogryn Squad",
+            "Tempestus Scions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sharp Eyes, Light Fingers",
+      "id": "b1a5-e69f-d3f2-3714",
+      "points": 10,
+      "detachments": [
+        "Abhuman Auxiliaries"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Ratlings"
+      },
+      "text": "**RATLINGS** unit only. When this unit is **selected to shoot**, enemy units have +6\" **detection range** until this unit has shot."
+    },
+    {
+      "name": "Long-range Scout",
+      "id": "73da-8d05-0ee7-5179",
+      "points": 10,
+      "detachments": [
+        "Designation Force"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Scout Sentinels"
+      },
+      "text": "SCOUT SENTINEL unit only. This unit has **Infiltrators**.\n\nDuring deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units."
+    },
+    {
+      "name": "Recon Star",
+      "id": "529d-5f8c-f23e-0e05",
+      "points": 10,
+      "detachments": [
+        "Designation Force"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Astra Militarum"
+          },
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "keyword": "Platoon"
+          }
+        ]
+      },
+      "text": "**ASTRA MILITARUM INFANTRY PLATOON** unit only. In your first Movement phase, this unit can make an **ingress move**."
+    }
+  ],
+  "warlord": [
+    {
+      "datasheet": "Lord Solar Leontus",
+      "path": "data/units/imperium_astra_militarum_library/lord_solar_leontus.json",
+      "rule": "must",
+      "why": "its Warlord entry has a minimum of 1"
+    },
+    {
+      "datasheet": "Militarum Tempestus Command Squad",
+      "path": "data/units/imperium_astra_militarum_library/militarum_tempestus_command_squad.json",
+      "rule": "must",
+      "why": "its Warlord entry has a minimum of 1"
+    },
+    {
+      "datasheet": "Nork Deddog",
+      "path": "data/units/imperium_astra_militarum_library/nork_deddog.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Ogryn Bodyguard",
+      "path": "data/units/imperium_astra_militarum_library/ogryn_bodyguard.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Sly Marbo",
+      "path": "data/units/imperium_astra_militarum_library/sly_marbo.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Knight Destrier",
+      "path": "data/units/imperium_imperial_knights_library/knight_destrier.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Canis Rex",
+      "path": "data/units/imperium_imperial_knights_library/canis_rex.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Paladin",
+      "path": "data/units/imperium_imperial_knights_library/knight_paladin.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Errant",
+      "path": "data/units/imperium_imperial_knights_library/knight_errant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Gallant",
+      "path": "data/units/imperium_imperial_knights_library/knight_gallant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Warden",
+      "path": "data/units/imperium_imperial_knights_library/knight_warden.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Crusader",
+      "path": "data/units/imperium_imperial_knights_library/knight_crusader.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Preceptor",
+      "path": "data/units/imperium_imperial_knights_library/knight_preceptor.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Castellan",
+      "path": "data/units/imperium_imperial_knights_library/knight_castellan.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Valiant",
+      "path": "data/units/imperium_imperial_knights_library/knight_valiant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Cerastus Knight Lancer",
+      "path": "data/units/imperium_imperial_knights_library/cerastus_knight_lancer.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Cerastus Knight Castigator",
+      "path": "data/units/imperium_imperial_knights_library/cerastus_knight_castigator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Cerastus Knight Acheron",
+      "path": "data/units/imperium_imperial_knights_library/cerastus_knight_acheron.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Cerastus Knight Atrapos",
+      "path": "data/units/imperium_imperial_knights_library/cerastus_knight_atrapos.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Questoris Knight Magaera",
+      "path": "data/units/imperium_imperial_knights_library/questoris_knight_magaera.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Questoris Knight Styrix",
+      "path": "data/units/imperium_imperial_knights_library/questoris_knight_styrix.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Defender",
+      "path": "data/units/imperium_imperial_knights_library/knight_defender.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Vindicare Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/vindicare_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Culexus Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/culexus_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Eversor Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/eversor_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Callidus Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/callidus_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Rogue Trader Entourage",
+      "path": "data/units/imperium_agents_of_the_imperium/rogue_trader_entourage.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Draxus",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_draxus.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Coteaz",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_coteaz.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Greyfax",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_greyfax.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Navigator",
+      "path": "data/units/imperium_agents_of_the_imperium/navigator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Ministorum Priest",
+      "path": "data/units/imperium_agents_of_the_imperium/ministorum_priest.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Watch Master",
+      "path": "data/units/imperium_agents_of_the_imperium/watch_master.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Watch Captain Artemis",
+      "path": "data/units/imperium_agents_of_the_imperium/watch_captain_artemis.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Martial Agent [Crucible]",
+      "path": "data/units/imperium_agents_of_the_imperium/martial_agent_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Deathwatch Agent [Crucible]",
+      "path": "data/units/imperium_agents_of_the_imperium/deathwatch_agent_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Enthroned Agent [Crucible]",
+      "path": "data/units/imperium_agents_of_the_imperium/enthroned_agent_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Kroyle",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_kroyle.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Imperium - Imperial Knights - Library",
+      "datasheets": 22
+    },
+    {
+      "catalogue": "Imperium - Agents of the Imperium",
+      "datasheets": 32
+    },
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    },
+    {
+      "catalogue": "Library - Titans",
+      "datasheets": 4
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Assigned Agents - Character",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Callidus Assassin",
+        "Culexus Assassin",
+        "Deathwatch Agent [Crucible]",
+        "Enthroned Agent [Crucible]",
+        "Eversor Assassin",
+        "Inquisitor",
+        "Inquisitor Coteaz",
+        "Inquisitor Draxus",
+        "Inquisitor Greyfax",
+        "Inquisitor Kroyle",
+        "Martial Agent [Crucible]",
+        "Ministorum Priest",
+        "Navigator",
+        "Rogue Trader Entourage",
+        "Vindicare Assassin",
+        "Watch Captain Artemis",
+        "Watch Master"
+      ],
+      "imported": 17
+    },
+    {
+      "category": "Draxus",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Inquisitor Draxus"
+      ],
+      "imported": 1
+    },
+    {
+      "category": "Coteaz",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Inquisitor Coteaz"
+      ],
+      "imported": 1
+    },
+    {
+      "category": "Greyfax",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Inquisitor Greyfax"
+      ],
+      "imported": 1
+    },
+    {
+      "category": "Assigned Agents - Retinue",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Aquila Kill Team",
+        "Corvus Blackstar",
+        "Deathwatch Kill Team",
+        "Exaction Squad",
+        "Imperial Navy Breachers",
+        "Inquisitorial Agents",
+        "Sanctifiers",
+        "Subductor Squad",
+        "Vigilant Squad",
+        "Voidsmen-at-Arms"
+      ],
+      "imported": 10
+    },
+    {
+      "category": "Assigned Agents - Requisitioned",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Grey Knights Terminator Squad",
+        "Sisters of Battle Squad"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Titanic Support",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Reaver Titan",
+        "Warbringer Nemesis Titan",
+        "Warhound Titan",
+        "Warlord Titan"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Faction: Imperial Knights",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Acastus Knight Asterius",
+        "Acastus Knight Porphyrion",
+        "Armiger Helverin",
+        "Armiger Moirax",
+        "Armiger Warglaive",
+        "Canis Rex",
+        "Cerastus Knight Acheron",
+        "Cerastus Knight Atrapos",
+        "Cerastus Knight Castigator",
+        "Cerastus Knight Lancer",
+        "Knight Castellan",
+        "Knight Crusader",
+        "Knight Defender",
+        "Knight Destrier",
+        "Knight Errant",
+        "Knight Gallant",
+        "Knight Paladin",
+        "Knight Preceptor",
+        "Knight Valiant",
+        "Knight Warden",
+        "Questoris Knight Magaera",
+        "Questoris Knight Styrix"
+      ],
+      "imported": 22
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Augmented Bone 'Ead [Crucible]",
+        "Deathwatch Agent [Crucible]",
+        "Enthroned Agent [Crucible]",
+        "Front-line Commander [Crucible]",
+        "Martial Agent [Crucible]",
+        "Sentinel Commander [Crucible]"
+      ],
+      "imported": 3
+    }
   ]
 }

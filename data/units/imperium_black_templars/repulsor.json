@@ -39,6 +39,32 @@
       "core": true
     }
   ],
+  "transport": {
+    "capacity": 14,
+    "keywords": [
+      "Adeptus Astartes",
+      "Infantry"
+    ],
+    "costs": [
+      {
+        "keyword": "Terminator",
+        "models": 2
+      },
+      {
+        "keyword": "Gravis",
+        "models": 2
+      },
+      {
+        "keyword": "Jump Pack",
+        "models": 2
+      },
+      {
+        "keyword": "Wulfen",
+        "models": 2
+      }
+    ],
+    "text": "This model has a transport capacity of 14 Adeptus Astartes Infantry models. Each Terminator, Gravis, Jump Pack, Wulfen model takes up the space of 2 models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

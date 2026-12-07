@@ -705,5 +705,724 @@
       "via": "Unaligned Forces",
       "path": "data/units/unaligned_forces/breaching_robot.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "Flyblown Host",
+      "id": "df4a-2ead-43d5-ea61",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Verminous Haze",
+          "text": "In the **Declare Battle Formations** step, you can select up to two friendly **PLAGUE MARINES** units. Those units have **Infiltrators**. \n"
+        }
+      ]
+    },
+    {
+      "name": "Virulent Vectorium",
+      "id": "e2ff-ece0-6cbb-be05",
+      "dp": 3,
+      "dispositions": [
+        "take_and_hold",
+        "purge_the_foe"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "Worldblight",
+          "text": "At the end of your Command phase, if a friendly DEATH GUARD unit is controlling an objective, that objective is secured. Until you lose control of that objective, while an enemy unit is within range of that objective, that enemy unit is Afflicted."
+        }
+      ]
+    },
+    {
+      "name": "Shamblerot Vectorium",
+      "id": "7a84-2212-be14-a713",
+      "dp": 2,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Numberless Horde",
+          "text": "In your Command phase in each of the following battle rounds, depending on your chosen battle size, add a new ^^**Poxwalkers**^^ unit with a Starting Strength of 10 to your army, in Strategic Reserves.\n\nIncursion - Battle Rounds 2,3\nStrike Force - Battle Rounds 2,3,4\nOnslaught - Battle Round 2,3,4,5\n\n^^**Poxwalkers**^^ unit from your army gain the ^^**Battleline**^^ keyword."
+        }
+      ]
+    },
+    {
+      "name": "Death Lord's Chosen",
+      "id": "f038-29f5-5625-6cc1",
+      "dp": 2,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Deadly Vectors",
+          "text": "In your opponent's Command phase, roll 2D6 for each Afflicted enemy unit, subtracting 1 from the result if that unit is Below Half-strength. If the result is 6 or less, that enemy unit suffers D3 mortal wounds."
+        }
+      ]
+    },
+    {
+      "name": "Mortarion's Hammer",
+      "id": "18b0-2d87-798f-ef1c",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Miasmic Bombardment",
+          "text": "At the start of the battle round, select a number of enemy units more than 12\" away from every model in your army that is on the battle field. Until the end of the battle round, those enemy units are Afflicted. The maximum number of units you can select in this way depends on the battle size, as shown below.\n\nIncursion - 1 Unit\nStrike Force - 2 Units\nOnslaught - 3 Units"
+        }
+      ]
+    },
+    {
+      "name": "Champions of Contagion",
+      "id": "fd92-8b6d-0ef2-e14d",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Manifold Maladies",
+          "text": "At the start of the battle round, you can select one of the Plagues listed in Nurgle's Gift. Until the end of the battle, that is your chosen Plague instead of any previously chosen Plague."
+        }
+      ]
+    },
+    {
+      "name": "Tallyband Summoners",
+      "id": "69e5-13c7-06bf-d454",
+      "dp": 2,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Reverberant Rancidity",
+          "text": "While a ^^**Plague Legions^^** unit from your army is within 7\" of one or more ^^**Death Guard^^** units from your army, that ^^**Plague Legions^^** unit has the Nurgle's Gift ability.\n\nWhile a ^^**Death Guard^^** unit from your army is within 7\" of one or more ^^**Plague Legions^^** units from your army, add 3\" to that ^^**Death Guard^^** unit's Contagion Range."
+        }
+      ],
+      "only_with": [
+        "Beasts of Nurgle",
+        "Great Unclean One",
+        "Nurglings",
+        "Plague Drones",
+        "Plaguebearers",
+        "Rotigus"
+      ]
+    },
+    {
+      "name": "Contagion Engines",
+      "id": "e58e-f981-24ed-6cd4",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Warped and Rusted Animus",
+          "text": "Friendly FOETID BLOAT‑DRONE/FOETID BLOAT‑DRONE WITH HEAVY BLIGHT LAUNCHER/HELBRUTE/MYPHITIC BLIGHT‑HAULER units have CONTAGION ENGINE. \n- Friendly CONTAGION ENGINE units’ ranged attacks have [ASSAULT]. \n"
+        }
+      ]
+    },
+    {
+      "name": "Paragons of Putrescence",
+      "id": "c437-a67d-c0cd-11ab",
+      "dp": 1,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Hypervirulent Strains",
+          "text": "Friendly **DEATH GUARD CHARACTER** units have +3\" to their **Contagion Range** (to a maximum of 12\")."
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "Insectile Murmuration",
+      "id": "12d7-6407-cf26-3abb",
+      "points": 15,
+      "detachments": [
+        "Flyblown Host"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "text": "When this unit’s attacks target a unit within **Contagion Range** of a friendly unit, those attacks can re‑roll **wound rolls** of 1."
+    },
+    {
+      "name": "Plagueveil",
+      "id": "ca9d-efd7-c509-04ca",
+      "points": 15,
+      "detachments": [
+        "Flyblown Host"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "text": "This unit has ‑3\" **detection range**."
+    },
+    {
+      "name": "Arch Contaminator",
+      "id": "b677-0676-8dd4-7731",
+      "points": 25,
+      "detachments": [
+        "Virulent Vectorium"
+      ],
+      "bearer": {
+        "keyword": "Death Guard"
+      },
+      "text": "While the bearer's unit is within range of an objective marker you control, each time a model in the bearer's unit makes an attack, you can re-roll the Wound roll."
+    },
+    {
+      "name": "Daemon Weapon of Nurgle",
+      "id": "1f19-4de0-75b0-c633",
+      "points": 10,
+      "detachments": [
+        "Virulent Vectorium"
+      ],
+      "bearer": {
+        "keyword": "Death Guard"
+      },
+      "text": "Each time the bearer makes a melee attack, an unmodified Hit roll of 5+ scores a Critical Hit."
+    },
+    {
+      "name": "Furnace of Plagues",
+      "id": "fc03-ee34-9e65-b5d0",
+      "points": 25,
+      "detachments": [
+        "Virulent Vectorium"
+      ],
+      "bearer": {
+        "keyword": "Death Guard"
+      },
+      "text": "Add 1 to the Strength and Attacks characteristics of the bearer's melee weapons, and the bearer's melee weapons have the Devastating Wounds abilty.\n\nEach time an attack made with a **[DEVASTATING WOUNDS]** weapon results in a **critical wound**, the attack sequence for that attack ends and the target unit suffers a number of **mortal wounds** equal to the **D** characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks. \n**Mortal wounds** inflicted by **[DEVASTATING WOUNDS]** weapons can damage a maximum of one model for each **critical wound**; any remaining **mortal wounds** inflicted by that attack are lost. \n***Example:** An attack made with a **[DEVASTATING WOUNDS]** weapon with a **D** characteristic of 3 results in a **critical wound** against an Intercessor Squad, so inflicts 3 **mortal wounds**. The first 2 **mortal wounds** are sufficient to **destroy** 1 Intercessor model, so the remaining **mortal wound** is lost.*"
+    },
+    {
+      "name": "Revolting Regeneration",
+      "id": "0153-5f6f-b47b-f99c",
+      "points": 30,
+      "detachments": [
+        "Virulent Vectorium"
+      ],
+      "bearer": {
+        "keyword": "Death Guard"
+      },
+      "text": "The bearer has the Feel No Pain 5+ ability.\n\nThis ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+    },
+    {
+      "name": "Lord of the Walking Pox",
+      "id": "b061-4cca-0e42-60de",
+      "points": 15,
+      "detachments": [
+        "Shamblerot Vectorium"
+      ],
+      "bearer": {
+        "keyword": "Death Guard"
+      },
+      "text": "If the bearer is leading a ^^**Poxwalkers**^^ unit, and is in Strategic Reserves, for the purposes of setting up that unit on the battlefield, treat the current battle round as the third battle round."
+    },
+    {
+      "name": "Sorrowsyphon",
+      "id": "3aa3-3439-ca1f-dcff",
+      "points": 10,
+      "detachments": [
+        "Shamblerot Vectorium"
+      ],
+      "bearer": {
+        "keyword": "Malignant Plaguecaster"
+      },
+      "text": "While the bearer is leading a ^^**Poxwalkers**^^ unit, add 1 to the Damage characteristic of the bearer's Plague Wind weapon. Each time the bearer makes one or more attacks with a Plague Wind weapon, after the bearer's unit has resolved its attacks, D3 Bodyguard models from the bearer's unit are destroyed."
+    },
+    {
+      "name": "Talisman of Burgeoning",
+      "id": "2a86-fc8d-0b82-f33d",
+      "points": 25,
+      "detachments": [
+        "Shamblerot Vectorium"
+      ],
+      "bearer": {
+        "keyword": "Death Guard"
+      },
+      "text": "While the bearer is leading a ^^**Poxwalkers**^^ unit, add 1 to the Toughness characteristic of ^^**Poxwalkers**^^ models in that unit."
+    },
+    {
+      "name": "Witherbone Pipes",
+      "id": "e45e-833b-8c0e-2d83",
+      "points": 25,
+      "detachments": [
+        "Shamblerot Vectorium"
+      ],
+      "bearer": {
+        "keyword": "Noxious Blightbringer"
+      },
+      "text": "While the bearer is leading a ^^**Poxwalkers**^^ unit, add 1 to the Objective Control characteristic of models in that unit, and each time that unit takes a Battle-shock or Leadership test, add 1 to that test."
+    },
+    {
+      "name": "Face of Death",
+      "id": "6867-997b-22d4-fc25",
+      "points": 10,
+      "detachments": [
+        "Death Lord's Chosen"
+      ],
+      "bearer": {
+        "keyword": "Terminator"
+      },
+      "text": "At the start of the Fight phase, each enemy unit within Engagement Range of the bearer's unit must take a Battle-shock test."
+    },
+    {
+      "name": "Helm of the Fly King ",
+      "id": "ac82-60cd-b8b9-6ef5",
+      "points": 20,
+      "detachments": [
+        "Death Lord's Chosen"
+      ],
+      "bearer": {
+        "keyword": "Terminator"
+      },
+      "text": "While the bearer is leading a unit, models in that unit cannot be targeted by ranged attacks unless the attacking model is within 18\"."
+    },
+    {
+      "name": "Vile Vigour",
+      "id": "54d1-47d8-6892-8cc8",
+      "points": 15,
+      "detachments": [
+        "Death Lord's Chosen"
+      ],
+      "bearer": {
+        "keyword": "Terminator"
+      },
+      "text": "While the bearer is leading a unit, add 1\" to the Movement characteristics of models in that unit and you can re-roll Advance rolls made for that unit."
+    },
+    {
+      "name": "Warprot Talisman",
+      "id": "4019-2c5d-86c2-58e7",
+      "points": 30,
+      "detachments": [
+        "Death Lord's Chosen"
+      ],
+      "bearer": {
+        "keyword": "Terminator"
+      },
+      "text": "Once per battle, at the end of your opponent's turn, if the bearer's unit is not within Engagement Range of one or more enemy units, you can remove it from the battle field and place it into Strategic Reserves."
+    },
+    {
+      "name": "Bilemaw Blight",
+      "id": "c013-427c-9dcf-4672",
+      "points": 10,
+      "detachments": [
+        "Mortarion's Hammer"
+      ],
+      "bearer": {
+        "keyword": "Malignant Plaguecaster"
+      },
+      "text": "At the start of your Shooting phase, until the end of the phase, add 12\" to the Range characteristics of the bearer's Plague Wind weapon."
+    },
+    {
+      "name": "Eye of Affliction",
+      "id": "62b6-ec8c-ba2e-7cd8",
+      "points": 20,
+      "detachments": [
+        "Mortarion's Hammer"
+      ],
+      "bearer": {
+        "keyword": "Death Guard"
+      },
+      "text": "Ranged weapons equipped by model's in the bearer's unit have the [Ignores Cover] ability while targeting an Afflicted enemy unit."
+    },
+    {
+      "name": "Shriekworm Familiar",
+      "id": "3d7c-907c-60c0-72fc",
+      "points": 15,
+      "detachments": [
+        "Mortarion's Hammer"
+      ],
+      "bearer": {
+        "keyword": "Death Guard"
+      },
+      "text": "Once per battle round, you can target the bearer's unit with the Fire Overwatch Stratagem for 0CP."
+    },
+    {
+      "name": "Tendrilous Emissions",
+      "id": "8cc9-40cb-cee0-848c",
+      "points": 30,
+      "detachments": [
+        "Mortarion's Hammer"
+      ],
+      "bearer": {
+        "keyword": "Lord of Virulence"
+      },
+      "text": "While the bearer is within 3\" of one or more friendly ^^**Death Guard Vehicle**^^ units, the bearer has the Lone Operative ability, and each time one of those ^^**Vehicle**^^ units makes a ranged attack that targets an enemy unit visible to the bearer, re-roll a Wound roll of 1."
+    },
+    {
+      "name": "Cornucophagus",
+      "id": "aa99-5dce-1f78-7d30",
+      "points": 35,
+      "detachments": [
+        "Champions of Contagion"
+      ],
+      "bearer": {
+        "keyword": "Lord of Poxes"
+      },
+      "text": "In the Declare Battle Formations step, select one Plague. Until the end of the battle, while an enemy is within Contagion Range of the bearer, that enemy unit has the effect of that Plague in addition to any other."
+    },
+    {
+      "name": "Final Ingredient",
+      "id": "9f94-ad56-6960-a8a2",
+      "points": 20,
+      "detachments": [
+        "Champions of Contagion"
+      ],
+      "bearer": {
+        "keyword": "Biologus Putrifier"
+      },
+      "text": "Once per battle, after the bearer's unit has fought, if one or more ^^**Character**^^ models were destroyed by those attacks, select one Plague. Until the end of the battle, if an enemy unit is Afflicted, that unit has the effect of the selected Plague in addition to any other."
+    },
+    {
+      "name": "Needle of Nurgle",
+      "id": "4b2f-fd90-3e08-e55b",
+      "points": 25,
+      "detachments": [
+        "Champions of Contagion"
+      ],
+      "bearer": {
+        "keyword": "Plague Surgeon"
+      },
+      "text": "Each time the bearer uses its Tainted Narthecium ability, you can return up to D3 destroyed models to the bearer's unit (instead of 1)."
+    },
+    {
+      "name": "Visions of Virulence",
+      "id": "0127-1cdc-7c04-1be7",
+      "points": 15,
+      "detachments": [
+        "Champions of Contagion"
+      ],
+      "bearer": {
+        "keyword": "Malignant Plaguecaster"
+      },
+      "text": "While an enemy unit is enfeebled by the bearer's Pestilent Fallout ability, that unit is also Afflicted."
+    },
+    {
+      "name": "Beckoning Blight",
+      "id": "4a94-69d0-2b40-b3c8",
+      "points": 20,
+      "detachments": [
+        "Tallyband Summoners"
+      ],
+      "bearer": {
+        "keyword": "Death Guard"
+      },
+      "text": "Each time a ^^**Plague Legions^^** unit from your army is set up on the battle field using the Deep Strike ability, if it is set up wholly within 12\" of the bearer, it can be set up anywhere that is more than 6\" horizontally away from any enemy models, instead of more than 8\"."
+    },
+    {
+      "name": "Entropic Knell",
+      "id": "5123-28f8-2700-645b",
+      "points": 15,
+      "detachments": [
+        "Tallyband Summoners"
+      ],
+      "bearer": {
+        "keyword": "Great Unclean One"
+      },
+      "text": "In the Battle-shock step of your opponent's Command phase, each enemy unit within 6\" of the bearer that is below its Starting Strength must take a Battle-shock test, subtracting 1 from that test."
+    },
+    {
+      "name": "Fell Harvester",
+      "id": "e188-2577-5054-e2c3",
+      "points": 10,
+      "detachments": [
+        "Tallyband Summoners"
+      ],
+      "bearer": {
+        "keyword": "Death Guard"
+      },
+      "text": "Add 2 to the Attacks characteristic of the bearer's melee weapons."
+    },
+    {
+      "name": "Tome of Bounteous Blessings",
+      "id": "f628-5d6a-d557-1516",
+      "points": 20,
+      "detachments": [
+        "Tallyband Summoners"
+      ],
+      "bearer": {
+        "keyword": "Malignant Plaguecaster"
+      },
+      "text": "Each time a ^^**Plague Legions^^** unit within 12\" of the bearer takes a Battle-shock test, add 1 to that test and, if that test is passed, one model in that unit regains up to D3 lost wounds (if that unit is a ^^**Battleline^^** unit and that test is passed, up to D3 destroyed models can be returned to that unit instead)."
+    },
+    {
+      "name": "Host of the Hybridised Pox",
+      "id": "8192-f68c-a482-67fb",
+      "points": 40,
+      "detachments": [
+        "Paragons of Putrescence"
+      ],
+      "bearer": {
+        "keyword": "Infantry"
+      },
+      "text": "(Once per battle, per army) In your Command phase, you can use this ability. If you do, select one of the **Plagues** listed in **Nurgle’s Gift** (see Codex: Death Guard). Enemy units within **Contagion Range** of this unit also have the effect of that **Plague** in addition to your army’s chosen **Plague** until the end of the battle."
+    },
+    {
+      "name": "Rejuvenating Swarm",
+      "id": "9dbc-d91b-ac2e-ad5a",
+      "points": 20,
+      "detachments": [
+        "Paragons of Putrescence"
+      ],
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Infantry"
+          },
+          {
+            "not": {
+              "keyword": "Terminator"
+            }
+          }
+        ]
+      },
+      "text": "Attacks that target this unit with a **S** greater than this unit’s **T** have ‑1 to **wound rolls**."
+    }
+  ],
+  "warlord": [
+    {
+      "datasheet": "Mortarion",
+      "path": "data/units/chaos_death_guard/mortarion.json",
+      "rule": "must",
+      "why": "its Warlord entry has a minimum of 1"
+    },
+    {
+      "datasheet": "Great Unclean One",
+      "path": "data/units/chaos_death_guard/great_unclean_one.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Rotigus",
+      "path": "data/units/chaos_death_guard/rotigus.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Immortal Champion [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/immortal_champion_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Daemonic Charioteer [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/daemonic_charioteer_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Daemonic Herald [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/daemonic_herald_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Acheron",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_acheron.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Atrapos",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_atrapos.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Castigator",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_castigator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Lancer",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_lancer.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Questoris Knight Magaera",
+      "path": "data/units/chaos_chaos_knights_library/chaos_questoris_knight_magaera.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Questoris Knight Styrix",
+      "path": "data/units/chaos_chaos_knights_library/chaos_questoris_knight_styrix.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Abominant",
+      "path": "data/units/chaos_chaos_knights_library/knight_abominant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Desecrator",
+      "path": "data/units/chaos_chaos_knights_library/knight_desecrator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Despoiler",
+      "path": "data/units/chaos_chaos_knights_library/knight_despoiler.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Rampager",
+      "path": "data/units/chaos_chaos_knights_library/knight_rampager.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Tyrant",
+      "path": "data/units/chaos_chaos_knights_library/knight_tyrant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Ruinator",
+      "path": "data/units/chaos_chaos_knights_library/knight_ruinator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Chaos - Chaos Knights Library",
+      "datasheets": 20
+    },
+    {
+      "catalogue": "Library - Titans",
+      "datasheets": 4
+    },
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Faction: Plague Legions",
+      "per": "points",
+      "incursion": 500,
+      "strike_force": 1000,
+      "datasheets": [
+        "Beasts of Nurgle",
+        "Great Unclean One",
+        "Nurglings",
+        "Plague Drones",
+        "Plaguebearers",
+        "Rotigus"
+      ],
+      "imported": 0
+    },
+    {
+      "category": "War Dog",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "War Dog Brigand",
+        "War Dog Executioner",
+        "War Dog Huntsman",
+        "War Dog Karnivore",
+        "War Dog Moirax",
+        "War Dog Stalker"
+      ],
+      "imported": 6
+    },
+    {
+      "category": "Abhorrent",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Questoris Knight Magaera",
+        "Chaos Questoris Knight Styrix",
+        "Knight Abominant",
+        "Knight Desecrator",
+        "Knight Despoiler",
+        "Knight Rampager",
+        "Knight Ruinator"
+      ],
+      "imported": 7
+    },
+    {
+      "category": "Acastus",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Acastus Knight Asterius",
+        "Chaos Acastus Knight Porphyrion"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Cerastus",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Cerastus Knight Acheron",
+        "Chaos Cerastus Knight Atrapos",
+        "Chaos Cerastus Knight Castigator",
+        "Chaos Cerastus Knight Lancer"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Titanic Support",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Reaver Titan",
+        "Warbringer Nemesis Titan",
+        "Warhound Titan",
+        "Warlord Titan"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Daemonic Charioteer [Crucible]",
+        "Daemonic Herald [Crucible]",
+        "Immortal Champion [Crucible]"
+      ],
+      "imported": 0
+    }
   ]
 }

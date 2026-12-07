@@ -49,6 +49,7 @@
       ]
     }
   ],
+  "transport_text": "This model has a transport capacity of 11 T'AU EMPIRE INFANTRY models. It cannot transport BATTLESUIT, KROOT or VESPID STINGWINGS models. If this model is equipped with a Tidewall defence platform, it has a transport capacity of 22 T'AU INFANTRY models instead.",
   "composition": {
     "min_models": 1,
     "max_models": 1
