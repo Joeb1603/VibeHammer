@@ -527,6 +527,14 @@ Datasheet parse_datasheet_impl(const Json& j) {
         }
     }
 
+    if (j.contains("transport_text")) {
+        // M138 (D-140): a capacity the fetch tool couldn't put in M111's block (D-139 section 6): its text, shown only.
+        // Such a datasheet has no transport capacity for 18.01 (no unit can embark within it).
+        if (!j.at("transport_text").is_string()) fail(where, "18.01 (D-140): \"transport_text\" is the datasheet's text");
+        if (ds.transport) fail(where, "18.01 (D-140): a datasheet has \"transport\" or \"transport_text\", not both");
+        ds.transport_text = j.at("transport_text").get<std::string>();
+    }
+
     if (j.contains("list_building")) {
         // D-079: weapon names are the file's, including a weapon whose profiles are all conditional (D-070).
         std::set<std::string> weapon_names;

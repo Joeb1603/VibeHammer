@@ -2,6 +2,7 @@ add_library(wh40k_core STATIC
     version.cpp
     data/army_list.cpp
     data/attachment.cpp
+    data/catalogue.cpp
     data/army_rules.cpp
     data/datasheet_check.cpp
     data/formation.cpp

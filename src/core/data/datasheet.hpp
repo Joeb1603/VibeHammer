@@ -123,6 +123,9 @@ struct Datasheet {
     std::optional<ListBuilding> list_building;   // D-079: absent in a file without "list_building"
     // M111 (D-113): 18.01: the "transport" block (a TRANSPORT of one model); absent: no capacity known.
     std::optional<TransportCapacity> transport;
+    // M138 (D-140): the datasheet's transport text where the fetch tool couldn't read it as a block (D-139 section 6):
+    // shown only; such a datasheet has no transport capacity for 18.01.
+    std::optional<std::string> transport_text;
 
     [[nodiscard]] const ModelTypeSheet* find_model_type(std::string_view name) const;
     [[nodiscard]] const Weapon* find_weapon(std::string_view name) const;

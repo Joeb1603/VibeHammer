@@ -521,6 +521,10 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `objective_values`: read-only, one scratch copy), `ai/normal/mission_values.hpp` (`cards_on`, `card_values`: the four
   timed values per objective, `area_vps`), read by `objectives.cpp`, `army_plan.cpp`, `move_score.cpp` and
   `shooting.cpp`; the arena's `mission_pack_battle_state` and `matrix_choice` (`ai/arena.hpp`).
+- The roster data (M138, D-140): `core/data/catalogue.hpp` (`Catalogue`: a `data/catalogues/` file read strictly and
+  written back exactly; its derived army faction keywords; `available_dispositions`, `available_units`,
+  `enhancements_of`, `enhancement_bearer_problem`, `bodyguards_with`, `warlord_rule`). An enhancement's name is not
+  unique in a catalogue: look it up with its detachment. `Datasheet::transport_text` is display only (no capacity).
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of
