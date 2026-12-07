@@ -886,7 +886,8 @@ const std::map<std::string, std::string>& exemptions() {
 
 // Rule numbers outside docs/rules/00_index.md that tests are named after: the app's (docs/gdmissions).
 const std::set<std::string>& app_numbers() {
-    static const std::set<std::string> s{"24.39", "25.03"};  // D-105 / D-119 Damaged, D-118 Select Battle Size
+    // D-105 / D-119 Damaged, D-118 Select Battle Size, D-140 Select Army Faction and Fill Your Army Roster
+    static const std::set<std::string> s{"24.39", "25.02", "25.03", "25.04"};
     return s;
 }
 

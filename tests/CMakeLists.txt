@@ -88,7 +88,8 @@ add_executable(wh40k_tests
     m134_scoring_forecast_test.cpp
     m135_datasheets_test.cpp
     m136_datasheet_gaps_test.cpp
-    m137_roster_data_test.cpp)
+    m137_roster_data_test.cpp
+    m138_roster_core_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)
 target_include_directories(wh40k_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

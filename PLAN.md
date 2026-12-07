@@ -612,6 +612,48 @@ core reads them); Pactbound Zealots' Mark of Chaos pairings; Stormlance Task For
 
 ---
 
+## M138: the roster data in core (D-140)
+
+**Scope:** core reads the catalogue files M135 and M137 wrote (`data/catalogues/<catalogue>.json`) into typed data
+(`core/data/catalogue.hpp`): the datasheets a catalogue offers, its detachments, enhancements, Warlord rules, allies
+and category limits, and the army faction keywords derived from its datasheets; the queries an army list needs
+(`available_dispositions`, the units available to the army faction, `enhancements_of` with each enhancement's bearer
+restriction, 19.01's pairings, a datasheet's Warlord rule); real transports with their capacity, tested beside M111's
+stand-ins; the transport texts as display data. Not here: checking an army list (M139), the builder (M140), the effects
+of detachment rules and enhancements (Phase 4).
+
+**Rules:** app 25.02 (the army faction), 25.03 (DP and the battle sizes), 25.04 (detachments and their restrictions,
+units available, the Warlord's "must" and "cannot", enhancements and Upgrades), app 02.01.01 (a datasheet name is a
+keyword), 19.01 (the pairings a selection adds), 18.01 (transport capacity), the Tournament Companion's step 1.
+Decisions: D-109, D-113, D-118, D-137, D-139, D-140 (this one).
+
+**Design** (D-140 has the details)
+- *Reading:* `parse_catalogue` is strict (an unknown or missing field is a `DataError`) and `to_json` writes the file's
+  form back, so every file round-trips exactly. `load_catalogue` / `load_catalogues` also read each offered datasheet
+  file's keywords into `Catalogue::derived` (not written, ignored by `==`).
+- *25.02:* `army_faction_keywords`: the faction keywords of the CHARACTER datasheets the catalogue offers that may be its
+  Warlord (own decision).
+- *Queries:* `available_dispositions`; `unit_availability_problem` / `available_units` (excluded, `only_with`,
+  `cannot_include`); `category_limit_cap`; `enhancements_of` and `find_enhancement` by name and detachment;
+  `bearer_facts`, `bearer_allows`, `enhancement_bearer_problem`; `bodyguards_with`; `warlord_rule`.
+- *Transports:* M111's block already loads (22 real transports load in the engine); `Datasheet::transport_text` holds
+  the 28 texts the block can't, for display only (no capacity).
+
+**Acceptance**
+- [x] Every catalogue file loads and writes back equal; `BearerCondition` round-trips; corrupt files are refused
+  (`D140_Catalogue`).
+- [x] Tests on real data: a detachment's dispositions, the units a detachment allows or rules out, an enhancement's
+  restrictions (keyword, datasheet, model), the pairings, the Warlord rules, the army faction keywords
+  (`R25_02_*`, `R25_04_*`, `R19_01_*`).
+- [x] Real transports: the Space Marines' Rhino and Repulsor in M111's fixture (capacity, eligibility, spaces, a
+  Tactical disembark), the Sororitas Rhino's text without a capacity (`R18_01_*`, `R18_04_*`).
+- [x] Every older file byte for byte the same, every replay and the identity set unchanged; the full `ctest`.
+
+**Open items:** the 10 enhancements BSData ties to a datasheet or a selection (not in the files: the fetch tool must
+read them first); the 28 transport texts stay display only; Pactbound Zealots' Mark of Chaos pairings.
+
+---
+
 ## Later (post-V1, rough order)
 The long-range map from here to a full game with any army on any mission (phases, order, open questions) is
 `docs/roadmap.md`. The items below are the nearer, smaller ones; each roadmap item still becomes a milestone here first.
