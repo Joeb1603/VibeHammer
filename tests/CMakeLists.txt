@@ -114,4 +114,10 @@ gtest_discover_tests(wh40k_tests DISCOVERY_MODE PRE_TEST)
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
     add_test(NAME D105_FetchTool COMMAND Python3::Interpreter -I ${CMAKE_SOURCE_DIR}/tools/test_fetch_bsdata.py)
+    # M143 (D-145): --swap on a synthetic catalogue set, every scenario's state and army list's problems checked with
+    # the engine's checker before and after (the replays' and the identity set's data held by the frozen copies).
+    add_test(NAME D145_SwapStates
+             COMMAND Python3::Interpreter -I ${CMAKE_SOURCE_DIR}/tools/test_fetch_bsdata.py D145_SwapStates)
+    set_tests_properties(D145_SwapStates PROPERTIES
+                         ENVIRONMENT "WH40K_DATASHEET_CHECK=$<TARGET_FILE:wh40k_datasheet_check>")
 endif()

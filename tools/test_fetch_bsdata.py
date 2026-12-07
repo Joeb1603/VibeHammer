@@ -4,7 +4,9 @@ the bodyguard lists read from BSData's Leading / Supporting associations; M115 (
 M135 (D-137): --all's lister, its failure capture and its folders; M136 (D-138): the datasheet gaps (bases, profiles,
 characteristic modifiers, Hunter profiles, weapon names, entry abilities, list_building's new shapes, the cross-check);
 M137 (D-139): the roster data (detachments, enhancements, the Warlord rules, the pairings a detachment changes, allies
-and their caps, transport capacities) and its cross-check's readers.
+and their caps, transport capacities) and its cross-check's readers. M143 (D-145): --swap on a synthetic modified
+catalogue set in a copy of the repo's data (D145_Swap; D145_SwapStates with the engine's checker, its own CTest), and
+the drift report's readers on synthetic exports (D145_Drift).
 
 Synthetic BSData nodes only (no download, no cache), so CTest can run it anywhere Python 3 is found:
     python tools/test_fetch_bsdata.py
@@ -12,9 +14,13 @@ Synthetic BSData nodes only (no download, no cache), so CTest can run it anywher
 from __future__ import annotations
 
 import contextlib
+import copy
+import hashlib
 import importlib.util
 import io
 import json
+import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -922,6 +928,407 @@ class D139_Report(unittest.TestCase):
         self.assertEqual(fb.enhancement_key("Augury Uplink (one per army)"), fb.enhancement_key("Augury Uplink"))
         self.assertEqual(fb.enhancement_key("Artificer Sarcophagus (Upgrade)"),
                          fb.enhancement_key("Artificer Sarcophagus"))
+
+
+# --- M143 (D-145): the swap and the drift report ---------------------------------------------------------------------
+
+NEW_COMMIT = "1111111111111111111111111111111111111111"
+SWAP_SET = ("Warhammer 40,000.json", "Tyranids.json", "Library - Tyranids.json", "Unaligned Forces.json", "Orks.json")
+
+
+def tree_digest(root: Path) -> dict[str, str]:
+    return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+def repo_copy(tmp: Path) -> Path:
+    """The repo's data and test data (not the catalogues: a swap replaces them), as a swap's working copy."""
+    root = tmp / "repo"
+    shutil.copytree(fb.ROOT / "data", root / "data", ignore=lambda d, names: ["bsdata"] if Path(d) == fb.ROOT / "data" else [])
+    shutil.copytree(fb.ROOT / "tests" / "data", root / "tests" / "data")
+    (root / "data" / "bsdata" / "catalogues").mkdir(parents=True)
+    shutil.copy(fb.SOURCE, root / "data" / "bsdata" / "source.json")
+    return root
+
+
+def walk_dicts(o):
+    if isinstance(o, dict):
+        yield o
+        for v in o.values():
+            yield from walk_dicts(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from walk_dicts(v)
+
+
+def synthetic_set(tmp: Path) -> Path:
+    """A copy of the Tyranids and Orks catalogues, their link and the game system with four edits: Termagants' points +5, the
+    Fleshborer's S 5 -> 6, Pyrovores removed, and a copy of the Haruspex added as "Haruspex Test" (new ids)."""
+    new = tmp / "new"
+    (new / "catalogues").mkdir(parents=True)
+    docs = {n: json.loads((fb.CATALOGUES / n).read_text(encoding="utf-8")) for n in SWAP_SET}
+    tyr = docs["Tyranids.json"]["catalogue"]
+    shared = tyr["sharedSelectionEntries"]
+    terma = next(e for e in shared if e["name"] == "Termagants")
+    for node in walk_dicts(terma):
+        for c in node.get("costs", []):
+            if c.get("name") == "pts" and c.get("value"):
+                c["value"] = c["value"] + 5
+    for doc in docs.values():
+        for node in walk_dicts(doc):
+            if node.get("name") == "Fleshborer" and node.get("typeName") == "Ranged Weapons":
+                for ch in node.get("characteristics", []):
+                    if ch.get("name") == "S":
+                        ch["$text"] = "6"
+    pyro = next(e for e in shared if e["name"] == "Pyrovores")
+    shared.remove(pyro)
+    tyr["entryLinks"] = [l for l in tyr["entryLinks"] if l.get("targetId") != pyro["id"]]
+    added = copy.deepcopy(next(e for e in shared if e["name"] == "Haruspex"))
+    for node in walk_dicts(added):
+        if "id" in node:
+            node["id"] = node["id"] + "-m143"
+    added["name"] = "Haruspex Test"
+    shared.append(added)
+    tyr["entryLinks"].append({"id": "link-m143", "name": "Haruspex Test", "hidden": False, "targetId": added["id"],
+                              "type": "selectionEntry"})
+    for n, doc in docs.items():
+        (new / "catalogues" / n).write_text(json.dumps(doc), encoding="utf-8")
+    (new / "source.json").write_text(json.dumps({"repo": "https://example.invalid/wh40k-11e", "commit": NEW_COMMIT,
+                                                 "fetched": "2026-12-07"}), encoding="utf-8")
+    return new
+
+
+def quiet_swap(new: Path, root: Path, checker: Path | None):
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err):
+        return fb.swap(new, root, checker, "2026-12-07", log=lambda *_: None)
+
+
+class D145_SwapParts(unittest.TestCase):
+    """The swap's parts on a small synthetic repo."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        files = {
+            "data/units/a/one.json": '{"name": "One"}\n',
+            "data/units/a/two.json": '{"name": "Two"}\n',
+            "data/units/b/three.json": '{"name": "Three"}\n',
+            "data/catalogues/a.json": '{"kind": "vibehammer-catalogue", "datasheets": [\n  {"path": "data/units/a/one.json"},'
+                                      '\n  {"path": "data/units/a/two.json"}\n]}\n',
+            "data/scenarios/s.json": '{"unit_file": "data/units/b/three.json", "note": "data/units/b/three.json x"}\n',
+            "data/factions.json": '{"catalogue": "data/catalogues/a.json", "flat": "data/units/old.json"}\n',
+            "tests/data/units/stand_in.json": '{"name": "Stand-in"}\n',
+        }
+        for rel, text in files.items():
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / rel).write_text(text, encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_older_files_are_the_json_files_outside_the_generated_folders(self):
+        self.assertEqual([p.relative_to(self.root).as_posix() for p in fb.older_files(self.root)],
+                         ["data/factions.json", "data/scenarios/s.json", "tests/data/units/stand_in.json"])
+
+    def test_the_frozen_set_is_what_older_files_name_with_the_named_catalogues_files(self):
+        paths, named, missing = fb.frozen_set(self.root)
+        self.assertEqual(paths, ["data/catalogues/a.json", "data/units/a/one.json", "data/units/a/two.json",
+                                 "data/units/b/three.json"])
+        self.assertEqual(named["data/units/b/three.json"], ["data/scenarios/s.json"])
+        self.assertEqual(missing, ["data/units/old.json"])   # an old flat path: core's alias table reads it, left live
+
+    def test_freezing_copies_and_rewriting_changes_only_the_path_tokens(self):
+        paths, _, _ = fb.frozen_set(self.root)
+        mapping = fb.freeze(self.root, "0f9035541630ae6d", paths)
+        self.assertEqual(mapping["data/units/a/one.json"], "data/frozen/0f9035541630/units/a/one.json")
+        cat = (self.root / "data/frozen/0f9035541630/catalogues/a.json").read_text(encoding="utf-8")
+        self.assertIn('"data/frozen/0f9035541630/units/a/two.json"', cat)
+        before = {p: (self.root / p).read_text(encoding="utf-8") for p in ("data/scenarios/s.json", "data/factions.json")}
+        changed = fb.rewrite_older_files(self.root, mapping)
+        self.assertEqual(changed, ["data/factions.json", "data/scenarios/s.json"])
+        s = (self.root / "data/scenarios/s.json").read_text(encoding="utf-8")
+        self.assertEqual(s, '{"unit_file": "data/frozen/0f9035541630/units/b/three.json", '
+                            '"note": "data/units/b/three.json x"}\n')   # only an exact path string is a path
+        for p, text in before.items():
+            self.assertEqual(fb.unfreeze_paths((self.root / p).read_text(encoding="utf-8")), text)
+        self.assertEqual(fb.unfreeze_paths(cat), (self.root / "data/catalogues/a.json").read_text(encoding="utf-8"))
+        # A second freeze at the same pin keeps the copies; the older files name nothing live of the set any more.
+        self.assertEqual(fb.frozen_set(self.root)[0], [])
+
+    def test_a_refused_swap_changes_nothing(self):
+        (self.root / "data/bsdata").mkdir(parents=True)
+        (self.root / "data/bsdata/source.json").write_text('{"commit": "0f9035541630ae6d"}', encoding="utf-8")
+        before = tree_digest(self.root)
+        new = self.root.parent / (self.root.name + "_new")
+        (new / "catalogues").mkdir(parents=True)
+        try:
+            cases = [
+                ('{"commit": "0f9035541630ae6d"}', True, "already holds"),     # the same commit
+                ('{"commit": "abcdef1234567"}', False, "no game system"),
+                ('{"commit": "not a sha"}', True, "names no commit"),
+            ]
+            for source, game_system, why in cases:
+                (new / "source.json").write_text(source, encoding="utf-8")
+                gs = new / "catalogues" / fb.GAME_SYSTEM
+                if game_system:
+                    gs.write_text("{}", encoding="utf-8")
+                elif gs.exists():
+                    gs.unlink()
+                with self.assertRaises(SystemExit) as e:
+                    quiet_swap(new, self.root, None)
+                self.assertIn(why, str(e.exception))
+                self.assertEqual(tree_digest(self.root), before)
+        finally:
+            shutil.rmtree(new)
+
+    def test_the_change_list_names_each_kind_of_change(self):
+        b = {"model_types": [{"name": "M", "stats": {"M": 6, "T": 3}, "base": {"diameter_mm": 32}}],
+             "weapons": {"Gun": {"type": "ranged", "profiles": [{"name": "Gun", "S": 5, "AP": 0}]}},
+             "keywords": ["Infantry"], "faction_keywords": ["X"], "abilities": [{"name": "A", "text": "a"}],
+             "list_building": {"points": [{"min_models": 5, "points": 80}], "max_copies": {"default": 3}},
+             "composition": {"min_models": 5}}
+        a = copy.deepcopy(b)
+        a["model_types"][0]["stats"]["M"] = 7
+        a["weapons"]["Gun"]["profiles"][0]["S"] = 6
+        a["weapons"]["Knife"] = {"type": "melee", "profiles": []}
+        a["keywords"] = ["Infantry", "Grenades"]
+        a["abilities"] = [{"name": "A", "text": "b"}, {"name": "B", "text": ""}]
+        a["list_building"]["points"][0]["points"] = 85
+        ch = fb.datasheet_changes(b, a)
+        self.assertEqual(ch["points"], "5+: 80 -> 5+: 85")
+        self.assertEqual(ch["profiles"], ["M: M 6 -> 7", "weapon added: Knife", "Gun (Gun): S 5 -> 6"])
+        self.assertEqual(ch["keywords"], ["+Grenades"])
+        self.assertEqual(ch["abilities"], ["+B", "A: text changed"])
+        self.assertNotIn("other", ch)
+        a["list_building"]["max_copies"]["default"] = 2
+        a["composition"]["min_models"] = 10
+        self.assertEqual(fb.datasheet_changes(b, a)["other"], ["composition", "list_building"])
+        self.assertEqual(fb.datasheet_changes(b, copy.deepcopy(b)), {})
+
+        def snap(sheets, dets, enhs):
+            return {"commit": None, "datasheets": sheets, "detachments": dets, "enhancements": enhs}
+        before = snap({"1": {"path": "p1", "name": "One", "data": b}, "2": {"path": "p2", "name": "Two", "data": b}},
+                      {"d": {"name": "Det", "dp": 1, "dispositions": ["x"]}},
+                      {"e": {"name": "Enh", "points": 10, "detachments": ["Det"]},
+                       "f": {"name": "Gone", "points": 5, "detachments": ["Det"]}})
+        after = snap({"1": {"path": "p1b", "name": "One", "data": a}, "3": {"path": "p3", "name": "Three", "data": b}},
+                     {"d": {"name": "Det", "dp": 2, "dispositions": ["x"]}},
+                     {"e": {"name": "Enh", "points": 15, "detachments": ["Det"]}})
+        c = fb.data_changes(before, after)
+        self.assertEqual([r["name"] for r in c["datasheets"]["added"]], ["Three"])
+        self.assertEqual([r["name"] for r in c["datasheets"]["removed"]], ["Two"])
+        self.assertEqual(c["datasheets"]["renamed"][0]["after"]["path"], "p1b")
+        self.assertEqual(c["detachments"]["changed"], [{"name": "Det", "dp": {"before": 1, "after": 2}}])
+        self.assertEqual(c["enhancements"]["changed"], [{"name": "Enh", "points": {"before": 10, "after": 15}}])
+        self.assertEqual(c["enhancements"]["removed"], ["Gone"])
+        md = fb.changes_markdown({**c, "date": "2026-12-07", "stock_lists": {"l.json": {"problems": [{"reason": "25.03: x"}]}},
+                                  "frozen": None})
+        self.assertIn("1 made illegal", md)
+        self.assertIn("25.03: x", md)
+
+
+class D145_Swap(unittest.TestCase):
+    """--swap on a synthetic modified catalogue set in a copy of the repo's data (no checker: D145_SwapStates has it)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        tmp = Path(cls.tmp.name)
+        cls.root = repo_copy(tmp)
+        cls.new = synthetic_set(tmp)
+        cls.older = {p.relative_to(cls.root).as_posix(): p.read_bytes() for p in fb.older_files(cls.root)}
+        cls.out, cls.changes = quiet_swap(cls.new, cls.root, None)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def changed(self, name: str) -> dict:
+        return next(r for r in self.changes["datasheets"]["changed"] if r["name"] == name)
+
+    def test_the_new_set_is_in_data_bsdata(self):
+        self.assertEqual(json.loads((self.root / "data/bsdata/source.json").read_text())["commit"], NEW_COMMIT)
+        self.assertEqual(sorted(p.name for p in (self.root / "data/bsdata/catalogues").glob("*.json")), sorted(SWAP_SET))
+        sheet = json.loads((self.root / "data/units/tyranids/termagants.json").read_text(encoding="utf-8"))
+        self.assertEqual(sheet["source"]["commit"], NEW_COMMIT)
+
+    def test_the_change_list_names_each_edit(self):
+        self.assertEqual(self.out, self.root / "docs/dev/data_changes/2026-12-07_1111111.md")
+        self.assertIn("points", self.changed("Termagants"))
+        self.assertIn("Fleshborer (Fleshborer): S 5 -> 6", self.changed("Termagants")["profiles"])
+        removed = {r["name"] for r in self.changes["datasheets"]["removed"]}
+        self.assertIn("Pyrovores", removed)
+        self.assertIn("Legionaries", removed)   # the catalogues the set lacks: every other faction's datasheets
+        self.assertEqual([r["name"] for r in self.changes["datasheets"]["added"]], ["Haruspex Test"])
+        self.assertNotIn("Haruspex", {r["name"] for r in self.changes["datasheets"]["changed"]})
+        md = self.out.read_text(encoding="utf-8")
+        for text in ("Haruspex Test", "Pyrovores", "Fleshborer (Fleshborer): S 5 -> 6", "Stock lists: not checked"):
+            self.assertIn(text, md)
+        self.assertEqual(json.loads(self.out.with_suffix(".json").read_text(encoding="utf-8"))["after"], NEW_COMMIT)
+
+    def test_every_older_file_reads_back_byte_for_byte_once_unfrozen(self):
+        for rel, data in self.older.items():
+            now = (self.root / rel).read_bytes()
+            self.assertEqual(fb.unfreeze_paths(now.decode("utf-8")).encode("utf-8"), data, rel)
+        self.assertIn("data/factions.json", self.changes["frozen"]["rewritten"])
+        self.assertIn("data/armies/tyranids_strike_force.json", self.changes["frozen"]["rewritten"])
+        self.assertIn("tests/data/scenarios/m107_attached_24x24.json", self.changes["frozen"]["rewritten"])
+
+    def test_the_frozen_copies_are_the_old_files_with_their_paths_rewritten(self):
+        frozen = sorted((self.root / "data/frozen/0f9035541630").rglob("*.json"))
+        self.assertEqual(len(frozen), self.changes["frozen"]["files"])
+        rels = {p.relative_to(self.root / "data/frozen/0f9035541630").as_posix() for p in frozen}
+        for must in ("units/tyranids/termagants.json", "units/chaos_chaos_space_marines/legionaries.json",
+                     "units/imperium_space_marines/intercessor_squad.json", "units/orks/gorkanaut.json",
+                     "catalogues/tyranids.json", "catalogues/chaos_chaos_space_marines.json",
+                     "units/tyranids/pyrovores.json"):   # a frozen catalogue's own datasheets too
+            self.assertIn(must, rels)
+        for p in frozen:
+            orig = fb.ROOT / "data" / p.relative_to(self.root / "data/frozen/0f9035541630")
+            self.assertEqual(fb.unfreeze_paths(p.read_text(encoding="utf-8")), orig.read_text(encoding="utf-8"), p)
+        self.assertEqual(self.changes["frozen"]["missing"], [])
+
+    def test_the_older_files_name_nothing_live_but_what_the_new_set_has(self):
+        # Every older file now names frozen copies only: the generated folders can change at the next swap.
+        paths, _, _ = fb.frozen_set(self.root)
+        self.assertEqual(paths, [])
+
+
+@unittest.skipUnless(os.environ.get("WH40K_DATASHEET_CHECK"), "the D145_SwapStates CTest gives the checker")
+class D145_SwapStates(unittest.TestCase):
+    """After a swap every scenario builds the state it built before and every army list has the problems it had: the
+    replays and the identity set read the same data (D-145); the stock lists are checked on the new data."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.checker = Path(os.environ["WH40K_DATASHEET_CHECK"])
+        cls.tmp = tempfile.TemporaryDirectory()
+        tmp = Path(cls.tmp.name)
+        cls.root = repo_copy(tmp)
+        cls.out, cls.changes = quiet_swap(synthetic_set(tmp), cls.root, cls.checker)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_every_scenario_builds_the_same_state(self):
+        files = sorted(p.relative_to(fb.ROOT).as_posix() for d in ("data/scenarios", "tests/data/scenarios")
+                       for p in (fb.ROOT / d).glob("*.json"))
+        self.assertGreater(len(files), 40)
+        before = fb.run_checker_mode(self.checker, "--states", files, fb.ROOT)
+        after = fb.run_checker_mode(self.checker, "--states", files, self.root)
+        for f in files:
+            self.assertNotIn("error", before[f], f)
+            self.assertEqual(after[f], before[f], f)
+
+    def test_every_army_list_has_the_problems_it_had(self):
+        files = sorted(p.relative_to(fb.ROOT).as_posix() for d in ("data/armies", "tests/data/armies")
+                       for p in (fb.ROOT / d).glob("*.json"))
+        before = fb.run_checker_mode(self.checker, "--lists", files, fb.ROOT)
+        after = fb.run_checker_mode(self.checker, "--lists", files, self.root)
+        self.assertEqual(after, before)
+        self.assertTrue(all(r == {"problems": []} for r in before.values()), before)
+
+    def test_the_stock_lists_were_checked_on_the_new_data(self):
+        lists = self.changes["stock_lists"]
+        self.assertEqual(sorted(lists), sorted(p.relative_to(fb.ROOT).as_posix()
+                                               for p in (fb.ROOT / "data/armies").glob("*.json")))
+        # The Chaos lists' catalogue is gone from the set; the Tyranid lists' points moved with Termagants (+5 a unit).
+        for f in ("data/armies/chaos_space_marines_incursion.json", "data/armies/chaos_space_marines_strike_force.json"):
+            self.assertTrue(lists[f].get("error") or lists[f].get("problems"), f)
+        md = self.out.read_text(encoding="utf-8")
+        self.assertIn("made illegal", md)
+        self.assertTrue((self.root / "docs/dev/coverage/datasheets.md").exists())
+
+
+def write_export(folder: Path, files: dict[str, list[str]]) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, lines in files.items():
+        (folder / name).write_text("﻿" + "\n".join(lines) + "\n", encoding="utf-8")
+    return folder
+
+
+def export(date: str, terma: str, extra_sheet: bool, det_dp: str, chapter: bool, enh_cost: str, enh_extra: bool) -> dict:
+    return {
+        "Source.csv": ["id|name|type|", "000000001|Codex: Tyranids|Codex|", "000000002|Legends: Tyranids|Datasheet|"],
+        "Datasheets.csv": ["id|name|faction_id|source_id|legend|",
+                           "000000010|Termagants|TYR|000000001||", "000000011|Old Bug|TYR|000000002||"]
+                          + (["000000012|New Bug|TYR|000000001||"] if extra_sheet else ["000000013|Gone Bug|TYR|000000001||"]),
+        "Datasheets_models_cost.csv": ["datasheet_id|line|description|cost|", "000000010|1|10 models|" + terma,
+                                       "000000011|1|1 model|50|"],
+        "Detachments.csv": ["id|faction_id|name|legend|type|dp|force_disposition|",
+                            f"000000100|TYR|Invasion Fleet|||{det_dp}|Take and Hold|", "000000101|TYR|Boarding Swarm|||||"],
+        "Detachments_chapter_dp.csv": ["detachment_id|keyword|dp|"] + (["000000100|Blood Angels|2|"] if chapter else []),
+        "Enhancements.csv": ["faction_id|name|id|cost|detachment|detachment_id|upgrade|",
+                             f"TYR|Adaptive Biology|000001|{enh_cost}|Invasion Fleet|000000100|false|"]
+                            + (["TYR|New Gland|000002|10|Invasion Fleet|000000100|false|"] if enh_extra else []),
+        "Last_update.csv": ["last_update|", f"{date}|"],
+    }
+
+
+class D145_Drift(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        tmp = Path(self.tmp.name)
+        self.base = fb.wahapedia_export(write_export(tmp / "base", export("2026-11-23 01:43:36", "55", False, "3", True,
+                                                                         "25", False)))
+        self.latest = fb.wahapedia_export(write_export(tmp / "latest", export("2026-12-04 20:51:58", "60", True, "2",
+                                                                             False, "30", True)))
+        self.ours = {"commit": "0f9035541630", "datasheets": {fb.name_key("Termagants"): {
+                         "name": "Termagants", "points": [{"min_models": 10, "points": 55}]}},
+                     "detachments": {fb.name_key("Invasion Fleet"): {"dp": 3, "dispositions": ["take_and_hold"]}},
+                     "enhancements": {(fb.enhancement_key("Adaptive Biology"), fb.name_key("Invasion Fleet")):
+                                      {"points": 25}},
+                     "chapter_dp": {(fb.name_key("Invasion Fleet"), "Blood Angels"): 3}}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_an_export_reads_non_legends_datasheets_matched_play_detachments_and_their_enhancements(self):
+        self.assertEqual(self.base["date"], "2026-11-23 01:43:36")
+        self.assertEqual(sorted(s["name"] for s in self.base["datasheets"].values()), ["Gone Bug", "Termagants"])
+        self.assertEqual(self.base["datasheets"]["000000010"]["points"], {"10 models": "55"})
+        self.assertEqual(list(self.base["detachments"]), ["000000100"])   # Boarding Swarm has no DP: not matched play
+        self.assertEqual(self.base["detachments"]["000000100"]["dispositions"], ["take_and_hold"])
+        self.assertEqual(self.base["chapter_dp"], {"000000100|Blood Angels": 2})
+        self.assertEqual(self.base["enhancements"]["000001"]["points"], 25)
+
+    def test_the_drift_lists_each_change_with_our_value(self):
+        r = fb.drift(self.base, self.latest, self.ours)
+        self.assertEqual(r["points"], [{"name": "Termagants", "faction": "TYR", "before": {"10 models": "55"},
+                                        "after": {"10 models": "60"}, "ours": "10+: 55"}])
+        self.assertEqual([x["name"] for x in r["datasheets"]["added"]], ["New Bug"])
+        self.assertEqual([x["name"] for x in r["datasheets"]["removed"]], ["Gone Bug"])
+        det = r["detachments"]["changed"]
+        self.assertEqual(det[0]["before"]["dp"], 3)
+        self.assertEqual(det[0]["after"]["dp"], 2)
+        self.assertEqual(det[0]["ours"]["dp"], 3)
+        self.assertEqual(r["detachments"]["chapter_dp"], [{"detachment": "Invasion Fleet", "chapter": "Blood Angels",
+                                                           "before": 2, "after": None, "ours": 3}])
+        self.assertEqual(r["enhancements"]["changed"], [{"name": "Adaptive Biology", "detachment": "Invasion Fleet",
+                                                         "before": 25, "after": 30, "ours": 25}])
+        self.assertEqual([x["name"] for x in r["enhancements"]["added"]], ["New Gland"])
+        self.assertIn("Datasheets.csv", r["files_changed"])
+        md = fb.drift_markdown(r, "a test export")
+        for text in ("| Termagants | TYR | 10 models: 55 | 10 models: 60 | 10+: 55 |", "New Bug", "Gone Bug",
+                     "Invasion Fleet (TYR): 3 DP take_and_hold -> 2 DP take_and_hold; ours 3 DP take_and_hold",
+                     "Blood Angels: 2 -> no override; ours 3 DP", "Adaptive Biology (Invasion Fleet): 25 -> 30 points"):
+            self.assertIn(text, md)
+
+    def test_the_same_export_twice_is_no_drift(self):
+        r = fb.drift(self.base, self.base, self.ours)
+        self.assertEqual((r["points"], r["datasheets"]["added"], r["detachments"]["changed"], r["enhancements"]["changed"],
+                          r["files_changed"]), ([], [], [], [], []))
+        self.assertIn("no drift to report", fb.drift_markdown(r, "x"))
+
+    def test_the_report_is_written_from_the_two_exports_and_our_data(self):
+        out = Path(self.tmp.name) / "repo"
+        r = fb.write_drift(Path(self.tmp.name) / "latest", out, Path(self.tmp.name) / "base")
+        self.assertEqual(r["latest"], "2026-12-04 20:51:58")
+        self.assertTrue((out / "docs/dev/coverage/drift.md").exists())
+        self.assertEqual(json.loads((out / "docs/dev/coverage/drift.json").read_text())["kind"], "vibehammer-drift-report")
+
 
 
 if __name__ == "__main__":

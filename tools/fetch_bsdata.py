@@ -5,6 +5,8 @@ and convert it into the engine's unit JSON format.
 Usage:
     python tools/fetch_bsdata.py "<catalogue file>" "<unit name>" <out.json> [--ref <git sha>] [--fetched <YYYY-MM-DD>]
     python tools/fetch_bsdata.py --all [--checker <wh40k_datasheet_check>]      (M135, D-137: every catalogue)
+    python tools/fetch_bsdata.py --swap <dir> [--checker <wh40k_datasheet_check>]   (M143, D-145: a new catalogue set)
+    python tools/fetch_bsdata.py --drift <Wahapedia export dir>                     (M143, D-145: the drift report)
 
 Examples:
     python tools/fetch_bsdata.py "Imperium - Space Marines.json" "Intercessor Squad" data/units/imperium_space_marines/intercessor_squad.json
@@ -47,6 +49,13 @@ must or cannot be the Warlord), "allies" and "category_limits" (the caps per bat
 Transport profile gets M111's "transport" block (18.01), or "transport_text" where the block can't hold it; --all also
 writes docs/dev/coverage/roster_data.md and .json, cross-checked against docs/gdmissions/ and docs/wahapedia/ (read,
 never copied).
+
+M143 (D-145): --swap <dir> moves data/bsdata/ to the set in <dir> (source.json and catalogues/): every datasheet or
+catalogue file an older file names (JSON under data/ and tests/data/ outside the generated folders), with a frozen
+catalogue's own datasheets, is copied to data/frozen/<old commit>/ and the older files are rewritten to name the copies;
+everything --all writes is regenerated; with --checker the stock lists are checked on the new data (reported, not
+changed); the change list goes to docs/dev/data_changes/<date>_<commit>.md and .json. --drift <dir> writes
+docs/dev/coverage/drift.md and .json: what changed between docs/wahapedia/ and the Wahapedia export in <dir>.
 
 Catalogues are read from data/bsdata/catalogues/ (committed: BSData's repos are gone since 2026-11-12); data/bsdata/source.json names the BSData
 commit they are, and --ref must match it. The output records the
@@ -3662,6 +3671,14 @@ def rewrite_paths(text: str, mapping: dict[str, str]) -> str:
     return PATH_TOKEN.sub(lambda m: f'"{mapping.get(m.group(1), m.group(1))}"', text)
 
 
+FROZEN_TOKEN = re.compile(r'"data/frozen/[^/"]+/((?:units|catalogues)/[^"\\]+\.json)"')
+
+
+def unfreeze_paths(text: str) -> str:
+    """The inverse of the rewrite: each frozen path becomes the path it was copied from (core's unfrozen_path)."""
+    return FROZEN_TOKEN.sub(lambda m: f'"data/{m.group(1)}"', text)
+
+
 def frozen_set(root: Path) -> tuple[list[str], dict[str, list[str]], list[str]]:
     """D-145: what a swap freezes: every datasheet or catalogue file an older file names, and every file a named
     catalogue names (its datasheets, its Warlord rules), transitively. Returns (paths, {path: the older files naming
@@ -3741,27 +3758,27 @@ def _fmt(v) -> str:
 def profile_changes(b: dict, a: dict) -> list[str]:
     """Each model type's characteristics and base, and each weapon profile, that differ: "Termagants: M 6 -> 7"."""
     out = []
-    bm = {m["name"]: m for m in b.get("model_types", [])}
-    am = {m["name"]: m for m in a.get("model_types", [])}
+    bm = {m["name"]: m for m in b.get("model_types") or []}
+    am = {m["name"]: m for m in a.get("model_types") or []}
     for n in sorted(bm.keys() - am.keys()):
         out.append(f"model type removed: {n}")
     for n in sorted(am.keys() - bm.keys()):
         out.append(f"model type added: {n}")
     for n in sorted(bm.keys() & am.keys()):
-        bs, as_ = bm[n].get("stats", {}), am[n].get("stats", {})
+        bs, as_ = bm[n].get("stats") or {}, am[n].get("stats") or {}
         for k in [k for k in bs if k in as_] + [k for k in as_ if k not in bs]:
             if bs.get(k) != as_.get(k):
                 out.append(f"{n}: {k} {_fmt(bs.get(k))} -> {_fmt(as_.get(k))}")
         if bm[n].get("base") != am[n].get("base"):
             out.append(f"{n}: base {_fmt(bm[n].get('base'))} -> {_fmt(am[n].get('base'))}")
-    bw, aw = b.get("weapons", {}), a.get("weapons", {})
+    bw, aw = b.get("weapons") or {}, a.get("weapons") or {}
     for n in sorted(bw.keys() - aw.keys()):
         out.append(f"weapon removed: {n}")
     for n in sorted(aw.keys() - bw.keys()):
         out.append(f"weapon added: {n}")
     for n in sorted(bw.keys() & aw.keys()):
-        bp = {p["name"]: p for p in bw[n].get("profiles", [])}
-        ap = {p["name"]: p for p in aw[n].get("profiles", [])}
+        bp = {p["name"]: p for p in bw[n].get("profiles") or []}
+        ap = {p["name"]: p for p in aw[n].get("profiles") or []}
         for pn in sorted(bp.keys() ^ ap.keys()):
             out.append(f"{n}: profile {'removed' if pn in bp else 'added'}: {pn}")
         for pn in sorted(bp.keys() & ap.keys()):

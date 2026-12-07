@@ -23,6 +23,11 @@ Moved verbatim from `CLAUDE.md` in M84. `CLAUDE.md` keeps a pointer here; read t
 python tools/extract_rules.py                # rebuild docs/rules/ from 11th-ed-core-rules.pdf
 # M135 (D-137): every datasheet of every catalogue, the catalogue files and the coverage report (build first):
 python tools/fetch_bsdata.py --all --checker build/linux/src/tools/wh40k_datasheet_check
+# M143 (D-145): move to a new catalogue set (a mirror or successor of BSData), regenerate, freeze, list the changes:
+python tools/fetch_bsdata.py --swap <dir> --checker build/linux/src/tools/wh40k_datasheet_check
+# M143 (D-145): the drift report against Wahapedia's latest export (downloaded into a scratch directory, not docs/):
+python tools/fetch_wahapedia.py --out <scratch dir>
+python tools/fetch_bsdata.py --drift <scratch dir>
 python tools/fetch_bsdata.py "Imperium - Space Marines.json" "Intercessor Squad" data/units/imperium_space_marines/intercessor_squad.json --ref <sha>
 python tools/fetch_bsdata.py "Tyranids.json" "Termagants" data/units/tyranids/termagants.json --ref <sha>
 ```
@@ -57,3 +62,47 @@ condition it can't evaluate is printed as a warning and the ability kept. Since 
 support's `"bodyguards"` (the datasheets it can lead, 19.01) from BSData's "Leading" / "Supporting" associations,
 evaluated with no detachment chosen (the Chaos Lord: Chosen, Legionaries, Nemesis Claw, Red Corsairs Raiders; the Hive
 Tyrant: Tyrant Guard). `python tools/test_fetch_bsdata.py` runs its unit tests (no download).
+
+## Updating the data (M143, D-145)
+
+BSData's repositories are gone (2026-11-12), so `data/bsdata/` stays at `0f90355` until a catalogue source exists (a
+mirror of a later commit, or a successor project with the same format). When one does:
+
+1. Lay the new set out as `data/bsdata/` is, in a directory outside the repo: `source.json` (`"commit"`: the new
+   commit's sha; `"repo"`, `"copied_from"`, `"fetched"` as today's) and `catalogues/` with every catalogue file and the
+   game system (`Warhammer 40,000.json`), named as BSData names them.
+2. Build (`wh40k_datasheet_check` is needed for the coverage report and the stock lists' checks), then run
+   `python tools/fetch_bsdata.py --swap <dir> --checker build/linux/src/tools/wh40k_datasheet_check`. It refuses, and
+   changes nothing, when the directory isn't laid out so, has no game system or holds the commit already held. Then:
+   - **Frozen copies (D-145).** Every datasheet or catalogue file an older file names (the JSON files under `data/` and
+     `tests/data/` outside `data/units/`, `data/catalogues/`, `data/bsdata/` and `data/frozen/`: the scenarios, the
+     army lists, `data/factions.json`, the test fixtures), with each such catalogue's own datasheets, is copied to
+     `data/frozen/<old commit, 12 characters>/units/...` or `.../catalogues/...`, and the older files are rewritten to
+     name the copies (each path string exactly; nothing else in them changes). The scenarios, the replays' fixtures,
+     the stock lists, D-079's two factions and the identity set keep playing the old data.
+   - **Regeneration.** The new set replaces `data/bsdata/` and `--all` runs (datasheets, catalogue files, the roster
+     report, the coverage report; a catalogue the set no longer has loses its file).
+   - **The stock lists' checks.** Each `data/armies/` list is checked on the new data (`army_problems`) before it is
+     rewritten; a list made illegal is reported in the change list, not changed.
+   - **The change list,** `docs/dev/data_changes/<date>_<new commit, 7>.md` and `.json`: datasheets added, removed and
+     renamed (by BSData id), each changed datasheet's points, profiles, keywords and abilities (and the names of other
+     fields that changed), detachments (DP, dispositions) and enhancements (points) added, removed and changed, the
+     stock lists' problems, the frozen files and the older files rewritten.
+3. Run the full `ctest`. `D137_Datasheets` and `D139_RosterData` read the regenerated reports; a test that makes a
+   claim about a live datasheet (by its `data/units/` path) reads the new data, so a failure there is a change the
+   change list names: update the claim on purpose (never weaken it), or point the test at the frozen copy.
+4. Check the identity set (`docs/dev/bot_arena.md`) against the binary before the swap: it must be identical (the
+   frozen copies hold its data). `package.ps1` stages `data/frozen/` when it exists.
+5. Moving D-079's two factions and the stock lists to the new data is a separate, deliberate step (a milestone): point
+   `data/factions.json` and the lists back at live paths (`unfreeze_paths` in the tool reads a frozen path as the live
+   one), fix what the change list reported, and re-pin the identity set. Until then the builder's Chaos Space Marines
+   and Tyranids are those of the old pin (D-145); every other faction is the new data.
+6. Refresh `docs/wahapedia/` with the swap (`tools/fetch_wahapedia.py`), so the cross-checks of the reports and the
+   pin move together, and regenerate the drift report.
+
+**The drift report** (`docs/dev/coverage/drift.md` and `.json`) lists what changed in Wahapedia's data between the
+export the cross-checks read (`docs/wahapedia/`, the baseline closest to the pin) and the latest one: points by unit
+size, datasheets added and removed (non-Legends), matched-play detachments (DP, dispositions) and the chapter DP
+overrides, and enhancements (points), each with our value at the pin. It is regenerated by the two commands above; the
+latest export is downloaded into a scratch directory and never committed until a swap refreshes `docs/wahapedia/`
+(D-145). `D145_Drift` tests its readers on synthetic exports.
