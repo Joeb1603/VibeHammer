@@ -151,7 +151,7 @@ void inflict_now(GameState& state, Unit& u, int count, const std::vector<ModelId
 // ---- 24.12 Feel No Pain ----
 
 void report_unreadable_feel_no_pain(const Unit& unit, Events& events) {
-    if (auto text = unreadable_only(unit, "Feel No Pain", unit_feel_no_pain(unit).has_value())) {
+    if (auto text = unreadable_only(unit, "Feel No Pain", has_feel_no_pain(unit))) {
         events.push_back(event::UnreadableAbility{unit.id, *text, "24.12"});
     }
 }
@@ -211,7 +211,7 @@ void report_unreadable_fights_first(const GameState& state, Events& events) {
 
 void inflict_mortal_wounds_by_priority(GameState& state, Unit& u, int count, const std::vector<ModelId>& priority,
                                        Events& events) {
-    if (count > 0 && unit_feel_no_pain(u)) {
+    if (count > 0 && unit_feel_no_pain(u, WoundOrigin{true, false})) {  // D-144 follow-up: one against mortal wounds
         // 24.12 (D-106): the unit's player rolls a D6 per mortal wound first (feel_no_pain_decision). D-109 (M107): in
         // an attached unit each D6 is read against the X of the model that would lose that wound, and a model without
         // the ability uses none (resolve_damage).
@@ -232,7 +232,8 @@ void make_mortal_wounds_feel_no_pain_roll(GameState& state, DiceSource& dice, Ev
     Unit* u = find_any_unit(state, p.unit);  // M111 (D-113): a disembarking unit's hazard casualties, embarked
     if (u == nullptr) throw std::logic_error("D-106: unknown " + unit_label(p.unit));
     const std::vector<int> faces = roll_d6s(dice, p.mortal_wounds);
-    events.push_back(event::FeelNoPainRolled{p.unit, std::nullopt, unit_feel_no_pain(*u).value(), faces});
+    events.push_back(event::FeelNoPainRolled{p.unit, std::nullopt, unit_feel_no_pain(*u, WoundOrigin{true, false}).value(),
+                                             faces});
     inflict_now(state, *u, p.mortal_wounds, p.priority, faces, events);  // 06.02, each mortal wound its D6 in order
 }
 

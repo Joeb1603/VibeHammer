@@ -1063,6 +1063,66 @@ def extract(unit_name: str, cats: list[dict], idx: Index) -> dict:
     return extract_entry(unit, cats, idx)
 
 
+# D-144 follow-up: BSData links the core Feel No Pain rule as "Feel No Pain 5+*" (or a bare "Feel No Pain") and leaves its
+# condition, or its X, to one of the datasheet's own abilities (Aegis of the Emperor: "Friendly ADEPTUS CUSTODES units
+# with this ability have Feel No Pain 5+ against mortal wounds"). When exactly one line of the datasheet's other ability
+# texts is a plain statement that this unit or its models have Feel No Pain X+ (for "X+*": the same X, with a
+# condition), optionally against mortal wounds, psychic attacks or both, the link is named after it ("Feel No Pain 5+
+# against mortal wounds"), which core reads (parse_unit_ability). Anything else (a bearer's wargear, "while this model is
+# leading a unit", one model type only, no statement at all) keeps BSData's name, which core can't read and refuses.
+FNP_LINK = re.compile(r"^Feel No Pain(?: ([2-6])\+\*)?$")
+FNP_STATEMENT = re.compile(
+    r"^(?:friendly (?P<kw>[a-z' -]+?) units with this ability have|this unit has|this model has|models in this unit have)"
+    r" (?:the )?feel no pain (?P<x>[2-6])\+(?: ability)?"
+    r"(?: against (?P<a>mortal wounds|psychic attacks)(?: and (?P<b>mortal wounds|psychic attacks))?)?\.?$")
+FNP_SHORT = re.compile(r"^(?:this unit|this model) has an? (?P<x>[2-6])\+ feel no pain\.?$")
+FNP_AGAINST_ORDER = ("mortal wounds", "psychic attacks")
+
+
+def fnp_statements(abilities: list[dict], keywords: list[str]) -> set[tuple[int, tuple[str, ...]]]:
+    """D-144 follow-up: each (X, against) a line of the abilities' texts states for this unit or its models."""
+    own = {keyword_key(k) for k in keywords}
+    out = set()
+    for a in abilities:
+        if FNP_LINK.match(a["name"]):
+            continue
+        for line in plain_text(a.get("text", "")).split("\n"):
+            line = re.sub(r"^\s*(?:[-\u2022\u25a0]\s*)", "", line).strip().lower()
+            m = FNP_STATEMENT.match(line)
+            if m:
+                if m.group("kw") is not None and keyword_key(m.group("kw")) not in own:
+                    continue  # another keyword's units: not a statement about this one
+                against = {g for g in (m.group("a"), m.group("b")) if g}
+                out.add((int(m.group("x")), tuple(w for w in FNP_AGAINST_ORDER if w in against)))
+                continue
+            m = FNP_SHORT.match(line)
+            if m:
+                out.add((int(m.group("x")), ()))
+    return out
+
+
+def name_feel_no_pain(abilities: list[dict], keywords: list[str], unit_name: str) -> None:
+    """D-144 follow-up: names a "Feel No Pain X+*" or bare "Feel No Pain" link from the datasheet's own statement."""
+    statements = None
+    for a in abilities:
+        m = FNP_LINK.match(a["name"]) if a.get("core") else None
+        if not m:
+            continue
+        if statements is None:
+            statements = fnp_statements(abilities, keywords)
+        star_x = int(m.group(1)) if m.group(1) else None
+        fits = sorted(s for s in statements if star_x is None or (s[0] == star_x and s[1]))
+        if len(fits) != 1:
+            print(f"note: '{unit_name}' ability '{a['name']}': {len(fits)} statements of its X or condition in the "
+                  "datasheet's texts; left as it is (the engine refuses it, D-144)", file=sys.stderr)
+            continue
+        x, against = fits[0]
+        name = f"Feel No Pain {x}+" + (" against " + " and ".join(against) if against else "")
+        print(f"note: '{unit_name}' ability '{a['name']}' named '{name}' from the datasheet's text (D-144)",
+              file=sys.stderr)
+        a["name"] = name
+
+
 def extract_entry(unit: dict, cats: list[dict], idx: Index) -> dict:
     """The unit file of one datasheet entry (M135: --all converts each by its entry, not by name)."""
     unit_name = unit["name"]
@@ -1089,6 +1149,7 @@ def extract_entry(unit: dict, cats: list[dict], idx: Index) -> dict:
         name = ability_name(link, tgt.get("name", link.get("name")), unit, idx, unit_name)
         if name is not None:
             abilities.append({"name": name, "text": text, "core": True})
+    name_feel_no_pain(abilities, faction + keywords, unit_name)  # D-144 follow-up
 
     weapons: dict[str, dict] = {}
     model_nodes: list[dict] = []

@@ -108,8 +108,28 @@ std::optional<UnitAbility> with_x(std::string_view base, std::string_view x) {
         }
     }
     if (base == "feel no pain") {
-        if (x.size() == 2 && x[1] == '+' && x[0] >= '2' && x[0] <= '6') return FeelNoPain{x[0] - '0'};
-        return std::nullopt;
+        if (x.size() < 2 || x[1] != '+' || x[0] < '2' || x[0] > '6') return std::nullopt;
+        FeelNoPain f{x[0] - '0'};
+        const std::string_view rest = x.substr(2);
+        if (rest.empty()) return f;
+        // D-144 follow-up: "X+ against <what>" with <what> mortal wounds, psychic attacks, or both joined by "and" (in
+        // either order); anything else is unreadable.
+        constexpr std::string_view kAgainst = " against ";
+        if (rest.substr(0, kAgainst.size()) != kAgainst) return std::nullopt;
+        const std::string_view what = rest.substr(kAgainst.size());
+        constexpr std::string_view kMortal = "mortal wounds";
+        constexpr std::string_view kPsychic = "psychic attacks";
+        if (what == kMortal) {
+            f.against_mortal_wounds = true;
+        } else if (what == kPsychic) {
+            f.against_psychic_attacks = true;
+        } else if (what == "mortal wounds and psychic attacks" || what == "psychic attacks and mortal wounds") {
+            f.against_mortal_wounds = true;
+            f.against_psychic_attacks = true;
+        } else {
+            return std::nullopt;
+        }
+        return f;
     }
     if (base == "firing deck") {
         if (const auto v = positive_int(x)) return FiringDeck{*v};
@@ -186,7 +206,15 @@ std::string to_string(const UnitAbility& ability) {
             } else {
                 std::string s(display_name<T>());
                 if constexpr (std::is_same_v<T, DeadlyDemise>) s += " " + core::to_string(a.x);
-                if constexpr (std::is_same_v<T, FeelNoPain>) s += " " + std::to_string(a.x) + "+";
+                if constexpr (std::is_same_v<T, FeelNoPain>) {
+                    s += " " + std::to_string(a.x) + "+";
+                    if (a.restricted()) {  // D-144 follow-up
+                        s += " against ";
+                        if (a.against_mortal_wounds) s += "mortal wounds";
+                        if (a.against_mortal_wounds && a.against_psychic_attacks) s += " and ";
+                        if (a.against_psychic_attacks) s += "psychic attacks";
+                    }
+                }
                 if constexpr (std::is_same_v<T, FiringDeck> || std::is_same_v<T, Damaged>) {
                     s += " " + std::to_string(a.x);
                 }

@@ -863,6 +863,21 @@ Decisions: D-079, D-109, D-112, D-113, D-116, D-118, D-136, D-141, D-142, D-143,
 - [x] The identity set unchanged (2,600 games and the matrix's 75 identical to M141, all clean); every replay holds; the
   full `ctest`.
 - No replay: no fixed flow plays differently (as M139-M141).
+
+**Addendum: the M142 follow-up (D-144 follow-up; run after M142 and before M143, an order change).** Phase 3's "Done
+when" needs a legal 2,000-point list of any faction built, saved, loaded and deployed; M142's soak left two gaps, settled
+here: (1) 24.12 Feel No Pain with a condition ("Feel No Pain 5+ against mortal wounds", "... against psychic attacks",
+both), named by the fetch tool from the datasheet's own text (BSData's "Feel No Pain 5+*": the Custodes' Aegis of the
+Emperor) and applied by core only to wounds of that origin (`WoundOrigin`: a mortal wound, a [PSYCHIC] weapon's attack);
+18 of section 5's 21 datasheets are readable, the Datasmith, Lemartes and the Primaris Psyker stay refused with their
+reason; Adeptus Custodes is drawn; (2) `army_problems` reports `build_game_state`'s refusal of a unit
+(`unit_problems` starts with `refused_ability_problem`), checked on every catalogue's datasheets.
+- [x] `R24_12_FeelNoPain` and `D144_FeelNoPainCondition` (`tests/m142_feel_no_pain_condition_test.cpp`): the form, the
+  condition on and off (a mortal wound against a normal one, a psychic attack against another), paced and inline, the
+  datasheets, and the agreement of `army_problems` with `build_game_state` on every catalogue's datasheets.
+- [x] `D144_RandomRoster.EveryFactionThatCanBeMusteredIsDrawnCustodesToo`; the soak with Custodes (D-144 follow-up): 34 of 34 factions clean,
+  house 102 of 102 games and pack 102 of 102.
+- [x] The identity set unchanged; the full `ctest`; every older file and replay the same.
 ---
 
 ## Later (post-V1, rough order)

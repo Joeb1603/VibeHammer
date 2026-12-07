@@ -15,6 +15,15 @@
 
 namespace wh40k::core {
 
+// D-144 follow-up: what a lost wound came from, for a Feel No Pain with a condition: a mortal wound (06.02, and 24.10's
+// mortal wounds) or a psychic attack (24.29: an attack with a [PSYCHIC] weapon; 22: a wound a psychic ability inflicts).
+// The default is a normal attack's wound that is neither.
+struct WoundOrigin {
+    bool mortal_wound = false;
+    bool psychic_attack = false;
+    friend bool operator==(const WoundOrigin&, const WoundOrigin&) = default;
+};
+
 namespace unit_ability {
 // 24.08 Deadly Demise X: "if this is a random number, roll separately for each unit within 6"".
 struct DeadlyDemise {
@@ -24,8 +33,19 @@ struct DeadlyDemise {
 struct DeepStrike {  // 24.09
     friend bool operator==(const DeepStrike&, const DeepStrike&) = default;
 };
-struct FeelNoPain {  // 24.12 Feel No Pain X+ (X from 2 to 6)
+// 24.12 Feel No Pain X+ (X from 2 to 6). D-144 follow-up: a plain restriction of 24.12, "Feel No Pain X+ against mortal
+// wounds", "... against psychic attacks" or "... against mortal wounds and psychic attacks" (the name the fetch tool
+// gives BSData's "Feel No Pain 5+*" from the datasheet's own text): the ability applies only to a wound lost to one of
+// them (applies_to); with neither flag (the plain form) to every wound.
+struct FeelNoPain {
     int x = 0;
+    bool against_mortal_wounds = false;
+    bool against_psychic_attacks = false;
+    [[nodiscard]] bool restricted() const noexcept { return against_mortal_wounds || against_psychic_attacks; }
+    [[nodiscard]] bool applies_to(WoundOrigin origin) const noexcept {
+        return !restricted() || (against_mortal_wounds && origin.mortal_wound) ||
+               (against_psychic_attacks && origin.psychic_attack);
+    }
     friend bool operator==(const FeelNoPain&, const FeelNoPain&) = default;
 };
 struct FightsFirst {  // 24.13
@@ -94,7 +114,8 @@ using UnitAbility =
 [[nodiscard]] std::optional<UnitAbility> parse_unit_ability(std::string_view name);
 
 // The ability as a datasheet writes it: "Deadly Demise D6", "Feel No Pain 5+", "Scouts 8\"", "Lone Operative",
-// "Lone Operative 18\"", "Firing Deck 2"; an Unknown's text.
+// "Lone Operative 18\"", "Firing Deck 2"; "Feel No Pain 5+ against mortal wounds" (D-144 follow-up, the flags in that
+// order: "against mortal wounds and psychic attacks"); an Unknown's text.
 [[nodiscard]] std::string to_string(const UnitAbility& ability);
 
 // 24.01.01 (app): "any numbers following the ability are irrelevant when determining if such rules apply": the core

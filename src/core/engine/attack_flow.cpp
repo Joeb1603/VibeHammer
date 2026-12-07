@@ -335,7 +335,8 @@ void resolve_devastating(GameState& state, const std::vector<ModelId>& priority,
     const Unit before = target;
     // App 24.28.01 (D-103): first to the CHARACTER group selected for the [PRECISION] attack.
     const DevastatingWoundsResult result = inflict_devastating_wounds(
-        target, b.devastating, batch.profile.damage, priority_chooser(priority), false, roll, b.precision, fnp);
+        target, b.devastating, batch.profile.damage, priority_chooser(priority), false, roll, b.precision, fnp,
+        attack_wound_origin(batch.profile, true).psychic_attack);  // D-144 follow-up
     events.push_back(event::DevastatingWoundsInflicted{f.attacker, target.id, result});
     if (!result.steps.empty()) report_unreadable_feel_no_pain(before, events);  // D-106
     for (const DevastatingStep& step : result.steps) {
@@ -407,7 +408,7 @@ DamagePlan plan_damage(const GameState& state, const AttackFlow& f) {
     if (b.mortal) {
         // D-101: 24.10's mortal wounds, one damage roll per critical wound that reaches a model.
         (void)inflict_devastating_wounds(copy, b.devastating, batch.profile.damage, recording, true, roll, b.precision,
-                                         fnp);
+                                         fnp, attack_wound_origin(batch.profile, true).psychic_attack);
     } else {
         (void)inflict_damage(copy, allocation_groups(b), *b.save_rolls, batch.profile, recording, true, roll, fnp);
     }
@@ -748,9 +749,11 @@ void make_attack_roll(GameState& state, RollKind roll, DiceSource& dice, Events&
             const Unit& target = unit_ref(state, f.batches[b.batch].target);
             const std::vector<int> faces = roll_d6s(dice, plan.wounds);
             const Model* model = find_model(target, plan.model);
+            const WoundOrigin origin = attack_wound_origin(f.batches[b.batch].profile, b.mortal);  // D-144 follow-up
             events.push_back(event::FeelNoPainRolled{
                 target.id, plan.model,
-                (model != nullptr ? model_feel_no_pain(target, *model) : unit_feel_no_pain(target)).value(), faces});
+                (model != nullptr ? model_feel_no_pain(target, *model, origin) : unit_feel_no_pain(target, origin)).value(),
+                faces});
             b.feel_no_pain.insert(b.feel_no_pain.end(), faces.begin(), faces.end());
             return;
         }
@@ -944,7 +947,9 @@ void describe_attack_roll(const GameState& state, RollKind roll, RollDiceInfo& i
             info.dice = plan.wounds;
             info.model = plan.model;
             const Model* model = find_model(target, plan.model);
-            info.need = model != nullptr ? model_feel_no_pain(target, *model) : unit_feel_no_pain(target);  // D-109
+            const WoundOrigin origin = attack_wound_origin(f.batches[b.batch].profile, b.mortal);  // D-144 follow-up
+            info.need = model != nullptr ? model_feel_no_pain(target, *model, origin)  // D-109
+                                         : unit_feel_no_pain(target, origin);
             return;
         }
         case RollKind::SustainedHits: {
@@ -1297,8 +1302,10 @@ void apply_details(GameState& state, Side, const action::OrderCasualties& a, Dic
     } else if (state.flow.attack) {
         AttackFlow& f = *state.flow.attack;
         BatchInProgress& b = *f.current;
-        // D-106: with Feel No Pain (24.12) each damaging attack waits for its roll, as a random D does.
-        if (f.batches[b.batch].profile.damage.is_fixed() && !unit_feel_no_pain(unit_ref(state, a.target))) {
+        // D-106: with Feel No Pain (24.12) each damaging attack waits for its roll, as a random D does. D-144 follow-up:
+        // a Feel No Pain that applies to these wounds (a normal attack's, or 24.10's mortal wounds).
+        const WoundOrigin origin = attack_wound_origin(f.batches[b.batch].profile, b.mortal);
+        if (f.batches[b.batch].profile.damage.is_fixed() && !unit_feel_no_pain(unit_ref(state, a.target), origin)) {
             if (b.mortal) {
                 resolve_devastating(state, a.priority, dice_roller(dice), {}, events);  // 24.10 / 06.02 (D-101)
             } else {

@@ -969,6 +969,9 @@ std::optional<std::string> unavailable_reason(const Datasheet& sheet, std::strin
 
 std::vector<std::string> unit_problems(const Datasheet& ds, const ArmyUnit& unit) {
     std::vector<std::string> out;
+    // D-144 follow-up: build_game_state's own refusal of the unit (an unreadable instance of a core ability the engine
+    // applies), so a list the game would refuse is never legal. An attached unit's parts are each their own list unit.
+    if (auto p = refused_ability_problem(ds.abilities, ds.name)) out.push_back(*p);
     if (!ds.list_building) {
         out.push_back("D-079: '" + ds.name + "' has no list-building data, so it can't be taken in a custom army");
         return out;

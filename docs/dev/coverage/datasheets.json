@@ -13,7 +13,7 @@
     "excluded_crusade": 2,
     "excluded_missing": 0,
     "refused_profiles": 14,
-    "unreadable_abilities": 46,
+    "unreadable_abilities": 14,
     "data_absences": 118,
     "gaps": 0,
     "sizeless": {
@@ -7394,12 +7394,10 @@
       "catalogue": "Genestealer Cults",
       "engine": {
         "list_building": false,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain"
-        ]
+        "loads": true
       },
       "notes": [
+        "note: 'Aberrants' ability 'Feel No Pain' named 'Feel No Pain 5+' from the datasheet's text (D-144)",
         "warning: D-079: Aberrants: modifier {'comment': 'Crusade content', 'field': 'error', 'type': 'add', 'value': 'Can only have 1 CHARACTER attached due to In The Shadow Of Your Betters Battle Scar', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'b425-2b44-54ef-7bc9', 'childName': 'In T",
         "warning: D-079: 'Aberrants': no list_building written (unrecognised data above)"
       ],
@@ -7412,12 +7410,11 @@
       "catalogue": "Genestealer Cults",
       "engine": {
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain"
-        ]
+        "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Abominant' ability 'Feel No Pain' named 'Feel No Pain 5+' from the datasheet's text (D-144)"
+      ]
     },
     {
       "path": "data/units/genestealer_cults/achilles_ridgerunners.json",
@@ -8556,12 +8553,10 @@
       "catalogue": "Imperium - Adeptus Custodes",
       "engine": {
         "list_building": false,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
       "notes": [
+        "note: 'Allarus Custodians' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)",
         "warning: D-079: Allarus Custodians: modifier {'field': 'error', 'type': 'add', 'value': 'All models must be equipped with the same weapon', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '94b3-ef7f-f71f-c86e', 'childName': 'Castellan Axe', 'field': 'selections', 'includeChildSelectio",
         "warning: D-079: Allarus Custodians/Vexilla: a unit-level entry",
         "warning: D-079: 'Allarus Custodians': no list_building written (unrecognised data above)"
@@ -8579,12 +8574,10 @@
           "hull"
         ],
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 3+*"
-        ]
+        "loads": true
       },
       "notes": [
+        "note: 'Anathema Psykana Rhino' ability 'Feel No Pain 3+*' named 'Feel No Pain 3+ against psychic attacks' from the datasheet's text (D-144)",
         "note: 'Anathema Psykana Rhino': base '': footprint from tools/hull_footprints.json (D-138)"
       ],
       "sizeless": "sourced"
@@ -8596,12 +8589,11 @@
       "catalogue": "Imperium - Adeptus Custodes",
       "engine": {
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Aquilon Terminators with Solarite Power Gauntlets' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)"
+      ]
     },
     {
       "path": "data/units/imperium_adeptus_custodes/aquilon_terminators_with_solarite_power_talons.json",
@@ -8610,12 +8602,10 @@
       "catalogue": "Imperium - Adeptus Custodes",
       "engine": {
         "list_building": false,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
       "notes": [
+        "note: 'Aquilon Terminators with Solarite Power Talons' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)",
         "warning: D-079: Aquilon Terminators with Solarite Power Talons: modifier {'field': 'error', 'type': 'add', 'value': 'All models must be equipped with the same weapon', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '94b3-ef7f-f71f-c86e', 'childName': 'Castellan Axe', 'field': 'select",
         "warning: D-079: 'Aquilon Terminators with Solarite Power Talons': no list_building written (unrecognised data above)"
       ],
@@ -8632,12 +8622,11 @@
           "FLY"
         ],
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Ares Gunship' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)"
+      ]
     },
     {
       "path": "data/units/imperium_adeptus_custodes/blade_champion.json",
@@ -8646,12 +8635,11 @@
       "catalogue": "Imperium - Adeptus Custodes",
       "engine": {
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Blade Champion' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)"
+      ]
     },
     {
       "path": "data/units/imperium_adeptus_custodes/caladius_annihilator_grav_tank.json",
@@ -8664,14 +8652,12 @@
           "FRAME"
         ],
         "list_building": false,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
       "notes": [
         "warning: 'Caladius Annihilator Grav-tank' ability 'Flare Shields': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': False, 'conditions': [{'childId': 'ccb7-6823-6a97-7c19', 'childName': 'Grav-Assault Force', 'field': 'selec",
         "note: 'Caladius Annihilator Grav-tank' ability 'Flare Shields' is hidden for this datasheet (D-105) and left out",
+        "note: 'Caladius Annihilator Grav-tank' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)",
         "warning: D-079: 'Caladius Annihilator Grav-tank/Caladius Annihilator Grav-tank': the slots don't cover the weapon options exactly",
         "warning: D-079: Caladius Annihilator Grav-tank/Caladius Annihilator Grav-tank/Wargear/Hull weapon: slot 'Hull weapon': its default 8a43-2930-9779-3fcd is not one of its entries",
         "warning: D-079: Caladius Annihilator Grav-tank/Caladius Annihilator Grav-tank/Wargear/Hull weapon: slot 'Hull weapon': its default entry gives no option",
@@ -8690,14 +8676,12 @@
           "FRAME"
         ],
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
       "notes": [
         "warning: 'Caladius Grav-tank' ability 'Flare Shields': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': False, 'conditions': [{'childId': 'ccb7-6823-6a97-7c19', 'childName': 'Grav-Assault Force', 'field': 'selections', 'inc",
-        "note: 'Caladius Grav-tank' ability 'Flare Shields' is hidden for this datasheet (D-105) and left out"
+        "note: 'Caladius Grav-tank' ability 'Flare Shields' is hidden for this datasheet (D-105) and left out",
+        "note: 'Caladius Grav-tank' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)"
       ]
     },
     {
@@ -8707,12 +8691,10 @@
       "catalogue": "Imperium - Adeptus Custodes",
       "engine": {
         "list_building": false,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
       "notes": [
+        "note: 'Contemptor-Achillus Dreadnought' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)",
         "warning: D-079: 'Contemptor-Achillus Dreadnought/Contemptor-Achillus Dreadnought': the slots don't cover the weapon options exactly",
         "warning: D-079: 'Contemptor-Achillus Dreadnought/Contemptor-Achillus Dreadnought': the slot defaults differ from default_weapons",
         "warning: D-079: Contemptor-Achillus Dreadnought/Contemptor-Achillus Dreadnought/Wargear/equipped with: a group with min 2 and max 2",
@@ -8727,12 +8709,11 @@
       "catalogue": "Imperium - Adeptus Custodes",
       "engine": {
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Contemptor-Galatus Dreadnought' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)"
+      ]
     },
     {
       "path": "data/units/imperium_adeptus_custodes/coronus_grav_carrier.json",
@@ -8745,14 +8726,12 @@
           "FRAME"
         ],
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
       "notes": [
         "warning: 'Coronus Grav-carrier' ability 'Flare Shields': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': False, 'conditions': [{'childId': 'ccb7-6823-6a97-7c19', 'childName': 'Grav-Assault Force', 'field': 'selections', 'i",
-        "note: 'Coronus Grav-carrier' ability 'Flare Shields' is hidden for this datasheet (D-105) and left out"
+        "note: 'Coronus Grav-carrier' ability 'Flare Shields' is hidden for this datasheet (D-105) and left out",
+        "note: 'Coronus Grav-carrier' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)"
       ]
     },
     {
@@ -8762,12 +8741,10 @@
       "catalogue": "Imperium - Adeptus Custodes",
       "engine": {
         "list_building": false,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
       "notes": [
+        "note: 'Custodian Guard Sodality' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)",
         "warning: D-079: Custodian Guard Sodality: modifier {'field': 'error', 'type': 'add', 'value': 'An Attached Unit can only take 1 Enhancement.', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '3dd3-8e5d-36b1-b804', 'childName': 'Celeritous Sentries', 'field': 'selections', 'includeChil",
         "warning: D-079: Custodian Guard Sodality/Vexilla: a unit-level entry",
         "warning: D-079: 'Custodian Guard Sodality': no list_building written (unrecognised data above)"
@@ -8781,12 +8758,10 @@
       "catalogue": "Imperium - Adeptus Custodes",
       "engine": {
         "list_building": false,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
       "notes": [
+        "note: 'Custodian Wardens' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)",
         "warning: D-079: Custodian Wardens: modifier {'field': 'error', 'type': 'add', 'value': 'All models must be equipped with the same weapon', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '94b3-ef7f-f71f-c86e', 'childName': 'Castellan Axe', 'field': 'selections', 'includeChildSelection",
         "warning: D-079: Custodian Wardens: modifier {'field': 'error', 'type': 'add', 'value': 'An Attached Unit can only take 1 Enhancement.', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '3dd3-8e5d-36b1-b804', 'childName': 'Celeritous Sentries', 'field': 'selections', 'includeChildForces",
         "warning: D-079: Custodian Wardens/Vexilla: a unit-level entry",
@@ -8852,12 +8827,11 @@
           "FLY"
         ],
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Gyrfalcon Jetbike Sodality' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)"
+      ]
     },
     {
       "path": "data/units/imperium_adeptus_custodes/kataphraktoi_exemplar_crucible.json",
@@ -8914,12 +8888,10 @@
       "catalogue": "Imperium - Adeptus Custodes",
       "engine": {
         "loads": false,
-        "problem": "datasheet 'Knight-Centura' model type 'Knight-Centura': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)",
-        "unreadable_abilities": [
-          "Feel No Pain 3+*"
-        ]
+        "problem": "datasheet 'Knight-Centura' model type 'Knight-Centura': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
       },
       "notes": [
+        "note: 'Knight-Centura' ability 'Feel No Pain 3+*' named 'Feel No Pain 3+ against psychic attacks' from the datasheet's text (D-144)",
         "warning: 'Knight-Centura': can't read base ''; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
         "warning: 'Knight-Centura' model type 'Knight-Centura' has a missing max, base or profile; the engine's loader will refuse this file",
         "warning: D-079: Knight-Centura/Knight-Centura/Wargear/Master-crafted Flamer: a per-model maximum on an entry that is not a weapon",
@@ -8984,12 +8956,10 @@
           "Hover"
         ],
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
       "notes": [
+        "note: 'Orion Assault Dropship' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)",
         "note: 'Orion Assault Dropship': Transport profile not read into a capacity: a sentence the reader doesn't know: 'Or 1 Dreadnought models'; written as transport_text (D-139)"
       ]
     },
@@ -9004,14 +8974,12 @@
           "FRAME"
         ],
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
       "notes": [
         "warning: 'Pallas Grav-attack' ability 'Flare Shields': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': False, 'conditions': [{'childId': 'ccb7-6823-6a97-7c19', 'childName': 'Grav-Assault Force', 'field': 'selections', 'inc",
-        "note: 'Pallas Grav-attack' ability 'Flare Shields' is hidden for this datasheet (D-105) and left out"
+        "note: 'Pallas Grav-attack' ability 'Flare Shields' is hidden for this datasheet (D-105) and left out",
+        "note: 'Pallas Grav-attack' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)"
       ]
     },
     {
@@ -9021,13 +8989,11 @@
       "catalogue": "Imperium - Adeptus Custodes",
       "engine": {
         "list_building": false,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 3+*"
-        ]
+        "loads": true
       },
       "notes": [
         "note: 'Prosecutor Squad' ability 'Fights First' is hidden for this datasheet (D-105) and left out",
+        "note: 'Prosecutor Squad' ability 'Feel No Pain 3+*' named 'Feel No Pain 3+ against psychic attacks' from the datasheet's text (D-144)",
         "warning: D-079: Prosecutor Squad: modifier {'field': '7de5-153e-c496-a191', 'type': 'multiply', 'value': 2, 'conditions': [{'childId': 'd3ee-47e1-4540-dfe5', 'field': 'selections', 'includeChildSelections': True, 'scope': 'force', 'shared': True, 'type': 'atLeast', 'value': 1}]}",
         "warning: D-079: Prosecutor Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 50, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'percentValue': False, 'scope': '3ec3-a4df-fdbf-5507', 'shared': True, 'type'",
         "warning: D-079: Prosecutor Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 80, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'percentValue': False, 'scope': '3ec3-a4df-fdbf-5507', 'shared': True, 'type'",
@@ -9043,12 +9009,10 @@
       "catalogue": "Imperium - Adeptus Custodes",
       "engine": {
         "list_building": false,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
       "notes": [
+        "note: 'Sentinel Guard Sodality' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)",
         "warning: D-079: Sentinel Guard Sodality: modifier {'field': 'error', 'type': 'add', 'value': 'An Attached Unit can only take 1 Enhancement.', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '3dd3-8e5d-36b1-b804', 'childName': 'Celeritous Sentries', 'field': 'selections', 'includeChild",
         "warning: D-079: Sentinel Guard Sodality/Vexilla: a unit-level entry",
         "warning: D-079: Sentinel Guard Sodality/Sentinel Guard/Praesidium Shield: an entry outside a slot that is not a required weapon without points",
@@ -9066,12 +9030,11 @@
           "surge move"
         ],
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Shield-Captain' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)"
+      ]
     },
     {
       "path": "data/units/imperium_adeptus_custodes/shield_captain_in_allarus_terminator_armour.json",
@@ -9080,12 +9043,11 @@
       "catalogue": "Imperium - Adeptus Custodes",
       "engine": {
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Shield-Captain in Allarus Terminator Armour' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)"
+      ]
     },
     {
       "path": "data/units/imperium_adeptus_custodes/shield_captain_on_dawneagle_jetbike.json",
@@ -9097,12 +9059,11 @@
           "FLY"
         ],
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Shield-Captain on Dawneagle Jetbike' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)"
+      ]
     },
     {
       "path": "data/units/imperium_adeptus_custodes/telemon_heavy_dreadnought.json",
@@ -9111,12 +9072,11 @@
       "catalogue": "Imperium - Adeptus Custodes",
       "engine": {
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Telemon Heavy Dreadnought' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)"
+      ]
     },
     {
       "path": "data/units/imperium_adeptus_custodes/trajann_valoris.json",
@@ -9125,12 +9085,11 @@
       "catalogue": "Imperium - Adeptus Custodes",
       "engine": {
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Trajann Valoris' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)"
+      ]
     },
     {
       "path": "data/units/imperium_adeptus_custodes/venatari_with_kinetic_destroyers.json",
@@ -9142,12 +9101,11 @@
           "FLY"
         ],
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Venatari with Kinetic Destroyers' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)"
+      ]
     },
     {
       "path": "data/units/imperium_adeptus_custodes/venatari_with_verutum_lances.json",
@@ -9159,12 +9117,10 @@
           "FLY"
         ],
         "list_building": false,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
       "notes": [
+        "note: 'Venatari with Verutum Lances' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)",
         "warning: D-079: Venatari with Verutum Lances: size brackets [{'min_models': 3, 'points': 270}, {'min_models': 4, 'points': 300}] don't fit 3-3 models",
         "warning: D-079: 'Venatari with Verutum Lances': no list_building written (unrecognised data above)"
       ],
@@ -9180,12 +9136,10 @@
           "FLY"
         ],
         "list_building": false,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 5+*"
-        ]
+        "loads": true
       },
       "notes": [
+        "note: 'Vertus Praetors' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)",
         "warning: D-079: Vertus Praetors: modifier {'field': 'error', 'type': 'add', 'value': 'All models must be equipped with the same weapon', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '58c3-4e14-bc1a-318b', 'childName': 'Hurricane bolter', 'field': 'selections', 'includeChildSelectio",
         "warning: D-079: Vertus Praetors: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 330, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'percentValue': False, 'scope': '918b-c9ed-7af7-74df', 'shared': True, 'type'",
         "warning: D-079: 'Vertus Praetors': no list_building written (unrecognised data above)"
@@ -9199,13 +9153,11 @@
       "catalogue": "Imperium - Adeptus Custodes",
       "engine": {
         "list_building": false,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 3+*"
-        ]
+        "loads": true
       },
       "notes": [
         "note: 'Vigilator Squad' ability 'Fights First' is hidden for this datasheet (D-105) and left out",
+        "note: 'Vigilator Squad' ability 'Feel No Pain 3+*' named 'Feel No Pain 3+ against psychic attacks' from the datasheet's text (D-144)",
         "warning: D-079: Vigilator Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 55, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'percentValue': False, 'scope': 'dd2d-568a-9c56-1b6e', 'shared': True, 'type':",
         "warning: D-079: Vigilator Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 90, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'percentValue': False, 'scope': 'dd2d-568a-9c56-1b6e', 'shared': True, 'type':",
         "warning: D-079: Vigilator Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 100, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'percentValue': False, 'scope': 'dd2d-568a-9c56-1b6e', 'shared': True, 'type'",
@@ -9220,13 +9172,11 @@
       "catalogue": "Imperium - Adeptus Custodes",
       "engine": {
         "list_building": false,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 3+*"
-        ]
+        "loads": true
       },
       "notes": [
         "note: 'Witchseeker Squad' ability 'Fights First' is hidden for this datasheet (D-105) and left out",
+        "note: 'Witchseeker Squad' ability 'Feel No Pain 3+*' named 'Feel No Pain 3+ against psychic attacks' from the datasheet's text (D-144)",
         "warning: D-079: Witchseeker Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 60, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'percentValue': False, 'scope': '503b-f7be-eeeb-9e31', 'shared': True, 'type",
         "warning: D-079: Witchseeker Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 100, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'percentValue': False, 'scope': '503b-f7be-eeeb-9e31', 'shared': True, 'typ",
         "warning: D-079: Witchseeker Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 110, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'percentValue': False, 'scope': '503b-f7be-eeeb-9e31', 'shared': True, 'typ",
@@ -9379,7 +9329,8 @@
       },
       "notes": [
         "warning: 'Cybernetica Datasmith' ability 'Feel No Pain': 'name' modifier not applied (its conditions depend on more than the datasheet): {'field': 'name', 'type': 'append', 'value': '5+', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '24e2-b690-37b5-de9e', 'childName': 'Lords of the",
-        "warning: 'Cybernetica Datasmith' ability 'Feel No Pain': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'fa9a-4fad-2efa-cf9b', 'childName': 'Kastelan Ro"
+        "warning: 'Cybernetica Datasmith' ability 'Feel No Pain': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'fa9a-4fad-2efa-cf9b', 'childName': 'Kastelan Ro",
+        "note: 'Cybernetica Datasmith' ability 'Feel No Pain': 0 statements of its X or condition in the datasheet's texts; left as it is (the engine refuses it, D-144)"
       ]
     },
     {
@@ -11659,7 +11610,9 @@
           "Feel No Pain"
         ]
       },
-      "notes": []
+      "notes": [
+        "note: 'Primaris Psyker' ability 'Feel No Pain': 0 statements of its X or condition in the datasheet's texts; left as it is (the engine refuses it, D-144)"
+      ]
     },
     {
       "path": "data/units/imperium_astra_militarum_library/ratlings.json",
@@ -12408,7 +12361,8 @@
         ]
       },
       "notes": [
-        "warning: 'Lemartes' ability 'Feel No Pain': 'name' modifier not applied (its conditions depend on more than the datasheet): {'field': 'name', 'type': 'append', 'value': '6+', 'conditions': [{'childId': 'any', 'field': 'selections', 'includeChildSelections': True, 'scope': 'roster', 'shared': True, '"
+        "warning: 'Lemartes' ability 'Feel No Pain': 'name' modifier not applied (its conditions depend on more than the datasheet): {'field': 'name', 'type': 'append', 'value': '6+', 'conditions': [{'childId': 'any', 'field': 'selections', 'includeChildSelections': True, 'scope': 'roster', 'shared': True, '",
+        "note: 'Lemartes' ability 'Feel No Pain': 0 statements of its X or condition in the datasheet's texts; left as it is (the engine refuses it, D-144)"
       ]
     },
     {
@@ -12591,12 +12545,11 @@
       "catalogue": "Imperium - Dark Angels",
       "engine": {
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain 4+*"
-        ]
+        "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Lion El'Jonson' ability 'Feel No Pain 4+*' named 'Feel No Pain 4+ against mortal wounds and psychic attacks' from the datasheet's text (D-144)"
+      ]
     },
     {
       "path": "data/units/imperium_dark_angels/nephilim_jetfighter.json",

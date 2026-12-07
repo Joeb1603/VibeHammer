@@ -173,7 +173,14 @@ using FeelNoPainRoller = std::function<std::vector<int>(const Unit& unit, ModelI
 // M104). Throws std::logic_error if the model is not in the unit. M104 (D-106): with Feel No Pain X+ (24.12) one D6 is
 // rolled by `fnp` per wound it would lose and each X+ is not lost; a unit with the ability and no roller is a
 // programmer error (std::logic_error: the ability is never ignored).
-DamageResult resolve_damage(Unit& target, ModelId model, int damage, const FeelNoPainRoller& fnp = {});
+// D-144 follow-up: `origin` is what the wounds come from (a Feel No Pain with a condition applies only to its own: a
+// normal attack's wound by default; 24.10's and 06.02's are mortal wounds, a [PSYCHIC] weapon's a psychic attack's).
+DamageResult resolve_damage(Unit& target, ModelId model, int damage, const FeelNoPainRoller& fnp = {},
+                            WoundOrigin origin = {});
+
+// D-144 follow-up: what an attack's wounds come from: a psychic attack when the profile has [PSYCHIC] (24.29), and with
+// `mortal` the mortal wounds of a critical wound (24.10).
+[[nodiscard]] WoundOrigin attack_wound_origin(const AttackProfile& profile, bool mortal);
 
 // The opposing player's choices, as inputs (M5 turns them into PendingDecisions). They are only
 // called when there is more than one legal option; the returned choice must be one of the options
@@ -258,12 +265,14 @@ struct DevastatingWoundsResult {
 // M101 (D-103): `first_to` is the CHARACTER model of the group selected for a [PRECISION] attack (app 24.28.01: its
 // mortal wounds "are first applied to the CHARACTER group that was selected ... if that group is not already
 // destroyed"): while that model is in the unit it takes each critical wound's mortal wounds, before 06.02's order.
+// D-144 follow-up: `psychic`: the weapon has [PSYCHIC] (24.29), so the mortal wounds are a psychic attack's too.
 [[nodiscard]] DevastatingWoundsResult inflict_devastating_wounds(Unit& target, int critical_wounds,
                                                                  const DiceExpr& damage, const ModelChooser& choose,
                                                                  bool ask_when_forced = false,
                                                                  const DamageRoller& roll_damage = {},
                                                                  std::optional<ModelId> first_to = std::nullopt,
-                                                                 const FeelNoPainRoller& fnp = {});
+                                                                 const FeelNoPainRoller& fnp = {},
+                                                                 bool psychic = false);
 
 // ---- 24.28 [PRECISION] (M101, D-103) ----
 
