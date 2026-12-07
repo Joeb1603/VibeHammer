@@ -1,2 +1,6 @@
 # The engine writes JSON with LF; tests compare files byte for byte, so keep LF on every platform.
 *.json text eol=lf
+# M141's roster fixtures: a .rosz's zipped .ros is compared byte for byte with the .ros beside it, so keep that LF too,
+# and never convert the zips.
+*.ros text eol=lf
+*.rosz binary
