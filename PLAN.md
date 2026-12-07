@@ -418,9 +418,28 @@ Open for the user:
 - check a real New Recruit export (.rosz, and its JSON export) against M141's import (D-143: only synthetic rosters
   built from our catalogues were tested; New Recruit's JSON shape is assumed);
 - the spot-check of the researched hull footprints (M136);
-- M142 (D-144): Adeptus Custodes can't be drawn for random armies or the soak until Phase 4 reads "Feel No Pain X+*"
-  (21 datasheets left out, listed in D-144); `army_problems` still accepts a list with such a datasheet, which
-  `build_game_state` then refuses (the builder and an import can make one): whether the list check should refuse it.
+- ~~M142 (D-144): Adeptus Custodes can't be drawn~~ *Done in the M142 follow-up (PR #71): 18 of the 21 Feel No Pain
+  datasheets are read, Custodes is drawn, and `army_problems` reports what `build_game_state` refuses. Left for Phase
+  4: the Cybernetica Datasmith, Lemartes and the Primaris Psyker;*
+- the data oddities in the decision files:
+  - Canis Rex's 2 models against Wahapedia's 1 (D-138);
+  - the Captain with Jump Pack's "Sustained Hits" with no X (D-138);
+  - the 10 enhancements BSData ties to a datasheet or a selection (D-139, D-140);
+  - Pactbound Zealots' "same Mark of Chaos" pairings (D-139);
+  - the 101 category limits marked unknown (D-139, D-141);
+- the Windows workflow wasn't run again after PR #73, which fixed its two failures (line endings of the M141 fixtures),
+  so the next Release run is its first full Windows check.
+
+**Reviewed on 2026-12-07** (`docs/dev/reviews/2026-12-07_phase3_review.md`): the list above went to an outside
+review, and the user answered (`docs/roadmap.md` answers 20 and 21):
+- a corrections table over BSData is allowed;
+- next is M144, a Phase 3 fix-up, planned with the user. Its scope, proposed in the review's section 3:
+  - Titanicus mustered by "Towering Example";
+  - Canis Rex as one model;
+  - the corrections table;
+  - the Ynnead Warlord check by datasheet ids;
+  - "legality unverified" for unknown limits;
+  - 25.04's faction-keyword half.
 
 ---
 
