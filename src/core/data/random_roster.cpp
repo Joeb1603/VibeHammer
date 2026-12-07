@@ -1,0 +1,517 @@
+#include "core/data/random_roster.hpp"
+
+#include <algorithm>
+#include <cctype>
+#include <map>
+#include <set>
+#include <span>
+#include <utility>
+
+#include "core/data/attachment.hpp"
+#include "core/data/catalogue.hpp"
+#include "core/data/load_error.hpp"
+#include "core/data/muster.hpp"
+#include "core/data/random_unit.hpp"
+#include "core/data/scenario_loader.hpp"
+
+namespace wh40k::core {
+
+namespace {
+
+using detail::SplitMix64;
+
+std::string lower(std::string_view s) {
+    std::string out(s);
+    for (char& ch : out) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    return out;
+}
+
+bool sheet_has(const Datasheet& ds, std::string_view keyword) {
+    const std::string k = lower(keyword);
+    const auto match = [&](const std::string& x) { return lower(x) == k; };
+    return std::any_of(ds.keywords.begin(), ds.keywords.end(), match) ||
+           std::any_of(ds.faction_keywords.begin(), ds.faction_keywords.end(), match);
+}
+
+template <class T>
+void shuffle(std::vector<T>& v, SplitMix64& rng) {
+    for (std::size_t i = v.size(); i > 1; --i) std::swap(v[i - 1], v[rng.below(i)]);
+}
+
+const RosterExclusion* excluded(std::string_view unit_file) {
+    for (const RosterExclusion& e : random_roster_exclusions()) {
+        if (e.unit_file == unit_file) return &e;
+    }
+    return nullptr;
+}
+
+// The faction's drawable datasheets (random_roster_pool's without a reason), each resolved once.
+struct Pool {
+    std::map<std::string, Datasheet> sheets;  // by path
+    std::vector<std::pair<std::string, std::string>> left_out;  // name or path, reason
+};
+
+Pool load_pool(const Catalogue& c, const DatasheetResolver& resolve) {
+    Pool pool;
+    std::set<std::string> seen;
+    for (const CatalogueDatasheet& d : c.datasheets) {
+        if (!d.path) {
+            pool.left_out.emplace_back(d.name, d.excluded ? "D-137: left out (" + *d.excluded + ")"
+                                               : d.error ? "D-137: not converted (" + *d.error + ")"
+                                                         : std::string("D-137: not converted"));
+            continue;
+        }
+        if (!seen.insert(*d.path).second) continue;
+        if (const RosterExclusion* e = excluded(*d.path)) {
+            pool.left_out.emplace_back(*d.path, std::string(e->reason));
+            continue;
+        }
+        Datasheet ds;
+        try {
+            ds = resolve(*d.path);
+        } catch (const DataError& e) {
+            pool.left_out.emplace_back(*d.path, std::string("D-137: the engine doesn't load it (") + e.what() + ")");
+            continue;
+        }
+        if (!ds.list_building) {
+            pool.left_out.emplace_back(*d.path, "D-138: no list data (list_building)");
+            continue;
+        }
+        if (const auto p = refused_ability_problem(ds.abilities, ds.name)) {
+            // D-144: the engine refuses the unit (build_game_state); reading the ability is Phase 4's.
+            pool.left_out.emplace_back(*d.path, "D-144 (Phase 4): " + *p);
+            continue;
+        }
+        if (!default_unit(ds, *d.path)) {
+            pool.left_out.emplace_back(*d.path, "D-079: no legal unit can be made (every loadout refused or limited)");
+            continue;
+        }
+        pool.sheets.emplace(*d.path, std::move(ds));
+    }
+    return pool;
+}
+
+// Removes the list's unit `k`, keeping every index that points past it (attached_to, embarked_in, the Warlord); a
+// reference to `k` itself is dropped.
+void remove_unit(ArmyList& list, std::size_t k) {
+    list.units.erase(list.units.begin() + static_cast<std::ptrdiff_t>(k));
+    const auto fix = [k](std::optional<std::size_t>& ref) {
+        if (!ref) return;
+        if (*ref == k) {
+            ref.reset();
+        } else if (*ref > k) {
+            --*ref;
+        }
+    };
+    for (ArmyUnit& u : list.units) {
+        fix(u.attached_to);
+        fix(u.embarked_in);
+    }
+    if (list.roster && list.roster->warlord) {
+        if (list.roster->warlord->unit > k) --list.roster->warlord->unit;
+    }
+}
+
+// 25.03 / 25.04 (D-139): the detachments of one attempt: in a random order, each taken when it fits the DP left (an
+// Incursion army's 3DP detachment only alone) and no tag it has is at its maximum; after the first, each with an even
+// chance, so armies with one detachment and with several are both drawn.
+std::vector<std::string> draw_detachments(const Catalogue& c, BattleSize size, SplitMix64& rng) {
+    std::vector<const Detachment*> order;
+    for (const Detachment& d : c.detachments) order.push_back(&d);
+    shuffle(order, rng);
+    const int budget = battle_size_dp(size);
+    std::vector<std::string> out;
+    int dp = 0;
+    std::map<std::string, int> tags;
+    bool alone = false;
+    for (const Detachment* d : order) {
+        if (alone) break;
+        if (!out.empty() && rng.below(2) == 0) continue;
+        const bool incursion_three = size == BattleSize::Incursion && d->three_dp;
+        if (incursion_three) {
+            if (!out.empty()) continue;
+            alone = true;  // 25.03: "a 3DP detachment ... the only detachment in an Incursion army"
+        } else if (dp + d->dp > budget) {
+            continue;
+        }
+        bool tag_full = false;
+        for (const DetachmentTag& t : d->tags) {
+            if (t.max && tags[t.name] >= *t.max) tag_full = true;
+        }
+        if (tag_full) continue;
+        for (const DetachmentTag& t : d->tags) ++tags[t.name];
+        dp += d->dp;
+        out.push_back(d->name);
+    }
+    return out;
+}
+
+// 25.04: the detachments' errors that name the Warlord (D-141: Devoted of Ynnead's): the Warlord's datasheet name must
+// appear in each such text.
+std::vector<std::string> warlord_texts(const Catalogue& c, std::span<const std::string> detachments) {
+    std::vector<std::string> out;
+    for (const std::string& name : detachments) {
+        const Detachment* d = find_detachment(c, name);
+        if (d == nullptr) continue;
+        for (const DetachmentError& e : d->errors) {
+            if (e.on == d->name && lower(e.text).find("warlord") != std::string::npos) out.push_back(lower(e.text));
+        }
+    }
+    return out;
+}
+
+// The bodyguards' check of 19.01 with the roster's pairings (army_problems' own), for one trial attachment: no problem
+// names `unit`.
+bool attachment_ok(const Catalogue& c, const ArmyList& list, const std::vector<const Datasheet*>& sheets,
+                   std::size_t unit) {
+    std::vector<Datasheet> leading;
+    leading.reserve(sheets.size());
+    std::vector<const Datasheet*> ptrs;
+    std::vector<std::optional<std::size_t>> attached_to;
+    for (std::size_t i = 0; i < sheets.size(); ++i) {
+        leading.push_back(*sheets[i]);
+        if (leader_role(*sheets[i])) leading.back().bodyguards = roster_bodyguards(c, list, i, *sheets[i]);
+    }
+    for (std::size_t i = 0; i < sheets.size(); ++i) {
+        ptrs.push_back(&leading[i]);
+        attached_to.push_back(list.units[i].attached_to);
+    }
+    for (const AttachmentProblem& p : attachment_problems(ptrs, attached_to)) {
+        if (p.unit == unit || (list.units[unit].attached_to && p.unit == *list.units[unit].attached_to)) return false;
+    }
+    return true;
+}
+
+}  // namespace
+
+const std::vector<RosterExclusion>& random_roster_exclusions() {
+    // D-144: none so far; the soak (ai/soak.hpp) lists what it finds here with its reason, for Phase 4.
+    static const std::vector<RosterExclusion> kExclusions{};
+    return kExclusions;
+}
+
+std::optional<std::string> unmusterable_reason(const Faction& faction) {
+    if (faction.loaded.data == nullptr) return "D-144: faction '" + faction.id + "' has no catalogue";
+    const Catalogue& c = *faction.loaded.data;
+    if (c.detachments.empty()) {
+        return "25.04 (D-140): " + c.name + " has no detachment, so it can't be mustered as an army of its own";
+    }
+    if (army_faction_keywords(c).empty()) {
+        return "25.02 (D-140): " + c.name + " has no CHARACTER datasheet that may be the Warlord, so it gives no army "
+               "faction keyword";
+    }
+    return std::nullopt;
+}
+
+std::optional<std::string> undrawable_reason(const Faction& faction, const DatasheetResolver& resolve) {
+    if (auto why = unmusterable_reason(faction)) return why;
+    const Catalogue& c = *faction.loaded.data;
+    const Pool pool = load_pool(c, resolve);
+    const std::vector<std::string>& keywords = army_faction_keywords(c);
+    for (const auto& [path, ds] : pool.sheets) {
+        if (!sheet_has(ds, "Character") || warlord_rule(c, path) == WarlordRule::Cannot) continue;
+        for (const std::string& k : keywords) {
+            if (std::any_of(ds.faction_keywords.begin(), ds.faction_keywords.end(),
+                            [&](const std::string& fk) { return lower(fk) == lower(k); })) {
+                return std::nullopt;
+            }
+        }
+    }
+    // Why the datasheets that could be the Warlord are left out (the first one's reason).
+    std::string why;
+    for (const auto& [what, reason] : pool.left_out) {
+        if (!why.empty() || reason.rfind("D-144", 0) != 0) continue;
+        try {
+            const Datasheet ds = resolve(what);
+            if (sheet_has(ds, "Character") && warlord_rule(c, what) != WarlordRule::Cannot) why = reason;
+        } catch (const DataError&) {
+        }
+    }
+    return "D-144 (Phase 4): every datasheet that may be the Warlord of " + c.name +
+           " is left out of random rosters" + (why.empty() ? std::string() : " (e.g. " + why + ")");
+}
+
+std::vector<RosterPoolEntry> random_roster_pool(const Faction& faction, const DatasheetResolver& resolve) {
+    if (faction.loaded.data == nullptr) throw DataError("D-144: faction '" + faction.id + "' has no catalogue");
+    const Catalogue& c = *faction.loaded.data;
+    const Pool pool = load_pool(c, resolve);
+    std::vector<RosterPoolEntry> out;
+    std::set<std::string> seen;
+    for (const CatalogueDatasheet& d : c.datasheets) {
+        RosterPoolEntry e{d.name, d.path, std::nullopt};
+        if (d.path && !seen.insert(*d.path).second) continue;
+        const std::string key = d.path ? *d.path : d.name;
+        for (const auto& [what, why] : pool.left_out) {
+            if (what == key) e.left_out = why;
+        }
+        out.push_back(std::move(e));
+    }
+    return out;
+}
+
+ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& resolve, std::uint64_t seed,
+                            BattleSize size, RandomArmyStats* stats) {
+    if (const auto why = unmusterable_reason(faction)) throw DataError(*why);
+    const Catalogue& c = *faction.loaded.data;
+    const std::vector<std::string>& army_factions = army_faction_keywords(c);
+    const Pool pool = load_pool(c, resolve);
+    const int points_limit = battle_size_points(size);
+    SplitMix64 rng(seed);
+    std::string last_problem = "no attempt drew a Warlord";
+    constexpr int kAttempts = 64;
+    for (int attempt = 0; attempt < kAttempts; ++attempt) {
+        if (stats != nullptr) ++stats->attempts;
+        ArmyRoster roster;
+        roster.detachments = draw_detachments(c, size, rng);
+        const std::vector<ForceDisposition> given =
+            available_dispositions(c, std::span<const std::string>(roster.detachments));
+        if (roster.detachments.empty() || given.empty()) continue;
+        roster.disposition = given[rng.below(given.size())];
+        // 25.02: the catalogue's main army faction keyword, now and then another it gives (own decision).
+        roster.army_faction = rng.below(4) == 0 ? army_factions[rng.below(army_factions.size())] : army_factions.front();
+        const std::span<const std::string> chosen(roster.detachments);
+        // The units available (25.04) that the pool can draw, in the catalogue's order.
+        std::vector<std::string> files;
+        for (const CatalogueDatasheet* d : available_units(c, chosen)) {
+            if (d->path && pool.sheets.count(*d->path) != 0 &&
+                std::find(files.begin(), files.end(), *d->path) == files.end()) {
+                files.push_back(*d->path);
+            }
+        }
+        // The Warlord's unit: a CHARACTER datasheet with the army faction keyword that may be the Warlord, and named
+        // by each detachment error about the Warlord.
+        const std::vector<std::string> texts = warlord_texts(c, chosen);
+        std::vector<std::string> warlords;
+        // The rest: no datasheet that must be the Warlord (25.04), none whose unit limit is 0 (25.03); those with the
+        // army faction keyword apart (D-144, own decision: three draws in four are of them, so an army is mostly its
+        // own faction's and not its allies').
+        std::vector<std::string> others;
+        std::vector<std::string> own;
+        const auto has_army_faction = [&](const Datasheet& ds) {
+            return std::any_of(ds.faction_keywords.begin(), ds.faction_keywords.end(),
+                               [&](const std::string& k) { return lower(k) == lower(roster.army_faction); });
+        };
+        for (const std::string& f : files) {
+            const Datasheet& ds = pool.sheets.at(f);
+            const WarlordRule rule = warlord_rule(c, f);
+            if (rule != WarlordRule::Must && roster_unit_limit(ds, size) > 0) {
+                others.push_back(f);
+                if (has_army_faction(ds)) own.push_back(f);
+            }
+            if (rule == WarlordRule::Cannot || !sheet_has(ds, "Character")) continue;
+            if (!has_army_faction(ds)) continue;
+            const std::string name = lower(ds.name);
+            if (std::any_of(texts.begin(), texts.end(),
+                            [&](const std::string& t) { return t.find(name) == std::string::npos; })) {
+                continue;
+            }
+            warlords.push_back(f);
+        }
+        {
+            // D-144 (own decision): a support unit (24.34) is the Warlord's unit only when no other can be: it must be
+            // attached (25.04), and a Warlord's unit is never left out.
+            std::vector<std::string> leading;
+            for (const std::string& f : warlords) {
+                if (leader_role(pool.sheets.at(f)) != AttachedRole::Support) leading.push_back(f);
+            }
+            if (!leading.empty()) warlords = std::move(leading);
+        }
+        if (warlords.empty()) {
+            last_problem = "25.04: no datasheet can be the Warlord with " + roster.army_faction;
+            continue;
+        }
+        ArmyList list{faction.name, faction.id, {}, size, std::nullopt};
+        std::map<std::string, int> copies;
+        int points = 0;
+        const auto category_ok = [&](const Datasheet& ds, int cost) {
+            for (const CategoryLimit& limit : c.category_limits) {
+                if (limit.unknown) continue;
+                if (std::find(limit.datasheets.begin(), limit.datasheets.end(), ds.name) == limit.datasheets.end()) continue;
+                const std::optional<int> cap = category_limit_cap(limit, size, chosen);
+                if (!cap) continue;
+                int count = limit.per == LimitPer::Points ? cost : 1;
+                std::map<std::string, int> earlier;
+                for (const ArmyUnit& u : list.units) {
+                    const Datasheet& us = pool.sheets.at(u.unit_file);
+                    const int e = earlier[u.unit_file]++;
+                    if (std::find(limit.datasheets.begin(), limit.datasheets.end(), us.name) == limit.datasheets.end()) {
+                        continue;
+                    }
+                    count += limit.per == LimitPer::Points ? unit_points(us, u, e) : 1;
+                }
+                if (count > *cap) return false;
+            }
+            return true;
+        };
+        const auto try_add = [&](const std::string& file) {
+            const Datasheet& ds = pool.sheets.at(file);
+            if (copies[file] >= roster_unit_limit(ds, size)) return false;  // 25.03
+            const std::optional<ArmyUnit> unit = detail::random_unit(ds, file, rng);
+            if (!unit) return false;
+            const int cost = unit_points(ds, *unit, copies[file]);
+            if (points + cost > points_limit || !category_ok(ds, cost)) return false;
+            list.units.push_back(*unit);
+            points += cost;
+            ++copies[file];
+            return true;
+        };
+        if (!try_add(warlords[rng.below(warlords.size())])) continue;
+        // "Select one CHARACTER model in that unit" (D-141: every model of a CHARACTER unit is one).
+        roster.warlord = ArmyWarlord{0, list.units.front().models.front().type};
+        int failures = 0;
+        while (failures < 20 && !others.empty()) {
+            // Armies of every size, not only full ones (D-079; D-144: a stop one draw in twenty).
+            if (list.units.size() >= 2 && rng.below(20) == 0) break;
+            const std::vector<std::string>& from = !own.empty() && rng.below(4) != 0 ? own : others;
+            if (try_add(from[rng.below(from.size())])) {
+                failures = 0;
+            } else {
+                ++failures;
+            }
+        }
+        list.roster = roster;
+        {
+            // Fisher-Yates (D-079): the Warlord isn't always first.
+            std::vector<std::size_t> order(list.units.size());
+            for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
+            shuffle(order, rng);
+            std::vector<ArmyUnit> units;
+            for (const std::size_t i : order) units.push_back(list.units[i]);
+            list.units = std::move(units);
+            list.roster->warlord->unit = static_cast<std::size_t>(std::find(order.begin(), order.end(), 0) - order.begin());
+        }
+        const auto sheets_of = [&] {
+            std::vector<const Datasheet*> out;
+            for (const ArmyUnit& u : list.units) out.push_back(&pool.sheets.at(u.unit_file));
+            return out;
+        };
+        // 18.01 (app): a unit embarked within each DEDICATED TRANSPORT, else the transport is left out.
+        for (std::size_t t = 0; t < list.units.size();) {
+            const Datasheet& ts = pool.sheets.at(list.units[t].unit_file);
+            if (!sheet_has(ts, "Dedicated Transport")) {
+                ++t;
+                continue;
+            }
+            const std::size_t before = transport_problems(list, resolve).size();
+            std::vector<std::size_t> candidates;
+            for (std::size_t i = 0; i < list.units.size(); ++i) {
+                const ArmyUnit& u = list.units[i];
+                if (i == t || u.attached_to || u.embarked_in || u.reserves) continue;
+                const Datasheet& us = pool.sheets.at(u.unit_file);
+                if (us.transport || sheet_has(us, "Transport")) continue;
+                if (leader_role(us) == AttachedRole::Support) continue;  // attached below (25.04): goes with its bodyguard
+                candidates.push_back(i);
+            }
+            shuffle(candidates, rng);
+            bool carried = false;
+            for (const std::size_t i : candidates) {
+                list.units[i].embarked_in = t;
+                if (transport_problems(list, resolve).size() < before) {
+                    carried = true;
+                    break;
+                }
+                list.units[i].embarked_in.reset();
+            }
+            if (carried || list.roster->warlord->unit == t) {
+                ++t;
+            } else {
+                remove_unit(list, t);
+            }
+        }
+        // 25.03 / 25.04: enhancements, up to the limit, before the attachments (an enhancement can change whom its
+        // bearer can lead, D-139 section 5).
+        {
+            std::vector<const Enhancement*> offered = enhancements_of(c, chosen);
+            shuffle(offered, rng);
+            const int wanted = static_cast<int>(rng.below(static_cast<std::size_t>(battle_size_enhancement_limit(size)) + 1));
+            int given_count = 0;
+            for (const Enhancement* e : offered) {
+                if (given_count >= wanted) break;
+                if (points + e->points > points_limit) continue;
+                std::vector<std::size_t> bearers;
+                for (std::size_t i = 0; i < list.units.size(); ++i) bearers.push_back(i);
+                shuffle(bearers, rng);
+                for (const std::size_t i : bearers) {
+                    ArmyUnit& u = list.units[i];
+                    const Datasheet& ds = pool.sheets.at(u.unit_file);
+                    if (u.enhancement || sheet_has(ds, "Epic Hero")) continue;
+                    const bool character = sheet_has(ds, "Character");
+                    if (!character && !e->upgrade) continue;
+                    std::optional<std::string> model;
+                    if (character) {
+                        for (const ArmyModelGroup& g : u.models) {
+                            if (!enhancement_bearer_problem(*e, ds, g.type)) {
+                                model = g.type;
+                                break;
+                            }
+                        }
+                        if (!model) continue;
+                    } else if (std::any_of(u.models.begin(), u.models.end(), [&](const ArmyModelGroup& g) {
+                                   return enhancement_bearer_problem(*e, ds, g.type).has_value();
+                               })) {
+                        continue;
+                    }
+                    std::optional<std::string> detachment;
+                    for (const std::string& d : e->detachments) {
+                        if (!detachment && std::find(chosen.begin(), chosen.end(), d) != chosen.end()) detachment = d;
+                    }
+                    u.enhancement = ArmyEnhancement{e->name, detachment, model};
+                    points += e->points;
+                    ++given_count;
+                    break;
+                }
+            }
+        }
+        // 25.04, 19.01: every support unit attached to a bodyguard it can lead, else left out.
+        for (std::size_t i = 0; i < list.units.size();) {
+            const Datasheet& ds = pool.sheets.at(list.units[i].unit_file);
+            if (list.units[i].attached_to || leader_role(ds) != AttachedRole::Support) {
+                ++i;
+                continue;
+            }
+            const std::vector<std::string> can_lead = roster_bodyguards(c, list, i, ds);
+            std::vector<std::size_t> candidates;
+            for (std::size_t b = 0; b < list.units.size(); ++b) {
+                const ArmyUnit& bu = list.units[b];
+                if (b == i || bu.attached_to || bu.embarked_in) continue;
+                const std::string& bname = pool.sheets.at(bu.unit_file).name;
+                if (std::find(can_lead.begin(), can_lead.end(), bname) != can_lead.end()) candidates.push_back(b);
+            }
+            shuffle(candidates, rng);
+            bool attached = false;
+            for (const std::size_t b : candidates) {
+                list.units[i].attached_to = b;
+                if (attachment_ok(c, list, sheets_of(), i)) {
+                    attached = true;
+                    break;
+                }
+                list.units[i].attached_to.reset();
+            }
+            if (attached || list.roster->warlord->unit == i) {
+                ++i;
+            } else {
+                remove_unit(list, i);
+            }
+        }
+        // 23.01: "all AIRCRAFT units must be placed in strategic reserves" (20.01's 50% is army_problems').
+        for (ArmyUnit& u : list.units) {
+            if (!u.attached_to && !u.embarked_in && sheet_has(pool.sheets.at(u.unit_file), "Aircraft")) u.reserves = true;
+        }
+        const std::vector<ArmyProblem> problems = army_problems(list, faction, resolve);
+        if (problems.empty()) return list;
+        last_problem = problems.front().reason;
+        if (stats != nullptr) {
+            ++stats->rejected;
+            for (const ArmyProblem& p : problems) {
+                if (p.reason.find("does not fit") != std::string::npos) {
+                    ++stats->did_not_fit;
+                    break;
+                }
+            }
+        }
+    }
+    throw DataError("D-144: no legal random roster of " + faction.name + " in " + std::to_string(kAttempts) +
+                    " attempts (the last: " + last_problem + ")");
+}
+
+}  // namespace wh40k::core

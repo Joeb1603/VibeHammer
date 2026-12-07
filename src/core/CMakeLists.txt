@@ -9,6 +9,7 @@ add_library(wh40k_core STATIC
     data/formation.cpp
     data/muster.cpp
     data/primary_cards.cpp
+    data/random_roster.cpp
     data/roster_export.cpp
     data/roster_import.cpp
     data/scenario_loader.cpp

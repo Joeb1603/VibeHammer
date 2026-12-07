@@ -120,6 +120,19 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   Tyranids for B, at `--battle-size`), `--weights` and `--per-game`; with `--scenario`, `--random-armies`, `--first`,
   `--deploy`, `--mission` or `--terrain` they exit 2.
 
+- Random rosters of any faction (M142, D-144): `--random-armies 1 --faction-a <id|any> --faction-b <id|any>` draws each
+  game a random legal format-2 roster (`core::random_roster_army`) of that faction per side (an id of the faction index,
+  e.g. `orks` or `imperium_blood_angels`; `any`, or a side not given, a drawable faction per game from its seed, never
+  the other side's), at `--battle-size`, on the house mission with `--deploy`, `--terrain` and `--mission` as before;
+  `--mission-pack roster[,<layout 1-3>]` plays them on the pack with the dispositions their rosters record (default
+  layout seed mod 3 + 1). Without `--faction-a` / `--faction-b`, `--random-armies 1` is D-079's two factions exactly as
+  before. `--soak 1` runs the soak (`ai/soak.hpp`): every faction's random roster (`--battle-size`, default
+  strike_force) built, written to `--soak-dir` (default `<temp>/vibehammer_soak`), read back and played against the next
+  faction's on the house mission and on the pack, one line per faction (its roster, or why it isn't drawn) and per game,
+  the datasheets left out for Phase 4 (`left out ...`) and a summary; `--games N` rounds (default 1), `--soak-only
+  <id,...>`, `--soak-missions house|pack|both`; it exits 1 unless every row is clean. A Strike Force round takes about 2.5
+  minutes in Release.
+
 It exits 1 on any rejected action, reverted move or unfinished game, and 2 on a bad flag (`--a` / `--b` included: they
 went with the levels).
 
@@ -434,3 +447,11 @@ to the M140 binary in every field, all clean; the matrix 75 of 75 identical, fin
 clean: `--army-a tests/data/rosters/m141_legal_strike_force.rosz --army-b data/armies/tyranids_strike_force.json
 --battle-size strike_force` (4 games) and `--army-a tests/data/rosters/m141_orks_incursion.rosz --army-b
 data/armies/tyranids_incursion.json --mission-pack take_and_hold,take_and_hold` (2 games).
+
+M142 (D-144) adds random format-2 rosters of any faction (`core/data/random_roster.hpp`), the arena's `--faction-a` /
+`--faction-b`, `--mission-pack roster` and `--soak 1`, none of which a run of the set uses; D-079's random army is
+unchanged (its generator and random unit moved to `core/data/random_unit.hpp` as they were), and `build_game_state`'s
+check of unreadable core abilities became a function of its own with the same text. The proof: all thirteen runs, 200
+games each (2,600 games), at the defaults identical to the M141 binary in every field, all clean; the matrix 75 of 75
+identical, finished and clean. The soak (`--soak 1 --games 3`, Strike Force): 33 factions drawn and clean, 99 of 99 house and 99 of 99
+pack games clean; Adeptus Custodes not drawn (Phase 4) and the two Titanicus catalogues not musterable (D-144).

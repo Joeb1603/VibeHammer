@@ -44,6 +44,15 @@
 //   1); --matrix 1 instead plays game n (from 0) on the matrix's pairing n mod 25 and its layout (n / 25) mod 3, so 75
 //   games cover every pairing on each of its layouts. Neither with --scenario, --random-armies, --first, --deploy,
 //   --mission or --terrain (the pack has its own roll-offs, set-up, mission and layout).
+// M142 (D-144): --faction-a <id|any> / --faction-b <id|any>, with --random-armies 1: each game a random legal roster
+//   (format 2, core::random_roster_army) of that faction for the side (an id of the faction index, e.g. orks or
+//   imperium_blood_angels; "any": a musterable faction per game, from its seed; a side not given plays any); without
+//   them --random-armies 1 is D-079's two factions exactly as before. --mission-pack roster[,<layout 1-3>] plays those
+//   rosters on the mission pack with the dispositions they record (the matchup's layout, default seed mod 3 + 1).
+//   --soak 1: the soak (ai/soak.hpp): for every faction a random roster (--battle-size, default strike_force) built,
+//   written to --soak-dir (default <temp>/vibehammer_soak), read back and played against the next faction's on the
+//   house mission and on the pack; --games N rounds (default 1), --soak-only <id,...>, --soak-missions house|pack|both.
+//   Exits 1 unless every row is clean.
 // M106 (D-108): --stand-in <unit name>=<ability> (repeatable): every unit of that name (set up or waiting to be) gets
 //   that core ability as a stand-in (e.g. "Genestealers=Infiltrators"), for measuring a bot key no datasheet exercises.
 //   Without it the arena runs exactly as before. M113 (D-115): "<unit name>=keyword:<KEYWORD>" gives the unit's datasheet
@@ -62,6 +71,7 @@
 
 #include "arena.hpp"
 #include "roster_file.hpp"
+#include "soak.hpp"
 #include "core/data/army_list.hpp"
 #include "core/data/datasheet.hpp"
 #include "core/data/load_error.hpp"
@@ -192,6 +202,13 @@ int main(int argc, char** argv) {
     std::optional<wh40k::core::MissionPackChoice> pack;  // M134 (D-136): --mission-pack
     std::optional<int> pack_layout;                      // its layout, 1-3
     bool matrix = false;                                 // --matrix 1
+    std::array<std::optional<std::string>, 2> roster_factions;  // M142 (D-144): --faction-a / --faction-b
+    bool pack_rosters = false;                           // --mission-pack roster[,layout]
+    bool soak = false;                                   // --soak 1
+    bool games_given = false;
+    std::optional<std::string> soak_dir;
+    std::vector<std::string> soak_only;
+    std::string soak_missions = "both";
     for (int i = 1; i < argc; i += 2) {
         const std::string key = argv[i];
         if (i + 1 >= argc) {
@@ -201,6 +218,7 @@ int main(int argc, char** argv) {
         const std::string value = argv[i + 1];
         try {
             if (key == "--games") {
+                games_given = true;
                 games = std::stoi(value);
                 if (games < 0) throw std::invalid_argument("negative");
             } else if (key == "--scenario") {
@@ -224,6 +242,30 @@ int main(int argc, char** argv) {
                 // M116 (D-118): 25.03, for --random-armies and the stock lists of --army-a / --army-b.
                 battle_size = wh40k::core::battle_size_from_json_name(value);
                 if (!battle_size) throw std::invalid_argument("not incursion or strike_force");
+            } else if (key == "--faction-a" || key == "--faction-b") {
+                if (value.empty()) throw std::invalid_argument("empty");
+                roster_factions[key == "--faction-a" ? 0 : 1] = value;  // M142 (D-144)
+            } else if (key == "--soak") {
+                const int v = std::stoi(value);
+                if (v != 0 && v != 1) throw std::invalid_argument("not 0 or 1");
+                soak = v == 1;
+            } else if (key == "--soak-dir") {
+                soak_dir = value;
+            } else if (key == "--soak-only") {
+                for (std::size_t start = 0; start <= value.size();) {
+                    const std::size_t comma = std::min(value.find(',', start), value.size());
+                    if (comma > start) soak_only.push_back(value.substr(start, comma - start));
+                    start = comma + 1;
+                }
+            } else if (key == "--soak-missions") {
+                if (value != "house" && value != "pack" && value != "both") throw std::invalid_argument("house|pack|both");
+                soak_missions = value;
+            } else if (key == "--mission-pack" && (value == "roster" || value.rfind("roster,", 0) == 0)) {
+                // M142 (D-144): the random rosters on the pack, with the dispositions they record.
+                pack_rosters = true;
+                pack_layout = value == "roster" ? 0 : std::stoi(value.substr(7));
+                if (*pack_layout < 1 && value != "roster") throw std::invalid_argument("layout 1-3");
+                if (*pack_layout > 3) throw std::invalid_argument("layout 1-3");
             } else if (key == "--mission-pack") {
                 // M134 (D-136): <disposition A>,<disposition B>[,<layout 1-3>].
                 std::vector<std::string> parts;
@@ -282,6 +324,23 @@ int main(int argc, char** argv) {
         }
     }
     const bool armies = army_a.has_value() || army_b.has_value();
+    const bool rosters = roster_factions[0].has_value() || roster_factions[1].has_value() || pack_rosters;  // M142
+    if (soak && (scenario_given || armies || random_armies || rosters || pack || matrix || first || deploy || mission ||
+                 terrain || trace || per_game || !stand_ins.empty())) {
+        std::fprintf(stderr, "wh40k_bot_arena: --soak 1 takes only --games, --seed, --battle-size, --step-cap, the weights "
+                             "and the --soak-* flags (M142, D-144)\n");
+        return 2;
+    }
+    if (rosters && !random_armies) {
+        std::fprintf(stderr, "wh40k_bot_arena: --faction-a, --faction-b and --mission-pack roster need --random-armies 1 "
+                             "(M142, D-144)\n");
+        return 2;
+    }
+    if (pack_rosters && (matrix || first || deploy || mission || terrain)) {
+        std::fprintf(stderr, "wh40k_bot_arena: --mission-pack roster can't be combined with --matrix, --first, --deploy, "
+                             "--mission or --terrain (M142, D-144)\n");
+        return 2;
+    }
     const bool on_pack = pack.has_value() || matrix;  // M134 (D-136)
     if (pack && matrix) {
         std::fprintf(stderr, "wh40k_bot_arena: --mission-pack can't be combined with --matrix\n");
@@ -300,7 +359,7 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "wh40k_bot_arena: --random-armies can't be combined with --army-a or --army-b\n");
         return 2;
     }
-    if (battle_size && !(army_a || army_b || random_armies || on_pack)) {
+    if (battle_size && !(army_a || army_b || random_armies || on_pack || soak)) {
         std::fprintf(stderr, "wh40k_bot_arena: --battle-size needs --army-a, --army-b or --random-armies (M116, D-118)\n");
         return 2;
     }
@@ -338,6 +397,27 @@ int main(int argc, char** argv) {
             }
             return std::move(r.list);
         };
+        if (soak) {
+            // M142 (D-144): the soak.
+            wh40k::ai::ArmySource source = wh40k::ai::load_army_source(root);
+            wh40k::ai::SoakOptions options;
+            options.seed = seed;
+            options.rounds = games_given ? games : 1;
+            options.size = battle_size.value_or(wh40k::core::BattleSize::StrikeForce);
+            options.dir = soak_dir ? fs::path(*soak_dir) : fs::temp_directory_path() / "vibehammer_soak";
+            options.only = soak_only;
+            options.house = soak_missions != "pack";
+            options.pack = soak_missions != "house";
+            options.step_cap = step_cap;
+            options.a = a;
+            options.b = b;
+            std::printf("soak: %d round(s) from seed %llu, %s, army files in %s\n", options.rounds,
+                        static_cast<unsigned long long>(seed), std::string(wh40k::core::battle_size_name(options.size)).c_str(),
+                        options.dir.string().c_str());
+            const wh40k::ai::SoakReport r = wh40k::ai::run_soak(source, root, options);
+            std::printf("%s", r.text.c_str());
+            return r.clean() ? 0 : 1;
+        }
         wh40k::ai::ScenarioForSeed scenario_for;
         if (on_pack) {
             // M134 (D-136): the custom battle on the mission pack: the lists given, or each faction's stock list.
@@ -408,7 +488,38 @@ int main(int argc, char** argv) {
             if (terrain) loaded.terrain = core::load_terrain_block(in_repo(*terrain));
             const auto source = std::make_shared<wh40k::ai::ArmySource>(std::move(loaded));
             const core::Side first_turn = first.value_or(core::Side::A);
-            if (random_armies) {
+            if (random_armies && rosters) {
+                // M142 (D-144): random rosters of any faction, on the house mission or (--mission-pack roster) the pack.
+                const auto ids = std::make_shared<const std::vector<std::string>>(
+                    wh40k::ai::add_catalogue_factions(*source, root));
+                const std::array<std::string, 2> wanted{roster_factions[0].value_or("any"),
+                                                        roster_factions[1].value_or("any")};
+                for (const std::string& w : wanted) {
+                    if (w != "any" && core::find_faction(source->factions, w) == nullptr) {
+                        throw core::DataError("D-144: unknown faction '" + w + "'");
+                    }
+                }
+                const std::array<bool, 2> attach{a.attaches(), b.attaches()};
+                const std::array<bool, 2> reserves{a.places_reserves(), b.places_reserves()};
+                const core::BattleSize size = battle_size.value_or(core::BattleSize::Incursion);
+                scenario = "random rosters (D-144), " + wanted[0] + " vs " + wanted[1] + ", " +
+                           std::string(core::battle_size_name(size));
+                if (pack_rosters) {
+                    const auto matrix_file = std::make_shared<core::MissionMatrix>(core::parse_mission_matrix(
+                        core::read_json_file(root / "data/missions/matrix.json"), "data/missions/matrix.json"));
+                    const int layout = pack_layout.value_or(0);
+                    scenario += ", on the mission pack with the rosters' dispositions (D-128)";
+                    scenario_for = [source, root, matrix_file, ids, wanted, layout, attach, reserves, size](std::uint64_t s) {
+                        return wh40k::ai::random_rosters_pack_battle(*source, root, *matrix_file, *ids, wanted, s, layout,
+                                                                     attach, reserves, size);
+                    };
+                } else {
+                    scenario_for = [source, ids, wanted, first_turn, deploy_mode, attach, reserves, size](std::uint64_t s) {
+                        return wh40k::ai::random_rosters_battle(*source, *ids, wanted, s, first_turn, deploy_mode, attach,
+                                                                reserves, size);
+                    };
+                }
+            } else if (random_armies) {
                 scenario = "random armies (D-079)";
                 const std::array<bool, 2> attach{a.attaches(), b.attaches()};  // M107 (D-109)
                 const std::array<bool, 2> reserves{a.places_reserves(), b.places_reserves()};  // M110 (D-112)

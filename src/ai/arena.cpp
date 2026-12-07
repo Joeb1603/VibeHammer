@@ -9,7 +9,9 @@
 
 #include "auto_actions.hpp"
 #include "core/data/datasheet.hpp"
+#include "core/data/faction_index.hpp"
 #include "core/data/load_error.hpp"
+#include "core/data/random_roster.hpp"
 #include "core/data/scenario_loader.hpp"
 #include "core/engine/actions.hpp"
 #include "core/geometry/distance.hpp"
@@ -632,6 +634,87 @@ core::GameState random_armies_battle(const ArmySource& source, std::uint64_t see
                                core::random_army(*csm, source.resolve, core::random_army_seed(core::Side::A, seed), size),
                                core::random_army(*tyranids, source.resolve, core::random_army_seed(core::Side::B, seed), size),
                                first_turn, mode, attach, reserves);
+}
+
+std::vector<std::string> add_catalogue_factions(ArmySource& source, const std::filesystem::path& repo_root) {
+    std::vector<std::string> ids;
+    for (const core::FactionIndexEntry& e : core::faction_index(repo_root, source.factions)) {
+        ids.push_back(e.id);
+        if (core::find_faction(source.factions, e.id) == nullptr) {
+            source.factions.push_back(core::catalogue_faction(repo_root, e));
+        }
+    }
+    return ids;
+}
+
+std::string roster_faction_for(const ArmySource& source, const std::vector<std::string>& ids, const std::string& wanted,
+                               core::Side side, std::uint64_t seed, const std::string& avoid) {
+    if (wanted != "any") return wanted;
+    std::vector<std::string> musterable;
+    for (const std::string& id : ids) {
+        const core::Faction* f = core::find_faction(source.factions, id);
+        if (f != nullptr && id != avoid && !core::undrawable_reason(*f, source.resolve)) musterable.push_back(id);
+    }
+    if (musterable.empty()) throw core::DataError("D-144: no musterable faction for a random roster");
+    // SplitMix64's finaliser on the side's roster seed: a faction per game and side.
+    std::uint64_t z = core::random_army_seed(side, seed) + 0x9E3779B97F4A7C15ull;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    z ^= z >> 31;
+    return musterable[static_cast<std::size_t>(z % musterable.size())];
+}
+
+namespace {
+
+std::array<core::ArmyList, 2> random_roster_pair(const ArmySource& source, const std::vector<std::string>& ids,
+                                                 const std::array<std::string, 2>& factions, std::uint64_t seed,
+                                                 core::BattleSize size) {
+    const std::string fa = roster_faction_for(source, ids, factions[0], core::Side::A, seed,
+                                              factions[1] == "any" ? std::string() : factions[1]);
+    const std::string fb = roster_faction_for(source, ids, factions[1], core::Side::B, seed, fa);
+    const core::Faction* a = core::find_faction(source.factions, fa);
+    const core::Faction* b = core::find_faction(source.factions, fb);
+    if (a == nullptr || b == nullptr) throw core::DataError("D-144: unknown faction '" + (a == nullptr ? fa : fb) + "'");
+    return {core::random_roster_army(*a, source.resolve, core::random_army_seed(core::Side::A, seed), size),
+            core::random_roster_army(*b, source.resolve, core::random_army_seed(core::Side::B, seed), size)};
+}
+
+}  // namespace
+
+core::GameState random_rosters_battle(const ArmySource& source, const std::vector<std::string>& ids,
+                                      const std::array<std::string, 2>& factions, std::uint64_t seed,
+                                      core::Side first_turn, core::DeploymentMode mode, std::array<bool, 2> attach,
+                                      std::array<bool, 2> reserves, core::BattleSize size) {
+    const std::array<core::ArmyList, 2> lists = random_roster_pair(source, ids, factions, seed, size);
+    return custom_battle_state(source, lists[0], lists[1], first_turn, mode, attach, reserves);
+}
+
+core::MissionPackChoice roster_pack_choice(const core::MissionMatrix& matrix, const core::ArmyList& a,
+                                           const core::ArmyList& b, int layout, std::uint64_t seed) {
+    core::MissionPackChoice pack;
+    for (const core::ArmyList* l : {&a, &b}) {
+        if (!l->roster || !l->roster->disposition) {
+            throw core::DataError("D-144: a random roster records its force disposition (the Companion's step 1)");
+        }
+    }
+    pack.dispositions = {*a.roster->disposition, *b.roster->disposition};
+    const std::vector<std::string>* layouts = core::matchup_layouts(matrix, pack.dispositions[0], pack.dispositions[1]);
+    if (layouts == nullptr || layouts->empty()) {
+        throw core::DataError("D-136: the matrix lists no layout for a pairing of force dispositions");
+    }
+    const std::size_t k = layout > 0 ? static_cast<std::size_t>(layout - 1) : static_cast<std::size_t>(seed % 3);
+    pack.layout = (*layouts)[k % layouts->size()];
+    return pack;
+}
+
+core::GameState random_rosters_pack_battle(const ArmySource& source, const std::filesystem::path& repo_root,
+                                           const core::MissionMatrix& matrix, const std::vector<std::string>& ids,
+                                           const std::array<std::string, 2>& factions, std::uint64_t seed, int layout,
+                                           std::array<bool, 2> attach, std::array<bool, 2> reserves,
+                                           core::BattleSize size) {
+    const std::array<core::ArmyList, 2> lists = random_roster_pair(source, ids, factions, seed, size);
+    return mission_pack_battle_state(source, repo_root, lists[0], lists[1],
+                                     roster_pack_choice(matrix, lists[0], lists[1], layout, seed), attach, reserves);
 }
 
 std::string format_arena(const ArenaResult& r, const core::GameState& scenario) {

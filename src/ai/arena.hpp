@@ -263,6 +263,41 @@ struct ArmySource {
                                                    std::array<bool, 2> reserves = {false, false},
                                                    core::BattleSize size = core::BattleSize::Incursion);
 
+// ---- M142 (D-144): random rosters of any faction ----
+
+// Every faction catalogue of the faction index (D-142) that the source doesn't have yet, added to source.factions as
+// catalogue_faction makes it (data/factions.json's two keep their entries). Returns the ids of the index, in its order.
+std::vector<std::string> add_catalogue_factions(ArmySource& source, const std::filesystem::path& repo_root);
+
+// The faction a side's random roster is drawn from in the game with `seed`: `wanted` (a faction id), or for "any" one of
+// the factions of `ids` a random roster can be drawn of (core::undrawable_reason), drawn from the seed and the side; never `avoid` (no
+// mirror battles, D-079).
+[[nodiscard]] std::string roster_faction_for(const ArmySource& source, const std::vector<std::string>& ids,
+                                             const std::string& wanted, core::Side side, std::uint64_t seed,
+                                             const std::string& avoid = {});
+
+// --random-armies 1 --faction-a <id|any> --faction-b <id|any>: the custom battle of a random roster of each side's faction
+// (core::random_roster_army, drawn with core::random_army_seed(side, seed)), as custom_battle_state.
+[[nodiscard]] core::GameState random_rosters_battle(const ArmySource& source, const std::vector<std::string>& ids,
+                                                    const std::array<std::string, 2>& factions, std::uint64_t seed,
+                                                    core::Side first_turn,
+                                                    core::DeploymentMode mode = core::DeploymentMode::Auto,
+                                                    std::array<bool, 2> attach = {false, false},
+                                                    std::array<bool, 2> reserves = {false, false},
+                                                    core::BattleSize size = core::BattleSize::Incursion);
+// The same on the mission pack (--mission-pack roster[,<layout>]): the dispositions the rosters record (the Companion's
+// step 1) and the matchup's layout `layout` (1-3), or for 0 layout seed mod 3 + 1 (mission_pack_battle_state).
+[[nodiscard]] core::MissionPackChoice roster_pack_choice(const core::MissionMatrix& matrix, const core::ArmyList& a,
+                                                         const core::ArmyList& b, int layout, std::uint64_t seed);
+[[nodiscard]] core::GameState random_rosters_pack_battle(const ArmySource& source,
+                                                         const std::filesystem::path& repo_root,
+                                                         const core::MissionMatrix& matrix,
+                                                         const std::vector<std::string>& ids,
+                                                         const std::array<std::string, 2>& factions, std::uint64_t seed,
+                                                         int layout = 0, std::array<bool, 2> attach = {false, false},
+                                                         std::array<bool, 2> reserves = {false, false},
+                                                         core::BattleSize size = core::BattleSize::Incursion);
+
 // The arena's report: win / draw / loss counts, mean end round, mean surviving models, mean wounds lost per
 // side, rejected actions, UnitMoveReverted count, fallbacks, p50 / p95 / max decision time, (M43) the seeds that
 // lost models to coherency, (M46) the Pile In / Consolidate steps the bots answered and the moves they made and (M78)

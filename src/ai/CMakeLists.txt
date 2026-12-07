@@ -29,6 +29,7 @@ add_library(wh40k_ai STATIC
     normal/shooting.cpp
     normal/value.cpp
     simulator.cpp
+    soak.cpp
     state_hash.cpp)
 
 target_include_directories(wh40k_ai PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

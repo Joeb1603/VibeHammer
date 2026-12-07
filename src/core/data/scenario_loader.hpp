@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -45,6 +46,13 @@ using JsonFileResolver = std::function<nlohmann::json(const std::string& path)>;
 // them (Stage::DetermineRoles, DetermineFirstTurn).
 [[nodiscard]] GameState build_game_state(const nlohmann::json& scenario, const DatasheetResolver& resolve,
                                          const JsonFileResolver& files);
+
+// M142 (D-144): why build_game_state refuses a unit with these abilities (a part's, D-109): an unreadable instance of a
+// core ability the engine applies (D-106, D-107, D-108, D-112, D-113), rule-cited and naming `unit_name`; nullopt
+// when none. build_game_state's own check, for the random rosters' pool (a datasheet whose own abilities are refused
+// is never drawn).
+[[nodiscard]] std::optional<std::string> refused_ability_problem(const std::vector<AbilityText>& abilities,
+                                                                 const std::string& unit_name);
 
 // M118 (D-120): a deployment map file (data/deployments/<id>.json, in inches), checked, with its geometry built for its
 // own battlefield.

@@ -236,8 +236,15 @@ faction whose catalogue the export's force names (datasheets, detachments, enhan
 the game system's battle sizes, dispositions and Warlord), anything unmatched listed with its entry, the list checked by
 `army_problems` like a hand-built one; the builder's Import and the arena's `--army-a <export>`. The fixtures are
 synthetic rosters built from our catalogues (`tests/data/rosters/`): no real export has been checked yet. The bot's
-Command Re-roll price of a random A now counts any number of dice (a Gorkanaut's 3D6 had thrown). The finished
-milestones are in `docs/plan_archive.md`.
+Command Re-roll price of a random A now counts any number of dice (a Gorkanaut's 3D6 had thrown). M142 has the bot
+muster any army (D-144): random legal format-2 rosters of any faction at either battle size (`random_roster_army`:
+detachments within DP, a disposition, the army faction, the Warlord, units of the units available, enhancements, support
+units attached, DEDICATED TRANSPORTs carrying a unit, AIRCRAFT in reserves; each checked by `army_problems`), the
+arena's random rosters of any pair of factions (`--faction-a`/`-b`, `--mission-pack roster`) and the soak (`--soak 1`:
+every faction's random Strike Force roster built, saved, loaded and played bot against bot on the house mission and the
+pack). Format-1 `--random-armies 1` is unchanged. A datasheet whose unit `build_game_state` refuses (an unreadable core
+ability, e.g. "Feel No Pain 5+*") is left out of random rosters for Phase 4, so Adeptus Custodes can't be drawn yet; the
+two Titanicus catalogues can't be mustered (no detachment). The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -562,6 +569,11 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   ids); core reads no export file. `client_2d/logic/roster_file.hpp` reads the file and finds the faction
   (`FactionIndexEntry::bsdata_id`); the builder's `import_roster` / `load` and the arena's `--army-a` use it. Fixtures:
   `tests/data/rosters/` (`make_fixtures.py` rebuilds them).
+- Random rosters and the soak (M142, D-144): `core/data/random_roster.hpp` (`random_roster_army`, the pool and why a
+  datasheet is left out: `random_roster_pool`, `random_roster_exclusions`, `unmusterable_reason`, `undrawable_reason`),
+  `core/data/random_unit.hpp` (D-079's SplitMix64 and random unit, shared with `random_army`),
+  `refused_ability_problem` (`core/data/scenario_loader.hpp`: `build_game_state`'s check of unreadable core abilities);
+  the arena's `random_rosters_battle` / `random_rosters_pack_battle` (`ai/arena.hpp`) and `ai/soak.hpp` (`run_soak`).
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of
