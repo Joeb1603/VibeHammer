@@ -32,6 +32,7 @@ add_library(wh40k_client_logic STATIC
     reroll_picks.cpp
     stratagem_picks.cpp
     retarget_picks.cpp
+    roster_file.cpp
     datasheet_view.cpp
     measure.cpp
     rules_help.cpp

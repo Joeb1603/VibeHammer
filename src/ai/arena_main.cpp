@@ -24,6 +24,9 @@
 //   random legal Chaos Space Marines army for side A and Tyranid army for side B, drawn from the game's seed) and
 //   --first A|B (the side with the first turn: the custom battle's, default A; with a scenario, it overrides the
 //   scenario's). Without these flags the arena runs exactly as before.
+//   M141 (D-143): --army-a / --army-b also take a roster exported by New Recruit or BattleScribe (a .ros, a .rosz or
+//   New Recruit's JSON, told by its extension or first bytes): imported into a format-2 list of the export's faction (any
+//   faction catalogue, added to the arena's), what it couldn't place printed to stderr; the list must be legal.
 // M74 (D-081): --deploy hand|auto (default auto), for --army-a / --army-b / --random-armies only: hand has the bots
 //   set the units up in the deployment step (alternating, the side taking the second turn first); auto places them
 //   by the auto-layout as before. With a scenario (which fixes its own deployment) it exits 2.
@@ -58,6 +61,7 @@
 #include <vector>
 
 #include "arena.hpp"
+#include "roster_file.hpp"
 #include "core/data/army_list.hpp"
 #include "core/data/datasheet.hpp"
 #include "core/data/load_error.hpp"
@@ -323,14 +327,25 @@ int main(int argc, char** argv) {
             if (!fs::exists(file)) file = root / name;
             return file;
         };
+        // M141 (D-143): an army file, or a roster export imported (its faction added to the source's).
+        const auto read_list = [&root, &in_repo](const std::string& name, wh40k::ai::ArmySource& source) {
+            const fs::path file = in_repo(name);
+            if (!wh40k::client::is_roster_export(file)) return wh40k::core::load_army(file);
+            wh40k::core::RosterImport r =
+                wh40k::client::import_roster_file(file, root, source.factions, source.resolve);
+            for (const std::string& line : wh40k::client::unmatched_lines(r)) {
+                std::fprintf(stderr, "wh40k_bot_arena: %s: not imported: %s\n", name.c_str(), line.c_str());
+            }
+            return std::move(r.list);
+        };
         wh40k::ai::ScenarioForSeed scenario_for;
         if (on_pack) {
             // M134 (D-136): the custom battle on the mission pack: the lists given, or each faction's stock list.
             namespace core = wh40k::core;
             const auto source = std::make_shared<wh40k::ai::ArmySource>(wh40k::ai::load_army_source(root));
             std::optional<core::ArmyList> lists[2];
-            if (army_a) lists[0] = core::load_army(in_repo(*army_a));
-            if (army_b) lists[1] = core::load_army(in_repo(*army_b));
+            if (army_a) lists[0] = read_list(*army_a, *source);
+            if (army_b) lists[1] = read_list(*army_b, *source);
             const bool sf = battle_size == core::BattleSize::StrikeForce;
             for (std::size_t side = 0; side < 2; ++side) {
                 if (lists[side]) continue;
@@ -404,8 +419,8 @@ int main(int argc, char** argv) {
                 };
             } else {
                 std::optional<core::ArmyList> lists[2];
-                if (army_a) lists[0] = core::load_army(in_repo(*army_a));
-                if (army_b) lists[1] = core::load_army(in_repo(*army_b));
+                if (army_a) lists[0] = read_list(*army_a, *source);
+                if (army_b) lists[1] = read_list(*army_b, *source);
                 for (std::size_t side = 0; side < 2; ++side) {  // a side not given: the other faction's default army
                     if (lists[side]) continue;
                     const std::string& given = lists[1 - side]->faction;

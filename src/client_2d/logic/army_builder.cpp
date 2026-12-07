@@ -15,6 +15,7 @@
 #include "core/data/muster.hpp"
 #include "core/model/unit_ability.hpp"
 #include "datasheet_view.hpp"
+#include "roster_file.hpp"
 
 namespace wh40k::client {
 namespace {
@@ -391,12 +392,14 @@ std::optional<std::string> ArmyBuilder::set_faction(Side side, const std::string
         std::swap(armies_[i], armies_[o]);
         std::swap(edited_[i], edited_[o]);
         std::swap(source_[i], source_[o]);
+        std::swap(reports_[i], reports_[o]);
         selected_unit_.reset();
         return std::nullopt;
     }
     armies_[i] = stock_list(*f);
     edited_[i] = false;
     source_[i] = stock_file(*f);
+    reports_[i].reset();
     if (selected_side_ == side) selected_unit_.reset();
     sync_pack_disposition(side);
     return std::nullopt;
@@ -807,6 +810,7 @@ void ArmyBuilder::reset_to_stock(Side side) {
     armies_[i] = stock_list(f);
     edited_[i] = false;
     source_[i] = stock_file(f);
+    reports_[i].reset();
     if (selected_side_ == side) selected_unit_.reset();
 }
 
@@ -814,6 +818,7 @@ std::optional<std::string> ArmyBuilder::load(Side side, const fs::path& path) {
     fs::path file = path;
     std::error_code ec;
     if (!fs::exists(file, ec) && fs::exists(data_root_ / file, ec)) file = data_root_ / file;
+    if (is_roster_export(file)) return import_roster(side, path);  // M141 (D-143)
     core::ArmyList loaded;
     try {
         loaded = core::load_army(file);
@@ -830,11 +835,65 @@ std::optional<std::string> ArmyBuilder::load(Side side, const fs::path& path) {
     armies_[i] = std::move(loaded);
     armies_[i].battle_size = battle_size_;  // M116 (D-118): the builder's battle size, both lists
     edited_[i] = false;
+    reports_[i].reset();
     sync_pack_disposition(side);  // M140 (D-142)
     const fs::path rel = file.lexically_relative(data_root_);
     source_[i] = !rel.empty() && rel.generic_string().rfind("..", 0) != 0 ? rel.generic_string() : file.generic_string();
     if (selected_side_ == side) selected_unit_.reset();
     return std::nullopt;
+}
+
+std::optional<std::string> ArmyBuilder::read_import(const fs::path& path, core::RosterImport& out) {
+    try {
+        const core::RosterExport e = read_roster_export(path);
+        const core::FactionIndexEntry& entry = export_faction_entry(e, index());
+        if (auto refused = ensure_faction(entry.id)) return refused;
+        const core::Faction* f = faction_of(entry.id);
+        if (f == nullptr) return "D-143: no faction '" + entry.id + "'";
+        out = core::import_roster(e, *f, resolve_);
+    } catch (const std::exception& e) {
+        return "could not import " + path.generic_string() + ": " + e.what();
+    }
+    return std::nullopt;
+}
+
+std::optional<std::string> ArmyBuilder::import_roster(Side side, const fs::path& path) {
+    fs::path file = path;
+    std::error_code ec;
+    if (!fs::exists(file, ec) && fs::exists(data_root_ / file, ec)) file = data_root_ / file;
+    core::RosterImport r;
+    if (auto refused = read_import(file, r)) return refused;
+    const std::size_t i = core::side_index(side);
+    if (armies_[1 - i].faction == r.list.faction) {
+        return "D-079: " + side_label(core::opponent(side)) + " plays " + faction_of(r.list.faction)->name +
+               "; a custom battle needs two different factions";
+    }
+    set_battle_size(r.list.battle_size);  // 25.03: a roster is built for one battle size (both lists)
+    armies_[i] = std::move(r.list);
+    edited_[i] = true;  // imported, not saved as an army file yet
+    const fs::path rel = file.lexically_relative(data_root_);
+    source_[i] = !rel.empty() && rel.generic_string().rfind("..", 0) != 0 ? rel.generic_string() : file.generic_string();
+    reports_[i] = ImportReport{source_[i], r.format, std::move(r.unmatched), r.export_points};
+    sync_pack_disposition(side);
+    if (selected_side_ == side) selected_unit_.reset();
+    return std::nullopt;
+}
+
+std::vector<std::string> ArmyBuilder::roster_files() const {
+    std::vector<std::string> out;
+    std::error_code ec;
+    const fs::path dir = data_root_ / "rosters";
+    if (!fs::is_directory(dir, ec)) return out;
+    for (const fs::directory_entry& e : fs::directory_iterator(dir, ec)) {
+        if (!e.is_regular_file(ec)) continue;
+        std::string ext = e.path().extension().string();
+        std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        if (ext == ".ros" || ext == ".rosz" || ext == ".json") {
+            out.push_back(e.path().lexically_relative(data_root_).generic_string());
+        }
+    }
+    std::sort(out.begin(), out.end());
+    return out;
 }
 
 std::optional<std::string> ArmyBuilder::save(Side side, const fs::path& path) {

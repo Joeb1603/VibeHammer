@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<roster id="r141-017d-0000-0000" name="Unknown catalogue" battleScribeVersion="2.03" generatedBy="https://newrecruit.eu" gameSystemId="sys-352e-adc2-7639-d610" gameSystemName="Warhammer 40,000 11th Edition" gameSystemRevision="1" xmlns="http://www.battlescribe.net/schema/rosterSchema">
+  <costs>
+    <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+  </costs>
+  <costLimits>
+    <costLimit name="pts" typeId="51b2-306e-1021-d207" value="2000"/>
+  </costLimits>
+  <forces>
+    <force id="r141-017a-0000-0000" name="Army Roster" entryId="bb9d-299a-ed60-2d8a" catalogueId="0000-0000-0000-0000" catalogueRevision="1" catalogueName="Squats">
+      <selections/>
+      <publications/>
+      <categories>
+        <category id="r141-017b-0000-0000" name="Configuration" entryId="4ac9-fd30-1e3d-b249" primary="false"/>
+        <category id="r141-017c-0000-0000" name="Character" entryId="9cfd-1c32-585f-7d5c" primary="false"/>
+      </categories>
+    </force>
+  </forces>
+</roster>

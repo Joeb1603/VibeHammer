@@ -12,3 +12,7 @@ datasheets (weapons, abilities, keywords) and the detachment and core stratagems
 These are reference only. The engine never reads them: unit data still comes from BSData through
 `tools/fetch_bsdata.py` into `data/units/` (do not hand-edit those). Like `docs/rules/`, this is
 Games Workshop's copyrighted content.
+
+M141 (D-143) imports roster exports (`.ros`, `.rosz`, New Recruit's JSON) into army lists; these HTML printouts can't be
+imported. A real New Recruit export put here would be M141's acceptance sample; until then the import is tested on
+synthetic rosters built from our catalogues (`tests/data/rosters/`).

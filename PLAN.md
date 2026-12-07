@@ -413,7 +413,10 @@ Open for the user:
   the disposition and the Warlord; give a CHARACTER an enhancement and a unit an Upgrade; search and filter the
   add-unit list, its greyed rows' tooltips, add a unit; read the coverage line's tooltip; save, reload the list; start
   a battle on the house mission and on the mission pack with two rostered lists;
-- the manual mouse checks of M141;
+- the manual mouse checks of M141: Import a `.rosz` from `rosters/` and by a typed path, read the import line and its tooltip of unmatched entries, start a
+  battle with the imported list;
+- check a real New Recruit export (.rosz, and its JSON export) against M141's import (D-143: only synthetic rosters
+  built from our catalogues were tested; New Recruit's JSON shape is assumed);
 - the spot-check of the researched hull footprints (M136).
 
 ---
@@ -753,6 +756,58 @@ Decisions: D-024, D-079, D-135, D-137, D-140, D-141, D-142 (this one).
 - [x] Every older file, replay and the identity set unchanged (`data/factions.json` kept; M75's settings test names a
   faction that still doesn't exist); the full `ctest`.
 - [ ] The manual mouse pass on Windows: "Open for the user" above.
+
+---
+
+## M141: importing a New Recruit roster (D-143)
+
+**Scope:** an army roster exported by New Recruit or BattleScribe (a `.ros`, the roster XML; a `.rosz`, a zip holding
+one `.ros`; New Recruit's JSON export, read as the same schema in BSData's JSON form) becomes a format-2 army list of
+the faction whose catalogue the export's force names: its battle size, the datasheets (each unit with its model types
+and loadouts), the detachments, the force disposition, the Warlord and the enhancements, all matched by BSData ids
+(model types and wargear by name within the matched datasheet, which our files keep no ids for). Anything the import
+can't place is listed with its entry (the names down to it, its `entryId` and why). The list is then checked by
+`army_problems` like a hand-built one. The builder's Import and the arena's `--army-a <export>` / `--army-b`. Not here:
+attachments, strategic reserves and transports (an export records none: they are set in the builder), New Recruit's
+own text or HTML printouts, random lists (M142), detachment rules and enhancement effects (Phase 4).
+
+**Rules:** app 25.01-25.04 (what the roster records: army faction, battle size, detachments, units, the Warlord,
+enhancements) and the Tournament Companion's step 1 (the disposition), checked by M139's `army_problems` /
+`muster_problems`; no rule of its own. Decisions: D-079, D-109, D-137, D-139, D-140, D-141, D-142, D-143 (this one).
+
+**Design** (D-143 has the details)
+- *No new dependency:* a small XML reader (`core/data/xml_reader.hpp`: elements, attributes, text, entities, CDATA and
+  comments, into BSData's JSON convention: attributes as keys, a container element as an array, text as `"$text"`)
+  and a zip reader with an RFC 1951 inflater (`core/data/zip_reader.hpp`: stored and deflated entries, the central
+  directory, CRC-32 checked; no Zip64, no encryption). Both take bytes and touch no file.
+- *The export* (`core/data/roster_export.hpp`): `parse_roster_export(bytes)` tells a zip (`PK`), XML (`<`) and JSON
+  (`{`) apart and reads BattleScribe's roster schema (`roster` > `forces` > `force` > `selections` > `selection`, with
+  `entryId`, `entryGroupId`, `number`, `type`, `costs`, `categories`) into `RosterExport`; strict on structure
+  (`DataError`), lenient on what it doesn't need.
+- *The import* (`core/data/roster_import.hpp`): `import_roster(export, faction, resolve)` matches each force-level
+  selection by the parts of its `entryId` (BattleScribe's `link::target` chain) against the catalogue's datasheets,
+  detachments and enhancements (M137's ids), and the game system's battle sizes and force dispositions (a fixed table
+  of the pinned ids); within a unit, model selections by model type name and upgrades by wargear option or weapon name
+  (a child's `number` is the total over its parent's models), the Warlord by the game system's Warlord entry; the army
+  faction from the Warlord's faction keywords (25.02). `RosterImport` holds the list and the unmatched entries.
+- *Outside core* (`client_2d/logic/roster_file.hpp`): reading the file, finding the faction by the export's catalogue
+  id (`FactionIndexEntry::bsdata_id`: data/factions.json's two by their ids, any other catalogue a faction as M140's),
+  then the import. The builder's `import_roster` (and `load` of an export), the screen's Import (files in `rosters/`
+  under the data root, or a typed path) with the unmatched entries in a popup; the arena's `--army-a` / `--army-b`
+  read an export by its extension or content, adding its faction.
+- *Fixtures:* `tests/data/rosters/`, built from our catalogues by `tests/data/rosters/make_fixtures.py` (committed with
+  its output): a legal Strike Force Chaos Space Marines roster (two detachments, the disposition, a Warlord, two
+  enhancements) as `.ros`, `.rosz` and JSON, and one export per mismatch.
+
+**Acceptance**
+- [x] The XML reader, the inflater (stored, fixed and dynamic Huffman blocks; Python's `zlib` output) and the zip reader,
+  each with their failure cases (`D143_Xml`, `D143_Inflate`, `D143_Zip`).
+- [x] The legal roster imports, in each format, to the same legal list (no unmatched entry, no `army_problems`), and
+  plays on the house mission and the pack (`M141_Import`); each mismatch fixture lists its entry; a matched but illegal
+  roster is reported by `army_problems` (25.03, 25.04).
+- [x] The builder's Import and the arena's `--army-a <export>` (`M141_Builder`, an arena run).
+- [x] Every older file, replay and the identity set unchanged; the full `ctest`.
+- [ ] A real New Recruit export checked: none in `docs/datasheets/` (only HTML printouts), so "Open for the user".
 
 ---
 

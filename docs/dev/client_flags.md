@@ -37,6 +37,12 @@ Flags added in M140 (the army builder for every faction, D-142), with `--builder
   `imperium_blood_angels`). `M140_Screens.DISABLED_WriteRostersForScreenshots` writes two format-2 rosters (Blood Angels,
   Orks) with `WH40K_SCREEN_DIR`.
 
+Added in M141 (importing a roster, D-143):
+- `--army-a` / `--army-b` also take a roster exported by New Recruit or BattleScribe (`.ros`, `.rosz` or New Recruit's
+  JSON), imported as the builder's Import does (its faction, the battle size the export's). For screenshots:
+  `--builder 1 --army-a tests/data/rosters/m141_mismatches.ros --army-b tests/data/rosters/m141_orks_incursion.rosz`
+  (the import line under each side's problems; its tooltip lists the entries not imported).
+
 Flag added in M95 (reaction windows, D-096):
 - `--dice-popups 0|1` sets "Show dice pop-ups" for the run (a scripted run's defaults have it on). With 0 a human's
   rolls are made for them and a window after a roll shows in its own pop-up.

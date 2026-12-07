@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<roster id="r141-0137-0000-0000" name="Onslaught" battleScribeVersion="2.03" generatedBy="https://newrecruit.eu" gameSystemId="sys-352e-adc2-7639-d610" gameSystemName="Warhammer 40,000 11th Edition" gameSystemRevision="1" xmlns="http://www.battlescribe.net/schema/rosterSchema">
+  <costs>
+    <cost name="pts" typeId="51b2-306e-1021-d207" value="95"/>
+  </costs>
+  <costLimits>
+    <costLimit name="pts" typeId="51b2-306e-1021-d207" value="2000"/>
+  </costLimits>
+  <forces>
+    <force id="r141-0134-0000-0000" name="Army Roster" entryId="bb9d-299a-ed60-2d8a" catalogueId="c8da-e875-58f7-f6d6" catalogueRevision="1" catalogueName="Chaos - Chaos Space Marines">
+      <selections>
+        <selection id="r141-0122-0000-0000" name="Battle Size" entryId="7380-3e40-6ed6-b7cc::564e-fbc6-5266-3ea4" number="1" type="upgrade">
+          <rules/>
+          <selections>
+            <selection id="r141-0120-0000-0000" name="3. Onslaught (3000 Point limit)" entryId="7380-3e40-6ed6-b7cc::564e-fbc6-5266-3ea4::4204-82d0-908c-a62a" number="1" type="upgrade" entryGroupId="b960-4789-a3a6-59cb">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories/>
+            </selection>
+          </selections>
+          <costs>
+            <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+          </costs>
+          <categories>
+            <category id="r141-0121-0000-0000" name="Configuration" entryId="4ac9-fd30-1e3d-b249" primary="true"/>
+          </categories>
+        </selection>
+        <selection id="r141-0125-0000-0000" name="Force Disposition" entryId="8bc8-6bfe-78bd-2480::2f69-9148-45b4-86a8" number="1" type="upgrade">
+          <rules/>
+          <selections>
+            <selection id="r141-0123-0000-0000" name="Take and Hold" entryId="9c70-af87-0c32-afcf::a271-bfab-1b97-c55d" number="1" type="upgrade" entryGroupId="9c70-af87-0c32-afcf">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories/>
+            </selection>
+          </selections>
+          <costs>
+            <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+          </costs>
+          <categories>
+            <category id="r141-0124-0000-0000" name="Configuration" entryId="4ac9-fd30-1e3d-b249" primary="true"/>
+          </categories>
+        </selection>
+        <selection id="r141-0128-0000-0000" name="Detachment" entryId="bb73-b206-9ef3-6644::e296-4a38-d9a5-289c" number="1" type="upgrade">
+          <rules/>
+          <selections>
+            <selection id="r141-0126-0000-0000" name="Veterans of the Long War" entryId="bb73-b206-9ef3-6644::e296-4a38-d9a5-289c::a5ea-d708-db75-226c" number="1" type="upgrade">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                <cost name="Detachment Points" typeId="82ae-1066-5107-6ae0" value="2"/>
+              </costs>
+              <categories/>
+            </selection>
+          </selections>
+          <costs>
+            <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+          </costs>
+          <categories>
+            <category id="r141-0127-0000-0000" name="Configuration" entryId="4ac9-fd30-1e3d-b249" primary="true"/>
+          </categories>
+        </selection>
+        <selection id="r141-0133-0000-0000" name="Chaos Lord" entryId="abb7-f523-2b5a-b634::e496-5a54-4cb2-4fc1" number="1" type="model">
+          <rules/>
+          <selections>
+            <selection id="r141-0131-0000-0000" name="Plasma pistol" entryId="456d-bc58-a47f-b1a" number="1" type="upgrade">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories/>
+            </selection>
+            <selection id="r141-0132-0000-0000" name="Astartes chainblade" entryId="acbd-b7c1-e512-bced" number="1" type="upgrade">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories/>
+            </selection>
+            <selection id="r141-012a-0000-0000" name="Warlord" entryId="ad1b-6c3e-2f1b-99d2::1a34-f1cc-ec01-ca32" number="1" type="upgrade">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories>
+                <category id="r141-0129-0000-0000" name="Warlord" entryId="5c0e-4c31-d51b-e470" primary="false"/>
+              </categories>
+            </selection>
+          </selections>
+          <costs>
+            <cost name="pts" typeId="51b2-306e-1021-d207" value="95"/>
+          </costs>
+          <categories>
+            <category id="r141-012b-0000-0000" name="Infantry" entryId="" primary="false"/>
+            <category id="r141-012c-0000-0000" name="Character" entryId="" primary="false"/>
+            <category id="r141-012d-0000-0000" name="Grenades" entryId="" primary="false"/>
+            <category id="r141-012e-0000-0000" name="Chaos" entryId="" primary="false"/>
+            <category id="r141-012f-0000-0000" name="Leader" entryId="" primary="false"/>
+            <category id="r141-0130-0000-0000" name="Faction: Heretic Astartes" entryId="" primary="false"/>
+          </categories>
+        </selection>
+      </selections>
+      <publications/>
+      <categories>
+        <category id="r141-0135-0000-0000" name="Configuration" entryId="4ac9-fd30-1e3d-b249" primary="false"/>
+        <category id="r141-0136-0000-0000" name="Character" entryId="9cfd-1c32-585f-7d5c" primary="false"/>
+      </categories>
+    </force>
+  </forces>
+</roster>

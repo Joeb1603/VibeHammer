@@ -19,6 +19,7 @@
 #include "core/data/army_list.hpp"
 #include "core/data/catalogue.hpp"
 #include "core/data/faction_index.hpp"
+#include "core/data/roster_import.hpp"
 #include "core/data/scenario_loader.hpp"
 #include "core/state/game_state.hpp"
 #include "core/types/ids.hpp"
@@ -217,6 +218,15 @@ struct ArmyFile {
     bool stock = false;   // a shipped list under data/armies (never overwritten)
 };
 
+// M141 (D-143): what the last import into a side brought: the file, its form, the entries it couldn't place and the
+// roster's own points (a cross-check against the list's).
+struct ImportReport {
+    std::string file;
+    core::RosterFormat format = core::RosterFormat::Ros;
+    std::vector<core::RosterUnmatched> unmatched;
+    std::optional<int> export_points;
+};
+
 class ArmyBuilder {
 public:
     // Loads <data_root>/data/factions.json and the factions' stock armies. Side A starts on the first faction's stock
@@ -284,8 +294,25 @@ public:
     void set_battle_size(core::BattleSize size);
     [[nodiscard]] core::BattleSize battle_size() const;
     // Loads an army file (as given, else under the data root). Refused (nothing changes) for an unreadable file, an
-    // unknown faction or the other side's faction (D-079: no mirror matches).
+    // unknown faction or the other side's faction (D-079: no mirror matches). M141 (D-143): a roster export
+    // (is_roster_export) is imported instead (import_roster).
     std::optional<std::string> load(core::Side side, const std::filesystem::path& path);
+    // ---- M141 (D-143): importing a roster exported by New Recruit or BattleScribe ----
+    // Reads the export at `path` (a .ros, .rosz or New Recruit's JSON; as given, else under the data root) and makes it
+    // the side's list: its faction made one of factions() (ensure_faction, by the export's catalogue id), the list a
+    // format-2 list matched by BSData ids (core::import_roster), the builder's battle size the export's (25.03: both
+    // lists, as set_battle_size). The list is unsaved (edited) and its problems are core's, as a hand-built list's.
+    // Refused (nothing changes) for an unreadable export, a catalogue data/catalogues doesn't have, or the other side's
+    // faction (D-079). What couldn't be placed is the side's import_report().
+    std::optional<std::string> import_roster(core::Side side, const std::filesystem::path& path);
+    // The import alone (nothing of the lists changes; the export's faction is made one of factions()).
+    std::optional<std::string> read_import(const std::filesystem::path& path, core::RosterImport& out);
+    // The side's last import, until its list is loaded, reset or its faction changed (nullopt: none).
+    [[nodiscard]] const std::optional<ImportReport>& import_report(core::Side side) const {
+        return reports_[core::side_index(side)];
+    }
+    // The exports Import offers: the .ros, .rosz and .json files in <data root>/rosters/, repo-relative and sorted.
+    [[nodiscard]] std::vector<std::string> roster_files() const;
     // Writes the side's list. Refused for a path in <data root>/data/armies (the stock lists are never overwritten).
     std::optional<std::string> save(core::Side side, const std::filesystem::path& path);
     // <data root>/armies/<the list's name as a file name>.json, the folder created: the user's lists.
@@ -472,6 +499,7 @@ private:
     core::BattleSize battle_size_ = core::BattleSize::Incursion;  // M116 (D-118): 25.03, both lists
     std::array<bool, 2> edited_{false, false};
     std::array<std::string, 2> source_;
+    std::array<std::optional<ImportReport>, 2> reports_;  // M141 (D-143)
     core::Side first_turn_ = core::Side::A;
     core::DeploymentMode deployment_ = core::DeploymentMode::Auto;
     GameMode play_mode_ = GameMode::Hotseat;

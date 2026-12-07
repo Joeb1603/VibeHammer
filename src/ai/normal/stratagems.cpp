@@ -75,13 +75,24 @@ std::optional<std::size_t> lowest_failed(const core::WindowInfo& w, Failed faile
     return best;
 }
 
-// The expected value of `value(roll)` over a new roll of `expr` (each D6 face equally likely; 2 dice enumerated).
+// The expected value of `value(roll)` over a new roll of `expr` (each D6 face equally likely; every face enumerated:
+// 1 or 2 dice as before M141, 3 or more (a Gorkanaut's 3D6 A, met through M141's imported factions) in the same order).
 template <typename Value>
 double expected_over(const core::DiceExpr& expr, Value value) {
     if (expr.is_fixed()) return value(expr.modifier);
     double sum = 0.0;
     int n = 0;
-    if (expr.num_dice == 1) {
+    if (expr.num_dice > 2) {
+        std::vector<int> faces(static_cast<std::size_t>(expr.num_dice), 1);
+        while (true) {
+            sum += value(core::characteristic_from_faces(expr, faces).value);
+            ++n;
+            std::size_t i = faces.size();
+            while (i > 0 && faces[i - 1] == 6) faces[--i] = 1;
+            if (i == 0) break;
+            ++faces[i - 1];
+        }
+    } else if (expr.num_dice == 1) {
         for (int f = 1; f <= 6; ++f, ++n) {
             const std::array<int, 1> faces{f};
             sum += value(core::characteristic_from_faces(expr, faces).value);

@@ -229,8 +229,15 @@ its two with their ids, the rest by file stem, loaded the first time a list need
 builder (army faction, detachments with DP, the disposition the pack follows, the Warlord, enhancements, each choice
 refused by core's muster checks), a format-1 list kept until "Muster as a roster", a searchable, filterable add-unit list
 with the datasheets the engine can't load or the roster can't take greyed out with the reason, and a coverage line per
-list (refused weapons, abilities, detachment rules and enhancements not implemented). The finished milestones are in
-`docs/plan_archive.md`.
+list (refused weapons, abilities, detachment rules and enhancements not implemented). M141 imports a roster exported by
+New Recruit or BattleScribe (D-143): a `.ros` (XML), a `.rosz` (a zip holding one) or New Recruit's JSON export, read by
+our own XML reader and RFC 1951 inflater in core (no new dependency), matched by BSData ids into a format-2 list of the
+faction whose catalogue the export's force names (datasheets, detachments, enhancements; model types and wargear by name;
+the game system's battle sizes, dispositions and Warlord), anything unmatched listed with its entry, the list checked by
+`army_problems` like a hand-built one; the builder's Import and the arena's `--army-a <export>`. The fixtures are
+synthetic rosters built from our catalogues (`tests/data/rosters/`): no real export has been checked yet. The bot's
+Command Re-roll price of a random A now counts any number of dice (a Gorkanaut's 3D6 had thrown). The finished
+milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -295,6 +302,7 @@ tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
   data/missions/*.json    test-only mission files (M118)
   data/layouts/*.json     test-only layout files (M126)
   data/armies/*.json      test-only army lists (custom battles of the M73 and M77 replays)
+  data/rosters/           synthetic New Recruit / BattleScribe roster exports and their generator (M141, D-143)
   data/units/*.json       test-only datasheets (M111's stand-in TRANSPORTs, M112's stand-in SMOKE unit, M113's stand-in
                           FLY unit, M114's stand-in AIRCRAFT, M115's stand-in Super-Heavy Walker without a base: no
                           datasheet in data/units/ is any of them)
@@ -548,6 +556,12 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`set_army_faction`, `set_detachment`, `set_roster_disposition`, `set_warlord`, `set_enhancement`) and views
   (`roster_view`, `warlord_options`, `enhancement_options`), `add_list(side, AddUnitFilter)`, `coverage`; per-datasheet
   facts are read once per builder. The screen's flags `--open-add` and `--open-detachments` (`docs/dev/client_flags.md`).
+- Roster import (M141, D-143): `core/data/xml_reader.hpp` (XML into BSData's JSON convention), `core/data/zip_reader.hpp`
+  (`inflate_raw`, `read_zip`, `crc32`), `core/data/roster_export.hpp` (`parse_roster_export`: bytes to `RosterExport`),
+  `core/data/roster_import.hpp` (`import_roster`: `RosterImport`'s list and unmatched entries; the game system's pinned
+  ids); core reads no export file. `client_2d/logic/roster_file.hpp` reads the file and finds the faction
+  (`FactionIndexEntry::bsdata_id`); the builder's `import_roster` / `load` and the arena's `--army-a` use it. Fixtures:
+  `tests/data/rosters/` (`make_fixtures.py` rebuilds them).
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

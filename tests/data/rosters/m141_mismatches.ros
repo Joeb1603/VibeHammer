@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<roster id="r141-011f-0000-0000" name="Mismatches" battleScribeVersion="2.03" generatedBy="https://newrecruit.eu" gameSystemId="sys-352e-adc2-7639-d610" gameSystemName="Warhammer 40,000 11th Edition" gameSystemRevision="1" xmlns="http://www.battlescribe.net/schema/rosterSchema">
+  <costs>
+    <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+  </costs>
+  <costLimits>
+    <costLimit name="pts" typeId="51b2-306e-1021-d207" value="2000"/>
+  </costLimits>
+  <forces>
+    <force id="r141-011c-0000-0000" name="Army Roster" entryId="bb9d-299a-ed60-2d8a" catalogueId="c8da-e875-58f7-f6d6" catalogueRevision="1" catalogueName="Chaos - Chaos Space Marines">
+      <selections>
+        <selection id="r141-010a-0000-0000" name="Battle Size" entryId="7380-3e40-6ed6-b7cc::564e-fbc6-5266-3ea4" number="1" type="upgrade">
+          <rules/>
+          <selections>
+            <selection id="r141-0108-0000-0000" name="2. Strike Force (2000 Point limit)" entryId="7380-3e40-6ed6-b7cc::564e-fbc6-5266-3ea4::baf8-997f-e323-a090" number="1" type="upgrade" entryGroupId="b960-4789-a3a6-59cb">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories/>
+            </selection>
+          </selections>
+          <costs>
+            <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+          </costs>
+          <categories>
+            <category id="r141-0109-0000-0000" name="Configuration" entryId="4ac9-fd30-1e3d-b249" primary="true"/>
+          </categories>
+        </selection>
+        <selection id="r141-010d-0000-0000" name="Force Disposition" entryId="8bc8-6bfe-78bd-2480::2f69-9148-45b4-86a8" number="1" type="upgrade">
+          <rules/>
+          <selections>
+            <selection id="r141-010b-0000-0000" name="Take and Hold" entryId="9c70-af87-0c32-afcf::a271-bfab-1b97-c55d" number="1" type="upgrade" entryGroupId="9c70-af87-0c32-afcf">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories/>
+            </selection>
+          </selections>
+          <costs>
+            <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+          </costs>
+          <categories>
+            <category id="r141-010c-0000-0000" name="Configuration" entryId="4ac9-fd30-1e3d-b249" primary="true"/>
+          </categories>
+        </selection>
+        <selection id="r141-0111-0000-0000" name="Detachment" entryId="bb73-b206-9ef3-6644::e296-4a38-d9a5-289c" number="1" type="upgrade">
+          <rules/>
+          <selections>
+            <selection id="r141-010e-0000-0000" name="Veterans of the Long War" entryId="bb73-b206-9ef3-6644::e296-4a38-d9a5-289c::a5ea-d708-db75-226c" number="1" type="upgrade">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                <cost name="Detachment Points" typeId="82ae-1066-5107-6ae0" value="2"/>
+              </costs>
+              <categories/>
+            </selection>
+            <selection id="r141-010f-0000-0000" name="Detachment of Bananas" entryId="bb73-b206-9ef3-6644::e296-4a38-d9a5-289c::dead-beef-0000-0d01" number="1" type="upgrade">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                <cost name="Detachment Points" typeId="82ae-1066-5107-6ae0" value="1"/>
+              </costs>
+              <categories/>
+            </selection>
+          </selections>
+          <costs>
+            <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+          </costs>
+          <categories>
+            <category id="r141-0110-0000-0000" name="Configuration" entryId="4ac9-fd30-1e3d-b249" primary="true"/>
+          </categories>
+        </selection>
+        <selection id="r141-0113-0000-0000" name="Show Legends" entryId="9ed-cbf4-bfe5-90bf" number="1" type="upgrade">
+          <rules/>
+          <selections/>
+          <costs>
+            <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+          </costs>
+          <categories>
+            <category id="r141-0112-0000-0000" name="Configuration" entryId="4ac9-fd30-1e3d-b249" primary="true"/>
+          </categories>
+        </selection>
+        <selection id="r141-0115-0000-0000" name="Unknown Squad" entryId="dead-beef-0000-0001" number="1" type="unit">
+          <rules/>
+          <selections>
+            <selection id="r141-0114-0000-0000" name="Unknown Trooper" entryId="dead-beef-0000-0002" number="5" type="model">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories/>
+            </selection>
+          </selections>
+          <costs>
+            <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+          </costs>
+          <categories/>
+        </selection>
+        <selection id="r141-0116-0000-0000" name="Exalted Champion [Legends]" entryId="f3d9-883e-6ca2-e3b" number="1" type="model">
+          <rules/>
+          <selections/>
+          <costs>
+            <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+          </costs>
+          <categories/>
+        </selection>
+        <selection id="r141-0117-0000-0000" name="Eye of Abaddon" entryId="b06a-cbc9-6820-6a93" number="1" type="upgrade">
+          <rules/>
+          <selections/>
+          <costs>
+            <cost name="pts" typeId="51b2-306e-1021-d207" value="15"/>
+          </costs>
+          <categories/>
+        </selection>
+        <selection id="r141-00ec-0000-0000" name="Chaos Lord" entryId="abb7-f523-2b5a-b634::e496-5a54-4cb2-4fc1" number="1" type="model">
+          <rules/>
+          <selections>
+            <selection id="r141-00ea-0000-0000" name="Plasma pistol" entryId="456d-bc58-a47f-b1a" number="1" type="upgrade">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories/>
+            </selection>
+            <selection id="r141-00eb-0000-0000" name="Astartes chainblade" entryId="acbd-b7c1-e512-bced" number="1" type="upgrade">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories/>
+            </selection>
+            <selection id="r141-00e3-0000-0000" name="Warlord" entryId="ad1b-6c3e-2f1b-99d2::1a34-f1cc-ec01-ca32" number="1" type="upgrade">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories>
+                <category id="r141-00e2-0000-0000" name="Warlord" entryId="5c0e-4c31-d51b-e470" primary="false"/>
+              </categories>
+            </selection>
+            <selection id="r141-00df-0000-0000" name="Warmaster's Gift" entryId="9a33-6b21-25e3-b5ac" number="1" type="upgrade">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="15"/>
+              </costs>
+              <categories/>
+            </selection>
+            <selection id="r141-00e0-0000-0000" name="Eye of Abaddon" entryId="b06a-cbc9-6820-6a93" number="1" type="upgrade">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="15"/>
+              </costs>
+              <categories/>
+            </selection>
+            <selection id="r141-00e1-0000-0000" name="Gift of the Banana" entryId="dead-beef-0000-0e01" number="1" type="upgrade">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories/>
+            </selection>
+          </selections>
+          <costs>
+            <cost name="pts" typeId="51b2-306e-1021-d207" value="95"/>
+          </costs>
+          <categories>
+            <category id="r141-00e4-0000-0000" name="Infantry" entryId="" primary="false"/>
+            <category id="r141-00e5-0000-0000" name="Character" entryId="" primary="false"/>
+            <category id="r141-00e6-0000-0000" name="Grenades" entryId="" primary="false"/>
+            <category id="r141-00e7-0000-0000" name="Chaos" entryId="" primary="false"/>
+            <category id="r141-00e8-0000-0000" name="Leader" entryId="" primary="false"/>
+            <category id="r141-00e9-0000-0000" name="Faction: Heretic Astartes" entryId="" primary="false"/>
+          </categories>
+        </selection>
+        <selection id="r141-00f7-0000-0000" name="Chaos Lord" entryId="abb7-f523-2b5a-b634::e496-5a54-4cb2-4fc1" number="1" type="model">
+          <rules/>
+          <selections>
+            <selection id="r141-00f5-0000-0000" name="Plasma pistol" entryId="456d-bc58-a47f-b1a" number="1" type="upgrade">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories/>
+            </selection>
+            <selection id="r141-00f6-0000-0000" name="Astartes chainblade" entryId="acbd-b7c1-e512-bced" number="1" type="upgrade">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories/>
+            </selection>
+            <selection id="r141-00ee-0000-0000" name="Warlord" entryId="ad1b-6c3e-2f1b-99d2::1a34-f1cc-ec01-ca32" number="1" type="upgrade">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories>
+                <category id="r141-00ed-0000-0000" name="Warlord" entryId="5c0e-4c31-d51b-e470" primary="false"/>
+              </categories>
+            </selection>
+          </selections>
+          <costs>
+            <cost name="pts" typeId="51b2-306e-1021-d207" value="95"/>
+          </costs>
+          <categories>
+            <category id="r141-00ef-0000-0000" name="Infantry" entryId="" primary="false"/>
+            <category id="r141-00f0-0000-0000" name="Character" entryId="" primary="false"/>
+            <category id="r141-00f1-0000-0000" name="Grenades" entryId="" primary="false"/>
+            <category id="r141-00f2-0000-0000" name="Chaos" entryId="" primary="false"/>
+            <category id="r141-00f3-0000-0000" name="Leader" entryId="" primary="false"/>
+            <category id="r141-00f4-0000-0000" name="Faction: Heretic Astartes" entryId="" primary="false"/>
+          </categories>
+        </selection>
+        <selection id="r141-0105-0000-0000" name="Legionaries" entryId="db9f-5b64-ba4-dcd7::615-e6bf-cfd2-9384" number="1" type="unit">
+          <rules/>
+          <selections>
+            <selection id="r141-0100-0000-0000" name="Aspiring Champion" entryId="fecc-eb85-46b6-8f31" number="1" type="model">
+              <rules/>
+              <selections>
+                <selection id="r141-00fd-0000-0000" name="Bolt pistol" entryId="b32-e48-57b8-ad3b::ce4a-6df3-3c24-621b" number="1" type="upgrade">
+                  <rules/>
+                  <selections/>
+                  <costs>
+                    <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                  </costs>
+                  <categories/>
+                </selection>
+                <selection id="r141-00fe-0000-0000" name="Astartes chainsword" entryId="c0f1-e498-b6a6-f7e9" number="1" type="upgrade">
+                  <rules/>
+                  <selections/>
+                  <costs>
+                    <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                  </costs>
+                  <categories/>
+                </selection>
+                <selection id="r141-00ff-0000-0000" name="Close combat weapon" entryId="2013-e2e3-fa39-fe6f::3854-44a6-5746-d602" number="1" type="upgrade">
+                  <rules/>
+                  <selections/>
+                  <costs>
+                    <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                  </costs>
+                  <categories/>
+                </selection>
+              </selections>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories/>
+            </selection>
+            <selection id="r141-0104-0000-0000" name="Legionary w/ chainsword" entryId="eb95-1c54-925f-28e4" number="9" type="model">
+              <rules/>
+              <selections>
+                <selection id="r141-0101-0000-0000" name="Bolt pistol" entryId="b32-e48-57b8-ad3b::ce4a-6df3-3c24-621b" number="9" type="upgrade">
+                  <rules/>
+                  <selections/>
+                  <costs>
+                    <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                  </costs>
+                  <categories/>
+                </selection>
+                <selection id="r141-0102-0000-0000" name="Astartes chainsword" entryId="c0f1-e498-b6a6-f7e9" number="9" type="upgrade">
+                  <rules/>
+                  <selections/>
+                  <costs>
+                    <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                  </costs>
+                  <categories/>
+                </selection>
+                <selection id="r141-0103-0000-0000" name="Close combat weapon" entryId="2013-e2e3-fa39-fe6f::3854-44a6-5746-d602" number="9" type="upgrade">
+                  <rules/>
+                  <selections/>
+                  <costs>
+                    <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                  </costs>
+                  <categories/>
+                </selection>
+                <selection id="r141-0106-0000-0000" name="Banana gun" entryId="dead-beef-0000-0b01" number="9" type="upgrade">
+                  <rules/>
+                  <selections/>
+                  <costs>
+                    <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+                  </costs>
+                  <categories/>
+                </selection>
+              </selections>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories/>
+            </selection>
+            <selection id="r141-0107-0000-0000" name="Legionary w/ banana" entryId="dead-beef-0000-0a01" number="1" type="model">
+              <rules/>
+              <selections/>
+              <costs>
+                <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+              </costs>
+              <categories/>
+            </selection>
+          </selections>
+          <costs>
+            <cost name="pts" typeId="51b2-306e-1021-d207" value="180"/>
+          </costs>
+          <categories>
+            <category id="r141-00f8-0000-0000" name="Infantry" entryId="" primary="false"/>
+            <category id="r141-00f9-0000-0000" name="Battleline" entryId="" primary="false"/>
+            <category id="r141-00fa-0000-0000" name="Chaos" entryId="" primary="false"/>
+            <category id="r141-00fb-0000-0000" name="Grenades" entryId="" primary="false"/>
+            <category id="r141-00fc-0000-0000" name="Faction: Heretic Astartes" entryId="" primary="false"/>
+          </categories>
+        </selection>
+      </selections>
+      <publications/>
+      <categories>
+        <category id="r141-011d-0000-0000" name="Configuration" entryId="4ac9-fd30-1e3d-b249" primary="false"/>
+        <category id="r141-011e-0000-0000" name="Character" entryId="9cfd-1c32-585f-7d5c" primary="false"/>
+      </categories>
+    </force>
+    <force id="r141-0119-0000-0000" name="Army Roster" entryId="bb9d-299a-ed60-2d8a" catalogueId="d265-877b-e03d-30ca" catalogueRevision="1" catalogueName="Chaos - Chaos Daemons">
+      <selections>
+        <selection id="r141-0118-0000-0000" name="Bloodletters" entryId="dead-beef-0000-0003" number="1" type="unit">
+          <rules/>
+          <selections/>
+          <costs>
+            <cost name="pts" typeId="51b2-306e-1021-d207" value="0"/>
+          </costs>
+          <categories/>
+        </selection>
+      </selections>
+      <publications/>
+      <categories>
+        <category id="r141-011a-0000-0000" name="Configuration" entryId="4ac9-fd30-1e3d-b249" primary="false"/>
+        <category id="r141-011b-0000-0000" name="Character" entryId="9cfd-1c32-585f-7d5c" primary="false"/>
+      </categories>
+    </force>
+  </forces>
+</roster>

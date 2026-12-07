@@ -1,0 +1,2107 @@
+{
+ "roster": {
+  "id": "r141-00de-0000-0000",
+  "name": "Black Legion Strike Force",
+  "battleScribeVersion": "2.03",
+  "generatedBy": "https://newrecruit.eu",
+  "gameSystemId": "sys-352e-adc2-7639-d610",
+  "gameSystemName": "Warhammer 40,000 11th Edition",
+  "gameSystemRevision": "1",
+  "xmlns": "http://www.battlescribe.net/schema/rosterSchema",
+  "costs": [
+   {
+    "name": "pts",
+    "typeId": "51b2-306e-1021-d207",
+    "value": 2000
+   }
+  ],
+  "costLimits": [
+   {
+    "name": "pts",
+    "typeId": "51b2-306e-1021-d207",
+    "value": 2000
+   }
+  ],
+  "forces": [
+   {
+    "id": "r141-00db-0000-0000",
+    "name": "Army Roster",
+    "entryId": "bb9d-299a-ed60-2d8a",
+    "catalogueId": "c8da-e875-58f7-f6d6",
+    "catalogueRevision": "1",
+    "catalogueName": "Chaos - Chaos Space Marines",
+    "selections": [
+     {
+      "id": "r141-00d3-0000-0000",
+      "name": "Battle Size",
+      "entryId": "7380-3e40-6ed6-b7cc::564e-fbc6-5266-3ea4",
+      "number": 1,
+      "type": "upgrade",
+      "rules": [],
+      "selections": [
+       {
+        "id": "r141-00d1-0000-0000",
+        "name": "2. Strike Force (2000 Point limit)",
+        "entryId": "7380-3e40-6ed6-b7cc::564e-fbc6-5266-3ea4::baf8-997f-e323-a090",
+        "number": 1,
+        "type": "upgrade",
+        "entryGroupId": "b960-4789-a3a6-59cb",
+        "rules": [],
+        "selections": [],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       }
+      ],
+      "costs": [
+       {
+        "name": "pts",
+        "typeId": "51b2-306e-1021-d207",
+        "value": 0
+       }
+      ],
+      "categories": [
+       {
+        "id": "r141-00d2-0000-0000",
+        "name": "Configuration",
+        "entryId": "4ac9-fd30-1e3d-b249",
+        "primary": true
+       }
+      ]
+     },
+     {
+      "id": "r141-00d6-0000-0000",
+      "name": "Force Disposition",
+      "entryId": "8bc8-6bfe-78bd-2480::2f69-9148-45b4-86a8",
+      "number": 1,
+      "type": "upgrade",
+      "rules": [],
+      "selections": [
+       {
+        "id": "r141-00d4-0000-0000",
+        "name": "Take and Hold",
+        "entryId": "9c70-af87-0c32-afcf::a271-bfab-1b97-c55d",
+        "number": 1,
+        "type": "upgrade",
+        "entryGroupId": "9c70-af87-0c32-afcf",
+        "rules": [],
+        "selections": [],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       }
+      ],
+      "costs": [
+       {
+        "name": "pts",
+        "typeId": "51b2-306e-1021-d207",
+        "value": 0
+       }
+      ],
+      "categories": [
+       {
+        "id": "r141-00d5-0000-0000",
+        "name": "Configuration",
+        "entryId": "4ac9-fd30-1e3d-b249",
+        "primary": true
+       }
+      ]
+     },
+     {
+      "id": "r141-00da-0000-0000",
+      "name": "Detachment",
+      "entryId": "bb73-b206-9ef3-6644::e296-4a38-d9a5-289c",
+      "number": 1,
+      "type": "upgrade",
+      "rules": [],
+      "selections": [
+       {
+        "id": "r141-00d7-0000-0000",
+        "name": "Veterans of the Long War",
+        "entryId": "bb73-b206-9ef3-6644::e296-4a38-d9a5-289c::a5ea-d708-db75-226c",
+        "number": 1,
+        "type": "upgrade",
+        "rules": [],
+        "selections": [],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         },
+         {
+          "name": "Detachment Points",
+          "typeId": "82ae-1066-5107-6ae0",
+          "value": 2
+         }
+        ],
+        "categories": []
+       },
+       {
+        "id": "r141-00d8-0000-0000",
+        "name": "Cabal of Chaos",
+        "entryId": "bb73-b206-9ef3-6644::e296-4a38-d9a5-289c::9e8b-efe2-7ff2-6b36",
+        "number": 1,
+        "type": "upgrade",
+        "rules": [],
+        "selections": [],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         },
+         {
+          "name": "Detachment Points",
+          "typeId": "82ae-1066-5107-6ae0",
+          "value": 1
+         }
+        ],
+        "categories": []
+       }
+      ],
+      "costs": [
+       {
+        "name": "pts",
+        "typeId": "51b2-306e-1021-d207",
+        "value": 0
+       }
+      ],
+      "categories": [
+       {
+        "id": "r141-00d9-0000-0000",
+        "name": "Configuration",
+        "entryId": "4ac9-fd30-1e3d-b249",
+        "primary": true
+       }
+      ]
+     },
+     {
+      "id": "r141-004d-0000-0000",
+      "name": "Legionaries",
+      "entryId": "db9f-5b64-ba4-dcd7::615-e6bf-cfd2-9384",
+      "number": 1,
+      "type": "unit",
+      "rules": [],
+      "selections": [
+       {
+        "id": "r141-0048-0000-0000",
+        "name": "Aspiring Champion",
+        "entryId": "fecc-eb85-46b6-8f31",
+        "number": 1,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-0045-0000-0000",
+          "name": "Bolt pistol",
+          "entryId": "b32-e48-57b8-ad3b::ce4a-6df3-3c24-621b",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-0046-0000-0000",
+          "name": "Astartes chainsword",
+          "entryId": "c0f1-e498-b6a6-f7e9",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-0047-0000-0000",
+          "name": "Close combat weapon",
+          "entryId": "2013-e2e3-fa39-fe6f::3854-44a6-5746-d602",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       },
+       {
+        "id": "r141-004c-0000-0000",
+        "name": "Legionary w/ chainsword",
+        "entryId": "eb95-1c54-925f-28e4",
+        "number": 9,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-0049-0000-0000",
+          "name": "Bolt pistol",
+          "entryId": "b32-e48-57b8-ad3b::ce4a-6df3-3c24-621b",
+          "number": 9,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-004a-0000-0000",
+          "name": "Astartes chainsword",
+          "entryId": "c0f1-e498-b6a6-f7e9",
+          "number": 9,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-004b-0000-0000",
+          "name": "Close combat weapon",
+          "entryId": "2013-e2e3-fa39-fe6f::3854-44a6-5746-d602",
+          "number": 9,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       }
+      ],
+      "costs": [
+       {
+        "name": "pts",
+        "typeId": "51b2-306e-1021-d207",
+        "value": 180
+       }
+      ],
+      "categories": [
+       {
+        "id": "r141-0040-0000-0000",
+        "name": "Infantry",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0041-0000-0000",
+        "name": "Battleline",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0042-0000-0000",
+        "name": "Chaos",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0043-0000-0000",
+        "name": "Grenades",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0044-0000-0000",
+        "name": "Faction: Heretic Astartes",
+        "entryId": "",
+        "primary": false
+       }
+      ]
+     },
+     {
+      "id": "r141-0059-0000-0000",
+      "name": "Chaos Lord",
+      "entryId": "abb7-f523-2b5a-b634::e496-5a54-4cb2-4fc1",
+      "number": 1,
+      "type": "model",
+      "rules": [
+       {
+        "id": "r141-005a-0000-0000",
+        "name": "Warlord",
+        "hidden": "false",
+        "description": {
+         "$text": "This model is your WARLORD & leads the army."
+        }
+       }
+      ],
+      "selections": [
+       {
+        "id": "r141-0057-0000-0000",
+        "name": "Plasma pistol",
+        "entryId": "456d-bc58-a47f-b1a",
+        "number": 1,
+        "type": "upgrade",
+        "rules": [],
+        "selections": [],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       },
+       {
+        "id": "r141-0058-0000-0000",
+        "name": "Astartes chainblade",
+        "entryId": "acbd-b7c1-e512-bced",
+        "number": 1,
+        "type": "upgrade",
+        "rules": [],
+        "selections": [],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       },
+       {
+        "id": "r141-004f-0000-0000",
+        "name": "Warlord",
+        "entryId": "ad1b-6c3e-2f1b-99d2::1a34-f1cc-ec01-ca32",
+        "number": 1,
+        "type": "upgrade",
+        "rules": [],
+        "selections": [],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": [
+         {
+          "id": "r141-004e-0000-0000",
+          "name": "Warlord",
+          "entryId": "5c0e-4c31-d51b-e470",
+          "primary": false
+         }
+        ]
+       },
+       {
+        "id": "r141-0050-0000-0000",
+        "name": "Warmaster's Gift",
+        "entryId": "9a33-6b21-25e3-b5ac",
+        "number": 1,
+        "type": "upgrade",
+        "entryGroupId": "5147-d3d2-6c6c-236d::f4dd-5662-f7ca-a614",
+        "rules": [],
+        "selections": [],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 15
+         }
+        ],
+        "categories": []
+       }
+      ],
+      "costs": [
+       {
+        "name": "pts",
+        "typeId": "51b2-306e-1021-d207",
+        "value": 110
+       }
+      ],
+      "categories": [
+       {
+        "id": "r141-0051-0000-0000",
+        "name": "Infantry",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0052-0000-0000",
+        "name": "Character",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0053-0000-0000",
+        "name": "Grenades",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0054-0000-0000",
+        "name": "Chaos",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0055-0000-0000",
+        "name": "Leader",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0056-0000-0000",
+        "name": "Faction: Heretic Astartes",
+        "entryId": "",
+        "primary": false
+       }
+      ]
+     },
+     {
+      "id": "r141-0065-0000-0000",
+      "name": "Chaos Terminator Squad",
+      "entryId": "cdc0-f214-d91d-a0fa::203d-c50f-a438-4982",
+      "number": 1,
+      "type": "unit",
+      "rules": [],
+      "selections": [
+       {
+        "id": "r141-0061-0000-0000",
+        "name": "Terminator Champion",
+        "entryId": "bbc7-c418-7e46-61b0",
+        "number": 1,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-005f-0000-0000",
+          "name": "Combi-bolter",
+          "entryId": "3cfa-7730-bbd1-4f8a::86e9-72cc-9b3d-e7b6",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-0060-0000-0000",
+          "name": "Accursed weapon",
+          "entryId": "138a-b054-5880-d9a1::8094-a17b-7550-a066",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       },
+       {
+        "id": "r141-0064-0000-0000",
+        "name": "Accursed weapon and combi-bolter",
+        "entryId": "d30b-b831-35ff-d173",
+        "number": 9,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-0062-0000-0000",
+          "name": "Combi-bolter",
+          "entryId": "3cfa-7730-bbd1-4f8a::86e9-72cc-9b3d-e7b6",
+          "number": 9,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-0063-0000-0000",
+          "name": "Accursed weapon",
+          "entryId": "138a-b054-5880-d9a1::8094-a17b-7550-a066",
+          "number": 9,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       }
+      ],
+      "costs": [
+       {
+        "name": "pts",
+        "typeId": "51b2-306e-1021-d207",
+        "value": 370
+       }
+      ],
+      "categories": [
+       {
+        "id": "r141-005b-0000-0000",
+        "name": "Infantry",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-005c-0000-0000",
+        "name": "Chaos",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-005d-0000-0000",
+        "name": "Terminator",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-005e-0000-0000",
+        "name": "Faction: Heretic Astartes",
+        "entryId": "",
+        "primary": false
+       }
+      ]
+     },
+     {
+      "id": "r141-006f-0000-0000",
+      "name": "Havocs",
+      "entryId": "fafa-8442-d6ef-4788::946c-d784-c8be-f21",
+      "number": 1,
+      "type": "unit",
+      "rules": [],
+      "selections": [
+       {
+        "id": "r141-006b-0000-0000",
+        "name": "Havoc Champion",
+        "entryId": "7664-c6bb-fce5-f057",
+        "number": 1,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-0069-0000-0000",
+          "name": "Plasma gun",
+          "entryId": "3e2c-fab6-50eb-bcee::f7dc-a17d-aece-165a",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-006a-0000-0000",
+          "name": "Astartes chainsword",
+          "entryId": "2d7a-a236-25f6-43c9::44ae-a376-590b-6349",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       },
+       {
+        "id": "r141-006e-0000-0000",
+        "name": "Havoc w/ lascannon",
+        "entryId": "77aa-7131-9a3e-2e7b",
+        "number": 4,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-006c-0000-0000",
+          "name": "Havoc lascannon",
+          "entryId": "72b0-d52e-422e-1a82",
+          "number": 4,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-006d-0000-0000",
+          "name": "Close combat weapon",
+          "entryId": "4c75-bd5c-cf69-9ae8::3854-44a6-5746-d602",
+          "number": 4,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       }
+      ],
+      "costs": [
+       {
+        "name": "pts",
+        "typeId": "51b2-306e-1021-d207",
+        "value": 135
+       }
+      ],
+      "categories": [
+       {
+        "id": "r141-0066-0000-0000",
+        "name": "Infantry",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0067-0000-0000",
+        "name": "Chaos",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0068-0000-0000",
+        "name": "Faction: Heretic Astartes",
+        "entryId": "",
+        "primary": false
+       }
+      ]
+     },
+     {
+      "id": "r141-007d-0000-0000",
+      "name": "Legionaries",
+      "entryId": "db9f-5b64-ba4-dcd7::615-e6bf-cfd2-9384",
+      "number": 1,
+      "type": "unit",
+      "rules": [],
+      "selections": [
+       {
+        "id": "r141-0078-0000-0000",
+        "name": "Aspiring Champion",
+        "entryId": "fecc-eb85-46b6-8f31",
+        "number": 1,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-0075-0000-0000",
+          "name": "Bolt pistol",
+          "entryId": "b32-e48-57b8-ad3b::ce4a-6df3-3c24-621b",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-0076-0000-0000",
+          "name": "Astartes chainsword",
+          "entryId": "c0f1-e498-b6a6-f7e9",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-0077-0000-0000",
+          "name": "Close combat weapon",
+          "entryId": "2013-e2e3-fa39-fe6f::3854-44a6-5746-d602",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       },
+       {
+        "id": "r141-007c-0000-0000",
+        "name": "Legionary w/ boltgun",
+        "entryId": "5b0b-fb3-69ec-310f",
+        "number": 9,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-0079-0000-0000",
+          "name": "Boltgun",
+          "entryId": "4284-5fdc-c7a4-4d83::96f5-8be7-2cd8-f84f",
+          "number": 9,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-007a-0000-0000",
+          "name": "Bolt pistol",
+          "entryId": "b32-e48-57b8-ad3b::ce4a-6df3-3c24-621b",
+          "number": 9,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-007b-0000-0000",
+          "name": "Close combat weapon",
+          "entryId": "2013-e2e3-fa39-fe6f::3854-44a6-5746-d602",
+          "number": 9,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       }
+      ],
+      "costs": [
+       {
+        "name": "pts",
+        "typeId": "51b2-306e-1021-d207",
+        "value": 180
+       }
+      ],
+      "categories": [
+       {
+        "id": "r141-0070-0000-0000",
+        "name": "Infantry",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0071-0000-0000",
+        "name": "Battleline",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0072-0000-0000",
+        "name": "Chaos",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0073-0000-0000",
+        "name": "Grenades",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0074-0000-0000",
+        "name": "Faction: Heretic Astartes",
+        "entryId": "",
+        "primary": false
+       }
+      ]
+     },
+     {
+      "id": "r141-0087-0000-0000",
+      "name": "Chaos Lord",
+      "entryId": "abb7-f523-2b5a-b634::e496-5a54-4cb2-4fc1",
+      "number": 1,
+      "type": "model",
+      "rules": [],
+      "selections": [
+       {
+        "id": "r141-0085-0000-0000",
+        "name": "Plasma pistol",
+        "entryId": "456d-bc58-a47f-b1a",
+        "number": 1,
+        "type": "upgrade",
+        "rules": [],
+        "selections": [],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       },
+       {
+        "id": "r141-0086-0000-0000",
+        "name": "Astartes chainblade",
+        "entryId": "acbd-b7c1-e512-bced",
+        "number": 1,
+        "type": "upgrade",
+        "rules": [],
+        "selections": [],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       },
+       {
+        "id": "r141-007e-0000-0000",
+        "name": "Mark of Legend",
+        "entryId": "aaa6-f20e-362a-f55d",
+        "number": 1,
+        "type": "upgrade",
+        "entryGroupId": "5147-d3d2-6c6c-236d::f4dd-5662-f7ca-a614",
+        "rules": [],
+        "selections": [],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 10
+         }
+        ],
+        "categories": []
+       }
+      ],
+      "costs": [
+       {
+        "name": "pts",
+        "typeId": "51b2-306e-1021-d207",
+        "value": 105
+       }
+      ],
+      "categories": [
+       {
+        "id": "r141-007f-0000-0000",
+        "name": "Infantry",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0080-0000-0000",
+        "name": "Character",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0081-0000-0000",
+        "name": "Grenades",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0082-0000-0000",
+        "name": "Chaos",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0083-0000-0000",
+        "name": "Leader",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0084-0000-0000",
+        "name": "Faction: Heretic Astartes",
+        "entryId": "",
+        "primary": false
+       }
+      ]
+     },
+     {
+      "id": "r141-0092-0000-0000",
+      "name": "Chaos Terminator Squad",
+      "entryId": "cdc0-f214-d91d-a0fa::203d-c50f-a438-4982",
+      "number": 1,
+      "type": "unit",
+      "rules": [],
+      "selections": [
+       {
+        "id": "r141-008e-0000-0000",
+        "name": "Terminator Champion",
+        "entryId": "bbc7-c418-7e46-61b0",
+        "number": 1,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-008c-0000-0000",
+          "name": "Combi-bolter",
+          "entryId": "3cfa-7730-bbd1-4f8a::86e9-72cc-9b3d-e7b6",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-008d-0000-0000",
+          "name": "Accursed weapon",
+          "entryId": "138a-b054-5880-d9a1::8094-a17b-7550-a066",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       },
+       {
+        "id": "r141-0091-0000-0000",
+        "name": "Accursed weapon and combi-bolter",
+        "entryId": "d30b-b831-35ff-d173",
+        "number": 4,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-008f-0000-0000",
+          "name": "Combi-bolter",
+          "entryId": "3cfa-7730-bbd1-4f8a::86e9-72cc-9b3d-e7b6",
+          "number": 4,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-0090-0000-0000",
+          "name": "Accursed weapon",
+          "entryId": "138a-b054-5880-d9a1::8094-a17b-7550-a066",
+          "number": 4,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       }
+      ],
+      "costs": [
+       {
+        "name": "pts",
+        "typeId": "51b2-306e-1021-d207",
+        "value": 185
+       }
+      ],
+      "categories": [
+       {
+        "id": "r141-0088-0000-0000",
+        "name": "Infantry",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0089-0000-0000",
+        "name": "Chaos",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-008a-0000-0000",
+        "name": "Terminator",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-008b-0000-0000",
+        "name": "Faction: Heretic Astartes",
+        "entryId": "",
+        "primary": false
+       }
+      ]
+     },
+     {
+      "id": "r141-009c-0000-0000",
+      "name": "Havocs",
+      "entryId": "fafa-8442-d6ef-4788::946c-d784-c8be-f21",
+      "number": 1,
+      "type": "unit",
+      "rules": [],
+      "selections": [
+       {
+        "id": "r141-0098-0000-0000",
+        "name": "Havoc Champion",
+        "entryId": "7664-c6bb-fce5-f057",
+        "number": 1,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-0096-0000-0000",
+          "name": "Plasma gun",
+          "entryId": "3e2c-fab6-50eb-bcee::f7dc-a17d-aece-165a",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-0097-0000-0000",
+          "name": "Astartes chainsword",
+          "entryId": "2d7a-a236-25f6-43c9::44ae-a376-590b-6349",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       },
+       {
+        "id": "r141-009b-0000-0000",
+        "name": "Havoc w/ lascannon",
+        "entryId": "77aa-7131-9a3e-2e7b",
+        "number": 4,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-0099-0000-0000",
+          "name": "Havoc lascannon",
+          "entryId": "72b0-d52e-422e-1a82",
+          "number": 4,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-009a-0000-0000",
+          "name": "Close combat weapon",
+          "entryId": "4c75-bd5c-cf69-9ae8::3854-44a6-5746-d602",
+          "number": 4,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       }
+      ],
+      "costs": [
+       {
+        "name": "pts",
+        "typeId": "51b2-306e-1021-d207",
+        "value": 135
+       }
+      ],
+      "categories": [
+       {
+        "id": "r141-0093-0000-0000",
+        "name": "Infantry",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0094-0000-0000",
+        "name": "Chaos",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-0095-0000-0000",
+        "name": "Faction: Heretic Astartes",
+        "entryId": "",
+        "primary": false
+       }
+      ]
+     },
+     {
+      "id": "r141-00a6-0000-0000",
+      "name": "Havocs",
+      "entryId": "fafa-8442-d6ef-4788::946c-d784-c8be-f21",
+      "number": 1,
+      "type": "unit",
+      "rules": [],
+      "selections": [
+       {
+        "id": "r141-00a2-0000-0000",
+        "name": "Havoc Champion",
+        "entryId": "7664-c6bb-fce5-f057",
+        "number": 1,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-00a0-0000-0000",
+          "name": "Plasma gun",
+          "entryId": "3e2c-fab6-50eb-bcee::f7dc-a17d-aece-165a",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-00a1-0000-0000",
+          "name": "Astartes chainsword",
+          "entryId": "2d7a-a236-25f6-43c9::44ae-a376-590b-6349",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       },
+       {
+        "id": "r141-00a5-0000-0000",
+        "name": "Havoc w/ lascannon",
+        "entryId": "77aa-7131-9a3e-2e7b",
+        "number": 4,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-00a3-0000-0000",
+          "name": "Havoc lascannon",
+          "entryId": "72b0-d52e-422e-1a82",
+          "number": 4,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-00a4-0000-0000",
+          "name": "Close combat weapon",
+          "entryId": "4c75-bd5c-cf69-9ae8::3854-44a6-5746-d602",
+          "number": 4,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       }
+      ],
+      "costs": [
+       {
+        "name": "pts",
+        "typeId": "51b2-306e-1021-d207",
+        "value": 145
+       }
+      ],
+      "categories": [
+       {
+        "id": "r141-009d-0000-0000",
+        "name": "Infantry",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-009e-0000-0000",
+        "name": "Chaos",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-009f-0000-0000",
+        "name": "Faction: Heretic Astartes",
+        "entryId": "",
+        "primary": false
+       }
+      ]
+     },
+     {
+      "id": "r141-00b4-0000-0000",
+      "name": "Legionaries",
+      "entryId": "db9f-5b64-ba4-dcd7::615-e6bf-cfd2-9384",
+      "number": 1,
+      "type": "unit",
+      "rules": [],
+      "selections": [
+       {
+        "id": "r141-00af-0000-0000",
+        "name": "Aspiring Champion",
+        "entryId": "fecc-eb85-46b6-8f31",
+        "number": 1,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-00ac-0000-0000",
+          "name": "Bolt pistol",
+          "entryId": "b32-e48-57b8-ad3b::ce4a-6df3-3c24-621b",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-00ad-0000-0000",
+          "name": "Astartes chainsword",
+          "entryId": "c0f1-e498-b6a6-f7e9",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-00ae-0000-0000",
+          "name": "Close combat weapon",
+          "entryId": "2013-e2e3-fa39-fe6f::3854-44a6-5746-d602",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       },
+       {
+        "id": "r141-00b3-0000-0000",
+        "name": "Legionary w/ boltgun",
+        "entryId": "5b0b-fb3-69ec-310f",
+        "number": 9,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-00b0-0000-0000",
+          "name": "Boltgun",
+          "entryId": "4284-5fdc-c7a4-4d83::96f5-8be7-2cd8-f84f",
+          "number": 9,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-00b1-0000-0000",
+          "name": "Bolt pistol",
+          "entryId": "b32-e48-57b8-ad3b::ce4a-6df3-3c24-621b",
+          "number": 9,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-00b2-0000-0000",
+          "name": "Close combat weapon",
+          "entryId": "2013-e2e3-fa39-fe6f::3854-44a6-5746-d602",
+          "number": 9,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       }
+      ],
+      "costs": [
+       {
+        "name": "pts",
+        "typeId": "51b2-306e-1021-d207",
+        "value": 180
+       }
+      ],
+      "categories": [
+       {
+        "id": "r141-00a7-0000-0000",
+        "name": "Infantry",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-00a8-0000-0000",
+        "name": "Battleline",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-00a9-0000-0000",
+        "name": "Chaos",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-00aa-0000-0000",
+        "name": "Grenades",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-00ab-0000-0000",
+        "name": "Faction: Heretic Astartes",
+        "entryId": "",
+        "primary": false
+       }
+      ]
+     },
+     {
+      "id": "r141-00c2-0000-0000",
+      "name": "Legionaries",
+      "entryId": "db9f-5b64-ba4-dcd7::615-e6bf-cfd2-9384",
+      "number": 1,
+      "type": "unit",
+      "rules": [],
+      "selections": [
+       {
+        "id": "r141-00bd-0000-0000",
+        "name": "Aspiring Champion",
+        "entryId": "fecc-eb85-46b6-8f31",
+        "number": 1,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-00ba-0000-0000",
+          "name": "Bolt pistol",
+          "entryId": "b32-e48-57b8-ad3b::ce4a-6df3-3c24-621b",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-00bb-0000-0000",
+          "name": "Astartes chainsword",
+          "entryId": "c0f1-e498-b6a6-f7e9",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-00bc-0000-0000",
+          "name": "Close combat weapon",
+          "entryId": "2013-e2e3-fa39-fe6f::3854-44a6-5746-d602",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       },
+       {
+        "id": "r141-00c1-0000-0000",
+        "name": "Legionary w/ chainsword",
+        "entryId": "eb95-1c54-925f-28e4",
+        "number": 9,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-00be-0000-0000",
+          "name": "Bolt pistol",
+          "entryId": "b32-e48-57b8-ad3b::ce4a-6df3-3c24-621b",
+          "number": 9,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-00bf-0000-0000",
+          "name": "Astartes chainsword",
+          "entryId": "c0f1-e498-b6a6-f7e9",
+          "number": 9,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-00c0-0000-0000",
+          "name": "Close combat weapon",
+          "entryId": "2013-e2e3-fa39-fe6f::3854-44a6-5746-d602",
+          "number": 9,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       }
+      ],
+      "costs": [
+       {
+        "name": "pts",
+        "typeId": "51b2-306e-1021-d207",
+        "value": 180
+       }
+      ],
+      "categories": [
+       {
+        "id": "r141-00b5-0000-0000",
+        "name": "Infantry",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-00b6-0000-0000",
+        "name": "Battleline",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-00b7-0000-0000",
+        "name": "Chaos",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-00b8-0000-0000",
+        "name": "Grenades",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-00b9-0000-0000",
+        "name": "Faction: Heretic Astartes",
+        "entryId": "",
+        "primary": false
+       }
+      ]
+     },
+     {
+      "id": "r141-00d0-0000-0000",
+      "name": "Legionaries",
+      "entryId": "db9f-5b64-ba4-dcd7::615-e6bf-cfd2-9384",
+      "number": 1,
+      "type": "unit",
+      "rules": [],
+      "selections": [
+       {
+        "id": "r141-00cb-0000-0000",
+        "name": "Aspiring Champion",
+        "entryId": "fecc-eb85-46b6-8f31",
+        "number": 1,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-00c8-0000-0000",
+          "name": "Bolt pistol",
+          "entryId": "b32-e48-57b8-ad3b::ce4a-6df3-3c24-621b",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-00c9-0000-0000",
+          "name": "Astartes chainsword",
+          "entryId": "c0f1-e498-b6a6-f7e9",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-00ca-0000-0000",
+          "name": "Close combat weapon",
+          "entryId": "2013-e2e3-fa39-fe6f::3854-44a6-5746-d602",
+          "number": 1,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       },
+       {
+        "id": "r141-00cf-0000-0000",
+        "name": "Legionary w/ boltgun",
+        "entryId": "5b0b-fb3-69ec-310f",
+        "number": 4,
+        "type": "model",
+        "rules": [],
+        "selections": [
+         {
+          "id": "r141-00cc-0000-0000",
+          "name": "Boltgun",
+          "entryId": "4284-5fdc-c7a4-4d83::96f5-8be7-2cd8-f84f",
+          "number": 4,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-00cd-0000-0000",
+          "name": "Bolt pistol",
+          "entryId": "b32-e48-57b8-ad3b::ce4a-6df3-3c24-621b",
+          "number": 4,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         },
+         {
+          "id": "r141-00ce-0000-0000",
+          "name": "Close combat weapon",
+          "entryId": "2013-e2e3-fa39-fe6f::3854-44a6-5746-d602",
+          "number": 4,
+          "type": "upgrade",
+          "rules": [],
+          "selections": [],
+          "costs": [
+           {
+            "name": "pts",
+            "typeId": "51b2-306e-1021-d207",
+            "value": 0
+           }
+          ],
+          "categories": []
+         }
+        ],
+        "costs": [
+         {
+          "name": "pts",
+          "typeId": "51b2-306e-1021-d207",
+          "value": 0
+         }
+        ],
+        "categories": []
+       }
+      ],
+      "costs": [
+       {
+        "name": "pts",
+        "typeId": "51b2-306e-1021-d207",
+        "value": 95
+       }
+      ],
+      "categories": [
+       {
+        "id": "r141-00c3-0000-0000",
+        "name": "Infantry",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-00c4-0000-0000",
+        "name": "Battleline",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-00c5-0000-0000",
+        "name": "Chaos",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-00c6-0000-0000",
+        "name": "Grenades",
+        "entryId": "",
+        "primary": false
+       },
+       {
+        "id": "r141-00c7-0000-0000",
+        "name": "Faction: Heretic Astartes",
+        "entryId": "",
+        "primary": false
+       }
+      ]
+     }
+    ],
+    "publications": [],
+    "categories": [
+     {
+      "id": "r141-00dc-0000-0000",
+      "name": "Configuration",
+      "entryId": "4ac9-fd30-1e3d-b249",
+      "primary": false
+     },
+     {
+      "id": "r141-00dd-0000-0000",
+      "name": "Character",
+      "entryId": "9cfd-1c32-585f-7d5c",
+      "primary": false
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -96,6 +96,10 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   (hand: the bots set the units up in the deployment step). M116 (D-118): `--battle-size incursion|strike_force` (default
   incursion) draws the random armies at that size (25.03: 1000 or 2000 points and its unit limits), and a side not given
   by `--army-a` / `--army-b` takes the other faction's stock list for that size; with `--scenario` it exits 2.
+  M141 (D-143): `--army-a` / `--army-b` also take a roster exported by New Recruit or BattleScribe (a `.ros`, a `.rosz`
+  or New Recruit's JSON, told by its extension or first bytes), imported into a format-2 list of the export's faction
+  (any faction catalogue; the entries it can't place are printed to stderr, and the list must be legal), e.g.
+  `--army-a tests/data/rosters/m141_legal_strike_force.rosz --battle-size strike_force`.
   Since M86 (D-084) these battles play the objective mission, its block read from
   `data/scenarios/incursion_objectives_44x60.json`, as custom battles do in the client. `--mission <scenario file>`
   (M87) reads the block from another scenario instead (for tuning the mission's numbers), or since M118 (D-120) from a
@@ -422,3 +426,11 @@ M140 (D-142) makes the builder's faction index and roster editing (`core/data/fa
 which nothing the arena runs reads; `data/factions.json`, the stock lists and the random armies are unchanged. The proof:
 all thirteen runs, 200 games each (2,600 games), at the defaults identical to the M139 binary in every field, all clean;
 the matrix 75 of 75 identical, finished and clean.
+
+M141 (D-143) imports roster exports (`core/data/roster_*.hpp`, `client_2d/logic/roster_file.hpp`), which no run reads,
+and makes the bot's Command Re-roll price of a random A count three or more dice (a Gorkanaut's 3D6 threw before; one
+or two dice are priced as before). The proof: all thirteen runs, 200 games each (2,600 games), at the defaults identical
+to the M140 binary in every field, all clean; the matrix 75 of 75 identical, finished and clean. Imported rosters play
+clean: `--army-a tests/data/rosters/m141_legal_strike_force.rosz --army-b data/armies/tyranids_strike_force.json
+--battle-size strike_force` (4 games) and `--army-a tests/data/rosters/m141_orks_incursion.rosz --army-b
+data/armies/tyranids_incursion.json --mission-pack take_and_hold,take_and_hold` (2 games).
