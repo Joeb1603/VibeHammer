@@ -409,7 +409,13 @@ int wounds_not_lost(int x, std::span<const int> dice) {
     return static_cast<int>(std::count_if(dice.begin(), dice.end(), [x](int d) { return d >= x; }));
 }
 
-DamageResult resolve_damage(Unit& target, ModelId model, int damage, const FeelNoPainRoller& fnp) {
+WoundOrigin attack_wound_origin(const AttackProfile& profile, bool mortal) {
+    const bool psychic = std::any_of(profile.attack_time_abilities.begin(), profile.attack_time_abilities.end(),
+                                     [](const WeaponAbility& a) { return std::holds_alternative<ability::Psychic>(a); });
+    return WoundOrigin{mortal, psychic};
+}
+
+DamageResult resolve_damage(Unit& target, ModelId model, int damage, const FeelNoPainRoller& fnp, WoundOrigin origin) {
     Model* m = find_model(target, model);
     if (m == nullptr) {
         throw std::logic_error("resolve_damage: model " + std::to_string(model.v) + " is not in unit '" +
@@ -422,7 +428,8 @@ DamageResult resolve_damage(Unit& target, ModelId model, int damage, const FeelN
     // 24.12 Feel No Pain X+: "each time a model with this ability would lose a wound, roll one D6: on an X+, that wound
     // is not lost" (D-106: one D6 per wound of the damage, rolled together).
     // D-109 (M107): the model's own datasheet's (19.04: an attached unit's models each have their own).
-    if (const std::optional<int> x = model_feel_no_pain(target, *m); x && damage > 0) {
+    // D-144 follow-up: an instance with a condition ("against mortal wounds") only for wounds of that origin.
+    if (const std::optional<int> x = model_feel_no_pain(target, *m, origin); x && damage > 0) {
         if (!fnp) {
             throw std::logic_error("24.12: model " + std::to_string(model.v) + " of '" + target.name +
                                    "' has Feel No Pain " + std::to_string(*x) + "+ and no roll was given");
@@ -483,7 +490,8 @@ InflictDamageResult inflict_damage(Unit& target, std::span<const AllocationGroup
                 step.damage_roll = roll_damage(profile.damage);
                 d = step.damage_roll->value;
             }
-            step.damage = resolve_damage(target, chosen, d, fnp);  // M104: 24.12 per wound of the attack's D
+            step.damage = resolve_damage(target, chosen, d, fnp,  // M104: 24.12 per wound of the attack's D
+                                         attack_wound_origin(profile, false));  // D-144 follow-up
             out.models_destroyed += step.damage->destroyed ? 1 : 0;
         }
         out.steps.push_back(step);
@@ -518,7 +526,7 @@ std::vector<AllocationGroup> with_precision_group_first(std::vector<AllocationGr
 DevastatingWoundsResult inflict_devastating_wounds(Unit& target, int critical_wounds, const DiceExpr& damage,
                                                    const ModelChooser& choose, bool ask_when_forced,
                                                    const DamageRoller& roll_damage, std::optional<ModelId> first_to,
-                                                   const FeelNoPainRoller& fnp) {
+                                                   const FeelNoPainRoller& fnp, bool psychic) {
     DevastatingWoundsResult out;
     const bool random_damage = !damage.is_fixed();
     if (random_damage && !roll_damage) {
@@ -546,7 +554,8 @@ DevastatingWoundsResult inflict_devastating_wounds(Unit& target, int critical_wo
             d = step.damage_roll->value;
         }
         // 24.10: the D mortal wounds damage this one model; those it has no wounds left for are lost.
-        step.damage = resolve_damage(target, chosen, d, fnp);  // M104: 24.12 per mortal wound
+        step.damage = resolve_damage(target, chosen, d, fnp,  // M104: 24.12 per mortal wound
+                                     WoundOrigin{true, psychic});  // D-144 follow-up: mortal wounds (24.10)
         out.models_destroyed += step.damage.destroyed ? 1 : 0;
         out.steps.push_back(step);
     }
@@ -590,7 +599,8 @@ BatchResult resolve_attack_batch(DiceSource& dice, Unit& target, const AttackBat
     if (wounds == 0) {
         if (split.devastating > 0) {
             r.devastating = inflict_devastating_wounds(target, split.devastating, batch.profile.damage, choose_model,
-                                                       false, roll, std::nullopt, fnp);
+                                                       false, roll, std::nullopt, fnp,
+                                                       attack_wound_origin(batch.profile, true).psychic_attack);
         }
         return r;
     }
@@ -616,7 +626,8 @@ BatchResult resolve_attack_batch(DiceSource& dice, Unit& target, const AttackBat
     // 24.10 / 06.02: the mortal wounds after the normal damage.
     if (split.devastating > 0) {
         r.devastating = inflict_devastating_wounds(target, split.devastating, batch.profile.damage, choose_model,
-                                                   false, roll, std::nullopt, fnp);
+                                                   false, roll, std::nullopt, fnp,
+                                                   attack_wound_origin(batch.profile, true).psychic_attack);
     }
     return r;
 }

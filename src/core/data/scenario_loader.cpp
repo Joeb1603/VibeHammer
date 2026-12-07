@@ -268,7 +268,10 @@ std::optional<std::string> refused_ability_problem(const std::vector<AbilityText
     for (const unit_ability::Unknown& a : unreadable_core_abilities(abilities)) {
         const char* rule = applied_ability_rule(a.ability);
         if (rule == nullptr) continue;
-        const std::string decision = (a.ability == "Feel No Pain" || a.ability == "Deadly Demise") ? "D-106"
+        // D-144 follow-up: a Feel No Pain the fetch tool couldn't name from the datasheet's own text (no X, an asterisk
+        // whose condition isn't a plain restriction of 24.12) is still refused, never ignored.
+        const std::string decision = a.ability == "Feel No Pain"    ? "D-106, D-144"
+                                     : a.ability == "Deadly Demise" ? "D-106"
                                      : (a.ability == "Scouts" || a.ability == "Infiltrators")      ? "D-108"
                                      : a.ability == "Deep Strike"                                  ? "D-112"
                                      : a.ability == "Firing Deck"                                  ? "D-113"

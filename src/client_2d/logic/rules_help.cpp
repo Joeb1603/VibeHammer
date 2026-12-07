@@ -67,6 +67,14 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
             } else if constexpr (std::is_same_v<T, ua::FeelNoPain>) {
                 h.summary = "Each time a model with it would lose a wound, roll a D6: on a " + std::to_string(a.x) +
                             "+ that wound is not lost (normal damage and mortal wounds alike).";
+                if (a.restricted()) {
+                    // D-144 follow-up: a restriction of 24.12 from the datasheet's own text.
+                    std::string what = a.against_mortal_wounds ? "mortal wounds" : "";
+                    if (a.against_mortal_wounds && a.against_psychic_attacks) what += " and ";
+                    if (a.against_psychic_attacks) what += "psychic attacks ([PSYCHIC] weapons)";
+                    h.summary = "Each time a model with it would lose a wound to " + what + ", roll a D6: on a " +
+                                std::to_string(a.x) + "+ that wound is not lost. Other wounds are lost as usual.";
+                }
                 h.in_this_game = true;  // M104 (D-106)
             } else if constexpr (std::is_same_v<T, ua::FightsFirst>) {
                 h.summary = "While every model in the unit has it, the unit fights in the Fights First step of the Fight "

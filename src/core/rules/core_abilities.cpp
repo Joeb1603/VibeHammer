@@ -37,8 +37,12 @@ std::vector<unit_ability::Unknown> unreadable_core_abilities(const std::vector<A
     return core_ability_instances<unit_ability::Unknown>(abilities);
 }
 
-std::optional<int> feel_no_pain(const std::vector<AbilityText>& abilities) {
-    return lowest(numbers<unit_ability::FeelNoPain>(abilities, [](const auto& a) { return a.x; }));
+std::optional<int> feel_no_pain(const std::vector<AbilityText>& abilities, WoundOrigin origin) {
+    std::vector<int> xs;
+    for (const unit_ability::FeelNoPain& f : core_ability_instances<unit_ability::FeelNoPain>(abilities)) {
+        if (f.applies_to(origin)) xs.push_back(f.x);  // D-144 follow-up: a restriction of 24.12
+    }
+    return lowest(xs);
 }
 
 std::optional<int> firing_deck(const std::vector<AbilityText>& abilities) {
@@ -90,18 +94,22 @@ std::vector<std::vector<AbilityText>> per_model_abilities(const Unit& unit) {
 
 }  // namespace
 
-std::optional<int> model_feel_no_pain(const Unit& unit, const Model& model) {
-    return feel_no_pain(model_abilities(unit, model));
+std::optional<int> model_feel_no_pain(const Unit& unit, const Model& model, WoundOrigin origin) {
+    return feel_no_pain(model_abilities(unit, model), origin);
 }
 
-std::optional<int> unit_feel_no_pain(const Unit& unit) {
-    if (unit.attached.empty()) return feel_no_pain(unit.abilities);
+std::optional<int> unit_feel_no_pain(const Unit& unit, WoundOrigin origin) {
+    if (unit.attached.empty()) return feel_no_pain(unit.abilities, origin);
     std::optional<int> best;
     for (const Model& m : unit.models) {
-        const std::optional<int> x = model_feel_no_pain(unit, m);
+        const std::optional<int> x = model_feel_no_pain(unit, m, origin);
         if (x && (!best || *x < *best)) best = x;
     }
     return best;
+}
+
+bool has_feel_no_pain(const Unit& unit) {
+    return has_core_ability<unit_ability::FeelNoPain>(all_part_abilities(unit));
 }
 
 std::vector<AbilityText> all_part_abilities(const Unit& unit) {

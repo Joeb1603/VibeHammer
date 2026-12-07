@@ -455,3 +455,9 @@ check of unreadable core abilities became a function of its own with the same te
 games each (2,600 games), at the defaults identical to the M141 binary in every field, all clean; the matrix 75 of 75
 identical, finished and clean. The soak (`--soak 1 --games 3`, Strike Force): 33 factions drawn and clean, 99 of 99 house and 99 of 99
 pack games clean; Adeptus Custodes not drawn (Phase 4) and the two Titanicus catalogues not musterable (D-144).
+
+The M142 follow-up (D-144 follow-up) reads Feel No Pain with a condition (24.12: "against mortal wounds", "against psychic
+attacks") and makes `army_problems` report `build_game_state`'s refusals; none of the datasheets the runs draw from has
+a Feel No Pain or an unreadable core ability. The proof: all thirteen runs, 200 games each (2,600 games), and the matrix's
+75 identical to the M142 binary in every field, all clean. The soak (`--soak 1 --games 3`, Strike Force) now draws Adeptus Custodes:
+34 factions drawn and clean, 102 of 102 house and 102 of 102 pack games clean (D-144 follow-up).

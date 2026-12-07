@@ -228,6 +228,8 @@ struct ArmyProblem {
 [[nodiscard]] std::optional<std::string> unavailable_reason(const Datasheet& sheet, std::string_view model_type);
 
 // One unit's own problems: 02.06 counts, 02.07 slot decomposition, refused weapons, per-model and per-unit limits.
+// D-144 follow-up: first, build_game_state's refusal of the datasheet (refused_ability_problem: an unreadable instance
+// of a core ability the engine applies), so army_problems never accepts a list the game would refuse to start.
 // (Faction, copies, points and the zone are the army's: army_problems.)
 [[nodiscard]] std::vector<std::string> unit_problems(const Datasheet& sheet, const ArmyUnit& unit);
 

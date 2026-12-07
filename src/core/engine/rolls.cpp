@@ -171,7 +171,9 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
             // D-106 (24.12): a D6 per wound the model would lose, each X+ not lost.
             if (state.flow.feel_no_pain) {
                 info.dice = state.flow.feel_no_pain->mortal_wounds;
-                if (const Unit* u = find_unit_anywhere(state, d.unit)) info.need = unit_feel_no_pain(*u);  // D-113
+                if (const Unit* u = find_unit_anywhere(state, d.unit)) {
+                    info.need = unit_feel_no_pain(*u, WoundOrigin{true, false});  // D-113; D-144 follow-up: 06.02
+                }
             } else {
                 detail::describe_attack_roll(state, d.roll, info);
             }

@@ -61,12 +61,17 @@ template <typename T>
 // 24.02: "the controlling player must select which instance will apply". Where one instance is never worse for that
 // player, it is the one selected (D-105, own decision):
 // 24.12 Feel No Pain X+: the lowest X (a wound is not lost more often). nullopt: none.
-[[nodiscard]] std::optional<int> feel_no_pain(const std::vector<AbilityText>& abilities);
+// D-144 follow-up: of the instances that apply to a wound of `origin` (a restricted one, "against mortal wounds", only
+// to such a wound; the default origin is a normal attack's wound, neither a mortal wound nor a psychic attack's).
+[[nodiscard]] std::optional<int> feel_no_pain(const std::vector<AbilityText>& abilities, WoundOrigin origin = {});
 // D-109 (M107): 24.12 "Each time a model with this ability would lose a wound": the model's own datasheet's (19.04),
 // and for the unit the lowest X among its models (nullopt when none has it). For a unit that isn't attached both are
-// feel_no_pain(unit.abilities).
-[[nodiscard]] std::optional<int> model_feel_no_pain(const Unit& unit, const Model& model);
-[[nodiscard]] std::optional<int> unit_feel_no_pain(const Unit& unit);
+// feel_no_pain(unit.abilities). D-144 follow-up: for a wound of `origin`.
+[[nodiscard]] std::optional<int> model_feel_no_pain(const Unit& unit, const Model& model, WoundOrigin origin = {});
+[[nodiscard]] std::optional<int> unit_feel_no_pain(const Unit& unit, WoundOrigin origin = {});
+// D-144 follow-up: whether any part of the unit has a readable Feel No Pain at all, whatever it applies to (for the
+// unreadable checks).
+[[nodiscard]] bool has_feel_no_pain(const Unit& unit);
 // Every ability of the unit's parts: its own (the bodyguard's), then each leading part's (D-109), for the unreadable
 // checks.
 [[nodiscard]] std::vector<AbilityText> all_part_abilities(const Unit& unit);

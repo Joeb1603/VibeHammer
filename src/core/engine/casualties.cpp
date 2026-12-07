@@ -14,6 +14,9 @@ namespace wh40k::core {
 
 namespace {
 
+// D-144 follow-up: 06.02's mortal wounds (Desperate Escape, hazards): a Feel No Pain against mortal wounds applies.
+constexpr WoundOrigin kMortalWound{true, false};
+
 // D-051: answers each damaging step in turn (05.04 / 06.02 call it for every step with ask_when_forced):
 // a model already picked if one is legal, else the next pick; it stops at the first step that needs a pick
 // not made yet. After a stop (or an illegal pick) it just takes the first option: those steps are dropped.
@@ -95,7 +98,9 @@ std::optional<CasualtyPreview> preview_attack(const GameState& state, std::span<
     }
     if (!stopped) out.attacks_lost = r.attacks_lost;
     if (out.random_damage && !out.results.empty()) out.provisional_from = 1;  // after the first random roll
-    if (unit_feel_no_pain(*target) && !out.results.empty()) out.provisional_from = 1;  // D-106: likewise 24.12
+    if (unit_feel_no_pain(*target, attack_wound_origin(batch.profile, false)) && !out.results.empty()) {
+        out.provisional_from = 1;  // D-106: likewise 24.12 (D-144 follow-up: one that applies to these wounds)
+    }
     return out;
 }
 
@@ -112,7 +117,8 @@ std::optional<CasualtyPreview> preview_devastating(const GameState& state, std::
     // D-069: a random D takes its maximum and rolls nothing (damage_stand_in).
     const DevastatingWoundsResult r = inflict_devastating_wounds(copy, b.devastating, batch.profile.damage, chooser, true,
                                                                  damage_stand_in, b.precision,  // app 24.28.01
-                                                                 feel_no_pain_stand_in);       // D-106: every wound lost
+                                                                 feel_no_pain_stand_in,  // D-106: every wound lost
+                                                                 attack_wound_origin(batch.profile, true).psychic_attack);
     if (!replay.valid()) return std::nullopt;
 
     CasualtyPreview out;
@@ -128,7 +134,9 @@ std::optional<CasualtyPreview> preview_devastating(const GameState& state, std::
     }
     out.attacks_lost = r.critical_wounds_lost;
     if (out.random_damage && !out.results.empty()) out.provisional_from = 1;  // after the first random roll
-    if (unit_feel_no_pain(*target) && !out.results.empty()) out.provisional_from = 1;  // D-106 (24.12)
+    if (unit_feel_no_pain(*target, attack_wound_origin(batch.profile, true)) && !out.results.empty()) {
+        out.provisional_from = 1;  // D-106 (24.12; D-144 follow-up: one that applies to mortal wounds)
+    }
     return out;
 }
 
@@ -151,13 +159,13 @@ std::optional<CasualtyPreview> preview_mortal_wounds(const GameState& state, Uni
             out.options = replay.options();
             out.next_damage = 1;  // 06.02: each mortal wound is 1 damage
             out.damage_left = static_cast<int>(r.steps.size() - i);
-            if (unit_feel_no_pain(*unit) && !out.results.empty()) out.provisional_from = 1;  // D-106
+            if (unit_feel_no_pain(*unit, kMortalWound) && !out.results.empty()) out.provisional_from = 1;  // D-106
             return out;
         }
         out.results.push_back(r.steps[i]);
     }
     out.attacks_lost = r.not_inflicted;
-    if (unit_feel_no_pain(*unit) && !out.results.empty()) out.provisional_from = 1;  // D-106
+    if (unit_feel_no_pain(*unit, kMortalWound) && !out.results.empty()) out.provisional_from = 1;  // D-106
     return out;
 }
 

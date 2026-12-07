@@ -374,7 +374,8 @@ TargetSnapshot snapshot_of(const core::Unit& target) {
     if (target.models.empty()) return snap;
     snap.toughness = core::target_toughness(target);
     // M104 (D-106): 24.12. M107 (D-109): an attached unit's best among its models' own (an approximation for a unit
-    // whose models' Feel No Pain differ; none of our datasheets has one).
+    // whose models' Feel No Pain differ; none of our datasheets has one). D-144 follow-up: against a normal attack's
+    // wounds (one "against mortal wounds" or "against psychic attacks" is not counted: an approximation of the odds).
     snap.feel_no_pain = core::unit_feel_no_pain(target).value_or(0);
     const std::vector<core::AllocationGroup> groups = core::create_allocation_groups(target);
     const auto orders = core::legal_allocation_orders(target, groups);

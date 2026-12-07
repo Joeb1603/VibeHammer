@@ -45,7 +45,8 @@ MortalWoundsResult inflict_mortal_wounds(Unit& unit, int count, const ModelChoos
                                        " is not a legal choice");
             }
         }
-        const DamageResult d = resolve_damage(unit, chosen, 1, fnp);  // 06.02 Resolve Damage: loses 1 wound (24.12)
+        // 06.02 Resolve Damage: loses 1 wound (24.12; D-144 follow-up: a mortal wound, none of these a psychic attack)
+        const DamageResult d = resolve_damage(unit, chosen, 1, fnp, WoundOrigin{true, false});
         out.models_destroyed += d.destroyed ? 1 : 0;
         out.steps.push_back(d);
     }

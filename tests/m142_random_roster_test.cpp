@@ -8,9 +8,11 @@
 #include <algorithm>
 #include <filesystem>
 #include <map>
+#include <optional>
 #include <set>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "core/data/army_list.hpp"
@@ -57,7 +59,7 @@ TEST(D144_RandomRoster, EveryFactionGivesALegalRosterAtBothBattleSizes) {
     ASSERT_EQ(f.all.size(), 36u);
     for (const BattleSize size : {BattleSize::Incursion, BattleSize::StrikeForce}) {
         for (const Faction& faction : f.all) {
-            if (undrawable_reason(faction, f.resolve)) continue;  // the Titanicus catalogues and Custodes: below
+            if (undrawable_reason(faction, f.resolve)) continue;  // the Titanicus catalogues: below
             for (std::uint64_t seed = 1; seed <= 2; ++seed) {
                 SCOPED_TRACE(faction.id + " " + std::string(battle_size_name(size)) + " seed " + std::to_string(seed));
                 ArmyList list;
@@ -89,31 +91,38 @@ TEST(D144_RandomRoster, OnlyTheTwoTitanicusCataloguesCantBeMustered) {
     EXPECT_EQ(unmusterable, (std::vector<std::string>{"imperium_adeptus_titanicus", "chaos_titanicus_traitoris"}));
 }
 
-TEST(D144_RandomRoster, CustodesAreNotDrawnTheirWarlordsFeelNoPainIsRefused) {
-    // D-144: every Adeptus Custodes CHARACTER that may be the Warlord has "Feel No Pain 5+*" (or 3+*), which the engine
-    // refuses (D-106: the asterisk's condition is a faction ability, Phase 4), so no random roster of them is drawn; every
-    // other faction that can be mustered is.
+TEST(D144_RandomRoster, EveryFactionThatCanBeMusteredIsDrawnCustodesToo) {
+    // M142 found every Adeptus Custodes CHARACTER that may be the Warlord refused ("Feel No Pain 5+*"); the D-144
+    // follow-up names it from the datasheet's own text ("Feel No Pain 5+ against mortal wounds", 24.12 with a condition),
+    // so every faction that can be mustered is drawn, the Custodes with a legal roster at both battle sizes.
     std::vector<std::string> undrawn;
     for (const Faction& faction : factions().all) {
         if (unmusterable_reason(faction)) continue;
-        if (const auto why = undrawable_reason(faction, factions().resolve)) {
-            undrawn.push_back(faction.id);
-            EXPECT_NE(why->find("Feel No Pain"), std::string::npos) << *why;
-            EXPECT_THROW((void)random_roster_army(faction, factions().resolve, 1, BattleSize::StrikeForce), DataError);
+        if (const auto why = undrawable_reason(faction, factions().resolve)) undrawn.push_back(faction.id + ": " + *why);
+    }
+    EXPECT_TRUE(undrawn.empty()) << undrawn.front();
+    const Faction* custodes = find_faction(factions().all, "imperium_adeptus_custodes");
+    ASSERT_NE(custodes, nullptr);
+    for (const BattleSize size : {BattleSize::Incursion, BattleSize::StrikeForce}) {
+        const ArmyList list = random_roster_army(*custodes, factions().resolve, 1, size);
+        EXPECT_TRUE(army_problems(list, *custodes, factions().resolve).empty());
+    }
+    // A datasheet the engine still refuses is left out of the pool with the engine's reason: Lemartes' bare "Feel No
+    // Pain" (no text of his gives its X). The Abominant's is named from its "This model has a 5+ Feel No Pain".
+    const auto left_out = [](std::string_view faction_id, std::string_view name) -> std::optional<std::string> {
+        const Faction* faction = find_faction(factions().all, faction_id);
+        EXPECT_NE(faction, nullptr);
+        if (faction == nullptr) return std::nullopt;
+        for (const RosterPoolEntry& e : random_roster_pool(*faction, factions().resolve)) {
+            if (e.name == name) return e.left_out.value_or("in the pool");
         }
-    }
-    EXPECT_EQ(undrawn, (std::vector<std::string>{"imperium_adeptus_custodes"}));
-    // A datasheet the engine refuses is left out of the pool with the engine's reason.
-    const Faction* gsc = find_faction(factions().all, "genestealer_cults");
-    ASSERT_NE(gsc, nullptr);
-    bool abominant = false;
-    for (const RosterPoolEntry& e : random_roster_pool(*gsc, factions().resolve)) {
-        if (e.name != "Abominant") continue;
-        abominant = true;
-        ASSERT_TRUE(e.left_out.has_value());
-        EXPECT_EQ(e.left_out->rfind("D-144 (Phase 4): 24.12:", 0), 0u) << *e.left_out;
-    }
-    EXPECT_TRUE(abominant);
+        ADD_FAILURE() << std::string(name) << " is not offered by " << std::string(faction_id);
+        return std::nullopt;
+    };
+    const auto lemartes = left_out("imperium_blood_angels", "Lemartes");
+    ASSERT_TRUE(lemartes.has_value());
+    EXPECT_EQ(lemartes->rfind("D-144 (Phase 4): 24.12:", 0), 0u) << *lemartes;
+    EXPECT_EQ(left_out("genestealer_cults", "Abominant"), "in the pool");
 }
 
 TEST(D144_RandomRoster, TheSameSeedDrawsTheSameRosterAndAnotherSeedAnother) {
