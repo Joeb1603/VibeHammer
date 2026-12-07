@@ -474,8 +474,11 @@ TEST(R25_04_Detachments, AUnitAvailableOnlyWithADetachment) {
 TEST(R25_04_Detachments, AUnitTheCatalogueDoesntOfferIsRefused) {
     ArmyList l = stock(csm());
     l.units.push_back(new_unit("data/units/tyranids/termagants.json"));
-    const auto p = with(problems(l, csm()), "25.04 (D-140): 'data/units/tyranids/termagants.json' is not a datasheet");
+    const auto p = with(problems(l, csm()), "25.04 (D-146): 'data/units/tyranids/termagants.json' is not a datasheet");
     ASSERT_EQ(p.size(), 1u) << all(problems(l, csm()));
+    // M144 (D-146): the reason cites both halves of 25.04's sentence, which the catalogue's offer covers.
+    EXPECT_NE(p.front().reason.find("units with the army's faction keyword and units available to its army faction"),
+              std::string::npos);
     EXPECT_EQ(p.front().unit, l.units.size() - 1);
     // A datasheet the catalogue offers but data/factions.json's list doesn't (D-079's) is a format-2 roster's choice.
     l.units.back() = new_unit(kSorcerer);
@@ -538,8 +541,8 @@ TEST(R25_04_Warlord, CannotTakesPrecedenceOverMust) {
 }
 
 TEST(R25_04_Warlord, ADetachmentsWarlordError) {
-    // D-141 (own decision): Devoted of Ynnead's "You must select Yvraine or the Yncarne as Warlord" (BSData's error on the
-    // detachment) is met when the Warlord's datasheet name is in its text.
+    // Devoted of Ynnead's "You must select Yvraine or the Yncarne as Warlord" (BSData's error on the detachment) is met
+    // when the Warlord's datasheet is one the error's condition names, by id (M144, D-146; D-141 matched the name).
     const Faction cw = faction_of_catalogue("craftworlds", "Aeldari", "data/catalogues/aeldari_craftworlds.json");
     const Catalogue& c = *cw.loaded.data;
     ArmyList l{"CW", "craftworlds", {}, BattleSize::StrikeForce, std::nullopt};

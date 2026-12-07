@@ -5,25 +5,25 @@
   "totals": {
     "datasheets": 1086,
     "converted": 1086,
-    "loads": 968,
-    "list_building": 509,
+    "loads": 971,
+    "list_building": 515,
     "not_converted": 0,
     "excluded_legends": 389,
     "excluded_hidden": 10,
     "excluded_crusade": 2,
     "excluded_missing": 0,
-    "refused_profiles": 14,
+    "refused_profiles": 13,
     "unreadable_abilities": 14,
-    "data_absences": 118,
+    "data_absences": 115,
     "gaps": 0,
     "sizeless": {
-      "sourced": 10,
-      "unsourced": 116
+      "sourced": 13,
+      "unsourced": 113
     },
-    "without_list_building_reported": 459,
+    "without_list_building_reported": 456,
     "points_crosscheck": {
-      "agree": 507,
-      "differ": 1,
+      "agree": 514,
+      "differ": 0,
       "not_in_wahapedia": 1
     }
   },
@@ -56,7 +56,7 @@
       "excluded_missing": 0,
       "converted": 39,
       "loads": 39,
-      "list_building": 17,
+      "list_building": 18,
       "not_converted": 0,
       "written_here": 0
     },
@@ -71,8 +71,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 107,
-      "loads": 96,
-      "list_building": 63,
+      "loads": 99,
+      "list_building": 66,
       "not_converted": 0,
       "written_here": 0
     },
@@ -87,8 +87,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 93,
-      "loads": 82,
-      "list_building": 54,
+      "loads": 85,
+      "list_building": 57,
       "not_converted": 0,
       "written_here": 0
     },
@@ -103,8 +103,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 147,
-      "loads": 130,
-      "list_building": 87,
+      "loads": 133,
+      "list_building": 90,
       "not_converted": 0,
       "written_here": 61
     },
@@ -119,8 +119,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 69,
-      "loads": 55,
-      "list_building": 35,
+      "loads": 58,
+      "list_building": 38,
       "not_converted": 0,
       "written_here": 39
     },
@@ -135,8 +135,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 56,
-      "loads": 46,
-      "list_building": 27,
+      "loads": 49,
+      "list_building": 30,
       "not_converted": 0,
       "written_here": 26
     },
@@ -151,8 +151,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 68,
-      "loads": 55,
-      "list_building": 38,
+      "loads": 58,
+      "list_building": 41,
       "not_converted": 0,
       "written_here": 38
     },
@@ -167,8 +167,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 86,
-      "loads": 75,
-      "list_building": 48,
+      "loads": 78,
+      "list_building": 51,
       "not_converted": 0,
       "written_here": 0
     },
@@ -183,8 +183,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 63,
-      "loads": 50,
-      "list_building": 29,
+      "loads": 53,
+      "list_building": 32,
       "not_converted": 0,
       "written_here": 33
     },
@@ -215,8 +215,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 97,
-      "loads": 82,
-      "list_building": 37,
+      "loads": 85,
+      "list_building": 40,
       "not_converted": 0,
       "written_here": 36
     },
@@ -231,8 +231,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 93,
-      "loads": 77,
-      "list_building": 38,
+      "loads": 80,
+      "list_building": 42,
       "not_converted": 0,
       "written_here": 32
     },
@@ -247,8 +247,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 98,
-      "loads": 84,
-      "list_building": 42,
+      "loads": 87,
+      "list_building": 45,
       "not_converted": 0,
       "written_here": 37
     },
@@ -263,8 +263,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 61,
-      "loads": 49,
-      "list_building": 22,
+      "loads": 52,
+      "list_building": 25,
       "not_converted": 0,
       "written_here": 0
     },
@@ -279,8 +279,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 61,
-      "loads": 49,
-      "list_building": 22,
+      "loads": 52,
+      "list_building": 25,
       "not_converted": 0,
       "written_here": 32
     },
@@ -295,8 +295,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 136,
-      "loads": 93,
-      "list_building": 42,
+      "loads": 96,
+      "list_building": 45,
       "not_converted": 0,
       "written_here": 0
     },
@@ -311,8 +311,8 @@
       "excluded_crusade": 1,
       "excluded_missing": 0,
       "converted": 158,
-      "loads": 138,
-      "list_building": 62,
+      "loads": 141,
+      "list_building": 65,
       "not_converted": 0,
       "written_here": 15
     },
@@ -327,8 +327,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 157,
-      "loads": 136,
-      "list_building": 60,
+      "loads": 139,
+      "list_building": 63,
       "not_converted": 0,
       "written_here": 14
     },
@@ -343,8 +343,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 159,
-      "loads": 139,
-      "list_building": 63,
+      "loads": 142,
+      "list_building": 66,
       "not_converted": 0,
       "written_here": 16
     },
@@ -359,8 +359,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 143,
-      "loads": 123,
-      "list_building": 53,
+      "loads": 126,
+      "list_building": 56,
       "not_converted": 0,
       "written_here": 0
     },
@@ -375,8 +375,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 90,
-      "loads": 73,
-      "list_building": 34,
+      "loads": 76,
+      "list_building": 37,
       "not_converted": 0,
       "written_here": 29
     },
@@ -391,8 +391,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 145,
-      "loads": 125,
-      "list_building": 55,
+      "loads": 128,
+      "list_building": 58,
       "not_converted": 0,
       "written_here": 2
     },
@@ -407,8 +407,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 66,
-      "loads": 54,
-      "list_building": 25,
+      "loads": 57,
+      "list_building": 28,
       "not_converted": 0,
       "written_here": 0
     },
@@ -423,8 +423,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 145,
-      "loads": 125,
-      "list_building": 55,
+      "loads": 128,
+      "list_building": 58,
       "not_converted": 0,
       "written_here": 2
     },
@@ -439,8 +439,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 145,
-      "loads": 125,
-      "list_building": 55,
+      "loads": 128,
+      "list_building": 58,
       "not_converted": 0,
       "written_here": 2
     },
@@ -455,8 +455,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 145,
-      "loads": 125,
-      "list_building": 55,
+      "loads": 128,
+      "list_building": 58,
       "not_converted": 0,
       "written_here": 2
     },
@@ -471,8 +471,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 143,
-      "loads": 123,
-      "list_building": 53,
+      "loads": 126,
+      "list_building": 56,
       "not_converted": 0,
       "written_here": 82
     },
@@ -487,8 +487,8 @@
       "excluded_crusade": 1,
       "excluded_missing": 0,
       "converted": 164,
-      "loads": 143,
-      "list_building": 63,
+      "loads": 146,
+      "list_building": 66,
       "not_converted": 0,
       "written_here": 21
     },
@@ -503,8 +503,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 151,
-      "loads": 130,
-      "list_building": 59,
+      "loads": 133,
+      "list_building": 62,
       "not_converted": 0,
       "written_here": 8
     },
@@ -519,8 +519,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 145,
-      "loads": 125,
-      "list_building": 55,
+      "loads": 128,
+      "list_building": 58,
       "not_converted": 0,
       "written_here": 2
     },
@@ -584,7 +584,7 @@
       "excluded_missing": 0,
       "converted": 49,
       "loads": 42,
-      "list_building": 10,
+      "list_building": 11,
       "not_converted": 0,
       "written_here": 46
     },
@@ -711,8 +711,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 4,
-      "loads": 0,
-      "list_building": 0,
+      "loads": 3,
+      "list_building": 3,
       "not_converted": 0,
       "written_here": 4
     },
@@ -1707,16 +1707,12 @@
           "FLY",
           "FRAME"
         ],
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: 'Ravager/Ravager': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Ravager/Ravager': the slot defaults differ from default_weapons",
-        "warning: D-079: Ravager/Ravager/Wargear/Weapon Option: a group with min 3 and max 3",
-        "warning: D-079: 'Ravager': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Ravager/Ravager/Wargear/Weapon Option: a group with min 3 and max 3"
+        "warning: D-079: 'Ravager/Ravager': the slot defaults differ from default_weapons"
+      ]
     },
     {
       "path": "data/units/aeldari_aeldari_library/razorwing_jetfighter.json",
@@ -2567,11 +2563,10 @@
         "note: 'Wraithlord' ability 'Feel No Pain' is hidden for this datasheet (D-105) and left out",
         "warning: D-079: 'Wraithlord/Wraithlord': the slots don't cover the weapon options exactly",
         "warning: D-079: 'Wraithlord/Wraithlord': the slot defaults differ from default_weapons",
-        "warning: D-079: Wraithlord/Wraithlord/Wargear/Arm Weapons: a group with min 2 and max 2",
         "warning: D-079: Wraithlord/Wraithlord/Wargear/Heavy Weapons: a group with min 0 and max 2",
         "warning: D-079: 'Wraithlord': no list_building written (unrecognised data above)"
       ],
-      "list_building_reason": "Wraithlord/Wraithlord/Wargear/Arm Weapons: a group with min 2 and max 2"
+      "list_building_reason": "Wraithlord/Wraithlord/Wargear/Heavy Weapons: a group with min 0 and max 2"
     },
     {
       "path": "data/units/aeldari_aeldari_library/wyches.json",
@@ -3752,10 +3747,7 @@
         "warning: 'Chaos Acastus Knight Porphyrion': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
         "note: 'Chaos Acastus Knight Porphyrion': InSv '5+*' is conditional; written as its unconditional part (D-138)",
         "warning: 'Chaos Acastus Knight Porphyrion' model type 'Chaos Acastus Knight Porphyrion' has a missing max, base or profile; the engine's loader will refuse this file",
-        "warning: D-079: 'Chaos Acastus Knight Porphyrion/Chaos Acastus Knight Porphyrion': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Chaos Acastus Knight Porphyrion/Chaos Acastus Knight Porphyrion': the slot defaults differ from default_weapons",
-        "warning: D-079: Chaos Acastus Knight Porphyrion/Chaos Acastus Knight Porphyrion/Wargear/Shoulder weapons: a group with min 2 and max 2",
-        "warning: D-079: 'Chaos Acastus Knight Porphyrion': no list_building written (unrecognised data above)"
+        "warning: D-079: 'Chaos Acastus Knight Porphyrion/Chaos Acastus Knight Porphyrion': the slot defaults differ from default_weapons"
       ],
       "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
       "sizeless": "unsourced"
@@ -4032,11 +4024,11 @@
       },
       "notes": [
         "note: 'War Dog Moirax': InSv '5+*' is conditional; written as its unconditional part (D-138)",
-        "warning: D-079: 'War Dog Moirax/War Dog Moirax': the slots don't cover the weapon options exactly",
         "warning: D-079: 'War Dog Moirax/War Dog Moirax': the slot defaults differ from default_weapons",
         "warning: D-079: War Dog Moirax: modifier {'field': '1df3-61b3-1a11-0900', 'type': 'multiply', 'value': 2, 'conditions': [{'childId': '6cb5-45cf-c626-fa86', 'field': 'selections', 'includeChildSelections': True, 'scope': 'force', 'shared': True, 'type': 'atLeast', 'value': 1}]}",
         "warning: D-079: War Dog Moirax: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 10, 'conditionGroups': [{'type': 'and', 'localConditionGroups': [{'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'repeats': 1, 'scope': 'parent', 'type': 'atLea",
-        "warning: D-079: War Dog Moirax/War Dog Moirax/Wargear/Weapons: a group with min 2 and max 2",
+        "warning: D-079: War Dog Moirax/War Dog Moirax/Wargear/Weapons/Siege claw and rad cleanser: a per-model maximum on an entry that is not a weapon",
+        "warning: D-079: War Dog Moirax/War Dog Moirax/Wargear/Weapons/Siege claw and rad cleanser: a per-model maximum on an entry that is not a weapon",
         "warning: D-079: War Dog Moirax/War Dog Moirax/Houndpack Lance Character: an entry outside a slot that is not a required weapon without points",
         "warning: D-079: 'War Dog Moirax': no list_building written (unrecognised data above)"
       ],
@@ -5508,7 +5500,9 @@
         "warning: D-079: 'Plague Marines/Plague Champion': the slots don't cover the weapon options exactly",
         "warning: D-079: 'Plague Marines/Plague Champion': the slot defaults differ from default_weapons",
         "warning: D-079: Plague Marines/Special weapons: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'id': 'ebcb-0273-09c6-c1c3', 'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': '8467-",
-        "warning: D-079: Plague Marines/Plague Champion/Wargear: a group with min 2 and max 2",
+        "warning: D-079: Plague Marines/Plague Champion/Wargear: 'Plague knives options' in slot 'Wargear'",
+        "warning: D-079: Plague Marines/Plague Champion/Wargear: 'Boltgun options' in slot 'Wargear'",
+        "warning: D-079: Plague Marines/Plague Champion/Wargear: slot 'Wargear' has no options, or two of one name",
         "warning: D-079: Plague Marines/Plague Marine w/ icon of despair/Icon of Despair: an entry outside a slot that is not a required weapon without points",
         "warning: D-079: 'Plague Marines': no list_building written (unrecognised data above)"
       ],
@@ -8690,17 +8684,13 @@
       "id": "db3b-02cd-87a2-3b52",
       "catalogue": "Imperium - Adeptus Custodes",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: 'Contemptor-Achillus Dreadnought' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)",
-        "warning: D-079: 'Contemptor-Achillus Dreadnought/Contemptor-Achillus Dreadnought': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Contemptor-Achillus Dreadnought/Contemptor-Achillus Dreadnought': the slot defaults differ from default_weapons",
-        "warning: D-079: Contemptor-Achillus Dreadnought/Contemptor-Achillus Dreadnought/Wargear/equipped with: a group with min 2 and max 2",
-        "warning: D-079: 'Contemptor-Achillus Dreadnought': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Contemptor-Achillus Dreadnought/Contemptor-Achillus Dreadnought/Wargear/equipped with: a group with min 2 and max 2"
+        "warning: D-079: 'Contemptor-Achillus Dreadnought/Contemptor-Achillus Dreadnought': the slot defaults differ from default_weapons"
+      ]
     },
     {
       "path": "data/units/imperium_adeptus_custodes/contemptor_galatus_dreadnought.json",
@@ -13349,10 +13339,9 @@
       },
       "notes": [
         "note: 'Armiger Moirax': InSv '5+*' is conditional; written as its unconditional part (D-138)",
-        "warning: D-079: 'Armiger Moirax/Armiger Moirax': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Armiger Moirax/Armiger Moirax': the slot defaults differ from default_weapons",
         "warning: D-079: Armiger Moirax: constraint {'id': 'b709-d5c0-252e-e42a', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'scope': 'force', 'shared': True, 'type': 'max', 'value': 3}",
-        "warning: D-079: Armiger Moirax/Armiger Moirax/Wargear/Wargear: a group with min 2 and max 2",
+        "warning: D-079: Armiger Moirax/Armiger Moirax/Wargear/Wargear/Siege claw and rad cleanser: a per-model maximum on an entry that is not a weapon",
+        "warning: D-079: Armiger Moirax/Armiger Moirax/Wargear/Wargear/Siege claw and rad cleanser: a per-model maximum on an entry that is not a weapon",
         "warning: D-079: Armiger Moirax/Armiger Moirax/Enhancements - Upgrades: constraint {'id': 'f3db-5160-5a5e-8dd6', 'field': 'selections', 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': 'max', 'value': 1}",
         "warning: D-079: Armiger Moirax/Armiger Moirax/Enhancements - Upgrades/Throne-bonded Outriders Enhancements/Gyro-optimised Actuators: a per-model maximum on an entry that is not a weapon",
         "warning: D-079: Armiger Moirax/Armiger Moirax/Enhancements - Upgrades/Throne-bonded Outriders Enhancements/Gyro-optimised Actuators: constraint {'id': '550d-0afe-b458-fa3d', 'field': 'selections', 'includeChildSelections': True, 'scope': 'force', 'shared': True, 'type': 'max', 'value': 3}",
@@ -13990,14 +13979,7 @@
           "FLY"
         ],
         "list_building": false,
-        "loads": true,
-        "refused_profiles": [
-          {
-            "profile": "Astartes Chainsword",
-            "reason": "D-071: 'Astartes Chainsword' has [SUSTAINED HITS], which the engine does not implement yet; weapons with it can't be selected",
-            "weapon": "Astartes Chainsword"
-          }
-        ]
+        "loads": true
       },
       "notes": [
         "warning: model 'Captain with Jump Pack': profile 'Captain with Jump Pack': 'set' modifier of W not applied (its conditions depend on more than the datasheet as fetched)",
@@ -15907,7 +15889,6 @@
         "warning: 'Hekaton Land Fortress' model type 'Hekaton Land Fortress' has a missing max, base or profile; the engine's loader will refuse this file",
         "warning: D-079: 'Hekaton Land Fortress/Hekaton Land Fortress': the slots don't cover the weapon options exactly",
         "warning: D-079: 'Hekaton Land Fortress/Hekaton Land Fortress': the slot defaults differ from default_weapons",
-        "warning: D-079: Hekaton Land Fortress/Hekaton Land Fortress/Wargear/Sponson weapons: a group with min 2 and max 2",
         "warning: D-079: Hekaton Land Fortress/Hekaton Land Fortress/Wargear/Wargear/Pan spectral scanner: option 'Pan spectral scanner' gives no weapon",
         "warning: D-079: Hekaton Land Fortress/Hekaton Land Fortress/Wargear/Wargear: slot 'Wargear': its default entry gives no option",
         "warning: D-079: 'Hekaton Land Fortress': no list_building written (unrecognised data above)"
@@ -16286,23 +16267,18 @@
       "engine": {
         "flags": [
           "FRAME",
-          "Super-Heavy Walker"
+          "Super-Heavy Walker",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Reaver Titan' model type 'Reaver Titan': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Reaver Titan': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
+        "note: 'Reaver Titan': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: 'Reaver Titan': InSv '5+ (Ranged)' is conditional; written as its unconditional part (D-138)",
-        "warning: 'Reaver Titan' model type 'Reaver Titan' has a missing max, base or profile; the engine's loader will refuse this file",
-        "note: D-079: Reaver Titan: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "warning: D-079: 'Reaver Titan/Reaver Titan': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Reaver Titan/Reaver Titan': the slot defaults differ from default_weapons",
-        "warning: D-079: Reaver Titan/Reaver Titan/Wargear/Weapons: a group with min 2 and max 2",
-        "warning: D-079: 'Reaver Titan': no list_building written (unrecognised data above)"
+        "note: D-079: Reaver Titan: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/library_titans/warbringer_nemesis_titan.json",
@@ -16323,11 +16299,7 @@
         "warning: 'Warbringer Nemesis Titan': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
         "note: 'Warbringer Nemesis Titan': InSv '5+ (Ranged)' is conditional; written as its unconditional part (D-138)",
         "warning: 'Warbringer Nemesis Titan' model type 'Warbringer Nemesis Titan' has a missing max, base or profile; the engine's loader will refuse this file",
-        "note: D-079: Warbringer Nemesis Titan: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "warning: D-079: 'Warbringer Nemesis Titan/Warbringer Nemesis Titan': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Warbringer Nemesis Titan/Warbringer Nemesis Titan': the slot defaults differ from default_weapons",
-        "warning: D-079: Warbringer Nemesis Titan/Warbringer Nemesis Titan/Wargear/Weapons: a group with min 2 and max 2",
-        "warning: D-079: 'Warbringer Nemesis Titan': no list_building written (unrecognised data above)"
+        "note: D-079: Warbringer Nemesis Titan: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)"
       ],
       "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
       "sizeless": "unsourced"
@@ -16340,23 +16312,18 @@
       "engine": {
         "flags": [
           "FRAME",
-          "Super-Heavy Walker"
+          "Super-Heavy Walker",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Warhound Titan' model type 'Warhound Titan': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Warhound Titan': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
+        "note: 'Warhound Titan': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: 'Warhound Titan': InSv '5+ (Ranged)' is conditional; written as its unconditional part (D-138)",
-        "warning: 'Warhound Titan' model type 'Warhound Titan' has a missing max, base or profile; the engine's loader will refuse this file",
-        "note: D-079: Warhound Titan: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "warning: D-079: 'Warhound Titan/Warhound Titan': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Warhound Titan/Warhound Titan': the slot defaults differ from default_weapons",
-        "warning: D-079: Warhound Titan/Warhound Titan/Wargear/Weapons: a group with min 2 and max 2",
-        "warning: D-079: 'Warhound Titan': no list_building written (unrecognised data above)"
+        "note: D-079: Warhound Titan: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/library_titans/warlord_titan.json",
@@ -16366,23 +16333,18 @@
       "engine": {
         "flags": [
           "FRAME",
-          "Super-Heavy Walker"
+          "Super-Heavy Walker",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Warlord Titan' model type 'Warlord Titan': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Warlord Titan': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
+        "note: 'Warlord Titan': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: 'Warlord Titan': InSv '5+ (Ranged)' is conditional; written as its unconditional part (D-138)",
-        "warning: 'Warlord Titan' model type 'Warlord Titan' has a missing max, base or profile; the engine's loader will refuse this file",
-        "note: D-079: Warlord Titan: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "warning: D-079: 'Warlord Titan/Warlord Titan': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Warlord Titan/Warlord Titan': the slot defaults differ from default_weapons",
-        "warning: D-079: Warlord Titan/Warlord Titan/Wargear/Main weapons: a group with min 2 and max 2",
-        "warning: D-079: 'Warlord Titan': no list_building written (unrecognised data above)"
+        "note: D-079: Warlord Titan: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/library_tyranids/deathleaper.json",
@@ -18468,8 +18430,6 @@
         "loads": true
       },
       "notes": [
-        "warning: D-079: 'Breaka Boyz/Nob': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Breaka Boyz/Nob': the slot defaults differ from default_weapons",
         "warning: D-079: Breaka Boyz/Enhancements - Upgrades: constraint {'id': '2ba9-320e-f814-f415', 'field': 'selections', 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': 'max', 'value': 1}",
         "warning: D-079: Breaka Boyz/Enhancements - Upgrades: a unit-level group without model types",
         "warning: D-079: Breaka Boyz/Bully Boyz Enhancements: a unit-level group without model types",
@@ -18494,7 +18454,6 @@
         "warning: D-079: Breaka Boyz/Flyboyz Enhancements: a unit-level group without model types",
         "warning: D-079: Breaka Boyz/Impulsive Recon: a unit-level entry",
         "warning: D-079: Breaka Boyz/Flyboss: a unit-level entry",
-        "warning: D-079: Breaka Boyz/Nob/Wargear Options: a group with min 2 and max 2",
         "warning: D-079: 'Breaka Boyz': no list_building written (unrecognised data above)"
       ],
       "list_building_reason": "Breaka Boyz/Enhancements - Upgrades: constraint {'id': '2ba9-320e-f814-f415', 'field': 'selections', 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': 'max', 'value': 1}"
@@ -19604,7 +19563,8 @@
         "warning: D-079: Tankbustas/Flyboyz Enhancements: a unit-level group without model types",
         "warning: D-079: Tankbustas/Impulsive Recon: a unit-level entry",
         "warning: D-079: Tankbustas/Flyboss: a unit-level entry",
-        "warning: D-079: Tankbustas/Nob/Wargear: a group with min 2 and max 2",
+        "warning: D-079: Tankbustas/Nob/Wargear: slot 'Wargear': its default 3095-c083-618d-f3c2 is not one of its entries",
+        "warning: D-079: Tankbustas/Nob/Wargear: slot 'Wargear': its default entry gives no option",
         "warning: D-079: Tankbustas/Tankbusta w/ Pulsa rokkit/Pulsa Rokkit: an entry outside a slot that is not a required weapon without points",
         "warning: D-079: 'Tankbustas': no list_building written (unrecognised data above)"
       ],
@@ -20357,14 +20317,12 @@
         "warning: D-079: 'Crisis Fireknife Battlesuits/Crisis Fireknife Shas’ui': the slot defaults differ from default_weapons",
         "warning: D-079: 'Crisis Fireknife Battlesuits/Crisis Fireknife Shas’vre': the slots don't cover the weapon options exactly",
         "warning: D-079: 'Crisis Fireknife Battlesuits/Crisis Fireknife Shas’vre': the slot defaults differ from default_weapons",
-        "warning: D-079: Crisis Fireknife Battlesuits/Crisis Fireknife Shas’ui/Wargear/Weapons: a group with min 2 and max 2",
         "warning: D-079: Crisis Fireknife Battlesuits/Crisis Fireknife Shas’ui/Wargear/Drones (0-2): a group with min None and max 2",
-        "warning: D-079: Crisis Fireknife Battlesuits/Crisis Fireknife Shas’vre/Wargear/Weapons: a group with min 2 and max 2",
         "warning: D-079: Crisis Fireknife Battlesuits/Crisis Fireknife Shas’vre/Wargear/Drones (0-2): a group with min None and max 2",
         "warning: D-079: Crisis Fireknife Battlesuits/Crisis Fireknife Shas’vre/Totemic Presence upgrade: an entry outside a slot that is not a required weapon without points",
         "warning: D-079: 'Crisis Fireknife Battlesuits': no list_building written (unrecognised data above)"
       ],
-      "list_building_reason": "Crisis Fireknife Battlesuits/Crisis Fireknife Shas’ui/Wargear/Weapons: a group with min 2 and max 2"
+      "list_building_reason": "Crisis Fireknife Battlesuits/Crisis Fireknife Shas’ui/Wargear/Drones (0-2): a group with min None and max 2"
     },
     {
       "path": "data/units/tau_empire/crisis_starscythe_battlesuits.json",
@@ -20380,17 +20338,14 @@
       },
       "notes": [
         "warning: D-079: 'Crisis Starscythe Battlesuits/Crisis Starscythe Shas’ui': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Crisis Starscythe Battlesuits/Crisis Starscythe Shas’ui': the slot defaults differ from default_weapons",
         "warning: D-079: 'Crisis Starscythe Battlesuits/Crisis Starscythe Shas’vre': the slots don't cover the weapon options exactly",
         "warning: D-079: 'Crisis Starscythe Battlesuits/Crisis Starscythe Shas’vre': the slot defaults differ from default_weapons",
-        "warning: D-079: Crisis Starscythe Battlesuits/Crisis Starscythe Shas’ui/Wargear/Weapons: a group with min 2 and max 2",
         "warning: D-079: Crisis Starscythe Battlesuits/Crisis Starscythe Shas’ui/Wargear/Drones (0-2): a group with min None and max 2",
-        "warning: D-079: Crisis Starscythe Battlesuits/Crisis Starscythe Shas’vre/Wargear/Weapons: a group with min 2 and max 2",
         "warning: D-079: Crisis Starscythe Battlesuits/Crisis Starscythe Shas’vre/Wargear/Drones (0-2): a group with min None and max 2",
         "warning: D-079: Crisis Starscythe Battlesuits/Crisis Starscythe Shas’vre/Totemic Presence upgrade: an entry outside a slot that is not a required weapon without points",
         "warning: D-079: 'Crisis Starscythe Battlesuits': no list_building written (unrecognised data above)"
       ],
-      "list_building_reason": "Crisis Starscythe Battlesuits/Crisis Starscythe Shas’ui/Wargear/Weapons: a group with min 2 and max 2"
+      "list_building_reason": "Crisis Starscythe Battlesuits/Crisis Starscythe Shas’ui/Wargear/Drones (0-2): a group with min None and max 2"
     },
     {
       "path": "data/units/tau_empire/crisis_sunforge_battlesuits.json",
@@ -20993,16 +20948,12 @@
           "FRAME",
           "Super-Heavy Walker"
         ],
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: 'Ta'unar Supremacy Armour/Ta'unar Supremacy Armour': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Ta'unar Supremacy Armour/Ta'unar Supremacy Armour': the slot defaults differ from default_weapons",
-        "warning: D-079: Ta'unar Supremacy Armour/Ta'unar Supremacy Armour/Wargear/Arm Weapons: a group with min 2 and max 2",
-        "warning: D-079: 'Ta'unar Supremacy Armour': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Ta'unar Supremacy Armour/Ta'unar Supremacy Armour/Wargear/Arm Weapons: a group with min 2 and max 2"
+        "warning: D-079: 'Ta'unar Supremacy Armour/Ta'unar Supremacy Armour': the slot defaults differ from default_weapons"
+      ]
     },
     {
       "path": "data/units/tau_empire/the_twin_lance.json",
@@ -24208,23 +24159,37 @@
     }
   ],
   "points_crosscheck": {
-    "agree": 507,
-    "differ": [
-      {
-        "path": "data/units/imperium_imperial_knights_library/canis_rex.json",
-        "ours": {
-          "2": 415
-        },
-        "wahapedia": [
-          {
-            "faction": "QI",
-            "1": 415
-          }
-        ]
-      }
-    ],
+    "agree": 514,
+    "differ": [],
     "not_in_wahapedia": [
       "data/units/chaos_thousand_sons/chaos_spawn_flesh_change.json"
     ]
-  }
+  },
+  "corrections": [
+    {
+      "id": "e6ea-f4d7-ac69-0368",
+      "entry": "Captain with Jump Pack: Astartes Chainsword (Imperium - Space Marines)",
+      "kind": "weapon_keywords",
+      "expect": "Sustained Hits",
+      "value": "Sustained Hits 1",
+      "sources": [
+        "docs/wahapedia/Datasheets_wargear.csv: datasheet 000000083 (Captain With Jump Pack), Chainsword: \"Sustained Hits 1\"",
+        "BSData's own entry 42ef-fbe2-37dd-2d2d, comment \"A8 WS 2+ SusHit 1\""
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "a41b-81a0-ca89-75c1",
+      "entry": "Canis Rex: Sir Hekhtur (Imperium - Imperial Knights - Library)",
+      "kind": "drop_model",
+      "expect": "Sir Hekhtur",
+      "value": null,
+      "sources": [
+        "docs/wahapedia/Datasheets_unit_composition.csv: datasheet 000001484 (Canis Rex): \"1 Canis Rex\"",
+        "docs/wahapedia/Datasheets_models_cost.csv: datasheet 000001484: \"1 model\", 415",
+        "docs/wahapedia/Datasheets.csv and Datasheets_abilities.csv: Sir Hekhtur is a datasheet of his own (000002770, 25mm) whose rule \"Using Sir Hekhtur\" brings him into play when Canis Rex is destroyed (Phase 4)"
+      ],
+      "status": "applied"
+    }
+  ]
 }

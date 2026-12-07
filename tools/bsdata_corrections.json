@@ -1,0 +1,73 @@
+{
+  "note": "M144 (D-146): corrections over BSData, applied by tools/fetch_bsdata.py (--all). BSData stays the source of data/; each correction overrides one entry, keyed by its BSData id, and cites its sources. `expect` is BSData's value it replaces: a correction whose `expect` BSData no longer has (a later catalogue set) is stale, not applied, and reported (docs/dev/coverage/, a swap's change list). Kinds: weapon_keywords (a weapon profile's Keywords text), drop_model (a model entry removed from its unit; `expect` is the model's name), enhancement_points, enhancement_upgrade (25.04's Upgrade tag). Wahapedia's export and the Munitorum Field Manual transcription are third-party and unverified.",
+  "corrections": [
+    {
+      "id": "e6ea-f4d7-ac69-0368",
+      "entry": "Captain with Jump Pack: Astartes Chainsword (Imperium - Space Marines)",
+      "kind": "weapon_keywords",
+      "expect": "Sustained Hits",
+      "value": "Sustained Hits 1",
+      "sources": [
+        "docs/wahapedia/Datasheets_wargear.csv: datasheet 000000083 (Captain With Jump Pack), Chainsword: \"Sustained Hits 1\"",
+        "BSData's own entry 42ef-fbe2-37dd-2d2d, comment \"A8 WS 2+ SusHit 1\""
+      ]
+    },
+    {
+      "id": "a41b-81a0-ca89-75c1",
+      "unit": "55fb-9c91-1a4f-3037",
+      "entry": "Canis Rex: Sir Hekhtur (Imperium - Imperial Knights - Library)",
+      "kind": "drop_model",
+      "expect": "Sir Hekhtur",
+      "value": null,
+      "sources": [
+        "docs/wahapedia/Datasheets_unit_composition.csv: datasheet 000001484 (Canis Rex): \"1 Canis Rex\"",
+        "docs/wahapedia/Datasheets_models_cost.csv: datasheet 000001484: \"1 model\", 415",
+        "docs/wahapedia/Datasheets.csv and Datasheets_abilities.csv: Sir Hekhtur is a datasheet of his own (000002770, 25mm) whose rule \"Using Sir Hekhtur\" brings him into play when Canis Rex is destroyed (Phase 4)"
+      ]
+    },
+    {
+      "id": "3540-33c1-780c-5970",
+      "entry": "Prescient Flash (Angelic Inheritors, Blood Angels)",
+      "kind": "enhancement_points",
+      "expect": 20,
+      "value": 25,
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Prescient Flash, Angelic Inheritors, 25",
+        "Munitorum Field Manual v1.6, read through a third-party transcription (github.com/richardsolomou/wh40k-11e-mfm, data/blood-angels.yaml; unverified)"
+      ]
+    },
+    {
+      "id": "5514-3810-cf3e-3b23",
+      "entry": "Memento Moritoi (Might of the Moritoi, Adeptus Custodes)",
+      "kind": "enhancement_upgrade",
+      "expect": false,
+      "value": true,
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Memento Moritoi (one per army), upgrade true",
+        "Munitorum Field Manual v1.6, read through a third-party transcription (github.com/richardsolomou/wh40k-11e-mfm, data/adeptus-custodes.yaml; unverified)"
+      ]
+    },
+    {
+      "id": "7b41-35aa-3265-14d7",
+      "entry": "Augury Uplink (Might of the Moritoi, Adeptus Custodes)",
+      "kind": "enhancement_upgrade",
+      "expect": false,
+      "value": true,
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Augury Uplink (one per army), upgrade true",
+        "Munitorum Field Manual v1.6, read through a third-party transcription (github.com/richardsolomou/wh40k-11e-mfm, data/adeptus-custodes.yaml; unverified)"
+      ]
+    },
+    {
+      "id": "df1f-deb6-d44c-b653",
+      "entry": "Hagiomnifex (Sanctified Orators, Adepta Sororitas)",
+      "kind": "enhancement_upgrade",
+      "expect": false,
+      "value": true,
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Hagiomnifex, Sanctified Orators, upgrade true",
+        "Munitorum Field Manual v1.6, read through a third-party transcription (github.com/richardsolomou/wh40k-11e-mfm, data/adepta-sororitas.yaml; unverified)"
+      ]
+    }
+  ]
+}

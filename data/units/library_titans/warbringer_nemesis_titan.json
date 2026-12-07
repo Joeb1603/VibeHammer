@@ -236,5 +236,109 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 2600
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Warbringer Nemesis Titan",
+        "fixed": [
+          "Anvillus defence battery",
+          "Ardex-defensor mauler",
+          "Nemesis feet"
+        ],
+        "slots": [
+          {
+            "name": "Nemesis weapon",
+            "default": "Nemesis quake cannon",
+            "options": [
+              {
+                "name": "Nemesis quake cannon",
+                "weapons": [
+                  "Nemesis quake cannon"
+                ]
+              },
+              {
+                "name": "Nemesis volcano cannon",
+                "weapons": [
+                  "Nemesis volcano cannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Weapons 1",
+            "default": "Reaver gatling blaster",
+            "options": [
+              {
+                "name": "Reaver gatling blaster",
+                "weapons": [
+                  "Reaver gatling blaster"
+                ]
+              },
+              {
+                "name": "Reaver laser blaster",
+                "weapons": [
+                  "Reaver laser blaster"
+                ]
+              },
+              {
+                "name": "Reaver melta cannon",
+                "weapons": [
+                  "Reaver melta cannon"
+                ]
+              },
+              {
+                "name": "Reaver volcano cannon",
+                "weapons": [
+                  "Reaver volcano cannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Weapons 2",
+            "default": "Reaver laser blaster",
+            "options": [
+              {
+                "name": "Reaver gatling blaster",
+                "weapons": [
+                  "Reaver gatling blaster"
+                ]
+              },
+              {
+                "name": "Reaver laser blaster",
+                "weapons": [
+                  "Reaver laser blaster"
+                ]
+              },
+              {
+                "name": "Reaver melta cannon",
+                "weapons": [
+                  "Reaver melta cannon"
+                ]
+              },
+              {
+                "name": "Reaver volcano cannon",
+                "weapons": [
+                  "Reaver volcano cannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

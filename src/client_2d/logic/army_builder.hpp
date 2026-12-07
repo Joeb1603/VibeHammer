@@ -161,7 +161,8 @@ struct RosterView {
     int dp_limit = 0;
     bool dp_over = false;                     // core's 25.03 DP problem (a 3DP detachment alone at Incursion is not)
     std::optional<core::ForceDisposition> disposition;      // recorded
-    std::vector<core::ForceDisposition> dispositions_given; // by the chosen detachments
+    std::vector<core::ForceDisposition> dispositions_given; // by the chosen detachments (or the muster rule)
+    std::string muster_rule;  // M144 (D-146): the army faction's muster rule ("Towering Example"); empty: none
     std::string warlord;                       // "Chaos Lord 2 (Chaos Lord)"; empty: none
     int enhancements = 0;                      // counted against the limit (the second and third of an Upgrade not)
     int enhancement_limit = 0;
@@ -348,6 +349,9 @@ public:
     [[nodiscard]] int models(core::Side side, std::size_t unit) const;
     // D-079: army_problems, then battle_problems (both sides get those), in core's order.
     [[nodiscard]] std::vector<BuilderProblem> problems(core::Side side) const;
+    // M144 (D-146): the notes of 25.04's restrictions that can't be checked (core::unverified_limits: BSData's unknown
+    // category limits covering a unit of the list): "legality unverified". Never problems: they don't block Start.
+    [[nodiscard]] std::vector<BuilderProblem> unverified(core::Side side) const;
     [[nodiscard]] std::vector<std::string> unit_problems(core::Side side, std::size_t unit) const;
     [[nodiscard]] std::vector<GroupView> groups(core::Side side, std::size_t unit) const;
     [[nodiscard]] std::vector<ModelTypeView> model_types(core::Side side, std::size_t unit) const;
@@ -514,6 +518,7 @@ private:
         std::array<core::ArmyList, 2> armies;
         std::optional<core::MissionPackChoice> pack;
         std::vector<BuilderProblem> problems;
+        std::vector<BuilderProblem> unverified;  // M144 (D-146)
     };
     mutable std::array<std::optional<ProblemCache>, 2> problem_cache_;
 };

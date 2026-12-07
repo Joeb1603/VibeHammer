@@ -34,14 +34,18 @@ struct RosterPoolEntry {
 [[nodiscard]] std::vector<RosterPoolEntry> random_roster_pool(const Faction& faction, const DatasheetResolver& resolve);
 
 // D-144: why no roster of the faction can be legal, whatever is drawn: it has no catalogue, its catalogue has no
-// detachment (25.04 "select one or more detachments") or no CHARACTER datasheet that may be the Warlord with one of its
-// faction keywords (25.02, 25.04; D-140: the two Titanicus catalogues have neither). nullopt: it can be mustered.
+// detachment (25.04 "select one or more detachments") and no muster rule that ignores that step (M144, D-146: Towering
+// Example), or no datasheet that may be the Warlord with one of its faction keywords (25.02, 25.04). nullopt: it can be
+// mustered (the two Titanicus catalogues can since M144).
 [[nodiscard]] std::optional<std::string> unmusterable_reason(const Faction& faction);
 
 // D-144: why a random roster of a faction that can be mustered can't be drawn: every CHARACTER datasheet that may be its
 // Warlord is left out of the pool (random_roster_pool: e.g. Adeptus Custodes, whose every such datasheet has "Feel No
 // Pain 5+*", refused by the engine, D-106). unmusterable_reason's first; nullopt: random_roster_army can draw one.
-[[nodiscard]] std::optional<std::string> undrawable_reason(const Faction& faction, const DatasheetResolver& resolve);
+// M144 (D-146): with `size`, also when no datasheet that may be its Warlord fits the battle size's points (25.03: no
+// Titan fits Incursion's 1,000).
+[[nodiscard]] std::optional<std::string> undrawable_reason(const Faction& faction, const DatasheetResolver& resolve,
+                                                           std::optional<BattleSize> size = std::nullopt);
 
 // D-144: a random legal format-2 list of the faction (its catalogue: faction.loaded.data) at `size`: detachments within
 // 25.03's DP (an Incursion army's 3DP detachment alone; 25.04's tag maxima), a force disposition they give (the

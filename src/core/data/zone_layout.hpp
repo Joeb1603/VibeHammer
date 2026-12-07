@@ -45,7 +45,7 @@ struct ZoneLayout {
 // The formation a slot stands for (gap 0, anchor zone_front, facing 0), as the scenario loader would parse it.
 [[nodiscard]] Formation slot_formation(const LayoutSlot& slot);
 
-// A unit's formation footprint at `ranks` ranks (gap 0, facing 0, models in list order: slot_formation), placed by
+// A unit's formation footprint at `ranks` ranks (gap 0, facing 0 or `facing_deg`, models in list order: slot_formation), placed by
 // place_formation at centre 0 and depth 0: its x extent around the formation's centre, its depth behind the zone's
 // front line (mm), and whether it is in coherency (03.03). North and south zones only; `bases` not empty. The
 // auto-layout measures ranks with it, and so does the deployment scan (D-081, core/state/deployment.hpp).
@@ -57,8 +57,9 @@ struct FormationBlock {
     bool coherent = false;
     [[nodiscard]] float width_mm() const { return max_x_mm - min_x_mm; }
 };
+// (M144, D-146: a facing other than 0 for a unit whose bases are all oval: the deployment scan's second pass.)
 [[nodiscard]] FormationBlock formation_block(const std::vector<Base>& bases, int ranks, const Battlefield& field,
-                                             const DeploymentZone& zone);
+                                             const DeploymentZone& zone, float facing_deg = 0.0f);
 // No wider than the battlefield and no deeper than the zone.
 [[nodiscard]] bool block_fits_zone(const FormationBlock& block, const Battlefield& field, const DeploymentZone& zone);
 

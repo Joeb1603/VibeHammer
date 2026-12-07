@@ -975,8 +975,17 @@ std::vector<BuilderProblem> ArmyBuilder::problems(Side side) const {
             out.push_back(BuilderProblem{std::nullopt, *p});
         }
     }
-    cache = ProblemCache{armies_, pack_, out};
+    std::vector<BuilderProblem> notes;
+    for (const core::ArmyProblem& p : core::unverified_limits(list(side), faction(side), resolve_)) {
+        notes.push_back(BuilderProblem{p.unit, p.reason});
+    }
+    cache = ProblemCache{armies_, pack_, out, std::move(notes)};
     return out;
+}
+
+std::vector<BuilderProblem> ArmyBuilder::unverified(Side side) const {
+    (void)problems(side);  // fills the cache
+    return problem_cache_[core::side_index(side)]->unverified;
 }
 
 std::vector<std::string> ArmyBuilder::unit_problems(Side side, std::size_t unit) const {
@@ -1493,7 +1502,10 @@ RosterView ArmyBuilder::roster_view(Side side) const {
             if (dv.chosen) v.dp += d.dp;
             v.detachments.push_back(std::move(dv));
         }
-        v.dispositions_given = core::available_dispositions(*c, std::span<const std::string>(l.roster->detachments));
+        if (const core::MusterRule* rule = core::muster_rule(*c, l.roster->army_faction)) v.muster_rule = rule->rule;
+        // M144 (D-146): a muster rule's disposition (Towering Example: Take and Hold) without detachments.
+        v.dispositions_given = core::roster_dispositions(*c, l.roster->army_faction,
+                                                         std::span<const std::string>(l.roster->detachments));
         std::map<std::string, int> seen;  // 25.04: the second and third of an Upgrade don't count
         for (std::size_t i = 0; i < l.units.size(); ++i) {
             const core::Enhancement* e = core::roster_enhancement(*c, l, i);
@@ -1516,9 +1528,21 @@ std::vector<WarlordOptionView> ArmyBuilder::warlord_options(Side side) const {
     const core::ArmyList& l = list(side);
     if (!l.roster) return out;
     out.push_back(WarlordOptionView{std::nullopt, {}, "No Warlord", std::nullopt, !l.roster->warlord});
+    // M144 (D-146): under a muster rule that waives CHARACTER (Towering Example), any unit with the army faction's
+    // keyword (its catalogue link's included) offers its models.
+    const core::Catalogue* c = catalogue(side);
+    const core::MusterRule* rule = c != nullptr ? core::muster_rule(*c, l.roster->army_faction) : nullptr;
+    const bool any_model = rule != nullptr && rule->warlord_without_character;
     for (std::size_t i = 0; i < l.units.size(); ++i) {
         const core::Datasheet* sheet = sheet_ptr(l.units[i].unit_file);
-        if (sheet == nullptr || !has_keyword(sheet->keywords, "Character")) continue;
+        if (sheet == nullptr) continue;
+        if (any_model) {
+            if (!has_keyword(core::offered_faction_keywords(*c, l.units[i].unit_file, *sheet), rule->army_faction)) {
+                continue;
+            }
+        } else if (!has_keyword(sheet->keywords, "Character")) {
+            continue;
+        }
         std::vector<std::string> types;
         for (const core::ArmyModelGroup& g : l.units[i].models) {
             if (std::find(types.begin(), types.end(), g.type) == types.end()) types.push_back(g.type);

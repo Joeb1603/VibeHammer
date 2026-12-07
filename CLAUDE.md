@@ -250,7 +250,17 @@ army lists, `data/factions.json`, test fixtures) name at the old pin in `data/fr
 name the copies (core's `unfrozen_path` reads a copy as its live file where a path is an identity), regenerates
 everything, checks the stock lists on the new data (reported, not changed) and writes the change list
 (`docs/dev/data_changes/`); `--drift <export>` writes `docs/dev/coverage/drift.md` against Wahapedia's latest export;
-no real swap yet (no catalogue source). The finished milestones are in `docs/plan_archive.md`.
+no real swap yet (no catalogue source). M144, a fix-up before Phase 4 (D-146), added a sourced corrections table
+over BSData (`tools/bsdata_corrections.json`, applied by the fetch tool where it reads each entry, each correction with
+its sources and BSData's `expect`, a stale one reported and not applied: Canis Rex one model at 415, the Captain with
+Jump Pack's chainsword [SUSTAINED HITS 1], Prescient Flash 25, three Upgrade tags), mustered both Titanicus catalogues
+by Towering Example (a catalogue's typed `"muster_rules"`: no detachment, a Warlord without CHARACTER, Take and Hold;
+the Titans' faction keyword from the catalogue's link, `offered_faction_keywords`; a weapon group "min N, max N" read as
+N slots; the Warhound, Reaver and Warlord footprints from web leads, awaiting the user's spot-check; a Titanicus army
+is drawn at Strike Force only), checks Devoted of Ynnead's Warlord by datasheet ids (`"warlord_in"`), notes BSData's
+unknown category limits as "legality unverified" (`unverified_limits`: never a problem, shown in the builder, the soak
+and the arena), and cites 25.04's two halves (the catalogue's offer covers both). The finished milestones are in
+`docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -301,6 +311,8 @@ tools/extract_rules.py    PDF -> docs/rules/   (needs pdftotext on PATH)
 tools/fetch_bsdata.py     BSData wh40k-11e -> data/units/ (`--all`: every catalogue, the catalogue files, the report)
 tools/hull_footprints.json  the footprints of models without a base ("Hull"), by kit with a source, read by the fetch
                           tool (M115, D-117; M136, D-138)
+tools/bsdata_corrections.json  corrections over BSData, each keyed by a BSData id with BSData's value, the correction
+                          and its sources, applied by the fetch tool (M144, D-146)
 tools/test_fetch_bsdata.py  its unit tests on synthetic BSData nodes (CTest D105_FetchTool, when Python 3 is found)
 tools/fetch_wahapedia.py  Wahapedia's 11th ed data export -> docs/wahapedia/
 tools/package.ps1         Release build -> VibeHammer.zip for sending the game to someone

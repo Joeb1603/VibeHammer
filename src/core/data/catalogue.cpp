@@ -191,9 +191,12 @@ Detachment read_detachment(const Json& j, const std::string& where) {
     });
     d.only_with = strings(j, "only_with", where, false);
     d.cannot_include = strings(j, "cannot_include", where, false);
-    d.errors = list<DetachmentError>(j, "errors", where, false, [](const Json& e, const std::string& w) {
-        check_keys(e, {"text", "on"}, w);
-        return DetachmentError{str(e, "text", w), str(e, "on", w)};
+    d.errors = list<DetachmentError>(j, "errors", where, false, [&d](const Json& e, const std::string& w) {
+        check_keys(e, {"text", "on", "warlord_in"}, w);
+        DetachmentError err{str(e, "text", w), str(e, "on", w), strings(e, "warlord_in", w, false)};
+        // M144 (D-146): only an error on the detachment itself reads the Warlord.
+        if (!err.warlord_in.empty() && err.on != d.name) fail(w, "D-146: 'warlord_in' is on the detachment");
+        return err;
     });
     d.attachments = list<AttachmentOverride>(j, "attachments", where, false, read_attachment);
     return d;
@@ -222,7 +225,11 @@ Json write_detachment(const Detachment& d) {
     put_list(j, "cannot_include", d.cannot_include);
     if (!d.errors.empty()) {
         Json errors = Json::array();
-        for (const DetachmentError& e : d.errors) errors.push_back({{"text", e.text}, {"on", e.on}});
+        for (const DetachmentError& e : d.errors) {
+            Json ej = {{"text", e.text}, {"on", e.on}};
+            put_list(ej, "warlord_in", e.warlord_in);
+            errors.push_back(ej);
+        }
         j["errors"] = errors;
     }
     if (!d.attachments.empty()) {
@@ -354,6 +361,10 @@ void derive(Catalogue& c, const std::filesystem::path& repo_root, KeywordCache& 
     if (c.library) return;
     std::map<std::string, int> counts;
     std::vector<std::string> first_seen;
+    std::vector<std::string> ruled;  // M144 (D-146): a muster rule's army faction comes first (Towering Example's)
+    for (const MusterRule& r : c.muster_rules) {
+        if (!has(ruled, r.army_faction)) ruled.push_back(r.army_faction);
+    }
     for (const CatalogueDatasheet& d : c.datasheets) {
         if (!d.path || c.derived.by_path.contains(*d.path)) continue;
         const DatasheetKeywords& k = keywords_of(repo_root, *d.path, cache);
@@ -361,14 +372,21 @@ void derive(Catalogue& c, const std::filesystem::path& repo_root, KeywordCache& 
         // 25.04: "Select one CHARACTER unit to be your Warlord's unit. This must be a unit that has the faction keyword
         // you chose as your army faction" (D-140: BSData hides the Warlord entry of a datasheet without one).
         if (!has(k.keywords, "Character") || warlord_rule(c, *d.path) == WarlordRule::Cannot) continue;
-        for (const std::string& f : k.faction_keywords) {
+        std::vector<std::string> factions = k.faction_keywords;  // and the link's (M144, D-146)
+        for (const std::string& f : d.faction_keywords) {
+            if (!has(factions, f)) factions.push_back(f);
+        }
+        for (const std::string& f : factions) {
             if (counts[f]++ == 0) first_seen.push_back(f);
         }
     }
     std::stable_sort(first_seen.begin(), first_seen.end(), [&](const std::string& a, const std::string& b) {
         return counts.at(a) != counts.at(b) ? counts.at(a) > counts.at(b) : a < b;
     });
-    c.derived.army_faction_keywords = std::move(first_seen);
+    for (std::string& f : first_seen) {
+        if (!has(ruled, f)) ruled.push_back(std::move(f));
+    }
+    c.derived.army_faction_keywords = std::move(ruled);
 }
 
 }  // namespace
@@ -416,6 +434,7 @@ void to_json(Json& j, const Catalogue& v) {
         put_opt(s, "via", d.via);
         put_opt(s, "excluded", d.excluded);
         put_opt(s, "error", d.error);
+        put_list(s, "faction_keywords", d.faction_keywords);
         sheets.push_back(s);
     }
     j["datasheets"] = sheets;
@@ -438,13 +457,29 @@ void to_json(Json& j, const Catalogue& v) {
     Json limits = Json::array();
     for (const CategoryLimit& l : v.category_limits) limits.push_back(write_category_limit(l));
     j["category_limits"] = limits;
+    if (!v.army_rules.empty()) {  // M144 (D-146)
+        Json rules = Json::array();
+        for (const ArmyRule& r : v.army_rules) rules.push_back({{"name", r.name}, {"id", r.id}, {"text", r.text}});
+        j["army_rules"] = rules;
+    }
+    if (!v.muster_rules.empty()) {
+        Json rules = Json::array();
+        for (const MusterRule& r : v.muster_rules) {
+            rules.push_back({{"rule", r.rule},
+                             {"army_faction", r.army_faction},
+                             {"no_detachments", r.no_detachments},
+                             {"warlord_without_character", r.warlord_without_character},
+                             {"disposition", std::string(force_disposition_name(r.disposition))}});
+        }
+        j["muster_rules"] = rules;
+    }
 }
 
 void from_json(const Json& j, Catalogue& v) { v = parse_catalogue(j); }
 
 Catalogue parse_catalogue(const Json& j, const std::string& where) {
     check_keys(j, {"kind", "source", "name", "id", "library", "links", "datasheets", "detachments", "enhancements",
-                   "warlord", "allies", "category_limits"},
+                   "warlord", "allies", "category_limits", "army_rules", "muster_rules"},
                where);
     if (str(j, "kind", where) != "vibehammer-catalogue") fail(where, "a catalogue file's kind is \"vibehammer-catalogue\"");
     Catalogue c;
@@ -465,12 +500,14 @@ Catalogue parse_catalogue(const Json& j, const std::string& where) {
         return CatalogueLink{str(l, "name", w), str(l, "file", w), l.at("import_root_entries").get<bool>()};
     });
     c.datasheets = list<CatalogueDatasheet>(j, "datasheets", where, true, [](const Json& d, const std::string& w) {
-        check_keys(d, {"name", "id", "path", "via", "excluded", "error"}, w);
-        CatalogueDatasheet s{str(d, "name", w), str(d, "id", w), opt_str(d, "path", w), opt_str(d, "via", w),
-                             opt_str(d, "excluded", w), opt_str(d, "error", w)};
+        check_keys(d, {"name", "id", "path", "via", "excluded", "error", "faction_keywords"}, w);
+        CatalogueDatasheet s{str(d, "name", w),         str(d, "id", w),          opt_str(d, "path", w),
+                             opt_str(d, "via", w),      opt_str(d, "excluded", w), opt_str(d, "error", w),
+                             strings(d, "faction_keywords", w, false)};
         if (s.path.has_value() == (s.excluded.has_value() || s.error.has_value())) {
             fail(w, "D-137: an offered datasheet has a path, or is excluded or failed");
         }
+        if (!s.faction_keywords.empty() && !s.path) fail(w, "D-146: only a converted datasheet has faction keywords");
         return s;
     });
     static constexpr const char* kRosterKeys[] = {"detachments", "enhancements", "warlord", "allies",
@@ -480,7 +517,10 @@ Catalogue parse_catalogue(const Json& j, const std::string& where) {
             fail(where, std::string("D-139: a faction catalogue has '") + key + "' and a library has not");
         }
     }
-    if (c.library) return c;
+    if (c.library) {
+        if (j.contains("army_rules") || j.contains("muster_rules")) fail(where, "D-146: a library has no army rules");
+        return c;
+    }
     c.detachments = list<Detachment>(j, "detachments", where, true, read_detachment);
     c.enhancements = list<Enhancement>(j, "enhancements", where, true, read_enhancement);
     c.warlord = list<WarlordEntry>(j, "warlord", where, true, [](const Json& w, const std::string& at) {
@@ -495,6 +535,27 @@ Catalogue parse_catalogue(const Json& j, const std::string& where) {
         return CatalogueAlly{str(a, "catalogue", at), integer(a, "datasheets", at)};
     });
     c.category_limits = list<CategoryLimit>(j, "category_limits", where, true, read_category_limit);
+    c.army_rules = list<ArmyRule>(j, "army_rules", where, false, [](const Json& r, const std::string& at) {
+        check_keys(r, {"name", "id", "text"}, at);
+        return ArmyRule{str(r, "name", at), str(r, "id", at), str(r, "text", at)};
+    });
+    c.muster_rules = list<MusterRule>(j, "muster_rules", where, false, [](const Json& r, const std::string& at) {
+        check_keys(r, {"rule", "army_faction", "no_detachments", "warlord_without_character", "disposition"}, at);
+        MusterRule m;
+        m.rule = str(r, "rule", at);
+        m.army_faction = str(r, "army_faction", at);
+        for (const char* key : {"no_detachments", "warlord_without_character"}) {
+            if (!need(r, key, at).is_boolean()) fail(at, std::string("'") + key + "' must be true or false");
+        }
+        m.no_detachments = r.at("no_detachments").get<bool>();
+        m.warlord_without_character = r.at("warlord_without_character").get<bool>();
+        const std::optional<ForceDisposition> fd = force_disposition_from_name(str(r, "disposition", at));
+        if (!fd) fail(at, "unknown force disposition '" + str(r, "disposition", at) + "'");
+        m.disposition = *fd;
+        // D-146: the one form read (Towering Example): every part of it.
+        if (!m.no_detachments || !m.warlord_without_character) fail(at, "D-146: a muster rule is Towering Example's form");
+        return m;
+    });
     check_references(c, where);
     return c;
 }
@@ -558,6 +619,36 @@ const CatalogueDatasheet* find_offered(const Catalogue& c, std::string_view name
 }
 
 const std::vector<std::string>& army_faction_keywords(const Catalogue& c) { return c.derived.army_faction_keywords; }
+
+const MusterRule* muster_rule(const Catalogue& c, std::string_view army_faction) {
+    const auto it = std::find_if(c.muster_rules.begin(), c.muster_rules.end(),
+                                 [&](const MusterRule& r) { return iequals(r.army_faction, army_faction); });
+    return it == c.muster_rules.end() ? nullptr : &*it;
+}
+
+const CatalogueDatasheet* offered_at(const Catalogue& c, std::string_view unit_file) {
+    const std::string path = unfrozen_path(canonical_unit_file(std::string(unit_file)));
+    const auto it = std::find_if(c.datasheets.begin(), c.datasheets.end(),
+                                 [&](const CatalogueDatasheet& d) { return d.path && unfrozen_path(*d.path) == path; });
+    return it == c.datasheets.end() ? nullptr : &*it;
+}
+
+std::vector<std::string> offered_faction_keywords(const Catalogue& c, std::string_view unit_file, const Datasheet& sheet) {
+    std::vector<std::string> out = sheet.faction_keywords;
+    if (const CatalogueDatasheet* d = offered_at(c, unit_file)) {
+        for (const std::string& f : d->faction_keywords) {
+            if (!has(out, f)) out.push_back(f);
+        }
+    }
+    return out;
+}
+
+std::vector<ForceDisposition> roster_dispositions(const Catalogue& c, std::string_view army_faction,
+                                                  std::span<const std::string> detachments) {
+    // M144 (D-146): Towering Example: "Your army has the Take and Hold force disposition."
+    if (const MusterRule* r = muster_rule(c, army_faction)) return {r->disposition};
+    return available_dispositions(c, detachments);
+}
 
 std::vector<ForceDisposition> available_dispositions(const Catalogue& c, std::span<const std::string> detachments) {
     std::vector<ForceDisposition> out;

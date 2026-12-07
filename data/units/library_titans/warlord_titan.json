@@ -57,7 +57,12 @@
         "Ld": 6,
         "OC": 30
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 229,
+        "length_mm": 457,
+        "hull": true
+      },
       "default_weapons": [
         "Ardex-defensor lascannon",
         "Ardex-defensor mauler",
@@ -283,5 +288,121 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 3500
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Warlord Titan",
+        "fixed": [
+          "Ardex-defensor lascannon",
+          "Ardex-defensor mauler",
+          "Warlord feet"
+        ],
+        "slots": [
+          {
+            "name": "Main weapons 1",
+            "default": "Arioch power claw",
+            "options": [
+              {
+                "name": "Arioch power claw",
+                "weapons": [
+                  "Arioch power claw"
+                ]
+              },
+              {
+                "name": "Belicosa volcano cannon",
+                "weapons": [
+                  "Belicosa volcano cannon"
+                ]
+              },
+              {
+                "name": "Macro gatling blaster",
+                "weapons": [
+                  "Macro gatling blaster"
+                ]
+              },
+              {
+                "name": "Mori quake cannon",
+                "weapons": [
+                  "Mori quake cannon"
+                ]
+              },
+              {
+                "name": "Sunfury plasma annihilator",
+                "weapons": [
+                  "Sunfury plasma annihilator"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Main weapons 2",
+            "default": "Macro gatling blaster",
+            "options": [
+              {
+                "name": "Arioch power claw",
+                "weapons": [
+                  "Arioch power claw"
+                ]
+              },
+              {
+                "name": "Belicosa volcano cannon",
+                "weapons": [
+                  "Belicosa volcano cannon"
+                ]
+              },
+              {
+                "name": "Macro gatling blaster",
+                "weapons": [
+                  "Macro gatling blaster"
+                ]
+              },
+              {
+                "name": "Mori quake cannon",
+                "weapons": [
+                  "Mori quake cannon"
+                ]
+              },
+              {
+                "name": "Sunfury plasma annihilator",
+                "weapons": [
+                  "Sunfury plasma annihilator"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Carapace weapons",
+            "default": "Two apocalypse launchers",
+            "options": [
+              {
+                "name": "Two apocalypse launchers",
+                "weapons": [
+                  "Apocalypse launcher"
+                ]
+              },
+              {
+                "name": "Two laser blasters",
+                "weapons": [
+                  "Laser blaster"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

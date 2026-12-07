@@ -187,5 +187,88 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 725
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 75
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Chaos Acastus Knight Porphyrion",
+        "fixed": [
+          "Twin magna lascannon",
+          "Titanic feet"
+        ],
+        "slots": [
+          {
+            "name": "Carapace weapon",
+            "default": "Acastus ironstorm missile pod",
+            "options": [
+              {
+                "name": "Acastus ironstorm missile pod",
+                "weapons": [
+                  "Acastus ironstorm missile pod"
+                ]
+              },
+              {
+                "name": "Helios defence missiles",
+                "weapons": [
+                  "Helios defence missiles"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Shoulder weapons 1",
+            "default": "Acastus autocannon",
+            "options": [
+              {
+                "name": "Acastus autocannon",
+                "weapons": [
+                  "Acastus autocannon"
+                ]
+              },
+              {
+                "name": "Lascannon",
+                "weapons": [
+                  "Lascannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Shoulder weapons 2",
+            "default": "Acastus autocannon",
+            "options": [
+              {
+                "name": "Acastus autocannon",
+                "weapons": [
+                  "Acastus autocannon"
+                ]
+              },
+              {
+                "name": "Lascannon",
+                "weapons": [
+                  "Lascannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

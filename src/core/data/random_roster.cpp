@@ -146,18 +146,32 @@ std::vector<std::string> draw_detachments(const Catalogue& c, BattleSize size, S
     return out;
 }
 
-// 25.04: the detachments' errors that name the Warlord (D-141: Devoted of Ynnead's): the Warlord's datasheet name must
-// appear in each such text.
-std::vector<std::string> warlord_texts(const Catalogue& c, std::span<const std::string> detachments) {
-    std::vector<std::string> out;
+// 25.04 (D-146): the detachments' errors that name the Warlord's datasheets (`warlord_in`: Devoted of Ynnead's): the
+// Warlord's datasheet id must be in each list.
+std::vector<std::vector<std::string>> warlord_lists(const Catalogue& c, std::span<const std::string> detachments) {
+    std::vector<std::vector<std::string>> out;
     for (const std::string& name : detachments) {
         const Detachment* d = find_detachment(c, name);
         if (d == nullptr) continue;
         for (const DetachmentError& e : d->errors) {
-            if (e.on == d->name && lower(e.text).find("warlord") != std::string::npos) out.push_back(lower(e.text));
+            if (e.on == d->name && !e.warlord_in.empty()) out.push_back(e.warlord_in);
         }
     }
     return out;
+}
+
+bool has_faction(const Catalogue& c, const std::string& path, const Datasheet& ds, std::string_view keyword) {
+    const std::vector<std::string> factions = offered_faction_keywords(c, path, ds);  // D-146: the link's too
+    return std::any_of(factions.begin(), factions.end(), [&](const std::string& f) { return lower(f) == lower(keyword); });
+}
+
+// 25.04 (D-146): may the datasheet's unit be the Warlord's with this army faction: a CHARACTER (or any model under a muster
+// rule that waives it, Towering Example) with the faction keyword, not one that cannot be the Warlord.
+bool may_lead(const Catalogue& c, const std::string& path, const Datasheet& ds, std::string_view army_faction) {
+    if (warlord_rule(c, path) == WarlordRule::Cannot) return false;
+    const MusterRule* rule = muster_rule(c, army_faction);
+    if (!sheet_has(ds, "Character") && (rule == nullptr || !rule->warlord_without_character)) return false;
+    return has_faction(c, path, ds, army_faction);
 }
 
 // The bodyguards' check of 19.01 with the roster's pairings (army_problems' own), for one trial attachment: no problem
@@ -193,7 +207,9 @@ const std::vector<RosterExclusion>& random_roster_exclusions() {
 std::optional<std::string> unmusterable_reason(const Faction& faction) {
     if (faction.loaded.data == nullptr) return "D-144: faction '" + faction.id + "' has no catalogue";
     const Catalogue& c = *faction.loaded.data;
-    if (c.detachments.empty()) {
+    const bool rule_waives = std::any_of(c.muster_rules.begin(), c.muster_rules.end(),
+                                         [](const MusterRule& r) { return r.no_detachments; });  // D-146
+    if (c.detachments.empty() && !rule_waives) {
         return "25.04 (D-140): " + c.name + " has no detachment, so it can't be mustered as an army of its own";
     }
     if (army_faction_keywords(c).empty()) {
@@ -203,19 +219,28 @@ std::optional<std::string> unmusterable_reason(const Faction& faction) {
     return std::nullopt;
 }
 
-std::optional<std::string> undrawable_reason(const Faction& faction, const DatasheetResolver& resolve) {
+std::optional<std::string> undrawable_reason(const Faction& faction, const DatasheetResolver& resolve,
+                                             std::optional<BattleSize> size) {
     if (auto why = unmusterable_reason(faction)) return why;
     const Catalogue& c = *faction.loaded.data;
     const Pool pool = load_pool(c, resolve);
     const std::vector<std::string>& keywords = army_faction_keywords(c);
+    std::optional<std::pair<std::string, int>> cheapest;  // the cheapest Warlord's unit: its name and least points
     for (const auto& [path, ds] : pool.sheets) {
-        if (!sheet_has(ds, "Character") || warlord_rule(c, path) == WarlordRule::Cannot) continue;
         for (const std::string& k : keywords) {
-            if (std::any_of(ds.faction_keywords.begin(), ds.faction_keywords.end(),
-                            [&](const std::string& fk) { return lower(fk) == lower(k); })) {
-                return std::nullopt;
-            }
+            if (!may_lead(c, path, ds, k)) continue;
+            if (!size) return std::nullopt;
+            // 25.03 (D-146): the Warlord's unit fits the battle size's points (the Titans: none fits Incursion).
+            const std::optional<ArmyUnit> unit = default_unit(ds, path);
+            const int cost = unit ? unit_points(ds, *unit, 0) : battle_size_points(*size) + 1;
+            if (cost <= battle_size_points(*size)) return std::nullopt;
+            if (!cheapest || cost < cheapest->second) cheapest = std::make_pair(ds.name, cost);
         }
+    }
+    if (cheapest) {
+        return "25.03 (D-146): no datasheet that may be the Warlord of " + c.name + " fits a " +
+               std::string(battle_size_name(*size)) + " army's " + std::to_string(battle_size_points(*size)) +
+               " points (the cheapest: " + cheapest->first + ", " + std::to_string(cheapest->second) + ")";
     }
     // Why the datasheets that could be the Warlord are left out (the first one's reason).
     std::string why;
@@ -262,13 +287,29 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
     for (int attempt = 0; attempt < kAttempts; ++attempt) {
         if (stats != nullptr) ++stats->attempts;
         ArmyRoster roster;
-        roster.detachments = draw_detachments(c, size, rng);
-        const std::vector<ForceDisposition> given =
-            available_dispositions(c, std::span<const std::string>(roster.detachments));
-        if (roster.detachments.empty() || given.empty()) continue;
-        roster.disposition = given[rng.below(given.size())];
-        // 25.02: the catalogue's main army faction keyword, now and then another it gives (own decision).
-        roster.army_faction = rng.below(4) == 0 ? army_factions[rng.below(army_factions.size())] : army_factions.front();
+        if (!c.muster_rules.empty()) {
+            // M144 (D-146): a catalogue with a muster rule (Towering Example): the army faction first; with the rule's
+            // faction no detachment (the Select Detachment Rules step is ignored) and the rule's disposition.
+            roster.army_faction = rng.below(4) == 0 ? army_factions[rng.below(army_factions.size())] : army_factions.front();
+            if (const MusterRule* rule = muster_rule(c, roster.army_faction); rule != nullptr && rule->no_detachments) {
+                roster.disposition = rule->disposition;
+            } else {
+                roster.detachments = draw_detachments(c, size, rng);
+                const std::vector<ForceDisposition> given =
+                    available_dispositions(c, std::span<const std::string>(roster.detachments));
+                if (roster.detachments.empty() || given.empty()) continue;
+                roster.disposition = given[rng.below(given.size())];
+            }
+        } else {
+            roster.detachments = draw_detachments(c, size, rng);
+            const std::vector<ForceDisposition> given =
+                available_dispositions(c, std::span<const std::string>(roster.detachments));
+            if (roster.detachments.empty() || given.empty()) continue;
+            roster.disposition = given[rng.below(given.size())];
+            // 25.02: the catalogue's main army faction keyword, now and then another it gives (own decision).
+            roster.army_faction =
+                rng.below(4) == 0 ? army_factions[rng.below(army_factions.size())] : army_factions.front();
+        }
         const std::span<const std::string> chosen(roster.detachments);
         // The units available (25.04) that the pool can draw, in the catalogue's order.
         std::vector<std::string> files;
@@ -278,31 +319,28 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
                 files.push_back(*d->path);
             }
         }
-        // The Warlord's unit: a CHARACTER datasheet with the army faction keyword that may be the Warlord, and named
-        // by each detachment error about the Warlord.
-        const std::vector<std::string> texts = warlord_texts(c, chosen);
+        // The Warlord's unit: a CHARACTER datasheet with the army faction keyword that may be the Warlord (any such
+        // model under Towering Example, D-146), and one of the datasheets each detachment error about the Warlord names
+        // (D-146: by id).
+        const std::vector<std::vector<std::string>> named_lists = warlord_lists(c, chosen);
         std::vector<std::string> warlords;
         // The rest: no datasheet that must be the Warlord (25.04), none whose unit limit is 0 (25.03); those with the
         // army faction keyword apart (D-144, own decision: three draws in four are of them, so an army is mostly its
         // own faction's and not its allies').
         std::vector<std::string> others;
         std::vector<std::string> own;
-        const auto has_army_faction = [&](const Datasheet& ds) {
-            return std::any_of(ds.faction_keywords.begin(), ds.faction_keywords.end(),
-                               [&](const std::string& k) { return lower(k) == lower(roster.army_faction); });
-        };
         for (const std::string& f : files) {
             const Datasheet& ds = pool.sheets.at(f);
             const WarlordRule rule = warlord_rule(c, f);
             if (rule != WarlordRule::Must && roster_unit_limit(ds, size) > 0) {
                 others.push_back(f);
-                if (has_army_faction(ds)) own.push_back(f);
+                if (has_faction(c, f, ds, roster.army_faction)) own.push_back(f);
             }
-            if (rule == WarlordRule::Cannot || !sheet_has(ds, "Character")) continue;
-            if (!has_army_faction(ds)) continue;
-            const std::string name = lower(ds.name);
-            if (std::any_of(texts.begin(), texts.end(),
-                            [&](const std::string& t) { return t.find(name) == std::string::npos; })) {
+            if (!may_lead(c, f, ds, roster.army_faction)) continue;
+            const CatalogueDatasheet* offered = offered_at(c, f);
+            if (std::any_of(named_lists.begin(), named_lists.end(), [&](const std::vector<std::string>& ids) {
+                    return offered == nullptr || std::find(ids.begin(), ids.end(), offered->id) == ids.end();
+                })) {
                 continue;
             }
             warlords.push_back(f);

@@ -793,7 +793,11 @@
       "errors": [
         {
           "text": "You must select Yvraine or the Yncarne as Warlord",
-          "on": "Devoted of Ynnead"
+          "on": "Devoted of Ynnead",
+          "warlord_in": [
+            "ada5-25ce-d5d5-4ccb",
+            "68fb-4b6f-2bf8-7105"
+          ]
         }
       ]
     },

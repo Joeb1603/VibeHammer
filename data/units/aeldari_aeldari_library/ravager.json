@@ -125,5 +125,86 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 110
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Ravager",
+        "fixed": [
+          "Bladevanes"
+        ],
+        "slots": [
+          {
+            "name": "Weapon Option 1",
+            "default": "Dark Lance",
+            "options": [
+              {
+                "name": "Disintegrator Cannon",
+                "weapons": [
+                  "Disintegrator Cannon"
+                ]
+              },
+              {
+                "name": "Dark Lance",
+                "weapons": [
+                  "Dark Lance"
+                ],
+                "points": 5
+              }
+            ]
+          },
+          {
+            "name": "Weapon Option 2",
+            "default": "Dark Lance",
+            "options": [
+              {
+                "name": "Disintegrator Cannon",
+                "weapons": [
+                  "Disintegrator Cannon"
+                ]
+              },
+              {
+                "name": "Dark Lance",
+                "weapons": [
+                  "Dark Lance"
+                ],
+                "points": 5
+              }
+            ]
+          },
+          {
+            "name": "Weapon Option 3",
+            "default": "Dark Lance",
+            "options": [
+              {
+                "name": "Disintegrator Cannon",
+                "weapons": [
+                  "Disintegrator Cannon"
+                ]
+              },
+              {
+                "name": "Dark Lance",
+                "weapons": [
+                  "Dark Lance"
+                ],
+                "points": 5
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

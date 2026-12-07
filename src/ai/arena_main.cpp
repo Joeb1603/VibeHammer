@@ -73,6 +73,7 @@
 #include <vector>
 
 #include "arena.hpp"
+#include "core/data/muster.hpp"
 #include "roster_file.hpp"
 #include "soak.hpp"
 #include "core/data/army_list.hpp"
@@ -396,7 +397,15 @@ int main(int argc, char** argv) {
         // M141 (D-143): an army file, or a roster export imported (its faction added to the source's).
         const auto read_list = [&root, &in_repo](const std::string& name, wh40k::ai::ArmySource& source) {
             const fs::path file = in_repo(name);
-            if (!wh40k::client::is_roster_export(file)) return wh40k::core::load_army(file);
+            if (!wh40k::client::is_roster_export(file)) {
+                wh40k::core::ArmyList list = wh40k::core::load_army(file);
+                // M144 (D-146): a list of a faction data/factions.json doesn't hold (one the builder saved for any
+                // faction, M140): the catalogue factions are added to the source's.
+                if (wh40k::core::find_faction(source.factions, list.faction) == nullptr) {
+                    (void)wh40k::ai::add_catalogue_factions(source, root);
+                }
+                return list;
+            }
             wh40k::core::RosterImport r =
                 wh40k::client::import_roster_file(file, root, source.factions, source.resolve);
             for (const std::string& line : wh40k::client::unmatched_lines(r)) {
@@ -552,6 +561,14 @@ int main(int argc, char** argv) {
                     if (!lists[side]) throw core::DataError("D-079: no faction other than '" + given + "'");
                 }
                 scenario = "army " + lists[0]->name + " vs " + lists[1]->name;
+                for (std::size_t side = 0; side < 2; ++side) {
+                    // M144 (D-146): a roster's category limits that can't be checked (notes, never problems).
+                    const core::Faction* f = core::find_faction(source->factions, lists[side]->faction);
+                    if (f == nullptr) continue;
+                    for (const core::ArmyProblem& p : core::unverified_limits(*lists[side], *f, source->resolve)) {
+                        std::fprintf(stderr, "wh40k_bot_arena: side %c: %s\n", side == 0 ? 'A' : 'B', p.reason.c_str());
+                    }
+                }
                 const core::GameState state =
                     wh40k::ai::custom_battle_state(*source, *lists[0], *lists[1], first_turn, deploy_mode,
                                                    {a.attaches(), b.attaches()},  // M107 (D-109)

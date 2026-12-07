@@ -8,6 +8,7 @@
 
 #include "core/data/catalogue.hpp"
 #include "core/data/load_error.hpp"
+#include "core/data/muster.hpp"
 #include "core/data/random_roster.hpp"
 #include "core/data/scenario_loader.hpp"
 
@@ -81,9 +82,10 @@ SoakReport run_soak(ArmySource& source, const std::filesystem::path& repo_root, 
             sf.round = round;
             if (f == nullptr) {
                 sf.problems.push_back("D-144: not among the arena's factions");
-            } else if (const auto why = core::undrawable_reason(*f, source.resolve)) {
+            } else if (const auto why = core::undrawable_reason(*f, source.resolve, options.size)) {
                 sf.unmusterable = *why;
-                sf.phase4 = !core::unmusterable_reason(*f).has_value();
+                sf.battle_size = why->rfind("25.03", 0) == 0;  // M144 (D-146)
+                sf.phase4 = !sf.battle_size && !core::unmusterable_reason(*f).has_value();
             } else {
                 musterable.push_back(id);
                 try {
@@ -99,6 +101,9 @@ SoakReport run_soak(ArmySource& source, const std::filesystem::path& repo_root, 
                         sf.problems.push_back("the list read back: " + p.reason);
                     }
                     sf.list = roster_summary(loaded, *f, source.resolve);
+                    for (const core::ArmyProblem& p : core::unverified_limits(loaded, *f, source.resolve)) {
+                        sf.unverified.push_back(p.reason);  // M144 (D-146): legality unverified, never a problem
+                    }
                     if (sf.problems.empty()) lists.emplace(id, loaded);
                 } catch (const std::exception& e) {
                     sf.problems.push_back(e.what());
@@ -113,12 +118,18 @@ SoakReport run_soak(ArmySource& source, const std::filesystem::path& repo_root, 
             for (const std::string& l : sf.left_out) report.text += "left out " + id + ": " + l + "\n";
             if (sf.unmusterable) {
                 std::snprintf(buf, sizeof buf, "faction %s round %d: %s: ", id.c_str(), round,
-                              sf.phase4 ? "not drawn (Phase 4)" : "not musterable");
+                              sf.phase4         ? "not drawn (Phase 4)"
+                              : sf.battle_size ? "not drawn (battle size)"
+                                               : "not musterable");
                 report.text += buf + *sf.unmusterable + "\n";
             } else {
                 std::snprintf(buf, sizeof buf, "faction %s round %d: %s: ", id.c_str(), round,
                               sf.problems.empty() ? "ok" : "PROBLEM");
-                report.text += buf + (sf.problems.empty() ? sf.list : sf.problems.front()) + "\n";
+                report.text += buf + (sf.problems.empty() ? sf.list : sf.problems.front());
+                if (!sf.unverified.empty()) {  // M144 (D-146)
+                    report.text += "; unverified: " + std::to_string(sf.unverified.size()) + " (" + sf.unverified.front() + ")";
+                }
+                report.text += "\n";
             }
             report.factions.push_back(std::move(sf));
         }
@@ -183,10 +194,14 @@ SoakReport run_soak(ArmySource& source, const std::filesystem::path& repo_root, 
     int musterable_factions = 0;
     int clean_factions = 0;
     int phase4_factions = 0;
+    int size_factions = 0;
+    int unverified_rows = 0;
     std::size_t left_out = 0;
     for (const SoakFaction& f : report.factions) {
         if (f.round == 0) left_out += f.left_out.size();
         phase4_factions += f.phase4 ? 1 : 0;
+        size_factions += f.battle_size ? 1 : 0;
+        unverified_rows += f.unverified.empty() ? 0 : 1;
         if (f.unmusterable) continue;
         ++musterable_factions;
         const bool games_clean = std::all_of(report.games.begin(), report.games.end(), [&](const SoakGame& g) {
@@ -208,10 +223,10 @@ SoakReport run_soak(ArmySource& source, const std::filesystem::path& repo_root, 
     const auto [pack_clean, pack_n] = count("pack");
     std::snprintf(buf, sizeof buf,
                   "soak: %zu faction rows, %d drawn, %d clean (the rows' rosters and every game they played), %d not "
-                  "drawn for Phase 4; house mission %d of %d games clean, mission pack %d of %d; %zu datasheet rows left "
-                  "out for Phase 4\n",
-                  report.factions.size(), musterable_factions, clean_factions, phase4_factions, house_clean, house_n,
-                  pack_clean, pack_n, left_out);
+                  "drawn for Phase 4, %d not drawn at this battle size; %d rosters with legality unverified (D-146); "
+                  "house mission %d of %d games clean, mission pack %d of %d; %zu datasheet rows left out for Phase 4\n",
+                  report.factions.size(), musterable_factions, clean_factions, phase4_factions, size_factions,
+                  unverified_rows, house_clean, house_n, pack_clean, pack_n, left_out);
     report.text += buf;
     return report;
 }

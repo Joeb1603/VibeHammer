@@ -417,16 +417,22 @@ Open for the user:
   battle with the imported list;
 - check a real New Recruit export (.rosz, and its JSON export) against M141's import (D-143: only synthetic rosters
   built from our catalogues were tested; New Recruit's JSON shape is assumed);
-- the spot-check of the researched hull footprints (M136);
+- the spot-check of the researched hull footprints (M136), and of the Titans' (M144, D-146: the Warhound's, Reaver's
+  and Warlord's from web leads);
+- the corrections' sources (M144, D-146 section 1: `tools/bsdata_corrections.json`; the Munitorum Field Manual values
+  were read through a third-party transcription);
 - ~~M142 (D-144): Adeptus Custodes can't be drawn~~ *Done in the M142 follow-up (PR #71): 18 of the 21 Feel No Pain
   datasheets are read, Custodes is drawn, and `army_problems` reports what `build_game_state` refuses. Left for Phase
   4: the Cybernetica Datasmith, Lemartes and the Primaris Psyker;*
 - the data oddities in the decision files:
-  - Canis Rex's 2 models against Wahapedia's 1 (D-138);
-  - the Captain with Jump Pack's "Sustained Hits" with no X (D-138);
+  - ~~Canis Rex's 2 models against Wahapedia's 1 (D-138)~~ *Done in M144 (D-146): Sir Hekhtur removed for now (Phase
+    4 brings him back as a datasheet of his own with his rule);*
+  - ~~the Captain with Jump Pack's "Sustained Hits" with no X (D-138)~~ *Done in M144 (D-146): Sustained Hits 1, a
+    correction with its sources;*
   - the 10 enhancements BSData ties to a datasheet or a selection (D-139, D-140);
   - Pactbound Zealots' "same Mark of Chaos" pairings (D-139);
-  - the 101 category limits marked unknown (D-139, D-141);
+  - the 101 category limits marked unknown (D-139, D-141): *flagged in M144 (D-146) as "legality unverified" in the
+    builder, the soak and the arena (all ally caps); reading them is Phase 4's;*
 - the Windows workflow wasn't run again after PR #73, which fixed its two failures (line endings of the M141 fixtures),
   so the next Release run is its first full Windows check.
 
@@ -951,6 +957,167 @@ D-079 for format 1). Decisions: D-130 (frozen copies), D-137, D-138, D-139, D-14
 - [x] `docs/dev/release_and_data.md` and `docs/roadmap.md` updated; Phase 3's "Done when" checked.
 - [x] Every older file, replay and the identity set unchanged; the full `ctest`.
 - No replay: no play changes.
+
+---
+
+## M144: the Phase 3 fix-up: Titanicus mustered, a corrections table over BSData, the Ynnead Warlord by ids, unverified limits, 25.04's two halves (D-146)
+
+**Scope:** the review's six items (`docs/dev/reviews/2026-12-07_phase3_review.md`, section 3), as the user answered
+them on 2026-12-07.
+
+In scope:
+- Titanicus armies under Towering Example, and the Titans made playable: their footprints researched, `list_building`
+  read, and their faction keyword taken from the catalogue's link.
+- A sourced corrections table: Canis Rex as one model, the Captain with Jump Pack's chainsword, Prescient Flash's
+  points, and three Upgrade tags.
+- Devoted of Ynnead's Warlord checked by datasheet id.
+- A non-blocking "legality unverified" flag for unknown category limits.
+- 25.04's faction-keyword half documented and pinned by a test.
+
+Not here:
+- Sir Hekhtur's rule.
+- Titanic Support (an IMPERIUM army's one Titanicus model).
+- The Titanicus Traitoris keyword swap beyond the faction keyword.
+- Any rule in play that reads faction keywords (all Phase 4).
+- Reading the unknown limits.
+- Hull rectangles (`TODO(hull-rectangle)`).
+- The first real swap.
+
+**Rules:** the app's 25.02 (the army faction), 25.03 (points), and 25.04 (detachments, units, the Warlord,
+enhancements and Upgrades, "all restrictions").
+- Towering Example comes from the faction pack. Its text is in the catalogues and in Wahapedia's export
+  (`Abilities.csv`, 000008533).
+- Titanicus Traitoris: Wahapedia `Abilities.csv` 000008535.
+- 17.02 (FRAME: measured to the footprint), 24.35 (Super-Heavy Walker).
+- Decisions: D-079, D-117, D-137-D-145, and D-146 (this one).
+
+**Design** (D-146 has the details)
+1. **The corrections table** (`tools/bsdata_corrections.json`, beside `hull_footprints.json`).
+   - **Form.** Each correction has:
+     - `id`: the BSData id it is keyed to;
+     - `entry`: a readable name;
+     - `kind`, from a fixed vocabulary: `weapon_keywords`, `drop_model`, `enhancement_points`, `enhancement_upgrade`;
+     - `expect`: BSData's value it replaces;
+     - `value`;
+     - `sources`: each a citation.
+   - **When BSData has moved on.** If BSData no longer has `expect` (a later swap), the correction is **stale**. It is
+     not applied, and it is reported. This means the table never silently overwrites a fixed or changed entry.
+   - **Where it applies.** The fetch tool applies a correction where it reads that entry, so everything downstream
+     follows: composition, `list_building`, reports and cross-checks.
+   - **Reporting.** `datasheets.md`/`.json` and `roster_data.md`/`.json` gain a "Corrections over BSData" table
+     (applied or stale, with sources). A swap's change list names the corrections that are stale at the new set.
+   - **The entries:**
+     - **Chainsword.** Profile `e6ea-f4d7-ac69-0368`: "Sustained Hits" becomes "Sustained Hits 1".
+       Sources: Wahapedia `Datasheets_wargear.csv` 000000083; BSData's own comment "SusHit 1".
+     - **Canis Rex.** `drop_model` on unit `55fb-9c91-1a4f-3037`, removing Sir Hekhtur `a41b-81a0-ca89-75c1` with his
+       weapons. A unit left with one model type takes that model's categories as its keywords, as a one-model entry
+       does: VEHICLE, WALKER, TITANIC, TOWERING. The result is 1 model at 415.
+       Sources: Wahapedia `Datasheets_unit_composition.csv` and `Datasheets_models_cost.csv` 000001484.
+     - **Prescient Flash.** 20 becomes 25.
+       Sources: Wahapedia `Enhancements.csv`; the Munitorum Field Manual v1.6 through a third-party transcription
+       (unverified).
+     - **Memento Moritoi, Augury Uplink and Hagiomnifex.** Each becomes an Upgrade. Their `max` stays as BSData has it:
+       1, 1 and 3; "one per army" is already the `max` of 1.
+       Sources: as Prescient Flash's.
+     - **Stormlance Task Force** stays at 1 DP, with no correction. Wahapedia's latest export, gdmissions and BSData
+       agree.
+2. **Titanicus mustered (Towering Example)**
+   - **Fetch tool, the rule.** A faction catalogue's own rules are written as `"army_rules"` (`{name, id, text}`,
+     display only). One whose text is exactly Towering Example's sentence form, with a keyword `K`, is also typed as
+     `"muster_rules": [{"rule": "Towering Example", "army_faction": K, "no_detachments": true,
+     "warlord_without_character": true, "disposition": "take_and_hold"}]`. Any other form stays display-only and is
+     never guessed (the pattern of D-144's Feel No Pain naming).
+   - **Fetch tool, the keywords.** A catalogue's datasheet record gains `"faction_keywords"` when its own entry link
+     adds faction keywords the file lacks: the four Titans per catalogue, the IMPERIUM variant in Imperium catalogues
+     and the CHAOS one in Chaos catalogues. The datasheet file stays one file (D-137).
+   - **Core: the keywords.** `offered_faction_keywords(catalogue, path)` is the file's keywords plus the link's. It is
+     read by `derive`, the Warlord check, random rosters and the builder's views. The army faction keywords gain each
+     muster rule's `army_faction`.
+   - **Core: the checks.** With a muster rule whose `army_faction` is the roster's:
+     - 25.04's "no detachment" problem is not raised. A detachment that is listed is a problem: "the Select Detachment
+       Rules step is ignored".
+     - The Warlord may be any model of a unit with that faction keyword, CHARACTER or not.
+     - `available_dispositions` gives Take and Hold.
+     - No enhancement can be taken, because there is no detachment.
+     - `unmusterable_reason` no longer names the Titanicus catalogues.
+   - **Fetch tool, the Titans' list data.** A weapon group "min N, max N" (N > 1) is read as N slots with the group's
+     options and its per-option limits. This is generic: it also applies to the other 13 datasheets with that shape,
+     each re-checked in the report.
+   - **Footprints.** The Titans' footprints are researched online, each with a citable source and `"spot_check": true`
+     in `hull_footprints.json`.
+     **Checkpoint:** if no citable length and width is found for a Titan, I stop and ask the user before writing any
+     number. Without a footprint that Titan stays unloadable, and Titanicus stays undrawable with that reason.
+   - **Where Titanicus can be drawn.** Only at Strike Force, with a Warhound as Warlord: no Titan fits 1,000 points
+     (`undrawable_reason` says so at Incursion).
+   - **What stays out.** In-game unit faction keywords for Titans are not set (no rule in play reads them before
+     Phase 4).
+3. **Ynnead by ids.**
+   - **Fetch tool.** It reads an error's conditions: when every condition is "fewer than 1 selection" of a Warlord
+     entry under a datasheet, the error gets `"warlord_in": [datasheet ids]`. The text is kept for display.
+   - **Core.** `DetachmentError::warlord_in` (written only when set). The check is met when the Warlord's unit's
+     catalogue datasheet id is in the list. An error on a detachment without `warlord_in` is always a problem while
+     that detachment is chosen.
+   - **What goes.** The substring match is removed, in muster and in random rosters (`warlord_texts`).
+4. **Legality unverified.**
+   - **Core.** `unverified_limits(list, faction, resolve)` (`core/data/muster.hpp`) returns one note per unknown
+     category limit that covers a unit of the list: "25.04 (D-146): legality unverified: BSData's '<category>' limit
+     depends on the army's other units (D-139); its N units here aren't checked". It is not an `ArmyProblem` in
+     `army_problems`, so it never blocks.
+   - **Builder.** An amber "Legality unverified (hover)" line under the problems; Start stays enabled.
+   - **Import.** The builder's import report and the arena's `--army-a` print it.
+   - **Random rosters and the soak.** Random rosters draw allies as before. Each soak row prints "unverified: N
+     (first)". The arena's roster battles print the count.
+5. **25.04's two halves.**
+   - The unit check's reason cites both halves: the catalogue's offer is "units with your faction keyword and units
+     available", minus BSData's restrictions (D-146).
+   - A test pins the finding over every catalogue: every datasheet with an army faction keyword that the catalogue
+     doesn't offer is either another chapter's, or carries only a secondary army faction keyword.
+   - No unit becomes legal or illegal.
+
+**Acceptance**
+- [x] `D146_Corrections` (`tools/test_fetch_bsdata.py`):
+  - each kind applied on synthetic nodes;
+  - a stale correction is not applied and is reported;
+  - the shipped table's every entry cites a source and matches its `expect` at the pin.
+- [x] `D146_Corrections` (C++): on the data,
+  - Canis Rex is 1 model at 415 with VEHICLE, WALKER, TITANIC and TOWERING, and loads;
+  - the chainsword is [SUSTAINED HITS 1] and selectable;
+  - Prescient Flash is 25;
+  - Memento Moritoi can go on a Custodes Dreadnought as an Upgrade (max 1);
+  - Hagiomnifex is an Upgrade up to 3.
+  The points cross-check shows 0 differences; refused profiles go from 14 to 13; the Upgrade count goes from 170 to
+  173.
+- [x] `R25_04_ToweringExample`, for each Titanicus catalogue:
+  - legal: a Titan Warlord without CHARACTER, no detachment, Take and Hold;
+  - refused: a listed detachment, a non-Titanicus Warlord, another disposition, an enhancement, and a Reaver over
+    Strike Force's points;
+  - its army faction keyword comes from the muster rule.
+- [x] `D146_Titans`:
+  - every Titan with a sourced footprint loads and has `list_building`;
+  - a Warhound unit is built and starts a game;
+  - `D144_RandomRoster` draws a legal Titanicus roster at Strike Force, and reports why not at Incursion.
+  This replaces M138's "Titanicus has no army faction keyword" test and M142's two "not musterable" tests, whose
+  premise this milestone removes.
+- [x] `D146_YnneadWarlord`: Yvraine or the Yncarne as Warlord is met by id; another Aeldari character is refused; a
+  renamed datasheet still matches by id; the random roster picks by id.
+- [x] `D146_Unverified`:
+  - a list with an Assassin in a Space Marines army gets one note and no problem;
+  - the builder shows it and still starts;
+  - the soak row carries it;
+  - a list with no covered unit gets none.
+- [x] `R25_04_FactionKeywordHalf`: the pinned finding over every catalogue.
+- [x] The tool's other tests, and `D137_Datasheets` / `D139_RosterData` against the regenerated reports; the counts
+  before and after are recorded in D-146.
+- [x] The soak at Strike Force (`--soak 1 --games 3`): every faction drawn is clean, Titanicus included once a Warhound
+  loads. Results are in D-146.
+- [x] Every older file and replay unchanged. The identity set is identical with `--per-game`: its ten datasheets and
+  the stock lists don't change. Then the full `ctest`.
+- [x] Docs:
+  - `CLAUDE.md` (the summary, the layout's `tools/bsdata_corrections.json`);
+  - `docs/dev/release_and_data.md` (corrections and swaps);
+  - `PLAN.md`'s "Open for the user", with the items done struck out;
+  - the roadmap's answer 21 marked done.
+- No replay: no stock list or scenario changes play.
 
 ---
 

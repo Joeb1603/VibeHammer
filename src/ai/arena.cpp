@@ -648,12 +648,13 @@ std::vector<std::string> add_catalogue_factions(ArmySource& source, const std::f
 }
 
 std::string roster_faction_for(const ArmySource& source, const std::vector<std::string>& ids, const std::string& wanted,
-                               core::Side side, std::uint64_t seed, const std::string& avoid) {
+                               core::Side side, std::uint64_t seed, const std::string& avoid,
+                               std::optional<core::BattleSize> size) {
     if (wanted != "any") return wanted;
     std::vector<std::string> musterable;
     for (const std::string& id : ids) {
         const core::Faction* f = core::find_faction(source.factions, id);
-        if (f != nullptr && id != avoid && !core::undrawable_reason(*f, source.resolve)) musterable.push_back(id);
+        if (f != nullptr && id != avoid && !core::undrawable_reason(*f, source.resolve, size)) musterable.push_back(id);
     }
     if (musterable.empty()) throw core::DataError("D-144: no musterable faction for a random roster");
     // SplitMix64's finaliser on the side's roster seed: a faction per game and side.
@@ -670,8 +671,8 @@ std::array<core::ArmyList, 2> random_roster_pair(const ArmySource& source, const
                                                  const std::array<std::string, 2>& factions, std::uint64_t seed,
                                                  core::BattleSize size) {
     const std::string fa = roster_faction_for(source, ids, factions[0], core::Side::A, seed,
-                                              factions[1] == "any" ? std::string() : factions[1]);
-    const std::string fb = roster_faction_for(source, ids, factions[1], core::Side::B, seed, fa);
+                                              factions[1] == "any" ? std::string() : factions[1], size);
+    const std::string fb = roster_faction_for(source, ids, factions[1], core::Side::B, seed, fa, size);
     const core::Faction* a = core::find_faction(source.factions, fa);
     const core::Faction* b = core::find_faction(source.factions, fb);
     if (a == nullptr || b == nullptr) throw core::DataError("D-144: unknown faction '" + (a == nullptr ? fa : fb) + "'");

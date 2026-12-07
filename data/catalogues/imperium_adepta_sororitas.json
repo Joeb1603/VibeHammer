@@ -1298,6 +1298,7 @@
         "Sanctified Orators"
       ],
       "uncosted": true,
+      "upgrade": true,
       "max": 3,
       "bearer": {
         "not": {

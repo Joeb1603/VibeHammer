@@ -384,7 +384,7 @@
     },
     "read": 806,
     "uncosted": 17,
-    "upgrade": 82,
+    "upgrade": 85,
     "wahapedia": 817,
     "matched": 806,
     "names_differ": [
@@ -479,34 +479,8 @@
         "detachment": "Assimilation Swarm"
       }
     ],
-    "points_differ": [
-      {
-        "name": "Prescient Flash",
-        "detachment": "Angelic Inheritors",
-        "ours": 20,
-        "wahapedia": 25
-      }
-    ],
-    "upgrade_differs": [
-      {
-        "name": "Memento Moritoi",
-        "detachment": "Might of the Moritoi",
-        "ours": false,
-        "wahapedia": true
-      },
-      {
-        "name": "Augury Uplink",
-        "detachment": "Might of the Moritoi",
-        "ours": false,
-        "wahapedia": true
-      },
-      {
-        "name": "Hagiomnifex",
-        "detachment": "Sanctified Orators",
-        "ours": false,
-        "wahapedia": true
-      }
-    ],
+    "points_differ": [],
+    "upgrade_differs": [],
     "wahapedia_only_detachment_absent": [],
     "wahapedia_only": [
       "Animus Damper (Pantheon of Woe)",
@@ -4906,6 +4880,56 @@
           "imported": 0
         }
       ]
+    }
+  ],
+  "corrections": [
+    {
+      "id": "3540-33c1-780c-5970",
+      "entry": "Prescient Flash (Angelic Inheritors, Blood Angels)",
+      "kind": "enhancement_points",
+      "expect": 20,
+      "value": 25,
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Prescient Flash, Angelic Inheritors, 25",
+        "Munitorum Field Manual v1.6, read through a third-party transcription (github.com/richardsolomou/wh40k-11e-mfm, data/blood-angels.yaml; unverified)"
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "5514-3810-cf3e-3b23",
+      "entry": "Memento Moritoi (Might of the Moritoi, Adeptus Custodes)",
+      "kind": "enhancement_upgrade",
+      "expect": false,
+      "value": true,
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Memento Moritoi (one per army), upgrade true",
+        "Munitorum Field Manual v1.6, read through a third-party transcription (github.com/richardsolomou/wh40k-11e-mfm, data/adeptus-custodes.yaml; unverified)"
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "7b41-35aa-3265-14d7",
+      "entry": "Augury Uplink (Might of the Moritoi, Adeptus Custodes)",
+      "kind": "enhancement_upgrade",
+      "expect": false,
+      "value": true,
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Augury Uplink (one per army), upgrade true",
+        "Munitorum Field Manual v1.6, read through a third-party transcription (github.com/richardsolomou/wh40k-11e-mfm, data/adeptus-custodes.yaml; unverified)"
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "df1f-deb6-d44c-b653",
+      "entry": "Hagiomnifex (Sanctified Orators, Adepta Sororitas)",
+      "kind": "enhancement_upgrade",
+      "expect": false,
+      "value": true,
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Hagiomnifex, Sanctified Orators, upgrade true",
+        "Munitorum Field Manual v1.6, read through a third-party transcription (github.com/richardsolomou/wh40k-11e-mfm, data/adepta-sororitas.yaml; unverified)"
+      ],
+      "status": "applied"
     }
   ]
 }

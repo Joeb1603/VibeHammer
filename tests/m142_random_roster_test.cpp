@@ -59,7 +59,8 @@ TEST(D144_RandomRoster, EveryFactionGivesALegalRosterAtBothBattleSizes) {
     ASSERT_EQ(f.all.size(), 36u);
     for (const BattleSize size : {BattleSize::Incursion, BattleSize::StrikeForce}) {
         for (const Faction& faction : f.all) {
-            if (undrawable_reason(faction, f.resolve)) continue;  // the Titanicus catalogues: below
+            // The Titanicus catalogues at Incursion (no Titan fits 1,000 points: M144, D-146).
+            if (undrawable_reason(faction, f.resolve, size)) continue;
             for (std::uint64_t seed = 1; seed <= 2; ++seed) {
                 SCOPED_TRACE(faction.id + " " + std::string(battle_size_name(size)) + " seed " + std::to_string(seed));
                 ArmyList list;
@@ -79,17 +80,9 @@ TEST(D144_RandomRoster, EveryFactionGivesALegalRosterAtBothBattleSizes) {
     }
 }
 
-TEST(D144_RandomRoster, OnlyTheTwoTitanicusCataloguesCantBeMustered) {
-    // 25.04 needs a detachment and a Warlord; D-140: the Titanicus catalogues have neither.
-    std::vector<std::string> unmusterable;
-    for (const Faction& faction : factions().all) {
-        if (const auto why = unmusterable_reason(faction)) {
-            unmusterable.push_back(faction.id);
-            EXPECT_THROW((void)random_roster_army(faction, factions().resolve, 1, BattleSize::StrikeForce), DataError);
-        }
-    }
-    EXPECT_EQ(unmusterable, (std::vector<std::string>{"imperium_adeptus_titanicus", "chaos_titanicus_traitoris"}));
-}
+// M144 (D-146): D144_RandomRoster's "only the two Titanicus catalogues can't be mustered" is replaced by
+// D146_Titans.EveryCatalogueCanBeMustered and ATitanicusRosterIsDrawnAtStrikeForceOnly (m144_phase3_fixup_test.cpp):
+// Towering Example musters them.
 
 TEST(D144_RandomRoster, EveryFactionThatCanBeMusteredIsDrawnCustodesToo) {
     // M142 found every Adeptus Custodes CHARACTER that may be the Warlord refused ("Feel No Pain 5+*"); the D-144
@@ -168,9 +161,10 @@ TEST(D144_RandomRoster, ItsPartsFollowTheRoster) {
     int with_support_attached = 0;
     int with_embarked = 0;
     for (const Faction& faction : f.all) {
-        if (undrawable_reason(faction, f.resolve)) continue;
         const Catalogue& c = *faction.loaded.data;
         for (const BattleSize size : {BattleSize::Incursion, BattleSize::StrikeForce}) {
+            // M144 (D-146): the Titanicus catalogues at Strike Force only.
+            if (undrawable_reason(faction, f.resolve, size)) continue;
             for (std::uint64_t seed = 20; seed < 23; ++seed) {
                 SCOPED_TRACE(faction.id + " " + std::string(battle_size_name(size)) + " seed " + std::to_string(seed));
                 const ArmyList list = random_roster_army(faction, f.resolve, seed, size);
@@ -190,12 +184,16 @@ TEST(D144_RandomRoster, ItsPartsFollowTheRoster) {
                 }
                 several_detachments += r.detachments.size() > 1 ? 1 : 0;
                 ASSERT_TRUE(r.disposition.has_value());
+                // M144 (D-146): Towering Example's disposition, and its Warlord without CHARACTER.
                 const std::vector<ForceDisposition> given =
-                    available_dispositions(c, std::span<const std::string>(r.detachments));
+                    roster_dispositions(c, r.army_faction, std::span<const std::string>(r.detachments));
                 EXPECT_NE(std::find(given.begin(), given.end(), *r.disposition), given.end());
                 ASSERT_TRUE(r.warlord.has_value());
                 const Datasheet w = f.resolve(list.units.at(r.warlord->unit).unit_file);
-                EXPECT_NE(std::find(w.keywords.begin(), w.keywords.end(), "Character"), w.keywords.end());
+                const MusterRule* rule = muster_rule(c, r.army_faction);
+                if (rule == nullptr || !rule->warlord_without_character) {
+                    EXPECT_NE(std::find(w.keywords.begin(), w.keywords.end(), "Character"), w.keywords.end());
+                }
                 int enhancements = 0;
                 for (std::size_t i = 0; i < list.units.size(); ++i) {
                     const ArmyUnit& u = list.units[i];

@@ -57,7 +57,11 @@
         "Ld": 6,
         "OC": 20
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 305,
+        "hull": true
+      },
       "default_weapons": [
         "Reaver feet",
         "Reaver apocalypse launcher",
@@ -204,5 +208,109 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 2200
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Reaver Titan",
+        "fixed": [
+          "Reaver feet",
+          "Reaver apocalypse launcher"
+        ],
+        "slots": [
+          {
+            "name": "Weapons 1",
+            "default": "Reaver gatling blaster",
+            "options": [
+              {
+                "name": "Reaver gatling blaster",
+                "weapons": [
+                  "Reaver gatling blaster"
+                ]
+              },
+              {
+                "name": "Reaver laser blaster",
+                "weapons": [
+                  "Reaver laser blaster"
+                ]
+              },
+              {
+                "name": "Reaver melta cannon",
+                "weapons": [
+                  "Reaver melta cannon"
+                ]
+              },
+              {
+                "name": "Reaver volcano cannon",
+                "weapons": [
+                  "Reaver volcano cannon"
+                ]
+              },
+              {
+                "name": "Reaver power fist",
+                "weapons": [
+                  "Reaver power fist"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Weapons 2",
+            "default": "Reaver laser blaster",
+            "options": [
+              {
+                "name": "Reaver gatling blaster",
+                "weapons": [
+                  "Reaver gatling blaster"
+                ]
+              },
+              {
+                "name": "Reaver laser blaster",
+                "weapons": [
+                  "Reaver laser blaster"
+                ]
+              },
+              {
+                "name": "Reaver melta cannon",
+                "weapons": [
+                  "Reaver melta cannon"
+                ]
+              },
+              {
+                "name": "Reaver volcano cannon",
+                "weapons": [
+                  "Reaver volcano cannon"
+                ]
+              },
+              {
+                "name": "Reaver power fist",
+                "weapons": [
+                  "Reaver power fist"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "weapons": [
+              "Reaver power fist"
+            ],
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "unit_limits": []
   }
 }

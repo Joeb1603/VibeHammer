@@ -114,11 +114,13 @@ Formation slot_formation(const LayoutSlot& slot) {
 }
 
 FormationBlock formation_block(const std::vector<Base>& bases, int ranks, const Battlefield& field,
-                               const DeploymentZone& zone) {
+                               const DeploymentZone& zone, float facing_deg) {
     FormationBlock out;
     out.ranks = ranks;
     std::vector<Model> models = models_of(bases);
-    place_formation(models, slot_formation(LayoutSlot{ranks, 0.0f, 0.0f}), field, zone, kWhere);
+    Formation f = slot_formation(LayoutSlot{ranks, 0.0f, 0.0f});
+    f.raw_facing_deg = facing_deg;
+    place_formation(models, f, field, zone, kWhere);
     const float front = front_line_mm(field, zone);
     out.min_x_mm = models.front().position.x;
     out.max_x_mm = models.front().position.x;
