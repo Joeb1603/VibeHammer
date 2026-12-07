@@ -58,8 +58,9 @@
         "OC": 20
       },
       "base": {
-        "shape": "round",
-        "diameter_mm": 305,
+        "shape": "oval",
+        "diameter_mm": 254,
+        "length_mm": 305,
         "hull": true
       },
       "default_weapons": [

@@ -256,7 +256,7 @@ its sources and BSData's `expect`, a stale one reported and not applied: Canis R
 Jump Pack's chainsword [SUSTAINED HITS 1], Prescient Flash 25, three Upgrade tags), mustered both Titanicus catalogues
 by Towering Example (a catalogue's typed `"muster_rules"`: no detachment, a Warlord without CHARACTER, Take and Hold;
 the Titans' faction keyword from the catalogue's link, `offered_faction_keywords`; a weapon group "min N, max N" read as
-N slots; the Warhound, Reaver and Warlord footprints from web leads, awaiting the user's spot-check; a Titanicus army
+N slots; all four Titans' footprints from Warhammer Warband, awaiting the user's spot-check; a Titanicus army
 is drawn at Strike Force only), checks Devoted of Ynnead's Warlord by datasheet ids (`"warlord_in"`), notes BSData's
 unknown category limits as "legality unverified" (`unverified_limits`: never a problem, shown in the builder, the soak
 and the arena), and cites 25.04's two halves (the catalogue's offer covers both). The finished milestones are in

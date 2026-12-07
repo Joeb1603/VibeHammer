@@ -417,8 +417,8 @@ Open for the user:
   battle with the imported list;
 - check a real New Recruit export (.rosz, and its JSON export) against M141's import (D-143: only synthetic rosters
   built from our catalogues were tested; New Recruit's JSON shape is assumed);
-- the spot-check of the researched hull footprints (M136), and of the Titans' (M144, D-146: the Warhound's, Reaver's
-  and Warlord's from web leads);
+- the spot-check of the researched hull footprints (M136), and of the Titans' (M144, D-146: all four Warhammer
+  Warband's ovals since the follow-up, which cites no measurement);
 - the corrections' sources (M144, D-146 section 1: `tools/bsdata_corrections.json`; the Munitorum Field Manual values
   were read through a third-party transcription);
 - ~~M142 (D-144): Adeptus Custodes can't be drawn~~ *Done in the M142 follow-up (PR #71): 18 of the 21 Feel No Pain

@@ -5,8 +5,8 @@
   "totals": {
     "datasheets": 1086,
     "converted": 1086,
-    "loads": 971,
-    "list_building": 515,
+    "loads": 972,
+    "list_building": 516,
     "not_converted": 0,
     "excluded_legends": 389,
     "excluded_hidden": 10,
@@ -14,15 +14,15 @@
     "excluded_missing": 0,
     "refused_profiles": 13,
     "unreadable_abilities": 14,
-    "data_absences": 115,
+    "data_absences": 114,
     "gaps": 0,
     "sizeless": {
-      "sourced": 13,
-      "unsourced": 113
+      "sourced": 14,
+      "unsourced": 112
     },
     "without_list_building_reported": 456,
     "points_crosscheck": {
-      "agree": 514,
+      "agree": 515,
       "differ": 0,
       "not_in_wahapedia": 1
     }
@@ -71,8 +71,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 107,
-      "loads": 99,
-      "list_building": 66,
+      "loads": 100,
+      "list_building": 67,
       "not_converted": 0,
       "written_here": 0
     },
@@ -87,8 +87,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 93,
-      "loads": 85,
-      "list_building": 57,
+      "loads": 86,
+      "list_building": 58,
       "not_converted": 0,
       "written_here": 0
     },
@@ -103,8 +103,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 147,
-      "loads": 133,
-      "list_building": 90,
+      "loads": 134,
+      "list_building": 91,
       "not_converted": 0,
       "written_here": 61
     },
@@ -119,8 +119,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 69,
-      "loads": 58,
-      "list_building": 38,
+      "loads": 59,
+      "list_building": 39,
       "not_converted": 0,
       "written_here": 39
     },
@@ -135,8 +135,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 56,
-      "loads": 49,
-      "list_building": 30,
+      "loads": 50,
+      "list_building": 31,
       "not_converted": 0,
       "written_here": 26
     },
@@ -151,8 +151,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 68,
-      "loads": 58,
-      "list_building": 41,
+      "loads": 59,
+      "list_building": 42,
       "not_converted": 0,
       "written_here": 38
     },
@@ -167,8 +167,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 86,
-      "loads": 78,
-      "list_building": 51,
+      "loads": 79,
+      "list_building": 52,
       "not_converted": 0,
       "written_here": 0
     },
@@ -183,8 +183,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 63,
-      "loads": 53,
-      "list_building": 32,
+      "loads": 54,
+      "list_building": 33,
       "not_converted": 0,
       "written_here": 33
     },
@@ -215,8 +215,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 97,
-      "loads": 85,
-      "list_building": 40,
+      "loads": 86,
+      "list_building": 41,
       "not_converted": 0,
       "written_here": 36
     },
@@ -231,8 +231,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 93,
-      "loads": 80,
-      "list_building": 42,
+      "loads": 81,
+      "list_building": 43,
       "not_converted": 0,
       "written_here": 32
     },
@@ -247,8 +247,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 98,
-      "loads": 87,
-      "list_building": 45,
+      "loads": 88,
+      "list_building": 46,
       "not_converted": 0,
       "written_here": 37
     },
@@ -263,8 +263,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 61,
-      "loads": 52,
-      "list_building": 25,
+      "loads": 53,
+      "list_building": 26,
       "not_converted": 0,
       "written_here": 0
     },
@@ -279,8 +279,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 61,
-      "loads": 52,
-      "list_building": 25,
+      "loads": 53,
+      "list_building": 26,
       "not_converted": 0,
       "written_here": 32
     },
@@ -295,8 +295,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 136,
-      "loads": 96,
-      "list_building": 45,
+      "loads": 97,
+      "list_building": 46,
       "not_converted": 0,
       "written_here": 0
     },
@@ -311,8 +311,8 @@
       "excluded_crusade": 1,
       "excluded_missing": 0,
       "converted": 158,
-      "loads": 141,
-      "list_building": 65,
+      "loads": 142,
+      "list_building": 66,
       "not_converted": 0,
       "written_here": 15
     },
@@ -327,8 +327,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 157,
-      "loads": 139,
-      "list_building": 63,
+      "loads": 140,
+      "list_building": 64,
       "not_converted": 0,
       "written_here": 14
     },
@@ -343,8 +343,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 159,
-      "loads": 142,
-      "list_building": 66,
+      "loads": 143,
+      "list_building": 67,
       "not_converted": 0,
       "written_here": 16
     },
@@ -359,8 +359,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 143,
-      "loads": 126,
-      "list_building": 56,
+      "loads": 127,
+      "list_building": 57,
       "not_converted": 0,
       "written_here": 0
     },
@@ -375,8 +375,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 90,
-      "loads": 76,
-      "list_building": 37,
+      "loads": 77,
+      "list_building": 38,
       "not_converted": 0,
       "written_here": 29
     },
@@ -391,8 +391,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 145,
-      "loads": 128,
-      "list_building": 58,
+      "loads": 129,
+      "list_building": 59,
       "not_converted": 0,
       "written_here": 2
     },
@@ -407,8 +407,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 66,
-      "loads": 57,
-      "list_building": 28,
+      "loads": 58,
+      "list_building": 29,
       "not_converted": 0,
       "written_here": 0
     },
@@ -423,8 +423,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 145,
-      "loads": 128,
-      "list_building": 58,
+      "loads": 129,
+      "list_building": 59,
       "not_converted": 0,
       "written_here": 2
     },
@@ -439,8 +439,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 145,
-      "loads": 128,
-      "list_building": 58,
+      "loads": 129,
+      "list_building": 59,
       "not_converted": 0,
       "written_here": 2
     },
@@ -455,8 +455,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 145,
-      "loads": 128,
-      "list_building": 58,
+      "loads": 129,
+      "list_building": 59,
       "not_converted": 0,
       "written_here": 2
     },
@@ -471,8 +471,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 143,
-      "loads": 126,
-      "list_building": 56,
+      "loads": 127,
+      "list_building": 57,
       "not_converted": 0,
       "written_here": 82
     },
@@ -487,8 +487,8 @@
       "excluded_crusade": 1,
       "excluded_missing": 0,
       "converted": 164,
-      "loads": 146,
-      "list_building": 66,
+      "loads": 147,
+      "list_building": 67,
       "not_converted": 0,
       "written_here": 21
     },
@@ -503,8 +503,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 151,
-      "loads": 133,
-      "list_building": 62,
+      "loads": 134,
+      "list_building": 63,
       "not_converted": 0,
       "written_here": 8
     },
@@ -519,8 +519,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 145,
-      "loads": 128,
-      "list_building": 58,
+      "loads": 129,
+      "list_building": 59,
       "not_converted": 0,
       "written_here": 2
     },
@@ -711,8 +711,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 4,
-      "loads": 3,
-      "list_building": 3,
+      "loads": 4,
+      "list_building": 4,
       "not_converted": 0,
       "written_here": 4
     },
@@ -16288,21 +16288,20 @@
       "engine": {
         "flags": [
           "FRAME",
-          "Super-Heavy Walker"
+          "Super-Heavy Walker",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Warbringer Nemesis Titan' model type 'Warbringer Nemesis Titan': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
         "warning: 'Warbringer Nemesis Titan' ability 'Titanic Fire Support': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditions': [{'childId': '4c00-2578-faf5-6918', 'field': 'selections', 'scope': 'ancestor', 'share",
         "warning: 'Warbringer Nemesis Titan' ability 'Titanic Fire Support': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditions': [{'childId': 'aff3-d6a3-2a95-9dc', 'field': 'selections', 'scope': 'ancestor', 'shared",
-        "warning: 'Warbringer Nemesis Titan': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
+        "note: 'Warbringer Nemesis Titan': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: 'Warbringer Nemesis Titan': InSv '5+ (Ranged)' is conditional; written as its unconditional part (D-138)",
-        "warning: 'Warbringer Nemesis Titan' model type 'Warbringer Nemesis Titan' has a missing max, base or profile; the engine's loader will refuse this file",
         "note: D-079: Warbringer Nemesis Titan: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/library_titans/warhound_titan.json",
@@ -24159,7 +24158,7 @@
     }
   ],
   "points_crosscheck": {
-    "agree": 514,
+    "agree": 515,
     "differ": [],
     "not_in_wahapedia": [
       "data/units/chaos_thousand_sons/chaos_spawn_flesh_change.json"

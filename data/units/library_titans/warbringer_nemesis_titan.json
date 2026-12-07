@@ -61,7 +61,12 @@
         "Ld": 6,
         "OC": 20
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 279,
+        "length_mm": 343,
+        "hull": true
+      },
       "default_weapons": [
         "Anvillus defence battery",
         "Ardex-defensor mauler",

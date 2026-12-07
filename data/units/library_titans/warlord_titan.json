@@ -59,8 +59,8 @@
       },
       "base": {
         "shape": "oval",
-        "diameter_mm": 229,
-        "length_mm": 457,
+        "diameter_mm": 356,
+        "length_mm": 406,
         "hull": true
       },
       "default_weapons": [

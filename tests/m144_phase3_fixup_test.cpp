@@ -258,7 +258,8 @@ TEST(R25_04_ToweringExample, WhatTheRuleRefuses) {
 // ==== D-146 section 3: the Titans playable ====
 
 TEST(D146_Titans, EveryTitanWithASourcedFootprintLoadsWithItsListData) {
-    for (const char* path : {kWarhound, kReaver, kWarlordTitan}) {
+    // M144 follow-up (D-146): all four footprints are Warhammer Warband's ovals (tools/hull_footprints.json).
+    for (const char* path : {kWarhound, kReaver, kWarbringer, kWarlordTitan}) {
         SCOPED_TRACE(path);
         const Datasheet ds = sheet(path);
         ASSERT_TRUE(ds.list_building.has_value());
@@ -268,8 +269,12 @@ TEST(D146_Titans, EveryTitanWithASourcedFootprintLoadsWithItsListData) {
         ASSERT_TRUE(u.has_value());
     }
     EXPECT_EQ(unit_points(sheet(kWarhound), *default_unit(sheet(kWarhound), kWarhound), 0), 1100);
-    // The Warbringer Nemesis has no sourced footprint: it stays unloadable, its reason in the report.
-    EXPECT_THROW((void)sheet(kWarbringer), DataError);
+    const Datasheet warbringer = sheet(kWarbringer);
+    EXPECT_EQ(unit_points(warbringer, *default_unit(warbringer, kWarbringer), 0), 2600);  // over every battle size
+    const Base& hound = sheet(kWarhound).model_types[0].base;
+    EXPECT_EQ(hound.shape, BaseShape::Oval);
+    EXPECT_FLOAT_EQ(hound.length_mm, 216.0f);  // 8.5 x 7 in
+    EXPECT_FLOAT_EQ(hound.diameter_mm, 178.0f);
     // The Warhound's two arm weapons (BSData's "min 2, max 2" group, read as two slots).
     const Datasheet warhound = sheet(kWarhound);
     const ModelWargear& w = warhound.list_building->wargear.front();
