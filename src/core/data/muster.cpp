@@ -54,10 +54,11 @@ bool has_model_type(const ArmyUnit& u, std::string_view type) {
                        [type](const ArmyModelGroup& g) { return g.type == type && g.count > 0; });
 }
 
+// M143 (D-145): a frozen copy (an older list after a data swap) is the datasheet it was copied from.
 const CatalogueDatasheet* offered_by_path(const Catalogue& c, const std::string& unit_file) {
-    const std::string path = canonical_unit_file(unit_file);
+    const std::string path = unfrozen_path(canonical_unit_file(unit_file));
     const auto it = std::find_if(c.datasheets.begin(), c.datasheets.end(),
-                                 [&](const CatalogueDatasheet& d) { return d.path && *d.path == path; });
+                                 [&](const CatalogueDatasheet& d) { return d.path && unfrozen_path(*d.path) == path; });
     return it == c.datasheets.end() ? nullptr : &*it;
 }
 

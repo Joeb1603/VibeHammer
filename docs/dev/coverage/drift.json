@@ -1,0 +1,61 @@
+{
+  "kind": "vibehammer-drift-report",
+  "pin": "0f9035541630ae6d83869bab34b63d909767d081",
+  "baseline": "2026-11-23 01:43:36",
+  "latest": "2026-12-04 20:51:58",
+  "files_changed": [
+    "Abilities.csv",
+    "Datasheets.csv",
+    "Datasheets_abilities.csv",
+    "Datasheets_detachment_abilities.csv",
+    "Datasheets_leader.csv",
+    "Datasheets_options.csv",
+    "Detachment_abilities.csv",
+    "Detachments_chapter_dp.csv",
+    "Enhancements.csv"
+  ],
+  "datasheets": {
+    "baseline": 1128,
+    "latest": 1128,
+    "added": [],
+    "removed": []
+  },
+  "points": [],
+  "detachments": {
+    "baseline": 256,
+    "latest": 256,
+    "changed": [],
+    "added": [],
+    "removed": [],
+    "chapter_dp": [
+      {
+        "detachment": "Stormlance Task Force",
+        "chapter": "Black Templars",
+        "before": 2,
+        "after": null,
+        "ours": 1
+      },
+      {
+        "detachment": "Stormlance Task Force",
+        "chapter": "Blood Angels",
+        "before": 2,
+        "after": null,
+        "ours": 1
+      },
+      {
+        "detachment": "Stormlance Task Force",
+        "chapter": "Deathwatch",
+        "before": 2,
+        "after": null,
+        "ours": 1
+      }
+    ]
+  },
+  "enhancements": {
+    "baseline": 817,
+    "latest": 817,
+    "changed": [],
+    "added": [],
+    "removed": []
+  }
+}

@@ -2158,6 +2158,12 @@ def convert_all(cs: CatalogueSet, sha: str, fetched: str, root: Path = ROOT, log
         if old not in written and existing_fetched(old) is not None:
             old.unlink()
             log(f"removed {old.relative_to(root)}")
+    # M143 (D-145): and catalogue files of a catalogue the set no longer has (a swap can drop one).
+    kept = {f"{slug(stem)}.json" for stem in offers}
+    for old in sorted((root / "data" / "catalogues").glob("*.json")):
+        if old.name not in kept and existing_fetched(old) is not None:
+            old.unlink()
+            log(f"removed {old.relative_to(root)}")
     roster = roster_data(cs, {"datasheets": records})   # M137 (D-139)
     for stem, lst in offers.items():
         node = cs.nodes[stem]
@@ -2283,7 +2289,8 @@ def points_crosscheck(sheets: list[dict], root: Path = ROOT, folder: Path = WAHA
     return {"agree": agree, "differ": differ, "not_in_wahapedia": missing}
 
 
-def coverage_report(cs: CatalogueSet, run: dict, verdicts: dict[str, dict], sha: str) -> tuple[dict, str]:
+def coverage_report(cs: CatalogueSet, run: dict, verdicts: dict[str, dict], sha: str,
+                    root: Path = ROOT) -> tuple[dict, str]:
     """D-137: the coverage report as JSON and Markdown."""
     records = run["datasheets"]
     rows = []
@@ -2363,7 +2370,7 @@ def coverage_report(cs: CatalogueSet, run: dict, verdicts: dict[str, dict], sha:
     totals["gaps"] = totals["converted"] - totals["loads"] - totals["data_absences"]
     totals["sizeless"] = {k: sum(1 for s in converted if s.get("sizeless") == k) for k in ("sourced", "unsourced")}
     totals["without_list_building_reported"] = sum(1 for s in converted if "list_building_reason" in s)
-    cross = points_crosscheck(converted)
+    cross = points_crosscheck(converted, root)
     totals["points_crosscheck"] = {"agree": cross["agree"], "differ": len(cross["differ"]),
                                    "not_in_wahapedia": len(cross["not_in_wahapedia"])}
     report = {"kind": "vibehammer-datasheet-coverage", "commit": sha,
@@ -3617,34 +3624,609 @@ def fmt_cap(v, none: str = "no cap") -> str:
     return none if v is None else str(v)
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# M143 (D-145): data updates without BSData: --swap <dir> (a new catalogue set in, the older files' datasheets frozen at
+# the old pin, everything regenerated, the change list and the stock lists' checks) and --drift <export dir> (what has
+# moved in Wahapedia's export since the one the cross-checks read).
+
+FROZEN = "data/frozen"                                          # data/frozen/<old commit, 12>/{units,catalogues}/...
+GENERATED = ("data/units/", "data/catalogues/", "data/bsdata/", "data/frozen/")
+PATH_TOKEN = re.compile(r'"(data/(?:units|catalogues)/[^"\\]+\.json)"')
+DATA_CHANGES = Path("docs") / "dev" / "data_changes"
+
+
+def older_files(root: Path) -> list[Path]:
+    """D-145: the files a swap keeps at the old pin: every JSON file under data/ and tests/data/ outside the generated
+    folders (scenarios, army lists, data/factions.json, the test fixtures). Saved replays hold their states, not paths."""
+    out = []
+    for base in ("data", "tests/data"):
+        for p in sorted((root / base).rglob("*.json")):
+            rel = p.relative_to(root).as_posix()
+            if not rel.startswith(GENERATED):
+                out.append(p)
+    return out
+
+
+def frozen_path(path: str, sha: str) -> str:
+    """data/units/x/y.json at commit sha -> data/frozen/<sha, 12>/units/x/y.json (core's unfrozen_path reads it back)."""
+    return f"{FROZEN}/{sha[:12]}/{path.removeprefix('data/')}"
+
+
+def unfrozen(path: str) -> str:
+    m = re.match(r"^data/frozen/[^/]+/(.+)$", path)
+    return f"data/{m.group(1)}" if m else path
+
+
+def rewrite_paths(text: str, mapping: dict[str, str]) -> str:
+    """Each JSON string that is exactly a path of `mapping` becomes its image; nothing else in the text changes."""
+    return PATH_TOKEN.sub(lambda m: f'"{mapping.get(m.group(1), m.group(1))}"', text)
+
+
+def frozen_set(root: Path) -> tuple[list[str], dict[str, list[str]], list[str]]:
+    """D-145: what a swap freezes: every datasheet or catalogue file an older file names, and every file a named
+    catalogue names (its datasheets, its Warlord rules), transitively. Returns (paths, {path: the older files naming
+    it}, the named paths that are no file: an old flat alias, read through core's table, is left live)."""
+    named: dict[str, list[str]] = {}
+    for f in older_files(root):
+        for tok in sorted(set(PATH_TOKEN.findall(f.read_text(encoding="utf-8")))):
+            named.setdefault(tok, []).append(f.relative_to(root).as_posix())
+    wanted, queue = set(named), sorted(named)
+    while queue:
+        p = queue.pop()
+        if p.startswith("data/catalogues/") and (root / p).is_file():
+            for tok in PATH_TOKEN.findall((root / p).read_text(encoding="utf-8")):
+                if tok not in wanted:
+                    wanted.add(tok)
+                    queue.append(tok)
+    missing = sorted(p for p in wanted if not (root / p).is_file())
+    return sorted(p for p in wanted if (root / p).is_file()), named, missing
+
+
+def freeze(root: Path, sha: str, paths: list[str]) -> dict[str, str]:
+    """Copies each path to its frozen path at `sha`, its own frozen paths rewritten; a copy already there is kept (the
+    same pin frozen before). Returns {path: frozen path}."""
+    mapping = {p: frozen_path(p, sha) for p in paths}
+    for p in paths:
+        dst = root / mapping[p]
+        if dst.exists():
+            continue
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(rewrite_paths((root / p).read_bytes().decode("utf-8"), mapping).encode("utf-8"))
+    return mapping
+
+
+def rewrite_older_files(root: Path, mapping: dict[str, str]) -> list[str]:
+    """Rewrites every older file to name the frozen copies; returns the files changed."""
+    changed = []
+    for f in older_files(root):
+        text = f.read_bytes().decode("utf-8")
+        new = rewrite_paths(text, mapping)
+        if new != text:
+            f.write_bytes(new.encode("utf-8"))
+            changed.append(f.relative_to(root).as_posix())
+    return changed
+
+
+def snapshot(root: Path) -> dict:
+    """The generated data as it stands: datasheets by BSData id (path, name, the file without its source block), the
+    detachments and enhancements by id (D-139's records, merged over the catalogues that offer them)."""
+    sheets: dict[str, dict] = {}
+    dets: dict[str, dict] = {}
+    enhs: dict[str, dict] = {}
+    for f in sorted((root / "data" / "catalogues").glob("*.json")):
+        c = json.loads(f.read_text(encoding="utf-8"))
+        for d in c.get("datasheets", []):
+            if d.get("path") and d["id"] not in sheets and (root / d["path"]).is_file():
+                data = json.loads((root / d["path"]).read_text(encoding="utf-8"))
+                data.pop("source", None)
+                sheets[d["id"]] = {"path": d["path"], "name": d["name"], "data": data}
+        for d in c.get("detachments", []):
+            dets.setdefault(d["id"], {"name": d["name"], "dp": d.get("dp"),
+                                      "dispositions": sorted(d.get("dispositions", [])), "catalogue": c["name"]})
+        for e in c.get("enhancements", []):
+            rec = enhs.setdefault(e["id"], {"name": e["name"], "points": e.get("points"), "detachments": [],
+                                            "catalogue": c["name"]})
+            rec["detachments"] = sorted(set(rec["detachments"]) | set(e.get("detachments", [])))
+    commit = None
+    src = root / "data" / "bsdata" / "source.json"
+    if src.exists():
+        commit = json.loads(src.read_text(encoding="utf-8")).get("commit")
+    return {"commit": commit, "datasheets": sheets, "detachments": dets, "enhancements": enhs}
+
+
+def _fmt(v) -> str:
+    return "-" if v is None else json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else str(v)
+
+
+def profile_changes(b: dict, a: dict) -> list[str]:
+    """Each model type's characteristics and base, and each weapon profile, that differ: "Termagants: M 6 -> 7"."""
+    out = []
+    bm = {m["name"]: m for m in b.get("model_types", [])}
+    am = {m["name"]: m for m in a.get("model_types", [])}
+    for n in sorted(bm.keys() - am.keys()):
+        out.append(f"model type removed: {n}")
+    for n in sorted(am.keys() - bm.keys()):
+        out.append(f"model type added: {n}")
+    for n in sorted(bm.keys() & am.keys()):
+        bs, as_ = bm[n].get("stats", {}), am[n].get("stats", {})
+        for k in [k for k in bs if k in as_] + [k for k in as_ if k not in bs]:
+            if bs.get(k) != as_.get(k):
+                out.append(f"{n}: {k} {_fmt(bs.get(k))} -> {_fmt(as_.get(k))}")
+        if bm[n].get("base") != am[n].get("base"):
+            out.append(f"{n}: base {_fmt(bm[n].get('base'))} -> {_fmt(am[n].get('base'))}")
+    bw, aw = b.get("weapons", {}), a.get("weapons", {})
+    for n in sorted(bw.keys() - aw.keys()):
+        out.append(f"weapon removed: {n}")
+    for n in sorted(aw.keys() - bw.keys()):
+        out.append(f"weapon added: {n}")
+    for n in sorted(bw.keys() & aw.keys()):
+        bp = {p["name"]: p for p in bw[n].get("profiles", [])}
+        ap = {p["name"]: p for p in aw[n].get("profiles", [])}
+        for pn in sorted(bp.keys() ^ ap.keys()):
+            out.append(f"{n}: profile {'removed' if pn in bp else 'added'}: {pn}")
+        for pn in sorted(bp.keys() & ap.keys()):
+            for k in [k for k in bp[pn] if k != "name"] + [k for k in ap[pn] if k not in bp[pn]]:
+                if bp[pn].get(k) != ap[pn].get(k):
+                    out.append(f"{n} ({pn}): {k} {_fmt(bp[pn].get(k))} -> {_fmt(ap[pn].get(k))}")
+    return out
+
+
+def datasheet_changes(b: dict, a: dict) -> dict:
+    """What changed in one datasheet file (its source block left out): points, profiles, keywords, abilities, and the
+    names of any other top-level field that differs."""
+    out: dict = {}
+    bl, al = b.get("list_building") or {}, a.get("list_building") or {}
+    if (bl.get("points"), bl.get("copy_surcharge")) != (al.get("points"), al.get("copy_surcharge")):
+        def pts(lb: dict) -> str:
+            s = ", ".join(f"{x['min_models']}+: {x['points']}" for x in lb.get("points") or []) or "none"
+            return s + (f" (surcharge {_fmt(lb['copy_surcharge'])})" if lb.get("copy_surcharge") else "")
+        out["points"] = f"{pts(bl)} -> {pts(al)}"
+    if prof := profile_changes(b, a):
+        out["profiles"] = prof
+    kw = []
+    for key in ("faction_keywords", "keywords"):
+        bk, ak = set(b.get(key) or []), set(a.get(key) or [])
+        kw += [f"+{k}" for k in sorted(ak - bk)] + [f"-{k}" for k in sorted(bk - ak)]
+    if kw:
+        out["keywords"] = kw
+    ba = {x["name"]: x.get("text") for x in b.get("abilities") or []}
+    aa = {x["name"]: x.get("text") for x in a.get("abilities") or []}
+    ab = [f"+{n}" for n in sorted(aa.keys() - ba.keys())] + [f"-{n}" for n in sorted(ba.keys() - aa.keys())] + \
+         [f"{n}: text changed" for n in sorted(ba.keys() & aa.keys()) if ba[n] != aa[n]]
+    if ab:
+        out["abilities"] = ab
+    seen = {"model_types", "weapons", "faction_keywords", "keywords", "abilities", "list_building"}
+    other = sorted(k for k in b.keys() | a.keys() if k not in seen and b.get(k) != a.get(k))
+
+    def rest(lb: dict) -> dict:
+        return {k: v for k, v in lb.items() if k not in ("points", "copy_surcharge")}
+    if rest(bl) != rest(al):
+        other.append("list_building")
+    if other:
+        out["other"] = other
+    return out
+
+
+def data_changes(before: dict, after: dict) -> dict:
+    """D-145: the change list between two snapshots."""
+    bs, as_ = before["datasheets"], after["datasheets"]
+    added = sorted(({"name": as_[i]["name"], "path": as_[i]["path"], "id": i} for i in as_.keys() - bs.keys()),
+                   key=lambda r: r["path"])
+    removed = sorted(({"name": bs[i]["name"], "path": bs[i]["path"], "id": i} for i in bs.keys() - as_.keys()),
+                     key=lambda r: r["path"])
+    renamed, changed = [], []
+    for i in sorted(bs.keys() & as_.keys(), key=lambda i: as_[i]["path"]):
+        b, a = bs[i], as_[i]
+        if (b["path"], b["name"]) != (a["path"], a["name"]):
+            renamed.append({"id": i, "before": {"name": b["name"], "path": b["path"]},
+                            "after": {"name": a["name"], "path": a["path"]}})
+        if ch := datasheet_changes(b["data"], a["data"]):
+            changed.append({"name": a["name"], "path": a["path"], "id": i, **ch})
+
+    def keyed(old: dict, new: dict, fields: tuple[str, ...]) -> dict:
+        rows = {"added": sorted(new[i]["name"] for i in new.keys() - old.keys()),
+                "removed": sorted(old[i]["name"] for i in old.keys() - new.keys()), "changed": []}
+        for i in sorted(old.keys() & new.keys(), key=lambda i: new[i]["name"]):
+            diffs = {f: {"before": old[i].get(f), "after": new[i].get(f)} for f in fields if old[i].get(f) != new[i].get(f)}
+            if diffs:
+                rows["changed"].append({"name": new[i]["name"], **diffs})
+        return rows
+    return {"kind": "vibehammer-data-changes", "before": before["commit"], "after": after["commit"],
+            "datasheets": {"before": len(bs), "after": len(as_), "added": added, "removed": removed,
+                           "renamed": renamed, "changed": changed},
+            "detachments": keyed(before["detachments"], after["detachments"], ("name", "dp", "dispositions")),
+            "enhancements": keyed(before["enhancements"], after["enhancements"], ("name", "points", "detachments"))}
+
+
+def changes_markdown(c: dict) -> str:
+    d, det, enh = c["datasheets"], c["detachments"], c["enhancements"]
+    count = {k: sum(1 for r in d["changed"] if k in r) for k in ("points", "profiles", "keywords", "abilities", "other")}
+    out = [
+        f"# Data changes: BSData {(c['before'] or '?')[:7]} -> {(c['after'] or '?')[:7]}",
+        "",
+        f"Generated by `tools/fetch_bsdata.py --swap` (M143, D-145) on {c.get('date', '?')}: what the swap changed in the "
+        "generated data (`data/units/`, `data/catalogues/`). Do not hand-edit.",
+        "",
+        f"- Datasheets: {d['before']} -> {d['after']}; {len(d['added'])} added, {len(d['removed'])} removed, "
+        f"{len(d['renamed'])} renamed or moved, {len(d['changed'])} changed (points {count['points']}, profiles "
+        f"{count['profiles']}, keywords {count['keywords']}, abilities {count['abilities']}, other fields "
+        f"{count['other']}).",
+        f"- Detachments: {len(det['added'])} added, {len(det['removed'])} removed, {len(det['changed'])} changed.",
+        f"- Enhancements: {len(enh['added'])} added, {len(enh['removed'])} removed, {len(enh['changed'])} changed.",
+    ]
+    lists = c.get("stock_lists")
+    if lists is None:
+        out.append("- Stock lists: not checked (no `--checker`).")
+    else:
+        bad = [p for p, r in lists.items() if r.get("error") or r.get("problems")]
+        out.append(f"- Stock lists: {len(lists) - len(bad)} of {len(lists)} legal on the new data"
+                   + (f"; **{len(bad)} made illegal** (reported, not changed: they play the frozen copies)." if bad else "."))
+    fz = c.get("frozen")
+    if fz is not None:
+        out.append(f"- Frozen at {(c['before'] or '?')[:12]}: {fz['files']} files under `{fz['dir']}`, named by "
+                   f"{len(fz['rewritten'])} older files (rewritten)" +
+                   (f"; {len(fz['missing'])} named paths are no file (left as they are)" if fz["missing"] else "") + ".")
+    out += ["", "## Datasheets added", ""]
+    out += [f"- {r['name']} (`{r['path']}`)" for r in d["added"]] or ["None."]
+    out += ["", "## Datasheets removed", ""]
+    out += [f"- {r['name']} (`{r['path']}`)" for r in d["removed"]] or ["None."]
+    out += ["", "## Datasheets renamed or moved", ""]
+    out += [f"- {r['before']['name']} (`{r['before']['path']}`) -> {r['after']['name']} (`{r['after']['path']}`)"
+            for r in d["renamed"]] or ["None."]
+    out += ["", "## Datasheets changed", ""]
+    if not d["changed"]:
+        out.append("None.")
+    for r in d["changed"]:
+        out.append(f"- **{r['name']}** (`{r['path']}`)")
+        if "points" in r:
+            out.append(f"  - points: {r['points']}")
+        for k in ("profiles", "keywords", "abilities", "other"):
+            if k in r:
+                out.append(f"  - {k}: {md_cell('; '.join(r[k]))}")
+    for title, rows in (("Detachments", det), ("Enhancements", enh)):
+        out += ["", f"## {title}", ""]
+        out.append(f"- Added: {', '.join(rows['added']) or 'none'}")
+        out.append(f"- Removed: {', '.join(rows['removed']) or 'none'}")
+        for r in rows["changed"]:
+            parts = [f"{k} {_fmt(v['before'])} -> {_fmt(v['after'])}" for k, v in r.items() if k != "name"]
+            out.append(f"- {r['name']}: {'; '.join(parts)}")
+    if lists is not None:
+        out += ["", "## Stock lists on the new data", ""]
+        for p, r in sorted(lists.items()):
+            if r.get("error"):
+                out.append(f"- `{p}`: does not load: {r['error']}")
+            elif r.get("problems"):
+                out.append(f"- `{p}`: {len(r['problems'])} problems")
+                out += [f"  - {('unit ' + str(x['unit']) + ': ') if 'unit' in x else ''}{x['reason']}" for x in r["problems"]]
+            else:
+                out.append(f"- `{p}`: legal")
+    if fz is not None and fz["rewritten"]:
+        out += ["", "## Older files now naming frozen copies", ""]
+        out += [f"- `{p}`" for p in fz["rewritten"]]
+    return "\n".join(out) + "\n"
+
+
+def run_checker_mode(checker: Path, mode: str, files: list[str], root: Path) -> dict[str, dict]:
+    """wh40k_datasheet_check --lists / --states (D-145)."""
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:
+        f.write("\n".join(files) + "\n")
+        listing = f.name
+    try:
+        done = subprocess.run([str(checker), mode, str(root), listing], capture_output=True, text=True, check=True)
+    finally:
+        Path(listing).unlink(missing_ok=True)
+    return json.loads(done.stdout)
+
+
+def check_new_set(new_dir: Path, held: str | None) -> dict:
+    """The set a swap takes: <dir>/source.json naming a commit other than the one held, and <dir>/catalogues/ with the
+    game system. Refused (SystemExit) otherwise, before anything is changed."""
+    src = new_dir / "source.json"
+    cats = new_dir / "catalogues"
+    if not src.is_file() or not cats.is_dir():
+        raise SystemExit(f"--swap: {new_dir} needs source.json and catalogues/ (laid out as data/bsdata/)")
+    meta = json.loads(src.read_text(encoding="utf-8"))
+    commit = meta.get("commit")
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{7,40}", commit):
+        raise SystemExit("--swap: source.json names no commit (a git sha)")
+    if commit == held:
+        raise SystemExit(f"--swap: data/bsdata/ already holds commit {commit[:10]}")
+    if not (cats / GAME_SYSTEM).is_file():
+        raise SystemExit(f"--swap: {cats} has no game system ('{GAME_SYSTEM}')")
+    if not any(p.name != GAME_SYSTEM for p in cats.glob("*.json")):
+        raise SystemExit(f"--swap: {cats} has no catalogue")
+    return meta
+
+
+def swap(new_dir: Path, root: Path = ROOT, checker: Path | None = None, date: str | None = None,
+         log=print) -> tuple[Path, dict]:
+    """D-145: moves the repo at `root` to the catalogue set in `new_dir`. Returns the change list's path and data."""
+    bsdata = root / "data" / "bsdata"
+    held = json.loads((bsdata / "source.json").read_text(encoding="utf-8"))["commit"]
+    meta = check_new_set(new_dir, held)
+    date = date or dt.date.today().isoformat()
+    before = snapshot(root)                                                # (1)
+    paths, named, missing = frozen_set(root)                               # (2)
+    mapping = freeze(root, held, paths)
+    log(f"froze {len(paths)} files at {held[:12]} under {FROZEN}/{held[:12]}/")
+    for p in sorted((bsdata / "catalogues").glob("*.json")):               # (3)
+        p.unlink()
+    for p in sorted((new_dir / "catalogues").glob("*.json")):
+        (bsdata / "catalogues" / p.name).write_bytes(p.read_bytes())
+    (bsdata / "source.json").write_bytes((new_dir / "source.json").read_bytes())
+    regenerate(root, checker, log)
+    stock = None                                                           # (4)
+    if checker is not None:
+        files = sorted(p.relative_to(root).as_posix() for p in (root / "data" / "armies").glob("*.json"))
+        stock = run_checker_mode(checker, "--lists", files, root)
+    rewritten = rewrite_older_files(root, mapping)                         # (5)
+    changes = data_changes(before, snapshot(root))                         # (6)
+    changes["date"] = date
+    changes["stock_lists"] = stock
+    changes["frozen"] = {"dir": f"{FROZEN}/{held[:12]}", "files": len(paths), "rewritten": rewritten,
+                         "missing": missing, "named_by": {p: named[p] for p in sorted(named) if p in mapping}}
+    out = root / DATA_CHANGES / f"{date}_{meta['commit'][:7]}.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(changes_markdown(changes), encoding="utf-8", newline="\n")
+    write_json(out.with_suffix(".json"), changes)
+    log(f"wrote {out.relative_to(root)}")
+    return out, changes
+
+
+# --- the drift report -------------------------------------------------------------------------------------------------
+
+_DATASHEET_ROW = re.compile(r"^(\d{9})\|([^|]*)\|([^|]*)\|([^|]*)\|")
+
+
+def export_date(folder: Path) -> str | None:
+    f = folder / "Last_update.csv"
+    if not f.exists():
+        return None
+    rows = [l for l in f.read_text(encoding="utf-8-sig").splitlines()[1:] if l.strip()]
+    return rows[0].split("|")[0].strip() if rows else None
+
+
+def wahapedia_export(folder: Path) -> dict:
+    """D-145: what the drift report compares in one Wahapedia export: non-Legends datasheets (by id: name, faction,
+    points by unit size), the matched-play detachments (DP and dispositions), the chapter DP overrides and the
+    enhancements of those detachments (points)."""
+    legends = {r["id"] for r in wahapedia_rows("Source.csv", folder) if "legends" in r.get("name", "").lower()}
+    sheets: dict[str, dict] = {}
+    for line in (folder / "Datasheets.csv").read_text(encoding="utf-8-sig").splitlines():
+        if (m := _DATASHEET_ROW.match(line)) and m.group(4) not in legends:
+            sheets[m.group(1)] = {"name": m.group(2), "faction": m.group(3), "points": {}}
+    for line in (folder / "Datasheets_models_cost.csv").read_text(encoding="utf-8-sig").splitlines()[1:]:
+        parts = line.split("|")
+        if len(parts) >= 4 and parts[0] in sheets and parts[3].strip():
+            sheets[parts[0]]["points"][parts[2].strip()] = parts[3].strip()
+    dets = {}
+    for r in wahapedia_rows("Detachments.csv", folder):
+        if r.get("dp", "").strip():
+            dets[r["id"]] = {"name": r["name"], "faction": r.get("faction_id", ""), "dp": int(r["dp"]),
+                             "dispositions": dispositions_of(r.get("force_disposition", ""), ",")}
+    chapter = {f"{r['detachment_id']}|{r['keyword']}": int(r["dp"])
+               for r in wahapedia_rows("Detachments_chapter_dp.csv", folder) if r.get("dp", "").strip()}
+    enhs = {}
+    for r in wahapedia_rows("Enhancements.csv", folder):
+        if r.get("detachment_id") in dets:
+            cost = r.get("cost", "").strip()
+            enhs[r["id"]] = {"name": r["name"], "detachment": dets[r["detachment_id"]]["name"],
+                             "points": int(cost) if cost.isdigit() else None}
+    files = {p.name: p.read_bytes() for p in sorted(folder.glob("*.csv")) if p.name != "Last_update.csv"}
+    return {"date": export_date(folder), "datasheets": sheets, "detachments": dets, "chapter_dp": chapter,
+            "enhancements": enhs, "files": files}
+
+
+def ours_at_pin(root: Path = ROOT) -> dict:
+    """Our values at the pin by name key: datasheet points (unit size -> points), detachments (DP, dispositions),
+    enhancements (points, by name and detachment)."""
+    snap = snapshot(root)
+    sheets: dict[str, dict] = {}
+    for s in snap["datasheets"].values():
+        lb = s["data"].get("list_building") or {}
+        sheets.setdefault(name_key(s["name"]), {"name": s["name"], "points": lb.get("points")})
+    dets = {name_key(d["name"]): d for d in snap["detachments"].values()}
+    enhs = {}
+    for e in snap["enhancements"].values():
+        for d in e["detachments"]:
+            enhs.setdefault((enhancement_key(e["name"]), name_key(d)), e)
+    chapter = {}   # (detachment name key, the catalogue's last name part: a chapter) -> its DP there
+    for f in sorted((root / "data" / "catalogues").glob("*.json")):
+        c = json.loads(f.read_text(encoding="utf-8"))
+        for d in c.get("detachments", []):
+            chapter.setdefault((name_key(d["name"]), c["name"].split(" - ")[-1]), d.get("dp"))
+    return {"commit": snap["commit"], "datasheets": sheets, "detachments": dets, "enhancements": enhs,
+            "chapter_dp": chapter}
+
+
+def _points_text(points: dict | list | None) -> str:
+    if not points:
+        return "-"
+    if isinstance(points, list):
+        return ", ".join(f"{b['min_models']}+: {b['points']}" for b in points)
+    return ", ".join(f"{k}: {v}" for k, v in points.items())
+
+
+def drift(base: dict, latest: dict, ours: dict) -> dict:
+    """D-145: what changed between two Wahapedia exports, each item with our value at the pin and whether ours is the
+    old or the new (or neither)."""
+    bs, ls = base["datasheets"], latest["datasheets"]
+
+    def ours_sheet(name: str) -> dict | None:
+        return ours["datasheets"].get(name_key(name))
+    points = []
+    for i in sorted(bs.keys() & ls.keys(), key=lambda i: (ls[i]["faction"], ls[i]["name"])):
+        if bs[i]["points"] != ls[i]["points"]:
+            o = ours_sheet(ls[i]["name"])
+            points.append({"name": ls[i]["name"], "faction": ls[i]["faction"], "before": bs[i]["points"],
+                           "after": ls[i]["points"], "ours": _points_text(o["points"]) if o else None})
+    added = [{"name": ls[i]["name"], "faction": ls[i]["faction"], "ours": ours_sheet(ls[i]["name"]) is not None}
+             for i in sorted(ls.keys() - bs.keys(), key=lambda i: (ls[i]["faction"], ls[i]["name"]))]
+    removed = [{"name": bs[i]["name"], "faction": bs[i]["faction"], "ours": ours_sheet(bs[i]["name"]) is not None}
+               for i in sorted(bs.keys() - ls.keys(), key=lambda i: (bs[i]["faction"], bs[i]["name"]))]
+    bd, ld = base["detachments"], latest["detachments"]
+    det_changed = []
+    for i in sorted(bd.keys() & ld.keys(), key=lambda i: ld[i]["name"]):
+        if (bd[i]["dp"], bd[i]["dispositions"]) != (ld[i]["dp"], ld[i]["dispositions"]):
+            o = ours["detachments"].get(name_key(ld[i]["name"]))
+            det_changed.append({"name": ld[i]["name"], "faction": ld[i]["faction"],
+                                "before": {"dp": bd[i]["dp"], "dispositions": bd[i]["dispositions"]},
+                                "after": {"dp": ld[i]["dp"], "dispositions": ld[i]["dispositions"]},
+                                "ours": {"dp": o["dp"], "dispositions": o["dispositions"]} if o else None})
+    det_added = sorted(ld[i]["name"] for i in ld.keys() - bd.keys())
+    det_removed = sorted(bd[i]["name"] for i in bd.keys() - ld.keys())
+    names = {i: d["name"] for i, d in {**bd, **ld}.items()}
+    chapter = [{"detachment": names.get(k.split("|")[0], k.split("|")[0]), "chapter": k.split("|")[1],
+                "before": base["chapter_dp"].get(k), "after": latest["chapter_dp"].get(k),
+                "ours": ours.get("chapter_dp", {}).get((name_key(names.get(k.split("|")[0], "")), k.split("|")[1]))}
+               for k in sorted(base["chapter_dp"].keys() | latest["chapter_dp"].keys())
+               if base["chapter_dp"].get(k) != latest["chapter_dp"].get(k)]
+    be, le = base["enhancements"], latest["enhancements"]
+
+    def ours_enh(e: dict) -> dict | None:
+        return ours["enhancements"].get((enhancement_key(e["name"]), name_key(e["detachment"])))
+    enh_changed = []
+    for i in sorted(be.keys() & le.keys(), key=lambda i: (le[i]["detachment"], le[i]["name"])):
+        if (be[i]["points"], be[i]["name"]) != (le[i]["points"], le[i]["name"]):
+            o = ours_enh(le[i]) or ours_enh(be[i])
+            enh_changed.append({"name": le[i]["name"], "detachment": le[i]["detachment"],
+                                "before": be[i]["points"], "after": le[i]["points"],
+                                **({"renamed_from": be[i]["name"]} if be[i]["name"] != le[i]["name"] else {}),
+                                "ours": o["points"] if o else None})
+    enh_added = [{"name": le[i]["name"], "detachment": le[i]["detachment"], "points": le[i]["points"],
+                  "ours": ours_enh(le[i]) is not None}
+                 for i in sorted(le.keys() - be.keys(), key=lambda i: (le[i]["detachment"], le[i]["name"]))]
+    enh_removed = [{"name": be[i]["name"], "detachment": be[i]["detachment"], "points": be[i]["points"],
+                    "ours": ours_enh(be[i]) is not None}
+                   for i in sorted(be.keys() - le.keys(), key=lambda i: (be[i]["detachment"], be[i]["name"]))]
+    files = sorted(n for n in base["files"].keys() | latest["files"].keys()
+                   if base["files"].get(n) != latest["files"].get(n))
+    return {"kind": "vibehammer-drift-report", "pin": ours["commit"], "baseline": base["date"],
+            "latest": latest["date"], "files_changed": files,
+            "datasheets": {"baseline": len(bs), "latest": len(ls), "added": added, "removed": removed},
+            "points": points,
+            "detachments": {"baseline": len(bd), "latest": len(ld), "changed": det_changed, "added": det_added,
+                            "removed": det_removed, "chapter_dp": chapter},
+            "enhancements": {"baseline": len(be), "latest": len(le), "changed": enh_changed, "added": enh_added,
+                             "removed": enh_removed}}
+
+
+def drift_markdown(r: dict, source: str) -> str:
+    d, det, enh = r["datasheets"], r["detachments"], r["enhancements"]
+    same = r["baseline"] == r["latest"]
+    out = [
+        "# Drift since the pin: Wahapedia's latest export",
+        "",
+        f"Generated by `tools/fetch_bsdata.py --drift <export dir>` (M143, D-145); do not hand-edit. Our data is BSData "
+        f"`{(r['pin'] or '?')[:7]}` (`data/bsdata/source.json`), cross-checked in M136-M137 against Wahapedia's export "
+        f"of {r['baseline']} (`docs/wahapedia/`, the baseline). This report lists what changed in Wahapedia between "
+        f"that export and {source} of {r['latest']}: the game's data that has moved since the pin, and for each item "
+        "our value at the pin. Wahapedia is a third-party transcription (a cross-check only, D-137); nothing here is "
+        "written into `data/`.",
+        "",
+    ]
+    if same:
+        out += ["The latest export is the baseline: no drift to report.", ""]
+    out += [
+        "| | Baseline | Latest | Changed | Added | Removed |",
+        "|---|---|---|---|---|---|",
+        f"| Datasheets (non-Legends) | {d['baseline']} | {d['latest']} | points {len(r['points'])} | {len(d['added'])} "
+        f"| {len(d['removed'])} |",
+        f"| Detachments (matched play) | {det['baseline']} | {det['latest']} | {len(det['changed'])} | "
+        f"{len(det['added'])} | {len(det['removed'])} |",
+        f"| Chapter DP overrides | | | {len(det['chapter_dp'])} | | |",
+        f"| Enhancements | {enh['baseline']} | {enh['latest']} | {len(enh['changed'])} | {len(enh['added'])} | "
+        f"{len(enh['removed'])} |",
+        "",
+        f"Export files that differ: {', '.join(f'`{n}`' for n in r['files_changed']) or 'none'}. Only the numbers "
+        "above are compared; the rest of a difference is text (abilities, wargear options, rules, leader lists), "
+        "which Phase 4 reads.",
+        "",
+        "## Points",
+        "",
+    ]
+    if r["points"]:
+        out += ["| Datasheet | Faction | Baseline | Latest | Ours at the pin |", "|---|---|---|---|---|"]
+        out += [f"| {md_cell(p['name'])} | {p['faction']} | {_points_text(p['before'])} | {_points_text(p['after'])} | "
+                f"{p['ours'] or 'not ours'} |" for p in r["points"]]
+    else:
+        out.append("No datasheet's points changed.")
+    for title, rows in (("Datasheets added", d["added"]), ("Datasheets removed", d["removed"])):
+        out += ["", f"## {title}", ""]
+        out += [f"- {x['name']} ({x['faction']}){'; we have a datasheet of the name' if x['ours'] else ''}"
+                for x in rows] or ["None."]
+    out += ["", "## Detachments", ""]
+    out += [f"- {x['name']} ({x['faction']}): {fmt_dp([x['before']])} -> {fmt_dp([x['after']])}; ours "
+            f"{fmt_dp([x['ours']]) if x['ours'] else 'none'}" for x in det["changed"]]
+    out.append(f"- Added: {', '.join(det['added']) or 'none'}")
+    out.append(f"- Removed: {', '.join(det['removed']) or 'none'}")
+    for c in det["chapter_dp"]:
+        out.append(f"- Chapter DP override, {c['detachment']} for {c['chapter']}: {_fmt(c['before'])} -> "
+                   f"{_fmt(c['after']) if c['after'] is not None else 'no override'}; ours {_fmt(c['ours'])} DP")
+    out += ["", "## Enhancements", ""]
+    out += [f"- {x['name']} ({x['detachment']}): {_fmt(x['before'])} -> {_fmt(x['after'])} points"
+            + (f" (was named {x['renamed_from']})" if x.get("renamed_from") else "")
+            + f"; ours {_fmt(x['ours']) if x['ours'] is not None else 'none'}" for x in enh["changed"]]
+    out += [f"- Added: {x['name']} ({x['detachment']}, {_fmt(x['points'])} points)"
+            f"{'; ours has it' if x['ours'] else ''}" for x in enh["added"]]
+    out += [f"- Removed: {x['name']} ({x['detachment']}, {_fmt(x['points'])} points)"
+            f"{'; ours has it' if x['ours'] else ''}" for x in enh["removed"]]
+    if not (enh["changed"] or enh["added"] or enh["removed"]):
+        out.append("None.")
+    return "\n".join(out) + "\n"
+
+
+def write_drift(latest_dir: Path, root: Path = ROOT, base_dir: Path = WAHAPEDIA, source: str | None = None) -> dict:
+    """D-145: docs/dev/coverage/drift.md and .json under `root`."""
+    report = drift(wahapedia_export(base_dir), wahapedia_export(latest_dir), ours_at_pin(root))
+    coverage = root / "docs" / "dev" / "coverage"
+    write_json(coverage / "drift.json", report)
+    (coverage / "drift.md").write_text(drift_markdown(report, source or "Wahapedia's export"), encoding="utf-8",
+                                       newline="\n")
+    return report
+
+
+def regenerate(root: Path, checker: Path | None, log=print) -> dict:
+    """--all on the repo at `root` (M143, D-145: a swap regenerates a copy in its tests): the datasheets, the catalogue
+    files, the roster report and, with `checker`, the coverage report. Returns convert_all's run."""
+    source = root / "data" / "bsdata" / "source.json"
+    if not source.exists():
+        raise SystemExit("data/bsdata/source.json is missing: --all reads the committed catalogues only")
+    meta = json.loads(source.read_text(encoding="utf-8"))
+    sha = meta["commit"]
+    fetched = meta.get("fetched") or dt.date.today().isoformat()
+    coverage = root / "docs" / "dev" / "coverage"
+    cs = CatalogueSet(root / "data" / "bsdata" / "catalogues")
+    run = convert_all(cs, sha, fetched, root, log)
+    recs = run["datasheets"].values()
+    log(f"converted {sum(1 for r in recs if r['path'])} of {len(run['datasheets'])} datasheets "
+        f"({sum(1 for r in recs if not r['path'])} failed)")
+    roster_json, roster_md = roster_report(cs, run, sha, root)   # M137 (D-139): needs no checker
+    write_json(coverage / "roster_data.json", roster_json)
+    (coverage / "roster_data.md").write_text(roster_md, encoding="utf-8", newline="\n")
+    d, e, t = roster_json["detachments"], roster_json["enhancements"], roster_json["transports"]
+    log(f"roster: {d['read']} detachments ({d['agree']} agree), {e['read']} enhancements, "
+        f"{t['read']} transports ({t['blocks']} blocks)")
+    if checker is None:
+        print("no --checker: the coverage report was not written", file=sys.stderr)
+        return run
+    files = sorted(r["path"] for r in recs if r["path"])
+    verdicts = run_checker(checker, files, root)
+    report, md = coverage_report(cs, run, verdicts, sha, root)
+    write_json(coverage / "datasheets.json", report)
+    (coverage / "datasheets.md").write_text(md, encoding="utf-8", newline="\n")
+    t = report["totals"]
+    log(f"report: {t['converted']} converted, {t['loads']} load, {t['list_building']} with list_building")
+    return run
+
+
 def run_all(args) -> None:
     sha = local_commit()
     if sha is None:
         raise SystemExit("data/bsdata/source.json is missing: --all reads the committed catalogues only")
     if args.ref and args.ref != sha:
         raise SystemExit(f"--ref {args.ref[:10]} is not data/bsdata/'s commit {sha[:10]}")
-    fetched = json.loads(SOURCE.read_text(encoding="utf-8")).get("fetched") or dt.date.today().isoformat()
-    cs = CatalogueSet(CATALOGUES)
-    run = convert_all(cs, sha, fetched)
-    recs = run["datasheets"].values()
-    print(f"converted {sum(1 for r in recs if r['path'])} of {len(run['datasheets'])} datasheets "
-          f"({sum(1 for r in recs if not r['path'])} failed)")
-    roster_json, roster_md = roster_report(cs, run, sha)   # M137 (D-139): needs no checker
-    write_json(COVERAGE / "roster_data.json", roster_json)
-    (COVERAGE / "roster_data.md").write_text(roster_md, encoding="utf-8", newline="\n")
-    d, e, t = roster_json["detachments"], roster_json["enhancements"], roster_json["transports"]
-    print(f"roster: {d['read']} detachments ({d['agree']} agree), {e['read']} enhancements, "
-          f"{t['read']} transports ({t['blocks']} blocks)")
-    if args.checker is None:
-        print("no --checker: the coverage report was not written", file=sys.stderr)
-        return
-    files = sorted(r["path"] for r in recs if r["path"])
-    verdicts = run_checker(args.checker, files)
-    report, md = coverage_report(cs, run, verdicts, sha)
-    write_json(COVERAGE / "datasheets.json", report)
-    (COVERAGE / "datasheets.md").write_text(md, encoding="utf-8", newline="\n")
-    t = report["totals"]
-    print(f"report: {t['converted']} converted, {t['loads']} load, {t['list_building']} with list_building")
+    regenerate(ROOT, args.checker)
 
 
 def main() -> None:
@@ -3659,7 +4241,25 @@ def main() -> None:
     ap.add_argument("--ref", help="git commit sha of BSData/wh40k-11e (default: latest main)")
     ap.add_argument("--fetched", type=dt.date.fromisoformat,
                     help="date to record as source.fetched, e.g. the file's existing one (default: today)")
+    ap.add_argument("--swap", type=Path, metavar="DIR",
+                    help="M143 (D-145): move data/bsdata/ to the catalogue set in DIR (source.json and catalogues/), "
+                         "freeze what older files name, regenerate everything and write the change list")
+    ap.add_argument("--drift", type=Path, metavar="DIR",
+                    help="M143 (D-145): write docs/dev/coverage/drift.md against the Wahapedia export in DIR "
+                         "(tools/fetch_wahapedia.py --out DIR)")
+    ap.add_argument("--root", type=Path, default=ROOT, help="with --swap or --drift: the repo to work on (tests)")
+    ap.add_argument("--date", type=dt.date.fromisoformat, help="with --swap: the change list's date (default: today)")
     a = ap.parse_args()
+    if a.swap:
+        swap(a.swap, a.root.resolve(), a.checker, a.date.isoformat() if a.date else None)
+        return
+    if a.drift:
+        r = write_drift(a.drift, a.root.resolve(), source="Wahapedia's export")
+        print(f"drift: {r['baseline']} -> {r['latest']}: points {len(r['points'])}, datasheets "
+              f"+{len(r['datasheets']['added'])} -{len(r['datasheets']['removed'])}, detachments "
+              f"{len(r['detachments']['changed'])} changed, enhancements {len(r['enhancements']['changed'])} changed "
+              f"+{len(r['enhancements']['added'])} -{len(r['enhancements']['removed'])}")
+        return
     if a.all:
         run_all(a)
         return

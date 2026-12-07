@@ -6,6 +6,7 @@
 
 #include "core/data/datasheet.hpp"
 #include "core/data/load_error.hpp"
+#include "core/data/unit_files.hpp"
 
 namespace wh40k::core {
 
@@ -59,7 +60,9 @@ std::vector<FactionIndexEntry> faction_index(const std::filesystem::path& repo_r
         r.entry.catalogue = file;
         r.entry.id = stem(file);
         for (const Faction& f : legacy) {
-            if (f.catalogue == file) r.entry.id = f.id;  // D-142: data/factions.json's id (older files, the settings)
+            // D-142: data/factions.json's id (older files, the settings). M143 (D-145): after a data swap its catalogue
+            // is a frozen copy of this one at the old pin, and the id stays this catalogue's.
+            if (unfrozen_path(f.catalogue) == file) r.entry.id = f.id;
         }
         r.entry.bsdata_name = c.name;
         r.entry.bsdata_id = c.id;

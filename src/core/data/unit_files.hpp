@@ -22,4 +22,10 @@ struct LegacyUnitFile {
 // is returned unchanged.
 [[nodiscard]] std::string canonical_unit_file(std::string_view unit_file);
 
+// M143 (D-145): a data swap (tools/fetch_bsdata.py --swap) keeps what older files name at the old pin through frozen
+// copies, data/frozen/<commit>/units/... and data/frozen/<commit>/catalogues/..., each copied from data/units/... or
+// data/catalogues/... at that commit. The path a frozen copy was copied from: "data/frozen/<commit>/<rest>" becomes
+// "data/<rest>"; any other path is returned unchanged.
+[[nodiscard]] std::string unfrozen_path(std::string_view path);
+
 }  // namespace wh40k::core
