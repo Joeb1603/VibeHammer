@@ -917,7 +917,9 @@ D-079 for format 1). Decisions: D-130 (frozen copies), D-137, D-138, D-139, D-14
   overrides), enhancements (points), each with our value at the pin.
 
 **Acceptance**
-- [x] `D145_Swap` (`tools/test_fetch_bsdata.py`, CTest `D105_FetchTool`): the swap on a synthetic modified catalogue set (a
+- [x] `D145_SwapParts` (`tools/test_fetch_bsdata.py`, CTest `D105_FetchTool`): the older files, the frozen set's
+  closure, the exact rewrite and its inverse, the refusals, the change list's readers, on synthetic files.
+- [x] `D145_Swap` (the same file and CTest): the swap on a synthetic modified catalogue set (a
   copy of the Tyranids catalogues and the game system with a points change, a changed profile, a removed and an added
   datasheet) in a copy of the repo's data: the change list names each edit, the frozen copies are the old files with
   their paths rewritten, every older file reads back byte for byte once its frozen paths are mapped back, a refused swap
