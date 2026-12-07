@@ -1,5 +1,5 @@
 {
-  "note": "M115 (D-117), M136 (D-138): 17.02. The footprints of models BSData gives no base size for (\"Hull\", \"-\", \"Unique\" or no base text), researched by us (not GW text). \"kits\": one footprint per model kit (its hull's length and width in mm), shared by every model profile of that kit, each with its source and marked for the user's spot-check; \"footprints\": a model profile's name to its sizes (none). tools/fetch_bsdata.py writes such a model's base as an oval of these sizes marked \"hull\" (the engine's footprints are round or oval: a rectangle is TODO(hull-rectangle)). A profile in neither list stays null (the loader refuses it) and the coverage report lists it as unsourced. M136's research found a citable size for one kit only: GW publishes no hull sizes, and in the cloud session only search summaries could be read (pages could not be fetched); every other hull waits for a source or the user's measurement.",
+  "note": "M115 (D-117), M136 (D-138): 17.02. The footprints of models BSData gives no base size for (\"Hull\", \"-\", \"Unique\" or no base text), researched by us (not GW text). \"kits\": one footprint per model kit (its hull's length and width in mm), shared by every model profile of that kit, each with its source and marked for the user's spot-check; \"footprints\": a model profile's name to its sizes (none). tools/fetch_bsdata.py writes such a model's base as an oval of these sizes marked \"hull\" (the engine's footprints are round or oval: a rectangle is TODO(hull-rectangle)). A profile in neither list stays null (the loader refuses it) and the coverage report lists it as unsourced. M136's research found a citable size for one kit only: GW publishes no hull sizes, and in the cloud session only search summaries could be read (pages could not be fetched); every other hull waits for a source or the user's measurement. M144 (D-146): the Warhound, Reaver and Warlord Titans from search leads the user chose (bases or approximations, for a spot-check); the Warbringer Nemesis Titan has none (no size found).",
   "kits": [
     {
       "kit": "Rhino (the plastic Rhino hull: Rhino, Chaos Rhino, Sororitas Rhino, Imperial Rhino, Anathema Psykana Rhino)",
@@ -8,6 +8,30 @@
       "source": "https://www.danireon.com/en-us/blogs/news/what-scale-is-warhammer-40k (\"about 11.5cm long and 7.5cm wide\"; read through a web search summary on 2026-12-06, the page itself could not be fetched)",
       "spot_check": true,
       "profiles": ["Rhino", "Chaos Rhino", "Sororitas Rhino", "Imperial Rhino", "Anathema Psykana Rhino"]
+    },
+    {
+      "kit": "Warhound Titan (Forge World)",
+      "length_mm": 280,
+      "width_mm": 200,
+      "source": "https://spikeybits.com/this-40k-warhound-titan-scenic-base-will-make-your-mini-stand-out/ (March of War's \"Urban Rubble\" scenic base made to fit the Warhound, 280 x 200 mm: a base, not the feet; one owner on Dakka Dakka, thread 660559, gives the feet as about 8\" across; read through a web search summary on 2026-12-07, the page itself could not be fetched). M144 (D-146): the user chose these leads, for a spot-check against a model.",
+      "spot_check": true,
+      "profiles": ["Warhound Titan"]
+    },
+    {
+      "kit": "Reaver Titan (Forge World)",
+      "length_mm": 305,
+      "width_mm": 305,
+      "source": "https://www.tabletopbattles.com/how-to-build-everything-reaver-titan/ (\"about a 12\"x12\" footprint\"; whether the arms are included is not said; read through a web search summary on 2026-12-07, the page itself could not be fetched). M144 (D-146): the user chose these leads, for a spot-check against a model.",
+      "spot_check": true,
+      "profiles": ["Reaver Titan"]
+    },
+    {
+      "kit": "Warlord Titan (Forge World)",
+      "length_mm": 457,
+      "width_mm": 229,
+      "source": "https://weemen.blogspot.com/2018/06/legio-astorum-forge-world-warlord-titan.html (\"the base is 18in wide and 9in deep\": a base size from a comment, not a measurement of the model; read through a web search summary on 2026-12-07, the page itself could not be fetched). M144 (D-146): the user chose these leads, for a spot-check against a model.",
+      "spot_check": true,
+      "profiles": ["Warlord Titan"]
     }
   ],
   "footprints": {}

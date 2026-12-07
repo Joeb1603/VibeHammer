@@ -61,7 +61,7 @@ Wahapedia's chapter DP overrides (`Detachments_chapter_dp.csv`): BSData has none
 
 ## Enhancements (25.04)
 
-BSData has 791 entries with the Enhancements cost, and 2 entry links that carry it (each an enhancement of its own detachment); 806 distinct enhancements are read for the faction catalogues' detachments (17 of them in an "Enhancements" group without that cost, marked `uncosted`; 82 Upgrades). Wahapedia lists 817 for its detachments with DP: 807 of them match one of ours in the same detachment (806 of ours: one entry can serve two detachments), 18 by a close name; the other 10 are listed below. Close names:
+BSData has 791 entries with the Enhancements cost, and 2 entry links that carry it (each an enhancement of its own detachment); 806 distinct enhancements are read for the faction catalogues' detachments (17 of them in an "Enhancements" group without that cost, marked `uncosted`; 85 Upgrades). Wahapedia lists 817 for its detachments with DP: 807 of them match one of ours in the same detachment (806 of ours: one entry can serve two detachments), 18 by a close name; the other 10 are listed below. Close names:
 
 - TL-4Ø9 (Wahapedia), TL-409 (ours): Lords of the Forge
 - Autoclavic Denunciation (Wahapedia), Autoclavic Denounciation (ours): Rad-Zone Corps
@@ -82,15 +82,13 @@ BSData has 791 entries with the Enhancements cost, and 2 entry links that carry 
 - Naturalised Camouflage (Wahapedia), Naturalised Camoflage (ours): Unending Swarm
 - Instinctive Defence (Wahapedia), Instinctive Defense (ours): Assimilation Swarm
 
-Points that differ (1):
+Points that differ (0):
 
-- Prescient Flash (Angelic Inheritors): ours 20, Wahapedia 25
+None.
 
-Upgrade that differs (3):
+Upgrade that differs (0):
 
-- Memento Moritoi (Might of the Moritoi): ours False, Wahapedia True
-- Augury Uplink (Might of the Moritoi): ours False, Wahapedia True
-- Hagiomnifex (Sanctified Orators): ours False, Wahapedia True
+None.
 
 Wahapedia only, its detachment not in BSData (0):
 
@@ -323,3 +321,14 @@ Ours only:
 | Orks | Unaligned Forces: 3 | Faction: Unaligned Forces: points, 250, 500; Crucible: units, 3, 3 |
 | T'au Empire | Unaligned Forces: 3 | Faction: Unaligned Forces: points, 250, 500; Crucible: units, 3, 3 |
 | Tyranids | Unaligned Forces: 3 | Faction: Unaligned Forces: points, 250, 500; Crucible: units, 3, 3 |
+
+## Corrections over BSData (M144, D-146)
+
+From `tools/bsdata_corrections.json`: each overrides one BSData entry with its sources; a stale one (BSData no longer has the value it replaces) is not applied.
+
+| Entry | Kind | BSData | Corrected | Status | Sources |
+|---|---|---|---|---|---|
+| Prescient Flash (Angelic Inheritors, Blood Angels) (`3540-33c1-780c-5970`) | enhancement_points | 20 | 25 | applied | docs/wahapedia/Enhancements.csv: Prescient Flash, Angelic Inheritors, 25; Munitorum Field Manual v1.6, read through a third-party transcription (github.com/richardsolomou/wh40k-11e-mfm, data/blood-angels.yaml; unverified) |
+| Memento Moritoi (Might of the Moritoi, Adeptus Custodes) (`5514-3810-cf3e-3b23`) | enhancement_upgrade | false | true | applied | docs/wahapedia/Enhancements.csv: Memento Moritoi (one per army), upgrade true; Munitorum Field Manual v1.6, read through a third-party transcription (github.com/richardsolomou/wh40k-11e-mfm, data/adeptus-custodes.yaml; unverified) |
+| Augury Uplink (Might of the Moritoi, Adeptus Custodes) (`7b41-35aa-3265-14d7`) | enhancement_upgrade | false | true | applied | docs/wahapedia/Enhancements.csv: Augury Uplink (one per army), upgrade true; Munitorum Field Manual v1.6, read through a third-party transcription (github.com/richardsolomou/wh40k-11e-mfm, data/adeptus-custodes.yaml; unverified) |
+| Hagiomnifex (Sanctified Orators, Adepta Sororitas) (`df1f-deb6-d44c-b653`) | enhancement_upgrade | false | true | applied | docs/wahapedia/Enhancements.csv: Hagiomnifex, Sanctified Orators, upgrade true; Munitorum Field Manual v1.6, read through a third-party transcription (github.com/richardsolomou/wh40k-11e-mfm, data/adepta-sororitas.yaml; unverified) |

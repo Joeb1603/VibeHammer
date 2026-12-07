@@ -46,6 +46,16 @@ the Warlord rules, allies and their caps, the pairings a selection changes), the
 datasheet files, and, with or without `--checker`, the cross-check `docs/dev/coverage/roster_data.md` and `.json`
 against `docs/gdmissions/` and `docs/wahapedia/` (read only); `D139_RosterData` checks the files against it.
 
+**Corrections over BSData (M144, D-146).** `tools/bsdata_corrections.json` lists the few BSData values that are wrong
+at the pin, each keyed by its BSData id with a readable `entry`, a `kind` (`weapon_keywords`, `drop_model`,
+`enhancement_points`, `enhancement_upgrade`), `expect` (BSData's value it replaces), `value` and `sources` (each a
+citation). `--all` applies each where it reads the entry, so the datasheets, catalogue files and both reports follow;
+nothing under `data/` is hand-edited. A correction whose `expect` BSData no longer has (after a swap) is **stale**: not
+applied, listed in both reports' "Corrections over BSData" table and in the swap's change list ("Corrections not
+applied"). Then check the entry against its sources and remove the correction or update its `expect`. To add one, cite
+at least one source and give BSData's current value as `expect`; `D146_Corrections` (the tool's tests) checks every
+entry applies at the pin.
+
 The nine roster units (M59: Hive Tyrant, Genestealers, Tyrant Guard, Screamer-killer, Tyrannofex, Chaos Lord,
 Legionaries, Chaos Terminator Squad, Havocs) come from the same tool and catalogues (D-070). Pass the BSData entry
 name and the output file in the same way.
@@ -84,6 +94,7 @@ mirror of a later commit, or a successor project with the same format). When one
      report, the coverage report; a catalogue the set no longer has loses its file).
    - **The stock lists' checks.** Each `data/armies/` list is checked on the new data (`army_problems`) before it is
      rewritten; a list made illegal is reported in the change list, not changed.
+   - **Corrections (D-146).** A correction stale at the new set is named in the change list and not applied (above).
    - **The change list,** `docs/dev/data_changes/<date>_<new commit, 7>.md` and `.json`: datasheets added, removed and
      renamed (by BSData id), each changed datasheet's points, profiles, keywords and abilities (and the names of other
      fields that changed), detachments (DP, dispositions) and enhancements (points) added, removed and changed, the

@@ -20,6 +20,7 @@ using core::Side;
 const ImVec4 kTitleColour(1.0f, 0.85f, 0.4f, 1.0f);
 const ImVec4 kErrorColour(1.0f, 0.5f, 0.45f, 1.0f);
 const ImVec4 kOkColour(0.55f, 0.9f, 0.55f, 1.0f);
+const ImVec4 kUnverifiedColour(1.0f, 0.75f, 0.3f, 1.0f);  // M144 (D-146): amber, a note that doesn't block
 
 ImVec4 to_imvec(Rgb c) { return ImVec4(c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, 1.0f); }
 
@@ -274,7 +275,9 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
     // Problems (rule-cited; the plain words first).
     ImGui::SeparatorText(problems.empty() ? "Problems: none" : "Problems");
     // Under it: the coverage line (M140) and the Load / Save / Reset row.
-    const float report_rows = b.import_report(side) ? 1.0f : 0.0f;  // M141 (D-143): the import's line
+    const std::vector<BuilderProblem> unverified = b.unverified(side);  // M144 (D-146)
+    const float report_rows = (b.import_report(side) ? 1.0f : 0.0f) +    // M141 (D-143): the import's line
+                              (unverified.empty() ? 0.0f : 1.0f);         // M144 (D-146): the unverified line
     ImGui::BeginChild("##problems", ImVec2(0.0f, std::max(frame * 2.0f, ImGui::GetContentRegionAvail().y -
                                                                             frame * (3.0f + report_rows))));
     ImGui::PushTextWrapPos(0.0f);
@@ -287,6 +290,24 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
     }
     ImGui::PopTextWrapPos();
     ImGui::EndChild();
+
+    // M144 (D-146): 25.04's restrictions that can't be checked: a note, Start stays enabled.
+    if (!unverified.empty()) {
+        ImGui::TextColored(kUnverifiedColour, "Legality unverified: %zu %s (hover)", unverified.size(),
+                           unverified.size() == 1 ? "limit" : "limits");
+        if (ImGui::BeginItemTooltip()) {
+            ImGui::PushTextWrapPos(em * 34.0f);
+            ImGui::TextUnformatted("BSData marks these category limits unknown: their cap depends on the army's other "
+                                   "units (D-139), so the engine can't check them. The list can still be played.");
+            for (const BuilderProblem& p : unverified) {
+                ImGui::Bullet();
+                ImGui::TextWrapped("%s", ((p.unit ? unit_label(b, side, *p.unit) + ": " : std::string()) +
+                                          plain_first(p.text)).c_str());
+            }
+            ImGui::PopTextWrapPos();
+            ImGui::EndTooltip();
+        }
+    }
 
     // M140 (D-142): what of the list the engine doesn't play yet (Phase 4).
     {
@@ -369,10 +390,14 @@ void ArmyBuilderScreen::draw_import(ArmyBuilder& b, Side side) {
         }
         const std::optional<ImportReport>& r = b.import_report(side);
         const std::size_t missed = r ? r->unmatched.size() : 0;
+        const std::size_t unverified = b.unverified(side).size();  // M144 (D-146)
         message_ = "Imported " + path + " for " + side_name(side) +
                    (missed == 0 ? std::string(": every entry matched.")
                                 : ": " + std::to_string(missed) + (missed == 1 ? " entry" : " entries") +
-                                      " not imported (hover the import line).");
+                                      " not imported (hover the import line).") +
+                   (unverified == 0 ? std::string()
+                                    : " Legality unverified: " + std::to_string(unverified) +
+                                          (unverified == 1 ? " limit" : " limits") + " (hover the amber line).");
     };
     ImGui::SetNextItemWidth(em * 7.0f);
     if (ImGui::BeginCombo("##import", "Import...", ImGuiComboFlags_HeightLarge)) {
@@ -897,7 +922,8 @@ void ArmyBuilderScreen::draw_roster(ArmyBuilder& b, Side side) {
         ImGui::OpenPopup(ImHashStr("##ComboPopup", 0, ImGui::GetID("##detachments")));  // --open-detachments
         open_detachments_.reset();
     }
-    if (ImGui::BeginCombo("##detachments", chosen.empty() ? "(none chosen)" : chosen.c_str(),
+    if (chosen.empty()) chosen = r.muster_rule.empty() ? "(none chosen)" : "(none: " + r.muster_rule + ")";  // D-146
+    if (ImGui::BeginCombo("##detachments", chosen.c_str(),
                           ImGuiComboFlags_HeightLargest)) {
         for (const DetachmentView& d : r.detachments) {
             bool on = d.chosen;
@@ -946,7 +972,11 @@ void ArmyBuilderScreen::draw_roster(ArmyBuilder& b, Side side) {
                 note(b.set_roster_disposition(side, d));
             }
             ImGui::EndDisabled();
-            if (!given) ImGui::SetItemTooltip("None of the chosen detachments gives it (the Companion's step 1).");
+            if (!given && r.muster_rule.empty()) {
+                ImGui::SetItemTooltip("None of the chosen detachments gives it (the Companion's step 1).");
+            } else if (!given) {
+                ImGui::SetItemTooltip("%s gives the army its force disposition (D-146).", r.muster_rule.c_str());
+            }
         }
         ImGui::EndCombo();
     }
@@ -968,7 +998,8 @@ void ArmyBuilderScreen::draw_roster(ArmyBuilder& b, Side side) {
         ImGui::EndCombo();
     }
     ImGui::SetItemTooltip("25.04: one CHARACTER model of a CHARACTER unit with the army faction keyword is your "
-                          "Warlord (the WARLORD keyword in the game).");
+                          "Warlord (the WARLORD keyword in the game). Under Towering Example any ADEPTUS TITANICUS "
+                          "model (D-146).");
     ImGui::TextDisabled("Enhancements: %d / %d (25.03)", r.enhancements, r.enhancement_limit);
     ImGui::SetItemTooltip("Given in the unit editor: only CHARACTER units (Upgrades: any unit), no EPIC HERO, one per "
                           "unit, each once (an Upgrade up to three times; the second and third don't count).");

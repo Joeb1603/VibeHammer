@@ -13,7 +13,12 @@
   "keywords": [
     "Epic Hero",
     "Character",
-    "Imperium"
+    "Imperium",
+    "Vehicle",
+    "Walker",
+    "Titanic",
+    "Towering",
+    "Questoris"
   ],
   "abilities": [],
   "entry_abilities": [
@@ -79,25 +84,11 @@
       "model_types": [
         "Canis Rex"
       ]
-    },
-    {
-      "name": "Using Sir Hekhtur",
-      "text": "If your Canis Rex model is destroyed, this model is treated as a model disembarking from a destroyed **^^Transport^^** and must perform an Emergency Disembarkation. Sir Hekhtur cannot be selected as the target of any of your Stratagems other than Core Stratagems. Your Canis Rex unit is not considered to be destroyed until Sir Hekhtur is also destroyed.",
-      "model_types": [
-        "Sir Hekhtur"
-      ]
-    },
-    {
-      "name": "Lone Operative",
-      "text": "Unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within 12\" of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within 12\" of this unit. \nIf this ability takes the form **Lone Operative X\"**, unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within **X\"** of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within **X\"** of this unit.",
-      "model_types": [
-        "Sir Hekhtur"
-      ]
     }
   ],
   "composition": {
-    "min_models": 2,
-    "max_models": 2
+    "min_models": 1,
+    "max_models": 1
   },
   "model_types": [
     {
@@ -127,33 +118,6 @@
         "Freedom's Hand",
         "Las-impulsor",
         "Questoris multi-laser"
-      ]
-    },
-    {
-      "name": "Sir Hekhtur",
-      "min": 1,
-      "max": 1,
-      "stats": {
-        "M": 6,
-        "T": 3,
-        "Sv": 4,
-        "InSv": null,
-        "W": 3,
-        "Ld": 5,
-        "OC": 1
-      },
-      "base": {
-        "shape": "oval",
-        "diameter_mm": 109.0,
-        "length_mm": 170.0
-      },
-      "default_weapons": [
-        "Close combat weapon",
-        "Hekhtur's pistol"
-      ],
-      "weapon_options": [
-        "Close combat weapon",
-        "Hekhtur's pistol"
       ]
     }
   ],
@@ -234,44 +198,12 @@
           ]
         }
       ]
-    },
-    "Close combat weapon": {
-      "type": "melee",
-      "profiles": [
-        {
-          "name": "Close combat weapon",
-          "range_in": null,
-          "A": 2,
-          "skill": 2,
-          "S": 3,
-          "AP": 0,
-          "D": 1,
-          "abilities": []
-        }
-      ]
-    },
-    "Hekhtur's pistol": {
-      "type": "ranged",
-      "profiles": [
-        {
-          "name": "Hekhtur's pistol",
-          "range_in": 12,
-          "A": 1,
-          "skill": 2,
-          "S": 5,
-          "AP": -1,
-          "D": 2,
-          "abilities": [
-            "Pistol"
-          ]
-        }
-      ]
     }
   },
   "list_building": {
     "points": [
       {
-        "min_models": 2,
+        "min_models": 1,
         "points": 415
       }
     ],
@@ -286,15 +218,6 @@
           "Las-impulsor",
           "Freedom's Hand",
           "Questoris multi-laser"
-        ],
-        "slots": [],
-        "limits": []
-      },
-      {
-        "model_type": "Sir Hekhtur",
-        "fixed": [
-          "Close combat weapon",
-          "Hekhtur's pistol"
         ],
         "slots": [],
         "limits": []

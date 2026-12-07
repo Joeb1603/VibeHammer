@@ -52,8 +52,10 @@ struct SoakGame {
 struct SoakFaction {
     std::string id;
     int round = 0;
-    std::optional<std::string> unmusterable;  // core::undrawable_reason (unmusterable_reason first): skipped
+    std::optional<std::string> unmusterable;  // core::undrawable_reason at the size (unmusterable_reason first): skipped
     bool phase4 = false;                      // skipped for D-144's Phase 4 exclusions, not by the rules
+    bool battle_size = false;                 // M144 (D-146): skipped as no Warlord fits the size (25.03: the Titans)
+    std::vector<std::string> unverified;      // M144 (D-146): its roster's core::unverified_limits notes
     std::vector<std::string> left_out;        // its datasheets left out of random rosters for Phase 4: "name: reason"
     std::string list;                         // a summary of its roster
     std::vector<std::string> problems;        // the build / save / load steps' failures

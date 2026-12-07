@@ -426,6 +426,7 @@ TEST(D144_FeelNoPainCondition, ArmyProblemsReportsEveryUnitBuildGameStateRefuses
     int checked = 0;
     int refused = 0;
     int refused_ability = 0;
+    int over_points = 0;  // M144 (D-146)
     for (const FactionIndexEntry& e : faction_index(root, load_factions(root))) {
         const Faction catalogue = catalogue_faction(root, e);
         if (catalogue.loaded.data == nullptr) continue;
@@ -470,6 +471,17 @@ TEST(D144_FeelNoPainCondition, ArmyProblemsReportsEveryUnitBuildGameStateRefuses
                 EXPECT_NE(std::find(own_problems.begin(), own_problems.end(), *ability), own_problems.end());
             }
             if (!error) continue;
+            // M144 (D-146): a unit over every battle size's points (the Reaver and Warlord Titans) can't be in a legal
+            // army: army_problems reports the army's points (25.03, D-079), whatever else this scenario's 12" zone refuses.
+            if (unit_points(stripped, *unit, 0) > battle_size_points(BattleSize::StrikeForce)) {
+                bool points = false;
+                for (const ArmyProblem& p : army_problems(list, own, resolve)) {
+                    points = points || (!p.unit && p.reason.find("the army costs") != std::string::npos);
+                }
+                EXPECT_TRUE(points) << *error;
+                ++over_points;
+                continue;
+            }
             ++refused;
             bool reported = false;
             for (const std::string& p : own_problems) {
@@ -486,4 +498,5 @@ TEST(D144_FeelNoPainCondition, ArmyProblemsReportsEveryUnitBuildGameStateRefuses
     EXPECT_GT(checked, 400);
     EXPECT_GT(refused_ability, 0);  // the three Feel No Pain datasheets and the other unreadable ones
     EXPECT_GE(refused, refused_ability);
+    EXPECT_EQ(over_points, 2);  // the Reaver and Warlord Titans (D-146)
 }

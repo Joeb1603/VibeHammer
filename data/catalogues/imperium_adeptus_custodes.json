@@ -1162,6 +1162,7 @@
       "detachments": [
         "Might of the Moritoi"
       ],
+      "upgrade": true,
       "max": 1,
       "bearer": {
         "keyword": "Dreadnought"
@@ -1175,6 +1176,7 @@
       "detachments": [
         "Might of the Moritoi"
       ],
+      "upgrade": true,
       "max": 1,
       "bearer": {
         "keyword": "Dreadnought"

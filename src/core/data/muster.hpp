@@ -4,7 +4,8 @@
 // (25.02), its battle size (25.03), detachments, a Warlord and enhancements (25.04) and a force disposition (the
 // Tournament Companion's step 1); muster_problems checks them against the faction's catalogue (M138, D-140: its
 // detachments, enhancements, Warlord rules, units available and category limits), each problem rule-cited. It is part of
-// army_problems for a format-2 list; a format-1 list keeps D-079's checks. Read-only and deterministic.
+// army_problems for a format-2 list; a format-1 list keeps D-079's checks. M144 (D-146): a catalogue's muster rule
+// (Towering Example), the Ynnead Warlord by datasheet ids, and unverified_limits' notes. Read-only and deterministic.
 
 #include <cstddef>
 #include <optional>
@@ -39,5 +40,15 @@ namespace wh40k::core {
 // unit. Empty for a format-1 list.
 [[nodiscard]] std::vector<ArmyProblem> muster_problems(const ArmyList& list, const Catalogue& c,
                                                        std::span<const Datasheet* const> sheets);
+
+// M144 (D-146): 25.04's "all restrictions" that can't be checked: one note per category limit BSData marks unknown (its
+// cap depends on the army's other units, D-139 section 8) that covers a unit of the list, naming the first such unit:
+// "legality unverified". Not part of army_problems: a note never blocks a list or a game. Empty for a format-1 list.
+[[nodiscard]] std::vector<ArmyProblem> unverified_limits(const ArmyList& list, const Catalogue& c,
+                                                         std::span<const Datasheet* const> sheets);
+// The same, resolving the list's datasheets (one that can't be resolved counts for nothing) against the faction's
+// catalogue; empty without one.
+[[nodiscard]] std::vector<ArmyProblem> unverified_limits(const ArmyList& list, const Faction& faction,
+                                                         const DatasheetResolver& resolve);
 
 }  // namespace wh40k::core

@@ -164,5 +164,81 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 230
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 30
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Contemptor-Achillus Dreadnought",
+        "fixed": [
+          "Dreadspear"
+        ],
+        "slots": [
+          {
+            "name": "equipped with 1",
+            "default": "Lastrum storm bolter",
+            "options": [
+              {
+                "name": "Twin Infernus incinerator",
+                "weapons": [
+                  "Twin Infernus incinerator"
+                ]
+              },
+              {
+                "name": "Lastrum storm bolter",
+                "weapons": [
+                  "Lastrum storm bolter"
+                ]
+              },
+              {
+                "name": "Adrathic combi-destructor",
+                "weapons": [
+                  "Adrathic combi-destructor"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "equipped with 2",
+            "default": "Lastrum storm bolter",
+            "options": [
+              {
+                "name": "Twin Infernus incinerator",
+                "weapons": [
+                  "Twin Infernus incinerator"
+                ]
+              },
+              {
+                "name": "Lastrum storm bolter",
+                "weapons": [
+                  "Lastrum storm bolter"
+                ]
+              },
+              {
+                "name": "Adrathic combi-destructor",
+                "weapons": [
+                  "Adrathic combi-destructor"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

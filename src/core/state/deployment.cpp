@@ -630,7 +630,7 @@ std::optional<action::DeployUnit> scan(const Planner& p, const Unit& u, const Wh
 // facing 90). For each rank count (the fewest coherent first, as D-081's), the formation's front from the front of the
 // zone's box back towards the edge in 1/4" steps (24.20 Infiltrators: then on past it while the front is on the
 // battlefield), and for each the centre from the box's middle outward in 1/4" steps, the lower s first. The first legal
-// spot (check_placed) wins.
+// spot (check_placed) wins. M144 (D-146): an all-oval unit with no spot is scanned again turned along the edge.
 struct MapFrame {
     BattlefieldEdge edge = BattlefieldEdge::South;
     float width_mm = 0.0f;  // the battlefield's
@@ -671,7 +671,20 @@ struct MapFrame {
     }
 };
 
-std::optional<action::DeployUnit> scan_map(const Planner& p, const Unit& u, const Where& where) {
+// The world facing of an oval at local facing `local_deg` (a facing is a direction modulo 180, D-074): north reflects t,
+// west swaps the axes (90 - f), east swaps and reflects (f + 90).
+float world_facing(const MapFrame& frame, float local_deg) {
+    if (local_deg == 0.0f) return frame.swapped() ? 90.0f : 0.0f;  // the first pass, exactly as before M144
+    switch (frame.edge) {
+        case BattlefieldEdge::South: return footprint_facing_deg(local_deg);
+        case BattlefieldEdge::North: return footprint_facing_deg(-local_deg);
+        case BattlefieldEdge::West: return footprint_facing_deg(90.0f - local_deg);
+        case BattlefieldEdge::East: return footprint_facing_deg(local_deg + 90.0f);
+    }
+    return footprint_facing_deg(local_deg);
+}
+
+std::optional<action::DeployUnit> scan_map_at(const Planner& p, const Unit& u, const Where& where, float local_facing) {
     const MapFrame frame{p.edge, p.state->battlefield.width_mm, p.state->battlefield.depth_mm};
     const Battlefield local = frame.local_field();
     const DeploymentZone pseudo{BattlefieldEdge::South, local.depth_mm};  // the formation's shape only
@@ -684,7 +697,9 @@ std::optional<action::DeployUnit> scan_map(const Planner& p, const Unit& u, cons
     std::vector<Model> models = formation_models(u);
     std::vector<Base> bases;
     for (const Model& m : models) bases.push_back(m.base);
-    const float facing = frame.swapped() ? 90.0f : 0.0f;
+    const float facing = world_facing(frame, local_facing);  // 0 locally: 90 on west and east, 0 on north and south
+    Formation formation = slot_formation(LayoutSlot{1, 0.0f, 0.0f});
+    formation.raw_facing_deg = local_facing;
     std::vector<PosedModel> candidate(models.size());
     const std::size_t n = models.size();
     std::size_t last_per_rank = 0;
@@ -692,10 +707,11 @@ std::optional<action::DeployUnit> scan_map(const Planner& p, const Unit& u, cons
         const std::size_t per_rank = (n + static_cast<std::size_t>(r) - 1) / static_cast<std::size_t>(r);
         if (per_rank == last_per_rank) continue;
         last_per_rank = per_rank;
-        const FormationBlock block = formation_block(bases, r, local, pseudo);
+        const FormationBlock block = formation_block(bases, r, local, pseudo, local_facing);
         if (!block.coherent || block.width_mm() > s_hi - s_lo + EPS_MM || block.depth_mm > t_hi - t_lo + EPS_MM) continue;
         // The formation at centre 0 with its front rank on the pseudo zone's front line (local t = local depth).
-        place_formation(models, slot_formation(LayoutSlot{r, 0.0f, 0.0f}), local, pseudo, kWhere);
+        formation.ranks = r;
+        place_formation(models, formation, local, pseudo, kWhere);
         std::vector<PosedModel> pattern;
         pattern.reserve(n);
         for (const Model& m : models) {
@@ -749,6 +765,18 @@ std::optional<action::DeployUnit> scan_map(const Planner& p, const Unit& u, cons
         }
     }
     return std::nullopt;
+}
+
+// M144 (D-146): the scan with the formation's facing (each oval's length across the edge, D-074's facing 0), then, for a
+// unit whose bases are all oval and only when that finds no spot, with each oval turned along the edge (local facing
+// 90): a Warhound Titan (280 x 200 mm) fits Sweeping Engagement's 8"-deep strip only that way. A unit with a round base
+// keeps the one facing (a round base has no facing, D-074 part 2), and every spot the first pass finds is as before.
+std::optional<action::DeployUnit> scan_map(const Planner& p, const Unit& u, const Where& where) {
+    if (auto found = scan_map_at(p, u, where, 0.0f)) return found;
+    const bool all_oval = std::all_of(u.models.begin(), u.models.end(),
+                                      [](const Model& m) { return m.base.shape == BaseShape::Oval; });
+    if (!all_oval) return std::nullopt;
+    return scan_map_at(p, u, where, 90.0f);
 }
 
 std::optional<action::DeployUnit> propose(const Planner& p, const Unit& u, const Where& where) {

@@ -247,5 +247,96 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 790
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 100
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Ta'unar Supremacy Armour",
+        "fixed": [
+          "Crushing feet",
+          "Burst cannon",
+          "Smart missile system"
+        ],
+        "slots": [
+          {
+            "name": "Arm Weapons 1",
+            "default": "Tri-axis ion cannon",
+            "options": [
+              {
+                "name": "Tri-axis ion cannon",
+                "weapons": [
+                  "Tri-axis ion cannon"
+                ]
+              },
+              {
+                "name": "Fusion eradicator",
+                "weapons": [
+                  "Fusion eradicator"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Arm Weapons 2",
+            "default": "Tri-axis ion cannon",
+            "options": [
+              {
+                "name": "Tri-axis ion cannon",
+                "weapons": [
+                  "Tri-axis ion cannon"
+                ]
+              },
+              {
+                "name": "Fusion eradicator",
+                "weapons": [
+                  "Fusion eradicator"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Carapace Weapon",
+            "default": "3 Pulse ordnance drivers",
+            "options": [
+              {
+                "name": "3 Pulse ordnance drivers",
+                "weapons": [
+                  "Pulse ordnance driver"
+                ]
+              },
+              {
+                "name": "2 Nexus missile launchers",
+                "weapons": [
+                  "Nexus missile launcher"
+                ]
+              },
+              {
+                "name": "Heavy rail cannon array and fragmentation cluster shell launcher",
+                "weapons": [
+                  "Heavy rail cannon array",
+                  "Fragmentation cluster shell launcher"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -165,14 +165,17 @@ TEST(R25_02_ArmyFaction, TheFactionKeywordsOfTheCharactersThatMayBeTheWarlord) {
     // The allies' Warlord entries are hidden: Imperial Knights and Agents of the Imperium are not an army faction of the
     // Sisters; Genestealer Cults' Brood Brothers (Astra Militarum) can't lead the Cult.
     EXPECT_EQ(army_faction_keywords(catalogue("Xenos - Genestealer Cults")), std::vector<std::string>{"Genestealer Cults"});
-    // No CHARACTER, no Warlord, no army faction (and no detachment: D-139).
-    EXPECT_TRUE(army_faction_keywords(catalogue("Imperium - Adeptus Titanicus")).empty());
+    // No CHARACTER and no detachment (D-139), but Towering Example's army faction (M144, D-146: D-140 said none).
+    EXPECT_EQ(army_faction_keywords(catalogue("Imperium - Adeptus Titanicus")),
+              std::vector<std::string>{"Adeptus Titanicus"});
     EXPECT_TRUE(catalogue("Imperium - Adeptus Titanicus").detachments.empty());
     // A library has none.
     EXPECT_TRUE(army_faction_keywords(catalogue("Library - Tyranids")).empty());
     // Every faction catalogue with a detachment has an army faction.
     for (const Catalogue& c : catalogues()) {
-        if (!c.library && !c.detachments.empty()) EXPECT_FALSE(army_faction_keywords(c).empty()) << c.name;
+        if (!c.library && (!c.detachments.empty() || !c.muster_rules.empty())) {
+            EXPECT_FALSE(army_faction_keywords(c).empty()) << c.name;
+        }
     }
 }
 
@@ -287,7 +290,7 @@ TEST(R25_04_Enhancements, ADetachmentsEnhancements) {
     for (const Catalogue& c : catalogues()) {
         for (const Enhancement& e : c.enhancements) upgrades += e.upgrade ? 1 : 0;
     }
-    EXPECT_EQ(upgrades, 170u);  // a shared detachment's Upgrade counts in each catalogue that offers it
+    EXPECT_EQ(upgrades, 173u);  // a shared detachment's Upgrade counts in each catalogue that offers it; M144 (D-146): +3 corrected
 }
 
 TEST(R25_04_Enhancements, AnEnhancementsRestrictionOnItsBearer) {

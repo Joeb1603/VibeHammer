@@ -31,22 +31,34 @@
     {
       "name": "Reaver Titan",
       "id": "b7e8-f3ae-be53-9ba5",
-      "path": "data/units/library_titans/reaver_titan.json"
+      "path": "data/units/library_titans/reaver_titan.json",
+      "faction_keywords": [
+        "Adeptus Titanicus"
+      ]
     },
     {
       "name": "Warbringer Nemesis Titan",
       "id": "8e6f-4e09-12d5-fafd",
-      "path": "data/units/library_titans/warbringer_nemesis_titan.json"
+      "path": "data/units/library_titans/warbringer_nemesis_titan.json",
+      "faction_keywords": [
+        "Adeptus Titanicus"
+      ]
     },
     {
       "name": "Warhound Titan",
       "id": "8eb5-a990-6eb0-9b41",
-      "path": "data/units/library_titans/warhound_titan.json"
+      "path": "data/units/library_titans/warhound_titan.json",
+      "faction_keywords": [
+        "Adeptus Titanicus"
+      ]
     },
     {
       "name": "Warlord Titan",
       "id": "eafa-cd47-1c2f-61ee",
-      "path": "data/units/library_titans/warlord_titan.json"
+      "path": "data/units/library_titans/warlord_titan.json",
+      "faction_keywords": [
+        "Adeptus Titanicus"
+      ]
     },
     {
       "name": "Knight Destrier",
@@ -978,6 +990,22 @@
         "Martial Agent [Crucible]"
       ],
       "imported": 3
+    }
+  ],
+  "army_rules": [
+    {
+      "name": "Towering Example",
+      "id": "a292-344e-eeda-ea83",
+      "text": "When mustering your army, if your Army Faction is **^^Adeptus Titanicus^^**, ignore the Select Detachment Rules step. In the Select Warlord step, select one **^^Adeptus Titanicus^^** model from your army to be your **^^Warlord^^**, even though that model does not have the **^^Character^^** keyword. Your army has the Take and Hold force disposition."
+    }
+  ],
+  "muster_rules": [
+    {
+      "rule": "Towering Example",
+      "army_faction": "Adeptus Titanicus",
+      "no_detachments": true,
+      "warlord_without_character": true,
+      "disposition": "take_and_hold"
     }
   ]
 }

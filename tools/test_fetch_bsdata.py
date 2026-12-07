@@ -6,7 +6,8 @@ characteristic modifiers, Hunter profiles, weapon names, entry abilities, list_b
 M137 (D-139): the roster data (detachments, enhancements, the Warlord rules, the pairings a detachment changes, allies
 and their caps, transport capacities) and its cross-check's readers. M143 (D-145): --swap on a synthetic modified
 catalogue set in a copy of the repo's data (D145_Swap; D145_SwapStates with the engine's checker, its own CTest), and
-the drift report's readers on synthetic exports (D145_Drift).
+the drift report's readers on synthetic exports (D145_Drift). M144 (D-146): the corrections over BSData
+(D146_Corrections), Towering Example, the link faction keywords, warlord_in and the N-of weapon groups (D146_*).
 
 Synthetic BSData nodes only (no download, no cache), so CTest can run it anywhere Python 3 is found:
     python tools/test_fetch_bsdata.py
@@ -1329,6 +1330,220 @@ class D145_Drift(unittest.TestCase):
         self.assertTrue((out / "docs/dev/coverage/drift.md").exists())
         self.assertEqual(json.loads((out / "docs/dev/coverage/drift.json").read_text())["kind"], "vibehammer-drift-report")
 
+
+
+# ---- D-146 (M144): corrections over BSData ----
+
+def correction(kind: str, cid: str, expect, value, **kw) -> dict:
+    return {"id": cid, "entry": f"test {cid}", "kind": kind, "expect": expect, "value": value,
+            "sources": ["a test source"], **kw}
+
+
+def knight_unit() -> dict:
+    """A unit of two model types: a knight (with the vehicle categories on its model entry) and a rider."""
+    knight = {"id": "m-knight", "name": "Knight", "type": "model",
+              "categoryLinks": [{"targetId": "cat-vehicle", "name": "Vehicle"}, {"targetId": "cat-titanic"}],
+              "constraints": [{"type": "min", "field": "selections", "scope": "parent", "value": 1},
+                              {"type": "max", "field": "selections", "scope": "parent", "value": 1}],
+              "profiles": [profile("Knight", **STATS, Base="170 x 109mm")],
+              "selectionEntries": [weapon_entry("w-lance", "Lance")]}
+    rider = {"id": "m-rider", "name": "Rider", "type": "model",
+             "constraints": [{"type": "min", "field": "selections", "scope": "parent", "value": 1},
+                             {"type": "max", "field": "selections", "scope": "parent", "value": 1}],
+             "profiles": [profile("Rider", **STATS, Base="25mm")],
+             "selectionEntries": [weapon_entry("w-pistol", "Pistol")]}
+    return unit("u-knight", "Knight Unit", categoryLinks=[{"targetId": "cat-hero", "name": "Hero"}],
+                costs=[{"typeId": PTS, "value": 415}], selectionEntries=[knight, rider])
+
+
+class D146_Corrections(unittest.TestCase):
+    def quiet(self):
+        return contextlib.redirect_stderr(io.StringIO())
+
+    def test_every_correction_cites_a_source_and_has_a_known_kind(self):
+        for bad in ({**correction("weapon_keywords", "x", "a", "b"), "sources": []},
+                    {**correction("weapon_keywords", "x", "a", "b"), "sources": [" "]},
+                    correction("points", "x", 1, 2),
+                    correction("drop_model", "x", "Rider", None)):   # names no unit
+            with self.assertRaises(ValueError):
+                fb.Corrections({"corrections": [bad]})
+        with self.assertRaises(ValueError):
+            fb.Corrections({"corrections": [correction("weapon_keywords", "x", "a", "b")] * 2})
+
+    def test_a_weapon_profiles_keywords_are_corrected(self):
+        u = hero(weapon_entry("w1", "Sword"))
+        kw = u["selectionEntries"][0]["profiles"][0]["characteristics"][-1]
+        kw["$text"] = "Sustained Hits"
+        u["selectionEntries"][0]["profiles"][0]["id"] = "p-sword"
+        c = fb.Corrections({"corrections": [correction("weapon_keywords", "p-sword", "Sustained Hits",
+                                                       "Sustained Hits 1")]})
+        fb.apply_tree_corrections({"f": {"sharedSelectionEntries": [u]}}, c)
+        self.assertEqual(kw["$text"], "Sustained Hits 1")
+        self.assertEqual(c.status["p-sword"], {"status": "applied"})
+        out, _ = convert(u)
+        self.assertEqual(out["weapons"]["Sword"]["profiles"][0]["abilities"], ["Sustained Hits 1"])
+
+    def test_a_stale_correction_is_not_applied_and_is_reported(self):
+        u = hero(weapon_entry("w1", "Sword"))
+        u["selectionEntries"][0]["profiles"][0]["id"] = "p-sword"
+        c = fb.Corrections({"corrections": [correction("weapon_keywords", "p-sword", "Sustained Hits",
+                                                       "Sustained Hits 1"),
+                                            correction("weapon_keywords", "p-gone", "Lance", "Lance, Melta 2")]})
+        with self.quiet() as err:
+            fb.apply_tree_corrections({"f": {"sharedSelectionEntries": [u]}}, c)
+        kw = u["selectionEntries"][0]["profiles"][0]["characteristics"][-1]["$text"]
+        self.assertEqual(kw, "-")    # BSData's value now: not the one the correction replaces
+        self.assertEqual(c.status["p-sword"], {"status": "stale", "found": "-"})
+        self.assertEqual(c.status["p-gone"], {"status": "not found"})
+        self.assertIn("stale, not applied", err.getvalue())
+        rows = {r["id"]: r for r in c.report()}
+        self.assertEqual(rows["p-sword"]["status"], "stale")
+        md = "\n".join(fb.corrections_markdown(c.report()))
+        self.assertIn("stale (BSData has '-')", md)
+        self.assertIn("a test source", md)
+
+    def test_a_dropped_model_leaves_the_unit_one_model_with_its_categories(self):
+        u = knight_unit()
+        before, _ = convert(knight_unit())
+        self.assertEqual(before["composition"], {"min_models": 2, "max_models": 2})
+        c = fb.Corrections({"corrections": [correction("drop_model", "m-rider", "Rider", None, unit="u-knight")]})
+        fb.apply_tree_corrections({"f": {"sharedSelectionEntries": [u]}}, c)
+        self.assertEqual(c.status["m-rider"], {"status": "applied"})
+        out, _ = convert(u)
+        self.assertEqual(out["composition"], {"min_models": 1, "max_models": 1})
+        self.assertEqual([m["name"] for m in out.get("model_types", [{"name": "Knight"}])], ["Knight"])
+        self.assertNotIn("Pistol", out["weapons"])
+        self.assertIn("Vehicle", out["keywords"])
+        self.assertIn("Hero", out["keywords"])
+
+    def test_a_dropped_model_of_another_name_is_stale(self):
+        u = knight_unit()
+        c = fb.Corrections({"corrections": [correction("drop_model", "m-rider", "Sir Rider", None, unit="u-knight")]})
+        with self.quiet():
+            fb.apply_tree_corrections({"f": {"sharedSelectionEntries": [u]}}, c)
+        self.assertEqual(c.status["m-rider"], {"status": "stale", "found": "Rider"})
+        self.assertEqual(len(u["selectionEntries"]), 2)
+
+    def test_an_enhancements_points_and_upgrade_tag(self):
+        c = fb.Corrections({"corrections": [correction("enhancement_points", "e1", 20, 25),
+                                            correction("enhancement_upgrade", "e2", False, True),
+                                            correction("enhancement_points", "e3", 20, 25)]})
+        e1, e2, e3 = {"id": "e1", "points": 20}, {"id": "e2", "points": 10}, {"id": "e3", "points": 30}
+        with self.quiet():
+            for rec in (e1, e2, e3):
+                fb.correct_enhancement(c, rec)
+        self.assertEqual(e1["points"], 25)
+        self.assertTrue(e2["upgrade"])
+        self.assertEqual(e3["points"], 30)
+        self.assertEqual([c.status[i]["status"] for i in ("e1", "e2", "e3")], ["applied", "applied", "stale"])
+
+    def test_the_shipped_table_cites_sources_and_matches_bsdata_at_the_pin(self):
+        shipped = fb.shipped_corrections()
+        self.assertEqual(len(shipped.items), 6)
+        for c in shipped.items:
+            self.assertTrue(c["sources"], c["id"])
+        # The reports --all writes record each correction's status at the pin (D137_Datasheets and D139_RosterData
+        # check the reports against the data): every one is applied.
+        coverage = fb.ROOT / "docs" / "dev" / "coverage"
+        rows = (json.loads((coverage / "datasheets.json").read_text(encoding="utf-8"))["corrections"]
+                + json.loads((coverage / "roster_data.json").read_text(encoding="utf-8"))["corrections"])
+        self.assertEqual(sorted(r["id"] for r in rows), sorted(c["id"] for c in shipped.items))
+        self.assertEqual({r["status"] for r in rows}, {"applied"})
+        # The datasheet corrections, directly on the pinned catalogues.
+        cs = fb.CatalogueSet(fb.ROOT / "data" / "bsdata" / "catalogues")
+        self.assertEqual({r["status"] for r in cs.corrections.report(*fb.TREE_KINDS)}, {"applied"})
+
+
+# ---- D-146 (M144): Towering Example, link faction keywords, warlord_in, N-of weapon groups ----
+
+TOWERING = ("When mustering your army, if your Army Faction is **^^Adeptus Titanicus^^**, ignore the Select Detachment "
+            "Rules step. In the Select Warlord step, select one **^^Adeptus Titanicus^^** model from your army to be "
+            "your **^^Warlord^^**, even though that model does not have the **^^Character^^** keyword. Your army has the "
+            "Take and Hold force disposition.")
+
+
+class D146_ToweringExample(unittest.TestCase):
+    def test_the_exact_sentence_form_is_typed_with_its_keyword(self):
+        out = fb.army_rules({"rules": [{"id": "r1", "name": "Towering Example", "description": TOWERING}]})
+        self.assertEqual(out["army_rules"], [{"name": "Towering Example", "id": "r1", "text": TOWERING}])
+        self.assertEqual(out["muster_rules"], [{"rule": "Towering Example", "army_faction": "Adeptus Titanicus",
+                                                "no_detachments": True, "warlord_without_character": True,
+                                                "disposition": "take_and_hold"}])
+        traitoris = TOWERING.replace("Adeptus Titanicus", "Titanicus Traitoris")
+        self.assertEqual(fb.army_rules({"rules": [{"id": "r2", "name": "Towering Example", "description": traitoris}]})
+                         ["muster_rules"][0]["army_faction"], "Titanicus Traitoris")
+
+    def test_any_other_text_stays_display_only(self):
+        for text in (TOWERING.replace("Take and Hold", "Purge the Foe"),
+                     TOWERING.replace("**^^Adeptus Titanicus^^** model", "**^^Imperium^^** model"),
+                     "Waaagh! text."):
+            out = fb.army_rules({"rules": [{"id": "r", "name": "Rule", "description": text}]})
+            self.assertEqual(len(out["army_rules"]), 1)
+            self.assertNotIn("muster_rules", out)
+        self.assertEqual(fb.army_rules({}), {})   # no rules: neither key is written
+
+    def test_a_catalogues_link_adds_the_faction_keywords_its_file_lacks(self):
+        link_ = {"categoryLinks": [{"name": "Faction: Adeptus Titanicus"}, {"name": "Imperium"},
+                                   {"name": "Faction: Imperium"}]}
+        self.assertEqual(fb.link_faction_keywords(link_, ["Imperium"]), ["Adeptus Titanicus"])
+        self.assertEqual(fb.link_faction_keywords(link_, ["Imperium", "Adeptus Titanicus"]), [])
+        self.assertEqual(fb.link_faction_keywords(None, []), [])
+
+
+class D146_WarlordIn(unittest.TestCase):
+    def setUp(self):
+        warlord = {"id": "wl", "name": "Warlord", "type": "upgrade"}
+        self.queen = unit("queen", "Queen", entryLinks=[link("wl-q", "wl")])
+        self.avatar = unit("avatar", "Avatar", entryLinks=[link("wl-a", "wl")])
+        self.rd = type("RD", (), {"idx": type("Idx", (), {"by_id": {"wl": warlord}})()})()
+        self.sheets = [{"entry": self.queen}, {"entry": self.avatar}, {"entry": unit("other", "Other")}]
+
+    @staticmethod
+    def error(*extra: dict) -> dict:
+        lt = [{"type": "lessThan", "field": "selections", "scope": "roster", "childId": c, "value": 1}
+              for c in ("wl-q", "wl-a")]
+        return {"type": "add", "field": "error", "value": "You must select the Queen or the Avatar as Warlord",
+                "conditions": [{"type": "atLeast", "field": "selections", "scope": "parent", "childId": "det",
+                                "value": 1}],
+                "conditionGroups": [{"type": "and", "conditions": lt + list(extra)}]}
+
+    def test_none_of_these_warlord_entries_is_read_as_the_datasheets_ids(self):
+        self.assertEqual(fb.error_warlord_in(self.rd, self.error(), "det", self.sheets), ["queen", "avatar"])
+
+    def test_any_other_condition_leaves_it_unread(self):
+        other = {"type": "lessThan", "field": "selections", "scope": "roster", "childId": "elsewhere", "value": 1}
+        self.assertIsNone(fb.error_warlord_in(self.rd, self.error(other), "det", self.sheets))
+        ored = self.error()
+        ored["conditionGroups"][0]["type"] = "or"
+        self.assertIsNone(fb.error_warlord_in(self.rd, ored, "det", self.sheets))
+
+
+class D146_NOfGroups(unittest.TestCase):
+    def test_a_group_of_exactly_two_is_two_slots_with_an_options_own_maximum(self):
+        arms = {"id": "arms", "name": "Arms", "constraints": [
+            {"type": "min", "field": "selections", "scope": "parent", "value": 2},
+            {"type": "max", "field": "selections", "scope": "parent", "value": 2}],
+            "selectionEntries": [weapon_entry("w1", "Cannon", lo=0, hi=2), weapon_entry("w2", "Fist", lo=0, hi=1),
+                                 weapon_entry("w3", "Blaster", lo=0, hi=2)]}
+        out, err = convert(hero(selectionEntryGroups=[arms]))
+        self.assertIn("list_building", out, err)
+        wargear = out["list_building"]["wargear"][0]
+        self.assertEqual([s["name"] for s in wargear["slots"]], ["Arms 1", "Arms 2"])
+        for slot in wargear["slots"]:
+            self.assertEqual([o["name"] for o in slot["options"]], ["Cannon", "Fist", "Blaster"])
+        self.assertEqual(wargear["limits"], [{"weapons": ["Fist"], "max": 1}])
+
+    def test_the_slots_defaults_are_the_datasheets_default_weapons_in_order(self):
+        slots = [{"name": f"Arms {n}", "default": "A", "_n_of": ("g", 2), "options": [
+            {"name": "A", "weapons": ["A"]}, {"name": "B", "weapons": ["B"]}, {"name": "C", "weapons": ["C"]}]}
+            for n in (1, 2)]
+        fb.n_of_defaults(slots, ["Feet", "B", "C"])
+        self.assertEqual([s["default"] for s in slots], ["B", "C"])
+        self.assertTrue(all("_n_of" not in s for s in slots))
+        twice = [{"name": f"Arms {n}", "default": "A", "_n_of": ("g", 2), "options": [
+            {"name": "A", "weapons": ["A"]}, {"name": "B", "weapons": ["B"]}]} for n in (1, 2)]
+        fb.n_of_defaults(twice, ["B", "B"])
+        self.assertEqual([s["default"] for s in twice], ["B", "B"])
 
 
 if __name__ == "__main__":

@@ -52,6 +52,9 @@ struct CatalogueDatasheet {
     std::optional<std::string> via;
     std::optional<std::string> excluded;
     std::optional<std::string> error;
+    // M144 (D-146): faction keywords this catalogue's entry link adds to the datasheet's file (the Titans' "Adeptus
+    // Titanicus" or "Titanicus Traitoris"); omitted from JSON when empty. Read through offered_faction_keywords.
+    std::vector<std::string> faction_keywords;
     friend bool operator==(const CatalogueDatasheet&, const CatalogueDatasheet&) = default;
 };
 
@@ -70,6 +73,10 @@ struct DetachmentTag {  // D-139: "cannot be taken with another <name> detachmen
 struct DetachmentError {  // D-139: BSData's "add error" modifier that names the detachment: its text, on what
     std::string text;
     std::string on;
+    // M144 (D-146): an error on the detachment itself whose condition is "none of these datasheets' Warlord entries is
+    // selected" (Devoted of Ynnead's): those datasheets' BSData ids; it is met when the Warlord's unit is one of them.
+    // Omitted from JSON when empty: such an error then stands whenever the detachment is chosen.
+    std::vector<std::string> warlord_in;
     friend bool operator==(const DetachmentError&, const DetachmentError&) = default;
 };
 
@@ -165,6 +172,27 @@ struct CategoryLimit {
     friend bool operator==(const CategoryLimit&, const CategoryLimit&) = default;
 };
 
+// M144 (D-146): a faction catalogue's own rule, for display (Phase 4 applies them; Towering Example is also typed).
+struct ArmyRule {
+    std::string name;
+    std::string id;  // BSData's
+    std::string text;
+    friend bool operator==(const ArmyRule&, const ArmyRule&) = default;
+};
+
+// M144 (D-146): a catalogue rule that changes mustering, typed by the fetch tool from its exact text: Towering Example
+// ("When mustering your army, if your Army Faction is <K>, ignore the Select Detachment Rules step. In the Select
+// Warlord step, select one <K> model from your army to be your WARLORD, even though that model does not have the
+// CHARACTER keyword. Your army has the Take and Hold force disposition.").
+struct MusterRule {
+    std::string rule;                 // its name
+    std::string army_faction;         // <K>: the rule applies when the roster's army faction is this keyword
+    bool no_detachments = false;      // "ignore the Select Detachment Rules step"
+    bool warlord_without_character = false;  // the Warlord is any <K> model
+    ForceDisposition disposition = ForceDisposition::TakeAndHold;  // "Your army has the ... force disposition"
+    friend bool operator==(const MusterRule&, const MusterRule&) = default;
+};
+
 // D-140: what load_catalogue reads beside the file (each offered datasheet's keywords, the army faction keywords).
 // Derived: not written by to_json and ignored by ==, as GameState's deployment-map geometry (D-120).
 struct DatasheetKeywords {
@@ -192,6 +220,8 @@ struct Catalogue {
     std::vector<WarlordEntry> warlord;
     std::vector<CatalogueAlly> allies;
     std::vector<CategoryLimit> category_limits;
+    std::vector<ArmyRule> army_rules;      // M144 (D-146): omitted from JSON when empty
+    std::vector<MusterRule> muster_rules;  // M144 (D-146): omitted from JSON when empty
     CatalogueDerived derived;
     friend bool operator==(const Catalogue&, const Catalogue&) = default;
 };
@@ -221,14 +251,33 @@ void from_json(const nlohmann::json& j, Catalogue& v);  // strict: throws DataEr
                                                   std::string_view detachment = {});
 [[nodiscard]] const CatalogueDatasheet* find_offered(const Catalogue& c, std::string_view name);
 
-// 25.02 (D-140): the faction keywords an army of this catalogue can note as its army faction: those of the CHARACTER
-// datasheets it offers that may be its Warlord, most first. Empty before load_catalogue's derived data, or when none.
+// 25.02 (D-140): the faction keywords an army of this catalogue can note as its army faction: a muster rule's (M144,
+// D-146: Towering Example's), then those of the CHARACTER datasheets it offers that may be its Warlord, most first.
+// Empty before load_catalogue's derived data, or when none.
 [[nodiscard]] const std::vector<std::string>& army_faction_keywords(const Catalogue& c);
 
+// M144 (D-146): the muster rule that applies to an army of this catalogue whose army faction is `army_faction`
+// (case-insensitive); nullptr when none does.
+[[nodiscard]] const MusterRule* muster_rule(const Catalogue& c, std::string_view army_faction);
+
+// M144 (D-146): a datasheet's faction keywords in an army of this catalogue: its file's (`sheet`) and those the
+// catalogue's link adds to the offered datasheet at `unit_file` (repo-relative; an old flat path or a frozen copy is read
+// as its datasheet), each once.
+[[nodiscard]] std::vector<std::string> offered_faction_keywords(const Catalogue& c, std::string_view unit_file,
+                                                                const Datasheet& sheet);
+// The offered datasheet at `unit_file`, read as offered_faction_keywords reads it; nullptr when not offered.
+[[nodiscard]] const CatalogueDatasheet* offered_at(const Catalogue& c, std::string_view unit_file);
+
 // The Companion's step 1: the force dispositions the named detachments give, in kForceDispositions order. A name that
-// is not one of the catalogue's detachments gives none (M139 reports it).
+// is not one of the catalogue's detachments gives none (M139 reports it). With a muster rule (M144, D-146) see
+// roster_dispositions.
 [[nodiscard]] std::vector<ForceDisposition> available_dispositions(const Catalogue& c,
                                                                    std::span<const std::string> detachments);
+// M144 (D-146): the force dispositions an army of this catalogue with this army faction and these detachments has: the
+// muster rule's alone ("Your army has the Take and Hold force disposition") when one applies, else
+// available_dispositions.
+[[nodiscard]] std::vector<ForceDisposition> roster_dispositions(const Catalogue& c, std::string_view army_faction,
+                                                                std::span<const std::string> detachments);
 
 // 25.04 "units available to your army faction" (D-139, D-140): why the offered datasheet can't be taken with these
 // detachments (excluded or not converted; only with a detachment not chosen; ruled out by a chosen one), rule-cited;

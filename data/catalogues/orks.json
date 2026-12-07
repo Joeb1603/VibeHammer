@@ -1441,5 +1441,17 @@
       ],
       "imported": 0
     }
+  ],
+  "army_rules": [
+    {
+      "name": "Waaagh!",
+      "id": "37c-6ef9-277-9091",
+      "text": "Friendly **ORKS** with this ability can:\n- Re-roll **advance rolls**.\n- Become **riled up**, as stated in other rules.\nWhile a unit is **riled up**:\n    - That unit has 5+ **InSv**.\n    - That unit's ranged attacks have **[ASSAULT]**.\n    - When that unit is selected to make an **advance move**, that **advance move** does not prevent that unit from being **eligible to declare a charge**."
+    },
+    {
+      "name": "War Cry (Once per battle, per army)",
+      "id": "256e-6888-3c4f-1cf6",
+      "text": "At the start of the Command phase, you can use this ability. If you do, friendly **ORKS** units with the **Waaagh!** ability are **riled up** until the end of the next turn."
+    }
   ]
 }

@@ -57,7 +57,12 @@
         "Ld": 6,
         "OC": 16
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 200,
+        "length_mm": 280,
+        "hull": true
+      },
       "default_weapons": [
         "Warhound feet",
         "Warhound vulcan mega-bolter",
@@ -170,5 +175,89 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 1100
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Warhound Titan",
+        "fixed": [
+          "Warhound feet"
+        ],
+        "slots": [
+          {
+            "name": "Weapons 1",
+            "default": "Warhound vulcan mega-bolter",
+            "options": [
+              {
+                "name": "Warhound vulcan mega-bolter",
+                "weapons": [
+                  "Warhound vulcan mega-bolter"
+                ]
+              },
+              {
+                "name": "Warhound inferno gun",
+                "weapons": [
+                  "Warhound inferno gun"
+                ]
+              },
+              {
+                "name": "Warhound plasma blastgun",
+                "weapons": [
+                  "Warhound plasma blastgun"
+                ]
+              },
+              {
+                "name": "Warhound turbo-laser destructor",
+                "weapons": [
+                  "Warhound turbo-laser destructor"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Weapons 2",
+            "default": "Warhound plasma blastgun",
+            "options": [
+              {
+                "name": "Warhound vulcan mega-bolter",
+                "weapons": [
+                  "Warhound vulcan mega-bolter"
+                ]
+              },
+              {
+                "name": "Warhound inferno gun",
+                "weapons": [
+                  "Warhound inferno gun"
+                ]
+              },
+              {
+                "name": "Warhound plasma blastgun",
+                "weapons": [
+                  "Warhound plasma blastgun"
+                ]
+              },
+              {
+                "name": "Warhound turbo-laser destructor",
+                "weapons": [
+                  "Warhound turbo-laser destructor"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

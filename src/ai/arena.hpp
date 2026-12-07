@@ -272,9 +272,11 @@ std::vector<std::string> add_catalogue_factions(ArmySource& source, const std::f
 // The faction a side's random roster is drawn from in the game with `seed`: `wanted` (a faction id), or for "any" one of
 // the factions of `ids` a random roster can be drawn of (core::undrawable_reason), drawn from the seed and the side; never `avoid` (no
 // mirror battles, D-079).
+// M144 (D-146): with `size`, only factions with a Warlord that fits it (core::undrawable_reason's size check).
 [[nodiscard]] std::string roster_faction_for(const ArmySource& source, const std::vector<std::string>& ids,
                                              const std::string& wanted, core::Side side, std::uint64_t seed,
-                                             const std::string& avoid = {});
+                                             const std::string& avoid = {},
+                                             std::optional<core::BattleSize> size = std::nullopt);
 
 // --random-armies 1 --faction-a <id|any> --faction-b <id|any>: the custom battle of a random roster of each side's faction
 // (core::random_roster_army, drawn with core::random_army_seed(side, seed)), as custom_battle_state.

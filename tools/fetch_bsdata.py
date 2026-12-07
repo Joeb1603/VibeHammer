@@ -330,6 +330,132 @@ def hull_footprints() -> dict:
     return _hull_footprints
 
 
+# M144 (D-146): corrections over BSData. BSData stays the source of data/; a correction overrides one entry, keyed by
+# its BSData id, with the value BSData has (`expect`) and its sources. One whose `expect` BSData no longer has (a later
+# catalogue set) is stale: not applied, and reported. Datasheet corrections are applied to the catalogue tree as it is
+# loaded (CatalogueSet), so every reader sees them; enhancement corrections where an enhancement's record is read.
+CORRECTIONS = Path(__file__).resolve().parent / "bsdata_corrections.json"
+CORRECTION_KINDS = ("weapon_keywords", "drop_model", "enhancement_points", "enhancement_upgrade")
+TREE_KINDS = ("weapon_keywords", "drop_model")
+
+
+class Corrections:
+    def __init__(self, doc: dict):
+        self.items: list[dict] = []
+        seen: set[str] = set()
+        for c in doc.get("corrections", []):
+            for key in ("id", "entry", "kind", "expect", "value", "sources"):
+                if key not in c:
+                    raise ValueError(f"correction {c.get('id')}: no '{key}'")
+            if c["kind"] not in CORRECTION_KINDS:
+                raise ValueError(f"correction {c['id']}: unknown kind '{c['kind']}'")
+            if not c["sources"] or not all(isinstance(s, str) and s.strip() for s in c["sources"]):
+                raise ValueError(f"correction {c['id']}: every correction cites a source")
+            if c["kind"] == "drop_model" and "unit" not in c:
+                raise ValueError(f"correction {c['id']}: drop_model names its unit")
+            if c["id"] in seen:
+                raise ValueError(f"correction {c['id']}: twice")
+            seen.add(c["id"])
+            self.items.append(c)
+        self.status: dict[str, dict] = {c["id"]: {"status": "not found"} for c in self.items}
+
+    def of_kind(self, *kinds: str) -> list[dict]:
+        return [c for c in self.items if c["kind"] in kinds]
+
+    def find(self, kind: str, entry_id: str | None) -> dict | None:
+        return next((c for c in self.items if c["kind"] == kind and c["id"] == entry_id), None)
+
+    def check(self, c: dict, found) -> bool:
+        """Whether BSData still has the value the correction replaces; records the correction's status."""
+        if found == c["expect"]:
+            self.status[c["id"]] = {"status": "applied"}
+            return True
+        self.status[c["id"]] = {"status": "stale", "found": found}
+        print(f"warning: correction {c['id']} ({c['entry']}): BSData has {found!r}, not {c['expect']!r}: stale, not "
+              "applied (D-146)", file=sys.stderr)
+        return False
+
+    def report(self, *kinds: str) -> list[dict]:
+        return [{"id": c["id"], "entry": c["entry"], "kind": c["kind"], "expect": c["expect"], "value": c["value"],
+                 "sources": c["sources"], **self.status[c["id"]]} for c in self.of_kind(*(kinds or CORRECTION_KINDS))]
+
+
+def shipped_corrections() -> Corrections:
+    return Corrections(json.loads(CORRECTIONS.read_text(encoding="utf-8")))
+
+
+def _walk_with_parents(node, parent_list: list | None, out: dict) -> None:
+    if isinstance(node, dict):
+        if node.get("id"):
+            out.setdefault(node["id"], (node, parent_list))
+        for v in node.values():
+            if isinstance(v, list):
+                for x in v:
+                    _walk_with_parents(x, v, out)
+            elif isinstance(v, dict):
+                _walk_with_parents(v, None, out)
+
+
+def raw_models(node: dict) -> list[dict]:
+    """The model entries written inside a unit's own entry (not through links), at any depth."""
+    out = []
+    for key in ("selectionEntries", "selectionEntryGroups"):
+        for e in node.get(key, []):
+            if e.get("type") == "model":
+                out.append(e)
+            out += raw_models(e)
+    return out
+
+
+def apply_tree_corrections(nodes: dict[str, dict], corrections: Corrections) -> None:
+    """M144 (D-146): the datasheet corrections, applied to the catalogues as loaded.
+    - weapon_keywords: a weapon profile's Keywords text (`id`: the profile).
+    - drop_model: a model entry (`id`) removed from its unit (`unit`); `expect` is the model's name. A unit left with
+      one model type takes that model's categories as its own, as a one-model entry has them (Canis Rex's VEHICLE,
+      WALKER, TITANIC, TOWERING)."""
+    if not corrections.of_kind(*TREE_KINDS):
+        return
+    by_id: dict[str, tuple[dict, list | None]] = {}
+    for node in nodes.values():
+        _walk_with_parents(node, None, by_id)
+    for c in corrections.of_kind("weapon_keywords"):
+        hit = by_id.get(c["id"])
+        if hit is None:
+            continue
+        chars_ = [ch for ch in hit[0].get("characteristics", []) if ch.get("name") == "Keywords"]
+        if not chars_:
+            continue
+        if corrections.check(c, chars_[0].get("$text", "")):
+            chars_[0]["$text"] = c["value"]
+    for c in corrections.of_kind("drop_model"):
+        unit = by_id.get(c["unit"], (None, None))[0]
+        hit = by_id.get(c["id"])
+        if unit is None or hit is None or hit[1] is None:
+            continue
+        model, parent = hit
+        if not corrections.check(c, model.get("name")):
+            continue
+        parent.remove(model)
+        left = raw_models(unit)
+        if len(left) == 1:
+            have = {l.get("targetId") for l in unit.get("categoryLinks", [])}
+            unit.setdefault("categoryLinks", []).extend(
+                dict(l) for l in left[0].get("categoryLinks", []) if l.get("targetId") not in have)
+
+
+def correct_enhancement(corrections: Corrections | None, rec: dict) -> None:
+    """M144 (D-146): an enhancement's points or its Upgrade tag (25.04), corrected on its record."""
+    if corrections is None:
+        return
+    if (c := corrections.find("enhancement_points", rec["id"])) and corrections.check(c, rec["points"]):
+        rec["points"] = c["value"]
+    if (c := corrections.find("enhancement_upgrade", rec["id"])) and corrections.check(c, bool(rec.get("upgrade"))):
+        if c["value"]:
+            rec["upgrade"] = True
+        else:
+            rec.pop("upgrade", None)
+
+
 def hull_base(name: str, footprints: dict) -> dict | None:
     f = footprints.get(name)
     if f is None:
@@ -1586,6 +1712,7 @@ class ListReader:
             self.check_modgroups(m, where)
         fixed, slots, places = [], [], []   # places: per fixed weapon or slot, the entries each choice gives
         self.visit(m, m, where, fixed, slots, places)
+        n_of_defaults(slots, mt["default_weapons"])
         limits = self.model_limits(m, places)
         weapons = fixed + [w for s in slots for o in s["options"] for w in o["weapons"]]
         for w in weapons:
@@ -1620,6 +1747,17 @@ class ListReader:
                     slot = self.read_slot(model, k, kw, in_composite=False)
                     if slot:
                         slot = optional_slot(slot)
+                        slots.append(slot)
+                        places.append([o["_entries"] for o in slot["options"]])
+                elif lo is not None and lo == hi and lo > 1:
+                    # M144 (D-146): take exactly N (the Titans' two arm weapons): N slots of the group's options; an
+                    # option's own maximum below N binds across them (model_limits).
+                    for n in range(int(lo)):
+                        slot = self.read_slot(model, k, kw, in_composite=False)
+                        if not slot:
+                            break
+                        slot["name"] = f"{k.name} {n + 1}"
+                        slot["_n_of"] = (k.id, int(lo))
                         slots.append(slot)
                         places.append([o["_entries"] for o in slot["options"]])
                 else:
@@ -1886,6 +2024,32 @@ class ListReader:
         return out
 
 
+def n_of_defaults(slots: list[dict], default_weapons: list[str]) -> None:
+    """M144 (D-146): the defaults of a group's N slots: the options whose weapons are the datasheet's default weapons,
+    in the group's order, one per slot (a weapon listed twice in the defaults fills two slots); the group's own default
+    where they don't fill every slot."""
+    groups: dict = {}
+    for slot in slots:
+        if "_n_of" in slot:
+            groups.setdefault(slot["_n_of"][0], []).append(slot)
+    for group in groups.values():
+        left = list(default_weapons)
+        picks = []
+        for slot in group:
+            pick = next((o["name"] for o in slot["options"]
+                         if o["weapons"] and all(left.count(w) >= o["weapons"].count(w) for w in o["weapons"])), None)
+            if pick is None:
+                break
+            for w in next(o for o in slot["options"] if o["name"] == pick)["weapons"]:
+                left.remove(w)
+            picks.append(pick)
+        if len(picks) == len(group):
+            for slot, pick in zip(group, picks):
+                slot["default"] = pick
+    for slot in slots:
+        slot.pop("_n_of", None)
+
+
 NONE_OPTION = "None"   # M136 (D-138): the option of an optional slot that takes nothing
 
 
@@ -1983,7 +2147,7 @@ class CatalogueSet:
     target id (the Chaos catalogues link "Chaos - Daemons Library", committed as "Chaos - Chaos Daemons Library.json",
     the same id), and by its name only when no catalogue has the id."""
 
-    def __init__(self, directory: Path):
+    def __init__(self, directory: Path, corrections: "Corrections | None" = None):
         self.nodes: dict[str, dict] = {}        # file stem -> catalogue or gameSystem node
         self.by_id: dict[str, str] = {}         # catalogue id -> file stem
         self.game_system: str | None = None
@@ -1998,6 +2162,9 @@ class CatalogueSet:
                 self.by_id.setdefault(node["id"], stem)
             if "gameSystem" in doc:
                 self.game_system = stem
+        # M144 (D-146): the corrections over BSData (the shipped table unless given), the datasheets' applied here
+        self.corrections = shipped_corrections() if corrections is None else corrections
+        apply_tree_corrections(self.nodes, self.corrections)
         self.defined_in: dict[str, str] = {}    # top-level entry id -> the stem whose file defines it
         for stem, node in self.nodes.items():
             for e in node.get("sharedSelectionEntries", []) + node.get("selectionEntries", []):
@@ -2140,6 +2307,7 @@ def convert_all(cs: CatalogueSet, sha: str, fetched: str, root: Path = ROOT, log
     paths = assign_paths(cs, wanted)
     contexts: dict[str, tuple[list[dict], Index]] = {}
     records: dict[str, dict] = {}
+    file_factions: dict[str, list[str]] = {}   # M144 (D-146): each written file's faction keywords
     for eid in sorted(wanted, key=lambda i: paths[i]):
         entry = cs.entry(eid)
         stem = cs.defined_in[eid]
@@ -2160,6 +2328,7 @@ def convert_all(cs: CatalogueSet, sha: str, fetched: str, root: Path = ROOT, log
         else:
             date = existing_fetched(out_path) or fetched   # D-137: a regenerated file keeps its date
             write_json(out_path, {"source": source_block(sha, f"{stem}.json", date), **data})
+            file_factions[eid] = data.get("faction_keywords", [])
         records[eid] = rec
     # Files of an earlier run no datasheet is written to any more.
     written = {root / r["path"] for r in records.values() if r["path"]}
@@ -2187,6 +2356,13 @@ def convert_all(cs: CatalogueSet, sha: str, fetched: str, root: Path = ROOT, log
                 item["excluded"] = why
             elif records[o["id"]]["path"]:
                 item["path"] = records[o["id"]]["path"]
+                # M144 (D-146): a faction catalogue's own link to a datasheet whose file has no faction keyword (the
+                # Titans): Library - Titans links each Titan twice (Imperium and Chaos), so an imported Titan's keyword
+                # isn't read (an allied Titan is Titanic Support, Phase 4); a datasheet with its own faction keyword
+                # keeps it (the Legion catalogues' Crucible daemons, whose links add their god's Legion).
+                if (not o["via"] and not cs.is_library(stem) and not file_factions.get(o["id"])
+                        and (extra := link_faction_keywords(o["link"], []))):
+                    item["faction_keywords"] = extra
             else:
                 item["error"] = records[o["id"]]["error"]
             listing.append(item)
@@ -2203,6 +2379,17 @@ def convert_all(cs: CatalogueSet, sha: str, fetched: str, root: Path = ROOT, log
             **roster.get(stem, {}),
         })
     return {"datasheets": records, "offers": offers, "roster": roster}
+
+
+def link_faction_keywords(link: dict | None, have: list[str]) -> list[str]:
+    """M144 (D-146): the faction keywords a catalogue's entry link names that `have` lacks (BSData puts the Titans'
+    "Faction: Adeptus Titanicus" or "Faction: Titanicus Traitoris" on each catalogue's link, not on the shared entry)."""
+    out = []
+    for l in (link or {}).get("categoryLinks", []) or []:
+        n = l.get("name", "")
+        if n.startswith("Faction: ") and (k := n.removeprefix("Faction: ")) not in have and k not in out:
+            out.append(k)
+    return out
 
 
 def run_checker(checker: Path, files: list[str], root: Path = ROOT) -> dict[str, dict]:
@@ -2385,8 +2572,24 @@ def coverage_report(cs: CatalogueSet, run: dict, verdicts: dict[str, dict], sha:
     report = {"kind": "vibehammer-datasheet-coverage", "commit": sha,
               "note": "Generated by tools/fetch_bsdata.py --all (D-137, D-138) - do not hand-edit.",
               "totals": totals, "catalogues": rows, "datasheets": sheets, "excluded": excluded,
-              "points_crosscheck": cross}
+              "points_crosscheck": cross,
+              "corrections": cs.corrections.report(*TREE_KINDS) if getattr(cs, "corrections", None) else []}
     return report, coverage_markdown(report)
+
+
+def corrections_markdown(rows: list[dict]) -> list[str]:
+    """M144 (D-146): a report's "Corrections over BSData" section."""
+    out = ["", "## Corrections over BSData (M144, D-146)", "",
+           "From `tools/bsdata_corrections.json`: each overrides one BSData entry with its sources; a stale one (BSData "
+           "no longer has the value it replaces) is not applied.", "",
+           "| Entry | Kind | BSData | Corrected | Status | Sources |", "|---|---|---|---|---|---|"]
+    for c in rows:
+        status = c["status"] if c["status"] != "stale" else f"stale (BSData has {c.get('found')!r})"
+        out.append(f"| {md_cell(c['entry'])} (`{c['id']}`) | {c['kind']} | {md_cell(json.dumps(c['expect']))} | "
+                   f"{md_cell(json.dumps(c['value']))} | {status} | {md_cell('; '.join(c['sources']))} |")
+    if not rows:
+        out.append("| (none) | | | | | |")
+    return out
 
 
 def coverage_markdown(r: dict) -> str:
@@ -2483,6 +2686,7 @@ def coverage_markdown(r: dict) -> str:
     out += [f"| {md_cell(e['name'])} | {e['catalogue']} | {e['reason']} |" for e in r["excluded"]
             if e["reason"] != "Legends"]
     out += ["", f"And {t['excluded_legends']} Legends datasheets (listed in `datasheets.json`)."]
+    out += corrections_markdown(r.get("corrections", []))
     return "\n".join(out) + "\n"
 
 
@@ -2984,12 +3188,58 @@ def detachment_restrictions(rd: RosterData, stem: str, dets: list[dict], sheets:
                     continue
                 for did in referenced([{"modifiers": [m]}], ids):
                     e = {"text": str(m.get("value", "")), "on": node.get("name", "?")}
+                    if node.get("id") == did and (owners := error_warlord_in(rd, m, did, sheets)):
+                        e["warlord_in"] = owners   # M144 (D-146): the error's condition read by datasheet ids
                     if e not in by_id[did].setdefault("errors", []):
                         by_id[did]["errors"].append(e)
     for d in dets:
         for k in ("cannot_include", "only_with"):
             if k in d:
                 d[k] = sorted(set(d[k]))
+
+
+def _flat_conditions(m: dict) -> list[dict] | None:
+    """A modifier's conditions when they are all one "and" (its own and its "and" groups'); None otherwise."""
+    out = list(m.get("conditions", []) or [])
+    for g in m.get("conditionGroups", []) or []:
+        if g.get("type") != "and" or g.get("conditionGroups"):
+            return None
+        out += g.get("conditions", []) or []
+    return out
+
+
+def is_warlord_node(rd: RosterData, n: dict) -> bool:
+    target = rd.idx.by_id.get(n.get("targetId")) if n.get("targetId") else None
+    for x in (n, target):
+        if x is not None and (x.get("name") == "Warlord" or
+                              any(l.get("targetId") == WARLORD_CATEGORY for l in x.get("categoryLinks", []) or [])):
+            return True
+    return False
+
+
+def error_warlord_in(rd: RosterData, m: dict, did: str, sheets: list[dict]) -> list[str] | None:
+    """M144 (D-146): a detachment's error whose condition is "the detachment is chosen and none of these Warlord
+    entries is selected" (Devoted of Ynnead's): the datasheets whose Warlord entries it names, by id; None when the
+    condition has any other form (the error then stands whenever the detachment is chosen)."""
+    conds = _flat_conditions(m)
+    if not conds:
+        return None
+    owner: dict[str, str] = {}
+    for s in sheets:
+        for n, _ in walk_nodes(s["entry"]):
+            if n.get("id") and n is not s["entry"] and is_warlord_node(rd, n):
+                owner.setdefault(n["id"], s["entry"]["id"])
+    out: list[str] = []
+    for c in conds:
+        if c.get("childId") == did and c.get("type") in ("atLeast", "instanceOf") and c.get("value") == 1:
+            continue
+        if (c.get("type") == "lessThan" and c.get("value") == 1 and c.get("field") == "selections"
+                and c.get("childId") in owner):
+            if owner[c["childId"]] not in out:
+                out.append(owner[c["childId"]])
+            continue
+        return None
+    return out or None
 
 
 def walk_nodes(o, parent=None):
@@ -3047,6 +3297,7 @@ def read_enhancements(rd: RosterData, stem: str, dets: list[dict]) -> list[dict]
             rec["uncosted"] = True
         if any(m.get("type") == "divide" and m.get("field") == ENHANCEMENT_COST for m in modifiers_of(node)):
             rec["upgrade"] = True
+        correct_enhancement(getattr(rd.cs, "corrections", None), rec)   # M144 (D-146)
         most = next((int(c["value"]) for c in node.get("constraints", []) if c.get("type") == "max"
                      and c.get("scope") == "roster"), None)
         if most is not None:
@@ -3234,7 +3485,34 @@ def roster_data(cs: CatalogueSet, run: dict) -> dict[str, dict]:
         read_attachments(rd, stem, sheets, dets, enhs)
         allies, limits = read_allies(rd, stem, sheets, dets)
         out[stem] = {"detachments": dets, "enhancements": enhs, "warlord": read_warlord(rd, stem, sheets),
-                     "allies": allies, "category_limits": limits}
+                     "allies": allies, "category_limits": limits, **army_rules(cs.nodes[stem])}
+    return out
+
+
+# M144 (D-146): Towering Example, exactly as both Titanicus catalogues write it (the keyword captured).
+_TOWERING_EXAMPLE = re.compile(
+    r"When mustering your army, if your Army Faction is \*\*\^\^(?P<k>[^^*]+)\^\^\*\*, ignore the Select Detachment "
+    r"Rules step\. In the Select Warlord step, select one \*\*\^\^(?P=k)\^\^\*\* model from your army to be your "
+    r"\*\*\^\^Warlord\^\^\*\*, even though that model does not have the \*\*\^\^Character\^\^\*\* keyword\. Your "
+    r"army has the Take and Hold force disposition\.")
+
+
+def army_rules(node: dict) -> dict:
+    """M144 (D-146): a faction catalogue's own rules, for display ("army_rules", written only when it has some), and the
+    one that changes mustering typed ("muster_rules"): Towering Example in its exact sentence form; any other text
+    stays display only (never guessed)."""
+    rules = [{"name": r.get("name", ""), "id": r.get("id", ""), "text": r.get("description", "")}
+             for r in node.get("rules", []) or []]
+    out: dict = {}
+    if rules:
+        out["army_rules"] = rules
+    muster = []
+    for r in rules:
+        if m := _TOWERING_EXAMPLE.fullmatch(r["text"].strip()):
+            muster.append({"rule": r["name"], "army_faction": m.group("k"), "no_detachments": True,
+                           "warlord_without_character": True, "disposition": "take_and_hold"})
+    if muster:
+        out["muster_rules"] = muster
     return out
 
 
@@ -3517,6 +3795,8 @@ def roster_report(cs: CatalogueSet, run: dict, sha: str, root: Path = ROOT, fold
         "allies": [{"catalogue": stem, "allies": r["allies"], "category_limits": [
             {k: v for k, v in c.items() if k != "datasheets"} for c in r["category_limits"]]}
             for stem, r in sorted(roster.items())],
+        "corrections": cs.corrections.report("enhancement_points", "enhancement_upgrade")
+        if getattr(cs, "corrections", None) else [],
     }
     return report, roster_markdown(report)
 
@@ -3620,6 +3900,7 @@ def roster_markdown(r: dict) -> str:
                            + (" (unknown)" if c.get("unknown") else "")
                            for c in a["category_limits"]) or "-"
         out.append(f"| {a['catalogue']} | {md_cell(allies)} | {md_cell(limits)} |")
+    out += corrections_markdown(r.get("corrections", []))
     return "\n".join(out) + "\n"
 
 
@@ -3878,6 +4159,10 @@ def changes_markdown(c: dict) -> str:
         bad = [p for p, r in lists.items() if r.get("error") or r.get("problems")]
         out.append(f"- Stock lists: {len(lists) - len(bad)} of {len(lists)} legal on the new data"
                    + (f"; **{len(bad)} made illegal** (reported, not changed: they play the frozen copies)." if bad else "."))
+    stale = c.get("corrections")
+    if stale is not None:
+        out.append(f"- Corrections over BSData (D-146): {len(stale)} not applied at the new set"
+                   + (" (listed below: review each against its sources)." if stale else "."))
     fz = c.get("frozen")
     if fz is not None:
         out.append(f"- Frozen at {(c['before'] or '?')[:12]}: {fz['files']} files under `{fz['dir']}`, named by "
@@ -3917,6 +4202,11 @@ def changes_markdown(c: dict) -> str:
                 out += [f"  - {('unit ' + str(x['unit']) + ': ') if 'unit' in x else ''}{x['reason']}" for x in r["problems"]]
             else:
                 out.append(f"- `{p}`: legal")
+    if stale:
+        out += ["", "## Corrections not applied (D-146)", ""]
+        out += [f"- {c['entry']} (`{c['id']}`, {c['kind']}): {c['status']}"
+                + (f", BSData has {_fmt(c.get('found'))} where the correction expects {_fmt(c['expect'])}"
+                   if c["status"] == "stale" else "") for c in stale]
     if fz is not None and fz["rewritten"]:
         out += ["", "## Older files now naming frozen copies", ""]
         out += [f"- `{p}`" for p in fz["rewritten"]]
@@ -3971,7 +4261,7 @@ def swap(new_dir: Path, root: Path = ROOT, checker: Path | None = None, date: st
     for p in sorted((new_dir / "catalogues").glob("*.json")):
         (bsdata / "catalogues" / p.name).write_bytes(p.read_bytes())
     (bsdata / "source.json").write_bytes((new_dir / "source.json").read_bytes())
-    regenerate(root, checker, log)
+    run = regenerate(root, checker, log)
     stock = None                                                           # (4)
     if checker is not None:
         files = sorted(p.relative_to(root).as_posix() for p in (root / "data" / "armies").glob("*.json"))
@@ -3983,6 +4273,8 @@ def swap(new_dir: Path, root: Path = ROOT, checker: Path | None = None, date: st
     changes = data_changes(before, snapshot(root))                         # (6)
     changes["date"] = date
     changes["stock_lists"] = stock
+    # M144 (D-146): the corrections not applied at the new set (stale: BSData changed the value; not found: the entry)
+    changes["corrections"] = [c for c in run.get("corrections", []) if c["status"] != "applied"]
     changes["frozen"] = {"dir": f"{FROZEN}/{held[:12]}", "files": len(paths), "rewritten": rewritten,
                          "missing": missing, "named_by": {p: named[p] for p in sorted(named) if p in mapping}}
     out = root / DATA_CHANGES / f"{date}_{meta['commit'][:7]}.md"
@@ -4219,6 +4511,7 @@ def regenerate(root: Path, checker: Path | None, log=print) -> dict:
     cs = CatalogueSet(root / "data" / "bsdata" / "catalogues")
     run = convert_all(cs, sha, fetched, root, log)
     recs = run["datasheets"].values()
+    run["corrections"] = cs.corrections.report()   # M144 (D-146): after convert_all has read every entry
     log(f"converted {sum(1 for r in recs if r['path'])} of {len(run['datasheets'])} datasheets "
         f"({sum(1 for r in recs if not r['path'])} failed)")
     roster_json, roster_md = roster_report(cs, run, sha, root)   # M137 (D-139): needs no checker

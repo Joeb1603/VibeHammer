@@ -132,7 +132,8 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   before. `--soak 1` runs the soak (`ai/soak.hpp`): every faction's random roster (`--battle-size`, default
   strike_force) built, written to `--soak-dir` (default `<temp>/vibehammer_soak`), read back and played against the next
   faction's on the house mission and on the pack, one line per faction (its roster, or why it isn't drawn) and per game,
-  the datasheets left out for Phase 4 (`left out ...`) and a summary; `--games N` rounds (default 1), `--soak-only
+  the datasheets left out for Phase 4 (`left out ...`) and a summary (M144, D-146: a roster's line ends with
+  `unverified: N (the first)` when BSData's unknown category limits cover its units, and the summary counts them); `--games N` rounds (default 1), `--soak-only
   <id,...>`, `--soak-missions house|pack|both`; it exits 1 unless every row is clean. A Strike Force round takes about 2.5
   minutes in Release.
 
@@ -470,3 +471,12 @@ random armies name at the old pin through frozen copies, and the arena's `--root
 The proof: all thirteen runs, 200 games each (2,600 games), and the matrix's 75 identical to the M142 follow-up binary
 in every field, all clean. On a copy swapped to a synthetic catalogue set (D-145), every run with `--root` from the copy
 (25 games each, 350 games) is identical to the same games at the repo: after a swap the set holds.
+
+M144 (D-146) musters the two Titanicus catalogues (Towering Example), applies the corrections over BSData, checks Devoted
+of Ynnead's Warlord by datasheet ids, flags BSData's unknown category limits as "legality unverified" (a note, never a
+problem: the soak's rows and the arena's `--army-a` / `--army-b` print it), and makes the deployment scan on a map try an
+all-oval unit turned along the edge when the first pass finds no spot. None of the set's datasheets, lists or scenarios
+changes. The proof: all thirteen runs, 200 games each (2,600 games), and the matrix's 75 identical to the M143 binary in
+every field, all clean. The soak (`--soak 1 --games 3`, Strike Force): 36 factions in 108 rows, every row drawn and
+clean, house 108 of 108 and pack 108 of 108 games clean; both Titanicus catalogues drawn (a Warhound Warlord, Take and
+Hold); 51 rosters with legality unverified.
