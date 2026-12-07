@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -30,16 +31,23 @@ inline constexpr int kIncursionPointsLimit = 1000;
 inline constexpr int kStrikeForcePointsLimit = 2000;  // 25.03
 
 // M116 (D-118): 25.03 Select Battle Size: Incursion (1000 points, a unit limit of 2) or Strike Force (2000 points, 3);
-// double for BATTLELINE and DEDICATED TRANSPORT units, 1 for every EPIC HERO. Detachment Points and enhancements wait for
-// detachments (Phase 3).
+// double for BATTLELINE and DEDICATED TRANSPORT units, 1 for every EPIC HERO. M139 (D-141): and the Detachment Points
+// (2, 3) and the enhancement limit (2, 4).
 enum class BattleSize : std::uint8_t { Incursion, StrikeForce };
 [[nodiscard]] int battle_size_points(BattleSize size) noexcept;
+[[nodiscard]] int battle_size_dp(BattleSize size) noexcept;                 // M139 (D-141): 25.03's DP
+[[nodiscard]] int battle_size_enhancement_limit(BattleSize size) noexcept;  // M139 (D-141): 25.03's enhancement limit
 [[nodiscard]] std::string_view battle_size_name(BattleSize size) noexcept;       // "Incursion", "Strike Force"
 [[nodiscard]] std::string_view battle_size_json_name(BattleSize size) noexcept;  // "incursion", "strike_force"
 [[nodiscard]] std::optional<BattleSize> battle_size_from_json_name(std::string_view name) noexcept;
 // 25.03's unit limit for the datasheet at `size`: BSData's force limits (ListBuilding::max_copies_incursion at
 // Incursion, max_copies_default, its Army Roster force, at Strike Force), and 1 for an EPIC HERO. 0 without list data.
+// A format-1 list's (D-079, D-118).
 [[nodiscard]] int unit_limit(const Datasheet& sheet, BattleSize size) noexcept;
+// M139 (D-141): 25.03's unit limit computed from the table and the keywords (2 at Incursion, 3 at Strike Force; double
+// for a BATTLELINE or DEDICATED TRANSPORT unit; 1 for an EPIC HERO), and BSData's force limit where it is lower (25.04:
+// "all restrictions placed on it by the ... units"; own decision). A format-2 list's.
+[[nodiscard]] int roster_unit_limit(const Datasheet& sheet, BattleSize size) noexcept;
 inline constexpr float kCustomBattleWidthIn = 44.0f;
 inline constexpr float kCustomBattleDepthIn = 60.0f;
 inline constexpr float kCustomBattleZoneDepthIn = 12.0f;
@@ -59,6 +67,18 @@ struct ArmyModelGroup {
     friend bool operator==(const ArmyModelGroup&, const ArmyModelGroup&) = default;
 };
 
+// M139 (D-141): 25.04 Select Enhancements: the enhancement given to a unit (by name: the catalogue's enhancement of that
+// name among the list's detachments; `detachment` names which where two of them have it, as D-140 found names are not
+// unique) and the CHARACTER model of the unit that has it (by model type: the first model of that type). No model: an
+// Upgrade given to a non-CHARACTER unit, which every model of the unit has (own decision). JSON {"name", "detachment"?,
+// "model"?}.
+struct ArmyEnhancement {
+    std::string name;
+    std::optional<std::string> detachment;
+    std::optional<std::string> model;
+    friend bool operator==(const ArmyEnhancement&, const ArmyEnhancement&) = default;
+};
+
 struct ArmyUnit {
     std::string unit_file;  // repo-relative, e.g. "data/units/chaos_chaos_space_marines/legionaries.json"
     std::vector<ArmyModelGroup> models;
@@ -71,11 +91,34 @@ struct ArmyUnit {
     // M111 (D-113): 18.01: the unit starts embarked within the TRANSPORT unit at this index of the list (JSON
     // "embarked_in", after "reserves", omitted when nullopt). An attached unit goes with its bodyguard's.
     std::optional<std::size_t> embarked_in;
+    // M139 (D-141): 25.04: the enhancement given to it (format 2 only; JSON "enhancement", after "embarked_in", omitted
+    // when nullopt).
+    std::optional<ArmyEnhancement> enhancement;
     friend bool operator==(const ArmyUnit&, const ArmyUnit&) = default;
+};
+
+// M139 (D-141): 25.04: "Select one CHARACTER model in that unit to be your Warlord": the list's unit and the model type
+// (the first model of that type gains the WARLORD keyword).
+struct ArmyWarlord {
+    std::size_t unit = 0;
+    std::string model;
+    friend bool operator==(const ArmyWarlord&, const ArmyWarlord&) = default;
+};
+
+// M139 (D-141): what a format-2 list records beyond a format-1 list's units (25.01-25.04, the Companion's step 1). Each
+// part may be missing while the list is being built; army_problems reports what a legal roster needs.
+struct ArmyRoster {
+    std::string army_faction;                     // 25.02: one faction keyword (JSON "army_faction", omitted when empty)
+    std::vector<std::string> detachments;         // 25.04: by name, the faction catalogue's
+    std::optional<ForceDisposition> disposition;  // the Companion's step 1 (JSON "disposition", omitted when nullopt)
+    std::optional<ArmyWarlord> warlord;           // 25.04 (JSON "warlord", omitted when nullopt)
+    friend bool operator==(const ArmyRoster&, const ArmyRoster&) = default;
 };
 
 // An army file: {"format":1,"kind":"vibehammer-army","name","faction","units":[{"unit_file","models":[...]}]}. D-109
 // (M107): a unit may also have "attached_to" (after "unit_file"), so every older file reads and writes as before.
+// M139 (D-141): format 2 adds the roster: {"format":2, ..., "battle_size"?, "army_faction"?, "detachments":[...],
+// "disposition"?, "warlord"?: {"unit","model"}, "units":[{..., "enhancement"?: {"name","model"?}, "models"}]}.
 struct ArmyList {
     std::string name;
     std::string faction;  // a Faction::id
@@ -83,7 +126,18 @@ struct ArmyList {
     // M116 (D-118): 25.03: the battle size it is built for (JSON "battle_size", after "faction", omitted at Incursion, so
     // every older file reads and writes as before).
     BattleSize battle_size = BattleSize::Incursion;
+    // M139 (D-141): the roster of a format-2 list; nullopt: a format-1 list (D-079's checks, a free force disposition).
+    std::optional<ArmyRoster> roster;
     friend bool operator==(const ArmyList&, const ArmyList&) = default;
+};
+
+struct Catalogue;  // core/data/catalogue.hpp
+
+// M139 (D-141): the faction's catalogue as load_factions read it (load_catalogue, with its derived data). Not in the
+// JSON and ignored by ==, as Catalogue::derived (D-140).
+struct LoadedCatalogue {
+    std::shared_ptr<const Catalogue> data;
+    friend bool operator==(const LoadedCatalogue&, const LoadedCatalogue&) { return true; }
 };
 
 // One entry of data/factions.json.
@@ -95,15 +149,24 @@ struct Faction {
     std::string default_army;             // repo-relative army file: the stock Incursion roster
     // M116 (D-118): the stock Strike Force roster (JSON "strike_force_army", omitted when empty).
     std::string strike_force_army;
+    // M139 (D-141): the repo-relative catalogue file a format-2 list of this faction is checked against (25.02-25.04;
+    // JSON "catalogue", omitted when empty), and the catalogue as load_factions read it.
+    std::string catalogue;
+    LoadedCatalogue loaded;
     friend bool operator==(const Faction&, const Faction&) = default;
 };
 
 void to_json(nlohmann::json& j, const ArmyModelGroup& v);
 void from_json(const nlohmann::json& j, ArmyModelGroup& v);
+void to_json(nlohmann::json& j, const ArmyEnhancement& v);
+void from_json(const nlohmann::json& j, ArmyEnhancement& v);
+void to_json(nlohmann::json& j, const ArmyWarlord& v);
+void from_json(const nlohmann::json& j, ArmyWarlord& v);
 void to_json(nlohmann::json& j, const ArmyUnit& v);
 void from_json(const nlohmann::json& j, ArmyUnit& v);
 void to_json(nlohmann::json& j, const ArmyList& v);
-void from_json(const nlohmann::json& j, ArmyList& v);  // checks format 1 and kind "vibehammer-army"
+// Checks the format (1, or 2 with a roster: M139, D-141) and kind "vibehammer-army".
+void from_json(const nlohmann::json& j, ArmyList& v);
 void to_json(nlohmann::json& j, const Faction& v);
 void from_json(const nlohmann::json& j, Faction& v);
 
@@ -113,7 +176,8 @@ void from_json(const nlohmann::json& j, Faction& v);
 [[nodiscard]] ArmyList load_army(const std::filesystem::path& path);
 void save_army(const ArmyList& list, const std::filesystem::path& path);
 
-// <repo_root>/data/factions.json. Throws DataError on a malformed file.
+// <repo_root>/data/factions.json. Throws DataError on a malformed file. M139 (D-141): each faction's "catalogue" is
+// read with it (load_catalogue: a missing or malformed one throws too).
 [[nodiscard]] std::vector<Faction> load_factions(const std::filesystem::path& repo_root);
 [[nodiscard]] const Faction* find_faction(const std::vector<Faction>& factions, std::string_view id);
 
@@ -129,6 +193,12 @@ void save_army(const ArmyList& list, const std::filesystem::path& path);
 // Every unit's points, earlier copies counted in list order. A unit whose datasheet can't be resolved or has no list
 // data counts 0 (army_problems reports it).
 [[nodiscard]] int army_points(const ArmyList& list, const DatasheetResolver& resolve);
+// M139 (D-141): 25.04 "When you do, increase those units' points values accordingly": the points of the enhancement
+// given to the list's unit `i` (each instance of an Upgrade too), from the faction's catalogue; 0 without one, in a
+// format-1 list, or when it can't be found (army_problems reports it).
+[[nodiscard]] int enhancement_points(const ArmyList& list, std::size_t i, const Faction& faction);
+// M139 (D-141): army_points with each unit's enhancement_points (D-076: a unit's points value).
+[[nodiscard]] int army_points(const ArmyList& list, const Faction& faction, const DatasheetResolver& resolve);
 
 // ---- Problems ----
 
@@ -167,6 +237,10 @@ struct ArmyProblem {
 // D-109 (M107): and the attachments (19.01, 24.22, 24.34: attachment_problems; 25.04: every support unit attached);
 // an attached unit is laid out with its bodyguard (formed_units).
 // M116 (D-118): `points_limit` 0 (the default) is the list's battle size's (25.03), and the unit limits are its.
+// M139 (D-141): a format-2 list (a roster) is checked against the faction's catalogue instead (muster_problems: 25.01-
+// 25.04 and the Companion's step 1; units available replace the faction's datasheet list, the Warlord the CHARACTER),
+// with its units' own problems, 19.01 by the roster (bodyguards_with), the points with enhancements, reserves,
+// transports and the zone as above.
 [[nodiscard]] std::vector<ArmyProblem> army_problems(const ArmyList& list, const Faction& faction,
                                                      const DatasheetResolver& resolve, int points_limit = 0);
 
@@ -196,6 +270,13 @@ struct ArmyProblem {
 // D-079: a battle needs two different factions (agreed with the user: no mirror matches). M116 (D-118): and both lists
 // built for the same battle size (25.03: "With your opponent, select one of the battle sizes").
 [[nodiscard]] std::vector<std::string> battle_problems(const ArmyList& a, const ArmyList& b);
+
+// M139 (D-141): the Tournament Companion's step 1 for a mission-pack game: why the list's side can't play `disposition`:
+// a format-2 list plays the one its roster records, else one its detachments give ("selects one Force Disposition card
+// available to them and records that on their roster"); nullopt when it can. A format-1 list keeps a free one (PLAN.md's
+// own decision), so it is always nullopt.
+[[nodiscard]] std::optional<std::string> disposition_problem(const ArmyList& list, const Faction& faction,
+                                                             ForceDisposition disposition);
 
 // ---- New units and random armies ----
 

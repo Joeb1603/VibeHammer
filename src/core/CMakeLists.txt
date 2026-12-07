@@ -6,6 +6,7 @@ add_library(wh40k_core STATIC
     data/army_rules.cpp
     data/datasheet_check.cpp
     data/formation.cpp
+    data/muster.cpp
     data/primary_cards.cpp
     data/scenario_loader.cpp
     data/secondary_cards.cpp

@@ -1,8 +1,17 @@
 {
-  "format": 1,
+  "format": 2,
   "kind": "vibehammer-army",
   "name": "Tyranids",
   "faction": "tyranids",
+  "army_faction": "Tyranids",
+  "detachments": [
+    "Invasion Fleet"
+  ],
+  "disposition": "take_and_hold",
+  "warlord": {
+    "unit": 4,
+    "model": "Hive Tyrant"
+  },
   "units": [
     {
       "unit_file": "data/units/tyranids/termagants.json",

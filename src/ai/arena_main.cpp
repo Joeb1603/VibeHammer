@@ -342,6 +342,9 @@ int main(int argc, char** argv) {
                     if (lists[side] || f.id == avoid || (!want.empty() && f.id != want)) continue;
                     lists[side] = core::load_army(root / (sf && !f.strike_force_army.empty() ? f.strike_force_army
                                                                                              : f.default_army));
+                    // M139 (D-141): the stock list's units without its roster (format 1, a free disposition), so every
+                    // pairing of the matrix can be played; the bot's own format-2 lists are M142's.
+                    lists[side]->roster.reset();
                 }
                 if (!lists[side]) throw core::DataError("D-079: no faction for side " + std::to_string(side));
             }

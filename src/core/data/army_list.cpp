@@ -8,10 +8,13 @@
 #include <map>
 #include <memory>
 #include <set>
+#include <span>
 #include <utility>
 
 #include "core/data/army_rules.hpp"
+#include "core/data/catalogue.hpp"
 #include "core/data/load_error.hpp"
+#include "core/data/muster.hpp"
 #include "core/data/unit_files.hpp"
 #include "core/data/zone_layout.hpp"
 #include "core/geometry/units.hpp"
@@ -25,6 +28,7 @@ using OrderedJson = nlohmann::ordered_json;
 namespace {
 
 constexpr int kArmyFormat = 1;
+constexpr int kArmyFormatRoster = 2;  // M139 (D-141): with the roster (25.01-25.04)
 constexpr const char* kArmyKind = "vibehammer-army";
 constexpr const char* kFactionsKind = "vibehammer-factions";
 
@@ -326,11 +330,50 @@ void from_json(const Json& j, ArmyModelGroup& v) {
     v.count = j.at("count").get<int>();
     v.weapons = j.at("weapons").get<std::vector<std::string>>();
 }
+void to_json(Json& j, const ArmyEnhancement& v) {
+    j = Json{{"name", v.name}};
+    if (v.detachment) j["detachment"] = *v.detachment;
+    if (v.model) j["model"] = *v.model;
+}
+void from_json(const Json& j, ArmyEnhancement& v) {
+    // M139 (D-141): 25.04.
+    if (!j.is_object()) bad_army("25.04 (D-141): an 'enhancement' must be an object {\"name\", \"detachment\", \"model\"}");
+    for (const auto& [key, value] : j.items()) {
+        if (key != "name" && key != "detachment" && key != "model") {
+            bad_army("25.04 (D-141): an 'enhancement' has no field '" + key + "'");
+        }
+    }
+    if (!j.contains("name") || !j.at("name").is_string() || j.at("name").get<std::string>().empty()) {
+        bad_army("25.04 (D-141): an 'enhancement' needs a 'name'");
+    }
+    v.name = j.at("name").get<std::string>();
+    v.detachment.reset();
+    if (j.contains("detachment")) {
+        if (!j.at("detachment").is_string()) bad_army("25.04 (D-141): an enhancement's 'detachment' must be a name");
+        v.detachment = j.at("detachment").get<std::string>();
+    }
+    v.model.reset();
+    if (j.contains("model")) {
+        if (!j.at("model").is_string()) bad_army("25.04 (D-141): an enhancement's 'model' must be a model type");
+        v.model = j.at("model").get<std::string>();
+    }
+}
+void to_json(Json& j, const ArmyWarlord& v) { j = Json{{"unit", v.unit}, {"model", v.model}}; }
+void from_json(const Json& j, ArmyWarlord& v) {
+    // M139 (D-141): 25.04.
+    if (!j.is_object() || !j.contains("unit") || !j.contains("model") || j.size() != 2 ||
+        !j.at("unit").is_number_integer() || j.at("unit").get<std::int64_t>() < 0 || !j.at("model").is_string()) {
+        bad_army("25.04 (D-141): 'warlord' must be {\"unit\": a unit's index, \"model\": its model type}");
+    }
+    v.unit = static_cast<std::size_t>(j.at("unit").get<std::int64_t>());
+    v.model = j.at("model").get<std::string>();
+}
 void to_json(Json& j, const ArmyUnit& v) {
     j = Json{{"unit_file", v.unit_file}, {"models", v.models}};
     if (v.attached_to) j["attached_to"] = *v.attached_to;  // D-109: omitted when not attached
     if (v.reserves) j["reserves"] = true;                  // D-112: omitted when false
     if (v.embarked_in) j["embarked_in"] = *v.embarked_in;  // D-113: omitted when not embarked
+    if (v.enhancement) j["enhancement"] = *v.enhancement;  // D-141: omitted when none
 }
 void from_json(const Json& j, ArmyUnit& v) {
     v.unit_file = canonical_unit_file(j.at("unit_file").get<std::string>());  // D-137: an old flat path reads as new
@@ -352,18 +395,62 @@ void from_json(const Json& j, ArmyUnit& v) {
         if (!e.is_number_integer() || e.get<std::int64_t>() < 0) bad_army("18.01 (D-113): 'embarked_in' must be a unit's index");
         v.embarked_in = static_cast<std::size_t>(e.get<std::int64_t>());
     }
+    v.enhancement.reset();
+    if (j.contains("enhancement")) v.enhancement = j.at("enhancement").get<ArmyEnhancement>();  // D-141 (format 2 only)
     v.models = j.at("models").get<std::vector<ArmyModelGroup>>();
 }
 void to_json(Json& j, const ArmyList& v) {
-    j = Json{{"format", kArmyFormat}, {"kind", kArmyKind}, {"name", v.name}, {"faction", v.faction}, {"units", v.units}};
+    j = Json{{"format", v.roster ? kArmyFormatRoster : kArmyFormat},
+             {"kind", kArmyKind},
+             {"name", v.name},
+             {"faction", v.faction},
+             {"units", v.units}};
     if (v.battle_size != BattleSize::Incursion) j["battle_size"] = battle_size_json_name(v.battle_size);  // D-118
+    if (v.roster) {
+        // M139 (D-141): format 2's roster.
+        if (!v.roster->army_faction.empty()) j["army_faction"] = v.roster->army_faction;
+        j["detachments"] = v.roster->detachments;
+        if (v.roster->disposition) j["disposition"] = force_disposition_name(*v.roster->disposition);
+        if (v.roster->warlord) j["warlord"] = *v.roster->warlord;
+    }
 }
 void from_json(const Json& j, ArmyList& v) {
     if (!j.is_object() || !j.contains("kind") || !j.at("kind").is_string() || j.at("kind").get<std::string>() != kArmyKind) {
         bad_army("D-079: not an army list (\"kind\" must be \"" + std::string(kArmyKind) + "\")");
     }
-    if (!j.contains("format") || !j.at("format").is_number_integer() || j.at("format").get<int>() != kArmyFormat) {
+    const bool format_ok = j.contains("format") && j.at("format").is_number_integer() &&
+                           (j.at("format").get<int>() == kArmyFormat || j.at("format").get<int>() == kArmyFormatRoster);
+    if (!format_ok) {
         bad_army("D-079: unsupported army list format " + (j.contains("format") ? j.at("format").dump() : "(none)"));
+    }
+    const bool roster = j.at("format").get<int>() == kArmyFormatRoster;
+    static constexpr const char* kRosterKeys[] = {"army_faction", "detachments", "disposition", "warlord"};
+    if (!roster) {
+        // M139 (D-141): a format-1 list keeps D-079's form: the roster's fields are format 2's.
+        for (const char* key : kRosterKeys) {
+            if (j.contains(key)) bad_army(std::string("25.01 (D-141): '") + key + "' is a format-2 field (\"format\": 2)");
+        }
+    } else {
+        // M139 (D-141): format 2 is strict, so a field the engine doesn't read is never ignored.
+        static constexpr const char* kKeys[] = {"format", "kind",         "name",        "faction",     "battle_size",
+                                                "units",  "army_faction", "detachments", "disposition", "warlord"};
+        for (const auto& [key, value] : j.items()) {
+            if (std::find(std::begin(kKeys), std::end(kKeys), key) == std::end(kKeys)) {
+                bad_army("25.01 (D-141): a format-2 army list has no field '" + key + "'");
+            }
+        }
+        if (j.contains("units") && j.at("units").is_array()) {
+            static constexpr const char* kUnitKeys[] = {"unit_file", "attached_to", "reserves",
+                                                        "embarked_in", "enhancement", "models"};
+            for (const Json& u : j.at("units")) {
+                if (!u.is_object()) continue;
+                for (const auto& [key, value] : u.items()) {
+                    if (std::find(std::begin(kUnitKeys), std::end(kUnitKeys), key) == std::end(kUnitKeys)) {
+                        bad_army("25.01 (D-141): a format-2 army list's unit has no field '" + key + "'");
+                    }
+                }
+            }
+        }
     }
     v.name = j.at("name").get<std::string>();
     v.faction = j.at("faction").get<std::string>();
@@ -376,6 +463,35 @@ void from_json(const Json& j, ArmyList& v) {
         if (!size) bad_army("25.03 (D-118): 'battle_size' must be \"incursion\" or \"strike_force\", not " + b.dump());
         v.battle_size = *size;
     }
+    v.roster.reset();
+    if (!roster) {
+        for (const ArmyUnit& u : v.units) {
+            if (u.enhancement) bad_army("25.04 (D-141): 'enhancement' is a format-2 field (\"format\": 2)");
+        }
+        return;
+    }
+    ArmyRoster r;
+    if (j.contains("army_faction")) {
+        // 25.02.
+        if (!j.at("army_faction").is_string()) bad_army("25.02 (D-141): 'army_faction' must be a faction keyword");
+        r.army_faction = j.at("army_faction").get<std::string>();
+    }
+    // 25.04: "Record your selected detachments on your army roster".
+    if (!j.contains("detachments") || !j.at("detachments").is_array()) {
+        bad_army("25.04 (D-141): a format-2 army list records its 'detachments' (a list of names)");
+    }
+    for (const Json& d : j.at("detachments")) {
+        if (!d.is_string()) bad_army("25.04 (D-141): a detachment is named by a string, not " + d.dump());
+        r.detachments.push_back(d.get<std::string>());
+    }
+    if (j.contains("disposition")) {
+        // The Companion's step 1.
+        const Json& d = j.at("disposition");
+        r.disposition = d.is_string() ? force_disposition_from_name(d.get<std::string>()) : std::nullopt;
+        if (!r.disposition) bad_army("D-141: 'disposition' must be a force disposition (the Companion's step 1), not " + d.dump());
+    }
+    if (j.contains("warlord")) r.warlord = j.at("warlord").get<ArmyWarlord>();  // 25.04
+    v.roster = std::move(r);
 }
 void to_json(Json& j, const Faction& v) {
     j = Json{{"id", v.id},
@@ -384,6 +500,7 @@ void to_json(Json& j, const Faction& v) {
              {"unit_files", v.unit_files},
              {"default_army", v.default_army}};
     if (!v.strike_force_army.empty()) j["strike_force_army"] = v.strike_force_army;  // D-118
+    if (!v.catalogue.empty()) j["catalogue"] = v.catalogue;                          // D-141
 }
 void from_json(const Json& j, Faction& v) {
     v.id = j.at("id").get<std::string>();
@@ -393,11 +510,17 @@ void from_json(const Json& j, Faction& v) {
     for (std::string& f : v.unit_files) f = canonical_unit_file(f);  // D-137
     v.default_army = j.at("default_army").get<std::string>();
     v.strike_force_army = j.contains("strike_force_army") ? j.at("strike_force_army").get<std::string>() : "";  // D-118
+    v.catalogue = j.contains("catalogue") ? j.at("catalogue").get<std::string>() : "";  // D-141
+    v.loaded = {};
 }
 
 int battle_size_points(BattleSize size) noexcept {
     return size == BattleSize::StrikeForce ? kStrikeForcePointsLimit : kIncursionPointsLimit;
 }
+
+int battle_size_dp(BattleSize size) noexcept { return size == BattleSize::StrikeForce ? 3 : 2; }
+
+int battle_size_enhancement_limit(BattleSize size) noexcept { return size == BattleSize::StrikeForce ? 4 : 2; }
 
 std::string_view battle_size_name(BattleSize size) noexcept {
     return size == BattleSize::StrikeForce ? "Strike Force" : "Incursion";
@@ -421,13 +544,40 @@ int unit_limit(const Datasheet& sheet, BattleSize size) noexcept {
     return has_sheet_keyword(sheet, "Epic Hero") ? std::min(limit, 1) : limit;
 }
 
+int roster_unit_limit(const Datasheet& sheet, BattleSize size) noexcept {
+    // 25.03: the table's Unit Limit; "The unit limit for BATTLELINE and DEDICATED TRANSPORT units is double the relevant
+    // amount shown above, and every EPIC HERO has a unit limit of 1, regardless of the battle size".
+    int limit = size == BattleSize::StrikeForce ? 3 : 2;
+    if (has_sheet_keyword(sheet, "Battleline") || has_sheet_keyword(sheet, "Dedicated Transport")) limit *= 2;
+    if (has_sheet_keyword(sheet, "Epic Hero")) limit = 1;
+    // D-141 (own decision): BSData's force limit where it is lower is the datasheet's own restriction (25.04).
+    if (sheet.list_building) {
+        const int bsdata = size == BattleSize::StrikeForce ? sheet.list_building->max_copies_default
+                                                           : sheet.list_building->max_copies_incursion;
+        if (bsdata > 0) limit = std::min(limit, bsdata);
+    }
+    return limit;
+}
+
 std::string army_file_text(const ArmyList& list) {
     OrderedJson j;
-    j["format"] = kArmyFormat;
+    j["format"] = list.roster ? kArmyFormatRoster : kArmyFormat;  // D-141
     j["kind"] = kArmyKind;
     j["name"] = list.name;
     j["faction"] = list.faction;
     if (list.battle_size != BattleSize::Incursion) j["battle_size"] = battle_size_json_name(list.battle_size);  // D-118
+    if (list.roster) {
+        // M139 (D-141): format 2's roster, after the battle size.
+        if (!list.roster->army_faction.empty()) j["army_faction"] = list.roster->army_faction;
+        j["detachments"] = list.roster->detachments;
+        if (list.roster->disposition) j["disposition"] = force_disposition_name(*list.roster->disposition);
+        if (list.roster->warlord) {
+            OrderedJson w;
+            w["unit"] = list.roster->warlord->unit;
+            w["model"] = list.roster->warlord->model;
+            j["warlord"] = std::move(w);
+        }
+    }
     j["units"] = OrderedJson::array();
     for (const ArmyUnit& u : list.units) {
         OrderedJson uj;
@@ -435,6 +585,13 @@ std::string army_file_text(const ArmyList& list) {
         if (u.attached_to) uj["attached_to"] = *u.attached_to;  // D-109 (M107)
         if (u.reserves) uj["reserves"] = true;                  // D-112 (M110)
         if (u.embarked_in) uj["embarked_in"] = *u.embarked_in;  // D-113 (M111)
+        if (u.enhancement) {                                    // D-141 (M139)
+            OrderedJson ej;
+            ej["name"] = u.enhancement->name;
+            if (u.enhancement->detachment) ej["detachment"] = *u.enhancement->detachment;
+            if (u.enhancement->model) ej["model"] = *u.enhancement->model;
+            uj["enhancement"] = std::move(ej);
+        }
         uj["models"] = OrderedJson::array();
         for (const ArmyModelGroup& g : u.models) {
             OrderedJson gj;
@@ -478,6 +635,13 @@ std::vector<Faction> load_factions(const std::filesystem::path& repo_root) {
                 throw DataError("factions: D-079: faction ids must be unique and not empty ('" + f.id + "')");
             }
             if (f.unit_files.empty()) throw DataError("factions: D-079: faction '" + f.id + "' has no datasheets");
+        }
+        for (Faction& f : out) {
+            // M139 (D-141): the catalogue a format-2 list of the faction is checked against (25.02-25.04).
+            if (!f.catalogue.empty()) {
+                f.loaded.data = std::make_shared<const Catalogue>(load_catalogue(repo_root, f.catalogue));
+                if (f.loaded.data->library) throw DataError("factions: D-141: '" + f.catalogue + "' is a library");
+            }
         }
         return out;
     } catch (const Json::exception& e) {
@@ -535,6 +699,18 @@ int army_points(const ArmyList& list, const DatasheetResolver& resolve) {
     return total;
 }
 
+int enhancement_points(const ArmyList& list, std::size_t i, const Faction& faction) {
+    if (!list.roster || faction.loaded.data == nullptr) return 0;
+    const Enhancement* e = roster_enhancement(*faction.loaded.data, list, i);
+    return e == nullptr ? 0 : e->points;
+}
+
+int army_points(const ArmyList& list, const Faction& faction, const DatasheetResolver& resolve) {
+    int total = army_points(list, resolve);
+    for (std::size_t i = 0; i < list.units.size(); ++i) total += enhancement_points(list, i, faction);  // D-141
+    return total;
+}
+
 namespace {
 
 // M110 (D-112): whether unit i of the list goes into strategic reserves (its own flag, or its bodyguard's).
@@ -554,7 +730,11 @@ bool in_reserves(const ArmyList& list, std::size_t i) {
 
 }  // namespace
 
-int reserves_points(const ArmyList& list, const DatasheetResolver& resolve) {
+namespace {
+
+// M110 (D-112) / M139 (D-141): the points of the units in strategic reserves, each with its enhancement's when `faction`
+// is given (a format-2 list's, D-076).
+int reserves_points_of(const ArmyList& list, const DatasheetResolver& resolve, const Faction* faction) {
     int total = 0;
     std::map<std::string, int> copies;
     for (std::size_t i = 0; i < list.units.size(); ++i) {
@@ -566,8 +746,15 @@ int reserves_points(const ArmyList& list, const DatasheetResolver& resolve) {
             if (sheet.list_building) total += unit_points(sheet, u, earlier);
         } catch (const DataError&) {
         }
+        if (faction != nullptr) total += enhancement_points(list, i, *faction);
     }
     return total;
+}
+
+}  // namespace
+
+int reserves_points(const ArmyList& list, const DatasheetResolver& resolve) {
+    return reserves_points_of(list, resolve, nullptr);
 }
 
 bool starts_embarked(const ArmyList& list, std::size_t i) {
@@ -681,7 +868,10 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
     return out;
 }
 
-std::vector<ArmyProblem> reserves_problems(const ArmyList& list, const DatasheetResolver& resolve, int points_limit) {
+namespace {
+
+std::vector<ArmyProblem> reserves_problems_of(const ArmyList& list, const DatasheetResolver& resolve, int points_limit,
+                                              const Faction* faction) {
     points_limit = limit_of(list, points_limit);  // M116 (D-118)
     std::vector<ArmyProblem> out;
     for (std::size_t i = 0; i < list.units.size(); ++i) {
@@ -714,12 +904,18 @@ std::vector<ArmyProblem> reserves_problems(const ArmyList& list, const Datasheet
             // army_problems reports a datasheet that can't be loaded.
         }
     }
-    const int points = reserves_points(list, resolve);
+    const int points = reserves_points_of(list, resolve, faction);
     if (2 * points > points_limit) {
         out.push_back({std::nullopt, "20.01 (D-112): the units in strategic reserves cost " + std::to_string(points) +
                                          " points, more than 50% of the points limit of " + std::to_string(points_limit)});
     }
     return out;
+}
+
+}  // namespace
+
+std::vector<ArmyProblem> reserves_problems(const ArmyList& list, const DatasheetResolver& resolve, int points_limit) {
+    return reserves_problems_of(list, resolve, points_limit, nullptr);
 }
 
 // ---- Problems ----
@@ -884,9 +1080,92 @@ std::vector<std::vector<Base>> formed_footprints(const ArmyList& list, const std
 
 }  // namespace
 
+namespace {
+
+// M139 (D-141): army_problems for a format-2 list: the units' own problems (02.06, 02.07), 19.01 with the roster's
+// pairings, 25.04's support units attached, the points with the enhancements (25.03, D-076), reserves (20.01),
+// transports (18.01) and the auto-layout (D-079), then the roster's checks against the faction's catalogue
+// (muster_problems: 25.01-25.04, the Companion's step 1). The catalogue's units available replace D-079's faction list.
+std::vector<ArmyProblem> roster_army_problems(const ArmyList& list, const Faction& faction,
+                                              const DatasheetResolver& resolve, int points_limit) {
+    std::vector<ArmyProblem> out;
+    if (list.faction != faction.id) {
+        out.push_back({std::nullopt, "D-079: the list is for faction '" + list.faction + "', not " + faction.name});
+    }
+    const Catalogue* catalogue = faction.loaded.data.get();
+    if (catalogue == nullptr) {
+        out.push_back({std::nullopt, "25.02 (D-141): faction '" + faction.id + "' names no catalogue (data/factions.json), "
+                                     "so its format-2 roster can't be checked"});
+        return out;
+    }
+    bool clean_units = true;
+    std::vector<Datasheet> sheets(list.units.size());
+    std::vector<bool> resolved(list.units.size(), false);
+    for (std::size_t i = 0; i < list.units.size(); ++i) {
+        try {
+            sheets[i] = resolve(list.units[i].unit_file);
+        } catch (const DataError& e) {
+            out.push_back({i, std::string("D-079: ") + e.what()});
+            clean_units = false;
+            continue;
+        }
+        resolved[i] = true;
+        const std::vector<std::string> own = unit_problems(sheets[i], list.units[i]);
+        for (const std::string& p : own) out.push_back({i, p});
+        clean_units = clean_units && own.empty();
+    }
+    {
+        // D-109; 25.04 "ATTACH LEADERS AND SUPPORT UNITS ... following the rules for Forming Attached Units (19.01)": a
+        // leader's bodyguards with the roster's detachments and its enhancement (D-139, D-140: bodyguards_with).
+        std::vector<Datasheet> leading = sheets;
+        std::vector<const Datasheet*> ptrs;
+        std::vector<std::optional<std::size_t>> attached_to;
+        for (std::size_t i = 0; i < list.units.size(); ++i) {
+            if (resolved[i] && leader_role(sheets[i])) {
+                leading[i].bodyguards = roster_bodyguards(*catalogue, list, i, sheets[i]);
+            }
+            ptrs.push_back(resolved[i] ? &leading[i] : nullptr);
+            attached_to.push_back(list.units[i].attached_to);
+        }
+        for (const AttachmentProblem& p : attachment_problems(ptrs, attached_to)) {
+            out.push_back({p.unit, p.reason});
+            clean_units = false;
+        }
+        for (std::size_t i = 0; i < list.units.size(); ++i) {
+            if (resolved[i] && !list.units[i].attached_to && leader_role(sheets[i]) == AttachedRole::Support) {
+                out.push_back({i, "25.04: " + sheets[i].name + " is a support unit (24.34): every support unit must be "
+                                  "attached to a bodyguard unit"});
+            }
+        }
+    }
+    if (list.units.empty()) out.push_back({std::nullopt, "D-079: an army needs at least one unit"});
+    const int points = army_points(list, faction, resolve);
+    if (points > points_limit) {
+        // 25.03; 25.04 "You cannot exceed any of the values presented in the Select Battle Size table".
+        out.push_back({std::nullopt, "25.03: the army costs " + std::to_string(points) +
+                                         " points (enhancements included), over the limit of " +
+                                         std::to_string(points_limit)});
+    }
+    for (ArmyProblem& p : reserves_problems_of(list, resolve, points_limit, &faction)) out.push_back(std::move(p));
+    for (ArmyProblem& p : transport_problems(list, resolve)) out.push_back(std::move(p));  // D-113
+    {
+        std::vector<const Datasheet*> ptrs;
+        for (std::size_t i = 0; i < list.units.size(); ++i) ptrs.push_back(resolved[i] ? &sheets[i] : nullptr);
+        for (ArmyProblem& p : muster_problems(list, *catalogue, ptrs)) out.push_back(std::move(p));
+    }
+    if (clean_units && !list.units.empty()) {
+        const ZoneLayout layout = layout_zone(formed_footprints(list, sheets), custom_field(), custom_zone(Side::A));
+        if (!layout.fits()) out.push_back({std::nullopt, layout.problem});
+    }
+    return out;
+}
+
+}  // namespace
+
 std::vector<ArmyProblem> army_problems(const ArmyList& list, const Faction& faction, const DatasheetResolver& resolve,
                                        int points_limit) {
     points_limit = limit_of(list, points_limit);  // M116 (D-118): 25.03
+    if (list.roster) return roster_army_problems(list, faction, resolve, points_limit);  // M139 (D-141): format 2
     std::vector<ArmyProblem> out;
     if (list.faction != faction.id) {
         out.push_back({std::nullopt, "D-079: the list is for faction '" + list.faction + "', not " + faction.name});
@@ -991,6 +1270,30 @@ std::vector<std::string> battle_problems(const ArmyList& a, const ArmyList& b) {
     return out;
 }
 
+std::optional<std::string> disposition_problem(const ArmyList& list, const Faction& faction,
+                                               ForceDisposition disposition) {
+    if (!list.roster) return std::nullopt;  // a format-1 list keeps a free disposition (PLAN.md's own decision)
+    const std::string title(force_disposition_title(disposition));
+    // The Companion's step 1: "a player selects one Force Disposition card available to them and records that on their
+    // roster".
+    if (list.roster->disposition && *list.roster->disposition != disposition) {
+        return "D-141: the roster records " + std::string(force_disposition_title(*list.roster->disposition)) +
+               ", not " + title + " (the Companion's step 1)";
+    }
+    if (faction.loaded.data == nullptr) {
+        return "D-141: faction '" + faction.id + "' names no catalogue to give dispositions (the Companion's step 1)";
+    }
+    const std::vector<ForceDisposition> given =
+        available_dispositions(*faction.loaded.data, std::span<const std::string>(list.roster->detachments));
+    if (std::find(given.begin(), given.end(), disposition) != given.end()) return std::nullopt;
+    std::string names;
+    for (std::size_t i = 0; i < given.size(); ++i) {
+        names += (i == 0 ? "" : " or ") + std::string(force_disposition_title(given[i]));
+    }
+    return "D-141: " + title + " is not a force disposition the detachments give (" +
+           (names.empty() ? std::string("they give none") : names) + "; the Companion's step 1)";
+}
+
 // ---- New units and random armies ----
 
 std::optional<ArmyUnit> default_unit(const Datasheet& sheet, const std::string& unit_file) {
@@ -1080,7 +1383,7 @@ ArmyList random_army_within(const Faction& faction, const DatasheetResolver& res
     constexpr int kAttempts = 32;
     for (int attempt = 0; attempt < kAttempts; ++attempt) {
         if (stats != nullptr) ++stats->attempts;
-        ArmyList list{faction.name, faction.id, {}, size};
+        ArmyList list{faction.name, faction.id, {}, size, std::nullopt};
         std::map<std::string, int> copies;
         int points = 0;
         const auto try_add = [&](const std::string& file) {
@@ -1120,7 +1423,7 @@ ArmyList random_army_within(const Faction& faction, const DatasheetResolver& res
             }
         }
     }
-    ArmyList fallback{faction.name, faction.id, {}, size};
+    ArmyList fallback{faction.name, faction.id, {}, size, std::nullopt};
     if (auto unit = default_unit(sheets.at(characters.front()), characters.front())) fallback.units.push_back(*unit);
     return fallback;
 }
@@ -1130,6 +1433,24 @@ ArmyList random_army_within(const Faction& faction, const DatasheetResolver& res
 // ---- The battle ----
 
 namespace {
+
+// M139 (D-141): a format-2 list's unit in the scenario: its enhancement's points (D-076), the WARLORD model (25.04), the
+// enhancement on its model, and its 19.01 bodyguards where the roster's differ from its datasheet's. A format-1 list's
+// unit is unchanged.
+void add_roster_fields(Json& unit, const ArmyList& list, std::size_t i, const Faction& faction, const Datasheet& sheet) {
+    if (!list.roster) return;
+    unit["points"] = unit.at("points").get<int>() + enhancement_points(list, i, faction);
+    if (list.roster->warlord && list.roster->warlord->unit == i) unit["warlord"] = list.roster->warlord->model;
+    if (const std::optional<ArmyEnhancement>& e = list.units[i].enhancement) {
+        Json ej{{"name", e->name}};
+        if (e->model) ej["model"] = *e->model;
+        unit["enhancement"] = std::move(ej);
+    }
+    if (faction.loaded.data != nullptr && leader_role(sheet)) {
+        std::vector<std::string> bodyguards = roster_bodyguards(*faction.loaded.data, list, i, sheet);
+        if (bodyguards != sheet.bodyguards) unit["bodyguards"] = std::move(bodyguards);
+    }
+}
 
 // D-079 / M116 (D-118): the notes' opening, by battle size (an Incursion battle's exactly as before).
 std::string battle_text(BattleSize size) {
@@ -1183,6 +1504,7 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
             Json unit{{"unit_file", u.unit_file},
                       {"points", unit_points(sheets[i], u, copies[u.unit_file]++)},
                       {"models", u.models}};
+            add_roster_fields(unit, list, i, *faction, sheets[i]);  // M139 (D-141)
             if (u.attached_to) {
                 unit["attached_to"] = *u.attached_to;  // D-109: set up with its bodyguard, no formation of its own
             } else if (u.embarked_in) {
@@ -1261,11 +1583,17 @@ Json mission_pack_battle_scenario(const ArmyList& a, const ArmyList& b, const st
         if (const auto p = army_problems(list, *faction, resolve); !p.empty()) {
             throw DataError("custom battle: side " + sname + ": " + p.front().reason);
         }
+        // M139 (D-141): the Companion's step 1: a format-2 roster plays a disposition its detachments give.
+        if (const auto p = disposition_problem(list, *faction, pack.dispositions[side_index(side)])) {
+            throw DataError("custom battle: side " + sname + ": " + *p);
+        }
         Json units = Json::array();
         std::map<std::string, int> copies;
-        for (const ArmyUnit& u : list.units) {
+        for (std::size_t i = 0; i < list.units.size(); ++i) {
+            const ArmyUnit& u = list.units[i];
             const Datasheet sheet = resolve(u.unit_file);
             Json unit{{"unit_file", u.unit_file}, {"points", unit_points(sheet, u, copies[u.unit_file]++)}, {"models", u.models}};
+            add_roster_fields(unit, list, i, *faction, sheet);  // M139 (D-141)
             // D-128: set up by hand on the layout's map, so no formation; the rest as custom_battle_scenario's.
             if (u.attached_to) {
                 unit["attached_to"] = *u.attached_to;  // D-109

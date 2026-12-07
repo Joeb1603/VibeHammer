@@ -852,9 +852,10 @@ constexpr const char* kM74Fixture = "tests/data/scenarios/hand_deployment_44x60.
 constexpr std::uint64_t kM74Seed = 1;
 
 nlohmann::json m74_fixture() {
-    return custom_battle_scenario(wh40k::test::stock_army(wh40k::test::csm()),
-                                  wh40k::test::stock_army(wh40k::test::tyranids()), Side::B, wh40k::test::factions(),
-                                  wh40k::test::army_resolver(), DeploymentMode::Hand);
+    // M139 (D-141): the stock lists as they were (format 1).
+    return custom_battle_scenario(wh40k::test::format_one(wh40k::test::stock_army(wh40k::test::csm())),
+                                  wh40k::test::format_one(wh40k::test::stock_army(wh40k::test::tyranids())), Side::B,
+                                  wh40k::test::factions(), wh40k::test::army_resolver(), DeploymentMode::Hand);
 }
 
 // Each side sets up its lowest-id unit waiting, at the engine's proposal, except the Tyrannofex (unit 11): Side B sets
@@ -880,10 +881,11 @@ Replay m74_replay(bool& ok, std::string& problem) {
     r.initial.seed = kM74Seed;
     GameState g = replay_initial_state(r, repo_root());
     start_game(g);
-    GameState placed = build_game_state(custom_battle_scenario(wh40k::test::stock_army(wh40k::test::csm()),
-                                                               wh40k::test::stock_army(wh40k::test::tyranids()), Side::B,
-                                                               wh40k::test::factions(), wh40k::test::army_resolver()),
-                                        wh40k::test::army_resolver());
+    GameState placed = build_game_state(
+        custom_battle_scenario(wh40k::test::format_one(wh40k::test::stock_army(wh40k::test::csm())),
+                               wh40k::test::format_one(wh40k::test::stock_army(wh40k::test::tyranids())), Side::B,
+                               wh40k::test::factions(), wh40k::test::army_resolver()),
+        wh40k::test::army_resolver());
     bool failed = false;
     auto act = [&](const GameAction& a) {
         if (failed || !g.pending) {

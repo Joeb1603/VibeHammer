@@ -35,7 +35,8 @@ namespace {
 
 bool has(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
 
-ArmyList stock_sf(const Faction& f) { return load_army(repo_root() / f.strike_force_army); }
+// M139 (D-141): the stock Strike Force lists as they were (format 1: a free disposition, Reconnaissance here).
+ArmyList stock_sf(const Faction& f) { return wh40k::test::format_one(load_army(repo_root() / f.strike_force_army)); }
 
 MissionPackChoice recon_v_assets() {
     MissionPackChoice p;

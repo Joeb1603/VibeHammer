@@ -85,6 +85,45 @@ BattlefieldEdge parse_edge(const std::string& s) {
 
 std::string side_name(Side s) { return s == Side::A ? "A" : "B"; }
 
+// M139 (D-141): a format-2 roster's unit as custom_battle_scenario writes it: "warlord" (the model type whose first model
+// gains the WARLORD keyword, 25.04; one per side), "enhancement" ({"name", "model"?}: the first model of that type has
+// it, or every model when no model is named), and "bodyguards" (the roster's 19.01 list where it differs from the
+// datasheet's: D-139, D-140). The list checks are army_problems'; this reads them into the state.
+void read_roster_fields(const Json& uj, Datasheet& ds, Unit& unit, const std::string& where, int& warlords) {
+    const auto first_of = [&](const std::string& type, const char* what) -> Model& {
+        for (Model& m : unit.models) {
+            if (m.type_name == type) return m;
+        }
+        fail(where + ": 25.04 (D-141): the " + what + " '" + type + "' is not a model of the unit");
+    };
+    if (uj.contains("warlord")) {
+        const Json& w = uj.at("warlord");
+        if (!w.is_string()) fail(where + ": 25.04 (D-141): 'warlord' must be a model type of the unit");
+        first_of(w.get<std::string>(), "Warlord's model").warlord = true;
+        if (++warlords > 1) fail(where + ": 25.04 (D-141): a side has one WARLORD model");
+    }
+    if (uj.contains("enhancement")) {
+        const Json& e = uj.at("enhancement");
+        if (!e.is_object() || !e.contains("name") || !e.at("name").is_string() || e.at("name").get<std::string>().empty() ||
+            (e.contains("model") && !e.at("model").is_string()) || e.size() != (e.contains("model") ? 2u : 1u)) {
+            fail(where + ": 25.04 (D-141): 'enhancement' must be {\"name\", \"model\"?}");
+        }
+        const std::string name = e.at("name").get<std::string>();
+        if (e.contains("model")) {
+            first_of(e.at("model").get<std::string>(), "enhancement's model").enhancement = name;
+        } else {
+            for (Model& m : unit.models) m.enhancement = name;  // an Upgrade on a non-CHARACTER unit: the unit's
+        }
+    }
+    if (uj.contains("bodyguards")) {
+        const Json& b = uj.at("bodyguards");
+        if (!b.is_array() || std::any_of(b.begin(), b.end(), [](const Json& n) { return !n.is_string(); })) {
+            fail(where + ": 19.01 (D-141): 'bodyguards' must be a list of datasheet names");
+        }
+        ds.bodyguards = b.get<std::vector<std::string>>();
+    }
+}
+
 // 02.06 / 02.07: build the unit's models from the scenario's model groups.
 std::vector<Model> build_models(const Datasheet& ds, const Json& groups, const std::string& where) {
     std::vector<Model> models;
@@ -1043,6 +1082,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             std::optional<std::size_t> embarked_in;  // M111 (D-113)
         };
         std::vector<Entry> entries;
+        int warlords = 0;  // M139 (D-141): 25.04: one WARLORD model per side
         const Json& units_j = require(sj, "units", where);
         for (const Json& uj : units_j) {
             // D-137 (M135): an old flat path of the eleven reads as its folder's.
@@ -1058,6 +1098,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             unit.abilities = e.ds.abilities;
             unit.transport = e.ds.transport;  // M111 (D-113): 18.01 transport capacity
             unit.models = build_models(e.ds, require(uj, "models", uwhere), uwhere);
+            read_roster_fields(uj, e.ds, unit, uwhere, warlords);  // M139 (D-141)
             // D-076: the unit's points (required with result "points_destroyed") and its starting wounds.
             if (uj.contains("points")) {
                 const Json& p = uj.at("points");

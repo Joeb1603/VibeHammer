@@ -45,6 +45,12 @@ using Json = nlohmann::json;
 
 namespace {
 
+// M139 (D-141): a list without its roster (format 1): a stock list as it was before M139.
+ArmyList format_one(ArmyList list) {
+    list.roster.reset();
+    return list;
+}
+
 // The M128 fixture (a mission-pack game: Take and Hold against Purge the Foe, the 18 secondary cards), every answer
 // neutral, at the first player's first Movement phase.
 GameState pack_at_movement() {
@@ -196,8 +202,9 @@ TEST(M134_Bots, ACustomBattleOnTheMissionPackPlaysClean) {
     const Faction* tyr = find_faction(source.factions, "tyranids");
     ASSERT_TRUE(csm != nullptr && tyr != nullptr);
     BotConfig bot;
-    const GameState gs = mission_pack_battle_state(source, repo_root(), load_army(repo_root() / csm->default_army),
-                                                   load_army(repo_root() / tyr->default_army), pack,
+    // M139 (D-141): the stock lists without their rosters (format 1), as the arena plays them on the matrix.
+    const GameState gs = mission_pack_battle_state(source, repo_root(), format_one(load_army(repo_root() / csm->default_army)),
+                                                   format_one(load_army(repo_root() / tyr->default_army)), pack,
                                                    {bot.attaches(), bot.attaches()});
     ASSERT_TRUE(is_mission_pack(gs));
     const GameRecord r = play_bot_game(gs, 3, bot, bot, 40000);
@@ -258,8 +265,9 @@ Json m134_fixture_json() {
     const Faction* csm = find_faction(source.factions, "chaos_space_marines");
     const Faction* tyr = find_faction(source.factions, "tyranids");
     EXPECT_TRUE(csm != nullptr && tyr != nullptr);
-    const ArmyList a = attach_leaders(load_army(repo_root() / csm->default_army), *csm, source.resolve);
-    const ArmyList b = attach_leaders(load_army(repo_root() / tyr->default_army), *tyr, source.resolve);
+    // M139 (D-141): the stock lists without their rosters (format 1), as the arena plays them on the matrix.
+    const ArmyList a = attach_leaders(format_one(load_army(repo_root() / csm->default_army)), *csm, source.resolve);
+    const ArmyList b = attach_leaders(format_one(load_army(repo_root() / tyr->default_army)), *tyr, source.resolve);
     Json j = mission_pack_battle_scenario(a, b, source.factions, source.resolve, matrix_choice(matrix, 23));
     j["notes"] = "Test-only (M134, D-136): the stock Incursion lists (Chaos Space Marines as Side A, the Tyranids as Side "
                  "B), each with its leaders attached as the bot's Muster Armies step, on the mission pack: the matrix's "

@@ -27,6 +27,12 @@ struct Model {
     float facing_deg = 0.0f;
     int wounds_remaining = 0;  // 02.02: destroyed at 0 or fewer
     std::vector<Weapon> weapons;
+    // M139 (D-141): 25.04 "That model gains the WARLORD keyword" (model_has_keyword reads it). JSON "warlord" (true),
+    // omitted when false, so every older state reads and writes as before.
+    bool warlord = false;
+    // M139 (D-141): 25.04: the enhancement the model has (its name; the effects are Phase 4's). JSON "enhancement",
+    // omitted when nullopt.
+    std::optional<std::string> enhancement;
 
     friend bool operator==(const Model&, const Model&) = default;
 };
