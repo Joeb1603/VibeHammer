@@ -654,6 +654,54 @@ read them first); the 28 transport texts stay display only; Pactbound Zealots' M
 
 ---
 
+## M139: Muster Armies (25.01-25.04) as validation (D-141)
+
+**Scope:** army list format 2, the roster of app 25.01-25.04 and the Tournament Companion's step 1, checked against the
+faction's catalogue (M138) by `army_problems`, each problem rule-cited; the Warlord and the enhancements carried into the
+game (the WARLORD keyword and the enhancement on the model); the four stock lists in format 2. Format-1 lists keep
+D-079's checks and play byte for byte as before. Not here: the builder's roster editing (M140: it keeps a format-2
+list's roster as loaded and shows its problems), random format-2 lists (M142), the effects of detachment rules and
+enhancements (Phase 4).
+
+**Rules:** app 25.01 (the roster), 25.02 (the army faction), 25.03 (points, DP, the enhancement limit, unit limits:
+BATTLELINE and DEDICATED TRANSPORT doubled, EPIC HERO 1), 25.04 (detachments: the army faction's own, each once, the
+Incursion 3DP exception, their must/cannot-include restrictions; units available; the Warlord with "must" and "cannot";
+leader and support units attached by 19.01; enhancements: CHARACTER units and one CHARACTER model, no EPIC HERO, one per
+unit including attached units, no duplicates, Upgrades on any unit, up to three, the second and third outside the
+limit, the enhancement's own restrictions, its points), the Companion's step 1 (the force disposition one of the
+detachments gives). Decisions: D-076, D-079, D-109, D-112, D-113, D-118, D-139, D-140, D-141 (this one).
+
+**Design** (D-141 has the details)
+- *Format 2* (`ArmyList::roster`, an `ArmyRoster`; nullopt is format 1): `"format": 2` with `"army_faction"` (25.02: a
+  faction keyword), `"detachments"`, `"disposition"` and `"warlord"` (`{"unit", "model"}`), and per unit
+  `"enhancement"` (`{"name", "detachment", "model"}`: the detachment where two selected ones share the name, no model
+  for an Upgrade on a non-CHARACTER unit). Strict: a format-1 file with
+  a roster field, or a format-2 one with an unknown or ill-typed field, is refused.
+- *The catalogue:* `data/factions.json` names each faction's (`"catalogue"`); `load_factions` reads it
+  (`Faction::loaded`, not in JSON, ignored by `==`).
+- *Checks* (`core/data/muster.hpp`, called by `army_problems` for a format-2 list): 25.01 the roster's records; 25.02
+  the army faction; 25.03 points (enhancements counted: D-076), DP, the enhancement limit, unit limits computed from
+  the keywords (`roster_unit_limit`, BSData's lower force limit as the datasheet's own restriction); 25.04 detachments,
+  units available and category limits (D-139), the Warlord, attachments by `bodyguards_with`, enhancements; the
+  Companion's step 1 (`disposition_problem`, also for a mission-pack game's disposition).
+- *Game state:* `Model::warlord` and `Model::enhancement`, written only when set; the scenario's unit `"warlord"`,
+  `"enhancement"` and `"bodyguards"` (the roster's 19.01 list where it differs from the datasheet's); WARLORD is a keyword
+  of that model (`model_has_keyword`).
+- *Stock lists:* format 2 with detachments, an army faction, a disposition and a Warlord, and no enhancement (their
+  points and play stay as they were). The arena plays them on the mission pack without their rosters (every pairing of
+  the matrix); the builder starts from them without their rosters (until M140) and keeps a roster loaded from a file
+  (the Warlord follows its unit, the points and problems are the roster's).
+
+**Acceptance**
+- [x] `R25_01`-`R25_04` and the Companion's step 1, each check with its failure cases (`tests/m139_muster_test.cpp`;
+  the builder's `M139_Builder`).
+- [x] The new state fields and format 2 round-trip; older files read and write byte for byte the same.
+- [x] Format-1 lists unchanged (D-079's checks); every replay and the identity set unchanged (2,600 games and the
+  matrix's 75 identical to the M138 reference); the full `ctest`.
+- [x] `D119_Coverage` lists 25.01.
+
+---
+
 ## Later (post-V1, rough order)
 The long-range map from here to a full game with any army on any mission (phases, order, open questions) is
 `docs/roadmap.md`. The items below are the nearer, smaller ones; each roadmap item still becomes a milestone here first.

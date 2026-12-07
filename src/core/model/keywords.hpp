@@ -15,6 +15,7 @@ namespace wh40k::core {
 
 // D-109 (M107): 19.03 "models in an attached unit do not gain the keywords of other models in that unit": the keywords
 // of the model's own datasheet (its part's; the unit's for a bodyguard model or a unit that isn't attached).
+// M139 (D-141): 25.04: WARLORD is the keyword of the one model that gained it (Model::warlord), never a datasheet's.
 [[nodiscard]] bool model_has_keyword(const Unit& unit, const Model& model, std::string_view keyword);
 
 // 24.01 / app 02.05.01 (M99, D-101): does the unit have any one of these keywords (a series separated by slashes means

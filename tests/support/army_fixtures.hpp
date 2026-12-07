@@ -42,6 +42,15 @@ inline const core::DatasheetResolver& army_resolver() {
 
 inline core::ArmyList stock_army(const core::Faction& f) { return core::load_army(repo_root() / f.default_army); }
 
+// M139 (D-141): a list without its roster (format 1). The stock lists moved to format 2 with their units unchanged, so
+// format_one(stock_army(f)) is the stock list as it was before M139: the tests that rebuild an older fixture from it, or
+// play it in a pairing of dispositions its roster doesn't give, use it.
+inline core::ArmyList format_one(core::ArmyList list) {
+    list.roster.reset();
+    for (core::ArmyUnit& u : list.units) u.enhancement.reset();
+    return list;
+}
+
 // M99 (D-101): the refusal tests' data. The engine refuses a weapon with an ability it does not implement (D-026,
 // D-071), and the list building greys it out (D-079). Each milestone that implements an ability takes weapons off the
 // real refused list, so the tests of the mechanism run on a copy of data/ where D-079 part 1's refused weapons (as at
@@ -91,6 +100,24 @@ inline const std::filesystem::path& refused_data_root() {
             if (!changed) continue;
             std::ofstream out(entry.path(), std::ios::binary | std::ios::trunc);
             out << j.dump(2);
+        }
+        // M139 (D-141): load_factions loads each faction's catalogue, which reads every datasheet it offers (D-140): those
+        // beyond the eleven are copied as they are.
+        std::ifstream factions_in(repo_root() / "data" / "factions.json", std::ios::binary);
+        const nlohmann::json factions_file = nlohmann::json::parse(factions_in);
+        for (const nlohmann::json& f : factions_file.at("factions")) {
+            if (!f.contains("catalogue")) continue;
+            const std::string file = f.at("catalogue").get<std::string>();
+            fs::create_directories((dir / file).parent_path());
+            fs::copy_file(repo_root() / file, dir / file, fs::copy_options::skip_existing);
+            std::ifstream catalogue_in(repo_root() / file, std::ios::binary);
+            const nlohmann::json catalogue = nlohmann::json::parse(catalogue_in);
+            for (const nlohmann::json& d : catalogue.at("datasheets")) {
+                if (!d.contains("path")) continue;
+                const fs::path to = dir / d.at("path").get<std::string>();
+                fs::create_directories(to.parent_path());
+                fs::copy_file(repo_root() / d.at("path").get<std::string>(), to, fs::copy_options::skip_existing);
+            }
         }
         return TempDataRoot{dir};
     }();

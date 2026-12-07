@@ -11,6 +11,8 @@ namespace wh40k::core {
 
 namespace {
 
+constexpr std::string_view kWarlordKeyword = "Warlord";
+
 bool iequals(std::string_view a, std::string_view b) {
     if (a.size() != b.size()) {
         return false;
@@ -41,6 +43,10 @@ bool lists_have(const std::vector<std::string>& keywords, const std::vector<std:
 }  // namespace
 
 bool has_keyword(const Unit& unit, std::string_view keyword) {
+    // M139 (D-141): 25.04: the WARLORD keyword is its model's (a unit has it while that model is in it).
+    if (iequals(keyword, kWarlordKeyword)) {
+        return std::any_of(unit.models.begin(), unit.models.end(), [](const Model& m) { return m.warlord; });
+    }
     if (unit.attached.empty()) return lists_have(unit.keywords, unit.faction_keywords, keyword);
     // D-109: 19.03 / FAQ Q51: while one of its models has it.
     if (unit.models.empty()) {
@@ -54,6 +60,7 @@ bool has_keyword(const Unit& unit, std::string_view keyword) {
 }
 
 bool model_has_keyword(const Unit& unit, const Model& model, std::string_view keyword) {
+    if (iequals(keyword, kWarlordKeyword)) return model.warlord;  // M139 (D-141): 25.04
     const AttachedUnit* part = attached_part_of(unit, model.id);
     return part != nullptr ? lists_have(part->keywords, part->faction_keywords, keyword)
                            : lists_have(unit.keywords, unit.faction_keywords, keyword);

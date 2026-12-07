@@ -408,3 +408,12 @@ M138 (D-140) adds the catalogue reader and its queries (`core/data/catalogue.hpp
 and `Datasheet::transport_text`, which none of the datasheets the runs draw from has. The proof: all thirteen runs, 200
 games each (2,600 games), at the defaults identical to the M137 binary in every field, all clean; the matrix 75 of 75
 identical, finished and clean.
+
+M139 (D-141) moves the four stock lists to format 2 (a roster: detachments, a Warlord, a disposition) and checks a
+roster by 25; a format-2 list's Warlord model has the WARLORD keyword, which nothing reads. The thirteen runs draw from
+no stock list, and the matrix plays the stock lists without their rosters (every pairing of dispositions, which no single
+roster gives). The proof: all thirteen runs, 200 games each (2,600 games), at the defaults identical to the M137
+binary's (the M138 reference) in every field, all clean; the matrix 75 of 75 identical, finished and clean. The stock
+format-2 lists themselves (`--army-a data/armies/chaos_space_marines_incursion.json --army-b
+data/armies/tyranids_incursion.json`, 10 games, and the same on `--mission-pack take_and_hold,take_and_hold`, 4 games)
+play clean.

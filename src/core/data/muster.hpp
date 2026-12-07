@@ -1,0 +1,43 @@
+#pragma once
+
+// M139 (D-141): app 25 Muster Armies as validation. A format-2 army list (ArmyList::roster) records an army faction
+// (25.02), its battle size (25.03), detachments, a Warlord and enhancements (25.04) and a force disposition (the
+// Tournament Companion's step 1); muster_problems checks them against the faction's catalogue (M138, D-140: its
+// detachments, enhancements, Warlord rules, units available and category limits), each problem rule-cited. It is part of
+// army_problems for a format-2 list; a format-1 list keeps D-079's checks. Read-only and deterministic.
+
+#include <cstddef>
+#include <optional>
+#include <span>
+#include <string>
+#include <vector>
+
+#include "core/data/army_list.hpp"
+#include "core/data/catalogue.hpp"
+#include "core/data/datasheet.hpp"
+
+namespace wh40k::core {
+
+// 25.04: the catalogue's enhancement the list's unit `i` is given: of the record's detachment when it names one (and
+// that detachment is selected), else the one of that name among the roster's detachments' enhancements. nullptr when
+// the unit has none, the list is format 1, or it can't be found or is ambiguous (enhancement_record_problem says why).
+[[nodiscard]] const Enhancement* roster_enhancement(const Catalogue& c, const ArmyList& list, std::size_t i);
+// Why roster_enhancement finds none for a unit that has a record, rule-cited; nullopt when it finds one.
+[[nodiscard]] std::optional<std::string> enhancement_record_problem(const Catalogue& c, const ArmyList& list,
+                                                                    std::size_t i);
+
+// 19.01 with the roster (D-139 section 5, D-140): the bodyguard datasheets the list's unit `i` (a leader or support
+// unit, `sheet`) can lead with the roster's detachments and its own enhancement chosen (bodyguards_with).
+[[nodiscard]] std::vector<std::string> roster_bodyguards(const Catalogue& c, const ArmyList& list, std::size_t i,
+                                                         const Datasheet& sheet);
+
+// The roster's own checks of a format-2 list against the catalogue: 25.01 (what the roster must record), 25.02 (the
+// army faction), 25.03 (DP, the enhancement limit, unit limits), 25.04 (detachments and their restrictions, units
+// available and category limits, the Warlord, enhancements) and the Companion's step 1 (a recorded disposition is one
+// the detachments give). `sheets[i]` is unit i's datasheet (nullptr when it can't be resolved; army_problems reports
+// it). Points, attachments, reserves, transports and the layout are army_problems' own. Unit-level problems name the
+// unit. Empty for a format-1 list.
+[[nodiscard]] std::vector<ArmyProblem> muster_problems(const ArmyList& list, const Catalogue& c,
+                                                       std::span<const Datasheet* const> sheets);
+
+}  // namespace wh40k::core

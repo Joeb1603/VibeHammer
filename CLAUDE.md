@@ -217,8 +217,13 @@ detachments (DP, force dispositions, rules for display, `only_with` / `cannot_in
 their caps per battle size, and the pairings a detachment or enhancement changes (19.01), all read through a roster
 context that never guesses (`"unread"`); transport capacities go into M111's `"transport"` block (or display-only
 `"transport_text"`); the cross-check against gdmissions and Wahapedia is `docs/dev/coverage/roster_data.md`
-(`D139_RosterData`); core reads none of it until M138. The
-finished milestones are in `docs/plan_archive.md`.
+(`D139_RosterData`); core reads none of it until M138. M138 read it into core (D-140, `core/data/catalogue.hpp`), and
+M139 checks an army list against it (D-141): army list format 2 is a roster (`ArmyList::roster`: the army faction,
+detachments, the force disposition, the Warlord, an enhancement per unit), `army_problems` checks it by 25.01-25.04 and
+the Companion's step 1 against the faction's catalogue (`data/factions.json`'s `"catalogue"`, `core/data/muster.hpp`),
+the Warlord model has the WARLORD keyword and a model its enhancement (`Model::warlord`, `Model::enhancement`, written
+only when set; no rule reads them yet); the stock lists are format 2, and format-1 lists keep D-079's checks and play as
+before. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -525,6 +530,12 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   written back exactly; its derived army faction keywords; `available_dispositions`, `available_units`,
   `enhancements_of`, `enhancement_bearer_problem`, `bodyguards_with`, `warlord_rule`). An enhancement's name is not
   unique in a catalogue: look it up with its detachment. `Datasheet::transport_text` is display only (no capacity).
+- Muster Armies (M139, D-141): `ArmyRoster` and `ArmyEnhancement` (`core/data/army_list.hpp`; format 2, strict),
+  `core/data/muster.hpp` (`muster_problems`, `roster_enhancement`, `roster_bodyguards`), `roster_unit_limit`,
+  `army_points(list, faction, resolve)` (enhancements counted), `disposition_problem` (a mission-pack battle's
+  disposition); the scenario's unit `"warlord"`, `"enhancement"` and `"bodyguards"` (`scenario_loader.cpp`). Problems keep
+  the builder's citation form (`NN.NN: `, `NN.NN (D-NNN): `, `D-NNN: `). The arena and the builder's starting lists play
+  the stock lists without their rosters (every pairing of the matrix) until M140/M142.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

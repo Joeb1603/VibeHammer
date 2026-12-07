@@ -198,7 +198,9 @@ TEST(D079_ArmyList, StockArmiesAreLegalAt960And955) {
 TEST(D079_ArmyList, StockArmiesMatchTheRostersScenarioUnitForUnit) {
     // The stock lists through custom_battle_scenario and build_game_state give the rosters scenario's game, unit for
     // unit (names, model types and counts, weapons in order, points), every model's position and facing excepted.
-    const Json scenario = custom_battle_scenario(wh40k::test::stock_army(csm()), wh40k::test::stock_army(tyranids()),
+    // M139 (D-141): the stock lists' units as format 1 (their rosters add the WARLORD keyword, D141_FormatOne).
+    const Json scenario = custom_battle_scenario(wh40k::test::format_one(wh40k::test::stock_army(csm())),
+                                                 wh40k::test::format_one(wh40k::test::stock_army(tyranids())),
                                                  Side::A, wh40k::test::factions(), army_resolver());
     GameState custom = build_game_state(scenario, army_resolver());
     const GameState rosters = wh40k::test::load_rosters_scenario();
@@ -404,7 +406,7 @@ TEST(D079_Points, BracketWargearAndSurcharge) {
 }
 
 TEST(D079_Points, OverTheLimitIsRefused) {
-    ArmyList a = wh40k::test::stock_army(csm());
+    ArmyList a = wh40k::test::format_one(wh40k::test::stock_army(csm()));  // M139 (D-141): a format-1 list
     a.units.push_back(a.units.front());  // another 10 chainsword Legionaries (180 points)
     EXPECT_EQ(army_points(a, army_resolver()), 1140);
     Names p = reasons(army_problems(a, csm(), army_resolver()));
@@ -458,7 +460,8 @@ TEST(D079_Faction, OtherFactionsUnitsRefused) {
         problems[0].reason,
         "D-079: 'data/units/imperium_space_marines/intercessor_squad.json' is not a Chaos Space Marines datasheet");
     // A list of the other faction.
-    EXPECT_TRUE(has(reasons(army_problems(wh40k::test::stock_army(tyranids()), csm(), army_resolver())),
+    EXPECT_TRUE(has(reasons(army_problems(wh40k::test::format_one(wh40k::test::stock_army(tyranids())), csm(),
+                                          army_resolver())),
                     "D-079: the list is for faction 'tyranids', not Chaos Space Marines"));
 }
 

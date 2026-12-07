@@ -1,9 +1,19 @@
 {
-  "format": 1,
+  "format": 2,
   "kind": "vibehammer-army",
   "name": "Chaos Space Marines",
   "faction": "chaos_space_marines",
   "battle_size": "strike_force",
+  "army_faction": "Heretic Astartes",
+  "detachments": [
+    "Veterans of the Long War",
+    "Cabal of Chaos"
+  ],
+  "disposition": "take_and_hold",
+  "warlord": {
+    "unit": 1,
+    "model": "Chaos Lord"
+  },
   "units": [
     {
       "unit_file": "data/units/chaos_chaos_space_marines/legionaries.json",

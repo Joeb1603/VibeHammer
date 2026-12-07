@@ -1,0 +1,451 @@
+#include "core/data/muster.hpp"
+
+#include <algorithm>
+#include <cctype>
+#include <map>
+#include <set>
+#include <string_view>
+
+#include "core/data/attachment.hpp"
+#include "core/data/unit_files.hpp"
+
+namespace wh40k::core {
+
+namespace {
+
+bool iequals(std::string_view a, std::string_view b) {
+    return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](char x, char y) {
+               return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y));
+           });
+}
+
+std::string lower(std::string_view s) {
+    std::string out(s);
+    for (char& ch : out) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    return out;
+}
+
+// 02.05: a keyword or faction keyword of the datasheet (case-insensitive).
+bool sheet_has(const Datasheet& ds, std::string_view keyword) {
+    const auto is = [keyword](const std::string& k) { return iequals(k, keyword); };
+    return std::any_of(ds.keywords.begin(), ds.keywords.end(), is) ||
+           std::any_of(ds.faction_keywords.begin(), ds.faction_keywords.end(), is);
+}
+
+bool chosen(const ArmyRoster& r, std::string_view detachment) {
+    return std::find(r.detachments.begin(), r.detachments.end(), detachment) != r.detachments.end();
+}
+
+std::string joined(const std::vector<std::string>& names, const char* last = " and ") {
+    std::string out;
+    for (std::size_t i = 0; i < names.size(); ++i) {
+        out += (i == 0 ? "" : i + 1 == names.size() ? last : ", ") + names[i];
+    }
+    return out;
+}
+
+std::string ordinal(int n) {
+    static constexpr const char* kSmall[] = {"", "first", "second", "third", "fourth", "fifth", "sixth", "seventh"};
+    return n > 0 && n < 8 ? kSmall[n] : std::to_string(n) + "th";
+}
+
+bool has_model_type(const ArmyUnit& u, std::string_view type) {
+    return std::any_of(u.models.begin(), u.models.end(),
+                       [type](const ArmyModelGroup& g) { return g.type == type && g.count > 0; });
+}
+
+const CatalogueDatasheet* offered_by_path(const Catalogue& c, const std::string& unit_file) {
+    const std::string path = canonical_unit_file(unit_file);
+    const auto it = std::find_if(c.datasheets.begin(), c.datasheets.end(),
+                                 [&](const CatalogueDatasheet& d) { return d.path && *d.path == path; });
+    return it == c.datasheets.end() ? nullptr : &*it;
+}
+
+// The enhancements of that name among the roster's detachments (in the file's order).
+std::vector<const Enhancement*> named(const Catalogue& c, const ArmyRoster& r, std::string_view name) {
+    std::vector<const Enhancement*> out;
+    for (const Enhancement* e : enhancements_of(c, std::span<const std::string>(r.detachments))) {
+        if (e->name == name) out.push_back(e);
+    }
+    return out;
+}
+
+// The list indices of each unit the list forms (formed_units), by any of its members.
+std::vector<std::size_t> formed_index(const ArmyList& list) {
+    std::vector<std::size_t> out(list.units.size(), 0);
+    const std::vector<std::vector<std::size_t>> formed = formed_units(list);
+    for (std::size_t f = 0; f < formed.size(); ++f) {
+        for (const std::size_t i : formed[f]) out[i] = f;
+    }
+    return out;
+}
+
+// ---- 25.01, 25.02 ----
+
+void roster_records(const ArmyList& list, const Catalogue& c, std::vector<ArmyProblem>& out) {
+    const ArmyRoster& r = *list.roster;
+    const std::vector<std::string>& factions = army_faction_keywords(c);
+    if (r.army_faction.empty()) {
+        out.push_back({std::nullopt, "25.02: the roster notes no army faction (one faction keyword" +
+                                         (factions.empty() ? std::string(")") : ": " + joined(factions, " or ") + ")")});
+    } else if (std::none_of(factions.begin(), factions.end(),
+                            [&](const std::string& f) { return iequals(f, r.army_faction); })) {
+        // 25.02 (D-140): the faction keywords of the CHARACTER datasheets the catalogue offers that may be the Warlord.
+        out.push_back({std::nullopt, "25.02 (D-140): '" + r.army_faction + "' is not an army faction of " + c.name +
+                                         (factions.empty() ? std::string(" (it has none)")
+                                                           : " (" + joined(factions, " or ") + ")")});
+    }
+    if (r.detachments.empty()) out.push_back({std::nullopt, "25.04: the roster records no detachment"});
+    if (!r.warlord) {
+        out.push_back({std::nullopt, "25.04: the roster names no Warlord (one CHARACTER model of a CHARACTER unit)"});
+    } else if (r.warlord->unit >= list.units.size()) {
+        out.push_back({std::nullopt, "25.01: the Warlord's unit (" + std::to_string(r.warlord->unit) +
+                                         ") is not a unit of the roster"});
+    } else if (!has_model_type(list.units[r.warlord->unit], r.warlord->model)) {
+        out.push_back({r.warlord->unit, "25.01: the Warlord's model '" + r.warlord->model + "' is not a model of this unit"});
+    }
+}
+
+// ---- 25.03, 25.04: detachments ----
+
+void detachment_checks(const ArmyList& list, const Catalogue& c, std::vector<ArmyProblem>& out) {
+    const ArmyRoster& r = *list.roster;
+    int dp = 0;
+    std::set<std::string> seen;
+    std::map<std::string, std::vector<std::string>> by_tag;  // a tag with a maximum: the chosen detachments with it
+    std::map<std::string, int> tag_max;
+    const Detachment* only = nullptr;
+    for (const std::string& name : r.detachments) {
+        // 25.04: "You can only select from those available to your army faction ... You cannot select the same detachment
+        // more than once".
+        const Detachment* d = find_detachment(c, name);
+        if (d == nullptr) {
+            out.push_back({std::nullopt, "25.04: '" + name + "' is not a detachment available to the army faction (" +
+                                             c.name + ")"});
+            continue;
+        }
+        if (!seen.insert(name).second) {
+            out.push_back({std::nullopt, "25.04: the " + name + " detachment is selected more than once"});
+            continue;
+        }
+        dp += d->dp;
+        only = d;
+        for (const DetachmentTag& t : d->tags) {
+            if (!t.max) continue;
+            by_tag[t.name].push_back(name);
+            tag_max[t.name] = *t.max;
+        }
+    }
+    // 25.03 / 25.04: "you cannot select detachments with a combined value of more than" the battle size's DP; "If you are
+    // playing an Incursion battle, you can select a 3DP detachment as your only detachment".
+    const int limit = battle_size_dp(list.battle_size);
+    const bool incursion_3dp = list.battle_size == BattleSize::Incursion && seen.size() == 1 && only != nullptr &&
+                               only->three_dp && r.detachments.size() == 1;
+    if (dp > limit && !incursion_3dp) {
+        out.push_back({std::nullopt, "25.03: the detachments cost " + std::to_string(dp) + " DP, more than the " +
+                                         std::string(battle_size_name(list.battle_size)) + " battle's " +
+                                         std::to_string(limit) +
+                                         (list.battle_size == BattleSize::Incursion
+                                              ? " (a 3DP detachment can only be an Incursion army's only detachment)"
+                                              : "")});
+    }
+    // 25.04 (D-139): "cannot be taken with another <tag> detachment".
+    for (const auto& [tag, names] : by_tag) {
+        if (static_cast<int>(names.size()) > tag_max.at(tag)) {
+            out.push_back({std::nullopt, "25.04 (D-139): the " + joined(names) + " detachments are all " + tag +
+                                             " detachments; an army can include at most " +
+                                             std::to_string(tag_max.at(tag))});
+        }
+    }
+}
+
+// 25.04 (D-139): BSData's errors that name a detachment: on the detachment itself, its Warlord (own decision, the one
+// such error: Devoted of Ynnead's "You must select Yvraine or the Yncarne as Warlord": met when the Warlord's datasheet
+// name is in its text); on a datasheet, that datasheet only with the detachment.
+void detachment_errors(const ArmyList& list, const Catalogue& c, std::span<const Datasheet* const> sheets,
+                       std::vector<ArmyProblem>& out) {
+    const ArmyRoster& r = *list.roster;
+    for (const Detachment& d : c.detachments) {
+        for (const DetachmentError& e : d.errors) {
+            if (e.on == d.name) {
+                if (!chosen(r, d.name)) continue;
+                const bool on_warlord = lower(e.text).find("warlord") != std::string::npos;
+                const Datasheet* w = r.warlord && r.warlord->unit < sheets.size() ? sheets[r.warlord->unit] : nullptr;
+                if (on_warlord && w != nullptr && lower(e.text).find(lower(w->name)) != std::string::npos) continue;
+                if (on_warlord && w == nullptr) continue;  // no Warlord yet: 25.01 says so
+                out.push_back({std::nullopt, "25.04 (D-139): the " + d.name + " detachment: " + e.text});
+                continue;
+            }
+            if (chosen(r, d.name)) continue;
+            for (std::size_t i = 0; i < sheets.size(); ++i) {
+                if (sheets[i] != nullptr && sheets[i]->name == e.on) {
+                    out.push_back({i, "25.04 (D-139): " + e.text});
+                }
+            }
+        }
+    }
+}
+
+// ---- 25.03, 25.04: units ----
+
+void unit_checks(const ArmyList& list, const Catalogue& c, std::span<const Datasheet* const> sheets,
+                 std::span<const int> points, std::vector<ArmyProblem>& out) {
+    const ArmyRoster& r = *list.roster;
+    std::map<std::string, int> copies;
+    for (std::size_t i = 0; i < list.units.size(); ++i) {
+        const ArmyUnit& u = list.units[i];
+        // 25.04 "You can only select units with your faction keyword and units available to your army faction" (D-140:
+        // what the catalogue offers, with the detachments' restrictions, D-139).
+        const CatalogueDatasheet* offered = offered_by_path(c, u.unit_file);
+        if (offered == nullptr) {
+            out.push_back({i, "25.04 (D-140): '" + u.unit_file + "' is not a datasheet " + c.name +
+                                  " offers (units available to the army faction)"});
+        } else if (const auto p = unit_availability_problem(c, std::span<const std::string>(r.detachments), *offered)) {
+            out.push_back({i, *p});
+        }
+        if (sheets[i] == nullptr) continue;
+        // 25.03: the unit limit (D-141: computed from the keywords, BSData's lower force limit kept).
+        const int copy = ++copies[u.unit_file];
+        const int limit = roster_unit_limit(*sheets[i], list.battle_size);
+        if (copy > limit) {
+            out.push_back({i, "25.03: at " + std::string(battle_size_name(list.battle_size)) + " an army may include at most " +
+                                  std::to_string(limit) + " '" + sheets[i]->name + "' units (this is the " +
+                                  ordinal(copy) + ")"});
+        }
+    }
+    // 25.04 "all restrictions placed on it by the rules and units" (D-139 section 8): the category limits per battle
+    // size. A limit whose cap depends on the army's other units (`unknown`) is not checked (D-141, left open).
+    for (const CategoryLimit& limit : c.category_limits) {
+        if (limit.unknown) continue;
+        const std::optional<int> cap = category_limit_cap(limit, list.battle_size, std::span<const std::string>(r.detachments));
+        if (!cap) continue;
+        int count = 0;
+        std::optional<std::size_t> last;
+        for (std::size_t i = 0; i < list.units.size(); ++i) {
+            if (sheets[i] == nullptr ||
+                std::find(limit.datasheets.begin(), limit.datasheets.end(), sheets[i]->name) == limit.datasheets.end()) {
+                continue;
+            }
+            count += limit.per == LimitPer::Points ? points[i] : 1;
+            last = i;
+        }
+        if (count > *cap) {
+            out.push_back({last, "25.04 (D-139): the army's '" + limit.category + "' units " +
+                                     (limit.per == LimitPer::Points ? "cost " + std::to_string(count) + " points"
+                                                                    : "number " + std::to_string(count)) +
+                                     ", more than the " + std::string(battle_size_name(list.battle_size)) + " limit of " +
+                                     std::to_string(*cap) + (limit.per == LimitPer::Points ? " points" : "")});
+        }
+    }
+}
+
+// ---- 25.04: the Warlord ----
+
+void warlord_checks(const ArmyList& list, const Catalogue& c, std::span<const Datasheet* const> sheets,
+                    std::vector<ArmyProblem>& out) {
+    const ArmyRoster& r = *list.roster;
+    const Datasheet* w = nullptr;
+    if (r.warlord && r.warlord->unit < list.units.size()) {
+        const std::size_t i = r.warlord->unit;
+        w = sheets[i];
+        if (w != nullptr) {
+            // "Select one CHARACTER unit to be your Warlord's unit. This must be a unit that has the faction keyword you
+            // chose as your army faction."
+            if (!sheet_has(*w, "Character")) {
+                out.push_back({i, "25.04: the Warlord's unit must be a CHARACTER unit; " + w->name + " is not"});
+            }
+            if (!r.army_faction.empty() &&
+                std::none_of(w->faction_keywords.begin(), w->faction_keywords.end(),
+                             [&](const std::string& f) { return iequals(f, r.army_faction); })) {
+                out.push_back({i, "25.04: the Warlord's unit must have the army faction keyword '" + r.army_faction +
+                                      "'; " + w->name + " does not"});
+            }
+            // "Rules that state that a model cannot be your WARLORD take precedence over ones that require it".
+            if (warlord_rule(c, list.units[i].unit_file) == WarlordRule::Cannot) {
+                out.push_back({i, "25.04 (D-139): " + w->name + " cannot be your WARLORD"});
+            }
+        }
+    }
+    // "Some units have a rule on their datasheet stating that they must be your WARLORD. If you want to include one or
+    // more of these units in your army, you must select one of them to be your WARLORD."
+    std::vector<std::string> musts;
+    for (std::size_t i = 0; i < list.units.size(); ++i) {
+        if (sheets[i] == nullptr || warlord_rule(c, list.units[i].unit_file) != WarlordRule::Must) continue;
+        if (std::find(musts.begin(), musts.end(), sheets[i]->name) == musts.end()) musts.push_back(sheets[i]->name);
+    }
+    const bool warlord_is_must = r.warlord && r.warlord->unit < list.units.size() &&
+                                 warlord_rule(c, list.units[r.warlord->unit].unit_file) == WarlordRule::Must;
+    if (!musts.empty() && !warlord_is_must) {
+        out.push_back({std::nullopt, "25.04 (D-139): the army includes " + joined(musts, " or ") +
+                                         ", so one of them must be your WARLORD"});
+    }
+}
+
+// ---- 25.03, 25.04: enhancements ----
+
+void enhancement_checks(const ArmyList& list, const Catalogue& c, std::span<const Datasheet* const> sheets,
+                        std::vector<ArmyProblem>& out) {
+    std::map<std::string, std::vector<std::size_t>> by_name;  // each enhancement's units, in list order
+    std::map<std::string, const Enhancement*> found;
+    const std::vector<std::size_t> formed_with = formed_index(list);
+    std::map<std::size_t, std::size_t> first_in_formed;  // formed unit -> the first of its units with an enhancement
+    for (std::size_t i = 0; i < list.units.size(); ++i) {
+        const ArmyUnit& u = list.units[i];
+        if (!u.enhancement) continue;
+        // "No unit (including attached units) can have more than one enhancement."
+        if (!first_in_formed.emplace(formed_with[i], i).second) {
+            out.push_back({i, "25.04: no unit (including attached units) can have more than one enhancement; this "
+                              "unit's attached unit already has one"});
+        }
+        const Enhancement* e = roster_enhancement(c, list, i);
+        if (e == nullptr) {
+            if (const auto p = enhancement_record_problem(c, list, i)) out.push_back({i, *p});
+            continue;
+        }
+        by_name[e->name].push_back(i);
+        found.emplace(e->name, e);
+        const Datasheet* sheet = sheets[i];
+        if (sheet == nullptr) continue;
+        const bool character = sheet_has(*sheet, "Character");
+        // "Only CHARACTER units can be given enhancements" (Upgrades: "These can be given to non-Character units").
+        if (!character && !e->upgrade) {
+            out.push_back({i, "25.04: only CHARACTER units can be given enhancements; " + sheet->name + " is not one (" +
+                                  e->name + " is not an Upgrade)"});
+        }
+        // "EPIC HEROES models cannot be given enhancements."
+        if (sheet_has(*sheet, "Epic Hero")) {
+            out.push_back({i, "25.04: EPIC HERO models cannot be given enhancements (" + sheet->name + ")"});
+        }
+        if (character) {
+            // "If such a unit contains more than one model, select one CHARACTER model in that unit to have that
+            // enhancement" (D-141: a CHARACTER unit's record always names the model).
+            if (!u.enhancement->model) {
+                out.push_back({i, "25.04: select the CHARACTER model of " + sheet->name + " to have " + e->name});
+            } else if (!has_model_type(u, *u.enhancement->model)) {
+                out.push_back({i, "25.01: " + e->name + "'s model '" + *u.enhancement->model +
+                                      "' is not a model of this unit"});
+            } else if (const auto p = enhancement_bearer_problem(*e, *sheet, *u.enhancement->model)) {
+                out.push_back({i, *p});
+            }
+        } else if (u.enhancement->model) {
+            out.push_back({i, "25.04 (D-141): an Upgrade given to a non-CHARACTER unit is the whole unit's: name no model"});
+        } else {
+            // The enhancement's own restriction, on every model of the unit (D-141).
+            for (const ArmyModelGroup& g : u.models) {
+                if (const auto p = enhancement_bearer_problem(*e, *sheet, g.type)) {
+                    out.push_back({i, *p});
+                    break;
+                }
+            }
+        }
+    }
+    // "Your army cannot include more than one of the same enhancement"; Upgrades: "You can include up to three of the
+    // same Upgrade" (D-141: one name is one enhancement; BSData's roster maximum where it is lower).
+    int counted = 0;
+    for (const auto& [name, units] : by_name) {
+        const Enhancement* e = found.at(name);
+        int most = e->upgrade ? 3 : 1;
+        if (e->max) most = std::min(most, *e->max);
+        for (std::size_t k = static_cast<std::size_t>(std::max(most, 0)); k < units.size(); ++k) {
+            out.push_back({units[k], "25.04: the army can include " + name + " at most " +
+                                         (most == 1 ? std::string("once") : std::to_string(most) + " times") +
+                                         (e->upgrade ? " (an Upgrade)" : "") + "; this is the " +
+                                         ordinal(static_cast<int>(k) + 1)});
+        }
+        // 25.04: "the second and third instances of the same Upgrade do not count towards the total number of
+        // enhancements in your army".
+        counted += e->upgrade ? 1 : static_cast<int>(units.size());
+    }
+    const int limit = battle_size_enhancement_limit(list.battle_size);
+    if (counted > limit) {
+        out.push_back({std::nullopt, "25.03: the army includes " + std::to_string(counted) +
+                                         " enhancements, more than the " + std::string(battle_size_name(list.battle_size)) +
+                                         " limit of " + std::to_string(limit) +
+                                         " (the second and third of an Upgrade don't count)"});
+    }
+}
+
+}  // namespace
+
+const Enhancement* roster_enhancement(const Catalogue& c, const ArmyList& list, std::size_t i) {
+    if (!list.roster || i >= list.units.size() || !list.units[i].enhancement) return nullptr;
+    const ArmyEnhancement& rec = *list.units[i].enhancement;
+    const ArmyRoster& r = *list.roster;
+    if (rec.detachment) {
+        if (!chosen(r, *rec.detachment)) return nullptr;
+        return find_enhancement(c, rec.name, *rec.detachment);
+    }
+    const std::vector<const Enhancement*> candidates = named(c, r, rec.name);
+    return candidates.size() == 1 ? candidates.front() : nullptr;
+}
+
+std::optional<std::string> enhancement_record_problem(const Catalogue& c, const ArmyList& list, std::size_t i) {
+    if (!list.roster || i >= list.units.size() || !list.units[i].enhancement) return std::nullopt;
+    if (roster_enhancement(c, list, i) != nullptr) return std::nullopt;
+    const ArmyEnhancement& rec = *list.units[i].enhancement;
+    const ArmyRoster& r = *list.roster;
+    // 25.04: "Select all of the enhancements you want to include from the detachments you selected".
+    if (rec.detachment) {
+        if (!chosen(r, *rec.detachment)) {
+            return "25.04: " + rec.name + " is an enhancement of the " + *rec.detachment +
+                   " detachment, which is not selected";
+        }
+        return "25.04: " + rec.name + " is not an enhancement of the " + *rec.detachment + " detachment";
+    }
+    const std::vector<const Enhancement*> candidates = named(c, r, rec.name);
+    if (candidates.empty()) return "25.04: " + rec.name + " is not an enhancement of the selected detachments";
+    std::vector<std::string> of;
+    for (const Enhancement* e : candidates) {
+        for (const std::string& d : e->detachments) {
+            if (chosen(r, d) && std::find(of.begin(), of.end(), d) == of.end()) of.push_back(d);
+        }
+    }
+    return "25.04 (D-141): " + rec.name + " is an enhancement of the " + joined(of) +
+           " detachments: the roster names which (\"detachment\")";
+}
+
+std::vector<std::string> roster_bodyguards(const Catalogue& c, const ArmyList& list, std::size_t i,
+                                           const Datasheet& sheet) {
+    const std::vector<std::string> none;
+    const std::span<const std::string> detachments =
+        list.roster ? std::span<const std::string>(list.roster->detachments) : std::span<const std::string>(none);
+    return bodyguards_with(c, detachments, roster_enhancement(c, list, i), sheet);
+}
+
+std::vector<ArmyProblem> muster_problems(const ArmyList& list, const Catalogue& c, std::span<const Datasheet* const> sheets) {
+    std::vector<ArmyProblem> out;
+    if (!list.roster) return out;
+    roster_records(list, c, out);  // 25.01, 25.02
+    detachment_checks(list, c, out);  // 25.03, 25.04
+    std::vector<int> points(list.units.size(), 0);  // each unit's, its enhancement's included (D-076)
+    {
+        std::map<std::string, int> copies;
+        for (std::size_t i = 0; i < list.units.size(); ++i) {
+            const int earlier = copies[list.units[i].unit_file]++;
+            if (sheets[i] == nullptr || !sheets[i]->list_building) continue;
+            points[i] = unit_points(*sheets[i], list.units[i], earlier);
+            if (const Enhancement* e = roster_enhancement(c, list, i)) points[i] += e->points;
+        }
+    }
+    unit_checks(list, c, sheets, points, out);  // 25.03, 25.04
+    detachment_errors(list, c, sheets, out);    // 25.04
+    warlord_checks(list, c, sheets, out);       // 25.04
+    enhancement_checks(list, c, sheets, out);   // 25.03, 25.04
+    // The Companion's step 1: "a player selects one Force Disposition card available to them and records that on their
+    // roster".
+    if (list.roster->disposition) {
+        const std::vector<ForceDisposition> given =
+            available_dispositions(c, std::span<const std::string>(list.roster->detachments));
+        if (std::find(given.begin(), given.end(), *list.roster->disposition) == given.end()) {
+            std::vector<std::string> titles;
+            for (const ForceDisposition d : given) titles.emplace_back(force_disposition_title(d));
+            out.push_back({std::nullopt, "D-141: " + std::string(force_disposition_title(*list.roster->disposition)) +
+                                             " is not a force disposition the detachments give (" +
+                                             (titles.empty() ? std::string("they give none") : joined(titles, " or ")) +
+                                             "; the Companion's step 1)"});
+        }
+    }
+    return out;
+}
+
+}  // namespace wh40k::core

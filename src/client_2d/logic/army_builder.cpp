@@ -254,6 +254,10 @@ std::string ArmyBuilder::stock_file(const core::Faction& f) const {
 core::ArmyList ArmyBuilder::stock_list(const core::Faction& f) const {
     core::ArmyList l = core::load_army(data_root_ / stock_file(f));
     l.battle_size = battle_size_;
+    // M139 (D-141): the builder's starting list is the stock list's units without its roster (format 1) until M140
+    // edits rosters: a stock roster gives one or two force dispositions, and every pairing stays playable from the
+    // builder as before. A list loaded from a file keeps its roster.
+    l.roster.reset();
     return l;
 }
 
@@ -380,6 +384,14 @@ std::optional<std::string> ArmyBuilder::remove_unit(Side side, std::size_t unit)
     if (auto p = check_unit(side, unit)) return p;
     auto& units = list_mut(side).units;
     units.erase(units.begin() + static_cast<std::ptrdiff_t>(unit));
+    // M139 (D-141): a format-2 roster's Warlord follows its unit (and is gone with it: 25.01 then reports it).
+    if (std::optional<core::ArmyRoster>& roster = list_mut(side).roster; roster && roster->warlord) {
+        if (roster->warlord->unit == unit) {
+            roster->warlord.reset();
+        } else if (roster->warlord->unit > unit) {
+            --roster->warlord->unit;
+        }
+    }
     for (core::ArmyUnit& u : units) {  // D-109: the attachments follow their bodyguards
         // M111 (D-113): and the embarked units their TRANSPORTs.
         if (u.embarked_in) {
@@ -419,9 +431,14 @@ std::optional<std::string> ArmyBuilder::duplicate_unit(Side side, std::size_t un
         if (u.attached_to && *u.attached_to > unit) ++*u.attached_to;
         if (u.embarked_in && *u.embarked_in > unit) ++*u.embarked_in;  // M111 (D-113)
     }
+    if (std::optional<core::ArmyRoster>& roster = list_mut(side).roster;  // M139 (D-141)
+        roster && roster->warlord && roster->warlord->unit > unit) {
+        ++roster->warlord->unit;
+    }
     core::ArmyUnit inserted = copy;
     inserted.attached_to.reset();  // 24.22: the copy leads no unit yet
     inserted.embarked_in.reset();  // M111 (D-113): nor starts embarked (the transport may have no space)
+    inserted.enhancement.reset();  // M139 (D-141): 25.04, no duplicate enhancements
     units.insert(units.begin() + static_cast<std::ptrdiff_t>(unit + 1), std::move(inserted));
     touched(side);
     select(side, unit + 1);
@@ -777,7 +794,8 @@ void ArmyBuilder::select(Side side, std::optional<std::size_t> unit) {
 
 // ---- Views ----
 
-int ArmyBuilder::points(Side side) const { return core::army_points(list(side), resolve_); }
+// M139 (D-141): with a format-2 roster's enhancements (25.04, D-076).
+int ArmyBuilder::points(Side side) const { return core::army_points(list(side), faction(side), resolve_); }
 
 int ArmyBuilder::unit_points(Side side, std::size_t unit) const {
     const std::optional<core::Datasheet> sheet = datasheet(side, unit);
@@ -785,7 +803,7 @@ int ArmyBuilder::unit_points(Side side, std::size_t unit) const {
     const auto& units = list(side).units;
     int earlier = 0;
     for (std::size_t i = 0; i < unit; ++i) earlier += units[i].unit_file == units[unit].unit_file ? 1 : 0;
-    return core::unit_points(*sheet, units[unit], earlier);
+    return core::unit_points(*sheet, units[unit], earlier) + core::enhancement_points(list(side), unit, faction(side));
 }
 
 int ArmyBuilder::models(Side side, std::size_t unit) const {
@@ -801,6 +819,12 @@ std::vector<BuilderProblem> ArmyBuilder::problems(Side side) const {
         out.push_back(BuilderProblem{p.unit, p.reason});
     }
     for (const std::string& p : core::battle_problems(armies_[0], armies_[1])) out.push_back(BuilderProblem{std::nullopt, p});
+    // M139 (D-141): the Companion's step 1, a format-2 roster's disposition in a mission-pack battle.
+    if (pack_) {
+        if (auto p = core::disposition_problem(list(side), faction(side), pack_->dispositions[core::side_index(side)])) {
+            out.push_back(BuilderProblem{std::nullopt, *p});
+        }
+    }
     return out;
 }
 

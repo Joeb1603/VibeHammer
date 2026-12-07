@@ -287,6 +287,8 @@ void to_json(Json& j, const Model& v) {
              {"wounds_remaining", v.wounds_remaining},
              {"weapons", v.weapons}};
     if (v.facing_deg != 0.0f) j["facing_deg"] = v.facing_deg;  // D-074: omitted when 0, so old files are unchanged
+    if (v.warlord) j["warlord"] = true;                        // D-141: omitted when false
+    if (v.enhancement) j["enhancement"] = *v.enhancement;      // D-141: omitted when none
 }
 void from_json(const Json& j, Model& v) {
     j.at("id").get_to(v.id);
@@ -305,6 +307,21 @@ void from_json(const Json& j, Model& v) {
             throw DataError("state JSON: D-074: model " + std::to_string(v.id.v) +
                             " has a round base, which has no facing (facing_deg must be 0)");
         }
+    }
+    v.warlord = false;
+    if (j.contains("warlord")) {
+        // M139 (D-141): 25.04.
+        if (!j.at("warlord").is_boolean() || !j.at("warlord").get<bool>()) {
+            throw DataError("state JSON: D-141: model " + std::to_string(v.id.v) + "'s 'warlord' is written only as true");
+        }
+        v.warlord = true;
+    }
+    v.enhancement.reset();
+    if (j.contains("enhancement")) {
+        if (!j.at("enhancement").is_string() || j.at("enhancement").get<std::string>().empty()) {
+            throw DataError("state JSON: D-141: model " + std::to_string(v.id.v) + "'s 'enhancement' must be a name");
+        }
+        v.enhancement = j.at("enhancement").get<std::string>();
     }
 }
 

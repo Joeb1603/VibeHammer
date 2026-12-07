@@ -97,8 +97,15 @@ TEST(M75_ArmyBuilder, StartsWithStockRosters960And955) {
     const ArmyBuilder b = builder();
     EXPECT_EQ(b.list(Side::A).faction, "chaos_space_marines");
     EXPECT_EQ(b.list(Side::B).faction, "tyranids");
-    EXPECT_EQ(b.list(Side::A), core::load_army(wh40k::test::repo_root() / "data/armies/chaos_space_marines_incursion.json"));
-    EXPECT_EQ(b.list(Side::B), core::load_army(wh40k::test::repo_root() / "data/armies/tyranids_incursion.json"));
+    // M139 (D-141): the stock lists' units without their rosters (format 1) until M140 edits rosters.
+    const auto stock = [](const char* file) {
+        core::ArmyList l = core::load_army(wh40k::test::repo_root() / file);
+        EXPECT_TRUE(l.roster.has_value()) << file;
+        l.roster.reset();
+        return l;
+    };
+    EXPECT_EQ(b.list(Side::A), stock("data/armies/chaos_space_marines_incursion.json"));
+    EXPECT_EQ(b.list(Side::B), stock("data/armies/tyranids_incursion.json"));
     EXPECT_EQ(b.points(Side::A), 960);
     EXPECT_EQ(b.points(Side::B), 955);
     int sum = 0;
@@ -411,7 +418,11 @@ TEST(M75_ArmyBuilder, OpposingFactionsOnly) {
     EXPECT_NE(refused->find("two different factions"), std::string::npos);
     EXPECT_EQ(b.list(Side::B).name, "Black Legion");
     ASSERT_FALSE(b.load(Side::B, "data/armies/chaos_space_marines_incursion.json"));
-    EXPECT_EQ(b.list(Side::B), csm);
+    // M139 (D-141): a list loaded from a file keeps its roster; its units are the stock list's.
+    ArmyList loaded = b.list(Side::B);
+    EXPECT_TRUE(loaded.roster.has_value());
+    loaded.roster.reset();
+    EXPECT_EQ(loaded, csm);
     // The Load combo offers each side its own faction's lists.
     for (const Side side : {Side::A, Side::B}) {
         for (const ArmyFile& f : b.army_files(side)) EXPECT_EQ(f.faction, b.list(side).faction);
