@@ -481,5 +481,1029 @@
       "via": "Unaligned Forces",
       "path": "data/units/unaligned_forces/breaching_robot.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "Invasion Fleet",
+      "id": "c2fe-bf23-bf24-aa43",
+      "dp": 3,
+      "dispositions": [
+        "take_and_hold",
+        "priority_assets"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "Hyper Adaptions",
+          "text": "At the start of the first battle round, select one of the following Hyper-adaptations to be active for **^^Tyranids^^** units from your army until the end of the battle:\n\n**SWARMING INSTINCTS**\nEach time a **^^Tyranids^^** model with this Hyper-adaptation makes an attack that targets an enemy **^^Infantry^^** or **^^Swarm^^** unit, that attack has the **[SUSTAINED HITS 1]** ability.\n\n**HYPER-AGGRESSION**\nEach time a **^^Tyranids^^** model with this Hyper-adaptation makes an attack that targets an enemy **^^Monster^^** or **^^Vehicle^^** unit, that attack has the **[LETHAL HITS]** ability.\n\n**HIVE PREDATORS**\nEach time a **^^Tyranids^^** model with this Hyper-adaptation makes an attack that targets an enemy **^^Character^^** unit, if a Critical Hit is scored, that attack has the **[PRECISION]** ability."
+        },
+        {
+          "name": "Sustained Hits",
+          "text": "This ability always takes the form **[SUSTAINED HITS X]**. Each time an attack made with a **[SUSTAINED HITS]** weapon results in a **critical hit**, that attack results in a number of additional hits on the target as denoted by **X**.\n***Example:** An attack made with a **[SUSTAINED HITS 2]** weapon results in a **critical hit**. That attack therefore hits the target three times (once from the **critical hit**, and twice more from the **[SUSTAINED HITS 2]** ability).*"
+        },
+        {
+          "name": "Lethal Hits",
+          "text": "Each time an attack made with a **[LETHAL HITS]** weapon results in a **critical hit**, you can choose for that attack to automatically wound the target. \n***Designer’s Note:** Choosing to automatically wound the target means that no **wound roll** is made for that attack. You may decide against this, as it means that attack cannot result in a **critical wound** and so cannot trigger other abilities such as [DEVASTATING WOUNDS].*"
+        },
+        {
+          "name": "Precision",
+          "text": "While resolving attacks made with one or more **[PRECISION]** weapons, at the start of the Allocation Order step (05.03), if the target unit contains one or more **CHARACTER** models **visible** to one or more of the attacking models, the active player can select one allocation group that contains one of those **visible CHARACTER** models. If they do, until those attacks are resolved, or until that **CHARACTER** group is **destroyed** (whichever happens first), that **CHARACTER** group is the current allocation group."
+        }
+      ]
+    },
+    {
+      "name": "Assimilation Swarm",
+      "id": "bba-65f6-a4d1-66ae",
+      "dp": 2,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Feed the Swarm",
+          "text": "In your Command phase, each **HARVESTER** unit from your army can Regenerate one friendly **TYRANIDS** unit that is within 6\" of it. A unit can only be regenerated once per phase. Each time a unit regenerates, do one of the following:\n▪ One model in that unit regains up to D3+1 lost wounds.\n▪ One destroyed **INFANTRY** model (excluding **CHARACTERS**) is returned to that unit with its full wounds remaining. If that unit is an **ENDLESS MULTITUDE** unit, up to 3 destroyed models are returned instead."
+        }
+      ]
+    },
+    {
+      "name": "Crusher Stampede",
+      "id": "850e-bee1-4845-820d",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Enraged Behemoths",
+          "text": "Each time a **TYRANIDS MONSTER** model from your army makes an attack, add 1 to the Hit roll if that model’s unit is below its Starting Strength, and add 1 to the Wound roll as well if that model’s unit is Below Half‑strength. In addition, while a **TYRANIDS MONSTER** unit from your army (excluding Battle‑shocked units) is at its Starting Strength, add 2 to the Objective Control characteristic of models in that unit."
+        }
+      ]
+    },
+    {
+      "name": "Synaptic Nexus",
+      "id": "16ff-a068-4c31-285a",
+      "dp": 2,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Synaptic Imperitives",
+          "text": "At the start of the battle round, you can select one of the Synaptic Imperatives shown below. Until the end of the battle round, that Synaptic Imperative is active for your army and while a **^^Tyranids^^** unit from your army is within Synapse Range of your army, it will benefit from it. Each Synaptic Imperative can only be selected once per battle.\n\n- **Synaptic Augmentation:** While this unit is within Synapse Range of your army, models in this unit have a 5+ invulnerable save.\n- **Surging Vitality:** While this unit is within Synapse Range of your army, add 1 to Advance and Charge rolls made for this unit.\n- **Goaded to Slaughter:** While this unit is within Synapse Range of your army, each time a model in this unit makes a melee attack, add 1 to the Hit roll"
+        }
+      ]
+    },
+    {
+      "name": "Unending Swarm",
+      "id": "4cd9-313f-cd9b-c85a",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Insurmountable Odds",
+          "text": "In your opponent’s Shooting phase, when an enemy unit has shot, if a model from a friendly **ENDLESS MULTITUDE** unit was **destroyed** as a result of those attacks, that friendly unit can make a **surge move** of up to D6\"."
+        }
+      ]
+    },
+    {
+      "name": "Vanguard Onslaught",
+      "id": "f773-f91c-2999-c7e1",
+      "dp": 2,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Vanguard Prime",
+          "text": "**^^Deathleaper^^** loses Hunter Organism rule and can be your **^^Warlord^^**."
+        },
+        {
+          "name": "Questing Tendrils",
+          "text": "**^^Tyranids^^** units with this ability are eligible to charge in a turn in which they Fell Back. Vanguard Invader units with this ability are eligible to charge in a turn in which they Advanced."
+        }
+      ]
+    },
+    {
+      "name": "Warrior Bioform Onslaught",
+      "id": "7416-b7cc-fdbf-5bf0",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Leader-beasts",
+          "text": "- Friendly **TYRANID WARRIORS WITH RANGED BIO‑WEAPONS/TYRANID WARRIORS WITH MELEE BIO‑WEAPONS** units have:\n-- **TYRANID WARRIORS**.\n-- **BATTLELINE**.\n- **TYRANID WARRIORS/TYRANID PRIME WITH LASH WHIP/WINGED TYRANID PRIME** models from your army have 5+ **InSv**."
+        }
+      ]
+    },
+    {
+      "name": "Subterranean Assault",
+      "id": "731f-1524-da02-945b",
+      "dp": 3,
+      "dispositions": [
+        "reconnaissance",
+        "disruption"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "Keywords",
+          "text": "**^^Mawloc^^** and **^^Trygon^^** units from your army have the Burrower keyword.\n\nIn the Muster Armies step, you can select up to 2 **^^Trygon^^** models from your army. The selected units gain the **^^Character^^** keyword.\n\n**Designer’s Note:** *This means that the selected models can be given Enhancements and one of them can be selected as your **^^Warlord^^**.*"
+        },
+        {
+          "name": "Surprise Assault",
+          "text": "Each time a **^^Tyranids^^** model from your army makes an attack, re-roll a Hit roll of 1.\n\nEach time a **^^Burrower^^** unit from your army is set up on the battlefield from Reserves, place a circular 40mm Tunnel Marker anywhere on the battlefield within 1\" of that unit and more than 3\" horizontally away from all enemy units.\n\nIn the Reinforcements step of your Movement phase, when you set up a unit on the battlefield from Reserves, you can set that unit up wholly within 9\" of one of your Tunnel Markers and more than 6\" horizontally away from any enemy units.\n\nIf an enemy model (excluding **^^Aircraft^^**) ends any kind of move within 3\" of one of your Tunnel Markers, that Tunnel Marker is removed from the battlefield."
+        }
+      ]
+    },
+    {
+      "name": "Ambush Predators",
+      "id": "cf1b-eb18-c465-27a5",
+      "dp": 1,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Mindhunger",
+          "text": "- Friendly **DEATHLEAPER/LICTOR/NEUROLICTOR** units have Deep Strike.\n- Friendly **LICTOR/NEUROLICTOR** units’ attacks that target a **CHARACTER** unit can re‑roll **hit rolls** of 1."
+        },
+        {
+          "name": "Deep Strike",
+          "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        }
+      ]
+    },
+    {
+      "name": "Talons of the Norn Queen",
+      "id": "8d8b-a030-83d5-f4e6",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Higher Imperatives",
+          "text": "Friendly **NORN EMISSARY/NORN ASSIMILATOR** units have the **Protean Purpose** ability."
+        },
+        {
+          "name": "Protean Purpose",
+          "text": "(Once per battle, per unit) In your Command phase, you can use this ability. If you do, this unit can make a selection for its **Singular Purpose** ability (this replaces the previous selection)."
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "Adaptive Biology",
+      "id": "8036-cb7f-d252-2e2a",
+      "points": 25,
+      "detachments": [
+        "Invasion Fleet"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "keyword": "Tyranids"
+          }
+        ]
+      },
+      "text": "**^^Tyranids^^** model only. The bearer has the Feel No Pain 5+ ability. At the start of any turn, if the bearer has fewer than its starting number of wounds remaining, until the end of the battle, it has the Feel No Pain 4+ ability instead."
+    },
+    {
+      "name": "Alien Cunning",
+      "id": "1b44-a62d-8dcf-c9d9",
+      "points": 30,
+      "detachments": [
+        "Invasion Fleet"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "keyword": "Tyranids"
+          }
+        ]
+      },
+      "text": "**^^Tyranids^^** model only. After both players have deployed their armies, select up to three **^^Tyranids^^** units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves if you wish, regardless of how many units are already in Strategic Reserves."
+    },
+    {
+      "name": "Perfectly Adapted",
+      "id": "ae4f-4b00-7733-1cf2",
+      "points": 15,
+      "detachments": [
+        "Invasion Fleet"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "keyword": "Tyranids"
+          }
+        ]
+      },
+      "text": "**^^Tyranids^^** model only. Once per turn, you can re-roll one Hit roll, one Wound roll, one Damage roll, one Advance roll, one Charge roll or one saving throw made for the bearer"
+    },
+    {
+      "name": "Synaptic Linchpin",
+      "id": "abdd-58fa-44ee-4fa0",
+      "points": 20,
+      "detachments": [
+        "Invasion Fleet"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "keyword": "Tyranids"
+          }
+        ]
+      },
+      "text": "**^^Tyranids^^** model only. While a friendly **^^Tyranids^^** unit is within 9\" of the bearer, that unit is within Synapse Range of your army."
+    },
+    {
+      "name": "Biophagic Flow (Aura)",
+      "id": "a223-8758-335-7c21",
+      "points": 10,
+      "detachments": [
+        "Assimilation Swarm"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "keyword": "Tyranids"
+          }
+        ]
+      },
+      "text": "**^^Tyranids^^** model only. While a friendly **^^Harvester^^** model is within 12\" of the bearer, when using the Feed the Swarm ability, that **^^Harvester^^** model can Regenerate one friendly **^^Tyranids^^** unit that is within 9\" instead of one within 6\"."
+    },
+    {
+      "name": "Instinctive Defense",
+      "id": "1173-a18c-18fb-fac9",
+      "points": 15,
+      "detachments": [
+        "Assimilation Swarm"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "keyword": "Tyranids"
+          }
+        ]
+      },
+      "text": "**TYRANIDS** model only. While the bearer is within 6\" of one or more friendly **HARVESTER** units, when you target this unit with the **Heroic Intervention stratagem**, that use is ‑1 CP. In addition, while the bearer is within 6\" of one or more friendly **HARVESTER** units, models in the bearer's unit have the Fights First ability."
+    },
+    {
+      "name": "Parasitic Biomorphology",
+      "id": "9785-ca88-1ecd-2d55",
+      "points": 25,
+      "detachments": [
+        "Assimilation Swarm"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "keyword": "Tyranids"
+          }
+        ]
+      },
+      "text": "**^^Tyranids^^** model only. Add 1 to the Strength characteristic of melee weapons equipped by models in the bearer's unit. The first time the bearer's unit destroys an enemy unit in the Fight phase while the bearer is within 6\" of one or more **^^Harvester^^** units, until the end of battle, add 1 to the Attacks characteristic of melee weapons equipped by models in the bearer's unit."
+    },
+    {
+      "name": "Regenerating Monstrosity",
+      "id": "9531-2e9e-5137-baff",
+      "points": 20,
+      "detachments": [
+        "Assimilation Swarm"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Monster"
+                }
+              },
+              {
+                "keyword": "Tyranids"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**^^Tyranids^^** model only (excluding **^^Monsters^^** models) The bearer's unit can be regenerated up to twice per phase, instead of once."
+    },
+    {
+      "name": "Enraged Reserves",
+      "id": "f96b-73b5-ee83-730c",
+      "points": 20,
+      "detachments": [
+        "Crusher Stampede"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "all": [
+              {
+                "keyword": "Monster"
+              },
+              {
+                "keyword": "Tyranids"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**^^Tyranids Monster^^** only. If the bearer is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 3+, do not remove it from play. It can fight after the attacking model's unit has finished making its attacks, and is then removed from play."
+    },
+    {
+      "name": "Monstrous Nemesis",
+      "id": "131b-ff57-84bb-e87a",
+      "points": 25,
+      "detachments": [
+        "Crusher Stampede"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "all": [
+              {
+                "keyword": "Monster"
+              },
+              {
+                "keyword": "Tyranids"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**^^Tyranids Monster^^** only. Each time the bearer makes a melee attack that targets a **^^Monster^^** or **^^Vehicle^^** unit, add 1 to the Wound roll."
+    },
+    {
+      "name": "Null Nodules",
+      "id": "a871-eedb-51f1-d830",
+      "points": 10,
+      "detachments": [
+        "Crusher Stampede"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "all": [
+              {
+                "keyword": "Monster"
+              },
+              {
+                "keyword": "Tyranids"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**^^Tyranids Monster^^** only. Once per battle, when a Psychic Attack is allocated to the bearer, it can use this ability. If it does, until the end of the phase, the bearer has the Feel No Pain 5+ ability against Psychic Attacks."
+    },
+    {
+      "name": "Ominous Presence",
+      "id": "7a14-6c3f-a0e8-a8c7",
+      "points": 15,
+      "detachments": [
+        "Crusher Stampede"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "all": [
+              {
+                "keyword": "Monster"
+              },
+              {
+                "keyword": "Tyranids"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**^^Tyranids Monster^^** only. Add 3 to the bearer's Objective Control characteristic."
+    },
+    {
+      "name": "Power of the Hive Mind",
+      "id": "84e3-612f-dc55-695e",
+      "points": 10,
+      "detachments": [
+        "Synaptic Nexus"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "all": [
+              {
+                "keyword": "Tyranids"
+              },
+              {
+                "keyword": "Psyker"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**^^Tyranids Psyker^^** model only. Improve the Strength and Armour Penetration characteristic of psychic weapons equipped by the wearer of 1."
+    },
+    {
+      "name": "Psychostatic Disruption (Aura)",
+      "id": "6fe4-d5e5-26c-449a",
+      "points": 30,
+      "detachments": [
+        "Synaptic Nexus"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "all": [
+              {
+                "keyword": "Synapse"
+              },
+              {
+                "keyword": "Tyranids"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**^^Tyranids Synapse^^** model only. Enemy units that arrive on the battlefield from Reserves cannot be set up with 12\" of the bearer. In addition, once per battle, during the first or second battle round, when your opponent declares that a unit will arrive on the battlefield from Strategic Reserves, the bearer can use this enhancement. If it does, roll one D6: on a 4+, that enemy cannot arrive on the battlefield this turn."
+    },
+    {
+      "name": "Synaptic Control",
+      "id": "3701-5586-1d17-d3e1",
+      "points": 20,
+      "detachments": [
+        "Synaptic Nexus"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "all": [
+              {
+                "keyword": "Synapse"
+              },
+              {
+                "keyword": "Tyranids"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**^^Tyranids Synapse^^** model only. Each time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of the attack."
+    },
+    {
+      "name": "The Dirgeheart of Kharis (Aura)",
+      "id": "d30d-70a1-48b0-7d7d",
+      "points": 15,
+      "detachments": [
+        "Synaptic Nexus"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "all": [
+              {
+                "keyword": "Synapse"
+              },
+              {
+                "keyword": "Tyranids"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**^^Tyranids Synapse^^** model only. While an enemy unit is within 9\" of the bearer, worsen that unit's Leadership characteristic by 1."
+    },
+    {
+      "name": "Adrenalised Onslaught",
+      "id": "d597-c1dc-494d-271d",
+      "points": 15,
+      "detachments": [
+        "Unending Swarm"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "keyword": "Tyranids"
+          }
+        ]
+      },
+      "text": "**^^Tyranids^^** model only. Each time the bearer's unit makes a Pile In or Consolidation, models in this unit can move an additional 3\""
+    },
+    {
+      "name": "Naturalised Camoflage",
+      "id": "ab34-ffd7-199d-5b79",
+      "points": 30,
+      "detachments": [
+        "Unending Swarm"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "keyword": "Tyranids"
+          }
+        ]
+      },
+      "text": "**^^Tyranids^^** model only. At the start of the first battle round, select up to three friendly **^^Endless Multitude^^** units within 9\" of the bearer. Until the end of the battle round, each time a ranged attack targets one of those units, models in that unit have the Benefit of Cover against that attack."
+    },
+    {
+      "name": "Piercing Talons",
+      "id": "566a-5414-3e51-8d1d",
+      "points": 25,
+      "detachments": [
+        "Unending Swarm"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "keyword": "Tyranids"
+          }
+        ]
+      },
+      "text": "**^^Tyranids^^** model only. Each time a model in the Bearer's unit makes an attack, on a Critical Wound, improve the Armour Penetration characteristic of that attack by 1."
+    },
+    {
+      "name": "Relentless Hunger",
+      "id": "93a9-67ca-3da4-f741",
+      "points": 20,
+      "detachments": [
+        "Unending Swarm"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "keyword": "Tyranids"
+          }
+        ]
+      },
+      "text": "**^^Tyranids^^** model only. Add 2\" to the Move characteristic of models in the bearer's unit."
+    },
+    {
+      "name": "Chameleonic",
+      "id": "2b0d-6060-7697-47a0",
+      "points": 15,
+      "detachments": [
+        "Vanguard Onslaught"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "all": [
+              {
+                "keyword": "Tyranids"
+              },
+              {
+                "keyword": "Vanguard Invader"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**VANGUARD INVADER** model only. This unit has **Stealth**.\n\nIf every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08)."
+    },
+    {
+      "name": "Hunting Grounds",
+      "id": "b119-9e54-236-21ef",
+      "points": 30,
+      "detachments": [
+        "Vanguard Onslaught"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "keyword": "Tyranids"
+          }
+        ]
+      },
+      "text": "**^^Tyranids^^** model only. While the bearer is on the battlefield, each time your opponent sets up a Reserves unit on the battlefield, roll one D6: on a 2+ that unit must make a Battle-shock test."
+    },
+    {
+      "name": "Neuronode",
+      "id": "9902-e31e-b3e6-b7ab",
+      "points": 20,
+      "detachments": [
+        "Vanguard Onslaught"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "keyword": "Tyranids"
+          }
+        ]
+      },
+      "text": "**TYRANIDS** model only. After both players have deployed their armies, you can select up to three **VANGUARD INVADER** units from your army and redeploy all of those units. When doing so, any of those units can be placed into Strategic Reserves, regardless of how many units are already in Strategic Reserves."
+    },
+    {
+      "name": "Stalker",
+      "id": "c38c-8aa3-738b-382c",
+      "points": 10,
+      "detachments": [
+        "Vanguard Onslaught"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "all": [
+              {
+                "keyword": "Tyranids"
+              },
+              {
+                "keyword": "Vanguard Invader"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**^^Vanguard Invader^^** model only. At the start of the battle, select one enemy unit. Each time the bearer makes an attack that targets that enemy unit, add 1 to the Hit roll and Wound roll."
+    },
+    {
+      "name": "Elevated Might",
+      "id": "b4ec-aafc-1bc1-c75a",
+      "points": 30,
+      "detachments": [
+        "Warrior Bioform Onslaught"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "any": [
+              {
+                "keyword": "Tyranid Prime with Lash Whip"
+              },
+              {
+                "keyword": "Winged Tyranid Prime"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**WINGED TYRANID PRIME/TYRANID PRIME WITH LASH WHIP** model only. This model’s melee attacks:\n- Can re‑roll **wound rolls**.\n- Have +1 **AP**."
+    },
+    {
+      "name": "Ocular Adaptation",
+      "id": "2670-661d-34d7-d135",
+      "points": 20,
+      "detachments": [
+        "Warrior Bioform Onslaught"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Trygon"
+            }
+          },
+          {
+            "any": [
+              {
+                "keyword": "Tyranid Prime with Lash Whip"
+              },
+              {
+                "keyword": "Winged Tyranid Prime"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**WINGED TYRANID PRIME/TYRANID PRIME WITH LASH WHIP** model only. This unit’s melee attacks have +1 to **hit rolls**."
+    },
+    {
+      "name": "Synaptic Strategy",
+      "id": "4632-bb29-3e38-bb30",
+      "points": 15,
+      "detachments": [
+        "Subterranean Assault"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Tyranids"
+      },
+      "text": "**^^Tyranids^^** model only. Once per battle, you can target the bearer’s unit with the Rapid Ingress stratagem for 0CP, and can do so even if you have already targeted a different unit with that Stratagem this phase."
+    },
+    {
+      "name": "Tremor Senses",
+      "id": "6bbb-ce96-9443-1f1d",
+      "points": 20,
+      "detachments": [
+        "Subterranean Assault"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Tyranids"
+      },
+      "text": "**^^Tyranids^^** model only. After both players have deployed their armies, select up to three friendly **^^Tyranids^^** units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves, regardless of how many units are already in Strategic Reserves."
+    },
+    {
+      "name": "Trygon Prime",
+      "id": "fe84-1d81-827d-7473",
+      "points": 20,
+      "detachments": [
+        "Subterranean Assault"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Tyranids"
+          },
+          {
+            "keyword": "Trygon"
+          }
+        ]
+      },
+      "text": "**^^Trygon^^** model only. The bearer gains the **^^Synapse^^** keyword. Improve the Strength and Weapon Skill characteristics of melee weapons equipped by the bearer by 1."
+    },
+    {
+      "name": "Vanguard Intellect",
+      "id": "f4a3-f457-328f-582b",
+      "points": 15,
+      "detachments": [
+        "Subterranean Assault"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Tyranids"
+          },
+          {
+            "any": [
+              {
+                "keyword": "Hyperadapted Raveners"
+              },
+              {
+                "keyword": "Parasite of Mortrex"
+              },
+              {
+                "keyword": "Trygon"
+              },
+              {
+                "keyword": "Winged Hive Tyrant"
+              },
+              {
+                "keyword": "Winged Tyranid Prime"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**^^Tyranids^^** model with the Deep Strike ability only. The bearer’s unit can be set up using the Deep Strike ability in the Reinforcements step of your first, second or third Movement phase, regardless of any mission rules."
+    },
+    {
+      "name": "Cryptophotaic Camouflage",
+      "id": "b463-67bb-f9d1-2ce8",
+      "points": 15,
+      "detachments": [
+        "Ambush Predators"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Von Ryan's Leapers"
+      },
+      "text": "**VON RYAN’S LEAPERS** unit only. This unit has ‑3\" **detection range**."
+    },
+    {
+      "name": "Encircling Horrors",
+      "id": "adec-a011-9920-9f17",
+      "points": 20,
+      "detachments": [
+        "Ambush Predators"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Neurolictor"
+          },
+          {
+            "keyword": "Lictor"
+          },
+          {
+            "keyword": "Von Ryan's Leapers"
+          }
+        ]
+      },
+      "text": "**NEUROLICTOR/LICTOR/VON RYAN’S LEAPERS** unit only. In your opponent’s Movement phase, when an enemy unit ends a move within 8\" of this unit, this unit can make a **normal move** of up to D3+3\"."
+    },
+    {
+      "name": "Destabilising Predation",
+      "id": "a336-1346-0281-b4b2",
+      "points": 20,
+      "detachments": [
+        "Talons of the Norn Queen"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Norn Emissary"
+      },
+      "text": "**NORN EMISSARY** unit only. This unit’s ranged attacks have **[ANTI‑CHARACTER 2+]**.\n\nThis ability always takes the form **[ANTI-X Y+]**. Each time an attack is made with an **[ANTI]** weapon, if the target unit has the keyword denoted by **X**, an unmodified **wound roll** of **Y+** is a **critical wound**.\n***Example:** An attack made with an **[ANTI-VEHICLE 4+]** weapon against a ^^**Vehicle**^^ unit will result in a **critical wound** on an unmodified **wound roll** of 4+, while an attack made with an **[ANTI-PSYKER 2+]** weapon against a ^^**Psyker**^^ unit will result in a **critical wound** on an unmodified **wound roll** of 2+.*"
+    },
+    {
+      "name": "Synaptoprescience",
+      "id": "d40a-c9a6-74d5-288d",
+      "points": 30,
+      "detachments": [
+        "Talons of the Norn Queen"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Norn Assimilator"
+      },
+      "text": "**NORN ASSIMILATOR** unit only. This unit has 4+ **InSv**."
+    }
+  ],
+  "warlord": [
+    {
+      "datasheet": "Deathleaper",
+      "path": "data/units/library_tyranids/deathleaper.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Macro Organism [Crucible]",
+        "Node Organism [Crucible]",
+        "Prime Organism [Crucible]"
+      ],
+      "imported": 0
+    }
   ]
 }

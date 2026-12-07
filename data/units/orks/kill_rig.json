@@ -164,6 +164,7 @@
       ]
     }
   ],
+  "transport_text": "This model has a transport capacity of 12 BEAST SNAGGAS INFANTRY models.",
   "composition": {
     "min_models": 1,
     "max_models": 1

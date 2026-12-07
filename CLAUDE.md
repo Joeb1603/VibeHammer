@@ -211,7 +211,13 @@ characteristic modifiers read as fetched, "Hunter: X/Y" profiles as `WeaponProfi
 `hunter_problem` when shooting and fighting), abilities on model and wargear entries as display-only
 `"entry_abilities"`, flying, "~" and oval bases, the hull table by kit (`tools/hull_footprints.json`: one sourced kit,
 awaiting the user's spot-check), optional wargear as slots with a `"None"` option, and the points cross-checked against
-`docs/wahapedia/`. The
+`docs/wahapedia/`. M137 added the roster data (D-139): `--all` writes into each faction catalogue's file its
+detachments (DP, force dispositions, rules for display, `only_with` / `cannot_include` restrictions), enhancements
+(points, detachments, Upgrade, the bearer's keywords and datasheets), the Warlord rules (`must` / `cannot`), allies and
+their caps per battle size, and the pairings a detachment or enhancement changes (19.01), all read through a roster
+context that never guesses (`"unread"`); transport capacities go into M111's `"transport"` block (or display-only
+`"transport_text"`); the cross-check against gdmissions and Wahapedia is `docs/dev/coverage/roster_data.md`
+(`D139_RosterData`); core reads none of it until M138. The
 finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -237,10 +243,12 @@ docs/wahapedia/           Wahapedia's 11th ed data export (CSV): datasheets, fac
 docs/decisions.md         index of rule interpretations and design decisions (D-001 ...), cited in code
 docs/decisions/D-NNN.md   one file per decision
 docs/dev/                 reference: replays, client flags, bot arena, packaging and data regeneration
-  coverage/               the generated datasheet coverage report (M135, D-137)
+  coverage/               the generated datasheet coverage report (M135, D-137) and the roster data's cross-check
+                          (M137, D-139)
 data/units/<catalogue>/*.json  unit datasheets generated from BSData, one folder per defining catalogue (do not
                           hand-edit; M135, D-137)
-data/catalogues/*.json    what each BSData catalogue offers, by path (generated; M135, D-137)
+data/catalogues/*.json    what each BSData catalogue offers, by path, and a faction's roster data (generated; M135,
+                          D-137; M137, D-139)
 data/bsdata/              BSData's wh40k-11e catalogues at the pinned commit, read by the fetch tool; source.json names
                           the commit and the mirror (BSData's repos were removed 2026-11-12; GW copyright)
 data/scenarios/*.json     battlefield size, deployment, armies, loadouts

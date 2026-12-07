@@ -48,6 +48,28 @@
       "core": true
     }
   ],
+  "transport": {
+    "capacity": 22,
+    "keywords": [
+      "Orks",
+      "Infantry"
+    ],
+    "costs": [
+      {
+        "keyword": "Mega Armour",
+        "models": 2
+      },
+      {
+        "keyword": "Jump Pack",
+        "models": 2
+      },
+      {
+        "keyword": "Ghazghkull Thraka",
+        "models": 4
+      }
+    ],
+    "text": "This model has a transport capacity of 22 ORKS INFANTRY models. Each MEGA ARMOUR/JUMP PACK model takes up the space of 2 models. Each GHAZGHKULL THRAKA model takes up the space of 4 models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

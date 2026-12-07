@@ -666,5 +666,2065 @@
       "via": "Unaligned Forces",
       "path": "data/units/unaligned_forces/breaching_robot.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "Warhost",
+      "id": "3c31-6fac-9914-827a",
+      "dp": 2,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Martial Grace",
+          "text": "At the start of the battle round, you receive 1 additional Battle Focus token.\nEach time a unit from your army performs the Swift as the Wind Agile Manoeuvre, until the end of the phase, add an additional 1\" to the Move characteristic of models in that unit.\nEach time a unit from your army performs an Agile Manoeuvre that involves rolling a D6, add 1 to the result."
+        }
+      ]
+    },
+    {
+      "name": "Armoured Warhost",
+      "id": "a27b-ac32-f0fd-8111",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Skilled Crews",
+          "text": "Friendly **AELDARI VEHICLE** units’ ranged attacks have **[ASSAULT]**."
+        },
+        {
+          "name": "Assault",
+          "text": "Units containing one or more models with an **[ASSAULT]** weapon can shoot using **assault shooting** (10.05)."
+        }
+      ]
+    },
+    {
+      "name": "Windrider Host",
+      "id": "c8a3-920b-166b-30d9",
+      "dp": 2,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Ride the Wind",
+          "text": "In the Declare Battle Formations step you can set up ^^Asuryani Mounted^^ and ^^Vyper^^ units in Reserves.\nDuring the battle, such units can be set up on the battlefield as if they were arriving from Strategic Reserves. For the purposes of setting up ^^Asuyani Mounted^^ or ^^Vyper^^ units from your army on the battlefield, treat the current battle round number as being one higher than it actually is.\n\nIn addition, at the end of your opponent's turn, you can select a number of ^^Asuryani Mounted^^ or ^^Vyper^^ units from your army (excluding units within Engagement Range of one or more enemy units), then remove those units from the battlefield and place them into Strategic Reserves. The maximum number of units you can select depends on the battle size, as shown below:\n\n■ Incursion - 1\n■ Strike Force - 2\n■ Onslaught - 3\n\n\n^^Windriders^^ units from your army gain the ^^Battleline^^ keyword."
+        }
+      ]
+    },
+    {
+      "name": "Spirit Conclave",
+      "id": "fc94-43bf-5247-8e7c",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Shepherds of the Dead",
+          "text": "Each time an Asuryani Psyker model from your army is destroyed by an enemy unit, that unit gains a Vengeful Dead token. Each time a Wraith Construct model from your army makes an attack that targets a unit with one or more Vengeful Dead tokens, add 1 to the Hit roll and add 1 to the Wound roll.\nAsuryani Psyker models from your army have the following ability:\nSpirit Guides (Aura): while a Wraithblades, Wraithguard or Wraithlord unit from your army is within 12\" of this model, that unit has the Battle Focus ability.\n\n\nWraithblades and Wraithguard units from your army gains the Battleline keyword."
+        }
+      ]
+    },
+    {
+      "name": "Guardian Battlehost",
+      "id": "9805-eaee-0a84-f86f",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Defend at All Costs",
+          "text": "Each time a Dire Avenger, Guardian, Support Weapon or War Walker model from your army makes an attack, if that model's unit and/or the target unit are within range of one or more objective markers, add 1 to the Hit roll."
+        }
+      ]
+    },
+    {
+      "name": "Ghosts of the Webway",
+      "id": "be59-ec7d-2f02-b6ec",
+      "dp": 2,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Acrobatic Onslaught",
+          "text": "Each time a **^^Harlequins^^** model from your army makes a Charge move, it can move through enemy models."
+        },
+        {
+          "name": "Travelling Players",
+          "text": "- **^^Troupe^^** units from you army gain the **^^Battleline^^** keyword and **^^Troupe^^** models in those units have an Objective Control characteristic of 2.\n- You can include up to three of each of the following models in your army: **^^Death Jester**^^, **^^Shadowseer**^^, **^^Troupe Master**^^.\n- When mustering your army, you can select a friendly **HARLEQUINS CHARACTER** model to be your **WARLORD**."
+        }
+      ]
+    },
+    {
+      "name": "Devoted of Ynnead",
+      "id": "925e-85fb-b477-70be",
+      "dp": 2,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Strength From Death",
+          "text": "**Lethal Intent**\nAt the end of your opponent’s Shooting phase, if one or more **YNNARI** units from your army were destroyed this phase, select one **YNNARI INFANTRY** or **YNNARI MOUNTED** unit from your army that was within 6\" of your destroyed unit. That unit can make a **normal move** of up to D6+1.\n\n**Lethal Surge**\nOnce per turn, when a **YNNARI** unit from your army performs the Fade Back Agile Manouvre, it can make a **surge move** of up to D6+1\" instead of a **normal move**.\n\n**Lethal Reprisal**\nAt the start of the Fight phase, select one Ynnari unit from your army (excluding Titanic units) that is below its Starting Strength. Until the end of the phase, that unit has the Fights First ability."
+        },
+        {
+          "name": "Servants of the Whispering God",
+          "text": "You can include Ynnari units in your army, even though they do not have the Asuryani Faction keyword.\nAsuryani units (excluding Epic Heroes) from your army gain the Ynnari keyword.\nYou must include Yvraine and/or The Yncarne in your army, and one of those models must be your Warlord."
+        }
+      ],
+      "only_with": [
+        "The Visarch",
+        "The Yncarne",
+        "Ynnari Archon",
+        "Ynnari Incubi",
+        "Ynnari Kabalite Warriors",
+        "Ynnari Raider",
+        "Ynnari Reavers",
+        "Ynnari Succubus",
+        "Ynnari Venom",
+        "Ynnari Wyches",
+        "Yvraine"
+      ],
+      "errors": [
+        {
+          "text": "You must select Yvraine or the Yncarne as Warlord",
+          "on": "Devoted of Ynnead"
+        }
+      ]
+    },
+    {
+      "name": "Seer Council",
+      "id": "b525-57b6-8a78-ed75",
+      "dp": 2,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Strands of Fate",
+          "text": "At the start of the first battle round, you generate Fate dice by rolling a number of D6 based on the battle size, as shown below. Keep your Fate dice to one side - this is your Fate dice pool.\n\n\n■ Incursion - 3\n■ Strike Force - 6\n■ Onslaught - 9\n\n\nEach time you use one of the detachment Stratagems, if your Fate dice pool contains one or more Fate dice showing the corresponding value in the table below, you can discard one of those corresponding Fate dice. If you do, reduce the CP cost of that usage of that Stratagem by 1CP.\n\n\n\n\n■ Presentiment of Dread - 1\n■ Forewarned - 2\n■ Unshrouded Truth - 3\n■ Fate Inescapable - 4\n\n■ Isha's Fury - 5\n■ Psychic Shield - 6"
+        }
+      ]
+    },
+    {
+      "name": "Aspect Host",
+      "id": "8e89-2c14-6bf5-87bf",
+      "dp": 3,
+      "dispositions": [
+        "reconnaissance",
+        "priority_assets"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "Path of the Warrior",
+          "text": "Each time an Aspect Warriors or Avatar of Khaine unit from your army is selected to shoot or fight, select one of the following abilities for it to gain until the end of the phase:\n\n■ Each time a model in this unit makes an attack, re-roll a Hit roll of 1.\n■ Each time a model in this unit makes an attack, re-roll a Wound roll of 1."
+        }
+      ]
+    },
+    {
+      "name": "Serpent's Brood",
+      "id": "5ad5-9b0d-a70e-b9ec",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Boons of the Brood",
+          "text": "Weapons equipped by ^^**Harlequins Mounted**^^ and ^^**Harlequins Vehicle**^^ models from your army have the [^^**SUSTAINED HITS 1**^^] ability. Each time a Harlequins unit from your army disembarks from a Transport, until the end of the turn, that unit’s weapons have the [^^**SUSTAINED HITS 1**^^] ability."
+        },
+        {
+          "name": "Travelling Players",
+          "text": "**^^Troupe^^** units from you army gain the **^^Battleline^^** keyword and **^^Troupe^^** models in those units have an Objective Control characteristic of 2.\nYou can include up to three of each of the following models in your army: **^^Death Jester**^^, **^^Shadowseer**^^, **^^Troupe Master**^^.\nWhen mustering your army, you can select a friendly **^^Harlequins Character^^** model to be your **^^Warlord^^**."
+        }
+      ]
+    },
+    {
+      "name": "Eldritch Raiders",
+      "id": "d519-c125-30b5-9c55",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Yriel's Own",
+          "text": "^^**Aeldari**^^ units in your army are eligible to declare a charge in a turn in which they Advanced. In addition, each time an ^^**Anhrathe**^^, ^^**Rangers**^^ or ^^**Shroud Runners**^^ unit from your army Advances, you can re‑roll the Advance roll."
+        },
+        {
+          "name": "Veterans of the Void",
+          "text": "Each time you add an ^^**Anhrathe**^^ unit to your army, it can be given up to one Corsair Enhancement (see right). Each Corsair Enhancement included in your army must be unique. If a unit is given a Corsair Enhancement, you must increase the points cost of that unit by the amount shown (see Munitorum Field Manual). If this causes your army to exceed the points limit for the battle you are playing, you cannot include that unit in your army."
+        }
+      ]
+    },
+    {
+      "name": "Corsair Coterie",
+      "id": "7224-4f3e-c557-115d",
+      "dp": 2,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Relentless Raiders",
+          "text": "While an objective marker is under your control, each time an enemy unit ends a Normal, Advance, Fall Back or Charge move within range of that objective marker, roll one D6: on a 2+, that enemy unit suffers D3 mortal wounds. \n\n\n^^**Anhrathe**^^ units from your army have the following ability: \n\n\n**Void Thieves:** At the end of a phase, if this unit is within range of an objective marker you control, that objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase."
+        },
+        {
+          "name": "Veterans of the Void",
+          "text": "Each time you add an ^^**Anhrathe**^^ unit to your army, it can be given up to one Corsair Enhancement (see right). Each Corsair Enhancement included in your army must be unique. If a unit is given a Corsair Enhancement, you must increase the points cost of that unit by the amount shown (see Munitorum Field Manual). If this causes your army to exceed the points limit for the battle you are playing, you cannot include that unit in your army."
+        }
+      ]
+    },
+    {
+      "name": "Fateful Performance",
+      "id": "c40e-26bd-7e76-0815",
+      "dp": 1,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Acrobatic Onslaught",
+          "text": "While a friendly **HARLEQUINS** unit is making a **charge move**, that unit can move through enemy models.\n\nThis **detachment** has the **ACROBATIC** tag and cannot be taken with another **ACROBATIC detachment**."
+        }
+      ]
+    },
+    {
+      "name": "Path of the Outcast",
+      "id": "8b57-c6f6-c651-65bf",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Far-reaching Doom",
+          "text": "When a friendly **RANGERS/SHROUD RUNNERS** unit is **selected to shoot**, enemy units have +6\" **detection range** until that friendly unit has shot."
+        }
+      ]
+    },
+    {
+      "name": "Twilight Flickers",
+      "id": "dcf3-cecd-ca37-4193",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Dance of Distortion",
+          "text": "Friendly **HARLEQUINS** units have **Stealth**.\n\nThis **detachment** has the **ACROBATIC** tag and cannot be taken with another **ACROBATIC detachment**."
+        },
+        {
+          "name": "Stealth",
+          "text": "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08)."
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "Gift of Foresight",
+      "id": "3c85-7aba-e35d-27be",
+      "points": 15,
+      "detachments": [
+        "Warhost"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Asuryani"
+          }
+        ]
+      },
+      "text": "^^Asuryani^^ model only. Once per battle round, you can target the bearer's unit with the Command Re-roll Stratagem for 0CP."
+    },
+    {
+      "name": "Phoenix Gem",
+      "id": "607f-8f46-48c4-edb7",
+      "points": 35,
+      "detachments": [
+        "Warhost"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Asuryani"
+          }
+        ]
+      },
+      "text": "^^Asuryani^^ model only. The first time the bearer is destroyed, remove it from play, then, at the end of the phase, roll one D6: on a 2+, set the bearer back up on the battlefield as close as possible to where it was destroyed and not within Engagement Range of one of more enemy units, with its full wounds remaining."
+    },
+    {
+      "name": "Psychic Destroyer",
+      "id": "6605-bd06-4048-9e14",
+      "points": 30,
+      "detachments": [
+        "Warhost"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "keyword": "Asuryani"
+              },
+              {
+                "keyword": "Psyker"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "^^Asuryani^^ ^^Psyker^^ model only. Add 1 to the Damage characteristic of ranged Psychic weapons equipped by the bearer."
+    },
+    {
+      "name": "Timeless Strategist",
+      "id": "dab9-c5f2-a09f-c524",
+      "points": 15,
+      "detachments": [
+        "Warhost"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Asuryani"
+          }
+        ]
+      },
+      "text": "^^Asuryani^^ model only. At the start of the battle round, if the bearer is on the battlefield (or any Transport it is embarked within is on the battlefield), you receive 1 additional Battle Focus token."
+    },
+    {
+      "name": "Guiding Presence",
+      "id": "6716-5adc-b3c9-2acb",
+      "points": 25,
+      "detachments": [
+        "Armoured Warhost"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "keyword": "Aeldari"
+              },
+              {
+                "keyword": "Psyker"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**AELDARI PSYKER** model only. At the start of your Shooting phase, select one **visible** friendly **AELDARI VEHICLE** unit within 6\" of this model. That **VEHICLE** unit’s ranged attacks have +1 to **hit rolls**."
+    },
+    {
+      "name": "Spirit Stone of Raelyth",
+      "id": "4196-9426-5925-ce63",
+      "points": 20,
+      "detachments": [
+        "Armoured Warhost"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "keyword": "Aeldari"
+              },
+              {
+                "keyword": "Psyker"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**AELDARI PSYKER** model only.\n- While this model is within 3\" of a friendly **AELDARI VEHICLE** unit, this model has **Lone Operative**.\n- In your Movement phase, at the start or end of this unit’s move, you can select one friendly **AELDARI VEHICLE** model within 3\" of this model. That **VEHICLE** model **heals** D3 wounds."
+    },
+    {
+      "name": "Echoes of Ulthanesh",
+      "id": "81a9-3e2f-0181-e550",
+      "points": 20,
+      "detachments": [
+        "Windrider Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "keyword": "Asuryani"
+              },
+              {
+                "keyword": "Mounted"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Asuryani Mounted model only. In your Command phase, roll one D6, adding 1 to the result if the bearer is not within your deployment zone, and adding an additional 1 to the result if the bearer is within your opponent's deployment zone: on a 5+, you gain 1CP."
+    },
+    {
+      "name": "Firstdrawn Blade",
+      "id": "cb45-ba0f-165f-45dc",
+      "points": 10,
+      "detachments": [
+        "Windrider Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "keyword": "Asuryani"
+              },
+              {
+                "keyword": "Mounted"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**^^Asuryani Mounted^^** model only. Models in the bearer's unit have the Scouts 9\" ability.\n\nThis ability always takes the form **Scouts X\"**. In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following: \n- If that unit is in **strategic reserves**, you can set up that unit anywhere that is wholly within your deployment zone. \n- If that unit is wholly within your deployment zone, it can make a **scout move**. \n- If that unit is embarked within a **DEDICATED TRANSPORT** that is wholly within your deployment zone, and if every model embarked within that **DEDICATED TRANSPORT** has the Scouts ability, that **DEDICATED TRANSPORT** can make a **scout move**."
+    },
+    {
+      "name": "Mirage Field",
+      "id": "9867-5fd8-af23-34a8",
+      "points": 25,
+      "detachments": [
+        "Windrider Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "keyword": "Asuryani"
+              },
+              {
+                "keyword": "Mounted"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Asuryani Mounted model only. Each time an attack targets the bearer's unit, subtract 1 from the Hit roll."
+    },
+    {
+      "name": "Seersight Strike",
+      "id": "116d-f3dd-042d-4c4f",
+      "points": 15,
+      "detachments": [
+        "Windrider Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "keyword": "Asuryani"
+              },
+              {
+                "keyword": "Mounted"
+              },
+              {
+                "keyword": "Psyker"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Asuryani Mounted Psyker model only. Psychic weapons equipped by the bearer have the [Anti-Monster 2+] and [Anti-Vehicle 2+] abilities."
+    },
+    {
+      "name": "Higher Duty",
+      "id": "9647-0b96-2add-51a4",
+      "points": 25,
+      "detachments": [
+        "Spirit Conclave"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Spiritseer"
+          }
+        ]
+      },
+      "text": "**SPIRITSEER** model only. In your opponent's Movement phase, if an enemy unit ends a move within 8\" of this unit, if this unit is not within Engagement Range of one or more enemy units, this unit can make a Normal move of up to 6\"."
+    },
+    {
+      "name": "Light of Clarity",
+      "id": "9898-7c41-c373-b3c9",
+      "points": 30,
+      "detachments": [
+        "Spirit Conclave"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Spiritseer"
+          }
+        ]
+      },
+      "text": "Spiritseer model only. In your Command phase, select one friendly Wraith Construct unit within 12\" of the bearer. Until the start of your next Command phase, add 1 to the Objective Control characteristic of Infanty models in that unit and add 3 to the Objective Control characteristic of Monster models in that unit."
+    },
+    {
+      "name": "Rune of Mists",
+      "id": "0874-acfa-0e5d-ad23",
+      "points": 10,
+      "detachments": [
+        "Spirit Conclave"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Spiritseer"
+          }
+        ]
+      },
+      "text": "Spiritseer model only. In your Command phase, select one friendly Wraith Construct unit within 12\" of the bearer. Until the start of your next Command phase, each time a ranged attack targets that unit, unless the attacking model is within 18, models in that unit have the Benefit of Cover against that attack."
+    },
+    {
+      "name": "Stave of Kurnous",
+      "id": "3f52-2f29-e0d8-8bff",
+      "points": 15,
+      "detachments": [
+        "Spirit Conclave"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Spiritseer"
+          }
+        ]
+      },
+      "text": "Spiritseer model only. In your Command phase, select one friendly Wraith Construct unit within 12\" of the bearer (excluding Titanic units). Until the start of your next Command phase, each time a model in that unit makes an attack, on a Critical Wound, that attack has the [Precision] ability."
+    },
+    {
+      "name": "Breath of Vaul",
+      "id": "b142-6aad-160a-75d0",
+      "points": 10,
+      "detachments": [
+        "Guardian Battlehost"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Asuryani"
+          }
+        ]
+      },
+      "text": "**ASURYANI** model only. While the bearer is leading a **STORM GUARDIANS** unit, each time you roll to determine the number of attacks made with a flamer equipped by a model in that unit, you can re‑roll the result, and each time you make a Damage roll for a model equipped with a fusion gun in that unit, you can re‑roll the result."
+    },
+    {
+      "name": "Craftworld's Champion",
+      "id": "4d59-81d8-0a78-adf3",
+      "points": 25,
+      "detachments": [
+        "Guardian Battlehost"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Asuryani"
+          }
+        ]
+      },
+      "text": "Asuryani model only. The bearer has an Objective Control characteristic of 5."
+    },
+    {
+      "name": "Ethereal Pathway",
+      "id": "7b5e-5f21-cb77-1208",
+      "points": 30,
+      "detachments": [
+        "Guardian Battlehost"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Asuryani"
+          }
+        ]
+      },
+      "text": "Asuryani model only. In the Deploy Armies step, select up to two Guardians units from your army. Models in the selected units have the Infiltrators ability."
+    },
+    {
+      "name": "Protector of the Paths",
+      "id": "7c21-5892-1827-1ff9",
+      "points": 20,
+      "detachments": [
+        "Guardian Battlehost"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Asuryani"
+          }
+        ]
+      },
+      "text": "Asuryani model only. While the bearer is leading a Dire Avengers or Guardians unit, once per battle round, you can target the bearer's unit with the Fire Overwatch Stratagem for 0CP, and while resolving that Stratagem, hits are scored on unmodified Hit rolls of 5+, or unmodified Hit rolls of 4+ instead if the bearer's unit is within range of an objective marker you control."
+    },
+    {
+      "name": "Cegorach's Coil",
+      "id": "ad20-1ee6-b7ce-0c17",
+      "points": 25,
+      "detachments": [
+        "Ghosts of the Webway"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Troupe Master"
+          }
+        ]
+      },
+      "text": "Troupe Master model only. Each time the bearer's unit ends a Charge move, select one enemy unit within Engagement Range of the bearer's unit, then roll one D6 for each model in the bearer's unit that is within Engagment Range of that enemy unit: for each 4+, that enemy unit suffers 1 mortal wound (to a maximum of 6 mortal wounds)."
+    },
+    {
+      "name": "Mask of Secrets",
+      "id": "a067-906b-f29b-253a",
+      "points": 15,
+      "detachments": [
+        "Ghosts of the Webway"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Harlequins"
+          }
+        ]
+      },
+      "text": "Harlequins model only. Each time an enemy unit (excluding Monsters and Vehicles) within Engagement Range of the bearer's unit Falls Back, all models in that enemy unit must take a Desperate Escape test. When doing so, if that enemy unit is Battle-shocked, subtract 1 from each of those tests."
+    },
+    {
+      "name": "Mistweave",
+      "id": "5d21-7924-d79b-3be1",
+      "points": 15,
+      "detachments": [
+        "Ghosts of the Webway"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Shadowseer"
+          }
+        ]
+      },
+      "text": "Shadowseer model only. While the bearer is leading a unit, models in that unit have the Infiltrators ability."
+    },
+    {
+      "name": "Murder's Jest",
+      "id": "f479-1838-39ed-3c9d",
+      "points": 20,
+      "detachments": [
+        "Ghosts of the Webway"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Death Jester"
+          }
+        ]
+      },
+      "text": "Death Jester model only. Each time the bearer makes an attack that targets a unit that is below Half-strength, each successful Hit scores a Critical Hit."
+    },
+    {
+      "name": "Borrowed Vigour",
+      "id": "7321-9d12-a2fa-d1e6",
+      "points": 10,
+      "detachments": [
+        "Devoted of Ynnead"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Archon"
+          }
+        ]
+      },
+      "text": "**^^Archon^^** model only. Add 2 to the Attacks characteristic of the bearer's melee weapons."
+    },
+    {
+      "name": "Gaze of Ynnead",
+      "id": "15a4-4dee-37f6-8d4b",
+      "points": 15,
+      "detachments": [
+        "Devoted of Ynnead"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Farseer"
+          }
+        ]
+      },
+      "text": "Farseer model only. The bearer's Eldritch Storm weapon has the [Devastating Wounds] ability."
+    },
+    {
+      "name": "Morbid Might",
+      "id": "6617-8f5a-b98a-e897",
+      "points": 15,
+      "detachments": [
+        "Devoted of Ynnead"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Succubus"
+          }
+        ]
+      },
+      "text": "Succubus model only. Each time the bearer makes a melee attack, you can re-roll the Wound roll."
+    },
+    {
+      "name": "Storm of Whispers",
+      "id": "a5e4-493b-ef71-c833",
+      "points": 10,
+      "detachments": [
+        "Devoted of Ynnead"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Warlock"
+          }
+        ]
+      },
+      "text": "Warlock model only. In your Shooting phase, after the bearer has shot, select one enemy unit hit by one or more of those attacks. That unit must take a Battle-shock test."
+    },
+    {
+      "name": "Lucid Eye",
+      "id": "6526-d88c-b082-688b",
+      "points": 30,
+      "detachments": [
+        "Seer Council"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "keyword": "Asuryani"
+              },
+              {
+                "keyword": "Psyker"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Asuryani Psyker model only. In your Command phase, you can add 1 to or subtract 1 from the value of one Fate dice in your Fate dice pool."
+    },
+    {
+      "name": "Runes of Warding",
+      "id": "b4a8-8ce4-a1f3-b8ce",
+      "points": 25,
+      "detachments": [
+        "Seer Council"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "keyword": "Asuryani"
+              },
+              {
+                "keyword": "Psyker"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**^^Asuryani Psyker^^** model only. Models in the bearer's unit have the Feel No Pain 4+ ability against mortal wounds, Psychic Attacks and Critical Wounds caused by attacks with the **[DEVASTATING WOUNDS]** ability.\n\nThis ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+    },
+    {
+      "name": "Stone of Eldritch Fury",
+      "id": "ee05-f0eb-bbaa-5960",
+      "points": 15,
+      "detachments": [
+        "Seer Council"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "keyword": "Asuryani"
+              },
+              {
+                "keyword": "Psyker"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Asuryani Psyker model only. Add 12\" to the Range characteristic of ranged Psychic weapons equipped by the bearer."
+    },
+    {
+      "name": "Torc of Morai-Heg",
+      "id": "bfba-62e0-2784-ef48",
+      "points": 20,
+      "detachments": [
+        "Seer Council"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "keyword": "Asuryani"
+              },
+              {
+                "keyword": "Psyker"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Asuryani Psyker model only. Once per turn, when your opponent targets a unit from their army within 12\" of the bearer with a Stratagem, the bearer can use this Enhancement. If it does, increase the CP cost of that usage of that Stratagem by 1CP."
+    },
+    {
+      "name": "Aspect of Murder",
+      "id": "c8de-3531-4ac1-a88b",
+      "points": 15,
+      "detachments": [
+        "Aspect Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "keyword": "Autarch"
+              },
+              {
+                "keyword": "Autarch Wayleaper"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**^^Autarch^^** or **^^Autarch Wayleaper^^** model only. Add 1 to the Damage characteristics of melee weapons equipped by the bearer, and those weapons have the **[PRECISION]** ability.\n\nWhile resolving attacks made with one or more **[PRECISION]** weapons, at the start of the Allocation Order step (05.03), if the target unit contains one or more **CHARACTER** models **visible** to one or more of the attacking models, the active player can select one allocation group that contains one of those **visible CHARACTER** models. If they do, until those attacks are resolved, or until that **CHARACTER** group is **destroyed** (whichever happens first), that **CHARACTER** group is the current allocation group."
+    },
+    {
+      "name": "Mantle of Wisdom",
+      "id": "0a0b-4e89-3576-1d96",
+      "points": 20,
+      "detachments": [
+        "Aspect Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "keyword": "Autarch"
+              },
+              {
+                "keyword": "Autarch Wayleaper"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "^^**Autarch^^** or ^^**Autarch Wayleaper^^** model only. While the bearer is leading an ^^**Aspect Warriors^^** unit, each time that unit is selected to shoot or fight, until the end of the phase, models in that unit gain both of the abilities from the Path of the Warrior Detachment rule."
+    },
+    {
+      "name": "Shimmerstone",
+      "id": "aad8-7608-0af0-628c",
+      "points": 10,
+      "detachments": [
+        "Aspect Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "keyword": "Autarch"
+              },
+              {
+                "keyword": "Autarch Wayleaper"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Autarch or Autarch Wayleaper model only. While the bearer is leading an Aspect Warriors unit, each time a ranged attack targets that unit, subtract 1 from the Wound roll."
+    },
+    {
+      "name": "Strategic Savant",
+      "id": "f980-e125-e534-dd4e",
+      "points": 10,
+      "detachments": [
+        "Aspect Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "keyword": "Autarch"
+              },
+              {
+                "keyword": "Autarch Wayleaper"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Autarch or Autarch Wayleaper model only. While the bearer is leading an Aspect Warriors unit, add 1 to the Objective Control characteristic of models in that unit."
+    },
+    {
+      "name": "Fanged Leer",
+      "id": "46cb-e47a-0069-00b4",
+      "points": 10,
+      "detachments": [
+        "Serpent's Brood"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Death Jester"
+          }
+        ]
+      },
+      "text": "^^**Death Jester**^^ model only. When using the bearer’s Cruel Amusement ability, you can select two of the abilities for its shrieker cannon to gain, instead of one."
+    },
+    {
+      "name": "Key of Ghosts",
+      "id": "1927-5104-198f-4b11",
+      "points": 20,
+      "detachments": [
+        "Serpent's Brood"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Harlequins"
+          }
+        ]
+      },
+      "text": "^^**Harlequins**^^ model only (excluding ^^**Solitaire**^^ models). Models in the bearer’s unit have the Scouts 6\" ability.\n\nThis ability always takes the form **Scouts X\"**. In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following: \n- If that unit is in **strategic reserves**, you can set up that unit anywhere that is wholly within your deployment zone. \n- If that unit is wholly within your deployment zone, it can make a **scout move**. \n- If that unit is embarked within a **DEDICATED TRANSPORT** that is wholly within your deployment zone, and if every model embarked within that **DEDICATED TRANSPORT** has the Scouts ability, that **DEDICATED TRANSPORT** can make a **scout move**."
+    },
+    {
+      "name": "Shedskin Raiment",
+      "id": "ec57-0892-4279-0849",
+      "points": 25,
+      "detachments": [
+        "Serpent's Brood"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Shadowseer"
+          }
+        ]
+      },
+      "text": "^^**Shadowseer**^^ model only. After both players have deployed their armies, select up to three Harlequins units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves, regardless of how many units are already in Strategic Reserves."
+    },
+    {
+      "name": "Weavers' Wail",
+      "id": "228e-07bd-f027-10f4",
+      "points": 20,
+      "detachments": [
+        "Serpent's Brood"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Troupe Master"
+          }
+        ]
+      },
+      "text": "^^**Troupe Master**^^ model only. Add 3 to the Strength and add 1 to the Attacks characteristics of the bearer’s melee weapons."
+    },
+    {
+      "name": "Adrenal Infusions",
+      "id": "233a-28cc-1059-ec0d",
+      "points": 20,
+      "detachments": [
+        "Eldritch Raiders"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "keyword": "Anhrathe"
+              }
+            ]
+          },
+          {
+            "keyword": "Infantry"
+          }
+        ]
+      },
+      "text": "^^**Anhrathe Infantry**^^ unit only. This unit can perform the Fade Back Agile Manoeuvre without spending a Battle Focus token to do so. It can do so even if other units have done so in the same phase, and doing so does not prevent other units from performing the same Agile Manoeuvre in the same phase."
+    },
+    {
+      "name": "Alacritous Assault",
+      "id": "90c1-42b5-5052-5bbd",
+      "points": 20,
+      "detachments": [
+        "Eldritch Raiders"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Drukhari"
+            }
+          },
+          {
+            "keyword": "Anhrathe"
+          }
+        ]
+      },
+      "text": "^^**Anhrathe**^^ unit only. Melee weapons equipped by models in this unit have the ^^**[LANCE]**^^ ability."
+    },
+    {
+      "name": "Exotic Munitions",
+      "id": "7e77-9e44-2644-3df6",
+      "points": 15,
+      "detachments": [
+        "Eldritch Raiders"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Drukhari"
+            }
+          },
+          {
+            "keyword": "Anhrathe"
+          }
+        ]
+      },
+      "text": "^^**Anhrathe**^^ unit only. Ranged weapons equipped by models in this unit have the ^^**[ANTI‑MONSTER 5+]**^^ and ^^**[ANTI‑VEHICLE 5+]**^^ abilities."
+    },
+    {
+      "name": "Pirate Prince",
+      "id": "fb27-1469-5fc4-161d",
+      "points": 15,
+      "detachments": [
+        "Eldritch Raiders"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "keyword": "Anhrathe"
+              }
+            ]
+          },
+          {
+            "keyword": "Prince Yriel"
+          }
+        ]
+      },
+      "text": "^^**Prince Yriel**^^ unit only. Each time you spend a Battle Focus token to enable this unit to perform an Agile Manoeuvre, roll one D6: on a 3+, you gain 1 Battle Focus token."
+    },
+    {
+      "name": "Archraider",
+      "id": "975b-7718-2400-78c9",
+      "points": 35,
+      "detachments": [
+        "Corsair Coterie"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "keyword": "Anhrathe"
+              }
+            ]
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "^^**Anhrathe Character**^^ unit only. At the start of the battle, select one ^^**Character**^^ model in this unit. That model has the following ability: \n\n**Lord of Deceit (Aura):** Once per turn, when your opponent targets a unit from their army within 12\" of this model with a stratagem, you can use this ability. If you do, increase the CP cost of that use of that stratagem by 1CP."
+    },
+    {
+      "name": "Infamy (Aura)",
+      "id": "560e-1ef6-89e2-45f2",
+      "points": 25,
+      "detachments": [
+        "Corsair Coterie"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Drukhari"
+            }
+          },
+          {
+            "keyword": "Anhrathe"
+          }
+        ]
+      },
+      "text": "^^**Anhrathe**^^ unit only. While an enemy unit is within 3” of this unit, subtract 1 from the Objective Control characteristic of models in that unit (to a minimum of 1)."
+    },
+    {
+      "name": "Voidstone",
+      "id": "9b12-2696-ec8c-7730",
+      "points": 15,
+      "detachments": [
+        "Corsair Coterie"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "keyword": "Anhrathe"
+              }
+            ]
+          },
+          {
+            "keyword": "Infantry"
+          }
+        ]
+      },
+      "text": "^^**Anhrathe Infantry**^^ unit only. Models in this unit have a 5+ invulnerable save."
+    },
+    {
+      "name": "Webway Pathstone",
+      "id": "64d3-4806-a9ae-eb4e",
+      "points": 25,
+      "detachments": [
+        "Corsair Coterie"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "not": {
+              "keyword": "Drukhari"
+            }
+          },
+          {
+            "keyword": "Anhrathe"
+          }
+        ]
+      },
+      "text": "^^**Anhrathe**^^ unit only. Models in this unit have the Deep Strike ability. In addition, once per battle, at the end of your opponent’s turn, if this unit is not within Engagement Range of one or more enemy units, it can use this ability. If it does, remove this unit from the battlefield and place it into Strategic Reserves.\n\nEach time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+    },
+    {
+      "name": "A Foot in the Future",
+      "id": "2ff0-c95d-1b38-dff2",
+      "points": 15,
+      "detachments": [
+        "Fateful Performance"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Troupe Master"
+          }
+        ]
+      },
+      "text": "**TROUPE MASTER** model only. This unit can re‑roll charge rolls."
+    },
+    {
+      "name": "Mistweave",
+      "id": "29c8-5ca8-471c-8018",
+      "points": 20,
+      "detachments": [
+        "Fateful Performance"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Shadowseer"
+          }
+        ]
+      },
+      "text": "**SHADOWSEER** model only. This unit has **Infiltrators**.\n\nDuring deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units."
+    },
+    {
+      "name": "Assassin's Eye",
+      "id": "38a3-11a3-eb1e-78a7",
+      "points": 15,
+      "detachments": [
+        "Path of the Outcast"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Rangers"
+          },
+          {
+            "keyword": "Shroud Runners"
+          }
+        ]
+      },
+      "text": "**RANGERS/SHROUD RUNNERS** unit only. This unit’s ranged attacks that target a **CHARACTER** unit have +1 **AP**."
+    },
+    {
+      "name": "Camouflaged Snipers",
+      "id": "0100-1901-999e-d7be",
+      "points": 10,
+      "detachments": [
+        "Path of the Outcast"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Rangers"
+      },
+      "text": "**RANGERS** unit only. This unit’s ranged attacks do not prevent this unit from being **hidden**."
+    },
+    {
+      "name": "Prelude Performer",
+      "id": "8d5c-ff96-e34e-a4f1",
+      "points": 20,
+      "detachments": [
+        "Twilight Flickers"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Drukhari"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Crucible"
+                }
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Harlequins"
+          }
+        ]
+      },
+      "text": "**HARLEQUINS** model only. This unit has **Scouts 6\"**.\n\nThis ability always takes the form **Scouts X\"**. In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following: \n- If that unit is in **strategic reserves**, you can set up that unit anywhere that is wholly within your deployment zone. \n- If that unit is wholly within your deployment zone, it can make a **scout move**. \n- If that unit is embarked within a **DEDICATED TRANSPORT** that is wholly within your deployment zone, and if every model embarked within that **DEDICATED TRANSPORT** has the Scouts ability, that **DEDICATED TRANSPORT** can make a **scout move**."
+    },
+    {
+      "name": "Shadowfall Masks",
+      "id": "6c34-6504-f458-2792",
+      "points": 15,
+      "detachments": [
+        "Twilight Flickers"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Troupe"
+      },
+      "text": "**TROUPE** unit only. This unit has **Fights First**.\n\nWhile every model in a unit has this ability, that unit is a **Fights First** unit. \nSee the Resolve Fights First Combats step in the Fight phase (12.04)."
+    }
+  ],
+  "warlord": [
+    {
+      "datasheet": "Solitaire",
+      "path": "data/units/aeldari_aeldari_library/solitaire.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Ynnari Archon",
+      "path": "data/units/aeldari_aeldari_library/ynnari_archon.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Craftworld Warleader [Crucible]",
+        "Ghost Warrior [Crucible]",
+        "Skyrunner [Crucible]"
+      ],
+      "imported": 0
+    }
   ]
 }

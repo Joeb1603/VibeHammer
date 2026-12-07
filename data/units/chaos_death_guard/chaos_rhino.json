@@ -41,6 +41,17 @@
       "core": true
     }
   ],
+  "transport": {
+    "capacity": 12,
+    "keywords": [
+      "Death Guard",
+      "Infantry"
+    ],
+    "excluded_keywords": [
+      "Terminator"
+    ],
+    "text": "This model has a transport capacity of 12 Death Guard Infantry models. It cannot transport Terminator models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

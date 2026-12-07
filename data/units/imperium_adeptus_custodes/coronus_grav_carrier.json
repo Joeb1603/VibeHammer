@@ -54,6 +54,17 @@
       "core": true
     }
   ],
+  "transport": {
+    "capacity": 8,
+    "keywords": [
+      "Adeptus Custodes",
+      "Infantry"
+    ],
+    "excluded_keywords": [
+      "Jump Pack"
+    ],
+    "text": "This model has a transport capacity of 8 Adeptus Custodes Infantry models. It cannot transport Jump Pack models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

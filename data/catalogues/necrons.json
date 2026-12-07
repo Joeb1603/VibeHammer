@@ -491,5 +491,862 @@
       "via": "Unaligned Forces",
       "path": "data/units/unaligned_forces/breaching_robot.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "Awakened Dynasty",
+      "id": "9ebf-2bbd-6059-1d40",
+      "dp": 3,
+      "dispositions": [
+        "take_and_hold",
+        "priority_assets"
+      ],
+      "three_dp": true,
+      "tags": [
+        {
+          "name": "Dynasty",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Command Protocols",
+          "text": "While a NECRONS CHARACTER model is leading this unit, each time a model in this unit makes an attack, add 1 to the Hit roll."
+        }
+      ]
+    },
+    {
+      "name": "Annihilation Legion",
+      "id": "6493-9079-727d-d95f",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Annihilation Protocol",
+          "text": "Each time a DESTROYER CULT or FLAYED ONES unit from your army declares a charge, you can re-roll the Charge roll. If one or more targets of that charge are Below Half-strength, add 1 to the charge roll as well.\nEach time a DESTROYER CULT unit from your army makes a ranged attack that targets the closest eligible target, add 1 to the Armour Penetration characteristic of that attack."
+        }
+      ]
+    },
+    {
+      "name": "Canoptek Court",
+      "id": "aed9-cb3b-1d0c-f87d",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Power Matrix",
+          "text": "Certain areas of the battlefield are considered to be within your army's Power Matrix, as follows:\n- Your deployment zone is always within your army's Power Matrix.\n- At the start of any phase, if you control at least half of the objective markers within No Man's Land, until the end of that phase, No Man's Land is within your army's Power Matrix.\n- At the start of any phase, if you control at least half of the objective markers within your opponent's deployment zone, until the end of that phase, your opponent's deployment zone is within your army's Power Matrix.\nEach time a model in a CRYPTEK or CANOPTEK unit from your army makes an attack, re-roll a Hit roll of 1. If such a unit is wholly within your Power Matrix, you can re-roll the Hit roll instead."
+        }
+      ]
+    },
+    {
+      "name": "Obeisance Phalanx",
+      "id": "163f-63bd-f2e1-5e7",
+      "dp": 2,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Worthy Foes",
+          "text": "In your Command phase, select one enemy unit. Until the start of your next Command phase, each time an NOBLE, LYCHGUARD or TRIARCH unit from your army makes an attack against that unit, add 1 to the Wound roll."
+        }
+      ]
+    },
+    {
+      "name": "Hypercrypt Legion",
+      "id": "8861-5385-8fd1-dfee",
+      "dp": 2,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "tags": [
+        {
+          "name": "Hypercrypt",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Hyperphasing",
+          "text": "At the end of your opponent's turn, you can select a number of NECRONS units from your army (excluding units that are within Engagement Range of one or more enemy units). The maximum number of units you can select depends on the battle size, as follows:\nIncursion - Up to 1 unit.\nStrike Force - Up to 2 units\nOnslaught - Up to 3 units\nOnce you have made your selection, remove those units from the battlefield and place them into Strategic Reserves."
+        }
+      ]
+    },
+    {
+      "name": "Starshatter Arsenal",
+      "id": "e0fd-c955-4822-6dba",
+      "dp": 3,
+      "dispositions": [
+        "purge_the_foe",
+        "priority_assets"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "Relentless Onslaught",
+          "text": "Each time a NECRONS model (excluding MONSTER models) from your army makes an attack that targets a unit within range of one or more objective markers, add 1 to the Hit roll. In addition, ranged weapons equipped by NECRONS VEHICLE and NECRONS MOUNTED models (excluding TITANIC models) from your army have the [ASSAULT] ability."
+        }
+      ]
+    },
+    {
+      "name": "Cryptek Conclave",
+      "id": "1de5-2462-f59c-db94",
+      "dp": 2,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Technosorcerous Augmentations",
+          "text": "- Ranged weapons equipped by ^^**Cryptek^^** models from your army have the [ASSAULT] ability.\n- In your Shooting phase, each time a ^^**Cryptek^^** unit from your army is selected to shoot, select one of the following abilities: [ANTI‑INFANTRY 3+], [ANTI‑MOUNTED 4+], [ASSAULT], [HEAVY], [IGNORES COVER]. Until the end of the phase, ranged weapons equipped by models in that unit have that ability"
+        }
+      ]
+    },
+    {
+      "name": "Cursed Legion",
+      "id": "c4ee-83c7-812c-5ff0",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Cold Fervour",
+          "text": "- Add 2 to the Strength characteristic of weapons equipped by ^^**Destroyer Cult^^** models from your army. \n- The first time each turn that a ^^**Destroyer Cult^^** unit from your army makes attacks that destroy a unit or cause it to become Below Half‑strength, after that unit has finished resolving its attacks, until the end of the turn, add 2 to the Strength characteristic of weapons equipped by friendly ^^**Necrons^^** models (excluding ^^**Destroyer Cult, Monster^^** and ^^**Titanic^^** models)."
+        }
+      ]
+    },
+    {
+      "name": "Pantheon of Woe",
+      "id": "1707-57c5-676e-90d9",
+      "dp": 2,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Cosmic Distortion",
+          "text": "^^**Necrons Monster^^** units from your army have the following ability: \n\nDistortion Fields (Aura): While an enemy unit is within 6\" of this unit, it is unravelling. While an enemy unit is unravelling, each time an attack targets that unit, improve the Armour Penetration characteristic of that attack by 1. \nAt the start of each phase, for each ^^**Necrons Monster^^** unit from your army, that unit can suffer 3 mortal wounds. If it does, until the end of the phase, the range of that unit’s Distortion Fields Aura ability is increased to 9\".\n\nRestrictions\n\nWhen mustering your army, each ^^**Necrons Monster^^** unit from your army has the relevant Necrodermal Binding ability shown on the right, and you must increase the points cost of each of those units by the amount shown in the Munitorum Field Manual. If this causes your army to exceed the points limit for the battle you are playing, you cannot include that unit in your army."
+        }
+      ]
+    },
+    {
+      "name": "Hand of the Dynasty",
+      "id": "ec2e-3289-5a4a-d5a6",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "tags": [
+        {
+          "name": "Dynasty",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Hypermotility Protocols",
+          "text": "- Friendly IMMORTALS/NECRON WARRIORS units’ ranged attacks have [ASSAULT]. \n- When a friendly IMMORTALS/NECRON WARRIORS unit is selected to make an advance move, that move does not prevent that unit from being eligible to start an action. \n\nThis detachment has the DYNASTY tag and cannot be taken with another DYNASTY detachment."
+        }
+      ]
+    },
+    {
+      "name": "Skyshroud Spearhead",
+      "id": "51c2-e233-ea51-14df",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Transdimensional Deployment",
+          "text": "- Friendly TOMB BLADES units have Deep Strike. \n- When a friendly TOMB BLADES unit is selected to shoot, if that unit made an ingress move this turn, that unit’s ranged attacks have +1 to hit rolls. "
+        }
+      ]
+    },
+    {
+      "name": "The Phaeron's Armoury",
+      "id": "7e16-552d-f3a9-035f",
+      "dp": 1,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "tags": [
+        {
+          "name": "Hypercrypt",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Empowered Engines",
+          "text": "Friendly NECRONS TITANIC FLY units have +6\" M. \n\nThis detachment has the HYPERCRYPT tag and cannot be taken with another HYPERCRYPT detachment."
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "Enaegic Dermal Bond",
+      "id": "3cc5-4b3-9380-981a",
+      "points": 30,
+      "detachments": [
+        "Awakened Dynasty"
+      ],
+      "max": 1,
+      "text": "NECRONS model only. The bearer has the Feel No Pain 4+ ability.\n\nThis ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+    },
+    {
+      "name": "Nether-realm Casket",
+      "id": "76a0-7f0a-49e7-992a",
+      "points": 20,
+      "detachments": [
+        "Awakened Dynasty"
+      ],
+      "max": 1,
+      "text": "NECRONS model only. While the bearer is leading a unit, models in that unit have the Stealth ability."
+    },
+    {
+      "name": "Phasal Subjugator",
+      "id": "a89b-612a-b6f-40ee",
+      "points": 35,
+      "detachments": [
+        "Awakened Dynasty"
+      ],
+      "max": 1,
+      "text": "NECRONS model only. While a friendly NECRONS unit (excluding CHARACTER units) is within 6\" of the bearer, each time a model in that unit makes an attack, add 1 to the hit roll."
+    },
+    {
+      "name": "Veil of Darkness",
+      "id": "a562-e37c-3a4d-d152",
+      "points": 20,
+      "detachments": [
+        "Awakened Dynasty"
+      ],
+      "max": 1,
+      "text": "NECRONS model only. (Once per battle, per army) At the end of your opponent’s turn, if this unit is unengaged, you can use this ability. If you do: \n- Place this unit in strategic reserves. \n- This unit has Deep Strike until the start of your next Shooting phase. \n- This unit must make an ingress move in your next Movement phase (including in your first turn)."
+    },
+    {
+      "name": "Eldritch Nightmare",
+      "id": "6f24-8659-cef-d28d",
+      "points": 10,
+      "detachments": [
+        "Annihilation Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Destroyer Cult"
+      },
+      "text": "DESTROYER CULT model only. At the start of the Fight phase, each enemy unit within Engagement Range of the bearer must take a Battle-shock test."
+    },
+    {
+      "name": "Eternal Madness",
+      "id": "cb96-5b69-ad55-31ce",
+      "points": 20,
+      "detachments": [
+        "Annihilation Legion"
+      ],
+      "max": 1,
+      "text": "NECRONS model only. In the Fight phase, each time a model in the bearer's unit is destroyed, if that model had not fought this phase, roll one D6. On a 4+, do not remove the destroyed model from play; it can fight after the attacking model's unit has finished making its attacks, and is then removed from play."
+    },
+    {
+      "name": "Ingrained Superiority",
+      "id": "8923-bbd7-b53b-71c6",
+      "points": 5,
+      "detachments": [
+        "Annihilation Legion"
+      ],
+      "max": 1,
+      "text": "NECRONS model only. Each time a model in the bearer's unit makes an attack, on a Critical Wound, improve the Armour Penetration characteristic of that attack by 1."
+    },
+    {
+      "name": "Soulless Reaper",
+      "id": "90ad-322-9cab-ceed",
+      "points": 15,
+      "detachments": [
+        "Annihilation Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Destroyer Cult"
+      },
+      "text": "DESTROYER CULT model only. Each time an enemy unit within Engagement Range of the bearer's unit is selected to Fall Back, roll one D6. On a 3+, that unit cannot Fall Back and must Remain Stationary."
+    },
+    {
+      "name": "Autodivinator",
+      "id": "a894-7fcb-6cf-6809",
+      "points": 15,
+      "detachments": [
+        "Canoptek Court"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Cryptek"
+      },
+      "text": "CRYPTEK model only. Each time your opponent gains a CP as a result of an ability, roll one D6: on a 2+, you also gain 1CP."
+    },
+    {
+      "name": "Dimensional Sanctum",
+      "id": "8894-c0fc-28c4-1bb4",
+      "points": 20,
+      "detachments": [
+        "Canoptek Court"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Cryptek"
+      },
+      "text": "CRYPTEK model only. Models in the bearer's unit have the Infiltrators ability."
+    },
+    {
+      "name": "Hyperphasic Fulcrum",
+      "id": "23b2-9675-34d6-b505",
+      "points": 15,
+      "detachments": [
+        "Canoptek Court"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Cryptek"
+      },
+      "text": "CRYPTEK model only. While the bearer is leading a unit, if that unit is wholly within your army's Power Matrix, each time a model in that unit makes an attack, re-roll a Wound roll of 1."
+    },
+    {
+      "name": "Metalodermal Tesla Weave",
+      "id": "481d-a059-d2fd-600d",
+      "points": 10,
+      "detachments": [
+        "Canoptek Court"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Cryptek"
+      },
+      "text": "CRYPTEK model only. Once per phase, when an enemy unit selects the bearer's unit as a target of a charge, roll one D6: on a 2-5, that enemy unit suffers D3 mortal wounds, on a 6, that enemy unit suffers 3 mortal wounds."
+    },
+    {
+      "name": "Eternal Conqueror",
+      "id": "f607-55be-a68b-a452",
+      "points": 25,
+      "detachments": [
+        "Obeisance Phalanx"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Overlord"
+      },
+      "text": "OVERLORD model only. Each time a model in the bearer's unit makes an attack that targets an enemy unit within range of an objective marker, you can re-roll the Hit roll."
+    },
+    {
+      "name": "Honourable Combatant",
+      "id": "adf7-e842-41e1-6994",
+      "points": 10,
+      "detachments": [
+        "Obeisance Phalanx"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Overlord"
+      },
+      "text": "OVERLORD model only. Each time the bearer's unit destroys an enemy CHARACTER unit, your opponent loses 1CP if they have any."
+    },
+    {
+      "name": "Unflinching Will",
+      "id": "2339-9780-e93d-943b",
+      "points": 20,
+      "detachments": [
+        "Obeisance Phalanx"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Overlord"
+      },
+      "text": "OVERLORD model only. The bearer's melee weapons have the [PRECISION] and [ANTI-INFANTRY 5+] abilities."
+    },
+    {
+      "name": "Warrior Noble",
+      "id": "4abc-8ef7-8689-80d7",
+      "points": 15,
+      "detachments": [
+        "Obeisance Phalanx"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Overlord"
+      },
+      "text": "OVERLORD model only. Each time a melee attack targets the bearer's unit, subtract 1 from the Hit roll."
+    },
+    {
+      "name": "Arisen Tyrant",
+      "id": "11d5-61c1-bc4a-d9ca",
+      "points": 25,
+      "detachments": [
+        "Hypercrypt Legion"
+      ],
+      "max": 1,
+      "text": "NECRONS model only. Each time a model in the bearer's unit makes an attack, re-roll a Hit roll of 1. If the bearer's unit was set up on the battlefield this turn, you can re-roll the Hit roll instead."
+    },
+    {
+      "name": "Dimensional Overseer",
+      "id": "d191-f492-ef11-6c9d",
+      "points": 25,
+      "detachments": [
+        "Hypercrypt Legion"
+      ],
+      "max": 1,
+      "text": "NECRONS model only. While the bearer is on the battlefield or in Strategic Reserves, add 1 to the number of units from your army that you can select for the Hyperphasing rule."
+    },
+    {
+      "name": "Hyperspatial Transfer Node",
+      "id": "e294-31a1-a398-8695",
+      "points": 15,
+      "detachments": [
+        "Hypercrypt Legion"
+      ],
+      "max": 1,
+      "text": "NECRONS model only. Each time the bearer's unit Advances, do not make an Advance roll for it. Instead, until the end of the phase, add 6\" to the Move characteristic of models in the bearer's unit."
+    },
+    {
+      "name": "Osteoclave Fulcrum",
+      "id": "ebd8-d7a3-52cf-4a4b",
+      "points": 20,
+      "detachments": [
+        "Hypercrypt Legion"
+      ],
+      "max": 1,
+      "text": "NECRONS model only. Models in the bearer's unit have the Deep Strike ability."
+    },
+    {
+      "name": "Chrono-impedance Fields",
+      "id": "0def-3e8b-cd0d-f2aa",
+      "points": 25,
+      "detachments": [
+        "Starshatter Arsenal"
+      ],
+      "max": 1,
+      "text": "In your Command phase, select one friendly **^^Necrons Vehicle^^** or **^^Necrons Mounted^^** unit (excluding Titanic units) within 6\" of the bearer. Until the start of your next Command phase, each time an attack is allocated to a model in that unit, subtract 1 from the Damage characteristic of that attack."
+    },
+    {
+      "name": "Demanding Leader",
+      "id": "40fb-0220-5d6a-4b29",
+      "points": 10,
+      "detachments": [
+        "Starshatter Arsenal"
+      ],
+      "max": 1,
+      "text": "In your Command phase, select one friendly NECRONS VEHICLE or NECRONS MOUNTED unit (excluding TITANIC units) within 6\" of the bearer. Until the start of your next Command phase, that unit is eligible to shoot in a turn in which it Fell Back."
+    },
+    {
+      "name": "Dread Majesty",
+      "id": "564a-6fab-2aa8-260e",
+      "points": 30,
+      "detachments": [
+        "Starshatter Arsenal"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Overlord"
+          },
+          {
+            "keyword": "Catacomb Command Barge"
+          }
+        ]
+      },
+      "text": "While a friendly ^^**Necrons**^^ unit (excluding ^^**Monster^^** and ^^**Titianic^^** units) is within 6\" of the bearer, each time a model in that unit makes an attack, re‑roll a Hit roll of 1 and re‑roll a Wound roll of 1."
+    },
+    {
+      "name": "Miniaturised Nebuloscope",
+      "id": "d8be-0f2f-0902-ae47",
+      "points": 15,
+      "detachments": [
+        "Starshatter Arsenal"
+      ],
+      "max": 1,
+      "text": "Ranged weapons equipped by models in the bearer’s unit have the [IGNORES COVER] ability."
+    },
+    {
+      "name": "Atomic Disintegrators",
+      "id": "4d2f-1b67-641e-b036",
+      "points": 10,
+      "detachments": [
+        "Cryptek Conclave"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Cryptek"
+      },
+      "text": "In your Shooting phase, each time the bearer’s unit is selected to shoot, when selecting an ability for the Technosorcerous Augmentations Detachment rule, you can also select from the following abilities: [ANTI‑MONSTER 5+], [ANTI‑VEHICLE 5+]."
+    },
+    {
+      "name": "Gauntlet of Compression",
+      "id": "855d-dea4-9142-0b71",
+      "points": 20,
+      "detachments": [
+        "Cryptek Conclave"
+      ],
+      "max": 1,
+      "text": "Add 6\" to the Range characteristic of ranged weapons equipped by models in the bearer’s unit."
+    },
+    {
+      "name": "Gravitic Bolas",
+      "id": "7e5d-8216-9ab0-1294",
+      "points": 15,
+      "detachments": [
+        "Cryptek Conclave"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Cryptek"
+      },
+      "text": "In your Shooting phase, after the bearer has shot, select one enemy unit hit by one or more of those attacks (excluding ^^**Titanic^^** units); until the start of your next turn, that enemy unit is pinned. While a unit is pinned, subtract 2 from that unit’s Move characteristic and subtract 2 from Charge rolls made for that unit."
+    },
+    {
+      "name": "Quantum Abacus",
+      "id": "cede-96ee-5e36-d4de",
+      "points": 15,
+      "detachments": [
+        "Cryptek Conclave"
+      ],
+      "max": 1,
+      "text": "Each time you select the bearer’s unit as the target of a Stratagem, roll one D6, adding 1 if it is within range of one or more objectives: on a 4+, you gain 1CP."
+    },
+    {
+      "name": "Cursed Circlet",
+      "id": "ac69-1119-fea9-9088",
+      "points": 25,
+      "detachments": [
+        "Cursed Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Destroyer Cult"
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Overlord"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Cryptek"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Catacomb Command Barge"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Each time an enemy unit is selected to shoot, after that unit has shot, if any models from the bearer’s unit were destroyed as a result of those attacks, the bearer’s unit can make a Surge move. To do so, roll one D6: the bearer’s unit can be moved a number of inches up to the result, but the bearer’s unit must finish that move as close as possible to the closest enemy unit (excluding ^^**Aircraft^^**). \nWhen doing so, those models can be moved within Engagement Range of that enemy unit. A unit cannot make a Surge move while it is Battle‑shocked."
+    },
+    {
+      "name": "Destroyer Ankh",
+      "id": "66a0-347d-f5b8-bb2e",
+      "points": 20,
+      "detachments": [
+        "Cursed Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Overlord"
+          },
+          {
+            "keyword": "Catacomb Command Barge"
+          }
+        ]
+      },
+      "text": "The bearer has the ^^**Destroyer Cult^^** keyword. Add 2\" to the Move characteristic of models in the bearer’s unit and add 2 to the Attacks characteristic of melee weapons equipped by the bearer."
+    },
+    {
+      "name": "Mark of the Nekrosor",
+      "id": "019d-d56d-fb52-6b33",
+      "points": 20,
+      "detachments": [
+        "Cursed Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Destroyer Cult"
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Overlord"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Cryptek"
+                }
+              },
+              {
+                "not": {
+                  "keyword": "Catacomb Command Barge"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Each time a model in the bearer’s unit makes an attack, add 1 to the Hit roll."
+    },
+    {
+      "name": "Murdermind",
+      "id": "ccef-1913-7d41-e982",
+      "points": 15,
+      "detachments": [
+        "Cursed Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Cryptek"
+      },
+      "text": "The bearer has the **DESTROYER CULT** keyword. Add 3\" to the Move characteristic of the bearer.",
+      "attachments": [
+        {
+          "leader": "Technomancer",
+          "bodyguards": [
+            "Canoptek Wraiths",
+            "Immortals",
+            "Lokhust Destroyers",
+            "Lokhust Heavy Destroyers",
+            "Necron Warriors",
+            "Ophydian Destroyers",
+            "Skorpekh Destroyers"
+          ]
+        },
+        {
+          "leader": "Psychomancer",
+          "bodyguards": [
+            "Immortals",
+            "Lokhust Destroyers",
+            "Lokhust Heavy Destroyers",
+            "Necron Warriors",
+            "Ophydian Destroyers",
+            "Skorpekh Destroyers"
+          ]
+        },
+        {
+          "leader": "Chronomancer",
+          "bodyguards": [
+            "Immortals",
+            "Lokhust Destroyers",
+            "Lokhust Heavy Destroyers",
+            "Necron Warriors",
+            "Ophydian Destroyers",
+            "Skorpekh Destroyers"
+          ]
+        },
+        {
+          "leader": "Plasmancer",
+          "bodyguards": [
+            "Immortals",
+            "Lokhust Destroyers",
+            "Lokhust Heavy Destroyers",
+            "Necron Warriors",
+            "Ophydian Destroyers",
+            "Skorpekh Destroyers"
+          ]
+        },
+        {
+          "leader": "Geomancer",
+          "bodyguards": [
+            "Canoptek Macrocytes",
+            "Immortals",
+            "Lokhust Destroyers",
+            "Lokhust Heavy Destroyers",
+            "Necron Warriors",
+            "Ophydian Destroyers",
+            "Skorpekh Destroyers"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Enlivened Sentinels",
+      "id": "3f7d-0bb3-4dac-e7f0",
+      "points": 20,
+      "detachments": [
+        "Hand of the Dynasty"
+      ],
+      "upgrade": true,
+      "text": "This unit has Scouts 5\"."
+    },
+    {
+      "name": "Tools of Dominion",
+      "id": "c52f-551b-cf6a-f3df",
+      "points": 15,
+      "detachments": [
+        "Hand of the Dynasty"
+      ],
+      "upgrade": true,
+      "text": "This unit’s ranged attacks have [RAPID FIRE 1].\n\nThis ability always takes the form **[RAPID FIRE X]**. Each time you gather **attack dice** for a **[RAPID FIRE]** weapon, add **X** additional **attack dice** if the target unit was within half range of that weapon in the Select Targets step. \n***Example:** If a **[RAPID FIRE 1]** weapon with an **A** characteristic of 1 targets a unit that is within half range, you would gather one additional **attack dice** for that weapon (for a total of two for that weapon).*"
+    },
+    {
+      "name": "Deepening Madness",
+      "id": "8cbd-2a03-051c-5313",
+      "points": 20,
+      "detachments": [
+        "Skyshroud Spearhead"
+      ],
+      "upgrade": true,
+      "text": "This unit’s ranged attacks have [ASSAULT]."
+    },
+    {
+      "name": "Recursive Reanimation",
+      "id": "584a-8c54-370a-0a87",
+      "points": 5,
+      "detachments": [
+        "Skyshroud Spearhead"
+      ],
+      "upgrade": true,
+      "text": "When this unit activates its Reanimation Protocols, +1 to the roll."
+    },
+    {
+      "name": "Mortality Shroud (Aura)",
+      "id": "f6dc-cb62-4dad-528d",
+      "points": 10,
+      "detachments": [
+        "The Phaeron's Armoury"
+      ],
+      "upgrade": true,
+      "text": "In your opponent’s Battle-shock step, if an enemy unit within 8\" of this unit is below starting strength, that enemy unit makes a battle‑shock roll."
+    },
+    {
+      "name": "Prelocational Optimiser",
+      "id": "cb60-485d-6054-36e5",
+      "points": 25,
+      "detachments": [
+        "The Phaeron's Armoury"
+      ],
+      "max": 1,
+      "text": "When this unit is selected to shoot, if this unit was set up using a Monolith’s Eternity Gate ability this turn, this unit’s ranged attacks have: \n- [LETHAL HITS]. \n- Or: [SUSTAINED HITS 1]."
+    }
+  ],
+  "warlord": [
+    {
+      "datasheet": "C'tan Shard of the Deceiver",
+      "path": "data/units/necrons/ctan_shard_of_the_deceiver.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "C'tan Shard of the Nightbringer",
+      "path": "data/units/necrons/ctan_shard_of_the_nightbringer.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "C'tan Shard of the Void Dragon",
+      "path": "data/units/necrons/ctan_shard_of_the_void_dragon.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Transcendent C'tan",
+      "path": "data/units/necrons/transcendent_ctan.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Reanimator",
+      "per": "units",
+      "incursion": 2,
+      "strike_force": 3,
+      "datasheets": [
+        "Canoptek Reanimator"
+      ],
+      "imported": 0
+    },
+    {
+      "category": "Spyders",
+      "per": "units",
+      "incursion": 2,
+      "strike_force": 3,
+      "datasheets": [
+        "Canoptek Spyders"
+      ],
+      "imported": 0
+    },
+    {
+      "category": "Scarab Swarms",
+      "per": "units",
+      "incursion": 2,
+      "strike_force": 3,
+      "datasheets": [
+        "Canoptek Scarab Swarms"
+      ],
+      "imported": 0
+    },
+    {
+      "category": "Wraiths",
+      "per": "units",
+      "incursion": 2,
+      "strike_force": 3,
+      "datasheets": [
+        "Canoptek Wraiths"
+      ],
+      "imported": 0
+    },
+    {
+      "category": "Doomstalker",
+      "per": "units",
+      "incursion": 2,
+      "strike_force": 3,
+      "datasheets": [
+        "Canoptek Doomstalker"
+      ],
+      "imported": 0
+    },
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Dynastic Conqueror [Crucible]",
+        "Hyperscientist [Crucible]",
+        "Triarchal Overseer [Crucible]"
+      ],
+      "imported": 0
+    }
   ]
 }

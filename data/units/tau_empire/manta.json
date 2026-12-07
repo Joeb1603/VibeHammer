@@ -49,6 +49,7 @@
       "core": true
     }
   ],
+  "transport_text": "This model has a transport capacity of all of the following:\n- 200 T'AU EMPIRE INFANTRY or TACTICAL DRONE models\n- 4 DEVILFISH, SKY RAY GUNSHIP or HAMMERHEAD models\n- 8 BATTLESUIT models with a Wounds characteristic of 9 or less",
   "composition": {
     "min_models": 1,
     "max_models": 1

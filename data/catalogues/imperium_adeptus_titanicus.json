@@ -612,5 +612,372 @@
       "via": "Unaligned Forces",
       "path": "data/units/unaligned_forces/breaching_robot.json"
     }
+  ],
+  "detachments": [],
+  "enhancements": [],
+  "warlord": [
+    {
+      "datasheet": "Knight Destrier",
+      "path": "data/units/imperium_imperial_knights_library/knight_destrier.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Canis Rex",
+      "path": "data/units/imperium_imperial_knights_library/canis_rex.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Paladin",
+      "path": "data/units/imperium_imperial_knights_library/knight_paladin.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Errant",
+      "path": "data/units/imperium_imperial_knights_library/knight_errant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Gallant",
+      "path": "data/units/imperium_imperial_knights_library/knight_gallant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Warden",
+      "path": "data/units/imperium_imperial_knights_library/knight_warden.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Crusader",
+      "path": "data/units/imperium_imperial_knights_library/knight_crusader.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Preceptor",
+      "path": "data/units/imperium_imperial_knights_library/knight_preceptor.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Castellan",
+      "path": "data/units/imperium_imperial_knights_library/knight_castellan.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Valiant",
+      "path": "data/units/imperium_imperial_knights_library/knight_valiant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Cerastus Knight Lancer",
+      "path": "data/units/imperium_imperial_knights_library/cerastus_knight_lancer.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Cerastus Knight Castigator",
+      "path": "data/units/imperium_imperial_knights_library/cerastus_knight_castigator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Cerastus Knight Acheron",
+      "path": "data/units/imperium_imperial_knights_library/cerastus_knight_acheron.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Cerastus Knight Atrapos",
+      "path": "data/units/imperium_imperial_knights_library/cerastus_knight_atrapos.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Questoris Knight Magaera",
+      "path": "data/units/imperium_imperial_knights_library/questoris_knight_magaera.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Questoris Knight Styrix",
+      "path": "data/units/imperium_imperial_knights_library/questoris_knight_styrix.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Defender",
+      "path": "data/units/imperium_imperial_knights_library/knight_defender.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Vindicare Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/vindicare_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Culexus Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/culexus_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Eversor Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/eversor_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Callidus Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/callidus_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Rogue Trader Entourage",
+      "path": "data/units/imperium_agents_of_the_imperium/rogue_trader_entourage.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Draxus",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_draxus.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Coteaz",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_coteaz.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Greyfax",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_greyfax.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Navigator",
+      "path": "data/units/imperium_agents_of_the_imperium/navigator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Ministorum Priest",
+      "path": "data/units/imperium_agents_of_the_imperium/ministorum_priest.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Watch Master",
+      "path": "data/units/imperium_agents_of_the_imperium/watch_master.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Watch Captain Artemis",
+      "path": "data/units/imperium_agents_of_the_imperium/watch_captain_artemis.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Martial Agent [Crucible]",
+      "path": "data/units/imperium_agents_of_the_imperium/martial_agent_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Deathwatch Agent [Crucible]",
+      "path": "data/units/imperium_agents_of_the_imperium/deathwatch_agent_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Enthroned Agent [Crucible]",
+      "path": "data/units/imperium_agents_of_the_imperium/enthroned_agent_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Kroyle",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_kroyle.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Imperium - Imperial Knights - Library",
+      "datasheets": 22
+    },
+    {
+      "catalogue": "Imperium - Agents of the Imperium",
+      "datasheets": 32
+    },
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Assigned Agents - Character",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Callidus Assassin",
+        "Culexus Assassin",
+        "Deathwatch Agent [Crucible]",
+        "Enthroned Agent [Crucible]",
+        "Eversor Assassin",
+        "Inquisitor",
+        "Inquisitor Coteaz",
+        "Inquisitor Draxus",
+        "Inquisitor Greyfax",
+        "Inquisitor Kroyle",
+        "Martial Agent [Crucible]",
+        "Ministorum Priest",
+        "Navigator",
+        "Rogue Trader Entourage",
+        "Vindicare Assassin",
+        "Watch Captain Artemis",
+        "Watch Master"
+      ],
+      "imported": 17
+    },
+    {
+      "category": "Draxus",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Inquisitor Draxus"
+      ],
+      "imported": 1
+    },
+    {
+      "category": "Coteaz",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Inquisitor Coteaz"
+      ],
+      "imported": 1
+    },
+    {
+      "category": "Greyfax",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Inquisitor Greyfax"
+      ],
+      "imported": 1
+    },
+    {
+      "category": "Assigned Agents - Retinue",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Aquila Kill Team",
+        "Corvus Blackstar",
+        "Deathwatch Kill Team",
+        "Exaction Squad",
+        "Imperial Navy Breachers",
+        "Inquisitorial Agents",
+        "Sanctifiers",
+        "Subductor Squad",
+        "Vigilant Squad",
+        "Voidsmen-at-Arms"
+      ],
+      "imported": 10
+    },
+    {
+      "category": "Assigned Agents - Requisitioned",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Grey Knights Terminator Squad",
+        "Sisters of Battle Squad"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Faction: Imperial Knights",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Acastus Knight Asterius",
+        "Acastus Knight Porphyrion",
+        "Armiger Helverin",
+        "Armiger Moirax",
+        "Armiger Warglaive",
+        "Canis Rex",
+        "Cerastus Knight Acheron",
+        "Cerastus Knight Atrapos",
+        "Cerastus Knight Castigator",
+        "Cerastus Knight Lancer",
+        "Knight Castellan",
+        "Knight Crusader",
+        "Knight Defender",
+        "Knight Destrier",
+        "Knight Errant",
+        "Knight Gallant",
+        "Knight Paladin",
+        "Knight Preceptor",
+        "Knight Valiant",
+        "Knight Warden",
+        "Questoris Knight Magaera",
+        "Questoris Knight Styrix"
+      ],
+      "imported": 22
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Deathwatch Agent [Crucible]",
+        "Enthroned Agent [Crucible]",
+        "Martial Agent [Crucible]"
+      ],
+      "imported": 3
+    }
   ]
 }

@@ -655,5 +655,858 @@
       "via": "Unaligned Forces",
       "path": "data/units/unaligned_forces/breaching_robot.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "Hexwarp Thrallband",
+      "id": "7b92-cca6-0617-1b6d",
+      "dp": 3,
+      "dispositions": [
+        "take_and_hold",
+        "reconnaissance"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "Flow of Magic",
+          "text": "Certain areas of the battlefield are within your army’s Flow of Magic, as follows: \n- Your deployment zone is always within your army’s Flow of Magic.\n- At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Flow of Magic. \n- At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Flow of Magic. \n\n\nEach time a Thousand Sons model from your army makes a Psychic Attack, re‑roll a Wound roll of 1. If such a model is wholly within your army’s Flow of Magic, each time it makes a Psychic Attack, add 1 to the Wound roll instead."
+        }
+      ]
+    },
+    {
+      "name": "Grand Coven",
+      "id": "9aba-cb08-cd38-9e01",
+      "dp": 3,
+      "dispositions": [
+        "priority_assets",
+        "disruption"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "Kindred Sorcery",
+          "text": "In your Command phase, you can select one of the abilities listed below to take effect until the start of your next Command phase. You can only select each of these abilities once per battle.\n\n\n**Imbued Manifestation**\nAdd 6\" to the range characteristic of ranged Psychic weapons equipped by ^^**Thousand Sons^^** models in your army.\n\n\n**Psychic Maelstrom**\nEach time a ^^**Thousand Sons^^** model from your army makes an attack with a Psychic weapon, add 1 to the Wound roll.\n\n\n**Wrath of the Immaterium**\nPsychic weapons equipped by ^^**Thousand Sons^^** models in your army have the [Devastating Wounds] ability."
+        }
+      ]
+    },
+    {
+      "name": "Changehost of Deceit",
+      "id": "6acc-9928-2b67-73c3",
+      "dp": 2,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Infernal Pacts",
+          "text": "^^**Scintillating Legions^^** units from your army have the following ability:\n\n**Daemonic Illusions (Aura)**: While a friendly ^^**Thousand Sons Psyker^^** unit is within 6\" of and visible to this unit, models in that unit have a 4+ invulnerable save against ranged attacks.\n\n^^**Thousand Sons^^** units from your army have the following ability:\n\n**Mortal Sorcery (Aura)**: While a friendly ^^**Scintillating Legions Psyker^^** unit from your army is within 6\" of and visible to this unit, that ^^**Scintillating Legions^^** unit has the Cabal of Sorcerers ability."
+        }
+      ],
+      "only_with": [
+        "Blue Horrors",
+        "Flamers",
+        "Kairos Fateweaver",
+        "Lord of Change",
+        "Pink Horrors",
+        "Screamers"
+      ]
+    },
+    {
+      "name": "Warpmeld Pact",
+      "id": "5be7-3aa8-5d64-cbaf",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "tags": [
+        {
+          "name": "Mutant",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Warpmeld Sacrifice",
+          "text": "Each time an enemy unit is selected to shoot or fight and one or more ^^**Tzeentch Mutant Infantry^^** or ^^**Tzeentch Mutant Mounted^^** units from your army are selected as a target of one or more of those attacks, each of those ^^**Tzeentch Mutant^^** units can make a Warpmeld Sacrifice. If it does, until the end of the phase, each time an attack targets that unit, subtract 1 from the Wound roll. At the end of the phase, that ^^**Tzeentch Mutant^^** unit suffers D3 mortal wounds.\n\nEach time a ^^**Tzeentch Mutant Infantry^^** or ^^**Tzeentch Mutant Mounted^^*** unit from your army is selected to shoot or fight, before selecting its targets, that unit can make a Warpmeld Sacrifice. If it does, until the end of the phase, each time a model in that unit makes an attack, add 1 to the Wound roll. At the end of the phase, that ^^**Tzeentch Mutant^^** unit suffers D3 mortal wounds.\n\n^^**Tzaangors^^** units from your army have the Battleline keyword, and while such a unit is not Battle-shocked, add 1 to the Objective Control characteristic of models in that unit."
+        }
+      ]
+    },
+    {
+      "name": "Rubricae Phalanx",
+      "id": "7510-5cb8-60fe-61a0",
+      "dp": 3,
+      "dispositions": [
+        "take_and_hold",
+        "priority_assets"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "All is Dust",
+          "text": "Each time an attack with an unmodified Damage characteristic of 1 is allocated to a ^^**Rubricae^^** model from your army, add 1 to any armour saving throw made against that attack."
+        }
+      ]
+    },
+    {
+      "name": "Warpforged Cabal",
+      "id": "8839-1789-36e7-b66a",
+      "dp": 2,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Warpfire Infusion",
+          "text": "Each time a ^^**Thousand Sons Vehicle^^** unit from your army is selected to shoot or fight, apply one of the following when resolving those attacks.\n- If that ^^**Vehicle^^** unit is within 6\" of one or more friendly ^^**Thousand Sons Psyker^^** models, you can re-roll one Hit roll, one Wound roll and one Damage roll.\n- Otherwise, you can re-roll one Hit roll, one Wound roll or one Damage roll.\n\n\nEach time a ^^**Thousand Sons Vehicle^^** model from your army with the Deadly Demise ability is destroyed while it is within 6\" of one or more friendly ^^**Thousand Sons Psyker^^** models, that model's Deadly Demise ability inflicts mortal wounds on a D6 roll of 5+ instead of only a 6."
+        }
+      ]
+    },
+    {
+      "name": "Ritual of Regeneration",
+      "id": "4b8b-16b7-091d-7b6f",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Sorcerous Invigoration",
+          "text": "(Once per turn, per unit) When a friendly **THOUSAND SONS PSYKER** unit (excluding **MONSTER** units) successfully manifests a **Ritual**, that unit **heals** D3 wounds."
+        }
+      ]
+    },
+    {
+      "name": "Sekhetar Cohort",
+      "id": "b5a7-4856-7c39-0c86",
+      "dp": 1,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Ensorcelled Animus",
+          "text": "- Friendly **SEKHETAR ROBOTS** units’ attacks have **[PSYCHIC]**. \n- Friendly **THOUSAND SONS PSYKER** units have the following ability: \nInfusion (Aura): While a friendly **SEKHETAR ROBOTS** unit is within 12\" of this unit, that unit’s melee attacks have +1 **WS**."
+        }
+      ]
+    },
+    {
+      "name": "Servants of Change",
+      "id": "cec5-f3d2-05cb-212b",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "tags": [
+        {
+          "name": "Mutant",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "All-seeing Mutant Hordes",
+          "text": "- Friendly **TZAANGORS** units have **BATTLELINE**. \n- In your Shooting phase, while a friendly **MUTANT** unit is shooting, enemy units have +6\" **detection range**. \nThis **detachment** has the **MUTANT** tag and cannot be taken with another **MUTANT detachment**."
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "Arcane Might",
+      "id": "9d89-dede-5aac-0bcb",
+      "points": 20,
+      "detachments": [
+        "Hexwarp Thrallband"
+      ],
+      "bearer": {
+        "keyword": "Thousand Sons"
+      },
+      "text": "Add 1 to the Strength characteristic of Psychic weapons equipped by models in the bearer’s unit. While the bearer’s unit is wholly within your army’s Flow of Magic, add 2 to the Strength characteristic of Psychic weapons equipped by models in that unit instead."
+    },
+    {
+      "name": "Empowered Manifestation",
+      "id": "4a67-5764-0da1-196e",
+      "points": 20,
+      "detachments": [
+        "Hexwarp Thrallband"
+      ],
+      "bearer": {
+        "keyword": "Thousand Sons"
+      },
+      "text": "While the bearer’s unit is wholly within your army’s Flow of Magic, you can add 6\" to the range of Psychic abilities the bearer has that specify a range (including Rituals) and each time a model in the bearer’s unit takes a Hazardous test for a Psychic weapon, you can re‑roll the result."
+    },
+    {
+      "name": "Empyric Onslaught",
+      "id": "ee5d-56ac-adc7-c050",
+      "points": 25,
+      "detachments": [
+        "Hexwarp Thrallband"
+      ],
+      "bearer": {
+        "keyword": "Thousand Sons"
+      },
+      "text": "While the bearer’s unit is wholly within your army’s Flow of Magic, add 3 to the Attacks characteristic of ranged Psychic weapons equipped by the bearer."
+    },
+    {
+      "name": "Noctilith Mantle",
+      "id": "aa8d-db59-d651-a759",
+      "points": 15,
+      "detachments": [
+        "Hexwarp Thrallband"
+      ],
+      "bearer": {
+        "keyword": "Thousand Sons"
+      },
+      "text": "While the bearer’s unit is on the battlefield, it is wholly within your army’s Flow of Magic. Models in that unit cannot be selected to use any Rituals."
+    },
+    {
+      "name": "Eldritch Vortex of E'taph",
+      "id": "7213-a7b3-4c8e-96bc",
+      "points": 35,
+      "detachments": [
+        "Grand Coven"
+      ],
+      "bearer": {
+        "keyword": "Thousand Sons"
+      },
+      "text": "Add 1 to the Strength and Damage characteristics of Psychic weapons equipped by the bearer."
+    },
+    {
+      "name": "Incandeum",
+      "id": "1150-7501-d526-d373",
+      "points": 15,
+      "detachments": [
+        "Grand Coven"
+      ],
+      "bearer": {
+        "keyword": "Exalted Sorcerer"
+      },
+      "text": "Once per battle, when selecting a Ritual for the bearer to attempt, you can select Doombolt, even if a model from your army has already attempted to manifest that Ritual this phase."
+    },
+    {
+      "name": "Lord of Forbidden Lore",
+      "id": "eef6-4b12-1eff-f412",
+      "points": 20,
+      "detachments": [
+        "Grand Coven"
+      ],
+      "bearer": {
+        "keyword": "Thousand Sons"
+      },
+      "text": "Each time the bearer manifests a Ritual, while resolving the Ritual, add 6\" to its range."
+    },
+    {
+      "name": "Umbralefic Crystal",
+      "id": "3811-a215-d4a1-d197",
+      "points": 30,
+      "detachments": [
+        "Grand Coven"
+      ],
+      "bearer": {
+        "keyword": "Thousand Sons"
+      },
+      "text": "(Once per battle, per army) In your Command phase, if this unit is unengaged, you can use this ability. If you do: \n- Place this unit in strategic reserves. \n- This unit has Deep Strike until the start of your next Shooting phase. \n- This unit must make an ingress move in your next Movement phase (including in your first turn)."
+    },
+    {
+      "name": "Diabolic Servant",
+      "id": "5ccc-1a90-1727-663f",
+      "points": 20,
+      "detachments": [
+        "Changehost of Deceit"
+      ],
+      "bearer": {
+        "keyword": "Infantry"
+      },
+      "text": "While the bearer is within 6\" of one or more friendly ^^**Scintillating Legion^^** units, each time the bearer Channels the Warp, add 1 to the Psychic test result."
+    },
+    {
+      "name": "Duplicitous Malediction",
+      "id": "2c2a-02e4-f184-df16",
+      "points": 15,
+      "detachments": [
+        "Changehost of Deceit"
+      ],
+      "text": "After both players have deployed their armies, select up to three ^^**Thousand Sons^^** units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserve if you wish, regardless of how many units are already in Strategic Reserves."
+    },
+    {
+      "name": "Nethershriek Mind-eater",
+      "id": "1dc7-5ba1-1758-a0dd",
+      "points": 10,
+      "detachments": [
+        "Changehost of Deceit"
+      ],
+      "text": "At the start of your Shooting phase, select one enemy unit within 12\" of and visible to the bearer. That unit must take a Battle-shock test; if that test is failed, that unit suffers 3 mortal wounds."
+    },
+    {
+      "name": "Tome of True Names",
+      "id": "3ee5-93cb-43a8-67f4",
+      "points": 20,
+      "detachments": [
+        "Changehost of Deceit"
+      ],
+      "bearer": {
+        "keyword": "Infantry"
+      },
+      "text": "Once per battle, at the start of any phase, the bearer can use this Enhancement. If it does, until the end of the phase, the bearer has a 2+ invulnerable save."
+    },
+    {
+      "name": "Bray Lord",
+      "id": "c357-dd19-13a4-38cd",
+      "points": 15,
+      "detachments": [
+        "Warpmeld Pact"
+      ],
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Sorcerer"
+          },
+          {
+            "keyword": "Infernal Master"
+          }
+        ]
+      },
+      "text": "The bearer has the Scouts 6\" ability.\n\nThis ability always takes the form **Scouts X\"**. In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following: \n- If that unit is in **strategic reserves**, you can set up that unit anywhere that is wholly within your deployment zone. \n- If that unit is wholly within your deployment zone, it can make a **scout move**. \n- If that unit is embarked within a **DEDICATED TRANSPORT** that is wholly within your deployment zone, and if every model embarked within that **DEDICATED TRANSPORT** has the Scouts ability, that **DEDICATED TRANSPORT** can make a **scout move**.",
+      "attachments": [
+        {
+          "leader": "Infernal Master",
+          "bodyguards": [
+            "Rubric Marines",
+            "Tzaangors"
+          ]
+        },
+        {
+          "leader": "Sorcerer",
+          "bodyguards": [
+            "Rubric Marines",
+            "Tzaangors"
+          ]
+        },
+        {
+          "leader": "Sorcerer in Terminator Armour",
+          "bodyguards": [
+            "Scarab Occult Terminators",
+            "Tzaangors"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Diamond of Distortion",
+      "id": "190d-7321-6e85-5251",
+      "points": 20,
+      "detachments": [
+        "Warpmeld Pact"
+      ],
+      "bearer": {
+        "keyword": "Tzaangor Shaman"
+      },
+      "text": "While the bearer is leading a unit, each time an attack targets that unit, subtract 1 from the Hit roll."
+    },
+    {
+      "name": "Flowing Flesh",
+      "id": "c84c-683a-79be-1620",
+      "points": 10,
+      "detachments": [
+        "Warpmeld Pact"
+      ],
+      "bearer": {
+        "keyword": "Tzaangor Shaman"
+      },
+      "text": "The bearer has the Feel No Pain 4+ ability and a Wounds characteristic of 5.\n\nThis ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+    },
+    {
+      "name": "Warpmeld Dagger",
+      "id": "5eaa-74bf-f08a-712c",
+      "points": 10,
+      "detachments": [
+        "Warpmeld Pact"
+      ],
+      "bearer": {
+        "keyword": "Tzaangor Shaman"
+      },
+      "text": "Each time the bearer attempts a Ritual, just before determining the Psychic test result, the bearer can use this Enhancement. If it does, the bearer suffers D3 mortal wounds; if it is not destroyed as a result, add 1 to that Psychic test result for each of those mortal wounds suffered."
+    },
+    {
+      "name": "Arcane Thralls (Aura)",
+      "id": "f27a-2ade-fd42-133d",
+      "points": 5,
+      "detachments": [
+        "Rubricae Phalanx"
+      ],
+      "bearer": {
+        "keyword": "Thousand Sons"
+      },
+      "text": "While a friendly ^^**Rubricae^^** unit is within 9\" of the bearer, you can re-roll Battle-shock tests taken for that unit."
+    },
+    {
+      "name": "Lord of the Rubricae",
+      "id": "df1d-52b9-516f-9d59",
+      "points": 15,
+      "detachments": [
+        "Rubricae Phalanx"
+      ],
+      "bearer": {
+        "keyword": "Thousand Sons"
+      },
+      "text": "While the bearer is leading a unit, each time a ^^**Rubricae^^** model in that unit makes an attack, add 1 to the Hit roll."
+    },
+    {
+      "name": "Risen Rubricae",
+      "id": "2844-f588-0528-92ed",
+      "points": 30,
+      "detachments": [
+        "Rubricae Phalanx"
+      ],
+      "bearer": {
+        "keyword": "Thousand Sons"
+      },
+      "text": "At the start of the Declare Battle Formations step, select either two ^^**Rubricae Battleline^^** units from your army or one other ^^**Rubricae^^** unit from your army; models in the selected units have the Infiltrators ability."
+    },
+    {
+      "name": "Stave Abominus",
+      "id": "ae8c-980f-21c4-5290",
+      "points": 20,
+      "detachments": [
+        "Rubricae Phalanx"
+      ],
+      "bearer": {
+        "keyword": "Infantry"
+      },
+      "text": "The bearer's melee weapons have the [Sustained Hits D3] and [Devastating Wounds] abilities."
+    },
+    {
+      "name": "Biomechanical Mutation",
+      "id": "0931-df08-eae6-c749",
+      "points": 15,
+      "detachments": [
+        "Warpforged Cabal"
+      ],
+      "bearer": {
+        "keyword": "Thousand Sons"
+      },
+      "text": "In your Command phase, you can select one friendly ^^**Thousand Sons Vehicle^^** model within 6\" of this model. That model regains up to D3 lost wounds."
+    },
+    {
+      "name": "Perplexing Cloak",
+      "id": "3322-390b-8ea5-31f7",
+      "points": 20,
+      "detachments": [
+        "Warpforged Cabal"
+      ],
+      "bearer": {
+        "keyword": "Infantry"
+      },
+      "text": "While the bearer is within 3\" of one or more friendly ^^**Thousand Sons Vehicle^^** units, the bearer has the Lone Operative ability."
+    },
+    {
+      "name": "Warp Syphon",
+      "id": "aa85-8fcc-fbc7-d9c1",
+      "points": 5,
+      "detachments": [
+        "Warpforged Cabal"
+      ],
+      "bearer": {
+        "keyword": "Thousand Sons"
+      },
+      "text": "While the bearer is within 6\" of one or more friendly ^^**Thousand Sons Vehicle^^** units, each time the bearer Channels the Warp, after you roll that additional D6 but before checking for doubles or triples, the bearer can use this Enhancement. If it does, select one of those ^^**Vehicle^^** units; that ^^**Vehicle^^** unit suffers 1 mortal wound and you can re-roll that additional D6."
+    },
+    {
+      "name": "Warp-cursed Runemaster",
+      "id": "ccc5-5c73-1392-d855",
+      "points": 10,
+      "detachments": [
+        "Warpforged Cabal"
+      ],
+      "bearer": {
+        "keyword": "Thousand Sons"
+      },
+      "text": "While the bearer is within 6\" of one or more friendly ^^**Thousand Sons Vehicle^^** units, each time the bearer manifests a Ritual, while resolving that Ritual, add 6\" to its range."
+    },
+    {
+      "name": "Curse of Life",
+      "id": "44f2-27ca-fad5-70ad",
+      "points": 20,
+      "detachments": [
+        "Ritual of Regeneration"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Thousand Sons"
+          },
+          {
+            "all": [
+              {
+                "keyword": "Psyker"
+              },
+              {
+                "not": {
+                  "keyword": "Monster"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "text": "When this model **heals** as a result of the **Sorcerous Invigoration detachment rule**, you can add 3 to the number of wounds **healed**."
+    },
+    {
+      "name": "Eruption of Vitality",
+      "id": "a2c2-fa4a-7f25-d832",
+      "points": 35,
+      "detachments": [
+        "Ritual of Regeneration"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Thousand Sons"
+          },
+          {
+            "all": [
+              {
+                "keyword": "Psyker"
+              },
+              {
+                "not": {
+                  "keyword": "Monster"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "text": "(Once per battle, per army) When this model is destroyed, at the end of the phase, roll one D6: \n- On a 2+, set up this model on the battlefield, unengaged and as close as possible to where it was destroyed. This model is not part of an attached unit and its unit has a starting strength of 1. This model has 3 wounds remaining."
+    },
+    {
+      "name": "Occulus Infernum",
+      "id": "800f-cfbb-ce7c-8cd0",
+      "points": 20,
+      "detachments": [
+        "Sekhetar Cohort"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Thousand Sons"
+          },
+          {
+            "any": [
+              {
+                "keyword": "Sorcerer"
+              },
+              {
+                "keyword": "Exalted Sorcerer"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "In your Movement phase, at the start or end of this unit’s move, you can select one friendly **SEKHETAR ROBOTS** unit within 6\" of this unit. That unit’s ranged attacks have +1 **BS** until the start of your next turn."
+    },
+    {
+      "name": "Walking Rampart",
+      "id": "4739-736e-fad3-2d4f",
+      "points": 30,
+      "detachments": [
+        "Sekhetar Cohort"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Thousand Sons"
+          },
+          {
+            "any": [
+              {
+                "keyword": "Sorcerer"
+              },
+              {
+                "keyword": "Exalted Sorcerer"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "This model has the following abilities: \n- Soul Bound: In your Movement phase, at the start or end of this unit’s move, you can select one friendly **SEKHETAR ROBOTS** unit within 3\" of this model. That **SEKHETAR ROBOTS** unit **heals** D3+1 wounds. \n▪ Kine‑shielded Guardians: While this model is within 3\" of a friendly **SEKHETAR ROBOTS** unit, this model has **Lone Operative**."
+    },
+    {
+      "name": "Thicket of Bladed Bone",
+      "id": "8735-77ba-713d-0d92",
+      "points": 10,
+      "detachments": [
+        "Servants of Change"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "bearer": {
+        "keyword": "Thousand Sons"
+      },
+      "text": "This unit’s melee attacks have: \n- +1 AP. \n- [CLEAVE 1]."
+    },
+    {
+      "name": "Unravelled Fates",
+      "id": "bc51-90d0-936b-2acb",
+      "points": 15,
+      "detachments": [
+        "Servants of Change"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Thousand Sons"
+          },
+          {
+            "keyword": "Tzaangor Shaman"
+          }
+        ]
+      },
+      "text": "In your Movement phase, at the start or end of this unit's move, you can select one friendly **battle‑shocked MUTANT** unit within 6\" of this model. That unit is no longer **battle‑shocked**."
+    }
+  ],
+  "warlord": [
+    {
+      "datasheet": "Magnus the Red",
+      "path": "data/units/chaos_thousand_sons/magnus_the_red.json",
+      "rule": "must",
+      "why": "its Warlord entry has a minimum of 1"
+    },
+    {
+      "datasheet": "Lord of Change",
+      "path": "data/units/chaos_thousand_sons/lord_of_change.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Kairos Fateweaver",
+      "path": "data/units/chaos_thousand_sons/kairos_fateweaver.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Daemonic Charioteer [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/daemonic_charioteer_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Daemonic Herald [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/daemonic_herald_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Immortal Champion [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/immortal_champion_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Acheron",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_acheron.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Atrapos",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_atrapos.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Castigator",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_castigator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Lancer",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_lancer.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Questoris Knight Magaera",
+      "path": "data/units/chaos_chaos_knights_library/chaos_questoris_knight_magaera.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Questoris Knight Styrix",
+      "path": "data/units/chaos_chaos_knights_library/chaos_questoris_knight_styrix.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Abominant",
+      "path": "data/units/chaos_chaos_knights_library/knight_abominant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Desecrator",
+      "path": "data/units/chaos_chaos_knights_library/knight_desecrator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Despoiler",
+      "path": "data/units/chaos_chaos_knights_library/knight_despoiler.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Rampager",
+      "path": "data/units/chaos_chaos_knights_library/knight_rampager.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Tyrant",
+      "path": "data/units/chaos_chaos_knights_library/knight_tyrant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Ruinator",
+      "path": "data/units/chaos_chaos_knights_library/knight_ruinator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Chaos - Chaos Knights Library",
+      "datasheets": 20
+    },
+    {
+      "catalogue": "Library - Titans",
+      "datasheets": 4
+    },
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Faction: Scintillating Legions",
+      "per": "points",
+      "incursion": 500,
+      "strike_force": 1000,
+      "datasheets": [
+        "Blue Horrors",
+        "Daemonic Charioteer [Crucible]",
+        "Daemonic Herald [Crucible]",
+        "Flamers",
+        "Immortal Champion [Crucible]",
+        "Kairos Fateweaver",
+        "Lord of Change",
+        "Pink Horrors",
+        "Screamers"
+      ],
+      "imported": 0
+    },
+    {
+      "category": "War Dog",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "War Dog Brigand",
+        "War Dog Executioner",
+        "War Dog Huntsman",
+        "War Dog Karnivore",
+        "War Dog Moirax",
+        "War Dog Stalker"
+      ],
+      "imported": 6
+    },
+    {
+      "category": "Abhorrent",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Questoris Knight Magaera",
+        "Chaos Questoris Knight Styrix",
+        "Knight Abominant",
+        "Knight Desecrator",
+        "Knight Despoiler",
+        "Knight Rampager",
+        "Knight Ruinator"
+      ],
+      "imported": 7
+    },
+    {
+      "category": "Acastus",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Acastus Knight Asterius",
+        "Chaos Acastus Knight Porphyrion"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Cerastus",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Cerastus Knight Acheron",
+        "Chaos Cerastus Knight Atrapos",
+        "Chaos Cerastus Knight Castigator",
+        "Chaos Cerastus Knight Lancer"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Titanic Support",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Reaver Titan",
+        "Warbringer Nemesis Titan",
+        "Warhound Titan",
+        "Warlord Titan"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Daemonic Charioteer [Crucible]",
+        "Daemonic Herald [Crucible]",
+        "Immortal Champion [Crucible]"
+      ],
+      "imported": 0
+    }
   ]
 }

@@ -1188,7 +1188,9 @@
         "list_building": true,
         "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Falcon': Transport profile not read into a capacity: an exclusion that is not a list of keywords: 'JUMP PACK models or YNNARI models (excluding ASURYANI, YVRAINE and THE VISARCH models)'; written as transport_text (D-139)"
+      ]
     },
     {
       "path": "data/units/aeldari_aeldari_library/farseer.json",
@@ -2423,7 +2425,9 @@
         "list_building": true,
         "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Wave Serpent': Transport profile not read into a capacity: an exclusion that is not a list of keywords: 'JUMP PACK models or YNNARI models (excluding ASURYANI, YVRAINE and THE VISARCH models)'; written as transport_text (D-139)"
+      ]
     },
     {
       "path": "data/units/aeldari_aeldari_library/windriders.json",
@@ -2643,7 +2647,9 @@
         "list_building": true,
         "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Ynnari Raider': Transport profile not read into a capacity: a sentence the reader doesn't know: 'This model has a transport capacity of 11 models from the following units: The V'; written as transport_text (D-139)"
+      ]
     },
     {
       "path": "data/units/aeldari_aeldari_library/ynnari_reavers.json",
@@ -2721,7 +2727,9 @@
         "list_building": true,
         "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Ynnari Venom': Transport profile not read into a capacity: a sentence the reader doesn't know: 'This model has a transport capacity of 6 models from the following units: The Vi'; written as transport_text (D-139)"
+      ]
     },
     {
       "path": "data/units/aeldari_aeldari_library/ynnari_wyches.json",
@@ -4101,7 +4109,8 @@
       },
       "notes": [
         "warning: 'Chaos Land Raider': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chaos Land Raider' model type 'Chaos Land Raider' has a missing max, base or profile; the engine's loader will refuse this file"
+        "warning: 'Chaos Land Raider' model type 'Chaos Land Raider' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Chaos Land Raider': Transport profile not read into a capacity: a sentence the reader doesn't know: 'This model has a transport capacity of 12 Heretic Astartes Infantry (excluding O'; written as transport_text (D-139)"
       ],
       "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
       "sizeless": "unsourced"
@@ -5730,7 +5739,8 @@
       },
       "notes": [
         "warning: 'Chaos Land Raider': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chaos Land Raider' model type 'Chaos Land Raider' has a missing max, base or profile; the engine's loader will refuse this file"
+        "warning: 'Chaos Land Raider' model type 'Chaos Land Raider' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Chaos Land Raider': Transport profile not read into a capacity: a model taking more space that is not a list of keywords: 'Terminator and Flawless Blade model'; written as transport_text (D-139)"
       ],
       "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
       "sizeless": "unsourced"
@@ -5749,7 +5759,8 @@
         "loads": true
       },
       "notes": [
-        "note: 'Chaos Rhino': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
+        "note: 'Chaos Rhino': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
+        "note: 'Chaos Rhino': Transport profile not read into a capacity: a sentence the reader doesn't know: 'This model has a transport capacity of 12 Emperor's Children Infantrymodels (exc'; written as transport_text (D-139)"
       ],
       "sizeless": "sourced"
     },
@@ -8127,7 +8138,8 @@
       },
       "notes": [
         "warning: 'Immolator': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Immolator' model type 'Immolator' has a missing max, base or profile; the engine's loader will refuse this file"
+        "warning: 'Immolator' model type 'Immolator' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Immolator': Transport profile not read into a capacity: an exclusion that is not a list of keywords: 'JUMP PACK models or the Triumph of Saint Katherine'; written as transport_text (D-139)"
       ],
       "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
       "sizeless": "unsourced"
@@ -8503,7 +8515,8 @@
         "loads": true
       },
       "notes": [
-        "note: 'Sororitas Rhino': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
+        "note: 'Sororitas Rhino': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
+        "note: 'Sororitas Rhino': Transport profile not read into a capacity: an exclusion that is not a list of keywords: 'JUMP PACK models or the TRIUMPH OF SAINT KATHERINE'; written as transport_text (D-139)"
       ],
       "sizeless": "sourced"
     },
@@ -8976,7 +8989,9 @@
           "Feel No Pain 5+*"
         ]
       },
-      "notes": []
+      "notes": [
+        "note: 'Orion Assault Dropship': Transport profile not read into a capacity: a sentence the reader doesn't know: 'Or 1 Dreadnought models'; written as transport_text (D-139)"
+      ]
     },
     {
       "path": "data/units/imperium_adeptus_custodes/pallas_grav_attack.json",
@@ -9275,6 +9290,7 @@
         "loads": true
       },
       "notes": [
+        "note: 'Archaeopter Transvector': Transport profile not read into a capacity: alternatives in 'Skitarii Infantry or Tech-priest Infantry'; written as transport_text (D-139)",
         "warning: D-079: Archaeopter Transvector/Archaeopter Transvector/Wargear/Replace command uplink/Chaff Launcher: option 'Chaff Launcher' gives no weapon",
         "warning: D-079: Archaeopter Transvector/Archaeopter Transvector/Wargear/Replace command uplink/Command Uplink: option 'Command Uplink' gives no weapon",
         "warning: D-079: Archaeopter Transvector/Archaeopter Transvector/Wargear/Replace command uplink: slot 'Replace command uplink' has no options, or two of one name",
@@ -9748,7 +9764,8 @@
       },
       "notes": [
         "warning: 'Skorpius Dunerider': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Skorpius Dunerider' model type 'Skorpius Dunerider' has a missing max, base or profile; the engine's loader will refuse this file"
+        "warning: 'Skorpius Dunerider' model type 'Skorpius Dunerider' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Skorpius Dunerider': Transport profile not read into a capacity: an exclusion that is not a list of keywords: 'Jump Pack, Kataphron or Sydonian Skatros models'; written as transport_text (D-139)"
       ],
       "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
       "sizeless": "unsourced"
@@ -10271,7 +10288,8 @@
       },
       "notes": [
         "warning: 'Inquisitorial Chimera': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Inquisitorial Chimera' model type 'Inquisitorial Chimera' has a missing max, base or profile; the engine's loader will refuse this file"
+        "warning: 'Inquisitorial Chimera' model type 'Inquisitorial Chimera' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Inquisitorial Chimera': Transport profile not read into a capacity: alternatives in 'INQUISITOR INFANTRY and INQUISITORIAL AGENT'; written as transport_text (D-139)"
       ],
       "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
       "sizeless": "unsourced"
@@ -11883,7 +11901,8 @@
       },
       "notes": [
         "warning: 'Taurox Prime': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Taurox Prime' model type 'Taurox Prime' has a missing max, base or profile; the engine's loader will refuse this file"
+        "warning: 'Taurox Prime' model type 'Taurox Prime' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Taurox Prime': Transport profile not read into a capacity: alternatives in 'Militarum Tempestus Infantry or Astra Militarum Infantry Character'; written as transport_text (D-139)"
       ],
       "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
       "sizeless": "unsourced"
@@ -13166,6 +13185,7 @@
         "loads": true
       },
       "notes": [
+        "note: 'Stormraven Gunship': Transport profile not read into a capacity: alternatives in 'Grey Knights Infantry models and 1 Grey Knights Venerable Dreadnought'; written as transport_text (D-139)",
         "warning: D-079: 'Stormraven Gunship/Stormraven Gunship': the slots don't cover the weapon options exactly",
         "warning: D-079: Stormraven Gunship/Stormraven Gunship/Wargear/2 Hurricane bolters: an entry outside a slot that is not a required weapon without points",
         "warning: D-079: 'Stormraven Gunship': no list_building written (unrecognised data above)"
@@ -15139,6 +15159,7 @@
       "notes": [
         "warning: 'Thunderhawk Gunship': can't read base 'Unique'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
         "warning: 'Thunderhawk Gunship' model type 'Thunderhawk Gunship' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Thunderhawk Gunship': Transport profile not read into a capacity: alternatives in 'ADEPTUS ASTARTES INFANTRY or ADEPTUS ASTARTES MOUNTED'; written as transport_text (D-139)",
         "warning: D-079: 'Thunderhawk Gunship/Thunderhawk Gunship': the slots don't cover the weapon options exactly",
         "warning: D-079: Thunderhawk Gunship/Thunderhawk Gunship/Wargear/Bombs or missiles/Thunderhawk cluster bombs: option 'Thunderhawk cluster bombs' gives no weapon",
         "warning: D-079: Thunderhawk Gunship/Thunderhawk Gunship/Wargear/Bombs or missiles: slot 'Bombs or missiles': its default entry gives no option",
@@ -16049,6 +16070,7 @@
         "loads": true
       },
       "notes": [
+        "note: 'Kapricus Carrier': Transport profile not read into a capacity: a keyword not known in 'Hernkyn Yaegir'; written as transport_text (D-139)",
         "warning: D-079: Kapricus Carrier/Kapricus Carrier/Wargear/Smoke launcher: an entry outside a slot that is not a required weapon without points",
         "warning: D-079: 'Kapricus Carrier': no list_building written (unrecognised data above)"
       ],
@@ -16793,7 +16815,9 @@
         "list_building": true,
         "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Tyrannocyte': Transport profile not read into a capacity: a sentence the reader doesn't know: 'This model has a transport capacity of 20 TYRANIDS INFANTRY models, or 1 TYRANID'; written as transport_text (D-139)"
+      ]
     },
     {
       "path": "data/units/library_tyranids/von_ryans_leapers.json",
@@ -17256,6 +17280,7 @@
         "loads": true
       },
       "notes": [
+        "note: 'Ghost Ark': Transport profile not read into a capacity: alternatives in 'NECRON WARRIOR models and 1 NECRONS INFANTRY CHARACTER'; written as transport_text (D-139)",
         "note: D-079: Ghost Ark: no copy limit in BSData; 25.03's 6 (4 at Incursion) from its keywords (D-138)"
       ]
     },
@@ -17517,6 +17542,7 @@
         "loads": true
       },
       "notes": [
+        "note: 'Night Scythe': Transport profile not read into a capacity: a sentence the reader doesn't know: 'This model has a transport capacity of 1 NECRONS INFANTRY unit'; written as transport_text (D-139)",
         "note: D-079: Night Scythe: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)"
       ]
     },
@@ -18829,7 +18855,9 @@
         "list_building": true,
         "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Gorkanaut': Transport profile not read into a capacity: a keyword not known in 'ORKS INFANTRY models It cannot transport GHAZGHKULL THRAKA'; written as transport_text (D-139)"
+      ]
     },
     {
       "path": "data/units/orks/gretchin.json",
@@ -18994,6 +19022,7 @@
         "loads": true
       },
       "notes": [
+        "note: 'Hunta Rig': Transport profile not read into a capacity: a keyword not known in 'BEAST SNAGGAS INFANTRY'; written as transport_text (D-139)",
         "warning: D-079: Hunta Rig/Hunta Rig/Enhancements - Upgrades: constraint {'id': '2ba9-320e-f814-f415', 'field': 'selections', 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': 'max', 'value': 1}",
         "warning: D-079: Hunta Rig/Hunta Rig/Enhancements - Upgrades/Bully Boyz Enhancements/Wimp-kickaz: a per-model maximum on an entry that is not a weapon",
         "warning: D-079: Hunta Rig/Hunta Rig/Enhancements - Upgrades/Bully Boyz Enhancements/Wimp-kickaz: constraint {'id': '6bd0-bb47-8def-5b47', 'field': 'selections', 'includeChildSelections': True, 'scope': 'force', 'shared': True, 'type': 'max', 'value': 3}",
@@ -19033,8 +19062,7 @@
         "warning: D-079: Hunta Rig/Hunta Rig/Enhancements - Upgrades/Madcap Meks Enhancements/Temperamental Shokka: modifier {'field': 'hidden', 'type': 'set', 'value': True, 'conditions': [{'childId': '2810-316b-919d-657e', 'childName': 'Big Mek with Shokk Attack Gun', 'field': 'selections', 'scope': 'root-",
         "warning: D-079: Hunta Rig/Hunta Rig/Enhancements - Upgrades/Madcap Meks Enhancements/Temperamental Shokka: option 'Temperamental Shokka' gives no weapon",
         "warning: D-079: Hunta Rig/Hunta Rig/Enhancements - Upgrades/Madcap Meks Enhancements: slot 'Madcap Meks Enhancements' has no options, or two of one name",
-        "warning: D-079: Hunta Rig/Hunta Rig/Enhancements - Upgrades/Blitz Brigade Enhancements/Targetin' Gizmos: a per-model maximum on an entry that is not a weapon",
-        "... and 23 more"
+        "... and 24 more"
       ],
       "list_building_reason": "Hunta Rig/Hunta Rig/Enhancements - Upgrades: constraint {'id': '2ba9-320e-f814-f415', 'field': 'selections', 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': 'max', 'value': 1}"
     },
@@ -19050,6 +19078,7 @@
       "notes": [
         "warning: 'Kill Rig' ability 'Roar of Mork (psychic level 1)': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditions': [{'childId': '1b34-af6b-8900-61b5', 'childName': 'Wurrband', 'field': 'selections', 'include",
         "warning: 'Kill Rig' ability 'Visions of Violence (psychic level 1)': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditions': [{'childId': '1b34-af6b-8900-61b5', 'childName': 'Wurrband', 'field': 'selections', '",
+        "note: 'Kill Rig': Transport profile not read into a capacity: a keyword not known in 'BEAST SNAGGAS INFANTRY'; written as transport_text (D-139)",
         "warning: D-079: Kill Rig/Kill Rig/Enhancements - Upgrades: constraint {'id': '2ba9-320e-f814-f415', 'field': 'selections', 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': 'max', 'value': 1}",
         "warning: D-079: Kill Rig/Kill Rig/Enhancements - Upgrades/Bully Boyz Enhancements/Wimp-kickaz: a per-model maximum on an entry that is not a weapon",
         "warning: D-079: Kill Rig/Kill Rig/Enhancements - Upgrades/Bully Boyz Enhancements/Wimp-kickaz: constraint {'id': '6bd0-bb47-8def-5b47', 'field': 'selections', 'includeChildSelections': True, 'scope': 'force', 'shared': True, 'type': 'max', 'value': 3}",
@@ -19087,8 +19116,7 @@
         "warning: D-079: Kill Rig/Kill Rig/Enhancements - Upgrades/Madcap Meks Enhancements/Temperamental Shokka: a per-model maximum on an entry that is not a weapon",
         "warning: D-079: Kill Rig/Kill Rig/Enhancements - Upgrades/Madcap Meks Enhancements/Temperamental Shokka: constraint {'id': 'c89b-26fb-381d-8a7d', 'field': 'selections', 'includeChildSelections': True, 'scope': 'force', 'shared': True, 'type': 'max', 'value': 3}",
         "warning: D-079: Kill Rig/Kill Rig/Enhancements - Upgrades/Madcap Meks Enhancements/Temperamental Shokka: modifier {'field': 'hidden', 'type': 'set', 'value': True, 'conditions': [{'childId': '2810-316b-919d-657e', 'childName': 'Big Mek with Shokk Attack Gun', 'field': 'selections', 'scope': 'root-en",
-        "warning: D-079: Kill Rig/Kill Rig/Enhancements - Upgrades/Madcap Meks Enhancements/Temperamental Shokka: option 'Temperamental Shokka' gives no weapon",
-        "... and 25 more"
+        "... and 26 more"
       ],
       "list_building_reason": "Kill Rig/Kill Rig/Enhancements - Upgrades: constraint {'id': '2ba9-320e-f814-f415', 'field': 'selections', 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': 'max', 'value': 1}"
     },
@@ -19289,7 +19317,9 @@
         "list_building": true,
         "loads": true
       },
-      "notes": []
+      "notes": [
+        "note: 'Morkanaut': Transport profile not read into a capacity: a sentence the reader doesn't know: 'In cannot transport GHAZGHKULL THRAKA models'; written as transport_text (D-139)"
+      ]
     },
     {
       "path": "data/units/orks/mozrog_skragbad.json",
@@ -20748,7 +20778,9 @@
       },
       "notes": [
         "warning: 'Manta': can't read base 'Unique'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Manta' model type 'Manta' has a missing max, base or profile; the engine's loader will refuse this file"
+        "warning: 'Manta' model type 'Manta' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Manta': Transport profile not read into a capacity: a sentence the reader doesn't know: 'This model has a transport capacity of all of the following:",
+        "- 200 T'AU EMPIRE I'; written as transport_text (D-139)"
       ],
       "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
       "sizeless": "unsourced"
@@ -21098,6 +21130,7 @@
         "warning: model 'Tidewall Shieldline': profile 'Tidewall Shieldline': 'set' modifier of W not applied (its conditions depend on more than the datasheet as fetched)",
         "warning: 'Tidewall Shieldline': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
         "warning: 'Tidewall Shieldline' model type 'Tidewall Shieldline' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Tidewall Shieldline': Transport profile not read into a capacity: a sentence the reader doesn't know: 'If this model is equipped with a Tidewall defence platform, it has a transport c'; written as transport_text (D-139)",
         "warning: D-079: Tidewall Shieldline/Tidewall Shieldline/Tidewall Defence Platform/Tidewall Defence Platform: an entry outside a slot that is not a required weapon without points",
         "warning: D-079: 'Tidewall Shieldline': no list_building written (unrecognised data above)"
       ],
@@ -21263,7 +21296,8 @@
       },
       "notes": [
         "warning: 'Harridan': can't read base 'Unique'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Harridan' model type 'Harridan' has a missing max, base or profile; the engine's loader will refuse this file"
+        "warning: 'Harridan' model type 'Harridan' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Harridan': Transport profile not read into a capacity: alternatives in 'GARGOYLES models and 1 WINGED TYRANID PRIME'; written as transport_text (D-139)"
       ],
       "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
       "sizeless": "unsourced"
@@ -21293,7 +21327,8 @@
       },
       "notes": [
         "warning: 'Hierophant': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Hierophant' model type 'Hierophant' has a missing max, base or profile; the engine's loader will refuse this file"
+        "warning: 'Hierophant' model type 'Hierophant' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Hierophant': Transport profile not read into a capacity: a model taking more space that is not a list of keywords: 'model with a Wounds characteristic of more than 1'; written as transport_text (D-139)"
       ],
       "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
       "sizeless": "unsourced"

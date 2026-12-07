@@ -640,5 +640,777 @@
       "via": "Unaligned Forces",
       "path": "data/units/unaligned_forces/breaching_robot.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "Berzerker Warband",
+      "id": "3490-ec82-70b3-c5cf",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Relentless Rage",
+          "text": "Friendly WORLD EATERS units’ melee attacks have +1 A."
+        }
+      ]
+    },
+    {
+      "name": "Vessels of Wrath",
+      "id": "70d9-0c7a-6b46-65fa",
+      "dp": 1,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Wrath of Khorne",
+          "text": "When a friendly **WORLD EATERS CHARACTER** unit (excluding **EPIC HERO** units) is **selected to fight**, that unit's **CHARACTER** models' melee attacks can have: \n- **[CLEAVE 1]**. \n- Or: +1 **AP**."
+        }
+      ]
+    },
+    {
+      "name": "Cult of Blood",
+      "id": "9c45-483a-44b9-536c",
+      "dp": 2,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Idols of Khorne",
+          "text": "At the start of your Command phase, you can select one of the Idols of Khorne abilities listed below. Until the start of your next Command phase, that ability is active, and its effects apply to all ^^**World Eaters Titanic^^** and ^^**World Eaters Monster^^** units from your army. You can only select each Idols of Khorne ability once per battle.\n\n\n**Idol of Infinite Rage (Aura)**\nWhile a friendly ^^**Jakhals^^** or ^^**Goremongers^^** unit is within 6\" of this model (or within 9\" if this model is ^^**Titanic^^**), each time a model in that unit makes an attack, add 1 to the Hit roll and add 1 to the Wound roll.\n\n\n**Idol of Burning Wrath (Aura)**\nWhile a friendly ^^**Jakhals^^** or ^^**Goremongers^^** unit is within 6\" of this model (or within 9\" if this model is ^^**Titanic^^**), add 1\" to the Movement characteristic of models in that unit and add 1 to Advance and Charge rolls made for that unit.\n\n\n**Idol of Blessed Blood (Aura)**\nWhile a friendly ^^**Jakhals^^** or ^^**Goremongers^^** unit is within 6\" of this model (or within 9\" if this model is ^^**Titanic^^**), models in that unit have a 4+ invulnerable save.\n\n\n^^**Jakhals^^** or ^^**Goremongers^^** units from your army have the ^^**Battleline^^** keyword."
+        }
+      ]
+    },
+    {
+      "name": "Khorne Daemonkin",
+      "id": "1558-660f-466b-a087",
+      "dp": 2,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Blood Tithe",
+          "text": "Each time a ^^**Blood Legions^^** or ^^**World Eaters^^** unit from your army destroys an enemy unit, roll one D6; on a 3+, you gain 1 Blood Tithe point (BTP). At the start of the Command phase, you can spend 1 or more of your BTP to activate one of the following abilities until the end of the battle.\n\n\n**Enraged Abjuration [2BTP]**\n^^**Blood Legions^^** and ^^**World Eaters^^** models from your army have the Feel No Pain 5+ ability against Psychic Attacks and mortal wounds.\n\n\n**Daemonic Rage [3BTP]**\nMelee weapons equipped by ^^**Blood Legions^^** units from your army have the [Lance] ability.\n\n\n**Boon of Blood [4BTP]**\n^^**Blood Legions^^** units from your army have a 4+ invulnerable save.\n\n\n**Might of Khorne [5BTP]**\n^^**Blood Legions^^** units from your army gain the Blessings of Khorne ability."
+        }
+      ],
+      "only_with": [
+        "Bloodcrushers",
+        "Bloodletters",
+        "Bloodthirster",
+        "Flesh Hounds",
+        "Skarbrand"
+      ]
+    },
+    {
+      "name": "Possessed Slaughterband",
+      "id": "dda8-a874-feac-1f81",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Brazen Fury",
+          "text": "^^**World Eaters Possessed^^** units in your army have the following ability:\n\n**Brazen Fury**: In your opponent’s Shooting phase, when an enemy unit has shot, if a model in this unit was **destroyed** as a result of those attacks, this unit can make a **surge move** of up to D6\". That **surge move** is a **Brazen Fury move**."
+        }
+      ]
+    },
+    {
+      "name": "Goretrack Onslaught",
+      "id": "8a29-5bbd-3ee6-b64a",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Rush to the Fray",
+          "text": "Each time a ^^**World Eaters^^** unit from your army disembarks from a ^^**Transport^^**, until then end of the turn, add 1 to Charge rolls made for that unit and that unit's melee weapons have the [Lance] ability."
+        }
+      ]
+    },
+    {
+      "name": "Brazen Engines",
+      "id": "6e10-ae52-9955-07fb",
+      "dp": 1,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Rampaging Terrors",
+          "text": "Friendly DAEMON VEHICLE units have the following ability: \nTerror of Khorne: At the start of the Fight phase, you can select one enemy unit engaged with this unit. That enemy unit makes a battle‑shock roll, with -1 to that battle‑shock roll. You cannot select the same enemy unit for this effect more than once per phase. \nThis detachment has the ONSLAUGHT tag and cannot be taken with another ONSLAUGHT detachment."
+        }
+      ]
+    },
+    {
+      "name": "Butchers of Khorne",
+      "id": "0985-28ae-cf24-2fba",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Adamantine Avalanche",
+          "text": "At the start of the Fight phase, if a friendly **TERMINATOR SQUAD** unit is **engaged**, make a **Blessings of Khorne** roll and use the results to activate one **Blessing of Khorne**. Until the end of the phase, that **Blessing of Khorne** is active for friendly **TERMINATOR SQUAD** units in addition to any other **Blessings of Khorne** that are currently active."
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "Battle-lust",
+      "id": "33e2-4ee8-2e10-3e47",
+      "points": 20,
+      "detachments": [
+        "Berzerker Warband"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "World Eaters"
+      },
+      "text": "You can re-roll Charge rolls made for the bearer's unit. In addition, while the Unbridled Bloodlust Blessing of Khorne is active for your army, add 1 to Charge rolls made for the bearer's unit."
+    },
+    {
+      "name": "Berzerker Glaive",
+      "id": "2c4c-5aac-b510-28ef",
+      "points": 35,
+      "detachments": [
+        "Berzerker Warband"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "World Eaters"
+      },
+      "text": "Add 1 to the Attacks and Damage characteristics of melee weapons (excluding Extra Attacks weapons) equipped by the bearer."
+    },
+    {
+      "name": "Favoured of Khorne",
+      "id": "9ecf-cc71-16df-c473",
+      "points": 20,
+      "detachments": [
+        "Berzerker Warband"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "World Eaters"
+      },
+      "text": "Each time you make a Blessings of Khorne roll, if the bearer is on the battlefield, you can re-roll up to 2 of the D6 rolled."
+    },
+    {
+      "name": "Helm of Brazen Ire",
+      "id": "6836-5818-2135-a8aa",
+      "points": 30,
+      "detachments": [
+        "Berzerker Warband"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "World Eaters"
+      },
+      "text": "Each time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of that attack."
+    },
+    {
+      "name": "Archslaughterer",
+      "id": "5b76-3e1c-8801-1e4b",
+      "points": 30,
+      "detachments": [
+        "Vessels of Wrath"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "World Eaters"
+      },
+      "text": "(Once per battle, per army) In your Command phase, you can use this ability. If you do, every **Blessing of Khorne** is active for this unit until the start of your next turn."
+    },
+    {
+      "name": "Gateways to Glory",
+      "id": "0986-e2aa-a2d9-f0db",
+      "points": 10,
+      "detachments": [
+        "Vessels of Wrath"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Daemon Prince"
+          },
+          {
+            "keyword": "World Eaters"
+          }
+        ]
+      },
+      "text": "This model has: \n- MOBILE. \n- +1 to charge rolls."
+    },
+    {
+      "name": "Brazen Form",
+      "id": "564a-24c3-b6c5-f85c",
+      "points": 25,
+      "detachments": [
+        "Cult of Blood"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "World Eaters"
+          },
+          {
+            "keyword": "Monster"
+          }
+        ]
+      },
+      "text": "Add 1 to the bearer's Toughness characteristic and the bearer has the Feel No Pain 5+ ability.\n\nThis ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+    },
+    {
+      "name": "Butcher Lord",
+      "id": "3109-eff5-24d5-cf3d",
+      "points": 10,
+      "detachments": [
+        "Cult of Blood"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Infantry"
+      },
+      "text": "The bearer has the Infiltrators ability.\n\nDuring deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units.",
+      "attachments": [
+        {
+          "leader": "Master of Executions",
+          "bodyguards": [
+            "Goremongers",
+            "Jakhals",
+            "Khorne Berzerkers"
+          ]
+        },
+        {
+          "leader": "Slaughterbound",
+          "bodyguards": [
+            "Eightbound",
+            "Exalted Eightbound",
+            "Goremongers",
+            "Jakhals"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chosen of the Blood God",
+      "id": "5990-5b77-0916-c439",
+      "points": 15,
+      "detachments": [
+        "Cult of Blood"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "World Eaters"
+          },
+          {
+            "keyword": "Monster"
+          }
+        ]
+      },
+      "text": "Add 3\" to the range of the bearer's Aura abilities."
+    },
+    {
+      "name": "Strategic Slaughter",
+      "id": "05fc-0c29-ad53-acd9",
+      "points": 20,
+      "detachments": [
+        "Cult of Blood"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "World Eaters"
+      },
+      "text": "After both players have deployed their armies, select up to 3 ^^**Jakhals^^** and/or ^^**Goremongers^^** units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves, regardless of how many units are already in Strategic Reserves."
+    },
+    {
+      "name": "Blade of Endless Bloodshed",
+      "id": "75ce-5ce7-0a6e-a876",
+      "points": 30,
+      "detachments": [
+        "Khorne Daemonkin"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "World Eaters"
+      },
+      "text": "Add 1 to the Attacks, Strength and Damage characteristics of the bearer's melee weapons. Each time the bearer's unit destroys an enemy unit with a melee attack, do not roll to gain a Blood Tithe point, you automatically gain 1 Blood Tithe point instead."
+    },
+    {
+      "name": "Blood-forged Armour",
+      "id": "eddd-9b27-00c2-b0ce",
+      "points": 20,
+      "detachments": [
+        "Khorne Daemonkin"
+      ],
+      "max": 1,
+      "text": "The bearer has a Save characteristic of 2+. If the bearer is destroyed, you gain 1 Blood Tithe point."
+    },
+    {
+      "name": "Disciple of Khorne",
+      "id": "6d28-ca9d-79a5-063a",
+      "points": 15,
+      "detachments": [
+        "Khorne Daemonkin"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Lord on Juggernaut"
+      },
+      "text": "The bearer has the Deep Strike ability, and it has the BLOOD LEGIONS Faction keyword instead of the WORLD EATERS Faction keyword.\n\nEach time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
+      "attachments": [
+        {
+          "leader": "Lord on Juggernaut",
+          "bodyguards": [
+            "Bloodcrushers",
+            "Eightbound",
+            "Exalted Eightbound",
+            "Flesh Hounds",
+            "Khorne Berzerkers"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Icon of War",
+      "id": "29b7-1040-548a-a4b1",
+      "points": 25,
+      "detachments": [
+        "Khorne Daemonkin"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "World Eaters"
+      },
+      "text": "While a friendly ^^**Blood Legions^^** unit is within 6\" of the bearer, that unit has the Blessings of Khorne ability. If the Might of Khorne ability is active for your army, then while a friendly ^^**Blood Legions^^** unit is within 6\" of the bearer, you can re-roll Battle-shock tests taken for that unit."
+    },
+    {
+      "name": "Frenzied Focus",
+      "id": "426e-34a5-b952-1612",
+      "points": 20,
+      "detachments": [
+        "Possessed Slaughterband"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "World Eaters"
+          },
+          {
+            "keyword": "Daemon"
+          }
+        ]
+      },
+      "text": "Each time a model in the bearer's unit makes an attack, a Critical Hit is scored on an unmodified Hit roll of 5+, instead of only a 6."
+    },
+    {
+      "name": "Killing Clarity",
+      "id": "e987-b024-d619-1bb9",
+      "points": 15,
+      "detachments": [
+        "Possessed Slaughterband"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "World Eaters"
+          },
+          {
+            "keyword": "Daemon"
+          }
+        ]
+      },
+      "text": "Each time the bearer's unit destroys an enemy unit, roll one D6: on a 4+, you gain 1CP."
+    },
+    {
+      "name": "Malicious Vigour",
+      "id": "2492-65d1-1840-3f19",
+      "points": 30,
+      "detachments": [
+        "Possessed Slaughterband"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Slaughterbound"
+      },
+      "text": "Each time the bearer's unit makes a Brazen Fury move, it is treated as having rolled a 6 for the distance the unit can be moved."
+    },
+    {
+      "name": "Violent Demise",
+      "id": "46b0-fddc-73aa-9539",
+      "points": 10,
+      "detachments": [
+        "Possessed Slaughterband"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "World Eaters"
+          },
+          {
+            "keyword": "Daemon"
+          }
+        ]
+      },
+      "text": "The bearer's Deadly Demise ability inflicts mortal wounds on a D6 roll of 2+ instead of on a 6. In addition, the bearer has the Deadly Demise D3+1 ability, instead of the Deadly Demise D3 ability."
+    },
+    {
+      "name": "Aggressive Deployment",
+      "id": "ba80-4557-e097-bf3e",
+      "points": 20,
+      "detachments": [
+        "Goretrack Onslaught"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "World Eaters"
+      },
+      "text": "In the Declare Battle Formations step, if the bearer starts the battle embarked within a ^^**Dedicated Transport^^**, that ^^**Dedicated Transport^^** has the Scouts 9\" ability."
+    },
+    {
+      "name": "Infernal Infusion",
+      "id": "62d3-25b8-aa7f-7ebb",
+      "points": 25,
+      "detachments": [
+        "Goretrack Onslaught"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "World Eaters"
+      },
+      "text": "Once per battle, at the start of the Fight phase, the bearer can use this Enhancement. If it does, until the end of the phase, the bearer's unit has the Fights First ability."
+    },
+    {
+      "name": "Murderous Onslaught",
+      "id": "507e-a083-0a4e-e427",
+      "points": 5,
+      "detachments": [
+        "Goretrack Onslaught"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "World Eaters"
+      },
+      "text": "If the bearer's unit disembarked from a ^^**Transport^^** this turn, until the end of the turn, enemy units cannot use the Fire Overwatch Stratagem to shoot at the bearer's unit."
+    },
+    {
+      "name": "Unleash Hell",
+      "id": "32d7-ab1a-70f8-ca05",
+      "points": 10,
+      "detachments": [
+        "Goretrack Onslaught"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "World Eaters"
+      },
+      "text": "At the start of your Shooting phase, you can select one ^^**Vehicle^^** model within 6\" of the bearer or, if the bearer is embarked within a ^^**Transport^^**, you can select that ^^**Transport^^** model. Until the end of the phase, after the selected model has shot, select one enemy unit hit by one or more of those attacks. Until the start of your next turn, that enemy unit is suppressed. While a unit is suppressed, each time a model in that unit makes an attack, subtract 1 from the Hit roll."
+    },
+    {
+      "name": "Murder-forged Entity",
+      "id": "8c84-8b41-2e43-0bfc",
+      "points": 15,
+      "detachments": [
+        "Brazen Engines"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "bearer": {
+        "not": {
+          "keyword": "Maulerfiend"
+        }
+      },
+      "text": "This unit has DAEMON.\n\nAt the start of the Fight phase, you can select one enemy unit **engaged** with this unit. That enemy unit makes a **battle‑shock roll**, with -1 to that **battle‑shock roll**. You cannot select the same enemy unit for this effect more than once per phase."
+    },
+    {
+      "name": "Talons of Butchery",
+      "id": "cb1d-be9d-7d12-b2cd",
+      "points": 20,
+      "detachments": [
+        "Brazen Engines"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "bearer": {
+        "keyword": "Maulerfiend"
+      },
+      "text": "This unit’s Maulerfiend Fists have [CLEAVE 2].\n\nThis ability always takes the form **[CLEAVE X]**. Each time you gather **attack dice** for a **[CLEAVE]** weapon, if you only selected one target for all of that weapon’s attacks, add **X** additional **attack dice** for every five models that were in the target unit in the Select Targets step (rounding down). \n***Example: If a **[CLEAVE 1]** weapon with an **A** characteristic of 3 targets one unit containing 16 models, you would gather three additional **attack dice** for that weapon (for a total of six for that weapon).*"
+    },
+    {
+      "name": "Gore-stained Veterans",
+      "id": "ebfb-d2a4-5280-a6e6",
+      "points": 20,
+      "detachments": [
+        "Butchers of Khorne"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "text": "This unit’s melee attacks have +1 WS."
+    },
+    {
+      "name": "Sanctified in Slaughter",
+      "id": "22d9-3548-9e6e-fffb",
+      "points": 15,
+      "detachments": [
+        "Butchers of Khorne"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "text": "This unit has +1**OC**."
+    }
+  ],
+  "warlord": [
+    {
+      "datasheet": "Angron",
+      "path": "data/units/chaos_world_eaters/angron.json",
+      "rule": "must",
+      "why": "its Warlord entry has a minimum of 1"
+    },
+    {
+      "datasheet": "Skarbrand",
+      "path": "data/units/chaos_world_eaters/skarbrand.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Bloodthirster",
+      "path": "data/units/chaos_world_eaters/bloodthirster.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Immortal Champion [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/immortal_champion_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Daemonic Charioteer [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/daemonic_charioteer_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Daemonic Herald [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/daemonic_herald_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Acheron",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_acheron.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Atrapos",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_atrapos.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Castigator",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_castigator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Lancer",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_lancer.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Questoris Knight Magaera",
+      "path": "data/units/chaos_chaos_knights_library/chaos_questoris_knight_magaera.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Questoris Knight Styrix",
+      "path": "data/units/chaos_chaos_knights_library/chaos_questoris_knight_styrix.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Abominant",
+      "path": "data/units/chaos_chaos_knights_library/knight_abominant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Desecrator",
+      "path": "data/units/chaos_chaos_knights_library/knight_desecrator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Despoiler",
+      "path": "data/units/chaos_chaos_knights_library/knight_despoiler.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Rampager",
+      "path": "data/units/chaos_chaos_knights_library/knight_rampager.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Tyrant",
+      "path": "data/units/chaos_chaos_knights_library/knight_tyrant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Ruinator",
+      "path": "data/units/chaos_chaos_knights_library/knight_ruinator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Chaos - Chaos Knights Library",
+      "datasheets": 20
+    },
+    {
+      "catalogue": "Library - Titans",
+      "datasheets": 4
+    },
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Faction: Blood Legions",
+      "per": "points",
+      "incursion": 500,
+      "strike_force": 1000,
+      "datasheets": [
+        "Bloodcrushers",
+        "Bloodletters",
+        "Bloodthirster",
+        "Daemonic Charioteer [Crucible]",
+        "Daemonic Herald [Crucible]",
+        "Flesh Hounds",
+        "Immortal Champion [Crucible]",
+        "Skarbrand"
+      ],
+      "imported": 0
+    },
+    {
+      "category": "War Dog",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "War Dog Brigand",
+        "War Dog Executioner",
+        "War Dog Huntsman",
+        "War Dog Karnivore",
+        "War Dog Moirax",
+        "War Dog Stalker"
+      ],
+      "imported": 6
+    },
+    {
+      "category": "Abhorrent",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Questoris Knight Magaera",
+        "Chaos Questoris Knight Styrix",
+        "Knight Abominant",
+        "Knight Desecrator",
+        "Knight Despoiler",
+        "Knight Rampager",
+        "Knight Ruinator"
+      ],
+      "imported": 7
+    },
+    {
+      "category": "Acastus",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Acastus Knight Asterius",
+        "Chaos Acastus Knight Porphyrion"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Cerastus",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Cerastus Knight Acheron",
+        "Chaos Cerastus Knight Atrapos",
+        "Chaos Cerastus Knight Castigator",
+        "Chaos Cerastus Knight Lancer"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Titanic Support",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Reaver Titan",
+        "Warbringer Nemesis Titan",
+        "Warhound Titan",
+        "Warlord Titan"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Bloodcult Champion [Crucible]",
+        "Butcherlord [Crucible]",
+        "Daemonic Charioteer [Crucible]",
+        "Daemonic Herald [Crucible]",
+        "Eight-blessed Lord [Crucible]",
+        "Immortal Champion [Crucible]"
+      ],
+      "imported": 0
+    }
   ]
 }

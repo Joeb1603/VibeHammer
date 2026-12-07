@@ -61,6 +61,7 @@
       ]
     }
   ],
+  "transport_text": "This model has a transport capacity of 11 Skitarii Infantry or Tech-priest Infantry models. It cannot transport Jump Pack, Kataphron or Sydonian Skatros models.",
   "composition": {
     "min_models": 1,
     "max_models": 1

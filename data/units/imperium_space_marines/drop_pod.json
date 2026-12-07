@@ -49,6 +49,19 @@
       "core": true
     }
   ],
+  "transport": {
+    "capacity": 12,
+    "keywords": [
+      "Adeptus Astartes",
+      "Infantry"
+    ],
+    "excluded_keywords": [
+      "Gravis",
+      "Jump Pack",
+      "Terminator"
+    ],
+    "text": "This model has a transport capacity of 12 Adeptus Astartes Infantry models. It cannot transport GRAVIS/JUMP PACK/TERMINATOR models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

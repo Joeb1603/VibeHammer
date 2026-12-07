@@ -36,6 +36,11 @@ datasheet or the loader changes. It reads the pin only, keeps a regenerated file
 datasheet is written to any more. A conversion that fails is reported for its datasheet and the run goes on. The
 single-datasheet form below still works (its output path is yours to give).
 
+Since M137 (D-139) `--all` also writes each faction catalogue's roster data into its file (detachments, enhancements,
+the Warlord rules, allies and their caps, the pairings a selection changes), the transport capacities into the
+datasheet files, and, with or without `--checker`, the cross-check `docs/dev/coverage/roster_data.md` and `.json`
+against `docs/gdmissions/` and `docs/wahapedia/` (read only); `D139_RosterData` checks the files against it.
+
 The nine roster units (M59: Hive Tyrant, Genestealers, Tyrant Guard, Screamer-killer, Tyrannofex, Chaos Lord,
 Legionaries, Chaos Terminator Squad, Havocs) come from the same tool and catalogues (D-070). Pass the BSData entry
 name and the output file in the same way.

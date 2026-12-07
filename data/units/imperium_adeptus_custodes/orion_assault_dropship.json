@@ -48,6 +48,7 @@
       "core": true
     }
   ],
+  "transport_text": "This model has a transport capacity of 12 Adeptus Custodes Infantry models. Or 1 Dreadnought models. While transporting 1 Dreadnought unit, this unit also has a transport capacity of 6 Adeptus Custodes Infantry models.",
   "composition": {
     "min_models": 1,
     "max_models": 1

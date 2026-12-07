@@ -821,5 +821,901 @@
       "via": "Library - Titans",
       "path": "data/units/library_titans/warlord_titan.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "Hallowed Martyrs",
+      "id": "8e26-78e2-10bd-6982",
+      "dp": 3,
+      "dispositions": [
+        "take_and_hold",
+        "priority_assets"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "The Blood of Martyrs",
+          "text": "Each time an ADEPTA SORORITAS model from your army makes an attack, add 1 to the Hit roll if that model’s unit is below its Starting Strength, and add 1 to the Wound roll, as well, if that model’s unit is Below Half-strength."
+        }
+      ]
+    },
+    {
+      "name": "Penitent Host",
+      "id": "a2f5-a466-96b6-d389",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Desperate for Redemption",
+          "text": "At the start of your Command phase, you can select one of the following Vows of Atonement to be active for your army until the start of the your next Command phase. You can only select each Vow of Atonement once per battle.\n\n\nThe Path of the Penitent: Add 3\" to the Move characteristic of PENITENT model from your army.\n\n\nAbsolution in Battle: Each time a unit from your army is selected to fight, if that units made a Charge move this turn, until the end of the phase, add 1 to the Attacks and Strength characteristics of melee weapons equipped by PENITENT models in that unit.\n\n\nDeath Before Disgrace: Each time a PENITENT model from your army is destroyed by a melee attack, if that model has not fought this phase, roll one D6. On a 2+, do not remove it from play; the destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play."
+        }
+      ]
+    },
+    {
+      "name": "Bringers of Flame",
+      "id": "575d-76f6-2edb-22c1",
+      "dp": 2,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Fervent Purgation",
+          "text": "Ranged weapons equipped by ADEPTA SORORITAS models from your army have the [ASSAULT] ability, and each time an attack made with such a weapon targets a unit within 6\", add 1 to the Strength characteristic of that attack."
+        }
+      ]
+    },
+    {
+      "name": "Army of Faith",
+      "id": "6f81-1a3e-c84e-0954",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Sacred Rites",
+          "text": "Each Adepta Sororitas unit from your army can perform up to two Acts of Faith per phase, instead of just one."
+        }
+      ]
+    },
+    {
+      "name": "Champions of Faith",
+      "id": "5c81-a47b-d3a0-31e8",
+      "dp": 2,
+      "dispositions": [
+        "disruption"
+      ],
+      "tags": [
+        {
+          "name": "Reverend",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Righteous Purpose",
+          "text": "In your Command phase, you can select up to 3 ^^**Adepta Sororitas^^** units from your army (including units that are embarked within ^^**Transports^^**), until the start of your next Command phase, those units are Righteous. While a unit is Righteous:\n■ Add 1\" to the Move characteristic of models in that unit.\n■ Improve the Leadership characteristic of models in that unit by 1.\n■ Improve the Weapon Skill and Ballistic Skill characteristics of weapons equipped by ^^**Battle Sisters Squad^^**, ^^**Celestian Insidiants^^**, ^^**Celestian Sacresants^^** and ^^**Paragon Warsuits^^** models in that unit by 1."
+        },
+        {
+          "name": "Keywords",
+          "text": "While a ^^**Celestian Sacresants^^** unit from your army is not Battle‑shocked, add 1 to the Objective Control characteristic of ^^**Celestian Sacresants^^** models in that unit."
+        }
+      ]
+    },
+    {
+      "name": "Chorus of Condemnation",
+      "id": "3ee6-23e1-8bc0-90f7",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Angelic Judgement",
+          "text": "Friendly **ADEPTA SORORITAS INFANTRY FLY** units have the following ability: **Condemnatory Psalms**: In your Shooting phase, this unit can select one **visible** enemy unit within 12\". That enemy unit is **condemned**:\n- While a unit is **condemned**, that unit has +3\" **detection range**. "
+        }
+      ]
+    },
+    {
+      "name": "Sacred Champions",
+      "id": "0017-3a94-11f8-7fca",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "tags": [
+        {
+          "name": "Reverend",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Holy Quest",
+          "text": "Friendly **CELESTIAN** units’ attacks have +1 **BS** and **WS**. \n\nThis **detachment** has the **REVEREND** tag and cannot be taken with another **REVEREND detachment**."
+        }
+      ]
+    },
+    {
+      "name": "Sanctified Orators",
+      "id": "f9b6-3e44-772b-8eb1",
+      "dp": 1,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Hymns of Battle",
+          "text": "- Enhancements selected from this **detachment** do not count towards the total number of enhancements in your army. \n- Friendly **ADEPTA SORORITAS CHARACTER** units have +1 **Ld**."
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "Chaplet of Sacrifice",
+      "id": "ab0f-119b-4628-eb86",
+      "points": 25,
+      "detachments": [
+        "Hallowed Martyrs"
+      ],
+      "max": 1,
+      "text": "ADEPTA SORORITAS model only. At the end of your Command phase, if the bearer is on the battlefield, you can re-roll one Miracle dice from your Miracle dice pool and return it to your Miracle dice pool with the new result you rolled. When doing so, if the bearer's unit is below its Starting Strength, you can re-roll up to 3 Miracle dice in this way instead."
+    },
+    {
+      "name": "Mantle of Ophelia",
+      "id": "ffbd-988d-1497-2fdc",
+      "points": 20,
+      "detachments": [
+        "Hallowed Martyrs"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Canoness"
+          },
+          {
+            "keyword": "Palatine"
+          }
+        ]
+      },
+      "text": "**^^Canoness^^** or **^^Palatine^^** model only. Each time an attack is allocated to the bearer, change the Damage characteristic of that attack to 1."
+    },
+    {
+      "name": "Saintly Example",
+      "id": "302c-b8d2-7d21-305f",
+      "points": 10,
+      "detachments": [
+        "Hallowed Martyrs"
+      ],
+      "max": 1,
+      "text": "ADEPTA SORORITAS model only. When the bearer is destroyed, you gain an additional D3 Miracle dice."
+    },
+    {
+      "name": "Through Suffering, Strength",
+      "id": "7056-256b-9392-bbbc",
+      "points": 25,
+      "detachments": [
+        "Hallowed Martyrs"
+      ],
+      "max": 1,
+      "text": "**^^Adepta Sororitas^^** model only. Add 1 to the Attacks, Strength and Damage characteristics of the bearer’s melee weapons. If the bearer has lost one or more wounds, add 2 to the Attacks, Strength and Damage characteristics of the bearer’s melee weapons instead."
+    },
+    {
+      "name": "Catechism of Divine Penitence",
+      "id": "ad43-4753-3b84-776a",
+      "points": 15,
+      "detachments": [
+        "Penitent Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Canoness"
+          },
+          {
+            "keyword": "Palatine"
+          },
+          {
+            "keyword": "Ministorum Priest"
+          }
+        ]
+      },
+      "text": "CANONESS, PALATINE, or MINISTORUM PRIEST model only. The bearer gains the PENITENT keyword.",
+      "attachments": [
+        {
+          "leader": "Canoness",
+          "bodyguards": [
+            "Battle Sisters Squad",
+            "Celestian Insidiants",
+            "Celestian Sacresants",
+            "Crusaders [Legends]",
+            "Dominion Squad",
+            "Repentia Squad",
+            "Retributor Squad",
+            "Sisters Novitiate Squad"
+          ]
+        },
+        {
+          "leader": "Palatine",
+          "bodyguards": [
+            "Battle Sisters Squad",
+            "Celestian Insidiants",
+            "Celestian Sacresants",
+            "Crusaders [Legends]",
+            "Dominion Squad",
+            "Repentia Squad",
+            "Retributor Squad",
+            "Sisters Novitiate Squad"
+          ]
+        },
+        {
+          "leader": "Ministorum Priest",
+          "bodyguards": [
+            "Arco-Flagellants",
+            "Battle Sisters Squad",
+            "Celestian Insidiants",
+            "Crusaders [Legends]",
+            "Dominion Squad",
+            "Repentia Squad",
+            "Sanctifiers",
+            "Sisters Novitiate Squad"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Psalm of Righteous Judgement",
+      "id": "e77d-7180-7b77-4c42",
+      "points": 20,
+      "detachments": [
+        "Penitent Host"
+      ],
+      "max": 1,
+      "text": "ADEPTA SORORITAS model only. While the bearer is on the battlefield, each time an enemy unit is destroyed by a PENITENT unit from your army, you can discard 1 Miracle dice to gain 1 Miracle dice showing a value of 6."
+    },
+    {
+      "name": "Refrain of Enduring Faith",
+      "id": "0491-e21f-9916-6799",
+      "points": 15,
+      "detachments": [
+        "Penitent Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Penitent"
+      },
+      "text": "PENITENT model only. While the bearer is leading a unit, models in that unit have a 5+ invulnerable save."
+    },
+    {
+      "name": "Verse of Holy Piety",
+      "id": "5393-e3e0-d4d2-efc8",
+      "points": 15,
+      "detachments": [
+        "Penitent Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Penitent"
+      },
+      "text": "PENITENT model only. Once per battle, at the start of the battle round, select one Vow of Atonement. Until the start of the next battle round, that Vow of Atonement is active for the bearer's unit in addition to any that is active for your army, even if you have already selected that Vow of Atonement this battle."
+    },
+    {
+      "name": "Fire and Fury",
+      "id": "32e8-f267-c03d-c48e",
+      "points": 30,
+      "detachments": [
+        "Bringers of Flame"
+      ],
+      "max": 1,
+      "text": "**^^Adepta Sororitas^^** model only. While the bearer is leading a unit, add 1 to the Attacks characteristic of Torrent weapons equipped by models in that unit, and all other ranged weapons equipped by models that unit have the **[SUSTAINED HITS 1]** ability."
+    },
+    {
+      "name": "Iron Surplice of Saint Istalela",
+      "id": "e8b3-d714-4605-2480",
+      "points": 10,
+      "detachments": [
+        "Bringers of Flame"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Canoness"
+          },
+          {
+            "keyword": "Palatine"
+          }
+        ]
+      },
+      "text": "CANONESS or PALATINE model only. The bearer has a Save characteristic of 2+ and the Feel No Pain 5+ ability."
+    },
+    {
+      "name": "Manual of Saint Griselda",
+      "id": "9105-7062-e61d-cc8b",
+      "points": 20,
+      "detachments": [
+        "Bringers of Flame"
+      ],
+      "max": 1,
+      "text": "ADEPTA SORORITAS model only. At the start of your Command phase, you can discard up to 2 Miracle dice. Then, add 1 Miracle dice to your Miracle Dice pool showing a value equal to the sum of the two Miracle dice you discarded (to a maximum of 6)."
+    },
+    {
+      "name": "Righteous Rage",
+      "id": "b16a-1b5e-85a6-0e1b",
+      "points": 15,
+      "detachments": [
+        "Bringers of Flame"
+      ],
+      "max": 1,
+      "text": "**^^Adepta Sororitas^^** model only. Each time the bearer is selected to fight, you can first discard up to 3 Miracle dice. For each Miracle dice just discarded, until the end of the phase, add 1 to the Attacks and Strength characteristics of the bearer's melee weapons."
+    },
+    {
+      "name": "Blade of Saint Ellynor",
+      "id": "ac74-f4fb-2471-0cd2",
+      "points": 15,
+      "detachments": [
+        "Army of Faith"
+      ],
+      "max": 1,
+      "text": "ADEPTA SORORITAS model only. Improve the Strength and Armour Penetration characteristics of the bearer's melee weapons by 1, and those weapons have the [Precision] ability. In addition, each time the bearer fights, if one or more enemy models is destroyed by those attacks, you gain 1 Miracle dice."
+    },
+    {
+      "name": "Divine Aspect",
+      "id": "ea36-91b8-f9d0-524b",
+      "points": 5,
+      "detachments": [
+        "Army of Faith"
+      ],
+      "max": 1,
+      "text": "ADEPTA SORORITAS model only. In your Movement phase, you can select one enemy unit within 12\" of that bearer; that unit must take a Battle-shock test. If that test is failed, you gain 1 Miracle dice."
+    },
+    {
+      "name": "Litanies of Faith",
+      "id": "6afa-ce02-9563-368b",
+      "points": 10,
+      "detachments": [
+        "Army of Faith"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Canoness"
+          },
+          {
+            "keyword": "Palatine"
+          }
+        ]
+      },
+      "text": "CANONESS or PALATINE model only. At the start of your Command phase, if the bearer is on the battlefield, take a Leadership test for the bearer. If that test is passed, you gain 1 Miracle dice."
+    },
+    {
+      "name": "Triptych of the Macharian Crusade",
+      "id": "b6bd-5c3a-835b-08a8",
+      "points": 20,
+      "detachments": [
+        "Army of Faith"
+      ],
+      "max": 1,
+      "text": "ADEPTA SORORITAS model only. Each time the bearer uses an Act of Faith to substitute a saving throw, that saving throw is successful, irrespective of the value of the Miracle dice used."
+    },
+    {
+      "name": "Eyes of the Oracle",
+      "id": "5344-3b0c-c939-e6a2",
+      "points": 10,
+      "detachments": [
+        "Champions of Faith"
+      ],
+      "max": 1,
+      "text": "ADEPTA SORORITAS model only. The bearer’s weapons have the [PRECISION] ability. Each time the bearer’s unit destroys an enemy Character model, you gain 1CP."
+    },
+    {
+      "name": "Mark of Devotion",
+      "id": "6a87-e11a-7a83-54ac",
+      "points": 30,
+      "detachments": [
+        "Champions of Faith"
+      ],
+      "max": 1,
+      "text": "**^^Adepta Sororitas^^** model only. Add 1 to the Attacks characteristic of the bearer’s melee weapons. While the bearer’s unit is Righteous, add 2 to the Attacks characteristic and add 1 to the Damage characteristic of the bearer’s melee weapons instead."
+    },
+    {
+      "name": "Sanctified Amulet",
+      "id": "2c1d-5416-8c0d-f790",
+      "points": 25,
+      "detachments": [
+        "Champions of Faith"
+      ],
+      "max": 1,
+      "text": "ADEPTA SORORITAS model only. Enemy units that are set up on the battlefield from Reserves cannot be set up within 12\" of the bearer"
+    },
+    {
+      "name": "Triptych of Judgement",
+      "id": "4e52-3be7-153f-2ef8",
+      "points": 15,
+      "detachments": [
+        "Champions of Faith"
+      ],
+      "max": 1,
+      "text": "ADEPTA SORORITAS model only. Each time a model in the bearer’s unit makes an attack, you can ignore any or all modifiers to that attack’s Ballistic Skill or Weapon Skill characteristics and/or any or all modifiers to the Hit roll."
+    },
+    {
+      "name": "Clarion of Urgency",
+      "id": "2474-62bc-deab-c31b",
+      "points": 15,
+      "detachments": [
+        "Chorus of Condemnation"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Jump Pack"
+      },
+      "text": "At the end of your opponent’s Fight phase, if this unit is **unengaged**, you can place this unit in **strategic reserves**."
+    },
+    {
+      "name": "Symphonic Payload",
+      "id": "bd97-06c3-a527-9a3e",
+      "points": 10,
+      "detachments": [
+        "Chorus of Condemnation"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "text": "This unit can re‑roll rolls to determine the **A** of a weapon."
+    },
+    {
+      "name": "Perfervid Haste",
+      "id": "becb-e7cd-ff9f-f8ac",
+      "points": 10,
+      "detachments": [
+        "Sacred Champions"
+      ],
+      "max": 1,
+      "text": "This unit has +1\" M."
+    },
+    {
+      "name": "Writ of Compunction",
+      "id": "9cc7-bfa9-ca48-9853",
+      "points": 20,
+      "detachments": [
+        "Sacred Champions"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "text": "This unit has +1 OC."
+    },
+    {
+      "name": "Hagiomnifex",
+      "id": "df1f-deb6-d44c-b653",
+      "points": 25,
+      "detachments": [
+        "Sanctified Orators"
+      ],
+      "uncosted": true,
+      "max": 3,
+      "bearer": {
+        "not": {
+          "keyword": "Penitent"
+        }
+      },
+      "text": "(Once per turn, per unit) At the start of a phase, you can use this ability. If you do, select one of the abilities below: \n- **Rite of Revelation**: While this unit is shooting, enemy units have +6\" detection range. \n- **Sermon of Intolerance**: This unit’s battle‑shock rolls automatically succeed. \n- **Catechism of Raging Fervour**: This unit has +1\" M. \n- **Psalm of Righteous Smiting**: This unit’s attacks have +1 S. \n- **Chorus of Repudiation**: Attacks that target this unit with a S greater than this unit’s T have ‑1 to wound rolls."
+    }
+  ],
+  "warlord": [
+    {
+      "datasheet": "Morvenn Vahl",
+      "path": "data/units/imperium_adepta_sororitas/morvenn_vahl.json",
+      "rule": "must",
+      "why": "its Warlord entry has a minimum of 1"
+    },
+    {
+      "datasheet": "Knight Destrier",
+      "path": "data/units/imperium_imperial_knights_library/knight_destrier.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Canis Rex",
+      "path": "data/units/imperium_imperial_knights_library/canis_rex.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Paladin",
+      "path": "data/units/imperium_imperial_knights_library/knight_paladin.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Errant",
+      "path": "data/units/imperium_imperial_knights_library/knight_errant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Gallant",
+      "path": "data/units/imperium_imperial_knights_library/knight_gallant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Warden",
+      "path": "data/units/imperium_imperial_knights_library/knight_warden.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Crusader",
+      "path": "data/units/imperium_imperial_knights_library/knight_crusader.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Preceptor",
+      "path": "data/units/imperium_imperial_knights_library/knight_preceptor.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Castellan",
+      "path": "data/units/imperium_imperial_knights_library/knight_castellan.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Valiant",
+      "path": "data/units/imperium_imperial_knights_library/knight_valiant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Cerastus Knight Lancer",
+      "path": "data/units/imperium_imperial_knights_library/cerastus_knight_lancer.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Cerastus Knight Castigator",
+      "path": "data/units/imperium_imperial_knights_library/cerastus_knight_castigator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Cerastus Knight Acheron",
+      "path": "data/units/imperium_imperial_knights_library/cerastus_knight_acheron.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Cerastus Knight Atrapos",
+      "path": "data/units/imperium_imperial_knights_library/cerastus_knight_atrapos.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Questoris Knight Magaera",
+      "path": "data/units/imperium_imperial_knights_library/questoris_knight_magaera.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Questoris Knight Styrix",
+      "path": "data/units/imperium_imperial_knights_library/questoris_knight_styrix.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Defender",
+      "path": "data/units/imperium_imperial_knights_library/knight_defender.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Vindicare Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/vindicare_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Culexus Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/culexus_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Eversor Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/eversor_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Callidus Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/callidus_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Rogue Trader Entourage",
+      "path": "data/units/imperium_agents_of_the_imperium/rogue_trader_entourage.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Draxus",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_draxus.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Coteaz",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_coteaz.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Greyfax",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_greyfax.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Navigator",
+      "path": "data/units/imperium_agents_of_the_imperium/navigator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Ministorum Priest",
+      "path": "data/units/imperium_agents_of_the_imperium/ministorum_priest.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Watch Master",
+      "path": "data/units/imperium_agents_of_the_imperium/watch_master.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Watch Captain Artemis",
+      "path": "data/units/imperium_agents_of_the_imperium/watch_captain_artemis.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Martial Agent [Crucible]",
+      "path": "data/units/imperium_agents_of_the_imperium/martial_agent_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Deathwatch Agent [Crucible]",
+      "path": "data/units/imperium_agents_of_the_imperium/deathwatch_agent_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Enthroned Agent [Crucible]",
+      "path": "data/units/imperium_agents_of_the_imperium/enthroned_agent_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Kroyle",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_kroyle.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Imperium - Imperial Knights - Library",
+      "datasheets": 22
+    },
+    {
+      "catalogue": "Imperium - Agents of the Imperium",
+      "datasheets": 32
+    },
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    },
+    {
+      "catalogue": "Library - Titans",
+      "datasheets": 4
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Assigned Agents - Character",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Callidus Assassin",
+        "Culexus Assassin",
+        "Deathwatch Agent [Crucible]",
+        "Enthroned Agent [Crucible]",
+        "Eversor Assassin",
+        "Inquisitor",
+        "Inquisitor Coteaz",
+        "Inquisitor Draxus",
+        "Inquisitor Greyfax",
+        "Inquisitor Kroyle",
+        "Martial Agent [Crucible]",
+        "Ministorum Priest",
+        "Navigator",
+        "Rogue Trader Entourage",
+        "Vindicare Assassin",
+        "Watch Captain Artemis",
+        "Watch Master"
+      ],
+      "imported": 17
+    },
+    {
+      "category": "Draxus",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Inquisitor Draxus"
+      ],
+      "imported": 1
+    },
+    {
+      "category": "Coteaz",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Inquisitor Coteaz"
+      ],
+      "imported": 1
+    },
+    {
+      "category": "Greyfax",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Inquisitor Greyfax"
+      ],
+      "imported": 1
+    },
+    {
+      "category": "Assigned Agents - Retinue",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Aquila Kill Team",
+        "Corvus Blackstar",
+        "Deathwatch Kill Team",
+        "Exaction Squad",
+        "Imperial Navy Breachers",
+        "Inquisitorial Agents",
+        "Sanctifiers",
+        "Subductor Squad",
+        "Vigilant Squad",
+        "Voidsmen-at-Arms"
+      ],
+      "imported": 10
+    },
+    {
+      "category": "Assigned Agents - Requisitioned",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Grey Knights Terminator Squad",
+        "Sisters of Battle Squad"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Titanic Support",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Reaver Titan",
+        "Warbringer Nemesis Titan",
+        "Warhound Titan",
+        "Warlord Titan"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Faction: Imperial Knights",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Acastus Knight Asterius",
+        "Acastus Knight Porphyrion",
+        "Armiger Helverin",
+        "Armiger Moirax",
+        "Armiger Warglaive",
+        "Canis Rex",
+        "Cerastus Knight Acheron",
+        "Cerastus Knight Atrapos",
+        "Cerastus Knight Castigator",
+        "Cerastus Knight Lancer",
+        "Knight Castellan",
+        "Knight Crusader",
+        "Knight Defender",
+        "Knight Destrier",
+        "Knight Errant",
+        "Knight Gallant",
+        "Knight Paladin",
+        "Knight Preceptor",
+        "Knight Valiant",
+        "Knight Warden",
+        "Questoris Knight Magaera",
+        "Questoris Knight Styrix"
+      ],
+      "imported": 22
+    },
+    {
+      "category": "Ministorum Priest",
+      "per": "units",
+      "incursion": 2,
+      "strike_force": 3,
+      "datasheets": [
+        "Ministorum Priest"
+      ],
+      "imported": 1
+    },
+    {
+      "category": "Sanctifiers",
+      "per": "units",
+      "incursion": 2,
+      "strike_force": 3,
+      "datasheets": [
+        "Sanctifiers"
+      ],
+      "imported": 1
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Deathwatch Agent [Crucible]",
+        "Enthroned Agent [Crucible]",
+        "Inspiring Devotee [Crucible]",
+        "Martial Agent [Crucible]",
+        "Militant Commander [Crucible]",
+        "Reliquant Knight [Crucible]"
+      ],
+      "imported": 3
+    }
   ]
 }

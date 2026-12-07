@@ -30,6 +30,14 @@
       "core": true
     }
   ],
+  "transport": {
+    "capacity": 6,
+    "keywords": [
+      "Ordo Hereticus",
+      "Infantry"
+    ],
+    "text": "This model has a transport capacity of 6 ORDO HERETICUS INFANTRY models.\n\nAt the start of the Declare Battle Formations step, you can select one SISTERS OF BATTLE SQUAD from your army. If you do, that unit is split into two units, each containing as equal a number of models as possible (when splitting a unit in this way, make a note of which models form each of the two new units). One of these units must start the battle embarked within this TRANSPORT; the other can start the battle embarked within another TRANSPORT, or it can be deployed as a separate unit."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

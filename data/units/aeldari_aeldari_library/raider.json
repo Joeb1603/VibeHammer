@@ -48,6 +48,17 @@
       "core": true
     }
   ],
+  "transport": {
+    "capacity": 11,
+    "keywords": [
+      "Drukhari",
+      "Infantry"
+    ],
+    "excluded_keywords": [
+      "Jump Pack"
+    ],
+    "text": "This model has a transport capacity of 11 Drukhari Infantry models (excluding Jump Pack models)."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

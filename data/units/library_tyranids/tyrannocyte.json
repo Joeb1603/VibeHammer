@@ -39,6 +39,7 @@
       "core": true
     }
   ],
+  "transport_text": "This model has a transport capacity of 20 TYRANIDS INFANTRY models, or 1 TYRANIDS MONSTER model with a Wounds characteristic of 12 or less. Each INFANTRY model with a Wounds characteristic of more than 1 takes up the space of 3 models.",
   "composition": {
     "min_models": 1,
     "max_models": 1

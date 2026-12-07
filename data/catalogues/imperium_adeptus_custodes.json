@@ -811,5 +811,1205 @@
       "via": "Library - Titans",
       "path": "data/units/library_titans/warlord_titan.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "Null Maiden Vigil",
+      "id": "d3ee-47e1-4540-dfe5",
+      "dp": 1,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Silent Sisterhood",
+          "text": "- When mustering your army, you can select a friendly ^^**Anathema Psykana Character**^^ model to be your ^^**Warlord**^^.\n- Friendly ^^**Prosecutor Squad**^^ units have ^^**Battleline**^^.\n- Friendly ^^**Anathema Psykana**^^ units have the Creeping Dread ability."
+        }
+      ]
+    },
+    {
+      "name": "Auric Champions",
+      "id": "a36b-bb22-1a15-2a48",
+      "dp": 1,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Assemblage of Might",
+          "text": "In your Command phase, you can select one enemy unit to be a **dreadful foe** unit until the start of your next Command phase. Friendly ^^**Adeptus Custodes Character** models' attacks that target a **dreadful foe** unit have +1 to **wound rolls**."
+        }
+      ]
+    },
+    {
+      "name": "Lions of the Emperor",
+      "id": "3b75-a700-050c-06f5",
+      "dp": 1,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "On Gilded Wings",
+          "text": "At the end of your opponent's Fight phase, if a friendly ^^**Adeptus Custodes Terminator**^^ unit is **unengaged**, you can place that unit in **strategic reserves**."
+        }
+      ]
+    },
+    {
+      "name": "Might of the Moritoi",
+      "id": "1bb5-5aba-6c8f-7afc",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Moritoi Ancients",
+          "text": "- While a friendly ^^**Adeptus Custodes Dreadnought**^^ unit is at **starting strength**, that unit has +2 OC.\n- While a friendly ^^**Adeptus Custodes Dreadnought**^^ unit is below **starting strength**, that unit's attacks can re-roll **hit rolls** of 1.\nWhile a friendly ^^**Adeptus Custodes Dreadnought**^^ unit is **below half-strength**, that unit's attacks can:\n- Re-roll **hit rolls** of 1.\n- Re-roll **wound rolls** of 1."
+        }
+      ]
+    },
+    {
+      "name": "Guardians of the Throne",
+      "id": "63e2-12d3-9e87-8d43",
+      "dp": 3,
+      "dispositions": [
+        "purge_the_foe",
+        "priority_assets"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "Martial Mastery",
+          "text": "In the Fight phase, when a friendly ^^**Adeptus Custodes**^^ unit is **selected to fight**, that unit's melee attacks have:\n- [SUSTAINED HITS 1]\n- Or: [LETHAL HITS]"
+        }
+      ]
+    },
+    {
+      "name": "Honoured Companions",
+      "id": "dbe4-0a6f-4eb5-5f06",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Companion's Watch",
+          "text": "While a friendly ^^**Trusted Sentinel**^^ unit is within range of an **objective**, that unit's attacks can re-roll **wound rolls** of 1."
+        }
+      ]
+    },
+    {
+      "name": "Grav-Assault Force",
+      "id": "ccb7-6823-6a97-7c19",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Flare Shields",
+          "text": "Friendly ^^**Grav-Assault**^^ units have 4+ **InSv** against ranged attacks."
+        }
+      ]
+    },
+    {
+      "name": "Aquilan Shield",
+      "id": "f82a-5355-0598-8fb8",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "tags": [
+        {
+          "name": "Shield Host Detachment"
+        }
+      ],
+      "rules": [
+        {
+          "name": "Gilded Guardians",
+          "text": "While a friendly ^^**Adeptus Custodes**^^ unit (excluding ^^**Monster/Vehicle**^^ units) is within range of an objective, ranged attacks that target that unit with a S greater than that unit's T have -1 to **wound rolls**.\n\n**Favoured Ka'tah**: SALVUS\nAdditional Effect: Your unit's ranged attacks have +6\" R."
+        }
+      ]
+    },
+    {
+      "name": "Dread Host",
+      "id": "385f-36b3-f98d-9735",
+      "dp": 1,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "tags": [
+        {
+          "name": "Shield Host Detachment"
+        }
+      ],
+      "rules": [
+        {
+          "name": "Instruments of the Emperor's Wrath",
+          "text": "Friendly ^^**Adeptus Custodes**^^ units can re-roll **charge rolls**.\n\n**Favoured Ka'tah**: DACATARAI\nAdditional Effect: When an enemy unit **engaged** with your unit makes a **pile in/consolidation move**, -2\" from that **pile in/consolidation move**."
+        }
+      ]
+    },
+    {
+      "name": "Emissaries Imperatus",
+      "id": "8d91-29a0-9690-b603",
+      "dp": 1,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "tags": [
+        {
+          "name": "Shield Host Detachment"
+        }
+      ],
+      "rules": [
+        {
+          "name": "Heralds of the Throne",
+          "text": "Friendly ^^**Adeptus Custodes**^^ units have **Fights First**.\n\n**Favoured Ka'tah**: CONSERVAI\nAdditional Effect: Until the end of the turn, being selected to make an **advance/fall-back move** does not prevent your unit from being **eligible to start an action**."
+        }
+      ]
+    },
+    {
+      "name": "Emperor's Chosen",
+      "id": "1c7e-56bc-3196-b5cd",
+      "dp": 1,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "tags": [
+        {
+          "name": "Shield Host Detachment"
+        }
+      ],
+      "rules": [
+        {
+          "name": "Magna Imperator",
+          "text": "When a friendly ^^**Adeptus Custodes**^^ unit is selected to attack, that unit's attacks can:\n- Re-roll one **hit roll**.\n- Re-roll one **wound roll**.\n\n**Favoured Ka'tah**: RENDAX\nAdditional Effect: You can select one enemy ^^**Monster/Vehicle**^^ unit **engaged** with your unit and roll one D6:\n- On a 1-2, that enemy unit suffers 1 **mortal wound**.\n- On a 3-5, that enemy unit suffers D3 mortal wounds**.\n- On a 6, that enemy unit suffers 3 **mortal wounds**."
+        }
+      ]
+    },
+    {
+      "name": "Shadow Keepers",
+      "id": "b1d2-7b13-3831-7915",
+      "dp": 1,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "tags": [
+        {
+          "name": "Shield Host Detachment"
+        }
+      ],
+      "rules": [
+        {
+          "name": "Wardens of the Dark Cells",
+          "text": "While a friendly ^^**Adeptus Custodes**^^ unit (excluding ^^**Monster/Vehicle**^^ units) is within range of an **objective**, melee attacks that target that unit with a S greater than that unit's T have -1 to **wound rolls**.\n\n**Favoured Ka'tah**: KAPTARIS\nAdditional Effect: You can select one enemy unit **engaged** with your unit. That enemy unit must make a ^^**battle-shock roll**^^, with -1 to that ^^**battle-shock roll**^^. You cannot select the same enemy unit for this effect more than once per phase."
+        }
+      ]
+    },
+    {
+      "name": "Solar Watch",
+      "id": "cd6a-aae4-acca-d3ac",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "tags": [
+        {
+          "name": "Shield Host Detachment"
+        }
+      ],
+      "rules": [
+        {
+          "name": "Talon Sortie",
+          "text": "When a friendly ^^**Adeptus Custodes**^^ units makes a **fall-back move**, that **fall-back move** does not prevent that unit from being **eligible to charge**.\n\n**Favoured Ka'tah**: CALISTUS\nAdditional Effect: Your unit has +2\" M.\n"
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "Huntress' Eye",
+      "id": "b631-68f8-c41d-a3d1",
+      "points": 10,
+      "detachments": [
+        "Null Maiden Vigil"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Anathema Psykana"
+      },
+      "text": "In your Movement phase, you can select one **visible** enemy unit within 12\" of this unit. That unit makes a **battle-shock roll**, with -1 to that **battle-shock roll**."
+    },
+    {
+      "name": "Oblivion Knight",
+      "id": "4545-544a-c938-e8cb",
+      "points": 15,
+      "detachments": [
+        "Null Maiden Vigil"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Anathema Psykana"
+      },
+      "text": "This unit's attacks have:\n- +1 to **hit rolls**.\n- Or: If this unit targets a ^^**Psyker**^^/**battle-shocked** unit, +1 to **hit rolls** and **wound rolls**."
+    },
+    {
+      "name": "Inspirational Exemplar",
+      "id": "9802-9f18-ae5b-f8a7",
+      "points": 10,
+      "detachments": [
+        "Auric Champions"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Character"
+              },
+              {
+                "keyword": "Adeptus Custodes"
+              }
+            ]
+          },
+          {
+            "keyword": "Infantry"
+          }
+        ]
+      },
+      "text": "(Once per battle round, per army) At the start of any phase, you can select one friendly **battle-shocked** **^^Adeptus Custodes^^** unit within 9\" of the bearer: that unit is no longer **battle-shocked**."
+    },
+    {
+      "name": "Shroud of the Hidden Blade",
+      "id": "0be3-c613-ddc7-35ed",
+      "points": 20,
+      "detachments": [
+        "Auric Champions"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "Adeptus Custodes"
+          }
+        ]
+      },
+      "text": "This model has:\n- **Stealth**\n- **Lone Operative**"
+    },
+    {
+      "name": "Superior Creation",
+      "id": "87a9-178a-7c7b-830a",
+      "points": 30,
+      "detachments": [
+        "Auric Champions"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Character"
+              },
+              {
+                "keyword": "Adeptus Custodes"
+              }
+            ]
+          },
+          {
+            "keyword": "Infantry"
+          }
+        ]
+      },
+      "text": "(Once per battle, per army)\nAt the end of a phase in which this model is **destroyed**, roll one D6:\n- On a 2+, set this model back up on the battlefield as close as possible to where it was **destroyed, unengaged** with 3 wounds remaining."
+    },
+    {
+      "name": "Leonine Ferocity",
+      "id": "5ea7-0802-49e5-2bbd",
+      "points": 20,
+      "detachments": [
+        "Lions of the Emperor"
+      ],
+      "max": 1,
+      "bearer": {
+        "datasheet": "Shield-Captain in Allarus Terminator Armour"
+      },
+      "text": "(Once per phase, per unit)\nYou can target this unit with the **Rapid Ingress stratagem**, regardless of any other uses of that **stratagem** this phase. If you do:\n- That use is -1 CP.\n- That use does not prevent any uses of that **stratagem** on other units this phase."
+    },
+    {
+      "name": "Lightning Descent",
+      "id": "9377-64a2-e407-4aa7",
+      "points": 20,
+      "detachments": [
+        "Lions of the Emperor"
+      ],
+      "max": 1,
+      "bearer": {
+        "datasheet": "Shield-Captain in Allarus Terminator Armour"
+      },
+      "text": "In your first Movement phase, this unit can make an **ingress move**."
+    },
+    {
+      "name": "Augury Uplink",
+      "id": "7b41-35aa-3265-14d7",
+      "points": 30,
+      "detachments": [
+        "Might of the Moritoi"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Dreadnought"
+      },
+      "text": "This model has **Feel No Pain 5+**.\n\nThis ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+    },
+    {
+      "name": "Memento Moritoi",
+      "id": "5514-3810-cf3e-3b23",
+      "points": 30,
+      "detachments": [
+        "Might of the Moritoi"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Dreadnought"
+      },
+      "text": "This model's melee attacks have +1 A, S and D."
+    },
+    {
+      "name": "Bane of Abominations",
+      "id": "414d-904d-8876-ff6d",
+      "points": 20,
+      "detachments": [
+        "Guardians of the Throne"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "Adeptus Custodes"
+          }
+        ]
+      },
+      "text": "This model's attacks that target an enemy ^^**Character/Monster/Vehicle**^^ unit have +1 to **wound rolls**."
+    },
+    {
+      "name": "Castellan's Mark",
+      "id": "4976-eaab-d0bd-1972",
+      "points": 25,
+      "detachments": [
+        "Guardians of the Throne"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "Adeptus Custodes"
+          }
+        ]
+      },
+      "text": "When both players have deployed their armies, you can redeploy up to three friendly ^^**Adeptus Custodes**^^ units. When doing so, you can set those units up in **strategic reserves**, regardless of how many units are already in **strategic reserves**."
+    },
+    {
+      "name": "Eagle's Eye",
+      "id": "c28a-38ec-7c51-4c96",
+      "points": 30,
+      "detachments": [
+        "Guardians of the Throne"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "Adeptus Custodes"
+          }
+        ]
+      },
+      "text": "- This model has +1 W.\n- (Once per battle, per army) When attacks are allocated to this model, you can use this ability. If you do, this model has 3+ InSv."
+    },
+    {
+      "name": "Emperor's Light",
+      "id": "901f-a880-87c5-56c3",
+      "points": 15,
+      "detachments": [
+        "Guardians of the Throne"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "Adeptus Custodes"
+          }
+        ]
+      },
+      "text": ""
+    },
+    {
+      "name": "Arae-shrike",
+      "id": "a112-40c7-70c0-810f",
+      "points": 20,
+      "detachments": [
+        "Honoured Companions"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Adeptus Custodes"
+          },
+          {
+            "all": [
+              {
+                "keyword": "Infantry"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Enemy units that are selected to make an **ingress move** cannot be set up within 12\" of this unit."
+    },
+    {
+      "name": "Celeritous Sentries",
+      "id": "3dd3-8e5d-36b1-b804",
+      "points": 15,
+      "detachments": [
+        "Honoured Companions"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Adeptus Custodes"
+          },
+          {
+            "keyword": "Trusted Sentinel"
+          }
+        ]
+      },
+      "text": "(Once per phase, per unit)\nYou can target this unit with the **Heroic Intervention stratagem**, regardless of any other uses of that **stratagem** this phase. If you do:\n- That use is -1 CP.\n- That use does not prevent any uses of that **stratagem** on other units this phase."
+    },
+    {
+      "name": "Anti-Gravitic Mobility",
+      "id": "1c1d-1667-4f18-3369",
+      "points": 15,
+      "detachments": [
+        "Grav-Assault Force"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "bearer": {
+        "keyword": "Grav-assault"
+      },
+      "text": "When this unit makes a **fall-back move**, that **fall-back move** does not prevent this unit from being **eligible to shoot**."
+    },
+    {
+      "name": "Combat Deployment",
+      "id": "763f-e926-2415-c2d4",
+      "points": 20,
+      "detachments": [
+        "Grav-Assault Force"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "bearer": {
+        "keyword": "Grav-assault"
+      },
+      "text": "When a friendly ^^**Adeptus Custodes**^^ unit is selected to make a **disembark move** from this unit, until the end of the turn:\n- That unit can re-roll **charge rolls**.\n- Enemy units cannot target that unit with **snap shooting** attacks."
+    },
+    {
+      "name": "Not a Shell Wasted",
+      "id": "d25a-2d5a-86e4-53bd",
+      "points": 10,
+      "detachments": [
+        "Aquilan Shield"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Character"
+              },
+              {
+                "keyword": "Adeptus Custodes"
+              }
+            ]
+          },
+          {
+            "keyword": "Infantry"
+          }
+        ]
+      },
+      "text": "This unit's ranged attacks have +1 A."
+    },
+    {
+      "name": "Pareldor's Caducatrix",
+      "id": "985e-8454-d624-bc64",
+      "points": 30,
+      "detachments": [
+        "Aquilan Shield"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "Adeptus Custodes"
+          }
+        ]
+      },
+      "text": "(Once per battle, per army) At the start of any phase, this model **heals** D3+3 wounds."
+    },
+    {
+      "name": "Auric Exemplar",
+      "id": "c3b9-e5a6-bcd8-4e01",
+      "points": 15,
+      "detachments": [
+        "Dread Host"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "Adeptus Custodes"
+          }
+        ]
+      },
+      "text": "This model's melee attacks have [CLEAVE 1]."
+    },
+    {
+      "name": "Flawless Bladework",
+      "id": "5fb2-81a7-0ed3-7797",
+      "points": 15,
+      "detachments": [
+        "Dread Host"
+      ],
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "Adeptus Custodes"
+          }
+        ]
+      },
+      "text": "This model's melee attacks have [SUSTAINED HITS 1]."
+    },
+    {
+      "name": "Auriferous Orb",
+      "id": "81dd-c173-5c11-1134",
+      "points": 20,
+      "detachments": [
+        "Emissaries Imperatus"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "Adeptus Custodes"
+          }
+        ]
+      },
+      "text": "In your Shooting phase, when this unit has shot, select one enemy unit hit by this unit's Auriferous Orb weapon. That enemy unit's attacks have -1 to **hit rolls** until the start of your next turn.\n\nThis ability always takes the form **[ANTI-X Y+]**. Each time an attack is made with an **[ANTI]** weapon, if the target unit has the keyword denoted by **X**, an unmodified **wound roll** of **Y+** is a **critical wound**.\n***Example:** An attack made with an **[ANTI-VEHICLE 4+]** weapon against a ^^**Vehicle**^^ unit will result in a **critical wound** on an unmodified **wound roll** of 4+, while an attack made with an **[ANTI-PSYKER 2+]** weapon against a ^^**Psyker**^^ unit will result in a **critical wound** on an unmodified **wound roll** of 2+.*\n\nEach time an attack made with a **[DEVASTATING WOUNDS]** weapon results in a **critical wound**, the attack sequence for that attack ends and the target unit suffers a number of **mortal wounds** equal to the **D** characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks. \n**Mortal wounds** inflicted by **[DEVASTATING WOUNDS]** weapons can damage a maximum of one model for each **critical wound**; any remaining **mortal wounds** inflicted by that attack are lost. \n***Example:** An attack made with a **[DEVASTATING WOUNDS]** weapon with a **D** characteristic of 3 results in a **critical wound** against an Intercessor Squad, so inflicts 3 **mortal wounds**. The first 2 **mortal wounds** are sufficient to **destroy** 1 Intercessor model, so the remaining **mortal wound** is lost.*"
+    },
+    {
+      "name": "Edge of the Blade",
+      "id": "d093-e05c-0248-6328",
+      "points": 15,
+      "detachments": [
+        "Emissaries Imperatus"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "Adeptus Custodes"
+          }
+        ]
+      },
+      "text": "If this unit made a **charge move** this turn, this model's attacks can:\n- Re-roll **hit rolls** of 1.\n- Re-roll **wound rolls** of 1."
+    },
+    {
+      "name": "From the Hall of Armouries",
+      "id": "2341-7a8d-33cd-fec7",
+      "points": 15,
+      "detachments": [
+        "Emperor's Chosen"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "Adeptus Custodes"
+          }
+        ]
+      },
+      "text": "This model's melee attacks have [DEVASTATING WOUNDS]."
+    },
+    {
+      "name": "Radiant Mantle",
+      "id": "6f04-22c9-e528-c960",
+      "points": 40,
+      "detachments": [
+        "Emperor's Chosen"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Character"
+              },
+              {
+                "keyword": "Adeptus Custodes"
+              }
+            ]
+          },
+          {
+            "keyword": "Infantry"
+          }
+        ]
+      },
+      "text": "Attacks that target this unit have -1 to **hit rolls**."
+    },
+    {
+      "name": "Genalchemic Warding",
+      "id": "5aff-ff4a-81aa-f1bf",
+      "points": 30,
+      "detachments": [
+        "Shadow Keepers"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "Adeptus Custodes"
+          }
+        ]
+      },
+      "text": "This model has Feel No Pain 5+.\n\nThis ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+    },
+    {
+      "name": "Unstoppable Destroyer",
+      "id": "58f9-79ac-2fb3-3359",
+      "points": 25,
+      "detachments": [
+        "Shadow Keepers"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Character"
+              },
+              {
+                "keyword": "Adeptus Custodes"
+              }
+            ]
+          },
+          {
+            "keyword": "Infantry"
+          }
+        ]
+      },
+      "text": "When this unit is selected to make a **pile-in/consolidation move**:\n- This unit can move up to 4\".\n- You can select any **consolidation mode** for that **consolidation move**, regardless of that **consolidation move**'s Before Moving restrictions."
+    },
+    {
+      "name": "Auric Eagle",
+      "id": "b2be-907f-f3fd-a540",
+      "points": 15,
+      "detachments": [
+        "Solar Watch"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Adeptus Custodes"
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "keyword": "Terminator"
+                }
+              },
+              {
+                "any": [
+                  {
+                    "keyword": "Infantry"
+                  },
+                  {
+                    "keyword": "Mounted"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "text": "This unit has +1 to **advance rolls** and **charge rolls**."
+    },
+    {
+      "name": "Sally Forth",
+      "id": "cbfb-473b-4f7e-91e8",
+      "points": 30,
+      "detachments": [
+        "Solar Watch"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Adeptus Custodes"
+          },
+          {
+            "keyword": "Shield-Captain"
+          }
+        ]
+      },
+      "text": "At the start of your Charge phase, select one friendly ^^**Adeptus Custodes Infantry**^^ unit within 6\" of this model. If that unit made an **advance move** this turn, that **advance move** does not prevent that unit from being **eligible to declare a charge**."
+    }
+  ],
+  "warlord": [
+    {
+      "datasheet": "Knight-Centura",
+      "path": "data/units/imperium_adeptus_custodes/knight_centura.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Trajann Valoris",
+      "path": "data/units/imperium_adeptus_custodes/trajann_valoris.json",
+      "rule": "must",
+      "why": "its Warlord entry has a minimum of 1"
+    },
+    {
+      "datasheet": "Knight Destrier",
+      "path": "data/units/imperium_imperial_knights_library/knight_destrier.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Canis Rex",
+      "path": "data/units/imperium_imperial_knights_library/canis_rex.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Paladin",
+      "path": "data/units/imperium_imperial_knights_library/knight_paladin.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Errant",
+      "path": "data/units/imperium_imperial_knights_library/knight_errant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Gallant",
+      "path": "data/units/imperium_imperial_knights_library/knight_gallant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Warden",
+      "path": "data/units/imperium_imperial_knights_library/knight_warden.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Crusader",
+      "path": "data/units/imperium_imperial_knights_library/knight_crusader.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Preceptor",
+      "path": "data/units/imperium_imperial_knights_library/knight_preceptor.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Castellan",
+      "path": "data/units/imperium_imperial_knights_library/knight_castellan.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Valiant",
+      "path": "data/units/imperium_imperial_knights_library/knight_valiant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Cerastus Knight Lancer",
+      "path": "data/units/imperium_imperial_knights_library/cerastus_knight_lancer.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Cerastus Knight Castigator",
+      "path": "data/units/imperium_imperial_knights_library/cerastus_knight_castigator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Cerastus Knight Acheron",
+      "path": "data/units/imperium_imperial_knights_library/cerastus_knight_acheron.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Cerastus Knight Atrapos",
+      "path": "data/units/imperium_imperial_knights_library/cerastus_knight_atrapos.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Questoris Knight Magaera",
+      "path": "data/units/imperium_imperial_knights_library/questoris_knight_magaera.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Questoris Knight Styrix",
+      "path": "data/units/imperium_imperial_knights_library/questoris_knight_styrix.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Defender",
+      "path": "data/units/imperium_imperial_knights_library/knight_defender.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Vindicare Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/vindicare_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Culexus Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/culexus_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Eversor Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/eversor_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Callidus Assassin",
+      "path": "data/units/imperium_agents_of_the_imperium/callidus_assassin.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Rogue Trader Entourage",
+      "path": "data/units/imperium_agents_of_the_imperium/rogue_trader_entourage.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Draxus",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_draxus.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Coteaz",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_coteaz.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Greyfax",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_greyfax.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Navigator",
+      "path": "data/units/imperium_agents_of_the_imperium/navigator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Ministorum Priest",
+      "path": "data/units/imperium_agents_of_the_imperium/ministorum_priest.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Watch Master",
+      "path": "data/units/imperium_agents_of_the_imperium/watch_master.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Watch Captain Artemis",
+      "path": "data/units/imperium_agents_of_the_imperium/watch_captain_artemis.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Martial Agent [Crucible]",
+      "path": "data/units/imperium_agents_of_the_imperium/martial_agent_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Deathwatch Agent [Crucible]",
+      "path": "data/units/imperium_agents_of_the_imperium/deathwatch_agent_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Enthroned Agent [Crucible]",
+      "path": "data/units/imperium_agents_of_the_imperium/enthroned_agent_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Inquisitor Kroyle",
+      "path": "data/units/imperium_agents_of_the_imperium/inquisitor_kroyle.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Imperium - Imperial Knights - Library",
+      "datasheets": 22
+    },
+    {
+      "catalogue": "Imperium - Agents of the Imperium",
+      "datasheets": 32
+    },
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    },
+    {
+      "catalogue": "Library - Titans",
+      "datasheets": 4
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Assigned Agents - Character",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Callidus Assassin",
+        "Culexus Assassin",
+        "Deathwatch Agent [Crucible]",
+        "Enthroned Agent [Crucible]",
+        "Eversor Assassin",
+        "Inquisitor",
+        "Inquisitor Coteaz",
+        "Inquisitor Draxus",
+        "Inquisitor Greyfax",
+        "Inquisitor Kroyle",
+        "Martial Agent [Crucible]",
+        "Ministorum Priest",
+        "Navigator",
+        "Rogue Trader Entourage",
+        "Vindicare Assassin",
+        "Watch Captain Artemis",
+        "Watch Master"
+      ],
+      "imported": 17
+    },
+    {
+      "category": "Draxus",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Inquisitor Draxus"
+      ],
+      "imported": 1
+    },
+    {
+      "category": "Coteaz",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Inquisitor Coteaz"
+      ],
+      "imported": 1
+    },
+    {
+      "category": "Greyfax",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Inquisitor Greyfax"
+      ],
+      "imported": 1
+    },
+    {
+      "category": "Assigned Agents - Retinue",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Aquila Kill Team",
+        "Corvus Blackstar",
+        "Deathwatch Kill Team",
+        "Exaction Squad",
+        "Imperial Navy Breachers",
+        "Inquisitorial Agents",
+        "Sanctifiers",
+        "Subductor Squad",
+        "Vigilant Squad",
+        "Voidsmen-at-Arms"
+      ],
+      "imported": 10
+    },
+    {
+      "category": "Assigned Agents - Requisitioned",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Grey Knights Terminator Squad",
+        "Sisters of Battle Squad"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Titanic Support",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Reaver Titan",
+        "Warbringer Nemesis Titan",
+        "Warhound Titan",
+        "Warlord Titan"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Faction: Imperial Knights",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Acastus Knight Asterius",
+        "Acastus Knight Porphyrion",
+        "Armiger Helverin",
+        "Armiger Moirax",
+        "Armiger Warglaive",
+        "Canis Rex",
+        "Cerastus Knight Acheron",
+        "Cerastus Knight Atrapos",
+        "Cerastus Knight Castigator",
+        "Cerastus Knight Lancer",
+        "Knight Castellan",
+        "Knight Crusader",
+        "Knight Defender",
+        "Knight Destrier",
+        "Knight Errant",
+        "Knight Gallant",
+        "Knight Paladin",
+        "Knight Preceptor",
+        "Knight Valiant",
+        "Knight Warden",
+        "Questoris Knight Magaera",
+        "Questoris Knight Styrix"
+      ],
+      "imported": 22
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Deathwatch Agent [Crucible]",
+        "Enthroned Agent [Crucible]",
+        "Guardian of the Throne [Crucible]",
+        "Kataphraktoi Exemplar [Crucible]",
+        "Martial Agent [Crucible]",
+        "Null Maiden [Crucible]"
+      ],
+      "imported": 3
+    }
   ]
 }

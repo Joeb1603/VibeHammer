@@ -486,5 +486,569 @@
       "via": "Unaligned Forces",
       "path": "data/units/unaligned_forces/breaching_robot.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "Kauyon",
+      "id": "e366-3583-f47a-986e",
+      "dp": 2,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Patient Hunter",
+          "text": "During the third, fourth and fifth battle rounds, ranged weapons equipped by **T’AU EMPIRE** models from your army have the **[SUSTAINED HITS 1]** ability. During the third, fourth and fifth battle rounds, while a unit is a Guided unit (see For the Greater Good), each time a ranged attack is made by a model in that unit that targets a Spotted unit, you can ignore any or all modifiers to that attack’s Ballistic skill characteristics and/or all modifiers to the Hit roll."
+        },
+        {
+          "name": "Sustained Hits",
+          "text": "This ability always takes the form **[SUSTAINED HITS X]**. Each time an attack made with a **[SUSTAINED HITS]** weapon results in a **critical hit**, that attack results in a number of additional hits on the target as denoted by **X**.\n***Example:** An attack made with a **[SUSTAINED HITS 2]** weapon results in a **critical hit**. That attack therefore hits the target three times (once from the **critical hit**, and twice more from the **[SUSTAINED HITS 2]** ability).*"
+        }
+      ]
+    },
+    {
+      "name": "Mont'ka",
+      "id": "6aea-8ba5-978e-8def",
+      "dp": 3,
+      "dispositions": [
+        "take_and_hold",
+        "priority_assets"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "Killing Blow",
+          "text": "During the first, second and third battle rounds, ranged weapons equipped by **T’AU EMPIRE** models from your army have the **[ASSAULT]** ability. During the first, second and third battle rounds, while a unit is a Guided unit (see For the Greater Good), its ranged weapons have the **[LETHAL HITS]** ability."
+        },
+        {
+          "name": "Assault",
+          "text": "Units containing one or more models with an **[ASSAULT]** weapon can shoot using **assault shooting** (10.05)."
+        },
+        {
+          "name": "Lethal Hits",
+          "text": "Each time an attack made with a **[LETHAL HITS]** weapon results in a **critical hit**, you can choose for that attack to automatically wound the target. \n***Designer’s Note:** Choosing to automatically wound the target means that no **wound roll** is made for that attack. You may decide against this, as it means that attack cannot result in a **critical wound** and so cannot trigger other abilities such as [DEVASTATING WOUNDS].*"
+        }
+      ]
+    },
+    {
+      "name": "Retaliation Cadre",
+      "id": "3bae-cf7-b9e3-4f00",
+      "dp": 3,
+      "dispositions": [
+        "purge_the_foe",
+        "reconnaissance"
+      ],
+      "three_dp": true,
+      "tags": [
+        {
+          "name": "Battlesuit",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Bonded Heroes",
+          "text": "Each time a **T’AU EMPIRE BATTLESUIT** model from your army makes a ranged attack that targets a unit within 12\", improve the Strength characteristic of that attack by 1. If that attack targets a unit within 8\", improve the Armour Penetration characteristic of that attack by 1 as well."
+        }
+      ]
+    },
+    {
+      "name": "Kroot Hunting Pack",
+      "id": "452e-5b5b-cdbc-c94a",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "tags": [
+        {
+          "name": "Auxiliary",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Hunter's Instincts",
+          "text": "Each time a **^^Kroot^^** model from your army makes an attack, add 1 to the Hit roll if the target of that attack is below its Starting Strength, and add 1 to the Wound roll as well if the target of that attack is Below Half-strength."
+        },
+        {
+          "name": "Skirmish Fighters",
+          "text": "**^^Kroot^^** models from your army have a 6+ invulnerable save against melee attacks and a 5+ invulnerable save against ranged attacks."
+        }
+      ]
+    },
+    {
+      "name": "Auxiliary Cadre",
+      "id": "97bc-1349-fb9d-c04f",
+      "dp": 1,
+      "dispositions": [
+        "disruption"
+      ],
+      "tags": [
+        {
+          "name": "Auxiliary",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Integrated Command Structure",
+          "text": "Friendly **KROOT/VESPID STINGWINGS** units have the Harnessed Alien Instincts ability.\n\nFriendly **GHOSTKEEL BATTLESUIT/STEALTH BATTLESUITS** units have the Localised Stealth Projectors (Aura) ability\n\nThis **detachment** has the **AUXILIARIES** tag and cannot be taken with another **AUXILIARIES detachment**."
+        },
+        {
+          "name": "Localised Stealth Projectors (Aura)",
+          "text": "When a friendly **KROOT/VESPID STINGWINGS** unit within 6\" of this unit has shot, those attacks do not prevent that unit from being **hidden**."
+        },
+        {
+          "name": "Harnessed Alien Instincts",
+          "text": "In your Shooting phase, this unit can select one **visible** enemy unit within 12\". That enemy unit is **prey‑marked**:\n- While a unit is **prey‑marked**, that unit has +3\" **detection range**."
+        }
+      ]
+    },
+    {
+      "name": "Experimental Prototype Cadre",
+      "id": "1520-c344-f4fe-b414",
+      "dp": 1,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "tags": [
+        {
+          "name": "Battlesuit",
+          "max": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "Superior Craftmanship",
+          "text": "Friendly **BATTLESUIT CHARACTER** units’ ranged attacks have +6\" **R**.\n\nThis **detachment** has the **BATTLESUIT** tag and cannot be taken with another **BATTLESUIT detachment**."
+        }
+      ]
+    },
+    {
+      "name": "Advanced Acquisition Cadre",
+      "id": "4417-6fdc-a5d9-cdf7",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Expert Fieldcraft",
+          "text": "In your Shooting phase, when a friendly **PATHFINDER TEAM/STEALTH BATTLESUITS** unit is **selected to shoot**, those ranged attacks do not prevent your unit from being **hidden**."
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "Exemplar of the Kauyon",
+      "id": "6588-706c-183-89b6",
+      "points": 20,
+      "detachments": [
+        "Kauyon"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "not": {
+              "keyword": "Kroot"
+            }
+          },
+          {
+            "not": {
+              "keyword": "Shaper"
+            }
+          }
+        ]
+      },
+      "text": "**^^T’au Empire^^** model only (excluding **^^Kroot Shaper^^** models). While the bearer is leading a unit, the Patient Hunter Detachment rule applies to that unit from the second battle round onwards instead of the third."
+    },
+    {
+      "name": "Precision of the Patient Hunter",
+      "id": "8890-1932-b85c-f7de",
+      "points": 15,
+      "detachments": [
+        "Kauyon"
+      ],
+      "max": 1,
+      "text": "**^^T’au Empire^^** model only. Each time the bearer makes a ranged attack, add 1 to the Hit roll. From the third battle round onwards, add 1 to the Wound roll as well."
+    },
+    {
+      "name": "Solid-image Projection Unit",
+      "id": "a4bd-c0a7-e26e-ece8",
+      "points": 20,
+      "detachments": [
+        "Kauyon"
+      ],
+      "max": 1,
+      "text": "**^^T’au Empire^^** model only. After both players have deployed their armies, select up to three **^^T’au Empire^^** units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves if you wish, regardless of how many units are already in Strategic Reserves."
+    },
+    {
+      "name": "Through Unity, Devastation",
+      "id": "f835-9b5b-d767-7447",
+      "points": 30,
+      "detachments": [
+        "Kauyon"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "not": {
+              "keyword": "Kroot"
+            }
+          },
+          {
+            "not": {
+              "keyword": "Shaper"
+            }
+          }
+        ]
+      },
+      "text": "**T’AU EMPIRE** model only (excluding **KROOT SHAPER** models). While the bearer is leading a unit, each time that unit is an Observer unit, until the end of the phase, ranged weapons equipped by models in a Guided unit have the **[LETHAL HITS]** ability while targeting their Spotted unit.\n\nEach time an attack made with a **[LETHAL HITS]** weapon results in a **critical hit**, you can choose for that attack to automatically wound the target. \n***Designer’s Note:** Choosing to automatically wound the target means that no **wound roll** is made for that attack. You may decide against this, as it means that attack cannot result in a **critical wound** and so cannot trigger other abilities such as [DEVASTATING WOUNDS].*"
+    },
+    {
+      "name": "Coordinated Exploitation",
+      "id": "d798-dc1e-5f03-a187",
+      "points": 30,
+      "detachments": [
+        "Mont'ka"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "not": {
+              "keyword": "Kroot"
+            }
+          },
+          {
+            "not": {
+              "keyword": "Shaper"
+            }
+          }
+        ]
+      },
+      "text": "**T’AU EMPIRE** model only (excluding **KROOT SHAPER** models). While the bearer is leading a unit, each time that unit is an Observer unit, until the end of the phase, ranged weapons equipped by models in a Guided unit have the **[SUSTAINED HITS 1]** ability while targeting their Spotted unit.\n\nThis ability always takes the form **[SUSTAINED HITS X]**. Each time an attack made with a **[SUSTAINED HITS]** weapon results in a **critical hit**, that attack results in a number of additional hits on the target as denoted by **X**.\n***Example:** An attack made with a **[SUSTAINED HITS 2]** weapon results in a **critical hit**. That attack therefore hits the target three times (once from the **critical hit**, and twice more from the **[SUSTAINED HITS 2]** ability).*"
+    },
+    {
+      "name": "Exemplar of the Mont'ka",
+      "id": "b51b-cac6-a8ec-39da",
+      "points": 10,
+      "detachments": [
+        "Mont'ka"
+      ],
+      "max": 1,
+      "bearer": {
+        "any": [
+          {
+            "not": {
+              "keyword": "Kroot"
+            }
+          },
+          {
+            "not": {
+              "keyword": "Shaper"
+            }
+          }
+        ]
+      },
+      "text": "**^^T’au Empire^^** model only (excluding **^^Kroot Shaper^^** models). While the bearer is leading a unit, the Killing Blow Detachment rule applies to that unit during the fourth battle round as well."
+    },
+    {
+      "name": "Strategic Conqueror",
+      "id": "2dfa-595c-d3ff-b712",
+      "points": 15,
+      "detachments": [
+        "Mont'ka"
+      ],
+      "max": 1,
+      "text": "**^^T’au Empire^^** model only. At the start of the first battle round, before the first turn begins, select one objective marker on the battlefield. While a friendly **^^T’au Empire^^** model is within range of that objective marker and the bearer is on the battlefield, add 1 to that friendly model's Objective Control characteristic."
+    },
+    {
+      "name": "Strike Swiftly",
+      "id": "34f8-64e7-2649-37c1",
+      "points": 45,
+      "detachments": [
+        "Mont'ka"
+      ],
+      "max": 1,
+      "text": "In the Resolve Pre-battle Abilities step, you can select up to two friendly **T’AU EMPIRE** units within 6\" of this model that do not have the **Scouts** ability. Until the end of the battle, all models in the selected units have the **Scouts 6\"** ability."
+    },
+    {
+      "name": "Internal Grenade Racks",
+      "id": "b68d-712a-3f6a-d0b0",
+      "points": 20,
+      "detachments": [
+        "Retaliation Cadre"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Battlesuit"
+      },
+      "text": "**^^T’au Empire Battlesuit^^** model only. The bearer has the **^^Grenades^^** keyword, and each time the bearer ends a Normal move, you can select one enemy unit that it moved over during that move. If you do, roll six D6: for each 4+, that enemy unit suffers 1 mortal wound."
+    },
+    {
+      "name": "Prototype Weapon System",
+      "id": "475a-416d-c4ff-9511",
+      "points": 15,
+      "detachments": [
+        "Retaliation Cadre"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Battlesuit"
+      },
+      "text": "**^^T’au Empire Battlesuit^^** model only. Each time the bearer is select to shoot, select either the **[LETHAL HITS]** or **[SUSTAINED HITS 1]** ability. Until those attacks are resolved, ranged weapons equipped by the bearer have the select ability.\n\nThis ability always takes the form **[SUSTAINED HITS X]**. Each time an attack made with a **[SUSTAINED HITS]** weapon results in a **critical hit**, that attack results in a number of additional hits on the target as denoted by **X**.\n***Example:** An attack made with a **[SUSTAINED HITS 2]** weapon results in a **critical hit**. That attack therefore hits the target three times (once from the **critical hit**, and twice more from the **[SUSTAINED HITS 2]** ability).*\n\nEach time an attack made with a **[LETHAL HITS]** weapon results in a **critical hit**, you can choose for that attack to automatically wound the target. \n***Designer’s Note:** Choosing to automatically wound the target means that no **wound roll** is made for that attack. You may decide against this, as it means that attack cannot result in a **critical wound** and so cannot trigger other abilities such as [DEVASTATING WOUNDS].*"
+    },
+    {
+      "name": "Puretide Engram Neurochip",
+      "id": "2aac-953c-80af-2edb",
+      "points": 15,
+      "detachments": [
+        "Retaliation Cadre"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Battlesuit"
+      },
+      "text": "**T’AU EMPIRE BATTLESUIT** model only. Each time you target the bearer’s unit with a Stratagem, roll one D6: on a 4+, you gain 1CP."
+    },
+    {
+      "name": "Starflare Ignition System",
+      "id": "31f7-e121-c586-2db7",
+      "points": 20,
+      "detachments": [
+        "Retaliation Cadre"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Battlesuit"
+      },
+      "text": "**^^T’au Empire Battlesuit^^** model only. At the end of your opponent's turn, if the bearer's unit is not within Engagement Range of one or more enemy units, you can remove that unit from the battlefield and place it into Strategic Reserves."
+    },
+    {
+      "name": "Borthrod Gland",
+      "id": "26d2-5d6-3735-e50d",
+      "points": 15,
+      "detachments": [
+        "Kroot Hunting Pack"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Kroot"
+          },
+          {
+            "keyword": "Flesh Shaper"
+          }
+        ]
+      },
+      "text": "**^^Kroot Flesh Shaper^^** only. While the bearer is leading a unit, each time a model in that unit makes a melee attack, an unmodified Hit roll of 5+ scores a Critical Hit."
+    },
+    {
+      "name": "Kroothawk Flock",
+      "id": "56d3-d687-ee98-2b7",
+      "points": 10,
+      "detachments": [
+        "Kroot Hunting Pack"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Kroot"
+      },
+      "text": "**^^Kroot^^** model only. Ranged weapons equipped by models in the bearer's unit have the **[IGNORES COVER]** ability, and enemy units that are set up on the battlefield as Reinforcements cannot be set up within 12\" horizontally of the bearer."
+    },
+    {
+      "name": "Nomadic Hunter",
+      "id": "e72b-61f3-5e33-983f",
+      "points": 20,
+      "detachments": [
+        "Kroot Hunting Pack"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Kroot"
+          },
+          {
+            "keyword": "Trail Shaper"
+          }
+        ]
+      },
+      "text": "**^^Kroot Trail Shaper^^** model only. While the bearer is leading a unit, add 3\" to the Move characteristic of models in that unit and ranged weapons equipped by the models in that unit have the **[ASSAULT]** ability."
+    },
+    {
+      "name": "Root-carved Weapons",
+      "id": "9a57-b814-5b96-54f9",
+      "points": 10,
+      "detachments": [
+        "Kroot Hunting Pack"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Kroot"
+          },
+          {
+            "keyword": "War Shaper"
+          }
+        ]
+      },
+      "text": "**^^Kroot War Shaper^^** model only. All weapons equipped by the bearer have the **[PRECISION]** and **[DEVASTATING WOUNDS]** abilities.\n\nEach time an attack made with a **[DEVASTATING WOUNDS]** weapon results in a **critical wound**, the attack sequence for that attack ends and the target unit suffers a number of **mortal wounds** equal to the **D** characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks. \n**Mortal wounds** inflicted by **[DEVASTATING WOUNDS]** weapons can damage a maximum of one model for each **critical wound**; any remaining **mortal wounds** inflicted by that attack are lost. \n***Example:** An attack made with a **[DEVASTATING WOUNDS]** weapon with a **D** characteristic of 3 results in a **critical wound** against an Intercessor Squad, so inflicts 3 **mortal wounds**. The first 2 **mortal wounds** are sufficient to **destroy** 1 Intercessor model, so the remaining **mortal wound** is lost.*\n\nWhile resolving attacks made with one or more **[PRECISION]** weapons, at the start of the Allocation Order step (05.03), if the target unit contains one or more **CHARACTER** models **visible** to one or more of the attacking models, the active player can select one allocation group that contains one of those **visible CHARACTER** models. If they do, until those attacks are resolved, or until that **CHARACTER** group is **destroyed** (whichever happens first), that **CHARACTER** group is the current allocation group."
+    },
+    {
+      "name": "Admired Leader",
+      "id": "b7cd-d78c-d062-64f0",
+      "points": 20,
+      "detachments": [
+        "Auxiliary Cadre"
+      ],
+      "max": 1,
+      "bearer": {
+        "not": {
+          "keyword": "Kroot"
+        }
+      },
+      "text": "**T’AU EMPIRE** model only (excluding **KROOT** models). In your Command phase, you can select one **KROOT/VESPID STINGWINGS** unit within 12\" of this model. If you do, that unit has +1 **Ld** and **OC** until the start of your next Command phase."
+    },
+    {
+      "name": "Student of Kauyon",
+      "id": "ded3-abf8-bdeb-fd8d",
+      "points": 20,
+      "detachments": [
+        "Auxiliary Cadre"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Kroot"
+          },
+          {
+            "keyword": "Shaper"
+          }
+        ]
+      },
+      "text": "**KROOT SHAPER** model only. In the Declare Battle Formations step, you can select up to three friendly **KROOT CARNIVORES/FARSTALKERS** units. Those units have **Deep Strike**.\n\nEach time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+    },
+    {
+      "name": "Plasma Accelerator Rifle",
+      "id": "bc44-f33b-73bc-5ae5",
+      "points": 20,
+      "detachments": [
+        "Experimental Prototype Cadre"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Battlesuit"
+      },
+      "text": "**BATTLESUIT** model only. In the Declare Battle Formations step, select one of this model’s Plasma Rifle weapons. That weapon’s attacks have:\n- +2 **S**\n- +1 **A**, **AP** and **D**."
+    },
+    {
+      "name": "Supernova Launcher",
+      "id": "8588-2b55-0468-0a97",
+      "points": 15,
+      "detachments": [
+        "Experimental Prototype Cadre"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Battlesuit"
+      },
+      "text": "**BATTLESUIT** model only. In the Declare Battle Formations step, select one of this model’s Airbursting Fragmentation Projector weapons. That weapon’s attacks have:\n- +3 **S**\n- +1 **AP** and **D**."
+    },
+    {
+      "name": "Thermoneutronic Projector",
+      "id": "1184-c004-494b-642e",
+      "points": 15,
+      "detachments": [
+        "Experimental Prototype Cadre"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Battlesuit"
+      },
+      "text": "**BATTLESUIT** model only. In the Declare Battle Formations step, select one of this model’s T’au Flamer weapons. That weapon’s attacks have:\n- +2 **S**\n- +1 **AP** and **D**."
+    },
+    {
+      "name": "Negation Emitters",
+      "id": "9ceb-d88d-2e9c-d52a",
+      "points": 15,
+      "detachments": [
+        "Advanced Acquisition Cadre"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "keyword": "Stealth"
+      },
+      "text": "**STEALTH BATTLESUITS** unit only. This unit has -3\" **detection range**."
+    },
+    {
+      "name": "Unmasking Suite",
+      "id": "ea6f-2de1-8db9-9a62",
+      "points": 15,
+      "detachments": [
+        "Advanced Acquisition Cadre"
+      ],
+      "upgrade": true,
+      "bearer": {
+        "any": [
+          {
+            "keyword": "Stealth"
+          },
+          {
+            "keyword": "Ghostkeel"
+          },
+          {
+            "keyword": "Pathfinder Team"
+          }
+        ]
+      },
+      "text": "**GHOSTKEEL BATTLESUIT/PATHFINDER TEAM/STEALTH BATTLESUITS** unit only. When this unit is **selected to shoot**, you can select one enemy unit within 24\" of this unit. That enemy unit has +9\" **detection range** until this unit has shot."
+    }
+  ],
+  "warlord": [
+    {
+      "datasheet": "Commander Shadowsun",
+      "path": "data/units/tau_empire/commander_shadowsun.json",
+      "rule": "must",
+      "why": "its Warlord entry has a minimum of 1"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Battlesuit Veteran [Crucible]",
+        "Kinband Champion [Crucible]",
+        "Shas'nel [Crucible]"
+      ],
+      "imported": 0
+    }
   ]
 }

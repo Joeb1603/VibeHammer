@@ -826,5 +826,1003 @@
       "via": "Library - Titans",
       "path": "data/units/library_titans/warlord_titan.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "Traitoris Lance",
+      "id": "603e-6bcd-927f-cb70",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Paragons of Terror",
+          "text": "At the start of the first battle round, after selecting one or more Dread abilities to be active for your army, you can select one additional Dread ability to be active for your army (this additional Dread ability cannot be randomly selected)."
+        }
+      ]
+    },
+    {
+      "name": "Iconoclast Fiefdom",
+      "id": "7fe8-de91-8976-e705",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Wretched Thralls",
+          "text": "- You can include DAMNED units in your army (see Codex: Chaos Space Marines). The combined points cost of such units cannot exceed 500 points. \n- Friendly DAMNED units can re-roll **leadership rolls**."
+        }
+      ],
+      "only_with": [
+        "Accursed Cultists",
+        "Cultist Firebrand",
+        "Cultist Mob",
+        "Dark Commune",
+        "Fellgor Beastmen",
+        "Traitor Enforcer",
+        "Traitor Guardsmen Squad"
+      ],
+      "errors": [
+        {
+          "text": "This unit can only be included in an Iconoclast Fiefdom Detachment",
+          "on": "Dark Commune"
+        },
+        {
+          "text": "This unit can only be included in an Iconoclast Fiefdom Detachment",
+          "on": "Traitor Enforcer"
+        },
+        {
+          "text": "This unit can only be included in an Iconoclast Fiefdom Detachment",
+          "on": "Traitor Guardsmen Squad"
+        },
+        {
+          "text": "This unit can only be included in an Iconoclast Fiefdom Detachment",
+          "on": "Gellerpox Infected [Legends]"
+        },
+        {
+          "text": "This unit can only be included in an Iconoclast Fiefdom Detachment",
+          "on": "Fellgor Beastmen"
+        },
+        {
+          "text": "This unit can only be included in an Iconoclast Fiefdom Detachment",
+          "on": "Cultist Firebrand"
+        },
+        {
+          "text": "This unit can only be included in an Iconoclast Fiefdom Detachment",
+          "on": "Cultist Mob"
+        },
+        {
+          "text": "This unit can only be included in an Iconoclast Fiefdom Detachment",
+          "on": "Cultist Mob with Firearms [Legends]"
+        },
+        {
+          "text": "This unit can only be included in an Iconoclast Fiefdom Detachment",
+          "on": "Mutoid Vermin [Legends]"
+        },
+        {
+          "text": "This unit can only be included in an Iconoclast Fiefdom Detachment",
+          "on": "Negavolt Cultists [Legends]"
+        },
+        {
+          "text": "This unit can only be included in an Iconoclast Fiefdom Detachment",
+          "on": "Renegade Enforcer [Legends]"
+        },
+        {
+          "text": "This unit can only be included in an Iconoclast Fiefdom Detachment",
+          "on": "Renegade Heavy Weapons Squad [Legends]"
+        },
+        {
+          "text": "This unit can only be included in an Iconoclast Fiefdom Detachment",
+          "on": "Renegade Ogryn Beast Handler [Legends]"
+        },
+        {
+          "text": "This unit can only be included in an Iconoclast Fiefdom Detachment",
+          "on": "Accursed Cultists"
+        },
+        {
+          "text": "This unit can only be included in an Iconoclast Fiefdom Detachment",
+          "on": "Renegade Ogryn Brutes [Legends]"
+        },
+        {
+          "text": "This unit can only be included in an Iconoclast Fiefdom Detachment",
+          "on": "Renegade Plague Ogryns [Legends]"
+        },
+        {
+          "text": "This unit can only be included in an Iconoclast Fiefdom Detachment",
+          "on": "Rogue Psyker [Legends]"
+        }
+      ]
+    },
+    {
+      "name": "Lords of Dread",
+      "id": "e5ab-9622-8b2a-84d0",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Tyrannical Court",
+          "text": "Improve the Objective Control characteristic of ^^**Chaos Knight Character^^** models from your army by 2. In addition, once per battle round, if your ^^**Warlord^^** is on the battlefield, you can use the Claimed for the Dark Gods Stratagem for 0CP."
+        }
+      ]
+    },
+    {
+      "name": "Houndpack Lance",
+      "id": "6cb5-45cf-c626-fa86",
+      "dp": 2,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Marked Prey",
+          "text": "At the start of your Command phase, select one unit from your opponent's army. Until the start of your next Command phase, each time a ^^**War Dog^^** model from your army makes an attack that targets that enemy unit, if that unit is visible to the attacking model, that attack has the [Sustained Hits 1] ability.\n\n\n**Keywords**\nWhile using the Houndpack Lance Detachment, the following rules apply:\n\n\n- Your army must include 3 or more ^^**War Dog^^** units.\n- ^^**War Dog^^** units from your army have the ^^**Battleline^^** keyword.\n- When mustering your army, select 3 ^^**War Dog^^** units from your army. Until the end of the battle, those units have the ^^**Character^^** keyword.*\n\n\n*** Designer's Note:** *This means that the selected units can be given Enhancements and one of them can be selected as your* ^^**Warlord^^**."
+        }
+      ]
+    },
+    {
+      "name": "Infernal Lance",
+      "id": "812b-f056-ec50-2c3c",
+      "dp": 3,
+      "dispositions": [
+        "purge_the_foe",
+        "priority_assets"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "Malefic Surge",
+          "text": "In your Command phase, one or more ^^**Chaos Knights^^** units from your army can make a Malefic Surge. Each one that does must first take a Leadership test; if that test is failed, that unit suffers D3 mortal wounds. Then, until the start of your next Command phase, that unit is Empowered. While a unit is Empowered, it can use one of the Malefic Surge abilities below. Once that unit has used a Malefic Surge ability, it is no longer Empowered.\n\n**Unholy Hunger:** When a model in this unit makes a Normal, Advance or Fall Back move, until the end of the phase, add 3\" to its Move characteristic.\n\n**Diabolic Power:** When this unit is selected to shoot or fight, select either the [Lethal Hits] or [Sustained Hits 1] ability. Until the end of the phase, weapons equipped by models in this unit have the selected ability.\n\n**Unnatural Fortitude:** When this unit is selected as the target of an attack, until the end of the phase, select one of the following:\n- Models in this unit have a 5+ invulnerable save\n- Models in this unit have the Feel No Pain 6+ ability."
+        }
+      ]
+    },
+    {
+      "name": "Helhunt Lance",
+      "id": "915c-3949-0da6-83c5",
+      "dp": 2,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Masters of the Pack",
+          "text": "If a ^^**Titanic Chaos Knights^^** unit from your army has an Aura ability that affects friendly ^^**War Dog^^** units, while two or more friendly ^^**War Dog^^** models are within range of that ^^**Titanic Chaos Knights^^** unit’s Aura ability, that ^^**Titanic Chaos Knights^^** unit is affected by that Aura ability as well."
+        }
+      ]
+    },
+    {
+      "name": "Bastions of Tyranny",
+      "id": "8a80-e529-a86f-84b5",
+      "dp": 1,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Annihilate the Unworthy",
+          "text": "Friendly **KNIGHT TYRANT** units’ attacks that target a **battle-shocked** unit have +1 to the **hit roll**."
+        }
+      ]
+    },
+    {
+      "name": "Hunting Warpack",
+      "id": "5d30-981f-43b8-81be",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Scenting Fear",
+          "text": "(Once per battle round, per army) In your Shooting phase, you can select one **visible** enemy unit within 12\" of a friendly **WAR DOG** unit. That enemy unit has +6\" **detection range**.\nThis detachment has the WAR DOGS tag and cannot be taken with another WAR DOGS detachment."
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "Malevolent Heraldry",
+      "id": "ffa9-e86a-6f79-c949",
+      "points": 30,
+      "detachments": [
+        "Traitoris Lance"
+      ],
+      "bearer": {
+        "not": {
+          "keyword": "War Dog"
+        }
+      },
+      "text": "Each time you roll dice to randomly select which Dread abilities are active for your army, if the bearer is on the battlefield, you can re-roll one or both results rolled."
+    },
+    {
+      "name": "Nightmare's Master",
+      "id": "c186-769a-41a4-21d7",
+      "points": 20,
+      "detachments": [
+        "Traitoris Lance"
+      ],
+      "bearer": {
+        "not": {
+          "keyword": "War Dog"
+        }
+      },
+      "text": "At the start of the Fight phase, each enemy unit within Engagement Range of the bearer must take a Battle-shock test."
+    },
+    {
+      "name": "Tyrant's Shadow",
+      "id": "6e61-530c-d0b5-486c",
+      "points": 25,
+      "detachments": [
+        "Traitoris Lance"
+      ],
+      "bearer": {
+        "not": {
+          "keyword": "War Dog"
+        }
+      },
+      "text": "At the end of your Command phase, select one objective marker the bearer is in range of and that you control. That objective marker remains under your control until your opponent's Level of Control over that objective marker is greater than yours at the end of a phase. In addition, until you lose control of that objective marker, it has the Deathly Terror ability as if it were a ^^**Chaos Knights^^** model from your army."
+    },
+    {
+      "name": "Veil of Medrengard",
+      "id": "d1ba-fbad-1b6b-3567",
+      "points": 35,
+      "detachments": [
+        "Traitoris Lance"
+      ],
+      "bearer": {
+        "not": {
+          "keyword": "War Dog"
+        }
+      },
+      "text": "The bearer has a 4+ invulnerable save against ranged attacks, and a 5+ invulnerable save against melee attacks."
+    },
+    {
+      "name": "Cruel Lashmaster",
+      "id": "06cd-7848-7124-ca3c",
+      "points": 25,
+      "detachments": [
+        "Iconoclast Fiefdom"
+      ],
+      "bearer": {
+        "keyword": "Character"
+      },
+      "text": "While a friendly DAMNED unit is within 6\" of this model, when that unit is selected to make a normal/advance/fall-back move that unit has +2\" M until the end of the phase."
+    },
+    {
+      "name": "Iconoclast Idol",
+      "id": "80fb-b674-d736-1ca7",
+      "points": 20,
+      "detachments": [
+        "Iconoclast Fiefdom"
+      ],
+      "bearer": {
+        "keyword": "Character"
+      },
+      "text": "While a friendly DAMNED unit is within 6\" of this model, when you target that unit with the Heroic Intervention stratagem, that use is -1 CP."
+    },
+    {
+      "name": "Blade of Celerity",
+      "id": "ebcd-5b08-117d-1afc",
+      "points": 35,
+      "detachments": [
+        "Lords of Dread"
+      ],
+      "bearer": {
+        "not": {
+          "keyword": "War Dog"
+        }
+      },
+      "text": "The bearer's ranged weapons have the [Assault] ability. In addition, once per battle, in the Fight phase, the bearer can use this Enhancement. If it does, until the end of the phase, models in the bearer's unit have the Fights First ability."
+    },
+    {
+      "name": "Blessing of the Dark Master",
+      "id": "fe66-2b8b-6ded-dd43",
+      "points": 20,
+      "detachments": [
+        "Lords of Dread"
+      ],
+      "bearer": {
+        "not": {
+          "keyword": "War Dog"
+        }
+      },
+      "text": "The bearer has the Stealth ability. In addition, once per battle, after you make a saving throw for the bearer, you can change the Damage characteristic of that attack to 0."
+    },
+    {
+      "name": "Mirror of Fates",
+      "id": "f36a-acd9-06f2-33f4",
+      "points": 30,
+      "detachments": [
+        "Lords of Dread"
+      ],
+      "bearer": {
+        "not": {
+          "keyword": "War Dog"
+        }
+      },
+      "text": "Once per turn, when your opponent targets a unit from their army within 12” of this model with a **stratagem**, you can use this ability. If you do, increase the CP cost of that use of that **stratagem** by 1CP."
+    },
+    {
+      "name": "Putrid Carapace",
+      "id": "3de9-689b-62a5-3cac",
+      "points": 30,
+      "detachments": [
+        "Lords of Dread"
+      ],
+      "bearer": {
+        "not": {
+          "keyword": "War Dog"
+        }
+      },
+      "text": "The bearer has a Save characteristic of 2+. In addition, once per battle, at the start of either player's Command phase, the bearer can use this Enhancement. If it does, the bearer regains up to D6 lost wounds."
+    },
+    {
+      "name": "Throne Mechanicum of Skulls",
+      "id": "4982-b6dd-5bd6-d402",
+      "points": 25,
+      "detachments": [
+        "Lords of Dread"
+      ],
+      "bearer": {
+        "not": {
+          "keyword": "War Dog"
+        }
+      },
+      "text": "You can re-roll Charge rolls made for the bearer's unit. In addition, once per battle, in your Charge phase, the bearer can use this Enhancement. If it does, until the end of the phase, the bearer's unit is eligible to declare a charge in a turn in which it Advanced."
+    },
+    {
+      "name": "Warp-borne Stalker",
+      "id": "0691-638b-52ed-33a7",
+      "points": 25,
+      "detachments": [
+        "Lords of Dread"
+      ],
+      "bearer": {
+        "not": {
+          "keyword": "War Dog"
+        }
+      },
+      "text": "The bearer has the Deep Strike ability. In addition, once per battle, at the end of your opponent's turn, if the bearer is not within Engagement Range of one or more enemy units, you can remove it from the battlefield and place it into Strategic Reserves.\n\nEach time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+    },
+    {
+      "name": "Final Howl (Aura)",
+      "id": "42e1-e706-eb89-6cb6",
+      "points": 20,
+      "detachments": [
+        "Houndpack Lance"
+      ],
+      "bearer": {
+        "all": [
+          {
+            "keyword": "War Dog"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "While a friendly ^^**War Dog^^** model is within 6\" of the bearer, each time that model makes an attack, re-roll a Wound roll of 1."
+    },
+    {
+      "name": "Loping Predator",
+      "id": "64b1-051f-daf5-e148",
+      "points": 10,
+      "detachments": [
+        "Houndpack Lance"
+      ],
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "War Dog"
+          }
+        ]
+      },
+      "text": "The bearer's ranged weapons have the [Assault] ability."
+    },
+    {
+      "name": "Panoply of the Cursed Knights",
+      "id": "fb26-6d89-aa65-fb7e",
+      "points": 15,
+      "detachments": [
+        "Houndpack Lance"
+      ],
+      "bearer": {
+        "all": [
+          {
+            "keyword": "War Dog"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "Each time an attack targets the bearer, worsen the Armour Penetration characteristic of that attack by 1."
+    },
+    {
+      "name": "Preyslayer's Mantle",
+      "id": "433a-6769-0b68-fef3",
+      "points": 15,
+      "detachments": [
+        "Houndpack Lance"
+      ],
+      "bearer": {
+        "all": [
+          {
+            "keyword": "War Dog"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "The bearer has the Super-Heavy Walker ability.\n\nEach time a unit with this ability makes a **normal**, **advance** or **fall-back move**: \n- Models in that unit can move through models (including **MONSTER/VEHICLE** models, but excluding **TITANIC** models) and can move horizontally through sections of **terrain features** that are 4\" or less in height. \n- Before moving that unit, you can select for all models in that unit to have the **MOBILE** keyword until that move ends. If you do, when that move ends, roll one D6: on a 1, that unit is battle-shocked. \n***Designer’s Note:** Gaining the **MOBILE** keyword for the duration of a move will enable models in that unit to move horizontally through **dense terrain features** (13.06).*\n"
+    },
+    {
+      "name": "Bestial Aspect",
+      "id": "4ff3-7dce-5a52-94e9",
+      "points": 30,
+      "detachments": [
+        "Infernal Lance"
+      ],
+      "bearer": {
+        "not": {
+          "keyword": "War Dog"
+        }
+      },
+      "text": "The bearer's ranged weapons have the [Assault] ability. While the bearer is using the Unholy Hunger ability, it can ignore any or all modifiers to its Move characteristic and/or to Advance rolls made for its unit.\n\nUnits containing one or more models with an **[ASSAULT]** weapon can shoot using **assault shooting** (10.05)."
+    },
+    {
+      "name": "Blasphemous Engine",
+      "id": "c799-77ce-c706-3079",
+      "points": 35,
+      "detachments": [
+        "Infernal Lance"
+      ],
+      "bearer": {
+        "not": {
+          "keyword": "War Dog"
+        }
+      },
+      "text": "Add 2 to the bearer's Wounds characteristic. Each time the bearer's unit makes a Malefic Surge, you can re-roll the Leadership test taken to see if it suffers any mortal wounds."
+    },
+    {
+      "name": "Fleshmetal Fusion",
+      "id": "27b4-53af-ee1b-688a",
+      "points": 35,
+      "detachments": [
+        "Infernal Lance"
+      ],
+      "bearer": {
+        "not": {
+          "keyword": "War Dog"
+        }
+      },
+      "text": "Add 1 to the bearer's Toughness characteristic. While the bearer is using the Unnatural Fortitude ability, each time an attack with a Damage characteristic of 1 is allocated to the bearer, add 1 to any armour saving throw made against that attack."
+    },
+    {
+      "name": "Knight Diabolus",
+      "id": "4676-0c32-b62c-debd",
+      "points": 25,
+      "detachments": [
+        "Infernal Lance"
+      ],
+      "bearer": {
+        "not": {
+          "keyword": "War Dog"
+        }
+      },
+      "text": "Improve the Weapon Skill characteristic of the bearer's melee weapons by 1. While the bearer is using the Diabolic Power ability, its melee weapons have the [Lance] ability."
+    },
+    {
+      "name": "Aspect of the Beast",
+      "id": "650c-14dc-b1b7-df8b",
+      "points": 30,
+      "detachments": [
+        "Helhunt Lance"
+      ],
+      "bearer": {
+        "not": {
+          "keyword": "War Dog"
+        }
+      },
+      "text": "At the start of your Command phase, select one Dread ability to be active for the bearer until the start of your next Command phase, in addition to the Dread abilities active for your army."
+    },
+    {
+      "name": "Hunter's Helm",
+      "id": "235a-a20a-c65f-9f8e",
+      "points": 15,
+      "detachments": [
+        "Helhunt Lance"
+      ],
+      "bearer": {
+        "not": {
+          "keyword": "War Dog"
+        }
+      },
+      "text": "You can re‑roll Advance and Charge rolls made for the bearer’s unit."
+    },
+    {
+      "name": "Octagram of Conjuration",
+      "id": "36be-0c43-6c75-17b9",
+      "points": 40,
+      "detachments": [
+        "Helhunt Lance"
+      ],
+      "bearer": {
+        "keyword": "Knight Abominant"
+      },
+      "text": "While a friendly ^^**War Dog**^^ model is within 9” of this model, after that ^^**War Dog**^^ model has shot, you can select one enemy unit hit by one or more of those attacks. That enemy unit must take a Battle‑shock test."
+    },
+    {
+      "name": "Throne Tyrannicus",
+      "id": "ad66-f295-a2d9-e49a",
+      "points": 25,
+      "detachments": [
+        "Helhunt Lance"
+      ],
+      "bearer": {
+        "keyword": "Titanic"
+      },
+      "text": "In your Command phase, select one other ^^**Chaos Knights Character**^^ model within 9” of the bearer. If the bearer has one or more Aura abilities that affect friendly **^^War Dog**^^ units, until the start of your next Command phase, the selected **^^Chaos Knights Character**^^ model is affected by those Aura abilities as well."
+    },
+    {
+      "name": "Hate-filled Dominion",
+      "id": "b200-0024-3e31-8f39",
+      "points": 20,
+      "detachments": [
+        "Bastions of Tyranny"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Knight Tyrant"
+      },
+      "text": "This unit can re-roll rolls to determine the **A** of a weapon."
+    },
+    {
+      "name": "Pterrorshade Rookery",
+      "id": "27cf-7fc3-7c18-681e",
+      "points": 20,
+      "detachments": [
+        "Bastions of Tyranny"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Knight Tyrant"
+      },
+      "text": "When this unit is **selected to shoot**, select one enemy unit within 24\" of this unit. That enemy unit has +6\" **detection range** until this unit has shot."
+    },
+    {
+      "name": "Snarling Rivalry",
+      "id": "68b0-c798-79a8-28f5",
+      "points": 10,
+      "detachments": [
+        "Hunting Warpack"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "text": "This unit’s ranged attacks have [IGNORES COVER]."
+    },
+    {
+      "name": "Soul-spoor Auspicator",
+      "id": "86be-ae4a-d7ce-6192",
+      "points": 15,
+      "detachments": [
+        "Hunting Warpack"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "text": "This unit’s ranged attacks have +6\" R."
+    }
+  ],
+  "warlord": [
+    {
+      "datasheet": "Be'lakor",
+      "path": "data/units/chaos_chaos_daemons_library/belakor.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Bloodmaster",
+      "path": "data/units/chaos_chaos_daemons_library/bloodmaster.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Bloodthirster",
+      "path": "data/units/chaos_chaos_daemons_library/bloodthirster.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Changecaster",
+      "path": "data/units/chaos_chaos_daemons_library/changecaster.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Contorted Epitome",
+      "path": "data/units/chaos_chaos_daemons_library/contorted_epitome.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Daemon Prince of Chaos",
+      "path": "data/units/chaos_chaos_daemons_library/daemon_prince_of_chaos.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Daemon Prince of Chaos with wings",
+      "path": "data/units/chaos_chaos_daemons_library/daemon_prince_of_chaos_with_wings.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Epidemius",
+      "path": "data/units/chaos_chaos_daemons_library/epidemius.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Exalted Flamer",
+      "path": "data/units/chaos_chaos_daemons_library/exalted_flamer.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    },
+    {
+      "datasheet": "Fateskimmer",
+      "path": "data/units/chaos_chaos_daemons_library/fateskimmer.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Fluxmaster",
+      "path": "data/units/chaos_chaos_daemons_library/fluxmaster.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Great Unclean One",
+      "path": "data/units/chaos_chaos_daemons_library/great_unclean_one.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Horticulous Slimux",
+      "path": "data/units/chaos_chaos_daemons_library/horticulous_slimux.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Infernal Enrapturess",
+      "path": "data/units/chaos_chaos_daemons_library/infernal_enrapturess.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Kairos Fateweaver",
+      "path": "data/units/chaos_chaos_daemons_library/kairos_fateweaver.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Karanak",
+      "path": "data/units/chaos_chaos_daemons_library/karanak.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Keeper of Secrets",
+      "path": "data/units/chaos_chaos_daemons_library/keeper_of_secrets.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Lord of Change",
+      "path": "data/units/chaos_chaos_daemons_library/lord_of_change.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Poxbringer",
+      "path": "data/units/chaos_chaos_daemons_library/poxbringer.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Rendmaster on Blood Throne",
+      "path": "data/units/chaos_chaos_daemons_library/rendmaster_on_blood_throne.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Rotigus",
+      "path": "data/units/chaos_chaos_daemons_library/rotigus.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Shalaxi Helbane",
+      "path": "data/units/chaos_chaos_daemons_library/shalaxi_helbane.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Skarbrand",
+      "path": "data/units/chaos_chaos_daemons_library/skarbrand.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Skullmaster",
+      "path": "data/units/chaos_chaos_daemons_library/skullmaster.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Skulltaker",
+      "path": "data/units/chaos_chaos_daemons_library/skulltaker.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Sloppity Bilepiper",
+      "path": "data/units/chaos_chaos_daemons_library/sloppity_bilepiper.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Spoilpox Scrivener",
+      "path": "data/units/chaos_chaos_daemons_library/spoilpox_scrivener.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Syll'esske",
+      "path": "data/units/chaos_chaos_daemons_library/syllesske.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "The Blue Scribes",
+      "path": "data/units/chaos_chaos_daemons_library/the_blue_scribes.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "The Changeling",
+      "path": "data/units/chaos_chaos_daemons_library/the_changeling.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "The Masque of Slaanesh",
+      "path": "data/units/chaos_chaos_daemons_library/the_masque_of_slaanesh.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Tormentbringer",
+      "path": "data/units/chaos_chaos_daemons_library/tormentbringer.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Tranceweaver",
+      "path": "data/units/chaos_chaos_daemons_library/tranceweaver.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Daemonic Herald [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/daemonic_herald_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Daemonic Charioteer [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/daemonic_charioteer_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Immortal Champion [Crucible]",
+      "path": "data/units/chaos_chaos_daemons_library/immortal_champion_crucible.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Chaos - Chaos Knights Library",
+      "datasheets": 20
+    },
+    {
+      "catalogue": "Chaos - Chaos Daemons Library",
+      "datasheets": 59
+    },
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    },
+    {
+      "catalogue": "Library - Titans",
+      "datasheets": 4
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "Wretched Thralls",
+      "per": "points",
+      "incursion": 500,
+      "strike_force": 500,
+      "datasheets": [
+        "Accursed Cultists",
+        "Cultist Firebrand",
+        "Cultist Mob",
+        "Dark Commune",
+        "Fellgor Beastmen",
+        "Traitor Enforcer",
+        "Traitor Guardsmen Squad"
+      ],
+      "imported": 0
+    },
+    {
+      "category": "Soul Grinder",
+      "per": "units",
+      "incursion": 2,
+      "strike_force": 3,
+      "datasheets": [
+        "Khorne Soul Grinder",
+        "Nurgle Soul Grinder",
+        "Slaanesh Soul Grinder",
+        "Tzeentch Soul Grinder"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Khorne non-Battleline",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Bloodcrushers",
+        "Bloodmaster",
+        "Bloodthirster",
+        "Flesh Hounds",
+        "Karanak",
+        "Khorne Soul Grinder",
+        "Rendmaster on Blood Throne",
+        "Skarbrand",
+        "Skull Altar",
+        "Skull Cannon",
+        "Skullmaster",
+        "Skulltaker"
+      ],
+      "imported": 12
+    },
+    {
+      "category": "Nurgle non-Battleline",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Beasts of Nurgle",
+        "Epidemius",
+        "Feculent Gnarlmaw",
+        "Great Unclean One",
+        "Horticulous Slimux",
+        "Nurgle Soul Grinder",
+        "Plague Drones",
+        "Poxbringer",
+        "Rotigus",
+        "Sloppity Bilepiper",
+        "Spoilpox Scrivener"
+      ],
+      "imported": 11
+    },
+    {
+      "category": "Slaanesh non-Battleline",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Contorted Epitome",
+        "Fiends",
+        "Hellflayers",
+        "Infernal Enrapturess",
+        "Keeper of Secrets",
+        "Seekers",
+        "Shalaxi Helbane",
+        "Slaanesh Soul Grinder",
+        "Syll'esske",
+        "The Masque of Slaanesh",
+        "Tormentbringer",
+        "Tranceweaver"
+      ],
+      "imported": 12
+    },
+    {
+      "category": "Tzeentch non-Battleline",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Burning Chariot",
+        "Changecaster",
+        "Exalted Flamer",
+        "Fateskimmer",
+        "Flamers",
+        "Fluxmaster",
+        "Kairos Fateweaver",
+        "Lord of Change",
+        "Screamers",
+        "The Blue Scribes",
+        "The Changeling",
+        "Tzeentch Soul Grinder"
+      ],
+      "imported": 12
+    },
+    {
+      "category": "Titanic Support",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Reaver Titan",
+        "Warbringer Nemesis Titan",
+        "Warhound Titan",
+        "Warlord Titan"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Faction: Heretic Astartes",
+      "per": "points",
+      "incursion": 500,
+      "strike_force": 1000,
+      "datasheets": [
+        "Accursed Cultists",
+        "Cultist Firebrand",
+        "Cultist Mob",
+        "Dark Commune",
+        "Fellgor Beastmen",
+        "Traitor Guardsmen Squad"
+      ],
+      "imported": 0
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Daemonic Charioteer [Crucible]",
+        "Daemonic Herald [Crucible]",
+        "Immortal Champion [Crucible]"
+      ],
+      "imported": 3
+    }
   ]
 }

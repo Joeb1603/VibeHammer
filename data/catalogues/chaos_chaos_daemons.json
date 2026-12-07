@@ -896,5 +896,1064 @@
       "via": "Library - Titans",
       "path": "data/units/library_titans/warlord_titan.json"
     }
+  ],
+  "detachments": [
+    {
+      "name": "Daemonic Incursion",
+      "id": "a7cf-90fa-4093-6047",
+      "dp": 3,
+      "dispositions": [
+        "take_and_hold",
+        "disruption"
+      ],
+      "three_dp": true,
+      "rules": [
+        {
+          "name": "Warp Rifts",
+          "text": "Each time a LEGIONES DAEMONICA unit from your army is set up on the battlefield using the Deep Strike ability, if it is set up wholly within your army’s Shadow of Chaos, and/or if it is set up wholly within 6\" of one or more friendly BLOODTHIRSTER, GREAT UNCLEAN ONE, KAIROS FATEWEAVER, KEEPER OF SECRETS, LORD OF CHANGE, ROTIGUS, SHALAXI HELBANE or SKARBRAND units with which it shares the KHORNE, TZEENTCH, NURGLE or SLAANESH keyword, it can be set up anywhere that is more than 6\" horizontally away from all enemy models, instead of more than 8\"."
+        }
+      ]
+    },
+    {
+      "name": "Legion of Excess",
+      "id": "24f0-3c89-41be-0675",
+      "dp": 2,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Beguiling Aura",
+          "text": "LEGIONES DAEMONICA SLAANESH units from your army are eligible to declare a charge in a turn in which they Fell Back."
+        }
+      ]
+    },
+    {
+      "name": "Scintillating Legion",
+      "id": "dec0-c9cb-c265-cae0",
+      "dp": 2,
+      "dispositions": [
+        "priority_assets"
+      ],
+      "rules": [
+        {
+          "name": "Fates in Flux",
+          "text": "You start the battle with three Flux tokens (we recommend using a dice to track how many Flux tokens you have). You can spend one Flux token just after an Advance roll, Hit roll, Wound roll, Damage roll, saving throw or Hazardous test is made for a LEGIONES DAEMONICA TZEENTCH model or LEGIONES DAEMONICA TZEENTCH unit from your army to re‑roll the result of that roll, throw or test. Flux tokens can also be spent to enhance the effect of some Stratagems. Each time you spend a Flux token, reduce the number of Flux tokens you have by one and your opponent gains one Flux token. \n\n\n Whenever your opponent has one or more Flux tokens, they can spend one Flux token after an Advance roll, Hit roll, Wound roll or saving throw is made for a model or unit from their army, to re‑roll the result of that roll or throw. If they do, they reduce the number of Flux tokens they have by one and you gain one Flux token. This is ignored if your opponent has the Fates in Flux Detachment rule. \n\n\nIn your Command phase, if your opponent has one or more Flux tokens, you gain one Flux token. \n\n\n**Designer’s Note**: *When using fast dice rolling, this rule can be used to spend any number of Flux tokens (up to the amount you have), to re‑roll a number of dice up to the amount spent, after rolling multiple rolls or saving throws at once.*"
+        }
+      ]
+    },
+    {
+      "name": "Blood Legion",
+      "id": "21b4-7a36-fec6-b7ea",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "Murdercall",
+          "text": "In your opponent’s movement phase, each time an enemy unit (excluding **^^Aircraft^^**) ends a move within 8\" of one or more **^^Legiones Daemonica Khorne^^** units from your army, one of those ^^**Legiones Daemonica Khorne**^^ units can make a surge move of up to D6\"."
+        },
+        {
+          "name": "Bloodtainted",
+          "text": "At the end of a phase in which a **^^Legiones Daemonica Khorne**^^ unit from your army destroyed an enemy unit that was within range of an objective marker at the start of the phase, if your unit has a higher Level of Control over that objective marker, that objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase."
+        }
+      ]
+    },
+    {
+      "name": "Plague Legion",
+      "id": "9ad0-91ee-ae18-b5aa",
+      "dp": 2,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Melancholic Miasma",
+          "text": "While an enemy unit is within 9\" of one or more LEGIONES DAEMONICA NURGLE units from your army, that enemy unit is within your army’s Shadow of Chaos. In each player’s Command phase, select one enemy unit within your army’s Shadow of Chaos. That unit must take a Battle‑shock test."
+        }
+      ]
+    },
+    {
+      "name": "Shadow Legion",
+      "id": "5063-25bd-d22e-665b",
+      "dp": 2,
+      "dispositions": [
+        "purge_the_foe"
+      ],
+      "rules": [
+        {
+          "name": "First Prince of Chaos",
+          "text": "Abilities for this Detachment are linked to the relevant units."
+        }
+      ],
+      "only_with": [
+        "Accursed Cultists",
+        "Chaos Lord",
+        "Chaos Lord in Terminator Armour",
+        "Chaos Lord with Jump Pack",
+        "Chaos Terminator Squad",
+        "Chosen",
+        "Cultist Firebrand",
+        "Cultist Mob",
+        "Dark Apostle",
+        "Dark Commune",
+        "Fellgor Beastmen",
+        "Havocs",
+        "Legionaries",
+        "Master of Possession",
+        "Possessed",
+        "Raptors",
+        "Sorcerer",
+        "Sorcerer in Terminator Armour",
+        "Traitor Enforcer",
+        "Traitor Guardsmen Squad",
+        "Warp Talons"
+      ]
+    },
+    {
+      "name": "Cavalcade of Chaos",
+      "id": "0dd1-86f6-d2a0-3aba",
+      "dp": 1,
+      "dispositions": [
+        "disruption"
+      ],
+      "rules": [
+        {
+          "name": "Unholy Avalanche",
+          "text": "If a friendly **LEGIONES DAEMONICA MOUNTED** unit made a **fall‑back move** this turn, that move does not prevent that unit from being **eligible to shoot/eligible to declare a charge**."
+        }
+      ]
+    },
+    {
+      "name": "Lords of the Warp",
+      "id": "6d62-2c41-fb3f-7d00",
+      "dp": 1,
+      "dispositions": [
+        "take_and_hold"
+      ],
+      "rules": [
+        {
+          "name": "Loci of Power",
+          "text": "Friendly LEGIONES DAEMONICA CHARACTER models (excluding MONSTER models) have +1 Ld and OC."
+        }
+      ]
+    },
+    {
+      "name": "Warptide",
+      "id": "357d-d51b-f001-a33d",
+      "dp": 1,
+      "dispositions": [
+        "reconnaissance"
+      ],
+      "rules": [
+        {
+          "name": "Shudderblink",
+          "text": "When a friendly **LEGIONES DAEMONICA BATTLELINE** unit is selected to make an **advance move**: \n- That unit’s ranged attacks have **[ASSAULT]** until the end of the turn. \n- That move does not prevent that unit from being **eligible to declare a charge**."
+        }
+      ]
+    }
+  ],
+  "enhancements": [
+    {
+      "name": "A'rgath, the King of Blades",
+      "id": "55e8-3587-8285-d3e0",
+      "points": 20,
+      "detachments": [
+        "Daemonic Incursion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "Khorne"
+          }
+        ]
+      },
+      "text": "**^^Khorne Legiones Daemonica^^** model only. Add 1 to the Attacks and Strength characteristics of the bearer’s melee weapons. While the bearer is within your army’s Shadow of Chaos, add 2 to the Attacks and Strength characteristics of the bearer’s melee weapons instead."
+    },
+    {
+      "name": "Soulstealer",
+      "id": "2680-4597-b6c3-b0c5",
+      "points": 15,
+      "detachments": [
+        "Daemonic Incursion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "Slaanesh"
+          }
+        ]
+      },
+      "text": "SLAANESH LEGIONES DAEMONICA model only. Each time the bearer destroys an enemy model with a melee attack, roll one D6, adding 1 to the result if the bearer is within your army’s Shadow of Chaos. On a 4+, the bearer regains 1 lost wound."
+    },
+    {
+      "name": "The Endless Gift",
+      "id": "de5c-77a2-684a-2f10",
+      "points": 30,
+      "detachments": [
+        "Daemonic Incursion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "Nurgle"
+          }
+        ]
+      },
+      "text": "NURGLE LEGIONES DAEMONICA model only. The bearer has the Feel No Pain 5+ ability.\n\nThis ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+    },
+    {
+      "name": "The Everstave",
+      "id": "a80f-8b38-42e7-5ab6",
+      "points": 25,
+      "detachments": [
+        "Daemonic Incursion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Character"
+          },
+          {
+            "keyword": "Tzeentch"
+          }
+        ]
+      },
+      "text": "**^^Tzeentch Legiones Daemonica^^** model only. Add 1 to the Strength characteristic of the bearer’s ranged weapons and increase the Range characteristic of such weapons by 3\". While the bearer is within your army’s Shadow of Chaos, add 2 to the Strength characteristic of the bearer’s ranged weapons and increase the Range characteristic of such weapons by 6\" instead."
+    },
+    {
+      "name": "Avatar of Perfection",
+      "id": "4f8a-c385-a04c-222d",
+      "points": 15,
+      "detachments": [
+        "Legion of Excess"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Monster"
+          },
+          {
+            "all": [
+              {
+                "keyword": "Slaanesh"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "LEGIONES DAEMONICA SLAANESH MONSTER model only. At the start of each phase, if there are no other friendly units within 6\" of the bearer, you can: re‑roll Advance rolls made for the bearer; re‑roll Charge rolls made for the bearer; ignore any or all modifiers to its Move characteristic and to any Advance and/or Charge rolls made for the bearer."
+    },
+    {
+      "name": "Dreaming Crown (Aura)",
+      "id": "c918-c2ed-eb33-e512",
+      "points": 30,
+      "detachments": [
+        "Legion of Excess"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Slaanesh"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "LEGIONES DAEMONICA SLAANESH model only. While a friendly LEGIONES DAEMONICA SLAANESH unit (excluding MONSTERS) is within 6\" of the bearer, each time a model in that unit makes a melee attack, add 1 to the Hit roll."
+    },
+    {
+      "name": "False Majesty (Aura)",
+      "id": "68bd-b1b0-cc80-eaa0",
+      "points": 30,
+      "detachments": [
+        "Legion of Excess"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Slaanesh"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "LEGIONES DAEMONICA SLAANESH model only. While a friendly LEGIONES DAEMONICA SLAANESH unit (excluding MONSTERS) is within 6\" of the bearer, each time a model in that unit makes a melee attack, add 1 to the Wound roll."
+    },
+    {
+      "name": "Soul Glutton",
+      "id": "2ed9-45a3-0611-6a2d",
+      "points": 10,
+      "detachments": [
+        "Legion of Excess"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Monster"
+          },
+          {
+            "all": [
+              {
+                "keyword": "Slaanesh"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "LEGIONES DAEMONICA SLAANESH MONSTER model only. At the end of the Fight phase, if one or more enemy models were destroyed this phase as a result of one or more of the bearer’s attacks, it can use this Enhancement. If it does, it regains up to D3 lost wounds."
+    },
+    {
+      "name": "Improbable Shield (Aura)",
+      "id": "d6e9-169c-3b2a-ee09",
+      "points": 30,
+      "detachments": [
+        "Scintillating Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Tzeentch"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "**^^Legiones Daemonica Tzeentch^^** model only. While a friendly **^^Legiones Daemonica Tzeentch^^** unit is within 6\" of the bearer, models in that unit have the Feel No Pain 4+ ability against Psychic Attacks and mortal wounds."
+    },
+    {
+      "name": "Inescapable Eye",
+      "id": "5c15-6ac1-0115-9df8",
+      "points": 15,
+      "detachments": [
+        "Scintillating Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Tzeentch"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "**^^Legiones Daemonica Tzeentch**^^ model only. In your Command phase, if the bearer is on the battlefield, if your opponent has one or more Flux tokens, you gain one additional Flux token."
+    },
+    {
+      "name": "Infernal Puppeteer",
+      "id": "806e-b30b-3bcd-71c3",
+      "points": 20,
+      "detachments": [
+        "Scintillating Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Monster"
+          },
+          {
+            "all": [
+              {
+                "keyword": "Tzeentch"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "^^**Legiones Daemonica Tzeentch Monster**^^ model only. In your Shooting phase, when this unit is selected to shoot, while an enemy unit is visible to a friendly LEGIONES DAEMONICA TZEENTCH unit, that enemy unit has +9\" detection range until this unit has shot."
+    },
+    {
+      "name": "Neverblade",
+      "id": "b4ce-a5bf-52e7-884c",
+      "points": 25,
+      "detachments": [
+        "Scintillating Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Monster"
+          },
+          {
+            "all": [
+              {
+                "keyword": "Tzeentch"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "**^^Legiones Daemonica Tzeentch Monster^^** model only. Improve the Strength characteristic of melee weapons equipped by the bearer by 2, improve the Attacks and Armour Penetration characteristics of melee weapons equipped by the bearer by 1, and each time the bearer makes a melee attack, add 1 to the Hit roll."
+    },
+    {
+      "name": "Brazenmaw",
+      "id": "87ae-e092-2e5d-16a6",
+      "points": 15,
+      "detachments": [
+        "Blood Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Khorne"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "LEGIONES DAEMONICA KHORNE model only. Add 2 to Charge rolls made for the bearer’s unit."
+    },
+    {
+      "name": "Fury's Cage",
+      "id": "7889-754e-cf05-8b98",
+      "points": 20,
+      "detachments": [
+        "Blood Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "all": [
+              {
+                "keyword": "Khorne"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          },
+          {
+            "keyword": "Monster"
+          }
+        ]
+      },
+      "text": "LEGIONES DAEMONICA KHORNE MONSTER model only. Each time the bearer is selected to fight, it can use this Enhancement. If it does, the bearer suffers D3+1 mortal wounds, and until the end of the phase, each time it makes an attack, you can re‑roll the Hit roll and you can re‑roll the Wound roll."
+    },
+    {
+      "name": "Gateway Unto Damnation",
+      "id": "202a-2f25-f692-8b36",
+      "points": 10,
+      "detachments": [
+        "Blood Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Monster"
+          },
+          {
+            "all": [
+              {
+                "keyword": "Khorne"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "LEGIONES DAEMONICA KHORNE MONSTER model only. The bearer’s Deadly Demise ability inflicts mortal wounds on a D6 roll of 2+ instead of on a 6. In addition, if the bearer has destroyed one or more enemy units this battle, the bearer has the Deadly Demise D3+3 ability, instead of any other Deadly Demise ability on its datasheet."
+    },
+    {
+      "name": "Slaughterthirst (Aura)",
+      "id": "8d0b-296c-5515-4267",
+      "points": 25,
+      "detachments": [
+        "Blood Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Khorne"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "LEGIONES DAEMONICA KHORNE model only.  While a friendly LEGIONES DAEMONICA KHORNE unit (excluding MONSTERS) is within 6\" of the bearer, weapons equipped by models in that unit have the [LANCE] ability."
+    },
+    {
+      "name": "Cankerblight (Aura)",
+      "id": "0f1b-f380-fa24-beb0",
+      "points": 15,
+      "detachments": [
+        "Plague Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Nurgle"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "LEGIONES DAEMONICA NURGLE model only. Each time an enemy unit (excluding MONSTERS and VEHICLES) that is within 6\" of the bearer fails a Battle‑shock test, the bearer can use this Enhancement. If it does, one model in that unit is destroyed (chosen by its controlling player). Each time the bearer uses this Enhancement, no mortal wounds are inflicted by your army’s Daemonic Terror rule."
+    },
+    {
+      "name": "Droning Shroud (Aura)",
+      "id": "33a0-657f-619d-5961",
+      "points": 35,
+      "detachments": [
+        "Plague Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Monster"
+          },
+          {
+            "all": [
+              {
+                "keyword": "Nurgle"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "LEGIONES DAEMONICA NURGLE MONSTER model only. While a friendly LEGIONES DAEMONICA NURGLE unit is within 6\" of the bearer, that unit can only be targeted by a ranged attack if the attacking model is within 18\"."
+    },
+    {
+      "name": "Font of Spores (Aura)",
+      "id": "3014-b3f7-7236-9ef5",
+      "points": 20,
+      "detachments": [
+        "Plague Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Monster"
+          },
+          {
+            "all": [
+              {
+                "keyword": "Nurgle"
+              },
+              {
+                "keyword": "Character"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "LEGIONES DAEMONICA NURGLE MONSTER model only. While a friendly LEGIONES DAEMONICA NURGLE unit is within 6\" of the bearer, improve the Armour Penetration characteristic of weapons equipped by models in that unit by 1."
+    },
+    {
+      "name": "Maggot Maws",
+      "id": "12f2-8867-2b0f-a619",
+      "points": 15,
+      "detachments": [
+        "Plague Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Nurgle"
+          },
+          {
+            "keyword": "Character"
+          }
+        ]
+      },
+      "text": "LEGIONES DAEMONICA NURGLE model only. In your Shooting phase, select one enemy unit within 6\" of the bearer; that enemy unit must take a Battle‑shock test. Then roll one D6: on a 3+, that enemy unit suffers D3 mortal wounds. Each time the bearer uses this Enhancement, no mortal wounds are inflicted by your army’s Daemonic Terror rule."
+    },
+    {
+      "name": "Fade to Darkness",
+      "id": "0b93-011a-c681-722c",
+      "points": 30,
+      "detachments": [
+        "Shadow Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Character"
+      },
+      "text": "At the end of the Fight phase, if the bearer’s unit destroyed one or more enemy units this phase and is not within Engagement Range of one or more enemy units, you can remove the bearer’s unit from the battlefield and place it into Strategic Reserves."
+    },
+    {
+      "name": "Leaping Shadows",
+      "id": "15b1-1f0f-9bf6-9f0a",
+      "points": 25,
+      "detachments": [
+        "Shadow Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Character"
+      },
+      "text": "Models in the bearer's unit have the Scouts 9\" ability."
+    },
+    {
+      "name": "Malice Made Manifest",
+      "id": "8978-7278-1e4a-40a4",
+      "points": 25,
+      "detachments": [
+        "Shadow Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Character"
+      },
+      "text": "At the start of the Fight phase, select one enemy unit within Engagement Range of the bearer’s unit and roll one D6: on a 2‑5, that enemy unit suffers D3 mortal wounds; on a 6, that enemy unit suffers 3 mortal wounds."
+    },
+    {
+      "name": "Mantle of Gloom (Aura)",
+      "id": "0af0-fe8c-ad36-60c5",
+      "points": 20,
+      "detachments": [
+        "Shadow Legion"
+      ],
+      "max": 1,
+      "bearer": {
+        "keyword": "Character"
+      },
+      "text": "While an enemy unit is within Engagement Range of the bearer’s unit, subtract 1 from the Objective Control characteristic of models in that enemy unit."
+    },
+    {
+      "name": "Apocalyptic Steeds",
+      "id": "c1ad-05cf-f50b-ee91",
+      "points": 10,
+      "detachments": [
+        "Cavalcade of Chaos"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "bearer": {
+        "keyword": "Mounted"
+      },
+      "text": "This unit has +1\" M."
+    },
+    {
+      "name": "Soul-shattering Charge",
+      "id": "3a4c-dc85-8115-abba",
+      "points": 10,
+      "detachments": [
+        "Cavalcade of Chaos"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "bearer": {
+        "keyword": "Mounted"
+      },
+      "text": "When this unit is **selected to fight**, if this unit made a **charge move** this turn, you can use this ability. If you do, when determining which models in this unit can fight, friendly models that are within 3\" of enemy units **engaged** with this unit can target those enemy units,"
+    },
+    {
+      "name": "Swollen with Power",
+      "id": "eb8c-5d0f-d302-9d60",
+      "points": 10,
+      "detachments": [
+        "Lords of the Warp"
+      ],
+      "upgrade": true,
+      "max": 3,
+      "bearer": {
+        "keyword": "Non-Monster Character"
+      },
+      "text": "This model has +2 W."
+    },
+    {
+      "name": "Bane-forged weapons",
+      "id": "65ae-c95a-cd9e-f0b0",
+      "points": 15,
+      "detachments": [
+        "Warptide"
+      ],
+      "upgrade": true,
+      "text": "This unit’s attacks have +1 S."
+    },
+    {
+      "name": "Soul-hungry Slaughterers",
+      "id": "92b0-64dd-9d71-181a",
+      "points": 10,
+      "detachments": [
+        "Warptide"
+      ],
+      "upgrade": true,
+      "text": "When you target this unit with the Heroic Intervention/Fire Overwatch stratagem, that use is -1 CP."
+    }
+  ],
+  "warlord": [
+    {
+      "datasheet": "Chaos Cerastus Knight Acheron",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_acheron.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Atrapos",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_atrapos.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Castigator",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_castigator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Cerastus Knight Lancer",
+      "path": "data/units/chaos_chaos_knights_library/chaos_cerastus_knight_lancer.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Questoris Knight Magaera",
+      "path": "data/units/chaos_chaos_knights_library/chaos_questoris_knight_magaera.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Chaos Questoris Knight Styrix",
+      "path": "data/units/chaos_chaos_knights_library/chaos_questoris_knight_styrix.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Abominant",
+      "path": "data/units/chaos_chaos_knights_library/knight_abominant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Desecrator",
+      "path": "data/units/chaos_chaos_knights_library/knight_desecrator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Despoiler",
+      "path": "data/units/chaos_chaos_knights_library/knight_despoiler.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Rampager",
+      "path": "data/units/chaos_chaos_knights_library/knight_rampager.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Tyrant",
+      "path": "data/units/chaos_chaos_knights_library/knight_tyrant.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Knight Ruinator",
+      "path": "data/units/chaos_chaos_knights_library/knight_ruinator.json",
+      "rule": "cannot",
+      "why": "its Warlord entry is hidden"
+    },
+    {
+      "datasheet": "Be'lakor",
+      "path": "data/units/chaos_chaos_daemons_library/belakor.json",
+      "rule": "must",
+      "why": "its Warlord entry has a minimum of 1"
+    },
+    {
+      "datasheet": "Exalted Flamer",
+      "path": "data/units/chaos_chaos_daemons_library/exalted_flamer.json",
+      "rule": "cannot",
+      "why": "no Warlord entry"
+    }
+  ],
+  "allies": [
+    {
+      "catalogue": "Chaos - Chaos Knights Library",
+      "datasheets": 20
+    },
+    {
+      "catalogue": "Chaos - Chaos Daemons Library",
+      "datasheets": 59
+    },
+    {
+      "catalogue": "Unaligned Forces",
+      "datasheets": 3
+    },
+    {
+      "catalogue": "Library - Titans",
+      "datasheets": 4
+    }
+  ],
+  "category_limits": [
+    {
+      "category": "War Dog",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "War Dog Brigand",
+        "War Dog Executioner",
+        "War Dog Huntsman",
+        "War Dog Karnivore",
+        "War Dog Moirax",
+        "War Dog Stalker"
+      ],
+      "imported": 6
+    },
+    {
+      "category": "Abhorrent",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Questoris Knight Magaera",
+        "Chaos Questoris Knight Styrix",
+        "Knight Abominant",
+        "Knight Desecrator",
+        "Knight Despoiler",
+        "Knight Rampager",
+        "Knight Ruinator"
+      ],
+      "imported": 7
+    },
+    {
+      "category": "Acastus",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Acastus Knight Asterius",
+        "Chaos Acastus Knight Porphyrion"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Cerastus",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Chaos Cerastus Knight Acheron",
+        "Chaos Cerastus Knight Atrapos",
+        "Chaos Cerastus Knight Castigator",
+        "Chaos Cerastus Knight Lancer"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Soul Grinder",
+      "per": "units",
+      "incursion": 2,
+      "strike_force": 3,
+      "datasheets": [
+        "Khorne Soul Grinder",
+        "Nurgle Soul Grinder",
+        "Slaanesh Soul Grinder",
+        "Tzeentch Soul Grinder"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Khorne non-Battleline",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Bloodcrushers",
+        "Bloodmaster",
+        "Bloodthirster",
+        "Flesh Hounds",
+        "Karanak",
+        "Khorne Soul Grinder",
+        "Rendmaster on Blood Throne",
+        "Skarbrand",
+        "Skull Altar",
+        "Skull Cannon",
+        "Skullmaster",
+        "Skulltaker"
+      ],
+      "imported": 12
+    },
+    {
+      "category": "Nurgle non-Battleline",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Beasts of Nurgle",
+        "Epidemius",
+        "Feculent Gnarlmaw",
+        "Great Unclean One",
+        "Horticulous Slimux",
+        "Nurgle Soul Grinder",
+        "Plague Drones",
+        "Poxbringer",
+        "Rotigus",
+        "Sloppity Bilepiper",
+        "Spoilpox Scrivener"
+      ],
+      "imported": 11
+    },
+    {
+      "category": "Slaanesh non-Battleline",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Contorted Epitome",
+        "Fiends",
+        "Hellflayers",
+        "Infernal Enrapturess",
+        "Keeper of Secrets",
+        "Seekers",
+        "Shalaxi Helbane",
+        "Slaanesh Soul Grinder",
+        "Syll'esske",
+        "The Masque of Slaanesh",
+        "Tormentbringer",
+        "Tranceweaver"
+      ],
+      "imported": 12
+    },
+    {
+      "category": "Tzeentch non-Battleline",
+      "per": "units",
+      "incursion": null,
+      "strike_force": null,
+      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "datasheets": [
+        "Burning Chariot",
+        "Changecaster",
+        "Exalted Flamer",
+        "Fateskimmer",
+        "Flamers",
+        "Fluxmaster",
+        "Kairos Fateweaver",
+        "Lord of Change",
+        "Screamers",
+        "The Blue Scribes",
+        "The Changeling",
+        "Tzeentch Soul Grinder"
+      ],
+      "imported": 12
+    },
+    {
+      "category": "Titanic Support",
+      "per": "units",
+      "incursion": 1,
+      "strike_force": 1,
+      "datasheets": [
+        "Reaver Titan",
+        "Warbringer Nemesis Titan",
+        "Warhound Titan",
+        "Warlord Titan"
+      ],
+      "imported": 4
+    },
+    {
+      "category": "Faction: Unaligned Forces",
+      "per": "points",
+      "incursion": 250,
+      "strike_force": 500,
+      "datasheets": [
+        "Breaching Robot",
+        "Sentry Gun"
+      ],
+      "imported": 2
+    },
+    {
+      "category": "Faction: Heretic Astartes",
+      "per": "points",
+      "incursion": 500,
+      "strike_force": 1000,
+      "datasheets": [
+        "Accursed Cultists",
+        "Chaos Lord",
+        "Chaos Lord in Terminator Armour",
+        "Chaos Lord with Jump Pack",
+        "Chaos Terminator Squad",
+        "Chosen",
+        "Cultist Firebrand",
+        "Cultist Mob",
+        "Dark Apostle",
+        "Dark Commune",
+        "Fellgor Beastmen",
+        "Havocs",
+        "Legionaries",
+        "Master of Possession",
+        "Possessed",
+        "Raptors",
+        "Sorcerer",
+        "Sorcerer in Terminator Armour",
+        "Traitor Guardsmen Squad",
+        "Warp Talons"
+      ],
+      "imported": 0
+    },
+    {
+      "category": "Crucible",
+      "per": "units",
+      "incursion": 3,
+      "strike_force": 3,
+      "datasheets": [
+        "Daemonic Charioteer [Crucible]",
+        "Daemonic Herald [Crucible]",
+        "Immortal Champion [Crucible]"
+      ],
+      "imported": 3
+    }
   ]
 }

@@ -34,6 +34,20 @@
       "core": true
     }
   ],
+  "transport": {
+    "capacity": 16,
+    "keywords": [
+      "Grey Knights",
+      "Infantry"
+    ],
+    "costs": [
+      {
+        "keyword": "Terminator",
+        "models": 2
+      }
+    ],
+    "text": "This model has a transport capacity of 16 Grey Knights Infantry models. Each Terminator model takes up the space of 2 models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

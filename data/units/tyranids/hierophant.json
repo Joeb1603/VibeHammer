@@ -42,6 +42,7 @@
       "core": true
     }
   ],
+  "transport_text": "This model has a transport capacity of 20 TYRANIDS INFANTRY models. Each model with a Wounds characteristic of more than 1 takes up the space of 3 models. This model cannot transport models that can FLY.",
   "composition": {
     "min_models": 1,
     "max_models": 1
