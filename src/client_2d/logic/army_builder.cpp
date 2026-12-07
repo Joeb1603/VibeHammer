@@ -12,6 +12,9 @@
 #include "core/data/army_rules.hpp"
 #include "core/data/datasheet.hpp"
 #include "core/data/load_error.hpp"
+#include "core/data/muster.hpp"
+#include "core/model/unit_ability.hpp"
+#include "datasheet_view.hpp"
 
 namespace wh40k::client {
 namespace {
@@ -24,6 +27,42 @@ std::string limit_text(core::BattleSize size, int limit, const std::string& name
 
 namespace fs = std::filesystem;
 using core::Side;
+
+// M140 (D-142): a format-2 list's unit limit (25.03 from the keywords, D-141) and its refusal, as army_problems words it.
+int list_unit_limit(const core::ArmyList& list, const core::Datasheet& sheet) {
+    return list.roster ? core::roster_unit_limit(sheet, list.battle_size) : core::unit_limit(sheet, list.battle_size);
+}
+std::string list_limit_text(const core::ArmyList& list, int limit, const std::string& name) {
+    if (!list.roster) return limit_text(list.battle_size, limit, name);
+    return "25.03: at " + std::string(core::battle_size_name(list.battle_size)) + " an army may include at most " +
+           std::to_string(limit) + " '" + name + "' units";
+}
+
+std::string lower(std::string s) {
+    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return s;
+}
+
+bool icontains(const std::string& text, const std::string& part) { return lower(text).find(lower(part)) != std::string::npos; }
+
+bool has_keyword(const std::vector<std::string>& keywords, const std::string& k) {
+    return std::any_of(keywords.begin(), keywords.end(), [&](const std::string& x) { return lower(x) == lower(k); });
+}
+
+// The unit types and roles the add-unit filter offers (those the faction's datasheets have), in this order.
+constexpr const char* kFilterKeywords[] = {"Character", "Epic Hero", "Battleline", "Dedicated Transport", "Infantry",
+                                           "Mounted", "Beast", "Swarm", "Monster", "Vehicle", "Walker", "Fly",
+                                           "Transport", "Psyker", "Fortification"};
+
+std::string joined(const std::vector<std::string>& v) {
+    std::string out;
+    for (const std::string& x : v) out += (out.empty() ? "" : ", ") + x;
+    return out;
+}
+
+std::string counted(std::size_t n, const char* one, const char* many) {
+    return std::to_string(n) + " " + (n == 1 ? one : many);
+}
 
 std::string side_label(Side side) { return side == Side::A ? "Side A" : "Side B"; }
 
@@ -90,6 +129,7 @@ ArmyBuilder::ArmyBuilder(fs::path data_root)
     : data_root_(std::move(data_root)),
       factions_(core::load_factions(data_root_)),
       resolve_(core::caching_datasheet_resolver(data_root_)) {
+    factions_.reserve(64);  // M140 (D-142): ensure_faction appends the catalogues' factions
     if (factions_.size() < 2) throw core::DataError("D-079: a custom battle needs two factions in data/factions.json");
     for (const Side side : {Side::A, Side::B}) {
         const std::size_t i = core::side_index(side);
@@ -112,6 +152,7 @@ void ArmyBuilder::apply(const CustomBattleSettings& settings) {
     for (const Side side : {Side::A, Side::B}) {
         const std::size_t i = core::side_index(side);
         const std::optional<core::ArmyList>& saved = side == Side::A ? settings.army_a : settings.army_b;
+        if (saved) (void)ensure_faction(saved->faction);  // M140 (D-142): any faction catalogue
         if (saved && faction_of(saved->faction) != nullptr) {
             armies_[i] = *saved;
             armies_[i].battle_size = battle_size_;
@@ -190,7 +231,10 @@ std::optional<std::string> ArmyBuilder::use_mission_pack() {
             p.layout = listed->front();
         }
     }
-    return set_mission_pack(p);
+    if (auto refused = set_mission_pack(p)) return refused;
+    // M140 (D-142): a roster's recorded disposition is the side's in the pack.
+    for (const Side side : {Side::A, Side::B}) sync_pack_disposition(side);
+    return std::nullopt;
 }
 
 std::optional<std::string> ArmyBuilder::set_disposition(Side side, core::ForceDisposition disposition) {
@@ -252,6 +296,19 @@ std::string ArmyBuilder::stock_file(const core::Faction& f) const {
 }
 
 core::ArmyList ArmyBuilder::stock_list(const core::Faction& f) const {
+    if (stock_file(f).empty()) {
+        // M140 (D-142): a faction catalogue without stock lists starts on an empty format-2 list: its roster notes the
+        // first army faction keyword (25.02), and its problems say what else it needs.
+        core::ArmyList l;
+        l.name = f.name;
+        l.faction = f.id;
+        l.battle_size = battle_size_;
+        l.roster = core::ArmyRoster{};
+        if (f.loaded.data != nullptr && !core::army_faction_keywords(*f.loaded.data).empty()) {
+            l.roster->army_faction = core::army_faction_keywords(*f.loaded.data).front();
+        }
+        return l;
+    }
     core::ArmyList l = core::load_army(data_root_ / stock_file(f));
     l.battle_size = battle_size_;
     // M139 (D-141): the builder's starting list is the stock list's units without its roster (format 1) until M140
@@ -323,6 +380,7 @@ std::optional<core::Datasheet> ArmyBuilder::datasheet(Side side, std::size_t uni
 // ---- Edits ----
 
 std::optional<std::string> ArmyBuilder::set_faction(Side side, const std::string& faction_id) {
+    if (auto refused = ensure_faction(faction_id)) return refused;  // M140 (D-142)
     const core::Faction* f = faction_of(faction_id);
     if (f == nullptr) return "D-079: no faction '" + faction_id + "'";
     const std::size_t i = core::side_index(side);
@@ -340,6 +398,20 @@ std::optional<std::string> ArmyBuilder::set_faction(Side side, const std::string
     edited_[i] = false;
     source_[i] = stock_file(*f);
     if (selected_side_ == side) selected_unit_.reset();
+    sync_pack_disposition(side);
+    return std::nullopt;
+}
+
+std::optional<std::string> ArmyBuilder::ensure_faction(const std::string& id) {
+    if (faction_of(id) != nullptr) return std::nullopt;
+    const core::FactionIndexEntry* entry = core::find_index_entry(index(), id);
+    if (entry == nullptr) return "D-142: no faction '" + id + "' (data/factions.json or data/catalogues)";
+    try {
+        if (factions_.size() == factions_.capacity()) factions_.reserve(factions_.size() + 64);
+        factions_.push_back(core::catalogue_faction(data_root_, *entry));
+    } catch (const std::exception& e) {
+        return std::string("D-142: ") + e.what();
+    }
     return std::nullopt;
 }
 
@@ -352,7 +424,20 @@ std::optional<std::string> ArmyBuilder::rename(Side side, const std::string& nam
 
 std::optional<std::string> ArmyBuilder::add_unit(Side side, const std::string& unit_file) {
     const core::Faction& f = faction(side);
-    if (std::find(f.unit_files.begin(), f.unit_files.end(), unit_file) == f.unit_files.end()) {
+    if (has_roster(side)) {
+        // M140 (D-142): 25.04: a datasheet the catalogue offers, available with the chosen detachments.
+        const core::Catalogue* c = catalogue(side);
+        if (c == nullptr) return "25.02 (D-141): faction '" + f.id + "' has no catalogue";
+        const auto offered = std::find_if(c->datasheets.begin(), c->datasheets.end(),
+                                          [&](const core::CatalogueDatasheet& d) { return d.path == unit_file; });
+        if (offered == c->datasheets.end()) {
+            return "25.04 (D-140): '" + unit_file + "' is not a datasheet " + f.name + " offers";
+        }
+        if (auto why = core::unit_availability_problem(*c, std::span<const std::string>(list(side).roster->detachments),
+                                                       *offered)) {
+            return why;
+        }
+    } else if (std::find(f.unit_files.begin(), f.unit_files.end(), unit_file) == f.unit_files.end()) {
         return "D-079: '" + unit_file + "' is not a " + f.name + " datasheet";
     }
     core::Datasheet sheet;
@@ -361,8 +446,8 @@ std::optional<std::string> ArmyBuilder::add_unit(Side side, const std::string& u
     } catch (const std::exception& e) {
         return std::string("D-079: ") + e.what();
     }
-    if (sheet.list_building && copies(side, unit_file) >= core::unit_limit(sheet, battle_size_)) {
-        return limit_text(battle_size_, core::unit_limit(sheet, battle_size_), sheet.name);
+    if (sheet.list_building && copies(side, unit_file) >= list_unit_limit(list(side), sheet)) {
+        return list_limit_text(list(side), list_unit_limit(list(side), sheet), sheet.name);
     }
     std::optional<core::ArmyUnit> unit = core::default_unit(sheet, unit_file);
     if (!unit) return "D-079: no playable '" + sheet.name + "' unit can be made";
@@ -423,8 +508,8 @@ std::optional<std::string> ArmyBuilder::duplicate_unit(Side side, std::size_t un
     if (auto p = check_unit(side, unit)) return p;
     const core::ArmyUnit copy = list(side).units[unit];
     const std::optional<core::Datasheet> sheet = datasheet(side, unit);
-    if (sheet && sheet->list_building && copies(side, copy.unit_file) >= core::unit_limit(*sheet, battle_size_)) {
-        return limit_text(battle_size_, core::unit_limit(*sheet, battle_size_), sheet->name);
+    if (sheet && sheet->list_building && copies(side, copy.unit_file) >= list_unit_limit(list(side), *sheet)) {
+        return list_limit_text(list(side), list_unit_limit(list(side), *sheet), sheet->name);
     }
     auto& units = list_mut(side).units;
     for (core::ArmyUnit& u : units) {  // D-109: the attachments follow their bodyguards
@@ -735,6 +820,7 @@ std::optional<std::string> ArmyBuilder::load(Side side, const fs::path& path) {
     } catch (const std::exception& e) {
         return std::string("could not load ") + path.generic_string() + ": " + e.what();
     }
+    (void)ensure_faction(loaded.faction);  // M140 (D-142): any faction catalogue
     if (faction_of(loaded.faction) == nullptr) return "D-079: the list's faction '" + loaded.faction + "' is unknown";
     const std::size_t i = core::side_index(side);
     if (armies_[1 - i].faction == loaded.faction) {
@@ -744,6 +830,7 @@ std::optional<std::string> ArmyBuilder::load(Side side, const fs::path& path) {
     armies_[i] = std::move(loaded);
     armies_[i].battle_size = battle_size_;  // M116 (D-118): the builder's battle size, both lists
     edited_[i] = false;
+    sync_pack_disposition(side);  // M140 (D-142)
     const fs::path rel = file.lexically_relative(data_root_);
     source_[i] = !rel.empty() && rel.generic_string().rfind("..", 0) != 0 ? rel.generic_string() : file.generic_string();
     if (selected_side_ == side) selected_unit_.reset();
@@ -814,6 +901,10 @@ int ArmyBuilder::models(Side side, std::size_t unit) const {
 }
 
 std::vector<BuilderProblem> ArmyBuilder::problems(Side side) const {
+    // M140 (D-142): kept until either list or the pack changes (the screen asks every frame; a Strike Force roster's
+    // checks lay out its zone and read its catalogue).
+    std::optional<ProblemCache>& cache = problem_cache_[core::side_index(side)];
+    if (cache && cache->armies == armies_ && cache->pack == pack_) return cache->problems;
     std::vector<BuilderProblem> out;
     for (const core::ArmyProblem& p : core::army_problems(list(side), faction(side), resolve_)) {
         out.push_back(BuilderProblem{p.unit, p.reason});
@@ -825,6 +916,7 @@ std::vector<BuilderProblem> ArmyBuilder::problems(Side side) const {
             out.push_back(BuilderProblem{std::nullopt, *p});
         }
     }
+    cache = ProblemCache{armies_, pack_, out};
     return out;
 }
 
@@ -880,6 +972,7 @@ std::vector<ModelTypeView> ArmyBuilder::model_types(Side side, std::size_t unit)
 }
 
 std::vector<AddUnitView> ArmyBuilder::add_list(Side side) const {
+    if (has_roster(side)) return add_list(side, AddUnitFilter{});  // M140 (D-142): the catalogue's
     std::vector<AddUnitView> out;
     for (const std::string& file : faction(side).unit_files) {
         AddUnitView v;
@@ -905,6 +998,10 @@ std::vector<AddUnitView> ArmyBuilder::add_list(Side side) const {
             v.name = file;
             v.refusal = std::string("D-079: ") + e.what();
         }
+        const SheetInfo& info = sheet_info(file);  // M140 (D-142)
+        v.loads = info.loads;
+        v.keywords = info.keywords;
+        v.coverage = add_view(side, file, v.name).coverage;
         out.push_back(std::move(v));
     }
     return out;
@@ -997,6 +1094,477 @@ nlohmann::json ArmyBuilder::battle_scenario() const {
 
 core::GameState ArmyBuilder::battle_state() const {
     return custom_battle_state(setup(), factions_, resolve_, mission(), terrain(), data_root_);
+}
+
+// ---- M140 (D-142): every faction, the roster, the add-unit search, the coverage ----
+
+const std::vector<core::FactionIndexEntry>& ArmyBuilder::index() const {
+    if (!index_) {
+        try {
+            index_ = core::faction_index(data_root_, factions_);
+        } catch (const std::exception&) {
+            index_.emplace();  // no catalogues: data/factions.json's factions only
+        }
+    }
+    return *index_;
+}
+
+std::vector<FactionChoice> ArmyBuilder::faction_choices() const {
+    std::vector<FactionChoice> out;
+    for (const core::FactionIndexEntry& e : index()) {
+        const core::Faction* f = faction_of(e.id);
+        out.push_back(FactionChoice{e.id, f != nullptr ? f->name : e.name, e.alliance, e.parent.has_value(),
+                                    e.datasheets, e.detachments, f != nullptr && !f->default_army.empty()});
+    }
+    for (const core::Faction& f : factions_) {  // data/factions.json's without a catalogue
+        if (core::find_index_entry(index(), f.id) == nullptr) {
+            out.push_back(FactionChoice{f.id, f.name, "", false, static_cast<int>(f.unit_files.size()), 0,
+                                        !f.default_army.empty()});
+        }
+    }
+    return out;
+}
+
+const core::Catalogue* ArmyBuilder::catalogue(Side side) const { return faction(side).loaded.data.get(); }
+
+const core::Datasheet* ArmyBuilder::sheet_ptr(const std::string& unit_file) const {
+    auto it = sheets_.find(unit_file);
+    if (it == sheets_.end()) {
+        std::optional<core::Datasheet> sheet;
+        try {
+            sheet = resolve_(unit_file);
+        } catch (const std::exception&) {
+        }
+        it = sheets_.emplace(unit_file, std::move(sheet)).first;
+    }
+    return it->second ? &*it->second : nullptr;
+}
+
+const ArmyBuilder::SheetInfo& ArmyBuilder::sheet_info(const std::string& unit_file) const {
+    if (const auto it = sheet_info_.find(unit_file); it != sheet_info_.end()) return it->second;
+    SheetInfo info;
+    info.name = unit_file;
+    try {
+        const core::Datasheet sheet = resolve_(unit_file);
+        info.loads = true;
+        info.name = sheet.name;
+        info.keywords = sheet.keywords;
+        info.keywords.insert(info.keywords.end(), sheet.faction_keywords.begin(), sheet.faction_keywords.end());
+        info.list_building = sheet.list_building.has_value();
+        info.aircraft = has_keyword(sheet.keywords, "Aircraft");
+        if (sheet.list_building) {
+            if (const std::optional<core::ArmyUnit> u = core::default_unit(sheet, unit_file)) {
+                info.points = core::unit_points(sheet, *u, 0);
+            }
+        }
+        for (const core::Weapon& w : sheet.weapons) {
+            if (const auto why = core::weapon_refusal(sheet, w.name)) info.refused.push_back(w.name + " (" + plain_first(*why) + ")");
+        }
+        for (const core::AbilityText& a : sheet.abilities) {
+            // Abilities without a rule in the engine: the datasheet's and the faction's own (Phase 4), and a core
+            // ability the engine can't read (D-105).
+            if (a.ability && !std::holds_alternative<core::unit_ability::Unknown>(*a.ability)) continue;
+            if (std::find(info.abilities.begin(), info.abilities.end(), a.name) == info.abilities.end()) {
+                info.abilities.push_back(a.name);
+            }
+        }
+    } catch (const std::exception& e) {
+        info.problem = e.what();
+        // The loader names the file by its full path: the repo-relative one reads the same on every machine.
+        const std::string full = (data_root_ / unit_file).string();
+        if (const std::size_t at = info.problem.find(full); at != std::string::npos) {
+            info.problem.replace(at, full.size(), unit_file);
+        }
+    }
+    return sheet_info_.emplace(unit_file, std::move(info)).first->second;
+}
+
+AddUnitView ArmyBuilder::add_view(Side side, const std::string& unit_file, const std::string& name) const {
+    AddUnitView v;
+    v.unit_file = unit_file;
+    v.name = name;
+    v.copies = copies(side, unit_file);
+    const SheetInfo& info = sheet_info(unit_file);
+    v.loads = info.loads;
+    v.keywords = info.keywords;
+    std::vector<std::string> parts;
+    if (!info.refused.empty()) parts.push_back(counted(info.refused.size(), "weapon refused", "weapons refused"));
+    if (!info.abilities.empty()) {
+        parts.push_back(counted(info.abilities.size(), "ability not implemented", "abilities not implemented"));
+    }
+    v.coverage = joined(parts);
+    if (!info.loads) {
+        v.refusal = "D-142: the engine can't load this datasheet: " + info.problem;
+        return v;
+    }
+    v.name = info.name;
+    if (const core::Catalogue* c = catalogue(side); c != nullptr && has_roster(side)) {
+        const auto offered = std::find_if(c->datasheets.begin(), c->datasheets.end(),
+                                          [&](const core::CatalogueDatasheet& d) { return d.path == unit_file; });
+        if (offered != c->datasheets.end()) {
+            v.refusal = core::unit_availability_problem(*c, std::span<const std::string>(list(side).roster->detachments),
+                                                        *offered);
+            if (v.refusal) return v;
+        }
+    }
+    if (!info.list_building) {
+        v.refusal = "D-079: '" + info.name + "' has no list-building data (the fetch tool couldn't read its wargear; "
+                    "docs/dev/coverage/datasheets.md)";
+        return v;
+    }
+    const core::Datasheet* sheet = sheet_ptr(unit_file);
+    v.limit = sheet != nullptr ? list_unit_limit(list(side), *sheet) : 0;
+    if (!info.points) {
+        v.refusal = "D-079: no playable '" + info.name + "' unit can be made";
+        return v;
+    }
+    v.points = *info.points;
+    if (v.copies >= v.limit) v.refusal = list_limit_text(list(side), v.limit, info.name);
+    return v;
+}
+
+std::vector<AddUnitView> ArmyBuilder::add_list(Side side, const AddUnitFilter& filter) const {
+    std::vector<AddUnitView> all;
+    if (!has_roster(side)) {
+        all = add_list(side);
+    } else if (const core::Catalogue* c = catalogue(side)) {
+        std::vector<std::string> seen;
+        for (const core::CatalogueDatasheet& d : c->datasheets) {
+            if (d.excluded) continue;  // Legends, hidden, Crusade (D-137): not matched play
+            if (!d.path) {
+                AddUnitView v;
+                v.name = d.name;
+                v.loads = false;
+                v.refusal = "D-137: not converted from BSData: " + d.error.value_or("no file");
+                all.push_back(std::move(v));
+                continue;
+            }
+            if (std::find(seen.begin(), seen.end(), *d.path) != seen.end()) continue;
+            seen.push_back(*d.path);
+            all.push_back(add_view(side, *d.path, d.name));
+        }
+        std::stable_sort(all.begin(), all.end(), [](const AddUnitView& a, const AddUnitView& b) {
+            return lower(a.name) < lower(b.name);
+        });
+    }
+    std::vector<AddUnitView> out;
+    for (AddUnitView& v : all) {
+        if (filter.playable_only && v.refusal) continue;
+        if (!filter.keyword.empty() && !has_keyword(v.keywords, filter.keyword)) continue;
+        if (!filter.search.empty() && !icontains(v.name, filter.search) &&
+            std::none_of(v.keywords.begin(), v.keywords.end(),
+                         [&](const std::string& k) { return icontains(k, filter.search); })) {
+            continue;
+        }
+        out.push_back(std::move(v));
+    }
+    return out;
+}
+
+std::vector<std::string> ArmyBuilder::add_filter_keywords(Side side) const {
+    std::vector<std::string> out;
+    const std::vector<AddUnitView> all = add_list(side, AddUnitFilter{});
+    for (const char* k : kFilterKeywords) {
+        if (std::any_of(all.begin(), all.end(), [&](const AddUnitView& v) { return has_keyword(v.keywords, k); })) {
+            out.emplace_back(k);
+        }
+    }
+    return out;
+}
+
+void ArmyBuilder::sync_pack_disposition(Side side) {
+    if (!pack_ || !has_roster(side) || !list(side).roster->disposition) return;
+    if (pack_->dispositions[core::side_index(side)] == *list(side).roster->disposition) return;
+    (void)set_disposition(side, *list(side).roster->disposition);
+}
+
+std::optional<std::string> ArmyBuilder::start_roster(Side side) {
+    if (has_roster(side)) return std::nullopt;
+    const core::Faction& f = faction(side);
+    if (catalogue(side) == nullptr) return "25.02 (D-141): faction '" + f.id + "' names no catalogue to muster against";
+    core::ArmyList& l = list_mut(side);
+    if (!stock_file(f).empty()) {
+        // The faction's stock list at the battle size, unedited: its roster (D-141 section 5).
+        try {
+            const core::ArmyList stock = core::load_army(data_root_ / stock_file(f));
+            if (stock.roster && stock.units == l.units) {
+                l.roster = stock.roster;
+                touched(side);
+                sync_pack_disposition(side);
+                return std::nullopt;
+            }
+        } catch (const std::exception&) {
+            // a stock file that can't be read gives no roster: an empty one below
+        }
+    }
+    l.roster = core::ArmyRoster{};
+    if (!core::army_faction_keywords(*catalogue(side)).empty()) {
+        l.roster->army_faction = core::army_faction_keywords(*catalogue(side)).front();
+    }
+    touched(side);
+    return std::nullopt;
+}
+
+std::optional<std::string> ArmyBuilder::set_army_faction(Side side, const std::string& keyword) {
+    if (!has_roster(side)) return std::string("D-142: a format-1 list records no roster (muster it first)");
+    const core::Catalogue* c = catalogue(side);
+    if (c == nullptr) return "25.02 (D-141): faction '" + faction(side).id + "' names no catalogue";
+    const std::vector<std::string>& choices = core::army_faction_keywords(*c);
+    if (std::find(choices.begin(), choices.end(), keyword) == choices.end()) {
+        return "25.02 (D-140): '" + keyword + "' is not an army faction of " + c->name;
+    }
+    if (list(side).roster->army_faction == keyword) return std::nullopt;
+    list_mut(side).roster->army_faction = keyword;
+    touched(side);
+    return std::nullopt;
+}
+
+std::optional<std::string> ArmyBuilder::set_detachment(Side side, const std::string& name, bool selected) {
+    if (!has_roster(side)) return std::string("D-142: a format-1 list records no roster (muster it first)");
+    const core::Catalogue* c = catalogue(side);
+    if (c == nullptr || core::find_detachment(*c, name) == nullptr) {
+        return "25.04: '" + name + "' is not a detachment of " + faction(side).name;
+    }
+    core::ArmyRoster& r = *list_mut(side).roster;
+    const auto it = std::find(r.detachments.begin(), r.detachments.end(), name);
+    if (selected == (it != r.detachments.end())) return std::nullopt;
+    if (selected) {
+        r.detachments.push_back(name);
+    } else {
+        r.detachments.erase(it);
+        // The enhancements taken from it go with it (25.04: "from the detachments you selected"; own decision): one
+        // recorded with it, or recorded by name alone when no detachment left offers that name.
+        const std::vector<const core::Enhancement*> left =
+            core::enhancements_of(*c, std::span<const std::string>(r.detachments));
+        const std::vector<const core::Enhancement*> gone = core::enhancements_of(*c, name);
+        const auto offers = [](const std::vector<const core::Enhancement*>& v, const std::string& n) {
+            return std::any_of(v.begin(), v.end(), [&](const core::Enhancement* e) { return e->name == n; });
+        };
+        for (core::ArmyUnit& u : list_mut(side).units) {
+            if (!u.enhancement) continue;
+            const bool drop = u.enhancement->detachment
+                                  ? *u.enhancement->detachment == name
+                                  : offers(gone, u.enhancement->name) && !offers(left, u.enhancement->name);
+            if (drop) u.enhancement.reset();
+        }
+    }
+    touched(side);
+    return std::nullopt;
+}
+
+std::optional<std::string> ArmyBuilder::set_roster_disposition(Side side, std::optional<core::ForceDisposition> disposition) {
+    if (!has_roster(side)) return std::string("D-142: a format-1 list records no roster (muster it first)");
+    if (list(side).roster->disposition != disposition) {
+        list_mut(side).roster->disposition = disposition;
+        touched(side);
+    }
+    sync_pack_disposition(side);
+    return std::nullopt;
+}
+
+std::optional<std::string> ArmyBuilder::set_warlord(Side side, std::optional<std::size_t> unit, const std::string& model) {
+    if (!has_roster(side)) return std::string("D-142: a format-1 list records no roster (muster it first)");
+    std::optional<core::ArmyWarlord> w;
+    if (unit) {
+        if (auto p = check_unit(side, *unit)) return p;
+        const auto& groups = list(side).units[*unit].models;
+        if (std::none_of(groups.begin(), groups.end(), [&](const core::ArmyModelGroup& g) { return g.type == model; })) {
+            return "25.01: '" + model + "' is not a model of " + unit_label(side, *unit);
+        }
+        w = core::ArmyWarlord{*unit, model};
+    }
+    if (list(side).roster->warlord == w) return std::nullopt;
+    list_mut(side).roster->warlord = w;
+    touched(side);
+    return std::nullopt;
+}
+
+std::optional<std::string> ArmyBuilder::set_enhancement(Side side, std::size_t unit,
+                                                        std::optional<core::ArmyEnhancement> enhancement) {
+    if (!has_roster(side)) return std::string("D-142: a format-1 list records no roster (muster it first)");
+    if (auto p = check_unit(side, unit)) return p;
+    if (list(side).units[unit].enhancement == enhancement) return std::nullopt;
+    list_mut(side).units[unit].enhancement = std::move(enhancement);
+    touched(side);
+    return std::nullopt;
+}
+
+std::optional<std::string> ArmyBuilder::trial_refusal(Side side, const core::ArmyList& trial, std::size_t unit) const {
+    const core::Catalogue* c = catalogue(side);
+    if (c == nullptr) return std::nullopt;
+    const auto muster = [&](const core::ArmyList& l) {
+        std::vector<const core::Datasheet*> sheets;
+        for (const core::ArmyUnit& u : l.units) sheets.push_back(sheet_ptr(u.unit_file));
+        return core::muster_problems(l, *c, sheets);
+    };
+    const std::vector<core::ArmyProblem> before = muster(list(side));
+    const std::vector<core::ArmyProblem> after = muster(trial);
+    // The unit's own new problems first, then any other the choice makes (a second copy of an enhancement, a limit).
+    for (const bool own : {true, false}) {
+        for (const core::ArmyProblem& p : after) {
+            if ((p.unit == unit) != own) continue;
+            if (std::find(before.begin(), before.end(), p) == before.end()) return p.reason;
+        }
+    }
+    return std::nullopt;
+}
+
+RosterView ArmyBuilder::roster_view(Side side) const {
+    RosterView v;
+    const core::ArmyList& l = list(side);
+    if (!l.roster) return v;
+    v.format2 = true;
+    v.army_faction = l.roster->army_faction;
+    v.disposition = l.roster->disposition;
+    v.dp_limit = core::battle_size_dp(l.battle_size);
+    v.enhancement_limit = core::battle_size_enhancement_limit(l.battle_size);
+    const core::Catalogue* c = catalogue(side);
+    if (c != nullptr) {
+        v.army_factions = core::army_faction_keywords(*c);
+        for (const core::Detachment& d : c->detachments) {
+            DetachmentView dv;
+            dv.name = d.name;
+            dv.dp = d.dp;
+            dv.dispositions = d.dispositions;
+            dv.three_dp = d.three_dp;
+            dv.chosen = std::find(l.roster->detachments.begin(), l.roster->detachments.end(), d.name) !=
+                        l.roster->detachments.end();
+            for (const core::NamedText& r : d.rules) dv.rules.push_back(r.name);
+            dv.enhancements = static_cast<int>(core::enhancements_of(*c, d.name).size());
+            if (dv.chosen) v.dp += d.dp;
+            v.detachments.push_back(std::move(dv));
+        }
+        v.dispositions_given = core::available_dispositions(*c, std::span<const std::string>(l.roster->detachments));
+        std::map<std::string, int> seen;  // 25.04: the second and third of an Upgrade don't count
+        for (std::size_t i = 0; i < l.units.size(); ++i) {
+            const core::Enhancement* e = core::roster_enhancement(*c, l, i);
+            if (!l.units[i].enhancement) continue;
+            const int n = ++seen[l.units[i].enhancement->name];
+            if (e == nullptr || !e->upgrade || n == 1) ++v.enhancements;
+        }
+    }
+    for (const BuilderProblem& p : problems(side)) {
+        if (p.text.rfind("25.03: the detachments cost", 0) == 0) v.dp_over = true;
+    }
+    if (l.roster->warlord && l.roster->warlord->unit < l.units.size()) {
+        v.warlord = unit_label(side, l.roster->warlord->unit) + " (" + l.roster->warlord->model + ")";
+    }
+    return v;
+}
+
+std::vector<WarlordOptionView> ArmyBuilder::warlord_options(Side side) const {
+    std::vector<WarlordOptionView> out;
+    const core::ArmyList& l = list(side);
+    if (!l.roster) return out;
+    out.push_back(WarlordOptionView{std::nullopt, {}, "No Warlord", std::nullopt, !l.roster->warlord});
+    for (std::size_t i = 0; i < l.units.size(); ++i) {
+        const core::Datasheet* sheet = sheet_ptr(l.units[i].unit_file);
+        if (sheet == nullptr || !has_keyword(sheet->keywords, "Character")) continue;
+        std::vector<std::string> types;
+        for (const core::ArmyModelGroup& g : l.units[i].models) {
+            if (std::find(types.begin(), types.end(), g.type) == types.end()) types.push_back(g.type);
+        }
+        for (const std::string& type : types) {
+            core::ArmyList trial = l;
+            trial.roster->warlord = core::ArmyWarlord{i, type};
+            const bool chosen = l.roster->warlord == trial.roster->warlord;
+            WarlordOptionView o;
+            o.unit = i;
+            o.model = type;
+            o.label = unit_label(side, i) + (types.size() > 1 || type != sheet->name ? " (" + type + ")" : "");
+            o.refusal = chosen ? std::nullopt : trial_refusal(side, trial, i);
+            o.chosen = chosen;
+            out.push_back(std::move(o));
+        }
+    }
+    return out;
+}
+
+std::vector<EnhancementOptionView> ArmyBuilder::enhancement_options(Side side, std::size_t unit) const {
+    std::vector<EnhancementOptionView> out;
+    const core::ArmyList& l = list(side);
+    const core::Catalogue* c = catalogue(side);
+    if (!l.roster || c == nullptr || unit >= l.units.size()) return out;
+    const core::Datasheet* sheet = sheet_ptr(l.units[unit].unit_file);
+    if (sheet == nullptr) return out;
+    const bool character = has_keyword(sheet->keywords, "Character");
+    out.push_back(EnhancementOptionView{std::nullopt, "No enhancement", 0, false, {}, std::nullopt,
+                                        !l.units[unit].enhancement});
+    std::vector<std::string> types;
+    for (const core::ArmyModelGroup& g : l.units[unit].models) {
+        if (std::find(types.begin(), types.end(), g.type) == types.end()) types.push_back(g.type);
+    }
+    for (const std::string& detachment : l.roster->detachments) {
+        for (const core::Enhancement* e : core::enhancements_of(*c, detachment)) {
+            // A CHARACTER unit's enhancement is on one of its models (25.04); an Upgrade on another unit is the whole
+            // unit's (D-141). Other enhancements aren't offered to a non-CHARACTER unit.
+            std::vector<std::optional<std::string>> bearers;
+            if (character) {
+                for (const std::string& t : types) bearers.emplace_back(t);
+            } else if (e->upgrade) {
+                bearers.emplace_back(std::nullopt);
+            }
+            for (const std::optional<std::string>& model : bearers) {
+                const core::ArmyEnhancement record{e->name, detachment, model};
+                core::ArmyList trial = l;
+                trial.units[unit].enhancement = record;
+                const std::optional<core::ArmyEnhancement>& now = l.units[unit].enhancement;
+                const bool chosen = now && now->name == e->name && now->model == model &&
+                                    (!now->detachment || *now->detachment == detachment);
+                EnhancementOptionView o;
+                o.record = record;
+                o.label = e->name + " (" + std::to_string(e->points) + " pts" + (e->upgrade ? ", Upgrade" : "") + ")" +
+                          (model && types.size() > 1 ? " on " + *model : "") +
+                          (l.roster->detachments.size() > 1 ? "  [" + detachment + "]" : "");
+                o.points = e->points;
+                o.upgrade = e->upgrade;
+                o.text = clean_ability_text(e->text);  // the catalogue's markdown dropped (as a datasheet's)
+                o.refusal = chosen ? std::nullopt : trial_refusal(side, trial, unit);
+                o.chosen = chosen;
+                out.push_back(std::move(o));
+            }
+        }
+    }
+    return out;
+}
+
+CoverageView ArmyBuilder::coverage(Side side) const {
+    CoverageView v;
+    const core::ArmyList& l = list(side);
+    std::vector<std::string> files;
+    for (const core::ArmyUnit& u : l.units) {
+        if (std::find(files.begin(), files.end(), u.unit_file) != files.end()) continue;
+        files.push_back(u.unit_file);
+        const SheetInfo& info = sheet_info(u.unit_file);
+        for (const std::string& w : info.refused) v.refused_weapons.push_back(info.name + ": " + w);
+        for (const std::string& a : info.abilities) {
+            if (std::find(v.abilities.begin(), v.abilities.end(), a) == v.abilities.end()) v.abilities.push_back(a);
+        }
+    }
+    if (const core::Catalogue* c = catalogue(side); c != nullptr && l.roster) {
+        for (const std::string& name : l.roster->detachments) {
+            if (const core::Detachment* d = core::find_detachment(*c, name)) {
+                for (const core::NamedText& r : d->rules) v.detachment_rules.push_back(r.name);
+            }
+        }
+        for (std::size_t i = 0; i < l.units.size(); ++i) {
+            if (const core::Enhancement* e = core::roster_enhancement(*c, l, i);
+                e != nullptr && std::find(v.enhancements.begin(), v.enhancements.end(), e->name) == v.enhancements.end()) {
+                v.enhancements.push_back(e->name);
+            }
+        }
+    }
+    std::vector<std::string> parts;
+    if (!v.refused_weapons.empty()) parts.push_back(counted(v.refused_weapons.size(), "weapon refused", "weapons refused"));
+    std::vector<std::string> unplayed;
+    if (!v.abilities.empty()) unplayed.push_back(counted(v.abilities.size(), "ability", "abilities"));
+    if (!v.detachment_rules.empty()) {
+        unplayed.push_back(counted(v.detachment_rules.size(), "detachment rule", "detachment rules"));
+    }
+    if (!v.enhancements.empty()) unplayed.push_back(counted(v.enhancements.size(), "enhancement", "enhancements"));
+    if (!unplayed.empty()) parts.push_back("not implemented: " + joined(unplayed));
+    v.line = parts.empty() ? std::string("The engine plays all of this list.") : "Coverage: " + joined(parts) + ".";
+    return v;
 }
 
 void ArmyBuilder::load_mission(const fs::path& scenario_file) { mission_ = core::load_mission_block(scenario_file); }

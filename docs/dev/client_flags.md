@@ -29,6 +29,14 @@ Flag added in M133 (the client for missions, D-135):
   (the roll-off for the Attacker first); with `--builder 1` it preloads the builder's mission row. `--first` and
   `--deploy` don't apply (the roll-offs decide the first turn, every unit is set up by hand).
 
+Flags added in M140 (the army builder for every faction, D-142), with `--builder 1`:
+- `--open-add A|B[:<search>]` opens that side's add-unit list, its search box filled with `<search>`.
+- `--open-detachments A|B` opens that side's detachments combo (the side's list must be a roster: an `--army-a` /
+  `--army-b` file in format 2).
+- `--army-a` / `--army-b` take an army file of any faction catalogue (its `"faction"` the faction index's id, such as
+  `imperium_blood_angels`). `M140_Screens.DISABLED_WriteRostersForScreenshots` writes two format-2 rosters (Blood Angels,
+  Orks) with `WH40K_SCREEN_DIR`.
+
 Flag added in M95 (reaction windows, D-096):
 - `--dice-popups 0|1` sets "Show dice pop-ups" for the run (a scripted run's defaults have it on). With 0 a human's
   rolls are made for them and a window after a roll shows in its own pop-up.

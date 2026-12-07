@@ -17,6 +17,8 @@
 #include <nlohmann/json.hpp>
 
 #include "core/data/army_list.hpp"
+#include "core/data/catalogue.hpp"
+#include "core/data/faction_index.hpp"
 #include "core/data/scenario_loader.hpp"
 #include "core/state/game_state.hpp"
 #include "core/types/ids.hpp"
@@ -106,6 +108,95 @@ struct AddUnitView {
     int copies = 0;      // copies in the list now
     int limit = 0;       // D-079: copies allowed at the battle size (25.03: Incursion 2, Strike Force 3; Battleline double)
     std::optional<std::string> refusal;  // why it can't be added now (the limit reached, no playable unit)
+    // M140 (D-142): whether the engine loads the datasheet at all (greyed out with the loader's reason when not), its
+    // keywords and faction keywords (the search and the filter), and its coverage in words when the engine doesn't
+    // play all of it ("1 weapon refused, 3 abilities not implemented"; empty: all of it).
+    bool loads = true;
+    std::vector<std::string> keywords;
+    std::string coverage;
+};
+
+// M140 (D-142): the add-unit list's search and filter. `search` matches a part of the name or of a keyword (any case);
+// `keyword` keeps the datasheets with that keyword (empty: all); `playable_only` hides those that can't be added.
+struct AddUnitFilter {
+    std::string search;
+    std::string keyword;
+    bool playable_only = false;
+    friend bool operator==(const AddUnitFilter&, const AddUnitFilter&) = default;
+};
+
+// M140 (D-142): one faction of the builder's faction list (core's faction_index): each faction catalogue, grouped by
+// alliance, a Space Marine chapter under Space Marines.
+struct FactionChoice {
+    std::string id;
+    std::string name;
+    std::string alliance;
+    bool chapter = false;     // listed under its parent
+    int datasheets = 0;       // offered by its catalogue
+    int detachments = 0;
+    bool stock = false;       // it has stock lists (data/factions.json's: Chaos Space Marines, Tyranids)
+    friend bool operator==(const FactionChoice&, const FactionChoice&) = default;
+};
+
+// M140 (D-142): one of the catalogue's detachments in the roster's detachment list (25.04).
+struct DetachmentView {
+    std::string name;
+    int dp = 0;
+    std::vector<core::ForceDisposition> dispositions;  // the Companion's step 1
+    bool three_dp = false;                             // 25.03: a 3DP detachment
+    bool chosen = false;
+    std::vector<std::string> rules;  // its rules' names (shown; Phase 4 applies them)
+    int enhancements = 0;            // the enhancements it offers
+};
+
+// M140 (D-142): what the roster records and its totals (25.01-25.04, the Companion's step 1). Empty (format1) for a
+// format-1 list, which records none of it.
+struct RosterView {
+    bool format2 = false;
+    std::string army_faction;                 // 25.02
+    std::vector<std::string> army_factions;   // the catalogue's choices (D-140)
+    std::vector<DetachmentView> detachments;  // every detachment of the catalogue, in its order
+    int dp = 0;                               // the chosen detachments' DP (25.03)
+    int dp_limit = 0;
+    bool dp_over = false;                     // core's 25.03 DP problem (a 3DP detachment alone at Incursion is not)
+    std::optional<core::ForceDisposition> disposition;      // recorded
+    std::vector<core::ForceDisposition> dispositions_given; // by the chosen detachments
+    std::string warlord;                       // "Chaos Lord 2 (Chaos Lord)"; empty: none
+    int enhancements = 0;                      // counted against the limit (the second and third of an Upgrade not)
+    int enhancement_limit = 0;
+};
+
+// M140 (D-142): a choice of the Warlord control (25.04): no Warlord, or a model type of a CHARACTER unit, with why it
+// can't be picked (core's muster checks on the roster as it would be).
+struct WarlordOptionView {
+    std::optional<std::size_t> unit;
+    std::string model;
+    std::string label;
+    std::optional<std::string> refusal;
+    bool chosen = false;
+};
+
+// M140 (D-142): a choice of a unit's enhancement control (25.04): none, or an enhancement of a chosen detachment (on a
+// model type of a CHARACTER unit, or an Upgrade on the whole of another unit), with its points, text and refusal.
+struct EnhancementOptionView {
+    std::optional<core::ArmyEnhancement> record;
+    std::string label;
+    int points = 0;
+    bool upgrade = false;
+    std::string text;
+    std::optional<std::string> refusal;
+    bool chosen = false;
+};
+
+// M140 (D-142): what of a list the engine doesn't play: its datasheets' refused weapons (D-071) and abilities without a
+// rule in the engine (datasheet and faction abilities: Phase 4), and the chosen detachments' rules and the enhancements'
+// effects (Phase 4). `line` sums it up for the side's column.
+struct CoverageView {
+    std::vector<std::string> refused_weapons;  // "Havocs: Lascannon (reason)"
+    std::vector<std::string> abilities;        // ability names, each once
+    std::vector<std::string> detachment_rules;
+    std::vector<std::string> enhancements;
+    std::string line;
 };
 
 // M107 (D-109): one choice of a leader or support unit's "Attached to" control: not attached (bodyguard nullopt) or a
@@ -285,6 +376,47 @@ public:
     // the card file; empty with the pack off.
     [[nodiscard]] std::string pack_primary(core::Side side) const;
 
+    // ---- M140 (D-142): every faction, the roster (format 2), the add-unit search, the coverage ----
+    // Every faction catalogue, in the faction list's order (by alliance, chapters under their parent); read on the first
+    // call (the catalogues without their datasheets). Without data/catalogues, data/factions.json's factions.
+    [[nodiscard]] std::vector<FactionChoice> faction_choices() const;
+    // Makes the faction `id` one of factions(): data/factions.json's, or a faction catalogue's (core's catalogue_faction,
+    // read once). Refused for an id that is neither. set_faction, load and apply call it.
+    std::optional<std::string> ensure_faction(const std::string& id);
+    // Whether the side's list is format 2 (it records a roster: 25.01-25.04).
+    [[nodiscard]] bool has_roster(core::Side side) const { return list(side).roster.has_value(); }
+    // A format-1 list becomes format 2: the stock list's roster when its units are the faction's stock list's at the
+    // battle size, else a roster with the first army faction keyword and nothing else chosen (25.01's problems then say
+    // what it needs). Nothing for a list that has a roster.
+    std::optional<std::string> start_roster(core::Side side);
+    // 25.02: one of the catalogue's army faction keywords (D-140).
+    std::optional<std::string> set_army_faction(core::Side side, const std::string& keyword);
+    // 25.04: select (or deselect) a detachment of the faction's catalogue. Deselecting it drops the enhancements taken
+    // from it (own decision). Its DP, its restrictions and the disposition it gives are problems(), not refusals.
+    std::optional<std::string> set_detachment(core::Side side, const std::string& name, bool selected);
+    // The Companion's step 1: the disposition the roster records (nullopt: none). With the mission pack on, the side's
+    // disposition in the pack follows it (set_disposition), so the two never disagree.
+    std::optional<std::string> set_roster_disposition(core::Side side, std::optional<core::ForceDisposition> disposition);
+    // 25.04: the Warlord: a model type of a unit of the list (nullopt: none). Refused for a unit or model type the list
+    // doesn't have; whether it may be the Warlord is problems()' (and warlord_options' refusals).
+    std::optional<std::string> set_warlord(core::Side side, std::optional<std::size_t> unit, const std::string& model = {});
+    // 25.04: the unit's enhancement (nullopt: none). Refused for a format-1 list or a unit the list doesn't have.
+    std::optional<std::string> set_enhancement(core::Side side, std::size_t unit,
+                                               std::optional<core::ArmyEnhancement> enhancement);
+    [[nodiscard]] RosterView roster_view(core::Side side) const;
+    // "No Warlord" first, then each model type of each CHARACTER unit.
+    [[nodiscard]] std::vector<WarlordOptionView> warlord_options(core::Side side) const;
+    // "No enhancement" first, then the chosen detachments' enhancements the unit could have; empty for a format-1 list.
+    [[nodiscard]] std::vector<EnhancementOptionView> enhancement_options(core::Side side, std::size_t unit) const;
+    // The add-unit list, searched and filtered. A format-2 list offers what its catalogue offers (25.04: units
+    // available), sorted by name, those that don't load or can't be taken greyed with the reason; a format-1 list its
+    // faction's datasheets (D-079) as add_list(side).
+    [[nodiscard]] std::vector<AddUnitView> add_list(core::Side side, const AddUnitFilter& filter) const;
+    // The keywords the add-unit filter offers for the side's faction (a fixed set of unit types and roles, those its
+    // datasheets have).
+    [[nodiscard]] std::vector<std::string> add_filter_keywords(core::Side side) const;
+    [[nodiscard]] CoverageView coverage(core::Side side) const;
+
     // D-087 (M88): the terrain the battle is fought over: the "terrain" block of a scenario file (the client gives it
     // data/scenarios/incursion_terrain_44x60.json's, whose areas link to that mission's objectives). Without one (the
     // default) the battlefield is bare, as before. load_terrain throws core::DataError if the file has no terrain.
@@ -293,6 +425,28 @@ public:
     [[nodiscard]] const nlohmann::json* terrain() const { return terrain_ ? &*terrain_ : nullptr; }
 
 private:
+    // M140 (D-142): what the add-unit list and the coverage read of a datasheet, read once (the resolver's datasheet).
+    struct SheetInfo {
+        bool loads = false;
+        std::string problem;  // the loader's reason when it doesn't load
+        std::string name;
+        std::vector<std::string> keywords;  // keywords and faction keywords
+        bool list_building = false;
+        std::optional<int> points;          // its default unit's (nullopt: no playable unit)
+        std::vector<std::string> refused;   // "Lascannon (reason)": weapons the engine refuses (D-071)
+        std::vector<std::string> abilities; // abilities without a rule in the engine (no typed core ability)
+        bool aircraft = false;
+    };
+    [[nodiscard]] const SheetInfo& sheet_info(const std::string& unit_file) const;
+    [[nodiscard]] const core::Datasheet* sheet_ptr(const std::string& unit_file) const;  // nullptr: doesn't load
+    [[nodiscard]] const core::Catalogue* catalogue(core::Side side) const;  // the faction's (nullptr: none)
+    [[nodiscard]] const std::vector<core::FactionIndexEntry>& index() const;
+    // The new problems a trial list has against the side's list (muster_problems of each): unit `unit`'s and the army's.
+    [[nodiscard]] std::optional<std::string> trial_refusal(core::Side side, const core::ArmyList& trial,
+                                                           std::size_t unit) const;
+    [[nodiscard]] AddUnitView add_view(core::Side side, const std::string& unit_file, const std::string& name) const;
+    void sync_pack_disposition(core::Side side);  // the pack's disposition follows a roster that records one
+
     core::ArmyList& list_mut(core::Side side) { return armies_[core::side_index(side)]; }
     [[nodiscard]] const core::Faction* faction_of(const std::string& id) const;
     [[nodiscard]] core::ArmyList stock_list(const core::Faction& f) const;  // at battle_size_ (M116, D-118)
@@ -324,6 +478,16 @@ private:
     core::Side selected_side_ = core::Side::A;
     std::optional<std::size_t> selected_unit_;
     std::vector<ArmyFile> files_;
+    // M140 (D-142): read once and kept (the copies of a builder share nothing but the resolver's datasheets).
+    mutable std::optional<std::vector<core::FactionIndexEntry>> index_;
+    mutable std::map<std::string, SheetInfo> sheet_info_;
+    mutable std::map<std::string, std::optional<core::Datasheet>> sheets_;
+    struct ProblemCache {
+        std::array<core::ArmyList, 2> armies;
+        std::optional<core::MissionPackChoice> pack;
+        std::vector<BuilderProblem> problems;
+    };
+    mutable std::array<std::optional<ProblemCache>, 2> problem_cache_;
 };
 
 }  // namespace wh40k::client

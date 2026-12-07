@@ -569,10 +569,11 @@ TEST(M75_Settings, CustomBattleRoundTripsAndOldFilesLoad) {
     nlohmann::json not_object = j;
     not_object["custom_battle"] = 7;
     EXPECT_EQ(settings_from_json(not_object).custom_battle, CustomBattleSettings{});
-    // An army of a faction the data doesn't have opens as the stock army.
+    // An army of a faction the data doesn't have opens as the stock army. (M140, D-142: every faction catalogue is a
+    // faction now, Orks among them, so the unknown faction is one no catalogue has.)
     CustomBattleSettings unknown;
     unknown.army_a = b.list(Side::A);
-    unknown.army_a->faction = "orks";
+    unknown.army_a->faction = "no_such_faction";
     reopened.apply(unknown);
     EXPECT_EQ(reopened.list(Side::A), builder().list(Side::A));
     // Through a file too.

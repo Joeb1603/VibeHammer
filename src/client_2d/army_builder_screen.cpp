@@ -172,24 +172,12 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
         ImGui::SetItemTooltip("Loaded from or saved to %s", b.source(side).c_str());
     }
 
-    // Faction (D-079: two different factions).
+    // Faction (D-079: two different factions; M140, D-142: every faction catalogue).
     const float label_w = em * 4.2f;
     ImGui::AlignTextToFramePadding();
     ImGui::TextUnformatted("Faction");
     ImGui::SameLine(label_w);
-    ImGui::SetNextItemWidth(-FLT_MIN);
-    if (ImGui::BeginCombo("##faction", b.faction(side).name.c_str())) {
-        for (const core::Faction& f : b.factions()) {
-            const bool other = b.list(core::opponent(side)).faction == f.id;
-            if (ImGui::Selectable(f.name.c_str(), f.id == list.faction)) note(b.set_faction(side, f.id));
-            if (other) {
-                ImGui::SetItemTooltip("%s plays %s: picking it swaps the two armies (a custom battle needs two "
-                                      "different factions, D-079).",
-                                      side_name(core::opponent(side)), f.name.c_str());
-            }
-        }
-        ImGui::EndCombo();
-    }
+    draw_faction_combo(b, side);
 
     // The army's name (saved lists are named after it).
     ImGui::AlignTextToFramePadding();
@@ -222,11 +210,13 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
         ImGui::TextUnformatted(bar);
     }
 
-    // The units, with the add-unit combo under them.
+    draw_roster(b, side);  // M140 (D-142): 25.01-25.04
+
+    // The units, with the add-unit list under them.
     ImGui::SeparatorText("Units");
     const float frame = ImGui::GetFrameHeightWithSpacing();
     const float problems_h = em * 7.5f;
-    const float units_h = std::max(frame * 3.0f, ImGui::GetContentRegionAvail().y - problems_h - frame * 3.4f);
+    const float units_h = std::max(frame * 3.0f, ImGui::GetContentRegionAvail().y - problems_h - frame * 4.4f);
     ImGui::BeginChild("##units", ImVec2(0.0f, units_h), ImGuiChildFlags_Borders);
     constexpr ImGuiTableFlags kUnits = ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit;
     std::optional<std::pair<int, std::size_t>> action;  // (0 edit, 1 copy, 2 remove, unit)
@@ -242,7 +232,10 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
             swatch(side, i, list.units.size());
             const std::vector<std::string> own = of_unit(problems, i);
             const bool selected = b.selected_side() == side && b.selected_unit() == i;
-            const std::string label = (own.empty() ? "" : "! ") + list_label(b, side, i);
+            std::string label = (own.empty() ? "" : "! ") + list_label(b, side, i);
+            // M140 (D-142): the Warlord and an enhancement, as the roster records them.
+            if (list.roster && list.roster->warlord && list.roster->warlord->unit == i) label += " [Warlord]";
+            if (list.units[i].enhancement) label += " +" + list.units[i].enhancement->name;
             if (!own.empty()) ImGui::PushStyleColor(ImGuiCol_Text, kErrorColour);
             if (ImGui::Selectable(label.c_str(), selected)) action = std::pair{0, i};
             if (!own.empty()) {
@@ -276,29 +269,12 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
         }
     }
 
-    ImGui::SetNextItemWidth(-FLT_MIN);
-    if (ImGui::BeginCombo("##add", "Add unit...", ImGuiComboFlags_HeightLarge)) {
-        for (const AddUnitView& v : b.add_list(side)) {
-            char label[160];
-            std::snprintf(label, sizeof(label), "%s   from %d pts   %d/%d", v.name.c_str(), v.points, v.copies, v.limit);
-            ImGui::BeginDisabled(v.refusal.has_value());
-            if (ImGui::Selectable(label, false)) note(b.add_unit(side, v.unit_file));
-            ImGui::EndDisabled();
-            if (v.refusal) {
-                ImGui::SetItemTooltip("%s", plain_first(*v.refusal).c_str());
-            } else {
-                ImGui::SetItemTooltip("Copies in the list / allowed at Incursion (D-079). Added with its playable "
-                                      "default wargear.");
-            }
-        }
-        ImGui::EndCombo();
-    }
-    ImGui::SetItemTooltip("A datasheet of the faction: its points from its smallest unit, and its copies in the list "
-                          "out of those allowed at Incursion (2, Battleline 4; D-079).");
+    draw_add_unit(b, side);  // M140 (D-142): searchable, filterable
 
     // Problems (rule-cited; the plain words first).
     ImGui::SeparatorText(problems.empty() ? "Problems: none" : "Problems");
-    ImGui::BeginChild("##problems", ImVec2(0.0f, std::max(frame * 2.0f, ImGui::GetContentRegionAvail().y - frame * 1.2f)));
+    // Under it: the coverage line (M140) and the Load / Save / Reset row.
+    ImGui::BeginChild("##problems", ImVec2(0.0f, std::max(frame * 2.0f, ImGui::GetContentRegionAvail().y - frame * 3.0f)));
     ImGui::PushTextWrapPos(0.0f);
     if (problems.empty()) ImGui::TextColored(kOkColour, "Ready to play.");
     for (const BuilderProblem& p : problems) {
@@ -309,6 +285,33 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
     }
     ImGui::PopTextWrapPos();
     ImGui::EndChild();
+
+    // M140 (D-142): what of the list the engine doesn't play yet (Phase 4).
+    {
+        const CoverageView c = b.coverage(side);
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextDisabled("%s", c.line.c_str());
+        ImGui::PopTextWrapPos();
+        if (ImGui::BeginItemTooltip()) {
+            ImGui::PushTextWrapPos(em * 34.0f);
+            ImGui::TextUnformatted("What the engine doesn't play yet. Refused weapons can't be taken (D-071); the "
+                                   "abilities, detachment rules and enhancements are shown but have no effect in a "
+                                   "battle until Phase 4.");
+            const auto section = [](const char* title, const std::vector<std::string>& items) {
+                if (items.empty()) return;
+                ImGui::SeparatorText(title);
+                std::string all;
+                for (const std::string& x : items) all += (all.empty() ? "" : ", ") + x;
+                ImGui::TextUnformatted(all.c_str());
+            };
+            section("Weapons refused", c.refused_weapons);
+            section("Abilities not implemented", c.abilities);
+            section("Detachment rules not implemented", c.detachment_rules);
+            section("Enhancements (points count, effects not implemented)", c.enhancements);
+            ImGui::PopTextWrapPos();
+            ImGui::EndTooltip();
+        }
+    }
 
     // Load, Save, Reset.
     const std::vector<ArmyFile> files = b.army_files(side);
@@ -337,8 +340,14 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
     ImGui::SetItemTooltip("Save this list to %s (named after the army; the stock lists are never overwritten).",
                           b.user_army_path(side).generic_string().c_str());
     ImGui::SameLine();
-    if (ImGui::Button("Reset to stock")) b.reset_to_stock(side);
-    ImGui::SetItemTooltip("Go back to the %s stock Incursion list.", b.faction(side).name.c_str());
+    const bool has_stock = !b.faction(side).default_army.empty();  // M140 (D-142): a catalogue faction has none
+    if (ImGui::Button(has_stock ? "Reset to stock" : "New list")) b.reset_to_stock(side);
+    if (has_stock) {
+        ImGui::SetItemTooltip("Go back to the %s stock list (no roster: Muster it to edit detachments and the Warlord).",
+                              b.faction(side).name.c_str());
+    } else {
+        ImGui::SetItemTooltip("Start again from an empty %s roster.", b.faction(side).name.c_str());
+    }
 }
 
 void ArmyBuilderScreen::draw_editor(ArmyBuilder& b, BuilderRequest& out) {
@@ -399,6 +408,8 @@ void ArmyBuilderScreen::draw_editor(ArmyBuilder& b, BuilderRequest& out) {
                               "its datasheet lists, forming one attached unit with it (19.01). Each bodyguard unit can "
                               "have one leader and one support unit.");
     }
+
+    draw_enhancement(b, side, unit);  // M140 (D-142): 25.04
 
     // M111 (D-113): 18.01: the TRANSPORT the unit starts embarked within (only with a TRANSPORT in the list).
     const std::vector<AttachOptionView> embark = b.embark_options(side, unit);
@@ -577,8 +588,9 @@ void ArmyBuilderScreen::draw_battle_options(ArmyBuilder& b, AppSettings& s, Buil
         if (ImGui::RadioButton(label.c_str(), b.battle_size() == size)) b.set_battle_size(size);
     }
     ImGui::SetItemTooltip("25.03: both armies are built for one battle size: its points total and its unit limit (2 at "
-                          "Incursion, 3 at Strike Force; double for BATTLELINE, 1 for an EPIC HERO). A side still on its "
-                          "stock list takes the stock list for the size.");
+                          "Incursion, 3 at Strike Force; double for BATTLELINE, 1 for an EPIC HERO), Detachment Points "
+                          "(2, 3) and enhancements (2, 4). A side still on its stock list takes the stock list for the "
+                          "size.");
     ImGui::SameLine(0.0f, gap);
     // M133 (D-135): on the mission pack a roll-off decides the first turn and the armies are set up by hand (D-128).
     ImGui::BeginDisabled(b.mission_pack().has_value());
@@ -679,8 +691,9 @@ void ArmyBuilderScreen::draw_mission_options(ArmyBuilder& b) {
         const core::ForceDisposition own = pack.dispositions[core::side_index(side)];
         if (ImGui::BeginCombo("##disposition", std::string(core::force_disposition_title(own)).c_str())) {
             for (const core::ForceDisposition d : core::kForceDispositions) {
+                // M140 (D-142): a roster records its disposition (the Companion's step 1), and the pack follows it.
                 if (ImGui::Selectable(std::string(core::force_disposition_title(d)).c_str(), d == own)) {
-                    note(b.set_disposition(side, d));
+                    note(b.has_roster(side) ? b.set_roster_disposition(side, d) : b.set_disposition(side, d));
                 }
             }
             ImGui::EndCombo();
@@ -712,6 +725,286 @@ void ArmyBuilderScreen::draw_mission_options(ArmyBuilder& b) {
                           chosen ? layouts[*chosen].name.c_str() : "", pack.layout.c_str());
     ImGui::SameLine(0.0f, em * 1.2f);
     ImGui::TextDisabled("Primaries: %s (A), %s (B)", b.pack_primary(Side::A).c_str(), b.pack_primary(Side::B).c_str());
+}
+
+// ---- M140 (D-142): every faction, the roster, the add-unit list, the enhancement ----
+
+void ArmyBuilderScreen::open_add(Side side, std::string search) {
+    open_add_ = side;
+    std::snprintf(search_[core::side_index(side)].data(), search_[core::side_index(side)].size(), "%s", search.c_str());
+}
+
+void ArmyBuilderScreen::draw_faction_combo(ArmyBuilder& b, Side side) {
+    const float em = ImGui::GetFontSize();
+    const core::ArmyList& list = b.list(side);
+    ImGui::SetNextItemWidth(-FLT_MIN);
+    if (!ImGui::BeginCombo("##faction", b.faction(side).name.c_str(), ImGuiComboFlags_HeightLargest)) return;
+    std::string alliance = "-";
+    for (const FactionChoice& f : b.faction_choices()) {
+        if (f.alliance != alliance) {
+            alliance = f.alliance;
+            ImGui::SeparatorText(alliance.empty() ? "Other" : alliance.c_str());
+        }
+        if (f.chapter) ImGui::Indent(em * 1.2f);
+        const bool other = b.list(core::opponent(side)).faction == f.id;
+        if (ImGui::Selectable(f.name.c_str(), f.id == list.faction)) note(b.set_faction(side, f.id));
+        if (ImGui::BeginItemTooltip()) {
+            ImGui::Text("%d datasheets, %d detachments%s.", f.datasheets, f.detachments,
+                        f.stock ? "; stock lists" : "; starts on an empty roster");
+            if (other) {
+                ImGui::Text("%s plays %s: picking it swaps the two armies (a custom battle needs two different "
+                            "factions, D-079).",
+                            side_name(core::opponent(side)), f.name.c_str());
+            }
+            ImGui::EndTooltip();
+        }
+        if (f.chapter) ImGui::Unindent(em * 1.2f);
+    }
+    ImGui::EndCombo();
+}
+
+void ArmyBuilderScreen::draw_roster(ArmyBuilder& b, Side side) {
+    const float em = ImGui::GetFontSize();
+    const float label_w = em * 4.2f;
+    const RosterView r = b.roster_view(side);
+    ImGui::SeparatorText("Roster");
+    if (!r.format2) {
+        if (ImGui::SmallButton("Muster as a roster")) note(b.start_roster(side));
+        ImGui::SetItemTooltip("Make it an army roster (25.01-25.04): an army faction, detachments, a Warlord and "
+                              "enhancements, checked against the faction's catalogue. An unedited stock list takes its "
+                              "stock roster.");
+        ImGui::SameLine();
+        ImGui::TextDisabled("Format 1: no detachments (D-079)");
+        return;
+    }
+    // Army faction (25.02) and the detachments (25.04) with their DP (25.03).
+    if (r.army_factions.size() > 1) {
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextUnformatted("Army kw");
+        ImGui::SameLine(label_w);
+        ImGui::SetNextItemWidth(-FLT_MIN);
+        if (ImGui::BeginCombo("##army_faction", r.army_faction.empty() ? "(none)" : r.army_faction.c_str())) {
+            for (const std::string& k : r.army_factions) {
+                if (ImGui::Selectable(k.c_str(), k == r.army_faction)) note(b.set_army_faction(side, k));
+            }
+            ImGui::EndCombo();
+        }
+        ImGui::SetItemTooltip("25.02: the faction keyword noted as the army faction.");
+    }
+    std::string chosen;
+    for (const DetachmentView& d : r.detachments) {
+        if (d.chosen) chosen += (chosen.empty() ? "" : ", ") + d.name;
+    }
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted("Detachm.");
+    ImGui::SameLine(label_w);
+    char dp[32];
+    if (r.dp > r.dp_limit && !r.dp_over) {
+        std::snprintf(dp, sizeof(dp), "%d DP alone", r.dp);  // 25.03: a 3DP detachment, an Incursion army's only one
+    } else {
+        std::snprintf(dp, sizeof(dp), "%d / %d DP", r.dp, r.dp_limit);
+    }
+    const float dp_w = ImGui::CalcTextSize(dp).x + ImGui::GetStyle().ItemSpacing.x;
+    ImGui::SetNextItemWidth(-dp_w);
+    if (open_detachments_ == side) {
+        ImGui::OpenPopup(ImHashStr("##ComboPopup", 0, ImGui::GetID("##detachments")));  // --open-detachments
+        open_detachments_.reset();
+    }
+    if (ImGui::BeginCombo("##detachments", chosen.empty() ? "(none chosen)" : chosen.c_str(),
+                          ImGuiComboFlags_HeightLargest)) {
+        for (const DetachmentView& d : r.detachments) {
+            bool on = d.chosen;
+            std::string dispositions;
+            for (const core::ForceDisposition f : d.dispositions) {
+                dispositions += (dispositions.empty() ? "" : ", ") + std::string(core::force_disposition_title(f));
+            }
+            const std::string label = d.name + "  (" + std::to_string(d.dp) + " DP" + (d.three_dp ? ", 3DP" : "") + ")";
+            if (ImGui::Checkbox(label.c_str(), &on)) note(b.set_detachment(side, d.name, on));
+            if (ImGui::BeginItemTooltip()) {
+                ImGui::PushTextWrapPos(em * 30.0f);
+                ImGui::Text("%s: %d DP. Force dispositions: %s. %d enhancements.", d.name.c_str(), d.dp,
+                            dispositions.empty() ? "none" : dispositions.c_str(), d.enhancements);
+                std::string rules;
+                for (const std::string& x : d.rules) rules += (rules.empty() ? "" : ", ") + x;
+                if (!rules.empty()) ImGui::TextDisabled("Rules (not implemented yet): %s", rules.c_str());
+                if (d.three_dp) ImGui::TextDisabled("25.03: a 3DP detachment can be an Incursion army's only detachment.");
+                ImGui::PopTextWrapPos();
+                ImGui::EndTooltip();
+            }
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SetItemTooltip("25.04: the detachments, from the faction's; their DP within the battle size's (25.03: 2 at "
+                          "Incursion, 3 at Strike Force; a 3DP detachment alone at Incursion).");
+    ImGui::SameLine();
+    if (r.dp_over) {
+        ImGui::TextColored(kErrorColour, "%s", dp);
+    } else {
+        ImGui::TextUnformatted(dp);
+    }
+    // The force disposition (the Companion's step 1) and the Warlord (25.04).
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted("Dispos.");
+    ImGui::SameLine(label_w);
+    ImGui::SetNextItemWidth(em * 8.5f);
+    const std::string disposition =
+        r.disposition ? std::string(core::force_disposition_title(*r.disposition)) : std::string("(none)");
+    if (ImGui::BeginCombo("##roster_disposition", disposition.c_str())) {
+        if (ImGui::Selectable("(none)", !r.disposition)) note(b.set_roster_disposition(side, std::nullopt));
+        for (const core::ForceDisposition d : core::kForceDispositions) {
+            const bool given = std::find(r.dispositions_given.begin(), r.dispositions_given.end(), d) !=
+                               r.dispositions_given.end();
+            ImGui::BeginDisabled(!given);
+            if (ImGui::Selectable(std::string(core::force_disposition_title(d)).c_str(), r.disposition == d)) {
+                note(b.set_roster_disposition(side, d));
+            }
+            ImGui::EndDisabled();
+            if (!given) ImGui::SetItemTooltip("None of the chosen detachments gives it (the Companion's step 1).");
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SetItemTooltip("The force disposition the roster records (the Tournament Companion's step 1): one the "
+                          "detachments give. On the mission pack it is this side's.");
+    ImGui::SameLine();
+    ImGui::TextUnformatted("Warlord");
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(-FLT_MIN);
+    if (ImGui::BeginCombo("##warlord", r.warlord.empty() ? "(none)" : r.warlord.c_str(), ImGuiComboFlags_HeightLarge)) {
+        for (const WarlordOptionView& o : b.warlord_options(side)) {
+            ImGui::PushID(o.label.c_str());
+            ImGui::BeginDisabled(o.refusal.has_value());
+            if (ImGui::Selectable(o.label.c_str(), o.chosen)) note(b.set_warlord(side, o.unit, o.model));
+            ImGui::EndDisabled();
+            if (o.refusal) ImGui::SetItemTooltip("%s", plain_first(*o.refusal).c_str());
+            ImGui::PopID();
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SetItemTooltip("25.04: one CHARACTER model of a CHARACTER unit with the army faction keyword is your "
+                          "Warlord (the WARLORD keyword in the game).");
+    ImGui::TextDisabled("Enhancements: %d / %d (25.03)", r.enhancements, r.enhancement_limit);
+    ImGui::SetItemTooltip("Given in the unit editor: only CHARACTER units (Upgrades: any unit), no EPIC HERO, one per "
+                          "unit, each once (an Upgrade up to three times; the second and third don't count).");
+}
+
+void ArmyBuilderScreen::draw_add_unit(ArmyBuilder& b, Side side) {
+    const float em = ImGui::GetFontSize();
+    const std::size_t si = core::side_index(side);
+    if (ImGui::Button("Add unit...", ImVec2(-FLT_MIN, 0.0f)) || open_add_ == side) {
+        ImGui::OpenPopup("##add_popup");
+        open_add_.reset();
+    }
+    ImGui::SetItemTooltip("A datasheet of the faction: search it by name or keyword, filter it by a unit type. Its "
+                          "points from its smallest unit, and its copies out of those allowed (25.03).");
+    // Above the button (it sits low in the column), as wide as the column.
+    const ImVec2 button = ImGui::GetItemRectMin();
+    ImGui::SetNextWindowPos(button, ImGuiCond_Appearing, ImVec2(0.0f, 1.0f));
+    ImGui::SetNextWindowSize(ImVec2(std::max(em * 28.0f, ImGui::GetItemRectSize().x), 0.0f), ImGuiCond_Appearing);
+    if (!ImGui::BeginPopup("##add_popup")) return;
+    if (ImGui::IsWindowAppearing()) ImGui::SetKeyboardFocusHere();
+    ImGui::SetNextItemWidth(em * 12.0f);
+    ImGui::InputTextWithHint("##search", "Search name or keyword", search_[si].data(), search_[si].size());
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(em * 9.0f);
+    if (ImGui::BeginCombo("##kw", filter_keyword_[si].empty() ? "Any type" : filter_keyword_[si].c_str())) {
+        if (ImGui::Selectable("Any type", filter_keyword_[si].empty())) filter_keyword_[si].clear();
+        for (const std::string& k : b.add_filter_keywords(side)) {
+            if (ImGui::Selectable(k.c_str(), k == filter_keyword_[si])) filter_keyword_[si] = k;
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SameLine();
+    ImGui::Checkbox("Can add", &playable_only_[si]);
+    ImGui::SetItemTooltip("Hide the datasheets that can't be added now (and why: hover a greyed one).");
+    const std::vector<AddUnitView> all = b.add_list(side, AddUnitFilter{search_[si].data(), filter_keyword_[si], false});
+    const auto addable = std::count_if(all.begin(), all.end(), [](const AddUnitView& v) { return !v.refusal; });
+    ImGui::TextDisabled("%d of %d can be added; greyed ones say why", static_cast<int>(addable),
+                        static_cast<int>(all.size()));
+    ImGui::BeginChild("##add_list", ImVec2(0.0f, em * 26.0f), ImGuiChildFlags_Borders);
+    constexpr ImGuiTableFlags kAdd = ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit;
+    if (ImGui::BeginTable("##add_table", 3, kAdd)) {
+        ImGui::TableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch);
+        ImGui::TableSetupColumn("pts", ImGuiTableColumnFlags_WidthFixed);
+        ImGui::TableSetupColumn("copies", ImGuiTableColumnFlags_WidthFixed);
+        for (std::size_t i = 0; i < all.size(); ++i) {
+            const AddUnitView& v = all[i];
+            if (playable_only_[si] && v.refusal) continue;
+            ImGui::PushID(static_cast<int>(i));
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            const std::string label = (v.loads ? "" : "x ") + v.name;
+            ImGui::BeginDisabled(v.refusal.has_value());
+            if (ImGui::Selectable(label.c_str(), false, ImGuiSelectableFlags_SpanAllColumns)) {
+                note(b.add_unit(side, v.unit_file));
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::EndDisabled();
+            if (ImGui::BeginItemTooltip()) {
+                ImGui::PushTextWrapPos(em * 30.0f);
+                if (v.refusal) ImGui::TextColored(kErrorColour, "%s", plain_first(*v.refusal).c_str());
+                if (!v.coverage.empty()) ImGui::TextDisabled("Engine coverage: %s.", v.coverage.c_str());
+                std::string kw;
+                for (const std::string& k : v.keywords) kw += (kw.empty() ? "" : ", ") + k;
+                ImGui::TextDisabled("%s", kw.c_str());
+                ImGui::PopTextWrapPos();
+                ImGui::EndTooltip();
+            }
+            ImGui::TableNextColumn();
+            if (v.points > 0) {
+                ImGui::TextDisabled("%d pts", v.points);
+            } else {
+                ImGui::TextDisabled("-");
+            }
+            ImGui::TableNextColumn();
+            if (v.limit > 0) {
+                ImGui::TextDisabled("%d/%d", v.copies, v.limit);
+            } else {
+                ImGui::TextDisabled(" ");
+            }
+            ImGui::PopID();
+        }
+        ImGui::EndTable();
+    }
+    if (all.empty()) ImGui::TextDisabled("No datasheet matches.");
+    ImGui::EndChild();
+    ImGui::EndPopup();
+}
+
+void ArmyBuilderScreen::draw_enhancement(ArmyBuilder& b, Side side, std::size_t unit) {
+    const float em = ImGui::GetFontSize();
+    const std::vector<EnhancementOptionView> options = b.enhancement_options(side, unit);
+    if (options.size() < 2 && !b.list(side).units[unit].enhancement) return;  // a format-1 list, or none offered
+    std::string preview = "No enhancement";
+    for (const EnhancementOptionView& o : options) {
+        if (o.chosen) preview = o.label;
+    }
+    if (const auto& rec = b.list(side).units[unit].enhancement;
+        rec && std::none_of(options.begin(), options.end(), [](const EnhancementOptionView& o) { return o.chosen; })) {
+        preview = rec->name + " (not offered)";
+    }
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted("Enhancement");
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(em * 16.0f);
+    if (ImGui::BeginCombo("##enhancement", preview.c_str(), ImGuiComboFlags_HeightLarge)) {
+        for (const EnhancementOptionView& o : options) {
+            ImGui::PushID(o.label.c_str());
+            ImGui::BeginDisabled(o.refusal.has_value());
+            if (ImGui::Selectable(o.label.c_str(), o.chosen)) note(b.set_enhancement(side, unit, o.record));
+            ImGui::EndDisabled();
+            if ((o.refusal || !o.text.empty()) && ImGui::BeginItemTooltip()) {
+                ImGui::PushTextWrapPos(em * 30.0f);
+                if (o.refusal) ImGui::TextColored(kErrorColour, "%s", plain_first(*o.refusal).c_str());
+                if (!o.text.empty()) ImGui::TextDisabled("%s", o.text.c_str());
+                ImGui::TextDisabled("Its points count (25.04); its effect is not implemented yet.");
+                ImGui::PopTextWrapPos();
+                ImGui::EndTooltip();
+            }
+            ImGui::PopID();
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SetItemTooltip("25.04: an enhancement of a chosen detachment: its points are added to the unit's.");
 }
 
 }  // namespace wh40k::client

@@ -408,7 +408,12 @@ The order may change when a milestone finds a dependency; say so in the mileston
 
 Open for the user:
 - each decision file's "own decision" marks;
-- the manual mouse checks of M140 and M141;
+- the manual mouse checks of M140 on Windows: pick factions from the alliance tree (a chapter, a Chaos and a Xenos
+  one); "Muster as a roster" on a stock list; choose detachments (DP turning red past the limit), the army faction,
+  the disposition and the Warlord; give a CHARACTER an enhancement and a unit an Upgrade; search and filter the
+  add-unit list, its greyed rows' tooltips, add a unit; read the coverage line's tooltip; save, reload the list; start
+  a battle on the house mission and on the mission pack with two rostered lists;
+- the manual mouse checks of M141;
 - the spot-check of the researched hull footprints (M136).
 
 ---
@@ -699,6 +704,55 @@ detachments gives). Decisions: D-076, D-079, D-109, D-112, D-113, D-118, D-139, 
 - [x] Format-1 lists unchanged (D-079's checks); every replay and the identity set unchanged (2,600 games and the
   matrix's 75 identical to the M138 reference); the full `ctest`.
 - [x] `D119_Coverage` lists 25.01.
+
+---
+
+## M140: the army builder for every faction (D-142)
+
+**Scope:** the custom battle's army builder offers every faction catalogue of `data/catalogues/` as a faction, grouped by
+alliance with the Space Marine chapters under Space Marines; it edits a list's roster (battle size, army faction,
+detachments with their DP, the force disposition, the Warlord, enhancements) with 25's problems in words; its add-unit
+list is searchable and filterable over a catalogue's datasheets, each read once, with those the engine can't load or the
+roster can't take greyed out with the reason; each list has a coverage line (refused weapons, abilities, detachment
+rules and enhancements the engine doesn't play); a list it starts or musters saves in format 2. Not here: importing a
+New Recruit roster (M141), random lists of any faction and the soak (M142), the effects of detachment rules and
+enhancements (Phase 4).
+
+**Rules:** app 25.01-25.04 (the roster, the army faction, the battle size's points, DP, enhancement limit and unit
+limits, detachments, units available, the Warlord, enhancements) and the Companion's step 1 (the disposition), all
+checked by core's `army_problems` / `muster_problems` (M139); D-071 (refused profiles), D-079 (format-1 lists).
+Decisions: D-024, D-079, D-135, D-137, D-140, D-141, D-142 (this one).
+
+**Design** (D-142 has the details)
+- *Factions* (`core/data/faction_index.hpp`): `faction_index` reads the faction catalogues without their datasheets
+  (the libraries left out): an id (`data/factions.json`'s for its two, else the file's stem), the name, the alliance
+  (the BSData name's first part; Xenos otherwise), the parent of a chapter (a catalogue importing the root entries of
+  one of its name family), the counts; `catalogue_faction` makes a `Faction` of one. `data/factions.json` is kept: older
+  files, the settings, the arena and the random armies read it as before.
+- *The builder* (`client_2d/logic/army_builder.hpp`): `faction_choices`, `ensure_faction` (a faction loaded the first time
+  a list needs it), `start_roster` (muster a format-1 list: an unedited stock list takes its stock roster),
+  `set_army_faction`, `set_detachment`, `set_roster_disposition` (the pack's disposition follows), `set_warlord`,
+  `set_enhancement`, with `roster_view`, `warlord_options` and `enhancement_options` (each choice refused by core's muster
+  checks on the trial roster); `add_list(side, AddUnitFilter)` (search, a unit-type keyword, "can add") and
+  `add_filter_keywords`; `coverage`. Per-datasheet facts, catalogues and the index are read once per builder; the
+  problems of both lists are kept until a list or the pack changes.
+- *The screen* (`client_2d/army_builder_screen.cpp`): the faction combo as a tree by alliance, the roster row (army
+  faction, detachments as checkboxes with DP, the disposition, the Warlord, enhancements x / y), "Muster as a roster",
+  the add-unit popup (search, type filter, "Can add", a table with the reason, coverage and keywords in tooltips), a unit's
+  enhancement, the coverage line under the problems; flags `--open-add` and `--open-detachments` for screenshots.
+
+**Acceptance**
+- [x] `M140_*` logic tests on several factions (`tests/client/m140_test.cpp`): the 36 factions by alliance with 11
+  chapters; a legal list each of Orks, Necrons, Blood Angels, T'au, Death Guard and the Adepta Sororitas through the
+  builder's edits; detachments, DP, dispositions and the army faction; the Warlord and enhancements with core's
+  refusals, an EPIC HERO none; the add-unit search, filter and greyed datasheets; each datasheet read once; the coverage
+  line; format 2 saved and loaded, the stock lists format 1 until mustered; the roster's disposition in the pack; an army
+  file of any faction from the command line.
+- [x] Screenshots under `xvfb-run` (1600x1000 and 1280x800: the builder, the add-unit search, the detachments), looked
+  at; not committed (no milestone commits them).
+- [x] Every older file, replay and the identity set unchanged (`data/factions.json` kept; M75's settings test names a
+  faction that still doesn't exist); the full `ctest`.
+- [ ] The manual mouse pass on Windows: "Open for the user" above.
 
 ---
 

@@ -417,3 +417,8 @@ binary's (the M138 reference) in every field, all clean; the matrix 75 of 75 ide
 format-2 lists themselves (`--army-a data/armies/chaos_space_marines_incursion.json --army-b
 data/armies/tyranids_incursion.json`, 10 games, and the same on `--mission-pack take_and_hold,take_and_hold`, 4 games)
 play clean.
+
+M140 (D-142) makes the builder's faction index and roster editing (`core/data/faction_index.hpp`, the client logic),
+which nothing the arena runs reads; `data/factions.json`, the stock lists and the random armies are unchanged. The proof:
+all thirteen runs, 200 games each (2,600 games), at the defaults identical to the M139 binary in every field, all clean;
+the matrix 75 of 75 identical, finished and clean.

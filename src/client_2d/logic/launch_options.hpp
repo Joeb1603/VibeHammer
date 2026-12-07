@@ -106,6 +106,10 @@ struct LaunchOptions {
     std::optional<core::DeploymentMode> deploy;  // --deploy (M75)
     // --open-slot <group>:<slot> (M75): in the builder, open that wargear combo of the selected unit (screenshots).
     std::optional<std::pair<std::size_t, std::size_t>> open_slot;
+    // M140 (D-142): --open-add <A|B>[:<search>] opens that side's add-unit list in the builder, with the search typed;
+    // --open-detachments <A|B> its detachment list (screenshots).
+    std::optional<std::pair<core::Side, std::string>> open_add;
+    std::optional<core::Side> open_detachments;
     // M129 (D-131): --layout-editor <file> opens the terrain editor on a layout file (made on Save when it does not
     // exist); --reference <png> draws a layout image under it, --reference-board x0,y0,x1,y1 the battlefield's pixels in
     // the image (inclusive); --select <n> selects its n-th item (screenshots).

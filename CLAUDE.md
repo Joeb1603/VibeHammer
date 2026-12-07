@@ -223,7 +223,14 @@ detachments, the force disposition, the Warlord, an enhancement per unit), `army
 the Companion's step 1 against the faction's catalogue (`data/factions.json`'s `"catalogue"`, `core/data/muster.hpp`),
 the Warlord model has the WARLORD keyword and a model its enhancement (`Model::warlord`, `Model::enhancement`, written
 only when set; no rule reads them yet); the stock lists are format 2, and format-1 lists keep D-079's checks and play as
-before. The finished milestones are in `docs/plan_archive.md`.
+before. M140 made the army builder for every faction (D-142): each of the 36 faction catalogues is a faction
+(`core/data/faction_index.hpp`: by alliance, the Space Marine chapters under Space Marines; `data/factions.json` kept,
+its two with their ids, the rest by file stem, loaded the first time a list needs one), a list's roster edited in the
+builder (army faction, detachments with DP, the disposition the pack follows, the Warlord, enhancements, each choice
+refused by core's muster checks), a format-1 list kept until "Muster as a roster", a searchable, filterable add-unit list
+with the datasheets the engine can't load or the roster can't take greyed out with the reason, and a coverage line per
+list (refused weapons, abilities, detachment rules and enhancements not implemented). The finished milestones are in
+`docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -536,6 +543,11 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   disposition); the scenario's unit `"warlord"`, `"enhancement"` and `"bodyguards"` (`scenario_loader.cpp`). Problems keep
   the builder's citation form (`NN.NN: `, `NN.NN (D-NNN): `, `D-NNN: `). The arena and the builder's starting lists play
   the stock lists without their rosters (every pairing of the matrix) until M140/M142.
+- The builder for every faction (M140, D-142): `core/data/faction_index.hpp` (`faction_index`, `catalogue_faction`);
+  in `client_2d/logic/army_builder.hpp`: `faction_choices`, `ensure_faction`, `start_roster`, the roster's setters
+  (`set_army_faction`, `set_detachment`, `set_roster_disposition`, `set_warlord`, `set_enhancement`) and views
+  (`roster_view`, `warlord_options`, `enhancement_options`), `add_list(side, AddUnitFilter)`, `coverage`; per-datasheet
+  facts are read once per builder. The screen's flags `--open-add` and `--open-detachments` (`docs/dev/client_flags.md`).
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of
