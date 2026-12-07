@@ -53,6 +53,9 @@
 //   written to --soak-dir (default <temp>/vibehammer_soak), read back and played against the next faction's on the
 //   house mission and on the pack; --games N rounds (default 1), --soak-only <id,...>, --soak-missions house|pack|both.
 //   Exits 1 unless every row is clean.
+// M143 (D-145): --root <dir>: the repo whose data/ the arena reads (default the source tree it was built from), e.g. a
+//   copy after a data swap (tools/fetch_bsdata.py --swap); relative file arguments are tried in the working directory
+//   first, so run it from that copy. Without it the arena runs exactly as before.
 // M106 (D-108): --stand-in <unit name>=<ability> (repeatable): every unit of that name (set up or waiting to be) gets
 //   that core ability as a stand-in (e.g. "Genestealers=Infiltrators"), for measuring a bot key no datasheet exercises.
 //   Without it the arena runs exactly as before. M113 (D-115): "<unit name>=keyword:<KEYWORD>" gives the unit's datasheet
@@ -198,6 +201,7 @@ int main(int argc, char** argv) {
     std::optional<wh40k::core::DeploymentMode> deploy;  // M74 (D-081)
     std::optional<std::string> mission;                 // M87 (D-086)
     std::optional<std::string> terrain;                 // M88 (D-087)
+    std::optional<std::string> root_dir;                // M143 (D-145)
     std::vector<std::pair<std::string, std::string>> stand_ins;  // M106 (D-108): unit name, ability
     std::optional<wh40k::core::MissionPackChoice> pack;  // M134 (D-136): --mission-pack
     std::optional<int> pack_layout;                      // its layout, 1-3
@@ -249,6 +253,9 @@ int main(int argc, char** argv) {
                 const int v = std::stoi(value);
                 if (v != 0 && v != 1) throw std::invalid_argument("not 0 or 1");
                 soak = v == 1;
+            } else if (key == "--root") {
+                if (value.empty()) throw std::invalid_argument("empty");
+                root_dir = value;  // M143 (D-145)
             } else if (key == "--soak-dir") {
                 soak_dir = value;
             } else if (key == "--soak-only") {
@@ -380,7 +387,7 @@ int main(int argc, char** argv) {
     }
     const wh40k::core::DeploymentMode deploy_mode = deploy.value_or(wh40k::core::DeploymentMode::Auto);
     try {
-        const fs::path root(WH40K_REPO_ROOT);
+        const fs::path root(root_dir ? fs::path(*root_dir) : fs::path(WH40K_REPO_ROOT));
         const auto in_repo = [&root](const std::string& name) {
             fs::path file(name);
             if (!fs::exists(file)) file = root / name;

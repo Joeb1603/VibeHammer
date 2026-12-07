@@ -33,6 +33,7 @@ New-Item -ItemType Directory -Force "$stage\data", "$stage\data\scenarios", "$st
 Copy-Item "$root\build\default\src\client_2d\Release\wh40k_client_2d.exe" "$stage\VibeHammer.exe"
 Copy-Item -Recurse "$root\data\units" "$stage\data"            # M135: one folder per catalogue (D-137)
 Copy-Item -Recurse "$root\data\catalogues" "$stage\data"       # M135: what each catalogue offers (D-137)
+if (Test-Path "$root\data\frozen") { Copy-Item -Recurse "$root\data\frozen" "$stage\data" }  # M143: frozen copies (D-145)
 Copy-Item "$root\data\scenarios\*.json" "$stage\data\scenarios"
 Copy-Item "$root\data\armies\*.json" "$stage\data\armies"   # M72: the stock army lists (D-079)
 Copy-Item "$root\data\deployments\*.json" "$stage\data\deployments"   # M118: the deployment maps (D-120)
