@@ -471,8 +471,9 @@ TEST(D144_FeelNoPainCondition, ArmyProblemsReportsEveryUnitBuildGameStateRefuses
                 EXPECT_NE(std::find(own_problems.begin(), own_problems.end(), *ability), own_problems.end());
             }
             if (!error) continue;
-            // M144 (D-146): a unit over every battle size's points (the Reaver and Warlord Titans) can't be in a legal
-            // army: army_problems reports the army's points (25.03, D-079), whatever else this scenario's 12" zone refuses.
+            // M144 (D-146): a unit over every battle size's points (the Reaver, Warbringer and Warlord Titans) can't be
+            // in a legal army: army_problems reports the army's points (25.03, D-079), whatever else this scenario's 12"
+            // zone refuses.
             if (unit_points(stripped, *unit, 0) > battle_size_points(BattleSize::StrikeForce)) {
                 bool points = false;
                 for (const ArmyProblem& p : army_problems(list, own, resolve)) {
@@ -498,5 +499,5 @@ TEST(D144_FeelNoPainCondition, ArmyProblemsReportsEveryUnitBuildGameStateRefuses
     EXPECT_GT(checked, 400);
     EXPECT_GT(refused_ability, 0);  // the three Feel No Pain datasheets and the other unreadable ones
     EXPECT_GE(refused, refused_ability);
-    EXPECT_EQ(over_points, 2);  // the Reaver and Warlord Titans (D-146)
+    EXPECT_EQ(over_points, 3);  // the Reaver, Warbringer Nemesis and Warlord Titans (D-146 and its follow-up)
 }

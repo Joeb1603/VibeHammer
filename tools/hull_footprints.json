@@ -11,25 +11,33 @@
     },
     {
       "kit": "Warhound Titan (Forge World)",
-      "length_mm": 280,
-      "width_mm": 200,
-      "source": "https://spikeybits.com/this-40k-warhound-titan-scenic-base-will-make-your-mini-stand-out/ (March of War's \"Urban Rubble\" scenic base made to fit the Warhound, 280 x 200 mm: a base, not the feet; one owner on Dakka Dakka, thread 660559, gives the feet as about 8\" across; read through a web search summary on 2026-12-07, the page itself could not be fetched). M144 (D-146): the user chose these leads, for a spot-check against a model.",
+      "length_mm": 216,
+      "width_mm": 178,
+      "source": "Warhammer Warband (open-source game tool): 8.5 x 7 in, one of its oval footprints (length x width), with no measurement source given; found by the user on 2026-12-07 and cited by name (no URL). The 11th edition Event Companion lists the Titans as Hull, with no dimensions. M144 follow-up (D-146): the user chose Warband's values for all four Titans, for a spot-check against a model. M144's earlier lead, read through a web search summary: 280 x 200 mm, March of War's \"Urban Rubble\" scenic base (spikeybits.com: a base, not the feet; a Dakka Dakka owner, thread 660559, gives the feet as about 8\" across).",
       "spot_check": true,
       "profiles": ["Warhound Titan"]
     },
     {
       "kit": "Reaver Titan (Forge World)",
       "length_mm": 305,
-      "width_mm": 305,
-      "source": "https://www.tabletopbattles.com/how-to-build-everything-reaver-titan/ (\"about a 12\"x12\" footprint\"; whether the arms are included is not said; read through a web search summary on 2026-12-07, the page itself could not be fetched). M144 (D-146): the user chose these leads, for a spot-check against a model.",
+      "width_mm": 254,
+      "source": "Warhammer Warband (open-source game tool): 12 x 10 in, one of its oval footprints (length x width), with no measurement source given; found by the user on 2026-12-07 and cited by name (no URL). The 11th edition Event Companion lists the Titans as Hull, with no dimensions. M144 follow-up (D-146): the user chose Warband's values for all four Titans, for a spot-check against a model. M144's earlier lead, read through a web search summary: 305 x 305 mm (tabletopbattles.com: \"about a 12\"x12\" footprint\").",
       "spot_check": true,
       "profiles": ["Reaver Titan"]
     },
     {
+      "kit": "Warbringer Nemesis Titan (Forge World)",
+      "length_mm": 343,
+      "width_mm": 279,
+      "source": "Warhammer Warband (open-source game tool): 13.5 x 11 in, one of its oval footprints (length x width), with no measurement source given; found by the user on 2026-12-07 and cited by name (no URL). The 11th edition Event Companion lists the Titans as Hull, with no dimensions. M144 follow-up (D-146): the user chose Warband's values for all four Titans, for a spot-check against a model. M144 found no size (Chaosbunker: \"no proper 'official' information on the size\").",
+      "spot_check": true,
+      "profiles": ["Warbringer Nemesis Titan"]
+    },
+    {
       "kit": "Warlord Titan (Forge World)",
-      "length_mm": 457,
-      "width_mm": 229,
-      "source": "https://weemen.blogspot.com/2018/06/legio-astorum-forge-world-warlord-titan.html (\"the base is 18in wide and 9in deep\": a base size from a comment, not a measurement of the model; read through a web search summary on 2026-12-07, the page itself could not be fetched). M144 (D-146): the user chose these leads, for a spot-check against a model.",
+      "length_mm": 406,
+      "width_mm": 356,
+      "source": "Warhammer Warband (open-source game tool): 16 x 14 in, one of its oval footprints (length x width), with no measurement source given; found by the user on 2026-12-07 and cited by name (no URL). The 11th edition Event Companion lists the Titans as Hull, with no dimensions. M144 follow-up (D-146): the user chose Warband's values for all four Titans, for a spot-check against a model. M144's earlier lead, read through a web search summary: 457 x 229 mm (a comment on weemen.blogspot.com: \"the base is 18in wide and 9in deep\").",
       "spot_check": true,
       "profiles": ["Warlord Titan"]
     }
