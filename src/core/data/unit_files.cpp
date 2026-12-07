@@ -32,4 +32,13 @@ std::string canonical_unit_file(std::string_view unit_file) {
     return std::string(unit_file);
 }
 
+std::string unfrozen_path(std::string_view path) {
+    constexpr std::string_view kFrozen = "data/frozen/";
+    if (!path.starts_with(kFrozen)) return std::string(path);
+    const std::string_view rest = path.substr(kFrozen.size());
+    const std::size_t slash = rest.find('/');
+    if (slash == 0 || slash == std::string_view::npos || slash + 1 == rest.size()) return std::string(path);
+    return "data/" + std::string(rest.substr(slash + 1));
+}
+
 }  // namespace wh40k::core

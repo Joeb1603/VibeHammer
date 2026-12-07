@@ -880,6 +880,59 @@ reason; Adeptus Custodes is drawn; (2) `army_problems` reports `build_game_state
 - [x] The identity set unchanged; the full `ctest`; every older file and replay the same.
 ---
 
+## M143: data updates: the swap-in tool and the drift report (D-145)
+
+**Scope:** the last milestone of Phase 3: a repeatable data update without BSData. `tools/fetch_bsdata.py --swap <dir>`
+moves `data/bsdata/` to a new catalogue set (a mirror or a successor project, when one appears), regenerates everything
+`--all` writes, writes the change list and checks the stock lists against the new data; what older files need stays at
+the old pin through frozen copies (M128's pattern, D-130), so every replay and the identity set hold after a swap. A
+drift report against Wahapedia's latest export says what has moved since the pin. Phase 3's "Done when" is recorded.
+Not here: a real swap (no new catalogue source exists; `data/bsdata/` stays at `0f90355`), moving the stock lists or
+the identity set to new data (a later milestone's step after a swap, D-145), and anything Phase 4 reads.
+
+**Rules:** none new. The checks a swap re-runs are M139's (`army_problems`: app 25.01-25.04, the Companion's step 1;
+D-079 for format 1). Decisions: D-130 (frozen copies), D-137, D-138, D-139, D-142, D-144, D-145 (this one).
+
+**Design** (D-145 has the details)
+- *`--swap <dir>`* (`<dir>` laid out as `data/bsdata/`: `source.json` naming a different `"commit"`, and `catalogues/`
+  with the game system): in order, (1) a snapshot of the generated data as committed (datasheets by BSData id, each
+  catalogue's detachments and enhancements); (2) the freeze: every datasheet and catalogue file an older file names
+  (the JSON files under `data/` and `tests/data/` outside the generated folders: scenarios, army lists, `data/factions.json`),
+  with each frozen catalogue's own datasheets, copied to `data/frozen/<old commit, 12>/units/...` and `.../catalogues/...`;
+  (3) the new set replaces `data/bsdata/` and everything is regenerated (`--all`, with `--checker` the coverage report);
+  (4) with `--checker`, the stock lists (`data/armies/`) are checked against the new data (`wh40k_datasheet_check --lists`:
+  `army_problems`), problems reported, the lists not changed; (5) the older files are rewritten to name the frozen
+  copies (each path token exactly, nothing else changes); (6) the change list `docs/dev/data_changes/<date>_<commit, 7>.md`
+  and `.json`: datasheets added, removed and renamed, and per datasheet points, profiles, keywords and abilities; per
+  catalogue detachments (DP, dispositions) and enhancements (points); the stock lists' problems; the frozen files.
+  `--root` runs it on a copy of the repo (the tests).
+- *Core:* `unfrozen_path` (`core/data/unit_files.hpp`): a frozen copy's path read as the live one it was copied from;
+  `faction_index` gives `data/factions.json`'s ids to the live catalogue of the same file (D-142) also after a swap, so
+  the two D-079 factions keep their ids, at the old pin, and a list's faction resolves as before.
+- *The checker:* `wh40k_datasheet_check --lists <root> <listing>` (each army list's problems) and `--states <root>
+  <listing>` (each scenario's built state), for the swap and its test.
+- *The drift report:* `python tools/fetch_bsdata.py --drift <export dir>` writes `docs/dev/coverage/drift.md` and
+  `.json`: what changed in Wahapedia between the export of the cross-checks (`docs/wahapedia/`, the baseline closest to
+  the pin) and the latest one: points, datasheets added or removed, detachments (DP, dispositions, the chapter
+  overrides), enhancements (points), each with our value at the pin.
+
+**Acceptance**
+- [x] `D145_Swap` (`tools/test_fetch_bsdata.py`, CTest `D105_FetchTool`): the swap on a synthetic modified catalogue set (a
+  copy of the Tyranids catalogues and the game system with a points change, a changed profile, a removed and an added
+  datasheet) in a copy of the repo's data: the change list names each edit, the frozen copies are the old files with
+  their paths rewritten, every older file reads back byte for byte once its frozen paths are mapped back, a refused swap
+  (same commit, no game system) changes nothing.
+- [x] `D145_SwapStates` (CTest, with the checker): every scenario's built state and every army list's problems at the
+  swapped copy equal the repo's; the identity runs at the swapped copy equal the repo's (D-145 records the run).
+- [x] `D145_Frozen` (`tests/m143_frozen_test.cpp`): `unfrozen_path`, and the faction index's ids with frozen copies.
+- [x] `D145_Drift` (`tools/test_fetch_bsdata.py`): the drift report's readers on synthetic exports; the report written
+  against Wahapedia's latest export.
+- [x] `docs/dev/release_and_data.md` and `docs/roadmap.md` updated; Phase 3's "Done when" checked.
+- [x] Every older file, replay and the identity set unchanged; the full `ctest`.
+- No replay: no play changes.
+
+---
+
 ## Later (post-V1, rough order)
 The long-range map from here to a full game with any army on any mission (phases, order, open questions) is
 `docs/roadmap.md`. The items below are the nearer, smaller ones; each roadmap item still becomes a milestone here first.

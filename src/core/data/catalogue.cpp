@@ -691,8 +691,10 @@ std::vector<std::string> bodyguards_with(const Catalogue& c, std::span<const std
 }
 
 WarlordRule warlord_rule(const Catalogue& c, std::string_view unit_file) {
-    const std::string path = canonical_unit_file(unit_file);
-    const auto it = std::find_if(c.warlord.begin(), c.warlord.end(), [&](const WarlordEntry& w) { return w.path == path; });
+    // M143 (D-145): a frozen copy is the datasheet it was copied from.
+    const std::string path = unfrozen_path(canonical_unit_file(unit_file));
+    const auto it = std::find_if(c.warlord.begin(), c.warlord.end(),
+                                 [&](const WarlordEntry& w) { return unfrozen_path(w.path) == path; });
     return it == c.warlord.end() ? WarlordRule::May : it->rule;
 }
 
