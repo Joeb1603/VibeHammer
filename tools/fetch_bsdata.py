@@ -3976,6 +3976,9 @@ def swap(new_dir: Path, root: Path = ROOT, checker: Path | None = None, date: st
     if checker is not None:
         files = sorted(p.relative_to(root).as_posix() for p in (root / "data" / "armies").glob("*.json"))
         stock = run_checker_mode(checker, "--lists", files, root)
+        for r in stock.values():   # repo-relative, as every path in the change list
+            if "error" in r:
+                r["error"] = r["error"].replace(f"{root.as_posix()}/", "")
     rewritten = rewrite_older_files(root, mapping)                         # (5)
     changes = data_changes(before, snapshot(root))                         # (6)
     changes["date"] = date

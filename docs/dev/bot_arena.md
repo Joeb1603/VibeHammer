@@ -12,6 +12,9 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
 - `--per-game 1`: one line per game with hashes of its actions, final state and decision trace, for proving play
   unchanged (M54).
 - `--trace <seed>`: one game's bot decisions with their reasons and times.
+- `--root <dir>` (M143, D-145): the repo whose `data/` the arena reads (default the source tree it was built from),
+  e.g. a copy after a data swap (`tools/fetch_bsdata.py --swap`); relative file arguments are tried in the working
+  directory first, so run it from that copy.
 - `--weights key=value,...` sets the move score's weights (`normal::MoveWeights`) for both sides, and `--weights-a` /
   `--weights-b` for one side, applied in the order given (D-085). The keys are `delay`, `survival`, `edge`, `coherency`,
   `approach`, `cohesion`, `follow` and `approach_alone`; any other key exits 2. The header line names each side's weights
@@ -461,3 +464,9 @@ attacks") and makes `army_problems` report `build_game_state`'s refusals; none o
 a Feel No Pain or an unreadable core ability. The proof: all thirteen runs, 200 games each (2,600 games), and the matrix's
 75 identical to the M142 binary in every field, all clean. The soak (`--soak 1 --games 3`, Strike Force) now draws Adeptus Custodes:
 34 factions drawn and clean, 102 of 102 house and 102 of 102 pack games clean (D-144 follow-up).
+
+M143 (D-145) adds the swap-in tool (`tools/fetch_bsdata.py --swap`), which keeps what the set's scenarios, lists and
+random armies name at the old pin through frozen copies, and the arena's `--root`; no run's data changes (no real swap).
+The proof: all thirteen runs, 200 games each (2,600 games), and the matrix's 75 identical to the M142 follow-up binary
+in every field, all clean. On a copy swapped to a synthetic catalogue set (D-145), every run with `--root` from the copy
+(25 games each, 350 games) is identical to the same games at the repo: after a swap the set holds.
