@@ -244,7 +244,13 @@ arena's random rosters of any pair of factions (`--faction-a`/`-b`, `--mission-p
 every faction's random Strike Force roster built, saved, loaded and played bot against bot on the house mission and the
 pack). Format-1 `--random-armies 1` is unchanged. A datasheet whose unit `build_game_state` refuses (an unreadable core
 ability, e.g. "Feel No Pain 5+*") is left out of random rosters for Phase 4, so Adeptus Custodes can't be drawn yet; the
-two Titanicus catalogues can't be mustered (no detachment). The finished milestones are in `docs/plan_archive.md`.
+two Titanicus catalogues can't be mustered (no detachment). M143 ended Phase 3 with data updates (D-145):
+`tools/fetch_bsdata.py --swap <dir>` moves `data/bsdata/` to a new catalogue set, freezes what older files (scenarios,
+army lists, `data/factions.json`, test fixtures) name at the old pin in `data/frozen/<commit>/` and rewrites them to
+name the copies (core's `unfrozen_path` reads a copy as its live file where a path is an identity), regenerates
+everything, checks the stock lists on the new data (reported, not changed) and writes the change list
+(`docs/dev/data_changes/`); `--drift <export>` writes `docs/dev/coverage/drift.md` against Wahapedia's latest export;
+no real swap yet (no catalogue source). The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -269,12 +275,15 @@ docs/wahapedia/           Wahapedia's 11th ed data export (CSV): datasheets, fac
 docs/decisions.md         index of rule interpretations and design decisions (D-001 ...), cited in code
 docs/decisions/D-NNN.md   one file per decision
 docs/dev/                 reference: replays, client flags, bot arena, packaging and data regeneration
-  coverage/               the generated datasheet coverage report (M135, D-137) and the roster data's cross-check
-                          (M137, D-139)
+  coverage/               the generated datasheet coverage report (M135, D-137), the roster data's cross-check
+                          (M137, D-139) and the drift report against Wahapedia's latest export (M143, D-145)
+  data_changes/           a swap's change list, one per swap (M143, D-145; none yet)
 data/units/<catalogue>/*.json  unit datasheets generated from BSData, one folder per defining catalogue (do not
                           hand-edit; M135, D-137)
 data/catalogues/*.json    what each BSData catalogue offers, by path, and a faction's roster data (generated; M135,
                           D-137; M137, D-139)
+data/frozen/<commit>/     frozen copies of the datasheets and catalogues older files name, at an old pin (written by
+                          --swap; absent until the first swap; M143, D-145)
 data/bsdata/              BSData's wh40k-11e catalogues at the pinned commit, read by the fetch tool; source.json names
                           the commit and the mirror (BSData's repos were removed 2026-11-12; GW copyright)
 data/scenarios/*.json     battlefield size, deployment, armies, loadouts

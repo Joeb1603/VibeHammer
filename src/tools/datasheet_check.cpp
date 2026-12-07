@@ -34,7 +34,8 @@ std::vector<std::string> read_listing(std::istream& in) {
 
 // A list's faction: data/factions.json's, else the faction catalogue of that id (D-142), as the builder finds it.
 nlohmann::json list_problems(const std::filesystem::path& root, const std::string& file,
-                             std::vector<core::Faction>& factions, const core::DatasheetResolver& resolve) {
+                             std::vector<core::Faction>& factions, const std::string& factions_error,
+                             const core::DatasheetResolver& resolve) {
     const core::ArmyList list = core::load_army(root / file);
     const core::Faction* faction = core::find_faction(factions, list.faction);
     if (faction == nullptr) {
@@ -45,7 +46,10 @@ nlohmann::json list_problems(const std::filesystem::path& root, const std::strin
             break;
         }
     }
-    if (faction == nullptr) return {{"error", "no faction '" + list.faction + "'"}};
+    if (faction == nullptr) {
+        // data/factions.json itself may not load on new data (a catalogue it names is gone): say so.
+        return {{"error", factions_error.empty() ? "no faction '" + list.faction + "'" : factions_error}};
+    }
     nlohmann::json problems = nlohmann::json::array();
     for (const core::ArmyProblem& p : core::army_problems(list, *faction, resolve)) {
         nlohmann::json row{{"reason", p.reason}};
@@ -76,12 +80,18 @@ int main(int argc, char** argv) {
             out[file] = wh40k::core::datasheet_check_json(wh40k::core::check_datasheet_file(root, file));
         }
     } else if (mode == "--lists") {
-        std::vector<core::Faction> factions = core::load_factions(root);
+        std::vector<core::Faction> factions;
+        std::string factions_error;
+        try {
+            factions = core::load_factions(root);
+        } catch (const std::exception& e) {
+            factions_error = std::string("data/factions.json: ") + e.what();
+        }
         factions.reserve(factions.size() + 64);  // catalogue factions are appended; keep pointers valid
         const core::DatasheetResolver resolve = core::caching_datasheet_resolver(root);
         for (const std::string& file : files) {
             try {
-                out[file] = list_problems(root, file, factions, resolve);
+                out[file] = list_problems(root, file, factions, factions_error, resolve);
             } catch (const std::exception& e) {
                 out[file] = {{"error", e.what()}};
             }
