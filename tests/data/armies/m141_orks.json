@@ -1,0 +1,93 @@
+{
+  "format": 2,
+  "kind": "vibehammer-army",
+  "name": "Orks",
+  "faction": "orks",
+  "army_faction": "Orks",
+  "detachments": [
+    "War Horde"
+  ],
+  "disposition": "take_and_hold",
+  "warlord": {
+    "unit": 0,
+    "model": "Beastboss on Squigosaur"
+  },
+  "units": [
+    {
+      "unit_file": "data/units/orks/beastboss_on_squigosaur.json",
+      "enhancement": {
+        "name": "Da Boss Is Watchin'",
+        "detachment": "War Horde",
+        "model": "Beastboss on Squigosaur"
+      },
+      "models": [
+        {
+          "type": "Beastboss on Squigosaur",
+          "count": 1,
+          "weapons": [
+            "Squigosaur’s jaws",
+            "Beastchoppa",
+            "Slugga"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/orks/beastboss_on_squigosaur.json",
+      "models": [
+        {
+          "type": "Beastboss on Squigosaur",
+          "count": 1,
+          "weapons": [
+            "Squigosaur’s jaws",
+            "Beastchoppa",
+            "Slugga"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/orks/boss_snikrot.json",
+      "models": [
+        {
+          "type": "Boss Snikrot",
+          "count": 1,
+          "weapons": [
+            "Mork’s Teef",
+            "Slugga"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/orks/deff_dread.json",
+      "models": [
+        {
+          "type": "Deff Dread",
+          "count": 1,
+          "weapons": [
+            "Dread Klaws",
+            "Big Shoota",
+            "Skorcha"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/orks/gorkanaut.json",
+      "models": [
+        {
+          "type": "Gorkanaut",
+          "count": 1,
+          "weapons": [
+            "Deffstorm Mega-shoota",
+            "Klaw of Gork",
+            "Rokkit Launcha",
+            "Skorcha",
+            "Dual Big Shoota"
+          ]
+        }
+      ]
+    }
+  ]
+}

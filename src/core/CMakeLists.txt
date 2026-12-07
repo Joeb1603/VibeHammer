@@ -9,10 +9,14 @@ add_library(wh40k_core STATIC
     data/formation.cpp
     data/muster.cpp
     data/primary_cards.cpp
+    data/roster_export.cpp
+    data/roster_import.cpp
     data/scenario_loader.cpp
     data/secondary_cards.cpp
     data/unit_files.cpp
     data/unit_loader.cpp
+    data/xml_reader.cpp
+    data/zip_reader.cpp
     data/zone_layout.cpp
     dice/dice.cpp
     engine/actions.cpp

@@ -62,6 +62,7 @@ std::vector<FactionIndexEntry> faction_index(const std::filesystem::path& repo_r
             if (f.catalogue == file) r.entry.id = f.id;  // D-142: data/factions.json's id (older files, the settings)
         }
         r.entry.bsdata_name = c.name;
+        r.entry.bsdata_id = c.id;
         r.parts = name_parts(c.name);
         r.entry.name = r.parts.back();
         r.entry.alliance = alliance_rank(r.parts.front()) < std::size(kAlliances) ? r.parts.front() : "Xenos";
@@ -120,6 +121,13 @@ std::vector<FactionIndexEntry> faction_index(const std::filesystem::path& repo_r
 
 const FactionIndexEntry* find_index_entry(const std::vector<FactionIndexEntry>& index, std::string_view id) {
     const auto it = std::find_if(index.begin(), index.end(), [&](const FactionIndexEntry& e) { return e.id == id; });
+    return it == index.end() ? nullptr : &*it;
+}
+
+const FactionIndexEntry* find_index_entry_by_bsdata_id(const std::vector<FactionIndexEntry>& index,
+                                                       std::string_view bsdata_id) {
+    const auto it = std::find_if(index.begin(), index.end(),
+                                 [&](const FactionIndexEntry& e) { return !e.bsdata_id.empty() && e.bsdata_id == bsdata_id; });
     return it == index.end() ? nullptr : &*it;
 }
 

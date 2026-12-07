@@ -1,4 +1,5 @@
 #include "launch_options.hpp"
+#include "roster_file.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -282,10 +283,20 @@ void apply_launch_armies(const LaunchOptions& options, ArmyBuilder& builder) {
         if (!std::filesystem::exists(path, ec) && std::filesystem::exists(builder.data_root() / path, ec)) {
             path = builder.data_root() / path;
         }
-        try {
-            lists[core::side_index(side)] = core::load_army(path);
-        } catch (const std::exception& e) {
-            throw std::invalid_argument(std::string("invalid value for ") + flag + ": '" + *file + "' (" + e.what() + ")");
+        if (is_roster_export(path)) {
+            // M141 (D-143): a roster export, imported (its faction is made one of the builder's).
+            core::RosterImport imported;
+            if (const auto refused = builder.read_import(path, imported)) {
+                throw std::invalid_argument(std::string("invalid value for ") + flag + ": '" + *file + "' (" + *refused + ")");
+            }
+            lists[core::side_index(side)] = std::move(imported.list);
+        } else {
+            try {
+                lists[core::side_index(side)] = core::load_army(path);
+            } catch (const std::exception& e) {
+                throw std::invalid_argument(std::string("invalid value for ") + flag + ": '" + *file + "' (" + e.what() +
+                                            ")");
+            }
         }
         // M140 (D-142): data/factions.json's factions and every faction catalogue's.
         if (builder.ensure_faction(lists[core::side_index(side)]->faction)) {

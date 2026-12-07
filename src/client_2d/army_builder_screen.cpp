@@ -274,7 +274,9 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
     // Problems (rule-cited; the plain words first).
     ImGui::SeparatorText(problems.empty() ? "Problems: none" : "Problems");
     // Under it: the coverage line (M140) and the Load / Save / Reset row.
-    ImGui::BeginChild("##problems", ImVec2(0.0f, std::max(frame * 2.0f, ImGui::GetContentRegionAvail().y - frame * 3.0f)));
+    const float report_rows = b.import_report(side) ? 1.0f : 0.0f;  // M141 (D-143): the import's line
+    ImGui::BeginChild("##problems", ImVec2(0.0f, std::max(frame * 2.0f, ImGui::GetContentRegionAvail().y -
+                                                                            frame * (3.0f + report_rows))));
     ImGui::PushTextWrapPos(0.0f);
     if (problems.empty()) ImGui::TextColored(kOkColour, "Ready to play.");
     for (const BuilderProblem& p : problems) {
@@ -313,7 +315,9 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
         }
     }
 
-    // Load, Save, Reset.
+    draw_import_report(b, side);  // M141 (D-143)
+
+    // Load, Import, Save, Reset.
     const std::vector<ArmyFile> files = b.army_files(side);
     ImGui::SetNextItemWidth(em * 7.0f);
     if (ImGui::BeginCombo("##load", "Load...", ImGuiComboFlags_HeightLarge)) {
@@ -332,6 +336,8 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
     ImGui::SetItemTooltip("Load a %s list: the stock lists in data/armies and yours in armies/.",
                           b.faction(side).name.c_str());
     ImGui::SameLine();
+    draw_import(b, side);
+    ImGui::SameLine();
     if (ImGui::Button("Save")) {
         const auto refused = b.save_user(side);
         message_ = refused ? plain_first(*refused) : std::string("Saved ") + side_name(side) + "'s list to " +
@@ -347,6 +353,87 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
                               b.faction(side).name.c_str());
     } else {
         ImGui::SetItemTooltip("Start again from an empty %s roster.", b.faction(side).name.c_str());
+    }
+}
+
+// M141 (D-143): Import: a roster exported by New Recruit or BattleScribe, from rosters/ under the data folder or a typed
+// path. The imported list replaces the side's (its faction and the battle size the export's).
+void ArmyBuilderScreen::draw_import(ArmyBuilder& b, Side side) {
+    const float em = ImGui::GetFontSize();
+    const std::size_t si = core::side_index(side);
+    const auto run = [&](const std::string& path) {
+        const auto refused = b.import_roster(side, path);
+        if (refused) {
+            message_ = plain_first(*refused);
+            return;
+        }
+        const std::optional<ImportReport>& r = b.import_report(side);
+        const std::size_t missed = r ? r->unmatched.size() : 0;
+        message_ = "Imported " + path + " for " + side_name(side) +
+                   (missed == 0 ? std::string(": every entry matched.")
+                                : ": " + std::to_string(missed) + (missed == 1 ? " entry" : " entries") +
+                                      " not imported (hover the import line).");
+    };
+    ImGui::SetNextItemWidth(em * 7.0f);
+    if (ImGui::BeginCombo("##import", "Import...", ImGuiComboFlags_HeightLarge)) {
+        const std::vector<std::string> files = b.roster_files();
+        for (const std::string& f : files) {
+            if (ImGui::Selectable(std::filesystem::path(f).filename().string().c_str())) run(f);
+            ImGui::SetItemTooltip("%s", f.c_str());
+        }
+        if (files.empty()) ImGui::TextDisabled("No exports in %s", (b.data_root() / "rosters").generic_string().c_str());
+        ImGui::Separator();
+        ImGui::SetNextItemWidth(em * 18.0f);
+        ImGui::InputTextWithHint("##import_path", "Path to a .rosz, .ros or .json", import_path_[si].data(),
+                                 import_path_[si].size());
+        ImGui::SameLine();
+        if (ImGui::Button("Import") && import_path_[si][0] != '\0') {
+            run(import_path_[si].data());
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SetItemTooltip("Import a roster exported by New Recruit or BattleScribe (.rosz, .ros, or New Recruit's JSON): "
+                          "the files in rosters/ under the data folder, or a path. Units, loadouts, detachments, the "
+                          "disposition, the Warlord and enhancements are matched by their BSData ids; attachments, "
+                          "reserves and transports are set here afterwards.");
+}
+
+// M141 (D-143): what the side's last import couldn't place, and the export's points against the list's: one line, the
+// entries in its tooltip.
+void ArmyBuilderScreen::draw_import_report(ArmyBuilder& b, Side side) {
+    const std::optional<ImportReport>& r = b.import_report(side);
+    if (!r) return;
+    const float em = ImGui::GetFontSize();
+    const bool points_differ = r->export_points && *r->export_points != b.points(side);
+    std::string line = "Imported " + std::filesystem::path(r->file).filename().string() + ": ";
+    if (r->unmatched.empty()) {
+        line += "every entry matched";
+    } else {
+        line += std::to_string(r->unmatched.size()) + (r->unmatched.size() == 1 ? " entry" : " entries") +
+                " not imported";
+    }
+    if (points_differ) line += ", points differ";
+    line += r->unmatched.empty() && !points_differ ? "." : " (hover).";
+    if (r->unmatched.empty() && !points_differ) {
+        ImGui::TextDisabled("%s", line.c_str());
+    } else {
+        ImGui::TextColored(kErrorColour, "%s", line.c_str());
+    }
+    if (ImGui::BeginItemTooltip()) {
+        ImGui::PushTextWrapPos(em * 40.0f);
+        ImGui::Text("%s (%s), matched by BSData ids (D-143).", r->file.c_str(),
+                    std::string(core::roster_format_name(r->format)).c_str());
+        if (points_differ) {
+            ImGui::Text("The export counts %d pts, the engine %d.", *r->export_points, b.points(side));
+        }
+        if (!r->unmatched.empty()) ImGui::SeparatorText("Not imported");
+        for (const core::RosterUnmatched& u : r->unmatched) {
+            ImGui::Bullet();
+            ImGui::TextWrapped("%s: %s", u.entry.c_str(), plain_first(u.reason).c_str());
+        }
+        ImGui::PopTextWrapPos();
+        ImGui::EndTooltip();
     }
 }
 

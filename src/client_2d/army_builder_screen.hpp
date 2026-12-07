@@ -51,6 +51,8 @@ private:
     void draw_roster(ArmyBuilder& b, core::Side side);         // M140 (D-142)
     void draw_add_unit(ArmyBuilder& b, core::Side side);       // M140 (D-142)
     void draw_enhancement(ArmyBuilder& b, core::Side side, std::size_t unit);  // M140 (D-142)
+    void draw_import(ArmyBuilder& b, core::Side side);         // M141 (D-143)
+    void draw_import_report(ArmyBuilder& b, core::Side side);  // M141 (D-143)
     void note(const std::optional<std::string>& refusal);
 
     std::string message_;  // the last refused edit, or what the last Save / Load did
@@ -64,6 +66,7 @@ private:
     std::array<bool, 2> playable_only_{false, false};
     std::optional<core::Side> open_add_;
     std::optional<core::Side> open_detachments_;
+    std::array<std::array<char, 260>, 2> import_path_{};  // M141 (D-143): Import's typed path
 };
 
 }  // namespace wh40k::client

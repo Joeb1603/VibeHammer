@@ -23,6 +23,7 @@ struct FactionIndexEntry {
     std::string id;           // the Faction::id a list of it records
     std::string catalogue;    // repo-relative, "data/catalogues/imperium_blood_angels.json"
     std::string bsdata_name;  // "Imperium - Adeptus Astartes - Blood Angels"
+    std::string bsdata_id;    // M141 (D-143): BSData's catalogue id (an export's force names it)
     std::string name;         // "Blood Angels": the name's last part
     std::string alliance;     // "Imperium", "Chaos" or "Xenos" (D-142: a name without one of them is Xenos)
     std::optional<std::string> parent;  // the id of the faction it is a chapter of (D-142), else nullopt
@@ -40,6 +41,9 @@ inline constexpr std::string_view kAlliances[] = {"Imperium", "Chaos", "Xenos"};
 [[nodiscard]] std::vector<FactionIndexEntry> faction_index(const std::filesystem::path& repo_root,
                                                            const std::vector<Faction>& legacy);
 [[nodiscard]] const FactionIndexEntry* find_index_entry(const std::vector<FactionIndexEntry>& index, std::string_view id);
+// M141 (D-143): the entry whose BSData catalogue id is `bsdata_id` (a roster export's force names it); nullptr: none.
+[[nodiscard]] const FactionIndexEntry* find_index_entry_by_bsdata_id(const std::vector<FactionIndexEntry>& index,
+                                                                     std::string_view bsdata_id);
 
 // The faction an army of the catalogue `entry` is (load_catalogue with its derived data): its datasheets are the ones the
 // catalogue offers with a path, its faction keyword the first army faction keyword (25.02, D-140), no stock lists.
