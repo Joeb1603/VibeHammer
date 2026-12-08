@@ -240,6 +240,12 @@ Pain, the 118 datasheets that don't load (hull footprints, model types without a
 
 ## Phase 4: army rules as data (open-ended; the bulk of the project)
 
+*Planned with the user on 2026-12-08: `PLAN.md` has batch 4.1 (M145–M155), worked through like Phases 1–3, with the
+user's answers (answers 22–25 below). It builds the effect layer through the stock lists' own rules. Items 1–3 start
+in M145 (the design, one modifier pipeline, the rules inventory with the coverage report and the pre-game notice);
+item 1's blocks are M146–M150, item 5 is M151, and item 4 begins with the stock lists. Phase 3's muster leftovers
+are M152, the client M153 and the bot M154; M155 reviews the batch and plans batch 4.2.*
+
 Datasheet abilities, faction rules, detachment rules, enhancements and stratagems. There are thousands of them, so
 they cannot be hand-written one function each. The plan is an **effect layer**: a rule is a data record made of a
 few building blocks the engine implements once. (The user left the choice between this and plain code per rule to
@@ -260,9 +266,9 @@ Rules that do not fit still get hand-written code: item 5.)
 3. **Coverage, tracked.** A generated table: per faction, how many abilities, detachment rules, enhancements and
    stratagems have records. It is the progress bar for the whole phase.
 4. **One faction at a time.** Chaos Space Marines and Tyranids first, because their datasheets and rosters are
-   already here, then by the user's order (question 5). A faction is done when its datasheets, army rule,
-   detachments, enhancements and stratagems are all covered and a bot-against-bot game with each detachment runs to
-   the end.
+   already here, then by the user's order (answer 22: Space Marines with the chapters, Necrons, Astra Militarum, the
+   Knights). A faction is done when its datasheets, army rule, detachments, enhancements and stratagems are all
+   covered and a bot-against-bot game with each detachment runs to the end.
 5. **The long tail.** Some rules will not fit the building blocks. Each gets either a new block (if others will use
    it) or a small hand-written rule with its own tests. Expect this to be a real share of the work.
 
@@ -369,7 +375,8 @@ Answered by the user on 2026-12-06, while planning Phase 3 (`PLAN.md`, "Phase 3 
 14. **Where BSData comes from:** cloud sessions can't read it (`add_repo` refused), so the user runs the fetch tool on
     Windows at each of the batch's hand-offs and pushes its output. *Superseded the same day: the user committed the
     catalogues to `data/bsdata/` (from a mirror, `data/bsdata/source.json`), so there are no hand-offs.*
-15. **Which factions:** all of them at once; Phase 4's order (question 5) stays open.
+15. **Which factions:** all of them at once; Phase 4's order (question 5) stays open. *Answered on 2026-12-08
+    (answer 22).*
 16. **Datasheets the engine can't play yet:** every converted datasheet is committed; one that doesn't load is listed
     in the coverage report and greyed out in the builder with its reason; one that loads can be mustered, with its
     refused weapons and unimplemented abilities shown on the list.
@@ -390,9 +397,22 @@ Answered by the user on 2026-12-07, after a review of Phase 3's open questions (
     Canis Rex is one starting model. The review's section 3 has the proposed scope.
     *Done in M144 (D-146).*
 
+Answered by the user on 2026-12-08, while planning Phase 4 (`PLAN.md`, "Phase 4 of the roadmap"):
+
+22. **Faction order** (question 5): Chaos Space Marines and Tyranids, then Space Marines with the chapters, Necrons,
+    Astra Militarum, then the Knights (Imperial and Chaos). The factions after the Knights are ordered at a later
+    review.
+23. **How Phase 4 runs:** in batches, like Phases 1–3. Batch 4.1 (M145–M155) builds the effect layer through the stock
+    lists' own rules and ends with a review that plans batch 4.2 (the rest of Chaos Space Marines and Tyranids). M145,
+    the design, runs in plan mode; the milestones after it run without questions.
+24. **How the records are written:** by hand for now. The review measures how many rules a sentence-form reader would
+    draft, and proposes a drafting tool only if it pays off.
+25. **Enhancements BSData gives no bearer** (D-146 section 8): all 116 are corrected from Wahapedia's "X only" line (a
+    correction per enhancement, citing its row), in M152, and BSData's other bearers are cross-checked. Sanctified in
+    Slaughter is "TERMINATOR SQUAD unit only".
+
 Still open:
 
-5. **Faction order** after Chaos Space Marines and Tyranids.
 6. **Networking** ("Later", item 6) is not on this roadmap. Is it part of "complete"?
 
 ## What this adds up to
