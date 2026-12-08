@@ -1,0 +1,64 @@
+#pragma once
+
+// M145 (D-147): a weapon's abilities in play: the profile's own, then any a rule grants it (24, 22.04). In M145 the
+// only grant is 15.03 Epic Challenge's [PRECISION] on the selected CHARACTER model's melee weapons until the end of the
+// phase; records add theirs from M146. A rule that asks whether a weapon has an ability in play reads this, never
+// `WeaponProfile::has` alone (a datasheet check, such as the loader's or the builder's, reads the profile).
+//
+// The attack sequence's own functions take the AttackProfile and the WeaponSelection, which record what was granted at
+// selection (`WeaponSelection::precision`), so a save is self-contained.
+
+#include <span>
+#include <variant>
+#include <vector>
+
+#include "core/model/unit.hpp"
+#include "core/model/weapon.hpp"
+#include "core/rules/modifier_pipeline.hpp"
+
+namespace wh40k::core {
+
+struct SourcedAbility {
+    WeaponAbility ability;
+    ModifierSource source;
+    friend bool operator==(const SourcedAbility&, const SourcedAbility&) = default;
+};
+
+class WeaponAbilities {
+public:
+    explicit WeaponAbilities(const WeaponProfile& profile) : own_(&profile) {}
+
+    // The profile's own, then the granted ones (has<T>/get<T> read as WeaponProfile's do).
+    template <typename T>
+    [[nodiscard]] bool has() const {
+        return own_->has<T>() || granted_has<T>();
+    }
+    template <typename T>
+    [[nodiscard]] const T* get() const {
+        if (const T* p = own_->get<T>()) return p;
+        for (const SourcedAbility& g : granted_) {
+            if (const T* p = std::get_if<T>(&g.ability)) return p;
+        }
+        return nullptr;
+    }
+    // Granted and not the profile's own (a grant of an ability the weapon already has changes nothing).
+    template <typename T>
+    [[nodiscard]] bool granted_has() const {
+        for (const SourcedAbility& g : granted_) {
+            if (std::holds_alternative<T>(g.ability)) return true;
+        }
+        return false;
+    }
+    [[nodiscard]] const WeaponProfile& profile() const { return *own_; }
+    [[nodiscard]] std::span<const SourcedAbility> granted() const { return granted_; }
+    void grant(SourcedAbility a) { granted_.push_back(std::move(a)); }
+
+private:
+    const WeaponProfile* own_;
+    std::vector<SourcedAbility> granted_;  // empty (no allocation) when nothing is granted
+};
+
+// The abilities of `profile` (one of `model`'s weapons) in play now. The returned view refers to `profile`.
+[[nodiscard]] WeaponAbilities weapon_abilities(const Unit& unit, const Model& model, const WeaponProfile& profile);
+
+}  // namespace wh40k::core

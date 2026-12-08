@@ -1,0 +1,322 @@
+#include "core/data/rules_inventory.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cstdio>
+#include <map>
+
+#include "core/data/load_error.hpp"
+#include "core/data/muster.hpp"
+#include "core/model/weapon.hpp"
+
+namespace wh40k::core {
+
+namespace {
+
+using Json = nlohmann::json;
+
+constexpr std::array<std::string_view, 7> kKinds{"core_ability", "army_rule", "datasheet_ability", "wargear_ability",
+                                                 "detachment_rule", "enhancement", "stratagem"};
+constexpr std::array<std::string_view, 4> kStatuses{"engine", "record", "hand_written", "not_applied"};
+
+constexpr std::string_view kNoRecord = "D-147: no record yet";
+
+bool has_faction_keyword(const Datasheet& ds, std::string_view keyword) {
+    return std::any_of(ds.faction_keywords.begin(), ds.faction_keywords.end(), [keyword](const std::string& k) {
+        if (k.size() != keyword.size()) return false;
+        for (std::size_t i = 0; i < k.size(); ++i) {
+            const auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; };
+            if (lower(k[i]) != lower(keyword[i])) return false;
+        }
+        return true;
+    });
+}
+
+// A shared rule linked from datasheets (22.02's faction abilities). BSData also links each datasheet's own damaged
+// profile ("Damaged: 1-5 Wounds Remaining": its own thresholds and effect, not app 24.39, D-119): that one is the
+// datasheet's ability (own decision, D-147 section 14).
+bool is_rule_link(const Datasheet& ds, const std::string& name) {
+    if (name.rfind("Damaged:", 0) == 0) return false;
+    return std::find(ds.rule_links.begin(), ds.rule_links.end(), name) != ds.rule_links.end();
+}
+
+// A detachment entry that only repeats a core weapon ability's text (Invasion Fleet's "Lethal Hits"): its name is one.
+bool repeats_core_weapon_ability(const std::string& name) {
+    return !std::holds_alternative<ability::Unknown>(parse_weapon_ability(name));
+}
+
+std::string datasheet_id(const Catalogue* c, const std::string& unit_file) {
+    if (c == nullptr) return {};
+    for (const CatalogueDatasheet& d : c->datasheets) {
+        if (d.path && *d.path == unit_file) return d.id;
+    }
+    return {};
+}
+
+// The inventory being built: one entry per key, the datasheets that have it added in order.
+class Builder {
+public:
+    InventoryRule& add(RuleKey key, std::string name, std::string_view text, RuleStatus status, std::string reason,
+                       const std::string& unit) {
+        for (InventoryRule& r : rules) {
+            if (r.key == key) {
+                if (!unit.empty() && std::find(r.units.begin(), r.units.end(), unit) == r.units.end()) {
+                    r.units.push_back(unit);
+                }
+                return r;
+            }
+        }
+        InventoryRule r;
+        r.key = std::move(key);
+        r.name = std::move(name);
+        r.hash = fnv1a64(text);
+        r.status = status;
+        r.reason = std::move(reason);
+        if (!unit.empty()) r.units.push_back(unit);
+        rules.push_back(std::move(r));
+        return rules.back();
+    }
+    std::vector<InventoryRule> rules;
+};
+
+// An entry ability is in play when list building can select its entry (D-147 6.3): a model type's own (no wargear)
+// when the model type is in the unit, or a weapon entry a model of the unit carries. `types` and `weapons` empty: any
+// (the catalogue's view: a datasheet's weapon entries).
+bool entry_in_play(const EntryAbility& e, const Datasheet& ds, const std::vector<ArmyModelGroup>* models) {
+    if (e.wargear.empty()) {
+        if (models == nullptr) return true;
+        return std::any_of(models->begin(), models->end(), [&e](const ArmyModelGroup& g) {
+            return std::find(e.model_types.begin(), e.model_types.end(), g.type) != e.model_types.end();
+        });
+    }
+    if (models == nullptr) return ds.find_weapon(e.wargear) != nullptr;
+    return std::any_of(models->begin(), models->end(), [&e](const ArmyModelGroup& g) {
+        return std::find(g.weapons.begin(), g.weapons.end(), e.wargear) != g.weapons.end();
+    });
+}
+
+// A datasheet's abilities. `army_faction` nullopt: judged as if it were on the datasheet (the catalogue's view).
+void add_datasheet(Builder& b, const Datasheet& ds, const std::string& id, const std::optional<std::string>& army_faction,
+                   bool judge_faction, const std::vector<ArmyModelGroup>* models, int* not_selectable,
+                   int* empty_links) {
+    for (const AbilityText& a : ds.abilities) {
+        if (a.ability) {
+            if (const auto* u = std::get_if<unit_ability::Unknown>(&*a.ability)) {
+                b.add(RuleKey{RuleKind::CoreAbility, {}, u->text, {}}, a.name, a.text, RuleStatus::NotApplied,
+                      "24.02 (D-105): an unreadable core ability", ds.name);
+            } else {
+                b.add(RuleKey{RuleKind::CoreAbility, {}, a.name, {}}, a.name, a.text, RuleStatus::Engine,
+                      "core ability (" + std::string(rule_number(*a.ability)) + ")", ds.name);
+            }
+            continue;
+        }
+        if (is_rule_link(ds, a.name)) {
+            if (a.text.empty()) {
+                if (empty_links != nullptr) ++*empty_links;
+                continue;  // an empty link (Necron datasheets' "Detachment Rules")
+            }
+            std::string reason(kNoRecord);
+            if (judge_faction) {
+                if (!army_faction) {
+                    reason = "22.02: no army faction";
+                } else if (!has_faction_keyword(ds, *army_faction)) {
+                    reason = "22.02: the army faction is not on the datasheet";
+                }
+            }
+            b.add(RuleKey{RuleKind::ArmyRule, {}, a.name, {}}, a.name, a.text, RuleStatus::NotApplied, reason, ds.name);
+            continue;
+        }
+        b.add(RuleKey{RuleKind::DatasheetAbility, id, a.name, {}}, a.name, a.text, RuleStatus::NotApplied,
+              std::string(kNoRecord), ds.name);
+    }
+    for (const EntryAbility& e : ds.entry_abilities) {
+        if (!entry_in_play(e, ds, models)) {
+            if (not_selectable != nullptr) ++*not_selectable;
+            continue;
+        }
+        b.add(RuleKey{RuleKind::WargearAbility, id, e.name, e.wargear}, e.name, e.text, RuleStatus::NotApplied,
+              std::string(kNoRecord), ds.name);
+    }
+}
+
+void add_detachment(Builder& b, const Detachment& d) {
+    for (const NamedText& r : d.rules) {
+        if (repeats_core_weapon_ability(r.name)) {
+            b.add(RuleKey{RuleKind::DetachmentRule, r.id, r.name, {}}, r.name, r.text, RuleStatus::Engine,
+                  "a core weapon ability's text (24)", {});
+        } else {
+            b.add(RuleKey{RuleKind::DetachmentRule, r.id, r.name, {}}, r.name, r.text, RuleStatus::NotApplied,
+                  std::string(kNoRecord), {});
+        }
+    }
+    for (const StratagemStub& s : d.stratagems) {
+        InventoryRule& r = b.add(RuleKey{RuleKind::Stratagem, s.wahapedia, s.name, {}}, s.name, {},
+                                 RuleStatus::NotApplied, std::string(kNoRecord), {});
+        r.hash = s.hash;  // the stub's (the text stays in docs/wahapedia/)
+    }
+}
+
+// Army rules first, then detachment rules and stratagems, then each unit's rules (kind order within the unit's).
+void order_rules(std::vector<InventoryRule>& rules) {
+    std::stable_sort(rules.begin(), rules.end(), [](const InventoryRule& x, const InventoryRule& y) {
+        const auto rank = [](const InventoryRule& r) {
+            switch (r.key.kind) {
+                case RuleKind::ArmyRule: return 0;
+                case RuleKind::DetachmentRule: return 1;
+                case RuleKind::Stratagem: return 2;
+                default: return 3;
+            }
+        };
+        return rank(x) < rank(y);
+    });
+}
+
+}  // namespace
+
+std::string fnv1a64(std::string_view text) {
+    std::uint64_t h = 0xcbf29ce484222325ULL;
+    for (const char c : text) {
+        h ^= static_cast<std::uint64_t>(static_cast<unsigned char>(c));
+        h *= 0x100000001b3ULL;
+    }
+    char buf[17];
+    std::snprintf(buf, sizeof buf, "%016llx", static_cast<unsigned long long>(h));
+    return std::string("fnv1a64:") + buf;
+}
+
+std::string_view to_string(RuleKind k) { return kKinds[static_cast<std::size_t>(k)]; }
+std::string_view to_string(RuleStatus s) { return kStatuses[static_cast<std::size_t>(s)]; }
+
+std::optional<RuleKind> rule_kind_from_string(std::string_view s) {
+    for (std::size_t i = 0; i < kKinds.size(); ++i) {
+        if (kKinds[i] == s) return static_cast<RuleKind>(i);
+    }
+    return std::nullopt;
+}
+
+std::optional<RuleStatus> rule_status_from_string(std::string_view s) {
+    for (std::size_t i = 0; i < kStatuses.size(); ++i) {
+        if (kStatuses[i] == s) return static_cast<RuleStatus>(i);
+    }
+    return std::nullopt;
+}
+
+int SideInventory::applied() const {
+    return static_cast<int>(std::count_if(rules.begin(), rules.end(),
+                                          [](const InventoryRule& r) { return r.status != RuleStatus::NotApplied; }));
+}
+
+int SideInventory::not_applied() const { return static_cast<int>(rules.size()) - applied(); }
+
+SideInventory side_inventory(const InventorySide& side, const DatasheetResolver& resolve) {
+    if (side.list == nullptr) throw DataError("D-147: the inventory needs a list");
+    const ArmyList& list = *side.list;
+    Builder b;
+    std::optional<std::string> army_faction;
+    if (list.roster && !list.roster->army_faction.empty()) army_faction = list.roster->army_faction;
+    if (list.roster && side.catalogue != nullptr) {
+        for (const std::string& name : list.roster->detachments) {
+            for (const Detachment& d : side.catalogue->detachments) {
+                if (d.name == name) add_detachment(b, d);
+            }
+        }
+    }
+    for (std::size_t i = 0; i < list.units.size(); ++i) {
+        const ArmyUnit& u = list.units[i];
+        const Datasheet ds = resolve(u.unit_file);
+        add_datasheet(b, ds, datasheet_id(side.catalogue, u.unit_file), army_faction, true, &u.models, nullptr,
+                      nullptr);
+        if (u.enhancement && side.catalogue != nullptr) {
+            if (const Enhancement* e = roster_enhancement(*side.catalogue, list, i)) {
+                b.add(RuleKey{RuleKind::Enhancement, e->id, e->name, {}}, e->name, e->text, RuleStatus::NotApplied,
+                      std::string(kNoRecord), ds.name);
+            }
+        }
+    }
+    order_rules(b.rules);
+    return SideInventory{std::move(b.rules)};
+}
+
+CatalogueInventory catalogue_inventory(const Catalogue& catalogue, const DatasheetResolver& resolve) {
+    Builder b;
+    CatalogueInventory out;
+    for (const Detachment& d : catalogue.detachments) add_detachment(b, d);
+    for (const CatalogueDatasheet& d : catalogue.datasheets) {
+        if (!d.path) continue;
+        Datasheet ds;
+        try {
+            ds = resolve(*d.path);
+        } catch (const DataError&) {
+            continue;  // a datasheet the engine can't load (docs/dev/coverage/datasheets.md says why)
+        }
+        add_datasheet(b, ds, d.id, std::nullopt, false, nullptr, &out.not_selectable, &out.empty_links);
+    }
+    for (const Enhancement& e : catalogue.enhancements) {
+        b.add(RuleKey{RuleKind::Enhancement, e.id, e.name, {}}, e.name, e.text, RuleStatus::NotApplied,
+              std::string(kNoRecord), {});
+    }
+    order_rules(b.rules);
+    out.rules = std::move(b.rules);
+    return out;
+}
+
+void add_army_rules(Json& scenario, const ArmyList& a, const ArmyList& b, const std::vector<Faction>& factions,
+                    const DatasheetResolver& resolve) {
+    ArmyRulesState state;
+    for (const Side side : {Side::A, Side::B}) {
+        const ArmyList& list = side == Side::A ? a : b;
+        const Faction* f = find_faction(factions, list.faction);
+        const Catalogue* c = f != nullptr && f->loaded.data ? f->loaded.data.get() : nullptr;
+        state.sides[side_index(side)] = side_inventory(InventorySide{&list, c}, resolve);
+    }
+    scenario["army_rules"] = state;
+}
+
+// ---- JSON (strict; structure only) ----
+
+void to_json(Json& j, const InventoryRule& v) {
+    Json key{{"kind", std::string(to_string(v.key.kind))}};
+    if (!v.key.id.empty()) key["id"] = v.key.id;
+    if (!v.key.name.empty()) key["name"] = v.key.name;
+    if (!v.key.entry.empty()) key["entry"] = v.key.entry;
+    j = Json{{"key", key}, {"name", v.name}, {"hash", v.hash}};
+    if (!v.units.empty()) j["units"] = v.units;
+    j["status"] = std::string(to_string(v.status));
+    j["reason"] = v.reason;
+}
+
+void from_json(const Json& j, InventoryRule& v) {
+    for (auto it = j.begin(); it != j.end(); ++it) {
+        static const std::array<std::string_view, 6> keys{"key", "name", "hash", "units", "status", "reason"};
+        if (std::find(keys.begin(), keys.end(), it.key()) == keys.end()) {
+            throw DataError("D-147: unknown inventory field '" + it.key() + "'");
+        }
+    }
+    const Json& key = j.at("key");
+    const auto kind = rule_kind_from_string(key.at("kind").get<std::string>());
+    if (!kind) throw DataError("D-147: unknown rule kind '" + key.at("kind").get<std::string>() + "'");
+    v.key.kind = *kind;
+    v.key.id = key.value("id", std::string());
+    v.key.name = key.value("name", std::string());
+    v.key.entry = key.value("entry", std::string());
+    v.name = j.at("name").get<std::string>();
+    v.hash = j.at("hash").get<std::string>();
+    v.units = j.value("units", std::vector<std::string>{});
+    const auto status = rule_status_from_string(j.at("status").get<std::string>());
+    if (!status) throw DataError("D-147: unknown rule status '" + j.at("status").get<std::string>() + "'");
+    v.status = *status;
+    v.reason = j.at("reason").get<std::string>();
+}
+
+void to_json(Json& j, const SideInventory& v) { j = Json{{"rules", v.rules}}; }
+
+void from_json(const Json& j, SideInventory& v) { v.rules = j.at("rules").get<std::vector<InventoryRule>>(); }
+
+void to_json(Json& j, const ArmyRulesState& v) { j = Json{{"A", v.sides[0]}, {"B", v.sides[1]}}; }
+
+void from_json(const Json& j, ArmyRulesState& v) {
+    v.sides[0] = j.at("A").get<SideInventory>();
+    v.sides[1] = j.at("B").get<SideInventory>();
+}
+
+}  // namespace wh40k::core

@@ -301,7 +301,52 @@
       "rules": [
         {
           "name": "Methodical Annihilation",
+          "id": "70a5-9f3d-4e2f-8eb3",
           "text": "Each time a ^^**Leagues of Votann^^** model from your army makes an attack with a weapon that targets the closest eligible target or a target that is within Engagement Range of that model’s unit: \n- Re‑roll a Wound roll of 1. \n- If your unit is a ^^**Kâhl, Einhyr Hearthguard^^** or ^^**Ûthar the Destined^^** unit, improve the Armour Penetration characteristic of that attack by 1."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009824002",
+          "name": "BRËKKEKNOTS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:04a1f2ffdf0f6272"
+        },
+        {
+          "wahapedia": "000009824007",
+          "name": "FURY OF THE HEARTH",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ded1b11f0ccc2ce9"
+        },
+        {
+          "wahapedia": "000009824004",
+          "name": "SUPERIOR CRAFTSMANSHIP",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:90174a1ff4c8a491"
+        },
+        {
+          "wahapedia": "000009824006",
+          "name": "MATERIALISATION MATRICES",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a9c1f6466da204d9"
+        },
+        {
+          "wahapedia": "000009824003",
+          "name": "SURE OF PURPOSE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:93e348bc07c65f8e"
+        },
+        {
+          "wahapedia": "000009824005",
+          "name": "UNYIELDING AGGRESSION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a5c8ffe72d09f335"
         }
       ]
     },
@@ -315,7 +360,52 @@
       "rules": [
         {
           "name": "Assailed From Every Angle",
+          "id": "bbb9-77f9-7c5f-a964",
           "text": "^^**Leagues of Votann^^** units from your army have the following ability:\n\n**Guerrilla Adepts:** In your Shooting phase, just after this unit is selected to shoot, this unit can use this ability. If it does, select one enemy unit (excluding ^^**Monsters^^** and ^^**Vehicles^^**). Until the end of the phase, attacks made by models in this unit can only attack that enemy unit (and only if it is an eligible target) and, after resolving those attacks, if one or more of those attacks hit that enemy unit, until the start of your next Shooting phase, that enemy unit is assailed (this simply labels that unit for the purposes of this ability and some Enhancements or Stratagems). If that unit is already assailed, until the start of your next Shooting phase, it is also pinned. While a unit is pinned, subtract 2\" from its Move characteristic and subtract 2 from Charge rolls made for it."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010440003",
+          "name": "FRONTIER MOMENTUM",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:7b9ce8c7dc1a682b"
+        },
+        {
+          "wahapedia": "000010440004",
+          "name": "EXPOSED FLAWS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:82dccece4f1a7c96"
+        },
+        {
+          "wahapedia": "000010440005",
+          "name": "RANGER TACTICS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:38be2c61e552012d"
+        },
+        {
+          "wahapedia": "000010440007",
+          "name": "DISPERSED FORMATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:682e14a06e0e3a6b"
+        },
+        {
+          "wahapedia": "000010440006",
+          "name": "CLAIMSTAKER REFLEX",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:be4d05746f763314"
+        },
+        {
+          "wahapedia": "000010440002",
+          "name": "ADAPTABLE AVARICE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:2a0bef109889f2ba"
         }
       ]
     },
@@ -329,7 +419,52 @@
       "rules": [
         {
           "name": "Martial Leverage",
+          "id": "8315-fab3-fc23-a835",
           "text": "Each time an enemy unit is destroyed, you gain 1YP."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010436006",
+          "name": "HUNTR’S MARK",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:1d9dcbcb984db5ae"
+        },
+        {
+          "wahapedia": "000010436005",
+          "name": "ANCESTRAL SENTENCE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:2686ca21683a8c3e"
+        },
+        {
+          "wahapedia": "000010436003",
+          "name": "HONOUR OF THE HOLD",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:e205c54cec0de573"
+        },
+        {
+          "wahapedia": "000010436004",
+          "name": "ORDERED RETREAT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:460eb1189a1cfa1f"
+        },
+        {
+          "wahapedia": "000010436007",
+          "name": "REACTIVE REPRISAL",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:97bb789db8dd16d3"
+        },
+        {
+          "wahapedia": "000010436002",
+          "name": "VOID HARDENED",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:9f156a4abd7b44d7"
         }
       ]
     },
@@ -343,7 +478,52 @@
       "rules": [
         {
           "name": "Optimal Application",
+          "id": "3557-568d-4745-af79",
           "text": "At the end of your Command phase, you gain 1YP for each objective marker you control that is not within your deployment zone and has one or more ^^**Iron-Master^^** and/or ^^**Memnyr Strategist^^** models from your army within range of it (to a maximum of 2YP gained from this Detachment rule per turn).\n\nIn your Shooting phase, each time a ^^**Brôkhyr, Ironkin Steeljacks^^** or ^^**Arkanyst Evaluator^^** unit from your army is selected to shoot, you can spend 1YP. If you do, until the end of the phase, each time a model in that unit makes an attack, re-roll a Hit roll of 1."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010452005",
+          "name": "WALL OF STEEL",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ea09a65cab6c6f2f"
+        },
+        {
+          "wahapedia": "000010452002",
+          "name": "UNWAVERING ACCURACY",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ab809b7aae5fbcf9"
+        },
+        {
+          "wahapedia": "000010452007",
+          "name": "COGITATED NEED",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:4e9be80092c0e7ca"
+        },
+        {
+          "wahapedia": "000010452003",
+          "name": "FIRST CONCERN",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:83a1911111a87e4b"
+        },
+        {
+          "wahapedia": "000010452006",
+          "name": "PREVENTATIVE PURGE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:4068872689d85e37"
+        },
+        {
+          "wahapedia": "000010452004",
+          "name": "DELAYED-FIRE ROUNDS",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:8e299148156d77d3"
         }
       ]
     },
@@ -357,7 +537,52 @@
       "rules": [
         {
           "name": "Fury from the Dêlve",
+          "id": "87c9-7c05-103b-ebe6",
           "text": "^^**Cthonian Beserks^^** units from your army have the Deep Strike ability."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010444002",
+          "name": "CYBERSTIMM INFUSION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:7b443f7d31573395"
+        },
+        {
+          "wahapedia": "000010444006",
+          "name": "WEAVEWËRKE BUTTRESS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:c56d36fdf7f36f1f"
+        },
+        {
+          "wahapedia": "000010444005",
+          "name": "TECTONIC FRACTURE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a81d0ee6ded4b80c"
+        },
+        {
+          "wahapedia": "000010444003",
+          "name": "UNSTOPPABLE FORCE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:ebf8dc1f54aab9dd"
+        },
+        {
+          "wahapedia": "000010444007",
+          "name": "HIDDEN ACCESSWAYS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:f09929545eea5cb0"
+        },
+        {
+          "wahapedia": "000010444004",
+          "name": "AUGMENTED ASSAULT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:c58418b2effa2bfb"
         }
       ]
     },
@@ -371,7 +596,52 @@
       "rules": [
         {
           "name": "Mobile Sensor Relays",
+          "id": "d1ac-e240-653c-cc9c",
           "text": "^^**Leagues of Votann Transport^^** units from your army have the following ability:\n\n**Firebase Control (Aura):** While a friendly ^^**Leagues of Votann Infantry^^** unit is wholly within 6\" of this ^^**Transport^^**, ranged weapons equipped by models in that ^^**Infantry^^** unit have the [^^**sustained hits 1^^**] ability."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010448003",
+          "name": "BASTION RUNNING",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:a5b916d8b2266487"
+        },
+        {
+          "wahapedia": "000010448005",
+          "name": "INEXORABLE EFFICIENCY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:c46eb5e753f4c48f"
+        },
+        {
+          "wahapedia": "000010448007",
+          "name": "VENGEANCE FLARE",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:2b5aac47b8ff38bb"
+        },
+        {
+          "wahapedia": "000010448006",
+          "name": "OPPORTUNISTIC ESCALATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:00b3c358de2caf63"
+        },
+        {
+          "wahapedia": "000010448002",
+          "name": "SECURE POSITIONS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:9ef8d0504b8b120b"
+        },
+        {
+          "wahapedia": "000010448004",
+          "name": "ILLUMINATED PRIORITY",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:85567e7b4992c9c1"
         }
       ]
     },
@@ -385,7 +655,52 @@
       "rules": [
         {
           "name": "Ruthless Reinvestment",
+          "id": "22cf-7f44-490e-df5f",
           "text": "Your ^^**Leagues of Votann^^** units do not have the Hostile Acquisition or Fortify Takeover abilities except as described in this rule. At the start of the battle, your ^^**Leagues of Votann^^** units have the Hostile Acquisition ability. At the end of your Command phase, you can spend 3YP. If you do, ^^**Leagues of Votann^^** units from your army lose the Hostile Acquisition ability and gain the Fortify Takeover ability, or vice versa."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010709004",
+          "name": "GRAND ARTIFICE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:460eb1189a1cfa1f"
+        },
+        {
+          "wahapedia": "000010709002",
+          "name": "AUXILIARY CONTRACT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:9d5acb4fca88b17a"
+        },
+        {
+          "wahapedia": "000010709006",
+          "name": "NEW HORIZONS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:efa338138d4567f5"
+        },
+        {
+          "wahapedia": "000010709007",
+          "name": "MOBILE EXPLOITATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:dd19716887c07d84"
+        },
+        {
+          "wahapedia": "000010709003",
+          "name": "OPTIMAL EXPENDITURE",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:9f941687557541e2"
+        },
+        {
+          "wahapedia": "000010709005",
+          "name": "PRIVATEER ARSENAL",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:dc377103713c8020"
         }
       ]
     },
@@ -399,7 +714,31 @@
       "rules": [
         {
           "name": "Sagitaur Spearhead",
+          "id": "ba50-8245-a8f3-aa75",
           "text": "Friendly **^^Sagitaur^^** units have **Scouts 6\"**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011057004",
+          "name": "BUILT TO LAST",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:7807ce6e74c7513b"
+        },
+        {
+          "wahapedia": "000011057002",
+          "name": "COORDINATED CROSSFIRE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:76c7b68e731f2f75"
+        },
+        {
+          "wahapedia": "000011057003",
+          "name": "OUTFLANKING ARMOUR",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:238b8193fe01db33"
         }
       ]
     },
@@ -413,7 +752,31 @@
       "rules": [
         {
           "name": "Eye of the Hunt",
+          "id": "73b0-8e70-6937-071f",
           "text": "Friendly **HERNKYN** units’ ranged attacks that target a unit within 12\" have +1 to **hit rolls**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011061003",
+          "name": "NO SHOT WASTED",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:31f137808e7be0d2"
+        },
+        {
+          "wahapedia": "000011061004",
+          "name": "ECONOMY OF MOTION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:615bf9c63a184fce"
+        },
+        {
+          "wahapedia": "000011061002",
+          "name": "SCORNFUL ANALYSIS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:5f03e19051194ac0"
         }
       ]
     },
@@ -437,7 +800,31 @@
       "rules": [
         {
           "name": "Avatars of the Ancestors",
+          "id": "87f0-92ab-be8a-4df1",
           "text": "Friendly **KÂHL/EINHYR CHAMPION/EINHYR HEARTHGUARD/ÛTHAR THE DESTINED** units’ ranged attacks that target a unit within 9\" can re‑roll **wound rolls** of 1."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011065004",
+          "name": "MATERIALISATION MATRICES",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:a2dfa36dc313a6c9"
+        },
+        {
+          "wahapedia": "000011065002",
+          "name": "BRËKKEKNOTS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:b470552f189f6db3"
+        },
+        {
+          "wahapedia": "000011065003",
+          "name": "FURY OF THE HEARTH",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:6813cd947c1c0571"
         }
       ]
     }

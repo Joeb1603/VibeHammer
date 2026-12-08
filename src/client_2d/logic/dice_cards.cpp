@@ -41,6 +41,7 @@ std::string plural(int n, const std::string& one, const std::string& many) {
 struct AttackContext {
     std::optional<core::UnitId> attacker;
     std::vector<core::AttackBatch> batches;
+    core::AttackContext context;  // M145 (D-147): the batches' context, from AttackBatchesGathered
     std::vector<core::WeaponSelection> selections;  // the attacker's last ShootingStarted / MeleeAttacksDeclared
     bool melee = false;
     core::ShootingType shooting_type = core::ShootingType::Normal;  // the last ShootingStarted's
@@ -90,10 +91,9 @@ std::vector<EffectLine> attack_notes(const core::GameState& state, const AttackC
     std::vector<EffectLine> notes;
     notes.push_back({std::to_string(batch->attack_dice) + " attack dice from " + plural(static_cast<int>(sels.size()),
                      "model", "models"), EffectKind::Info});
-    const core::AttackType type = c.melee ? core::AttackType::Fighting : core::AttackType::Shooting;
     const std::optional<core::ShootingType> shooting =
         c.melee ? std::nullopt : std::optional<core::ShootingType>(c.shooting_type);
-    for (EffectLine& line : effect_lines(*p, sels, core::batch_context(*batch, sels.front(), type), shooting,
+    for (EffectLine& line : effect_lines(*p, sels, c.context, shooting,
                                          state.find_unit(batch->target))) {
         if (line.kind != EffectKind::Info) notes.push_back(std::move(line));
     }
@@ -453,6 +453,7 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                     } else if constexpr (std::is_same_v<T, ev::AttackBatchesGathered>) {
                         c.attacker = e.attacker;
                         c.batches = e.batches;
+                        c.context = e.context;
                         c.batch.reset();
                         c.groups.clear();
                         c.attacking = true;

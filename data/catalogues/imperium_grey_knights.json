@@ -803,7 +803,52 @@
       "rules": [
         {
           "name": "Duty Before All",
+          "id": "e00e-7255-398a-d7fc",
           "text": "^^**Grey Knights Terminator**^^ units from your army are eligible to shoot and declare a charge in a turn in which they Fell Back."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010353002",
+          "name": "GIANTS OF THE BATTLEFIELD",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:847018cd11b9b179"
+        },
+        {
+          "wahapedia": "000010353004",
+          "name": "POINT-BLANK PURGATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:2db3bcd9f959a0fd"
+        },
+        {
+          "wahapedia": "000010353003",
+          "name": "UNENDING FIDELITY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:f3ffa8a5ebd3d251"
+        },
+        {
+          "wahapedia": "000010353005",
+          "name": "GRIND THEM UNDERFOOT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:cf1f66c1f06d037d"
+        },
+        {
+          "wahapedia": "000010353006",
+          "name": "PRECOGNITIVE STRATEGIES",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:33a6827391e51755"
+        },
+        {
+          "wahapedia": "000010353007",
+          "name": "SHINING RESOLVE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:821c2638e65696cf"
         }
       ]
     },
@@ -819,7 +864,52 @@
       "rules": [
         {
           "name": "Hallowed Ground",
+          "id": "9872-36bc-6295-dd34",
           "text": "Certain areas of the battlefield are within your army's Hallowed Ground, as follows:\n\n- Your deployment zone is always within your army's Hallowed Ground.\n\n- The area of the battlefield within 6\" of one or more **^^Purifier Squad^^** units from your army is within your army’s Hallowed Ground.\n\n- At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Hallowed Ground.\n\n- At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Hallowed Ground.\n\nEach time a model in a **^^Grey Knights^^** unit from your army makes a ranged attack that targets a visible target or makes a melee attack, re roll a Hit roll of 1. If that unit is a **^^Purifier Squad^^** and/or is wholly within your army’s Hallowed Ground, you can re roll the Hit roll instead."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009778006",
+          "name": "AEGIS ETERNAL",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:e96d8937186e8735"
+        },
+        {
+          "wahapedia": "000009778005",
+          "name": "FIRES OF COVENANT",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:f5f0968297db04a0"
+        },
+        {
+          "wahapedia": "000009778004",
+          "name": "HALLOWED BEACON",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:2de6abdca7ac49f4"
+        },
+        {
+          "wahapedia": "000009778002",
+          "name": "SANCTIFIED KILL ZONE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:fd54849a66c688f2"
+        },
+        {
+          "wahapedia": "000009778007",
+          "name": "REPELLING SPHERE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:92e54b27650f20af"
+        },
+        {
+          "wahapedia": "000009778003",
+          "name": "FLAMES OF SANCTITY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:0b771d9eb7caef4c"
         }
       ]
     },
@@ -833,7 +923,52 @@
       "rules": [
         {
           "name": "Fury of Titan",
+          "id": "5845-81f6-ba0d-3357",
           "text": "Each time a unit from your army is set up using the Deep Strike rule, until the end of the turn, each time a model in that unit makes an attack, re-roll a Hit roll of 1 and re-roll a Wound roll of 1."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010349004",
+          "name": "PURGATION PATTERN",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:94c80390e311fb77"
+        },
+        {
+          "wahapedia": "000010349006",
+          "name": "SHINING VEIL",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:9d521e78286451e8"
+        },
+        {
+          "wahapedia": "000010349003",
+          "name": "COMBAT MANIFESTATION",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:5e970d0a3195cad3"
+        },
+        {
+          "wahapedia": "000010349005",
+          "name": "DUTY UNENDING",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:2fb4e0a57e384c3c"
+        },
+        {
+          "wahapedia": "000010349007",
+          "name": "EXPEDITIOUS EXIT",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a9f3c0f8216bb845"
+        },
+        {
+          "wahapedia": "000010349002",
+          "name": "TRUESILVER CHANNELLING",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:e350b01c86318aae"
         }
       ]
     },
@@ -847,7 +982,52 @@
       "rules": [
         {
           "name": "Prescient Redeployment",
+          "id": "ff5f-b5a9-1735-6b1d",
           "text": "From the second battle round onwards, at the start of your Movement phase, if you did not select the maximum number of ^^**Grey Knights^^** units from your army using the Gate of Infinity ability at the end of your opponent's previous turn, you can select one ^^**Grey Knights^^** unit from your army that is on the battlefield that could have been selected using the Gate of Infinity ability. Remove that unit from the battlefield and place it into Strategic Reserves.\n\n\n**Designer's Note**: *This means that your unit can retain its position on the battlefield at the end of your Command phase, and then be placed into Strategic Reserves at the start of your Movement phase, to set it up again in your Reinforcements step in another position."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010365002",
+          "name": "AGGRESSIVE ANTICIPATION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:0d7d49fb9e521498"
+        },
+        {
+          "wahapedia": "000010365003",
+          "name": "APPOINTED HOUR",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:36e1a8da9b153b2b"
+        },
+        {
+          "wahapedia": "000010365004",
+          "name": "FOREWARNED EVASION",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:52350ed23746fad0"
+        },
+        {
+          "wahapedia": "000010365005",
+          "name": "NECESSARY END",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:ce53c6fe113f2294"
+        },
+        {
+          "wahapedia": "000010365006",
+          "name": "REDIRECTED STRIKE",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:c7a190db07b920bb"
+        },
+        {
+          "wahapedia": "000010365007",
+          "name": "MIRAGE OF ECHOES",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:96a01b496c4345a8"
         }
       ]
     },
@@ -861,7 +1041,52 @@
       "rules": [
         {
           "name": "Mailed Fist",
+          "id": "7b7c-44a0-ccbd-ecaf",
           "text": "Each time a ^^**Grey Knights Vehicle**^^ unit from your army Advances, do not make an Advance roll for it; until the end of the phase, add 6\" to the Move characteristic of models in that unit and, until the end of the turn, ranged weapons equipped by models in that unit have the [**^^Assault**^^] ability."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010361003",
+          "name": "ABOMINUS-CLASS TARGETS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:5e4b79f819f45476"
+        },
+        {
+          "wahapedia": "000010361002",
+          "name": "TRUESILVER WILL",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:76402b3e8f4d3886"
+        },
+        {
+          "wahapedia": "000010361005",
+          "name": "REDOUBLED ASSAULT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:3dc493e25a039869"
+        },
+        {
+          "wahapedia": "000010361007",
+          "name": "ARGENT WRATH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a30fe980338b12b7"
+        },
+        {
+          "wahapedia": "000010361006",
+          "name": "FORCE WAVE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:6f2910770253f393"
+        },
+        {
+          "wahapedia": "000010361004",
+          "name": "ARMOURED AEGIS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:eb46b8ef83d0141f"
         }
       ]
     },
@@ -875,7 +1100,52 @@
       "rules": [
         {
           "name": "Channelled Force",
+          "id": "c4f2-c8d1-6e71-08bb",
           "text": "Each time a **^^Grey Knights**^^ unit from your army is selected to fight, that unit can take a Leadership test. If that test is passed, select one of the following rules. Until the end of the phase, that unit has that rule.\n- Melee weapons equipped by models in this unit with the [**^^Psychic**^^] ability also have the [**^^Sustained Hits 1**^^] ability.\n- Melee weapons equipped by models in this unit with the [**^^Psychic**^^] ability also have the [**^^Lethal Hits**^^] ability."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010357002",
+          "name": "HEXWROUGHT REPRISAL",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:b278b979d9ce1b25"
+        },
+        {
+          "wahapedia": "000010357003",
+          "name": "WARDING CHANT",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:c39dccc7c7ff5e81"
+        },
+        {
+          "wahapedia": "000010357004",
+          "name": "CHAOS BANE",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:8f03e4f7d33b4e4c"
+        },
+        {
+          "wahapedia": "000010357005",
+          "name": "CELERITY",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:5f871262a29f7e97"
+        },
+        {
+          "wahapedia": "000010357006",
+          "name": "CIRCLE OF SANCTUARY",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:011800170ab98501"
+        },
+        {
+          "wahapedia": "000010357007",
+          "name": "SHADOW OF ANARCH",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:25c2c79147429596"
         }
       ]
     },
@@ -889,7 +1159,31 @@
       "rules": [
         {
           "name": "Dauntless Champions",
+          "id": "f384-6949-1926-d54d",
           "text": "When a friendly **PALADIN SQUAD** unit is **selected to fight**, if the **S** of those attacks is lower than the **T** of the target, those attacks have +1 to **wound rolls**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010921002",
+          "name": "TRUESILVER AEGIS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:b028e6fcd01cc316"
+        },
+        {
+          "wahapedia": "000010921003",
+          "name": "A THREAT ENDED",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:fe015178fbb64148"
+        },
+        {
+          "wahapedia": "000010921004",
+          "name": "AURA OF VENGEANCE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:be2072d2be6fbf4e"
         }
       ]
     },
@@ -903,7 +1197,31 @@
       "rules": [
         {
           "name": "Searing Soulflame",
+          "id": "5ed8-b76b-eadc-a7a8",
           "text": "When you select a unit to be **pinned** by a friendly **PURGATION SQUAD** unit’s **Righteous Persecution** ability, that enemy unit makes a **battle‑shock roll**, with -1 to that **battle‑shock roll**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010925003",
+          "name": "FOCUSED IMMOLATION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:591ce31dd45b0f43"
+        },
+        {
+          "wahapedia": "000010925004",
+          "name": "SPIRITSEAR",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:65094231595c17f9"
+        },
+        {
+          "wahapedia": "000010925002",
+          "name": "SOUL-LOCKED",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:0832d59b864d9ef4"
         }
       ]
     },
@@ -917,7 +1235,31 @@
       "rules": [
         {
           "name": "Echojump",
+          "id": "c1ea-9cd3-5556-e2a3",
           "text": "In your Shooting phase, when a friendly **INTERCEPTOR SQUAD** unit has shot, you can use this ability. If you do:\n- That unit <ins>cannot</ins> use its **Personal Teleporters** ability.\n- That unit can make a **surge move** of up to D6+1\"."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010929002",
+          "name": "BLADES FROM THE BEYOND",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:0653d18c8c40eaba"
+        },
+        {
+          "wahapedia": "000010929004",
+          "name": "RESPONSIVE DISPLACEMENT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:c560d52c28910289"
+        },
+        {
+          "wahapedia": "000010929003",
+          "name": "BY THOUGHT ALONE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:7f1b5dd790dfe970"
         }
       ]
     }

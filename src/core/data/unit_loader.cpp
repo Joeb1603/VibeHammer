@@ -455,8 +455,22 @@ Datasheet parse_datasheet_impl(const Json& j) {
 
     if (j.contains("abilities")) {
         for (const Json& a : j.at("abilities")) {
-            // M103 (D-105): a core ability's name ("Deadly Demise D6") gives its typed ability; "core" is not read.
+            // M103 (D-105): a core ability's name ("Deadly Demise D6") gives its typed ability.
             ds.abilities.push_back(make_ability_text(require_string(a, "name", where), require_string(a, "text", where)));
+            // M145 (D-147): "core": true marks a rule link (a core ability or an army rule), for the rules inventory.
+            if (a.contains("core") && a.at("core").is_boolean() && a.at("core").get<bool>()) {
+                ds.rule_links.push_back(ds.abilities.back().name);
+            }
+        }
+    }
+    if (j.contains("entry_abilities")) {
+        for (const Json& e : j.at("entry_abilities")) {
+            EntryAbility ea;
+            ea.name = require_string(e, "name", where);
+            ea.text = require_string(e, "text", where);
+            if (e.contains("wargear")) ea.wargear = require_string(e, "wargear", where);
+            ea.model_types = string_list(e, "model_types", where);
+            ds.entry_abilities.push_back(std::move(ea));
         }
     }
 

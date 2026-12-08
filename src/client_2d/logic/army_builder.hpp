@@ -35,6 +35,9 @@ struct CustomBattleSetup {
     core::DeploymentMode deployment = core::DeploymentMode::Auto;
     // M133 (D-135): played as a mission-pack game (the first turn and deployment then come from its sequence).
     std::optional<core::MissionPackChoice> mission_pack;
+    // M145 (D-147): the battle carries each side's rules inventory (GameState::army_rules), read by the pre-game notice
+    // and the datasheet window's labels. Off by default here; the builder's "Army rules" checkbox is on by default.
+    bool army_rules = false;
     friend bool operator==(const CustomBattleSetup&, const CustomBattleSetup&) = default;
 };
 
@@ -190,14 +193,16 @@ struct EnhancementOptionView {
     bool chosen = false;
 };
 
-// M140 (D-142): what of a list the engine doesn't play: its datasheets' refused weapons (D-071) and abilities without a
-// rule in the engine (datasheet and faction abilities: Phase 4), and the chosen detachments' rules and the enhancements'
-// effects (Phase 4). `line` sums it up for the side's column.
+// M140 (D-142): what of a list the engine doesn't play: its datasheets' refused weapons (D-071). M145 (D-147): and the
+// rules its rules inventory lists as not applied, by kind, each name once. `line` sums it up for the side's column.
 struct CoverageView {
     std::vector<std::string> refused_weapons;  // "Havocs: Lascannon (reason)"
-    std::vector<std::string> abilities;        // ability names, each once
+    std::vector<std::string> army_rules;       // D-147: army rules (22.02)
+    std::vector<std::string> abilities;        // datasheet and wargear abilities (and an unreadable core ability)
     std::vector<std::string> detachment_rules;
     std::vector<std::string> enhancements;
+    std::vector<std::string> stratagems;  // D-147: the detachments' stratagems
+    int applied = 0;                      // D-147: the inventory's rules applied (core abilities)
     std::string line;
 };
 
@@ -377,6 +382,11 @@ public:
     // The battle as a scenario (core's custom_battle_scenario of setup()), and its state (not started): what
     // custom_battle_state builds. Both throw core::DataError unless can_start().
     [[nodiscard]] nlohmann::json battle_scenario() const;
+    // M145 (D-147): the battle carries each side's rules inventory (on by default: the batch's decision), and a side's
+    // inventory now (core's side_inventory of its list; throws core::DataError when a datasheet can't be resolved).
+    void set_army_rules(bool on) { army_rules_ = on; }
+    [[nodiscard]] bool army_rules() const { return army_rules_; }
+    [[nodiscard]] core::SideInventory inventory(core::Side side) const;
     [[nodiscard]] core::GameState battle_state() const;
 
     // D-084 (M86): the objective mission the battle plays: the "mission" block of a scenario file (the client gives it
@@ -505,6 +515,7 @@ private:
     std::array<std::string, 2> source_;
     std::array<std::optional<ImportReport>, 2> reports_;  // M141 (D-143)
     core::Side first_turn_ = core::Side::A;
+    bool army_rules_ = true;  // M145 (D-147)
     core::DeploymentMode deployment_ = core::DeploymentMode::Auto;
     GameMode play_mode_ = GameMode::Hotseat;
     core::Side selected_side_ = core::Side::A;

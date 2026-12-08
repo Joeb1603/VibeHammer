@@ -318,8 +318,9 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
         if (ImGui::BeginItemTooltip()) {
             ImGui::PushTextWrapPos(em * 34.0f);
             ImGui::TextUnformatted("What the engine doesn't play yet. Refused weapons can't be taken (D-071); the "
-                                   "abilities, detachment rules and enhancements are shown but have no effect in a "
-                                   "battle until Phase 4.");
+                                   "rules below are listed in the battle's pre-game notice and on the datasheets but "
+                                   "have no effect until a record applies them (Phase 4, D-147).");
+            ImGui::Text("%d rules applied (core abilities).", c.applied);
             const auto section = [](const char* title, const std::vector<std::string>& items) {
                 if (items.empty()) return;
                 ImGui::SeparatorText(title);
@@ -328,9 +329,11 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
                 ImGui::TextUnformatted(all.c_str());
             };
             section("Weapons refused", c.refused_weapons);
-            section("Abilities not implemented", c.abilities);
-            section("Detachment rules not implemented", c.detachment_rules);
-            section("Enhancements (points count, effects not implemented)", c.enhancements);
+            section("Army rules not applied", c.army_rules);
+            section("Abilities not applied", c.abilities);
+            section("Detachment rules not applied", c.detachment_rules);
+            section("Enhancements (points count, effects not applied)", c.enhancements);
+            section("Stratagems not applied", c.stratagems);
             ImGui::PopTextWrapPos();
             ImGui::EndTooltip();
         }
@@ -746,6 +749,14 @@ void ArmyBuilderScreen::draw_battle_options(ArmyBuilder& b, AppSettings& s, Buil
         if (ImGui::RadioButton(label.c_str(), s.human_side == side)) s.human_side = side;
     }
     ImGui::EndDisabled();
+
+    // M145 (D-147): the battle carries each side's rules inventory, for the pre-game notice and the datasheet labels.
+    ImGui::SameLine(0.0f, gap);
+    bool army_rules = b.army_rules();
+    if (ImGui::Checkbox("Army rules", &army_rules)) b.set_army_rules(army_rules);
+    ImGui::SetItemTooltip("On: the battle lists each side's army rules, detachment rules, enhancements, datasheet and "
+                          "wargear abilities and stratagems, and says which are applied (core abilities only, until "
+                          "Phase 4's records). Off: only the core rules are played, and nothing is listed.");
 
     const std::optional<std::string> problem = b.start_problem();
     const float start_w = em * 8.0f;

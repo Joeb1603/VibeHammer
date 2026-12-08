@@ -5,6 +5,7 @@
 #include "core/model/keywords.hpp"
 #include "core/rules/stratagem_effects.hpp"
 #include "core/state/queries.hpp"
+#include "core/rules/characteristics.hpp"
 #include "unit_style.hpp"
 
 namespace wh40k::client {
@@ -35,8 +36,8 @@ std::vector<EffectChoice> effect_choices(const core::GameState& state, std::opti
             if (e->stratagem == core::Stratagem::CrushingImpact && unit != nullptr) {
                 for (const core::Model& m : unit->models) {
                     if (m.id != s->model) continue;
-                    const int dice = core::effect_dice(e->stratagem, m);
-                    label += ", T" + std::to_string(m.characteristics.toughness) + ": " + std::to_string(dice) + " dice";
+                    const int dice = core::effect_dice(e->stratagem, *unit, m);
+                    label += ", T" + std::to_string(core::toughness(*unit, m)) + ": " + std::to_string(dice) + " dice";
                 }
             }
             out.push_back(EffectChoice{a, label + ")", enemy.id, s->model});

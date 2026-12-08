@@ -270,11 +270,57 @@
       "rules": [
         {
           "name": "Alliance of Agony",
+          "id": "9e6b-b67a-7f41-1a8a",
           "text": "At the start of the battle, you gain 2 Pain tokens for each of the following combinations your army contains (these do not need to be in the same Attached unit):\n■ One or more **^^Archon^^** models and one or more **^^Kabalite Warriors^^** units.\n■ One or more **^^Succubus^^** models and one or more **^^Wyches^^** units.\n■ One or more **^^Haemonculus^^** models and one or more **^^Wracks^^** units.\n\nDesigner’s Note: These are all cumulative, so if your army contains at least one of all of the combinations listed above, you start the battle with 6 Pain tokens."
         },
         {
           "name": "Corsairs and Travelling Players",
+          "id": "8344-0055-bb1f-4783",
           "text": "If your Army Faction is **DRUKHARI**, you can include **HARLEQUINS** and **ANHRATHE** units in your army, even though they do not have the **DRUKHARI** Faction keyword. The combined points value of **HARLEQUINS** and/or **ANHRATHE** units you can include in your army depends on the battle size, as follows:\n- Incursion: Up to 250 pts\n- Strike Force: Up to 500 pts\n- Onslaught: Up to 750 pts\nNo **HARLEQUINS** or **ANHRATHE** models included in your army in this way can be your WARLORD, and they cannot be given Enhancements."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010575002",
+          "name": "INSENSIBLE TO PAIN",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:7ea67067df3e5d7e"
+        },
+        {
+          "wahapedia": "000010575004",
+          "name": "INSTINCTIVE SPITE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:3569a226943fcd31"
+        },
+        {
+          "wahapedia": "000010575006",
+          "name": "EAGER FOR THE KILL",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:2e03856c18db956a"
+        },
+        {
+          "wahapedia": "000010575003",
+          "name": "FIGHTING SHADOWS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:7490137bebda6eaa"
+        },
+        {
+          "wahapedia": "000010575005",
+          "name": "DARK HARVEST",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:5a56672cdf7a82d0"
+        },
+        {
+          "wahapedia": "000010575007",
+          "name": "RAID AND FADE",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:922461e14a42f271"
         }
       ]
     },
@@ -288,11 +334,57 @@
       "rules": [
         {
           "name": "Rain of Cruelty",
+          "id": "c662-6c60-3e77-889e",
           "text": "Each time a ^^**Drukhari**^^ unit from your army disembarks from a ^^**Transport**^^, until the end of the turn:\nRanged weapons equipped by models in that disembarking units have the ^^**[Ignores Cover]**^^ ability.\nMelee weapons equipped by models in that disembarking unit have the ^^**[Lance]**^^ ability."
         },
         {
           "name": "Corsairs and Travelling Players",
+          "id": "8344-0055-bb1f-4783",
           "text": "If your Army Faction is **DRUKHARI**, you can include **HARLEQUINS** and **ANHRATHE** units in your army, even though they do not have the **DRUKHARI** Faction keyword. The combined points value of **HARLEQUINS** and/or **ANHRATHE** units you can include in your army depends on the battle size, as follows:\n- Incursion: Up to 250 pts\n- Strike Force: Up to 500 pts\n- Onslaught: Up to 750 pts\nNo **HARLEQUINS** or **ANHRATHE** models included in your army in this way can be your WARLORD, and they cannot be given Enhancements."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010577005",
+          "name": "SKYBORNE ANNIHILATION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:6f5a28c205beed36"
+        },
+        {
+          "wahapedia": "000010577004",
+          "name": "POUNCE ON THE PREY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a783a88e650c4806"
+        },
+        {
+          "wahapedia": "000010577006",
+          "name": "SWOOPING MOCKERY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:183d876bffd08f48"
+        },
+        {
+          "wahapedia": "000010577002",
+          "name": "VICIOUS BLADES",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:38463c3ea2a16339"
+        },
+        {
+          "wahapedia": "000010577003",
+          "name": "WRAITHLIKE RETREAT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:bd69efd02eb76c0c"
+        },
+        {
+          "wahapedia": "000010577007",
+          "name": "NIGHT SHIELD",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:b1a3e9ce21946b56"
         }
       ]
     },
@@ -308,7 +400,52 @@
       "rules": [
         {
           "name": "Callous Competition",
+          "id": "134d-1e4d-5f9c-2905",
           "text": "At the start of the battle, Drukhari units from your army are winning the wager.\nEach time a Drukhari unit from your army destroys an enemy unit, Drukhari units from your army are winning the wager.\nEach time a Harlequins unit from your army destroys an enemy unit, Harlequin units from your army are winning the wager.\nWhile Drukhari units from your army are winning the wager, Harlequin units from your army are losing the wager, and vice versa.\nEach time a Drukhari or Harlequins model from your army makes an attack, if that model’s unit is winning the wager, re-roll a Hit roll of 1. If that model's unit is losing the wager, re‑roll a Hit roll of 1 and re‑roll a Wound roll of 1 instead."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009782004",
+          "name": "MURDERER’S CIRCUS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:fa6a6b915c342960"
+        },
+        {
+          "wahapedia": "000009782002",
+          "name": "MALICIOUS FRENZY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:89d5990665ed2478"
+        },
+        {
+          "wahapedia": "000009782005",
+          "name": "SHORTEN THE ODDS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:c508c305b8298d03"
+        },
+        {
+          "wahapedia": "000009782007",
+          "name": "DANCE MACABRE",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:7b4c8101a70dafd9"
+        },
+        {
+          "wahapedia": "000009782006",
+          "name": "SCINTILLATING TEMPO",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:aff238459c4bfa5d"
+        },
+        {
+          "wahapedia": "000009782003",
+          "name": "FATEFUL ROLE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:d22013f0a1650d89"
         }
       ],
       "cannot_include": [
@@ -328,11 +465,57 @@
       "rules": [
         {
           "name": "Stitchflesh Abominations",
+          "id": "ab33-4f68-3690-fd22",
           "text": "Each time an attack targets a **^^Haemonculus Covens^^** unit from your army, if the Strength characteristic of that attack is greater than the Toughness characteristic of your unit, subtract 1 from the Wound roll."
         },
         {
           "name": "Corsairs and Travelling Players",
+          "id": "8344-0055-bb1f-4783",
           "text": "If your Army Faction is **DRUKHARI**, you can include **HARLEQUINS** and **ANHRATHE** units in your army, even though they do not have the **DRUKHARI** Faction keyword. The combined points value of **HARLEQUINS** and/or **ANHRATHE** units you can include in your army depends on the battle size, as follows:\n- Incursion: Up to 250 pts\n- Strike Force: Up to 500 pts\n- Onslaught: Up to 750 pts\nNo **HARLEQUINS** or **ANHRATHE** models included in your army in this way can be your WARLORD, and they cannot be given Enhancements."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010585006",
+          "name": "CONNOISSEURS OF PAIN",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:8f6ea8f7700e6eb1"
+        },
+        {
+          "wahapedia": "000010585004",
+          "name": "POISONER’S ART",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:755af0bf6d68d211"
+        },
+        {
+          "wahapedia": "000010585003",
+          "name": "SYMPHONY OF SUFFERING",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:16034372f514c40b"
+        },
+        {
+          "wahapedia": "000010585002",
+          "name": "POSTMORTALITY",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:a175ea1bf557777e"
+        },
+        {
+          "wahapedia": "000010585007",
+          "name": "ENFOLDING NIGHTMARE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a4c44aa3e5903a3a"
+        },
+        {
+          "wahapedia": "000010585005",
+          "name": "DISTILLERS OF FEAR",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:ef38f2124cb5d80a"
         }
       ]
     },
@@ -346,11 +529,57 @@
       "rules": [
         {
           "name": "Murderous Agenda",
+          "id": "7b1d-a695-6077-3173",
           "text": "At the start of the first battle round, select one of the Contracts from below, then select one unit from your opponent's army that matches the 'Contract' description in the Contract. Until that Contract is completed, that unit is your Contract unit and ^^**Kabal**^^ and ^^**Blades For Hire**^^ units from your army have the ability stated in that Contract. At the start of your Command phase, if your Contract unit is destroyed, that Contract is completed and you gain 3 Pain tokens.\n\n**Trophy Hunters**\n**Contract:** One ^^**Character**^^ unit.\n**Ability:** Each time a ^^**Kabal**^^ or ^^**Blades for Hire**^^ model in this unit makes an attack that targets the Contract unit, that attack has the ^^**[Precision]**^^ ability.\n\n**Sow Fear and Terror**\n**Contract:** One ^^**Infantry**^^ or ^^**Mounted**^^ unit (excluding units containing only ^^**Character**^^ models). At the start of Your Command phase, this Contract is completed if all non-^^**Character**^^ models in that unit are destroyed.\n**Ability:** Each time a ^^**Kabal**^^ or ^^**Blades for Hire**^^ model in this unit makes an attack that targets an ^^**Infantry**^^ or ^^**Mounted**^^ unit, that attack has the ^^**[Sustained Hits 1]**^^ ability.\n\n**Show of Strength**\n**Contract:** One ^^**Monster**^^ or ^^**Vehicle**^^ unit.\n**Ability:** Each time a ^^**Kabal**^^ or ^^**Blades for Hire**^^ model in this unit makes an attack that targets a ^^**Monster**^^ or ^^**Vehicle**^^ unit, that attack has the ^^**[Lethal Hits]**^^ ability."
         },
         {
           "name": "Corsairs and Travelling Players",
+          "id": "8344-0055-bb1f-4783",
           "text": "If your Army Faction is **DRUKHARI**, you can include **HARLEQUINS** and **ANHRATHE** units in your army, even though they do not have the **DRUKHARI** Faction keyword. The combined points value of **HARLEQUINS** and/or **ANHRATHE** units you can include in your army depends on the battle size, as follows:\n- Incursion: Up to 250 pts\n- Strike Force: Up to 500 pts\n- Onslaught: Up to 750 pts\nNo **HARLEQUINS** or **ANHRATHE** models included in your army in this way can be your WARLORD, and they cannot be given Enhancements."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010589003",
+          "name": "TAKEN ALIVE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:47196dc1c040ec2a"
+        },
+        {
+          "wahapedia": "000010589006",
+          "name": "MAKING A POINT",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:7c50a0a0b25ab5ff"
+        },
+        {
+          "wahapedia": "000010589004",
+          "name": "TAILORED TOXINS",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:a2721c5cf7d1ab30"
+        },
+        {
+          "wahapedia": "000010589005",
+          "name": "ENEMIES WITHOUT NUMBER",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:428ba54a6ec4a7bf"
+        },
+        {
+          "wahapedia": "000010589002",
+          "name": "DOUBLE-CROSS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:b32025deddfb5511"
+        },
+        {
+          "wahapedia": "000010589007",
+          "name": "DEADLY DECEIVERS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:cf32eb106ff3a92b"
         }
       ]
     },
@@ -364,11 +593,57 @@
       "rules": [
         {
           "name": "Combat Drugs",
+          "id": "5722-e69a-a553-9dcd",
           "text": "At the start of your Command phase, select which Combat Drugs will be active for your army until the start of your next Command phase. To do so, either select one from the list below (you cannot select the same Combat Drug more than once per battle), or randomly select two by rolling two D6. When doing so randomly, Combat Drugs you have previously selected can become active again, but if you randomly select one that is already active for your army, it has no additional effect.\n\n\n**1. Adrenalight**\nAdd 1 to the Attacks characteristic of melee weapons equipped by ^^**Wych Cult**^^ models from your army.\n\n\n**2. Hypex**\nAdd 2\" to the Move characteristic of ^^**Wych Cult**^^ models from your army.\n\n\n**3. Serpentin**\nImprove the Weapon Skill characteristic of melee weapons equipped by ^^**Wych Cult**^^ models from your army by 1.\n\n\n**4. Painbringer**\nAdd 1 to the Toughness characteristic of ^^**Wych CUlt**^^ models from your army.\n\n\n**5. Grave Lotus**\nAdd 1 to the Strength characteristic of melee weapons equipped by ^^**Wych Cult**^^ models from your army.\n\n\n**6. Splintermind**\nImprove the Leadership characteristic of ^^**Wych Cult**^^ models from your army by 1, and improve the Ballistic Skill characteristic of ranged weapons equipped by ^^**Wych Cult**^^ models from your army by 1."
         },
         {
           "name": "Corsairs and Travelling Players",
+          "id": "8344-0055-bb1f-4783",
           "text": "If your Army Faction is **DRUKHARI**, you can include **HARLEQUINS** and **ANHRATHE** units in your army, even though they do not have the **DRUKHARI** Faction keyword. The combined points value of **HARLEQUINS** and/or **ANHRATHE** units you can include in your army depends on the battle size, as follows:\n- Incursion: Up to 250 pts\n- Strike Force: Up to 500 pts\n- Onslaught: Up to 750 pts\nNo **HARLEQUINS** or **ANHRATHE** models included in your army in this way can be your WARLORD, and they cannot be given Enhancements."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010581006",
+          "name": "A CHALLENGE MET",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:c8202fa165175907"
+        },
+        {
+          "wahapedia": "000010581007",
+          "name": "ACROBATIC DISPLAY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:6028401ebd73fb2e"
+        },
+        {
+          "wahapedia": "000010581003",
+          "name": "DEADLY DEBUT",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:8d7ff777b6935d54"
+        },
+        {
+          "wahapedia": "000010581005",
+          "name": "PRETERNATURAL AGILITY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:ac8584b77560505b"
+        },
+        {
+          "wahapedia": "000010581004",
+          "name": "FEIGNED WEAKNESS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:21ee1f059d6e2a6a"
+        },
+        {
+          "wahapedia": "000010581002",
+          "name": "BERSERK FUGUE",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:4c7ecc34b6513f46"
         }
       ]
     },
@@ -382,11 +657,36 @@
       "rules": [
         {
           "name": "Exacting Cruelty",
+          "id": "4075-171a-38ab-65d5",
           "text": "Friendly **WYCH CULT** units' melee attacks have **[LETHAL HITS: non-MONSTER/VEHICLE]**.\n\nThis **detachment** has the **WYCH CULT** tag and cannot be taken with another **WYCH CULT detachment**."
         },
         {
           "name": "Corsairs and Travelling Players",
+          "id": "8344-0055-bb1f-4783",
           "text": "If your Army Faction is **DRUKHARI**, you can include **HARLEQUINS** and **ANHRATHE** units in your army, even though they do not have the **DRUKHARI** Faction keyword. The combined points value of **HARLEQUINS** and/or **ANHRATHE** units you can include in your army depends on the battle size, as follows:\n- Incursion: Up to 250 pts\n- Strike Force: Up to 500 pts\n- Onslaught: Up to 750 pts\nNo **HARLEQUINS** or **ANHRATHE** models included in your army in this way can be your WARLORD, and they cannot be given Enhancements."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011033004",
+          "name": "ACROBATIC DISPLAY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:989841fafad419bf"
+        },
+        {
+          "wahapedia": "000011033002",
+          "name": "PLANNED STRIKES",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:f8e262329d282398"
+        },
+        {
+          "wahapedia": "000011033003",
+          "name": "SCULPTING THE STAGE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:61b22835740526ad"
         }
       ]
     },
@@ -400,11 +700,36 @@
       "rules": [
         {
           "name": "Contracted Harvest",
+          "id": "c164-a394-c3c9-75ca",
           "text": "Friendly **BLADES FOR HIRE/KABAL** units’ ranged attacks have **[SUSTAINED HITS 1: non-MONSTER/VEHICLE]**.\n\nThis **detachment** has the **KABAL** tag and cannot be taken with another **KABAL detachment**."
         },
         {
           "name": "Corsairs and Travelling Players",
+          "id": "8344-0055-bb1f-4783",
           "text": "If your Army Faction is **DRUKHARI**, you can include **HARLEQUINS** and **ANHRATHE** units in your army, even though they do not have the **DRUKHARI** Faction keyword. The combined points value of **HARLEQUINS** and/or **ANHRATHE** units you can include in your army depends on the battle size, as follows:\n- Incursion: Up to 250 pts\n- Strike Force: Up to 500 pts\n- Onslaught: Up to 750 pts\nNo **HARLEQUINS** or **ANHRATHE** models included in your army in this way can be your WARLORD, and they cannot be given Enhancements."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011037002",
+          "name": "PRIORITISED VICTIM",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:0f6733780c59630a"
+        },
+        {
+          "wahapedia": "000011037004",
+          "name": "KILLERS FROM THE DARK SPIRES",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:4e1ac4ba52d62f96"
+        },
+        {
+          "wahapedia": "000011037003",
+          "name": "SHADOWS’ REACH",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:9622b52aa2aaad1c"
         }
       ]
     },
@@ -418,11 +743,36 @@
       "rules": [
         {
           "name": "Darkest Artifice",
+          "id": "f006-88d9-7920-5932",
           "text": "Attacks that target friendly **CRONOS/TALOS** units with a **S** greater than that unit’s **T** have ‑1 to **wound rolls**.\n\n\nThis **detachment** has the **COVENS** tag and cannot be taken with another **COVENS detachment**."
         },
         {
           "name": "Corsairs and Travelling Players",
+          "id": "8344-0055-bb1f-4783",
           "text": "If your Army Faction is **DRUKHARI**, you can include **HARLEQUINS** and **ANHRATHE** units in your army, even though they do not have the **DRUKHARI** Faction keyword. The combined points value of **HARLEQUINS** and/or **ANHRATHE** units you can include in your army depends on the battle size, as follows:\n- Incursion: Up to 250 pts\n- Strike Force: Up to 500 pts\n- Onslaught: Up to 750 pts\nNo **HARLEQUINS** or **ANHRATHE** models included in your army in this way can be your WARLORD, and they cannot be given Enhancements."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011041004",
+          "name": "URGENT METAMORPHOSIS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:62474c9dd6622840"
+        },
+        {
+          "wahapedia": "000011041002",
+          "name": "SALTING THE WOUND",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:e6ef286707b34c1b"
+        },
+        {
+          "wahapedia": "000011041003",
+          "name": "DIVIDENDS OF AGONY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:08e05eee983f151c"
         }
       ]
     }

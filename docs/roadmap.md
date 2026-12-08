@@ -241,8 +241,9 @@ Pain, the 118 datasheets that don't load (hull footprints, model types without a
 ## Phase 4: army rules as data (open-ended; the bulk of the project)
 
 *Planned with the user on 2026-12-08: `PLAN.md` has batch 4.1 (M145–M155), worked through like Phases 1–3, with the
-user's answers (answers 22–25 below). It builds the effect layer through the stock lists' own rules. Items 1–3 start
-in M145 (the design, one modifier pipeline, the rules inventory with the coverage report and the pre-game notice);
+user's answers (answers 22–25 below). It builds the effect layer through the stock lists' own rules. Items 1–3 started
+in M145 (done, D-147: the design, one modifier pipeline, the rules inventory with the coverage report
+`docs/dev/coverage/army_rules.md` and the pre-game notice);
 item 1's blocks are M146–M150, item 5 is M151, and item 4 begins with the stock lists. Phase 3's muster leftovers
 are M152, the client M153 and the bot M154; M155 reviews the batch and plans batch 4.2.*
 

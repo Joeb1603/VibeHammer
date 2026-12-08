@@ -86,7 +86,7 @@ void effect_progress(GameState& state, Events&) {
 void make_effect_roll(GameState& state, DiceSource& dice, Events& events) {
     StratagemEffect& e = effect_of(state);
     const Model& m = selected_model(state, e);
-    const std::vector<int> faces = roll_d6s(dice, effect_dice(e.stratagem, m));
+    const std::vector<int> faces = roll_d6s(dice, effect_dice(e.stratagem, *state.find_unit(e.unit), m));
     const EffectMortalWounds mw = judge_effect_roll(e.stratagem, faces);
     e.rolled = true;
     e.enemy_mortal_wounds = mw.enemy;
@@ -96,7 +96,7 @@ void make_effect_roll(GameState& state, DiceSource& dice, Events& events) {
 
 void describe_effect_roll(const GameState& state, RollDiceInfo& info) {
     const StratagemEffect& e = effect_of(state);
-    info.dice = effect_dice(e.stratagem, selected_model(state, e));
+    info.dice = effect_dice(e.stratagem, *state.find_unit(e.unit), selected_model(state, e));
     info.target = e.enemy;
     info.model = e.model;
     info.need = e.stratagem == Stratagem::Explosives ? kExplosivesSuccess : kCrushingImpactSuccess;

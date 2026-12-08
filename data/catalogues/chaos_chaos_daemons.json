@@ -910,7 +910,52 @@
       "rules": [
         {
           "name": "Warp Rifts",
+          "id": "877e-cc0c-8a1d-be46",
           "text": "Each time a LEGIONES DAEMONICA unit from your army is set up on the battlefield using the Deep Strike ability, if it is set up wholly within your army’s Shadow of Chaos, and/or if it is set up wholly within 6\" of one or more friendly BLOODTHIRSTER, GREAT UNCLEAN ONE, KAIROS FATEWEAVER, KEEPER OF SECRETS, LORD OF CHANGE, ROTIGUS, SHALAXI HELBANE or SKARBRAND units with which it shares the KHORNE, TZEENTCH, NURGLE or SLAANESH keyword, it can be set up anywhere that is more than 6\" horizontally away from all enemy models, instead of more than 8\"."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008437007",
+          "name": "DAEMONIC INVULNERABILITY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:197b6741d3c83927"
+        },
+        {
+          "wahapedia": "000008437006",
+          "name": "THE REALM OF CHAOS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ee5236e5efb7856b"
+        },
+        {
+          "wahapedia": "000008437004",
+          "name": "DRAUGHT OF TERROR",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:32351f531edc797f"
+        },
+        {
+          "wahapedia": "000008437005",
+          "name": "DENIZENS OF THE WARP",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:154ea761052e9abe"
+        },
+        {
+          "wahapedia": "000008437003",
+          "name": "WARP SURGE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:25b1e21090f610c3"
+        },
+        {
+          "wahapedia": "000008437002",
+          "name": "CORRUPT REALSPACE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a3e578eb6c69d5ca"
         }
       ]
     },
@@ -924,7 +969,52 @@
       "rules": [
         {
           "name": "Beguiling Aura",
+          "id": "39be-93e1-e33d-c052",
           "text": "LEGIONES DAEMONICA SLAANESH units from your army are eligible to declare a charge in a turn in which they Fell Back."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009807003",
+          "name": "ARCHAGONISTS",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:da696a134a68fa86"
+        },
+        {
+          "wahapedia": "000009807007",
+          "name": "OVERWHELMING EXCESS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ccc16d307379a2ef"
+        },
+        {
+          "wahapedia": "000009807006",
+          "name": "CAVALCADE OF BLADES",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:e38953b30c4689ca"
+        },
+        {
+          "wahapedia": "000009807002",
+          "name": "RAPTUROUS AGONY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:044fb0c221229031"
+        },
+        {
+          "wahapedia": "000009807005",
+          "name": "PHANTASMAL LONGING",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:8076100fa60a7fbd"
+        },
+        {
+          "wahapedia": "000009807004",
+          "name": "SENSORY EXCRUCIATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:bd338272b9b9dd96"
         }
       ]
     },
@@ -938,7 +1028,52 @@
       "rules": [
         {
           "name": "Fates in Flux",
+          "id": "80bc-eca8-f505-af8f",
           "text": "You start the battle with three Flux tokens (we recommend using a dice to track how many Flux tokens you have). You can spend one Flux token just after an Advance roll, Hit roll, Wound roll, Damage roll, saving throw or Hazardous test is made for a LEGIONES DAEMONICA TZEENTCH model or LEGIONES DAEMONICA TZEENTCH unit from your army to re‑roll the result of that roll, throw or test. Flux tokens can also be spent to enhance the effect of some Stratagems. Each time you spend a Flux token, reduce the number of Flux tokens you have by one and your opponent gains one Flux token. \n\n\n Whenever your opponent has one or more Flux tokens, they can spend one Flux token after an Advance roll, Hit roll, Wound roll or saving throw is made for a model or unit from their army, to re‑roll the result of that roll or throw. If they do, they reduce the number of Flux tokens they have by one and you gain one Flux token. This is ignored if your opponent has the Fates in Flux Detachment rule. \n\n\nIn your Command phase, if your opponent has one or more Flux tokens, you gain one Flux token. \n\n\n**Designer’s Note**: *When using fast dice rolling, this rule can be used to spend any number of Flux tokens (up to the amount you have), to re‑roll a number of dice up to the amount spent, after rolling multiple rolls or saving throws at once.*"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009811003",
+          "name": "PYROGENESIS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:1a7c03eb3dbd49f6"
+        },
+        {
+          "wahapedia": "000009811005",
+          "name": "FATEBORNE NIGHTMARES",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:ef7006a5b35ef1ab"
+        },
+        {
+          "wahapedia": "000009811002",
+          "name": "IMPOSSIBLE ECLIPSE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:9186bf0135c01dfe"
+        },
+        {
+          "wahapedia": "000009811004",
+          "name": "FLICKERING REALITY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:90557cb4347c2300"
+        },
+        {
+          "wahapedia": "000009811006",
+          "name": "FICKLEFIRE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:9f818ddef23f84b3"
+        },
+        {
+          "wahapedia": "000009811007",
+          "name": "DELIRIUM UNMADE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:90413f25a3cf79b2"
         }
       ]
     },
@@ -952,11 +1087,57 @@
       "rules": [
         {
           "name": "Murdercall",
+          "id": "a060-8e3c-1962-c159",
           "text": "In your opponent’s movement phase, each time an enemy unit (excluding **^^Aircraft^^**) ends a move within 8\" of one or more **^^Legiones Daemonica Khorne^^** units from your army, one of those ^^**Legiones Daemonica Khorne**^^ units can make a surge move of up to D6\"."
         },
         {
           "name": "Bloodtainted",
+          "id": "0a0b-2c0a-fc4a-757d",
           "text": "At the end of a phase in which a **^^Legiones Daemonica Khorne**^^ unit from your army destroyed an enemy unit that was within range of an objective marker at the start of the phase, if your unit has a higher Level of Control over that objective marker, that objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009816007",
+          "name": "SHEATHED IN BRASS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:0293588ffcbcb0fe"
+        },
+        {
+          "wahapedia": "000009816006",
+          "name": "FOOLS’ FLIGHT",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:e117e77c1792b4fd"
+        },
+        {
+          "wahapedia": "000009816005",
+          "name": "BLOOD BEGETS SKULLS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:908f40ac76ee2f24"
+        },
+        {
+          "wahapedia": "000009816004",
+          "name": "SKULLS BEGET BLOOD",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:c3d46018b003cdf8"
+        },
+        {
+          "wahapedia": "000009816003",
+          "name": "GORE‑HUNGRY ONSLAUGHT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:58ee70dcfbae8fb5"
+        },
+        {
+          "wahapedia": "000009816002",
+          "name": "WRATH UNDENIABLE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:8e6ab353c6434ba6"
         }
       ]
     },
@@ -970,7 +1151,52 @@
       "rules": [
         {
           "name": "Melancholic Miasma",
+          "id": "5d0f-7c63-fb1e-c882",
           "text": "While an enemy unit is within 9\" of one or more LEGIONES DAEMONICA NURGLE units from your army, that enemy unit is within your army’s Shadow of Chaos. In each player’s Command phase, select one enemy unit within your army’s Shadow of Chaos. That unit must take a Battle‑shock test."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009820002",
+          "name": "SEEPING VIRULENCE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:6e9f97f5186688bd"
+        },
+        {
+          "wahapedia": "000009820003",
+          "name": "FEVER VISIONS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:7f58505d9e9ed66e"
+        },
+        {
+          "wahapedia": "000009820006",
+          "name": "MURKSHADOWS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:5a042db0d8c32d35"
+        },
+        {
+          "wahapedia": "000009820007",
+          "name": "PLAGUE OF WOES",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:3b5ea1d4ede8fc97"
+        },
+        {
+          "wahapedia": "000009820005",
+          "name": "ROT AND RENEWAL",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:c985ff8b52bf696b"
+        },
+        {
+          "wahapedia": "000009820004",
+          "name": "FOETID RESURGENCE",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:885eb05e48968f8a"
         }
       ]
     },
@@ -984,7 +1210,52 @@
       "rules": [
         {
           "name": "First Prince of Chaos",
+          "id": "78ed-576b-c0bf-0182",
           "text": "Abilities for this Detachment are linked to the relevant units."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009979005",
+          "name": "ENCROACHING DARKNESS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:6d676cf90b683709"
+        },
+        {
+          "wahapedia": "000009979004",
+          "name": "DEATH DENIED",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:3bc61467da2a5e5a"
+        },
+        {
+          "wahapedia": "000009979006",
+          "name": "SHADE PATH",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:0ce70d3bb64c6528"
+        },
+        {
+          "wahapedia": "000009979002",
+          "name": "SPITEFUL DEMISE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:baa473815bddec1a"
+        },
+        {
+          "wahapedia": "000009979003",
+          "name": "CHANNELLED WRATH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:4fbcc312df4b13f0"
+        },
+        {
+          "wahapedia": "000009979007",
+          "name": "BINDING SHADOW",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:b355f5e38f8b905c"
         }
       ],
       "only_with": [
@@ -1021,7 +1292,31 @@
       "rules": [
         {
           "name": "Unholy Avalanche",
+          "id": "6409-f3cf-512e-0c87",
           "text": "If a friendly **LEGIONES DAEMONICA MOUNTED** unit made a **fall‑back move** this turn, that move does not prevent that unit from being **eligible to shoot/eligible to declare a charge**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011021004",
+          "name": "INESCAPABLE MANIFESTATIONS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:75e3e436c2053b2e"
+        },
+        {
+          "wahapedia": "000011021003",
+          "name": "WARP-RIDERS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:da8ef5215884b3a4"
+        },
+        {
+          "wahapedia": "000011021002",
+          "name": "FROM BEYOND THE VEIL",
+          "cp": 2,
+          "type": "",
+          "hash": "fnv1a64:80f16f6aace9d692"
         }
       ]
     },
@@ -1035,7 +1330,38 @@
       "rules": [
         {
           "name": "Loci of Power",
+          "id": "19c7-2501-d1b4-4451",
           "text": "Friendly LEGIONES DAEMONICA CHARACTER models (excluding MONSTER models) have +1 Ld and OC."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011025002",
+          "name": "CARNIVAL OF EXCESS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:1a23ed3727e61255"
+        },
+        {
+          "wahapedia": "000011025003",
+          "name": "CALL TO MURDER",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:cc61a525a7827f84"
+        },
+        {
+          "wahapedia": "000011025005",
+          "name": "SKIRLING MAGICKS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:818daacb5188db75"
+        },
+        {
+          "wahapedia": "000011025004",
+          "name": "BILIOUS BLESSING",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:9e8d93ca3344c2aa"
         }
       ]
     },
@@ -1049,7 +1375,31 @@
       "rules": [
         {
           "name": "Shudderblink",
+          "id": "1e7e-379f-1b7e-df7d",
           "text": "When a friendly **LEGIONES DAEMONICA BATTLELINE** unit is selected to make an **advance move**: \n- That unit’s ranged attacks have **[ASSAULT]** until the end of the turn. \n- That move does not prevent that unit from being **eligible to declare a charge**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011029004",
+          "name": "INCORPOREAL ENTITIES",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:aae9f668db73aecf"
+        },
+        {
+          "wahapedia": "000011029002",
+          "name": "DAEMONIC INFESTATION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:4b47509184642498"
+        },
+        {
+          "wahapedia": "000011029003",
+          "name": "SOULSEEING",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:19259fbcca811aa6"
         }
       ]
     }

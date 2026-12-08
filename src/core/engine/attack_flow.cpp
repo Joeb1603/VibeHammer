@@ -1371,7 +1371,7 @@ void start_attacks(GameState& state, UnitId attacker, const AttackContext& conte
     f.selections = std::move(selections);
     f.shooting_type = shooting_type;  // D-093: new targets (04.03.03) must fit it too
     watch_surges(state, f);           // M113 (D-115): 21.01, only in a game with surge rules
-    events.push_back(event::AttackBatchesGathered{attacker, f.batches});
+    events.push_back(event::AttackBatchesGathered{attacker, f.batches, f.context});
 
     // 01.03: the attacking unit's controlling player is active until its attacks are resolved.
     state.flow.activation =

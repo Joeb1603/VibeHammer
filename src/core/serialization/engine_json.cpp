@@ -631,6 +631,7 @@ void to_json(Json& j, const GameEvent& v) {
             } else if constexpr (std::is_same_v<T, AttackBatchesGathered>) {
                 j["attacker"] = e.attacker;
                 j["batches"] = e.batches;
+                j["context"] = e.context;
             } else if constexpr (std::is_same_v<T, AttackBatchSelected>) {
                 j["attacker"] = e.attacker;
                 j["batch"] = e.batch;
@@ -1013,7 +1014,8 @@ void from_json(const Json& j, GameEvent& v) {
     } else if (kind == "ModelRemovedForCoherency") {
         v = ModelRemovedForCoherency{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>()};
     } else if (kind == "AttackBatchesGathered") {
-        v = AttackBatchesGathered{j.at("attacker").get<UnitId>(), j.at("batches").get<std::vector<AttackBatch>>()};
+        v = AttackBatchesGathered{j.at("attacker").get<UnitId>(), j.at("batches").get<std::vector<AttackBatch>>(),
+                                  j.contains("context") ? j.at("context").get<AttackContext>() : AttackContext{}};
     } else if (kind == "AttackBatchSelected") {
         v = AttackBatchSelected{j.at("attacker").get<UnitId>(), j.at("batch").get<std::size_t>(),
                                 j.at("target").get<UnitId>(), j.at("attack_dice").get<int>()};

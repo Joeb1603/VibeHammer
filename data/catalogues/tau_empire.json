@@ -498,11 +498,57 @@
       "rules": [
         {
           "name": "Patient Hunter",
+          "id": "317c-3f1d-9993-b610",
           "text": "During the third, fourth and fifth battle rounds, ranged weapons equipped by **T’AU EMPIRE** models from your army have the **[SUSTAINED HITS 1]** ability. During the third, fourth and fifth battle rounds, while a unit is a Guided unit (see For the Greater Good), each time a ranged attack is made by a model in that unit that targets a Spotted unit, you can ignore any or all modifiers to that attack’s Ballistic skill characteristics and/or all modifiers to the Hit roll."
         },
         {
           "name": "Sustained Hits",
+          "id": "1897-c22c-9597-12b1",
           "text": "This ability always takes the form **[SUSTAINED HITS X]**. Each time an attack made with a **[SUSTAINED HITS]** weapon results in a **critical hit**, that attack results in a number of additional hits on the target as denoted by **X**.\n***Example:** An attack made with a **[SUSTAINED HITS 2]** weapon results in a **critical hit**. That attack therefore hits the target three times (once from the **critical hit**, and twice more from the **[SUSTAINED HITS 2]** ability).*"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008443003",
+          "name": "POINT-BLANK AMBUSH",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:64679249149fff18"
+        },
+        {
+          "wahapedia": "000008443002",
+          "name": "A TEMPTING TRAP",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:d075c8c6ed5674e7"
+        },
+        {
+          "wahapedia": "000008443007",
+          "name": "WALL OF MIRRORS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:2a76b98b4dff7681"
+        },
+        {
+          "wahapedia": "000008443004",
+          "name": "COORDINATE TO ENGAGE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:27a71efe9bfabe30"
+        },
+        {
+          "wahapedia": "000008443005",
+          "name": "COMBAT EMBARKATION",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:8bf0e665a3aa898c"
+        },
+        {
+          "wahapedia": "000008443006",
+          "name": "PHOTON GRENADES",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:246ab6b32cf8f564"
         }
       ]
     },
@@ -518,15 +564,62 @@
       "rules": [
         {
           "name": "Killing Blow",
+          "id": "f9d3-b36b-e093-4fb4",
           "text": "During the first, second and third battle rounds, ranged weapons equipped by **T’AU EMPIRE** models from your army have the **[ASSAULT]** ability. During the first, second and third battle rounds, while a unit is a Guided unit (see For the Greater Good), its ranged weapons have the **[LETHAL HITS]** ability."
         },
         {
           "name": "Assault",
+          "id": "fc8a-8c24-bae9-cc1c",
           "text": "Units containing one or more models with an **[ASSAULT]** weapon can shoot using **assault shooting** (10.05)."
         },
         {
           "name": "Lethal Hits",
+          "id": "d1d1-611e-5191-1095",
           "text": "Each time an attack made with a **[LETHAL HITS]** weapon results in a **critical hit**, you can choose for that attack to automatically wound the target. \n***Designer’s Note:** Choosing to automatically wound the target means that no **wound roll** is made for that attack. You may decide against this, as it means that attack cannot result in a **critical wound** and so cannot trigger other abilities such as [DEVASTATING WOUNDS].*"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008812004",
+          "name": "FOCUSED FIRE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:d6e634fd62fbf4fd"
+        },
+        {
+          "wahapedia": "000008812002",
+          "name": "PINPOINT COUNTER-OFFENSIVE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:fc70c49311583acf"
+        },
+        {
+          "wahapedia": "000008812003",
+          "name": "AGGRESSIVE MOBILITY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:097c0e49f520d355"
+        },
+        {
+          "wahapedia": "000008812005",
+          "name": "COMBAT DEBARKATION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:96687dcb6de2c53d"
+        },
+        {
+          "wahapedia": "000008812006",
+          "name": "PULSE ONSLAUGHT",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:bbac53d3faa3ca56"
+        },
+        {
+          "wahapedia": "000008812007",
+          "name": "COUNTERFIRE DEFENCE SYSTEMS",
+          "cp": 2,
+          "type": "Wargear",
+          "hash": "fnv1a64:06c6ae56e1f15b2d"
         }
       ]
     },
@@ -548,7 +641,52 @@
       "rules": [
         {
           "name": "Bonded Heroes",
+          "id": "400b-c724-6710-76b1",
           "text": "Each time a **T’AU EMPIRE BATTLESUIT** model from your army makes a ranged attack that targets a unit within 12\", improve the Strength characteristic of that attack by 1. If that attack targets a unit within 8\", improve the Armour Penetration characteristic of that attack by 1 as well."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008816005",
+          "name": "THE ARRO’KON PROTOCOL",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:7a8bbeb391564dbc"
+        },
+        {
+          "wahapedia": "000008816002",
+          "name": "FAIL-SAFE DETONATOR",
+          "cp": 2,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:ebea5d2d6b74c262"
+        },
+        {
+          "wahapedia": "000008816006",
+          "name": "THE TORCHSTAR GAMBIT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:9b5f7daa23807a72"
+        },
+        {
+          "wahapedia": "000008816004",
+          "name": "THE SHORTENED BLADE",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:db9c894479c7725d"
+        },
+        {
+          "wahapedia": "000008816007",
+          "name": "GRAV-INHIBITOR FIELD",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:edac4b8ca74ee7de"
+        },
+        {
+          "wahapedia": "000008816003",
+          "name": "STIMM INJECTORS",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:4d46a05bd8849b64"
         }
       ]
     },
@@ -568,11 +706,57 @@
       "rules": [
         {
           "name": "Hunter's Instincts",
+          "id": "4129-703-44-c6c",
           "text": "Each time a **^^Kroot^^** model from your army makes an attack, add 1 to the Hit roll if the target of that attack is below its Starting Strength, and add 1 to the Wound roll as well if the target of that attack is Below Half-strength."
         },
         {
           "name": "Skirmish Fighters",
+          "id": "67b0-9549-34a5-63e5",
           "text": "**^^Kroot^^** models from your army have a 6+ invulnerable save against melee attacks and a 5+ invulnerable save against ranged attacks."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008822002",
+          "name": "JOIN THE HUNT",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:9bb349321c1e2429"
+        },
+        {
+          "wahapedia": "000008822003",
+          "name": "A TRAP WELL LAID",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:2f5717dbb4df0fea"
+        },
+        {
+          "wahapedia": "000008822007",
+          "name": "HIDDEN HUNTERS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:8e6e8a6f163cb698"
+        },
+        {
+          "wahapedia": "000008822005",
+          "name": "THE GRISLY FEAST",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:48f40ed883b2f4ea"
+        },
+        {
+          "wahapedia": "000008822006",
+          "name": "GUERRILLA WARRIORS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:fb6af78fbf84558d"
+        },
+        {
+          "wahapedia": "000008822004",
+          "name": "EMP GRENADES",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:e10d85e7afcecd8c"
         }
       ]
     },
@@ -592,15 +776,41 @@
       "rules": [
         {
           "name": "Integrated Command Structure",
+          "id": "eb32-1926-a607-c01c",
           "text": "Friendly **KROOT/VESPID STINGWINGS** units have the Harnessed Alien Instincts ability.\n\nFriendly **GHOSTKEEL BATTLESUIT/STEALTH BATTLESUITS** units have the Localised Stealth Projectors (Aura) ability\n\nThis **detachment** has the **AUXILIARIES** tag and cannot be taken with another **AUXILIARIES detachment**."
         },
         {
           "name": "Localised Stealth Projectors (Aura)",
+          "id": "b2d8-1aa1-f125-d1ff",
           "text": "When a friendly **KROOT/VESPID STINGWINGS** unit within 6\" of this unit has shot, those attacks do not prevent that unit from being **hidden**."
         },
         {
           "name": "Harnessed Alien Instincts",
+          "id": "88ee-544b-f15d-7570",
           "text": "In your Shooting phase, this unit can select one **visible** enemy unit within 12\". That enemy unit is **prey‑marked**:\n- While a unit is **prey‑marked**, that unit has +3\" **detection range**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009840003",
+          "name": "ALIEN EXPERTISE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:90cf136024aa83ad"
+        },
+        {
+          "wahapedia": "000009840002",
+          "name": "EXPERIMENTAL MODIFICATIONS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:ee667efcb52197bd"
+        },
+        {
+          "wahapedia": "000009840004",
+          "name": "GUIDED BY UNITY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:cb3bc9f7ccabe587"
         }
       ]
     },
@@ -620,7 +830,17 @@
       "rules": [
         {
           "name": "Superior Craftmanship",
+          "id": "492b-52cc-f6f2-0d20",
           "text": "Friendly **BATTLESUIT CHARACTER** units’ ranged attacks have +6\" **R**.\n\nThis **detachment** has the **BATTLESUIT** tag and cannot be taken with another **BATTLESUIT detachment**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009984002",
+          "name": "EXPERIMENTAL AMMUNITION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:d5fcbc304e469616"
         }
       ]
     },
@@ -634,7 +854,31 @@
       "rules": [
         {
           "name": "Expert Fieldcraft",
+          "id": "8502-1f5c-bb6f-412c",
           "text": "In your Shooting phase, when a friendly **PATHFINDER TEAM/STEALTH BATTLESUITS** unit is **selected to shoot**, those ranged attacks do not prevent your unit from being **hidden**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010897003",
+          "name": "MICRODRONE SUPPORT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:3b55b6089f3f9bb3"
+        },
+        {
+          "wahapedia": "000010897004",
+          "name": "AUTOREACTIVE CAMOUFLAGE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:3f1a0650df8b84ac"
+        },
+        {
+          "wahapedia": "000010897002",
+          "name": "MARKER BEACON",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:4b616b373bbb0085"
         }
       ]
     }

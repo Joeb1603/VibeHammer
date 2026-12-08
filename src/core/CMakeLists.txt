@@ -12,6 +12,7 @@ add_library(wh40k_core STATIC
     data/random_roster.cpp
     data/roster_export.cpp
     data/roster_import.cpp
+    data/rules_inventory.cpp
     data/scenario_loader.cpp
     data/secondary_cards.cpp
     data/unit_files.cpp
@@ -67,6 +68,8 @@ add_library(wh40k_core STATIC
     rules/attack_sequence.cpp
     rules/card_rules.cpp
     rules/attacks.cpp
+    rules/characteristics.cpp
+    rules/modifier_pipeline.cpp
     rules/core_abilities.cpp
     rules/random_characteristics.cpp
     rules/scoring.cpp
@@ -88,6 +91,7 @@ add_library(wh40k_core STATIC
     rules/terrain.cpp
     rules/unit_actions.cpp
     rules/unit_strength.cpp
+    rules/weapon_abilities.cpp
     serialization/engine_json.cpp
     serialization/flow_json.cpp
     serialization/json.cpp

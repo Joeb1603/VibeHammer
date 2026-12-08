@@ -1325,7 +1325,52 @@
       "rules": [
         {
           "name": "Marks of Chaos",
+          "id": "009d-9d09-08c7-82e5",
           "text": "When mustering your army, when you select a ^^Heretic Astartes^^ unit to include in your army, if that unit is not an ^^Epic Hero^^ and does not already have one of the following keywords, you must select one for that unit to gain and note it on your Army Roster: ^^Khorne, Tzeentch, Nurgle, Slaanesh, Chaos Undivided^^.\n\n\nEach time a unit with one of these keywords gains a weapon ability as the result of a Dark Pact and does not fail the resulting Leadership test, until the end of the phase, that unit gains the associated ability below.\n\n\nRESTRICTIONS\n- You cannot select the ^^Khorne^^ keyword for a ^^Psyker^^ unit.\n- A **CHARACTER/EPIC HERO** unit can only be attached to a unit if both units share the same keyword from the list above.\n- A unit can only embark within (or start the battle embarked within) a ^^Transport^^ if both of those units share the same keyword from the list above.’"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008358004",
+          "name": "PROFANE ZEAL",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:a0b7a88f5e26fd10"
+        },
+        {
+          "wahapedia": "000008358005",
+          "name": "SKINSHIFT",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:c48652531adf137f"
+        },
+        {
+          "wahapedia": "000008358002",
+          "name": "EYE OF THE GODS",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:59b4da112f0b957f"
+        },
+        {
+          "wahapedia": "000008358006",
+          "name": "TORPEFYING REFRAIN",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:bddab05db99b01d1"
+        },
+        {
+          "wahapedia": "000008358007",
+          "name": "FESTERING MIASMA",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:ac6fe62fd702bc1a"
+        },
+        {
+          "wahapedia": "000008358003",
+          "name": "ETERNAL HATE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:2b5648d3f3d80302"
         }
       ],
       "attachments": [
@@ -1551,7 +1596,52 @@
       "rules": [
         {
           "name": "Focus of Hatred",
+          "id": "6f2f-8cf6-20e7-4c4c",
           "text": "At the start of your Command phase, select one unit from your opponent's army to be your focus of hatred. Until the start of your next Command phase, each time a ^^**Heretic Astartes**^^ model from your army (excluding ^^**Damned**^^ models) makes an attack that targets your focus of hatred, you can re-roll the Hit roll."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008961006",
+          "name": "LET THE GALAXY BURN",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ac6ed6021066ec51"
+        },
+        {
+          "wahapedia": "000008961003",
+          "name": "CONTEMPTUOUS DISREGARD",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:5d7fd40ae9ec3f76"
+        },
+        {
+          "wahapedia": "000008961004",
+          "name": "BRINGERS OF DESPAIR",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:39c227905bdaf2dd"
+        },
+        {
+          "wahapedia": "000008961002",
+          "name": "ENDLESS IRE",
+          "cp": 2,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:164d310525825bd9"
+        },
+        {
+          "wahapedia": "000008961007",
+          "name": "MILLENNIA OF EXPERIENCE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:3dd8c55c2eb66c6f"
+        },
+        {
+          "wahapedia": "000008961005",
+          "name": "BLACK CRUSADE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a7f3415d4ea7a536"
         }
       ]
     },
@@ -1565,7 +1655,52 @@
       "rules": [
         {
           "name": "Masters of Misdirection",
+          "id": "ea79-5d28-1dc3-b123",
           "text": "In the Declare Battle Formations step, you can select a number of ^^**Legionaries**^^ and ^^**Cultist Mob**^^ units from your army; until the end of the battle, those units, and any ^^**Character**^^ units attached to them (excluding ^^**Epic Heroes**^^), have the Infiltrator ability. The maximum number of units you can select in this way depends on the battle size, as shown below.\n\n\n**Battle Size | Legionaries | Cultist Mobs**\nIncursion | Up to 2 units | Up to 2 units\nStrike Force | Up to 3 units | Up to 3 units\nOnslaught | Up to 4 units | Up to 4 units"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008965004",
+          "name": "PICK THEM OFF",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:b238e1e76d76149b"
+        },
+        {
+          "wahapedia": "000008965003",
+          "name": "FROM ALL SIDES",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:549a90cadc4f350d"
+        },
+        {
+          "wahapedia": "000008965005",
+          "name": "COILS OF DECEPTION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:048b1bf40ca64a01"
+        },
+        {
+          "wahapedia": "000008965006",
+          "name": "RELENTLESS PURSUIT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:da7fe30369582799"
+        },
+        {
+          "wahapedia": "000008965007",
+          "name": "SCRAMBLED COORDINATES",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:6ac256ef76683a95"
+        },
+        {
+          "wahapedia": "000008965002",
+          "name": "DETONATOR",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:387c9e33c9e197f3"
         }
       ]
     },
@@ -1581,7 +1716,52 @@
       "rules": [
         {
           "name": "Raiders and Reavers",
+          "id": "4fef-0ab4-2b60-48c4",
           "text": "Ranged weapons equipped by ^^**Heretic Astartes**^^ models from your army have the [ASSAULT] ability, and each time a ^^**Heretic Astartes**^^ model from your army makes an attack that targets a unit within range of an objective marker, improve the Armour Penetration characteristic of that attack by 1."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008969003",
+          "name": "SCOUR AND SEIZE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:542fd9d6b268e997"
+        },
+        {
+          "wahapedia": "000008969002",
+          "name": "UNFAILINGLY OBDURATE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:d176a56862b32b87"
+        },
+        {
+          "wahapedia": "000008969006",
+          "name": "RUINOUS RAID",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:9f2a8ba1716a547f"
+        },
+        {
+          "wahapedia": "000008969007",
+          "name": "REAVERS’ HASTE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:eef3b081c431fb68"
+        },
+        {
+          "wahapedia": "000008969004",
+          "name": "OPPORTUNISTIC RAIDERS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:3552809dc606b9a5"
+        },
+        {
+          "wahapedia": "000008969005",
+          "name": "WARPCHARGED ENGINES",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:45a6ee535342766e"
         }
       ]
     },
@@ -1595,7 +1775,52 @@
       "rules": [
         {
           "name": "Terror Descends (Aura)",
+          "id": "2731-f494-9e83-4c7c",
           "text": "In the Battle-shock step of your opponent's Command phase, if an enemy unit that is below its Starting Strength is within 12\" of one or more ^^**Heretic Astartes**^^ units from your army, that enemy unit must take a Battle-shock test.\nEach time an enemy unit within 12\" of one or more ^^**Heretic Astartes**^^ units from your army takes a Battle-shock test, subtract 1 from the result.\nEnemy units affected by this Detachment rule do not need to take any other Battle-shock tests in the same phase."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008973004",
+          "name": "PITILESS HUNTERS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:843d7e53106c1557"
+        },
+        {
+          "wahapedia": "000008973002",
+          "name": "DEPTHLESS CRUELTY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:117101b351dabfd6"
+        },
+        {
+          "wahapedia": "000008973003",
+          "name": "BLOODY EXAMPLE",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:c3a676f0fc79a1a3"
+        },
+        {
+          "wahapedia": "000008973007",
+          "name": "MERCILESS PURSUIT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:1f772d948c14f118"
+        },
+        {
+          "wahapedia": "000008973005",
+          "name": "RELENTLESS TERROR",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:2ad33c3137c66047"
+        },
+        {
+          "wahapedia": "000008973006",
+          "name": "SCREAMING DESCENT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:57c343aa1bfa94a2"
         }
       ]
     },
@@ -1609,7 +1834,52 @@
       "rules": [
         {
           "name": "Iron Fortitude",
+          "id": "eb25-bc78-6c52-aaad",
           "text": "Each time a ranged attack targets a ^^**Heretic Astartes**^^ unit from your army (excluding ^^**Damned**^^ units), if the Strength characteristic of that attack is greater than the Toughness characteristic of that unit, subtract 1 from the Wound roll."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008977004",
+          "name": "PITILESS CANNONADE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:64024a098eb4f87c"
+        },
+        {
+          "wahapedia": "000008977005",
+          "name": "POINT-BLANK DESTRUCTION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:78b603c8d2547f91"
+        },
+        {
+          "wahapedia": "000008977002",
+          "name": "PERSISTENT ASSAILANTS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:64d7fb60de8503f3"
+        },
+        {
+          "wahapedia": "000008977003",
+          "name": "BRUTAL ATTRITION",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:f48834301b5556b6"
+        },
+        {
+          "wahapedia": "000008977006",
+          "name": "STEADFAST DETERMINATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:e7ee8bfa7202ba81"
+        },
+        {
+          "wahapedia": "000008977007",
+          "name": "SIEGECRAFT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:29b3644a2d2a13df"
         }
       ]
     },
@@ -1623,7 +1893,52 @@
       "rules": [
         {
           "name": "Desperate Devotion",
+          "id": "bb86-b97c-b67c-a1b9",
           "text": "Each time a ^^**Damned**^^ unit from your army with the Dark Pacts ability is selected to make a Normal or Advance move or declare a charge (excluding units that arrived from Reserves this turn) it can make a Desperate Pact. If it does, until the end of the phase, add 2\" to the Move characteristic of models in that unit and add 2 to Charge rolls made for that unit.\n\n\nDesperate Pacts\nEach time a unit makes a Desperate Pact, it must first take a Leadership test; if that test is failed, the unit suffers D3 mortal wounds before any effects of the Desperate Pact are resolved."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008982002",
+          "name": "CHOSEN FOR GLORY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:a87485cdae6d70b0"
+        },
+        {
+          "wahapedia": "000008982004",
+          "name": "INFERNAL SACRIFICE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:78b7364379a2c4a6"
+        },
+        {
+          "wahapedia": "000008982005",
+          "name": "CRAZED FOCUS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:141de87ef6384cac"
+        },
+        {
+          "wahapedia": "000008982003",
+          "name": "SELFLESS DEMISE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:3e88270520c21dbe"
+        },
+        {
+          "wahapedia": "000008982006",
+          "name": "RECKLESS HASTE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:0ce6719bc131f05e"
+        },
+        {
+          "wahapedia": "000008982007",
+          "name": "MORTAL THRALLS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:0d9f3ffefaa24886"
         }
       ]
     },
@@ -1637,7 +1952,52 @@
       "rules": [
         {
           "name": "Debt to the Soulforge",
+          "id": "2f24-2a2c-c245-fc6a",
           "text": "Each time a ^^**Heretic Astartes Daemon Vehicle**^^ model from your army makes a Dark Pact, it can invoke its contract. If it does, subtract 1 from the resulting Leadership test when making that Dark Pact and, until the end of the phase:\n- Each time a model in that unit makes a ranged attack, add 1 to the Wound roll.\n- Add 2 to the Attacks characteristic of melee weapons equipped by models in that unit."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008986002",
+          "name": "DESPERATE PLEDGE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:2a25d15f221003a8"
+        },
+        {
+          "wahapedia": "000008986004",
+          "name": "DAEMONIC POSSESSION",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:3c9ea0e0c3a5cbfc"
+        },
+        {
+          "wahapedia": "000008986003",
+          "name": "GLUT OF SOULS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:4cb473410a3488b5"
+        },
+        {
+          "wahapedia": "000008986007",
+          "name": "FEEDING FRENZY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:390c590c5782945b"
+        },
+        {
+          "wahapedia": "000008986006",
+          "name": "PREDATORY PURSUIT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:79c5b8142e632556"
+        },
+        {
+          "wahapedia": "000008986005",
+          "name": "UNSTOPPABLE RAMPAGE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:479f879cbfb43d02"
         }
       ]
     },
@@ -1653,7 +2013,52 @@
       "rules": [
         {
           "name": "Creations of Bile",
+          "id": "baec-58bb-7156-3bde",
           "text": "At the start of the battle, select which augmentations are active for ^^**Heretic Astartes Infantry**^^ models (excluding ^^**Damned**^^ models) from your army until the end of the battle. To do so, either select one from the list below, or randomly determine two by rolling two D6. If ^^**Fabius Bile**^^ is your ^^**Warlord**^^, when randomly determining your augmentations, you can re‑roll one or both of the dice. Duplicated augmentations have no additional effect.\n\n\n1 - **Cholinergic Accelerants:** Add 1 to the Attacks characteristic of melee weapons equipped by this model.\n2 - **Hyperadrenal Infusion:** Add 2\" to the Move characteristic of this model.\n3 - **Paraneural Reactions:** Improve the Weapon Skill characteristic of melee weapons equipped by this model by 1.\n4 - **Supracutaneous Chitination:** Improve the Toughness characteristic of this model by 1.\n5 - **Macrotensile Sinews:** Add 1 to the Strength characteristic of melee weapons equipped by this model.\n6 - **Ophthalmic Enhancement:** Improve the Ballistic Skill characteristic of ranged weapons equipped by this model by 1."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009774004",
+          "name": "SPECIMENS FOR THE SPIDER",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:83d2634346d94356"
+        },
+        {
+          "wahapedia": "000009774003",
+          "name": "MASTERS ARE WATCHING",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:7cc94b6801a1875a"
+        },
+        {
+          "wahapedia": "000009774007",
+          "name": "AUTOSTIMULANTS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:3301f54d148e6c96"
+        },
+        {
+          "wahapedia": "000009774006",
+          "name": "DIABOLIC REGENERATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:58e68001b538783c"
+        },
+        {
+          "wahapedia": "000009774005",
+          "name": "DELAYED MUTATIONS",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:df5610d7d089bc81"
+        },
+        {
+          "wahapedia": "000009774002",
+          "name": "MONSTROUS VISAGES",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:e74ed8250ad191fb"
         }
       ]
     },
@@ -1667,7 +2072,31 @@
       "rules": [
         {
           "name": "Empyric Wellspring",
+          "id": "e027-6e15-ddbd-194c",
           "text": "- In your Shooting phase, when a friendly **HERETIC ASTARTES PSYKER** unit (excluding **DAEMON** units) is **selected to shoot**, if that unit makes a **Dark Pact**, that unit’s ranged attacks have +1 **S**. \n- In the Fight phase, when a friendly **HERETIC ASTARTES DAEMON PRINCE/DAEMON PRINCE WITH WINGS** unit (excluding **KHORNE** units) is **selected to fight**, if that unit makes a **Dark Pact**, that unit’s melee attacks have: \n- +2 **S**. \n- +1 **AP**. "
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010152002",
+          "name": "INFERNAL VIGOUR",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:54ecd3465cacaf7b"
+        },
+        {
+          "wahapedia": "000010152003",
+          "name": "FLESHY CURSE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:06c9c37f9e2c0e55"
+        },
+        {
+          "wahapedia": "000010152004",
+          "name": "WREATHED IN WARPFLAME",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:04e2f0c9baffb5d0"
         }
       ]
     },
@@ -1687,7 +2116,52 @@
       "rules": [
         {
           "name": "Terror Made Manifest",
+          "id": "0185-23fb-27a7-56d4",
           "text": "In the Battle‑shock step of your opponent’s Command phase, if an enemy unit that is below its Starting Strength is within 12\" of one or more ^^**Heretic Astartes^^** units from your army, that enemy unit must take a Battle‑shock test, subtracting 1 from the result. Enemy units affected by this Detachment rule do not need to take any other Battle‑shock tests in the same phase. \nEach time a ^^**Heretic Astartes^^** model from your army makes an attack that targets a unit that is Below Half‑strength, add 1 to the Hit roll. \nEach time an attack targets a ^^**Heretic Astartes^^** unit from your army, if the attacking model is Battle‐shocked, subtract 1 from the Hit roll. \nEach time a ^^**Heretic Astartes^^** model from your army makes an attack that targets a Battle‐shocked unit, add 1 to the Wound roll."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010642004",
+          "name": "SADISTIC DISPLAY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:29c324980b7a0b69"
+        },
+        {
+          "wahapedia": "000010642003",
+          "name": "PREY ON THE WEAK",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:c7d28a92b32827a9"
+        },
+        {
+          "wahapedia": "000010642005",
+          "name": "MALICIOUS SURGE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:769f5026be2f389d"
+        },
+        {
+          "wahapedia": "000010642007",
+          "name": "HORRIFIC INCURSION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:cc307ef05f618cb6"
+        },
+        {
+          "wahapedia": "000010642006",
+          "name": "RELENTLESS TERROR",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:71d8e7d8f4f8bafc"
+        },
+        {
+          "wahapedia": "000010642002",
+          "name": "TALONS SUNK DEEP",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:18367d13750ac1e1"
         }
       ]
     },
@@ -1703,7 +2177,52 @@
       "rules": [
         {
           "name": "Tyrannical Motivation",
+          "id": "bc4d-c9cb-320d-97ac",
           "text": "In your Command phase, select one of the following abilities. Until the start of your next Command phase, each ^^**Heretic Astartes Infantry**^^ unit from your army has that ability. At the start of each phase, if such a unit is visible to a friendly **^^Huron Blackheart**^^ model, until the end of the phase, it has both of the following abilities.\n\n\n**Huron's Elite**\nEach time a model in this unit makes an attack, add 1 to the Hit roll.\n\n\n**Mobile Marauders**\nThis unit is eligible to shoot and declare a charge in a turn in which it Fell Back. \n***Designer’s Note:** If a unit is gaining eligibility to shoot and declare a charge in a turn in which it Fell Back as a result of being visible to Huron Blackheart, but after making a Fall Back move it is no longer visible to Huron Blackheart, that unit will not be eligible to shoot in your Shooting phase or to declare a charge in your Charge phase unless it is visible again at the start of the respective phase.*"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010689005",
+          "name": "REAVERS’ FLURRY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:2c19150d16406e42"
+        },
+        {
+          "wahapedia": "000010689002",
+          "name": "HARDENED KILLERS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:8e368f438521a463"
+        },
+        {
+          "wahapedia": "000010689004",
+          "name": "SEIZE THE PRIZE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ee7225e9b9c5a05d"
+        },
+        {
+          "wahapedia": "000010689003",
+          "name": "AT THE TYRANT’S COMMAND",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:ae3efa1932a2e20e"
+        },
+        {
+          "wahapedia": "000010689006",
+          "name": "TO THE FAVOURED THE SPOILS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:00436edb88073be6"
+        },
+        {
+          "wahapedia": "000010689007",
+          "name": "ENCIRCLING SURGE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:4301a03fa3c55811"
         }
       ]
     },
@@ -1717,15 +2236,62 @@
       "rules": [
         {
           "name": "Slaves to None",
+          "id": "4a32-a302-9896-87d4",
           "text": "^^**Heretic Astartes**^^ models from your army lose the Dark Pacts ability. Ranged weapons equipped by **^^Heretic Astartes**^^ models from your army have the [ASSAULT] ability.\n\nWhen mustering your army, you cannot use the Cults of the Dark Gods rule."
         },
         {
           "name": "Vendetta",
+          "id": "9bf6-79b0-a430-7e1e",
           "text": "At the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Vendetta target. Each time a ^^**Heretic Astartes**^^ model from your army (excluding **^^Damned**^^ models) makes an attack that targets your Vendetta target, you can re‑roll the Hit roll."
         },
         {
           "name": "Twisted Doctrine",
+          "id": "49db-1da6-9dd2-b33d",
           "text": "In your Movement phase, each time you set up or select a ^^**Heretic Astartes^^** unit (excluding Battle‑shocked units) from your army to move, it can choose to Default to Doctrine. If it does, it must first take a Battle‑shock test. Then, select one of the following: \n- Until the end of the turn, this unit is eligible to shoot and declare a charge in a turn in which it Fell Back. \n- Until the end of the turn, this unit is eligible to declare a charge in a turn in which it Advanced."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010695006",
+          "name": "CORRUPTED MUNITIONS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:e3031e91590d7b4c"
+        },
+        {
+          "wahapedia": "000010695003",
+          "name": "VENGEFUL DESTRUCTION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:c9316c663a86fc11"
+        },
+        {
+          "wahapedia": "000010695002",
+          "name": "NEVER OUTGUNNED",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:4f6f828ccd1e48e4"
+        },
+        {
+          "wahapedia": "000010695005",
+          "name": "RENEGADE CLAIM",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:fea3f63e192235d7"
+        },
+        {
+          "wahapedia": "000010695007",
+          "name": "REAVERS’ REACTION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:440f004576e65333"
+        },
+        {
+          "wahapedia": "000010695004",
+          "name": "UNDYING HATRED",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:64bccd214831cccf"
         }
       ],
       "cannot_include": [
@@ -1745,7 +2311,52 @@
       "rules": [
         {
           "name": "Warp Portals",
+          "id": "7cf3-44ec-95d2-564e",
           "text": "At the end of your opponent’s turn, you can select a number of ^^**Heretic Astartes Terminator, Obliterators**^^ and ^^**Mutilators^^** units from your army (excluding units that are within Engagement Range of one or more enemy units). The maximum number of units you can select depends on the battle size, as follows:\n\n\nIncursion - Up to 1 unit\nStrike Force - Up to 2 units\nOnslaught - Up to 3 units\n\n\nOnce you have made your selections, remove those units from the battlefield and place them into Strategic Reserves."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010740007",
+          "name": "PORTAL OF SPITE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:1d0be258d2b93243"
+        },
+        {
+          "wahapedia": "000010740002",
+          "name": "EMPYRIC DISLOCATION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:1c44537c1e94f169"
+        },
+        {
+          "wahapedia": "000010740006",
+          "name": "SIEGEBREAKER STRIKE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:2c81e2f1a8944b19"
+        },
+        {
+          "wahapedia": "000010740004",
+          "name": "WARP FLICKER",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:dbde1d226e5217ed"
+        },
+        {
+          "wahapedia": "000010740005",
+          "name": "WARP-TAINTED",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:1bbeffe496027203"
+        },
+        {
+          "wahapedia": "000010740003",
+          "name": "ARMOUR OF CORRUPTION",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:0b7391c69c84f811"
         }
       ]
     },
@@ -1759,7 +2370,52 @@
       "rules": [
         {
           "name": "Soul Forge Boons",
+          "id": "5317-434b-033e-5048",
           "text": "^^**Heretic Astartes Vehicle^^** units from your army gain the ^^**Daemon^^** keyword. \n^^**Heretic Astartes Vehicle, Lord Discordant^^** and ^^**Vashtorr the Arkifane^^** units from your army gain the ^^**Soul Forge^^** keyword. \n^^**Soul Forge^^** units from your army have a 5+ invulnerable save."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010744004",
+          "name": "SOUL-TALLY OFFERING",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:fdc4407d68e477a1"
+        },
+        {
+          "wahapedia": "000010744002",
+          "name": "TOUCH OF THE ARKIFANE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:372d29014ca9f5b6"
+        },
+        {
+          "wahapedia": "000010744003",
+          "name": "BALEFIRE BOON",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:a6f426795ca909ef"
+        },
+        {
+          "wahapedia": "000010744005",
+          "name": "BIOMECHANOID REGENERATION",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:99a9af2ec8ad9e04"
+        },
+        {
+          "wahapedia": "000010744007",
+          "name": "UNHOLY FORTITUDE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:1f2660a827b73124"
+        },
+        {
+          "wahapedia": "000010744006",
+          "name": "FORGE-FIRE SURGE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:4ab2253130ba5d3a"
         }
       ]
     },
@@ -1773,7 +2429,31 @@
       "rules": [
         {
           "name": "Rain of Ruin",
+          "id": "aa83-6198-4f99-e46e",
           "text": "Friendly HAVOCS/OBLITERATORS units’ ranged attacks have [HEAVY]."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010985004",
+          "name": "UNDYING HATRED",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:11677c404bc9be56"
+        },
+        {
+          "wahapedia": "000010985003",
+          "name": "SNARE OF FIRE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:5eb425cec6b2a4be"
+        },
+        {
+          "wahapedia": "000010985002",
+          "name": "RUINATION’S BOUNTY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:ed9601d6f27a0151"
         }
       ]
     },
@@ -1793,7 +2473,31 @@
       "rules": [
         {
           "name": "Prey on the Weak",
+          "id": "42b1-57e1-df1b-ea7e",
           "text": "- Friendly **HERETIC ASTARTES INFANTRY FLY** units’ attacks that target a **battle-shocked** unit or a unit at or below **half-strength** can re‑roll **hit rolls** of 1. \n- When an enemy unit’s attacks target a friendly **HERETIC ASTARTES INFANTRY FLY** unit, if that enemy unit is **battle-shocked** or at or below **half-strength**, those attacks have ‑1 to **hit rolls**. \nThis detachment has the NIGHTMARE tag and cannot be taken with another NIGHTMARE detachment."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010989004",
+          "name": "WARP-TWISTED TERRORS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:51a4b4e9dd4c200a"
+        },
+        {
+          "wahapedia": "000010989002",
+          "name": "PLUNGING TALONS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:a441f4db394954de"
+        },
+        {
+          "wahapedia": "000010989003",
+          "name": "RAKING PASS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:805d38371141d2ee"
         }
       ]
     }

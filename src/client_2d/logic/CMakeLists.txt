@@ -24,6 +24,7 @@ add_library(wh40k_client_logic STATIC
     melee_plan.cpp
     mission_picks.cpp
     mission_view.cpp
+    pregame_notice.cpp
     move_plan.cpp
     ring_outline.cpp
     overlay_plan.cpp

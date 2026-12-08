@@ -16,6 +16,7 @@
 #include "core/rules/mortal_wounds.hpp"
 #include "core/rules/random_characteristics.hpp"
 #include "core/state/queries.hpp"
+#include "core/rules/characteristics.hpp"
 
 namespace wh40k::core {
 
@@ -122,7 +123,7 @@ int target_toughness(const Unit& target) {
     int t = 0;
     for (const Model& m : target.models) {
         if (bodyguards && !is_bodyguard_model(target, m.id)) continue;
-        t = std::max(t, m.characteristics.toughness);
+        t = std::max(t, toughness(target, m));
     }
     return t;
 }
@@ -245,16 +246,19 @@ std::vector<WoundReroll> reroll_wound_rolls(DiceSource& dice, const AttackProfil
 std::vector<AllocationGroup> create_allocation_groups(const Unit& target) {
     std::vector<AllocationGroup> groups;
     for (const Model& m : target.models) {
-        const Characteristics& c = m.characteristics;
+        // M145 (D-147): the group's W, Sv and InSv are the models' characteristics in play.
+        const int w = wounds_characteristic(target, m);
+        const std::optional<int> sv = save_characteristic(target, m);
+        const std::optional<int> insv = invuln_save_characteristic(target, m);
         if (is_character(target, m)) {
-            groups.push_back(AllocationGroup{{m.id}, true, c.wounds, c.save, c.invuln_save});
+            groups.push_back(AllocationGroup{{m.id}, true, w, sv, insv});
             continue;
         }
         auto it = std::find_if(groups.begin(), groups.end(), [&](const AllocationGroup& g) {
-            return !g.character && g.wounds == c.wounds && g.save == c.save && g.invuln_save == c.invuln_save;
+            return !g.character && g.wounds == w && g.save == sv && g.invuln_save == insv;
         });
         if (it == groups.end()) {
-            groups.push_back(AllocationGroup{{m.id}, false, c.wounds, c.save, c.invuln_save});
+            groups.push_back(AllocationGroup{{m.id}, false, w, sv, insv});
         } else {
             it->models.push_back(m.id);
         }
@@ -267,7 +271,7 @@ namespace {
 bool group_has_wounded_model(const Unit& target, const AllocationGroup& g) {
     for (const ModelId id : g.models) {
         const Model* m = find_model(target, id);
-        if (m != nullptr && is_wounded(*m)) {
+        if (m != nullptr && is_wounded(target, *m)) {
             return true;
         }
     }
@@ -392,7 +396,7 @@ std::vector<ModelId> selectable_models(const Unit& target, const AllocationGroup
     for (const ModelId id : group.models) {
         if (const Model* m = find_model(target, id)) {
             alive.push_back(id);
-            if (is_wounded(*m)) {
+            if (is_wounded(target, *m)) {
                 wounded.push_back(id);
             }
         }

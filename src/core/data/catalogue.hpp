@@ -61,7 +61,21 @@ struct CatalogueDatasheet {
 struct NamedText {  // a detachment rule: its name and text, for display (Phase 4 applies them)
     std::string name;
     std::string text;
+    // M145 (D-147): its BSData id (the rule's, the profile's or the linked rule's): the key of a detachment rule's
+    // record. Omitted from JSON when empty.
+    std::string id;
     friend bool operator==(const NamedText&, const NamedText&) = default;
+};
+
+// M145 (D-147): a detachment's stratagem, generated from Wahapedia's export by the fetch tool (matched by the
+// detachment's name, D-139): its id, name, CP, type and its text's hash, never the text.
+struct StratagemStub {
+    std::string wahapedia;  // Wahapedia's id, e.g. "000008961006"
+    std::string name;
+    int cp = 0;
+    std::string type;  // "Battle Tactic", "Epic Deed", "Strategic Ploy", or empty
+    std::string hash;  // "fnv1a64:..." of the text
+    friend bool operator==(const StratagemStub&, const StratagemStub&) = default;
 };
 
 struct DetachmentTag {  // D-139: "cannot be taken with another <name> detachment" when max is 1
@@ -99,6 +113,7 @@ struct Detachment {
     bool three_dp = false;           // BSData's "3DP Detachment" (25.03: an Incursion army's only detachment)
     std::vector<DetachmentTag> tags;
     std::vector<NamedText> rules;
+    std::vector<StratagemStub> stratagems;    // M145 (D-147): omitted from JSON when empty
     std::vector<std::string> only_with;       // datasheets available only with this detachment
     std::vector<std::string> cannot_include;  // datasheets this detachment rules out
     std::vector<DetachmentError> errors;

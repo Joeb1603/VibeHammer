@@ -13,6 +13,7 @@
 #include "core/data/datasheet.hpp"
 #include "core/data/load_error.hpp"
 #include "core/data/muster.hpp"
+#include "core/data/rules_inventory.hpp"
 #include "core/model/unit_ability.hpp"
 #include "datasheet_view.hpp"
 #include "roster_file.hpp"
@@ -100,13 +101,17 @@ core::GameState custom_battle_state(const CustomBattleSetup& setup, const std::v
                                     const nlohmann::json* terrain, const fs::path& data_root) {
     if (setup.mission_pack) {
         // M133 (D-135): the mission pack's sequence decides the first turn and the set-up (D-128).
-        return core::build_game_state(
-            core::mission_pack_battle_scenario(setup.armies[0], setup.armies[1], factions, resolve, *setup.mission_pack),
-            resolve, [&data_root](const std::string& file) { return core::read_json_file(data_root / file); });
+        nlohmann::json scenario =
+            core::mission_pack_battle_scenario(setup.armies[0], setup.armies[1], factions, resolve, *setup.mission_pack);
+        if (setup.army_rules) core::add_army_rules(scenario, setup.armies[0], setup.armies[1], factions, resolve);
+        return core::build_game_state(scenario, resolve, [&data_root](const std::string& file) {
+            return core::read_json_file(data_root / file);
+        });
     }
-    return core::build_game_state(core::custom_battle_scenario(setup.armies[0], setup.armies[1], setup.first_turn,
-                                                               factions, resolve, setup.deployment, mission, terrain),
-                                  resolve);
+    nlohmann::json scenario = core::custom_battle_scenario(setup.armies[0], setup.armies[1], setup.first_turn, factions,
+                                                           resolve, setup.deployment, mission, terrain);
+    if (setup.army_rules) core::add_army_rules(scenario, setup.armies[0], setup.armies[1], factions, resolve);  // D-147
+    return core::build_game_state(scenario, resolve);
 }
 
 std::string plain_first(const std::string& reason) {
@@ -1151,13 +1156,20 @@ std::optional<std::string> ArmyBuilder::start_problem() const {
 bool ArmyBuilder::can_start() const { return !start_problem().has_value(); }
 
 CustomBattleSetup ArmyBuilder::setup() const {
-    return CustomBattleSetup{armies_, first_turn_, deployment_, pack_};
+    return CustomBattleSetup{armies_, first_turn_, deployment_, pack_, army_rules_};
 }
 
 nlohmann::json ArmyBuilder::battle_scenario() const {
-    if (pack_) return core::mission_pack_battle_scenario(armies_[0], armies_[1], factions_, resolve_, *pack_);  // D-135
-    return core::custom_battle_scenario(armies_[0], armies_[1], first_turn_, factions_, resolve_, deployment_, mission(),
-                                        terrain());
+    nlohmann::json scenario =
+        pack_ ? core::mission_pack_battle_scenario(armies_[0], armies_[1], factions_, resolve_, *pack_)  // D-135
+              : core::custom_battle_scenario(armies_[0], armies_[1], first_turn_, factions_, resolve_, deployment_,
+                                             mission(), terrain());
+    if (army_rules_) core::add_army_rules(scenario, armies_[0], armies_[1], factions_, resolve_);  // M145 (D-147)
+    return scenario;
+}
+
+core::SideInventory ArmyBuilder::inventory(Side side) const {
+    return core::side_inventory(core::InventorySide{&list(side), catalogue(side)}, resolve_);
 }
 
 core::GameState ArmyBuilder::battle_state() const {
@@ -1620,32 +1632,43 @@ CoverageView ArmyBuilder::coverage(Side side) const {
         files.push_back(u.unit_file);
         const SheetInfo& info = sheet_info(u.unit_file);
         for (const std::string& w : info.refused) v.refused_weapons.push_back(info.name + ": " + w);
-        for (const std::string& a : info.abilities) {
-            if (std::find(v.abilities.begin(), v.abilities.end(), a) == v.abilities.end()) v.abilities.push_back(a);
-        }
     }
-    if (const core::Catalogue* c = catalogue(side); c != nullptr && l.roster) {
-        for (const std::string& name : l.roster->detachments) {
-            if (const core::Detachment* d = core::find_detachment(*c, name)) {
-                for (const core::NamedText& r : d->rules) v.detachment_rules.push_back(r.name);
+    // M145 (D-147): the rules not applied, from the side's rules inventory (each once, by kind).
+    std::optional<core::SideInventory> inv;
+    try {
+        inv = inventory(side);
+    } catch (const std::exception&) {
+        inv.reset();  // a datasheet that can't be resolved: the list's own problems say so
+    }
+    if (inv) {
+        const auto add = [](std::vector<std::string>& to, const std::string& name) {
+            if (std::find(to.begin(), to.end(), name) == to.end()) to.push_back(name);
+        };
+        for (const core::InventoryRule& r : inv->rules) {
+            if (r.status != core::RuleStatus::NotApplied) continue;
+            switch (r.key.kind) {
+                case core::RuleKind::ArmyRule: add(v.army_rules, r.name); break;
+                case core::RuleKind::CoreAbility:
+                case core::RuleKind::DatasheetAbility:
+                case core::RuleKind::WargearAbility: add(v.abilities, r.name); break;
+                case core::RuleKind::DetachmentRule: add(v.detachment_rules, r.name); break;
+                case core::RuleKind::Enhancement: add(v.enhancements, r.name); break;
+                case core::RuleKind::Stratagem: add(v.stratagems, r.name); break;
             }
         }
-        for (std::size_t i = 0; i < l.units.size(); ++i) {
-            if (const core::Enhancement* e = core::roster_enhancement(*c, l, i);
-                e != nullptr && std::find(v.enhancements.begin(), v.enhancements.end(), e->name) == v.enhancements.end()) {
-                v.enhancements.push_back(e->name);
-            }
-        }
+        v.applied = inv->applied();
     }
     std::vector<std::string> parts;
     if (!v.refused_weapons.empty()) parts.push_back(counted(v.refused_weapons.size(), "weapon refused", "weapons refused"));
     std::vector<std::string> unplayed;
+    if (!v.army_rules.empty()) unplayed.push_back(counted(v.army_rules.size(), "army rule", "army rules"));
     if (!v.abilities.empty()) unplayed.push_back(counted(v.abilities.size(), "ability", "abilities"));
     if (!v.detachment_rules.empty()) {
         unplayed.push_back(counted(v.detachment_rules.size(), "detachment rule", "detachment rules"));
     }
     if (!v.enhancements.empty()) unplayed.push_back(counted(v.enhancements.size(), "enhancement", "enhancements"));
-    if (!unplayed.empty()) parts.push_back("not implemented: " + joined(unplayed));
+    if (!v.stratagems.empty()) unplayed.push_back(counted(v.stratagems.size(), "stratagem", "stratagems"));
+    if (!unplayed.empty()) parts.push_back("not applied: " + joined(unplayed));
     v.line = parts.empty() ? std::string("The engine plays all of this list.") : "Coverage: " + joined(parts) + ".";
     return v;
 }

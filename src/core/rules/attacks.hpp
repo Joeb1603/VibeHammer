@@ -14,6 +14,7 @@
 #include "core/rules/attack_types.hpp"
 #include "core/state/game_state.hpp"
 #include "core/types/ids.hpp"
+#include "core/rules/weapon_abilities.hpp"
 
 namespace wh40k::core {
 
@@ -39,10 +40,36 @@ namespace wh40k::core {
 [[nodiscard]] AttackProfile selection_attack_profile(const WeaponProfile& weapon, const WeaponSelection& selection,
                                                      const AttackContext& context, const Unit& target);
 
-// The [MELTA] and [ANTI] part of selection_attack_profile, on a profile made otherwise (the bots' hypothetical volleys
-// keep their own hit modifier and cover arithmetic).
+// The [MELTA] and [ANTI] part of selection_attack_profile, on a profile made otherwise.
 void apply_target_abilities(AttackProfile& profile, const WeaponProfile& weapon, const WeaponSelection& selection,
                             const Unit& target);
+
+// M145 (D-147): an attack's values through the modifier pipeline (02.02.01), each with the modifiers that apply and
+// their sources: the weapon's BS/WS (13.08's cover), S, AP, D (24.25 [MELTA X]), the hit roll's modifiers ([HEAVY],
+// 10.06, 17.03, 24.39 Damaged, recorded at selection) and the wound roll's ([LANCE]), the critical wound threshold
+// (24.03 [ANTI]), the abilities that act at the hit roll or later (24.01's conditions met; 15.03's [PRECISION]) and
+// 10.07's and 15.09's facts. `target` nullptr: the weapon's values before a target (no [MELTA], no [ANTI], conditioned
+// abilities kept with their condition).
+struct AttackValues {
+    bool torrent = false;
+    std::optional<Modified> skill;  // nullopt for [TORRENT]
+    Modified strength;
+    Modified armour_penetration;
+    ModifiedDice damage;
+    RollModifiers hit;    // `net` is AttackProfile::hit_modifier (before D-011's cap)
+    RollModifiers wound;  // `net` is AttackProfile::wound_modifier
+    int critical_wound_on = 6;
+    std::vector<WeaponAbility> attack_time_abilities;
+    bool snap_shooting = false;
+    int unmodified_hit_fails_to = 1;
+};
+[[nodiscard]] AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& selection,
+                                         const AttackContext& context, const Unit* target);
+// Exactly the AttackProfile the engine has always made from the same inputs (the saved field, D-006's comparison).
+[[nodiscard]] AttackProfile to_attack_profile(const AttackValues& values);
+
+// M145 (D-147): the source of a hit modifier the selection recorded.
+[[nodiscard]] CoreSource hit_modifier_source(HitModifierRule rule);
 
 // The context of a unit's melee attacks (04.01 While Fighting): 24.21 [LANCE] reads whether it made a charge move this
 // turn.
@@ -64,7 +91,8 @@ void apply_target_abilities(AttackProfile& profile, const WeaponProfile& weapon,
 
 // 24.29 [PSYCHIC] (M100, D-102): the modifiers that worsen the attack's BS/WS or its hit roll are ignored (10.06's and
 // 17.03's -1, 13.08's cover), and those that improve it are kept ([HEAVY]'s +1).
-[[nodiscard]] bool ignores_hit_penalties(const WeaponProfile& weapon);
+[[nodiscard]] bool ignores_hit_penalties(const WeaponAbilities& weapon);  // in play (D-147)
+[[nodiscard]] bool ignores_hit_penalties(const WeaponProfile& weapon);    // the profile's own
 
 // 24.26 [ONE SHOT] (M100, D-102): why `profile` of `weapon` can't be selected again: the weapon has already been
 // selected to make attacks with this battle. nullopt if it can.
@@ -159,10 +187,5 @@ struct AbilityEffect {
 [[nodiscard]] std::vector<AbilityEffect> ability_effects(const WeaponProfile& weapon, const WeaponSelection& selection,
                                                          const AttackContext& context, const Unit* target = nullptr);
 
-// The context a gathered batch was made with: [HEAVY] applied iff the batch's hit modifier is more than
-// the selection's own (make_attack_profile adds the +1 to the profile, gather_attack_batches the rest); M99: the unit
-// charged iff the batch has a wound modifier ([LANCE]'s +1 is the only one, 24.21).
-[[nodiscard]] AttackContext batch_context(const AttackBatch& batch, const WeaponSelection& selection,
-                                          AttackType type);
 
 }  // namespace wh40k::core

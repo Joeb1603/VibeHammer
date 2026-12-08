@@ -34,6 +34,7 @@
 #include "core/state/objectives.hpp"
 #include "core/state/pre_battle.hpp"
 #include "core/state/queries.hpp"
+#include "core/rules/characteristics.hpp"
 
 namespace wh40k::core {
 
@@ -60,7 +61,7 @@ std::string model_label(ModelId id) { return "model " + std::to_string(id.v); }
 bool can_move(const Unit& u) {
     // 02.02: a model with M '-' can be set up but cannot otherwise be moved.
     return std::all_of(u.models.begin(), u.models.end(),
-                       [](const Model& m) { return m.characteristics.move_mm.has_value(); });
+                       [&u](const Model& m) { return move_mm(u, m).has_value(); });
 }
 
 std::vector<ModelId> ids_of(const Unit& u) {
@@ -397,7 +398,7 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pr
     // 02.02: a model with M '-' can be set up but cannot otherwise be moved (any move type, including
     // pile-in, consolidation and charge moves; D-074: nor turned).
     const std::optional<float> max_mm = max_move_distance_mm(state, a.model);
-    if (!m->characteristics.move_mm || !max_mm) {
+    if (!move_mm(u, *m) || !max_mm) {
         return ValidationResult::failure("02.02: " + model_label(a.model) + " has M '-' and cannot be moved");
     }
     ValidationResult r;
@@ -696,7 +697,7 @@ std::optional<float> max_move_distance_mm(const GameState& state, ModelId model)
     const MoveInProgress& mv = *state.flow.move;
     const Unit* u = state.find_unit(mv.unit);
     const Model* m = u == nullptr ? nullptr : find_model(*u, model);
-    if (m == nullptr || !m->characteristics.move_mm) return std::nullopt;
+    if (m == nullptr || !move_mm(*u, *m)) return std::nullopt;
     if (mv.type == MoveType::Charge) {
         if (!u->phase_flags.charge_roll) return std::nullopt;
         return inches_to_mm(static_cast<float>(*u->phase_flags.charge_roll));  // 11.04: the charge roll
@@ -708,7 +709,7 @@ std::optional<float> max_move_distance_mm(const GameState& state, ModelId model)
     if (mv.type == MoveType::Surge) return surge_move_distance_mm(state, *u);  // M113 (D-115): 21.02, rolled
     // M113 (D-115): 21.03: while a FLYING unit's declaration waits, the maximum distance isn't known.
     if (detail::awaits_skies_declaration(state, mv)) return std::nullopt;
-    float max = *m->characteristics.move_mm;  // 09.05 / 09.07: M
+    float max = *move_mm(*u, *m);  // 09.05 / 09.07: M (D-147: in play)
     if (mv.type == MoveType::Advance) {
         if (!u->phase_flags.advance_roll) return std::nullopt;  // D-095: the advance roll waits to be made
         max += inches_to_mm(static_cast<float>(*u->phase_flags.advance_roll));  // 09.06: advance roll + M

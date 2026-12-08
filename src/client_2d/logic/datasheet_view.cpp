@@ -176,7 +176,39 @@ std::string clean_ability_text(std::string_view text) {
     return tidy;
 }
 
-DatasheetView datasheet_view(const core::Unit& unit) {
+namespace {
+
+// M145 (D-147): an ability's label. A typed core ability is applied by the engine (an unreadable one is refused at load,
+// D-106); every other ability is its rules inventory entry's (the unit's side, by the datasheet that has it).
+void label_ability(DatasheetAbility& row, const core::AbilityText& a, const std::string& datasheet, core::Side side,
+                   const core::ArmyRulesState* army_rules) {
+    if (a.ability && !std::holds_alternative<core::unit_ability::Unknown>(*a.ability)) {
+        row.applied = true;
+        row.label = "Applied: core ability (" + std::string(core::rule_number(*a.ability)) + ")";
+        return;
+    }
+    if (a.ability) {
+        row.label = "Not applied: 24.02 (D-105): an unreadable core ability";
+        return;
+    }
+    if (army_rules == nullptr) {
+        row.label = "Not applied: army rules are off";
+        return;
+    }
+    for (const core::InventoryRule& r : army_rules->sides[core::side_index(side)].rules) {
+        if (r.key.kind != core::RuleKind::ArmyRule && r.key.kind != core::RuleKind::DatasheetAbility) continue;
+        if (r.key.name != a.name) continue;
+        if (std::find(r.units.begin(), r.units.end(), datasheet) == r.units.end()) continue;
+        row.applied = r.status != core::RuleStatus::NotApplied;
+        row.label = std::string(row.applied ? "Applied: " : "Not applied: ") + r.reason;
+        return;
+    }
+    row.label = "Not applied: D-147: not in the army's rules";
+}
+
+}  // namespace
+
+DatasheetView datasheet_view(const core::Unit& unit, const core::ArmyRulesState* army_rules) {
     DatasheetView v;
     v.name = core::attached_unit_name(unit);  // D-109: "Legionaries + Chaos Lord"
     if (!unit.attached.empty()) {
@@ -240,15 +272,17 @@ DatasheetView datasheet_view(const core::Unit& unit) {
     }
 
     for (const core::AbilityText& a : unit.abilities) {
-        DatasheetAbility row{clean_ability_text(a.name), clean_ability_text(a.text), std::nullopt};
+        DatasheetAbility row{clean_ability_text(a.name), clean_ability_text(a.text), std::nullopt, false, {}};
         if (a.ability) row.help = unit_ability_help(*a.ability);  // M103 (D-105)
+        label_ability(row, a, unit.name, unit.side, army_rules);
         v.abilities.push_back(std::move(row));
     }
     // M107 (D-109): each leading part's abilities after the bodyguard's (19.04: each model has its own datasheet's).
     for (const core::AttachedUnit& p : unit.attached) {
         for (const core::AbilityText& a : p.abilities) {
-            DatasheetAbility row{p.name + ": " + clean_ability_text(a.name), clean_ability_text(a.text), std::nullopt};
+            DatasheetAbility row{p.name + ": " + clean_ability_text(a.name), clean_ability_text(a.text), std::nullopt, false, {}};
             if (a.ability) row.help = unit_ability_help(*a.ability);
+            label_ability(row, a, p.name, unit.side, army_rules);
             v.abilities.push_back(std::move(row));
         }
     }

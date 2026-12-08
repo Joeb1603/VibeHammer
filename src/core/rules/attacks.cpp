@@ -18,9 +18,6 @@ namespace wh40k::core {
 
 namespace {
 
-// 02.02.01 Modifiers (app-only, D-093, M92): "BS cannot be 1+ (or better) or 7+ (or worse)" after all modifiers.
-constexpr int kWorstSkill = 6;
-
 // D-006: abilities that still affect the attack from the hit roll onward, other than those already
 // captured by AttackProfile fields ([HEAVY] -> hit_modifier, [TORRENT] -> torrent). [EXTRA ATTACKS] is used
 // up in the Select Weapons step (24.11, D-071), like [ASSAULT]. [IGNORES COVER] is used up in the Select Targets step,
@@ -118,7 +115,7 @@ WeaponSelection select_weapon_target(const GameState& state, ModelId attacker, s
     // every attack it makes, ranged or melee, decided when its targets are selected (own decision: the attacking model's
     // wounds can't change before its own hit rolls). 24.29 [PSYCHIC] ignores it, as 10.06's and 17.03's -1.
     if (const Unit* own = find_unit_of_model(state, attacker);
-        own != nullptr && !ignores_hit_penalties(wp) && is_damaged(*own, model)) {
+        own != nullptr && !ignores_hit_penalties(weapon_abilities(*own, model, wp)) && is_damaged(*own, model)) {
         sel.hit_modifier -= 1;
         sel.hit_modifier_rules.push_back(HitModifierRule::Damaged);
     }
@@ -196,7 +193,9 @@ bool condition_met(const ability::TargetCondition& condition, const Unit& target
     return has_any_keyword(target, condition.keywords) != condition.non;  // app 02.05.01: "non-X"
 }
 
-bool ignores_hit_penalties(const WeaponProfile& weapon) { return weapon.has<ability::Psychic>(); }
+bool ignores_hit_penalties(const WeaponAbilities& weapon) { return weapon.has<ability::Psychic>(); }
+
+bool ignores_hit_penalties(const WeaponProfile& weapon) { return ignores_hit_penalties(WeaponAbilities(weapon)); }
 
 std::optional<std::string> one_shot_problem(const Weapon& weapon, const WeaponProfile& profile) {
     if (weapon.one_shot_spent && profile.has<ability::OneShot>()) {
@@ -235,23 +234,117 @@ int anti_critical_wound_on(const WeaponProfile& weapon, const Unit& target) {
 
 AttackProfile selection_attack_profile(const WeaponProfile& weapon, const WeaponSelection& selection,
                                        const AttackContext& context, const Unit& target) {
-    AttackProfile profile = make_attack_profile(weapon, context);
-    // (24.29, D-102: a [PSYCHIC] weapon's selection records no -1 and no cover, make_weapon_selections.)
-    profile.hit_modifier += selection.hit_modifier;  // e.g. 10.06; part of the profile, so D-006 compares it
-    profile.unmodified_hit_fails_to = selection.hit_fails_to;  // 10.07 (M101, D-103)
-    // 13.08 (D-089): worsen the BS characteristic of the attack by 1 (3+ becomes 4+). The characteristic, not the
-    // hit roll, so D-011's cap doesn't apply; [TORRENT] has no BS. Part of the profile, so D-006 keeps attacks with
-    // and without cover in separate batches.
-    // 02.02.01 (app-only, D-093, M92): after all modifiers a BS cannot be 7+ or worse, so 6+ stays 6+.
-    if (selection.benefit_of_cover && profile.skill) *profile.skill = std::min(*profile.skill + 1, kWorstSkill);
-    // 15.03 Epic Challenge (M112, D-114): the selected CHARACTER model's melee weapon has [PRECISION] (24.28); part of
-    // the profile, so its attacks are not identical to the same weapon's without it (D-006).
-    if (selection.precision && !weapon.has<ability::Precision>()) {
-        profile.attack_time_abilities.push_back(ability::Precision{});
-        std::stable_sort(profile.attack_time_abilities.begin(), profile.attack_time_abilities.end(), ability_less);
+    return to_attack_profile(attack_values(weapon, selection, context, &target));  // M145 (D-147)
+}
+
+CoreSource hit_modifier_source(HitModifierRule rule) {
+    switch (rule) {
+        case HitModifierRule::CloseQuartersMonster: return CoreSource::CloseQuartersShooting;
+        case HitModifierRule::EngagedMonsterTarget: return CoreSource::EngagedMonsterTarget;
+        case HitModifierRule::Damaged: return CoreSource::Damaged;
     }
-    apply_target_abilities(profile, weapon, selection, target);
-    return profile;
+    return CoreSource::Damaged;
+}
+
+AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& selection, const AttackContext& context,
+                           const Unit* target) {
+    AttackValues v;
+    v.snap_shooting = context.snap_shooting;  // D-097: 15.09 (part of D-006's identical attacks)
+    v.torrent = weapon.has<ability::Torrent>();
+    // 13.08 (D-089): worsen the BS characteristic of the attack by 1 (3+ becomes 4+). The characteristic, not the hit
+    // roll, so D-011's cap doesn't apply; [TORRENT] has no BS. 02.02.01 (D-093): after all modifiers a BS cannot be 7+
+    // or worse, so 6+ stays 6+. (24.29, D-102: a [PSYCHIC] weapon's selection records no cover.)
+    if (!v.torrent) {
+        if (!weapon.skill) throw std::logic_error("05.01: weapon profile '" + weapon.name + "' has no BS/WS");
+        std::vector<Modifier> skill;
+        if (selection.benefit_of_cover) {
+            skill.push_back(worsen(ModifiedValue::Skill, 1, ModifierSource{CoreSource::BenefitOfCover, std::nullopt}));
+        }
+        v.skill = apply_modifiers(ModifiedValue::Skill, *weapon.skill, skill);
+    }
+    v.strength = apply_modifiers(ModifiedValue::Strength, weapon.strength, {});
+    v.armour_penetration = apply_modifiers(ModifiedValue::ArmourPenetration, weapon.armour_penetration, {});
+    // 24.25 [MELTA X] (D-101): "if the target unit was within half range of that weapon in the Select Targets step ...
+    // add X to that weapon's D characteristic". With two instances (24.02) the highest X is the player's best choice.
+    std::vector<Modifier> damage;
+    if (target != nullptr && selection.target_within_half_range) {
+        int x = 0;
+        for (const WeaponAbility& a : weapon.abilities) {
+            if (const auto* melta = std::get_if<ability::Melta>(&a)) x = std::max(x, melta->x);
+        }
+        if (x != 0) damage.push_back(core_modifier(ModifierOp::Add, x, CoreSource::Melta));
+    }
+    v.damage = apply_dice_modifiers(ModifiedValue::Damage, weapon.damage, damage);
+    // The hit roll: 24.16 [HEAVY]'s +1 in your Shooting phase when the conditions apply, then the -1s the selection
+    // recorded (10.06, 17.03, 24.39; 24.29: none for a [PSYCHIC] weapon). D-011's cap is the hit roll's (net kept
+    // uncapped here: part of the profile, so D-006 compares it).
+    std::vector<Modifier> hit;
+    if (context.type == AttackType::Shooting && context.heavy_conditions_met && weapon.has<ability::Heavy>()) {
+        hit.push_back(core_modifier(ModifierOp::Add, 1, CoreSource::Heavy));
+    }
+    int recorded = selection.hit_modifier;
+    for (const HitModifierRule r : selection.hit_modifier_rules) {
+        hit.push_back(core_modifier(ModifierOp::Subtract, 1, hit_modifier_source(r)));
+        recorded += 1;
+    }
+    if (recorded != 0) {  // a recorded modifier without its rule (no file has one): kept, unnamed
+        Modifier m;
+        m.op = recorded > 0 ? ModifierOp::Add : ModifierOp::Subtract;
+        m.amount = DiceExpr::fixed(recorded > 0 ? recorded : -recorded);
+        hit.push_back(m);
+    }
+    v.hit = roll_modifiers(ModifiedValue::HitRoll, hit);
+    // 24.21 [LANCE] (M99, D-101): +1 to the wound roll if the attacking model's unit made a charge move this turn.
+    std::vector<Modifier> wound;
+    if (context.charged && weapon.has<ability::Lance>()) wound.push_back(core_modifier(ModifierOp::Add, 1, CoreSource::Lance));
+    v.wound = roll_modifiers(ModifiedValue::WoundRoll, wound);
+    v.unmodified_hit_fails_to = selection.hit_fails_to;  // 10.07 (M101, D-103)
+    for (const WeaponAbility& a : weapon.abilities) {
+        if (is_attack_time_ability(a)) v.attack_time_abilities.push_back(a);
+    }
+    // 15.03 Epic Challenge (M112, D-114): the [PRECISION] the weapon abilities query granted at selection (24.28); part
+    // of the profile, so its attacks are not identical to the same weapon's without it (D-006).
+    if (selection.precision && !weapon.has<ability::Precision>()) v.attack_time_abilities.push_back(ability::Precision{});
+    std::stable_sort(v.attack_time_abilities.begin(), v.attack_time_abilities.end(), ability_less);
+    if (target != nullptr) {
+        v.critical_wound_on = anti_critical_wound_on(weapon, *target);  // 24.03
+        // 24.01 (M100, D-102): an ability followed by keywords "only applies if the target unit has one or more of
+        // those keywords". One the target doesn't meet is left out; one it meets is kept without its condition, so
+        // attacks that are identical from here on compare as identical (D-006).
+        auto& abilities = v.attack_time_abilities;
+        for (auto it = abilities.begin(); it != abilities.end();) {
+            const bool keep = std::visit(
+                [target](auto& a) {
+                    using T = std::decay_t<decltype(a)>;
+                    if constexpr (std::is_same_v<T, ability::LethalHits> ||
+                                  std::is_same_v<T, ability::DevastatingWounds> ||
+                                  std::is_same_v<T, ability::SustainedHits>) {
+                        if (!condition_met(a.only_against, *target)) return false;
+                        a.only_against = {};
+                    }
+                    return true;
+                },
+                *it);
+            it = keep ? std::next(it) : abilities.erase(it);
+        }
+    }
+    return v;
+}
+
+AttackProfile to_attack_profile(const AttackValues& v) {
+    AttackProfile p;
+    p.snap_shooting = v.snap_shooting;
+    p.torrent = v.torrent;
+    if (v.skill) p.skill = v.skill->value;
+    p.strength = v.strength.value;
+    p.armour_penetration = v.armour_penetration.value;
+    p.damage = v.damage.value;
+    p.hit_modifier = v.hit.net;
+    p.wound_modifier = v.wound.net;
+    p.attack_time_abilities = v.attack_time_abilities;
+    p.critical_wound_on = v.critical_wound_on;
+    p.unmodified_hit_fails_to = v.unmodified_hit_fails_to;
+    return p;
 }
 
 void apply_target_abilities(AttackProfile& profile, const WeaponProfile& weapon, const WeaponSelection& selection,
@@ -310,32 +403,7 @@ int hazardous_weapons_selected(const GameState& state, std::span<const WeaponSel
 }
 
 AttackProfile make_attack_profile(const WeaponProfile& weapon, const AttackContext& context) {
-    AttackProfile p;
-    p.snap_shooting = context.snap_shooting;  // D-097: 15.09 (part of D-006's identical attacks)
-    p.torrent = weapon.has<ability::Torrent>();
-    if (!p.torrent) {
-        if (!weapon.skill) {
-            throw std::logic_error("05.01: weapon profile '" + weapon.name + "' has no BS/WS");
-        }
-        p.skill = weapon.skill;
-    }
-    p.strength = weapon.strength;
-    p.armour_penetration = weapon.armour_penetration;
-    p.damage = weapon.damage;
-    // 24.16 [HEAVY]: +1 to the hit roll in your Shooting phase when the conditions apply.
-    if (context.type == AttackType::Shooting && context.heavy_conditions_met &&
-        weapon.has<ability::Heavy>()) {
-        p.hit_modifier += 1;
-    }
-    // 24.21 [LANCE] (M99, D-101): +1 to the wound roll if the attacking model's unit made a charge move this turn.
-    if (context.charged && weapon.has<ability::Lance>()) p.wound_modifier += 1;
-    for (const WeaponAbility& a : weapon.abilities) {
-        if (is_attack_time_ability(a)) {
-            p.attack_time_abilities.push_back(a);
-        }
-    }
-    std::stable_sort(p.attack_time_abilities.begin(), p.attack_time_abilities.end(), ability_less);
-    return p;
+    return to_attack_profile(attack_values(weapon, WeaponSelection{}, context, nullptr));  // M145 (D-147)
 }
 
 SelectionDice selection_dice(const WeaponProfile& weapon, const WeaponSelection& selection,
@@ -468,14 +536,6 @@ std::vector<AbilityEffect> ability_effects(const WeaponProfile& weapon, const We
         out.push_back(e);
     }
     return out;
-}
-
-AttackContext batch_context(const AttackBatch& batch, const WeaponSelection& selection, AttackType type) {
-    AttackContext context;
-    context.type = type;
-    context.heavy_conditions_met = type == AttackType::Shooting && batch.profile.hit_modifier > selection.hit_modifier;
-    context.charged = batch.profile.wound_modifier > 0;  // 24.21 [LANCE] (M99)
-    return context;
 }
 
 std::vector<AttackBatch> gather_attack_batches(const GameState& state,

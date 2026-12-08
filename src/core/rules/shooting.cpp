@@ -20,6 +20,7 @@
 #include "core/rules/stratagem_targets.hpp"
 #include "core/rules/terrain.hpp"
 #include "core/state/queries.hpp"
+#include "core/rules/weapon_abilities.hpp"
 
 namespace wh40k::core {
 
@@ -51,7 +52,7 @@ std::string model_label(ModelId id) { return "model " + std::to_string(id.v); }
 
 // [PISTOL] and [CLOSE-QUARTERS] are identical for all rules purposes (24.27); the loader parses both
 // to ability::CloseQuarters.
-bool is_close_quarters(const WeaponProfile& p) { return p.has<ability::CloseQuarters>(); }
+bool is_close_quarters(const WeaponAbilities& a) { return a.has<ability::CloseQuarters>(); }
 
 // The unit has a ranged weapon with a profile that satisfies `pred`.
 template <typename Pred>
@@ -59,7 +60,7 @@ bool unit_has_ranged_profile(const Unit& unit, Pred pred) {
     for (const Model& m : unit.models) {
         for (const Weapon& w : m.weapons) {
             for (const WeaponProfile& p : w.profiles) {
-                if (p.kind == WeaponKind::Ranged && pred(p)) {
+                if (p.kind == WeaponKind::Ranged && pred(m, p)) {
                     return true;
                 }
             }
@@ -177,8 +178,8 @@ private:
 };
 
 // 10.07 (M101, D-103): an [INDIRECT FIRE] weapon fired in indirect shooting.
-bool indirect_at(ShootingType type, const WeaponProfile& profile) {
-    return type == ShootingType::Indirect && profile.has<ability::IndirectFire>();
+bool indirect_at(ShootingType type, const WeaponAbilities& abilities) {
+    return type == ShootingType::Indirect && abilities.has<ability::IndirectFire>();
 }
 
 // 04.02 / 10.06: the target rules for one declaration (the target unit exists and is an enemy).
@@ -190,6 +191,7 @@ bool within_snap_range(const Unit& unit, const Unit& target) {
 
 std::optional<std::string> target_problem(const Unit& unit, const Model& model, const WeaponProfile& profile,
                                           ShootingType type, const Unit& target, TargetFacts& facts) {
+    const WeaponAbilities abilities = weapon_abilities(unit, model, profile);  // D-147: in play
     const bool close_quarters = type == ShootingType::CloseQuarters;
     const bool snap = type == ShootingType::Snap;
     if (auto p = hunter_problem(profile, target)) return p;  // app 04.01.03 (M136, D-138)
@@ -213,7 +215,7 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
         }
     } else if (close_quarters && target_engaged_with_us) {
         // 10.06 MONSTER/VEHICLE Models: may target units they are engaged with, except with [BLAST].
-        if (profile.has<ability::Blast>()) {
+        if (abilities.has<ability::Blast>()) {
             return "10.06: '" + profile.name + "' is a [BLAST] weapon and cannot target " + unit_label(target.id) +
                    ", which " + unit_label(unit.id) + " is engaged with";
         }
@@ -221,7 +223,7 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
         // 17.03: in your Shooting phase, enemy MONSTER/VEHICLE units that are engaged can be selected as targets.
         return "04.02: " + unit_label(target.id) + " is engaged; targets must be unengaged";
     }
-    if (profile.has<ability::Blast>() && facts.target_engaged(target) && unit_is_monster_or_vehicle(target)) {
+    if (abilities.has<ability::Blast>() && facts.target_engaged(target) && unit_is_monster_or_vehicle(target)) {
         // Rules Appendix FAQ and the 17.03 diagram: [BLAST] weapons cannot target an engaged MONSTER/VEHICLE unit
         // (D-073).
         return "17.03: '" + profile.name + "' is a [BLAST] weapon and cannot target " + unit_label(target.id) +
@@ -229,12 +231,12 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
     }
     // 24.24 (M105, D-107): a Lone Operative unit "cannot be targeted by [INDIRECT FIRE] weapons unless the attacking
     // model is within X" of this unit", in any shooting type.
-    if (profile.has<ability::IndirectFire>() && beyond_lone_operative(facts.state(), model, target)) {
+    if (abilities.has<ability::IndirectFire>() && beyond_lone_operative(facts.state(), model, target)) {
         return lone_operative_indirect_text(model, target, profile.name);
     }
     // 10.07 (M101, D-103): "[INDIRECT FIRE] weapons in your unit can target units that are not visible to the attacking
     // model" in indirect shooting; every other weapon needs visibility as usual.
-    if (!indirect_at(type, profile) && !facts.visible(model, target)) {
+    if (!indirect_at(type, abilities) && !facts.visible(model, target)) {
         return facts.not_visible_reason(model, target);
     }
     if (!target_within_range(model, profile, target)) {
@@ -248,6 +250,7 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
 // which rule it breaks first, so the cheap test goes first).
 bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profile, ShootingType type,
                const Unit& target, TargetFacts& facts) {
+    const WeaponAbilities abilities = weapon_abilities(unit, model, profile);  // D-147: in play
     const bool close_quarters = type == ShootingType::CloseQuarters;
     if (hunter_problem(profile, target)) return false;  // app 04.01.03 (M136, D-138)
     if (type == ShootingType::Snap && (!within_snap_range(unit, target) || facts.target_engaged(target))) {
@@ -258,17 +261,17 @@ bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profil
     if (close_quarters && !monster_vehicle) {
         if (!target_engaged_with_us) return false;  // 10.06
     } else if (close_quarters && target_engaged_with_us) {
-        if (profile.has<ability::Blast>()) return false;  // 10.06
+        if (abilities.has<ability::Blast>()) return false;  // 10.06
     } else if (facts.target_engaged(target) && !unit_is_monster_or_vehicle(target)) {
         return false;  // 04.02 (17.03: an engaged MONSTER/VEHICLE unit can be targeted)
     }
-    if (profile.has<ability::Blast>() && facts.target_engaged(target) && unit_is_monster_or_vehicle(target)) {
+    if (abilities.has<ability::Blast>() && facts.target_engaged(target) && unit_is_monster_or_vehicle(target)) {
         return false;  // 17.03, Rules Appendix FAQ (D-073)
     }
     // 24.24 (M105, D-107): no [INDIRECT FIRE] weapon from more than a Lone Operative's X" away.
-    if (profile.has<ability::IndirectFire>() && beyond_lone_operative(facts.state(), model, target)) return false;
+    if (abilities.has<ability::IndirectFire>() && beyond_lone_operative(facts.state(), model, target)) return false;
     // 04.02, 06.01 (10.07: not for an [INDIRECT FIRE] weapon in indirect shooting)
-    return target_within_range(model, profile, target) && (indirect_at(type, profile) || facts.visible(model, target));
+    return target_within_range(model, profile, target) && (indirect_at(type, abilities) || facts.visible(model, target));
 }
 
 // M54: the checks of declaration_problem that don't depend on the target, as a yes/no (04.01, D-026, D-071,
@@ -276,10 +279,11 @@ bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profil
 bool profile_selectable(const Unit& unit, const Model& model, const Weapon& weapon, const WeaponProfile& profile,
                         ShootingType type) {
     if (profile.kind != WeaponKind::Ranged || !profile.range_mm) return false;
+    const WeaponAbilities abilities = weapon_abilities(unit, model, profile);  // D-147: in play
     if (unimplemented_ability_problem(profile)) return false;
     if (one_shot_problem(weapon, profile)) return false;  // 24.26 (M100, D-102)
-    if (type == ShootingType::Assault && !profile.has<ability::Assault>()) return false;
-    if (type == ShootingType::CloseQuarters && !is_monster_or_vehicle(unit, model) && !is_close_quarters(profile)) {
+    if (type == ShootingType::Assault && !abilities.has<ability::Assault>()) return false;
+    if (type == ShootingType::CloseQuarters && !is_monster_or_vehicle(unit, model) && !is_close_quarters(abilities)) {
         return false;
     }
     return true;
@@ -329,11 +333,12 @@ std::optional<std::string> declaration_problem(const GameState& state, const Uni
     }
     if (auto p = unimplemented_ability_problem(profile)) return p;  // D-026, D-071 (D-069: random A / D are rolled)
     if (auto p = one_shot_problem(weapon, profile)) return p;       // 24.26 (M100, D-102)
-    if (type == ShootingType::Assault && !profile.has<ability::Assault>()) {
+    const WeaponAbilities abilities = weapon_abilities(unit, *model, profile);  // D-147: in play
+    if (type == ShootingType::Assault && !abilities.has<ability::Assault>()) {
         return "10.05: '" + profile.name + "' is not an [ASSAULT] weapon; assault shooting can only select "
                                            "[ASSAULT] weapons";
     }
-    if (type == ShootingType::CloseQuarters && !is_monster_or_vehicle(unit, *model) && !is_close_quarters(profile)) {
+    if (type == ShootingType::CloseQuarters && !is_monster_or_vehicle(unit, *model) && !is_close_quarters(abilities)) {
         return "10.06: '" + profile.name + "' is not a [CLOSE-QUARTERS] weapon; non-MONSTER/VEHICLE models can "
                                            "only select [CLOSE-QUARTERS] weapons";
     }
@@ -392,14 +397,18 @@ std::optional<std::string> shooting_type_problem(const GameState& state, const U
         case ShootingType::Assault:
             if (engaged) return rule + ": " + who + " is engaged; assault shooting needs an unengaged unit";
             if (!advanced) return rule + ": " + who + " did not make an advance move this turn";
-            if (!unit_has_ranged_profile(unit, [](const WeaponProfile& p) { return p.has<ability::Assault>(); })) {
+            if (!unit_has_ranged_profile(unit, [&unit](const Model& m, const WeaponProfile& p) {
+                    return weapon_abilities(unit, m, p).has<ability::Assault>();
+                })) {
                 return rule + ": " + who + " has no [ASSAULT] weapons";  // 24.04
             }
             return std::nullopt;
         case ShootingType::CloseQuarters:
             if (!engaged) return rule + ": " + who + " is unengaged; close-quarters shooting needs an engaged unit";
             if (advanced) return rule + ": " + who + " made an advance move this turn";
-            if (!unit_is_monster_or_vehicle(unit) && !unit_has_ranged_profile(unit, is_close_quarters)) {
+            if (!unit_is_monster_or_vehicle(unit) && !unit_has_ranged_profile(unit, [&unit](const Model& m, const WeaponProfile& p) {
+                    return is_close_quarters(weapon_abilities(unit, m, p));
+                })) {
                 return rule + ": " + who + " has no [CLOSE-QUARTERS] weapons and is not a MONSTER/VEHICLE unit";
             }
             return std::nullopt;
@@ -442,7 +451,9 @@ bool model_visible_to_model(const GameState& state, const Model& observer, const
 }
 
 bool has_indirect_fire_weapon(const Unit& unit) {
-    return unit_has_ranged_profile(unit, [](const WeaponProfile& p) { return p.has<ability::IndirectFire>(); });
+    return unit_has_ranged_profile(unit, [&unit](const Model& m, const WeaponProfile& p) {
+        return weapon_abilities(unit, m, p).has<ability::IndirectFire>();
+    });
 }
 
 bool unit_visible_to_side(const GameState& state, Side side, const Unit& target) {
@@ -520,7 +531,8 @@ std::vector<std::string> shot_problems(const GameState& state, const Unit& unit,
         bool other = false;
         for (const ShotDeclaration& s : shots) {
             if (s.model == model.id) {
-                (is_close_quarters(model.weapons[s.weapon_index].profiles[s.profile_index]) ? cq : other) = true;
+                const WeaponProfile& p = model.weapons[s.weapon_index].profiles[s.profile_index];
+                (is_close_quarters(weapon_abilities(unit, model, p)) ? cq : other) = true;
             }
         }
         if (cq && other) {
@@ -549,6 +561,25 @@ bool has_shot_option(const GameState& state, const Unit& unit, ShootingType type
     return any;
 }
 
+std::vector<HitModifierRule> hit_modifier_rules_for(const HitRuleFacts& f) {
+    std::vector<HitModifierRule> out;
+    // 10.06 MONSTER/VEHICLE Models: -1 to hit unless a [CLOSE-QUARTERS] weapon targets a unit this unit is engaged with.
+    if (f.close_quarters_monster_vehicle_model && !f.close_quarters_at_engaged) {
+        out.push_back(HitModifierRule::CloseQuartersMonster);
+    }
+    // 17.03: -1 to hit a ranged attack at an engaged enemy MONSTER/VEHICLE unit, excluding attacks made with
+    // [CLOSE-QUARTERS] weapons by models in a unit engaged with the target. Both modifiers count; D-011 caps the net at
+    // the hit roll (D-073).
+    if (f.target_engaged_monster_vehicle && !f.close_quarters_at_engaged) {
+        out.push_back(HitModifierRule::EngagedMonsterTarget);
+    }
+    return out;
+}
+
+bool cover_can_apply(const WeaponAbilities& weapon) {
+    return !ignores_hit_penalties(weapon) && !weapon.has<ability::IgnoresCover>();
+}
+
 AttackContext shooting_context(const GameState& state, const Unit& unit, ShootingType type) {
     AttackContext context;
     context.type = AttackType::Shooting;
@@ -573,39 +604,38 @@ std::vector<WeaponSelection> make_weapon_selections(const GameState& state, cons
         WeaponSelection sel = select_weapon_target(state, s.model, s.weapon_index, s.profile_index, s.target);
         const Model& model = *find_model(unit, s.model);
         const WeaponProfile& profile = model.weapons[s.weapon_index].profiles[s.profile_index];
+        const WeaponAbilities abilities = weapon_abilities(unit, model, profile);  // D-147: in play
         // Both exceptions: a [CLOSE-QUARTERS] weapon at a unit this unit is engaged with.
         std::optional<bool> cq_at_engaged;
         const auto close_quarters_at_engaged = [&] {
-            if (!cq_at_engaged) cq_at_engaged = is_close_quarters(profile) && engaged_with(state, unit, s.target);
+            if (!cq_at_engaged) cq_at_engaged = is_close_quarters(abilities) && engaged_with(state, unit, s.target);
             return *cq_at_engaged;
         };
         // 24.29 [PSYCHIC] (M100, D-102): "you can ignore any or all modifiers to that attack's BS ... and any or all
         // modifiers to the hit roll": the ones that worsen the attack are ignored (app 02.02.02), so neither -1 below
         // nor the benefit of cover is recorded for it.
-        const bool penalties = !ignores_hit_penalties(profile);
-        if (penalties && type == ShootingType::CloseQuarters && is_monster_or_vehicle(unit, model) &&
-            !close_quarters_at_engaged()) {
-            // 10.06 MONSTER/VEHICLE Models: -1 to hit unless a [CLOSE-QUARTERS] weapon targets a unit this
-            // unit is engaged with.
-            sel.hit_modifier -= 1;
-            sel.hit_modifier_rules.push_back(HitModifierRule::CloseQuartersMonster);
-        }
+        const bool penalties = !ignores_hit_penalties(abilities);
         const Unit* target = state.find_unit(s.target);
-        if (penalties && target != nullptr && unit_is_monster_or_vehicle(*target) && is_engaged(state, *target) &&
-            !close_quarters_at_engaged()) {
-            // 17.03: -1 to hit a ranged attack at an engaged enemy MONSTER/VEHICLE unit, excluding attacks made with
-            // [CLOSE-QUARTERS] weapons by models in a unit engaged with the target. Both modifiers count; D-011 caps
-            // the net at the hit roll (D-073).
-            sel.hit_modifier -= 1;
-            sel.hit_modifier_rules.push_back(HitModifierRule::EngagedMonsterTarget);
+        if (penalties) {
+            HitRuleFacts f;
+            f.close_quarters_monster_vehicle_model =
+                type == ShootingType::CloseQuarters && is_monster_or_vehicle(unit, model);
+            f.target_engaged_monster_vehicle =
+                target != nullptr && unit_is_monster_or_vehicle(*target) && is_engaged(state, *target);
+            f.close_quarters_at_engaged = (f.close_quarters_monster_vehicle_model || f.target_engaged_monster_vehicle) &&
+                                          close_quarters_at_engaged();
+            for (const HitModifierRule r : hit_modifier_rules_for(f)) {
+                sel.hit_modifier -= 1;
+                sel.hit_modifier_rules.push_back(r);
+            }
         }
         // 10.07 (M101, D-103): each attack of an [INDIRECT FIRE] weapon in indirect shooting: "the target has the
         // benefit of cover against that attack" (terrain or not; not against [IGNORES COVER], 24.18, and a [PSYCHIC]
         // weapon ignores the worsened BS, 24.29), and "an unmodified hit roll of 1-5 fails, unless your unit remained
         // stationary this turn and the target is visible to one or more friendly units, in which case an unmodified
         // hit roll of 1-3 fails instead".
-        if (indirect_at(type, profile) && target != nullptr) {
-            if (penalties && !profile.has<ability::IgnoresCover>()) sel.benefit_of_cover = true;
+        if (indirect_at(type, abilities) && target != nullptr) {
+            if (cover_can_apply(abilities)) sel.benefit_of_cover = true;
             auto seen = seen_by_side.find(s.target.v);
             if (seen == seen_by_side.end()) {
                 seen = seen_by_side.emplace(s.target.v, unit_visible_to_side(state, unit.side, *target)).first;
@@ -615,20 +645,18 @@ std::vector<WeaponSelection> make_weapon_selections(const GameState& state, cons
         // 24.33 Stealth (M105, D-107): "each time a ranged attack targets that unit, that unit has the benefit of cover
         // against that attack", terrain or not; not against [IGNORES COVER] (24.18: "including from rules that give a
         // model or unit the benefit of cover (e.g. Stealth)"), and a [PSYCHIC] weapon ignores the worsened BS (24.29).
-        if (penalties && !sel.benefit_of_cover && target != nullptr && has_stealth(*target) &&
-            !profile.has<ability::IgnoresCover>()) {
+        if (cover_can_apply(abilities) && !sel.benefit_of_cover && target != nullptr && has_stealth(*target)) {
             sel.benefit_of_cover = true;
         }
         // 15.10 Smokescreen (M112, D-114): the target is the SMOKE unit, or a unit not fully visible to the attacking
         // model because of the SMOKE unit's models; not against [IGNORES COVER] (24.18), and a [PSYCHIC] weapon ignores
         // the worsened BS (24.29), as for Stealth.
-        if (penalties && !sel.benefit_of_cover && target != nullptr && !profile.has<ability::IgnoresCover>() &&
+        if (cover_can_apply(abilities) && !sel.benefit_of_cover && target != nullptr &&
             smokescreen_cover(state, model, *target)) {
             sel.benefit_of_cover = true;
         }
         // 24.18 (M90, D-091): the target can't have the benefit of cover against an [IGNORES COVER] weapon's attacks.
-        if (penalties && !sel.benefit_of_cover && !state.terrain.empty() && target != nullptr &&
-            !profile.has<ability::IgnoresCover>()) {
+        if (cover_can_apply(abilities) && !sel.benefit_of_cover && !state.terrain.empty() && target != nullptr) {
             // 13.08 (D-089): decided when the targets are selected; models lost later don't change it.
             if (!view) view.emplace(state);
             const auto key = std::make_pair(s.model.v, s.target.v);

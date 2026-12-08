@@ -12,6 +12,7 @@
 #include "core/state/mission_queries.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/transports.hpp"
+#include "core/rules/characteristics.hpp"
 
 namespace wh40k::core {
 
@@ -136,7 +137,7 @@ void record_model_destroyed(GameState& state, const Unit& before, ModelId model)
     if (m == nullptr) return;
     const bool character = is_character(before, *m);
     ms->history.destroyed_models.push_back(
-        DestroyedModel{before.id, model, before.side, battle_turn(state), character, m->characteristics.wounds});
+        DestroyedModel{before.id, model, before.side, battle_turn(state), character, wounds_characteristic(before, *m)});
     if (character) ++ms->history.character_models_destroyed[side_index(before.side)];
 }
 

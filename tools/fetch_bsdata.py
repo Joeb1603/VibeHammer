@@ -2819,6 +2819,8 @@ class RosterData:
         self.forces: set[str] = set(OTHER_FORCES) | {ARMY_ROSTER}
         self.config: set[str] = set()
         self.categories: dict[str, dict] = {}
+        # M145 (D-147): the stratagem stubs by detachment name key (empty without docs/wahapedia/)
+        self.stratagems = stratagem_stubs() if (WAHAPEDIA / "Stratagems.csv").exists() else {}
         for stem, node in cs.nodes.items():
             for c in node.get("categoryEntries", []) or []:
                 self.categories.setdefault(c["id"], c)
@@ -3018,21 +3020,67 @@ def referenced(nodes: list[dict], ids) -> list[str]:
     return out
 
 
-def rule_texts(rd: RosterData, node: dict) -> list[dict]:
-    """A detachment's or enhancement's rules for display: its rules, rule links and ability profiles."""
+def rule_texts(rd: RosterData, node: dict, ids: bool = False) -> list[dict]:
+    """A detachment's or enhancement's rules for display: its rules, rule links and ability profiles. M145 (D-147):
+    with `ids`, each with its BSData id (the rule's, the profile's or the link's target's): a detachment rule's key."""
     out = []
+
+    def add(name: str, rid: str, text: str) -> None:
+        out.append({"name": name, "id": rid, "text": text} if ids and rid else {"name": name, "text": text})
     for r in node.get("rules", []) or []:
-        out.append({"name": r.get("name", ""), "text": r.get("description", "")})
+        add(r.get("name", ""), r.get("id", ""), r.get("description", ""))
     for p in node.get("profiles", []) or []:
         if p.get("typeName") == "Abilities":
-            out.append({"name": p.get("name", ""), "text": chars(p).get("Description", "")})
+            add(p.get("name", ""), p.get("id", ""), chars(p).get("Description", ""))
     for l in node.get("infoLinks", []) or []:
         t = rd.idx.by_id.get(l.get("targetId", ""))
         if t is None:
             continue
         text = t.get("description") or chars(t).get("Description", "")
-        out.append({"name": l.get("name") or t.get("name", ""), "text": text})
+        add(l.get("name") or t.get("name", ""), t.get("id", ""), text)
     return [r for i, r in enumerate(out) if r not in out[:i]]
+
+
+def fnv1a64(text: str) -> str:
+    """M145 (D-147): a source text's hash, FNV-1a 64 over its UTF-8 bytes exactly as stored (core's fnv1a64 is the
+    same function)."""
+    h = 0xcbf29ce484222325
+    for b in text.encode("utf-8"):
+        h = ((h ^ b) * 0x100000001b3) & 0xFFFFFFFFFFFFFFFF
+    return f"fnv1a64:{h:016x}"
+
+
+def wahapedia_records(name: str, folder: Path = WAHAPEDIA) -> list[dict]:
+    """M145 (D-147): wahapedia_rows for a file whose text fields can hold line breaks (Stratagems.csv): a record ends
+    once it has every column."""
+    text = (folder / name).read_text(encoding="utf-8-sig")
+    lines = text.split("\n")
+    head = lines[0].split("|")
+    out, buf = [], None
+    for line in lines[1:]:
+        buf = line if buf is None else buf + "\n" + line
+        if buf.count("|") >= len(head) - 1:
+            if buf.strip():
+                out.append(dict(zip(head, buf.split("|"))))
+            buf = None
+    return out
+
+
+def stratagem_stubs(folder: Path = WAHAPEDIA) -> dict[str, list[dict]]:
+    """M145 (D-147): each matched-play Wahapedia detachment's stratagems as stubs (the id, name, CP, type and the
+    text's hash; never the text), by the detachment's name key (D-139's matching). Wahapedia's order."""
+    dets = {r["id"]: r for r in wahapedia_rows("Detachments.csv", folder) if r.get("dp", "").strip()}
+    out: dict[str, list[dict]] = {}
+    for r in wahapedia_records("Stratagems.csv", folder):
+        det = dets.get(r.get("detachment_id", ""))
+        if det is None:
+            continue
+        kind = r["type"].split("\u2013")[-1].strip() if "\u2013" in r["type"] else ""
+        kind = re.sub(r"\s*Stratagem$", "", kind)
+        out.setdefault(name_key(det["name"]), []).append(
+            {"wahapedia": r["id"], "name": r["name"], "cp": int(r["cp_cost"]), "type": kind,
+             "hash": fnv1a64(r["description"])})
+    return out
 
 
 def subtree_chains(rd: RosterData, node: dict, chain: list[dict], ids: dict, out: list, depth: int = 0) -> None:
@@ -3120,7 +3168,10 @@ def read_detachments(rd: RosterData, stem: str) -> list[dict]:
             rec["tags"] = tags
         if h is None:
             rec["unread"] = "whether it is available depends on more than the army's catalogue (D-139)"
-        rec["rules"] = rule_texts(rd, node)
+        rec["rules"] = rule_texts(rd, node, ids=True)
+        stubs = rd.stratagems.get(name_key(node["name"]))
+        if stubs:
+            rec["stratagems"] = stubs   # M145 (D-147)
         out.append(rec)
     return out
 
@@ -4530,7 +4581,78 @@ def regenerate(root: Path, checker: Path | None, log=print) -> dict:
     (coverage / "datasheets.md").write_text(md, encoding="utf-8", newline="\n")
     t = report["totals"]
     log(f"report: {t['converted']} converted, {t['loads']} load, {t['list_building']} with list_building")
+    rules_json, rules_md = army_rules_report(checker, sha, root)   # M145 (D-147)
+    write_json(coverage / "army_rules.json", rules_json)
+    (coverage / "army_rules.md").write_text(rules_md, encoding="utf-8", newline="\n")
+    t = rules_json["totals"]
+    log(f"army rules: {t['rules']} rules, {t['engine']} by the engine, {t['record']} by records, "
+        f"{t['not_applied']} not applied")
     return run
+
+
+# M145 (D-147): the army rules coverage report: every rule each faction catalogue offers, from core's
+# catalogue_inventory (wh40k_datasheet_check --rules), with its status. D147_ArmyRulesReport checks it.
+ARMY_RULE_KINDS = ["army_rule", "datasheet_ability", "wargear_ability", "detachment_rule", "enhancement", "stratagem",
+                   "core_ability"]
+ARMY_RULE_STATUSES = ["engine", "record", "hand_written", "not_applied"]
+
+
+def army_rules_report(checker: Path, sha: str, root: Path = ROOT) -> tuple[dict, str]:
+    files = []
+    for f in sorted((root / "data" / "catalogues").glob("*.json")):
+        if not json.loads(f.read_text(encoding="utf-8")).get("library"):
+            files.append(f.relative_to(root).as_posix())
+    found = run_checker_mode(checker, "--rules", files, root)
+    catalogues, totals = [], {"rules": 0, **{s: 0 for s in ARMY_RULE_STATUSES}, "stale": 0, "not_selectable": 0,
+                              "empty_links": 0}
+    for f in files:
+        r = found[f]
+        if "error" in r:
+            catalogues.append({"catalogue": f, "error": r["error"]})
+            continue
+        by_kind = {k: {s: 0 for s in ARMY_RULE_STATUSES} for k in ARMY_RULE_KINDS}
+        for rule in r["rules"]:
+            by_kind[rule["key"]["kind"]][rule["status"]] += 1
+            totals[rule["status"]] += 1
+            totals["rules"] += 1
+            if "stale" in rule["reason"]:
+                totals["stale"] += 1
+        totals["not_selectable"] += r["not_selectable"]
+        totals["empty_links"] += r["empty_links"]
+        catalogues.append({"catalogue": f, "by_kind": by_kind, "not_selectable": r["not_selectable"],
+                           "empty_links": r["empty_links"], "rules": r["rules"]})
+    data = {"kind": "vibehammer-army-rules-report", "bsdata_commit": sha, "totals": totals, "catalogues": catalogues}
+    md = ["# Army rules coverage", "",
+          "Generated by `tools/fetch_bsdata.py --all --checker <wh40k_datasheet_check>` (M145, D-147) from core's rules",
+          "inventory (`catalogue_inventory`, `wh40k_datasheet_check --rules`); checked by `D147_ArmyRulesReport`. Do not",
+          "hand-edit. Every rule each faction catalogue offers beyond the core rules: its army rules, its datasheets' and",
+          "wargear's abilities, its detachments' rules, its enhancements and its detachments' stratagems (Wahapedia's,",
+          "as stubs), and whether it is applied: by the engine (a core ability, a detachment entry that repeats a core",
+          "weapon ability), by a record (M146 onwards), by hand-written code, or not. The full list with each rule's key",
+          "and hash is `army_rules.json`.", "",
+          f"BSData commit: `{sha}`.", "",
+          "## Totals", "",
+          "| Rules | By the engine | By records | Hand-written | Not applied | Stale | Entry abilities not selectable | Empty rule links |",
+          "|---|---|---|---|---|---|---|---|",
+          f"| {totals['rules']} | {totals['engine']} | {totals['record']} | {totals['hand_written']} | "
+          f"{totals['not_applied']} | {totals['stale']} | {totals['not_selectable']} | {totals['empty_links']} |", "",
+          "Entry abilities not selectable: abilities on wargear entries list building can't select (marks, armour,",
+          "upgrades, Crusade boons; D-147 6.3), counted and not listed. Empty rule links: links without text.", "",
+          "## By faction", "",
+          "Applied / rules, by kind.", "",
+          "| Catalogue | Army rules | Datasheet abilities | Wargear abilities | Detachment rules | Enhancements | "
+          "Stratagems | Core abilities |",
+          "|---|---|---|---|---|---|---|---|"]
+    for c in catalogues:
+        if "error" in c:
+            md.append(f"| `{c['catalogue']}` | error: {md_cell(c['error'])} |||||||")
+            continue
+        cells = []
+        for k in ARMY_RULE_KINDS:
+            n = sum(c["by_kind"][k].values())
+            cells.append(f"{n - c['by_kind'][k]['not_applied']} / {n}")
+        md.append(f"| `{c['catalogue']}` | " + " | ".join(cells) + " |")
+    return data, "\n".join(md) + "\n"
 
 
 def run_all(args) -> None:

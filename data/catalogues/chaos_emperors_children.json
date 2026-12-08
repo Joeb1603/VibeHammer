@@ -477,7 +477,52 @@
       "rules": [
         {
           "name": "Internal Rivalries",
+          "id": "26e3-58c8-a7f2-9697",
           "text": "^^**Emperor's Children Character**^^ units from your army can ignore any or all modifiers to their Move characteristic and any or all modifiers to Advance and Charge rolls made for them.\n\nAt the start of the battle, your **^^Warlord^^**'s unit is your army's Favoured Champions. The first time in each player's turn that an **^^Emperor's Children Character**^^ unit from your army destroys an enemy unit, after resolving all of its attacks, that **^^Character**^^ unit becomes your army's Favoured Champions, replacing the old one.\n\nEach time a model in your army's Favoured Champions unit makes an attack, you can re-roll the Wound roll."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010019006",
+          "name": "REFUSAL TO BE OUTDONE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:3ddcab557be2aeb5"
+        },
+        {
+          "wahapedia": "000010019004",
+          "name": "HEIGHTENED JEALOUSY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:48cf9b7e09214ef7"
+        },
+        {
+          "wahapedia": "000010019002",
+          "name": "DEVOTED DUELLISTS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:cb38c004e9b08134"
+        },
+        {
+          "wahapedia": "000010019005",
+          "name": "DIABOLIC MAJESTY",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:c150487620fe4046"
+        },
+        {
+          "wahapedia": "000010019007",
+          "name": "VENGEFUL SURGE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:2f3034b2cae48665"
+        },
+        {
+          "wahapedia": "000010019003",
+          "name": "BEAUTIFUL DEATH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a9eb6044d583b7fd"
         }
       ]
     },
@@ -491,7 +536,52 @@
       "rules": [
         {
           "name": "Exquisite Swordsmanship",
+          "id": "39f0-3f81-55b0-5da6",
           "text": "Each time an ^^**Emperor's Children**^^ unit from your army is selected to fight, if it made a Charge move this turn, select one of the abilities below. While resolving those attacks, melee weapons equipped by models in that unit have the ability:\n- [^^Lethal Hits^^]\n- [^^Sustained Hits 1^^]"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010003004",
+          "name": "INCESSANT VIOLENCE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:07bbebd8f7155919"
+        },
+        {
+          "wahapedia": "000010003005",
+          "name": "CRUEL BLADESMAN",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:9b0c7c55c90f4bee"
+        },
+        {
+          "wahapedia": "000010003002",
+          "name": "DEFT PARRY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:c5ca2d23a84d4024"
+        },
+        {
+          "wahapedia": "000010003003",
+          "name": "DEATH ECSTASY",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:1abc178941711c58"
+        },
+        {
+          "wahapedia": "000010003006",
+          "name": "TERRIFYING SPECTACLE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:b87bc60e3f51acc8"
+        },
+        {
+          "wahapedia": "000010003007",
+          "name": "CUT DOWN THE WEAK",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:c947cdcbacdcf784"
         }
       ]
     },
@@ -505,7 +595,52 @@
       "rules": [
         {
           "name": "Mechanised Murder",
+          "id": "543c-c7fe-bd85-793c",
           "text": "Each time an ^^**Emperor's Children^^** model from your army makes an attack, if it is a ^^**Transport^^** model or disembarked from a ^^**Transport^^** this turn, re-roll a Hit roll of 1 and re-roll a Wound roll of 1."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010007004",
+          "name": "DYNAMIC BREAKTHROUGH",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:8c58ef0190d06d89"
+        },
+        {
+          "wahapedia": "000010007007",
+          "name": "OUTFLANKING STRIKE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:bfde96d8c98235a4"
+        },
+        {
+          "wahapedia": "000010007006",
+          "name": "REACTIVE DISEMBARKATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:6317c86a7abacc64"
+        },
+        {
+          "wahapedia": "000010007002",
+          "name": "ONTO THE NEXT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:528073e8af3c6927"
+        },
+        {
+          "wahapedia": "000010007005",
+          "name": "CEASELESS ONSLAUGHT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:8bc6c4d3579c2624"
+        },
+        {
+          "wahapedia": "000010007003",
+          "name": "ADVANCE AND CLAIM",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:0880b05f37fc25db"
         }
       ]
     },
@@ -521,7 +656,52 @@
       "rules": [
         {
           "name": "Pledges to the Dark Prince",
+          "id": "2aec-b6cb-9185-ff51",
           "text": "At the start of the battle round, if your **^^Warlord^^** is on the battlefield, you must pledge a number to Slaanesh representing how many enemy units will be destroyed this battle round. At the end of the battle round, if the number of enemy units destroyed this battle round is greater than or equal to your pledge, you gain a number of Pact points equal to your pledge. Otherwise, you do not gain any Pact points this battle round and your **^^Warlord**^^ model suffers D3 mortal wounds.\n\n**^^Emperor's Children^^** units from your army gain a bonus depending on how many Pact points you have gained during the battle, as shown below (these are all cumulative).\n\n1+: Each time a model in this unit makes an attack, re-roll a Hit roll of 1.\n3+: Each time a model in this unit makes an attack, re-roll a Wound roll of 1.\n5+: Melee weapons equipped by models in this unit have the [^^Lethal Hits^^] and [^^Sustained Hits 1^^]] abilities.\n7+: Each time a model in this unit makes an attack, a Critical Hit is scored on an unmodified Hit roll of 5+."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010015005",
+          "name": "MARTIAL PERFECTION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:d8fdb7fb14d0eeff"
+        },
+        {
+          "wahapedia": "000010015003",
+          "name": "UNSHAKEABLE OPPONENTS",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:fccaa380f560e2ee"
+        },
+        {
+          "wahapedia": "000010015006",
+          "name": "UNBOUND ARROGANCE",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:3926d68010001a68"
+        },
+        {
+          "wahapedia": "000010015002",
+          "name": "PROTECTION OF THE DARK PRINCE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:22316522aa125b78"
+        },
+        {
+          "wahapedia": "000010015004",
+          "name": "EMBRACE THE PAIN",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:95a6879ac1ef3961"
+        },
+        {
+          "wahapedia": "000010015007",
+          "name": "ARMOUR OF ABHORRENCE",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:c1a8d45f0a68883c"
         }
       ]
     },
@@ -535,7 +715,52 @@
       "rules": [
         {
           "name": "Quicksilver Grace",
+          "id": "f70e-ecaa-833d-bbb7",
           "text": "You can re-roll Advance rolls made for **^^Emperor's Children^^** units from your army."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009999006",
+          "name": "CAPRICIOUS REACTIONS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:0d4a72c5d2ccf6e1"
+        },
+        {
+          "wahapedia": "000009999004",
+          "name": "HONOUR THE PRINCE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:b78eacd48f9690f6"
+        },
+        {
+          "wahapedia": "000009999003",
+          "name": "COMBAT STIMMS",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:d2c4908b39991695"
+        },
+        {
+          "wahapedia": "000009999002",
+          "name": "VIOLENT EXCESS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:53ee50065d460829"
+        },
+        {
+          "wahapedia": "000009999005",
+          "name": "DARK VIGOUR",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:7ee2dd0a21c431f4"
+        },
+        {
+          "wahapedia": "000009999007",
+          "name": "CRUEL RAIDERS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:f762382217b18876"
         }
       ]
     },
@@ -551,7 +776,52 @@
       "rules": [
         {
           "name": "Daemonic Empowerment",
+          "id": "079a-b3a3-72ce-f4de",
           "text": "- While an ^^**Emperor's Children^^** unit from your army is within 6\" of one or more friendly ^^**Legions of Excess**^^ units, it is Empowered.\n- While a ^^**Legions of Excess**^^ unit from your army is within 6\" of one or more friendly  ^^**Emperor's Children^^** units, it is Empowered.\n\nWhile a unit from your army is Empowered, weapons equipped by models in that unit have the [^^Sustained Hits 1^^] ability. If such a weapon already has that ability, each time an attack is made with that weapon, an unmodified Hit roll of 5+ scores a Critical Hit."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010011002",
+          "name": "SUSTAINED BY AGONY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:9e93ddad254d5a49"
+        },
+        {
+          "wahapedia": "000010011005",
+          "name": "SYCOPHANTIC SURGE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:337348f7cf9a1c88"
+        },
+        {
+          "wahapedia": "000010011006",
+          "name": "UNCANNY REACTIONS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:e5460bd325b31303"
+        },
+        {
+          "wahapedia": "000010011003",
+          "name": "ECSTATIC SLAUGHTER",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:195ba3c480e190ea"
+        },
+        {
+          "wahapedia": "000010011004",
+          "name": "VIOLENT CRESCENDO",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:f567d6bb417c79a2"
+        },
+        {
+          "wahapedia": "000010011007",
+          "name": "DARK APPARITIONS",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a01c5a1c800a38f8"
         }
       ],
       "only_with": [
@@ -572,11 +842,57 @@
       "rules": [
         {
           "name": "Sensational Performance",
+          "id": "b26d-f768-30b7-9556",
           "text": "^^**Emperor’s Children^^** units from your army have the following ability: \n**Sensational Performance**: Each time this unit is selected to fight, if this unit made a Charge move this turn, it can use this ability. If it does, until the end of the phase: \n- This unit cannot target a unit it was within Engagement Range of at the start of the turn. \n- This unit cannot target a unit that was the target of another unit’s attack this phase. \n- Improve the Strength and Armour Penetration characteristics of this unit’s melee weapons by 1."
         },
         {
           "name": "Master of the Pageant",
+          "id": "9a13-8599-a4b7-272f",
           "text": "Once per battle round, when you target a ^^**Fulgrim^^** unit from your army with the Sinuous Breach or Prideful Superiority Stratagem, you can reduce the CP cost of that use of that Stratagem by 1CP."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010655005",
+          "name": "CLOSE-QUARTERS EXCRUCIATION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:1fd3c7b55a33f77f"
+        },
+        {
+          "wahapedia": "000010655004",
+          "name": "SINUOUS BREACH",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:aa21cbc3c887da45"
+        },
+        {
+          "wahapedia": "000010655003",
+          "name": "PRIDEFUL SUPERIORITY",
+          "cp": 2,
+          "type": "",
+          "hash": "fnv1a64:d1d8af3d0cbcb08a"
+        },
+        {
+          "wahapedia": "000010655002",
+          "name": "CONTEMPTUOUS DISREGARD",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:810a552bb3e7026e"
+        },
+        {
+          "wahapedia": "000010655007",
+          "name": "CATALYTIC STIMULUS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:ddd0441de4e3c63c"
+        },
+        {
+          "wahapedia": "000010655006",
+          "name": "EUPHORIC INSPIRATION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:f4eaf36b1bb0eb61"
         }
       ]
     },
@@ -590,7 +906,31 @@
       "rules": [
         {
           "name": "Eager to Kill",
+          "id": "a036-6dda-95b7-e7ec",
           "text": "When a friendly **EMPEROR’S CHILDREN TERMINATOR** unit is set up, that unit has +1 to **charge rolls** until the end of the turn."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010953004",
+          "name": "WARP PLUNGE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:6225b23e4146e640"
+        },
+        {
+          "wahapedia": "000010953002",
+          "name": "DELIGHT IN AGONY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:b7ee833f67eef9f3"
+        },
+        {
+          "wahapedia": "000010953003",
+          "name": "PSYCHEDELIC SOULFLAME",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:b47c2e241ef5ba78"
         }
       ]
     },
@@ -604,7 +944,31 @@
       "rules": [
         {
           "name": "Frantic Focus",
+          "id": "f9b1-917a-e199-5a16",
           "text": "When a friendly EMPEROR’S CHILDREN BATTLELINE unit is selected to make an advance/fall‑back move, that unit's BATTLELINE models' attacks have [SUSTAINED HITS 1] until the end of the turn."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010957004",
+          "name": "ABSOLUTE SENSORY OVERLOAD",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:780b9d382803e734"
+        },
+        {
+          "wahapedia": "000010957003",
+          "name": "AGONISED CACOPHONY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:dc5240008cbff1a6"
+        },
+        {
+          "wahapedia": "000010957002",
+          "name": "POSSESSIVE MANIA",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:10cc6bb4196e7260"
         }
       ]
     },
@@ -618,7 +982,31 @@
       "rules": [
         {
           "name": "Entitled to Victory",
+          "id": "44e2-0378-2a0c-48c1",
           "text": "Friendly **FLAWLESS BLADES** units have **Fights First**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010961002",
+          "name": "HONOUR IS FOR FOOLS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:aea12a42fedfcffa"
+        },
+        {
+          "wahapedia": "000010961003",
+          "name": "SINGLE-MINDED STRIKE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:e70d268d763eb0aa"
+        },
+        {
+          "wahapedia": "000010961004",
+          "name": "INTOXICATED BY TRIUMPH",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:2b311abd3f8fb764"
         }
       ]
     }

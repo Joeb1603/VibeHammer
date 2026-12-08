@@ -5,6 +5,7 @@
 #include <string>
 
 #include "core/model/keywords.hpp"
+#include "core/rules/characteristics.hpp"
 
 namespace wh40k::core {
 
@@ -16,10 +17,10 @@ std::vector<ModelId> mortal_wound_candidates(const Unit& unit) {
     for (const Model& m : unit.models) {
         if (is_character(unit, m)) {
             character.push_back(m.id);
-            if (is_wounded(m)) wounded_character.push_back(m.id);
+            if (is_wounded(unit, m)) wounded_character.push_back(m.id);
         } else {
             other.push_back(m.id);
-            if (is_wounded(m)) wounded_other.push_back(m.id);
+            if (is_wounded(unit, m)) wounded_other.push_back(m.id);
         }
     }
     if (!wounded_other.empty()) return wounded_other;

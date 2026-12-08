@@ -669,7 +669,52 @@
       "rules": [
         {
           "name": "Flow of Magic",
+          "id": "9fa6-3c29-04b1-b428",
           "text": "Certain areas of the battlefield are within your army’s Flow of Magic, as follows: \n- Your deployment zone is always within your army’s Flow of Magic.\n- At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Flow of Magic. \n- At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Flow of Magic. \n\n\nEach time a Thousand Sons model from your army makes a Psychic Attack, re‑roll a Wound roll of 1. If such a model is wholly within your army’s Flow of Magic, each time it makes a Psychic Attack, add 1 to the Wound roll instead."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009742007",
+          "name": "KALEIDOSCOPIC TEMPEST",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:54866be8a9792803"
+        },
+        {
+          "wahapedia": "000009742002",
+          "name": "WARDING HEX",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:cef632f9b75d5661"
+        },
+        {
+          "wahapedia": "000009742005",
+          "name": "THROUGH THE VEIL",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:343e96649dae9f13"
+        },
+        {
+          "wahapedia": "000009742004",
+          "name": "STRANDS OF TIME",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:0706929c5b5ea66a"
+        },
+        {
+          "wahapedia": "000009742003",
+          "name": "WRATH OF THE DOOMED",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:e963f5a93b934737"
+        },
+        {
+          "wahapedia": "000009742006",
+          "name": "SCOURING WARPFLAME",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:40b0d044dbf72124"
         }
       ]
     },
@@ -685,7 +730,52 @@
       "rules": [
         {
           "name": "Kindred Sorcery",
+          "id": "59b7-88a6-8e96-f854",
           "text": "In your Command phase, you can select one of the abilities listed below to take effect until the start of your next Command phase. You can only select each of these abilities once per battle.\n\n\n**Imbued Manifestation**\nAdd 6\" to the range characteristic of ranged Psychic weapons equipped by ^^**Thousand Sons^^** models in your army.\n\n\n**Psychic Maelstrom**\nEach time a ^^**Thousand Sons^^** model from your army makes an attack with a Psychic weapon, add 1 to the Wound roll.\n\n\n**Wrath of the Immaterium**\nPsychic weapons equipped by ^^**Thousand Sons^^** models in your army have the [Devastating Wounds] ability."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010194007",
+          "name": "DEVASTATING SORCERY",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:585f79ebd1aa6884"
+        },
+        {
+          "wahapedia": "000010194005",
+          "name": "DESECRATION OF WORLDS",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:5420dd2dd04192e9"
+        },
+        {
+          "wahapedia": "000010194006",
+          "name": "ARCANE FOCUS",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:fdea4d784fb1a40f"
+        },
+        {
+          "wahapedia": "000010194002",
+          "name": "PSYCHIC DOMINION",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:c8f199e7606801b3"
+        },
+        {
+          "wahapedia": "000010194003",
+          "name": "DESTINED BY FATE",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:b6d5ab51bd2b476a"
+        },
+        {
+          "wahapedia": "000010194004",
+          "name": "EGOTISTICAL POWER",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:9a19843ff2ce504d"
         }
       ]
     },
@@ -699,7 +789,52 @@
       "rules": [
         {
           "name": "Infernal Pacts",
+          "id": "9cef-5b49-7f6c-e17c",
           "text": "^^**Scintillating Legions^^** units from your army have the following ability:\n\n**Daemonic Illusions (Aura)**: While a friendly ^^**Thousand Sons Psyker^^** unit is within 6\" of and visible to this unit, models in that unit have a 4+ invulnerable save against ranged attacks.\n\n^^**Thousand Sons^^** units from your army have the following ability:\n\n**Mortal Sorcery (Aura)**: While a friendly ^^**Scintillating Legions Psyker^^** unit from your army is within 6\" of and visible to this unit, that ^^**Scintillating Legions^^** unit has the Cabal of Sorcerers ability."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010198002",
+          "name": "SULPHUROUS VEIL",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:aab14d385556d5a3"
+        },
+        {
+          "wahapedia": "000010198003",
+          "name": "DECEPTIVE GLAMOUR",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:819a889910d985be"
+        },
+        {
+          "wahapedia": "000010198006",
+          "name": "CHRONOSORCEROUS BLEED",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:7cb1868b0dccfc6c"
+        },
+        {
+          "wahapedia": "000010198004",
+          "name": "ETHEREAL PHANTASM",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:8644f48d20274a9e"
+        },
+        {
+          "wahapedia": "000010198005",
+          "name": "FRACTAL DISJUNCTION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:0cfbb39bf06aa25c"
+        },
+        {
+          "wahapedia": "000010198007",
+          "name": "GLIMMERSHIFT PORTAL",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:cd6483e8eba2e01a"
         }
       ],
       "only_with": [
@@ -727,7 +862,52 @@
       "rules": [
         {
           "name": "Warpmeld Sacrifice",
+          "id": "051d-bef5-f9ed-7178",
           "text": "Each time an enemy unit is selected to shoot or fight and one or more ^^**Tzeentch Mutant Infantry^^** or ^^**Tzeentch Mutant Mounted^^** units from your army are selected as a target of one or more of those attacks, each of those ^^**Tzeentch Mutant^^** units can make a Warpmeld Sacrifice. If it does, until the end of the phase, each time an attack targets that unit, subtract 1 from the Wound roll. At the end of the phase, that ^^**Tzeentch Mutant^^** unit suffers D3 mortal wounds.\n\nEach time a ^^**Tzeentch Mutant Infantry^^** or ^^**Tzeentch Mutant Mounted^^*** unit from your army is selected to shoot or fight, before selecting its targets, that unit can make a Warpmeld Sacrifice. If it does, until the end of the phase, each time a model in that unit makes an attack, add 1 to the Wound roll. At the end of the phase, that ^^**Tzeentch Mutant^^** unit suffers D3 mortal wounds.\n\n^^**Tzaangors^^** units from your army have the Battleline keyword, and while such a unit is not Battle-shocked, add 1 to the Objective Control characteristic of models in that unit."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010202002",
+          "name": "GIFT OF CHANGE",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:109e962a8efe97bb"
+        },
+        {
+          "wahapedia": "000010202004",
+          "name": "DERANGED FEROCITY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:bfdb6f7c43c3c305"
+        },
+        {
+          "wahapedia": "000010202005",
+          "name": "BLESSED TRANSMUTATIONS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:10f15a79873aeeaa"
+        },
+        {
+          "wahapedia": "000010202006",
+          "name": "TOUCHED BY TZEENTCH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:55e2ed2c943d6f61"
+        },
+        {
+          "wahapedia": "000010202007",
+          "name": "TWISTED MIRAGE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:4b264deb13257dd4"
+        },
+        {
+          "wahapedia": "000010202003",
+          "name": "WARPED VICISSITUDE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:9680dcf57d104a62"
         }
       ]
     },
@@ -743,7 +923,52 @@
       "rules": [
         {
           "name": "All is Dust",
+          "id": "88a5-7db5-fba3-cf36",
           "text": "Each time an attack with an unmodified Damage characteristic of 1 is allocated to a ^^**Rubricae^^** model from your army, add 1 to any armour saving throw made against that attack."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010206007",
+          "name": "UNWAVERING PHALANX",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:009462855fade78c"
+        },
+        {
+          "wahapedia": "000010206005",
+          "name": "REVENGE OF THE RUBRICAE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:b40d2f3342163e24"
+        },
+        {
+          "wahapedia": "000010206006",
+          "name": "IMPLACABLE GUARDIANS",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:b6640972ef325361"
+        },
+        {
+          "wahapedia": "000010206003",
+          "name": "INEXORABLE ADVANCE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:8a1b295ddbf2f6ef"
+        },
+        {
+          "wahapedia": "000010206002",
+          "name": "ARDENT AUTOMATA",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:96c1e5e54925f36d"
+        },
+        {
+          "wahapedia": "000010206004",
+          "name": "INFERNAL FUSILLADE",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:92dad7cd938ad1d2"
         }
       ]
     },
@@ -757,7 +982,52 @@
       "rules": [
         {
           "name": "Warpfire Infusion",
+          "id": "5d2b-1237-8705-fb00",
           "text": "Each time a ^^**Thousand Sons Vehicle^^** unit from your army is selected to shoot or fight, apply one of the following when resolving those attacks.\n- If that ^^**Vehicle^^** unit is within 6\" of one or more friendly ^^**Thousand Sons Psyker^^** models, you can re-roll one Hit roll, one Wound roll and one Damage roll.\n- Otherwise, you can re-roll one Hit roll, one Wound roll or one Damage roll.\n\n\nEach time a ^^**Thousand Sons Vehicle^^** model from your army with the Deadly Demise ability is destroyed while it is within 6\" of one or more friendly ^^**Thousand Sons Psyker^^** models, that model's Deadly Demise ability inflicts mortal wounds on a D6 roll of 5+ instead of only a 6."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010210006",
+          "name": "ENSORCELLED INFUSION",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:c3d42c82c5fbf63c"
+        },
+        {
+          "wahapedia": "000010210002",
+          "name": "HEX-MARKED ARMOUR",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:8c6758c60d4fb2ad"
+        },
+        {
+          "wahapedia": "000010210003",
+          "name": "MUTATE LANDSCAPE",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:19ebeb5ce68fc9fd"
+        },
+        {
+          "wahapedia": "000010210005",
+          "name": "MALEVOLENT ANIMUS",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:f0813ff5e22666cf"
+        },
+        {
+          "wahapedia": "000010210004",
+          "name": "CYBERSPIRIT MACHINATIONS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:d8ce445fc4f24a40"
+        },
+        {
+          "wahapedia": "000010210007",
+          "name": "WARPFLAME GARGOYLES",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:adcfbc8a6f526bfd"
         }
       ]
     },
@@ -771,7 +1041,31 @@
       "rules": [
         {
           "name": "Sorcerous Invigoration",
+          "id": "4d68-e2b3-070a-c5a8",
           "text": "(Once per turn, per unit) When a friendly **THOUSAND SONS PSYKER** unit (excluding **MONSTER** units) successfully manifests a **Ritual**, that unit **heals** D3 wounds."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010965002",
+          "name": "RELENTLESS REBIRTH",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:b606a5bbcc2bda5e"
+        },
+        {
+          "wahapedia": "000010965004",
+          "name": "MULTITUDINOUS LIMBS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:10bcea6fb2e4dc3a"
+        },
+        {
+          "wahapedia": "000010965003",
+          "name": "MUTAGENIC MAGICKS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:6b89fa30ce7d8557"
         }
       ]
     },
@@ -785,7 +1079,31 @@
       "rules": [
         {
           "name": "Ensorcelled Animus",
+          "id": "bb97-a2dd-c81c-683d",
           "text": "- Friendly **SEKHETAR ROBOTS** units’ attacks have **[PSYCHIC]**. \n- Friendly **THOUSAND SONS PSYKER** units have the following ability: \nInfusion (Aura): While a friendly **SEKHETAR ROBOTS** unit is within 12\" of this unit, that unit’s melee attacks have +1 **WS**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010969003",
+          "name": "ECTOPLASMIC EXTRUSION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:b193faa3b6c9b272"
+        },
+        {
+          "wahapedia": "000010969002",
+          "name": "ARCANE VENTING",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:323c73026a6bc992"
+        },
+        {
+          "wahapedia": "000010969004",
+          "name": "WARP FIELDS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:e9da765e248460c1"
         }
       ]
     },
@@ -805,7 +1123,31 @@
       "rules": [
         {
           "name": "All-seeing Mutant Hordes",
+          "id": "8304-115a-fc14-30ec",
           "text": "- Friendly **TZAANGORS** units have **BATTLELINE**. \n- In your Shooting phase, while a friendly **MUTANT** unit is shooting, enemy units have +6\" **detection range**. \nThis **detachment** has the **MUTANT** tag and cannot be taken with another **MUTANT detachment**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010973004",
+          "name": "THE LAND WRITHES",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:6a7a1e341a24a306"
+        },
+        {
+          "wahapedia": "000010973003",
+          "name": "TEMPORAL INSTABILITY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:424d30c6e05c95d4"
+        },
+        {
+          "wahapedia": "000010973002",
+          "name": "PRISMATIC DISPLACEMENT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:01285ed4930e2bc0"
         }
       ]
     }

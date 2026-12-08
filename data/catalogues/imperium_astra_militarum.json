@@ -1328,11 +1328,57 @@
       "rules": [
         {
           "name": "Born Soldiers",
+          "id": "b65e-c54b-b8fe-e8e2",
           "text": "Each time a model in a **^^Regiment^^** unit from your army makes a ranged attack that targets a visible unit (excluding **^^Monsters^^** and **^^Vehicles^^**) that attack has the **[LETHAL HITS]** ability.\n\nEach time a model in a **^^Squadron^^** unit from your army makes a ranged attack that targets a visible **^^Monster^^** or **^^Vehicle^^** unit, that attack has the **[LETHAL HITS]** ability."
         },
         {
           "name": "Lethal Hits",
+          "id": "d1d1-611e-5191-1095",
           "text": "Each time an attack made with a **[LETHAL HITS]** weapon results in a **critical hit**, you can choose for that attack to automatically wound the target. \n***Designer’s Note:** Choosing to automatically wound the target means that no **wound roll** is made for that attack. You may decide against this, as it means that attack cannot result in a **critical wound** and so cannot trigger other abilities such as [DEVASTATING WOUNDS].*"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008381007",
+          "name": "STALWART PROTECTOR",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:d1ad98f15fc457d8"
+        },
+        {
+          "wahapedia": "000008381002",
+          "name": "COORDINATED ACTION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:d7a623b0c3a0c18a"
+        },
+        {
+          "wahapedia": "000008381005",
+          "name": "FIELDS OF FIRE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:f4e07f7b26115e17"
+        },
+        {
+          "wahapedia": "000008381006",
+          "name": "INSPIRED COMMAND",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:d2ff8a187cdae391"
+        },
+        {
+          "wahapedia": "000008381004",
+          "name": "FLEXIBLE COMMAND",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:57c0fbdf240c8ebe"
+        },
+        {
+          "wahapedia": "000008381003",
+          "name": "REINFORCEMENTS!",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a5ecb1e1f9ff5132"
         }
       ]
     },
@@ -1346,7 +1392,31 @@
       "rules": [
         {
           "name": "Fire Zone Purge",
+          "id": "c0cb-43e7-e7e6-11ea",
           "text": "- If a friendly **MILITARUM TEMPESTUS OFFICER** model is your **WARLORD**, friendly **TEMPESTUS SCIONS** units have:\n-- **BATTLELINE**.\n-- +1 **OC**.\n- When a friendly **MILITARUM TEMPESTUS** unit is **selected to shoot**, if that unit was set up this turn, that unit’s ranged attacks have +1 to **hit rolls**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009802004",
+          "name": "SERVO‑DESIGNATORS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:38001718547cb66b"
+        },
+        {
+          "wahapedia": "000009802003",
+          "name": "FIRING HOT",
+          "cp": 2,
+          "type": "",
+          "hash": "fnv1a64:b0e78ee6a9a4aa4f"
+        },
+        {
+          "wahapedia": "000009802002",
+          "name": "ON MY POSITION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:ee4e6adc8740add1"
         }
       ]
     },
@@ -1360,11 +1430,57 @@
       "rules": [
         {
           "name": "Artillery Support",
+          "id": "faf3-6fc0-6682-dfa9",
           "text": "At the start of the battle round, select one of the following types of artillery support.\n\n- **Creeping Barrage:** Roll one D6 for each enemy unit that is more than 12\" from every model from your army that is on the battlefield: On a 5+, until the end of the battle round, that unit is shaken. While a unit is shaken, subtract 2\" from its Move characteristic and subtract 2 from Charge rolls made for it. The maximum number of units that can be shaken by this rule in each battle round depends on the battle size, as shown below.\n\n- **Incendiary Bombardment:** Select a number of enemy units more than 12\" from every model from your army that is on the battlefield. Until the end of the battle round, those enemy units are scattered. While a unit is scattered, it cannot have the Benefit of Cover. The maximum number of units you can select this way depends on the battle size, as shown below.\n\n- **Smoke Shells:** Select a number of units from your army. Until the end of the battle round, those units have the Stealth ability. The maximum number of units you can select in this way depends on the battle size, as shown below.\n\n**Battle Size - Maximum Number of Units**\nIncursion - 2\nStrike Force - 3\nOnslaught - 4"
         },
         {
           "name": "Stealth",
+          "id": "bec5-4288-34a6-ccfa",
           "text": "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08)."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009858002",
+          "name": "TRENCH FIGHTERS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:c73c2c3166f49e8d"
+        },
+        {
+          "wahapedia": "000009858005",
+          "name": "CALLOUS SACRIFICE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:6c57cbb490a2177c"
+        },
+        {
+          "wahapedia": "000009858003",
+          "name": "OVER THE TOP",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:b7941c51d20ed264"
+        },
+        {
+          "wahapedia": "000009858006",
+          "name": "FURIOUS FUSILLADE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:62fea9dd779f4756"
+        },
+        {
+          "wahapedia": "000009858004",
+          "name": "FLARE BURST",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:a1a054b3bb3b27ce"
+        },
+        {
+          "wahapedia": "000009858007",
+          "name": "MINEFIELD",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:5e869ce76ce7c187"
         }
       ]
     },
@@ -1378,7 +1494,52 @@
       "rules": [
         {
           "name": "Armoured Fist",
+          "id": "5e37-69a6-b478-2cd5",
           "text": "Each time an **^^Astra Militarum^^** model from your army makes a ranged attack in a turn in which it disembarked from a **^^Transport^^**, add 1 to the Wound roll."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009862004",
+          "name": "CLEAR AND SECURE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:bb2d604b8bd25694"
+        },
+        {
+          "wahapedia": "000009862005",
+          "name": "SWIFT INTERCEPTION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:8ce7398e5735bb9c"
+        },
+        {
+          "wahapedia": "000009862006",
+          "name": "HASTY EXTRACTION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:4fb10f7d0943b686"
+        },
+        {
+          "wahapedia": "000009862003",
+          "name": "RAPID DISPERSAL",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:4b9f860a20799ac4"
+        },
+        {
+          "wahapedia": "000009862007",
+          "name": "MOVE OUT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:cd005786dc10666b"
+        },
+        {
+          "wahapedia": "000009862002",
+          "name": "VOX-RELAY",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:7066a1b0f28a362a"
         }
       ]
     },
@@ -1392,7 +1553,52 @@
       "rules": [
         {
           "name": "Iron Tread",
+          "id": "4f39-4662-ab91-2be4",
           "text": "Each time a **^^Squadron^^** unit from your army Advances, do not make an Advance roll for it; until the end of the phase, add 6\" to the Move characteristics of models in that unit, and when making that Advance move, that unit can move within Engagement Range of enemy models but cannot end that move within Engagement Range of enemy models."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009866003",
+          "name": "BLAZING ADVANCE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:57faa4b8b0b21e31"
+        },
+        {
+          "wahapedia": "000009866006",
+          "name": "FURIOUS CANNONADE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:23d1b287d54b3fe8"
+        },
+        {
+          "wahapedia": "000009866002",
+          "name": "FINAL HOUR",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:84132a28e171de62"
+        },
+        {
+          "wahapedia": "000009866004",
+          "name": "TACTICAL WITHDRAWAL",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:e7c1b883c289042f"
+        },
+        {
+          "wahapedia": "000009866005",
+          "name": "CRASH THROUGH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:5663f37aa1cf18fc"
+        },
+        {
+          "wahapedia": "000009866007",
+          "name": "ABLATIVE PLATING",
+          "cp": 2,
+          "type": "Wargear",
+          "hash": "fnv1a64:b8bcee44241da783"
         }
       ]
     },
@@ -1412,7 +1618,52 @@
       "rules": [
         {
           "name": "Masters of Camouflage",
+          "id": "9878-8c91-dee3-c0a1",
           "text": "Friendly **ASTRA MILITARUM** units (excluding **TITANIC** units) have **Stealth**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009870007",
+          "name": "SCOUTING OUTRIDERS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:2cec00e2352fde06"
+        },
+        {
+          "wahapedia": "000009870002",
+          "name": "CRACK SHOTS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:e1ef4be46d9ebd54"
+        },
+        {
+          "wahapedia": "000009870003",
+          "name": "DRAW THEM OUT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:686db48f4b0c7322"
+        },
+        {
+          "wahapedia": "000009870005",
+          "name": "COURAGEOUS DIVERSION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:590f4de78da34841"
+        },
+        {
+          "wahapedia": "000009870004",
+          "name": "SCRAMBLE FIELD",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:0cbca363ec5905ac"
+        },
+        {
+          "wahapedia": "000009870006",
+          "name": "TANGLEFOOT GRENADES",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:dd090699c62991bf"
         }
       ]
     },
@@ -1434,7 +1685,52 @@
       "rules": [
         {
           "name": "Ruthless Discipline",
+          "id": "875a-bbfc-8184-0f73",
           "text": "Add 1 to the number of Orders each **^^Astra Militarum Officer^^** model from your army can issue, as stated on their datasheet.\n\nWhile an **^^Astra Militarum^^** unit from your army is affected by an Order, each time a model in that unit makes an attack, re‑roll a Hit roll of 1."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010638007",
+          "name": "ADDITIONAL ARMOUR",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:90993bf2285f60f4"
+        },
+        {
+          "wahapedia": "000010638004",
+          "name": "VETERAN SHARPSHOOTERS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:74c9790dc8f18160"
+        },
+        {
+          "wahapedia": "000010638003",
+          "name": "NO RETREAT!",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:498d27b9f369f5b8"
+        },
+        {
+          "wahapedia": "000010638002",
+          "name": "SNAP TO IT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:7fd9502f2b2dd3df"
+        },
+        {
+          "wahapedia": "000010638005",
+          "name": "PURGING FIRE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:aa77bdbf1f610859"
+        },
+        {
+          "wahapedia": "000010638006",
+          "name": "MORDIAN MINUTE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:29c7af310e4980f5"
         }
       ]
     },
@@ -1448,11 +1744,57 @@
       "rules": [
         {
           "name": "Ceaseless Cannonade",
+          "id": "c324-bc40-8caa-5e2d",
           "text": "Each time an **^^Astra Militarum Titanic^^** or **^^Astra Militarum Squadron^^** unit from your army is selected to shoot, models in that unit can target enemy units within Engagement Range of that unit (including with Blast weapons), provided no other friendly units are also within Engagement Range of that enemy unit. When doing so, such models do not suffer the penalty to their Hit rolls for being within Engagement Range of one or more enemy units (excluding attacks made with Indirect Fire weapons)."
         },
         {
           "name": "Keywords",
+          "id": "044a-2663-701b-5b44",
           "text": "In the Muster Armies step, you can select one or more **^^Astra Militarum Titanic^^** units from your army to gain the **^^Character^^** keyword.\n\n**Designer’s Note:** *This means that the selected units can be given Enhancements, and one of them can be selected as your **^^Warlord^^**.*"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010788007",
+          "name": "ACCURACY UNDER PRESSURE",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ba6dcc9dc8b9cb44"
+        },
+        {
+          "wahapedia": "000010788002",
+          "name": "ENGINE OF WRATH",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:3d88f4963bf02b62"
+        },
+        {
+          "wahapedia": "000010788004",
+          "name": "ADAMANTINE BEHEMOTH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:e70eef42d7764249"
+        },
+        {
+          "wahapedia": "000010788003",
+          "name": "IMPOSING ARRIVAL",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:0de70a02680e64a0"
+        },
+        {
+          "wahapedia": "000010788006",
+          "name": "WITHERING FIREPOWER",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:2d183d6b07dd887b"
+        },
+        {
+          "wahapedia": "000010788005",
+          "name": "SHATTERING SALVO",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:f2fe40d775fd1033"
         }
       ]
     },
@@ -1466,11 +1808,57 @@
       "rules": [
         {
           "name": "Squadron Command",
+          "id": "6ed3-5540-0f8d-a27c",
           "text": "Add **^^Squadron^^** to the list of units each **^^Officer^^** unit from your army can issue Orders to. Add the Order below to those listed in the Voice of Command ability."
         },
         {
           "name": "Keywords",
+          "id": "a000-80e8-9b15-d7fe",
           "text": "**^^Astra Militarum Squadron^^** units from your army have the **^^Armoured Skirmisher^^** keyword (excluding **^^Artillery^^** units and units containing one or more models with a Wounds characteristic of 13 or higher)."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010792002",
+          "name": "ORDER THE ADVANCE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:fe40e882e0e507cd"
+        },
+        {
+          "wahapedia": "000010792007",
+          "name": "OPENING SALVO",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:a06e97cfe44c211e"
+        },
+        {
+          "wahapedia": "000010792006",
+          "name": "COMBINED FIRE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:f1b771303f7405df"
+        },
+        {
+          "wahapedia": "000010792005",
+          "name": "SUPPORTING ORDNANCE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:6a1fa8e16c0f833a"
+        },
+        {
+          "wahapedia": "000010792003",
+          "name": "MOBILE FIREBASE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:ec8662f8965340d4"
+        },
+        {
+          "wahapedia": "000010792004",
+          "name": "BURST OF SPEED",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:b35a00207ea0c3c4"
         }
       ]
     },
@@ -1490,7 +1878,31 @@
       "rules": [
         {
           "name": "Absolutist Principles",
+          "id": "6abe-1ad7-db07-37df",
           "text": "Friendly **BULLGRYN SQUAD/OGRYN SQUAD/RATLINGS** units have **ABHUMAN**.\n- Friendly **COMMISSAR** models can:\n-- Issue the Take Aim! Order.\n-- Issue 1 Order to a friendly **ABHUMAN** unit.\nThis **detachment** has the **ABHUMAN** tag and cannot be taken with another **ABHUMAN detachment**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010913004",
+          "name": "STIRRED TO ACTION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:3bfdfde9654d663f"
+        },
+        {
+          "wahapedia": "000010913003",
+          "name": "LOW PROFILE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:fa0d7d3256c7e33b"
+        },
+        {
+          "wahapedia": "000010913002",
+          "name": "THICK-SKULLED OBDURANCE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:3003e5df6d02b743"
         }
       ]
     },
@@ -1510,11 +1922,36 @@
       "rules": [
         {
           "name": "Designated Targets",
+          "id": "0887-d27e-6238-e2b7",
           "text": "Friendly **SCOUT SENTINEL/ASTRA MILITARUM INFANTRY SMOKE** units have the Signal Flares ability.\n\nThis **detachment** has the **RECON** tag and cannot be taken with another **RECON detachment**."
         },
         {
           "name": "Signal Flares",
+          "id": "d4d2-6559-8f66-f975",
           "text": "In your Shooting phase, this unit can select one **visible** enemy unit within 12\". That enemy unit is **designated**:\n▪ While a unit is **designated**, that unit has +3\" **detection range**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010917003",
+          "name": "TRIGGERED ALERTS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:67d3d99e8c4a18b0"
+        },
+        {
+          "wahapedia": "000010917002",
+          "name": "CLOSE-RANGE DETECTION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:808d95a3a32a5946"
+        },
+        {
+          "wahapedia": "000010917004",
+          "name": "SUMP-SMOG SCREEN",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:70668c05c745980e"
         }
       ]
     }

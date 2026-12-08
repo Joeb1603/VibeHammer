@@ -823,7 +823,31 @@
       "rules": [
         {
           "name": "Silent Sisterhood",
+          "id": "bda3-9533-2380-a4e1",
           "text": "- When mustering your army, you can select a friendly ^^**Anathema Psykana Character**^^ model to be your ^^**Warlord**^^.\n- Friendly ^^**Prosecutor Squad**^^ units have ^^**Battleline**^^.\n- Friendly ^^**Anathema Psykana**^^ units have the Creeping Dread ability."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008927003",
+          "name": "PSY-CHAFF VOLLEY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:8ec2d63caa045438"
+        },
+        {
+          "wahapedia": "000008927004",
+          "name": "PURGATION SWEEP",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:0c25f4d8f79770ab"
+        },
+        {
+          "wahapedia": "000008927002",
+          "name": "ANATHEMA BLADEMASTERY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:c737145727acb344"
         }
       ]
     },
@@ -837,7 +861,24 @@
       "rules": [
         {
           "name": "Assemblage of Might",
+          "id": "9eb2-2cdd-3df7-a94e",
           "text": "In your Command phase, you can select one enemy unit to be a **dreadful foe** unit until the start of your next Command phase. Friendly ^^**Adeptus Custodes Character** models' attacks that target a **dreadful foe** unit have +1 to **wound rolls**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008931003",
+          "name": "DUTY UNTO DEATH",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:a8a0ba12141f4ba6"
+        },
+        {
+          "wahapedia": "000008931002",
+          "name": "GILDED CHAMPION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:9307bf126eb91fe1"
         }
       ]
     },
@@ -851,7 +892,31 @@
       "rules": [
         {
           "name": "On Gilded Wings",
+          "id": "ddd9-c874-560d-1edf",
           "text": "At the end of your opponent's Fight phase, if a friendly ^^**Adeptus Custodes Terminator**^^ unit is **unengaged**, you can place that unit in **strategic reserves**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009988004",
+          "name": "FURY OF THE EMPEROR",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:2c7e35168f05e277"
+        },
+        {
+          "wahapedia": "000009988003",
+          "name": "UNLEASH THE LIONS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:652445c842db6c1a"
+        },
+        {
+          "wahapedia": "000009988002",
+          "name": "VIGIL UNENDING",
+          "cp": 2,
+          "type": "",
+          "hash": "fnv1a64:efe9b88ffe68338c"
         }
       ]
     },
@@ -865,7 +930,31 @@
       "rules": [
         {
           "name": "Moritoi Ancients",
+          "id": "364e-dc9e-6d15-e3a8",
           "text": "- While a friendly ^^**Adeptus Custodes Dreadnought**^^ unit is at **starting strength**, that unit has +2 OC.\n- While a friendly ^^**Adeptus Custodes Dreadnought**^^ unit is below **starting strength**, that unit's attacks can re-roll **hit rolls** of 1.\nWhile a friendly ^^**Adeptus Custodes Dreadnought**^^ unit is **below half-strength**, that unit's attacks can:\n- Re-roll **hit rolls** of 1.\n- Re-roll **wound rolls** of 1."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010993004",
+          "name": "UNSTOPPABLE MOMENTUM",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:4ea7f1a00e1ac44c"
+        },
+        {
+          "wahapedia": "000010993002",
+          "name": "HONOURED INTERRED",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:ea8e699ea4d8bd8d"
+        },
+        {
+          "wahapedia": "000010993003",
+          "name": "UNCEASING ONSLAUGHT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:a895ae768be81733"
         }
       ]
     },
@@ -881,7 +970,52 @@
       "rules": [
         {
           "name": "Martial Mastery",
+          "id": "758f-0503-c9ac-db2f",
           "text": "In the Fight phase, when a friendly ^^**Adeptus Custodes**^^ unit is **selected to fight**, that unit's melee attacks have:\n- [SUSTAINED HITS 1]\n- Or: [LETHAL HITS]"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011242003",
+          "name": "SUPERHUMAN FOCUS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:7d10363929c031b8"
+        },
+        {
+          "wahapedia": "000011242002",
+          "name": "SHIELD OF HONOUR",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:01063af99a3fb5a3"
+        },
+        {
+          "wahapedia": "000011242006",
+          "name": "UNLIMITED ENDURANCE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:e0f1fc2db0c558fa"
+        },
+        {
+          "wahapedia": "000011242007",
+          "name": "SWIFT AS THE EAGLE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:fee8b01b765180ce"
+        },
+        {
+          "wahapedia": "000011242004",
+          "name": "IN AURAMITE CLAD",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:ded51207e70b7256"
+        },
+        {
+          "wahapedia": "000011242005",
+          "name": "PRIME TARGET",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:720184f14a9f4602"
         }
       ]
     },
@@ -895,7 +1029,31 @@
       "rules": [
         {
           "name": "Companion's Watch",
+          "id": "b96e-763e-ecc7-e9eb",
           "text": "While a friendly ^^**Trusted Sentinel**^^ unit is within range of an **objective**, that unit's attacks can re-roll **wound rolls** of 1."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011246003",
+          "name": "AVENGE THE FALLEN",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:3a485a21a90de27a"
+        },
+        {
+          "wahapedia": "000011246002",
+          "name": "EMPEROR'S DOMAIN",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:fd211d08a497f368"
+        },
+        {
+          "wahapedia": "000011246004",
+          "name": "SWIFT AS THE EAGLE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:fee8b01b765180ce"
         }
       ]
     },
@@ -909,7 +1067,31 @@
       "rules": [
         {
           "name": "Flare Shields",
+          "id": "af31-35de-fdc6-1850",
           "text": "Friendly ^^**Grav-Assault**^^ units have 4+ **InSv** against ranged attacks."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011266003",
+          "name": "ADVANCED STABILISERS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:ae6b48b2e11363cb"
+        },
+        {
+          "wahapedia": "000011266002",
+          "name": "VICTORY BEFORE DEATH",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:5f8b77983d41edc2"
+        },
+        {
+          "wahapedia": "000011266004",
+          "name": "INEVITABLE ANNIHILATION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:dfc2ccc8e1762e26"
         }
       ]
     },
@@ -928,7 +1110,31 @@
       "rules": [
         {
           "name": "Gilded Guardians",
+          "id": "5b87-bb5a-0d26-0109",
           "text": "While a friendly ^^**Adeptus Custodes**^^ unit (excluding ^^**Monster/Vehicle**^^ units) is within range of an objective, ranged attacks that target that unit with a S greater than that unit's T have -1 to **wound rolls**.\n\n**Favoured Ka'tah**: SALVUS\nAdditional Effect: Your unit's ranged attacks have +6\" R."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011262004",
+          "name": "RAPID REACTIONS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:fbb6c71ca3fd3002"
+        },
+        {
+          "wahapedia": "000011262002",
+          "name": "MANOEUVRE AND FIRE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:1573a20af08d4514"
+        },
+        {
+          "wahapedia": "000011262003",
+          "name": "TIP OF THE TALON",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:c5f9b0a34e7a1f7b"
         }
       ]
     },
@@ -947,7 +1153,31 @@
       "rules": [
         {
           "name": "Instruments of the Emperor's Wrath",
+          "id": "7a55-6e33-3670-9c81",
           "text": "Friendly ^^**Adeptus Custodes**^^ units can re-roll **charge rolls**.\n\n**Favoured Ka'tah**: DACATARAI\nAdditional Effect: When an enemy unit **engaged** with your unit makes a **pile in/consolidation move**, -2\" from that **pile in/consolidation move**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011270003",
+          "name": "GOLDEN LIGHT OF THE MOIRAIDES",
+          "cp": 2,
+          "type": "",
+          "hash": "fnv1a64:fbe2ec5d8b574f73"
+        },
+        {
+          "wahapedia": "000011270004",
+          "name": "PRETERNATURAL RAPIDITY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:f5e217124ad57b4e"
+        },
+        {
+          "wahapedia": "000011270002",
+          "name": "LIGHTNING WRATH",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:47fb50c0751ea89f"
         }
       ]
     },
@@ -966,7 +1196,31 @@
       "rules": [
         {
           "name": "Heralds of the Throne",
+          "id": "20ef-ce2b-28a6-67d0",
           "text": "Friendly ^^**Adeptus Custodes**^^ units have **Fights First**.\n\n**Favoured Ka'tah**: CONSERVAI\nAdditional Effect: Until the end of the turn, being selected to make an **advance/fall-back move** does not prevent your unit from being **eligible to start an action**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011258002",
+          "name": "BEARERS OF HIS LIGHT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:277e935bb30c57cc"
+        },
+        {
+          "wahapedia": "000011258003",
+          "name": "SLAYERS OF NIGHTMARES",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:dfa399ea6c29dcab"
+        },
+        {
+          "wahapedia": "000011258004",
+          "name": "SELFLESS SERVICE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:0573c8b255a122f5"
         }
       ]
     },
@@ -985,7 +1239,31 @@
       "rules": [
         {
           "name": "Magna Imperator",
+          "id": "4e0d-9757-de02-730b",
           "text": "When a friendly ^^**Adeptus Custodes**^^ unit is selected to attack, that unit's attacks can:\n- Re-roll one **hit roll**.\n- Re-roll one **wound roll**.\n\n**Favoured Ka'tah**: RENDAX\nAdditional Effect: You can select one enemy ^^**Monster/Vehicle**^^ unit **engaged** with your unit and roll one D6:\n- On a 1-2, that enemy unit suffers 1 **mortal wound**.\n- On a 3-5, that enemy unit suffers D3 mortal wounds**.\n- On a 6, that enemy unit suffers 3 **mortal wounds**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011254004",
+          "name": "IMPENETRABLE BASTION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:c03f6950950ceacb"
+        },
+        {
+          "wahapedia": "000011254002",
+          "name": "IN AURAMITE CLAD",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:ded51207e70b7256"
+        },
+        {
+          "wahapedia": "000011254003",
+          "name": "SUPERHUMAN FOCUS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:f32b3d0003f9a8c3"
         }
       ]
     },
@@ -1004,7 +1282,31 @@
       "rules": [
         {
           "name": "Wardens of the Dark Cells",
+          "id": "f693-707c-ec2e-a202",
           "text": "While a friendly ^^**Adeptus Custodes**^^ unit (excluding ^^**Monster/Vehicle**^^ units) is within range of an **objective**, melee attacks that target that unit with a S greater than that unit's T have -1 to **wound rolls**.\n\n**Favoured Ka'tah**: KAPTARIS\nAdditional Effect: You can select one enemy unit **engaged** with your unit. That enemy unit must make a ^^**battle-shock roll**^^, with -1 to that ^^**battle-shock roll**^^. You cannot select the same enemy unit for this effect more than once per phase."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011238004",
+          "name": "INDOMITABLE GUARDIANS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:46c5df73601c1099"
+        },
+        {
+          "wahapedia": "000011238003",
+          "name": "NO ESCAPE",
+          "cp": 2,
+          "type": "",
+          "hash": "fnv1a64:4a805893d8ab6d7c"
+        },
+        {
+          "wahapedia": "000011238002",
+          "name": "GRIM RESPONSIBILITY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:e775182ae0d5eed9"
         }
       ]
     },
@@ -1023,7 +1325,31 @@
       "rules": [
         {
           "name": "Talon Sortie",
+          "id": "c39a-0ba0-0c34-84ee",
           "text": "When a friendly ^^**Adeptus Custodes**^^ units makes a **fall-back move**, that **fall-back move** does not prevent that unit from being **eligible to charge**.\n\n**Favoured Ka'tah**: CALISTUS\nAdditional Effect: Your unit has +2\" M.\n"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011250003",
+          "name": "AT SPEAR'S LENGTH",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:e83b150758012926"
+        },
+        {
+          "wahapedia": "000011250004",
+          "name": "GRAVIMETRIC GRENADE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:bb58a46475e6225a"
+        },
+        {
+          "wahapedia": "000011250002",
+          "name": "INEXORABLE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:095c23d7ee348ec9"
         }
       ]
     }

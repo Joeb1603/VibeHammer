@@ -1,4 +1,5 @@
 #include "core/rules/leadership.hpp"
+#include "core/rules/characteristics.hpp"
 
 #include <optional>
 #include <stdexcept>
@@ -9,9 +10,8 @@ std::optional<int> leadership_target(const Unit& unit) {
     // 01.06: "equal to or greater than one or more of the Ld characteristics" == >= the lowest one.
     std::optional<int> best;
     for (const Model& m : unit.models) {
-        if (m.characteristics.leadership && (!best || *m.characteristics.leadership < *best)) {
-            best = m.characteristics.leadership;
-        }
+        const std::optional<int> ld = leadership_characteristic(unit, m);
+        if (ld && (!best || *ld < *best)) best = ld;
     }
     return best;
 }
@@ -42,8 +42,7 @@ void apply_battle_shock_roll(Unit& unit, const BattleShockRoll& roll) {
 }
 
 std::optional<int> objective_control(const Unit& unit, const Model& model) {
-    if (unit.battle_shocked) return std::nullopt;  // 01.07
-    return model.characteristics.objective_control;
+    return objective_control_characteristic(unit, model);  // 01.07: '-' while battle-shocked (D-147's pipeline)
 }
 
 }  // namespace wh40k::core

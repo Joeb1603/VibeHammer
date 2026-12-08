@@ -20,6 +20,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <deque>
 #include <map>
 #include <optional>
 #include <span>
@@ -77,7 +78,11 @@ public:
     // maxima: the convolution of their value_pmf. Empty input: certain 0.
     [[nodiscard]] const std::vector<double>& sum_pmf(std::span<const core::DiceExpr> exprs);
 
-    [[nodiscard]] std::size_t entries() const noexcept { return hit_wound_.size() + saves_.size(); }
+    [[nodiscard]] std::size_t entries() const noexcept {
+        std::size_t n = saves_.size();
+        for (const auto& [key, list] : hit_wound_) n += list.size();
+        return n;
+    }
     [[nodiscard]] std::size_t computed() const noexcept { return computed_; }
     [[nodiscard]] std::size_t lookups() const noexcept { return lookups_; }
 
@@ -86,12 +91,19 @@ private:
     // (D-097): 15.09 snap shooting, M99 (D-101): the critical wound threshold (24.03) and [DEVASTATING WOUNDS] (24.10),
     // M100 (D-102): [LETHAL HITS] (24.23), M101 (D-103): 10.07's unmodified hit rolls that fail)
     // M102 (D-104): and a random [SUSTAINED HITS] X (0 without one).
+    // M145 (D-147): the tuple is only a prefix: each entry under it is matched on the whole AttackProfile and T, so a
+    // field added to the profile can't be missed by the key.
     using HitWoundKey = std::tuple<int, bool, int, int, int, int, int, bool, bool, int, bool, bool, int, int>;
+    struct HitWoundEntry {
+        core::AttackProfile profile;
+        int toughness = 0;
+        HitWoundOdds odds;
+    };
     // (AP, Sv or -1, InSv or -1)
     using SaveKey = std::tuple<int, int, int>;
     // (dice, sides, modifier)
     using ExprKey = std::tuple<int, int, int>;
-    std::map<HitWoundKey, HitWoundOdds> hit_wound_;
+    std::map<HitWoundKey, std::deque<HitWoundEntry>> hit_wound_;  // a deque: references stay valid as it grows
     std::map<SaveKey, double> saves_;
     std::map<ExprKey, std::vector<double>> values_;
     std::map<std::vector<ExprKey>, std::vector<double>> sums_;  // keyed by the sorted expressions

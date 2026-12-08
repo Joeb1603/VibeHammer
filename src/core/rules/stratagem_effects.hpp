@@ -63,6 +63,6 @@ struct EffectMortalWounds {
 [[nodiscard]] EffectMortalWounds judge_crushing_impact(std::span<const int> dice);
 [[nodiscard]] EffectMortalWounds judge_effect_roll(Stratagem s, std::span<const int> dice);
 // Step 3's number of D6: six for Explosives; the model's T for Crushing Impact.
-[[nodiscard]] int effect_dice(Stratagem s, const Model& model);
+[[nodiscard]] int effect_dice(Stratagem s, const Unit& unit, const Model& model);
 
 }  // namespace wh40k::core

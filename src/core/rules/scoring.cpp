@@ -14,6 +14,7 @@
 #include "core/state/mission_queries.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/transports.hpp"
+#include "core/rules/characteristics.hpp"
 
 namespace wh40k::core {
 
@@ -171,7 +172,7 @@ bool unit_passes(const GameState& state, Side you, const Unit& u, const ScoringC
     }
     if (c.model_wounds_at_least > 0 &&
         std::none_of(u.models.begin(), u.models.end(),
-                     [&c](const Model& m) { return m.characteristics.wounds >= c.model_wounds_at_least; })) {
+                     [&c, &u](const Model& m) { return wounds_characteristic(u, m) >= c.model_wounds_at_least; })) {
         return false;
     }
     if (c.within_edge_in > 0.0f && !unit_within_any_edge(state, u, inches_to_mm(c.within_edge_in))) return false;

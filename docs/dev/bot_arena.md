@@ -103,6 +103,8 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   or New Recruit's JSON, told by its extension or first bytes), imported into a format-2 list of the export's faction
   (any faction catalogue; the entries it can't place are printed to stderr, and the list must be legal), e.g.
   `--army-a tests/data/rosters/m141_legal_strike_force.rosz --battle-size strike_force`.
+  M145 (D-147): `--army-rules 1` (with these, `--mission-pack` or `--soak`) has the battles carry each side's rules
+  inventory, as the builder's "Army rules" checkbox does; no effect on play until M146's records.
   Since M86 (D-084) these battles play the objective mission, its block read from
   `data/scenarios/incursion_objectives_44x60.json`, as custom battles do in the client. `--mission <scenario file>`
   (M87) reads the block from another scenario instead (for tuning the mission's numbers), or since M118 (D-120) from a
@@ -150,6 +152,10 @@ loadouts, [HAZARDOUS], MONSTERS and units over 20 wounds. Every Teamwork behavio
 a side.
 
 ## The identity set
+
+M145 (D-147) moved the bot's odds onto core's modifier pipeline (`attack_values`, the same values the engine uses):
+the hit and wound cache (`odds.hpp`) now keys each entry on the whole attack profile and the target's T, not on a
+hand-picked tuple; the values are identical, and the identity set stayed identical to the M144 binary.
 
 A bot change that should not change play must keep the `--per-game` lines (`game ...`, everything but the timing line)
 identical, before and after, for 200 games each of:

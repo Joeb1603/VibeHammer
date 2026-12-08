@@ -165,7 +165,7 @@ BearerCondition read_bearer(const Json& j, const std::string& where) {
 }
 
 Detachment read_detachment(const Json& j, const std::string& where) {
-    check_keys(j, {"name", "id", "dp", "dp_bsdata", "dispositions", "three_dp", "tags", "rules", "only_with",
+    check_keys(j, {"name", "id", "dp", "dp_bsdata", "dispositions", "three_dp", "tags", "rules", "stratagems", "only_with",
                    "cannot_include", "errors", "attachments"},
                where);
     Detachment d;
@@ -186,8 +186,18 @@ Detachment read_detachment(const Json& j, const std::string& where) {
         return DetachmentTag{str(t, "name", w), opt_int(t, "max", w)};
     });
     d.rules = list<NamedText>(j, "rules", where, true, [](const Json& r, const std::string& w) {
-        check_keys(r, {"name", "text"}, w);
-        return NamedText{str(r, "name", w), str(r, "text", w)};
+        check_keys(r, {"name", "id", "text"}, w);
+        NamedText t{str(r, "name", w), str(r, "text", w), {}};
+        if (r.contains("id")) t.id = str(r, "id", w);  // M145 (D-147)
+        return t;
+    });
+    d.stratagems = list<StratagemStub>(j, "stratagems", where, false, [](const Json& s, const std::string& w) {
+        check_keys(s, {"wahapedia", "name", "cp", "type", "hash"}, w);
+        StratagemStub st{str(s, "wahapedia", w), str(s, "name", w), integer(s, "cp", w), str(s, "type", w),
+                         str(s, "hash", w)};
+        if (st.cp < 0) fail(w, "15.01: a stratagem's CP cost is 0 or more");
+        if (st.hash.rfind("fnv1a64:", 0) != 0) fail(w, "D-147: a hash is 'fnv1a64:' and 16 hex digits");
+        return st;
     });
     d.only_with = strings(j, "only_with", where, false);
     d.cannot_include = strings(j, "cannot_include", where, false);
@@ -219,8 +229,21 @@ Json write_detachment(const Detachment& d) {
         j["tags"] = tags;
     }
     Json rules = Json::array();
-    for (const NamedText& r : d.rules) rules.push_back({{"name", r.name}, {"text", r.text}});
+    for (const NamedText& r : d.rules) {
+        Json rj = {{"name", r.name}};
+        if (!r.id.empty()) rj["id"] = r.id;  // M145 (D-147)
+        rj["text"] = r.text;
+        rules.push_back(rj);
+    }
     j["rules"] = rules;
+    if (!d.stratagems.empty()) {  // M145 (D-147)
+        Json stubs = Json::array();
+        for (const StratagemStub& s : d.stratagems) {
+            stubs.push_back({{"wahapedia", s.wahapedia}, {"name", s.name}, {"cp", s.cp}, {"type", s.type},
+                             {"hash", s.hash}});
+        }
+        j["stratagems"] = stubs;
+    }
     put_list(j, "only_with", d.only_with);
     put_list(j, "cannot_include", d.cannot_include);
     if (!d.errors.empty()) {

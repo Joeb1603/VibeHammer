@@ -110,6 +110,10 @@ struct LaunchOptions {
     // --open-detachments <A|B> its detachment list (screenshots).
     std::optional<std::pair<core::Side, std::string>> open_add;
     std::optional<core::Side> open_detachments;
+    // M145 (D-147): --army-rules 0|1: a custom battle's (or the builder's) "Army rules" checkbox (on by default);
+    // --open-notice 1 opens the pre-game notice on the game the run starts (screenshots; interactive starts open it).
+    std::optional<bool> army_rules;
+    bool open_notice = false;
     // M129 (D-131): --layout-editor <file> opens the terrain editor on a layout file (made on Save when it does not
     // exist); --reference <png> draws a layout image under it, --reference-board x0,y0,x1,y1 the battlefield's pixels in
     // the image (inclusive); --select <n> selects its n-th item (screenshots).
@@ -122,7 +126,7 @@ struct LaunchOptions {
     std::optional<CliMissionPack> mission_pack;
 
     // M75: a custom battle's flags were given (--army-a, --army-b, --first or --deploy; M133: --mission-pack).
-    [[nodiscard]] bool custom_battle() const { return army_a || army_b || first || deploy || mission_pack; }
+    [[nodiscard]] bool custom_battle() const { return army_a || army_b || first || deploy || mission_pack || army_rules; }
 };
 
 // argv[1..]: "--key value" pairs.
