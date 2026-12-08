@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "core/model/unit.hpp"
+#include "core/state/army_rules.hpp"
 #include "core/model/weapon.hpp"
 #include "rules_help.hpp"
 
@@ -37,6 +38,10 @@ struct DatasheetAbility {
     std::string text;  // cleaned (clean_ability_text)
     // M103 (D-105): a core ability's help (24.xx), shown when its name is hovered; nullopt for a datasheet's own.
     std::optional<HelpEntry> help;
+    // M145 (D-147): whether the game applies it and why: "Applied: core ability (24.31)", "Not applied: army rules are
+    // off", or "Not applied: " / "Applied: " and the rules inventory's reason.
+    bool applied = false;
+    std::string label;
 };
 
 struct DatasheetView {
@@ -57,7 +62,8 @@ struct DatasheetView {
     std::vector<HelpEntry> faction_keyword_help;
 };
 
-[[nodiscard]] DatasheetView datasheet_view(const core::Unit& unit);
+// M145 (D-147): `army_rules` is the game's (GameState::army_rules; nullptr: army rules are off), read for the labels.
+[[nodiscard]] DatasheetView datasheet_view(const core::Unit& unit, const core::ArmyRulesState* army_rules = nullptr);
 
 // "M 6\"  T 5  Sv 3+  W 2  Ld 6+  OC 2" (InSv only when the model has one), for the hover tooltip.
 [[nodiscard]] std::string stat_line(const core::Characteristics& c);

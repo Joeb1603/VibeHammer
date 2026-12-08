@@ -196,6 +196,9 @@ struct ModelRemovedForCoherency {  // 03.03 Regaining Coherency: destroyed, with
 struct AttackBatchesGathered {  // 04.03: the attacking unit's attacks, grouped (D-006)
     UnitId attacker;
     std::vector<AttackBatch> batches;
+    // M145 (D-147): the context the batches were made with (AttackFlow::context), so a reader needn't re-derive
+    // [HEAVY] or the charge from the batches' totals.
+    AttackContext context;
     friend bool operator==(const AttackBatchesGathered&, const AttackBatchesGathered&) = default;
 };
 struct AttackBatchSelected {  // 04.03 Gather Attack Dice

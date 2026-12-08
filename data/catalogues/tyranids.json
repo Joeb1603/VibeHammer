@@ -495,19 +495,67 @@
       "rules": [
         {
           "name": "Hyper Adaptions",
+          "id": "9faa-bec0-9a4e-901e",
           "text": "At the start of the first battle round, select one of the following Hyper-adaptations to be active for **^^Tyranids^^** units from your army until the end of the battle:\n\n**SWARMING INSTINCTS**\nEach time a **^^Tyranids^^** model with this Hyper-adaptation makes an attack that targets an enemy **^^Infantry^^** or **^^Swarm^^** unit, that attack has the **[SUSTAINED HITS 1]** ability.\n\n**HYPER-AGGRESSION**\nEach time a **^^Tyranids^^** model with this Hyper-adaptation makes an attack that targets an enemy **^^Monster^^** or **^^Vehicle^^** unit, that attack has the **[LETHAL HITS]** ability.\n\n**HIVE PREDATORS**\nEach time a **^^Tyranids^^** model with this Hyper-adaptation makes an attack that targets an enemy **^^Character^^** unit, if a Critical Hit is scored, that attack has the **[PRECISION]** ability."
         },
         {
           "name": "Sustained Hits",
+          "id": "1897-c22c-9597-12b1",
           "text": "This ability always takes the form **[SUSTAINED HITS X]**. Each time an attack made with a **[SUSTAINED HITS]** weapon results in a **critical hit**, that attack results in a number of additional hits on the target as denoted by **X**.\n***Example:** An attack made with a **[SUSTAINED HITS 2]** weapon results in a **critical hit**. That attack therefore hits the target three times (once from the **critical hit**, and twice more from the **[SUSTAINED HITS 2]** ability).*"
         },
         {
           "name": "Lethal Hits",
+          "id": "d1d1-611e-5191-1095",
           "text": "Each time an attack made with a **[LETHAL HITS]** weapon results in a **critical hit**, you can choose for that attack to automatically wound the target. \n***Designer’s Note:** Choosing to automatically wound the target means that no **wound roll** is made for that attack. You may decide against this, as it means that attack cannot result in a **critical wound** and so cannot trigger other abilities such as [DEVASTATING WOUNDS].*"
         },
         {
           "name": "Precision",
+          "id": "9143-31ae-e0a6-6007",
           "text": "While resolving attacks made with one or more **[PRECISION]** weapons, at the start of the Allocation Order step (05.03), if the target unit contains one or more **CHARACTER** models **visible** to one or more of the attacking models, the active player can select one allocation group that contains one of those **visible CHARACTER** models. If they do, until those attacks are resolved, or until that **CHARACTER** group is **destroyed** (whichever happens first), that **CHARACTER** group is the current allocation group."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008349003",
+          "name": "ADRENAL SURGE",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:978ecab3ecb84a6a"
+        },
+        {
+          "wahapedia": "000008349002",
+          "name": "RAPID REGENERATION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:6609b522075115f6"
+        },
+        {
+          "wahapedia": "000008349004",
+          "name": "DEATH FRENZY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:056afaacd5509f50"
+        },
+        {
+          "wahapedia": "000008349005",
+          "name": "OVERRUN",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:2e343e08f2ec4779"
+        },
+        {
+          "wahapedia": "000008349006",
+          "name": "PREDATORY IMPERATIVE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:4b51b6931448d9ce"
+        },
+        {
+          "wahapedia": "000008349007",
+          "name": "ENDLESS SWARM",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:963945e6744d6263"
         }
       ]
     },
@@ -521,7 +569,52 @@
       "rules": [
         {
           "name": "Feed the Swarm",
+          "id": "0442-1dce-2f22-5bbc",
           "text": "In your Command phase, each **HARVESTER** unit from your army can Regenerate one friendly **TYRANIDS** unit that is within 6\" of it. A unit can only be regenerated once per phase. Each time a unit regenerates, do one of the following:\n▪ One model in that unit regains up to D3+1 lost wounds.\n▪ One destroyed **INFANTRY** model (excluding **CHARACTERS**) is returned to that unit with its full wounds remaining. If that unit is an **ENDLESS MULTITUDE** unit, up to 3 destroyed models are returned instead."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008413007",
+          "name": "RAPACIOUS HUNGER",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:c4d386505ea32d35"
+        },
+        {
+          "wahapedia": "000008413002",
+          "name": "BROODGUARD IMPULSE",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:e0b4acea83047f5c"
+        },
+        {
+          "wahapedia": "000008413005",
+          "name": "ABLATIVE CARAPACE",
+          "cp": 2,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:b6201c17eba9e4b8"
+        },
+        {
+          "wahapedia": "000008413004",
+          "name": "TYRANNOFORMED",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:082437446f63f7da"
+        },
+        {
+          "wahapedia": "000008413003",
+          "name": "RECLAIM BIOMASS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:d9fd2391d419e876"
+        },
+        {
+          "wahapedia": "000008413006",
+          "name": "SECURE BIOMASS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:ed61b2159af980e6"
         }
       ]
     },
@@ -535,7 +628,52 @@
       "rules": [
         {
           "name": "Enraged Behemoths",
+          "id": "9e9a-b09f-1a55-1d27",
           "text": "Each time a **TYRANIDS MONSTER** model from your army makes an attack, add 1 to the Hit roll if that model’s unit is below its Starting Strength, and add 1 to the Wound roll as well if that model’s unit is Below Half‑strength. In addition, while a **TYRANIDS MONSTER** unit from your army (excluding Battle‑shocked units) is at its Starting Strength, add 2 to the Objective Control characteristic of models in that unit."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008422003",
+          "name": "RAMPAGING MONSTROSITIES",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:9bc197d8747f102e"
+        },
+        {
+          "wahapedia": "000008422004",
+          "name": "SAVAGE ROAR",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:e10753cb322d86a2"
+        },
+        {
+          "wahapedia": "000008422006",
+          "name": "SWARM-GUIDED SALVOES",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:1050d002aff24efb"
+        },
+        {
+          "wahapedia": "000008422007",
+          "name": "MASSIVE IMPACT",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:ecfbb1ab4940f643"
+        },
+        {
+          "wahapedia": "000008422002",
+          "name": "CORROSIVE VISCERA",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:51d308acd669118b"
+        },
+        {
+          "wahapedia": "000008422005",
+          "name": "UNTRAMMELLED FEROCITY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:fcda963eeb17943e"
         }
       ]
     },
@@ -549,7 +687,52 @@
       "rules": [
         {
           "name": "Synaptic Imperitives",
+          "id": "443e-6ef5-6bdd-e418",
           "text": "At the start of the battle round, you can select one of the Synaptic Imperatives shown below. Until the end of the battle round, that Synaptic Imperative is active for your army and while a **^^Tyranids^^** unit from your army is within Synapse Range of your army, it will benefit from it. Each Synaptic Imperative can only be selected once per battle.\n\n- **Synaptic Augmentation:** While this unit is within Synapse Range of your army, models in this unit have a 5+ invulnerable save.\n- **Surging Vitality:** While this unit is within Synapse Range of your army, add 1 to Advance and Charge rolls made for this unit.\n- **Goaded to Slaughter:** While this unit is within Synapse Range of your army, each time a model in this unit makes a melee attack, add 1 to the Hit roll"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008556004",
+          "name": "IRRESISTIBLE WILL",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:9711c7ba549a451f"
+        },
+        {
+          "wahapedia": "000008556003",
+          "name": "SYNAPTIC CHANNELLING",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ed981ba1349612f9"
+        },
+        {
+          "wahapedia": "000008556005",
+          "name": "REINFORCED HIVE NODE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:9f18a5c7f32bacb9"
+        },
+        {
+          "wahapedia": "000008556006",
+          "name": "IMPERATIVE DOMINANCE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:43509d2e3670c335"
+        },
+        {
+          "wahapedia": "000008556007",
+          "name": "OVERRIDE INSTINCTS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:6f9fd09e6521c9b6"
+        },
+        {
+          "wahapedia": "000008556002",
+          "name": "THE SMOTHERING SHADOW",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:f7fc1905b2174a0d"
         }
       ]
     },
@@ -563,7 +746,52 @@
       "rules": [
         {
           "name": "Insurmountable Odds",
+          "id": "fe2d-b32d-6e15-8523",
           "text": "In your opponent’s Shooting phase, when an enemy unit has shot, if a model from a friendly **ENDLESS MULTITUDE** unit was **destroyed** as a result of those attacks, that friendly unit can make a **surge move** of up to D6\"."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008409004",
+          "name": "TEEMING MASSES",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:0720d88963128cac"
+        },
+        {
+          "wahapedia": "000008409005",
+          "name": "SWARMING MASSES",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:0020662673248872"
+        },
+        {
+          "wahapedia": "000008409006",
+          "name": "BOUNDING ADVANCE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:9c73aab76c384506"
+        },
+        {
+          "wahapedia": "000008409002",
+          "name": "SYNAPTIC GOADING",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:542bbb577427170e"
+        },
+        {
+          "wahapedia": "000008409007",
+          "name": "PRESERVATION IMPERATIVE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:eb542c0294d65607"
+        },
+        {
+          "wahapedia": "000008409003",
+          "name": "UNENDING WAVES",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:91747d4bf471c355"
         }
       ]
     },
@@ -577,11 +805,57 @@
       "rules": [
         {
           "name": "Vanguard Prime",
+          "id": "299e-060b-6c02-ebb2",
           "text": "**^^Deathleaper^^** loses Hunter Organism rule and can be your **^^Warlord^^**."
         },
         {
           "name": "Questing Tendrils",
+          "id": "8b66-9cf9-abae-c14c",
           "text": "**^^Tyranids^^** units with this ability are eligible to charge in a turn in which they Fell Back. Vanguard Invader units with this ability are eligible to charge in a turn in which they Advanced."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008418003",
+          "name": "ASSASSIN BEASTS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:fe9a9cdea264a671"
+        },
+        {
+          "wahapedia": "000008418002",
+          "name": "SURPRISE ASSAULT",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ff2d49eeae805b39"
+        },
+        {
+          "wahapedia": "000008418006",
+          "name": "UNSEEN LURKERS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:3d58a14cfa86e9e0"
+        },
+        {
+          "wahapedia": "000008418007",
+          "name": "INVISIBLE HUNTER",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:74f5e67cac620b08"
+        },
+        {
+          "wahapedia": "000008418004",
+          "name": "SEEDED BROODS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:70a6ba908ff6ab3d"
+        },
+        {
+          "wahapedia": "000008418005",
+          "name": "HYPERSENSORY SCILLIA",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:3e3e7bc0596c907f"
         }
       ]
     },
@@ -595,7 +869,31 @@
       "rules": [
         {
           "name": "Leader-beasts",
+          "id": "372a-a870-cbf9-05e4",
           "text": "- Friendly **TYRANID WARRIORS WITH RANGED BIO‑WEAPONS/TYRANID WARRIORS WITH MELEE BIO‑WEAPONS** units have:\n-- **TYRANID WARRIORS**.\n-- **BATTLELINE**.\n- **TYRANID WARRIORS/TYRANID PRIME WITH LASH WHIP/WINGED TYRANID PRIME** models from your army have 5+ **InSv**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009738004",
+          "name": "PARASITIC PAYLOAD",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:8a424e32572bb29b"
+        },
+        {
+          "wahapedia": "000009738003",
+          "name": "SYNAPTIC MICRONODES",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:35abd23f5ec634b5"
+        },
+        {
+          "wahapedia": "000009738002",
+          "name": "ALIEN PHYSIOLOGY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:3f7d53b4ead462f5"
         }
       ]
     },
@@ -611,11 +909,57 @@
       "rules": [
         {
           "name": "Keywords",
+          "id": "bdb0-bcca-2c70-32f3",
           "text": "**^^Mawloc^^** and **^^Trygon^^** units from your army have the Burrower keyword.\n\nIn the Muster Armies step, you can select up to 2 **^^Trygon^^** models from your army. The selected units gain the **^^Character^^** keyword.\n\n**Designer’s Note:** *This means that the selected models can be given Enhancements and one of them can be selected as your **^^Warlord^^**.*"
         },
         {
           "name": "Surprise Assault",
+          "id": "e55b-01c2-96c1-8435",
           "text": "Each time a **^^Tyranids^^** model from your army makes an attack, re-roll a Hit roll of 1.\n\nEach time a **^^Burrower^^** unit from your army is set up on the battlefield from Reserves, place a circular 40mm Tunnel Marker anywhere on the battlefield within 1\" of that unit and more than 3\" horizontally away from all enemy units.\n\nIn the Reinforcements step of your Movement phase, when you set up a unit on the battlefield from Reserves, you can set that unit up wholly within 9\" of one of your Tunnel Markers and more than 6\" horizontally away from any enemy units.\n\nIf an enemy model (excluding **^^Aircraft^^**) ends any kind of move within 3\" of one of your Tunnel Markers, that Tunnel Marker is removed from the battlefield."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010148007",
+          "name": "RETREAT BELOW",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:d2831d39e5a68b68"
+        },
+        {
+          "wahapedia": "000010148004",
+          "name": "ENFILADING EMERGENCE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:21661619cd5ab073"
+        },
+        {
+          "wahapedia": "000010148005",
+          "name": "TUNNEL NETWORK",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:24a40ff9969c5bbc"
+        },
+        {
+          "wahapedia": "000010148006",
+          "name": "SWARMING ASSAULT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:6b19aae380c74523"
+        },
+        {
+          "wahapedia": "000010148002",
+          "name": "ADAPTIVE OPTIMISATION",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:3e170d530dc809e5"
+        },
+        {
+          "wahapedia": "000010148003",
+          "name": "REPLENISHING SWARMS",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:c4819b16b72ca6fc"
         }
       ]
     },
@@ -629,11 +973,36 @@
       "rules": [
         {
           "name": "Mindhunger",
+          "id": "0ff3-f29e-1e9b-5ad1",
           "text": "- Friendly **DEATHLEAPER/LICTOR/NEUROLICTOR** units have Deep Strike.\n- Friendly **LICTOR/NEUROLICTOR** units’ attacks that target a **CHARACTER** unit can re‑roll **hit rolls** of 1."
         },
         {
           "name": "Deep Strike",
+          "id": "7cb5-dd6b-dd87-ad3b",
           "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010937004",
+          "name": "SCANNER GHEIST",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:f3d48526969a6a52"
+        },
+        {
+          "wahapedia": "000010937003",
+          "name": "HYPERSENSORY ADAPTATIONS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:72824bf6637770cb"
+        },
+        {
+          "wahapedia": "000010937002",
+          "name": "COUNTERPREDATION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:382ecf85582daf3c"
         }
       ]
     },
@@ -647,11 +1016,36 @@
       "rules": [
         {
           "name": "Higher Imperatives",
+          "id": "a994-e5b4-fca3-88dc",
           "text": "Friendly **NORN EMISSARY/NORN ASSIMILATOR** units have the **Protean Purpose** ability."
         },
         {
           "name": "Protean Purpose",
+          "id": "8632-ccbf-8430-3428",
           "text": "(Once per battle, per unit) In your Command phase, you can use this ability. If you do, this unit can make a selection for its **Singular Purpose** ability (this replaces the previous selection)."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010941004",
+          "name": "TANGLESTRIKE ROUNDS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:6a7fcc7db39955cb"
+        },
+        {
+          "wahapedia": "000010941002",
+          "name": "CATALYTIC BIOFORTIFICATION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:ee46dc85b32df888"
+        },
+        {
+          "wahapedia": "000010941003",
+          "name": "LESSER PREY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:5f78dd012003930f"
         }
       ]
     }

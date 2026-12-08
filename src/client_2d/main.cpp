@@ -86,6 +86,7 @@
 #include "core/state/queries.hpp"
 #include "core/version.hpp"
 #include "datasheet_view.hpp"
+#include "pregame_notice.hpp"
 #include "decision_panel.hpp"
 #include "decision_view.hpp"
 #include "deploy_plan.hpp"
@@ -279,6 +280,7 @@ public:
                     custom_battle_state(*custom_setup_, builder_->factions(), builder_->resolver(), builder_->mission(),
                                         builder_->terrain(), builder_->data_root());  // M133: a pack's files
                 start_session(GameSession::new_game(initial, settings_.seed, auto_roll_sides(), auto_decline_sides()));
+                notice_open_ = persist_;  // M145 (D-147): the pre-game notice, on an interactive start
                 status_ = "New game: " + initial.scenario_name + ", seed " + std::to_string(settings_.seed) + ". " +
                           players_text();
                 auto_actions_as_group();  // D-036
@@ -287,6 +289,7 @@ public:
             const fs::path scenario = scenario_path();
             start_session(GameSession::new_game(core::load_scenario(scenario, kRepoRoot), settings_.seed,
                                                 auto_roll_sides(), auto_decline_sides()));
+            notice_open_ = persist_;  // M145 (D-147)
             status_ = "New game: " + scenario_info(scenario).name + ", seed " + std::to_string(settings_.seed) + ". " +
                       players_text();
             auto_actions_as_group();  // D-036
@@ -383,7 +386,19 @@ public:
         const std::string title = "Datasheet: " + preview_->name + "##builder_sheet";
         const bool visible = ImGui::Begin(title.c_str(), &open, ImGuiWindowFlags_NoCollapse);
         ImGui::PopStyleColor(2);
-        if (visible) draw_datasheet(datasheet_view(*preview_));
+        if (visible) {
+            // M145 (D-147): labelled from the side's rules inventory when the battle will carry it.
+            std::optional<core::ArmyRulesState> rules;
+            if (builder_->army_rules()) {
+                try {
+                    rules.emplace();
+                    rules->sides[core::side_index(preview_->side)] = builder_->inventory(preview_->side);
+                } catch (const std::exception&) {
+                    rules.reset();
+                }
+            }
+            draw_datasheet(datasheet_view(*preview_, rules ? &*rules : nullptr));
+        }
         ImGui::End();
         if (!open) preview_.reset();
     }
@@ -456,6 +471,7 @@ public:
         drag_.reset();
         reset_deployment_editor();  // M76: the placement and "Auto-place the rest" belong to the old game
         open_sheets_.clear();  // D-034
+        notice_open_ = false;  // M145 (D-147): opened again by a new game only
         fit_pending_ = true;
         scroll_log_ = true;
         // D-033: no pop-ups for rolls made before this session started (a load, or the game start).
@@ -708,6 +724,10 @@ public:
     // --open-slot (M75): open that wargear combo of the builder's selected unit, for screenshots.
     void open_slot(std::optional<std::pair<std::size_t, std::size_t>> slot) {
         if (slot) builder_screen_.open_slot(slot->first, slot->second);
+    }
+    // --open-notice 1 (M145, D-147): the pre-game notice over the game the run starts.
+    void open_notice(bool open) {
+        if (open && mode_ == Mode::Play) notice_open_ = true;
     }
     // --open-add, --open-detachments (M140): open a side's add-unit list or detachment list in the builder.
     void open_builder_lists(const std::optional<std::pair<core::Side, std::string>>& add,
@@ -1947,6 +1967,58 @@ private:
         return "Datasheet: " + (u ? unit_display_name(state(), id) : std::string("unit")) + "##sheet" + std::to_string(id.v);
     }
 
+    // M145 (D-147): the pre-game notice, as a battle starts: what of each army's rules the game applies.
+    void draw_notice() {
+        const PregameNotice n = pregame_notice(state());
+        const ImGuiIO& io = ImGui::GetIO();
+        const float em = ImGui::GetFontSize();
+        ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.45f), ImGuiCond_Appearing,
+                                ImVec2(0.5f, 0.5f));
+        ImGui::SetNextWindowSize(ImVec2(std::min(em * 48.0f, io.DisplaySize.x * 0.9f),
+                                        n.army_rules ? std::min(em * 34.0f, io.DisplaySize.y * 0.85f) : 0.0f),
+                                 ImGuiCond_Appearing);
+        if (!ImGui::IsPopupOpen("Before the battle")) ImGui::OpenPopup("Before the battle");
+        if (!ImGui::BeginPopupModal("Before the battle", nullptr, ImGuiWindowFlags_NoCollapse)) return;
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextUnformatted(n.summary.c_str());
+        if (n.army_rules) {
+            const float footer = ImGui::GetFrameHeightWithSpacing() + ImGui::GetStyle().ItemSpacing.y;
+            ImGui::BeginChild("##notice_rules", ImVec2(0.0f, -footer), ImGuiChildFlags_Borders);
+            const auto rule_line = [](const NoticeRule& r) {
+                ImGui::Bullet();
+                ImGui::TextUnformatted(r.name.c_str());
+                ImGui::SameLine();
+                ImGui::TextDisabled("%s", r.reason.c_str());
+            };
+            for (const core::Side side : {core::Side::A, core::Side::B}) {
+                const NoticeSide& ns = n.sides[core::side_index(side)];
+                ImGui::PushStyleColor(ImGuiCol_Text, to_imvec(side_color(side)));
+                ImGui::SeparatorText(ns.title.c_str());
+                ImGui::PopStyleColor();
+                ImGui::TextColored(ImVec4(0.5f, 0.9f, 0.5f, 1.0f), "%s", ns.applied.c_str());
+                if (!ns.army.empty()) {
+                    ImGui::TextUnformatted("The army:");
+                    ImGui::Indent();
+                    for (const NoticeRule& r : ns.army) rule_line(r);
+                    ImGui::Unindent();
+                }
+                for (const NoticeUnit& u : ns.units) {
+                    ImGui::TextUnformatted((u.name + ":").c_str());
+                    ImGui::Indent();
+                    for (const NoticeRule& r : u.rules) rule_line(r);
+                    ImGui::Unindent();
+                }
+            }
+            ImGui::EndChild();
+        }
+        ImGui::PopTextWrapPos();
+        if (ImGui::Button("Begin", ImVec2(em * 8.0f, 0.0f))) {
+            notice_open_ = false;
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::EndPopup();
+    }
+
     void draw_datasheets() {
         const Rectangle area = board_area();
         std::vector<core::UnitId> keep;
@@ -1964,7 +2036,7 @@ private:
             bool open = true;
             const bool visible = ImGui::Begin(sheet_title(id).c_str(), &open, ImGuiWindowFlags_NoCollapse);
             ImGui::PopStyleColor(2);
-            if (visible) draw_datasheet(datasheet_view(*u));
+            if (visible) draw_datasheet(datasheet_view(*u, state().army_rules ? &*state().army_rules : nullptr));
             ImGui::End();
             if (open) keep.push_back(id);
         }
@@ -2002,7 +2074,7 @@ private:
         ImGui::TextDisabled("Hover a weapon ability or keyword to see what it does.");
         weapon_table("Ranged weapons", "BS", v.ranged);
         weapon_table("Melee weapons", "WS", v.melee);
-        ImGui::SeparatorText("Abilities (shown only: not applied yet)");
+        ImGui::SeparatorText("Abilities");
         ImGui::PushTextWrapPos(0.0f);
         for (const DatasheetAbility& a : v.abilities) {
             ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.4f, 1.0f), "%s", a.name.c_str());
@@ -2011,6 +2083,9 @@ private:
                 ImGui::TextDisabled("(core ability, %s)", a.help->rule.c_str());
                 help_tooltip_for_last_item({*a.help});
             }
+            // M145 (D-147): whether the game applies it, and why not.
+            ImGui::TextColored(a.applied ? ImVec4(0.5f, 0.9f, 0.5f, 1.0f) : ImVec4(0.75f, 0.75f, 0.75f, 1.0f), "%s",
+                               a.label.c_str());
             ImGui::TextUnformatted(a.text.c_str());
             ImGui::Spacing();
         }
@@ -2561,6 +2636,7 @@ private:
         draw_sidebar();
         ImGui::End();
         if (has_view()) draw_datasheets();  // D-034
+        if (mode_ == Mode::Play && notice_open_) draw_notice();  // M145 (D-147)
         // D-033: the dice pop-up, over everything else.
         if (has_view() && mode_ == Mode::Play) {
             // D-096 (M95): the rolled card of a roll a human's window waits after carries the window's buttons.
@@ -3469,6 +3545,7 @@ private:
     AppSettings settings_;
     AppSettings saved_settings_;  // as last written to the settings file
     bool persist_ = false;        // false in a scripted (CLI) run: the settings file is never touched
+    bool notice_open_ = false;    // M145 (D-147): the pre-game notice is showing
     std::optional<fs::path> scenario_override_;  // --scenario
     BotSides bot_sides_{false, false};  // M38: which sides the bot plays (client state, not GameState; D-054)
     ai::BotDriver driver_;              // M39 (D-054): paces the bot's decisions
@@ -3606,6 +3683,7 @@ int main(int argc, char** argv) {
     app.cli_deploy_unit(options.deploy_unit);  // M76
     app.open_slot(options.open_slot);      // M75
     app.open_builder_lists(options.open_add, options.open_detachments);  // M140
+    app.open_notice(options.open_notice);  // M145
 
     // --screenshot: render a few frames (ImGui needs them for layout), save the last one, exit.
     int frames_left = options.screenshot ? 4 : -1;

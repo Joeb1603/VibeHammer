@@ -1325,7 +1325,8 @@ TEST(M12_NoRulesInTheClient, OnlyTheSessionAndTimelineApplyActions) {
     const std::regex apply(R"(\bapply_action\s*\()");
     const std::regex rules_include(R"(#\s*include\s*"core/rules/)");
     // attack_sequence: the dice pop-ups (D-033) call its read-only 05.04 check_save_roll to colour save dice.
-    // attacks: the menus and dice pop-ups call its read-only ability_effects / batch_context (D-037).
+    // attacks: the menus and dice pop-ups call its read-only ability_effects / attack_values (D-037, D-147).
+    // characteristics (M145, D-147): the stratagem picker reads a model's T through the pipeline's query (toughness).
     // terrain (M88): the board's terrain text calls its read-only queries (is_obscuring, has_dense, feature_label).
     // stratagem_effects (M97, D-099 part 5): the selection bar and the dice cards read its read-only queries
     // (effect_dice, the numbers each die needs), so the client works none of them out itself.
@@ -1336,7 +1337,7 @@ TEST(M12_NoRulesInTheClient, OnlyTheSessionAndTimelineApplyActions) {
     // card_rules (M122, D-124): a card selection's button names what can be selected (card_selection).
     // secondaries (M133, D-135): the Mission panel, the decision bar's hint and the step-6 picker read the deck and the
     // hands (has_secondaries, secondary_hand, find_secondary_card, fixed_cards).
-    const std::regex allowed_logic_rules(R"(#\s*include\s*"core/rules/(shooting|fight)(_types)?\.hpp"|#\s*include\s*"core/rules/(move_types|attack_types|attack_sequence|attacks|core_abilities|terrain|stratagem_effects|securing|flying|super_heavy_walker|unit_actions|card_rules|secondaries)\.hpp")");
+    const std::regex allowed_logic_rules(R"(#\s*include\s*"core/rules/(shooting|fight)(_types)?\.hpp"|#\s*include\s*"core/rules/(move_types|attack_types|attack_sequence|attacks|characteristics|core_abilities|terrain|stratagem_effects|securing|flying|super_heavy_walker|unit_actions|card_rules|secondaries)\.hpp")");
     int files = 0;
     for (const auto& entry : fs::recursive_directory_iterator(client)) {
         const auto ext = entry.path().extension();

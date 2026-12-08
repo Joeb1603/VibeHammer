@@ -833,7 +833,52 @@
       "rules": [
         {
           "name": "Rad-bombardment",
+          "id": "4981-c675-821-f9f1",
           "text": "BOMBARDMENT\nAt the start of the first battle round, for each enemy unit within your opponent’s deployment zone, your opponent must decide whether that unit will take cover or stand firm. You then roll one D6 for each of those enemy units and apply the relevant result below:\n- Unit Standing Firm: On a 3+, that unit suffers D3 mortal wounds.\n- Unit Taking Cover: That unit is battle-shocked. On a 5+, that unit suffers D3 mortal wounds.\n\nFALLOUT\nAt the start of your Command phase during the second, third, fourth and fifth battle rounds, roll one D6 for each enemy unit within your opponent’s deployment zone. On a 3+, that unit suffers 1 mortal wound and must take a Battle-shock test."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008386004",
+          "name": "AGGRESSOR IMPERATIVE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:6054529c020462fb"
+        },
+        {
+          "wahapedia": "000008386002",
+          "name": "BALEFUL HALO",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ab6349d045575368"
+        },
+        {
+          "wahapedia": "000008386005",
+          "name": "PRE-CALIBRATED PURGE SOLUTION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:c7c40730bb3151ff"
+        },
+        {
+          "wahapedia": "000008386007",
+          "name": "BULWARK IMPERATIVE",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:47a841f2f9587831"
+        },
+        {
+          "wahapedia": "000008386003",
+          "name": "EXTINCTION ORDER",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:accb36a3c9c3e6f9"
+        },
+        {
+          "wahapedia": "000008386006",
+          "name": "LETHAL DOSAGE",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:c60e0408486b176f"
         }
       ]
     },
@@ -847,11 +892,57 @@
       "rules": [
         {
           "name": "Skitarii Hunter Cohort",
+          "id": "66a8-d10b-deee-fe42",
           "text": "Friendly SKITARII INFANTRY, SKITARII MOUNTED and IRONSTRIDER BALLISTARII units have Stealth."
         },
         {
           "name": "Stealth",
+          "id": "bec5-4288-34a6-ccfa",
           "text": "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08)."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008561004",
+          "name": "EXPEDITED PURGE PROTOCOL",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:7864488eac4aa47f"
+        },
+        {
+          "wahapedia": "000008561006",
+          "name": "SHROUD PROTOCOLS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:8aac185ad4ce10fe"
+        },
+        {
+          "wahapedia": "000008561007",
+          "name": "PROGRAMMED WITHDRAWAL",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:dbbb0fee5be0c8a7"
+        },
+        {
+          "wahapedia": "000008561003",
+          "name": "BINHARIC OFFENCE",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:298c98bd60d41d40"
+        },
+        {
+          "wahapedia": "000008561005",
+          "name": "ISOLATE AND DESTROY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:2856127a26ac213f"
+        },
+        {
+          "wahapedia": "000008561002",
+          "name": "BIONIC ENDURANCE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:29bc98617dd76829"
         }
       ]
     },
@@ -865,7 +956,52 @@
       "rules": [
         {
           "name": "Acquisition at any cost",
+          "id": "1bc3-7b38-21d2-2d73",
           "text": "At the start of your Command phase, select one objective marker. Until the start of your next Command phase, that objective marker is your Acquisition objective marker. Each time an ADEPTUS MECHANICUS model from your army makes an attack, if that model’s  unit is within range of your Acquisition objective marker, or if the target of that attack is within range of your Acquisition objective marker, re-roll a Wound roll of 1."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008569003",
+          "name": "PRIORITY RECLAMATION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:3cb578be0e23c360"
+        },
+        {
+          "wahapedia": "000008569005",
+          "name": "AUTO-ORACULAR RETRIEVAL",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ac2a4afb1444458c"
+        },
+        {
+          "wahapedia": "000008569002",
+          "name": "CACHED ACQUISITION",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:be756a2072dfac51"
+        },
+        {
+          "wahapedia": "000008569007",
+          "name": "REACTIVE SAFEGUARD",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:e9e0040bed21c388"
+        },
+        {
+          "wahapedia": "000008569006",
+          "name": "INCENSE EXHAUSTS",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:33def2523d110e9a"
+        },
+        {
+          "wahapedia": "000008569004",
+          "name": "INFOSLAVE SKULL",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:a4564ad9ba79b5e9"
         }
       ]
     },
@@ -885,7 +1021,52 @@
       "rules": [
         {
           "name": "Benediction of the Omnissiah",
+          "id": "650a-c3b2-3606-f927",
           "text": "At the start of the first battle round, select one of the following Benedictions of the Omnissiah to be active for **^^Cult Mechanicus^^** units from your army until the end of the battle:\n\nPanegyric Procession:\n\nEach time a **^^Cult Mechanicus^^** model from your army makes a ranged attack that targets a unit within half range, improve the Armour Penetration characteristic of that attack by 1.\n\nCitation in Savagery:\n\nEach time a **^^Cult Mechanicus^^** unit from your army is selected to fight, if that unit made a Charge move this turn, until the end of the phase, add 1 to the Strength and Attacks characteristics of melee weapons equipped by models in that unit."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008565003",
+          "name": "CHANT OF THE REMORSELESS FIST",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:1419dded43106f77"
+        },
+        {
+          "wahapedia": "000008565007",
+          "name": "LUMINESCENT BLESSING",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:96fc003d689ff7b6"
+        },
+        {
+          "wahapedia": "000008565002",
+          "name": "INCANTATION OF THE IRON SOUL",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:de0b1e11e2e0d1cf"
+        },
+        {
+          "wahapedia": "000008565004",
+          "name": "VERSE OF VENGEANCE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:79a3cf4aa4ae81f0"
+        },
+        {
+          "wahapedia": "000008565005",
+          "name": "TRIBUTE OF EMPHATIC VENERATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a8dda62f849b5d77"
+        },
+        {
+          "wahapedia": "000008565006",
+          "name": "LITANY OF THE ELECTROMANCER",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:1dc7a5a1ac9a8b72"
         }
       ]
     },
@@ -899,7 +1080,52 @@
       "rules": [
         {
           "name": "Cyber Psalm-Programming",
+          "id": "6cd2-7fa1-3feb-5b8b",
           "text": "Add 2\" to the Move characteristic of models in ^^**Legio Cybernetica**^^ units from your army. In addition, unless that unit is Battle‑shocked, add 1 to the Objective Control characteristic of models in that unit."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008573002",
+          "name": "MOTIVE IMPERATIVE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:128335d1f20324f4"
+        },
+        {
+          "wahapedia": "000008573003",
+          "name": "AUTO-DIVINATORY TARGETING",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:e0340bf433401c1b"
+        },
+        {
+          "wahapedia": "000008573007",
+          "name": "BENEVOLENCE OF THE OMNISSIAH",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:8f993c9d544c715b"
+        },
+        {
+          "wahapedia": "000008573004",
+          "name": "MACHINE SPIRIT RESURGENT",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:0dcc23342eb897cc"
+        },
+        {
+          "wahapedia": "000008573005",
+          "name": "MACHINE SUPERIORITY",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:e44f8cc9c5876d66"
+        },
+        {
+          "wahapedia": "000008573006",
+          "name": "TRANSCENDENT COGITATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:7afc5fdcd2e088c0"
         }
       ]
     },
@@ -915,7 +1141,52 @@
       "rules": [
         {
           "name": "Noospheric Transference",
+          "id": "d8b4-a13d-c7da-cfb7",
           "text": "In your Command phase, select one or more ADEPTUS MECHANICUS units from your army (including units that are embarked within TRANSPORTS). The maximum number of units you can select depends on the battle size, as follows:\n\n\nINCURSION: 1 UNIT\nSTRIKE FORCE: 2 UNITS\nONSLAUGHT: 3 UNITS\n\nUntil the start of your next Command phase, those units gain the HALO OVERRIDE keyword. Then, select one of the Override abilities below. Until the start of your next Command phase, units from your army with the HALO OVERRIDE keyword have the selected Override ability:\n\nElectromotive Energisation\nAdd 2\" to the Move characteristic of models in this unit.\n\nMicroactuator Bracing\nAdd 1 to the Toughness characteristic of models in this unit.\n\nPredation Protocols\nThis unit is eligible to declare a charge in a turn in which it Advanced.\n\nMuted Servomotors\nModels in this unit have the Stealth ability."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009746003",
+          "name": "TARGETING OVERRIDE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:f95fb3769a61bda8"
+        },
+        {
+          "wahapedia": "000009746002",
+          "name": "ERADICATION PROTOCOLS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:0e6ca00441b6579c"
+        },
+        {
+          "wahapedia": "000009746004",
+          "name": "NEURAL OVERLOAD",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:92f5061e3202fc45"
+        },
+        {
+          "wahapedia": "000009746005",
+          "name": "AGGRESSIVE IMPULSE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:fce3035dd36e5f1a"
+        },
+        {
+          "wahapedia": "000009746006",
+          "name": "GUIDED RETREAT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:c30034c20c941e21"
+        },
+        {
+          "wahapedia": "000009746007",
+          "name": "ANALYTICAL DIVINATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:47481303dca2d45d"
         }
       ]
     },
@@ -929,7 +1200,52 @@
       "rules": [
         {
           "name": "Murderous Imperative",
+          "id": "dc09-cb01-528e-56d9",
           "text": "Each time a model in a **^^Skitarii^^** unit from your army makes an attack: \n- If the Protector Imperative is active for that unit, re‑roll a Hit roll of 1.\n- If the Conqueror Imperative is active for that unit, re‑roll a Wound roll of 1."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010748006",
+          "name": "PRECISION ONSLAUGHT",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:c579a17c555edf4b"
+        },
+        {
+          "wahapedia": "000010748007",
+          "name": "ANALYTIC REPRISALS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:f38ea70b508c1a8a"
+        },
+        {
+          "wahapedia": "000010748003",
+          "name": "UNRELENTING AGGRESSION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:f115ce087a593453"
+        },
+        {
+          "wahapedia": "000010748005",
+          "name": "THREAT‑COGITATION TARGETERS",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:ae126ad4f0d3bd98"
+        },
+        {
+          "wahapedia": "000010748002",
+          "name": "SERVO‑DRIVEN CHARGE",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:199c7e1447f72c1c"
+        },
+        {
+          "wahapedia": "000010748004",
+          "name": "UNSHACKLED WRATH",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:10a38b10f7a251d7"
         }
       ]
     },
@@ -943,7 +1259,31 @@
       "rules": [
         {
           "name": "Noospheric Recon",
+          "id": "1651-2f8e-81c9-b135",
           "text": "- Friendly **PTERAXII/INFILTRATORS/RANGERS/SERBERYS RAIDERS/ SERBERYS SULPHURHOUNDS** units have **RECON AUGURY**. \n- Friendly **RECON AUGURY** units have the following ability: **Enhanced Augurs**: In your Shooting phase, this unit can select one **visible** enemy unit within 12\". That enemy unit is **analysed**: \n- While a unit is **analysed**, that unit has +3\" **detection range**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010872003",
+          "name": "REPOLARISED AUGURS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:462d559f722746f2"
+        },
+        {
+          "wahapedia": "000010872002",
+          "name": "DEFECT SCRUTINY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:b90bbb0946e65a5b"
+        },
+        {
+          "wahapedia": "000010872004",
+          "name": "CLANDESTINE REPOSITION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:c30417c430c69d90"
         }
       ]
     },
@@ -957,7 +1297,31 @@
       "rules": [
         {
           "name": "War-form Mantles",
+          "id": "d07d-594b-cc77-344c",
           "text": "Friendly TECH-PRIEST models have: \n- 4+ InSv. \n- Feel No Pain 5+. \n\nFriendly TECH-PRIEST models have the following ability:\n**Baffling Data Screed**: In your Shooting phase, when this unit is **selected to shoot**, if this unit is not **battle-shocked**, you can use this ability. If you do, roll one D6: \n- On a 2+, select one enemy **VEHICLE** unit within 12\" of this unit. That enemy unit makes a **battle-shock roll**, with -1 to that **battle-shock roll**. A unit cannot be selected for this ability more than once per turn. \n- Or: On 2+, those ranged attacks do not prevent this unit from being **hidden**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010876002",
+          "name": "SCRIPTURAL PROGNOSIS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:703e16ad7baa4ce9"
+        },
+        {
+          "wahapedia": "000010876003",
+          "name": "OVERLOADED SAFEGUARDS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:2b1b6aeab44e56c0"
+        },
+        {
+          "wahapedia": "000010876004",
+          "name": "HOLY AVARICE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:e4b76489d8ffe071"
         }
       ]
     },
@@ -977,7 +1341,31 @@
       "rules": [
         {
           "name": "Cyber-static Canticles",
+          "id": "91a7-62dc-3c81-cebb",
           "text": "- Friendly CORPUSCARII units’ ranged attacks have [LETHAL HITS]. \n- When a friendly FULGURITE unit has fought, that unit heals D3 wounds. \nThis detachment has the DATA-PSALM tag and cannot be taken with another DATA-PSALM detachment."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010880002",
+          "name": "ECHOES OF THE CONDUIT WARS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:97779a1a58a8002f"
+        },
+        {
+          "wahapedia": "000010880003",
+          "name": "CHANT OF ELECTROTRACTION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:44c9f2d389cdd6a1"
+        },
+        {
+          "wahapedia": "000010880004",
+          "name": "MOMENTUM FEEDBACK",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:178bf2e24e310c7b"
         }
       ]
     }

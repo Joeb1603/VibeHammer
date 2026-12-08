@@ -259,7 +259,16 @@ the Titans' faction keyword from the catalogue's link, `offered_faction_keywords
 N slots; all four Titans' footprints from Warhammer Warband, awaiting the user's spot-check; a Titanicus army
 is drawn at Strike Force only), checks Devoted of Ynnead's Warlord by datasheet ids (`"warlord_in"`), notes BSData's
 unknown category limits as "legality unverified" (`unverified_limits`: never a problem, shown in the builder, the soak
-and the arena), and cites 25.04's two halves (the catalogue's offer covers both). The finished milestones are in
+and the arena), and cites 25.04's two halves (the catalogue's offer covers both). M145 started Phase 4 (army rules as data, batch 4.1
+in `PLAN.md`) with the effect layer's design (D-147: the survey of the stock lists' rules, the blocks and the record
+format M146 reads), one modifier pipeline (app 02.02.01's order and limits, 02.02.02, D-011's caps;
+`core/rules/modifier_pipeline.hpp`) that every characteristic, roll and weapon ability now goes through, with every game
+byte for byte as before (the identity set), and the rules inventory (`core/data/rules_inventory.hpp`: each army rule,
+datasheet and wargear ability, detachment rule, enhancement and stratagem of a side with its source key, FNV-1a 64 hash
+and whether it is applied; stratagems as Wahapedia stubs the fetch tool writes into the catalogues), carried by a game
+with army rules on (`GameState::army_rules`: the builder's "Army rules" checkbox, on by default, and the arena's
+`--army-rules 1`), shown in a pre-game notice and on the datasheet window's labels, and counted in
+`docs/dev/coverage/army_rules.md`; only core abilities are applied until M146. The finished milestones are in
 `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -272,7 +281,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M144, verbatim
+docs/plan_archive.md      the finished milestones M0–M145, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (GW copyright)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -286,7 +295,8 @@ docs/decisions.md         index of rule interpretations and design decisions (D-
 docs/decisions/D-NNN.md   one file per decision
 docs/dev/                 reference: replays, client flags, bot arena, packaging and data regeneration
   coverage/               the generated datasheet coverage report (M135, D-137), the roster data's cross-check
-                          (M137, D-139) and the drift report against Wahapedia's latest export (M143, D-145)
+                          (M137, D-139), the drift report against Wahapedia's latest export (M143, D-145) and the
+                          army rules coverage report (M145, D-147)
   data_changes/           a swap's change list, one per swap (M143, D-145; none yet)
 data/units/<catalogue>/*.json  unit datasheets generated from BSData, one folder per defining catalogue (do not
                           hand-edit; M135, D-137)
@@ -595,6 +605,19 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `core/data/random_unit.hpp` (D-079's SplitMix64 and random unit, shared with `random_army`),
   `refused_ability_problem` (`core/data/scenario_loader.hpp`: `build_game_state`'s check of unreadable core abilities);
   the arena's `random_rosters_battle` / `random_rosters_pack_battle` (`ai/arena.hpp`) and `ai/soak.hpp` (`run_soak`).
+- The modifier pipeline (M145, D-147): `core/rules/modifier_pipeline.hpp` (`Modifier` with its source, `apply_modifiers`,
+  02.02.01's order and limits, `apply_distance_modifiers`, `apply_dice_modifiers`, `roll_modifiers` and D-011's caps,
+  02.02.02's `IgnoreModifiers`), `core/rules/characteristics.hpp` (`model_move`, `model_toughness`, `model_save`, ...,
+  and their value helpers: read a model's characteristics through them, never `Model::characteristics` in play),
+  `core/rules/weapon_abilities.hpp` (`weapon_abilities(unit, model, profile)`: a profile's own abilities and the granted
+  ones; read them through it at attack time, never `has<ability::...>` on the profile alone), `attack_values` in
+  `core/rules/attacks.hpp` (an attack's modifiers by source, read by the engine, the bot's odds and the client's
+  previews). A new modifier is a source there, never a hand-written adjustment.
+- The rules inventory (M145, D-147): `core/state/army_rules.hpp` (`RuleKey`, `InventoryRule`, `ArmyRulesState`),
+  `core/data/rules_inventory.hpp` (`side_inventory`, `catalogue_inventory`, `add_army_rules`, `fnv1a64`), the
+  catalogues' `"stratagems"` stubs and rule `"id"`s (`Detachment::stratagems`), `wh40k_datasheet_check --rules` and the
+  report `docs/dev/coverage/army_rules.{md,json}` (written by `fetch_bsdata.py --all`, checked by
+  `D147_ArmyRulesReport`); in the client `pregame_notice.hpp` and `datasheet_view`'s labels.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

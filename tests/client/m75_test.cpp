@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "army_builder.hpp"
+#include "core/data/rules_inventory.hpp"
 #include "core/data/army_list.hpp"
 #include "core/data/load_error.hpp"
 #include "core/data/scenario_loader.hpp"
@@ -590,9 +591,11 @@ TEST(M75_CustomBattle, NewGameEqualsCoreScenario) {
         for (const Side first : {Side::A, Side::B}) {
             b.set_deployment(mode);
             b.set_first_turn(first);
-            const core::GameState expected = core::build_game_state(
-                core::custom_battle_scenario(b.list(Side::A), b.list(Side::B), first, b.factions(), b.resolver(), mode),
-                b.resolver());
+            // M145 (D-147): the builder's battle carries each side's rules inventory (its checkbox, on by default).
+            nlohmann::json scenario =
+                core::custom_battle_scenario(b.list(Side::A), b.list(Side::B), first, b.factions(), b.resolver(), mode);
+            core::add_army_rules(scenario, b.list(Side::A), b.list(Side::B), b.factions(), b.resolver());
+            const core::GameState expected = core::build_game_state(scenario, b.resolver());
             EXPECT_EQ(b.battle_state(), expected);
             EXPECT_EQ(custom_battle_state(b.setup(), b.factions(), b.resolver()), expected);
             EXPECT_EQ(expected.undeployed.empty(), mode == DeploymentMode::Auto);
@@ -608,9 +611,10 @@ TEST(M75_CustomBattle, NewGameEqualsCoreScenario) {
     EXPECT_EQ(setup.armies[0], b.list(Side::A));
     EXPECT_EQ(setup.armies[1], b.list(Side::B));
     const core::GameState gs = b.battle_state();
-    EXPECT_EQ(gs, core::build_game_state(core::custom_battle_scenario(setup.armies[0], setup.armies[1], setup.first_turn,
-                                                                      b.factions(), b.resolver(), setup.deployment),
-                                         b.resolver()));
+    nlohmann::json scenario = core::custom_battle_scenario(setup.armies[0], setup.armies[1], setup.first_turn,
+                                                           b.factions(), b.resolver(), setup.deployment);
+    core::add_army_rules(scenario, setup.armies[0], setup.armies[1], b.factions(), b.resolver());  // M145 (D-147)
+    EXPECT_EQ(gs, core::build_game_state(scenario, b.resolver()));
     EXPECT_EQ(gs.units.size(), 4u + 9u);
     EXPECT_EQ(gs.result_rule, core::ResultRule::PointsDestroyed);
     // A new game from the same setup is the same battle (New game rebuilds it from the setup).

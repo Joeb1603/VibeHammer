@@ -391,17 +391,23 @@ TEST(M140_AddUnit, EachFactionsDatasheetsAreReadOnce) {
 
 TEST(M140_Coverage, RefusedWeaponsAbilitiesDetachmentRulesAndEnhancements) {
     ArmyBuilder b(repo_root());
-    // The stock Chaos Space Marines (format 1): their datasheet abilities aren't implemented; no weapon is refused.
+    // The stock Chaos Space Marines (format 1): their army rule and datasheet abilities aren't applied (M145, D-147: the
+    // rules inventory's counts); no weapon is refused.
     CoverageView c = b.coverage(Side::A);
     EXPECT_TRUE(c.refused_weapons.empty());
-    EXPECT_NE(std::find(c.abilities.begin(), c.abilities.end(), "Dark Pacts"), c.abilities.end());
+    EXPECT_NE(std::find(c.army_rules.begin(), c.army_rules.end(), "Dark Pacts"), c.army_rules.end());
+    EXPECT_FALSE(c.abilities.empty());
     EXPECT_TRUE(c.detachment_rules.empty());
-    EXPECT_NE(c.line.find("not implemented:"), std::string::npos) << c.line;
+    EXPECT_TRUE(c.stratagems.empty());
+    EXPECT_GT(c.applied, 0);
+    EXPECT_NE(c.line.find("not applied:"), std::string::npos) << c.line;
     // Mustered: the stock roster's detachments, and their rules not implemented.
     ASSERT_EQ(b.start_roster(Side::A), std::nullopt);
     c = b.coverage(Side::A);
     EXPECT_FALSE(c.detachment_rules.empty());
+    EXPECT_FALSE(c.stratagems.empty());
     EXPECT_NE(c.line.find("detachment rule"), std::string::npos) << c.line;
+    EXPECT_NE(c.line.find("stratagem"), std::string::npos) << c.line;
     // A datasheet with a refused weapon profile (D-071): the Leagues of Votann's Arkanyst Evaluator says so in the
     // add-unit list (and can't be added: the weapon is its only one of the kind).
     ASSERT_EQ(b.set_faction(Side::B, "leagues_of_votann"), std::nullopt);

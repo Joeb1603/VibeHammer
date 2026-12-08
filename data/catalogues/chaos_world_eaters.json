@@ -652,7 +652,52 @@
       "rules": [
         {
           "name": "Relentless Rage",
+          "id": "5fc9-9ee8-8657-65b6",
           "text": "Friendly WORLD EATERS units’ melee attacks have +1 A."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008431004",
+          "name": "FRENZIED RESILIENCE",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:3fcc632e13bd363a"
+        },
+        {
+          "wahapedia": "000008431003",
+          "name": "HACK AND SLASH",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:07a36c9f7a84ed86"
+        },
+        {
+          "wahapedia": "000008431002",
+          "name": "BLOOD OFFERING",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:c53eb271b15028dc"
+        },
+        {
+          "wahapedia": "000008431005",
+          "name": "SKULLS FOR THE SKULL THRONE!",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:78065991b2ec487f"
+        },
+        {
+          "wahapedia": "000008431006",
+          "name": "APOPLECTIC FRENZY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:45ae1c9d299bfd84"
+        },
+        {
+          "wahapedia": "000008431007",
+          "name": "BERZERKER’S WRATH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:3226f05ee7988f46"
         }
       ]
     },
@@ -666,7 +711,31 @@
       "rules": [
         {
           "name": "Wrath of Khorne",
+          "id": "269f-6b39-4a8e-0872",
           "text": "When a friendly **WORLD EATERS CHARACTER** unit (excluding **EPIC HERO** units) is **selected to fight**, that unit's **CHARACTER** models' melee attacks can have: \n- **[CLEAVE 1]**. \n- Or: +1 **AP**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009848002",
+          "name": "SCORN THE WITCH",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:7d0923ee3b772c20"
+        },
+        {
+          "wahapedia": "000009848003",
+          "name": "ASPIRE TO INFAMY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:f8cbc1f9041636be"
+        },
+        {
+          "wahapedia": "000009848004",
+          "name": "PUNISH THE CRAVEN",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:56397012a4cd11b8"
         }
       ]
     },
@@ -680,7 +749,52 @@
       "rules": [
         {
           "name": "Idols of Khorne",
+          "id": "a16e-406b-5111-da3f",
           "text": "At the start of your Command phase, you can select one of the Idols of Khorne abilities listed below. Until the start of your next Command phase, that ability is active, and its effects apply to all ^^**World Eaters Titanic^^** and ^^**World Eaters Monster^^** units from your army. You can only select each Idols of Khorne ability once per battle.\n\n\n**Idol of Infinite Rage (Aura)**\nWhile a friendly ^^**Jakhals^^** or ^^**Goremongers^^** unit is within 6\" of this model (or within 9\" if this model is ^^**Titanic^^**), each time a model in that unit makes an attack, add 1 to the Hit roll and add 1 to the Wound roll.\n\n\n**Idol of Burning Wrath (Aura)**\nWhile a friendly ^^**Jakhals^^** or ^^**Goremongers^^** unit is within 6\" of this model (or within 9\" if this model is ^^**Titanic^^**), add 1\" to the Movement characteristic of models in that unit and add 1 to Advance and Charge rolls made for that unit.\n\n\n**Idol of Blessed Blood (Aura)**\nWhile a friendly ^^**Jakhals^^** or ^^**Goremongers^^** unit is within 6\" of this model (or within 9\" if this model is ^^**Titanic^^**), models in that unit have a 4+ invulnerable save.\n\n\n^^**Jakhals^^** or ^^**Goremongers^^** units from your army have the ^^**Battleline^^** keyword."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010075005",
+          "name": "BLOODTHIRSTY HORDE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:0da6293d858ddf3b"
+        },
+        {
+          "wahapedia": "000010075007",
+          "name": "BRAZEN IDOL",
+          "cp": 2,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:4b0e1cdbb6623613"
+        },
+        {
+          "wahapedia": "000010075002",
+          "name": "BLOODY VENGEANCE",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:391ed51d10adca0e"
+        },
+        {
+          "wahapedia": "000010075003",
+          "name": "DRAWN TO THE SLAUGHTER",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:30a1c6bc823173bc"
+        },
+        {
+          "wahapedia": "000010075004",
+          "name": "IN THE SHADOW OF BRASS IDOLS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:f7164d4bb4aa306f"
+        },
+        {
+          "wahapedia": "000010075006",
+          "name": "FAIL NOT THE BLOOD GOD",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:3c8257b54fa1092b"
         }
       ]
     },
@@ -694,7 +808,52 @@
       "rules": [
         {
           "name": "Blood Tithe",
+          "id": "ece7-477d-069f-b782",
           "text": "Each time a ^^**Blood Legions^^** or ^^**World Eaters^^** unit from your army destroys an enemy unit, roll one D6; on a 3+, you gain 1 Blood Tithe point (BTP). At the start of the Command phase, you can spend 1 or more of your BTP to activate one of the following abilities until the end of the battle.\n\n\n**Enraged Abjuration [2BTP]**\n^^**Blood Legions^^** and ^^**World Eaters^^** models from your army have the Feel No Pain 5+ ability against Psychic Attacks and mortal wounds.\n\n\n**Daemonic Rage [3BTP]**\nMelee weapons equipped by ^^**Blood Legions^^** units from your army have the [Lance] ability.\n\n\n**Boon of Blood [4BTP]**\n^^**Blood Legions^^** units from your army have a 4+ invulnerable save.\n\n\n**Might of Khorne [5BTP]**\n^^**Blood Legions^^** units from your army gain the Blessings of Khorne ability."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010079005",
+          "name": "BLESSING OF BURNING BLOOD",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:eacfc0e8f4ff7a6f"
+        },
+        {
+          "wahapedia": "000010079003",
+          "name": "DAEMONIC FURY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:46fff72933280a2a"
+        },
+        {
+          "wahapedia": "000010079004",
+          "name": "A WORTHY SKULL",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:ddc4aee56b221053"
+        },
+        {
+          "wahapedia": "000010079007",
+          "name": "MURDER-CALL",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:09d300066e89272a"
+        },
+        {
+          "wahapedia": "000010079006",
+          "name": "DAEMONTIDE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:f5ec2058a75a5a2f"
+        },
+        {
+          "wahapedia": "000010079002",
+          "name": "SUMMONED BY SLAUGHTER",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:db7f846dffd455de"
         }
       ],
       "only_with": [
@@ -715,7 +874,52 @@
       "rules": [
         {
           "name": "Brazen Fury",
+          "id": "4d60-d00d-497d-ca18",
           "text": "^^**World Eaters Possessed^^** units in your army have the following ability:\n\n**Brazen Fury**: In your opponent’s Shooting phase, when an enemy unit has shot, if a model in this unit was **destroyed** as a result of those attacks, this unit can make a **surge move** of up to D6\". That **surge move** is a **Brazen Fury move**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010083002",
+          "name": "DAEMONIC RESISTANCE",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:71da90d193f6b9f6"
+        },
+        {
+          "wahapedia": "000010083003",
+          "name": "DAEMONIC STRENGTH",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:056d86251acc9a63"
+        },
+        {
+          "wahapedia": "000010083004",
+          "name": "IMMORTAL FURY",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:d72493a3fa8973c3"
+        },
+        {
+          "wahapedia": "000010083005",
+          "name": "RAPID MANIFESTATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:bdb047a243827d8a"
+        },
+        {
+          "wahapedia": "000010083006",
+          "name": "WARP STALKERS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:9c9a7ee40e89d84c"
+        },
+        {
+          "wahapedia": "000010083007",
+          "name": "HORRIFYING VIOLENCE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:4d9de6d9cc5b8f91"
         }
       ]
     },
@@ -729,7 +933,52 @@
       "rules": [
         {
           "name": "Rush to the Fray",
+          "id": "2b4b-2f29-7f3f-e161",
           "text": "Each time a ^^**World Eaters^^** unit from your army disembarks from a ^^**Transport^^**, until then end of the turn, add 1 to Charge rolls made for that unit and that unit's melee weapons have the [Lance] ability."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010087003",
+          "name": "SMASH THROUGH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:25ffcd3e626ed9e5"
+        },
+        {
+          "wahapedia": "000010087005",
+          "name": "FULL-THROTTLE ASSAULT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:7d66e2e09504f80a"
+        },
+        {
+          "wahapedia": "000010087006",
+          "name": "UNRELENTING ADVANCE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:3240f4ee768a19e1"
+        },
+        {
+          "wahapedia": "000010087004",
+          "name": "AGGRESSIVE DISEMBARKATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:30845c2168cf6367"
+        },
+        {
+          "wahapedia": "000010087002",
+          "name": "ENDLESS PURSUIT OF VIOLENCE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:9d7145d1ad084ec3"
+        },
+        {
+          "wahapedia": "000010087007",
+          "name": "FURY UNLEASHED",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:bc170b1aedecb247"
         }
       ]
     },
@@ -743,7 +992,31 @@
       "rules": [
         {
           "name": "Rampaging Terrors",
+          "id": "daf8-19fd-1399-d4c6",
           "text": "Friendly DAEMON VEHICLE units have the following ability: \nTerror of Khorne: At the start of the Fight phase, you can select one enemy unit engaged with this unit. That enemy unit makes a battle‑shock roll, with -1 to that battle‑shock roll. You cannot select the same enemy unit for this effect more than once per phase. \nThis detachment has the ONSLAUGHT tag and cannot be taken with another ONSLAUGHT detachment."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010977002",
+          "name": "APOPLECTIC CLARITY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:30d43518d23f629a"
+        },
+        {
+          "wahapedia": "000010977004",
+          "name": "GOADED TO FURY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:25fa7de8bee59c94"
+        },
+        {
+          "wahapedia": "000010977003",
+          "name": "TRAIL OF DESTRUCTION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:af1ebf12dae57a74"
         }
       ]
     },
@@ -757,7 +1030,31 @@
       "rules": [
         {
           "name": "Adamantine Avalanche",
+          "id": "4f7e-2f47-db67-d845",
           "text": "At the start of the Fight phase, if a friendly **TERMINATOR SQUAD** unit is **engaged**, make a **Blessings of Khorne** roll and use the results to activate one **Blessing of Khorne**. Until the end of the phase, that **Blessing of Khorne** is active for friendly **TERMINATOR SQUAD** units in addition to any other **Blessings of Khorne** that are currently active."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010981004",
+          "name": "WRATH BEYOND REASON",
+          "cp": 2,
+          "type": "",
+          "hash": "fnv1a64:043d33566c47da68"
+        },
+        {
+          "wahapedia": "000010981003",
+          "name": "A TROPHY FOR THE THRONE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:3e74fb727867f84c"
+        },
+        {
+          "wahapedia": "000010981002",
+          "name": "FOCUSED FEROCITY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:f4b00d0e898b749e"
         }
       ]
     }

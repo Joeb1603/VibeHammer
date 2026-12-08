@@ -1672,7 +1672,52 @@
       "rules": [
         {
           "name": "Codex Discipline",
+          "id": "cf8e-b330-be85-11d0",
           "text": "You can select one Combat Doctrine one additional time per battle. "
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008352006",
+          "name": "STORM OF DEVASTATION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:9de8319e27c497e6"
+        },
+        {
+          "wahapedia": "000008352007",
+          "name": "RESPONSIVE TACTICS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:5ec951c1f5652c39"
+        },
+        {
+          "wahapedia": "000008352003",
+          "name": "A WORTHY DEATH",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:b80940f8c6f662f8"
+        },
+        {
+          "wahapedia": "000008352002",
+          "name": "ARMOUR OF CONTEMPT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:d5ee6a114760d031"
+        },
+        {
+          "wahapedia": "000008352004",
+          "name": "MIGHT OF ANGELS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:38e84bf482c5ca27"
+        },
+        {
+          "wahapedia": "000008352005",
+          "name": "ADAPTIVE STRATEGY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:e2a9ef6a727a2d4d"
         }
       ]
     },
@@ -1692,7 +1737,31 @@
       "rules": [
         {
           "name": "Ironstorm Auto-Targeters",
+          "id": "feb7-0eb3-c8b1-d047",
           "text": "Friendly Adeptus Astartes Vehicle units' (excluding Walker units) ranged attacks can:\n▪ Re-roll one hit roll\n▪ Re-roll one wound roll"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008479003",
+          "name": "MIGHT OF THE MACHINE SPIRIT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:2c14aa3b2f36152f"
+        },
+        {
+          "wahapedia": "000008479002",
+          "name": "LAYERED CERAMITE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:ad76d200dda39742"
+        },
+        {
+          "wahapedia": "000008479004",
+          "name": "HEADHUNTER DOCTRINE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:68b8c7deab2681dd"
         }
       ]
     },
@@ -1706,7 +1775,31 @@
       "rules": [
         {
           "name": "Lightning-Fast Strike",
+          "id": "2da2-a6e8-3c4a-ed1e",
           "text": "Friendly Adeptus Astartes Mounted/Speeder units have +2\"M"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008487002",
+          "name": "WIND-SWIFT EVASION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:9598ee520de185c9"
+        },
+        {
+          "wahapedia": "000008487003",
+          "name": "SUDDEN ONSLAUGHT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:cfab6e60e08c92ad"
+        },
+        {
+          "wahapedia": "000008487004",
+          "name": "HURTLING TARGETS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:8a505320b0245449"
         }
       ]
     },
@@ -1720,7 +1813,52 @@
       "rules": [
         {
           "name": "Masters of Shadow",
+          "id": "1869-3566-2284-e685",
           "text": "Friendly Adeptus Astartes units have Stealth.\n\n\nFriendly Phobos/Scout Squad units have -3\" detection range.\n\n\nFriendly Aethon Shaan units have the following ability:\n\n\nUnparalleled Tactician: (Once per battle round, per army) When you use the Into Darkness stratagem, that use is -1CP.."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010467007",
+          "name": "LAY LOW THE TYRANTS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:3be2bc74462383e0"
+        },
+        {
+          "wahapedia": "000010467006",
+          "name": "FEINT AND THRUST",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:957139cce3b07764"
+        },
+        {
+          "wahapedia": "000010467005",
+          "name": "SUPPRESSED WEAPONS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:783d20c2214c5ab8"
+        },
+        {
+          "wahapedia": "000010467004",
+          "name": "MURDEROUS FUSILLADE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:8c851cfc10add423"
+        },
+        {
+          "wahapedia": "000010467003",
+          "name": "RAPTORIAL VIGILANCE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:7cea222d5b0ffa59"
+        },
+        {
+          "wahapedia": "000010467002",
+          "name": "INTO DARKNESS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:ce8a9a30a9b61fa7"
         }
       ]
     },
@@ -1740,7 +1878,31 @@
       "rules": [
         {
           "name": "Assault Mastery",
+          "id": "a35b-6f08-ad9b-de35",
           "text": "You can select the assault doctrine one additional time per battle"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011205002",
+          "name": "ARMOUR OF CONTEMPT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:d5ee6a114760d031"
+        },
+        {
+          "wahapedia": "000011205004",
+          "name": "DUTY IN DEATH",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:ee87ec2668890b80"
+        },
+        {
+          "wahapedia": "000011205003",
+          "name": "GENE-WROUGHT MIGHT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:27adf3d45c850637"
         }
       ]
     },
@@ -1760,7 +1922,31 @@
       "rules": [
         {
           "name": "Tactical Mastery",
+          "id": "5c45-7dc5-c542-9d57",
           "text": "You can select the Tactical Doctrine one additional time. "
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011221002",
+          "name": "ARMOUR OF CONTEMPT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:d5ee6a114760d031"
+        },
+        {
+          "wahapedia": "000011221003",
+          "name": "DOMINATION FIRE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:1461a5298e3f8a56"
+        },
+        {
+          "wahapedia": "000011221004",
+          "name": "MASTERFUL TACTICS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:c8af0c3525422c47"
         }
       ]
     },
@@ -1780,7 +1966,31 @@
       "rules": [
         {
           "name": "Devastator Mastery",
+          "id": "1b96-58ca-1b00-369e",
           "text": "You can select the devastator doctrine one additional time per battle. "
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011213002",
+          "name": "ARMOUR OF CONTEMPT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:d5ee6a114760d031"
+        },
+        {
+          "wahapedia": "000011213004",
+          "name": "HAIL OF VENGEANCE",
+          "cp": 2,
+          "type": "",
+          "hash": "fnv1a64:ed6ff174ec2197da"
+        },
+        {
+          "wahapedia": "000011213003",
+          "name": "STORM OF FIRE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:e704a0295dc85433"
         }
       ]
     },
@@ -1800,7 +2010,31 @@
       "rules": [
         {
           "name": "Death Blow",
+          "id": "e2a6-b966-9485-a576",
           "text": "Friendly Adeptus Astartes Terminator units have +1 to charge rolls"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011201002",
+          "name": "TACTICAL DREADNOUGHT FORTITUDE",
+          "cp": 2,
+          "type": "",
+          "hash": "fnv1a64:632dfc8ac2bd84c4"
+        },
+        {
+          "wahapedia": "000011201003",
+          "name": "MERCILESS VETERANS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:82aeb3664aaf6f62"
+        },
+        {
+          "wahapedia": "000011201004",
+          "name": "GUNSHIP EXTRACTION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:094fe5dff813e794"
         }
       ]
     },
@@ -1820,7 +2054,31 @@
       "rules": [
         {
           "name": "Wrath of the Chapter",
+          "id": "08f8-05fb-3139-34f4",
           "text": "Friendly Tacticus units can re-roll advance rolls."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011193004",
+          "name": "TACTICAL FOCUS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:549687b96b82d807"
+        },
+        {
+          "wahapedia": "000011193002",
+          "name": "RELENTLESS ASSAULT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:97df71fa19b2ab6d"
+        },
+        {
+          "wahapedia": "000011193003",
+          "name": "TRANSHUMAN SWIFTNESS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:04d938c360abd747"
         }
       ]
     },
@@ -1840,7 +2098,31 @@
       "rules": [
         {
           "name": "Codex Fire-Patterns",
+          "id": "b77e-8b26-5dc1-70d0",
           "text": "Friendly Tacticus units [Rapid Fire] attacks benefit from [Rapid Fire] when targeting units up to that attack's maximum range. "
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011229004",
+          "name": "POINT-BLANK BRUTALITY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:cdc51328ae8fafe9"
+        },
+        {
+          "wahapedia": "000011229002",
+          "name": "FOR THE EMPEROR!",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:433fee919fbacb20"
+        },
+        {
+          "wahapedia": "000011229003",
+          "name": "RELENTLESS ASSAULT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:97df71fa19b2ab6d"
         }
       ]
     },
@@ -1860,7 +2142,31 @@
       "rules": [
         {
           "name": "Shadow Masters",
+          "id": "02de-d5dd-3ed8-87a1",
           "text": "When a Phobos or Scout Squad unit has shot:\n▪ Those attacks do not prevent that unit from being hidden\n▪ Or: That unit can make a normal move of up to D6\". That unit is not eligible to declare a charge until the end of the turn. "
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011189004",
+          "name": "TACTICAL WITHDRAWAL",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:8fb9bc251b3a14d6"
+        },
+        {
+          "wahapedia": "000011189003",
+          "name": "MORTIS SNARES",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:e2558763787e9847"
+        },
+        {
+          "wahapedia": "000011189002",
+          "name": "STRIKE FROM THE SHADOWS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:c53b6df0273664da"
         }
       ]
     },
@@ -1880,7 +2186,31 @@
       "rules": [
         {
           "name": "Vanguard Ambushers",
+          "id": "4740-bb90-46bb-346c",
           "text": "At the end of your Movement phase, if a friendly Phobos unit is hidden, that unit’s attacks can re-roll wound rolls of 1 until the end of the turn."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011197002",
+          "name": "STRIKE FROM THE SHADOWS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:c53b6df0273664da"
+        },
+        {
+          "wahapedia": "000011197003",
+          "name": "TRANSHUMAN REACTIONS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:b0fe79c466c8e381"
+        },
+        {
+          "wahapedia": "000011197004",
+          "name": "UMBRAL EVASION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:346de8a093981915"
         }
       ]
     },
@@ -1900,7 +2230,31 @@
       "rules": [
         {
           "name": "Walking Fortress",
+          "id": "55c1-6fe9-562f-48c2",
           "text": "In a turn a friendly Gravis unit made a normal move, that unit's ranged attacks:\n▪ Do not have [Heavy] \n▪ Have +1 to hit rolls"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011209004",
+          "name": "ARMOURED IMPACT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:c7a246966fb075c0"
+        },
+        {
+          "wahapedia": "000011209002",
+          "name": "ANNIHILATING FORCE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:a6c591603bbaa3e1"
+        },
+        {
+          "wahapedia": "000011209003",
+          "name": "PURGATION PUSH",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:49ab9b58d47656bc"
         }
       ]
     },
@@ -1920,7 +2274,31 @@
       "rules": [
         {
           "name": "Indomitable Defence",
+          "id": "b5ca-38bb-caa8-799a",
           "text": "While a friendly Gravis unit is within range of an objective, attacks that target that unit with a S greater than that unit's T have -1 to wound rolls"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011217004",
+          "name": "SUPPRESSION VOLLEYS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:871319ca63edbe90"
+        },
+        {
+          "wahapedia": "000011217003",
+          "name": "STAND UNYIELDING",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:547f843e708a36cb"
+        },
+        {
+          "wahapedia": "000011217002",
+          "name": "ANNIHILATING FORCE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:a6c591603bbaa3e1"
         }
       ]
     },
@@ -1934,7 +2312,31 @@
       "rules": [
         {
           "name": "Enduring Vengeance",
+          "id": "4b60-7366-0ef4-76b5",
           "text": "Friendly Adeptus Astartes Dreadnought units can re-roll hit rolls of 1"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011225002",
+          "name": "ADAMANTINE TERROR",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:7dfffc1b707d1b03"
+        },
+        {
+          "wahapedia": "000011225004",
+          "name": "UPSTOPPABLE ADVANCE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:288dff71fc46647a"
+        },
+        {
+          "wahapedia": "000011225003",
+          "name": "MERCY IS WEAKNESS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:a4e37762b52e8fff"
         }
       ]
     },
@@ -1948,7 +2350,31 @@
       "rules": [
         {
           "name": "Combined Deployment",
+          "id": "518b-fe87-0821-dc60",
           "text": "In your Shooting phase, when a friendly Adeptus Astartes Transport unit has shot, you can select one enemy unit hit by those attacks. That enemy unit is assailed until the end of the turn. \n▪ While a unit is assailed, when an Adeptus Astartes unit that disembarked this turn targets that unit, those attacks have [Sustained Hits 1]"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011185003",
+          "name": "DUTY IS NEVER DONE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:fcb4fcdaba3554c1"
+        },
+        {
+          "wahapedia": "000011185004",
+          "name": "STORM AND SECURE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:1f6f193f76ff7181"
+        },
+        {
+          "wahapedia": "000011185002",
+          "name": "AGGRESSIVE DISEMBARKATION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:d3e669b9eb93490b"
         }
       ]
     },
@@ -1962,7 +2388,38 @@
       "rules": [
         {
           "name": "Mission Tactics",
+          "id": "b376-021c-0bba-6255",
           "text": "Friendly KILL TEAM units with this ability have the following abilities:\n\n\nFuror Tactics: If the devastator doctrine is active for your unit, your unit’s attacks have [SUSTAINED HITS 1].\n\n\nMalleus Tactics: If the tactical doctrine is active for your unit, your unit’s attacks have [LETHAL HITS].\n\n\nPurgatus Tactics: If the assault doctrine is active for your unit, your unit’s attacks that target an enemy unit within 9\" of this unit have [PRECISION].\n\n\nDEATHWATCH ALLIES\n\n\nYou can include Deathwatch units in your army, even though they do not have the same Chapter faction keyword as other units in your army. The combined points value of such units cannot exceed 500 points.\n\n\nWhen mustering your army, unless otherwise stated, you cannot select a Deathwatch model to be your Warlord. In addition Kill Team units can only contain enhancements taken from this detachment.\n\n"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011169004",
+          "name": "HELLFIRE ROUNDS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:ccfe0d518f0b5ade"
+        },
+        {
+          "wahapedia": "000011169002",
+          "name": "KRAKEN ROUNDS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:93cfb96dc6104e38"
+        },
+        {
+          "wahapedia": "000011169003",
+          "name": "DRAGONFIRE ROUNDS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:6230380b5bbf02ce"
+        },
+        {
+          "wahapedia": "000011169005",
+          "name": "BLACKSTAR EXTRACTION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:0e2d572f331b0a65"
         }
       ],
       "only_with": [

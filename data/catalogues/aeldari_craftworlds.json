@@ -678,7 +678,52 @@
       "rules": [
         {
           "name": "Martial Grace",
+          "id": "4f8a-8971-6ecb-742f",
           "text": "At the start of the battle round, you receive 1 additional Battle Focus token.\nEach time a unit from your army performs the Swift as the Wind Agile Manoeuvre, until the end of the phase, add an additional 1\" to the Move characteristic of models in that unit.\nEach time a unit from your army performs an Agile Manoeuvre that involves rolling a D6, add 1 to the result."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009900005",
+          "name": "BLITZING FIREPOWER",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:afef110191c2d2db"
+        },
+        {
+          "wahapedia": "000009900002",
+          "name": "LIGHTNING-FAST REACTIONS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:43db96cbca1a1780"
+        },
+        {
+          "wahapedia": "000009900003",
+          "name": "SKYBORNE SANCTUARY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:e15a6182c2c00342"
+        },
+        {
+          "wahapedia": "000009900007",
+          "name": "WEBWAY TUNNEL",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:d70d1eb3a61e907d"
+        },
+        {
+          "wahapedia": "000009900004",
+          "name": "FEIGNED RETREAT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:e7ca8a603cf85743"
+        },
+        {
+          "wahapedia": "000009900006",
+          "name": "FIRE AND FADE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:d14aca05fc4dcbc8"
         }
       ]
     },
@@ -692,11 +737,36 @@
       "rules": [
         {
           "name": "Skilled Crews",
+          "id": "a2c3-9df1-e4e7-0e28",
           "text": "Friendly **AELDARI VEHICLE** units’ ranged attacks have **[ASSAULT]**."
         },
         {
           "name": "Assault",
+          "id": "fc8a-8c24-bae9-cc1c",
           "text": "Units containing one or more models with an **[ASSAULT]** weapon can shoot using **assault shooting** (10.05)."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009770002",
+          "name": "LAYERED WARDS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:5f55a4ff7e03cb55"
+        },
+        {
+          "wahapedia": "000009770004",
+          "name": "VECTORED ENGINES",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:f50c37178e4100f3"
+        },
+        {
+          "wahapedia": "000009770003",
+          "name": "SOULSIGHT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:a3cfc0b52b9187a9"
         }
       ]
     },
@@ -710,7 +780,52 @@
       "rules": [
         {
           "name": "Ride the Wind",
+          "id": "00f2-44cb-95e5-5143",
           "text": "In the Declare Battle Formations step you can set up ^^Asuryani Mounted^^ and ^^Vyper^^ units in Reserves.\nDuring the battle, such units can be set up on the battlefield as if they were arriving from Strategic Reserves. For the purposes of setting up ^^Asuyani Mounted^^ or ^^Vyper^^ units from your army on the battlefield, treat the current battle round number as being one higher than it actually is.\n\nIn addition, at the end of your opponent's turn, you can select a number of ^^Asuryani Mounted^^ or ^^Vyper^^ units from your army (excluding units within Engagement Range of one or more enemy units), then remove those units from the battlefield and place them into Strategic Reserves. The maximum number of units you can select depends on the battle size, as shown below:\n\n■ Incursion - 1\n■ Strike Force - 2\n■ Onslaught - 3\n\n\n^^Windriders^^ units from your army gain the ^^Battleline^^ keyword."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009904002",
+          "name": "DEATH FROM ON HIGH",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:3995d40f6db3e599"
+        },
+        {
+          "wahapedia": "000009904007",
+          "name": "SPIRALLING EVASION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:d1b1a0574b365ea1"
+        },
+        {
+          "wahapedia": "000009904006",
+          "name": "FOCUSED FIREPOWER",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:cd45192f943bbf56"
+        },
+        {
+          "wahapedia": "000009904003",
+          "name": "OVERFLIGHT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:c85e2c8e7b81c9c3"
+        },
+        {
+          "wahapedia": "000009904004",
+          "name": "WIND OF BLADES",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:9d4abcd67acdb890"
+        },
+        {
+          "wahapedia": "000009904005",
+          "name": "DARING RIDERS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:16e547eb21875c6c"
         }
       ]
     },
@@ -724,7 +839,52 @@
       "rules": [
         {
           "name": "Shepherds of the Dead",
+          "id": "050c-5c05-99bc-905a",
           "text": "Each time an Asuryani Psyker model from your army is destroyed by an enemy unit, that unit gains a Vengeful Dead token. Each time a Wraith Construct model from your army makes an attack that targets a unit with one or more Vengeful Dead tokens, add 1 to the Hit roll and add 1 to the Wound roll.\nAsuryani Psyker models from your army have the following ability:\nSpirit Guides (Aura): while a Wraithblades, Wraithguard or Wraithlord unit from your army is within 12\" of this model, that unit has the Battle Focus ability.\n\n\nWraithblades and Wraithguard units from your army gains the Battleline keyword."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009908002",
+          "name": "SEER’S EYE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:2772940207c80d68"
+        },
+        {
+          "wahapedia": "000009908007",
+          "name": "CRUSHING STRIDES",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:68480da1abb12d08"
+        },
+        {
+          "wahapedia": "000009908003",
+          "name": "WRAITHBONE ARMOUR",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:5e52318eb64c55a7"
+        },
+        {
+          "wahapedia": "000009908004",
+          "name": "BLADES FROM BEYOND",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:3f96e10d9a69a1d8"
+        },
+        {
+          "wahapedia": "000009908005",
+          "name": "SOUL BRIDGE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:356b581524f59264"
+        },
+        {
+          "wahapedia": "000009908006",
+          "name": "SPIRIT TOKEN",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:72fe6f690f289efb"
         }
       ]
     },
@@ -738,7 +898,52 @@
       "rules": [
         {
           "name": "Defend at All Costs",
+          "id": "7634-617a-fc22-593b",
           "text": "Each time a Dire Avenger, Guardian, Support Weapon or War Walker model from your army makes an attack, if that model's unit and/or the target unit are within range of one or more objective markers, add 1 to the Hit roll."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009912004",
+          "name": "VAUL’S VENGEANCE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:a46e13c88f31d78e"
+        },
+        {
+          "wahapedia": "000009912003",
+          "name": "SHIELD NODES",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:8c477e2b13938470"
+        },
+        {
+          "wahapedia": "000009912002",
+          "name": "WARDING SALVOES",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:e2358feb2c2be15e"
+        },
+        {
+          "wahapedia": "000009912006",
+          "name": "BLADES OF ASURYAN",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:1393be6410e3458e"
+        },
+        {
+          "wahapedia": "000009912007",
+          "name": "COST OF VICTORY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:72e95dd45b0de823"
+        },
+        {
+          "wahapedia": "000009912005",
+          "name": "TIME TO STRIKE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:1fa50fe36305045f"
         }
       ]
     },
@@ -752,11 +957,57 @@
       "rules": [
         {
           "name": "Acrobatic Onslaught",
+          "id": "162a-db5f-15c7-30b7",
           "text": "Each time a **^^Harlequins^^** model from your army makes a Charge move, it can move through enemy models."
         },
         {
           "name": "Travelling Players",
+          "id": "1f90-f7c5-9c60-e64d",
           "text": "- **^^Troupe^^** units from you army gain the **^^Battleline^^** keyword and **^^Troupe^^** models in those units have an Objective Control characteristic of 2.\n- You can include up to three of each of the following models in your army: **^^Death Jester**^^, **^^Shadowseer**^^, **^^Troupe Master**^^.\n- When mustering your army, you can select a friendly **HARLEQUINS CHARACTER** model to be your **WARLORD**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009916002",
+          "name": "STAGED DEATH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:13605d0d1facb3c5"
+        },
+        {
+          "wahapedia": "000009916007",
+          "name": "EXIT THE STAGE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a19b5e1c399aac76"
+        },
+        {
+          "wahapedia": "000009916006",
+          "name": "BLOODY DANCE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:dfd2a2b46f01fb3c"
+        },
+        {
+          "wahapedia": "000009916005",
+          "name": "TRICKSTERS’ RETORT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:6cd9a1eb4ba87e5b"
+        },
+        {
+          "wahapedia": "000009916004",
+          "name": "MOCKING FLIGHT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:c3db676e90e64289"
+        },
+        {
+          "wahapedia": "000009916003",
+          "name": "HEROES’ FALL",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a35ee588b7c87adc"
         }
       ]
     },
@@ -770,11 +1021,57 @@
       "rules": [
         {
           "name": "Strength From Death",
+          "id": "8d75-16ba-0739-1355",
           "text": "**Lethal Intent**\nAt the end of your opponent’s Shooting phase, if one or more **YNNARI** units from your army were destroyed this phase, select one **YNNARI INFANTRY** or **YNNARI MOUNTED** unit from your army that was within 6\" of your destroyed unit. That unit can make a **normal move** of up to D6+1.\n\n**Lethal Surge**\nOnce per turn, when a **YNNARI** unit from your army performs the Fade Back Agile Manouvre, it can make a **surge move** of up to D6+1\" instead of a **normal move**.\n\n**Lethal Reprisal**\nAt the start of the Fight phase, select one Ynnari unit from your army (excluding Titanic units) that is below its Starting Strength. Until the end of the phase, that unit has the Fights First ability."
         },
         {
           "name": "Servants of the Whispering God",
+          "id": "ef2b-daa5-1f22-08cc",
           "text": "You can include Ynnari units in your army, even though they do not have the Asuryani Faction keyword.\nAsuryani units (excluding Epic Heroes) from your army gain the Ynnari keyword.\nYou must include Yvraine and/or The Yncarne in your army, and one of those models must be your Warlord."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009920004",
+          "name": "EMISSARIES OF YNNEAD",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:3983f6b404b2ba4a"
+        },
+        {
+          "wahapedia": "000009920003",
+          "name": "MACABRE RESILIENCE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:844aa49e24160480"
+        },
+        {
+          "wahapedia": "000009920006",
+          "name": "SOULSIGHT",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:eec152cdda02aecb"
+        },
+        {
+          "wahapedia": "000009920005",
+          "name": "PARTING THE VEIL",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:438188bf26233996"
+        },
+        {
+          "wahapedia": "000009920007",
+          "name": "DEATH ANSWERS DEATH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:ab8c186334eb48c0"
+        },
+        {
+          "wahapedia": "000009920002",
+          "name": "PALL OF DREAD",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:7b6995bd4809572d"
         }
       ],
       "only_with": [
@@ -811,7 +1108,52 @@
       "rules": [
         {
           "name": "Strands of Fate",
+          "id": "c1b1-0f17-65d1-89b5",
           "text": "At the start of the first battle round, you generate Fate dice by rolling a number of D6 based on the battle size, as shown below. Keep your Fate dice to one side - this is your Fate dice pool.\n\n\n■ Incursion - 3\n■ Strike Force - 6\n■ Onslaught - 9\n\n\nEach time you use one of the detachment Stratagems, if your Fate dice pool contains one or more Fate dice showing the corresponding value in the table below, you can discard one of those corresponding Fate dice. If you do, reduce the CP cost of that usage of that Stratagem by 1CP.\n\n\n\n\n■ Presentiment of Dread - 1\n■ Forewarned - 2\n■ Unshrouded Truth - 3\n■ Fate Inescapable - 4\n\n■ Isha's Fury - 5\n■ Psychic Shield - 6"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009924005",
+          "name": "FATE INESCAPABLE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:adcf8efb6f328e84"
+        },
+        {
+          "wahapedia": "000009924006",
+          "name": "ISHA’S FURY",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:efc2c3957044ee6f"
+        },
+        {
+          "wahapedia": "000009924003",
+          "name": "FOREWARNED",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:3e4ea217a07ca8ad"
+        },
+        {
+          "wahapedia": "000009924002",
+          "name": "PRESENTIMENT OF DREAD",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:185f1b8c2cf9ad91"
+        },
+        {
+          "wahapedia": "000009924007",
+          "name": "PSYCHIC SHIELD",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:d23268b4d5026950"
+        },
+        {
+          "wahapedia": "000009924004",
+          "name": "UNSHROUDED TRUTH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:8f39266c1c34c5d0"
         }
       ]
     },
@@ -827,7 +1169,52 @@
       "rules": [
         {
           "name": "Path of the Warrior",
+          "id": "328a-1d9d-42cd-b451",
           "text": "Each time an Aspect Warriors or Avatar of Khaine unit from your army is selected to shoot or fight, select one of the following abilities for it to gain until the end of the phase:\n\n■ Each time a model in this unit makes an attack, re-roll a Hit roll of 1.\n■ Each time a model in this unit makes an attack, re-roll a Wound roll of 1."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009928006",
+          "name": "PRETERNATURAL PRECISION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:841be1f56923e2a6"
+        },
+        {
+          "wahapedia": "000009928002",
+          "name": "WARRIOR FOCUS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:27dc28afedfd167d"
+        },
+        {
+          "wahapedia": "000009928005",
+          "name": "DOOM INESCAPABLE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:43d2c7c6f6c60050"
+        },
+        {
+          "wahapedia": "000009928003",
+          "name": "TO THEIR FINAL BREATH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:5b7657679a8aa922"
+        },
+        {
+          "wahapedia": "000009928007",
+          "name": "KHAINE’S VENGEANCE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:3dc290c2538c511a"
+        },
+        {
+          "wahapedia": "000009928004",
+          "name": "SKYBORNE SANCTUARY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:e15a6182c2c00342"
         }
       ]
     },
@@ -841,11 +1228,57 @@
       "rules": [
         {
           "name": "Boons of the Brood",
+          "id": "f364-f7a6-30b8-8181",
           "text": "Weapons equipped by ^^**Harlequins Mounted**^^ and ^^**Harlequins Vehicle**^^ models from your army have the [^^**SUSTAINED HITS 1**^^] ability. Each time a Harlequins unit from your army disembarks from a Transport, until the end of the turn, that unit’s weapons have the [^^**SUSTAINED HITS 1**^^] ability."
         },
         {
           "name": "Travelling Players",
+          "id": "10c1-4675-d894-0cf0",
           "text": "**^^Troupe^^** units from you army gain the **^^Battleline^^** keyword and **^^Troupe^^** models in those units have an Objective Control characteristic of 2.\nYou can include up to three of each of the following models in your army: **^^Death Jester**^^, **^^Shadowseer**^^, **^^Troupe Master**^^.\nWhen mustering your army, you can select a friendly **^^Harlequins Character^^** model to be your **^^Warlord^^**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010650007",
+          "name": "SKYWARD LUNGE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:e200291fe46f434d"
+        },
+        {
+          "wahapedia": "000010650006",
+          "name": "WEAVING STRIDE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:3c39a616e9bef3c3"
+        },
+        {
+          "wahapedia": "000010650005",
+          "name": "WEAVERS’ COILS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:8d29153e6d9a7243"
+        },
+        {
+          "wahapedia": "000010650004",
+          "name": "STRIKING STRIDE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:9ba322997281a96f"
+        },
+        {
+          "wahapedia": "000010650003",
+          "name": "VENOMOUS WRATH",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:bcf22cc3b15d907b"
+        },
+        {
+          "wahapedia": "000010650002",
+          "name": "FANGS OF THE BROOD",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:a10c4de1ace4d394"
         }
       ]
     },
@@ -859,11 +1292,57 @@
       "rules": [
         {
           "name": "Yriel's Own",
+          "id": "74d8-4f1f-2a84-2c48",
           "text": "^^**Aeldari**^^ units in your army are eligible to declare a charge in a turn in which they Advanced. In addition, each time an ^^**Anhrathe**^^, ^^**Rangers**^^ or ^^**Shroud Runners**^^ unit from your army Advances, you can re‑roll the Advance roll."
         },
         {
           "name": "Veterans of the Void",
+          "id": "a2a3-0f67-58ac-5575",
           "text": "Each time you add an ^^**Anhrathe**^^ unit to your army, it can be given up to one Corsair Enhancement (see right). Each Corsair Enhancement included in your army must be unique. If a unit is given a Corsair Enhancement, you must increase the points cost of that unit by the amount shown (see Munitorum Field Manual). If this causes your army to exceed the points limit for the battle you are playing, you cannot include that unit in your army."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010700005",
+          "name": "NO PREY TOO BIG",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:cdb1d09212654706"
+        },
+        {
+          "wahapedia": "000010700004",
+          "name": "YRIEL’S EXAMPLE",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:18ef876299a9e57b"
+        },
+        {
+          "wahapedia": "000010700007",
+          "name": "WITHDRAW AND REINFORCE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:aa13921950b7bc0a"
+        },
+        {
+          "wahapedia": "000010700002",
+          "name": "RAIDERS’ SPOILS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:6923cb65f8e7ebe3"
+        },
+        {
+          "wahapedia": "000010700003",
+          "name": "RUTHLESS KILLERS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:f38c1b23f78210eb"
+        },
+        {
+          "wahapedia": "000010700006",
+          "name": "IMPEDING FIRE",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:ba3c186d027852e3"
         }
       ]
     },
@@ -877,11 +1356,57 @@
       "rules": [
         {
           "name": "Relentless Raiders",
+          "id": "7eb7-8188-254a-fb75",
           "text": "While an objective marker is under your control, each time an enemy unit ends a Normal, Advance, Fall Back or Charge move within range of that objective marker, roll one D6: on a 2+, that enemy unit suffers D3 mortal wounds. \n\n\n^^**Anhrathe**^^ units from your army have the following ability: \n\n\n**Void Thieves:** At the end of a phase, if this unit is within range of an objective marker you control, that objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase."
         },
         {
           "name": "Veterans of the Void",
+          "id": "e0d9-917c-35a0-3539",
           "text": "Each time you add an ^^**Anhrathe**^^ unit to your army, it can be given up to one Corsair Enhancement (see right). Each Corsair Enhancement included in your army must be unique. If a unit is given a Corsair Enhancement, you must increase the points cost of that unit by the amount shown (see Munitorum Field Manual). If this causes your army to exceed the points limit for the battle you are playing, you cannot include that unit in your army."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010705002",
+          "name": "PIRATES’ DUE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:9e62c7d6006ab943"
+        },
+        {
+          "wahapedia": "000010705007",
+          "name": "VENGEFUL SORROW",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:18f82d4bdea41522"
+        },
+        {
+          "wahapedia": "000010705003",
+          "name": "LETHAL RUSE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:6c61a4da56a9ad9e"
+        },
+        {
+          "wahapedia": "000010705006",
+          "name": "CLOAK AND SHADOW",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:7b62ad475b255a23"
+        },
+        {
+          "wahapedia": "000010705005",
+          "name": "INTO THE BREACH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:57f8d1820d3b5133"
+        },
+        {
+          "wahapedia": "000010705004",
+          "name": "OUTCAST AMBUSH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:c6f0e2ec1eb92790"
         }
       ]
     },
@@ -895,7 +1420,31 @@
       "rules": [
         {
           "name": "Acrobatic Onslaught",
+          "id": "26d8-3f90-2afd-5290",
           "text": "While a friendly **HARLEQUINS** unit is making a **charge move**, that unit can move through enemy models.\n\nThis **detachment** has the **ACROBATIC** tag and cannot be taken with another **ACROBATIC detachment**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011045003",
+          "name": "EXIT THE STAGE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:31e2d013630907fa"
+        },
+        {
+          "wahapedia": "000011045004",
+          "name": "DECEPTIVE FEINT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:c9920f1fff06170e"
+        },
+        {
+          "wahapedia": "000011045002",
+          "name": "HEROES’ FALL",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:1aa77035d7a3727c"
         }
       ]
     },
@@ -909,7 +1458,31 @@
       "rules": [
         {
           "name": "Far-reaching Doom",
+          "id": "a273-a112-70c3-7939",
           "text": "When a friendly **RANGERS/SHROUD RUNNERS** unit is **selected to shoot**, enemy units have +6\" **detection range** until that friendly unit has shot."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011049004",
+          "name": "NOMADS OF THE HIDDEN WAY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:315c67ef49619cbb"
+        },
+        {
+          "wahapedia": "000011049003",
+          "name": "CASTING BACK THE VEIL",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:a301e8da15cfc1af"
+        },
+        {
+          "wahapedia": "000011049002",
+          "name": "ELDRITCH SUPPRESSION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:f9972a2e97e7404e"
         }
       ]
     },
@@ -923,11 +1496,36 @@
       "rules": [
         {
           "name": "Dance of Distortion",
+          "id": "f3d1-ba6d-b818-e0b4",
           "text": "Friendly **HARLEQUINS** units have **Stealth**.\n\nThis **detachment** has the **ACROBATIC** tag and cannot be taken with another **ACROBATIC detachment**."
         },
         {
           "name": "Stealth",
+          "id": "bec5-4288-34a6-ccfa",
           "text": "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **benefit of cover** against that attack (13.08)."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011053004",
+          "name": "PHANTASMAL MIRAGE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:a737d32d41a06aff"
+        },
+        {
+          "wahapedia": "000011053003",
+          "name": "CAPTIVATING PERFORMANCE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:c528fd1a74b6da02"
+        },
+        {
+          "wahapedia": "000011053002",
+          "name": "PRESAGED REHEARSAL",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:5b92cf8db21b6875"
         }
       ]
     }

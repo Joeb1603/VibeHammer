@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M144 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 begins Phase 4. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M145 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1, Phase 2 and Phase 3 batch lists; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -187,6 +187,7 @@ Open items still carried are listed under "Later" below.
 | M142 | The bot musters any army (open items) |
 | M143 | Data updates: the swap-in tool and the drift report (open items) |
 | M144 | The Phase 3 fix-up: Titanicus mustered, a corrections table over BSData, the Ynnead Warlord by ids, unverified limits, 25.04's two halves (open items) |
+| M145 | The effect layer's design, one modifier pipeline and the rules inventory (open items) |
 
 ---
 
@@ -286,7 +287,8 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
   with Invasion Fleet) hold about 60 rules:
   - Dark Pacts, Lord of Chaos, Synapse, Shadow in the Warp and Will of the Hive Mind;
   - the ten datasheets' own and wargear abilities;
-  - three detachment rules, ten enhancements and 18 stratagems.
+  - three detachment rules, ten enhancements and 15 stratagems (Wahapedia's for the three detachments: M145's survey,
+    D-147).
 
   Between them they need every kind of block: modifiers, granted abilities, auras, while-leading effects, re-rolls,
   selections and choices, once-per limits, durations, Leadership tests and mortal wounds, CP costs, reactive moves,
@@ -324,8 +326,8 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
 - the full `ctest` and the identity set;
 - then a PR merged into `main`.
 
-1. **M145: the effect layer's design, one modifier pipeline and the rules inventory** (max, plan mode). Its full
-   section is below.
+1. **M145: the effect layer's design, one modifier pipeline and the rules inventory** (max, plan mode). ✅ Done:
+   `docs/plan_archive.md`, D-147.
 2. **M146: the record kernel and passive effects** (xhigh).
    - *Records* are read strictly and copied into the state only when a game turns army rules on, so a save or a replay
      is self-contained. A stale record is not applied.
@@ -343,7 +345,11 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
      - ignoring modifiers (02.02.02) and modifying damage (05.04.02);
      - auras (22.01: a model is within range of its own aura, and the same aura applies once per unit).
    - *Records:* the stock lists' passive rules, e.g. Onslaught, Synapse's +1 S, Guardian Organism, Stabilisation
-     Talons, the Chaos Lord's marks, the Terminator Champion's gifts, Conduit of Chaos and Warmaster's Gift.
+     Talons, Conduit of Chaos and Warmaster's Gift. (The Chaos Lord's marks and the Terminator Champion's gifts are
+     not in play: their entries can't be selected in list building, D-147 6.3.)
+   - 22.05 Plunging Fire's TOWERING clause, as a core source of M145's pipeline (D-147 section 13: +1 BS for a TOWERING
+     attacker's ranged attacks at a unit within 12"; 23.03 with it), tests `R22_05_*` and `R23_03_*`; D-119's
+     exemption narrowed to the height clause.
    - 22.01, 22.02 and 22.04 leave `D119_Coverage`'s exemptions.
 3. **M147: re-rolls and roll changes** (xhigh).
    - Re-rolls:
@@ -352,8 +358,7 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
      - of one die, once per turn or phase;
      - never more than once (D-011, 01.05.02), and a roll of several dice added together is re-rolled whole.
    - Roll changes: a test on 3D6 (Synapse's battle-shock), and a die set to a value (01.05.08).
-   - *Records:* the Legionaries' Veterans of the Long War, Synapse's battle-shock, and the Terminator Champion's Warp
-     Stalker.
+   - *Records:* the Legionaries' Veterans of the Long War and Synapse's battle-shock.
 4. **M148: triggered effects** (xhigh).
    - Triggers: the start or end of a phase or turn, a unit selected to shoot or fight, a unit that has just shot, a
      model destroyed.
@@ -372,7 +377,7 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
      the records need them.
    - 15.01's limits apply to every stratagem, and 15.01.01's cost changes are in (Lord of Chaos, Will of the Hive
      Mind).
-   - *Records:* the 18 stratagems of the stock detachments, except those that wait for M150 or M151.
+   - *Records:* the 15 stratagems of the stock detachments, except those that wait for M150 or M151.
    - The client words their cards from their structure (D-135's way).
    - Format 8 is kept if every older file reads the same (army rules are opt-in). Otherwise a new format reads older
      files as before.
@@ -426,9 +431,10 @@ detachments, enhancements and stratagems are all covered, and a game with each d
 The order may change when a milestone finds a dependency. If it does, say so in the milestone's section.
 
 Open for the user:
-- each decision file's "own decision" marks, and M145's design (plan mode);
-- 22.05 Plunging Fire's TOWERING clause (D-119 part 3): it needs no z axis, and TOWERING datasheets (Knights, Titans)
-  load since M136. Should it be one more source in M145's pipeline?
+- each decision file's "own decision" marks (M145's design was approved: D-147);
+- ~~22.05 Plunging Fire's TOWERING clause~~: answered, in M146 (D-147 section 13);
+- the manual mouse check of M145: start a custom battle and read the pre-game notice; open a datasheet and read the
+  labels;
 - carried from Phase 3 (`docs/plan_archive.md`, "Phase 3 of the roadmap: the batch"), still open:
   - the manual mouse checks of M140 and M141 on Windows;
   - a real New Recruit export checked against M141's import (D-143);
@@ -439,143 +445,6 @@ Open for the user:
   - the 10 enhancements BSData ties to a datasheet or a selection (D-139, D-140): M152's cross-check;
   - Pactbound Zealots' "same Mark of Chaos" pairings (D-139): batch 4.2;
   - the Windows workflow's first full run since PR #73: M145 makes one.
-
----
-
-## M145: the effect layer's design, one modifier pipeline and the rules inventory (D-147)
-
-**Scope:** the roadmap's Phase 4, items 1–3.
-- The effect layer's design, from a survey of real rules.
-- One modifier pipeline for every characteristic and roll, with play unchanged.
-- The rules inventory, with the coverage report and the pre-game notice.
-
-The milestone runs in plan mode: the design below is the brief, and the approved plan settles the types and the
-files.
-
-In scope:
-- The survey and the design (D-147): the blocks, the record format, where a record attaches, the order rules resolve
-  in, decisions, the state a rule keeps, and what the bot's simulator sees.
-- One modifier pipeline. Today's modifiers move onto it, the bot's odds and the client's previews read it, and every
-  game plays exactly as before.
-- One query for a weapon's abilities in an attack: its own, and any granted.
-- The rules inventory in core, the generated coverage report (`docs/dev/coverage/army_rules.md` and `.json`) and its
-  test.
-- In the client: the pre-game notice and the datasheet window's labels.
-
-Not here:
-- Any record or army rule applied (M146 onwards).
-- The muster rules (M152).
-- UI beyond the notice and the labels (M153).
-- Any bot change beyond reading the new queries (M154).
-
-**Rules:**
-- The app's rules on how rules combine (the batch's list above). Above all:
-  - 02.02.01 Modifiers:
-    - the order: set or replace, multiply, add, divide, subtract, round up;
-    - the limits on M, T, Sv, InSv, Ld, OC, Range, A, WS, BS, S, AP and D;
-    - what improving and worsening mean;
-    - hit and wound rolls modified by ±1 at most, and charge rolls at most 12;
-    - detection range and Lone Operative within 9"–30";
-    - a stratagem's CP raised by at most 1, and never below 0.
-  - 02.02.02 Ignore Modifiers.
-- The rules whose modifiers move onto the pipeline:
-  - 05.01–05.04 (the rolls);
-  - 10.06 Close-Quarters Shooting, 10.07 Indirect Shooting, 15.09 Snap Shooting and 17.03 (shooting at engaged
-    MONSTERS and VEHICLES);
-  - 13.08 Benefit of Cover, with 24.33 Stealth and 15.10 Smokescreen;
-  - 15.03 Epic Challenge's [PRECISION];
-  - 24's modifying weapon abilities ([HEAVY], [LANCE], [MELTA X], [ANTI-X Y+]) and the app's 24.39 Damaged.
-- 22.01–22.04: designed for here, applied from M146.
-- Decisions:
-  - D-006 (batches of attacks), D-011, D-024 (no rules logic in the client) and D-054 (the bot);
-  - D-093 (the app's rules), D-125 and D-135 (structure, not prose);
-  - D-142 (the coverage line), D-146 (corrections and stale entries), and D-147 (this one).
-
-**Design** (plan mode settles it; D-147 records it)
-1. **The survey.**
-   - Every rule of the stock lists (above).
-   - A sample from the next factions in the order: for Space Marines, Necrons, Astra Militarum and the Knights, the
-     army rule, one detachment's rule, two enhancements and three stratagems each.
-   - The engine's own rule-shaped features: Command Re-roll, [TWIN-LINKED], Stealth, Smokescreen, Epic Challenge and
-     Counteroffensive's Fights First.
-
-   D-147 has a table that breaks each rule into blocks, or marks it long tail with the reason.
-2. **The blocks.** The survey fixes the list; it is not guessed. The blocks say:
-   - when a rule applies: always, while leading or led, in a phase, as an aura, on a trigger;
-   - to whom: this model, its unit, the bearer, units with given keywords within a range, the target, the attacker;
-   - what it does (the roadmap's list);
-   - for how long (01.02.02);
-   - how often (01.03.01);
-   - whose decision it is;
-   - in which order rules resolve (01.03.02).
-3. **The record format.**
-   - A JSON record per rule, in `data/rules/<catalogue>/`.
-   - Its key and text hash, as in the batch's own decisions above.
-   - Read strictly, like the scoring language (D-123).
-   - How it attaches at build time: 22.02, 22.04, 19.04, an enhancement's model, the army's detachments and their
-     stratagems.
-   - Copied into the state only when a game turns army rules on.
-
-   M145 writes no records: it fixes the format that M146 reads.
-4. **The modifier pipeline.**
-   - One query per characteristic and per roll, returning the value with each modifier and its source:
-     - a model's M, T, Sv, InSv, W, Ld and OC;
-     - in an attack, the weapon's A, BS or WS, S, AP, D and Range;
-     - the hit, wound, save, damage, advance, charge and battle-shock rolls, and any others the survey finds.
-   - 02.02.01's order and limits, and D-011's caps, in one place.
-   - Today's sources move onto it:
-     - cover (13.08, 24.33 Stealth, 15.10 Smokescreen, 10.07);
-     - [HEAVY], [LANCE], [MELTA X], and [ANTI-X Y+]'s critical wounds;
-     - 10.06, 17.03, 10.07's hit penalty and 15.09;
-     - the app's 24.39 Damaged, and 15.03's [PRECISION].
-   - The attack's context is carried in: attacker, target, weapon, phase, charged, stationary, distance. So
-     `batch_context` no longer re-derives [HEAVY] and the charge from the totals. Attacks are still grouped into batches
-     as D-006 groups them.
-   - A weapon's abilities in an attack are one query, its own and any granted. The attack sequence reads it wherever it
-     reads a raw `has<T>()` today.
-   - The saved fields stay as they are (`WeaponSelection`'s `hit_modifier_rules` and the rest), so every save and
-     replay reads and writes byte for byte.
-   - The bot's odds and the client's previews read the same queries. The odds are `ai/analysis/odds.cpp`, with its own
-     cover, 10.06 and 17.03 and its cache key.
-5. **The rules inventory.**
-   - A core query lists each side's rules: army rules, detachment rules, enhancements, datasheet and wargear abilities,
-     and the stratagems of its detachments.
-   - Each rule has its source and its status: applied by the engine (a core ability), applied by a record, or not
-     applied and why.
-   - Stratagems reach core through records, or through generated stubs (name, CP, detachment, Wahapedia id and text
-     hash; never the text). Plan mode decides which.
-6. **The coverage report:** `docs/dev/coverage/army_rules.md` and `.json`. It is the phase's progress bar (the
-   roadmap's item 3).
-   - It is generated by the fetch tool, with the checker's verdict (`wh40k_datasheet_check`, D-137).
-   - Per faction and kind, it counts the rules, those with records, those hand-written, those not applied, and the
-     stale ones.
-   - A test checks it against the engine, as `D137_Datasheets` checks the datasheets' report.
-7. **The client.**
-   - The pre-game notice. Before a battle starts, both players see each side's rules that are not applied, by unit and
-     for the army. With army rules off, one line says so.
-   - The datasheet window's labels per ability (applied, or not applied and why), in place of "shown only: not applied
-     yet".
-
-**Acceptance**
-- [ ] D-147: the survey table, the blocks, the record format, attachment, sequencing, decisions, state and the bot's
-  view, with each app rule cited through D-093. The batch's own decisions are listed for review.
-- [ ] The pipeline: every characteristic and roll read in play goes through it.
-  - Tests on test-only sources for 02.02.01's order and each limit (`R02_02_01_*`), for 02.02.02, and for D-011's caps.
-  - A granted ability is seen through the abilities query.
-- [ ] Play unchanged:
-  - every replay and save byte for byte (`TheSavedFileMatchesTheGame`);
-  - the identity set and the matrix identical with `--per-game`;
-  - the soak clean.
-- [ ] The inventory: tests on the stock lists (every rule listed; none applied but the core abilities). The report is
-  generated and checked by its test.
-- [ ] The notice and the labels: `M145_*` logic tests and a screenshot under `xvfb-run`; the mouse check is listed for
-  the user.
-- [ ] `D119_Coverage` passes, the full `ctest` passes, and the Windows workflow is run. The refactor spans core, the
-  bot and the client, and this is the first full Windows run since PR #73.
-- [ ] Docs:
-  - `CLAUDE.md`: the summary, the pipeline under Architecture, and the layout's `data/rules/` and report;
-  - `docs/dev/bot_arena.md`, if the bot's odds change shape;
-  - the roadmap's Phase 4 items 1–3, marked started.
 
 ---
 

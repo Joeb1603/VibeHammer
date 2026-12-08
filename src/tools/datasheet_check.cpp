@@ -5,6 +5,8 @@
 //   --lists <repo root> <list file>: each army list's problems (army_problems: D-079 for format 1, 25.01-25.04 and the
 //     Companion's step 1 for format 2), {"problems": [{"unit", "reason"}]} or {"error": "..."} by path;
 //   --states <repo root> <list file>: each scenario file's built state (load_scenario) as JSON, or {"error": "..."}.
+// M145 (D-147): --rules <repo root> <list file>: each catalogue file's rules inventory (catalogue_inventory), as
+//   {"rules": [...], "not_selectable": N, "empty_links": N} or {"error": "..."} by path, for the army rules report.
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -16,6 +18,7 @@
 #include "core/data/army_list.hpp"
 #include "core/data/datasheet_check.hpp"
 #include "core/data/faction_index.hpp"
+#include "core/data/rules_inventory.hpp"
 #include "core/data/scenario_loader.hpp"
 #include "core/serialization/json.hpp"
 
@@ -63,8 +66,8 @@ nlohmann::json list_problems(const std::filesystem::path& root, const std::strin
 
 int main(int argc, char** argv) {
     const std::string mode = argc == 4 ? argv[1] : "";
-    if (!(argc == 3 || (argc == 4 && (mode == "--lists" || mode == "--states")))) {
-        std::cerr << "usage: wh40k_datasheet_check [--lists | --states] <repo root> <file listing repo-relative files>\n";
+    if (!(argc == 3 || (argc == 4 && (mode == "--lists" || mode == "--states" || mode == "--rules")))) {
+        std::cerr << "usage: wh40k_datasheet_check [--lists | --states | --rules] <repo root> <file listing repo-relative files>\n";
         return 2;
     }
     const std::filesystem::path root = argv[argc - 2];
@@ -92,6 +95,18 @@ int main(int argc, char** argv) {
         for (const std::string& file : files) {
             try {
                 out[file] = list_problems(root, file, factions, factions_error, resolve);
+            } catch (const std::exception& e) {
+                out[file] = {{"error", e.what()}};
+            }
+        }
+    } else if (mode == "--rules") {
+        const core::DatasheetResolver resolve = core::caching_datasheet_resolver(root);
+        for (const std::string& file : files) {
+            try {
+                const core::CatalogueInventory inv =
+                    core::catalogue_inventory(core::load_catalogue(root, file), resolve);
+                out[file] = {{"rules", inv.rules}, {"not_selectable", inv.not_selectable},
+                             {"empty_links", inv.empty_links}};
             } catch (const std::exception& e) {
                 out[file] = {{"error", e.what()}};
             }

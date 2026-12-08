@@ -92,10 +92,6 @@ bool is_explosives_or_grenades(const Unit& unit, const Model& model) {
     return false;
 }
 
-bool is_wounded(const Model& model) {
-    return model.wounds_remaining < model.characteristics.wounds;
-}
-
 bool is_destroyed(const Unit& unit) {
     return unit.models.empty();
 }

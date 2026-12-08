@@ -48,6 +48,7 @@ std::vector<PointsPart> points_parts(const Unit& u) {
 
 std::int64_t sum_of_wounds_characteristics(const Unit& unit) {
     std::int64_t sum = 0;
+    // D-147: the datasheet's W as data (D-076's points per part are set at load), not a value in play.
     for (const Model& m : unit.models) sum += std::max(0, m.characteristics.wounds);
     return sum;
 }

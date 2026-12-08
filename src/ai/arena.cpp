@@ -8,6 +8,7 @@
 #include <variant>
 
 #include "auto_actions.hpp"
+#include "core/data/rules_inventory.hpp"
 #include "core/data/datasheet.hpp"
 #include "core/data/faction_index.hpp"
 #include "core/data/load_error.hpp"
@@ -586,10 +587,11 @@ core::GameState custom_battle_state(const ArmySource& source, const core::ArmyLi
     };
     const core::ArmyList a = mustered(a_list, attach[0], reserves[0]);
     const core::ArmyList b = mustered(b_list, attach[1], reserves[1]);
-    return core::build_game_state(core::custom_battle_scenario(a, b, first_turn, source.factions, source.resolve, mode,
-                                                               source.mission ? &*source.mission : nullptr,
-                                                               source.terrain ? &*source.terrain : nullptr),
-                                  source.resolve);
+    nlohmann::json scenario = core::custom_battle_scenario(a, b, first_turn, source.factions, source.resolve, mode,
+                                                           source.mission ? &*source.mission : nullptr,
+                                                           source.terrain ? &*source.terrain : nullptr);
+    if (source.army_rules) core::add_army_rules(scenario, a, b, source.factions, source.resolve);  // M145 (D-147)
+    return core::build_game_state(scenario, source.resolve);
 }
 
 core::GameState mission_pack_battle_state(const ArmySource& source, const std::filesystem::path& repo_root,
@@ -605,9 +607,11 @@ core::GameState mission_pack_battle_state(const ArmySource& source, const std::f
     };
     const core::ArmyList a = mustered(a_list, attach[0], reserves[0]);
     const core::ArmyList b = mustered(b_list, attach[1], reserves[1]);
-    return core::build_game_state(
-        core::mission_pack_battle_scenario(a, b, source.factions, source.resolve, pack), source.resolve,
-        [repo_root](const std::string& file) { return core::read_json_file(repo_root / file); });
+    nlohmann::json scenario = core::mission_pack_battle_scenario(a, b, source.factions, source.resolve, pack);
+    if (source.army_rules) core::add_army_rules(scenario, a, b, source.factions, source.resolve);  // M145 (D-147)
+    return core::build_game_state(scenario, source.resolve, [repo_root](const std::string& file) {
+        return core::read_json_file(repo_root / file);
+    });
 }
 
 core::MissionPackChoice matrix_choice(const core::MissionMatrix& matrix, std::size_t n) {

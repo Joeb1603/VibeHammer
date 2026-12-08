@@ -106,12 +106,27 @@ struct ListBuilding {
 
 // A unit datasheet (02), parsed from data/units/*.json (BSData via tools/fetch_bsdata.py).
 // Loader-side only: GameState carries copies of what each model needs, not the datasheet.
+// M138 (D-140) / M145 (D-147): an ability on one of the datasheet's model-type or wargear entries (the file's
+// "entry_abilities", display only until a record applies it): its name, text, the wargear entry it sits on (empty: the
+// model type's own) and the model types that have the entry.
+struct EntryAbility {
+    std::string name;
+    std::string text;
+    std::string wargear;
+    std::vector<std::string> model_types;
+    friend bool operator==(const EntryAbility&, const EntryAbility&) = default;
+};
+
 struct Datasheet {
     std::string name;            // 02.01
     std::string source_commit;   // BSData commit the file was generated from
     std::vector<std::string> faction_keywords;  // 02.05
     std::vector<std::string> keywords;          // 02.05
     std::vector<AbilityText> abilities;         // 02.03; core abilities typed beside the text (M103, D-105)
+    // M145 (D-147): the names of `abilities` that are BSData rule links (the file's "core": true): core abilities and
+    // army rules (Synapse, Dark Pacts), as against the datasheet's own abilities.
+    std::vector<std::string> rule_links;
+    std::vector<EntryAbility> entry_abilities;  // M145 (D-147): the file's "entry_abilities"
     // D-109 (M107): 19.01 "Leader and support units can only lead specific bodyguard units": the datasheet names this
     // leader or support datasheet can lead (unit file "bodyguards", from BSData's associations; empty: none).
     std::vector<std::string> bodyguards;

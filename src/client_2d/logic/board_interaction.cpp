@@ -83,7 +83,10 @@ void describe(const core::GameState& state, const a::Shoot& shoot, MenuEntry& en
     entry.effects = effect_lines(*p, selections, context, shoot.type, state.find_unit(first.target));
     // D-073: 10.06 / 17.03 and the D-011 cap, with the net modifier gather_attack_batches would give the attacks.
     if (!selections.empty()) {
-        const int net = core::make_attack_profile(*p, context).hit_modifier + selections.front().hit_modifier;
+        // M145 (D-147): the attack's values through core's modifier pipeline.
+        const core::AttackValues values =
+            core::attack_values(*p, selections.front(), context, state.find_unit(first.target));
+        const int net = values.hit.net;
         for (EffectLine& line : hit_modifier_lines(selections, net)) entry.effects.push_back(std::move(line));
         const auto& rules = selections.front().hit_modifier_rules;
         if (std::find(rules.begin(), rules.end(), core::HitModifierRule::EngagedMonsterTarget) != rules.end()) {
@@ -92,7 +95,7 @@ void describe(const core::GameState& state, const a::Shoot& shoot, MenuEntry& en
         // M88 (D-089): 13.08, as the selections the engine would make record it.
         const core::Unit* target = state.find_unit(first.target);
         const std::vector<EffectLine> cover =
-            cover_lines(selections, p->has<core::ability::Torrent>() ? std::nullopt : p->skill, target);
+            cover_lines(selections, values.skill ? std::optional<int>(values.skill->base) : std::nullopt, target);
         if (!cover.empty()) {
             for (const EffectLine& line : cover) entry.effects.push_back(line);
             entry.help.push_back(benefit_of_cover_help());

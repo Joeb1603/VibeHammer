@@ -14,6 +14,7 @@
 #include "core/rules/charge.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/queries.hpp"
+#include "core/rules/weapon_abilities.hpp"
 
 namespace wh40k::core {
 
@@ -630,9 +631,11 @@ std::vector<WeaponSelection> make_melee_selections(const GameState& state,
             if (entry != nullptr && entry->roll) sel.rolled_attacks = entry->roll->value;  // M102 (D-104)
             // 15.03 Epic Challenge (M112, D-114): "until the end of the phase, that model's melee weapons have the
             // [PRECISION] ability".
-            if (const Unit* owner = find_unit_of_model(state, d.model);
-                owner != nullptr && owner->phase_flags.epic_challenge == d.model) {
-                sel.precision = true;
+            // D-147: the grant is the weapon abilities query's; the selection records it (saved, D-114).
+            if (const Unit* owner = find_unit_of_model(state, d.model); owner != nullptr) {
+                const Model& m = *find_model(*owner, d.model);
+                const WeaponProfile& wp = m.weapons[d.weapon_index].profiles[d.profile_index];
+                if (weapon_abilities(*owner, m, wp).granted_has<ability::Precision>()) sel.precision = true;
             }
             out.push_back(std::move(sel));
         }

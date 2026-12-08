@@ -535,7 +535,52 @@
       "rules": [
         {
           "name": "Get Stuck In",
+          "id": "7d88-fb67-ac56-ec9",
           "text": "Friendly **ORKS** units' melee attacks have **[SUSTAINED HITS 1]**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008366006",
+          "name": "FUNGUS-FUEL INJECTION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:7494bce6880a218b"
+        },
+        {
+          "wahapedia": "000008366002",
+          "name": "BREAKIN' HEADS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:569f5618642448a6"
+        },
+        {
+          "wahapedia": "000008366007",
+          "name": "CLOSE-RANGE DAKKA",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:7932680ba2b93bcd"
+        },
+        {
+          "wahapedia": "000008366005",
+          "name": "MOW 'EM DOWN",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:91b06347af405dfb"
+        },
+        {
+          "wahapedia": "000008366004",
+          "name": "ORKS IS NEVER BEATEN",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:71aa7f00e877ce59"
+        },
+        {
+          "wahapedia": "000008366003",
+          "name": "HIT 'EM HARDER",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:edff40333a0af580"
         }
       ]
     },
@@ -549,7 +594,31 @@
       "rules": [
         {
           "name": "Da Hunt Is On",
+          "id": "b82f-6b0d-7564-87df",
           "text": "Friendly **BEAST SNAGGA** units' attacks that targets a **MONSTER/VEHICLE** unit have +1 **AP**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008869002",
+          "name": "WHERE D'YA FINK YOU'RE GOING?",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:cb0e10843917da7f"
+        },
+        {
+          "wahapedia": "000008869003",
+          "name": "GOADED INTO ACTION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:f519509bbb0ef456"
+        },
+        {
+          "wahapedia": "000008869004",
+          "name": "INSTINCTIVE HUNTERS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:a23ab70599df0c66"
         }
       ]
     },
@@ -563,7 +632,31 @@
       "rules": [
         {
           "name": "Try Dat Button!",
+          "id": "3664-2bb3-64e4-e684",
           "text": "In your Shooting phase or the Fight phase, when a friendly **ORKS WALKER** unit (excluding **TITANIC** units) is **selected to attack**, you can use this ability. If you do, roll either one D6 or two D6 (keep re-rolling duplicate results). This unit's attacks have the relevant rule(s).\n\nIf you rolled two D6, when this unit has attacked, this unit makes one **hazard roll**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008878003",
+          "name": "DREAD POWER",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:14ad624c00435e8e"
+        },
+        {
+          "wahapedia": "000008878002",
+          "name": "CRAZED RAMPAGE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:495745b080d67b13"
+        },
+        {
+          "wahapedia": "000008878004",
+          "name": "STOMPING JUGGERNAUT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:c5ed6e86a7e9d392"
         }
       ]
     },
@@ -577,7 +670,31 @@
       "rules": [
         {
           "name": "Mob-handed Brutality",
+          "id": "4e1-4598-e547-e79c",
           "text": "- Friendly **BOYZ** units' melee attacks have **[SUSTAINED HITS 1]**.\n- If a friendly **ORKS INFANTRY** unit made a **charge move** this turn, that unit's melee attacks have **[LETHAL HITS: non-MONSTER/VEHICLE]**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008882004",
+          "name": "'ERE WE GO",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:5f3b88cf8570e386"
+        },
+        {
+          "wahapedia": "000008882003",
+          "name": "MOB MENTALITY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:17cd0146c47d86cb"
+        },
+        {
+          "wahapedia": "000008882002",
+          "name": "UNBRIDLED CARNAGE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:8e6adb0eb66be35d"
         }
       ]
     },
@@ -591,7 +708,31 @@
       "rules": [
         {
           "name": "Displays of Savagery",
+          "id": "2195-4d6e-a1f1-1b63",
           "text": "Friendly **MEGANOBZ/NOBZ** units' melee attacks have **[SUSTAINED HITS 1]**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011156004",
+          "name": "HULKING BRUTES",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:c5a3e40692e4e4ca"
+        },
+        {
+          "wahapedia": "000011156002",
+          "name": "TOO ARROGANT TO DIE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:aa2eef81d3d1e6da"
+        },
+        {
+          "wahapedia": "000011156003",
+          "name": "ARMED TO DA TEEF",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:df1a55775bf12f8e"
         }
       ]
     },
@@ -605,7 +746,31 @@
       "rules": [
         {
           "name": "Adrenaline Junkies",
+          "id": "800f-b674-d975-c458",
           "text": "- Friendly **WARBIKERS** units have **BATTLELINE**.\n- When a friendly **SPEED FREEKS** unit is selected to make an **advance/fall-back move**:\n    - That unit's ranged attacks have **[ASSAULT]** until the end of the turn.\n    - That move does not prevent that unit from being **eligible to declare a charge**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008873004",
+          "name": "SPEEDIEST FREEKS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:3053ba2aa487d03d"
+        },
+        {
+          "wahapedia": "000008873002",
+          "name": "DELICIOUS EATING SQUIGS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:6ebeb66625a7b9d0"
+        },
+        {
+          "wahapedia": "000008873003",
+          "name": "DAKKASTORM",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:a55c9c4fe47ccaef"
         }
       ]
     },
@@ -619,7 +784,31 @@
       "rules": [
         {
           "name": "Suspiciously Well Organised",
+          "id": "8e19-56b8-b90a-ae8d",
           "text": "Friendly **STORMBOYZ** units have **BATTLELINE**.\n- When a friendly **BOYZ/KOMMANDOS/STORMBOYZ** unit is selected to make an **fall‑back move**, that **fall-back move** does not prevent that unit from being **eligible to declare a charge**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009796004",
+          "name": "WHILE THEIR BACKS ARE TURNED",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:0861992a12394d2f"
+        },
+        {
+          "wahapedia": "000009796003",
+          "name": "MIND MOSTLY ON THE MISSION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:f06ed6431c109027"
+        },
+        {
+          "wahapedia": "000009796002",
+          "name": "DUBIOUS RESTRAINT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:9982f696ee5a24ba"
         }
       ]
     },
@@ -633,7 +822,31 @@
       "rules": [
         {
           "name": "Unstoppable Momentum",
+          "id": "5742-4494-1463-2670",
           "text": "- Friendly **WAGON** units can re-roll **charge rolls**.\n- When a friendly **WAGON** unit is selected to make an **advance move**, that unit can change **advance rolls** to a 6."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010800004",
+          "name": "IMPENDING KRUNCH",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:a8eb890729c09901"
+        },
+        {
+          "wahapedia": "000010800002",
+          "name": "KEEP IT RUNNIN'",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:d5a253c7635e027f"
+        },
+        {
+          "wahapedia": "000010800003",
+          "name": "READIED BRAWLERS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:fdb3d3928dcecfb6"
         }
       ]
     },
@@ -647,7 +860,31 @@
       "rules": [
         {
           "name": "Sneaky Little Gitz",
+          "id": "d8aa-3b47-7b76-54e0",
           "text": "- Friendly **GRETCHIN** units have **BATTLELINE**.\n- When a friendly **GRETCHIN** unit is selected to make an **advance/fall-back move**, that move does not prevent this unit from being **eligible to start an action**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011137004",
+          "name": "GROT SHIELDS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:ae1eb8d35da4d70a"
+        },
+        {
+          "wahapedia": "000011137003",
+          "name": "SCARPER!",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:01cecef46720c061"
+        },
+        {
+          "wahapedia": "000011137002",
+          "name": "INFESTED WAR ZONE",
+          "cp": 2,
+          "type": "",
+          "hash": "fnv1a64:917daf84eea37a6f"
         }
       ]
     },
@@ -661,7 +898,31 @@
       "rules": [
         {
           "name": "Dakka! Dakka! Dakka!",
+          "id": "c7d1-e5c7-5a19-ce4c",
           "text": "Friendly **ORKS INFANTRY** units’ ranged attacks have **[ASSAULT]**.\n- While this unit is **riled up**, +3\" **R**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011141004",
+          "name": "NEVER ENOUGH DAKKA",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:f612ad642a3209e1"
+        },
+        {
+          "wahapedia": "000011141002",
+          "name": "KUSTOM DAKKA",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:c1da04616a2bd1e7"
+        },
+        {
+          "wahapedia": "000011141003",
+          "name": "GLOWIN' DAKKA",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:e6592821fc684561"
         }
       ]
     },
@@ -675,7 +936,31 @@
       "rules": [
         {
           "name": "Wreckin' and Lootin'",
+          "id": "7528-5be2-2f37-a809",
           "text": "In your Shooting phase, when a friendly **BREAKA BOYZ/FLASH GITZ/TANKBUSTAS** unit is **selected to shoot**, if any of the following apply, that unit's attacks can re-roll **hit rolls** of 1:\n- That unit is within range of an **objective**.\n- The target of that attack is within range of an **objective**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011133004",
+          "name": "GUN-CRAZY SHOW-OFFS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:f2f542d4a675319a"
+        },
+        {
+          "wahapedia": "000011133003",
+          "name": "GRAB IT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:285b4b70d63772a5"
+        },
+        {
+          "wahapedia": "000011133002",
+          "name": "DRIVE-BY BUSTIN'",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:7f6d42a72e29a99e"
         }
       ]
     },
@@ -689,7 +974,17 @@
       "rules": [
         {
           "name": "Unpredictable Genius",
+          "id": "4afb-6846-8095-5107",
           "text": "In your Shooting phase, when all of a friendly **BIG MEK/MEK GUNS/MORKANAUT/WAZBOM BLASTAJET** unit's ranged attacks target a single enemy unit: roll one D6:\n\n"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011145002",
+          "name": "VINDICTIVE ARTILLERISTS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:ed17da6c681e8447"
         }
       ]
     },
@@ -703,7 +998,31 @@
       "rules": [
         {
           "name": "Skyborne Loons",
+          "id": "7974-f931-6a81-8b1f",
           "text": "- Friendly **ORKS AIRCRAFT** do not count towards the combined points value of your **strategic reserves** units.\n- While a friendly **ORKS AIRCRAFT/DEFFKOPTAS** unit is **riled up**, this unit's ranged attacks have +1 to **hit rolls**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011152002",
+          "name": "FLYIN' HEADBUTT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:ebee6f0d2d184ef2"
+        },
+        {
+          "wahapedia": "000011152003",
+          "name": "LONG, UNCONTROLLED BURSTS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:1b53cc8ce84e3615"
+        },
+        {
+          "wahapedia": "000011152004",
+          "name": "WHIRLIGIG EVASION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:766a4bef2bc78e91"
         }
       ]
     },
@@ -717,6 +1036,7 @@
       "rules": [
         {
           "name": "'Ard As Nails",
+          "id": "8188-c0fb-b9dc-14c5",
           "text": "When a friendly **WARBOSS** model is **destroyed**, if this unit has not been **selected to fight** this phase, roll one D6, with +1 to the roll if your unit is **riled up**:\n- On a 3+, do not remove this **WARBOSS** model from the battlefield. When this unit has fought, or at the end of the phase (whichever comes first), this **WARBOSS** model is removed from the battlefield."
         }
       ]
@@ -731,14 +1051,17 @@
       "rules": [
         {
           "name": "Powers of Da Waaagh!",
+          "id": "340c-eebd-4abd-7d46",
           "text": "Friendly **ORKS PSYKER** models' **[PSYCHIC]** attacks have:\n- +1 **S**.\n- +1 **S** for every 5 models in this unit (or embarked within this model).\n\nFriendly **ORKS PSYKER** models have the **Roar of Mork** and **Visions of Violence psychic abilities** "
         },
         {
           "name": "Roar of Mork (psychic level 1)",
+          "id": "3cf0-d5d8-a76c-d910",
           "text": ""
         },
         {
           "name": "Visions of Violence (psychic level 1)",
+          "id": "7103-d369-9d7b-f219",
           "text": ""
         }
       ]

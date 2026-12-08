@@ -511,7 +511,52 @@
       "rules": [
         {
           "name": "Command Protocols",
+          "id": "388f-814a-df25-c988",
           "text": "While a NECRONS CHARACTER model is leading this unit, each time a model in this unit makes an attack, add 1 to the Hit roll."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008371006",
+          "name": "PROTOCOL OF THE CONQUERING TYRANT",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:de165ffc044e3c17"
+        },
+        {
+          "wahapedia": "000008371004",
+          "name": "PROTOCOL OF THE HUNGRY VOID",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ef15216af0e245cd"
+        },
+        {
+          "wahapedia": "000008371002",
+          "name": "PROTOCOL OF THE ETERNAL REVENANT",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:bd602bcd0f1f53b5"
+        },
+        {
+          "wahapedia": "000008371007",
+          "name": "PROTOCOL OF THE VENGEFUL STARS",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:9f7bb2334430e78b"
+        },
+        {
+          "wahapedia": "000008371005",
+          "name": "PROTOCOL OF THE SUDDEN STORM",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:be240f86bfa1a543"
+        },
+        {
+          "wahapedia": "000008371003",
+          "name": "PROTOCOL OF THE UNDYING LEGIONS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:86bb3c4854b42f19"
         }
       ]
     },
@@ -525,7 +570,52 @@
       "rules": [
         {
           "name": "Annihilation Protocol",
+          "id": "cb2f-c68b-f66e-93ae",
           "text": "Each time a DESTROYER CULT or FLAYED ONES unit from your army declares a charge, you can re-roll the Charge roll. If one or more targets of that charge are Below Half-strength, add 1 to the charge roll as well.\nEach time a DESTROYER CULT unit from your army makes a ranged attack that targets the closest eligible target, add 1 to the Armour Penetration characteristic of that attack."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008405002",
+          "name": "MASKS OF DEATH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:5983a29b394f2c15"
+        },
+        {
+          "wahapedia": "000008405007",
+          "name": "INSANITY’S IRE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:f9c203f0bd6f09a4"
+        },
+        {
+          "wahapedia": "000008405006",
+          "name": "BLOOD-FUELLED CRUELTY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:6ddfab60cf24f9c5"
+        },
+        {
+          "wahapedia": "000008405005",
+          "name": "PITILESS HUNTERS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:8e344cb1058c1ffb"
+        },
+        {
+          "wahapedia": "000008405004",
+          "name": "MURDEROUS REANIMATION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:b42cb7e23ba9d428"
+        },
+        {
+          "wahapedia": "000008405003",
+          "name": "THE SPOOR OF FRAILTY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:63378079fd27f1de"
         }
       ]
     },
@@ -539,7 +629,52 @@
       "rules": [
         {
           "name": "Power Matrix",
+          "id": "5aff-abb1-f06d-23a5",
           "text": "Certain areas of the battlefield are considered to be within your army's Power Matrix, as follows:\n- Your deployment zone is always within your army's Power Matrix.\n- At the start of any phase, if you control at least half of the objective markers within No Man's Land, until the end of that phase, No Man's Land is within your army's Power Matrix.\n- At the start of any phase, if you control at least half of the objective markers within your opponent's deployment zone, until the end of that phase, your opponent's deployment zone is within your army's Power Matrix.\nEach time a model in a CRYPTEK or CANOPTEK unit from your army makes an attack, re-roll a Hit roll of 1. If such a unit is wholly within your Power Matrix, you can re-roll the Hit roll instead."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008547002",
+          "name": "CURSE OF THE CRYPTEK",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:a19f0ef9298fa362"
+        },
+        {
+          "wahapedia": "000008547003",
+          "name": "CYNOSURE OF ERADICATION",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:5294fe3ed4cadcda"
+        },
+        {
+          "wahapedia": "000008547004",
+          "name": "SOLAR PULSE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:3bf70c9bf05a5491"
+        },
+        {
+          "wahapedia": "000008547007",
+          "name": "SUBOPTIMAL FACADE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:18b33f86fb14c9fc"
+        },
+        {
+          "wahapedia": "000008547006",
+          "name": "COUNTERTEMPORAL SHIFT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a5d801f50a24a2aa"
+        },
+        {
+          "wahapedia": "000008547005",
+          "name": "REACTIVE SUBROUTINES",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:9e27ae42893e4fc9"
         }
       ]
     },
@@ -553,7 +688,52 @@
       "rules": [
         {
           "name": "Worthy Foes",
+          "id": "a0f8-2836-4418-50a4",
           "text": "In your Command phase, select one enemy unit. Until the start of your next Command phase, each time an NOBLE, LYCHGUARD or TRIARCH unit from your army makes an attack against that unit, add 1 to the Wound roll."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008551004",
+          "name": "NANOASSEMBLY PROTOCOLS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:c809081d1583ce12"
+        },
+        {
+          "wahapedia": "000008551006",
+          "name": "SUFFER NO RIVAL",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:fbb67eefc76d87f4"
+        },
+        {
+          "wahapedia": "000008551003",
+          "name": "ENSLAVED ARTIFICE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:4f527ed950c1b197"
+        },
+        {
+          "wahapedia": "000008551005",
+          "name": "SENTINELS OF ETERNITY",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:4341fa39ff049e59"
+        },
+        {
+          "wahapedia": "000008551002",
+          "name": "YOUR TIME IS NIGH",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:46386da7ce736919"
+        },
+        {
+          "wahapedia": "000008551007",
+          "name": "TERRITORIAL OBSESSION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:32bbff591eb04eeb"
         }
       ]
     },
@@ -573,7 +753,52 @@
       "rules": [
         {
           "name": "Hyperphasing",
+          "id": "bf08-bb20-d69d-1063",
           "text": "At the end of your opponent's turn, you can select a number of NECRONS units from your army (excluding units that are within Engagement Range of one or more enemy units). The maximum number of units you can select depends on the battle size, as follows:\nIncursion - Up to 1 unit.\nStrike Force - Up to 2 units\nOnslaught - Up to 3 units\nOnce you have made your selection, remove those units from the battlefield and place them into Strategic Reserves."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008555002",
+          "name": "HYPERPHASIC RECALL",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:88c1e9bca31b58f5"
+        },
+        {
+          "wahapedia": "000008555004",
+          "name": "REANIMATION CRYPTS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:2b70019f07d43531"
+        },
+        {
+          "wahapedia": "000008555005",
+          "name": "COSMIC PRECISION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:025a15e2491b060a"
+        },
+        {
+          "wahapedia": "000008555006",
+          "name": "DIMENSIONAL CORRIDOR",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:6e052ee1d830c301"
+        },
+        {
+          "wahapedia": "000008555007",
+          "name": "ENTROPIC DAMPING",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:3583cfd4f92692a3"
+        },
+        {
+          "wahapedia": "000008555003",
+          "name": "QUANTUM DEFLECTION",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:2e751f378cd41df1"
         }
       ]
     },
@@ -589,7 +814,52 @@
       "rules": [
         {
           "name": "Relentless Onslaught",
+          "id": "1dfc-5377-99ac-a700",
           "text": "Each time a NECRONS model (excluding MONSTER models) from your army makes an attack that targets a unit within range of one or more objective markers, add 1 to the Hit roll. In addition, ranged weapons equipped by NECRONS VEHICLE and NECRONS MOUNTED models (excluding TITANIC models) from your army have the [ASSAULT] ability."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009750003",
+          "name": "UNYIELDING FORMS",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:a2ea59c602765707"
+        },
+        {
+          "wahapedia": "000009750002",
+          "name": "MERCILESS RECLAMATION",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:7c50967dcd0012fe"
+        },
+        {
+          "wahapedia": "000009750005",
+          "name": "DIMENSIONAL TUNNEL",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:9682209b7b3da0ea"
+        },
+        {
+          "wahapedia": "000009750004",
+          "name": "CHRONOSHIFT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:3a41c624c94dce5c"
+        },
+        {
+          "wahapedia": "000009750007",
+          "name": "REACTIVE REPOSITION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:ca6789fc614d07fa"
+        },
+        {
+          "wahapedia": "000009750006",
+          "name": "ENDLESS SERVITUDE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:c0135658ce8eaae8"
         }
       ]
     },
@@ -603,7 +873,52 @@
       "rules": [
         {
           "name": "Technosorcerous Augmentations",
+          "id": "666e-a57a-9fe0-65e6",
           "text": "- Ranged weapons equipped by ^^**Cryptek^^** models from your army have the [ASSAULT] ability.\n- In your Shooting phase, each time a ^^**Cryptek^^** unit from your army is selected to shoot, select one of the following abilities: [ANTI‑INFANTRY 3+], [ANTI‑MOUNTED 4+], [ASSAULT], [HEAVY], [IGNORES COVER]. Until the end of the phase, ranged weapons equipped by models in that unit have that ability"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010665002",
+          "name": "MOLECULAR TARGETING",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ad4647c71d337594"
+        },
+        {
+          "wahapedia": "000010665006",
+          "name": "UNTAPPED POWER",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:0586f5104e026761"
+        },
+        {
+          "wahapedia": "000010665005",
+          "name": "SYNERGISTIC EMPOWERMENT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:b093122ab953436a"
+        },
+        {
+          "wahapedia": "000010665007",
+          "name": "POTENTIALITY SYPHON",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:dacefff6f7039f52"
+        },
+        {
+          "wahapedia": "000010665003",
+          "name": "MICROSCARAB SWARM",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:8168e15fda093a08"
+        },
+        {
+          "wahapedia": "000010665004",
+          "name": "ANIMUS CURSE",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:12ef96f3b083fc21"
         }
       ]
     },
@@ -617,7 +932,52 @@
       "rules": [
         {
           "name": "Cold Fervour",
+          "id": "6033-8abb-9299-a5dc",
           "text": "- Add 2 to the Strength characteristic of weapons equipped by ^^**Destroyer Cult^^** models from your army. \n- The first time each turn that a ^^**Destroyer Cult^^** unit from your army makes attacks that destroy a unit or cause it to become Below Half‑strength, after that unit has finished resolving its attacks, until the end of the turn, add 2 to the Strength characteristic of weapons equipped by friendly ^^**Necrons^^** models (excluding ^^**Destroyer Cult, Monster^^** and ^^**Titanic^^** models)."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010669006",
+          "name": "SPREADING MADNESS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:18a4800657a2209e"
+        },
+        {
+          "wahapedia": "000010669002",
+          "name": "METHODICAL MURDER",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:a423cc570a2e69d6"
+        },
+        {
+          "wahapedia": "000010669003",
+          "name": "IMAGE OF DEATH",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:e6b4f6113fa0b340"
+        },
+        {
+          "wahapedia": "000010669007",
+          "name": "UNNATURAL AGGRESSION",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:862d48c8e3b8bf31"
+        },
+        {
+          "wahapedia": "000010669005",
+          "name": "DRIVEN TO BUTCHERY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:fe1a074bbeefe235"
+        },
+        {
+          "wahapedia": "000010669004",
+          "name": "MORTIS PROTOCOLS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:bc3d34fd3acac521"
         }
       ]
     },
@@ -631,7 +991,52 @@
       "rules": [
         {
           "name": "Cosmic Distortion",
+          "id": "9f16-c77e-568e-a88a",
           "text": "^^**Necrons Monster^^** units from your army have the following ability: \n\nDistortion Fields (Aura): While an enemy unit is within 6\" of this unit, it is unravelling. While an enemy unit is unravelling, each time an attack targets that unit, improve the Armour Penetration characteristic of that attack by 1. \nAt the start of each phase, for each ^^**Necrons Monster^^** unit from your army, that unit can suffer 3 mortal wounds. If it does, until the end of the phase, the range of that unit’s Distortion Fields Aura ability is increased to 9\".\n\nRestrictions\n\nWhen mustering your army, each ^^**Necrons Monster^^** unit from your army has the relevant Necrodermal Binding ability shown on the right, and you must increase the points cost of each of those units by the amount shown in the Munitorum Field Manual. If this causes your army to exceed the points limit for the battle you are playing, you cannot include that unit in your army."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010673006",
+          "name": "CHRONODISTORTION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:4c2862023bb42451"
+        },
+        {
+          "wahapedia": "000010673005",
+          "name": "ENTROPHASIC AURA TARGETING",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:24186e50daeb110f"
+        },
+        {
+          "wahapedia": "000010673004",
+          "name": "MASS TRANSMOGRIFICATION",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:4fff4e4bbf7c917f"
+        },
+        {
+          "wahapedia": "000010673002",
+          "name": "DISHARMONISATION CASCADE",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:f3ba26f839e1c69b"
+        },
+        {
+          "wahapedia": "000010673003",
+          "name": "MOLECULAR EROSION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:8ba82bdc9f77c35e"
+        },
+        {
+          "wahapedia": "000010673007",
+          "name": "PHASE MELDING",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:6e289b91d70d85ca"
         }
       ]
     },
@@ -651,7 +1056,31 @@
       "rules": [
         {
           "name": "Hypermotility Protocols",
+          "id": "f76c-6a78-a77d-1988",
           "text": "- Friendly IMMORTALS/NECRON WARRIORS units’ ranged attacks have [ASSAULT]. \n- When a friendly IMMORTALS/NECRON WARRIORS unit is selected to make an advance move, that move does not prevent that unit from being eligible to start an action. \n\nThis detachment has the DYNASTY tag and cannot be taken with another DYNASTY detachment."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010884002",
+          "name": "DOMINANCE PROTOCOLS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:d0639b2476bcab82"
+        },
+        {
+          "wahapedia": "000010884003",
+          "name": "WILL OF THE CONQUEROR",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:c4a36d959b5a424d"
+        },
+        {
+          "wahapedia": "000010884004",
+          "name": "NANOSATURATION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:b9d85c98304640f0"
         }
       ]
     },
@@ -665,7 +1094,31 @@
       "rules": [
         {
           "name": "Transdimensional Deployment",
+          "id": "9e9a-de78-65c5-167a",
           "text": "- Friendly TOMB BLADES units have Deep Strike. \n- When a friendly TOMB BLADES unit is selected to shoot, if that unit made an ingress move this turn, that unit’s ranged attacks have +1 to hit rolls. "
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010888004",
+          "name": "EVASIVE PROTOCOLS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:72e7da51afc98b4b"
+        },
+        {
+          "wahapedia": "000010888003",
+          "name": "SWIFT AS DEATH",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:b8db6cd2b928367a"
+        },
+        {
+          "wahapedia": "000010888002",
+          "name": "OMNILOCKED STRAFING",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:d1991b0cd7572dcc"
         }
       ]
     },
@@ -685,7 +1138,31 @@
       "rules": [
         {
           "name": "Empowered Engines",
+          "id": "3c88-d878-40a3-1493",
           "text": "Friendly NECRONS TITANIC FLY units have +6\" M. \n\nThis detachment has the HYPERCRYPT tag and cannot be taken with another HYPERCRYPT detachment."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010892003",
+          "name": "PARTICLE PULSE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:9bca30d80de79a17"
+        },
+        {
+          "wahapedia": "000010892004",
+          "name": "COSMIC STORM",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:40e484682d7d0db3"
+        },
+        {
+          "wahapedia": "000010892002",
+          "name": "SUBSURFACE QUANTUMWEAVE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:63a27d5a330a40c3"
         }
       ]
     }

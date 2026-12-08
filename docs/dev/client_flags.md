@@ -121,3 +121,10 @@ In the editor the mouse drags items, corners, vertices and a turn handle (one un
 button pans and the wheel zooms; R / Shift+R turn 15 degrees (Ctrl: 1), the arrows move by the snap, M makes a copy
 turned 180 degrees about the centre, Delete removes, Ctrl+Z undoes and Ctrl+S saves. The side panel shows core's
 problem with the layout, if any (`layout_preview_state`), and the selected item's exact rectangle.
+
+Added in M145 (the rules inventory, D-147):
+- `--army-rules 0|1` sets the builder's "Army rules" checkbox (on by default) for a custom battle (`--army-a`,
+  `--army-b`, `--first`, `--deploy`, `--mission-pack`) or the builder (`--builder 1`): on, the battle carries each
+  side's rules inventory (`GameState::army_rules`), read by the pre-game notice and the datasheet window's labels.
+- `--open-notice 1` opens the pre-game notice over the game the run starts (an interactive battle start opens it
+  itself; a scripted run doesn't).

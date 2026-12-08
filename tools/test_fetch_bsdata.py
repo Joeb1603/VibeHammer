@@ -1546,5 +1546,40 @@ class D146_NOfGroups(unittest.TestCase):
         self.assertEqual([s["default"] for s in twice], ["B", "B"])
 
 
+class D147_StratagemStubs(unittest.TestCase):
+    def test_the_hash_is_fnv1a64_with_cores_vectors(self):
+        self.assertEqual(fb.fnv1a64(""), "fnv1a64:cbf29ce484222325")
+        self.assertEqual(fb.fnv1a64("a"), "fnv1a64:af63dc4c8601ec8c")
+        self.assertEqual(fb.fnv1a64("foobar"), "fnv1a64:85944171f73967e8")
+
+    def write(self, folder: Path) -> None:
+        (folder / "Detachments.csv").write_text(
+            "id|faction_id|name|legend|type|dp|\n"
+            "1|TYR|Invasion Fleet|x|Army|1|\n"
+            "2|TYR|Crusade Fleet|x|Army||\n", encoding="utf-8")
+        (folder / "Stratagems.csv").write_text(
+            "faction_id|name|id|type|cp_cost|legend|turn|phase|detachment|detachment_id|description|\n"
+            "TYR|Swarm|10|Invasion Fleet \u2013 Battle Tactic Stratagem|1|flavour|Your|Any|Invasion Fleet|1|line one\n"
+            "line two|\n"
+            "TYR|Crusade Only|11|Crusade Fleet \u2013 Strategic Ploy Stratagem|2|f|Your|Any|Crusade Fleet|2|text|\n"
+            "TYR|Core One|12|Core \u2013 Strategic Ploy Stratagem|1|f|Your|Any|||text|\n", encoding="utf-8")
+
+    def test_a_record_spans_line_breaks(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.write(Path(t))
+            rows = fb.wahapedia_records("Stratagems.csv", Path(t))
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0]["description"], "line one\nline two")
+
+    def test_stubs_hold_structure_and_the_hash_only_for_matched_play_detachments(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.write(Path(t))
+            stubs = fb.stratagem_stubs(Path(t))
+        self.assertEqual(list(stubs), [fb.name_key("Invasion Fleet")])
+        self.assertEqual(stubs[fb.name_key("Invasion Fleet")],
+                         [{"wahapedia": "10", "name": "Swarm", "cp": 1, "type": "Battle Tactic",
+                           "hash": fb.fnv1a64("line one\nline two")}])
+
+
 if __name__ == "__main__":
     sys.exit(0 if unittest.main(exit=False, verbosity=1).result.wasSuccessful() else 1)

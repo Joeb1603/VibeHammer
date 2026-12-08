@@ -41,6 +41,7 @@
 #include "core/rules/surging.hpp"
 #include "core/rules/unit_actions.hpp"
 #include "core/serialization/json.hpp"
+#include "core/state/army_rules.hpp"
 
 namespace wh40k::core {
 
@@ -307,6 +308,8 @@ GameState build_game_state(const Json& scenario, const DatasheetResolver& resolv
     try {
         GameState state = build_game_state_impl(scenario, resolve, files);
         check_applied_abilities_readable(state);
+        // M145 (D-147): army rules on: each side's rules inventory (add_army_rules), carried by the state.
+        if (scenario.contains("army_rules")) state.army_rules = scenario.at("army_rules").get<ArmyRulesState>();
         return state;
     } catch (const Json::exception& e) {
         // Wrong JSON types etc. are corrupt data too.

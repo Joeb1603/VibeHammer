@@ -177,13 +177,18 @@ bool target_allowed(const EngagementFacts& f, bool mv_model, const core::WeaponP
     return !(blast && f.target_engaged && f.target_mv);  // 17.03, Rules Appendix FAQ (D-073)
 }
 
-// The -1s to hit of make_weapon_selections (D-073, added: D-011's cap is applied by make_hit_rolls).
-int hit_modifier_of(const EngagementFacts& f, bool mv_model, const core::WeaponProfile& p) {
-    const bool cq_at_engaged = is_close_quarters(p) && f.with_target;
-    int modifier = 0;
-    if (f.close_quarters && mv_model && !cq_at_engaged) modifier -= 1;  // 10.06 MONSTER/VEHICLE models
-    if (f.target_mv && f.target_engaged && !cq_at_engaged) modifier -= 1;  // 17.03
-    return modifier;
+// M145 (D-147): the -1s to hit of make_weapon_selections, from core's own rule (10.06, 17.03, D-073), recorded on the
+// hypothetical selection as the engine records them.
+void record_hit_rules(core::WeaponSelection& sel, const EngagementFacts& f, bool mv_model,
+                      const core::WeaponProfile& p) {
+    core::HitRuleFacts h;
+    h.close_quarters_monster_vehicle_model = f.close_quarters && mv_model;
+    h.target_engaged_monster_vehicle = f.target_mv && f.target_engaged;
+    h.close_quarters_at_engaged = is_close_quarters(p) && f.with_target;
+    for (const core::HitModifierRule r : core::hit_modifier_rules_for(h)) {
+        sel.hit_modifier -= 1;
+        sel.hit_modifier_rules.push_back(r);
+    }
 }
 
 void add_to_volley(Volley& volley, const core::AttackProfile& profile, int dice,
@@ -265,12 +270,13 @@ const HitWoundOdds& OddsCache::hit_wound(const core::AttackProfile& profile, int
                           core::twin_linked(profile), profile.snap_shooting, profile.critical_wound_on,
                           core::devastating_wounds(profile), core::lethal_hits(profile),
                           profile.unmodified_hit_fails_to, random_x_key(core::random_sustained_hits(profile))};
-    auto it = hit_wound_.find(key);
-    if (it == hit_wound_.end()) {
-        ++computed_;
-        it = hit_wound_.emplace(key, derive_hit_wound(profile, toughness)).first;
+    std::deque<HitWoundEntry>& entries = hit_wound_[key];
+    for (const HitWoundEntry& e : entries) {
+        if (e.toughness == toughness && e.profile == profile) return e.odds;
     }
-    return it->second;
+    ++computed_;
+    entries.push_back(HitWoundEntry{profile, toughness, derive_hit_wound(profile, toughness)});
+    return entries.back().odds;
 }
 
 double OddsCache::unsaved(const core::AllocationGroup& group, int armour_penetration) {
@@ -1046,16 +1052,14 @@ Volley unit_ranged_volley(OddsCache& cache, const core::Unit& attacker, const co
                 sel.target = target.id;
                 sel.target_within_half_range = within_half_range(p, context.gap_mm);       // 24.30
                 sel.target_models_at_selection = static_cast<int>(target.models.size());  // 24.05
-                core::AttackProfile ap = core::make_attack_profile(p, attack);
-                core::apply_target_abilities(ap, p, sel, target);  // M99 (D-101): [MELTA] within half range, [ANTI]
-                // M100 (D-102): a [PSYCHIC] weapon ignores the -1s and the cover below (24.29), as the engine's
-                // make_weapon_selections records none for it.
-                const bool penalties = !core::ignores_hit_penalties(p);
-                // D-077: 10.06 and 17.03, as the engine adds them
-                if (penalties) ap.hit_modifier += hit_modifier_of(facts, mv_model, p);
-                // M89 (D-090): 13.08 Benefit of Cover worsens the BS by 1 (D-089, as gather_attack_batches); not
-                // against an [IGNORES COVER] weapon (24.18, M90, D-091: the engine records no cover for it).
-                if (penalties && target_cover && ap.skill && !p.has<core::ability::IgnoresCover>()) *ap.skill += 1;
+                // M145 (D-147): the selection the engine would record (the bot's hypothesis: never damaged, D-147),
+                // then the engine's own profile through the modifier pipeline. M100 (D-102): a [PSYCHIC] weapon
+                // records no -1 and no cover (24.29), as the engine's make_weapon_selections.
+                const core::WeaponAbilities abilities(p);  // nothing is granted in a hypothetical volley (M145)
+                if (!core::ignores_hit_penalties(abilities)) record_hit_rules(sel, facts, mv_model, p);  // D-077
+                // M89 (D-090): 13.08 Benefit of Cover; not against an [IGNORES COVER] weapon (24.18, M90, D-091).
+                sel.benefit_of_cover = target_cover && core::cover_can_apply(abilities);
+                const core::AttackProfile ap = core::selection_attack_profile(p, sel, attack, target);
                 const core::SelectionDice sd = core::selection_dice(p, sel, attack);
                 std::vector<core::DiceExpr> random;
                 int dice = sd.dice + sd.bonus;
@@ -1112,8 +1116,8 @@ Volley unit_melee_volley(OddsCache& cache, const core::Unit& attacker, const cor
                 if (!usable_of(weapon)(p)) continue;
                 core::WeaponSelection sel;
                 sel.target = target.id;
-                core::AttackProfile ap = core::make_attack_profile(p, attack);
-                core::apply_target_abilities(ap, p, sel, target);  // M99 (D-101): [ANTI] against the target's keywords
+                // M145 (D-147): the engine's own profile (24.03 [ANTI] against the target's keywords).
+                const core::AttackProfile ap = core::selection_attack_profile(p, sel, attack, target);
                 // M102 (D-104): a random A (rolled before Select Targets in a fight) counts as its expression here.
                 const core::SelectionDice sd = core::selection_dice(p, sel, attack);
                 std::vector<core::DiceExpr> random;
@@ -1140,8 +1144,7 @@ Volley unit_melee_volley(OddsCache& cache, const core::Unit& attacker, const cor
                 if (!usable_of(weapon)(p)) continue;
                 core::WeaponSelection sel;
                 sel.target = target.id;
-                core::AttackProfile ap = core::make_attack_profile(p, attack);
-                core::apply_target_abilities(ap, p, sel, target);  // M99 (D-101)
+                const core::AttackProfile ap = core::selection_attack_profile(p, sel, attack, target);  // D-147
                 const core::SelectionDice sd = core::selection_dice(p, sel, attack);  // M102 (D-104): a random A too
                 std::vector<core::DiceExpr> random;
                 if (sd.random) random.push_back(*sd.random);

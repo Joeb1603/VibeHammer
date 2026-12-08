@@ -663,11 +663,57 @@
       "rules": [
         {
           "name": "Bold Gallantry",
+          "id": "92f9-bfbb-ce23-f12a",
           "text": "Each time an **IMPERIAL KNIGHTS** unit from your army Advances, until the end of the turn, ranged weapons equipped by **IMPERIAL KNIGHTS** models from your army have the **[ASSAULT]** ability."
         },
         {
           "name": "Assault",
+          "id": "fc8a-8c24-bae9-cc1c",
           "text": "Units containing one or more models with an **[ASSAULT]** weapon can shoot using **assault shooting** (10.05)."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010494003",
+          "name": "THUNDERSTOMP",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:b2e996ed43b9ac12"
+        },
+        {
+          "wahapedia": "000010494004",
+          "name": "FULL TILT",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:c9d09e96cfbf079c"
+        },
+        {
+          "wahapedia": "000010494006",
+          "name": "TACTICAL FOIL",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:bfa9fd1827c99b19"
+        },
+        {
+          "wahapedia": "000010494005",
+          "name": "VOW OF RETRIBUTION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:017beeddf21ddb03"
+        },
+        {
+          "wahapedia": "000010494002",
+          "name": "RUN THEM THROUGH!",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a88e13f7e4ef90ca"
+        },
+        {
+          "wahapedia": "000010494007",
+          "name": "ROTATE ION SHIELDS",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:aa63cd531d729c7f"
         }
       ]
     },
@@ -681,19 +727,46 @@
       "rules": [
         {
           "name": "Cogbound Alliance",
+          "id": "8558-649f-07a3-13ee",
           "text": "Friendly **IMPERIAL KNIGHTS** models have the **Assisted Targeting (Aura)** ability.\n\nFriendly **TECH-PRIEST** models have the **Sacristan Pledge** ability:"
         },
         {
           "name": "Mechanicus Allies",
+          "id": "f6ed-f1b0-9371-8e98",
           "text": "You can include **TECH-PRIEST DOMINUS/TECH-PRIEST MANIPULUS/MARSHAL/RANGERS/VANGUARD** units in your army. The combined points value of such units cannot exceed 500 points."
         },
         {
           "name": "Sacristan Pledge",
+          "id": "f6a7-a340-82d0-a4d9",
           "text": "In your Command phase, you can select one friendly **IMPERIAL KNIGHTS** model within 3\" of this model that has not been selected by this ability this phase. If you do, that model **heals** D3 wounds."
         },
         {
           "name": "Assisted Targeting (Aura)",
+          "id": "542e-f8cc-d96d-fa24",
           "text": "While a friendly **ADEPTUS MECHANICUS** unit is within 6\" of this model, that **ADEPTUS MECHANICUS** unit’s ranged attacks have:\n- +1 **BS**.\n- **[HEAVY]**"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009762004",
+          "name": "IN THE SHADOW OF GIANTS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:f6075bb8f0114b4b"
+        },
+        {
+          "wahapedia": "000009762003",
+          "name": "VENGEANCE OF THE MACHINE CULT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:623e9f6b69f60f4e"
+        },
+        {
+          "wahapedia": "000009762002",
+          "name": "OMNISSIAH’S GRACE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:767ccd6e0a80b769"
         }
       ],
       "only_with": [
@@ -714,15 +787,62 @@
       "rules": [
         {
           "name": "Dauntless Defenders",
+          "id": "f5bc-534b-8e6d-53fb",
           "text": "At the start of the first battle round, select two objectives to be your foundations. Place a circular 40mm foundation marker in each one. When you draw a line from any part of one your foundation markers to any part of the other, if any part of a model’s base (or any part of a model’s hull, for a model without a base) crosses that line, that model’s unit is said to be on your defensive line.\n\nWhile an **IMPERIAL KNIGHTS** unit from your army is on your defensive line, that unit has the Against the Horde ability.\n"
         },
         {
           "name": "Against the Horde",
+          "id": "b1b8-585c-e5c8-3f5b",
           "text": "Each time a model in this unit makes an attack that targets a visible enemy unit, you can ignore any or all modifiers to the Hit roll, and weapons equipped by models in this unit have the **[SUSTAINED HITS 1]** ability."
         },
         {
           "name": "Sustained Hits",
+          "id": "1897-c22c-9597-12b1",
           "text": "This ability always takes the form **[SUSTAINED HITS X]**. Each time an attack made with a **[SUSTAINED HITS]** weapon results in a **critical hit**, that attack results in a number of additional hits on the target as denoted by **X**.\n***Example:** An attack made with a **[SUSTAINED HITS 2]** weapon results in a **critical hit**. That attack therefore hits the target three times (once from the **critical hit**, and twice more from the **[SUSTAINED HITS 2]** ability).*"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010498002",
+          "name": "DRIVE THEM OUT!",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:b9330721fe22bd8e"
+        },
+        {
+          "wahapedia": "000010498006",
+          "name": "TITANIC BOMBARDMENT",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:b9e1e7cc11659590"
+        },
+        {
+          "wahapedia": "000010498004",
+          "name": "STEADFAST SUPERIORITY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ec2be492b67ac038"
+        },
+        {
+          "wahapedia": "000010498005",
+          "name": "MARSHAL THE DEFENCE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:82217692f1d7ffec"
+        },
+        {
+          "wahapedia": "000010498007",
+          "name": "FORTRESS OF INTIMIDATION",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:015e871b82bbdcd3"
+        },
+        {
+          "wahapedia": "000010498003",
+          "name": "LANCEBREAKER",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:2f994cd8bd741b0d"
         }
       ]
     },
@@ -738,11 +858,57 @@
       "rules": [
         {
           "name": "Heroes of Legend",
+          "id": "310a-eb31-9066-259b",
           "text": "At the start of your turn, if your current Oath is fulfilled, determine an additional Oath, with the exception that you cannot select a Deed or Quality you have already selected (if you are randomly selecting the Deed and/or Quality and roll any result that you have already selected, select a Deed or Quality you have not already selected instead). If you cannot determine an additional Oath because you have already selected each Deed and each Quality, do not determine an additional Oath.\n\nThe Qualities from Oaths you have fulfilled continue to apply to all models in your army with the Code Chivalric ability. When the Deed for an additional Oath is completed, you instead gain 1CP, regardless of how you selected the Deed or Quality."
         },
         {
           "name": "Valour's Reward",
+          "id": "84b5-0b13-f5e8-9202",
           "text": "The Enhancements for this detachment can become expended. You cannot use such Enhancements while they are expended. Each time you fulfil your Oath, each expended Enhancement is no longer expended."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010503006",
+          "name": "UNSTOPPABLE WARRIOR",
+          "cp": 2,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:e70bdf0297ff04f3"
+        },
+        {
+          "wahapedia": "000010503007",
+          "name": "DRIVEN BY THE PAST",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:06f63f28f5c24280"
+        },
+        {
+          "wahapedia": "000010503002",
+          "name": "COURAGEOUS STAND",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:b8bdd01dc934e0f5"
+        },
+        {
+          "wahapedia": "000010503003",
+          "name": "TITANIC DUEL",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:850acb2eac3d4dce"
+        },
+        {
+          "wahapedia": "000010503004",
+          "name": "MOMENT OF GLORY",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:56ae38c6f2d163a6"
+        },
+        {
+          "wahapedia": "000010503005",
+          "name": "HERO’S TREAD",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:481ca688ffe39ab3"
         }
       ]
     },
@@ -762,11 +928,57 @@
       "rules": [
         {
           "name": "Knightly Teachings",
+          "id": "cbdf-f7c7-5729-419a",
           "text": "Each time a model from your army uses its Bondsman ability, if no other model from your army has used that Bondsman ability that turn, you can select up to three friendly **^^Armiger^^** models (instead of one) within 12\" of that model, or within 15\" of that model while your army is Honoured (you still cannot select a model that is already being affected by a Bondsman ability). Until the start of your next Command phase, those models are affected by that Bondsman ability."
         },
         {
           "name": "Keywords",
+          "id": "d8d5-e534-0f94-32df",
           "text": "**^^Armiger^^** models from your army gain the **^^Battleline^^** keyword."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010507003",
+          "name": "EXEMPLAR’S WISDOM",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:f3367dd52480075d"
+        },
+        {
+          "wahapedia": "000010507005",
+          "name": "THIN THEIR RANKS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:fd84a754261c552c"
+        },
+        {
+          "wahapedia": "000010507002",
+          "name": "VIRTUE OF COURAGE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:47753cdf93a3e99e"
+        },
+        {
+          "wahapedia": "000010507006",
+          "name": "LET DUTY BE YOUR SHIELD",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:371483d59c97d7c3"
+        },
+        {
+          "wahapedia": "000010507004",
+          "name": "MANTLE OF THE MENTOR",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:b4c00d7b01668a52"
+        },
+        {
+          "wahapedia": "000010507007",
+          "name": "SQUIRES OFTHE HUNT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:f7cea93d68a9c59c"
         }
       ]
     },
@@ -782,11 +994,57 @@
       "rules": [
         {
           "name": "Knights of Legend",
+          "id": "762c-3127-9381-5daa",
           "text": "**^^Imperial Knights^^** models from your army have the Feel No Pain 6+ ability. In addition, at the start of your Command phase, each **^^Imperial Knights^^** model from your army regains 1 lost wound."
         },
         {
           "name": "Feel No Pain",
+          "id": "9bf4-280f-bbe2-6fbb",
           "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010756003",
+          "name": "STRENGTH FROM EXILE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ed27e90ad11b5ac0"
+        },
+        {
+          "wahapedia": "000010756002",
+          "name": "NOBLE SACRIFICE",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:4070692ca7692146"
+        },
+        {
+          "wahapedia": "000010756006",
+          "name": "SURVIVOR OF STRIFE",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:dcc95df08b731742"
+        },
+        {
+          "wahapedia": "000010756005",
+          "name": "POINT‑BLANK BARRAGE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:9c400f6332c0293a"
+        },
+        {
+          "wahapedia": "000010756007",
+          "name": "FLANKING MANOEUVRES",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:ce3707f4054d0e79"
+        },
+        {
+          "wahapedia": "000010756004",
+          "name": "FULL TILT",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:cb4e8602200c6bbc"
         }
       ]
     },
@@ -800,7 +1058,31 @@
       "rules": [
         {
           "name": "Rain of Devastation",
+          "id": "5e85-e9c4-c88f-0403",
           "text": "Friendly **IMPERIAL KNIGHTS DOMINUS** units’ attacks that target a unit in a **terrain area** have +1 to **hit rolls**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011005002",
+          "name": "GROUND-SHAKING STRIDES",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:fb9821485ae0f493"
+        },
+        {
+          "wahapedia": "000011005003",
+          "name": "FOEBREAKER FIRESTORM",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:be6f618601ea7bf4"
+        },
+        {
+          "wahapedia": "000011005004",
+          "name": "FIRE SHOCKED",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:58288f4b533869fc"
         }
       ]
     },
@@ -820,7 +1102,31 @@
       "rules": [
         {
           "name": "Driven From Their Lairs",
+          "id": "13a0-e056-4856-cc9c",
           "text": "While a friendly **ARMIGER** unit is affected by a **Bondsman** ability, that unit’s ranged attacks have **[IGNORES COVER]**.\n\nThis **detachment** has the **ARMIGERS** tag and cannot be taken with another **ARMIGERS detachment**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011009004",
+          "name": "HONOURED TO SERVE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:3cca4ab115d16a39"
+        },
+        {
+          "wahapedia": "000011009002",
+          "name": "NEURAL LASH",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:b36dd777913f69eb"
+        },
+        {
+          "wahapedia": "000011009003",
+          "name": "HELM CONDITIONING",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:47d0e82645ca865f"
         }
       ]
     }

@@ -1267,6 +1267,7 @@ void to_json(Json& j, const GameState& v) {
     // M118 (D-120): omitted without a deployment map, so older files are unchanged.
     if (v.deployment_map) j["deployment_map"] = *v.deployment_map;
     if (v.attacker) j["attacker"] = *v.attacker;
+    if (v.army_rules) j["army_rules"] = *v.army_rules;  // M145 (D-147): omitted with army rules off
 }
 void from_json(const Json& j, GameState& v) {
     j.at("scenario_name").get_to(v.scenario_name);
@@ -1314,6 +1315,8 @@ void from_json(const Json& j, GameState& v) {
     }
     v.attacker.reset();
     if (j.contains("attacker")) v.attacker = j.at("attacker").get<Side>();
+    v.army_rules.reset();
+    if (j.contains("army_rules")) v.army_rules = j.at("army_rules").get<ArmyRulesState>();  // M145 (D-147)
     check_battlefield_roles_data(v, "state JSON");
     check_mission_data(v, "state JSON");  // D-084
     // M90 (D-091): an Objective Consolidation in progress names one of the mission's objectives.

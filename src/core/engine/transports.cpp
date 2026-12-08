@@ -27,6 +27,7 @@
 #include "core/state/deployment.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/transports.hpp"
+#include "core/rules/characteristics.hpp"
 
 namespace wh40k::core::detail {
 
@@ -96,7 +97,7 @@ bool both_sides_in_the_game(const GameState& state) {
 
 bool can_move_models(const Unit& u) {
     return !u.models.empty() && std::all_of(u.models.begin(), u.models.end(),
-                                            [](const Model& m) { return m.characteristics.move_mm.has_value(); });
+                                            [&u](const Model& m) { return move_mm(u, m).has_value(); });
 }
 
 // The embarked units the Move Units step waits for: `side`'s, not selected to move, within a TRANSPORT on the

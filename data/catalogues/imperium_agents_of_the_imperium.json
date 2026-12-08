@@ -579,7 +579,52 @@
       "rules": [
         {
           "name": "Deathwatch Mission Tactics",
+          "id": "e9d9-5b1a-3377-bf4f",
           "text": "At the start of your Command phase, you can select one of the Mission Tactics found below. Until the start of your next Command phase, that Mission Tactic is active and its effects apply to all ^^Deathwatch^^ units in your army. Each Mission Tactic can only be selected once per battle.\n\n\n**Furor Tactics**\nWhile this Mission Tactic is active, weapons equipped by ^^Deathwatch^^ units from your army have the [SUSTAINED HITS 1] ability.\n\n\n**Malleus Tactics**\nWhile this Mission Tactic is active, weapons equipped by ^^Deathwatch^^ units from your army have the [LETHAL HITS] ability.\n\n\n**Purgatus Tactics**\nWhile this Mission Tactic is active, each time a ^^Deathwatch^^ model from your army makes an attack, on a Critical Wound, that attack has the [PRECISION] ability."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009127002",
+          "name": "ARMOUR OF CONTEMPT",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:b3743217c788ac01"
+        },
+        {
+          "wahapedia": "000009127003",
+          "name": "ADAPTIVE TACTICS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:f30ec3a012072350"
+        },
+        {
+          "wahapedia": "000009127007",
+          "name": "RAPID TACTICAL RELOCATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:9c080eb4cd1698fb"
+        },
+        {
+          "wahapedia": "000009127005",
+          "name": "DRAGONFIRE ROUNDS",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:3c5320fd9889f1a7"
+        },
+        {
+          "wahapedia": "000009127004",
+          "name": "HELLFIRE ROUNDS",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:d0fb03dcf23337f3"
+        },
+        {
+          "wahapedia": "000009127006",
+          "name": "KRAKEN ROUNDS",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:de11fc96136edc33"
         }
       ]
     },
@@ -593,7 +638,52 @@
       "rules": [
         {
           "name": "Root Out Heresy",
+          "id": "9e60-00d6-ecf7-929f",
           "text": "Ranged weapons equipped by ^^Adeptus Arbites, Inquisitor, Inquisitorial Agents^^ and ^^Ordo Hereticus^^ models from your army have the [IGNORES COVER] ability.\n\n\nEach time an ^^Adeptus Arbites, Inquisitor, Inquisitorial Agents^^ or ^^Ordo Hereticus^^ model from your army makes an attack that targets a ^^Chaos^^ unit containing 5 or more models, that attack has the [SUSTAINED HITS 1] ability."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009131003",
+          "name": "DISPENSE JUSTICE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:a7b27d7926e2bc5e"
+        },
+        {
+          "wahapedia": "000009131005",
+          "name": "EXECUTION ORDER",
+          "cp": 2,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:20c9e5e051be3b25"
+        },
+        {
+          "wahapedia": "000009131006",
+          "name": "LINE OF FIRE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:6824021e77cc739d"
+        },
+        {
+          "wahapedia": "000009131007",
+          "name": "EXACT PUNISHMENT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:57f6c0fdda8ea5bd"
+        },
+        {
+          "wahapedia": "000009131004",
+          "name": "INVIOLATE JURISDICTION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:901cb965003030f6"
+        },
+        {
+          "wahapedia": "000009131002",
+          "name": "STUN GRENADES",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:fad8e35df7853f42"
         }
       ]
     },
@@ -607,7 +697,52 @@
       "rules": [
         {
           "name": "Destroy the Daemonic",
+          "id": "e6e1-7189-70a5-f53b",
           "text": "Each time an ^^Inquisitor, Inquisitorial Agents^^ or ^^Ordo Malleus^^ model from your army makes an attack, re-roll a Hit roll of 1 and, if the target is a ^^Daemon^^ unit, re-roll a Wound roll of 1 as well."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009135002",
+          "name": "RITUAL OF WARDING",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:3b94846c2aec4391"
+        },
+        {
+          "wahapedia": "000009135003",
+          "name": "RITES OF EXORCISM",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:530a80b707f023c3"
+        },
+        {
+          "wahapedia": "000009135004",
+          "name": "STEEL HEART",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:eef4f2e94462d007"
+        },
+        {
+          "wahapedia": "000009135007",
+          "name": "PSYBOLT AMMUNITION",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:9a17b265842655c7"
+        },
+        {
+          "wahapedia": "000009135005",
+          "name": "TRUESILVER ARMOUR",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:0048f93c18dd87e6"
+        },
+        {
+          "wahapedia": "000009135006",
+          "name": "HEXAGRAMMIC WARDS",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:9da37327eba485d1"
         }
       ]
     },
@@ -621,7 +756,52 @@
       "rules": [
         {
           "name": "At All Costs",
+          "id": "dd5f-5aac-a976-1d59",
           "text": "At the start of your Command phase, you can select one of the following to apply:\n\n\n**Eliminate At All Costs**\nSelect one enemy unit on the battlefield. Until the start of your next Command phase, each time an ^^Agents of the Imperium^^ model from your army makes an attack that targets that enemy unit, add 1 to the Hit roll.\n\n\n**Acquire At All Costs**\nSelect one objective marker on the battlefield. Until the start of your next Command phase, while an ^^Agents of the Imperium^^ unit from your army is within range of that objective marker, improve the Leadership and Objective Control characteristics of models in that unit by 1 and models in that unit have a 5+ invulnerable save."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009139004",
+          "name": "CLOSE-QUARTERS BARRAGE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:783f00cc798ffd8c"
+        },
+        {
+          "wahapedia": "000009139003",
+          "name": "MASTERS OF THE VOID",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:c73f18b1b848666a"
+        },
+        {
+          "wahapedia": "000009139007",
+          "name": "SELFLESS BODYGUARD",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:ad365f590a12d4c3"
+        },
+        {
+          "wahapedia": "000009139002",
+          "name": "VIOLENT ACQUISITION",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:9eac953896e9c761"
+        },
+        {
+          "wahapedia": "000009139005",
+          "name": "EMPEROR’S WILL",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:b2dc18ea02b4e6d5"
+        },
+        {
+          "wahapedia": "000009139006",
+          "name": "DISPLACER FIELD",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:fd80a8bacefe96c3"
         }
       ]
     },
@@ -635,7 +815,52 @@
       "rules": [
         {
           "name": "Extremis Sanction",
+          "id": "1da6-2e09-b9c2-9504",
           "text": "^^Officio Assassinorum^^ units from your army can use the Overkill, Soulless Horror and Shieldbreaker abilities twice per battle, instead of once per battle (but cannot use such an ability more than once in the same battle round). \n\nWhen mustering your army, each ^^Officio Assassinorum^^ unit from your army has the relevant Extremis ability, and you must increase the points cost of each of those units by the amount shown. If this causes your army to exceed the points limit for the battle you are playing, you cannot include that unit in your army."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009758002",
+          "name": "PRIME TARGET",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:79ceb1e22fa0ddcd"
+        },
+        {
+          "wahapedia": "000009758003",
+          "name": "HYPERSTIMMS",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:fb12a2c2fe881826"
+        },
+        {
+          "wahapedia": "000009758007",
+          "name": "ENSNARING TRAP",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:fa655ef351c3dc68"
+        },
+        {
+          "wahapedia": "000009758004",
+          "name": "WILL‑SAPPING SALVO",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:40bd74ed5595951c"
+        },
+        {
+          "wahapedia": "000009758005",
+          "name": "ORBITAL OVERSIGHT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:bff31ae3dca7c8a1"
+        },
+        {
+          "wahapedia": "000009758006",
+          "name": "BLIND GRENADES",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:1e384943cb6ecc33"
         }
       ]
     }

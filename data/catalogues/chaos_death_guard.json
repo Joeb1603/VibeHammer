@@ -717,7 +717,31 @@
       "rules": [
         {
           "name": "Verminous Haze",
+          "id": "adba-7d95-8104-80da",
           "text": "In the **Declare Battle Formations** step, you can select up to two friendly **PLAGUE MARINES** units. Those units have **Infiltrators**. \n"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009730003",
+          "name": "DRONING HORROR",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:cec433ef223fc37f"
+        },
+        {
+          "wahapedia": "000009730002",
+          "name": "NAUSEATING PAROXYSMS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:37824e533e4d32eb"
+        },
+        {
+          "wahapedia": "000009730004",
+          "name": "EYE OF THE SWARM",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:69f6f814a6a87116"
         }
       ]
     },
@@ -733,7 +757,52 @@
       "rules": [
         {
           "name": "Worldblight",
+          "id": "7fd0-7e69-2e30-8a86",
           "text": "At the end of your Command phase, if a friendly DEATH GUARD unit is controlling an objective, that objective is secured. Until you lose control of that objective, while an enemy unit is within range of that objective, that enemy unit is Afflicted."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010124003",
+          "name": "DISGUSTINGLY RESILIENT",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:6093c9ea23cbd053"
+        },
+        {
+          "wahapedia": "000010124004",
+          "name": "PLAGUESURGE",
+          "cp": 2,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:83a8af1e01cb9501"
+        },
+        {
+          "wahapedia": "000010124005",
+          "name": "LEECHSPORE ERUPTION",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:e665d23932e2314f"
+        },
+        {
+          "wahapedia": "000010124002",
+          "name": "PUTRID DETONATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:6e3689fe9b0c490f"
+        },
+        {
+          "wahapedia": "000010124007",
+          "name": "CREEPING BLIGHT",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:0601d00a73238802"
+        },
+        {
+          "wahapedia": "000010124006",
+          "name": "OVERWHELMING GENEROSITY",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:a5ee14e279bf6dc6"
         }
       ]
     },
@@ -747,7 +816,52 @@
       "rules": [
         {
           "name": "Numberless Horde",
+          "id": "0f02-f07b-0ef7-7df4",
           "text": "In your Command phase in each of the following battle rounds, depending on your chosen battle size, add a new ^^**Poxwalkers**^^ unit with a Starting Strength of 10 to your army, in Strategic Reserves.\n\nIncursion - Battle Rounds 2,3\nStrike Force - Battle Rounds 2,3,4\nOnslaught - Battle Round 2,3,4,5\n\n^^**Poxwalkers**^^ unit from your army gain the ^^**Battleline**^^ keyword."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010140004",
+          "name": "GNAWING HUNGER",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:19bde6e7d80ddb91"
+        },
+        {
+          "wahapedia": "000010140003",
+          "name": "SMEARED WITH FILTH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:35b475949d7ca196"
+        },
+        {
+          "wahapedia": "000010140007",
+          "name": "SHAMBLING WALL",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:82414fe9e79f6d4c"
+        },
+        {
+          "wahapedia": "000010140006",
+          "name": "SHOCK AND HORROR",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:48b573912cf8a834"
+        },
+        {
+          "wahapedia": "000010140005",
+          "name": "HIDDEN AMONGST THE DEAD",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:4a60a353d9367a8a"
+        },
+        {
+          "wahapedia": "000010140002",
+          "name": "GRIP OF THE WALKING POX",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:b9d2e15dd317626e"
         }
       ]
     },
@@ -761,7 +875,52 @@
       "rules": [
         {
           "name": "Deadly Vectors",
+          "id": "f105-0f20-ed0e-317f",
           "text": "In your opponent's Command phase, roll 2D6 for each Afflicted enemy unit, subtracting 1 from the result if that unit is Below Half-strength. If the result is 6 or less, that enemy unit suffers D3 mortal wounds."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010144003",
+          "name": "GRIM REAPERS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:b4ffd6fbe81ed09a"
+        },
+        {
+          "wahapedia": "000010144002",
+          "name": "BLOOMING PESTILENCE",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:cfedf456ebc83074"
+        },
+        {
+          "wahapedia": "000010144005",
+          "name": "SIGNAL POX",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:2356bb2563ea328a"
+        },
+        {
+          "wahapedia": "000010144004",
+          "name": "UNDYING SPITE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:4c254e9c12520cad"
+        },
+        {
+          "wahapedia": "000010144006",
+          "name": "MORTARION'S TEACHINGS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a0d3a07d9fa20d99"
+        },
+        {
+          "wahapedia": "000010144007",
+          "name": "SICKENING IMPACT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:dd7d821a6b11663a"
         }
       ]
     },
@@ -775,7 +934,52 @@
       "rules": [
         {
           "name": "Miasmic Bombardment",
+          "id": "bdb7-fa1a-4ee8-a078",
           "text": "At the start of the battle round, select a number of enemy units more than 12\" away from every model in your army that is on the battle field. Until the end of the battle round, those enemy units are Afflicted. The maximum number of units you can select in this way depends on the battle size, as shown below.\n\nIncursion - 1 Unit\nStrike Force - 2 Units\nOnslaught - 3 Units"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010128004",
+          "name": "DRAWN TO DESPAIR",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:f79a7465d41df69c"
+        },
+        {
+          "wahapedia": "000010128002",
+          "name": "BLIGHTED LAND",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:6885f56f04be0456"
+        },
+        {
+          "wahapedia": "000010128003",
+          "name": "RELENTLESS GRIND",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:c167b0104b481641"
+        },
+        {
+          "wahapedia": "000010128007",
+          "name": "STINKING MIRE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:0557fc133e1ed681"
+        },
+        {
+          "wahapedia": "000010128005",
+          "name": "FONT OF FILTH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:b4263b685c536363"
+        },
+        {
+          "wahapedia": "000010128006",
+          "name": "EYESTINGER STORM",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:10f035cabd3ee460"
         }
       ]
     },
@@ -789,7 +993,52 @@
       "rules": [
         {
           "name": "Manifold Maladies",
+          "id": "0ce6-ea96-c84b-c600",
           "text": "At the start of the battle round, you can select one of the Plagues listed in Nurgle's Gift. Until the end of the battle, that is your chosen Plague instead of any previously chosen Plague."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010132002",
+          "name": "BLESSINGS OF FILTH",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:4bcfe04ebff2cdb7"
+        },
+        {
+          "wahapedia": "000010132003",
+          "name": "MALIGNANCE MAGNIFIED",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:3b2178da789f1487"
+        },
+        {
+          "wahapedia": "000010132004",
+          "name": "GROTESQUE FORTITUDE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:53a5b6b741972cad"
+        },
+        {
+          "wahapedia": "000010132006",
+          "name": "MOBILE VECTOR",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:e35acd4eb148dae4"
+        },
+        {
+          "wahapedia": "000010132005",
+          "name": "RABID INFUSION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:31181079be67f0ad"
+        },
+        {
+          "wahapedia": "000010132007",
+          "name": "DEATH’S HEADS",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:7b41866d99d20a1b"
         }
       ]
     },
@@ -803,7 +1052,52 @@
       "rules": [
         {
           "name": "Reverberant Rancidity",
+          "id": "54f8-e273-c8e4-03e2",
           "text": "While a ^^**Plague Legions^^** unit from your army is within 7\" of one or more ^^**Death Guard^^** units from your army, that ^^**Plague Legions^^** unit has the Nurgle's Gift ability.\n\nWhile a ^^**Death Guard^^** unit from your army is within 7\" of one or more ^^**Plague Legions^^** units from your army, add 3\" to that ^^**Death Guard^^** unit's Contagion Range."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010136003",
+          "name": "CLUTCHING CORRUPTION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:6ee7dfe642ef13dc"
+        },
+        {
+          "wahapedia": "000010136007",
+          "name": "MIRESLICK",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:f5e623eb9c25b56b"
+        },
+        {
+          "wahapedia": "000010136005",
+          "name": "FLESHY AVALANCHE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:7959cdb72adb1fed"
+        },
+        {
+          "wahapedia": "000010136004",
+          "name": "ALL IS ROT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:bb27ed6144f0de62"
+        },
+        {
+          "wahapedia": "000010136002",
+          "name": "PERSISTENT PESTS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:2f9e3af619e1f6a5"
+        },
+        {
+          "wahapedia": "000010136006",
+          "name": "AVATARS OF DECAY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:65ca21eb190f1c25"
         }
       ],
       "only_with": [
@@ -825,7 +1119,31 @@
       "rules": [
         {
           "name": "Warped and Rusted Animus",
+          "id": "128c-110a-7ad0-bd7c",
           "text": "Friendly FOETID BLOAT‑DRONE/FOETID BLOAT‑DRONE WITH HEAVY BLIGHT LAUNCHER/HELBRUTE/MYPHITIC BLIGHT‑HAULER units have CONTAGION ENGINE. \n- Friendly CONTAGION ENGINE units’ ranged attacks have [ASSAULT]. \n"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010945004",
+          "name": "SOULROT FLUX",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:7ff060dee11ab57c"
+        },
+        {
+          "wahapedia": "000010945003",
+          "name": "BLOODRUST DELUGE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:5203215f5789281e"
+        },
+        {
+          "wahapedia": "000010945002",
+          "name": "FRESH VECTORS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:3d339b3c04ac8463"
         }
       ]
     },
@@ -839,7 +1157,31 @@
       "rules": [
         {
           "name": "Hypervirulent Strains",
+          "id": "d785-c229-a3c7-b1de",
           "text": "Friendly **DEATH GUARD CHARACTER** units have +3\" to their **Contagion Range** (to a maximum of 12\")."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010949003",
+          "name": "AGGRAVUS SPASMS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:00b1d507c429a8c5"
+        },
+        {
+          "wahapedia": "000010949002",
+          "name": "TERRITORIAL INFECTION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:1bd8ed440c819baa"
+        },
+        {
+          "wahapedia": "000010949004",
+          "name": "SIMULTANEOUS CONTAMINATION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:e49a9296679b385f"
         }
       ]
     }

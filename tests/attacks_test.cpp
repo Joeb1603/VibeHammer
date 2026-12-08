@@ -268,14 +268,17 @@ TEST(R24_16_Heavy, AbilityEffectsGivePlusOneToHitOnlyWhenTheConditionsApply) {
     EXPECT_EQ(heavy(kShootingNoHeavy).hit_modifier, 0);
 }
 
-TEST(R24_16_Heavy, BatchContextRecoversWhetherTheBonusApplied) {
+// M145 (D-147): batch_context is gone; the pipeline names [HEAVY]'s +1 as its source, only when it applies.
+TEST(R24_16_Heavy, ThePipelineNamesTheBonusOnlyWhenItApplies) {
     const GameState gs = load_v1_scenario();
-    const std::vector<WeaponSelection> sels{sel(gs, 2, kBoltRifle, kFocused, gs.units[1].id)};
-    for (const AttackContext& c : {kShootingHeavy, kShootingNoHeavy}) {
-        const auto batches = gather_attack_batches(gs, sels, c);
-        ASSERT_EQ(batches.size(), 1u);
-        EXPECT_EQ(batch_context(batches[0], sels[0], AttackType::Shooting), c);
-    }
+    const WeaponProfile& focused = marine_profile(gs, kBoltRifle, kFocused);
+    const WeaponSelection s = sel(gs, 2, kBoltRifle, kFocused, gs.units[1].id);
+    const AttackValues on = attack_values(focused, s, kShootingHeavy, &gs.units[1]);
+    ASSERT_EQ(on.hit.applied.size(), 1u);
+    EXPECT_EQ(on.hit.applied[0].source.core, CoreSource::Heavy);
+    EXPECT_EQ(rule_number(*on.hit.applied[0].source.core), "24.16");
+    EXPECT_EQ(on.hit.net, 1);
+    EXPECT_TRUE(attack_values(focused, s, kShootingNoHeavy, &gs.units[1]).hit.applied.empty());
 }
 
 TEST(R24_05_Blast, AbilityEffectsGiveXDicePerFiveModels) {

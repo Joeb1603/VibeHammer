@@ -951,15 +951,62 @@
       "rules": [
         {
           "name": "A Perfect Ambush",
+          "id": "8214-2942-7876-9ce9",
           "text": "Each time a GENESTEALER CULTS unit from your army is set up on the battlefield as Reinforcements, until the end of your next Fight phase, weapons equipped by models in that unit have the [SUSTAINED HITS 1] and [IGNORES COVER] abilities"
         },
         {
           "name": "Ignores Cover",
+          "id": "4640-43e7-30b-215a",
           "text": "Each time an attack is made with an **[IGNORES COVER]** weapon, the target cannot have the **benefit of cover** against that attack (13.08), including from rules that give a model or unit the **benefit of cover** (e.g. **Stealth**)."
         },
         {
           "name": "Sustained Hits",
+          "id": "1897-c22c-9597-12b1",
           "text": "This ability always takes the form **[SUSTAINED HITS X]**. Each time an attack made with a **[SUSTAINED HITS]** weapon results in a **critical hit**, that attack results in a number of additional hits on the target as denoted by **X**.\n***Example:** An attack made with a **[SUSTAINED HITS 2]** weapon results in a **critical hit**. That attack therefore hits the target three times (once from the **critical hit**, and twice more from the **[SUSTAINED HITS 2]** ability).*"
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009068003",
+          "name": "PRIMED AND READIED",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:62f4433a24465e79"
+        },
+        {
+          "wahapedia": "000009068002",
+          "name": "COORDINATED TRAP",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:c0ab29e7569ab9c6"
+        },
+        {
+          "wahapedia": "000009068006",
+          "name": "RETURN TO THE SHADOWS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:d488010084ca672b"
+        },
+        {
+          "wahapedia": "000009068005",
+          "name": "LYING IN WAIT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:1ce3fe7bc0f1b0f5"
+        },
+        {
+          "wahapedia": "000009068007",
+          "name": "A DEADLY SNARE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:4ea9dae0dce31981"
+        },
+        {
+          "wahapedia": "000009068004",
+          "name": "TUNNEL CRAWLERS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:5187c398222c58ed"
         }
       ]
     },
@@ -973,7 +1020,52 @@
       "rules": [
         {
           "name": "Unquestioning Fanaticism",
+          "id": "d2bd-ec2b-d13f-7a0f",
           "text": "For each **ACOLYTE HYBRIDS**, **HYBRID METAMORPHS**, and **NEOPHYTE HYBRID** unit from your army, while one or more **CHARACTER** models are leading that unit, you can re-roll Advance and Charge rolls made for it. If that **CHARACTER** model is a **MAGUS**, **PRIMUS**, or **ACOLYTE ICONWARD**, that model has the Feel No Pain 3+ ability while leading that unit."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009072003",
+          "name": "FRENZIED DEVOTION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:d1b95c1d87ab07cc"
+        },
+        {
+          "wahapedia": "000009072002",
+          "name": "VENGEANCE FOR THE MARTYR!",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:a55910e900db7bac"
+        },
+        {
+          "wahapedia": "000009072004",
+          "name": "TIRELESS FERVOUR",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:fb404f6f4f4e2180"
+        },
+        {
+          "wahapedia": "000009072006",
+          "name": "THE DOWNTRODDEN RISE",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:572280984a764b88"
+        },
+        {
+          "wahapedia": "000009072007",
+          "name": "THE PATH OF ANGUISH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:25bf618f48ccf1f0"
+        },
+        {
+          "wahapedia": "000009072005",
+          "name": "TRANSCENDENT CELERITY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:68f80fa1f4b2fab8"
         }
       ]
     },
@@ -987,7 +1079,52 @@
       "rules": [
         {
           "name": "Hypermorphic Fury",
+          "id": "0a4d-88d1-161e-213b",
           "text": "Add 1 to Charge rolls made for **^^Aberrants^^**, **^^Biophagus^^** and **^^Purestrain Genestealers^^** units from your army. In addition, each time such a unit is selected to fight, if it made a Charge move this turn, until the end of the phase, add 1 to the Attacks characteristic of melee weapons equipped by the models in that unit."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009076006",
+          "name": "STIMULATED BIO-SURGE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:13e3a6a524d36a59"
+        },
+        {
+          "wahapedia": "000009076005",
+          "name": "HYPER-METABOLIC VIGOUR",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:30a0cbf3d27d2c24"
+        },
+        {
+          "wahapedia": "000009076004",
+          "name": "GENE-TWISTED MUSCLE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:bbb1a6fd7db227f4"
+        },
+        {
+          "wahapedia": "000009076003",
+          "name": "SAINTLY PAROXYSM",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:4e5463cac3b56030"
+        },
+        {
+          "wahapedia": "000009076007",
+          "name": "BIO-HORROR REVELATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:b509bd4337c768a2"
+        },
+        {
+          "wahapedia": "000009076002",
+          "name": "EVASIVE VANGUARD",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:f24326a7dadd9919"
         }
       ]
     },
@@ -1001,7 +1138,52 @@
       "rules": [
         {
           "name": "Rapid Takeover",
+          "id": "55fe-5524-6833-4196",
           "text": "While a **GENESTEALER CULTS MOUNTED/VEHICLE** model from your army is not Battle‑shocked, add 1 to its Objective Control characteristic. In addition, at the end of your Command phase, if one or more **ATALAN JACKALS** units from your army are within range of an **objective** you control, that **objective** remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009080006",
+          "name": "DEFT MANOEUVRING",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:b2734519d932a976"
+        },
+        {
+          "wahapedia": "000009080004",
+          "name": "CLOSE-RANGE SHOOT-OUT",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:3eff6c8265b3e3db"
+        },
+        {
+          "wahapedia": "000009080003",
+          "name": "DEVOTED CREW",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:41e0551281054251"
+        },
+        {
+          "wahapedia": "000009080005",
+          "name": "RAPID FEINT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:064b99fab507dee0"
+        },
+        {
+          "wahapedia": "000009080002",
+          "name": "ALONG SHADOWED TRAILS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:ecd83340951b9ec0"
+        },
+        {
+          "wahapedia": "000009080007",
+          "name": "ENCIRCLING THE PREY",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:334a68d79a8d5cae"
         }
       ]
     },
@@ -1015,11 +1197,57 @@
       "rules": [
         {
           "name": "Brood Brothers",
+          "id": "fc33-afdd-30e9-47b1",
           "text": "You can include **^^Astra Militarum^^** units in your army, even though they do not have the **^^Genestealer Cult^^** Faction keyword. The combined points cost of such units you can include in your army is:\n\n- Incursion: Up to 500 pts\n- Strike Force: Up to 1000 pts\n- Onslaught: Up to 1500 pts\n\nA **GENESTEALER CULTS** model must be your **WARLORD**, and **ASTRA MILITARUM** models from your army lose the Voice of Command ability if they have it. You cannot include units with any of the following keywords in your army using this rule: **AIRCRAFT**; **COMMISSAR**; **EPIC HERO**; **MILITARUM TEMPESTUS**; **OGRYN**; **RATLING**; **TECH‑PRIEST ENGINSEER**; **MINISTORUM PRIEST**."
         },
         {
           "name": "Integrated Tactics",
+          "id": "2ac6-4080-aea3-847e",
           "text": "Each time an **^^Astra Militarum^^** unit from your army is selected to shoot, you can select one enemy unit within 18\" of and visible to that unit. If you do, until the end of the phase, models in that **^^Astra Militarum^^** unit can only target that enemy unit (and only if it is an eligible target) and that enemy unit is caught in overlapping fire. While an enemy unit is caught in overlapping fire, each time a **^^Genestealer Cult^^** model from your army targets that enemy unit with a ranged attack, add 1 to the Hit roll."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009085006",
+          "name": "SYMBIOTIC DESTRUCTION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:7bec92b20d2c4b56"
+        },
+        {
+          "wahapedia": "000009085007",
+          "name": "A DARK NETWORK",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:94dde1199673a962"
+        },
+        {
+          "wahapedia": "000009085002",
+          "name": "IN THE SHADOW OF IRON",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:1a53bece393a1f5e"
+        },
+        {
+          "wahapedia": "000009085004",
+          "name": "SUPPRESS AND OVERWHELM",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:644eeecc54ac194a"
+        },
+        {
+          "wahapedia": "000009085005",
+          "name": "ACCEPTABLE LOSSES",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:200f0a980c5d7ea7"
+        },
+        {
+          "wahapedia": "000009085003",
+          "name": "REGIMENTAL REINFORCEMENTS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:02980b326749502d"
         }
       ],
       "only_with": [
@@ -1087,11 +1315,57 @@
       "rules": [
         {
           "name": "The Star Children's Blessings",
+          "id": "a351-e932-e0b3-2ed7",
           "text": "You can include TYRANIDS VANGUARD INVADER units (excluding AIRCRAFT, BROODLORD and GENESTEALERS units) in your army. The combined points cost of such units depends on your battle size:\n\n■ Incursion: Up to 500 pts\n■ Strike Force: Up to 1000 pts\n■ Onslaught: Up to 1500 pts\n\nNo TYRANIDS models from your army can be your WARLORD."
         },
         {
           "name": "Psionic Parasitism",
+          "id": "8db4-851f-477e-325e",
           "text": "At the end of your Movement phase, for each TYRANIDS SYNAPSE unit from your army, you can select one friendly GENESTEALER CULTS unit (excluding PURESTRAIN GENESTEALER and PATRIARCH units) and one friendly TYRANIDS unit each within 9\" of and visible to that SYNAPSE unit. If you do, that GENESTEALER CULTS unit from your army suffers D3+1 mortal wounds and one model in the selected TYRANIDS unit regains up to that many lost wounds and until the start of your next Movement phase, each time a model in the selected TYRANIDS unit makes an attack, add 1 to the Hit roll.\n\nTYRANIDS units from your army have the following ability:\n\nCatalyst (Aura): While an enemy unit is within 6\" of this unit, each time a friendly GENESTEALER CULTS unit makes an attack that targets that enemy unit, add 1 to the Hit roll."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009828005",
+          "name": "DIVINE IMPERATIVE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:7c6ee55f96926cd7"
+        },
+        {
+          "wahapedia": "000009828004",
+          "name": "AVENGE THE STAR CHILDREN",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:2f51992536c134a4"
+        },
+        {
+          "wahapedia": "000009828002",
+          "name": "HYPERFEROCITY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:f87faf58582c8cf0"
+        },
+        {
+          "wahapedia": "000009828003",
+          "name": "PSI SURGE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:6b6646fe0ed9a1b5"
+        },
+        {
+          "wahapedia": "000009828006",
+          "name": "DARTING ATTACKS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:d7b4a8eaf6293341"
+        },
+        {
+          "wahapedia": "000009828007",
+          "name": "RESISTANCE TUNNELS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:657b658f465575e1"
         }
       ],
       "only_with": [
@@ -1121,7 +1395,31 @@
       "rules": [
         {
           "name": "Killer Reputation",
+          "id": "59ea-b848-236a-a368",
           "text": "Friendly **KELERMORPH/LOCUS/REDUCTUS SABOTEUR/SANCTUS** models have **KILLER**.\n- Friendly **KILLER** models’ attacks can:\n-- Re‑roll **hit rolls** of 1.\n-- Re‑roll **wound rolls** of 1."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010901002",
+          "name": "LIVING UP TO LEGEND",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:406e3670e0ceef93"
+        },
+        {
+          "wahapedia": "000010901003",
+          "name": "SURGING BROODWORSHIP",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:7d213675a31e05af"
+        },
+        {
+          "wahapedia": "000010901004",
+          "name": "LOYAL TO THE END",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:a9e076fc3f245d0f"
         }
       ]
     },
@@ -1135,7 +1433,31 @@
       "rules": [
         {
           "name": "Enemy Within",
+          "id": "334a-50c0-6aff-26ec",
           "text": "At the end of your opponent’s Fight phase, friendly **unengaged PURESTRAIN GENESTEALER** units can be placed in **strategic reserves**.\n\nThis **detachment** has the **PURESTRAIN** tag and cannot be taken with another **PURESTRAIN detachment**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010905002",
+          "name": "LURK AND STRIKE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:f913756221abe522"
+        },
+        {
+          "wahapedia": "000010905004",
+          "name": "INHUMAN REACTIONS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:0accc2b2ae325c88"
+        },
+        {
+          "wahapedia": "000010905003",
+          "name": "CRAWLING HORROR",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:2825ad2c6519cd5e"
         }
       ]
     },
@@ -1155,7 +1477,31 @@
       "rules": [
         {
           "name": "Hordes of the Faithful",
+          "id": "7a8c-3dfa-ca3e-67af",
           "text": "In your Command phase, if a friendly **NEOPHYTE HYBRIDS** unit is within a **terrain area**, that unit **heals** 3 wounds.\n\nThis **detachment** has the **HOSTS** tag and cannot be taken with another **HOSTS detachment**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010909004",
+          "name": "SLUNK FROM THE UNDERBELLY",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:0eb456e5a79bb2b9"
+        },
+        {
+          "wahapedia": "000010909002",
+          "name": "EYES OF THE CULT",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:6e8d16f049b460cd"
+        },
+        {
+          "wahapedia": "000010909003",
+          "name": "FANATICAL HAIL",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:0ef901d4ff3e354d"
         }
       ]
     }

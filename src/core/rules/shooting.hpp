@@ -14,6 +14,7 @@
 #include "core/rules/attack_types.hpp"
 #include "core/rules/shooting_types.hpp"
 #include "core/state/game_state.hpp"
+#include "core/rules/weapon_abilities.hpp"
 
 namespace wh40k::core {
 
@@ -66,6 +67,19 @@ namespace wh40k::core {
 // 24.16 [HEAVY] and the other attack facts for `unit` shooting now.
 [[nodiscard]] AttackContext shooting_context(const GameState& state, const Unit& unit,
                                              ShootingType type = ShootingType::Normal);
+
+// M145 (D-147): the facts 10.06's and 17.03's -1 to hit read, and the rules that apply (in that order), shared by
+// make_weapon_selections and the bot's hypothetical volleys. 24.29 [PSYCHIC] is the caller's (no rule for it).
+struct HitRuleFacts {
+    bool close_quarters_monster_vehicle_model = false;  // close-quarters shooting by a MONSTER/VEHICLE model
+    bool target_engaged_monster_vehicle = false;        // the target is an engaged enemy MONSTER/VEHICLE unit
+    bool close_quarters_at_engaged = false;             // a [CLOSE-QUARTERS] weapon at a unit its unit is engaged with
+};
+[[nodiscard]] std::vector<HitModifierRule> hit_modifier_rules_for(const HitRuleFacts& facts);
+
+// M145 (D-147): whether the benefit of cover can apply against this weapon's attacks at all: not an [IGNORES COVER]
+// weapon (24.18) and not one that ignores the worsened BS (24.29 [PSYCHIC]).
+[[nodiscard]] bool cover_can_apply(const WeaponAbilities& weapon);
 
 // 04.02 Select Targets: turns valid declarations into WeaponSelections, recording the Select Targets
 // facts (24.05, 24.30) and the 10.06 MONSTER/VEHICLE hit roll penalty. Precondition: shot_problems

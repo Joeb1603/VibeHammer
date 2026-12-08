@@ -7,6 +7,7 @@
 #include "core/rules/fight.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/state/queries.hpp"
+#include "core/rules/characteristics.hpp"
 
 namespace wh40k::core {
 
@@ -148,9 +149,9 @@ EffectMortalWounds judge_effect_roll(Stratagem s, std::span<const int> dice) {
     return {};
 }
 
-int effect_dice(Stratagem s, const Model& model) {
+int effect_dice(Stratagem s, const Unit& unit, const Model& model) {
     if (s == Stratagem::Explosives) return kExplosivesDice;
-    if (s == Stratagem::CrushingImpact) return model.characteristics.toughness;  // 15.06: T D6
+    if (s == Stratagem::CrushingImpact) return toughness(unit, model);  // 15.06: T D6
     return 0;
 }
 

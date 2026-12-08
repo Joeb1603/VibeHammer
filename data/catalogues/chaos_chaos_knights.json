@@ -838,7 +838,52 @@
       "rules": [
         {
           "name": "Paragons of Terror",
+          "id": "d6b0-94f1-ee06-6fa3",
           "text": "At the start of the first battle round, after selecting one or more Dread abilities to be active for your army, you can select one additional Dread ability to be active for your army (this additional Dread ability cannot be randomly selected)."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008517003",
+          "name": "CONQUERORS WITHOUT MERCY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:f30676c0844fa537"
+        },
+        {
+          "wahapedia": "000008517006",
+          "name": "IMPERIOUS ADVANCE",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:d28072e61f5331d9"
+        },
+        {
+          "wahapedia": "000008517005",
+          "name": "A LONG LEASH",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:6080cfb4ccd5b081"
+        },
+        {
+          "wahapedia": "000008517004",
+          "name": "DISDAIN FOR THE WEAK",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:52789ea796e974d1"
+        },
+        {
+          "wahapedia": "000008517007",
+          "name": "STORM OF DARKNESS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:cafb92d5b01dcd33"
+        },
+        {
+          "wahapedia": "000008517002",
+          "name": "PTERRORSHADES",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:1252090b1b4aa9cf"
         }
       ]
     },
@@ -852,7 +897,31 @@
       "rules": [
         {
           "name": "Wretched Thralls",
+          "id": "36df-7a0b-e5b7-5f29",
           "text": "- You can include DAMNED units in your army (see Codex: Chaos Space Marines). The combined points cost of such units cannot exceed 500 points. \n- Friendly DAMNED units can re-roll **leadership rolls**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009766002",
+          "name": "AVENGE THE MASTERS!",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:b1d6943d71f288e4"
+        },
+        {
+          "wahapedia": "000009766003",
+          "name": "DARK SACRIFICE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:f3cd57c7a05a2166"
+        },
+        {
+          "wahapedia": "000009766004",
+          "name": "COURSING THRALLS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:1ffd20f1f918543d"
         }
       ],
       "only_with": [
@@ -945,7 +1014,52 @@
       "rules": [
         {
           "name": "Tyrannical Court",
+          "id": "3a52-269a-4a26-f018",
           "text": "Improve the Objective Control characteristic of ^^**Chaos Knight Character^^** models from your army by 2. In addition, once per battle round, if your ^^**Warlord^^** is on the battlefield, you can use the Claimed for the Dark Gods Stratagem for 0CP."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010309007",
+          "name": "CRUSHED LIKE VERMIN",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:955cad0b127ddda4"
+        },
+        {
+          "wahapedia": "000010309006",
+          "name": "TROPHY HUNTER",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:9d69e89d921d5815"
+        },
+        {
+          "wahapedia": "000010309005",
+          "name": "TITANIC DUEL",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:66b343959b17d5b8"
+        },
+        {
+          "wahapedia": "000010309004",
+          "name": "RUNES OF DISDAIN",
+          "cp": 2,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:68b214ed555b5061"
+        },
+        {
+          "wahapedia": "000010309003",
+          "name": "SPITEFUL DEMISE",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:339afc3c0e7ca9bb"
+        },
+        {
+          "wahapedia": "000010309002",
+          "name": "CLAIMED FOR THE DARK GODS",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:87f27df4319ca8a7"
         }
       ]
     },
@@ -959,7 +1073,52 @@
       "rules": [
         {
           "name": "Marked Prey",
+          "id": "012f-2864-25e8-4ff6",
           "text": "At the start of your Command phase, select one unit from your opponent's army. Until the start of your next Command phase, each time a ^^**War Dog^^** model from your army makes an attack that targets that enemy unit, if that unit is visible to the attacking model, that attack has the [Sustained Hits 1] ability.\n\n\n**Keywords**\nWhile using the Houndpack Lance Detachment, the following rules apply:\n\n\n- Your army must include 3 or more ^^**War Dog^^** units.\n- ^^**War Dog^^** units from your army have the ^^**Battleline^^** keyword.\n- When mustering your army, select 3 ^^**War Dog^^** units from your army. Until the end of the battle, those units have the ^^**Character^^** keyword.*\n\n\n*** Designer's Note:** *This means that the selected units can be given Enhancements and one of them can be selected as your* ^^**Warlord^^**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010313003",
+          "name": "HUNGRY FOR COMBAT",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:da05b0efe781fb4a"
+        },
+        {
+          "wahapedia": "000010313002",
+          "name": "VOX-HOWL",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:37f9cba9ff685a4c"
+        },
+        {
+          "wahapedia": "000010313005",
+          "name": "ANIMALISTIC RAGE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:b49f8ce95394e859"
+        },
+        {
+          "wahapedia": "000010313007",
+          "name": "ENCIRCLING PACK",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:83aa0e88fddd63a7"
+        },
+        {
+          "wahapedia": "000010313006",
+          "name": "HARRYING HOUNDS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:fb37af5eff368e2c"
+        },
+        {
+          "wahapedia": "000010313004",
+          "name": "CUNNING HUNTER",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:c0070961688d15f7"
         }
       ]
     },
@@ -975,7 +1134,52 @@
       "rules": [
         {
           "name": "Malefic Surge",
+          "id": "b671-ba7f-7668-9c08",
           "text": "In your Command phase, one or more ^^**Chaos Knights^^** units from your army can make a Malefic Surge. Each one that does must first take a Leadership test; if that test is failed, that unit suffers D3 mortal wounds. Then, until the start of your next Command phase, that unit is Empowered. While a unit is Empowered, it can use one of the Malefic Surge abilities below. Once that unit has used a Malefic Surge ability, it is no longer Empowered.\n\n**Unholy Hunger:** When a model in this unit makes a Normal, Advance or Fall Back move, until the end of the phase, add 3\" to its Move characteristic.\n\n**Diabolic Power:** When this unit is selected to shoot or fight, select either the [Lethal Hits] or [Sustained Hits 1] ability. Until the end of the phase, weapons equipped by models in this unit have the selected ability.\n\n**Unnatural Fortitude:** When this unit is selected as the target of an attack, until the end of the phase, select one of the following:\n- Models in this unit have a 5+ invulnerable save\n- Models in this unit have the Feel No Pain 6+ ability."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010305003",
+          "name": "HELLFORGED CONSTRUCTION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:0391dfafa7df4228"
+        },
+        {
+          "wahapedia": "000010305002",
+          "name": "PROFANE SYMBIOSIS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:5bb957ff8c4ff9c5"
+        },
+        {
+          "wahapedia": "000010305004",
+          "name": "CORRUPTING TAINT",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:657c9b19e0c0d6d0"
+        },
+        {
+          "wahapedia": "000010305005",
+          "name": "UNLEASH BALEFIRE",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:b072384e27cf1da4"
+        },
+        {
+          "wahapedia": "000010305006",
+          "name": "WARP VISION",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:e9202a9bc5757f53"
+        },
+        {
+          "wahapedia": "000010305007",
+          "name": "DIABOLIC BULWARK",
+          "cp": 1,
+          "type": "Wargear",
+          "hash": "fnv1a64:2bbeff9568d56b94"
         }
       ]
     },
@@ -989,7 +1193,52 @@
       "rules": [
         {
           "name": "Masters of the Pack",
+          "id": "a9a1-45c1-9b4a-e8db",
           "text": "If a ^^**Titanic Chaos Knights^^** unit from your army has an Aura ability that affects friendly ^^**War Dog^^** units, while two or more friendly ^^**War Dog^^** models are within range of that ^^**Titanic Chaos Knights^^** unit’s Aura ability, that ^^**Titanic Chaos Knights^^** unit is affected by that Aura ability as well."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010752005",
+          "name": "FLUSH THE QUARRY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:6112b8b65ab40a1e"
+        },
+        {
+          "wahapedia": "000010752003",
+          "name": "MERCILESS FUSILLADE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:b5c97a9b38276945"
+        },
+        {
+          "wahapedia": "000010752004",
+          "name": "BEASTHIDE MANIFESTATION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:f923f81224cdffe2"
+        },
+        {
+          "wahapedia": "000010752006",
+          "name": "CONTEMPTUOUS VOLLEYS",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:2807e01dd3696b43"
+        },
+        {
+          "wahapedia": "000010752002",
+          "name": "FERAL ARROGANCE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:cd2a79343dc1c92b"
+        },
+        {
+          "wahapedia": "000010752007",
+          "name": "GOADED BEAST",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:177e2bacc0c37347"
         }
       ]
     },
@@ -1003,7 +1252,31 @@
       "rules": [
         {
           "name": "Annihilate the Unworthy",
+          "id": "eedb-a369-c603-9634",
           "text": "Friendly **KNIGHT TYRANT** units’ attacks that target a **battle-shocked** unit have +1 to the **hit roll**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011013002",
+          "name": "RUNE-CURSED STRONGHOLD",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:a34f16f761d44df5"
+        },
+        {
+          "wahapedia": "000011013003",
+          "name": "PITILESS FOCUS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:5c21311e0c7d31f8"
+        },
+        {
+          "wahapedia": "000011013004",
+          "name": "INTIMIDATING REMINDER",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:d9dff1e56ea9daad"
         }
       ]
     },
@@ -1017,7 +1290,31 @@
       "rules": [
         {
           "name": "Scenting Fear",
+          "id": "c163-864f-9e86-7862",
           "text": "(Once per battle round, per army) In your Shooting phase, you can select one **visible** enemy unit within 12\" of a friendly **WAR DOG** unit. That enemy unit has +6\" **detection range**.\nThis detachment has the WAR DOGS tag and cannot be taken with another WAR DOGS detachment."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000011017004",
+          "name": "STALKING FOCUS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:548cdd907a9b6bee"
+        },
+        {
+          "wahapedia": "000011017002",
+          "name": "INSENSATE BLOODTHIRST ",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:f11c65dd29b6ead5"
+        },
+        {
+          "wahapedia": "000011017003",
+          "name": "LEASH OF THE MASTERS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:43470bbb3785a2e9"
         }
       ]
     }

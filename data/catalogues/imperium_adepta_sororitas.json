@@ -835,7 +835,52 @@
       "rules": [
         {
           "name": "The Blood of Martyrs",
+          "id": "afa4-169c-3aaa-650",
           "text": "Each time an ADEPTA SORORITAS model from your army makes an attack, add 1 to the Hit roll if that model’s unit is below its Starting Strength, and add 1 to the Wound roll, as well, if that model’s unit is Below Half-strength."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000008469004",
+          "name": "RIGHTEOUS VENGEANCE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:be0d64ba16d4e3d1"
+        },
+        {
+          "wahapedia": "000008469002",
+          "name": "DIVINE INTERVENTION",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:81c3f60ee69a8508"
+        },
+        {
+          "wahapedia": "000008469005",
+          "name": "SANCTIFIED IMMOLATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a5220c410484c636"
+        },
+        {
+          "wahapedia": "000008469003",
+          "name": "SUFFERING AND SACRIFICE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:ba244c32d62e0fa5"
+        },
+        {
+          "wahapedia": "000008469007",
+          "name": "PRAISE THE FALLEN",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:a04849f8768c108a"
+        },
+        {
+          "wahapedia": "000008469006",
+          "name": "SPIRIT OF THE MARTYR",
+          "cp": 2,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:af8967eb0914cb34"
         }
       ]
     },
@@ -849,7 +894,52 @@
       "rules": [
         {
           "name": "Desperate for Redemption",
+          "id": "909a-664e-ff1a-1985",
           "text": "At the start of your Command phase, you can select one of the following Vows of Atonement to be active for your army until the start of the your next Command phase. You can only select each Vow of Atonement once per battle.\n\n\nThe Path of the Penitent: Add 3\" to the Move characteristic of PENITENT model from your army.\n\n\nAbsolution in Battle: Each time a unit from your army is selected to fight, if that units made a Charge move this turn, until the end of the phase, add 1 to the Attacks and Strength characteristics of melee weapons equipped by PENITENT models in that unit.\n\n\nDeath Before Disgrace: Each time a PENITENT model from your army is destroyed by a melee attack, if that model has not fought this phase, roll one D6. On a 2+, do not remove it from play; the destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009030004",
+          "name": "PASSION OF THE PENITENT",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ce66bcd5881853ef"
+        },
+        {
+          "wahapedia": "000009030003",
+          "name": "PURITY OF SUFFERING",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:7bc6d7a896b2a96a"
+        },
+        {
+          "wahapedia": "000009030005",
+          "name": "LASH OF GUILT",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ec0a6afa5699992c"
+        },
+        {
+          "wahapedia": "000009030002",
+          "name": "FINAL REDEMPTION",
+          "cp": 1,
+          "type": "Epic Deed",
+          "hash": "fnv1a64:fdf473f404b8bcf2"
+        },
+        {
+          "wahapedia": "000009030006",
+          "name": "BOUNDLESS ZEAL",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:493c06a28b83f0fc"
+        },
+        {
+          "wahapedia": "000009030007",
+          "name": "DEVOUT FANATICISM",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:005b6395d3c21e60"
         }
       ]
     },
@@ -863,7 +953,52 @@
       "rules": [
         {
           "name": "Fervent Purgation",
+          "id": "4130-3962-d1f1-2a04",
           "text": "Ranged weapons equipped by ADEPTA SORORITAS models from your army have the [ASSAULT] ability, and each time an attack made with such a weapon targets a unit within 6\", add 1 to the Strength characteristic of that attack."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009034005",
+          "name": "CLEANSING FLAMES",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:40b4362d0a7063b7"
+        },
+        {
+          "wahapedia": "000009034002",
+          "name": "SHIELD OF AVERSION",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:f0e467acd1494a59"
+        },
+        {
+          "wahapedia": "000009034003",
+          "name": "RIGHTEOUS BLOWS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:c11257ce8e517136"
+        },
+        {
+          "wahapedia": "000009034006",
+          "name": "RITES OF FIRE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:9d02656adc244433"
+        },
+        {
+          "wahapedia": "000009034007",
+          "name": "BLAZING IRE",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:34ea280d80454353"
+        },
+        {
+          "wahapedia": "000009034004",
+          "name": "CARRY FORTH THE FAITHFUL",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:645e71146e7b910f"
         }
       ]
     },
@@ -877,7 +1012,52 @@
       "rules": [
         {
           "name": "Sacred Rites",
+          "id": "acd2-395b-e1b4-0918",
           "text": "Each Adepta Sororitas unit from your army can perform up to two Acts of Faith per phase, instead of just one."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009038002",
+          "name": "SHIELD OF FAITH",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:1d679f500095869c"
+        },
+        {
+          "wahapedia": "000009038003",
+          "name": "LIGHT OF THE EMPEROR",
+          "cp": 2,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:9d1ca5763f44e86f"
+        },
+        {
+          "wahapedia": "000009038006",
+          "name": "DIVINE GUIDANCE",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:1caf6f04465126cf"
+        },
+        {
+          "wahapedia": "000009038004",
+          "name": "FAITH AND FURY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:120e45fe7004dd1c"
+        },
+        {
+          "wahapedia": "000009038007",
+          "name": "ANGELIC DESCENT",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:09ebe459c8bbff46"
+        },
+        {
+          "wahapedia": "000009038005",
+          "name": "BLINDING RADIANCE",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:1e054cc3290c6ff2"
         }
       ]
     },
@@ -897,11 +1077,57 @@
       "rules": [
         {
           "name": "Righteous Purpose",
+          "id": "cb5e-57b9-c416-c2a5",
           "text": "In your Command phase, you can select up to 3 ^^**Adepta Sororitas^^** units from your army (including units that are embarked within ^^**Transports^^**), until the start of your next Command phase, those units are Righteous. While a unit is Righteous:\n■ Add 1\" to the Move characteristic of models in that unit.\n■ Improve the Leadership characteristic of models in that unit by 1.\n■ Improve the Weapon Skill and Ballistic Skill characteristics of weapons equipped by ^^**Battle Sisters Squad^^**, ^^**Celestian Insidiants^^**, ^^**Celestian Sacresants^^** and ^^**Paragon Warsuits^^** models in that unit by 1."
         },
         {
           "name": "Keywords",
+          "id": "f84c-5011-816f-3fb6",
           "text": "While a ^^**Celestian Sacresants^^** unit from your army is not Battle‑shocked, add 1 to the Objective Control characteristic of ^^**Celestian Sacresants^^** models in that unit."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000009832005",
+          "name": "PATH OF THE RIGHTEOUS",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:1955e72b878c1f4e"
+        },
+        {
+          "wahapedia": "000009832006",
+          "name": "BASTION OF FAITH",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:ce0515ce38b8f4fd"
+        },
+        {
+          "wahapedia": "000009832004",
+          "name": "TO THE HEART OF HERESY",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:098e1963e31a3a99"
+        },
+        {
+          "wahapedia": "000009832002",
+          "name": "SHIELD OF DENIAL",
+          "cp": 1,
+          "type": "Battle Tactic",
+          "hash": "fnv1a64:928f100f1e313a8d"
+        },
+        {
+          "wahapedia": "000009832007",
+          "name": "INDEFATIGABLE DEDICATION",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:68cb14dd4cd141d0"
+        },
+        {
+          "wahapedia": "000009832003",
+          "name": "SUFFER NOT THE UNFAITHFUL",
+          "cp": 1,
+          "type": "Strategic Ploy",
+          "hash": "fnv1a64:2984343b7abac58c"
         }
       ]
     },
@@ -915,7 +1141,31 @@
       "rules": [
         {
           "name": "Angelic Judgement",
+          "id": "39fc-8577-d30a-79b9",
           "text": "Friendly **ADEPTA SORORITAS INFANTRY FLY** units have the following ability: **Condemnatory Psalms**: In your Shooting phase, this unit can select one **visible** enemy unit within 12\". That enemy unit is **condemned**:\n- While a unit is **condemned**, that unit has +3\" **detection range**. "
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010861004",
+          "name": "DEVASTATING REPRISE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:06763d6863136069"
+        },
+        {
+          "wahapedia": "000010861003",
+          "name": "HARMONISED EXORCISM",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:917dfad2e999b8e4"
+        },
+        {
+          "wahapedia": "000010861002",
+          "name": "INSPIRATIONAL BATTLE CANTICLES",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:10a16fc86a51ae69"
         }
       ]
     },
@@ -935,7 +1185,31 @@
       "rules": [
         {
           "name": "Holy Quest",
+          "id": "7b9a-baf9-9366-459c",
           "text": "Friendly **CELESTIAN** units’ attacks have +1 **BS** and **WS**. \n\nThis **detachment** has the **REVEREND** tag and cannot be taken with another **REVEREND detachment**."
+        }
+      ],
+      "stratagems": [
+        {
+          "wahapedia": "000010865003",
+          "name": "FAITHFUL FORTITUDE",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:773726466cac64d4"
+        },
+        {
+          "wahapedia": "000010865004",
+          "name": "UNFLINCHING DETERMINATION",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:bb31dffab78530ef"
+        },
+        {
+          "wahapedia": "000010865002",
+          "name": "SANCTIFIED BLOWS",
+          "cp": 1,
+          "type": "",
+          "hash": "fnv1a64:7142ac96e92a2a38"
         }
       ]
     },
@@ -949,6 +1223,7 @@
       "rules": [
         {
           "name": "Hymns of Battle",
+          "id": "b048-4d3f-d3dc-29bb",
           "text": "- Enhancements selected from this **detachment** do not count towards the total number of enhancements in your army. \n- Friendly **ADEPTA SORORITAS CHARACTER** units have +1 **Ld**."
         }
       ]

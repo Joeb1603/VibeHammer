@@ -179,6 +179,10 @@ LaunchOptions parse_launch_args(const std::vector<std::string>& args) {
                 o.open_add = std::pair{side == "A" ? core::Side::A : core::Side::B,
                                        value.find(':') == std::string::npos ? std::string()
                                                                             : value.substr(value.find(':') + 1)};
+            } else if (key == "--army-rules" || key == "--open-notice") {
+                if (value != "0" && value != "1") throw std::invalid_argument("not 0 or 1");
+                if (key == "--army-rules") o.army_rules = value == "1";
+                else o.open_notice = value == "1";
             } else if (key == "--open-detachments") {
                 if (value != "A" && value != "B") throw std::invalid_argument("expected A or B");
                 o.open_detachments = value == "A" ? core::Side::A : core::Side::B;
@@ -262,7 +266,7 @@ LaunchOptions parse_launch_args(const std::vector<std::string>& args) {
     if (o.builder || o.custom_battle()) {
         // M75: the builder and a custom battle make their own game; a scenario, replay or save would contradict it.
         const char* what = o.builder ? "--builder 1" : o.army_a ? "--army-a" : o.army_b ? "--army-b" : o.first ? "--first"
-                           : o.deploy ? "--deploy" : "--mission-pack";
+                           : o.deploy ? "--deploy" : o.mission_pack ? "--mission-pack" : "--army-rules";
         for (const auto& [given, flag] : {std::pair{o.scenario.has_value(), "--scenario"},
                                           std::pair{o.replay.has_value(), "--replay"},
                                           std::pair{o.load.has_value(), "--load"}, std::pair{o.builder && o.menu, "--menu 1"}}) {
@@ -322,6 +326,7 @@ void apply_launch_armies(const LaunchOptions& options, ArmyBuilder& builder) {
     }
     if (options.first) builder.set_first_turn(*options.first);
     if (options.deploy) builder.set_deployment(*options.deploy);
+    if (options.army_rules) builder.set_army_rules(*options.army_rules);  // M145 (D-147)
     if (options.mission_pack) {
         // M133 (D-135): the mission pack with the two dispositions and the matchup's layout.
         std::optional<std::string> refused = builder.use_mission_pack();

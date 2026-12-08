@@ -11,6 +11,7 @@
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
 #include "core/state/transports.hpp"
+#include "core/rules/characteristics.hpp"
 
 namespace wh40k::core {
 
@@ -25,7 +26,7 @@ bool can_make_scout_move(const GameState& state, const Unit& unit) {
     if (is_aircraft(unit)) return false;  // M114 (D-116): 23.02, only an ingress move
     // 02.02: a model with M '-' can be set up but cannot otherwise be moved.
     if (!std::all_of(unit.models.begin(), unit.models.end(),
-                     [](const Model& m) { return m.characteristics.move_mm.has_value(); })) {
+                     [&unit](const Model& m) { return move_mm(unit, m).has_value(); })) {
         return false;
     }
     return wholly_within_own_deployment_zone(state, unit);  // 24.32 Eligible If

@@ -12,6 +12,7 @@
 #include "core/state/objectives.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/transports.hpp"
+#include "core/rules/characteristics.hpp"
 
 namespace wh40k::core {
 
@@ -27,8 +28,9 @@ Side turn_player(const GameState& state) {
 // 16.01 "It has an OC characteristic of 0 or '-'" (own decision, D-110 part 2): no model of the unit has an OC above 0
 // (a unit of mixed OC, an attached unit's included, can start one while one of its models could control an objective).
 bool has_no_objective_control(const Unit& unit) {
-    return std::none_of(unit.models.begin(), unit.models.end(), [](const Model& m) {
-        return m.characteristics.objective_control.has_value() && *m.characteristics.objective_control > 0;
+    return std::none_of(unit.models.begin(), unit.models.end(), [&unit](const Model& m) {
+        const std::optional<int> oc = objective_control_characteristic(unit, m);
+        return oc.has_value() && *oc > 0;
     });
 }
 

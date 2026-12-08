@@ -11,6 +11,7 @@
 #include "core/model/keywords.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/state/queries.hpp"
+#include "core/rules/weapon_abilities.hpp"
 
 namespace wh40k::core {
 
@@ -55,9 +56,9 @@ std::vector<ModelId> epic_challenge_models(const Unit& unit) {
     std::vector<ModelId> out;
     for (const Model& m : unit.models) {
         if (!is_character(unit, m)) continue;
-        const bool melee_without_precision = std::any_of(m.weapons.begin(), m.weapons.end(), [](const Weapon& w) {
-            return std::any_of(w.profiles.begin(), w.profiles.end(), [](const WeaponProfile& p) {
-                return p.kind == WeaponKind::Melee && !p.has<ability::Precision>();
+        const bool melee_without_precision = std::any_of(m.weapons.begin(), m.weapons.end(), [&](const Weapon& w) {
+            return std::any_of(w.profiles.begin(), w.profiles.end(), [&](const WeaponProfile& p) {
+                return p.kind == WeaponKind::Melee && !weapon_abilities(unit, m, p).has<ability::Precision>();
             });
         });
         if (melee_without_precision) out.push_back(m.id);

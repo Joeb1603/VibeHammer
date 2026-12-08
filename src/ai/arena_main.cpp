@@ -30,6 +30,9 @@
 // M74 (D-081): --deploy hand|auto (default auto), for --army-a / --army-b / --random-armies only: hand has the bots
 //   set the units up in the deployment step (alternating, the side taking the second turn first); auto places them
 //   by the auto-layout as before. With a scenario (which fixes its own deployment) it exits 2.
+// M145 (D-147): --army-rules 0|1 (default 0), with --army-a / --army-b / --random-armies / --mission-pack / --soak: the
+//   battles carry each side's rules inventory (GameState::army_rules), as the builder's "Army rules" checkbox does. No
+//   effect on play until M146's records apply rules.
 // M116 (D-118): --battle-size incursion|strike_force (default incursion), for --army-a / --army-b / --random-armies only:
 //   the random armies' battle size (25.03: 1000 or 2000 points and the unit limits), and a side not given takes the
 //   other faction's stock list for that size.
@@ -199,6 +202,7 @@ int main(int argc, char** argv) {
     std::optional<wh40k::core::Side> first;
     bool random_armies = false;
     std::optional<wh40k::core::BattleSize> battle_size;  // M116 (D-118): --battle-size
+    bool army_rules = false;                             // M145 (D-147): --army-rules
     std::optional<wh40k::core::DeploymentMode> deploy;  // M74 (D-081)
     std::optional<std::string> mission;                 // M87 (D-086)
     std::optional<std::string> terrain;                 // M88 (D-087)
@@ -243,6 +247,10 @@ int main(int argc, char** argv) {
                 mission = value;
             } else if (key == "--terrain") {
                 terrain = value;
+            } else if (key == "--army-rules") {
+                // M145 (D-147): the battles carry each side's rules inventory (no effect on play until M146).
+                if (value != "0" && value != "1") throw std::invalid_argument("not 0 or 1");
+                army_rules = value == "1";
             } else if (key == "--battle-size") {
                 // M116 (D-118): 25.03, for --random-armies and the stock lists of --army-a / --army-b.
                 battle_size = wh40k::core::battle_size_from_json_name(value);
@@ -367,6 +375,11 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "wh40k_bot_arena: --random-armies can't be combined with --army-a or --army-b\n");
         return 2;
     }
+    if (army_rules && !(armies || random_armies || on_pack || soak)) {
+        std::fprintf(stderr, "wh40k_bot_arena: --army-rules needs --army-a, --army-b, --random-armies, --mission-pack "
+                             "or --soak (M145, D-147: a scenario file carries its own)\n");
+        return 2;
+    }
     if (battle_size && !(army_a || army_b || random_armies || on_pack || soak)) {
         std::fprintf(stderr, "wh40k_bot_arena: --battle-size needs --army-a, --army-b or --random-armies (M116, D-118)\n");
         return 2;
@@ -416,6 +429,7 @@ int main(int argc, char** argv) {
         if (soak) {
             // M142 (D-144): the soak.
             wh40k::ai::ArmySource source = wh40k::ai::load_army_source(root);
+            source.army_rules = army_rules;  // M145 (D-147)
             wh40k::ai::SoakOptions options;
             options.seed = seed;
             options.rounds = games_given ? games : 1;
@@ -438,7 +452,9 @@ int main(int argc, char** argv) {
         if (on_pack) {
             // M134 (D-136): the custom battle on the mission pack: the lists given, or each faction's stock list.
             namespace core = wh40k::core;
-            const auto source = std::make_shared<wh40k::ai::ArmySource>(wh40k::ai::load_army_source(root));
+            wh40k::ai::ArmySource pack_source = wh40k::ai::load_army_source(root);
+            pack_source.army_rules = army_rules;  // M145 (D-147)
+            const auto source = std::make_shared<wh40k::ai::ArmySource>(std::move(pack_source));
             std::optional<core::ArmyList> lists[2];
             if (army_a) lists[0] = read_list(*army_a, *source);
             if (army_b) lists[1] = read_list(*army_b, *source);
@@ -492,6 +508,7 @@ int main(int argc, char** argv) {
         } else if (armies || random_armies) {
             namespace core = wh40k::core;
             auto loaded = wh40k::ai::load_army_source(root);
+            loaded.army_rules = army_rules;  // M145 (D-147)
             // M86 (D-084): custom and random battles play the objective scenario's mission, as in the client.
             // M87 (D-086): --mission names another scenario to read the block from. M93 (D-094): with --terrain and no
             // --mission, the terrain scenario's own (its objectives are its terrain areas; the objective scenario's are

@@ -71,6 +71,7 @@ add_executable(wh40k_tests
     m115_frame_super_heavy_test.cpp
     m116_strike_force_test.cpp
     m117_coverage_test.cpp
+    m145_modifier_pipeline_test.cpp
     m118_battlefield_roles_test.cpp
     m119_mission_state_test.cpp
     m120_mission_actions_test.cpp
@@ -87,6 +88,7 @@ add_executable(wh40k_tests
     m133_mission_pack_battle_test.cpp
     m134_scoring_forecast_test.cpp
     m135_datasheets_test.cpp
+    m145_inventory_test.cpp
     m136_datasheet_gaps_test.cpp
     m137_roster_data_test.cpp
     m138_roster_core_test.cpp

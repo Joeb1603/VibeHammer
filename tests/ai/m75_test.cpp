@@ -44,6 +44,8 @@ ArmyBuilder edited_builder() {
     edit(b.set_option(Side::B, 0, 1, 0, 1));
     edit(b.set_option(Side::B, 5, 0, 0, 0));
     b.set_first_turn(Side::B);
+    // M145 (D-147): the M75 fixture is a battle without army rules (the builder's checkbox is on by default).
+    b.set_army_rules(false);
     return b;
 }
 
