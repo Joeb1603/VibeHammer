@@ -9,10 +9,14 @@ namespace wh40k::core {
 
 // 01.06 Leadership roll: 2D6; succeeds if the result is equal to or greater than one or more of the
 // Ld characteristics in the unit (i.e. the lowest Ld target number).
+// M146 (D-148): a battle-shock test on 3D6 (Synapse's roll change) has its third die in `third_die` (JSON "third_die",
+// omitted when absent, so every older file reads and writes as before).
 struct LeadershipRoll {
     TwoD6 roll;
     int target = 0;  // the unit's best (lowest) Ld, e.g. 6 for Ld 6+
     bool success = false;
+    std::optional<int> third_die;
+    [[nodiscard]] int total() const { return roll.total() + third_die.value_or(0); }
     friend bool operator==(const LeadershipRoll&, const LeadershipRoll&) = default;
 };
 
@@ -23,6 +27,9 @@ struct LeadershipRoll {
 // 01.06: the result a leadership roll for `unit` needs: its best (lowest) Ld; nullopt if no model has one. M94: also
 // for showing a battle-shock roll before it is made (D-095).
 [[nodiscard]] std::optional<int> leadership_target(const Unit& unit);
+struct GameState;
+// M146 (D-148): with the records in play (the engine's form).
+[[nodiscard]] std::optional<int> leadership_target(const GameState& state, const Unit& unit);
 
 // 01.07 Battle-shock roll: a leadership roll; if it fails, the unit becomes battle-shocked.
 struct BattleShockRoll {
@@ -32,6 +39,9 @@ struct BattleShockRoll {
 };
 
 [[nodiscard]] BattleShockRoll make_battle_shock_roll(DiceSource& dice, const Unit& unit);
+// M146 (D-148): the engine's form: the unit's Ld in play, and 3D6 instead of 2D6 where a record changes the roll
+// (Synapse; battle_shock_dice).
+[[nodiscard]] BattleShockRoll make_battle_shock_roll(DiceSource& dice, const GameState& state, const Unit& unit);
 
 // 01.07: a failed roll makes the unit (and each model in it) battle-shocked. A successful roll means
 // only that the unit "does not become battle-shocked"; clearing an existing battle-shock is the
@@ -41,5 +51,7 @@ void apply_battle_shock_roll(Unit& unit, const BattleShockRoll& roll);
 // 01.07: while a unit is battle-shocked, the OC of all of its models is '-' (nullopt). Otherwise the
 // model's own OC.
 [[nodiscard]] std::optional<int> objective_control(const Unit& unit, const Model& model);
+// M146 (D-148): with the records in play (the engine's form).
+[[nodiscard]] std::optional<int> objective_control(const GameState& state, const Unit& unit, const Model& model);
 
 }  // namespace wh40k::core

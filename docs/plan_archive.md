@@ -1,7 +1,7 @@
 # VibeHammer: finished milestones (archive)
 
 The finished milestones M0–M83, moved here verbatim from `PLAN.md` in M84 (only M16, M21 and M22 gained their
-✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, M118–M133, each moved the same way at the start of the next, the Phase 2 batch list with M134, moved the same way while planning Phase 3, and the Phase 3 batch list with M135–M144, moved the same way while planning Phase 4. `PLAN.md` keeps the current and upcoming work and the
+✅), M84–M89, moved the same way while planning M90–M91, M90–M91, moved the same way after M91, M92–M94, moved the same way after M95, M95, moved the same way after M96, M96, moved the same way after M97, M97, moved the same way after M98, M98–M116, moved the same way after each, and the Phase 1 batch list with M117, moved the same way while planning Phase 2, M118–M133, each moved the same way at the start of the next, the Phase 2 batch list with M134, moved the same way while planning Phase 3, and the Phase 3 batch list with M135–M144, moved the same way while planning Phase 4, and M145–M146, each moved the same way at its end. `PLAN.md` keeps the current and upcoming work and the
 "Later" list. Read a section here only when a
 milestone or decision points at it.
 
@@ -10387,3 +10387,107 @@ Not here:
   - `CLAUDE.md`: the summary, the pipeline under Architecture, and the layout's `data/rules/` and report;
   - `docs/dev/bot_arena.md`, if the bot's odds change shape;
   - the roadmap's Phase 4 items 1–3, marked started.
+
+## M146: the record kernel and passive effects (D-148) ✅ (done)
+
+**Scope:** batch 4.1's item 2.
+- The record kernel: records read strictly, copied into a game with army rules on, attached at build time, stale ones
+  not applied.
+- The passive blocks.
+- The stock lists' passive rules.
+- 22.05's TOWERING clause.
+
+In scope:
+- **Records** (`data/rules/<catalogue>/*.json`, D-147 section 3):
+  - read strictly;
+  - found by their source key;
+  - checked against the source text's hash (stale: not applied);
+  - copied into the scenario by `add_army_rules`;
+  - carried by the state, so a save or a replay is self-contained.
+- **Where a record attaches:**
+  - a faction ability (army rule), when the army faction is one of the datasheet's faction keywords and the record's
+    (22.02, D-146's faction keywords in play);
+  - a wargear ability, to its bearers until destroyed (22.04);
+  - "while leading" (19.04);
+  - an enhancement, to its model;
+  - a detachment rule, to the army.
+- **The passive blocks,** each with its conditions:
+  - characteristic, attack value and roll modifiers through M145's pipeline;
+  - granted weapon abilities, core abilities and keywords;
+  - cover and critical thresholds;
+  - ignoring modifiers (app 02.02.02) and modifying damage (app 05.04.02);
+  - auras (22.01).
+- **Records** for the stock lists' passive rules, with Synapse whole. Its 3D6 battle-shock is pulled in from M147: a
+  rule is applied whole or not at all.
+- **22.05 Plunging Fire's TOWERING clause** as a core source of the pipeline, with 23.03's AIRCRAFT exception.
+- 22.01, 22.02, 22.04, 22.05 and 23.03 leave `D119_Coverage`'s exemptions.
+
+Not here:
+- Re-rolls (M147).
+- Triggers, durations, decisions, selections, Leadership tests and mortal wounds (M148). With them goes Warmaster's
+  Gift, which needs the focus that Focus of Hatred selects; its block is built here.
+- Stratagems (M149) and moves and eligibility (M150).
+- The client's previews and the bot's odds with records (M153, M154).
+
+**Rules:**
+- 22.01 Aura Abilities, 22.02 Faction Abilities, 22.04 Wargear Abilities, 22.05 Plunging Fire and 23.03 Shooting.
+- 19.03-19.04 (keywords and abilities in attached units), 01.07 Battle-shock Rolls, 13.08 Benefit of Cover, 24.12 Feel
+  No Pain, 05.01-05.02 (critical hits and wounds) and 25.01-25.04 (the army faction).
+- The app's rules (D-093): 02.02.01, 02.02.02, 05.04.02, 02.05.01 and 02.06.01.
+- Decisions: D-105, D-109, D-125, D-135, D-146 and D-147.
+
+**Design** (D-148 records it as built)
+1. **The reader.**
+   - Files: `core/state/rule_record.hpp` (`RuleRecord`, `RecordEffect`, `RecordBlock`, `parse_rule_record`,
+     `record_is_for`) and `core/data/rule_records.hpp` (`load_rule_records`, `shared_rule_records`;
+     `LoadedCatalogue::records`).
+   - Any key that a later milestone adds is refused, with that milestone's name.
+2. **The state.**
+   - `GameState::army_rules` is `Shared<ArmyRulesState>` (`core/state/shared.hpp`): one immutable value for every copy,
+     compared by value.
+   - `ArmyRulesState::records` and `attachments`, `SideInventory::army_faction` and `Model::granted`, each omitted from
+     JSON when empty.
+3. **Attachment:** `attach_records` (`core/data/record_attachments.hpp`), from `build_game_state`'s formed units and
+   parts.
+4. **Effects** (`core/rules/record_effects.hpp`):
+   - when they hold: always, while led, as an aura;
+   - for whom: the unit, the rule's own models, the leaders;
+   - the queries: `record_characteristic_effects`, `record_attack_effects`, `add_record_weapon_abilities`,
+     `record_cover` and `battle_shock_dice`.
+5. **The readers:**
+   - the state forms of the characteristic queries;
+   - `weapon_abilities(state, unit, model, profile)`;
+   - `attack_values(..., records)`, decided when a batch is gathered;
+   - `target_toughness(state, …)` and `create_allocation_groups(state, …)`;
+   - `leadership_target(state, unit)` and `make_battle_shock_roll(dice, state, unit)`
+     (`LeadershipRoll::third_die`);
+   - `objective_control(state, unit, model)`;
+   - shooting's cover and Plunging Fire (`WeaponSelection::plunging_fire`).
+6. **The inventory:**
+   - `apply_records` gives a fresh record's rule the status `Record`, and a stale one D-146's reason.
+   - The report is regenerated, and the builder's inventory reads the records.
+
+**Acceptance**
+- [x] Records read strictly, with a stale one not applied (tested with a wrong hash), and a later milestone's vocabulary
+  refused naming it.
+- [x] Each attachment tested:
+  - 22.02: the army faction, per part, and a format-1 list;
+  - 22.04: the bearers, until destroyed;
+  - 19.04: while led;
+  - an enhancement: the stock ones, with the list taking it;
+  - the army: a test-only detachment rule.
+- [x] Each block tested on test-only records, through every reader:
+  - characteristics (M, T, Sv, Ld, OC);
+  - an attack's values and rolls;
+  - grants: weapon ability, core ability and keyword;
+  - cover;
+  - critical hits and wounds;
+  - ignored modifiers;
+  - damage (D at least 1);
+  - auras: a model within its own aura's range, and the same aura once per unit.
+- [x] The stock records `AR_*`: Synapse (S and 3D6), Synaptic Linchpin, Onslaught, Guardian Organism, Stabilisation
+  Talons, Conduit of Chaos and Touched by the Warp. Their status is Record in the inventory and the report.
+- [x] 22.05 and 23.03: `R22_05_*` and `R23_03_*`. `D119_Coverage` keeps only 22.03's exemption.
+- [x] A game with army rules on saves and reloads identically (`D148_Save`, `M146_Session`). Army rules off: every
+  replay and save byte for byte (the guards), and format 8 kept.
+- [x] Docs: D-148, `CLAUDE.md`, `docs/dev/bot_arena.md`, the roadmap and the coverage report.

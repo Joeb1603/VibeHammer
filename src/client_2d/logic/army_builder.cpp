@@ -1169,7 +1169,8 @@ nlohmann::json ArmyBuilder::battle_scenario() const {
 }
 
 core::SideInventory ArmyBuilder::inventory(Side side) const {
-    return core::side_inventory(core::InventorySide{&list(side), catalogue(side)}, resolve_);
+    return core::side_inventory(core::InventorySide{&list(side), catalogue(side), faction(side).loaded.records.get()},
+                                resolve_);  // M146 (D-148): with the records, as the game's
 }
 
 core::GameState ArmyBuilder::battle_state() const {

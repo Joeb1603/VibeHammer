@@ -89,6 +89,8 @@ add_executable(wh40k_tests
     m134_scoring_forecast_test.cpp
     m135_datasheets_test.cpp
     m145_inventory_test.cpp
+    m146_records_test.cpp
+    m146_stock_records_test.cpp
     m136_datasheet_gaps_test.cpp
     m137_roster_data_test.cpp
     m138_roster_core_test.cpp

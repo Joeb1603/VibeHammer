@@ -17,6 +17,8 @@
 #include "core/rules/random_characteristics.hpp"
 #include "core/state/queries.hpp"
 #include "core/rules/characteristics.hpp"
+#include "core/rules/record_effects.hpp"
+#include "core/state/game_state.hpp"
 
 namespace wh40k::core {
 
@@ -84,8 +86,8 @@ HitRolls judge_hit_rolls(const AttackProfile& profile, int attack_dice, std::spa
         } else if (u <= profile.unmodified_hit_fails_to) {
             // an unmodified 1 (05.01); 10.07 (D-103): 1-5, or 1-3, for an [INDIRECT FIRE] weapon in indirect shooting
             r.outcome = HitOutcome::Fail;
-        } else if (u == 6) {
-            r.outcome = HitOutcome::CriticalHit;  // unmodified 6
+        } else if (u >= profile.critical_hit_on) {
+            r.outcome = HitOutcome::CriticalHit;  // unmodified 6 (M146, D-148: or a record's X+)
             out.sustained_hits += sustained;      // 24.36: X additional hits on the target
         } else if (m >= profile.skill.value()) {
             r.outcome = HitOutcome::Hit;
@@ -113,7 +115,10 @@ int required_wound_roll(int strength, int toughness) {
     return 5;                                 // less than
 }
 
-int target_toughness(const Unit& target) {
+namespace {
+
+template <typename T>
+int highest_toughness(const Unit& target, T toughness_of) {
     if (target.models.empty()) {
         throw std::logic_error("05.02: target unit '" + target.name + "' has no models");
     }
@@ -123,9 +128,20 @@ int target_toughness(const Unit& target) {
     int t = 0;
     for (const Model& m : target.models) {
         if (bodyguards && !is_bodyguard_model(target, m.id)) continue;
-        t = std::max(t, toughness(target, m));
+        t = std::max(t, toughness_of(m));
     }
     return t;
+}
+
+}  // namespace
+
+int target_toughness(const Unit& target) {
+    return highest_toughness(target, [&target](const Model& m) { return toughness(target, m); });
+}
+
+int target_toughness(const GameState& state, const Unit& target) {
+    if (!records_in_play(state)) return target_toughness(target);  // M146 (D-148)
+    return highest_toughness(target, [&state, &target](const Model& m) { return toughness(state, target, m); });
 }
 
 int WoundRolls::wounds() const {
@@ -243,13 +259,16 @@ std::vector<WoundReroll> reroll_wound_rolls(DiceSource& dice, const AttackProfil
 
 // ---- 05.03 ----
 
-std::vector<AllocationGroup> create_allocation_groups(const Unit& target) {
+namespace {
+
+template <typename Sv, typename InSv>
+std::vector<AllocationGroup> allocation_groups(const Unit& target, Sv save_of, InSv invuln_of) {
     std::vector<AllocationGroup> groups;
     for (const Model& m : target.models) {
         // M145 (D-147): the group's W, Sv and InSv are the models' characteristics in play.
         const int w = wounds_characteristic(target, m);
-        const std::optional<int> sv = save_characteristic(target, m);
-        const std::optional<int> insv = invuln_save_characteristic(target, m);
+        const std::optional<int> sv = save_of(m);
+        const std::optional<int> insv = invuln_of(m);
         if (is_character(target, m)) {
             groups.push_back(AllocationGroup{{m.id}, true, w, sv, insv});
             continue;
@@ -264,6 +283,21 @@ std::vector<AllocationGroup> create_allocation_groups(const Unit& target) {
         }
     }
     return groups;
+}
+
+}  // namespace
+
+std::vector<AllocationGroup> create_allocation_groups(const Unit& target) {
+    return allocation_groups(
+        target, [&target](const Model& m) { return save_characteristic(target, m); },
+        [&target](const Model& m) { return invuln_save_characteristic(target, m); });
+}
+
+std::vector<AllocationGroup> create_allocation_groups(const GameState& state, const Unit& target) {
+    if (!records_in_play(state)) return create_allocation_groups(target);  // M146 (D-148)
+    return allocation_groups(
+        target, [&state, &target](const Model& m) { return save_characteristic(state, target, m); },
+        [&state, &target](const Model& m) { return invuln_save_characteristic(state, target, m); });
 }
 
 namespace {

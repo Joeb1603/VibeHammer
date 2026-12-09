@@ -289,6 +289,17 @@ void to_json(Json& j, const Model& v) {
     if (v.facing_deg != 0.0f) j["facing_deg"] = v.facing_deg;  // D-074: omitted when 0, so old files are unchanged
     if (v.warlord) j["warlord"] = true;                        // D-141: omitted when false
     if (v.enhancement) j["enhancement"] = *v.enhancement;      // D-141: omitted when none
+    if (!v.granted.empty()) {                                  // D-148: omitted when empty
+        Json g = Json::array();
+        for (const GrantedRule& r : v.granted) {
+            Json e{{"record", r.record}};
+            if (r.ability) e["ability"] = r.ability->name;
+            if (!r.keyword.empty()) e["keyword"] = r.keyword;
+            if (!r.sources.empty()) e["sources"] = r.sources;
+            g.push_back(e);
+        }
+        j["granted"] = g;
+    }
 }
 void from_json(const Json& j, Model& v) {
     j.at("id").get_to(v.id);
@@ -322,6 +333,20 @@ void from_json(const Json& j, Model& v) {
             throw DataError("state JSON: D-141: model " + std::to_string(v.id.v) + "'s 'enhancement' must be a name");
         }
         v.enhancement = j.at("enhancement").get<std::string>();
+    }
+    v.granted.clear();
+    if (j.contains("granted")) {  // M146 (D-148)
+        for (const Json& e : j.at("granted")) {
+            GrantedRule r;
+            e.at("record").get_to(r.record);
+            if (e.contains("ability")) r.ability = make_ability_text(e.at("ability").get<std::string>(), "");
+            r.keyword = e.value("keyword", std::string());
+            r.sources = e.value("sources", std::vector<ModelId>{});
+            if (r.ability.has_value() == !r.keyword.empty()) {
+                throw DataError("state JSON: D-148: a granted rule is a core ability or a keyword");
+            }
+            v.granted.push_back(std::move(r));
+        }
     }
 }
 

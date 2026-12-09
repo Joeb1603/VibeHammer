@@ -1,5 +1,7 @@
 #include "core/rules/attacks.hpp"
 
+#include "core/rules/record_effects.hpp"
+
 #include <algorithm>
 #include <cstdint>
 #include <stdexcept>
@@ -115,7 +117,7 @@ WeaponSelection select_weapon_target(const GameState& state, ModelId attacker, s
     // every attack it makes, ranged or melee, decided when its targets are selected (own decision: the attacking model's
     // wounds can't change before its own hit rolls). 24.29 [PSYCHIC] ignores it, as 10.06's and 17.03's -1.
     if (const Unit* own = find_unit_of_model(state, attacker);
-        own != nullptr && !ignores_hit_penalties(weapon_abilities(*own, model, wp)) && is_damaged(*own, model)) {
+        own != nullptr && !ignores_hit_penalties(weapon_abilities(state, *own, model, wp)) && is_damaged(*own, model)) {
         sel.hit_modifier -= 1;
         sel.hit_modifier_rules.push_back(HitModifierRule::Damaged);
     }
@@ -247,7 +249,28 @@ CoreSource hit_modifier_source(HitModifierRule rule) {
 }
 
 AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& selection, const AttackContext& context,
-                           const Unit* target) {
+                           const Unit* target, const RecordAttackEffects* records) {
+    // M146 (D-148): the records' effects on this attack (none: exactly as before). A granted ability is read as the
+    // profile's own from here on.
+    const bool by_records = records != nullptr && !records->empty();
+    const auto has = [&weapon, records, by_records](auto tag) {
+        using T = typename decltype(tag)::type;
+        return weapon.has<T>() || (by_records && records->grants<T>());
+    };
+    const auto mods = [records, by_records](ModifiedValue value, std::vector<Modifier> core) {
+        if (by_records) {
+            for (Modifier& m : records->of(value)) core.push_back(std::move(m));
+        }
+        return core;
+    };
+    // 24.29 [PSYCHIC]: "you can ignore any or all modifiers to that attack's BS ... and any or all modifiers to the hit
+    // roll" (the selection records no core penalty for it, D-102); a record's detrimental one is ignored too.
+    const bool psychic = by_records && has(std::type_identity<ability::Psychic>{});
+    const auto ignores = [records, by_records, psychic](ModifiedValue value) {
+        IgnoreModifiers ig = by_records ? records->ignores(value) : IgnoreModifiers{};
+        if (psychic && (value == ModifiedValue::Skill || value == ModifiedValue::HitRoll)) ig.detrimental = true;
+        return ig;
+    };
     AttackValues v;
     v.snap_shooting = context.snap_shooting;  // D-097: 15.09 (part of D-006's identical attacks)
     v.torrent = weapon.has<ability::Torrent>();
@@ -260,10 +283,18 @@ AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& s
         if (selection.benefit_of_cover) {
             skill.push_back(worsen(ModifiedValue::Skill, 1, ModifierSource{CoreSource::BenefitOfCover, std::nullopt}));
         }
-        v.skill = apply_modifiers(ModifiedValue::Skill, *weapon.skill, skill);
+        // 22.05 Plunging Fire (M146, D-148): improve the BS by 1.
+        if (selection.plunging_fire) {
+            skill.push_back(improve(ModifiedValue::Skill, 1, ModifierSource{CoreSource::PlungingFire, std::nullopt}));
+        }
+        v.skill = apply_modifiers(ModifiedValue::Skill, *weapon.skill, mods(ModifiedValue::Skill, std::move(skill)),
+                                  ignores(ModifiedValue::Skill));
     }
-    v.strength = apply_modifiers(ModifiedValue::Strength, weapon.strength, {});
-    v.armour_penetration = apply_modifiers(ModifiedValue::ArmourPenetration, weapon.armour_penetration, {});
+    v.strength = apply_modifiers(ModifiedValue::Strength, weapon.strength, mods(ModifiedValue::Strength, {}),
+                                 ignores(ModifiedValue::Strength));
+    v.armour_penetration = apply_modifiers(ModifiedValue::ArmourPenetration, weapon.armour_penetration,
+                                           mods(ModifiedValue::ArmourPenetration, {}),
+                                           ignores(ModifiedValue::ArmourPenetration));
     // 24.25 [MELTA X] (D-101): "if the target unit was within half range of that weapon in the Select Targets step ...
     // add X to that weapon's D characteristic". With two instances (24.02) the highest X is the player's best choice.
     std::vector<Modifier> damage;
@@ -274,12 +305,18 @@ AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& s
         }
         if (x != 0) damage.push_back(core_modifier(ModifierOp::Add, x, CoreSource::Melta));
     }
-    v.damage = apply_dice_modifiers(ModifiedValue::Damage, weapon.damage, damage);
+    v.damage = apply_dice_modifiers(ModifiedValue::Damage, weapon.damage, mods(ModifiedValue::Damage, std::move(damage)),
+                                    ignores(ModifiedValue::Damage));
+    // M146 (D-148): 02.02.01's limit (D at least 1) on a fixed D once modified (a record's -1 D, 05.04.02); a random D is
+    // limited when rolled (characteristic_from_faces). [MELTA X] only adds, so nothing else changes.
+    if (!v.damage.applied.empty() && v.damage.value.is_fixed()) {
+        v.damage.value = DiceExpr::fixed(limited_dice_result(ModifiedValue::Damage, v.damage.value.fixed_value(), true));
+    }
     // The hit roll: 24.16 [HEAVY]'s +1 in your Shooting phase when the conditions apply, then the -1s the selection
     // recorded (10.06, 17.03, 24.39; 24.29: none for a [PSYCHIC] weapon). D-011's cap is the hit roll's (net kept
     // uncapped here: part of the profile, so D-006 compares it).
     std::vector<Modifier> hit;
-    if (context.type == AttackType::Shooting && context.heavy_conditions_met && weapon.has<ability::Heavy>()) {
+    if (context.type == AttackType::Shooting && context.heavy_conditions_met && has(std::type_identity<ability::Heavy>{})) {
         hit.push_back(core_modifier(ModifierOp::Add, 1, CoreSource::Heavy));
     }
     int recorded = selection.hit_modifier;
@@ -293,14 +330,23 @@ AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& s
         m.amount = DiceExpr::fixed(recorded > 0 ? recorded : -recorded);
         hit.push_back(m);
     }
-    v.hit = roll_modifiers(ModifiedValue::HitRoll, hit);
+    v.hit = roll_modifiers(ModifiedValue::HitRoll, mods(ModifiedValue::HitRoll, std::move(hit)), ignores(ModifiedValue::HitRoll));
     // 24.21 [LANCE] (M99, D-101): +1 to the wound roll if the attacking model's unit made a charge move this turn.
     std::vector<Modifier> wound;
-    if (context.charged && weapon.has<ability::Lance>()) wound.push_back(core_modifier(ModifierOp::Add, 1, CoreSource::Lance));
-    v.wound = roll_modifiers(ModifiedValue::WoundRoll, wound);
+    if (context.charged && has(std::type_identity<ability::Lance>{})) {
+        wound.push_back(core_modifier(ModifierOp::Add, 1, CoreSource::Lance));
+    }
+    v.wound = roll_modifiers(ModifiedValue::WoundRoll, mods(ModifiedValue::WoundRoll, std::move(wound)),
+                             ignores(ModifiedValue::WoundRoll));
     v.unmodified_hit_fails_to = selection.hit_fails_to;  // 10.07 (M101, D-103)
     for (const WeaponAbility& a : weapon.abilities) {
         if (is_attack_time_ability(a)) v.attack_time_abilities.push_back(a);
+    }
+    if (by_records) {  // M146 (D-148): the granted ones, kept for the attack as the profile's own
+        for (const WeaponAbility& a : records->granted) {
+            if (is_attack_time_ability(a)) v.attack_time_abilities.push_back(a);
+        }
+        v.critical_hit_on = records->critical_hit_on;
     }
     // 15.03 Epic Challenge (M112, D-114): the [PRECISION] the weapon abilities query granted at selection (24.28); part
     // of the profile, so its attacks are not identical to the same weapon's without it (D-006).
@@ -308,6 +354,7 @@ AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& s
     std::stable_sort(v.attack_time_abilities.begin(), v.attack_time_abilities.end(), ability_less);
     if (target != nullptr) {
         v.critical_wound_on = anti_critical_wound_on(weapon, *target);  // 24.03
+        if (by_records) v.critical_wound_on = std::min(v.critical_wound_on, records->critical_wound_on);  // D-148
         // 24.01 (M100, D-102): an ability followed by keywords "only applies if the target unit has one or more of
         // those keywords". One the target doesn't meet is left out; one it meets is kept without its condition, so
         // attacks that are identical from here on compare as identical (D-006).
@@ -343,6 +390,7 @@ AttackProfile to_attack_profile(const AttackValues& v) {
     p.wound_modifier = v.wound.net;
     p.attack_time_abilities = v.attack_time_abilities;
     p.critical_wound_on = v.critical_wound_on;
+    p.critical_hit_on = v.critical_hit_on;
     p.unmodified_hit_fails_to = v.unmodified_hit_fails_to;
     return p;
 }
@@ -547,7 +595,17 @@ std::vector<AttackBatch> gather_attack_batches(const GameState& state,
         const WeaponSelection& sel = selections[i];
         const WeaponProfile& wp = selected_profile(state, sel);
         // The hit modifier, cover, [MELTA] and [ANTI] of this selection against its target (D-089, D-101).
-        const AttackProfile profile = selection_attack_profile(wp, sel, context, require_unit(state, sel.target));
+        // M146 (D-148): with the records' effects on the attack (decided here, once its targets are selected).
+        const Unit& target = require_unit(state, sel.target);
+        AttackProfile profile;
+        if (records_in_play(state)) {
+            const Unit& attacker = *find_unit_of_model(state, sel.attacker);
+            const RecordAttackEffects fx =
+                record_attack_effects(state, attacker, require_model(state, sel.attacker), wp, target);
+            profile = to_attack_profile(attack_values(wp, sel, context, &target, &fx));
+        } else {
+            profile = selection_attack_profile(wp, sel, context, target);
+        }
         const SelectionDice dice = selection_dice(wp, sel, context);
 
         if (std::find(target_order.begin(), target_order.end(), sel.target) == target_order.end()) {

@@ -86,7 +86,8 @@ TEST(M145_Builder, TheCoverageLineCountsFromTheInventory) {
                          c.stratagems.size();
     // Each name once: no more than the rules not applied.
     EXPECT_LE(listed, static_cast<std::size_t>(inv.not_applied()));
-    EXPECT_NE(std::find(c.army_rules.begin(), c.army_rules.end(), "Synapse"), c.army_rules.end());
+    // M146 (D-148): Synapse is applied by its record, so it is no longer listed.
+    EXPECT_EQ(std::find(c.army_rules.begin(), c.army_rules.end(), "Synapse"), c.army_rules.end());
     EXPECT_EQ(c.stratagems.size(), 6u);  // Invasion Fleet's
     EXPECT_NE(c.line.find("6 stratagems"), std::string::npos) << c.line;
     EXPECT_NE(c.line.find("not applied:"), std::string::npos) << c.line;
@@ -120,13 +121,14 @@ TEST(M145_Notice, WithArmyRulesOnItListsEachSidesRulesNotApplied) {
             for (const NoticeRule& r : u.rules) EXPECT_FALSE(r.reason.empty()) << u.name << ": " << r.name;
         }
     }
-    // The army's: Synapse, the detachment's rules and stratagems, named by kind.
+    // The army's: the detachment's rules and stratagems, named by kind (M146, D-148: Synapse is applied by its record,
+    // so it is not listed).
     const NoticeSide& tyranids = n.sides[1];
     const auto has = [&tyranids](const std::string& name) {
         return std::any_of(tyranids.army.begin(), tyranids.army.end(),
                            [&name](const NoticeRule& r) { return r.name == name; });
     };
-    EXPECT_TRUE(has("Synapse (army rule)"));
+    EXPECT_FALSE(has("Synapse (army rule)"));
     EXPECT_EQ(std::count_if(tyranids.army.begin(), tyranids.army.end(),
                             [](const NoticeRule& r) { return r.name.find("(stratagem)") != std::string::npos; }),
               6);
@@ -145,6 +147,8 @@ TEST(M145_DatasheetLabels, CoreAbilitiesAreAppliedAndTheRestSayWhyNot) {
             core = true;
             EXPECT_TRUE(a.applied) << a.name;
             EXPECT_EQ(a.label.rfind("Applied: core ability (24.", 0), 0u) << a.label;
+        } else if (a.applied) {
+            EXPECT_EQ(a.label, "Applied: D-148: by its record") << a.name;  // M146
         } else {
             EXPECT_FALSE(a.applied) << a.name;
             EXPECT_EQ(a.label.rfind("Not applied: ", 0), 0u) << a.label;
@@ -153,7 +157,8 @@ TEST(M145_DatasheetLabels, CoreAbilitiesAreAppliedAndTheRestSayWhyNot) {
     EXPECT_TRUE(core);
     const DatasheetAbility* synapse = find_ability(v, "Synapse");
     ASSERT_NE(synapse, nullptr);
-    EXPECT_EQ(synapse->label, "Not applied: D-147: no record yet");
+    EXPECT_TRUE(synapse->applied);
+    EXPECT_EQ(synapse->label, "Applied: D-148: by its record");  // M146 (D-148)
 }
 
 TEST(M145_DatasheetLabels, WithArmyRulesOffTheyAreOff) {

@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "core/model/attached.hpp"
+#include "core/model/keywords.hpp"
 #include "core/model/unit.hpp"
 #include "core/state/game_state.hpp"
 
@@ -44,12 +45,32 @@ template <typename T>
 // D-109 (M107): "if every model in a unit has this ability" (24.09, 24.13, 24.20, 24.31, 24.33): for an attached unit,
 // every model now in it has T among its own datasheet's abilities (19.04, D-109 part 5: a leader's alone gives its unit
 // none; a lone leader left has its own). For a unit that isn't attached, its abilities (D-105: per unit).
+// M146 (D-148): a record's grant of T to the model (Model::granted), while its source is in the unit (19.04).
+template <typename T>
+[[nodiscard]] bool has_granted_core_ability(const Unit& unit, const Model& model) {
+    for (const GrantedRule& g : model.granted) {
+        if (g.ability && g.ability->ability && std::holds_alternative<T>(*g.ability->ability) &&
+            granted_in_effect(unit, g)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 template <typename T>
 [[nodiscard]] bool every_model_has(const Unit& unit) {
-    if (unit.attached.empty()) return has_core_ability<T>(unit.abilities);
+    if (unit.attached.empty()) {
+        if (has_core_ability<T>(unit.abilities)) return true;
+        // M146 (D-148): every model granted it by a record (the first model without a grant ends the loop).
+        if (unit.models.empty()) return false;
+        for (const Model& m : unit.models) {
+            if (m.granted.empty() || !has_granted_core_ability<T>(unit, m)) return false;
+        }
+        return true;
+    }
     if (unit.models.empty()) return false;
     for (const Model& m : unit.models) {
-        if (!has_core_ability<T>(model_abilities(unit, m))) return false;
+        if (!has_core_ability<T>(model_abilities(unit, m)) && !has_granted_core_ability<T>(unit, m)) return false;
     }
     return true;
 }

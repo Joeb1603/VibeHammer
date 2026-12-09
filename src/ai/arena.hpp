@@ -227,7 +227,7 @@ struct ArmySource {
     // nullopt (the default): a bare battlefield, as before.
     std::optional<nlohmann::json> terrain;
     // M145 (D-147): its battles carry each side's rules inventory (GameState::army_rules; the arena's --army-rules 1).
-    // No effect on play until M146's records.
+    // M146 (D-148): the records of the rules they apply too (Synapse, Onslaught, ...), which change play.
     bool army_rules = false;
 };
 [[nodiscard]] ArmySource load_army_source(const std::filesystem::path& repo_root);

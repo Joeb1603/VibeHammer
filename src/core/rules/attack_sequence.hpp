@@ -20,6 +20,8 @@
 
 namespace wh40k::core {
 
+struct GameState;
+
 // ---- 05.01 Hit Rolls ----
 
 // HitOutcome, HitRoll and HitRolls are in attack_types.hpp (M94: the attack flow stores a batch's hit rolls while its
@@ -43,6 +45,8 @@ namespace wh40k::core {
 // models on the battlefield if it has any, else the highest T among the unit's models (one T for most units).
 // Throws std::logic_error for a unit with no models.
 [[nodiscard]] int target_toughness(const Unit& target);
+// M146 (D-148): with the records in play (the engine's form).
+[[nodiscard]] int target_toughness(const GameState& state, const Unit& target);
 
 // WoundOutcome, WoundRoll and WoundRolls are in attack_types.hpp (M61: the attack flow stores a batch's wound
 // rolls while its attacker decides which to re-roll, 24.38).
@@ -103,6 +107,8 @@ std::vector<WoundReroll> reroll_wound_rolls(DiceSource& dice, const AttackProfil
 // 05.03 Create Groups (AllocationGroup is in attack_types.hpp). Groups are in order of their first
 // model in the unit.
 [[nodiscard]] std::vector<AllocationGroup> create_allocation_groups(const Unit& target);
+// M146 (D-148): with the records in play (the engine's form).
+[[nodiscard]] std::vector<AllocationGroup> create_allocation_groups(const GameState& state, const Unit& target);
 
 // 05.03 Allocation Order: `order` lists indices into `groups`. Returns nullopt if legal, otherwise a
 // rule-cited reason.

@@ -70,7 +70,7 @@ void make_owed_battle_shock_roll(GameState& state, DiceSource& dice, Events& eve
     Unit& u = *find_any_unit(state, owed.front());  // M111 (D-113): an embarked unit too
     owed.erase(owed.begin());
     const bool was_shocked = u.battle_shocked;
-    const BattleShockRoll roll = make_battle_shock_roll(dice, u);  // one roll per unit (D-015)
+    const BattleShockRoll roll = make_battle_shock_roll(dice, state, u);  // one roll per unit (D-015)
     apply_battle_shock_roll(u, roll);
     events.push_back(event::BattleShockRolled{u.id, roll});
     action_after_battle_shock(state, u, events);  // M108 (D-110): 01.07, FAQ Q16

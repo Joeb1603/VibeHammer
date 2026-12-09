@@ -5,7 +5,8 @@
 //   --lists <repo root> <list file>: each army list's problems (army_problems: D-079 for format 1, 25.01-25.04 and the
 //     Companion's step 1 for format 2), {"problems": [{"unit", "reason"}]} or {"error": "..."} by path;
 //   --states <repo root> <list file>: each scenario file's built state (load_scenario) as JSON, or {"error": "..."}.
-// M145 (D-147): --rules <repo root> <list file>: each catalogue file's rules inventory (catalogue_inventory), as
+// M145 (D-147): --rules <repo root> <list file>: each catalogue file's rules inventory (catalogue_inventory, with the
+//   records of data/rules/ since M146, D-148), as
 //   {"rules": [...], "not_selectable": N, "empty_links": N} or {"error": "..."} by path, for the army rules report.
 #include <filesystem>
 #include <fstream>
@@ -101,10 +102,11 @@ int main(int argc, char** argv) {
         }
     } else if (mode == "--rules") {
         const core::DatasheetResolver resolve = core::caching_datasheet_resolver(root);
+        const core::RuleRecords records = core::load_rule_records(root);  // M146 (D-148): data/rules/
         for (const std::string& file : files) {
             try {
                 const core::CatalogueInventory inv =
-                    core::catalogue_inventory(core::load_catalogue(root, file), resolve);
+                    core::catalogue_inventory(core::load_catalogue(root, file), resolve, &records);
                 out[file] = {{"rules", inv.rules}, {"not_selectable", inv.not_selectable},
                              {"empty_links", inv.empty_links}};
             } catch (const std::exception& e) {

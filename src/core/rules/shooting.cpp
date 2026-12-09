@@ -1,4 +1,6 @@
 #include "core/rules/shooting.hpp"
+
+#include "core/rules/record_effects.hpp"
 #include "core/rules/unit_actions.hpp"
 
 #include <algorithm>
@@ -15,6 +17,7 @@
 #include "core/geometry/units.hpp"
 #include "core/geometry/visibility.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/aircraft.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/stratagem_targets.hpp"
@@ -191,7 +194,7 @@ bool within_snap_range(const Unit& unit, const Unit& target) {
 
 std::optional<std::string> target_problem(const Unit& unit, const Model& model, const WeaponProfile& profile,
                                           ShootingType type, const Unit& target, TargetFacts& facts) {
-    const WeaponAbilities abilities = weapon_abilities(unit, model, profile);  // D-147: in play
+    const WeaponAbilities abilities = weapon_abilities(facts.state(), unit, model, profile);  // D-147: in play
     const bool close_quarters = type == ShootingType::CloseQuarters;
     const bool snap = type == ShootingType::Snap;
     if (auto p = hunter_problem(profile, target)) return p;  // app 04.01.03 (M136, D-138)
@@ -250,7 +253,7 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
 // which rule it breaks first, so the cheap test goes first).
 bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profile, ShootingType type,
                const Unit& target, TargetFacts& facts) {
-    const WeaponAbilities abilities = weapon_abilities(unit, model, profile);  // D-147: in play
+    const WeaponAbilities abilities = weapon_abilities(facts.state(), unit, model, profile);  // D-147: in play
     const bool close_quarters = type == ShootingType::CloseQuarters;
     if (hunter_problem(profile, target)) return false;  // app 04.01.03 (M136, D-138)
     if (type == ShootingType::Snap && (!within_snap_range(unit, target) || facts.target_engaged(target))) {
@@ -276,10 +279,10 @@ bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profil
 
 // M54: the checks of declaration_problem that don't depend on the target, as a yes/no (04.01, D-026, D-071,
 // 10.05, 10.06). D-069: a random A or D is rolled, so it is no reason to refuse (D-002 is replaced).
-bool profile_selectable(const Unit& unit, const Model& model, const Weapon& weapon, const WeaponProfile& profile,
-                        ShootingType type) {
+bool profile_selectable(const GameState& state, const Unit& unit, const Model& model, const Weapon& weapon,
+                        const WeaponProfile& profile, ShootingType type) {
     if (profile.kind != WeaponKind::Ranged || !profile.range_mm) return false;
-    const WeaponAbilities abilities = weapon_abilities(unit, model, profile);  // D-147: in play
+    const WeaponAbilities abilities = weapon_abilities(state, unit, model, profile);  // D-147: in play
     if (unimplemented_ability_problem(profile)) return false;
     if (one_shot_problem(weapon, profile)) return false;  // 24.26 (M100, D-102)
     if (type == ShootingType::Assault && !abilities.has<ability::Assault>()) return false;
@@ -298,7 +301,7 @@ void for_each_shot_option(const GameState& state, const Unit& unit, ShootingType
         for (std::size_t w = 0; w < model.weapons.size(); ++w) {
             for (std::size_t p = 0; p < model.weapons[w].profiles.size(); ++p) {
                 const WeaponProfile& profile = model.weapons[w].profiles[p];
-                if (!profile_selectable(unit, model, model.weapons[w], profile, type)) continue;
+                if (!profile_selectable(state, unit, model, model.weapons[w], profile, type)) continue;
                 for (const Unit& target : state.units) {
                     if (target.side == unit.side || is_destroyed(target)) {
                         continue;
@@ -333,7 +336,7 @@ std::optional<std::string> declaration_problem(const GameState& state, const Uni
     }
     if (auto p = unimplemented_ability_problem(profile)) return p;  // D-026, D-071 (D-069: random A / D are rolled)
     if (auto p = one_shot_problem(weapon, profile)) return p;       // 24.26 (M100, D-102)
-    const WeaponAbilities abilities = weapon_abilities(unit, *model, profile);  // D-147: in play
+    const WeaponAbilities abilities = weapon_abilities(state, unit, *model, profile);  // D-147: in play
     if (type == ShootingType::Assault && !abilities.has<ability::Assault>()) {
         return "10.05: '" + profile.name + "' is not an [ASSAULT] weapon; assault shooting can only select "
                                            "[ASSAULT] weapons";
@@ -397,8 +400,8 @@ std::optional<std::string> shooting_type_problem(const GameState& state, const U
         case ShootingType::Assault:
             if (engaged) return rule + ": " + who + " is engaged; assault shooting needs an unengaged unit";
             if (!advanced) return rule + ": " + who + " did not make an advance move this turn";
-            if (!unit_has_ranged_profile(unit, [&unit](const Model& m, const WeaponProfile& p) {
-                    return weapon_abilities(unit, m, p).has<ability::Assault>();
+            if (!unit_has_ranged_profile(unit, [&state, &unit](const Model& m, const WeaponProfile& p) {
+                    return weapon_abilities(state, unit, m, p).has<ability::Assault>();
                 })) {
                 return rule + ": " + who + " has no [ASSAULT] weapons";  // 24.04
             }
@@ -406,8 +409,8 @@ std::optional<std::string> shooting_type_problem(const GameState& state, const U
         case ShootingType::CloseQuarters:
             if (!engaged) return rule + ": " + who + " is unengaged; close-quarters shooting needs an engaged unit";
             if (advanced) return rule + ": " + who + " made an advance move this turn";
-            if (!unit_is_monster_or_vehicle(unit) && !unit_has_ranged_profile(unit, [&unit](const Model& m, const WeaponProfile& p) {
-                    return is_close_quarters(weapon_abilities(unit, m, p));
+            if (!unit_is_monster_or_vehicle(unit) && !unit_has_ranged_profile(unit, [&state, &unit](const Model& m, const WeaponProfile& p) {
+                    return is_close_quarters(weapon_abilities(state, unit, m, p));
                 })) {
                 return rule + ": " + who + " has no [CLOSE-QUARTERS] weapons and is not a MONSTER/VEHICLE unit";
             }
@@ -532,7 +535,7 @@ std::vector<std::string> shot_problems(const GameState& state, const Unit& unit,
         for (const ShotDeclaration& s : shots) {
             if (s.model == model.id) {
                 const WeaponProfile& p = model.weapons[s.weapon_index].profiles[s.profile_index];
-                (is_close_quarters(weapon_abilities(unit, model, p)) ? cq : other) = true;
+                (is_close_quarters(weapon_abilities(state, unit, model, p)) ? cq : other) = true;
             }
         }
         if (cq && other) {
@@ -604,7 +607,7 @@ std::vector<WeaponSelection> make_weapon_selections(const GameState& state, cons
         WeaponSelection sel = select_weapon_target(state, s.model, s.weapon_index, s.profile_index, s.target);
         const Model& model = *find_model(unit, s.model);
         const WeaponProfile& profile = model.weapons[s.weapon_index].profiles[s.profile_index];
-        const WeaponAbilities abilities = weapon_abilities(unit, model, profile);  // D-147: in play
+        const WeaponAbilities abilities = weapon_abilities(state, unit, model, profile);  // D-147: in play
         // Both exceptions: a [CLOSE-QUARTERS] weapon at a unit this unit is engaged with.
         std::optional<bool> cq_at_engaged;
         const auto close_quarters_at_engaged = [&] {
@@ -646,6 +649,20 @@ std::vector<WeaponSelection> make_weapon_selections(const GameState& state, cons
         // against that attack", terrain or not; not against [IGNORES COVER] (24.18: "including from rules that give a
         // model or unit the benefit of cover (e.g. Stealth)"), and a [PSYCHIC] weapon ignores the worsened BS (24.29).
         if (cover_can_apply(abilities) && !sel.benefit_of_cover && target != nullptr && has_stealth(*target)) {
+            sel.benefit_of_cover = true;
+        }
+        // 22.05 Plunging Fire (M146, D-148): "each time a model makes a ranged attack that targets a visible unit
+        // containing one or more models on ground level" (every model is, in 2D), "the attacking model has the TOWERING
+        // keyword and the target unit is within 12"": improve the BS by 1. 23.03: not by or at AIRCRAFT.
+        if (target != nullptr && model_has_keyword(unit, model, "Towering") && !is_aircraft(unit) &&
+            !is_aircraft(*target)) {
+            const std::optional<float> d = model_distance_to_unit(pose_of(model), *target);
+            sel.plunging_fire = d && within(*d, inches_to_mm(12.0f)) &&
+                                (!indirect_at(type, abilities) || unit_visible_to_model(state, model, *target));
+        }
+        // M146 (D-148): a record's benefit of cover (13.08), as Stealth's: not against [IGNORES COVER], and a [PSYCHIC]
+        // weapon ignores the worsened BS.
+        if (cover_can_apply(abilities) && !sel.benefit_of_cover && target != nullptr && record_cover(state, *target)) {
             sel.benefit_of_cover = true;
         }
         // 15.10 Smokescreen (M112, D-114): the target is the SMOKE unit, or a unit not fully visible to the attacking

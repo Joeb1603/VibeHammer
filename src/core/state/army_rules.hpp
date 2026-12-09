@@ -1,7 +1,8 @@
 #pragma once
 
 // M145 (D-147): the rules inventory's types, and a game's army rules (GameState::army_rules): each side's inventory,
-// on when the game turns army rules on. The inventory is built in core/data/rules_inventory.hpp.
+// on when the game turns army rules on. The inventory is built in core/data/rules_inventory.hpp. M146 (D-148): the
+// records in play (copied in, so a save or a replay is self-contained) and where each attaches.
 
 #include <array>
 #include <cstdint>
@@ -12,34 +13,15 @@
 
 #include <nlohmann/json.hpp>
 
+#include "core/state/rule_record.hpp"
+#include "core/types/ids.hpp"
+
 namespace wh40k::core {
 
-enum class RuleKind : std::uint8_t {
-    CoreAbility,       // a datasheet's core ability (24), typed from its name (D-105)
-    ArmyRule,          // a shared rule linked from datasheets (Synapse, Dark Pacts)
-    DatasheetAbility,  // a datasheet's own ability
-    WargearAbility,    // an ability on a model-type or wargear entry (22.04)
-    DetachmentRule,
-    Enhancement,
-    Stratagem,
-};
 enum class RuleStatus : std::uint8_t { Engine, Record, HandWritten, NotApplied };
 
-[[nodiscard]] std::string_view to_string(RuleKind k);
 [[nodiscard]] std::string_view to_string(RuleStatus s);
-[[nodiscard]] std::optional<RuleKind> rule_kind_from_string(std::string_view s);
 [[nodiscard]] std::optional<RuleStatus> rule_status_from_string(std::string_view s);
-
-// D-147's source key: an army rule by name; a datasheet's ability by the datasheet's BSData id and the ability's name; a
-// wargear ability by the datasheet's id, the entry and the name; a detachment rule and an enhancement by BSData id; a
-// stratagem by Wahapedia id; a core ability by its name.
-struct RuleKey {
-    RuleKind kind = RuleKind::ArmyRule;
-    std::string id;     // BSData's (a datasheet's for its abilities), or Wahapedia's for a stratagem; empty for an army rule
-    std::string name;   // the ability's or rule's name (army rules, abilities)
-    std::string entry;  // a wargear ability's entry ("" for a model type's own)
-    friend bool operator==(const RuleKey&, const RuleKey&) = default;
-};
 
 struct InventoryRule {
     RuleKey key;
@@ -53,15 +35,34 @@ struct InventoryRule {
 
 struct SideInventory {
     std::vector<InventoryRule> rules;
+    // M146 (D-148): the roster's army faction (22.02), which a record's "army_faction" and each datasheet's faction
+    // keywords are checked against when the record attaches. JSON "army_faction", omitted when empty.
+    std::string army_faction;
     [[nodiscard]] int applied() const;
     [[nodiscard]] int not_applied() const;
     friend bool operator==(const SideInventory&, const SideInventory&) = default;
 };
 
+// M146 (D-148): where a record attaches (D-147 section 4), computed by build_game_state: an army rule and a datasheet
+// ability to each unit (or attached part, 19.04) whose datasheet has it, an enhancement to its model, a wargear ability
+// to its bearers (22.04), a detachment rule to the army. A record with source models applies while one of them is in
+// its unit (19.04, 22.04: "until destroyed").
+struct RecordAttachment {
+    std::uint32_t record = 0;     // index into ArmyRulesState::records
+    Side side = Side::A;
+    std::optional<UnitId> unit;   // the unit its models are in; none: the army's
+    std::vector<ModelId> models;  // its source models; empty: the army's
+    friend bool operator==(const RecordAttachment&, const RecordAttachment&) = default;
+};
+
 // D-147: a game's army rules: on when its scenario has "army_rules" (each side's inventory, written by
-// add_army_rules); absent otherwise, so every older file reads and writes as before.
+// add_army_rules); absent otherwise, so every older file reads and writes as before. M146 (D-148): the records of the
+// rules applied by a record (both sides', each once) and their attachments; JSON "records" and "attachments", omitted
+// when empty, so M145's blocks read and write as before. Held in GameState through Shared (one copy for every state).
 struct ArmyRulesState {
     std::array<SideInventory, 2> sides;  // by side_index
+    std::vector<RuleRecord> records;
+    std::vector<RecordAttachment> attachments;
     friend bool operator==(const ArmyRulesState&, const ArmyRulesState&) = default;
 };
 
@@ -69,6 +70,8 @@ void to_json(nlohmann::json& j, const InventoryRule& v);
 void from_json(const nlohmann::json& j, InventoryRule& v);
 void to_json(nlohmann::json& j, const SideInventory& v);
 void from_json(const nlohmann::json& j, SideInventory& v);
+void to_json(nlohmann::json& j, const RecordAttachment& v);
+void from_json(const nlohmann::json& j, RecordAttachment& v);
 void to_json(nlohmann::json& j, const ArmyRulesState& v);
 void from_json(const nlohmann::json& j, ArmyRulesState& v);
 

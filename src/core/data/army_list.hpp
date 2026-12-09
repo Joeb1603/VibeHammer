@@ -135,8 +135,11 @@ struct Catalogue;  // core/data/catalogue.hpp
 
 // M139 (D-141): the faction's catalogue as load_factions read it (load_catalogue, with its derived data). Not in the
 // JSON and ignored by ==, as Catalogue::derived (D-140).
+struct RuleRecords;
 struct LoadedCatalogue {
     std::shared_ptr<const Catalogue> data;
+    // M146 (D-148): the army rules' records (data/rules/), loaded with the catalogue; nullptr: none.
+    std::shared_ptr<const RuleRecords> records;
     friend bool operator==(const LoadedCatalogue&, const LoadedCatalogue&) { return true; }
 };
 

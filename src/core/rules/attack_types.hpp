@@ -71,6 +71,10 @@ struct WeaponSelection {
     // M112 (D-114): 15.03 Epic Challenge: this melee weapon has the [PRECISION] ability (24.28) "until the end of the
     // phase" (the selected CHARACTER model's weapon that lacks it). Omitted from JSON when false.
     bool precision = false;
+    // M146 (D-148): 22.05 Plunging Fire: a TOWERING attacking model's ranged attack at a visible unit within 12" (none
+    // by or at AIRCRAFT, 23.03) has its BS improved by 1 (decided here, as the benefit of cover). The height clause
+    // waits for the z axis (TODO(z), D-087). Omitted from JSON when false.
+    bool plunging_fire = false;
     friend bool operator==(const WeaponSelection&, const WeaponSelection&) = default;
 };
 
@@ -104,6 +108,8 @@ struct AttackProfile {
     // M99 (D-101): 24.03 [ANTI-X Y+]: an unmodified wound roll of this or more is a critical wound (05.02: 6; lower
     // against a target unit with the weapon's keyword X). Omitted from JSON when 6.
     int critical_wound_on = 6;
+    // M146 (D-148): a record's critical threshold for the hit roll (05.01: an unmodified 6 otherwise).
+    int critical_hit_on = 6;
     // M101 (D-103): 10.07: an unmodified hit roll of this or less fails (05.01: 1; indirect shooting: 5 or 3). A value
     // above 1 marks the attacks of an [INDIRECT FIRE] weapon in indirect shooting, whose hit rolls can't be re-rolled.
     // Omitted from JSON when 1.

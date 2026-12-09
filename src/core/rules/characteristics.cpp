@@ -2,6 +2,8 @@
 
 #include <vector>
 
+#include "core/rules/record_effects.hpp"
+
 namespace wh40k::core {
 
 namespace {
@@ -9,6 +11,14 @@ namespace {
 Modified whole(ModifiedValue v, const std::optional<int>& base) {
     if (!base) return unmodifiable(v);  // 02.02.01: a '-' characteristic is never modified
     return apply_modifiers(v, *base, {});
+}
+
+// M146 (D-148): with the records' modifiers and 02.02.02.
+Modified with_records(const GameState& state, const Unit& unit, const Model& model, ModifiedValue v,
+                      const std::optional<int>& base) {
+    if (!base) return unmodifiable(v);
+    const RecordValueEffects fx = record_characteristic_effects(state, unit, model, v);
+    return apply_modifiers(v, *base, fx.modifiers, fx.ignore);
 }
 
 }  // namespace
@@ -74,6 +84,66 @@ std::optional<int> leadership_characteristic(const Unit& unit, const Model& mode
 
 std::optional<int> objective_control_characteristic(const Unit& unit, const Model& model) {
     return model_objective_control(unit, model).number();
+}
+
+// ---- M146 (D-148): with the records in play ----
+
+ModifiedDistance model_move(const GameState& state, const Unit& unit, const Model& model) {
+    if (!records_in_play(state)) return model_move(unit, model);
+    const RecordValueEffects fx = record_characteristic_effects(state, unit, model, ModifiedValue::Move);
+    return apply_distance_modifiers(ModifiedValue::Move, model.characteristics.move_mm.value_or(0.0f), fx.modifiers,
+                                    fx.ignore);
+}
+
+Modified model_toughness(const GameState& state, const Unit& unit, const Model& model) {
+    if (!records_in_play(state)) return model_toughness(unit, model);
+    return with_records(state, unit, model, ModifiedValue::Toughness, model.characteristics.toughness);
+}
+
+Modified model_save(const GameState& state, const Unit& unit, const Model& model) {
+    if (!records_in_play(state)) return model_save(unit, model);
+    return with_records(state, unit, model, ModifiedValue::Save, model.characteristics.save);
+}
+
+Modified model_invuln_save(const GameState& state, const Unit& unit, const Model& model) {
+    if (!records_in_play(state)) return model_invuln_save(unit, model);
+    return with_records(state, unit, model, ModifiedValue::InvulnSave, model.characteristics.invuln_save);
+}
+
+Modified model_leadership(const GameState& state, const Unit& unit, const Model& model) {
+    if (!records_in_play(state)) return model_leadership(unit, model);
+    return with_records(state, unit, model, ModifiedValue::Leadership, model.characteristics.leadership);
+}
+
+Modified model_objective_control(const GameState& state, const Unit& unit, const Model& model) {
+    // 01.07: a battle-shocked unit's OC is '-' (set, final: no record changes it).
+    if (!records_in_play(state) || unit.battle_shocked) return model_objective_control(unit, model);
+    return with_records(state, unit, model, ModifiedValue::ObjectiveControl, model.characteristics.objective_control);
+}
+
+std::optional<float> move_mm(const GameState& state, const Unit& unit, const Model& model) {
+    if (!model.characteristics.move_mm) return std::nullopt;
+    return model_move(state, unit, model).value_mm;
+}
+
+int toughness(const GameState& state, const Unit& unit, const Model& model) {
+    return model_toughness(state, unit, model).value;
+}
+
+std::optional<int> save_characteristic(const GameState& state, const Unit& unit, const Model& model) {
+    return model_save(state, unit, model).number();
+}
+
+std::optional<int> invuln_save_characteristic(const GameState& state, const Unit& unit, const Model& model) {
+    return model_invuln_save(state, unit, model).number();
+}
+
+std::optional<int> leadership_characteristic(const GameState& state, const Unit& unit, const Model& model) {
+    return model_leadership(state, unit, model).number();
+}
+
+std::optional<int> objective_control_characteristic(const GameState& state, const Unit& unit, const Model& model) {
+    return model_objective_control(state, unit, model).number();
 }
 
 bool is_wounded(const Unit& unit, const Model& model) {

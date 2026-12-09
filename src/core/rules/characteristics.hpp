@@ -2,11 +2,13 @@
 
 // M145 (D-147): a model's characteristics in play (02.01), read through the modifier pipeline (02.02.01). Every rule
 // reads a model's M, T, Sv, InSv, W, Ld and OC here, never `Model::characteristics` directly: the datasheet's values
-// are the base, and the modifiers come from the rules that apply (in M145 only 01.07's battle-shock; records add theirs
-// from M146, which threads the state's army rules in).
+// are the base, and the modifiers come from the rules that apply (01.07's battle-shock; since M146 the records', through
+// the forms that take the state).
 //
-// D-147 (own decision): the queries take the unit and the model (01.07's source is the unit's); the state's records join
-// them in M146.
+// D-147 (own decision): the queries take the unit and the model (01.07's source is the unit's). M146 (D-148): the forms
+// that take the state add the records in play (record_characteristic_effects: modifiers and 02.02.02's ignoring); every
+// rule in the engine reads those. The forms without the state see the core sources only (the same with army rules off),
+// for code that has no state (tests, the unit's own data). W is not modified by a record (D-148, own decision).
 
 #include <optional>
 
@@ -32,6 +34,21 @@ namespace wh40k::core {
 [[nodiscard]] int wounds_characteristic(const Unit& unit, const Model& model);
 [[nodiscard]] std::optional<int> leadership_characteristic(const Unit& unit, const Model& model);
 [[nodiscard]] std::optional<int> objective_control_characteristic(const Unit& unit, const Model& model);
+
+struct GameState;
+[[nodiscard]] ModifiedDistance model_move(const GameState& state, const Unit& unit, const Model& model);
+[[nodiscard]] Modified model_toughness(const GameState& state, const Unit& unit, const Model& model);
+[[nodiscard]] Modified model_save(const GameState& state, const Unit& unit, const Model& model);
+[[nodiscard]] Modified model_invuln_save(const GameState& state, const Unit& unit, const Model& model);
+[[nodiscard]] Modified model_leadership(const GameState& state, const Unit& unit, const Model& model);
+[[nodiscard]] Modified model_objective_control(const GameState& state, const Unit& unit, const Model& model);
+[[nodiscard]] std::optional<float> move_mm(const GameState& state, const Unit& unit, const Model& model);
+[[nodiscard]] int toughness(const GameState& state, const Unit& unit, const Model& model);
+[[nodiscard]] std::optional<int> save_characteristic(const GameState& state, const Unit& unit, const Model& model);
+[[nodiscard]] std::optional<int> invuln_save_characteristic(const GameState& state, const Unit& unit, const Model& model);
+[[nodiscard]] std::optional<int> leadership_characteristic(const GameState& state, const Unit& unit, const Model& model);
+[[nodiscard]] std::optional<int> objective_control_characteristic(const GameState& state, const Unit& unit,
+                                                                  const Model& model);
 
 // 02.02: a model that has lost one or more wounds (fewer wounds left than its W).
 [[nodiscard]] bool is_wounded(const Unit& unit, const Model& model);

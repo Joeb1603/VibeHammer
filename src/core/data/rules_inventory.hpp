@@ -19,6 +19,7 @@
 
 #include "core/data/army_list.hpp"
 #include "core/data/catalogue.hpp"
+#include "core/data/rule_records.hpp"
 #include "core/data/scenario_loader.hpp"
 #include "core/state/army_rules.hpp"
 
@@ -31,6 +32,7 @@ namespace wh40k::core {
 struct InventorySide {
     const ArmyList* list = nullptr;
     const Catalogue* catalogue = nullptr;  // the faction catalogue (nullptr: a format-1 list's faction without one)
+    const RuleRecords* records = nullptr;  // M146 (D-148): the records (nullptr: none)
 };
 
 // A side's rules, in this order: the army's (army rules, detachment rules, stratagems), then each unit's (core
@@ -46,9 +48,11 @@ struct CatalogueInventory {
     int not_selectable = 0;  // entry abilities outside model-type and weapon entries
     int empty_links = 0;     // rule links without text
 };
-[[nodiscard]] CatalogueInventory catalogue_inventory(const Catalogue& catalogue, const DatasheetResolver& resolve);
+[[nodiscard]] CatalogueInventory catalogue_inventory(const Catalogue& catalogue, const DatasheetResolver& resolve,
+                                                     const RuleRecords* records = nullptr);
 
-// The scenario's "army_rules" block for two lists (custom battles): each side's inventory.
+// The scenario's "army_rules" block for two lists (custom battles): each side's inventory, with the records of each
+// faction's LoadedCatalogue (M146, D-148): a rule with a fresh record is applied by it, and its record is copied in.
 void add_army_rules(nlohmann::json& scenario, const ArmyList& a, const ArmyList& b, const std::vector<Faction>& factions,
                     const DatasheetResolver& resolve);
 

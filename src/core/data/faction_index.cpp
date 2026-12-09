@@ -1,5 +1,7 @@
 #include "core/data/faction_index.hpp"
 
+#include "core/data/rule_records.hpp"
+
 #include <algorithm>
 #include <map>
 #include <memory>
@@ -149,6 +151,7 @@ Faction catalogue_faction(const std::filesystem::path& repo_root, const FactionI
     const std::vector<std::string>& keywords = army_faction_keywords(*c);
     f.faction_keyword = keywords.empty() ? entry.name : keywords.front();
     f.loaded.data = std::move(c);
+    f.loaded.records = shared_rule_records(repo_root);  // M146 (D-148)
     return f;
 }
 

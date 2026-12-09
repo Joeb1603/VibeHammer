@@ -104,7 +104,8 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   (any faction catalogue; the entries it can't place are printed to stderr, and the list must be legal), e.g.
   `--army-a tests/data/rosters/m141_legal_strike_force.rosz --battle-size strike_force`.
   M145 (D-147): `--army-rules 1` (with these, `--mission-pack` or `--soak`) has the battles carry each side's rules
-  inventory, as the builder's "Army rules" checkbox does; no effect on play until M146's records.
+  inventory, as the builder's "Army rules" checkbox does; since M146 (D-148) with the records of the rules it applies
+  (Synapse, Onslaught, Guardian Organism, Stabilisation Talons and the enhancements' records), which change play.
   Since M86 (D-084) these battles play the objective mission, its block read from
   `data/scenarios/incursion_objectives_44x60.json`, as custom battles do in the client. `--mission <scenario file>`
   (M87) reads the block from another scenario instead (for tuning the mission's numbers), or since M118 (D-120) from a

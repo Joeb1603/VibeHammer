@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d148-test-0004",
+    "name": "Keen",
+    "hash": "fnv1a64:d148000000000004"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "critical": {
+            "roll": "hit",
+            "on": 5,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        },
+        {
+          "critical": {
+            "roll": "wound",
+            "on": 4,
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "INFANTRY"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

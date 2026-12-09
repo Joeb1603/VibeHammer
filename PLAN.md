@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M145 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M146 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1, Phase 2 and Phase 3 batch lists; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -188,6 +188,7 @@ Open items still carried are listed under "Later" below.
 | M143 | Data updates: the swap-in tool and the drift report (open items) |
 | M144 | The Phase 3 fix-up: Titanicus mustered, a corrections table over BSData, the Ynnead Warlord by ids, unverified limits, 25.04's two halves (open items) |
 | M145 | The effect layer's design, one modifier pipeline and the rules inventory (open items) |
+| M146 | The record kernel and passive effects (open items) |
 
 ---
 
@@ -328,37 +329,16 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
 
 1. **M145: the effect layer's design, one modifier pipeline and the rules inventory** (max, plan mode). ✅ Done:
    `docs/plan_archive.md`, D-147.
-2. **M146: the record kernel and passive effects** (xhigh).
-   - *Records* are read strictly and copied into the state only when a game turns army rules on, so a save or a replay
-     is self-contained. A stale record is not applied.
-   - *Where a record attaches:*
-     - a faction ability, only when the army faction matches a faction keyword on the unit's datasheet (22.02, and
-       D-146's "faction keywords in play");
-     - a wargear ability, to its bearer until the bearer is destroyed (22.04);
-     - "while leading" (19.04);
-     - an enhancement, to its model;
-     - a detachment rule, to the army.
-   - *Passive blocks,* each with its conditions:
-     - characteristic and roll modifiers, through M145's pipeline;
-     - granted weapon abilities, core abilities and keywords;
-     - cover and critical thresholds;
-     - ignoring modifiers (02.02.02) and modifying damage (05.04.02);
-     - auras (22.01: a model is within range of its own aura, and the same aura applies once per unit).
-   - *Records:* the stock lists' passive rules, e.g. Onslaught, Synapse's +1 S, Guardian Organism, Stabilisation
-     Talons, Conduit of Chaos and Warmaster's Gift. (The Chaos Lord's marks and the Terminator Champion's gifts are
-     not in play: their entries can't be selected in list building, D-147 6.3.)
-   - 22.05 Plunging Fire's TOWERING clause, as a core source of M145's pipeline (D-147 section 13: +1 BS for a TOWERING
-     attacker's ranged attacks at a unit within 12"; 23.03 with it), tests `R22_05_*` and `R23_03_*`; D-119's
-     exemption narrowed to the height clause.
-   - 22.01, 22.02 and 22.04 leave `D119_Coverage`'s exemptions.
+2. **M146: the record kernel and passive effects** (xhigh). ✅ Done: `docs/plan_archive.md`, D-148.
 3. **M147: re-rolls and roll changes** (xhigh).
    - Re-rolls:
      - of all the dice or only the 1s;
      - mandatory, or the roller's decision (as [TWIN-LINKED]'s is);
      - of one die, once per turn or phase;
      - never more than once (D-011, 01.05.02), and a roll of several dice added together is re-rolled whole.
-   - Roll changes: a test on 3D6 (Synapse's battle-shock), and a die set to a value (01.05.08).
-   - *Records:* the Legionaries' Veterans of the Long War and Synapse's battle-shock.
+   - Roll changes: a die set to a value (01.05.08). (A test on 3D6, Synapse's battle-shock, came in M146 with the rest of
+     Synapse: D-148.)
+   - *Records:* the Legionaries' Veterans of the Long War and the Genestealers' Vanguard Predator.
 4. **M148: triggered effects** (xhigh).
    - Triggers: the start or end of a phase or turn, a unit selected to shoot or fight, a unit that has just shot, a
      model destroyed.
@@ -368,7 +348,8 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
    - Leadership tests (01.06.01), mortal wounds (06.02), psychic attacks (22.03), healing and returning models
      (02.02.04, 01.02.03), and gaining CP.
    - *Records:* Dark Pacts, Shadow in the Warp, Focus of Hatred, Hyper-adaptations, Empyric Wellspring, Chance for
-     Glory, Despoilers, Death Scream, Resilient Organism, Eye of Abaddon and Mark of Legend.
+     Glory, Despoilers, Death Scream, Resilient Organism, Eye of Abaddon, Mark of Legend and Warmaster's Gift (from
+     M146: it needs the focus; its critical-threshold block is in, D-148).
    - 22.03 leaves `D119_Coverage`'s exemptions.
 5. **M149: faction stratagems as data** (xhigh).
    - A stratagem record holds its CP, WHEN as a window timing, TARGET as a unit filter, EFFECT built from the blocks,
@@ -435,6 +416,10 @@ Open for the user:
 - ~~22.05 Plunging Fire's TOWERING clause~~: answered, in M146 (D-147 section 13);
 - the manual mouse check of M145: start a custom battle and read the pre-game notice; open a datasheet and read the
   labels;
+- the manual mouse check of M146: start a Strike Force custom battle with army rules on (Tyranids), read the notice
+  (Synapse, Onslaught and Guardian Organism no longer listed) and a battle-shock card in Synapse range (three dice);
+- D-148's own decisions (section 9), above all: Synapse's 3D6 pulled into M146, Warmaster's Gift waiting for M148,
+  Plunging Fire's TOWERING clause on with army rules off (54 TOWERING datasheets, none in the stock lists);
 - carried from Phase 3 (`docs/plan_archive.md`, "Phase 3 of the roadmap: the batch"), still open:
   - the manual mouse checks of M140 and M141 on Windows;
   - a real New Recruit export checked against M141's import (D-143);

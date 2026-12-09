@@ -59,6 +59,13 @@ private:
 };
 
 // The abilities of `profile` (one of `model`'s weapons) in play now. The returned view refers to `profile`.
+// M146 (D-148): with the state, the records' grants too (record_effects.hpp); every rule in the engine reads this form.
+// The form without the state has the core rules' grants only: for [PRECISION] (15.03), [INDIRECT FIRE] and the
+// other abilities a record can't grant (rule_record.hpp's grantable ones: [ASSAULT], [HEAVY], [LANCE], [IGNORES
+// COVER], [PSYCHIC], [LETHAL HITS], [SUSTAINED HITS], [DEVASTATING WOUNDS], [TWIN-LINKED]).
+struct GameState;
+[[nodiscard]] WeaponAbilities weapon_abilities(const GameState& state, const Unit& unit, const Model& model,
+                                               const WeaponProfile& profile);
 [[nodiscard]] WeaponAbilities weapon_abilities(const Unit& unit, const Model& model, const WeaponProfile& profile);
 
 }  // namespace wh40k::core

@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d148-test-0003",
+    "name": "Steady",
+    "hash": "fnv1a64:d148000000000003"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "ignore_modifiers": {
+            "values": [
+              "M"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

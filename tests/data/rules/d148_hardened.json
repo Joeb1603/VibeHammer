@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d148-test-0001",
+    "name": "Hardened",
+    "hash": "fnv1a64:d148000000000001"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "M",
+            "add": 2
+          }
+        },
+        {
+          "modify": {
+            "value": "T",
+            "add": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "Sv",
+            "improve": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "Ld",
+            "improve": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "OC",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -94,12 +94,41 @@ std::vector<std::vector<AbilityText>> per_model_abilities(const Unit& unit) {
 
 }  // namespace
 
+namespace {
+
+// M146 (D-148): the lowest X of a record's Feel No Pain grants to the model in effect (19.04) for that origin.
+std::optional<int> granted_feel_no_pain(const Unit& unit, const Model& model, WoundOrigin origin) {
+    std::optional<int> best;
+    for (const GrantedRule& g : model.granted) {
+        if (!g.ability || !g.ability->ability || !granted_in_effect(unit, g)) continue;
+        const auto* f = std::get_if<unit_ability::FeelNoPain>(&*g.ability->ability);
+        if (f != nullptr && f->applies_to(origin) && (!best || f->x < *best)) best = f->x;
+    }
+    return best;
+}
+
+std::optional<int> lowest_of(std::optional<int> a, std::optional<int> b) {
+    if (!a) return b;
+    if (!b) return a;
+    return std::min(*a, *b);
+}
+
+}  // namespace
+
 std::optional<int> model_feel_no_pain(const Unit& unit, const Model& model, WoundOrigin origin) {
-    return feel_no_pain(model_abilities(unit, model), origin);
+    const std::optional<int> own = feel_no_pain(model_abilities(unit, model), origin);
+    if (model.granted.empty()) return own;
+    return lowest_of(own, granted_feel_no_pain(unit, model, origin));  // 24.02 (D-105): the best instance
 }
 
 std::optional<int> unit_feel_no_pain(const Unit& unit, WoundOrigin origin) {
-    if (unit.attached.empty()) return feel_no_pain(unit.abilities, origin);
+    if (unit.attached.empty()) {
+        std::optional<int> best = feel_no_pain(unit.abilities, origin);
+        for (const Model& m : unit.models) {
+            if (!m.granted.empty()) best = lowest_of(best, granted_feel_no_pain(unit, m, origin));  // M146 (D-148)
+        }
+        return best;
+    }
     std::optional<int> best;
     for (const Model& m : unit.models) {
         const std::optional<int> x = model_feel_no_pain(unit, m, origin);

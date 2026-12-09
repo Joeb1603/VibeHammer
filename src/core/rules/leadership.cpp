@@ -1,5 +1,7 @@
 #include "core/rules/leadership.hpp"
 #include "core/rules/characteristics.hpp"
+#include "core/rules/record_effects.hpp"
+#include "core/state/game_state.hpp"
 
 #include <optional>
 #include <stdexcept>
@@ -11,6 +13,16 @@ std::optional<int> leadership_target(const Unit& unit) {
     std::optional<int> best;
     for (const Model& m : unit.models) {
         const std::optional<int> ld = leadership_characteristic(unit, m);
+        if (ld && (!best || *ld < *best)) best = ld;
+    }
+    return best;
+}
+
+std::optional<int> leadership_target(const GameState& state, const Unit& unit) {
+    if (!records_in_play(state)) return leadership_target(unit);
+    std::optional<int> best;
+    for (const Model& m : unit.models) {
+        const std::optional<int> ld = leadership_characteristic(state, unit, m);
         if (ld && (!best || *ld < *best)) best = ld;
     }
     return best;
@@ -35,6 +47,19 @@ BattleShockRoll make_battle_shock_roll(DiceSource& dice, const Unit& unit) {
     return r;
 }
 
+BattleShockRoll make_battle_shock_roll(DiceSource& dice, const GameState& state, const Unit& unit) {
+    if (!records_in_play(state)) return make_battle_shock_roll(dice, unit);
+    const std::optional<int> best = leadership_target(state, unit);
+    if (!best) throw std::logic_error("01.06: unit '" + unit.name + "' has no model with an Ld characteristic");
+    BattleShockRoll r;
+    r.leadership.roll = roll_2d6(dice);
+    if (battle_shock_dice(state, unit) == 3) r.leadership.third_die = dice.roll_d6();  // Synapse: 3D6 (D-148)
+    r.leadership.target = *best;
+    r.leadership.success = r.leadership.total() >= r.leadership.target;  // 01.07
+    r.becomes_battle_shocked = !r.leadership.success;
+    return r;
+}
+
 void apply_battle_shock_roll(Unit& unit, const BattleShockRoll& roll) {
     if (roll.becomes_battle_shocked) {
         unit.battle_shocked = true;  // 01.07: that unit, and each model in it, is battle-shocked
@@ -43,6 +68,10 @@ void apply_battle_shock_roll(Unit& unit, const BattleShockRoll& roll) {
 
 std::optional<int> objective_control(const Unit& unit, const Model& model) {
     return objective_control_characteristic(unit, model);  // 01.07: '-' while battle-shocked (D-147's pipeline)
+}
+
+std::optional<int> objective_control(const GameState& state, const Unit& unit, const Model& model) {
+    return objective_control_characteristic(state, unit, model);  // M146 (D-148): with the records in play
 }
 
 }  // namespace wh40k::core

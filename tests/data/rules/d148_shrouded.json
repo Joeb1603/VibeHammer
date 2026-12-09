@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d148-test-0005",
+    "name": "Shrouded",
+    "hash": "fnv1a64:d148000000000005"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "cover": {}
+        }
+      ]
+    }
+  ]
+}

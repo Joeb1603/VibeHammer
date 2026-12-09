@@ -18,11 +18,14 @@ void to_json(Json& j, const TwoD6& v) { j = v.dice; }
 void from_json(const Json& j, TwoD6& v) { j.get_to(v.dice); }
 void to_json(Json& j, const LeadershipRoll& v) {
     j = Json{{"roll", v.roll}, {"target", v.target}, {"success", v.success}};
+    if (v.third_die) j["third_die"] = *v.third_die;  // M146 (D-148): Synapse's 3D6; omitted when absent
 }
 void from_json(const Json& j, LeadershipRoll& v) {
     j.at("roll").get_to(v.roll);
     j.at("target").get_to(v.target);
     j.at("success").get_to(v.success);
+    v.third_die.reset();
+    if (j.contains("third_die")) v.third_die = j.at("third_die").get<int>();
 }
 void to_json(Json& j, const BattleShockRoll& v) {
     j = Json{{"leadership", v.leadership}, {"becomes_battle_shocked", v.becomes_battle_shocked}};

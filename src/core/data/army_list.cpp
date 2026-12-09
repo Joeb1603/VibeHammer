@@ -12,6 +12,7 @@
 #include <utility>
 
 #include "core/data/army_rules.hpp"
+#include "core/data/rule_records.hpp"
 #include "core/data/catalogue.hpp"
 #include "core/data/load_error.hpp"
 #include "core/data/muster.hpp"
@@ -623,10 +624,13 @@ std::vector<Faction> load_factions(const std::filesystem::path& repo_root) {
             }
             if (f.unit_files.empty()) throw DataError("factions: D-079: faction '" + f.id + "' has no datasheets");
         }
+        std::shared_ptr<const RuleRecords> records;  // M146 (D-148): one copy for every faction
         for (Faction& f : out) {
             // M139 (D-141): the catalogue a format-2 list of the faction is checked against (25.02-25.04).
             if (!f.catalogue.empty()) {
                 f.loaded.data = std::make_shared<const Catalogue>(load_catalogue(repo_root, f.catalogue));
+                if (!records) records = shared_rule_records(repo_root);
+                f.loaded.records = records;
                 if (f.loaded.data->library) throw DataError("factions: D-141: '" + f.catalogue + "' is a library");
             }
         }
