@@ -31,8 +31,8 @@
 //   set the units up in the deployment step (alternating, the side taking the second turn first); auto places them
 //   by the auto-layout as before. With a scenario (which fixes its own deployment) it exits 2.
 // M145 (D-147): --army-rules 0|1 (default 0), with --army-a / --army-b / --random-armies / --mission-pack / --soak: the
-//   battles carry each side's rules inventory (GameState::army_rules), as the builder's "Army rules" checkbox does. No
-//   effect on play until M146's records apply rules.
+//   battles carry each side's rules inventory (GameState::army_rules), as the builder's "Army rules" checkbox does. M146
+//   (D-148): with the records of the rules they apply, which change play (the bot declines optional uses until M154).
 // M116 (D-118): --battle-size incursion|strike_force (default incursion), for --army-a / --army-b / --random-armies only:
 //   the random armies' battle size (25.03: 1000 or 2000 points and the unit limits), and a side not given takes the
 //   other faction's stock list for that size.
@@ -248,7 +248,7 @@ int main(int argc, char** argv) {
             } else if (key == "--terrain") {
                 terrain = value;
             } else if (key == "--army-rules") {
-                // M145 (D-147): the battles carry each side's rules inventory (no effect on play until M146).
+                // M145 (D-147): the battles carry each side's rules inventory; M146 (D-148): and its records.
                 if (value != "0" && value != "1") throw std::invalid_argument("not 0 or 1");
                 army_rules = value == "1";
             } else if (key == "--battle-size") {

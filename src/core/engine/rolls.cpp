@@ -11,6 +11,7 @@
 #include "core/engine/internal.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/leadership.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/rules/secondaries.hpp"
 #include "core/state/transports.hpp"
 
@@ -136,7 +137,11 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
             info.dice = 2;  // 11.02 / 01.07: 2D6
             info.expression = "2D6";
             if (const Unit* u = find_unit_anywhere(state, d.unit); u != nullptr && d.roll == RollKind::BattleShock) {
-                info.need = leadership_target(*u);  // 01.06
+                info.need = leadership_target(state, *u);  // 01.06 (M146, D-148: the Ld in play)
+                if (battle_shock_dice(state, *u) == 3) {  // M146 (D-148): Synapse's 3D6
+                    info.dice = 3;
+                    info.expression = "3D6";
+                }
             }
             break;
         case RollKind::Hazard:

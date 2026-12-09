@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d148-test-0002",
+    "name": "Hobbled",
+    "hash": "fnv1a64:d148000000000002"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "M",
+            "subtract": 2
+          }
+        },
+        {
+          "modify": {
+            "value": "M",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

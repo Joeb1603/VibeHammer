@@ -268,8 +268,16 @@ datasheet and wargear ability, detachment rule, enhancement and stratagem of a s
 and whether it is applied; stratagems as Wahapedia stubs the fetch tool writes into the catalogues), carried by a game
 with army rules on (`GameState::army_rules`: the builder's "Army rules" checkbox, on by default, and the arena's
 `--army-rules 1`), shown in a pre-game notice and on the datasheet window's labels, and counted in
-`docs/dev/coverage/army_rules.md`; only core abilities are applied until M146. The finished milestones are in
-`docs/plan_archive.md`.
+`docs/dev/coverage/army_rules.md`. M146 added the record kernel and passive effects (D-148): a rule's record
+(`data/rules/<catalogue>/*.json`, read strictly; a key of a later milestone refused, a stale record not applied) is
+copied into a game with army rules on (`GameState::army_rules` is `Shared<ArmyRulesState>`: one immutable value for every
+copy, compared by value) and attached when it is built (22.02 per part with the army faction, 22.04 to the bearers,
+19.04 while led, an enhancement to its model, a detachment rule to the army); its effects hold always, while led or as
+an aura (22.01), and its blocks (`modify`, `grant`, `critical`, `cover`, `ignore_modifiers`, `roll_change`) reach every
+reader through the state forms of M145's queries; seven of the stock lists' rules are applied (Synapse whole, with
+battle-shock tests on 3D6; Onslaught, Guardian Organism, Stabilisation Talons, Synaptic Linchpin, Conduit of Chaos,
+Touched by the Warp), and 22.05 Plunging Fire's TOWERING clause with 23.03 is a core source (army rules off too); saves
+and replays keep format 8. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -281,7 +289,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M145, verbatim
+docs/plan_archive.md      the finished milestones M0–M146, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (GW copyright)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -314,6 +322,8 @@ data/missions/secondaries/  the 18 secondary mission cards, one file each (M128,
 data/layouts/*.json       the mission pack's layouts, measured from the site's images (M130-M132, D-132)
 data/missions/matrix.json the mission pack: its mission file, each disposition's primary against each, the matchups'
                           layouts (M126, D-128); data/missions/mission_pack.json is the mission it plays
+data/rules/<catalogue>/*.json  the army rules' records, hand-written: structure only, with the source key and its text's
+                          hash (M146, D-148)
 data/factions.json        the custom battles' factions and their datasheets (D-079)
 data/armies/*.json        the factions' stock army lists for custom battles (units and loadouts only; D-079), Incursion and
                           Strike Force (M116, D-118)
@@ -344,6 +354,7 @@ tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
   data/units/*.json       test-only datasheets (M111's stand-in TRANSPORTs, M112's stand-in SMOKE unit, M113's stand-in
                           FLY unit, M114's stand-in AIRCRAFT, M115's stand-in Super-Heavy Walker without a base: no
                           datasheet in data/units/ is any of them)
+  data/rules/*.json       test-only army rule records (M146, D-148: stand-in ids, one stale)
   data/legacy/            format-1 replays and an M93 save: the fixtures of D-095's migration to format 2
 ```
 
@@ -477,7 +488,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 - No exceptions for rule violations. Those go in `ValidationResult`. Exceptions are only for programmer errors and corrupt data files.
 - No globals or singletons in core.
 - Keep functions small and rule-shaped: one function per rule step where practical (`make_hit_rolls`, `make_wound_rolls`, `create_allocation_groups` ...).
-- Unit-specific abilities (Bolter Discipline, Synapse, etc.) are **out of scope for V1**. Load them, display their text, and don't implement them.
+- Unit-specific abilities (Bolter Discipline, Synapse, etc.) were **out of scope for V1**. Since M146 (D-148) a rule is
+  applied only through its record in `data/rules/` (or, from M151, a hand-written rule behind the record interface),
+  whole or not at all; any other is loaded, its text displayed, and listed as not applied.
 - Unit core abilities (24.08 Deadly Demise, 24.12 Feel No Pain, 24.31 Scouts, ...) are typed from their names since M103
   (`AbilityText::ability`, `model/unit_ability.hpp`; queries in `rules/core_abilities.hpp`; D-105). Feel No Pain and
   Deadly Demise are applied since M104 (D-106; `engine/unit_abilities.cpp`), Stealth, Lone Operative and Fights First
@@ -618,6 +631,17 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   catalogues' `"stratagems"` stubs and rule `"id"`s (`Detachment::stratagems`), `wh40k_datasheet_check --rules` and the
   report `docs/dev/coverage/army_rules.{md,json}` (written by `fetch_bsdata.py --all`, checked by
   `D147_ArmyRulesReport`); in the client `pregame_notice.hpp` and `datasheet_view`'s labels.
+- The record kernel (M146, D-148): `core/state/rule_record.hpp` (`RuleRecord`, `RecordEffect` with `RecordWhen` and
+  `RecordWho`, the `RecordBlock` variant, `parse_rule_record`: strict, `later()` names the milestone of a refused key),
+  `core/data/rule_records.hpp` (`load_rule_records`, `LoadedCatalogue::records`), `core/state/shared.hpp` (`Shared<T>`),
+  `core/data/record_attachments.hpp` (`attach_records`, `RecordAttachment`; called by `build_game_state`; a core ability
+  or keyword granted is written into `Model::granted`), `core/rules/record_effects.hpp` (`records_in_play`,
+  `record_characteristic_effects`, `record_attack_effects` decided when a batch is gathered, `add_record_weapon_abilities`,
+  `record_cover`, `battle_shock_dice`), the inventory's `apply_records`. Read a characteristic, a weapon's abilities, a
+  unit's toughness or Ld through the forms that take the state (`model_toughness(state, unit, model)`,
+  `weapon_abilities(state, ...)`, `target_toughness(state, ...)`, `leadership_target(state, ...)`); the unit-only forms
+  don't see records. A record's mutable state (M148's uses, selections, durations) goes in a plain field, never in
+  `ArmyRulesState`.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

@@ -41,7 +41,13 @@ SideInventory stock_inventory(const std::string& army_file) {
     const Faction* f = find_faction(factions(), list.faction);
     EXPECT_NE(f, nullptr);
     const Catalogue* c = f != nullptr && f->loaded.data ? f->loaded.data.get() : nullptr;
-    return side_inventory(InventorySide{&list, c}, resolver());
+    const RuleRecords* records = f != nullptr ? f->loaded.records.get() : nullptr;  // M146 (D-148)
+    return side_inventory(InventorySide{&list, c, records}, resolver());
+}
+
+const RuleRecords& records() {
+    static const RuleRecords r = load_rule_records(repo_root());
+    return r;
 }
 
 const std::vector<std::string>& stock_lists() {
@@ -98,7 +104,8 @@ TEST(D147_Inventory, EveryRuleOfTheStockListsHasAKeyAndAHash) {
     }
 }
 
-TEST(D147_Inventory, OnlyTheCoreAbilitiesAreApplied) {
+TEST(D147_Inventory, OnlyTheCoreAbilitiesAndTheRecordsAreApplied) {
+    // M146 (D-148): a rule with a current record is applied by it; every other one as M145 left it.
     for (const std::string& file : stock_lists()) {
         SCOPED_TRACE(file);
         const SideInventory inv = stock_inventory(file);
@@ -110,6 +117,9 @@ TEST(D147_Inventory, OnlyTheCoreAbilitiesAreApplied) {
             } else if (r.key.kind == RuleKind::DetachmentRule && r.status == RuleStatus::Engine) {
                 // Invasion Fleet's "Lethal Hits": only a copy of 24.23's text.
                 EXPECT_EQ(r.reason, "a core weapon ability's text (24)");
+            } else if (records().find(r.key) != nullptr) {
+                EXPECT_EQ(r.status, RuleStatus::Record);
+                EXPECT_EQ(r.reason, "D-148: by its record");
             } else {
                 EXPECT_EQ(r.status, RuleStatus::NotApplied);
                 EXPECT_EQ(r.reason, "D-147: no record yet");
@@ -276,7 +286,8 @@ TEST(D147_ArmyRulesReport, EveryRulesVerdictIsTheEnginesNow) {
         const std::string file = entry.at("catalogue").get<std::string>();
         SCOPED_TRACE(file);
         ASSERT_FALSE(entry.contains("error")) << entry.at("error");
-        const CatalogueInventory inv = catalogue_inventory(load_catalogue(repo_root(), file), resolver());
+        const CatalogueInventory inv =
+            catalogue_inventory(load_catalogue(repo_root(), file), resolver(), &records());  // M146 (D-148)
         EXPECT_EQ(entry.at("rules"), Json(inv.rules));
         EXPECT_EQ(entry.at("not_selectable").get<int>(), inv.not_selectable);
         EXPECT_EQ(entry.at("empty_links").get<int>(), inv.empty_links);

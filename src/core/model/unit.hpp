@@ -15,6 +15,29 @@
 
 namespace wh40k::core {
 
+// 02.03: datasheet abilities. Loaded and displayed; unit-specific abilities are out of scope in V1.
+// M103 (D-105): `ability` is the core ability the name names (24.01; parse_unit_ability), beside the text; nullopt for a
+// datasheet's own ability. It is a function of the name, so it is not in the JSON: every way of making one goes
+// through make_ability_text (the loader, from_json), and a state's JSON reads and writes as before. None is applied yet.
+struct AbilityText {
+    std::string name;
+    std::string text;
+    std::optional<UnitAbility> ability;
+    friend bool operator==(const AbilityText&, const AbilityText&) = default;
+};
+[[nodiscard]] AbilityText make_ability_text(std::string name, std::string text);
+
+// M146 (D-148): a record's grant of a core ability (24.12 Feel No Pain, 24.33 Stealth) or a keyword to a model, written
+// when the game is built (an army rule's grant to its own unit's models, never an aura's). It applies while one of
+// `sources` is in the model's unit (19.04, 22.04: until the source is destroyed; empty: always).
+struct GrantedRule {
+    std::uint32_t record = 0;            // the state's record (GameState::army_rules->records)
+    std::optional<AbilityText> ability;  // a core ability
+    std::string keyword;                 // or a keyword (02.05)
+    std::vector<ModelId> sources;
+    friend bool operator==(const GrantedRule&, const GrantedRule&) = default;
+};
+
 // 01.02: a model. Its base is part of the model for all rules purposes.
 struct Model {
     ModelId id;
@@ -33,21 +56,11 @@ struct Model {
     // M139 (D-141): 25.04: the enhancement the model has (its name; the effects are Phase 4's). JSON "enhancement",
     // omitted when nullopt.
     std::optional<std::string> enhancement;
+    // M146 (D-148): the army rules' grants to this model. JSON "granted", omitted when empty.
+    std::vector<GrantedRule> granted;
 
     friend bool operator==(const Model&, const Model&) = default;
 };
-
-// 02.03: datasheet abilities. Loaded and displayed; unit-specific abilities are out of scope in V1.
-// M103 (D-105): `ability` is the core ability the name names (24.01; parse_unit_ability), beside the text; nullopt for a
-// datasheet's own ability. It is a function of the name, so it is not in the JSON: every way of making one goes
-// through make_ability_text (the loader, from_json), and a state's JSON reads and writes as before. None is applied yet.
-struct AbilityText {
-    std::string name;
-    std::string text;
-    std::optional<UnitAbility> ability;
-    friend bool operator==(const AbilityText&, const AbilityText&) = default;
-};
-[[nodiscard]] AbilityText make_ability_text(std::string name, std::string text);
 
 // Per-turn movement flags consumed by later phases (M7+). Reset at the start of each turn.
 struct UnitTurnFlags {

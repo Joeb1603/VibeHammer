@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "d148-test-0007",
+    "entry": "Havoc lascannon",
+    "name": "Targeter",
+    "hash": "fnv1a64:d148000000000007"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "Ld",
+            "improve": 1
+          }
+        }
+      ]
+    },
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "grant": {
+            "keyword": "SPOTTER"
+          }
+        }
+      ]
+    }
+  ]
+}

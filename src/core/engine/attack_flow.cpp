@@ -187,7 +187,7 @@ void after_wound_rolls(GameState& state, std::size_t index, const WoundRolls& wo
     }
     // 05.03 Create Groups now; the order and the save rolls follow.
     const Unit& target = unit_ref(state, f.batches[index].target);
-    BatchInProgress b{index, split.saves, create_allocation_groups(target), std::nullopt, std::nullopt};
+    BatchInProgress b{index, split.saves, create_allocation_groups(state, target), std::nullopt, std::nullopt};
     b.devastating = split.devastating;
     b.mortal = split.saves == 0;  // no normal damage to resolve first: straight to the mortal wounds (06.02)
     f.current = std::move(b);
@@ -249,7 +249,7 @@ void make_batch_wound_rolls(GameState& state, DiceSource& dice, Events& events) 
     const BatchRolls r = rolling_of(f);
     const AttackBatch batch = f.batches[r.batch];
     const Unit& target = unit_ref(state, batch.target);
-    const int toughness = target_toughness(target);
+    const int toughness = target_toughness(state, target);
     // 24.23 (M100, D-102): no wound roll for the hits that wound automatically.
     const std::vector<int> faces = roll_d6s(dice, r.hits->hits() - f.automatic_wounds);
     if (r.hits->hits() > 0) mark_surge_hit(f, batch.target);  // M113 (D-115): 21.01 "this unit was hit" (the hits stand)
@@ -808,7 +808,7 @@ void apply_attack_roll(GameState& state, RollKind roll, std::size_t batch, const
         }
         case RollKind::Wound: {
             const AttackBatch b = f.batches[batch];
-            const WoundRolls wounds = judge_wound_rolls(b.profile, target_toughness(unit_ref(state, b.target)), faces,
+            const WoundRolls wounds = judge_wound_rolls(b.profile, target_toughness(state, unit_ref(state, b.target)), faces,
                                                         f.automatic_wounds);
             f.rolling.reset();  // the batch is no longer being rolled (already so after a Twin-linked re-roll)
             f.automatic_wounds = 0;
@@ -864,7 +864,7 @@ event::RerolledRoll attack_roll_result(const GameState& state, RollKind roll, st
         case RollKind::Wound: {
             const AttackBatch& b = f.batches[batch];
             return event::WoundRollsMade{
-                batch, judge_wound_rolls(b.profile, target_toughness(unit_ref(state, b.target)), faces,
+                batch, judge_wound_rolls(b.profile, target_toughness(state, unit_ref(state, b.target)), faces,
                                          f.automatic_wounds)};
         }
         case RollKind::Save:
@@ -915,7 +915,7 @@ void describe_attack_roll(const GameState& state, RollKind roll, RollDiceInfo& i
                 info.need = batch.profile.skill;  // 05.01: BS or WS
             } else {
                 info.dice = f.rolling->hits.value().hits() - f.automatic_wounds;  // 24.23: none for an automatic wound
-                info.need = required_wound_roll(batch.profile.strength, target_toughness(unit_ref(state, batch.target)));
+                info.need = required_wound_roll(batch.profile.strength, target_toughness(state, unit_ref(state, batch.target)));
             }
             return;
         }

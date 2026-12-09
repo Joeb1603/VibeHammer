@@ -71,7 +71,7 @@ std::array<int, 2> level_of_control(const GameState& state, const ObjectiveArea&
     std::array<int, 2> levels{};
     for (const Unit& u : state.units) {
         for (const Model& m : u.models) {
-            const std::optional<int> oc = objective_control(u, m);  // 01.07: '-' while battle-shocked
+            const std::optional<int> oc = objective_control(state, u, m);  // 01.07: '-' while battle-shocked
             if (!oc || *oc <= 0) continue;                         // 02.02: '-' cannot control objectives
             if (model_within_objective(m, area)) levels[side_index(u.side)] += *oc;
         }
@@ -108,7 +108,7 @@ std::vector<UnitId> controlling_units(const GameState& state, std::size_t index)
         bool has_oc = false;
         for (const Model& m : u.models) {
             if (model_within_objective(m, area)) in_range = true;
-            const std::optional<int> oc = objective_control(u, m);
+            const std::optional<int> oc = objective_control(state, u, m);
             if (oc && *oc >= 1) has_oc = true;
         }
         if (in_range && has_oc) out.push_back(u.id);

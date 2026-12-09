@@ -1,0 +1,45 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3e96-8098-3401-77af",
+    "name": "Onslaught (Aura, Psychic)",
+    "hash": "fnv1a64:45937a5c62ed0210"
+  },
+  "values": {
+    "range_in": 6
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": "range_in",
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "TYRANIDS"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Assault",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Lethal Hits",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

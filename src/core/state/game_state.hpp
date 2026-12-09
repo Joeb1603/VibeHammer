@@ -22,6 +22,7 @@
 #include "core/state/unit_actions.hpp"
 #include "core/types/ids.hpp"
 #include "core/state/army_rules.hpp"
+#include "core/state/shared.hpp"
 
 namespace wh40k::core {
 
@@ -122,8 +123,10 @@ struct GameState {
     std::optional<Side> attacker;
     // M145 (D-147): the game's army rules (each side's rules inventory), present when the game turns army rules on (a
     // scenario's "army_rules"). JSON "army_rules", omitted when absent, so every older file loads and saves unchanged.
-    // Fixed for the game until M146's records.
-    std::optional<ArmyRulesState> army_rules;
+    // M146 (D-148): with the records it applies and their attachments; fixed for the game, so Shared: one immutable
+    // value for every copy of the state (copying is a reference count), compared by value. A rule's mutable state
+    // (M148's uses, selections, durations) goes in a plain field of its own, never here.
+    Shared<ArmyRulesState> army_rules;
 
     [[nodiscard]] const SideInfo& side(Side s) const { return sides[side_index(s)]; }
     [[nodiscard]] const Unit* find_unit(UnitId id) const;

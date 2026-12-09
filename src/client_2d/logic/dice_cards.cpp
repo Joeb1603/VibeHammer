@@ -548,9 +548,12 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                         if (!show) return;
                         const core::LeadershipRoll& l = e.roll.leadership;
                         DiceCard card{"Battle-shock roll", unit_name(state, e.unit),
-                                      "2D6: need " + std::to_string(l.target) + "+ to pass", "", "01.07",
-                                      side_of(state, e.unit, core::Side::A), two_dice(l.roll, l.success, false)};
-                        card.result = std::to_string(l.roll.total()) + ": " +
+                                      std::string(l.third_die ? "3D6" : "2D6") + ": need " + std::to_string(l.target) +
+                                          "+ to pass",
+                                      "", "01.07", side_of(state, e.unit, core::Side::A),
+                                      two_dice(l.roll, l.success, false)};
+                        if (l.third_die) card.dice.push_back(DieFace{*l.third_die, l.success, false, false});  // D-148
+                        card.result = std::to_string(l.total()) + ": " +
                                       (l.success ? "passed" : (e.roll.becomes_battle_shocked ? "battle-shocked" : "failed"));
                         card.roll = core::RollKind::BattleShock;
                         card.unit = e.unit;

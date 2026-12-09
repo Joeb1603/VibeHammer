@@ -149,9 +149,9 @@ EffectMortalWounds judge_effect_roll(Stratagem s, std::span<const int> dice) {
     return {};
 }
 
-int effect_dice(Stratagem s, const Unit& unit, const Model& model) {
+int effect_dice(const GameState& state, Stratagem s, const Unit& unit, const Model& model) {
     if (s == Stratagem::Explosives) return kExplosivesDice;
-    if (s == Stratagem::CrushingImpact) return toughness(unit, model);  // 15.06: T D6
+    if (s == Stratagem::CrushingImpact) return toughness(state, unit, model);  // 15.06: T D6
     return 0;
 }
 

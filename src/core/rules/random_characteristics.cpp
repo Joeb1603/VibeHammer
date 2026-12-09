@@ -1,5 +1,6 @@
 #include "core/rules/random_characteristics.hpp"
 
+#include <algorithm>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -17,6 +18,9 @@ CharacteristicRoll characteristic_from_faces(const DiceExpr& expr, std::span<con
         r.dice.push_back(face);
         r.value += expr.sides == 3 ? (face + 1) / 2 : face;  // 01.05: a D3 is a D6 halved, rounding up
     }
+    // M146 (D-148): 02.02.01: a modified A or D is at least 1. Only a modifier gives an expression a negative part (no
+    // datasheet's A or D has one), so every unmodified roll is as before.
+    if (expr.modifier < 0) r.value = std::max(r.value, 1);
     return r;
 }
 

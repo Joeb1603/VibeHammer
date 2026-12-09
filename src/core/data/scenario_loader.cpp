@@ -41,6 +41,7 @@
 #include "core/rules/surging.hpp"
 #include "core/rules/unit_actions.hpp"
 #include "core/serialization/json.hpp"
+#include "core/data/record_attachments.hpp"
 #include "core/state/army_rules.hpp"
 
 namespace wh40k::core {
@@ -244,7 +245,8 @@ void check_unengaged(const GameState& gs) {
     }
 }
 
-GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& resolve, const JsonFileResolver& files);
+GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& resolve, const JsonFileResolver& files,
+                                std::vector<BuiltPart>* parts = nullptr);
 
 // M104 (D-106): a core ability the engine applies must be readable: a unit whose Feel No Pain (24.12) or Deadly Demise
 // (24.08) is an unreadable instance (unit_ability::Unknown, e.g. "Feel No Pain 5+*", "Deadly Demise" without its X) is
@@ -306,10 +308,16 @@ GameState build_game_state(const Json& scenario, const DatasheetResolver& resolv
 
 GameState build_game_state(const Json& scenario, const DatasheetResolver& resolve, const JsonFileResolver& files) {
     try {
-        GameState state = build_game_state_impl(scenario, resolve, files);
+        std::vector<BuiltPart> parts;
+        GameState state = build_game_state_impl(scenario, resolve, files, &parts);
         check_applied_abilities_readable(state);
-        // M145 (D-147): army rules on: each side's rules inventory (add_army_rules), carried by the state.
-        if (scenario.contains("army_rules")) state.army_rules = scenario.at("army_rules").get<ArmyRulesState>();
+        // M145 (D-147): army rules on: each side's rules inventory (add_army_rules), carried by the state. M146 (D-148):
+        // with the records of the rules they apply, attached to the units as formed.
+        if (scenario.contains("army_rules")) {
+            ArmyRulesState rules = scenario.at("army_rules").get<ArmyRulesState>();
+            attach_records(state, rules, parts);
+            state.army_rules = std::move(rules);
+        }
         return state;
     } catch (const Json::exception& e) {
         // Wrong JSON types etc. are corrupt data too.
@@ -921,7 +929,8 @@ ExpandedPack expand_mission_pack(const Json& scenario, const JsonFileResolver& f
     return ExpandedPack{std::move(out), std::move(pack), std::move(secondary_deck), mwhere};
 }
 
-GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& resolve, const JsonFileResolver& files) {
+GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& resolve, const JsonFileResolver& files,
+                                std::vector<BuiltPart>* parts) {
     if (scenario.contains("mission_pack")) {
         // M126 (D-128): the Companion's mission sequence: expanded from the matrix and the layout, then built as before.
         ExpandedPack e = expand_mission_pack(scenario, files);
@@ -1207,6 +1216,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             const Json& uj = *entries[i].json;
             // D-109: 19.01's leader part, then the support part, each its models after the bodyguard's.
             std::vector<std::pair<std::size_t, std::size_t>> part_models;  // (first model index, count) per part
+            std::vector<std::size_t> part_entries;                          // M146 (D-148): each part's entry
             for (const AttachedRole role : {AttachedRole::Leader, AttachedRole::Support}) {
                 for (std::size_t k = 0; k < entries.size(); ++k) {
                     if (entries[k].attached_to != i || leader_role(entries[k].ds) != role) continue;
@@ -1220,6 +1230,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
                     part.points = leader.points;
                     part.starting_wounds = leader.starting_wounds;
                     part_models.emplace_back(unit.models.size(), leader.models.size());
+                    part_entries.push_back(k);
                     unit.models.insert(unit.models.end(), leader.models.begin(), leader.models.end());
                     unit.points += leader.points;
                     unit.starting_wounds += leader.starting_wounds;
@@ -1233,6 +1244,19 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             for (std::size_t p = 0; p < unit.attached.size(); ++p) {
                 for (std::size_t m = 0; m < part_models[p].second; ++m) {
                     unit.attached[p].models.push_back(unit.models[part_models[p].first + m].id);
+                }
+            }
+            if (parts != nullptr) {  // M146 (D-148): each datasheet's models, for the records' attachments
+                BuiltPart body{unit.id, unit.side, entries[i].ds.name, entries[i].ds.faction_keywords, {},
+                               entries[i].ds.entry_abilities};
+                for (const Model& m : unit.models) {
+                    if (is_bodyguard_model(unit, m.id)) body.models.push_back(m.id);
+                }
+                parts->push_back(std::move(body));
+                for (std::size_t p = 0; p < unit.attached.size(); ++p) {
+                    const Datasheet& ds = entries[part_entries[p]].ds;
+                    parts->push_back(BuiltPart{unit.id, unit.side, ds.name, ds.faction_keywords, unit.attached[p].models,
+                                               ds.entry_abilities});
                 }
             }
             // Rules Appendix: an attached unit's starting strength is all of its models (D-109).

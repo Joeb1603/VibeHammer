@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "946c-d784-c8be-f21",
+    "name": "Stabilisation Talons",
+    "hash": "fnv1a64:96de689f81a7e185"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "ignore_modifiers": {
+            "values": [
+              "hit",
+              "BS"
+            ],
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -28,7 +28,7 @@ pinned data version. Legends, Crusade and the like are out for now (the user, 20
 | Core abilities (24) | All 21 weapon abilities and random A/D (M99: Anti, Devastating Wounds, Melta, Lance; M100: Lethal Hits, Psychic, Cleave, One Shot; M101: Indirect Fire, Precision; M102: a random X, random A in melee, 24.23's choice) | None in the core: the unit core abilities are applied (M104–M115, the app's Damaged in M117); see Phase 1 |
 | Missions | The house mission (D-084) and the mission pack (M118–M134): 25 primaries, 18 secondaries, force dispositions, the matrix, 45 layouts, as data | Faction secondaries and rules that read missions (Phase 4) |
 | Armies | 11 datasheets, 2 factions in custom battles, Incursion only | About 28 faction lists, 256 detachments, well over a thousand datasheets |
-| Unit, faction and detachment rules | Loaded and shown as text; none implemented | The largest part of the whole roadmap: Phase 4 |
+| Unit, faction and detachment rules | Loaded and shown as text; since M146 (D-148) a rule with a record is applied (7 of the stock lists' 43: Synapse, Onslaught, Guardian Organism, Stabilisation Talons and three enhancements) | The largest part of the whole roadmap: Phase 4 |
 | Bot | Plays the house mission and, through a read-only scoring forecast, the mission pack's cards (M134), uses cover, works as an army; Command Re-roll and Insane Bravery behind keys (M95); Fire Overwatch, Heroic Intervention and Counteroffensive behind keys (M96); Explosives and Crushing Impact behind keys (M97), Crushing Impact priced in its charge planning (M98) | Mission-generic scoring, actions, Epic Challenge and Smokescreen (M112, behind keys, off), when to arrive from reserves (M110 brings them in at once; placing them and Rapid Ingress behind keys, off), riding in transports (M111 disembarks at once and never embarks; `ride` behind a key, off) and Firing Deck, taking to the skies without Hover and surge moves (M113, behind keys, off), abilities |
 | Client | Hotseat, bot, army builder, hand deployment | A screen for every new decision, a mission and layout picker, the full army builder |
 
@@ -113,8 +113,8 @@ Firing Deck with transports (18), M113 (D-115) Hover, M115 (D-117) Super-Heavy W
 | 18 Transports | Capacity, embarking, the disembark moves, destroyed transports (M111, D-113: done with stand-in data; the fetch tool doesn't read BSData's Transport text yet) | Firing Deck uses it |
 | 20 Strategic Reserves | Reserves, arriving, the ingress move; Deep Strike and Rapid Ingress (M110, D-112: done; repositioned units since M114's aircraft, D-116) | reaction windows |
 | 21 Flying and Surging | Surge moves; flying over models and terrain (done in 2D in M113, D-115) | partly the z axis |
-| 22 Other rules | Auras, faction abilities, psychic and wargear abilities, Plunging Fire | Phase 4's effect layer for 22.01–22.04 |
-| 23 Aircraft | Aircraft deployment, movement, shooting, fighting (done in M114, D-116; 23.03's Plunging Fire with the z axis) | reserves, Hover |
+| 22 Other rules | Auras, faction abilities, psychic and wargear abilities, Plunging Fire (22.01, 22.02, 22.04 and 22.05's TOWERING clause done in M146, D-148) | Phase 4's effect layer for 22.03 (M148); 22.05's height clause with the z axis |
+| 23 Aircraft | Aircraft deployment, movement, shooting, fighting (done in M114, D-116; 23.03 with 22.05's TOWERING clause in M146, D-148) | reserves, Hover |
 | 14.03 | Securing objectives (M109, D-111: done, with test-only rules; the factions' rules wait for Phase 3) | none |
 
 **The z axis stays out.** 13.06 Moving Vertically, 13.11 gaps above 3", 22.05 Plunging Fire and the height part of
@@ -132,7 +132,8 @@ rules among the latter), and every core ability is implemented. *Done in M117 (D
 that every rule number of `docs/rules/00_index.md` has tests named after it or an exemption; the exemptions are 22.01-22.04
 (datasheet abilities: Phase 4's effect layer) and 22.05 Plunging Fire with 23.03 (out with the z axis, answer 1 below;
 its TOWERING clause would work in 2D, noted for the user); 24 rule numbers tested only under other names got their own
-tests, and the app's 24.39 Damaged was applied. Phase 1 is done.*
+tests, and the app's 24.39 Damaged was applied. Phase 1 is done. Since M146 (D-148) only 22.03 is exempt: 22.01,
+22.02 and 22.04 are applied by records, and 22.05's TOWERING clause with 23.03 by the engine.*
 
 ## Phase 2: the mission system (about 10–14 milestones; planned as M118–M134) ✅ (done: M118–M134)
 
@@ -243,7 +244,8 @@ Pain, the 118 datasheets that don't load (hull footprints, model types without a
 *Planned with the user on 2026-12-08: `PLAN.md` has batch 4.1 (M145–M155), worked through like Phases 1–3, with the
 user's answers (answers 22–25 below). It builds the effect layer through the stock lists' own rules. Items 1–3 started
 in M145 (done, D-147: the design, one modifier pipeline, the rules inventory with the coverage report
-`docs/dev/coverage/army_rules.md` and the pre-game notice);
+`docs/dev/coverage/army_rules.md` and the pre-game notice); M146 (done, D-148) built item 1's record kernel and its
+passive blocks, with the stock lists' first seven records;
 item 1's blocks are M146–M150, item 5 is M151, and item 4 begins with the stock lists. Phase 3's muster leftovers
 are M152, the client M153 and the bot M154; M155 reviews the batch and plans batch 4.2.*
 

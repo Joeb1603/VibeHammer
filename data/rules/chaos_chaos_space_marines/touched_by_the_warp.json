@@ -1,0 +1,25 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "db1e-9b35-bbf5-e5e0",
+    "hash": "fnv1a64:0a4dafc4818e8e2b"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "grant": {
+            "keyword": "PSYKER"
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Psychic"
+          }
+        }
+      ]
+    }
+  ]
+}

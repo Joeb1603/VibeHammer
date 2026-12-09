@@ -59,12 +59,16 @@ struct AttackValues {
     RollModifiers hit;    // `net` is AttackProfile::hit_modifier (before D-011's cap)
     RollModifiers wound;  // `net` is AttackProfile::wound_modifier
     int critical_wound_on = 6;
+    int critical_hit_on = 6;  // M146 (D-148)
     std::vector<WeaponAbility> attack_time_abilities;
     bool snap_shooting = false;
     int unmodified_hit_fails_to = 1;
 };
+// M146 (D-148): `records` the records' effects on the attack (record_effects.hpp; nullptr: none).
+struct RecordAttackEffects;
 [[nodiscard]] AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& selection,
-                                         const AttackContext& context, const Unit* target);
+                                         const AttackContext& context, const Unit* target,
+                                         const RecordAttackEffects* records = nullptr);
 // Exactly the AttackProfile the engine has always made from the same inputs (the saved field, D-006's comparison).
 [[nodiscard]] AttackProfile to_attack_profile(const AttackValues& values);
 

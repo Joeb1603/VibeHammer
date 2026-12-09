@@ -1,0 +1,172 @@
+#pragma once
+
+// M146 (D-148): small battles with army rules on, for the record tests: a 60"x44" scenario of the units given (side A
+// Chaos Space Marines, side B Tyranids, each unit in a row at the front of its zone), the stock Strike Force lists'
+// inventories added (add_army_rules: their rules, the records of those applied), test-only records added beside them,
+// and helpers to place models and read an attack's profile.
+
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+#include <nlohmann/json.hpp>
+
+#include "core/data/army_list.hpp"
+#include "core/data/datasheet.hpp"
+#include "core/data/rules_inventory.hpp"
+#include "core/data/scenario_loader.hpp"
+#include "core/geometry/units.hpp"
+#include "core/rules/attacks.hpp"
+#include "core/serialization/json.hpp"
+#include "core/state/game_state.hpp"
+#include "core/state/rule_record.hpp"
+#include "test_helpers.hpp"
+
+namespace wh40k::test {
+
+inline const std::vector<core::Faction>& stock_factions() {
+    static const std::vector<core::Faction> f = core::load_factions(repo_root());
+    return f;
+}
+
+inline const core::DatasheetResolver& stock_resolver() {
+    static const core::DatasheetResolver r = core::caching_datasheet_resolver(repo_root());
+    return r;
+}
+
+inline const core::ArmyList& stock_list(const std::string& file) {
+    static std::map<std::string, core::ArmyList> lists;
+    auto it = lists.find(file);
+    if (it == lists.end()) it = lists.emplace(file, core::load_army(repo_root() / file)).first;
+    return it->second;
+}
+
+inline const core::ArmyList& csm_strike_force() { return stock_list("data/armies/chaos_space_marines_strike_force.json"); }
+inline const core::ArmyList& tyranids_strike_force() { return stock_list("data/armies/tyranids_strike_force.json"); }
+
+struct ModelsJson {
+    std::string type;
+    int count = 1;
+    std::vector<std::string> weapons;
+};
+
+// A scenario unit: its file under data/units/, its models, a row at the front of its zone at `centre_x_in`.
+inline nlohmann::json unit_json(const std::string& file, const std::vector<ModelsJson>& models, float centre_x_in) {
+    nlohmann::json ms = nlohmann::json::array();
+    for (const ModelsJson& m : models) ms.push_back({{"type", m.type}, {"count", m.count}, {"weapons", m.weapons}});
+    return {{"unit_file", "data/units/" + file},
+            {"models", ms},
+            {"formation", {{"ranks", 2}, {"gap_in", 0}, {"centre_x_in", centre_x_in}, {"anchor", "zone_front"}}}};
+}
+
+inline nlohmann::json small_battle(const std::vector<nlohmann::json>& a, const std::vector<nlohmann::json>& b) {
+    return {{"name", "M146 test battle"},
+            {"battlefield", {{"width_in", 60}, {"depth_in", 44}}},
+            {"battle_rounds", 5},
+            {"first_turn", "A"},
+            {"sides",
+             {{"A", {{"name", "Chaos Space Marines"}, {"deployment_zone", {{"edge", "south"}, {"depth_in", 12}}}, {"units", a}}},
+              {"B", {{"name", "Tyranids"}, {"deployment_zone", {{"edge", "north"}, {"depth_in", 12}}}, {"units", b}}}}}};
+}
+
+// The stock Strike Force lists' army rules (CSM side A, Tyranids side B, or the lists given) added to `scenario`.
+inline nlohmann::json with_stock_rules(nlohmann::json scenario, const core::ArmyList& a = csm_strike_force(),
+                                       const core::ArmyList& b = tyranids_strike_force()) {
+    core::add_army_rules(scenario, a, b, stock_factions(), stock_resolver());
+    return scenario;
+}
+
+// A list whose unit `index` takes the enhancement `name` (25.04), so its inventory lists it (an enhancement is listed
+// when the list takes it; the record attaches to the scenario's model that has it).
+inline core::ArmyList taking(core::ArmyList list, std::size_t index, const std::string& name, const std::string& model) {
+    list.units.at(index).enhancement = core::ArmyEnhancement{name, std::nullopt, model};
+    return list;
+}
+
+// A test-only record (tests/data/rules/<name>.json) added to `scenario`'s army rules as applied for `side`, attached to
+// the units of the datasheets `units` (a datasheet or wargear ability) or the army (none).
+inline core::RuleRecord test_record(const std::string& name) {
+    return core::parse_rule_record(core::read_json_file(repo_root() / "tests/data/rules" / (name + ".json")), name);
+}
+
+inline void add_test_record(nlohmann::json& scenario, core::Side side, const std::string& name,
+                            const std::vector<std::string>& units) {
+    const core::RuleRecord r = test_record(name);
+    core::InventoryRule rule{r.key, name, r.hash, units, core::RuleStatus::Record, "D-148: by its record"};
+    nlohmann::json& rules = scenario["army_rules"];
+    rules[side == core::Side::A ? "A" : "B"]["rules"].push_back(nlohmann::json(rule));
+    if (!rules.contains("records")) rules["records"] = nlohmann::json::array();
+    rules["records"].push_back(r.json);
+}
+
+inline core::GameState build(const nlohmann::json& scenario) {
+    return core::build_game_state(scenario, stock_resolver());
+}
+
+// The first unit with a model of that type (side `side`).
+inline core::Unit& unit_with(core::GameState& gs, core::Side side, const std::string& type) {
+    for (core::Unit& u : gs.units) {
+        if (u.side != side) continue;
+        for (const core::Model& m : u.models) {
+            if (m.type_name == type) return u;
+        }
+    }
+    throw std::logic_error("no unit with a " + type);
+}
+
+inline core::Model& model_of(core::Unit& u, const std::string& type) {
+    for (core::Model& m : u.models) {
+        if (m.type_name == type) return m;
+    }
+    throw std::logic_error("no " + type + " in " + u.name);
+}
+
+// The unit's models in ranks of five along x from (x_in, y_in), each 0.5" from the next (edge to edge, so in
+// coherency, 03.03); the later ranks toward -y (`rank_dir` -1) or +y (+1).
+inline void row_at(core::Unit& u, float x_in, float y_in, int rank_dir = -1) {
+    float widest = 0.0f;
+    for (const core::Model& m : u.models) widest = std::max(widest, m.base.diameter_mm);
+    const float step = widest + in(0.5f);
+    for (std::size_t i = 0; i < u.models.size(); ++i) {
+        core::Model& m = u.models[i];
+        const float r = m.base.diameter_mm / 2.0f;
+        const float x = in(x_in) + r + static_cast<float>(i % 5) * step;
+        const float y = in(y_in) + static_cast<float>(rank_dir) * static_cast<float>(i / 5) * step;
+        m.position = core::Position{x, y, 0.0f};
+    }
+}
+
+// The unit's models in a row below `anchor`, its first model's edge `gap_in` from the anchor's (round bases).
+inline void row_below(core::Unit& u, const core::Model& anchor, float gap_in) {
+    const float r = u.models.front().base.diameter_mm / 2.0f;
+    const float y = anchor.position.y - anchor.base.diameter_mm / 2.0f - in(gap_in) - r;
+    const float x = anchor.position.x - r;
+    row_at(u, core::mm_to_inches(x), core::mm_to_inches(y));
+}
+
+inline std::size_t weapon_index(const core::Model& m, const std::string& name) {
+    for (std::size_t i = 0; i < m.weapons.size(); ++i) {
+        if (m.weapons[i].name == name) return i;
+    }
+    throw std::logic_error("no weapon " + name);
+}
+
+inline const core::WeaponProfile& weapon_of(const core::Model& m, const std::string& name) {
+    return m.weapons[weapon_index(m, name)].profiles.front();
+}
+
+// The profile of one model's attacks with `weapon` at `target`, as its batch is gathered (04.03).
+inline core::AttackProfile attack_profile(const core::GameState& gs, const core::Model& m, const std::string& weapon,
+                                          const core::Unit& target, core::AttackContext context,
+                                          void (*edit)(core::WeaponSelection&) = nullptr) {
+    core::WeaponSelection sel = core::select_weapon_target(gs, m.id, weapon_index(m, weapon), 0, target.id);
+    if (edit != nullptr) edit(sel);
+    const std::vector<core::WeaponSelection> sels{sel};
+    return core::gather_attack_batches(gs, sels, context).at(0).profile;
+}
+
+}  // namespace wh40k::test

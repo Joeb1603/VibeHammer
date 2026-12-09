@@ -1,0 +1,49 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Synapse",
+    "hash": "fnv1a64:10076350f76eb3ca"
+  },
+  "army_faction": "TYRANIDS",
+  "values": {
+    "range_in": 6
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "from": {
+            "keywords": [
+              "SYNAPSE"
+            ]
+          },
+          "range": "range_in",
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "TYRANIDS"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "roll_change": {
+            "roll": "battle_shock",
+            "dice": "3D6"
+          }
+        },
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

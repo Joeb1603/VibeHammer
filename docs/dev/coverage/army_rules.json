@@ -4,9 +4,9 @@
   "totals": {
     "rules": 10476,
     "engine": 727,
-    "record": 0,
+    "record": 9,
     "hand_written": 0,
-    "not_applied": 9749,
+    "not_applied": 9740,
     "stale": 0,
     "not_selectable": 4845,
     "empty_links": 74
@@ -6513,9 +6513,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 0,
+          "record": 1,
           "hand_written": 0,
-          "not_applied": 194
+          "not_applied": 193
         },
         "wargear_ability": {
           "engine": 0,
@@ -7911,8 +7911,8 @@
             "name": "Stabilisation Talons"
           },
           "name": "Stabilisation Talons",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Havocs"
           ]
@@ -15205,9 +15205,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 0,
+          "record": 1,
           "hand_written": 0,
-          "not_applied": 256
+          "not_applied": 255
         },
         "wargear_ability": {
           "engine": 0,
@@ -15223,9 +15223,9 @@
         },
         "enhancement": {
           "engine": 0,
-          "record": 0,
+          "record": 2,
           "hand_written": 0,
-          "not_applied": 62
+          "not_applied": 60
         },
         "stratagem": {
           "engine": 0,
@@ -17907,8 +17907,8 @@
             "name": "Stabilisation Talons"
           },
           "name": "Stabilisation Talons",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Havocs"
           ]
@@ -21455,8 +21455,8 @@
             "name": "Conduit of Chaos"
           },
           "name": "Conduit of Chaos",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:0a4dafc4818e8e2b",
@@ -21466,8 +21466,8 @@
             "name": "Touched by the Warp"
           },
           "name": "Touched by the Warp",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:2e1ad190439faa67",
@@ -37141,9 +37141,9 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 0,
+          "record": 1,
           "hand_written": 0,
-          "not_applied": 14
+          "not_applied": 13
         },
         "datasheet_ability": {
           "engine": 0,
@@ -37303,8 +37303,8 @@
             "name": "Synapse"
           },
           "name": "Synapse",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Von Ryan's Leapers",
             "Lictor",
@@ -143006,15 +143006,15 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 0,
+          "record": 1,
           "hand_written": 0,
-          "not_applied": 11
+          "not_applied": 10
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 0,
+          "record": 2,
           "hand_written": 0,
-          "not_applied": 76
+          "not_applied": 74
         },
         "wargear_ability": {
           "engine": 0,
@@ -143030,9 +143030,9 @@
         },
         "enhancement": {
           "engine": 0,
-          "record": 0,
+          "record": 1,
           "hand_written": 0,
-          "not_applied": 34
+          "not_applied": 33
         },
         "stratagem": {
           "engine": 0,
@@ -143086,8 +143086,8 @@
             "name": "Synapse"
           },
           "name": "Synapse",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Winged Hive Tyrant",
             "Hive Tyrant",
@@ -144101,8 +144101,8 @@
             "name": "Onslaught (Aura, Psychic)"
           },
           "name": "Onslaught (Aura, Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Hive Tyrant"
           ]
@@ -144432,8 +144432,8 @@
             "name": "Guardian Organism"
           },
           "name": "Guardian Organism",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tyrant Guard"
           ]
@@ -145345,8 +145345,8 @@
             "name": "Synaptic Linchpin"
           },
           "name": "Synaptic Linchpin",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:614d605838f4b7a5",

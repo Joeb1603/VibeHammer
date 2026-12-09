@@ -9,7 +9,8 @@
 //   normal or advance move. App 01.02.04: battle-shock rolls in strategic reserves.
 // - 23.04: no charge by an AIRCRAFT unit; only FLYING units select AIRCRAFT charge targets; melee between them only with
 //   FLYING units and models.
-// - 23.03 (Plunging Fire, 22.05) has nothing to switch off: 22.05 is not modelled (the z axis, D-087).
+// - 23.03 (Plunging Fire, 22.05): tested with 22.05's TOWERING clause in M146 (D-148); the height clause is not
+//   modelled (the z axis, D-087).
 // No datasheet in data/units/ has AIRCRAFT, so the fixture (tests/data/scenarios/m114_aircraft_44x30.json) uses a
 // test-only stand-in fighter (tests/data/units/m114_stand_in_aircraft.json, VEHICLE AIRCRAFT FLY, one model, a 100 mm
 // base) and M113's stand-in FLY jetbikes. Units: 1 Side A's fighter (in reserves), 2 Intercessors (Side A); 3 Termagants,

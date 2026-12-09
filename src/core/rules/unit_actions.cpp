@@ -27,9 +27,9 @@ Side turn_player(const GameState& state) {
 
 // 16.01 "It has an OC characteristic of 0 or '-'" (own decision, D-110 part 2): no model of the unit has an OC above 0
 // (a unit of mixed OC, an attached unit's included, can start one while one of its models could control an objective).
-bool has_no_objective_control(const Unit& unit) {
-    return std::none_of(unit.models.begin(), unit.models.end(), [&unit](const Model& m) {
-        const std::optional<int> oc = objective_control_characteristic(unit, m);
+bool has_no_objective_control(const GameState& state, const Unit& unit) {
+    return std::none_of(unit.models.begin(), unit.models.end(), [&state, &unit](const Model& m) {
+        const std::optional<int> oc = objective_control_characteristic(state, unit, m);
         return oc.has_value() && *oc > 0;
     });
 }
@@ -43,7 +43,7 @@ std::optional<std::string> start_action_eligibility_problem(const GameState& sta
         return "16.01: " + who + " is an AIRCRAFT/FORTIFICATION unit";
     }
     if (unit.battle_shocked) return "01.07: " + who + " is battle-shocked and not eligible to start an action";
-    if (has_no_objective_control(unit)) return "16.01: " + who + " has an OC characteristic of 0 or '-'";
+    if (has_no_objective_control(state, unit)) return "16.01: " + who + " has an OC characteristic of 0 or '-'";
     if (!has_keyword(unit, "TITANIC") && is_engaged(state, unit)) return "16.01: " + who + " is engaged";
     if (unit.turn_flags.advanced) {
         return "09.06: " + who + " made an advance move this turn and is not eligible to start an action";

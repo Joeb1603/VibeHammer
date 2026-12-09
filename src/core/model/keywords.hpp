@@ -8,6 +8,9 @@
 
 namespace wh40k::core {
 
+// M146 (D-148): a record's grant to a model applies while one of its source models is in the unit (19.04, 22.04).
+[[nodiscard]] bool granted_in_effect(const Unit& unit, const GrantedRule& g);
+
 // 02.05: does the unit have this keyword? Case-insensitive; faction keywords count too.
 // D-109 (M107): 19.03 / app 02.05.01 / FAQ Q51: an attached unit has a keyword while one of its models has it
 // (model_has_keyword); one with no model left has every part's keywords (D-109 part 5).

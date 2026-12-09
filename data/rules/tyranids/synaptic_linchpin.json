@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "abdd-58fa-44ee-4fa0",
+    "hash": "fnv1a64:efa1ea8f3452c891"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "modify": {
+            "value": "range_in",
+            "rule": "Synapse",
+            "set": 9
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -330,6 +330,7 @@ void to_json(Json& j, const WeaponSelection& v) {
     if (v.hit_fails_to != 1) j["hit_fails_to"] = v.hit_fails_to;  // D-103 (10.07): omitted when 1
     if (v.rolled_attacks) j["rolled_attacks"] = *v.rolled_attacks;  // D-104: omitted when absent
     if (v.precision) j["precision"] = true;                         // D-114 (15.03): omitted when false
+    if (v.plunging_fire) j["plunging_fire"] = true;                 // D-148 (22.05): omitted when false
 }
 void from_json(const Json& j, WeaponSelection& v) {
     j.at("attacker").get_to(v.attacker);
@@ -347,6 +348,7 @@ void from_json(const Json& j, WeaponSelection& v) {
     v.rolled_attacks.reset();
     if (const auto it = j.find("rolled_attacks"); it != j.end() && !it->is_null()) v.rolled_attacks = it->get<int>();
     v.precision = j.contains("precision") && j.at("precision").get<bool>();  // D-114
+    v.plunging_fire = j.contains("plunging_fire") && j.at("plunging_fire").get<bool>();  // D-148
 }
 
 void to_json(Json& j, const AttackProfile& v) {
@@ -360,6 +362,7 @@ void to_json(Json& j, const AttackProfile& v) {
     put_opt(j, "skill", v.skill);
     if (v.snap_shooting) j["snap_shooting"] = true;  // D-097 (15.09): omitted when false
     if (v.critical_wound_on != 6) j["critical_wound_on"] = v.critical_wound_on;  // D-101 (24.03): omitted when 6
+    if (v.critical_hit_on != 6) j["critical_hit_on"] = v.critical_hit_on;        // D-148: omitted when 6
     if (v.unmodified_hit_fails_to != 1) j["unmodified_hit_fails_to"] = v.unmodified_hit_fails_to;  // D-103 (10.07)
 }
 void from_json(const Json& j, AttackProfile& v) {
@@ -373,6 +376,7 @@ void from_json(const Json& j, AttackProfile& v) {
     v.attack_time_abilities = abilities_from_json(j.at("attack_time_abilities"));
     v.snap_shooting = j.contains("snap_shooting") && j.at("snap_shooting").get<bool>();  // D-097
     v.critical_wound_on = j.contains("critical_wound_on") ? j.at("critical_wound_on").get<int>() : 6;  // D-101
+    v.critical_hit_on = j.contains("critical_hit_on") ? j.at("critical_hit_on").get<int>() : 6;        // D-148
     v.unmodified_hit_fails_to =
         j.contains("unmodified_hit_fails_to") ? j.at("unmodified_hit_fails_to").get<int>() : 1;  // D-103
 }

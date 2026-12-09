@@ -146,7 +146,7 @@ std::string body(const core::GameEvent& e) {
                        (x.reasons.empty() ? std::string(" (reset)") : ": " + x.reasons.front());
             } else if constexpr (std::is_same_v<T, ev::BattleShockRolled>) {
                 return "Battle-shock roll for " + unit(x.unit) + ": " +
-                       std::to_string(x.roll.leadership.roll.total()) + " vs " +
+                       std::to_string(x.roll.leadership.total()) + " vs " +
                        std::to_string(x.roll.leadership.target) + "+ -> " +
                        (x.roll.becomes_battle_shocked ? "battle-shocked" : "passed");
             } else if constexpr (std::is_same_v<T, ev::ShootingStarted>) {

@@ -12,6 +12,8 @@ add_library(wh40k_core STATIC
     data/random_roster.cpp
     data/roster_export.cpp
     data/roster_import.cpp
+    data/record_attachments.cpp
+    data/rule_records.cpp
     data/rules_inventory.cpp
     data/scenario_loader.cpp
     data/secondary_cards.cpp
@@ -72,6 +74,7 @@ add_library(wh40k_core STATIC
     rules/modifier_pipeline.cpp
     rules/core_abilities.cpp
     rules/random_characteristics.cpp
+    rules/record_effects.cpp
     rules/scoring.cpp
     rules/scoring_forecast.cpp
     rules/secondaries.cpp
@@ -103,6 +106,7 @@ add_library(wh40k_core STATIC
     state/force_disposition.cpp
     state/mission_pack.cpp
     state/flow.cpp
+    state/rule_record.cpp
     state/game_state.cpp
     state/mission_queries.cpp
     state/objectives.cpp

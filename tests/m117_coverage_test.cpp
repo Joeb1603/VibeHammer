@@ -874,12 +874,9 @@ namespace {
 // D-119 part 3: the rule numbers with no test named after them, and why.
 const std::map<std::string, std::string>& exemptions() {
     static const std::map<std::string, std::string> e{
-        {"22.01", "aura abilities are datasheet abilities: Phase 4's effect layer (D-119 part 3)"},
-        {"22.02", "faction abilities (army rules) are Phase 4's effect layer (D-119 part 3)"},
+        // M146 (D-148): 22.01, 22.02 and 22.04 are tested with the records; 22.05's TOWERING clause and 23.03 with it
+        // (the height clause stays out with the z axis).
         {"22.03", "psychic abilities are datasheet abilities: Phase 4's effect layer (D-119 part 3)"},
-        {"22.04", "wargear abilities are datasheet abilities: Phase 4's effect layer (D-119 part 3)"},
-        {"22.05", "Plunging Fire stays out with the z axis: the user's answer of 2026-11-20 (D-119 part 3)"},
-        {"23.03", "its only clause is Plunging Fire's (22.05), which stays out (D-119 part 3)"},
     };
     return e;
 }

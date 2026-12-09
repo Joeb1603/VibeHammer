@@ -80,6 +80,7 @@ enum class CoreSource : std::uint8_t {
     IntoTheFray,            // 15.11: a charge roll greater than 6 (after modifiers) is changed to 6
     TakeToTheSkies,         // 21.03: subtract 2" from the maximum distance
     BattleShocked,          // 01.07 / 14.02: a battle-shocked unit's OC is '-'
+    PlungingFire,           // 22.05 (M146, D-148): a TOWERING model's ranged attack at a unit within 12": BS +1
     TestOnly,               // a test's own source (tests only)
 };
 

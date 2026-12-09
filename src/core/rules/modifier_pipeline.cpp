@@ -172,6 +172,7 @@ std::string rule_number(CoreSource s) {
         case CoreSource::IntoTheFray: return "15.11";
         case CoreSource::TakeToTheSkies: return "21.03";
         case CoreSource::BattleShocked: return "01.07";
+        case CoreSource::PlungingFire: return "22.05";
         case CoreSource::TestOnly: return "test";
     }
     return "";
@@ -197,6 +198,7 @@ std::string to_string(CoreSource s) {
         case CoreSource::IntoTheFray: return "Into the Fray";
         case CoreSource::TakeToTheSkies: return "taking to the skies";
         case CoreSource::BattleShocked: return "battle-shocked";
+        case CoreSource::PlungingFire: return "Plunging Fire";
         case CoreSource::TestOnly: return "test source";
     }
     return "";
