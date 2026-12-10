@@ -162,7 +162,8 @@ constexpr std::array<std::pair<RecordRoll, std::string_view>, 7> kRolls{{
 
 RecordRoll record_roll(const Json& j, const std::string& where) {
     for (const auto& [r, n] : kRolls) {
-        if (j == n) return r;
+        // A string compared as a string: MSVC finds json == string_view ambiguous (C2666).
+        if (j.is_string() && j.get_ref<const std::string&>() == n) return r;
     }
     fail(where, "D-149: a roll is \"hit\", \"wound\", \"save\", \"damage\", \"advance\", \"charge\" or "
                 "\"battle_shock\", not " + j.dump());
@@ -573,7 +574,7 @@ constexpr std::array<std::pair<RecordTrigger, std::string_view>, 18> kTriggers{{
 
 RecordTrigger trigger_of(const Json& j, const std::string& where) {
     for (const auto& [t, n] : kTriggers) {
-        if (j == n) return t;
+        if (j.is_string() && j.get_ref<const std::string&>() == n) return t;
     }
     fail(where, "D-150: " + j.dump() + " is not a trigger (D-147 section 2's list as M148 reads it)");
 }
@@ -587,7 +588,7 @@ RecordPhase phase_of(const Json& j, const std::string& where) {
         {RecordPhase::Fight, "fight"},
     }};
     for (const auto& [p, n] : kPhases) {
-        if (j == n) return p;
+        if (j.is_string() && j.get_ref<const std::string&>() == n) return p;
     }
     fail(where, "D-150: a phase is \"command\", \"movement\", \"shooting\", \"charge\" or \"fight\", not " + j.dump());
 }
