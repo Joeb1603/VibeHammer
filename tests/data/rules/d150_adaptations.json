@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "d150-test-0003",
+    "hash": "fnv1a64:d150000000000003"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "army",
+      "for": "battle",
+      "do": [
+        {
+          "choose": [
+            [
+              {
+                "grant": {
+                  "weapon_ability": "Lethal Hits"
+                }
+              }
+            ],
+            [
+              {
+                "grant": {
+                  "weapon_ability": "Sustained Hits 1"
+                }
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

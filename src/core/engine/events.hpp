@@ -795,6 +795,53 @@ struct RollChangedByRule {
     RerolledRoll result;
     friend bool operator==(const RollChangedByRule&, const RollChangedByRule&) = default;
 };
+// M148 (D-150): a triggered rule resolved (an optional one used, or a mandatory one): the rule (by name), whose rule it
+// is, and its subject (none: the army's).
+struct RuleUsed {
+    std::string rule;
+    Side side = Side::A;
+    std::optional<UnitId> unit;
+    friend bool operator==(const RuleUsed&, const RuleUsed&) = default;
+};
+// M148 (D-150): a triggered rule's option chosen (0-based; ChooseRuleOption).
+struct RuleOptionChosen {
+    std::string rule;
+    Side side = Side::A;
+    std::optional<UnitId> unit;
+    std::uint32_t option = 0;
+    std::string label;  // the option in words ("[LETHAL HITS]"; rule_option_label)
+    friend bool operator==(const RuleOptionChosen&, const RuleOptionChosen&) = default;
+};
+// M148 (D-150): a triggered rule's selection (SelectRuleTargets), under its name ("focus") if it has one.
+struct RuleUnitsSelected {
+    std::string rule;
+    Side side = Side::A;
+    std::string as;
+    std::vector<UnitId> units;
+    friend bool operator==(const RuleUnitsSelected&, const RuleUnitsSelected&) = default;
+};
+// M148 (D-150): a Leadership test (app 01.06.01) or Battle-shock test (app 01.07.02) a triggered rule makes a unit take;
+// `roll.modifier` is the net modifier (a record's -1), `becomes_battle_shocked` a failed battle-shock test's.
+struct RuleTestTaken {
+    std::string rule;
+    UnitId unit;
+    bool battle_shock = false;
+    LeadershipRoll roll;
+    bool becomes_battle_shocked = false;
+    friend bool operator==(const RuleTestTaken&, const RuleTestTaken&) = default;
+};
+// M148 (D-150): a triggered rule's dice: its mortal wounds' (06.02, `mortal_wounds` the result, for `unit`) or a D6 that
+// succeeds on `on`+ (Eye of Abaddon's).
+struct RuleDiceRolled {
+    std::string rule;
+    Side side = Side::A;
+    std::optional<UnitId> unit;
+    std::vector<int> dice;
+    int mortal_wounds = 0;
+    int on = 0;
+    bool success = false;
+    friend bool operator==(const RuleDiceRolled&, const RuleDiceRolled&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -831,7 +878,8 @@ using GameEvent =
                  event::MissionVpScored, event::CardItemsSelected, event::RollOffRolled,
                  event::RollOffResolved, event::AttackerChosen, event::SecondaryMissionsChosen,
                  event::SecondaryMissionsRevealed, event::SecondaryMissionDrawn, event::SecondaryMissionDiscarded,
-                 event::SecondaryMissionAchieved, event::RollChangedByRule>;
+                 event::SecondaryMissionAchieved, event::RollChangedByRule, event::RuleUsed,
+                 event::RuleOptionChosen, event::RuleUnitsSelected, event::RuleTestTaken, event::RuleDiceRolled>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

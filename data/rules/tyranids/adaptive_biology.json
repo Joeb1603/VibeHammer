@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "8036-cb7f-d252-2e2a",
+    "hash": "fnv1a64:486e41af5b4dd121"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 5+"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_turn",
+        "player": "any",
+        "if": {
+          "wounded": true
+        }
+      },
+      "who": "bearer",
+      "for": "battle",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 4+"
+          }
+        }
+      ]
+    }
+  ]
+}

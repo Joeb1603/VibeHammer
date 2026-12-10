@@ -1,0 +1,80 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "e027-6e15-ddbd-194c",
+    "hash": "fnv1a64:16b6a47f2a2757f2"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Dark Pacts",
+        "phase": "shooting",
+        "player": "self",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "HERETIC ASTARTES",
+            "PSYKER"
+          ],
+          "not_keywords": [
+            "DAEMON"
+          ]
+        }
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Dark Pacts",
+        "phase": "fight",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "HERETIC ASTARTES",
+            "DAEMON PRINCE"
+          ],
+          "not_keywords": [
+            "KHORNE"
+          ]
+        }
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 2,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

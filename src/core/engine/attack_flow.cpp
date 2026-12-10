@@ -14,6 +14,7 @@
 #include "core/rules/fight.hpp"
 #include "core/rules/mortal_wounds.hpp"
 #include "core/rules/random_characteristics.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/state/queries.hpp"
 
@@ -253,6 +254,12 @@ void make_batch_wound_rolls(GameState& state, DiceSource& dice, Events& events) 
     // 24.23 (M100, D-102): no wound roll for the hits that wound automatically.
     const std::vector<int> faces = roll_d6s(dice, r.hits->hits() - f.automatic_wounds);
     if (r.hits->hits() > 0) mark_surge_hit(f, batch.target);  // M113 (D-115): 21.01 "this unit was hit" (the hits stand)
+    // M148 (D-150): a has_shot trigger's units hit (own decision: a batch's hits are each of its models', its dice
+    // being rolled together, 05.01). Kept only with the records in play.
+    if (r.hits->hits() > 0 && records_in_play(state) &&
+        std::find(f.hit_batches.begin(), f.hit_batches.end(), r.batch) == f.hit_batches.end()) {
+        f.hit_batches.push_back(r.batch);
+    }
     const WoundRolls wounds = judge_wound_rolls(batch.profile, toughness, faces, f.automatic_wounds);
     events.push_back(event::WoundRollsMade{r.batch, wounds});
     // D-096: 15.02's window; M147 (D-149): after the records' mandatory re-rolls and [TWIN-LINKED]'s choice
@@ -289,8 +296,11 @@ void resolve_casualties(GameState& state, const std::vector<ModelId>& priority, 
     const AttackBatch& batch = f.batches[b.batch];
     Unit& target = unit_ref(state, batch.target);
     const Unit before = target;
+    // M148 (D-150): the attack a rule set to D 0 (Resilient Organism).
+    AllocationGate zero;
+    if (b.zero_damage) zero = [&b](std::size_t k, const Unit&, ModelId) { return b.zero_damage == k; };
     const InflictDamageResult result = inflict_damage(target, allocation_groups(b), *b.save_rolls, batch.profile,
-                                                      priority_chooser(priority), false, roll, fnp);
+                                                      priority_chooser(priority), false, roll, fnp, zero);
     events.push_back(event::SavesResolved{target.id, result});
     if (std::any_of(result.steps.begin(), result.steps.end(), [](const SaveStep& s) { return s.damage.has_value(); })) {
         report_unreadable_feel_no_pain(before, events);  // D-106
@@ -359,6 +369,9 @@ struct DamagePlan {
     ModelId model;
     RollKind roll = RollKind::Damage;
     int wounds = 0;
+    // M148 (D-150): the save step whose attack is allocated to `model` waits for its player's AttackAllocated window
+    // first (Resilient Organism), before its damage roll.
+    std::optional<std::size_t> allocation{};
 };
 
 // The stored Feel No Pain rolls handed back in order, `wounds` D6s at a time.
@@ -399,6 +412,19 @@ DamagePlan plan_damage(const GameState& state, const AttackFlow& f) {
         if (!needed) needed = DamagePlan{false, m, RollKind::FeelNoPain, wounds};  // D-106: 24.12 next
         return feel_no_pain_stand_in(u, m, wounds);
     };
+    // M148 (D-150): an attack allocated to a model whose rule can set its D to 0 waits for that rule's window (each save
+    // step once: allocations_answered); the step it was used for has D 0.
+    std::optional<DamagePlan> alloc;
+    AllocationGate gate;
+    if (records_in_play(state)) {
+        gate = [&](std::size_t k, const Unit& t, ModelId m) {
+            if (b.zero_damage == k) return true;
+            if (!needed && !alloc && k >= b.allocations_answered && allocation_rule(state, t, m)) {
+                alloc = DamagePlan{false, m, RollKind::Damage, 0, k};
+            }
+            return false;
+        };
+    }
     Unit copy = unit_ref(state, batch.target);
     // ask_when_forced: the chooser hears every damaging step, so `chosen` is that step's model (D-051's preview does
     // the same).
@@ -407,8 +433,9 @@ DamagePlan plan_damage(const GameState& state, const AttackFlow& f) {
         (void)inflict_devastating_wounds(copy, b.devastating, batch.profile.damage, recording, true, roll, b.precision,
                                          fnp, attack_wound_origin(batch.profile, true).psychic_attack);
     } else {
-        (void)inflict_damage(copy, allocation_groups(b), *b.save_rolls, batch.profile, recording, true, roll, fnp);
+        (void)inflict_damage(copy, allocation_groups(b), *b.save_rolls, batch.profile, recording, true, roll, fnp, gate);
     }
+    if (alloc) return *alloc;
     if (needed) return *needed;
     return DamagePlan{true, ModelId{}};
 }
@@ -427,9 +454,29 @@ void finish_attacks(GameState& state, Events& events) {
     // M113 (D-115): 21.01 "when an enemy unit has shot": the surge moves those attacks triggered (none without surge
     // rules), offered once the attacks' own rules (emergency disembarks, deadly demises) are resolved.
     if (!state.flow.attack->surge_watch.empty()) queue_surges(state, *state.flow.attack, events);
+    // M148 (D-150): "after this unit (model) has shot": its ranged attacks are resolved.
+    std::optional<Trigger> shot;
+    if (records_in_play(state) && state.flow.attack->context.type == AttackType::Shooting) {
+        const AttackFlow& f = *state.flow.attack;
+        Trigger t;
+        t.kind = RecordTrigger::HasShot;
+        t.unit = f.attacker;
+        for (const WeaponSelection& sel : f.selections) {
+            if (std::find(t.shooters.begin(), t.shooters.end(), sel.attacker) == t.shooters.end()) {
+                t.shooters.push_back(sel.attacker);
+            }
+        }
+        for (const std::size_t b : f.hit_batches) {
+            for (const std::size_t si : f.batches[b].selections) {
+                t.hits.emplace_back(f.selections[si].attacker, f.batches[b].target);
+            }
+        }
+        shot = std::move(t);
+    }
     state.flow.attack.reset();
     state.flow.activation.reset();
     end_firing_deck(state);  // M111 (D-113): 24.14 step 3, "until this TRANSPORT has resolved all of its attacks"
+    if (shot) fire_trigger(state, *shot, events);
 }
 
 bool side_has_models(const GameState& state, Side side) {
@@ -576,7 +623,7 @@ std::optional<PendingDecision> attack_decision(const GameState& state) {
             // resolves (attack_progress).
             // M104 (D-106): and each attack's Feel No Pain roll (24.12), the target's player's.
             const DamagePlan plan = plan_damage(state, f);
-            if (plan.complete) return std::nullopt;
+            if (plan.complete || plan.allocation) return std::nullopt;  // M148 (D-150): the window opens (progress)
             return damage_step_roll(state, f, plan);
         }
         if (casualty_decision_needed(state, f)) {
@@ -643,6 +690,13 @@ void attack_progress(GameState& state, DiceSource& dice, Events& events) {
             throw std::logic_error("attack flow: the batch's save rolls wait for a player (D-095)");
         }
         if (b.priority) {
+            if (records_in_play(state)) {
+                // M148 (D-150): an attack allocated to a model with a rule that answers it (Resilient Organism).
+                if (const DamagePlan plan = plan_damage(state, f); plan.allocation) {
+                    open_allocation_window(state, batch.target, plan.model, *plan.allocation);
+                    return;
+                }
+            }
             // D-096: every damage roll the batch needs is made; 05.04 resolves with them, in the order they were made.
             const std::vector<ModelId> priority = *b.priority;
             const std::vector<CharacteristicRoll> rolls = b.damage_rolls;
@@ -777,6 +831,9 @@ void make_attack_roll(GameState& state, RollKind roll, DiceSource& dice, Events&
         case RollKind::RollOff:  // D-128: not an attack, and 15.02 doesn't list it
         case RollKind::SecondaryDraw:  // D-129: not an attack, and 15.02 doesn't list it
         case RollKind::Reroll:  // D-149: a window's re-roll (stratagems.cpp)
+        case RollKind::RuleTest:  // D-150: a triggered rule's rolls (triggered_rules.cpp)
+        case RollKind::RuleMortalWounds:
+        case RollKind::RuleRoll:
             break;
     }
     throw std::logic_error("attack flow: an attack makes no " + std::string(roll_kind_name(roll)) + " roll");
@@ -840,6 +897,9 @@ void apply_attack_roll(GameState& state, RollKind roll, std::size_t batch, const
         case RollKind::RollOff:  // D-128: not an attack, and 15.02 doesn't list it
         case RollKind::SecondaryDraw:  // D-129: not an attack, and 15.02 doesn't list it
         case RollKind::Reroll:  // D-149: a window's re-roll (stratagems.cpp)
+        case RollKind::RuleTest:  // D-150: a triggered rule's rolls (triggered_rules.cpp)
+        case RollKind::RuleMortalWounds:
+        case RollKind::RuleRoll:
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll waits in a window");
@@ -890,6 +950,9 @@ event::RerolledRoll attack_roll_result(const GameState& state, RollKind roll, st
         case RollKind::RollOff:  // D-128: not an attack, and 15.02 doesn't list it
         case RollKind::SecondaryDraw:  // D-129: not an attack, and 15.02 doesn't list it
         case RollKind::Reroll:  // D-149: a window's re-roll (stratagems.cpp)
+        case RollKind::RuleTest:  // D-150: a triggered rule's rolls (triggered_rules.cpp)
+        case RollKind::RuleMortalWounds:
+        case RollKind::RuleRoll:
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll is re-rolled here");
@@ -973,6 +1036,9 @@ void describe_attack_roll(const GameState& state, RollKind roll, RollDiceInfo& i
         case RollKind::RollOff:  // D-128: not an attack, and 15.02 doesn't list it
         case RollKind::SecondaryDraw:  // D-129
         case RollKind::Reroll:  // D-149: stratagems.cpp
+        case RollKind::RuleTest:  // D-150: triggered_rules.cpp
+        case RollKind::RuleMortalWounds:
+        case RollKind::RuleRoll:
             return;
     }
 }
@@ -1357,7 +1423,19 @@ void apply_details(GameState& state, Side, const action::RetargetAttacks& a, Dic
         for (const std::size_t s : f.batches[i].selections) {
             if (std::find(moved.begin(), moved.end(), s) != moved.end()) continue;
             dropped = true;
-            const SelectionDice d = selection_dice(selected_profile(state, f.selections[s]), f.selections[s], f.context);
+            std::optional<WeaponProfile> wp;  // M148 (D-150): with the records' modifiers of its A
+            if (records_in_play(state)) {
+                const Unit& attacker = unit_ref(state, f.attacker);
+                const WeaponProfile& base = selected_profile(state, f.selections[s]);
+                if (const Model* m = find_model(attacker, f.selections[s].attacker); m != nullptr) {
+                    if (auto modified = record_weapon_attacks(state, attacker, *m, base)) {
+                        wp = base;
+                        wp->attacks = *modified;
+                    }
+                }
+            }
+            const SelectionDice d =
+                selection_dice(wp ? *wp : selected_profile(state, f.selections[s]), f.selections[s], f.context);
             dice += d.dice;
             if (d.random) random.push_back(RandomAttackDice{s, f.selections[s].attacker, *d.random, d.bonus});
         }
@@ -1386,6 +1464,8 @@ void apply_details(GameState& state, Side, const action::OrderCasualties& a, Dic
         resolve_deadly_demise_casualties(state, a.target, a.priority, events);  // 06.02 (D-106: 24.08)
     } else if (state.flow.effect) {
         resolve_effect_casualties(state, a.target, a.priority, events);  // 06.02 (D-099: 15.05, 15.06)
+    } else if (rule_casualties_pending(state)) {
+        resolve_rule_casualties(state, a.priority, events);  // 06.02 (D-150: a triggered rule's mortal wounds)
     } else if (state.flow.attack && state.flow.attack->pending_mortal_wounds > 0) {
         resolve_attack_mortal_wounds(state, a.priority, events);  // 06.02 ([HAZARDOUS] hazards, 24.15)
     } else if (state.flow.attack) {
@@ -1394,7 +1474,9 @@ void apply_details(GameState& state, Side, const action::OrderCasualties& a, Dic
         // D-106: with Feel No Pain (24.12) each damaging attack waits for its roll, as a random D does. D-144 follow-up:
         // a Feel No Pain that applies to these wounds (a normal attack's, or 24.10's mortal wounds).
         const WoundOrigin origin = attack_wound_origin(f.batches[b.batch].profile, b.mortal);
-        if (f.batches[b.batch].profile.damage.is_fixed() && !unit_feel_no_pain(unit_ref(state, a.target), origin)) {
+        // M148 (D-150): an attack allocation a rule can answer (Resilient Organism) also waits, attack by attack.
+        if (f.batches[b.batch].profile.damage.is_fixed() && !unit_feel_no_pain(unit_ref(state, a.target), origin) &&
+            (b.mortal || !allocation_rule_possible(state, unit_ref(state, a.target)))) {
             if (b.mortal) {
                 resolve_devastating(state, a.priority, dice_roller(dice), {}, events);  // 24.10 / 06.02 (D-101)
             } else {

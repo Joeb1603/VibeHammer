@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "1705-379b-330d-36d4",
+    "name": "Resilient Organism",
+    "hash": "fnv1a64:00069553daefe4ae"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "attack_allocated"
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "modify": {
+            "value": "D",
+            "set": 0,
+            "attacks": {
+              "against": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -100,6 +100,8 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
         {Side::B, decision::ChooseAttacker{}},                                         // M126 (D-128)
         {Side::A, decision::ChooseSecondaryMissions{}},                                // M127 (D-129)
         {Side::B, decision::ResolveSecondary{SecondaryStep::Achieve, "Test Kills"}},   // M127 (D-129)
+        {Side::A, decision::ChooseRuleOption{3, 0, UnitId{2}, 2}},                     // M148 (D-150)
+        {Side::B, decision::SelectRuleTargets{4, 0, std::nullopt, {UnitId{5}, UnitId{6}}, 1}},  // M148 (D-150)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<DecisionKind>);
     for (const auto& d : all) {
@@ -116,7 +118,8 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
                              RollKind::Mobile,                  // M115 (D-117)
                              RollKind::RollOff,                 // M126 (D-128)
                              RollKind::SecondaryDraw,           // M127 (D-129)
-                             RollKind::Reroll}) {               // M147 (D-149)
+                             RollKind::Reroll,                  // M147 (D-149)
+                             RollKind::RuleTest, RollKind::RuleMortalWounds, RollKind::RuleRoll}) {  // M148 (D-150)
         const PendingDecision d{Side::A, decision::RollDice{r, UnitId{3}}};
         EXPECT_EQ(round_trip(d), d) << describe(d);
         EXPECT_EQ(Json(d).at("roll").get<std::string>(), roll_kind_name(r));
@@ -315,6 +318,8 @@ TEST(Serialization, EveryActionKindRoundTrips) {
         action::ChooseSecondaryMissions{SecondaryMode::Fixed, {"Test Kills", "Test Hold"}},       // M127 (D-129)
         action::ResolveSecondary{SecondaryStep::Discard, std::nullopt},                           // M127 (D-129)
         action::UseRule{2, 1, 0, {0, 3}},                                                         // M147 (D-149)
+        action::ChooseRuleOption{1},                                                              // M148 (D-150)
+        action::SelectRuleTargets{{UnitId{3}, UnitId{5}}},                                        // M148 (D-150)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameAction>);
     for (const auto& a : all) {
@@ -503,8 +508,12 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::SecondaryMissionAchieved{Side::B, "Test Kills", 5},                                             // M127
         event::RollChangedByRule{RollKind::Wound, UnitId{1}, {"Veterans of the Long War"}, {0, 2}, {1, 4, 1}, {5, 4, 3},
                                  std::nullopt, event::WoundRollsMade{0, WoundRolls{3, {}}}},                   // M147
-        event::RollChangedByRule{RollKind::Hit, UnitId{1}, {"Sure Shot"}, {1}, {2, 2}, {2, 6}, 6,
-                                 event::SaveRollsMade{UnitId{2}, {2, 6}}},                                     // M147
+        event::RuleUsed{"Dark Pacts", Side::A, UnitId{3}},                                                     // M148
+        event::RuleOptionChosen{"Dark Pacts", Side::A, UnitId{3}, 1, "[SUSTAINED HITS 1]"},                    // M148
+        event::RuleUnitsSelected{"Focus of Hatred", Side::A, "focus", {UnitId{7}}},                            // M148
+        event::RuleTestTaken{"Shadow in the Warp", UnitId{2}, true,
+                             LeadershipRoll{TwoD6{{3, 2}}, 7, false, 1, -1}, true},                            // M148
+        event::RuleDiceRolled{"Eye of Abaddon", Side::A, std::nullopt, {5}, 0, 4, true},                       // M148
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {
@@ -514,6 +523,11 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         EXPECT_EQ(j.at("rule").get<std::string>(), std::string(event_rule(e)));
     }
     EXPECT_EQ(round_trip_event(event::GameOver{std::nullopt, "draw"}), GameEvent{(event::GameOver{std::nullopt, "draw"})});
+    // M147 (D-149): a roll change's set form (one entry per kind above, so the second form is checked here; M148 moved it
+    // out of the list, whose size is the variant's).
+    const event::RollChangedByRule set{RollKind::Hit, UnitId{1}, {"Sure Shot"}, {1}, {2, 2}, {2, 6}, 6,
+                                       event::SaveRollsMade{UnitId{2}, {2, 6}}};
+    EXPECT_EQ(round_trip_event(set), GameEvent{set});
     const event::ChargeResolved failed{UnitId{1}, false, "11.02: unit 1 does not make a charge move; the charge fails"};
     EXPECT_EQ(round_trip_event(failed), GameEvent{failed});
     // M97 (D-099): the two effect events cite their stratagem's rule.

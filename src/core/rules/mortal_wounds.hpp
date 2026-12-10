@@ -30,8 +30,10 @@ struct MortalWoundsResult {
 // candidate (the controlling player's choice; M5 makes it a PendingDecision), or for every wound when
 // `ask_when_forced` (D-051's preview, which follows each step).
 // M104 (D-106): with Feel No Pain (24.12) each mortal wound's D6 comes from `fnp` (wounds = 1), in order.
+// M148 (D-150): `psychic` when a psychic ability inflicts them (22.03: each wound lost is a psychic attack).
 [[nodiscard]] MortalWoundsResult inflict_mortal_wounds(Unit& unit, int count, const ModelChooser& choose,
-                                                       bool ask_when_forced = false, const FeelNoPainRoller& fnp = {});
+                                                       bool ask_when_forced = false, const FeelNoPainRoller& fnp = {},
+                                                       bool psychic = false);
 
 // ---- 06.03 Hazard Rolls ----
 

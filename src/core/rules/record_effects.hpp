@@ -31,6 +31,9 @@ struct GameState;
 
 // Whether a record is in play (army rules on with an attachment): the off path's one check.
 [[nodiscard]] bool records_in_play(const GameState& state) noexcept;
+// M148 (D-150): `unit` matches the filter `f` read for side `side` (friendly or enemy to it, its selections by name,
+// keywords).
+[[nodiscard]] bool record_unit_matches(const GameState& state, const RecordUnitFilter& f, Side side, const Unit& unit);
 
 // The records' modifiers of a model's characteristic (M, T, Sv, InSv, Ld, OC), each with its record as source, and
 // whether a record has its detrimental modifiers ignored (02.02.02).
@@ -68,6 +71,16 @@ struct RecordAttackEffects {
                                                         const Model& model, const WeaponProfile& profile,
                                                         const Unit& target);
 
+// M148 (D-150): option `option` (0-based) of a triggered effect's choice in words, from the record as written: its
+// grants as "[LETHAL HITS]", its other blocks as their JSON ("Option 2" if the record has none).
+[[nodiscard]] std::string rule_option_label(const GameState& state, std::uint32_t record, std::uint32_t effect,
+                                            std::uint32_t option);
+
+// M148 (D-150): the A of `profile` (one of `model`'s weapons) with the records' modifiers of it (app 02.02.01; Chance
+// for Glory's +1), read where the A is (04.02 and the attack dice); nullopt when none applies (or no record is in play).
+[[nodiscard]] std::optional<DiceExpr> record_weapon_attacks(const GameState& state, const Unit& unit, const Model& model,
+                                                            const WeaponProfile& profile);
+
 // The weapon abilities the records grant `profile` (one of `model`'s weapons) now, added to `out`.
 void add_record_weapon_abilities(const GameState& state, const Unit& unit, const Model& model,
                                  const WeaponProfile& profile, WeaponAbilities& out);
@@ -86,6 +99,10 @@ void add_record_weapon_abilities(const GameState& state, const Unit& unit, const
 // instead: this is for the save, advance, charge and battle-shock rolls.
 [[nodiscard]] std::vector<RuleBlockRef> record_roll_rules(const GameState& state, const Unit& unit, const Model* model,
                                                           RecordRoll roll);
+
+// M148 (D-150): whether a re-roll or set block is the roller's decision: its effect's (D-149), or, in a triggered effect
+// (whose "decision" is the use of the rule), the block's own ("reroll": {..., "decision": "optional"}).
+[[nodiscard]] bool roll_rule_optional(const GameState& state, const RuleBlockRef& ref);
 
 // A rule block's effect and block (the refs are the game's own: ArmyRulesState::records).
 [[nodiscard]] const RecordEffect& record_effect(const GameState& state, const RuleBlockRef& ref);

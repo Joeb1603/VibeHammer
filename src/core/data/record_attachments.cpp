@@ -65,7 +65,7 @@ std::vector<ModelId> bearers(GameState& state, const BuiltPart& p, const Invento
 void write_grants(GameState& state, const ArmyRulesState& rules, const RecordAttachment& a) {
     const RuleRecord& rec = rules.records[a.record];
     for (const RecordEffect& e : rec.effects) {
-        if (e.when == RecordWhen::Aura) continue;
+        if (e.when == RecordWhen::Aura || e.trigger) continue;  // D-150: a triggered grant is written when it resolves
         for (const RecordBlock& b : e.blocks) {
             const auto* g = std::get_if<RecordGrant>(&b);
             if (g == nullptr || (!g->core_ability && g->keyword.empty())) continue;
@@ -103,6 +103,7 @@ void write_grants(GameState& state, const ArmyRulesState& rules, const RecordAtt
                         if (part != nullptr && part->role == AttachedRole::Leader) give(*u, m, a.models);
                         break;
                     }
+                    case RecordWho::Army: break;  // D-150: only on a triggered effect
                 }
             }
         }

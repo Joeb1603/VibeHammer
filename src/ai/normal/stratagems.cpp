@@ -563,6 +563,9 @@ std::optional<RerollPick> best_command_reroll(analysis::OddsCache& cache, const 
         case core::RollKind::RollOff:         // M126 (D-128): nor a roll-off
         case core::RollKind::SecondaryDraw:   // M127 (D-129): nor a card drawn
         case core::RollKind::Reroll:          // M147 (D-149): a record's re-roll, not a window's roll
+        case core::RollKind::RuleTest:        // M148 (D-150): a triggered rule's rolls open no window
+        case core::RollKind::RuleMortalWounds:
+        case core::RollKind::RuleRoll:
             break;
     }
     return std::nullopt;

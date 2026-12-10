@@ -671,6 +671,40 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                         card.result = result;
                         identify(card, core::RollKind::DeadlyDemiseWounds, e.unit);
                         cards.push_back(card);
+                    } else if constexpr (std::is_same_v<T, ev::RuleTestTaken>) {
+                        if (!show) return;
+                        // M148 (D-150): a record's Leadership or Battle-shock test (app 01.06.01, 01.07.02), the unit's
+                        // player's roll, its modifier as part of the roll.
+                        const core::LeadershipRoll& l = e.roll;
+                        DiceCard card{e.battle_shock ? "Battle-shock test" : "Leadership test",
+                                      unit_name(state, e.unit) + ": " + e.rule,
+                                      std::string(l.third_die ? "3D6" : "2D6") +
+                                          (l.modifier != 0 ? (l.modifier > 0 ? " +" : " ") + std::to_string(l.modifier)
+                                                           : std::string()) +
+                                          ": need " + std::to_string(l.target) + "+ to pass",
+                                      "", e.battle_shock ? "01.07" : "01.06", side_of(state, e.unit, core::Side::A),
+                                      two_dice(l.roll, l.success, false)};
+                        if (l.third_die) card.dice.push_back(DieFace{*l.third_die, l.success, false, false});
+                        card.result = std::to_string(l.total()) + ": " +
+                                      (l.success ? "passed" : (e.becomes_battle_shocked ? "battle-shocked" : "failed"));
+                        identify(card, core::RollKind::RuleTest, e.unit);
+                        cards.push_back(card);
+                    } else if constexpr (std::is_same_v<T, ev::RuleDiceRolled>) {
+                        if (!show) return;
+                        // M148 (D-150): a record's D6 (its success on `on`+) or its mortal wounds' roll (06.02).
+                        const bool d6 = e.on > 0;
+                        DiceCard card{roll_label(d6 ? core::RollKind::RuleRoll : core::RollKind::RuleMortalWounds),
+                                      d6 ? e.rule
+                                         : e.rule + ": mortal wounds" +
+                                               (e.unit ? " on " + unit_name(state, *e.unit) : std::string()),
+                                      d6 ? "On a " + std::to_string(e.on) + "+ the rule takes effect"
+                                         : std::string("The number of mortal wounds"),
+                                      "", d6 ? "D-150" : "06.02", e.side, {}};
+                        for (const int face : e.dice) card.dice.push_back(DieFace{face, !d6 || face >= e.on, false, !d6});
+                        card.result = d6 ? (e.success ? "Succeeds" : "Fails")
+                                         : plural(e.mortal_wounds, "mortal wound", "mortal wounds");
+                        identify(card, d6 ? core::RollKind::RuleRoll : core::RollKind::RuleMortalWounds, e.unit);
+                        cards.push_back(card);
                     } else if constexpr (std::is_same_v<T, ev::DiceRerolled>) {
                         // 15.02 (D-096): the roll's card again, from the rebuilt roll event (which also updates the
                         // attack context, as the first roll did).
@@ -830,6 +864,20 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
                         "): a 1 is re-rolled, never more than once";
             break;
         }
+        case core::RollKind::RuleTest:  // M148 (D-150): app 01.06.01 / 01.07.02
+            card.title = info->battle_shock_test ? "Battle-shock test" : "Leadership test";
+            card.purpose = unit + ": " + info->rule;
+            card.need = info->expression + ": need " + need + " to pass (after its modifiers)" +
+                        (info->battle_shock_test ? "; failed: battle-shocked" : "; failed: the rule's mortal wounds");
+            break;
+        case core::RollKind::RuleMortalWounds:  // M148 (D-150): 06.02
+            card.purpose = info->rule + ": mortal wounds on " + unit;
+            card.need = info->expression + ": the number of mortal wounds";
+            break;
+        case core::RollKind::RuleRoll:  // M148 (D-150)
+            card.purpose = info->rule;
+            card.need = "One D6: on a " + need + " the rule takes effect";
+            break;
     }
     return card;
 }

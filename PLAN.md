@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M147 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M148 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1, Phase 2 and Phase 3 batch lists; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -190,6 +190,7 @@ Open items still carried are listed under "Later" below.
 | M145 | The effect layer's design, one modifier pipeline and the rules inventory (open items) |
 | M146 | The record kernel and passive effects (open items) |
 | M147 | Re-rolls and roll changes (open items) |
+| M148 | Triggered effects (open items) |
 
 ---
 
@@ -332,19 +333,8 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
    `docs/plan_archive.md`, D-147.
 2. **M146: the record kernel and passive effects** (xhigh). ✅ Done: `docs/plan_archive.md`, D-148.
 3. **M147: re-rolls and roll changes** (xhigh). ✅ Done: `docs/plan_archive.md`, D-149.
-4. **M148: triggered effects** (xhigh).
-   - Triggers: the start or end of a phase or turn, a unit selected to shoot or fight, a unit that has just shot, a
-     model destroyed.
-   - Optional uses and choices, each a decision of its player's, with declining listed first.
-   - Durations as one lifetime mechanism (01.02.02's persisting effects), in place of per-rule flags.
-   - Once-per limits (01.03.01), and rules that happen at the same time resolved in 01.03.02's order.
-   - Leadership tests (01.06.01), mortal wounds (06.02), psychic attacks (22.03), healing and returning models
-     (02.02.04, 01.02.03), and gaining CP.
-   - *Records:* Dark Pacts, Shadow in the Warp, Focus of Hatred, Hyper-adaptations, Empyric Wellspring, Chance for
-     Glory, Despoilers, Death Scream, Resilient Organism, Eye of Abaddon and Warmaster's Gift (from M146: it needs the
-     focus; its critical-threshold block is in, D-148). (Mark of Legend came in M147, D-149.)
-   - M147's `GameState::rule_uses` (01.03.01's once-per uses of re-rolls) becomes the general once-per state.
-   - 22.03 leaves `D119_Coverage`'s exemptions.
+4. **M148: triggered effects** (xhigh). ✅ Done: `docs/plan_archive.md`, D-150. (Healing and returning models moved
+   to M149, Hyper Adaptations to M151: D-150 section 8.)
 5. **M149: faction stratagems as data** (xhigh).
    - A stratagem record holds its CP, WHEN as a window timing, TARGET as a unit filter, EFFECT built from the blocks,
      and its restrictions.
@@ -353,6 +343,10 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
    - 15.01's limits apply to every stratagem, and 15.01.01's cost changes are in (Lord of Chaos, Will of the Hive
      Mind).
    - *Records:* the 15 stratagems of the stock detachments, except those that wait for M150 or M151.
+   - Healing and returning models (app 02.02.04, 01.02.03), from M148 (D-150 section 8): their stock users are
+     Infernal Vigour and Endless Swarm. The reader's `"heal"` (refused naming M149) and `cp`'s object form open here.
+     The stratagem records reuse M148's triggers, windows (`UseRule` beside the stratagems), steps, selections with
+     lifetimes (`GameState::rule_effects`; Endless Ire's new focus is a `select ... "as": "focus"`) and once-per uses.
    - The client words their cards from their structure (D-135's way).
    - Format 8 is kept if every older file reads the same (army rules are opt-in). Otherwise a new format reads older
      files as before.
@@ -364,6 +358,9 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
 7. **M151: the long tail, and the stock lists complete** (high).
    - Each rule that no block fits gets a new block if other rules will use it. Otherwise it gets a small hand-written
      rule behind the record interface, with its own tests (e.g. Death Frenzy's fight on death, 05.04.05).
+   - Hyper Adaptations (Invasion Fleet), from M148 (D-150 section 8): its Hive Predators clause needs [PRECISION] on
+     part of an attack pool (05.03.02) and Swarming Instincts a target-conditioned grant on units of either keyword.
+     Its trigger (`start_of_battle_round`, `"round": 1`, a choice for the battle) is in since M148.
    - Every rule of the four stock lists is applied. With army rules on, a bot-against-bot game with each of the three
      detachments runs to the end.
    - A replay with army rules on.
@@ -420,6 +417,13 @@ Open for the user:
 - D-149's own decisions (section 9), above all: a mandatory re-roll as the roller's own RollDice, optional ones in the
   window just after the roll, Veterans of the Long War's "instead", a save roll "made for the bearer" only when its
   model alone takes the saves, Mark of Legend applied in M147, and `auto_decline` declining the rules' options too;
+- the manual mouse check of M148: a Strike Force custom battle with army rules on, a Legionaries unit selected to shoot
+  (the "Use Dark Pacts?" window, its Leadership test card, the choice's two buttons), the Focus of Hatred selection at
+  the start of the Command phase, and Shadow in the Warp's window in a Command phase;
+- D-150's own decisions (section 11), above all: a player's mandatory rules before their optional window, a rule's own
+  tests opening no Command Re-roll or Insane Bravery window, Resilient Organism's D set to 0 as final over D-148's floor
+  (app 02.02.01), Shadow in the Warp in 08.04 after the battle-shock step, CP gained uncapped, healing moved to M149 and
+  Hyper Adaptations to M151;
 - carried from Phase 3 (`docs/plan_archive.md`, "Phase 3 of the roadmap: the batch"), still open:
   - the manual mouse checks of M140 and M141 on Windows;
   - a real New Recruit export checked against M141's import (D-143);

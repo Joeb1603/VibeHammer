@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "core/state/decision.hpp"
+#include "core/state/rule_uses.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -90,6 +91,9 @@ struct StratagemWindow {
     // ascending, never re-rolled or set again. Each omitted from JSON when empty.
     std::vector<std::size_t> reroll_due{};
     std::vector<std::size_t> set_dice{};
+    // M148 (D-150): the optional triggered rules the window offers (a trigger's window: its side's, each used once);
+    // omitted from JSON when empty.
+    std::vector<TriggeredRule> triggered{};
     friend bool operator==(const StratagemWindow&, const StratagemWindow&) = default;
 };
 

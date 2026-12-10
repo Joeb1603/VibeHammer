@@ -80,6 +80,9 @@ struct RollDiceInfo {
     std::optional<RollKind> rerolling{};
     std::vector<std::size_t> reroll_dice{};
     std::vector<std::string> reroll_rules{};
+    // M148 (D-150): a triggered rule's roll (RuleTest, RuleMortalWounds, RuleRoll): the rule's name, and a test's kind.
+    std::string rule{};
+    bool battle_shock_test = false;
     friend bool operator==(const RollDiceInfo&, const RollDiceInfo&) = default;
 };
 [[nodiscard]] std::optional<RollDiceInfo> roll_dice_info(const GameState& state);
@@ -118,6 +121,10 @@ struct RuleOption {
     std::vector<bool> pickable;  // per die: the rule can re-roll (or set) it now
     bool whole_roll = false;     // a roll of several dice added together: re-rolled in full (01.05.02)
     std::vector<std::size_t> failed;  // "any" on hit or wound rolls: the failed ones, its first answer
+    // M148 (D-150): a triggered rule (a window that follows no roll): its UseRule names `unit` (its subject; none: the
+    // army's rule) and no dice.
+    std::optional<UnitId> unit{};
+    bool triggered = false;
     friend bool operator==(const RuleOption&, const RuleOption&) = default;
 };
 

@@ -12,6 +12,10 @@
 // M147 (D-149) adds the "reroll" block, roll_change's die "set" to a value (01.05.08), an attack's target "within range
 // of an objective" ({"target": {"within_objective_range": true}}), and the effect's "decision": "optional" and
 // "limit" (01.03.01) on an effect whose blocks are all re-rolls and roll changes (M148 reads them on the others).
+// M148 (D-150) adds triggered effects: "when": {"on": ...} (a trigger with its phase, player, battle round, rule, unit
+// filter and "if"), "for" (how long its blocks persist, app 01.02.02), "who": "army", "decision" and "limit" on a
+// trigger, the steps "test", "mortal_wounds", "select", "choose", "roll" and "cp" (a gain), the filters
+// {"selected": name} and an attack's "attacker", a re-roll's own "decision", and modifying A.
 // Each record is kept as read (`json`: written back exactly, compared by ==); the typed form is derived from it.
 
 #include <array>
@@ -57,10 +61,13 @@ struct RuleKey {
 
 // A unit or model filter: "side" ("friendly" or "enemy", relative to the record's side; absent: either), "keywords"
 // (every one) and "not_keywords" (none of them).
+// M148 (D-150): "selected": the unit is one of that selection's (a triggered rule's "select" ... "as", of the record's
+// side: the focus of hatred).
 struct RecordUnitFilter {
     std::optional<bool> friendly;
     std::vector<std::string> keywords;
     std::vector<std::string> not_keywords;
+    std::string selected;
     friend bool operator==(const RecordUnitFilter&, const RecordUnitFilter&) = default;
 };
 
@@ -68,11 +75,13 @@ struct RecordUnitFilter {
 // unit; otherwise the attacks its models make) and "target" (a filter of the target unit's keywords). M147 (D-149): the
 // target's "within_objective_range" (true: the target unit is within range of one or more objectives, 14.02; false:
 // of none), read when the attack's batch is gathered.
+// M148 (D-150): "attacker": a filter of the attacking model's keywords (19.03: its own).
 struct RecordAttackFilter {
     std::optional<WeaponKind> type;
     bool against = false;
     RecordUnitFilter target;
     std::optional<bool> target_within_objective;
+    std::optional<RecordUnitFilter> attacker;
     friend bool operator==(const RecordAttackFilter&, const RecordAttackFilter&) = default;
 };
 
@@ -141,10 +150,13 @@ enum class RecordDice : std::uint8_t {
 
 // "reroll": the effect's unit's (or bearer's) rolls of a kind, of the attacks of "attacks" (hit, wound and damage
 // rolls). Mandatory unless the effect is "decision": "optional"; "any" and "one" are always the roller's decision.
+// M148 (D-150): a re-roll's own "decision": "optional" (the roller's), for a triggered effect whose trigger is mandatory
+// (Despoilers: "you can re-roll").
 struct RecordReroll {
     RecordRoll roll = RecordRoll::Hit;
     RecordDice dice = RecordDice::Ones;
     RecordAttackFilter attacks;
+    bool optional = false;
     friend bool operator==(const RecordReroll&, const RecordReroll&) = default;
 };
 
@@ -169,7 +181,91 @@ enum class RecordWho : std::uint8_t {
     Unit,     // "unit": every model of the unit that has the rule (the whole attached unit, 19.04)
     Models,   // "this_model" / "bearer": the rule's own models (an enhancement's, a wargear ability's bearers)
     Leaders,  // "leaders": the models of the CHARACTER leading the unit (19.04)
+    Army,     // M148 (D-150): "army": the rule is the army's, used once for it (a trigger's who)
 };
+
+// M148 (D-150): the triggers (D-147 section 2's "on").
+enum class RecordTrigger : std::uint8_t {
+    StartOfBattleRound,  // "start_of_battle_round" (07.01; "round": that battle round only)
+    StartOfTurn,         // "start_of_turn" (07.02)
+    EndOfTurn,           // "end_of_turn" (07.02 End of Turn step)
+    StartOfPhase,        // "start_of_phase"
+    EndOfPhase,          // "end_of_phase"
+    CommandPhase,        // "command_phase": in the Command phase, resolved in 08.04 Command Abilities
+    SelectedToShoot,     // "selected_to_shoot" (10.02)
+    SelectedToFight,     // "selected_to_fight" (12.04)
+    HasShot,             // "has_shot": the unit's (or model's) ranged attacks are resolved
+    Destroyed,           // "destroyed": a unit of "units" is destroyed (resolved once the attacks are, 05.04.04)
+    AttackAllocated,     // "attack_allocated": an attack allocated to the rule's model (05.04)
+    RuleUsed,            // "rule_used": the unit used the rule "rule" (Despoilers after a Dark Pact)
+};
+[[nodiscard]] std::string_view to_string(RecordTrigger t);
+
+enum class RecordPhase : std::uint8_t { Any, Command, Movement, Shooting, Charge, Fight };
+enum class RecordPlayer : std::uint8_t { Any, Self, Opponent };  // whose turn: the rule's player's, the opponent's
+
+struct RecordOn {
+    std::vector<RecordTrigger> on;  // one or more
+    RecordPhase phase = RecordPhase::Any;
+    RecordPlayer player = RecordPlayer::Any;
+    int round = 0;                           // start_of_battle_round: 0 each
+    std::string rule;                        // rule_used: the rule's name
+    std::optional<RecordUnitFilter> units;   // the trigger's unit
+    bool wounded = false;                    // "if": {"wounded": true}: a subject model has lost wounds (02.02.05)
+    friend bool operator==(const RecordOn&, const RecordOn&) = default;
+};
+
+// M148 (D-150): the units a step is about: the effect's subject unit, the units the effect selected, or a filter.
+enum class RecordUnits : std::uint8_t { Subject, Selected, Filter };
+
+// "test": a Leadership test (01.06.01) or a battle-shock test (01.07.02) for each of `units`, each modifier added to it
+// (an amount, or only for a unit within "within" of a unit of "of"); on a failed Leadership test, the "fail" mortal
+// wounds on that unit.
+struct RecordTestModifier {
+    int add = 0;  // "add" or "subtract" (negative)
+    int within_in = 0;
+    std::optional<RecordUnitFilter> of;
+    friend bool operator==(const RecordTestModifier&, const RecordTestModifier&) = default;
+};
+struct RecordMortalWounds {
+    DiceExpr amount = DiceExpr::fixed(1);
+    RecordUnits units = RecordUnits::Subject;
+    bool psychic = false;  // 22.03: a psychic ability's mortal wounds are a psychic attack
+    friend bool operator==(const RecordMortalWounds&, const RecordMortalWounds&) = default;
+};
+struct RecordTest {
+    bool battle_shock = false;
+    RecordUnits units = RecordUnits::Subject;
+    RecordUnitFilter filter;
+    std::vector<RecordTestModifier> modifiers;
+    std::optional<RecordMortalWounds> fail;
+    friend bool operator==(const RecordTest&, const RecordTest&) = default;
+};
+// "select": `count` units of "units" (on the battlefield; "hit": hit by the subject's attacks), kept as "as".
+struct RecordSelect {
+    RecordUnitFilter units;
+    bool hit = false;
+    int count = 1;
+    std::string as;
+    friend bool operator==(const RecordSelect&, const RecordSelect&) = default;
+};
+// "choose": one of `options` lists of blocks (their blocks are the effect's, RecordEffect::block_option).
+struct RecordChoose {
+    std::uint32_t options = 0;
+    friend bool operator==(const RecordChoose&, const RecordChoose&) = default;
+};
+// "roll": one D6; on "on"+ the player gains "cp" CP.
+struct RecordRollStep {
+    int on = 4;
+    int cp = 0;
+    friend bool operator==(const RecordRollStep&, const RecordRollStep&) = default;
+};
+// "cp": the player gains that many CP.
+struct RecordCp {
+    int amount = 1;
+    friend bool operator==(const RecordCp&, const RecordCp&) = default;
+};
+using RecordStep = std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp>;
 
 // 22.01: an aura's range from its source models ("from": a filter of the rule's own models; absent: all of them) to the
 // models of units of "units". The range is one of the record's "values" by name (another rule can modify it) or inches.
@@ -190,7 +286,13 @@ struct RecordEffect {
     // on an effect whose blocks are all re-rolls and roll changes.
     bool optional = false;
     RuleLimit limit = RuleLimit::None;
-    friend bool operator==(const RecordEffect&, const RecordEffect&) = default;
+    // M148 (D-150): a triggered effect: its trigger, its steps in order, each block's option (0: always; k: the choose
+    // step's option k, 1-based), how long its blocks persist ("for"), and an attack_allocated effect's D set to 0.
+    std::optional<RecordOn> trigger;
+    std::vector<RecordStep> steps;
+    std::vector<std::uint32_t> block_option;
+    RuleLifetime lifetime = RuleLifetime::Phase;
+    bool zero_damage = false;
 };
 
 struct RuleRecord {

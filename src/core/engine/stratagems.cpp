@@ -580,7 +580,9 @@ std::optional<std::string> rule_problem(const GameState& state, Side side, const
         return "D-149: " + name + " is the rule of the player making the roll (app 01.03.01)";
     }
     const RecordEffect& e = record_effect(state, ref);
-    if (!e.optional) return "D-149: " + name + "'s re-roll is mandatory: it is made with the roll (RollDice)";
+    if (!roll_rule_optional(state, ref)) {
+        return "D-149: " + name + "'s re-roll is mandatory: it is made with the roll (RollDice)";
+    }
     if (e.limit != RuleLimit::None && limit_used(state, use_of(state, ref, side, w))) {
         return "D-149: " + name + " can be used " + std::string(limit_words(e.limit)) + " (app 01.03.01), and " +
                side_label(side) + " has used it";
@@ -618,7 +620,7 @@ MandatoryRerolls mandatory_rerolls(const GameState& state, const StratagemWindow
     MandatoryRerolls out;
     for (const RuleBlockRef& ref : window_roll_rules(state, w)) {
         const RecordBlock& b = record_block(state, ref);
-        if (record_effect(state, ref).optional || !std::holds_alternative<RecordReroll>(b)) continue;
+        if (roll_rule_optional(state, ref) || !std::holds_alternative<RecordReroll>(b)) continue;
         const std::vector<std::size_t> dice = rule_dice(state, w, b);
         if (dice.empty()) continue;
         for (const std::size_t d : dice) {
@@ -657,6 +659,7 @@ std::vector<std::vector<std::size_t>> rule_answers(const GameState& state, const
 
 bool can_use_any(const GameState& state, Side side, const StratagemWindow& w) {
     if (!rule_options(state, side, w).empty()) return true;  // M147 (D-149): a record's optional re-roll
+    if (!w.triggered.empty() && !triggered_options(state, side, w).empty()) return true;  // M148 (D-150)
     for (const Stratagem s : kStratagems) {
         if (is_roll_stratagem(s) != is_roll_window(w)) continue;
         if (is_roll_stratagem(s)) {
@@ -722,6 +725,9 @@ void apply_roll(GameState& state, const StratagemWindow& w, Events& events) {
         case RollKind::RollOff:  // D-128: 15.02 doesn't list it (a roll-off)
         case RollKind::SecondaryDraw:  // D-129: 15.02 doesn't list it (a card drawn)
         case RollKind::Reroll:  // D-149: a re-roll of the window's own roll
+        case RollKind::RuleTest:  // D-150: a triggered rule's rolls open no window (own decision)
+        case RollKind::RuleMortalWounds:
+        case RollKind::RuleRoll:
             break;
     }
     throw std::logic_error("D-096: a " + std::string(roll_kind_name(roll)) + " roll has no window after it");
@@ -758,6 +764,9 @@ event::RerolledRoll rerolled_result(const GameState& state, const StratagemWindo
         case RollKind::RollOff:  // D-128: 15.02 doesn't list it (a roll-off)
         case RollKind::SecondaryDraw:  // D-129: 15.02 doesn't list it (a card drawn)
         case RollKind::Reroll:  // D-149: a re-roll of the window's own roll
+        case RollKind::RuleTest:  // D-150: a triggered rule's rolls open no window (own decision)
+        case RollKind::RuleMortalWounds:
+        case RollKind::RuleRoll:
             break;
     }
     throw std::logic_error("D-096: an Explosives or Crushing Impact roll is not re-rolled");
@@ -778,11 +787,23 @@ void close_window(GameState& state, Events& events) {
             if (!owed.empty() && owed.front() != unit_of(w)) offer_battle_shock_window(state);
             return;
         }
+        case WindowTiming::AttackAllocated:  // M148 (D-150): the attack's allocation is answered
+            if (state.flow.attack && state.flow.attack->current) {
+                state.flow.attack->current->allocations_answered = w.batch + 1;
+            }
+            return;
         case WindowTiming::EndOfPhase:
         case WindowTiming::AfterAttacks:
         case WindowTiming::AfterChargeMove:  // D-099
         case WindowTiming::AfterSelectedToFight:  // D-114
         case WindowTiming::StartOfPhase:
+        case WindowTiming::AfterSelectedToShoot:  // M148 (D-150): the triggered rules' windows
+        case WindowTiming::CommandAbilities:
+        case WindowTiming::StartOfBattleRound:
+        case WindowTiming::StartOfTurn:
+        case WindowTiming::EndOfTurn:
+        case WindowTiming::AfterShooting:
+        case WindowTiming::AfterDestroyed:
             return;
     }
 }
@@ -980,6 +1001,13 @@ void open_window(GameState& state, WindowTiming timing, std::optional<UnitId> un
     if (!w.sides.empty()) state.flow.window = std::move(w);
 }
 
+void open_offer_window(GameState& state, StratagemWindow w) {
+    // D-007 first, as open_window; then its one side (01.03.02's turn in the queue), if it has something to use.
+    if (state.result || !side_has_models(state, Side::A) || !side_has_models(state, Side::B)) return;
+    if (w.sides.empty() || !can_use_any(state, w.sides.front(), w)) return;
+    state.flow.window = std::move(w);
+}
+
 std::optional<PendingDecision> window_decision(const GameState& state) {
     if (!state.flow.window) return std::nullopt;
     const StratagemWindow& w = *state.flow.window;
@@ -1032,6 +1060,12 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::UseStr
     for (const RuleBlockRef& ref : rule_options(state, side, w)) {
         for (std::vector<std::size_t>& dice : rule_answers(state, w, ref)) {
             out.push_back(action::UseRule{ref.record, ref.effect, ref.block, std::move(dice)});
+        }
+    }
+    // M148 (D-150): the triggered rules of this moment, after the stratagems (01.03.02: in any order the player picks).
+    if (!w.triggered.empty()) {
+        for (const TriggeredRule& r : triggered_options(state, side, w)) {
+            out.push_back(action::UseRule{r.record, r.effect, 0, {}, r.unit});
         }
     }
     return out;
@@ -1180,6 +1214,11 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
         return ValidationResult::failure("D-149: a rule's re-roll is used just after its roll (app 01.05.02)");
     }
     const StratagemWindow& w = *state.flow.window;
+    if (!is_roll_window(w)) {  // M148 (D-150): a triggered rule's use
+        if (auto p = triggered_use_problem(state, side, w, a)) return ValidationResult::failure(std::move(*p));
+        return ValidationResult::success();
+    }
+    if (a.unit) return ValidationResult::failure("D-149: a rule's re-roll names no unit");
     const RuleBlockRef ref{a.record, a.effect, a.block};
     if (auto p = rule_problem(state, side, w, ref)) return ValidationResult::failure(std::move(*p));
     const std::string name = record_name(state, ref.record);
@@ -1231,6 +1270,11 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
 
 void apply_details(GameState& state, Side side, const action::UseRule& a, DiceSource& dice, Events& events) {
     StratagemWindow& w = window_of(state);
+    if (!is_roll_window(w)) {  // M148 (D-150)
+        use_triggered_rule(state, side, a, events);
+        if (state.flow.window) continue_window(state, false, events);  // AttackAllocated's window goes on
+        return;
+    }
     const RuleBlockRef ref{a.record, a.effect, a.block};
     const RecordEffect& e = record_effect(state, ref);
     if (e.limit != RuleLimit::None) state.rule_uses.push_back(use_of(state, ref, side, w));  // 01.03.01
@@ -1291,6 +1335,16 @@ std::optional<WindowInfo> window_info(const GameState& state) {
                                                        stratagem_use_cost(s, mode), mode, std::move(targets),
                                                        std::move(models)});
             }
+        }
+        // M148 (D-150): the triggered rules the side can use now (UseRule with the unit).
+        for (const TriggeredRule& r : detail::triggered_options(state, info.side, w)) {
+            RuleOption o;
+            o.ref = RuleBlockRef{r.record, r.effect, 0};
+            o.name = record_name(state, r.record);
+            o.limit = record_effect(state, o.ref).limit;
+            o.unit = r.unit;
+            o.triggered = true;
+            info.rule_options.push_back(std::move(o));
         }
         return info;
     }

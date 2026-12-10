@@ -73,6 +73,9 @@ std::string roll_label(core::RollKind roll) {
         case core::RollKind::RollOff: return "Roll-off";  // D-128 (app 01.05.05)
         case core::RollKind::SecondaryDraw: return "Draw a secondary mission";  // D-129
         case core::RollKind::Reroll: return "Re-rolls";  // D-149 (app 01.05.02)
+        case core::RollKind::RuleTest: return "Rule's test";                  // D-150 (app 01.06.01, 01.07.02)
+        case core::RollKind::RuleMortalWounds: return "Rule's mortal wounds";  // D-150 (06.02)
+        case core::RollKind::RuleRoll: return "Rule's roll";                   // D-150
     }
     return "Roll";
 }
@@ -445,6 +448,10 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 // "Stand-in: set die 1 (a 3) to 6".
                 const bool known = state.army_rules && x.record < state.army_rules->records.size();
                 std::string s = known ? core::record_name(state, x.record) : std::string("Rule");
+                if (x.dice.empty()) {
+                    // M148 (D-150): a triggered rule: "Use Dark Pacts (Legionaries (3))".
+                    return "Use " + s + (x.unit ? " (" + unit_name(state, *x.unit) + ")" : std::string());
+                }
                 const auto& w = state.flow.window;
                 bool set = false;
                 int value = 0;
@@ -465,6 +472,20 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 }
                 if (set) s += " to " + std::to_string(value);
                 return s;
+            } else if constexpr (std::is_same_v<T, a::ChooseRuleOption>) {
+                // M148 (D-150): "Dark Pacts: [LETHAL HITS]".
+                if (const auto* d = state.pending ? std::get_if<core::decision::ChooseRuleOption>(&state.pending->kind)
+                                                  : nullptr) {
+                    return core::record_name(state, d->record) + ": " +
+                           core::rule_option_label(state, d->record, d->effect, x.option);
+                }
+                return "Option " + std::to_string(x.option + 1);
+            } else if constexpr (std::is_same_v<T, a::SelectRuleTargets>) {
+                // M148 (D-150): "Focus of Hatred: select Termagants (7)".
+                const auto* d = state.pending ? std::get_if<core::decision::SelectRuleTargets>(&state.pending->kind)
+                                              : nullptr;
+                return (d != nullptr ? core::record_name(state, d->record) + ": select " : std::string("Select ")) +
+                       units(state, x.units);
             } else {
                 static_assert(sizeof(T) == 0, "unhandled action");
             }
@@ -495,6 +516,43 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
                            "but TITANIC ones and every terrain feature 4\" or less in height. Gaining MOBILE until the "
                            "move ends also lets them through dense terrain features (13.06); when the move ends, roll a "
                            "D6: on a 1 the unit is battle-shocked.");
+    }
+    // M148 (D-150): a triggered rule's choice or selection: its answers are the buttons; how long it holds (app
+    // 01.02.02).
+    const auto lasts = [&state](std::uint32_t record, std::uint32_t effect) -> std::string {
+        if (!state.army_rules || record >= state.army_rules->records.size() ||
+            effect >= state.army_rules->records[record].effects.size()) {
+            return "";
+        }
+        switch (state.army_rules->records[record].effects[effect].lifetime) {
+            case core::RuleLifetime::Phase: return "until the end of the phase";
+            case core::RuleLifetime::Turn: return "until the end of the turn";
+            case core::RuleLifetime::BattleRound: return "until the end of the battle round";
+            case core::RuleLifetime::UntilYourNextCommandPhase: return "until the start of your next Command phase";
+            case core::RuleLifetime::Battle: return "for the rest of the battle";
+        }
+        return "";
+    };
+    if (const auto* d = std::get_if<core::decision::ChooseRuleOption>(&state.pending->kind)) {
+        std::string s = core::record_name(state, d->record);
+        if (d->unit) s += " (" + unit_name(state, *d->unit) + ")";
+        const std::string until = lasts(d->record, d->effect);
+        return s + ": choose one of its " + std::to_string(d->options) + " options" +
+               (until.empty() ? std::string() : "; it holds " + until) + " (app 01.02.02).";
+    }
+    if (const auto* d = std::get_if<core::decision::SelectRuleTargets>(&state.pending->kind)) {
+        std::string s = core::record_name(state, d->record) + ": select " + std::to_string(d->count) + " of the " +
+                        std::to_string(d->candidates.size()) + " units listed";
+        bool named = false;
+        if (state.army_rules && d->record < state.army_rules->records.size() &&
+            d->effect < state.army_rules->records[d->record].effects.size()) {
+            for (const core::RecordStep& st : state.army_rules->records[d->record].effects[d->effect].steps) {
+                const auto* sel = std::get_if<core::RecordSelect>(&st);
+                if (sel != nullptr && !sel->as.empty()) named = true;
+            }
+        }
+        const std::string until = lasts(d->record, d->effect);
+        return s + (named && !until.empty() ? "; the selection holds " + until + " (app 01.02.02)." : std::string("."));
     }
     if (const auto* d = std::get_if<core::decision::SurgeMove>(&state.pending->kind)) {
         // 21.01 / 21.02 (M113, D-115).

@@ -5,11 +5,14 @@
 // the game (GameState::rule_uses), never part of the shared records (D-148 decision 19): the rule's record and effect,
 // whose rule it is (the side), and where it is attached (the unit its source models are in; none: the army's). Each
 // use ends with its limit's scope: the phase, the turn, the battle round, or never (the battle). M148 generalises this
-// to every optional use (D-147 section 4's uses).
+// to every optional use (D-147 section 4's uses): a triggered rule's use (an optional one, or a limited mandatory one)
+// counts here too (D-150).
 
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <string_view>
+#include <vector>
 
 #include <nlohmann/json.hpp>
 
@@ -43,6 +46,50 @@ struct RuleUse {
     RuleLimit limit = RuleLimit::OncePerTurn;
     friend bool operator==(const RuleUse&, const RuleUse&) = default;
 };
+
+// M148 (D-150): how long a triggered rule's effect lasts (app 01.02.02 Persisting Rules Effects): until the end of the
+// phase (the default when the text names none), the turn, the battle round, the start of its player's next Command
+// phase, or the battle.
+enum class RuleLifetime : std::uint8_t { Phase, Turn, BattleRound, UntilYourNextCommandPhase, Battle };
+
+[[nodiscard]] std::string_view to_string(RuleLifetime l);  // "phase", "turn", "battle_round", ...
+[[nodiscard]] std::optional<RuleLifetime> rule_lifetime_from_string(std::string_view s);
+
+// M148 (D-150): a triggered rule's effect that persists (app 01.02.02) and the selection it made, one mechanism for
+// both (GameState::rule_effects): the record's effect, whose rule it is, its subject (the unit and models its blocks
+// hold for; no unit: every unit of the army), the option chosen (a "choose" step; its blocks hold from then), the units
+// selected under a name ("focus": read by `{"selected": "focus"}` filters of every record of that side) and its
+// lifetime. A plain value of the game, never part of the shared records (D-148 decision 19); an effect ends with its
+// lifetime, and a selected unit stays selected wherever it is (in reserves, embarked or destroyed).
+struct ActiveRuleEffect {
+    std::uint32_t record = 0;
+    std::uint32_t effect = 0;
+    Side side = Side::A;
+    std::optional<UnitId> unit;
+    std::vector<ModelId> models;          // empty: every model of the unit
+    std::optional<std::uint32_t> option;  // 0-based
+    std::string name;                     // a selection's name; empty: none
+    std::vector<UnitId> selected;
+    RuleLifetime until = RuleLifetime::Phase;
+    friend bool operator==(const ActiveRuleEffect&, const ActiveRuleEffect&) = default;
+};
+
+// M148 (D-150): a triggered rule: the record's effect, whose rule it is, its subject (the unit and models it is for;
+// no unit: the army's) and, after a unit has shot, the units its attacks hit (Death Scream's candidates).
+struct TriggeredRule {
+    std::uint32_t record = 0;
+    std::uint32_t effect = 0;
+    Side side = Side::A;
+    std::optional<UnitId> unit;
+    std::vector<ModelId> models;      // empty: every model of the unit
+    std::vector<UnitId> candidates;
+    friend bool operator==(const TriggeredRule&, const TriggeredRule&) = default;
+};
+
+void to_json(nlohmann::json& j, const TriggeredRule& v);
+void from_json(const nlohmann::json& j, TriggeredRule& v);
+void to_json(nlohmann::json& j, const ActiveRuleEffect& v);
+void from_json(const nlohmann::json& j, ActiveRuleEffect& v);
 
 void to_json(nlohmann::json& j, const RuleBlockRef& v);
 void from_json(const nlohmann::json& j, RuleBlockRef& v);

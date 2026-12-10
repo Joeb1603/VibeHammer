@@ -10557,3 +10557,71 @@ Not here:
   off: every replay and save byte for byte (the guards), format 8 kept (`D149_Off`).
 - [x] The client (`M147_DiceCards`, `M147_Picks`) and the bot (`M147_Bot`).
 - [x] Docs: D-149, `CLAUDE.md`, the roadmap and the coverage report.
+
+## M148: triggered effects (D-150) ✅ (done)
+
+**Scope:** batch 4.1's item 4.
+- Triggers: the start or end of a phase or turn, a unit selected to shoot or fight, a unit that has just shot, a unit
+  destroyed; and what the records need: an attack allocated to a model (Resilient Organism), another rule used
+  (Despoilers and Empyric Wellspring after a Dark Pact), the focus destroyed (Eye of Abaddon), the start of battle
+  round 1 (Hyper Adaptations' trigger), the Command phase's rules (Shadow in the Warp).
+- Optional uses and choices, each a decision of its player's, with declining listed first.
+- Durations as one lifetime mechanism (app 01.02.02's persisting effects), selections with a name and a lifetime.
+- Once-per limits (app 01.03.01) on every optional use; rules that happen at the same time in app 01.03.02's order.
+- Leadership and Battle-shock tests (app 01.06.01, 01.07.02), mortal wounds (06.02), psychic attacks (22.03), and
+  gaining CP.
+- *Records:* Dark Pacts, Shadow in the Warp, Focus of Hatred, Empyric Wellspring, Chance for Glory, Despoilers, Death
+  Scream, Resilient Organism, Eye of Abaddon, Warmaster's Gift and Adaptive Biology.
+
+Not here:
+- Healing and returning models (02.02.04, 01.02.03): M149, with their stock users (Infernal Vigour, Endless Swarm).
+- Hyper Adaptations: M151 (its Hive Predators clause needs 05.03.02's attack pools; D-150 section 8).
+- The bot's use of optional rules (M154) and the client's full UI (M153).
+
+**Rules:**
+- 01.06, 01.07, 05.04 (05.04.04), 06.02, 07.01-07.02, 08.02-08.04, 10.02, 12.04, 15.01, 22.03.
+- The app's rules (D-093): 01.02.02, 01.02.03, 01.03.01, 01.03.02, 01.06.01, 01.07.02, 02.02.01, 02.02.04, 06.02.01,
+  08.03.01, 22.03.01.
+- Decisions: D-015, D-093, D-095, D-096, D-097, D-099, D-136, D-147, D-148 and D-149.
+
+**Design** (D-150 records it as built)
+1. **The record format** (`core/state/rule_record.hpp`): `RecordOn` (`"when": {"on": ...}` with its phase, player,
+   round, rule, units and `"if"`), the steps `RecordTest`, `RecordMortalWounds`, `RecordSelect`, `RecordChoose`,
+   `RecordRollStep`, `RecordCp`; `RecordWho::Army`; `"for"` (`RuleLifetime`); `block_option`; the filters
+   `{"selected": name}` and the attack's `"attacker"`; a re-roll's own `"decision"`; `modify` of A by weapon type; D set
+   to 0 on an `attack_allocated` effect.
+2. **The state:**
+   - `ActiveRuleEffect` and `GameState::rule_effects` (JSON `"rule_effects"`); `TriggeredRule` (`core/state/rule_uses.hpp`).
+   - `QueuedRule`, `RuleResolution`, `DeferredShooting` (`core/state/triggered_rules.hpp`) in `FlowState::rule_queue`,
+     `rule_running`, `deferred_shooting`; `StratagemWindow::triggered`; `AttackFlow::hit_batches`;
+     `BatchInProgress::allocations_answered`, `zero_damage`; `LeadershipRoll::modifier`; the mortal wounds' `psychic`.
+   - Each omitted from JSON when empty, 0 or absent.
+3. **Decisions, actions, rolls, windows and events:** `decision::ChooseRuleOption` / `SelectRuleTargets`,
+   `action::ChooseRuleOption{option}` / `SelectRuleTargets{units}`, `UseRule::unit`; `RollKind::RuleTest`,
+   `RuleMortalWounds`, `RuleRoll`; `WindowTiming::AfterSelectedToShoot`, `CommandAbilities`, `AttackAllocated`,
+   `StartOfBattleRound`, `StartOfTurn`, `EndOfTurn`, `AfterShooting`, `AfterDestroyed`; `event::RuleUsed`,
+   `RuleOptionChosen`, `RuleUnitsSelected`, `RuleTestTaken`, `RuleDiceRolled`.
+4. **The engine** (`engine/triggered_rules.cpp`): `fire_trigger` (01.03.02's queue), `start_rule` / `finish_rule`,
+   each step's decision or roll, `end_rule_effects`; the trigger sites in `turn_phases.cpp`, `shooting.cpp`,
+   `fight.cpp`, `attack_flow.cpp` and `mission_state.cpp`; the attack-allocated window before an attack's damage.
+5. **The queries** (`core/rules/record_effects.hpp`): `rule_option_label`, `roll_rule_optional`,
+   `record_weapon_attacks`; inside `record_effects.cpp`, `for_each_effect` reads the persisting entries and
+   `in_selection` the selections.
+6. **The client:** words for every new decision, roll, card and event; `StratagemPicks` for a trigger's window;
+   `decision_hint` for a choice and a selection.
+7. **The bot:** declines `UseRule`; the first listed `ChooseRuleOption` / `SelectRuleTargets` (`fallback.cpp`).
+
+**Acceptance**
+- [x] Each trigger, step and lifetime tested on the stock records and test-only ones (`d150_*`): `R01_02_02_*`,
+  `R01_03_01_*`, `R01_03_02_*`, `R01_06_01_*`, `R06_02_*`, `R22_03_*`, `D150_*`; paced and inline (`D150_Pacing`); the
+  refusals (a use past its limit, a rule outside its moment, the other side's rule, an illegal selection, an option out
+  of range).
+- [x] The records `AR_*`: Dark Pacts, Shadow in the Warp, Focus of Hatred, Empyric Wellspring, Chance for Glory,
+  Despoilers, Death Scream, Resilient Organism, Eye of Abaddon, Warmaster's Gift, Adaptive Biology (22 of the 43 applied;
+  30 rule entries by records in the report).
+- [x] 22.03 leaves `D119_Coverage`'s exemptions (none remain).
+- [x] A save round trip mid-duration (a focus selected, a persisting effect, a use spent, the queue and a resolution;
+  `D150_Save`). Army rules off: every replay and save byte for byte, format 8 kept.
+- [x] The client (`M148_Picks`, `M148_Text`, `M148_DiceCards`) and the bot (`M148_Bot`); Debug arena games with army
+  rules on (the stock lists at Incursion and Strike Force) finish with nothing rejected.
+- [x] Docs: D-150, `CLAUDE.md`, the roadmap and the coverage report.

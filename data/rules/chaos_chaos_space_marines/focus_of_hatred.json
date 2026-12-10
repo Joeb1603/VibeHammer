@@ -1,0 +1,55 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "6f2f-8cf6-20e7-4c4c",
+    "hash": "fnv1a64:09815609791dc5b2"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "army",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": 1,
+            "as": "focus"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "HERETIC ASTARTES"
+                ],
+                "not_keywords": [
+                  "DAMNED"
+                ]
+              },
+              "target": {
+                "selected": "focus"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

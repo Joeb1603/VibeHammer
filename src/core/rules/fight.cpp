@@ -12,6 +12,7 @@
 #include "core/rules/aircraft.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/charge.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/queries.hpp"
 #include "core/rules/weapon_abilities.hpp"
@@ -130,8 +131,10 @@ std::optional<std::string> declaration_problem(const GameState& state, const Uni
     if (auto p = unimplemented_ability_problem(profile)) return p;  // D-026, D-071, D-069 (a random A)
     if (auto p = one_shot_problem(weapon, profile)) return p;       // 24.26 (M100, D-102)
     int a = 0;
-    if (profile.attacks.is_fixed()) {
-        a = profile.attacks.fixed_value();
+    // M148 (D-150): with the records' modifiers of its A (Chance for Glory).
+    const DiceExpr attacks = record_weapon_attacks(state, unit, *model, profile).value_or(profile.attacks);
+    if (attacks.is_fixed()) {
+        a = attacks.fixed_value();
     } else {
         // M102 (D-104): a random A is rolled after Select Weapons, before Select Targets (04.02 needs the number).
         const MeleeRandomAttacks* e = random_entry(fight_random_attacks(state, unit), d.model, d.weapon_index);
@@ -536,8 +539,9 @@ std::vector<MeleeDeclaration> melee_options(const GameState& state, const Unit& 
                 }
                 if (entry != nullptr && entry->weapon.profile_index != p) continue;  // D-104: the profile selected
                 int a = 0;
-                if (profile.attacks.is_fixed()) {
-                    a = profile.attacks.fixed_value();
+                const DiceExpr attacks = record_weapon_attacks(state, unit, m, profile).value_or(profile.attacks);  // D-150
+                if (attacks.is_fixed()) {
+                    a = attacks.fixed_value();
                 } else if (entry != nullptr && entry->roll) {
                     a = entry->roll->value;  // D-104: its rolled A
                 } else {

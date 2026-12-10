@@ -18,7 +18,71 @@ constexpr std::array<std::pair<RuleLimit, std::string_view>, 4> kLimits{{
     {RuleLimit::OncePerBattle, "once_per_battle"},
 }};
 
+constexpr std::array<std::pair<RuleLifetime, std::string_view>, 5> kLifetimes{{
+    {RuleLifetime::Phase, "phase"},
+    {RuleLifetime::Turn, "turn"},
+    {RuleLifetime::BattleRound, "battle_round"},
+    {RuleLifetime::UntilYourNextCommandPhase, "until_your_next_command_phase"},
+    {RuleLifetime::Battle, "battle"},
+}};
+
 }  // namespace
+
+std::string_view to_string(RuleLifetime l) {
+    for (const auto& [k, s] : kLifetimes) {
+        if (k == l) return s;
+    }
+    return "";
+}
+
+std::optional<RuleLifetime> rule_lifetime_from_string(std::string_view s) {
+    for (const auto& [k, n] : kLifetimes) {
+        if (n == s) return k;
+    }
+    return std::nullopt;
+}
+
+// M148 (D-150): defaults omitted.
+void to_json(nlohmann::json& j, const TriggeredRule& v) {
+    j = nlohmann::json{{"record", v.record}, {"effect", v.effect}, {"side", v.side}};
+    if (v.unit) j["unit"] = *v.unit;
+    if (!v.models.empty()) j["models"] = v.models;
+    if (!v.candidates.empty()) j["candidates"] = v.candidates;
+}
+void from_json(const nlohmann::json& j, TriggeredRule& v) {
+    v = TriggeredRule{};
+    j.at("record").get_to(v.record);
+    j.at("effect").get_to(v.effect);
+    j.at("side").get_to(v.side);
+    if (const auto it = j.find("unit"); it != j.end()) v.unit = it->get<UnitId>();
+    if (const auto it = j.find("models"); it != j.end()) it->get_to(v.models);
+    if (const auto it = j.find("candidates"); it != j.end()) it->get_to(v.candidates);
+}
+
+void to_json(nlohmann::json& j, const ActiveRuleEffect& v) {
+    j = nlohmann::json{{"record", v.record}, {"effect", v.effect}, {"side", v.side}};
+    if (v.unit) j["unit"] = *v.unit;
+    if (!v.models.empty()) j["models"] = v.models;
+    if (v.option) j["option"] = *v.option;
+    if (!v.name.empty()) j["name"] = v.name;
+    if (!v.selected.empty()) j["selected"] = v.selected;
+    j["until"] = std::string(to_string(v.until));
+}
+
+void from_json(const nlohmann::json& j, ActiveRuleEffect& v) {
+    v = ActiveRuleEffect{};
+    j.at("record").get_to(v.record);
+    j.at("effect").get_to(v.effect);
+    j.at("side").get_to(v.side);
+    if (const auto it = j.find("unit"); it != j.end()) v.unit = it->get<UnitId>();
+    if (const auto it = j.find("models"); it != j.end()) it->get_to(v.models);
+    if (const auto it = j.find("option"); it != j.end()) v.option = it->get<std::uint32_t>();
+    if (const auto it = j.find("name"); it != j.end()) it->get_to(v.name);
+    if (const auto it = j.find("selected"); it != j.end()) it->get_to(v.selected);
+    const std::optional<RuleLifetime> l = rule_lifetime_from_string(j.at("until").get<std::string>());
+    if (!l) json_detail::bad_enum("RuleLifetime", j.at("until"));
+    v.until = *l;
+}
 
 std::string_view to_string(RuleLimit l) {
     for (const auto& [k, s] : kLimits) {
@@ -58,7 +122,7 @@ void from_json(const nlohmann::json& j, RuleBlockRef& v) {
 void to_json(nlohmann::json& j, const RuleUse& v) {
     j = nlohmann::json{{"record", v.record}, {"effect", v.effect}, {"side", v.side}};
     if (v.unit) j["unit"] = *v.unit;
-    j["limit"] = std::string(to_string(v.limit));
+    if (v.limit != RuleLimit::None) j["limit"] = std::string(to_string(v.limit));  // D-150: a window's use has none
 }
 
 void from_json(const nlohmann::json& j, RuleUse& v) {
@@ -67,9 +131,12 @@ void from_json(const nlohmann::json& j, RuleUse& v) {
     j.at("side").get_to(v.side);
     v.unit.reset();
     if (const auto it = j.find("unit"); it != j.end()) v.unit = it->get<UnitId>();
-    const std::optional<RuleLimit> l = rule_limit_from_string(j.at("limit").get<std::string>());
-    if (!l) json_detail::bad_enum("RuleLimit", j.at("limit"));
-    v.limit = *l;
+    v.limit = RuleLimit::None;
+    if (const auto it = j.find("limit"); it != j.end()) {
+        const std::optional<RuleLimit> l = rule_limit_from_string(it->get<std::string>());
+        if (!l) json_detail::bad_enum("RuleLimit", *it);
+        v.limit = *l;
+    }
 }
 
 }  // namespace wh40k::core

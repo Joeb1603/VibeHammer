@@ -1,6 +1,8 @@
 #include "core/rules/record_effects.hpp"
 
 #include <algorithm>
+#include <cctype>
+#include <string>
 #include <tuple>
 
 #include "core/geometry/distance.hpp"
@@ -22,8 +24,14 @@ const ArmyRulesState* rules_of(const GameState& s) noexcept {
 
 bool contains(const std::vector<ModelId>& ids, ModelId id) { return std::find(ids.begin(), ids.end(), id) != ids.end(); }
 
-bool unit_matches(const RecordUnitFilter& f, Side side, const Unit& unit) {
-    if (f.friendly && (unit.side == side) != *f.friendly) return false;
+// M148 (D-150): `unit` is one of the units side `side`'s selection `name` holds (the focus of hatred).
+bool in_selection(const GameState& s, Side side, const std::string& name, UnitId unit) {
+    return std::any_of(s.rule_effects.begin(), s.rule_effects.end(), [&](const ActiveRuleEffect& x) {
+        return x.side == side && x.name == name && std::find(x.selected.begin(), x.selected.end(), unit) != x.selected.end();
+    });
+}
+
+bool keywords_match(const RecordUnitFilter& f, const Unit& unit) {
     for (const std::string& k : f.keywords) {
         if (!has_keyword(unit, k)) return false;
     }
@@ -31,6 +39,12 @@ bool unit_matches(const RecordUnitFilter& f, Side side, const Unit& unit) {
         if (has_keyword(unit, k)) return false;
     }
     return true;
+}
+
+bool unit_matches(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit) {
+    if (f.friendly && (unit.side == side) != *f.friendly) return false;
+    if (!f.selected.empty() && !in_selection(s, side, f.selected, unit.id)) return false;
+    return keywords_match(f, unit);
 }
 
 bool model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m) {
@@ -43,9 +57,13 @@ bool model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m) 
     return true;
 }
 
-bool attack_matches(const GameState& s, const RecordAttackFilter& f, const WeaponProfile& profile, const Unit& target) {
+// `side`: the record's (whose selections a "selected" target is read from); `attacker`/`model`: the attacking model.
+bool attack_matches(const GameState& s, const RecordAttackFilter& f, const WeaponProfile& profile, const Unit& target,
+                    Side side, const Unit& attacker, const Model& model) {
     if (f.type && *f.type != profile.kind) return false;
-    if (!unit_matches(f.target, target.side, target)) return false;
+    if (f.attacker && !model_matches(*f.attacker, attacker, model)) return false;  // M148 (D-150)
+    if (!f.target.selected.empty() && !in_selection(s, side, f.target.selected, target.id)) return false;
+    if (!keywords_match(f.target, target)) return false;
     // M147 (D-149): the target within range of an objective (14.02), or of none.
     return !f.target_within_objective || unit_within_range_of_objective(s, target) == *f.target_within_objective;
 }
@@ -78,6 +96,7 @@ bool own_effect_holds(const RecordEffect& e, const RecordAttachment& a, const Un
         case RecordWho::Unit: return true;
         case RecordWho::Models: return model != nullptr && contains(a.models, model->id);
         case RecordWho::Leaders: return model != nullptr && is_leader_model(unit, model->id);
+        case RecordWho::Army: return false;  // M148 (D-150): only a triggered effect's (its persisting entries)
     }
     return false;
 }
@@ -119,7 +138,7 @@ bool source_reaches(const ArmyRulesState& ar, const RuleRecord& r, Side side, co
 // 22.01: `unit` is within range of the aura of record `ri` (side `side`).
 bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, Side side, const RecordAura& aura,
                 const Unit& unit) {
-    if (!unit_matches(aura.units, side, unit)) return false;
+    if (!unit_matches(s, aura.units, side, unit)) return false;
     const bool on_field = s.find_unit(unit.id) != nullptr;
     if (!on_field) return false;
     const RuleRecord& r = ar.records[ri];
@@ -154,7 +173,26 @@ bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, 
     return false;
 }
 
-// Calls f(record index, effect index, effect) for each effect that holds for `unit` (and `model`).
+// M148 (D-150): block `bi` of `e` holds with option `chosen` (0-based; none: no option chosen, or a passive effect).
+bool block_holds(const RecordEffect& e, std::size_t bi, std::optional<std::uint32_t> chosen) {
+    const std::uint32_t o = bi < e.block_option.size() ? e.block_option[bi] : 0;
+    return o == 0 || (chosen && *chosen + 1 == o);
+}
+
+// M148 (D-150): a persisting effect's subject: its unit (none: every unit of its side) and its models.
+bool entry_holds(const ActiveRuleEffect& x, const Unit& unit, const Model* model) {
+    if (x.unit) {
+        if (*x.unit != unit.id) return false;
+    } else if (unit.side != x.side) {
+        return false;
+    }
+    if (!x.models.empty()) return model != nullptr && contains(x.models, model->id);
+    return true;
+}
+
+// Calls f(record index, effect index, effect, option) for each effect that holds for `unit` (and `model`): the passive
+// effects, then (M148, D-150) the triggered effects' persisting blocks in the order they were made (app 01.02.02),
+// with their chosen option.
 template <typename F>
 void for_each_effect(const GameState& s, const ArmyRulesState& ar, const Unit& unit, const Model* model, F&& f) {
     for (std::uint32_t ri = 0; ri < ar.records.size(); ++ri) {
@@ -166,6 +204,7 @@ void for_each_effect(const GameState& s, const ArmyRulesState& ar, const Unit& u
             const std::vector<RecordEffect>& effects = ar.records[ri].effects;
             for (std::uint32_t ei = 0; ei < effects.size(); ++ei) {
                 const RecordEffect& e = effects[ei];
+                if (e.trigger) continue;  // M148 (D-150): it holds through its persisting entries (below)
                 bool holds = false;
                 if (e.when == RecordWhen::Aura) {
                     holds = aura_holds(s, ar, ri, side, e.aura, unit);
@@ -174,18 +213,27 @@ void for_each_effect(const GameState& s, const ArmyRulesState& ar, const Unit& u
                         return a.record == ri && a.side == side && own_effect_holds(e, a, unit, model);
                     });
                 }
-                if (holds) f(ri, ei, e);
+                if (holds) f(ri, ei, e, std::optional<std::uint32_t>{});
             }
         }
+    }
+    for (const ActiveRuleEffect& x : s.rule_effects) {
+        if (x.record >= ar.records.size() || x.effect >= ar.records[x.record].effects.size()) continue;
+        const RecordEffect& e = ar.records[x.record].effects[x.effect];
+        if (e.blocks.empty() || !entry_holds(x, unit, model)) continue;
+        f(x.record, x.effect, e, x.option);
     }
 }
 
 // Calls f(record index, block) for each block of each effect that holds for `unit` (and `model`).
 template <typename F>
 void for_each_block(const GameState& s, const ArmyRulesState& ar, const Unit& unit, const Model* model, F&& f) {
-    for_each_effect(s, ar, unit, model, [&f](std::uint32_t ri, std::uint32_t, const RecordEffect& e) {
-        for (const RecordBlock& b : e.blocks) f(ri, b);
-    });
+    for_each_effect(s, ar, unit, model,
+                    [&f](std::uint32_t ri, std::uint32_t, const RecordEffect& e, std::optional<std::uint32_t> chosen) {
+                        for (std::size_t bi = 0; bi < e.blocks.size(); ++bi) {
+                            if (block_holds(e, bi, chosen)) f(ri, e.blocks[bi]);
+                        }
+                    });
 }
 
 // M147 (D-149): the roll a re-roll or set block is of.
@@ -219,6 +267,10 @@ Modifier sourced(const Modifier& m, std::uint32_t ri) {
 
 bool records_in_play(const GameState& state) noexcept { return rules_of(state) != nullptr; }
 
+bool record_unit_matches(const GameState& state, const RecordUnitFilter& f, Side side, const Unit& unit) {
+    return unit_matches(state, f, side, unit);
+}
+
 RecordValueEffects record_characteristic_effects(const GameState& state, const Unit& unit, const Model& model,
                                                  ModifiedValue value) {
     RecordValueEffects out;
@@ -232,6 +284,53 @@ RecordValueEffects record_characteristic_effects(const GameState& state, const U
         }
     });
     return out;
+}
+
+std::string rule_option_label(const GameState& state, std::uint32_t record, std::uint32_t effect,
+                              std::uint32_t option) {
+    const std::string fallback = "Option " + std::to_string(option + 1);
+    const ArmyRulesState* ar = state.army_rules ? &*state.army_rules : nullptr;
+    if (ar == nullptr || record >= ar->records.size()) return fallback;
+    const nlohmann::json& j = ar->records[record].json;
+    if (!j.contains("effects") || effect >= j.at("effects").size()) return fallback;
+    const nlohmann::json& e = j.at("effects").at(effect);
+    if (!e.contains("do")) return fallback;
+    for (const nlohmann::json& step : e.at("do")) {
+        if (!step.is_object() || !step.contains("choose")) continue;
+        const nlohmann::json& opts = step.at("choose");
+        if (!opts.is_array() || option >= opts.size()) return fallback;
+        std::string out;
+        for (const nlohmann::json& b : opts.at(option)) {
+            std::string part;
+            if (b.contains("grant") && b.at("grant").contains("weapon_ability")) {
+                part = "[" + b.at("grant").at("weapon_ability").get<std::string>() + "]";
+                for (char& c : part) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+            } else {
+                part = b.dump();
+            }
+            out += (out.empty() ? "" : ", ") + part;
+        }
+        return out.empty() ? fallback : out;
+    }
+    return fallback;
+}
+
+std::optional<DiceExpr> record_weapon_attacks(const GameState& state, const Unit& unit, const Model& model,
+                                              const WeaponProfile& profile) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return std::nullopt;
+    std::vector<Modifier> mods;
+    for_each_block(state, *ar, unit, &model, [&](std::uint32_t ri, const RecordBlock& b) {
+        const auto* m = std::get_if<RecordModify>(&b);
+        if (m == nullptr || m->value != ModifiedValue::Attacks || m->attacks.against) return;
+        if (m->attacks.type && *m->attacks.type != profile.kind) return;
+        mods.push_back(sourced(m->modifier, ri));
+    });
+    if (mods.empty()) return std::nullopt;
+    if (profile.attacks.is_fixed()) {
+        return DiceExpr::fixed(apply_modifiers(ModifiedValue::Attacks, profile.attacks.fixed_value(), mods).value);
+    }
+    return apply_dice_modifiers(ModifiedValue::Attacks, profile.attacks, mods).value;  // D3 with +1: D3+1 (02.02.03)
 }
 
 bool RecordAttackEffects::empty() const {
@@ -259,7 +358,7 @@ RecordAttackEffects record_attack_effects(const GameState& state, const Unit& at
     // The attacker's effects: its attacks' values, granted abilities, critical thresholds, ignored modifiers.
     for_each_block(state, *ar, attacker, &model, [&](std::uint32_t ri, const RecordBlock& b) {
         if (const auto* m = std::get_if<RecordModify>(&b)) {
-            if (is_attack_value(m->value) && !m->attacks.against && attack_matches(state, m->attacks, profile, target)) {
+            if (is_attack_value(m->value) && !m->attacks.against && attack_matches(state, m->attacks, profile, target, attacker.side, attacker, model)) {
                 out.modifiers.emplace_back(m->value, sourced(m->modifier, ri));
             }
         } else if (const auto* g = std::get_if<RecordGrant>(&b)) {
@@ -268,11 +367,11 @@ RecordAttackEffects record_attack_effects(const GameState& state, const Unit& at
             const bool own = std::find(profile.abilities.begin(), profile.abilities.end(), a) != profile.abilities.end();
             if (!own && std::find(out.granted.begin(), out.granted.end(), a) == out.granted.end()) out.granted.push_back(a);
         } else if (const auto* c = std::get_if<RecordCritical>(&b)) {
-            if (!attack_matches(state, c->attacks, profile, target)) return;
+            if (!attack_matches(state, c->attacks, profile, target, attacker.side, attacker, model)) return;
             int& on = c->wound ? out.critical_wound_on : out.critical_hit_on;
             on = std::min(on, c->on);
         } else if (const auto* ig = std::get_if<RecordIgnoreModifiers>(&b)) {
-            if (!attack_matches(state, ig->attacks, profile, target)) return;
+            if (!attack_matches(state, ig->attacks, profile, target, attacker.side, attacker, model)) return;
             for (const ModifiedValue v : ig->values) {
                 if (is_attack_value(v) && std::find(out.ignore.begin(), out.ignore.end(), v) == out.ignore.end()) {
                     out.ignore.push_back(v);
@@ -281,11 +380,15 @@ RecordAttackEffects record_attack_effects(const GameState& state, const Unit& at
         }
     });
     // M147 (D-149): the re-rolls and roll changes of its hit, wound and damage rolls (the attacker's own).
-    for_each_effect(state, *ar, attacker, &model, [&](std::uint32_t ri, std::uint32_t ei, const RecordEffect& e) {
+    for_each_effect(state, *ar, attacker, &model,
+                    [&](std::uint32_t ri, std::uint32_t ei, const RecordEffect& e, std::optional<std::uint32_t> chosen) {
         for (std::uint32_t bi = 0; bi < e.blocks.size(); ++bi) {
+            if (!block_holds(e, bi, chosen)) continue;
             const std::optional<RecordRoll> roll = roll_of_block(e.blocks[bi]);
             if (!roll || (*roll != RecordRoll::Hit && *roll != RecordRoll::Wound && *roll != RecordRoll::Damage)) continue;
-            if (!attack_matches(state, roll_block_attacks(e.blocks[bi]), profile, target)) continue;
+            if (!attack_matches(state, roll_block_attacks(e.blocks[bi]), profile, target, attacker.side, attacker, model)) {
+                continue;
+            }
             add_ref(out.roll_rules, RuleBlockRef{ri, ei, bi});
         }
     });
@@ -343,9 +446,10 @@ std::vector<RuleBlockRef> record_roll_rules(const GameState& state, const Unit& 
     const ArmyRulesState* ar = rules_of(state);
     if (ar == nullptr) return out;
     const auto collect = [&](const Model* m) {
-        for_each_effect(state, *ar, unit, m, [&](std::uint32_t ri, std::uint32_t ei, const RecordEffect& e) {
+        for_each_effect(state, *ar, unit, m,
+                        [&](std::uint32_t ri, std::uint32_t ei, const RecordEffect& e, std::optional<std::uint32_t> chosen) {
             for (std::uint32_t bi = 0; bi < e.blocks.size(); ++bi) {
-                if (roll_of_block(e.blocks[bi]) == roll) add_ref(out, RuleBlockRef{ri, ei, bi});
+                if (block_holds(e, bi, chosen) && roll_of_block(e.blocks[bi]) == roll) add_ref(out, RuleBlockRef{ri, ei, bi});
             }
         });
     };
@@ -368,6 +472,12 @@ const RecordEffect& record_effect(const GameState& state, const RuleBlockRef& re
 
 const RecordBlock& record_block(const GameState& state, const RuleBlockRef& ref) {
     return record_effect(state, ref).blocks.at(ref.block);
+}
+
+bool roll_rule_optional(const GameState& state, const RuleBlockRef& ref) {
+    if (record_effect(state, ref).optional) return true;
+    const auto* r = std::get_if<RecordReroll>(&record_block(state, ref));
+    return r != nullptr && r->optional;
 }
 
 std::string record_name(const GameState& state, std::uint32_t record) {

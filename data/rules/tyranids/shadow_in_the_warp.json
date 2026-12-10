@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Shadow in the Warp",
+    "hash": "fnv1a64:aa5fcf58cf7def6a"
+  },
+  "army_faction": "TYRANIDS",
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "any"
+      },
+      "who": "army",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy"
+            },
+            "modifiers": [
+              {
+                "subtract": 1,
+                "within": {
+                  "range": 6,
+                  "of": {
+                    "side": "friendly",
+                    "keywords": [
+                      "SYNAPSE"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

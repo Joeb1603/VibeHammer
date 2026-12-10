@@ -115,7 +115,9 @@ TEST(M145_Notice, WithArmyRulesOnItListsEachSidesRulesNotApplied) {
         EXPECT_EQ(s.title.rfind(side == Side::A ? "Side A" : "Side B", 0), 0u) << s.title;
         EXPECT_NE(s.applied.find(std::to_string(inv.applied()) + " rules applied"), std::string::npos) << s.applied;
         EXPECT_FALSE(s.army.empty());
-        EXPECT_FALSE(s.units.empty());
+        // M148 (D-150): every rule of the CSM stock list's units is applied (Chance for Glory and Despoilers by their
+        // records), so Side A lists no unit; the Tyranids still list Skulking Horrors (M150) and the Tyrannofex's Damaged.
+        EXPECT_EQ(s.units.empty(), side == Side::A);
         for (const NoticeRule& r : s.army) EXPECT_FALSE(r.reason.empty()) << r.name;
         for (const NoticeUnit& u : s.units) {
             for (const NoticeRule& r : u.rules) EXPECT_FALSE(r.reason.empty()) << u.name << ": " << r.name;

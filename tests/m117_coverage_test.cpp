@@ -875,8 +875,7 @@ namespace {
 const std::map<std::string, std::string>& exemptions() {
     static const std::map<std::string, std::string> e{
         // M146 (D-148): 22.01, 22.02 and 22.04 are tested with the records; 22.05's TOWERING clause and 23.03 with it
-        // (the height clause stays out with the z axis).
-        {"22.03", "psychic abilities are datasheet abilities: Phase 4's effect layer (D-119 part 3)"},
+        // (the height clause stays out with the z axis). M148 (D-150): 22.03 with the records' psychic attacks.
     };
     return e;
 }

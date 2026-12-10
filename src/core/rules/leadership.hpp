@@ -17,7 +17,8 @@ struct LeadershipRoll {
     int target = 0;  // the unit's best (lowest) Ld, e.g. 6 for Ld 6+
     bool success = false;
     std::optional<int> third_die;
-    [[nodiscard]] int total() const { return roll.total() + third_die.value_or(0); }
+    int modifier = 0;  // M148 (D-150): a test's net modifier (02.02.01; a record's -1 to a Battle-shock test)
+    [[nodiscard]] int total() const { return roll.total() + third_die.value_or(0) + modifier; }
     friend bool operator==(const LeadershipRoll&, const LeadershipRoll&) = default;
 };
 

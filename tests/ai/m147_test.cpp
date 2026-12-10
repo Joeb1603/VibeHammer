@@ -37,7 +37,7 @@ GameAction neutral(const GameState& gs) {
 // Side A's Shoot step: the Havocs (with the test-only Sure Shot: set a hit roll's die to 6, once per turn) 12" from the
 // Termagants, their four lascannons fired with `cp` CP, the hit roll made: the window just after it.
 GameState sure_shot_window(int cp) {
-    Json scenario = with_stock_rules(small_battle(
+    Json scenario = with_m147_rules(small_battle(
         {unit_json("chaos_chaos_space_marines/havocs.json",
                    {{"Havoc Champion", 1, {"Plasma gun", "Astartes chainsword"}},
                     {"Havoc w/ lascannon", 4, {"Havoc lascannon", "Close combat weapon"}}},

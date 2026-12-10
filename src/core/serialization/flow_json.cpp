@@ -506,6 +506,8 @@ void to_json(Json& j, const BatchInProgress& v) {
     if (v.precision_decided) j["precision_decided"] = true;    // D-103 (24.28): omitted when false
     if (v.precision) j["precision"] = *v.precision;            // D-103: omitted when absent
     if (!v.feel_no_pain.empty()) j["feel_no_pain"] = v.feel_no_pain;  // D-106 (24.12): omitted when empty
+    if (v.allocations_answered != 0) j["allocations_answered"] = v.allocations_answered;  // D-150: omitted when 0
+    if (v.zero_damage) j["zero_damage"] = *v.zero_damage;  // D-150: omitted when absent
 }
 void from_json(const Json& j, BatchInProgress& v) {
     j.at("batch").get_to(v.batch);
@@ -526,6 +528,9 @@ void from_json(const Json& j, BatchInProgress& v) {
     if (const auto it = j.find("precision"); it != j.end() && !it->is_null()) v.precision = it->get<ModelId>();
     v.feel_no_pain.clear();
     if (const auto it = j.find("feel_no_pain"); it != j.end()) it->get_to(v.feel_no_pain);  // D-106
+    v.allocations_answered = j.value("allocations_answered", std::size_t{0});  // D-150
+    v.zero_damage.reset();
+    if (const auto it = j.find("zero_damage"); it != j.end() && !it->is_null()) v.zero_damage = it->get<std::size_t>();
 }
 
 void to_json(Json& j, const BatchRolls& v) {
@@ -566,6 +571,7 @@ void to_json(Json& j, const AttackFlow& v) {
     if (v.rolling) j["rolling"] = *v.rolling;  // D-095; omitted when absent
     if (v.automatic_wounds != 0) j["automatic_wounds"] = v.automatic_wounds;  // D-102 (24.23); omitted when 0
     if (!v.surge_watch.empty()) j["surge_watch"] = v.surge_watch;  // D-115 (21.01); omitted when empty
+    if (!v.hit_batches.empty()) j["hit_batches"] = v.hit_batches;  // D-150; omitted when empty
 }
 void from_json(const Json& j, AttackFlow& v) {
     j.at("attacker").get_to(v.attacker);
@@ -588,6 +594,8 @@ void from_json(const Json& j, AttackFlow& v) {
     v.automatic_wounds = j.contains("automatic_wounds") ? j.at("automatic_wounds").get<int>() : 0;  // D-102
     v.surge_watch.clear();
     if (const auto it = j.find("surge_watch"); it != j.end()) it->get_to(v.surge_watch);  // D-115
+    v.hit_batches.clear();
+    if (const auto it = j.find("hit_batches"); it != j.end()) it->get_to(v.hit_batches);  // D-150
 }
 
 // M113 (D-115): 21.01's record of one enemy unit with a surge rule while a unit shoots, and a surge move offered.
@@ -629,6 +637,7 @@ void to_json(Json& j, const StratagemWindow& v) {
     if (!v.rerolled.empty()) j["rerolled"] = v.rerolled;  // omitted when no die has been re-rolled
     if (!v.reroll_due.empty()) j["reroll_due"] = v.reroll_due;  // D-149: omitted when empty
     if (!v.set_dice.empty()) j["set_dice"] = v.set_dice;        // D-149: omitted when empty
+    if (!v.triggered.empty()) j["triggered"] = v.triggered;  // D-150: omitted when empty
 }
 void from_json(const Json& j, StratagemWindow& v) {
     j.at("timing").get_to(v.timing);
@@ -646,6 +655,8 @@ void from_json(const Json& j, StratagemWindow& v) {
     if (const auto it = j.find("reroll_due"); it != j.end()) it->get_to(v.reroll_due);  // D-149
     v.set_dice.clear();
     if (const auto it = j.find("set_dice"); it != j.end()) it->get_to(v.set_dice);  // D-149
+    v.triggered.clear();
+    if (const auto it = j.find("triggered"); it != j.end()) it->get_to(v.triggered);  // D-150
 }
 
 // D-096 (M95): one side's record of the stratagems it has used (15.01).
@@ -688,11 +699,13 @@ void from_json(const Json& j, StratagemEffect& v) {
 // M104 (D-106): 24.12's pending roll for a set of mortal wounds, and the deadly demises to resolve (24.08).
 void to_json(Json& j, const PendingFeelNoPain& v) {
     j = Json{{"unit", v.unit}, {"mortal_wounds", v.mortal_wounds}, {"priority", v.priority}};
+    if (v.psychic) j["psychic"] = true;  // D-150 (22.03): omitted when false
 }
 void from_json(const Json& j, PendingFeelNoPain& v) {
     j.at("unit").get_to(v.unit);
     j.at("mortal_wounds").get_to(v.mortal_wounds);
     j.at("priority").get_to(v.priority);
+    v.psychic = j.value("psychic", false);  // D-150
     if (v.mortal_wounds <= 0) throw DataError("state JSON: D-106: a Feel No Pain roll needs mortal wounds: " + j.dump());
 }
 void to_json(Json& j, const DeadlyDemiseInProgress& v) {
@@ -796,6 +809,10 @@ void to_json(Json& j, const FlowState& v) {
         j["roll_off"] = Json{{"rolls", std::move(rolls)}};
     }
     if (v.end_of_turn_rules_done) j["end_of_turn_rules_done"] = true;  // M127 (D-129): omitted when false
+    // M148 (D-150): each omitted when empty or absent.
+    if (!v.rule_queue.empty()) j["rule_queue"] = v.rule_queue;
+    if (v.rule_running) j["rule_running"] = *v.rule_running;
+    if (v.deferred_shooting) j["deferred_shooting"] = *v.deferred_shooting;
 }
 void from_json(const Json& j, FlowState& v) {
     j.at("stage").get_to(v.stage);
@@ -874,6 +891,15 @@ void from_json(const Json& j, FlowState& v) {
             throw DataError("state JSON: D-128: \"roll_off\" only in stage DetermineRoles or DetermineFirstTurn");
         }
         v.roll_off = r;
+    }
+    // M148 (D-150)
+    v.rule_queue.clear();
+    if (const auto it = j.find("rule_queue"); it != j.end()) it->get_to(v.rule_queue);
+    v.rule_running.reset();
+    if (const auto it = j.find("rule_running"); it != j.end() && !it->is_null()) v.rule_running = it->get<RuleResolution>();
+    v.deferred_shooting.reset();
+    if (const auto it = j.find("deferred_shooting"); it != j.end() && !it->is_null()) {
+        v.deferred_shooting = it->get<DeferredShooting>();
     }
     v.end_of_turn_rules_done = false;
     if (const auto it = j.find("end_of_turn_rules_done"); it != j.end()) {  // M127 (D-129)
@@ -994,6 +1020,17 @@ void to_json(Json& j, const PendingDecision& v) {
             } else if constexpr (std::is_same_v<T, decision::ResolveSecondary>) {
                 j["step"] = std::string(secondary_step_name(k.step));  // D-129
                 if (!k.card.empty()) j["card"] = k.card;  // omitted when empty
+            } else if constexpr (std::is_same_v<T, decision::ChooseRuleOption>) {
+                j["record"] = k.record;  // D-150
+                j["effect"] = k.effect;
+                if (k.unit) j["unit"] = *k.unit;
+                j["options"] = k.options;
+            } else if constexpr (std::is_same_v<T, decision::SelectRuleTargets>) {
+                j["record"] = k.record;  // D-150
+                j["effect"] = k.effect;
+                if (k.unit) j["unit"] = *k.unit;
+                j["candidates"] = k.candidates;
+                j["count"] = k.count;
             }
         },
         v.kind);
@@ -1039,6 +1076,17 @@ void from_json(const Json& j, PendingDecision& v) {
         v.kind = decision::ChooseAttacker{};  // D-128
     } else if (kind == "ChooseSecondaryMissions") {
         v.kind = decision::ChooseSecondaryMissions{};  // D-129
+    } else if (kind == "ChooseRuleOption") {
+        decision::ChooseRuleOption d{j.at("record").get<std::uint32_t>(), j.at("effect").get<std::uint32_t>(),
+                                     std::nullopt, j.at("options").get<std::uint32_t>()};  // D-150
+        if (const auto it = j.find("unit"); it != j.end()) d.unit = it->get<UnitId>();
+        v.kind = d;
+    } else if (kind == "SelectRuleTargets") {
+        decision::SelectRuleTargets d{j.at("record").get<std::uint32_t>(), j.at("effect").get<std::uint32_t>(),
+                                      std::nullopt, j.at("candidates").get<std::vector<UnitId>>(),
+                                      j.at("count").get<int>()};  // D-150
+        if (const auto it = j.find("unit"); it != j.end()) d.unit = it->get<UnitId>();
+        v.kind = d;
     } else if (kind == "ResolveSecondary") {
         const std::optional<SecondaryStep> step = secondary_step_from_name(j.at("step").get<std::string>());
         if (!step || *step == SecondaryStep::Draw) {
@@ -1070,6 +1118,55 @@ void from_json(const Json& j, PendingDecision& v) {
         if (j.contains("objective")) d.objective = j.at("objective").get<std::size_t>();  // M128 (D-130)
         v.kind = d;
     } else bad_enum("PendingDecision", j);
+}
+
+
+// M148 (D-150): the triggered rules' queue, the rule being resolved and a deferred shooting; defaults omitted.
+void to_json(Json& j, const QueuedRule& v) {
+    if (v.offer) {
+        j = Json{{"offer", *v.offer}};
+        return;
+    }
+    j = Json{{"rule", v.rule}};
+}
+void from_json(const Json& j, QueuedRule& v) {
+    v = QueuedRule{};
+    if (const auto it = j.find("offer"); it != j.end()) {
+        v.offer = it->get<StratagemWindow>();
+        return;
+    }
+    j.at("rule").get_to(v.rule);
+}
+void to_json(Json& j, const RuleResolution& v) {
+    j = Json{{"rule", v.rule}, {"step", v.step}};
+    if (v.started) j["started"] = true;
+    if (!v.owed.empty()) j["owed"] = v.owed;
+    if (!v.selected.empty()) j["selected"] = v.selected;
+    if (v.wounded) j["wounded"] = *v.wounded;
+    if (v.mortal_wounds != 0) j["mortal_wounds"] = v.mortal_wounds;
+    if (v.mortal_rolled) j["mortal_rolled"] = true;
+}
+void from_json(const Json& j, RuleResolution& v) {
+    v = RuleResolution{};
+    j.at("rule").get_to(v.rule);
+    j.at("step").get_to(v.step);
+    v.started = j.value("started", false);
+    if (const auto it = j.find("owed"); it != j.end()) it->get_to(v.owed);
+    if (const auto it = j.find("selected"); it != j.end()) it->get_to(v.selected);
+    if (const auto it = j.find("wounded"); it != j.end()) v.wounded = it->get<UnitId>();
+    v.mortal_wounds = j.value("mortal_wounds", 0);
+    v.mortal_rolled = j.value("mortal_rolled", false);
+}
+void to_json(Json& j, const DeferredShooting& v) {
+    j = Json{{"unit", v.unit}, {"context", v.context}, {"selections", v.selections}};
+    if (v.type != ShootingType::Normal) j["type"] = v.type;
+}
+void from_json(const Json& j, DeferredShooting& v) {
+    j.at("unit").get_to(v.unit);
+    j.at("context").get_to(v.context);
+    j.at("selections").get_to(v.selections);
+    v.type = ShootingType::Normal;
+    if (const auto it = j.find("type"); it != j.end()) it->get_to(v.type);
 }
 
 }  // namespace wh40k::core

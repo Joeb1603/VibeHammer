@@ -222,14 +222,14 @@ Fight fight(Json scenario, Side side, const std::string& attacker, const std::st
 // The Legionaries (side A) fighting the Termagants, with the objective at the Termagants' first model or far away.
 Fight veterans_fight(bool target_on_objective) {
     // Termagants' first model: about (20.5", 22.5"): the objective 2" from it, or at the far corner.
-    return fight(with_objective(with_stock_rules(small_battle({legionaries()}, {termagants()})),
+    return fight(with_objective(with_m147_rules(small_battle({legionaries()}, {termagants()})),
                                 target_on_objective ? 20.5f : 55.0f, target_on_objective ? 24.5f : 40.0f),
                  Side::A, "Aspiring Champion", "Termagants");
 }
 
 // The Genestealers (side B) fighting the Legionaries.
 Fight genestealers_fight(bool target_on_objective) {
-    return fight(with_objective(with_stock_rules(small_battle({legionaries()}, {genestealers()})),
+    return fight(with_objective(with_m147_rules(small_battle({legionaries()}, {genestealers()})),
                                 target_on_objective ? 20.6f : 55.0f, target_on_objective ? 24.6f : 40.0f),
                  Side::B, "Genestealer", "Aspiring Champion");
 }
@@ -319,7 +319,7 @@ TEST(D149_Reader, MalformedRerollsAndRollChangesAreRefusedWithTheirReason) {
 TEST(AR_VeteransOfTheLongWar, MeleeAttacksCarryTheMandatoryOnesOrWithinObjectiveRangeTheOptionalReroll) {
     for (const bool on_objective : {false, true}) {
         SCOPED_TRACE(on_objective);
-        GameState gs = build(with_objective(with_stock_rules(small_battle({legionaries()}, {termagants()})), 20.5f, 24.5f));
+        GameState gs = build(with_objective(with_m147_rules(small_battle({legionaries()}, {termagants()})), 20.5f, 24.5f));
         Unit& gants = unit_with(gs, Side::B, "Termagants");
         row_at(gants, on_objective ? 20.0f : 40.0f, 22.0f, +1);
         EXPECT_EQ(unit_within_range_of_objective(gs, gants), on_objective);
@@ -340,7 +340,7 @@ TEST(AR_VeteransOfTheLongWar, MeleeAttacksCarryTheMandatoryOnesOrWithinObjective
 TEST(AR_VanguardPredator, HitRollsOf1AlwaysAndWoundRollsOf1AtATargetWithinObjectiveRange) {
     for (const bool on_objective : {false, true}) {
         SCOPED_TRACE(on_objective);
-        GameState gs = build(with_objective(with_stock_rules(small_battle({legionaries()}, {genestealers()})), 20.5f, 24.5f));
+        GameState gs = build(with_objective(with_m147_rules(small_battle({legionaries()}, {genestealers()})), 20.5f, 24.5f));
         Unit& legion = unit_with(gs, Side::A, "Aspiring Champion");
         row_at(legion, on_objective ? 20.0f : 40.0f, 22.0f, +1);
         const Model& stealer = unit_with(gs, Side::B, "Genestealer").models.front();
@@ -592,7 +592,7 @@ namespace {
 
 // Side A's Shoot step: the Chaos Lord with Mark of Legend 6" from the Termagants (no CP).
 GameState mark_of_legend_shoot() {
-    GameState gs = build(with_stock_rules(
+    GameState gs = build(with_m147_rules(
         small_battle({with_enhancement(chaos_lord(), "Mark of Legend")}, {termagants()}),
         taking(csm_strike_force(), 1, "Mark of Legend", "Chaos Lord")));
     Unit& gants = unit_with(gs, Side::B, "Termagants");
@@ -660,7 +660,7 @@ TEST(AR_MarkOfLegend, OncePerTurnTheBearerCanRerollOneHitWoundOrSaveRoll) {
 
 TEST(AR_PerfectlyAdapted, TheBearerCanRerollItsAdvanceRollOncePerTurn) {
     GameState gs = build(first_turn(
-        with_stock_rules(small_battle({havocs()}, {with_enhancement(hive_tyrant(), "Perfectly Adapted")}),
+        with_m147_rules(small_battle({havocs()}, {with_enhancement(hive_tyrant(), "Perfectly Adapted")}),
                          csm_strike_force(), taking(tyranids_strike_force(), 4, "Perfectly Adapted", "Hive Tyrant")),
         Side::B));
     const UnitId tyrant = unit_with(gs, Side::B, "Hive Tyrant").id;
@@ -687,7 +687,7 @@ TEST(AR_PerfectlyAdapted, TheBearerCanRerollItsAdvanceRollOncePerTurn) {
 }
 
 TEST(AR_PerfectlyAdapted, ASavingThrowIsTheBearersWhenItsModelAloneTakesTheSaves) {
-    GameState gs = build(with_stock_rules(small_battle({havocs()}, {with_enhancement(hive_tyrant(), "Perfectly Adapted")}),
+    GameState gs = build(with_m147_rules(small_battle({havocs()}, {with_enhancement(hive_tyrant(), "Perfectly Adapted")}),
                                           csm_strike_force(),
                                           taking(tyranids_strike_force(), 4, "Perfectly Adapted", "Hive Tyrant")));
     Unit& tyrant = unit_with(gs, Side::B, "Hive Tyrant");
@@ -724,7 +724,7 @@ namespace {
 // Side B's Battle-shock step: two battle-shocked Termagants units (with the test-only Steady) within Synapse range of
 // the Hive Tyrant, the first one's roll pending (no CP).
 GameState steady_battle_shock() {
-    Json scenario = with_stock_rules(small_battle({havocs()}, {termagants(8.0f), termagants(30.0f), hive_tyrant(50.0f)}));
+    Json scenario = with_m147_rules(small_battle({havocs()}, {termagants(8.0f), termagants(30.0f), hive_tyrant(50.0f)}));
     add_test_record(scenario, Side::B, "d149_steady", {"Termagants"});
     GameState gs = build(scenario);
     Unit& tyrant = unit_with(gs, Side::B, "Hive Tyrant");
@@ -826,7 +826,7 @@ namespace {
 
 // Side A's Shoot step: the Havocs (with the test-only Sure Shot) 12" from the Termagants, their lascannons fired.
 GameState sure_shot_volley() {
-    Json scenario = with_stock_rules(small_battle({havocs()}, {termagants()}));
+    Json scenario = with_m147_rules(small_battle({havocs()}, {termagants()}));
     add_test_record(scenario, Side::A, "d149_sure_shot", {"Havocs"});
     GameState gs = build(scenario);
     Unit& gants = unit_with(gs, Side::B, "Termagants");

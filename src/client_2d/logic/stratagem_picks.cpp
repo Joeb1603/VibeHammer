@@ -201,6 +201,14 @@ std::string StratagemPicks::headline() const {
     if (offers(core::Stratagem::EpicChallenge)) return "Epic Challenge? (15.03)";  // M112 (D-114)
     if (offers(core::Stratagem::Smokescreen)) return "Smokescreen? (15.10)";
     if (info_->timing == core::WindowTiming::BeforeRoll) return "Insane Bravery? (15.04)";
+    if (!info_->rule_options.empty() && info_->rule_options.front().triggered) {
+        // M148 (D-150): the records' triggered rules of this moment.
+        std::string names;
+        for (const core::RuleOption& o : info_->rule_options) {
+            if (names.find(o.name) == std::string::npos) names += (names.empty() ? "" : ", ") + o.name;
+        }
+        return "Use " + names + "? (D-150)";
+    }
     if (info_->options.empty() && !info_->rule_options.empty()) {
         // M147 (D-149): only a record's optional re-roll or roll change.
         const bool set = std::all_of(info_->rule_options.begin(), info_->rule_options.end(),
@@ -246,6 +254,17 @@ std::string StratagemPicks::hint() const {
     }
     if (info_->timing == core::WindowTiming::BeforeRoll) {
         return "You have " + cp + ". Insane Bravery passes this battle-shock test with no dice rolled, once per battle.";
+    }
+    if (!info_->rule_options.empty() && info_->rule_options.front().triggered) {
+        // M148 (D-150): "Dark Pacts (once per battle)." Each its button; declining is the first answer.
+        std::string s;
+        for (const core::RuleOption& o : info_->rule_options) {
+            if (!s.empty()) s += " ";
+            s += o.name;
+            if (o.limit != core::RuleLimit::None) s += " (" + std::string(core::limit_words(o.limit)) + ")";
+            s += ".";
+        }
+        return "You can use: " + s + " Or decline.";
     }
     if (info_->options.empty() && !info_->rule_options.empty()) {
         // M147 (D-149): "Mark of Legend (once per turn): re-roll one die."

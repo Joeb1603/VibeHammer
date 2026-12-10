@@ -35,6 +35,9 @@ std::string_view roll_noun(RollKind roll) {
         case RollKind::RollOff: return "the roll-off";  // D-128 (app 01.05.05)
         case RollKind::SecondaryDraw: return "the secondary mission draw";  // D-129
         case RollKind::Reroll: return "the re-rolls";  // D-149 (app 01.05.02)
+        case RollKind::RuleTest: return "the rule's test";                      // D-150 (app 01.06.01, 01.07.02)
+        case RollKind::RuleMortalWounds: return "the rule's mortal wounds";     // D-150 (06.02)
+        case RollKind::RuleRoll: return "the rule's roll";                      // D-150
     }
     return "the roll";
 }
@@ -64,6 +67,9 @@ std::string_view roll_kind_name(RollKind roll) {
         case RollKind::RollOff: return "RollOff";  // D-128
         case RollKind::SecondaryDraw: return "SecondaryDraw";  // D-129
         case RollKind::Reroll: return "Reroll";  // D-149
+        case RollKind::RuleTest: return "RuleTest";                  // D-150
+        case RollKind::RuleMortalWounds: return "RuleMortalWounds";  // D-150
+        case RollKind::RuleRoll: return "RuleRoll";                  // D-150
     }
     return "?";
 }
@@ -74,7 +80,8 @@ std::optional<RollKind> roll_kind_from_name(std::string_view name) {
                              RollKind::Damage, RollKind::Explosives, RollKind::CrushingImpact,
                              RollKind::SustainedHits, RollKind::MeleeAttacks, RollKind::FeelNoPain,
                              RollKind::DeadlyDemise, RollKind::DeadlyDemiseWounds, RollKind::Surge,
-                             RollKind::Mobile, RollKind::RollOff, RollKind::SecondaryDraw, RollKind::Reroll}) {
+                             RollKind::Mobile, RollKind::RollOff, RollKind::SecondaryDraw, RollKind::Reroll,
+                             RollKind::RuleTest, RollKind::RuleMortalWounds, RollKind::RuleRoll}) {
         if (roll_kind_name(r) == name) return r;
     }
     return std::nullopt;
@@ -103,6 +110,9 @@ std::string_view roll_rule(RollKind roll) {
         case RollKind::RollOff: return "01.05.05";  // D-128: app-only (D-093)
         case RollKind::SecondaryDraw: return "D-129";  // the Companion's Tactical Missions
         case RollKind::Reroll: return "01.05.02";  // D-149: app-only (D-093)
+        case RollKind::RuleTest: return "01.06.01";  // D-150: app-only (D-093); a battle-shock test's 01.07.02
+        case RollKind::RuleMortalWounds: return "06.02";  // D-150
+        case RollKind::RuleRoll: return "D-150";
     }
     return "?";
 }
@@ -116,6 +126,14 @@ std::string_view window_timing_name(WindowTiming t) {
         case WindowTiming::AfterChargeMove: return "AfterChargeMove";  // D-099
         case WindowTiming::AfterSelectedToFight: return "AfterSelectedToFight";  // D-114
         case WindowTiming::StartOfPhase: return "StartOfPhase";                  // D-114
+        case WindowTiming::AfterSelectedToShoot: return "AfterSelectedToShoot";  // D-150
+        case WindowTiming::CommandAbilities: return "CommandAbilities";          // D-150
+        case WindowTiming::AttackAllocated: return "AttackAllocated";            // D-150
+        case WindowTiming::StartOfBattleRound: return "StartOfBattleRound";      // D-150
+        case WindowTiming::StartOfTurn: return "StartOfTurn";                    // D-150
+        case WindowTiming::EndOfTurn: return "EndOfTurn";                        // D-150
+        case WindowTiming::AfterShooting: return "AfterShooting";                // D-150
+        case WindowTiming::AfterDestroyed: return "AfterDestroyed";              // D-150
     }
     return "?";
 }
@@ -123,7 +141,11 @@ std::string_view window_timing_name(WindowTiming t) {
 std::optional<WindowTiming> window_timing_from_name(std::string_view name) {
     for (const WindowTiming t : {WindowTiming::AfterRoll, WindowTiming::BeforeRoll, WindowTiming::EndOfPhase,
                                  WindowTiming::AfterAttacks, WindowTiming::AfterChargeMove,
-                                 WindowTiming::AfterSelectedToFight, WindowTiming::StartOfPhase}) {
+                                 WindowTiming::AfterSelectedToFight, WindowTiming::StartOfPhase,
+                                 WindowTiming::AfterSelectedToShoot, WindowTiming::CommandAbilities,
+                                 WindowTiming::AttackAllocated, WindowTiming::StartOfBattleRound,
+                                 WindowTiming::StartOfTurn, WindowTiming::EndOfTurn, WindowTiming::AfterShooting,
+                                 WindowTiming::AfterDestroyed}) {
         if (window_timing_name(t) == name) return t;
     }
     return std::nullopt;
@@ -172,6 +194,8 @@ std::string_view decision_rule(const PendingDecision& d) {
             else if constexpr (std::is_same_v<T, decision::ChooseAttacker>) return "D-128";
             else if constexpr (std::is_same_v<T, decision::ChooseSecondaryMissions>) return "D-129";
             else if constexpr (std::is_same_v<T, decision::ResolveSecondary>) return "D-129";
+            else if constexpr (std::is_same_v<T, decision::ChooseRuleOption>) return "D-150";
+            else if constexpr (std::is_same_v<T, decision::SelectRuleTargets>) return "D-150";
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         d.kind);
@@ -220,6 +244,8 @@ std::string_view decision_name(const DecisionKind& kind) {
             else if constexpr (std::is_same_v<T, decision::ChooseAttacker>) return "ChooseAttacker";    // D-128
             else if constexpr (std::is_same_v<T, decision::ChooseSecondaryMissions>) return "ChooseSecondaryMissions";  // D-129
             else if constexpr (std::is_same_v<T, decision::ResolveSecondary>) return "ResolveSecondary";  // D-129
+            else if constexpr (std::is_same_v<T, decision::ChooseRuleOption>) return "ChooseRuleOption";    // D-150
+            else if constexpr (std::is_same_v<T, decision::SelectRuleTargets>) return "SelectRuleTargets";  // D-150
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         kind);
@@ -290,6 +316,22 @@ std::string what_to_do(const PendingDecision& d) {
                         return "use a stratagem now that unit " + unit + " is selected to fight, or decline";
                     case WindowTiming::StartOfPhase:  // D-114
                         return std::string("use a stratagem at the start of the phase, or decline");
+                    case WindowTiming::AfterSelectedToShoot:  // M148 (D-150): the records' triggered rules
+                        return "use a rule now that unit " + unit + " is selected to shoot, or decline";
+                    case WindowTiming::CommandAbilities:
+                        return std::string("use a rule in the Command phase, or decline");
+                    case WindowTiming::AttackAllocated:
+                        return "use a rule now that an attack is allocated to unit " + unit + ", or decline";
+                    case WindowTiming::StartOfBattleRound:
+                        return std::string("use a rule at the start of the battle round, or decline");
+                    case WindowTiming::StartOfTurn:
+                        return std::string("use a rule at the start of the turn, or decline");
+                    case WindowTiming::EndOfTurn:
+                        return std::string("use a rule at the end of the turn, or decline");
+                    case WindowTiming::AfterShooting:
+                        return "use a rule now that unit " + unit + " has shot, or decline";
+                    case WindowTiming::AfterDestroyed:
+                        return "use a rule now that unit " + unit + " is destroyed, or decline";
                 }
                 return std::string("use a stratagem, or decline");
             } else if constexpr (std::is_same_v<T, decision::SnapShoot>) {
@@ -354,6 +396,12 @@ std::string what_to_do(const PendingDecision& d) {
                     case SecondaryStep::Draw: break;
                 }
                 return "draw a secondary mission";
+            } else if constexpr (std::is_same_v<T, decision::ChooseRuleOption>) {
+                return "choose one of record " + std::to_string(k.record) + "'s " + std::to_string(k.options) +
+                       " options";
+            } else if constexpr (std::is_same_v<T, decision::SelectRuleTargets>) {
+                return "select " + std::to_string(k.count) + " unit(s) for record " + std::to_string(k.record) +
+                       "'s rule";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled decision");
             }
@@ -390,6 +438,8 @@ std::string_view decision_rule(const GameState& state, const PendingDecision& d)
         // D-096: the stratagem the window's timing is for: just after a roll, Command Re-roll; just before the 08.03
         // battle-shock roll, Insane Bravery. D-097: at the end of the Movement phase Fire Overwatch, at the end of the
         // Charge phase Heroic Intervention, after an enemy unit's fight Counteroffensive.
+        // M148 (D-150): a window with the records' triggered rules.
+        if (state.flow.window && !state.flow.window->triggered.empty()) return "D-150";
         switch (w->timing) {
             case WindowTiming::AfterRoll: return "15.02";
             case WindowTiming::BeforeRoll: return "15.04";
@@ -398,6 +448,15 @@ std::string_view decision_rule(const GameState& state, const PendingDecision& d)
             case WindowTiming::AfterChargeMove: return "15.06";  // D-099: Crushing Impact
             case WindowTiming::AfterSelectedToFight: return "15.03";  // D-114: Epic Challenge
             case WindowTiming::StartOfPhase: return "15.10";          // D-114: Smokescreen
+            case WindowTiming::AfterSelectedToShoot:  // M148 (D-150): only the records' triggered rules
+            case WindowTiming::CommandAbilities:
+            case WindowTiming::AttackAllocated:
+            case WindowTiming::StartOfBattleRound:
+            case WindowTiming::StartOfTurn:
+            case WindowTiming::EndOfTurn:
+            case WindowTiming::AfterShooting:
+            case WindowTiming::AfterDestroyed:
+                return "D-150";
         }
     }
     return decision_rule(d);
