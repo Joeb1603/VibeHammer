@@ -89,6 +89,15 @@ inline const std::vector<std::string>& m148_rule_names() {
     return names;
 }
 
+// M149 (D-151): the stock lists' rules M149 applies by their records (stratagems and 15.01.01's cost changes).
+inline const std::vector<std::string>& m149_rule_names() {
+    static const std::vector<std::string> names{
+        "LET THE GALAXY BURN", "CONTEMPTUOUS DISREGARD", "ENDLESS IRE",        "INFERNAL VIGOUR",
+        "FLESHY CURSE",        "WREATHED IN WARPFLAME",  "ADRENAL SURGE",      "RAPID REGENERATION",
+        "ENDLESS SWARM",       "Lord of Chaos",          "Will of the Hive Mind"};
+    return names;
+}
+
 // M148 (D-150): `scenario`'s army rules with the rules named listed as not applied and their records left out (as before
 // the milestone that applies them), so an earlier milestone's tests of its own rules play as they did.
 inline nlohmann::json without_records(nlohmann::json scenario, const std::vector<std::string>& names) {
@@ -111,10 +120,13 @@ inline nlohmann::json without_records(nlohmann::json scenario, const std::vector
 
 // M148 (D-150): the stock lists' rules as M147 applied them (M148's triggered rules left out), for M147's tests of its
 // re-rolls, whose flows the new windows (a Dark Pact on selection, the focus of hatred's re-roll, Shadow in the Warp in
-// each Command phase) would interleave.
+// each Command phase) would interleave. M149 (D-151): M149's stratagems and cost changes left out too (their windows,
+// a 0CP use with Will of the Hive Mind, would interleave as well).
 inline nlohmann::json with_m147_rules(nlohmann::json scenario, const core::ArmyList& a = csm_strike_force(),
                                       const core::ArmyList& b = tyranids_strike_force()) {
-    return without_records(with_stock_rules(std::move(scenario), a, b), m148_rule_names());
+    std::vector<std::string> names = m148_rule_names();
+    names.insert(names.end(), m149_rule_names().begin(), m149_rule_names().end());
+    return without_records(with_stock_rules(std::move(scenario), a, b), names);
 }
 
 // A list whose unit `index` takes the enhancement `name` (25.04), so its inventory lists it (an enhancement is listed

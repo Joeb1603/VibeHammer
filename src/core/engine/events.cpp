@@ -129,6 +129,8 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::RuleUnitsSelected>) return {"RuleUnitsSelected", "D-150"};
     else if constexpr (std::is_same_v<T, event::RuleTestTaken>) return {"RuleTestTaken", "01.06"};  // app 01.06.01
     else if constexpr (std::is_same_v<T, event::RuleDiceRolled>) return {"RuleDiceRolled", "D-150"};
+    else if constexpr (std::is_same_v<T, event::ModelHealed>) return {"ModelHealed", "02.02.04"};  // D-151 (app)
+    else if constexpr (std::is_same_v<T, event::ModelReturned>) return {"ModelReturned", "01.02.03"};  // D-151 (app)
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 

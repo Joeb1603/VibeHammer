@@ -403,10 +403,11 @@ TEST(M140_Coverage, RefusedWeaponsAbilitiesDetachmentRulesAndEnhancements) {
     EXPECT_GT(c.applied, 0);
     EXPECT_NE(c.line.find("not applied:"), std::string::npos) << c.line;
     // Mustered: the stock roster's detachments. M148 (D-150): Dark Pacts and both detachment rules (Focus of Hatred,
-    // Empyric Wellspring) are applied; Lord of Chaos (M149) and the stratagems are not.
+    // Empyric Wellspring) are applied. M149 (D-151): Lord of Chaos too, and six of the stratagems; the others (M150,
+    // M151) are not.
     ASSERT_EQ(b.start_roster(Side::A), std::nullopt);
     c = b.coverage(Side::A);
-    EXPECT_EQ(c.army_rules, std::vector<std::string>{"Lord of Chaos"});
+    EXPECT_TRUE(c.army_rules.empty());
     EXPECT_TRUE(c.detachment_rules.empty());
     EXPECT_FALSE(c.stratagems.empty());
     EXPECT_NE(c.line.find("stratagem"), std::string::npos) << c.line;

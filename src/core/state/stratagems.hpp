@@ -20,7 +20,11 @@ namespace wh40k::core {
 
 // 15: the stratagems the engine implements (declared in core/state/decision.hpp). Appended at the end only (JSON names,
 // the bots' state_hash).
-enum class Stratagem : std::uint8_t {
+// M149 (D-151): an id, no longer a closed list: the ten core stratagems keep their values (0-9, their JSON names), and
+// a faction stratagem's id is kFirstRecordStratagem + its record's index in GameState::army_rules->records (JSON
+// "record:N", as action::UseRule names a record). Read a faction stratagem's name, CP, WHEN and TARGET from its record
+// (core/rules/record_stratagems.hpp), never from the functions below, which know the core ten only.
+enum class Stratagem : std::uint16_t {
     CommandReroll,       // 15.02 Command Re-roll (1CP)
     InsaneBravery,       // 15.04 Insane Bravery (1CP, once per battle)
     FireOverwatch,       // 15.08 Fire Overwatch (1CP; D-097, M96)
@@ -32,6 +36,19 @@ enum class Stratagem : std::uint8_t {
     EpicChallenge,       // 15.03 Epic Challenge (1CP; D-114, M112)
     Smokescreen,         // 15.10 Smokescreen (1CP; D-114)
 };
+
+// M149 (D-151): the first faction stratagem's id; a record's stratagem and back.
+inline constexpr std::uint16_t kFirstRecordStratagem = 256;
+[[nodiscard]] constexpr bool is_core_stratagem(Stratagem s) noexcept {
+    return static_cast<std::uint16_t>(s) < kFirstRecordStratagem;
+}
+[[nodiscard]] constexpr Stratagem record_stratagem(std::uint32_t record) noexcept {
+    return static_cast<Stratagem>(static_cast<std::uint16_t>(kFirstRecordStratagem + record));
+}
+[[nodiscard]] constexpr std::optional<std::uint32_t> stratagem_record(Stratagem s) noexcept {
+    if (is_core_stratagem(s)) return std::nullopt;
+    return static_cast<std::uint32_t>(static_cast<std::uint16_t>(s) - kFirstRecordStratagem);
+}
 
 // D-097 (M96): 15.11 Heroic Intervention's modes, selected before the charge roll (with the stratagem). Appended only.
 enum class StratagemMode : std::uint8_t {
@@ -45,6 +62,7 @@ inline constexpr std::array<Stratagem, 10> kAllStratagems{
     Stratagem::Counteroffensive, Stratagem::Explosives,     Stratagem::CrushingImpact, Stratagem::RapidIngress,
     Stratagem::EpicChallenge,    Stratagem::Smokescreen};
 
+// The core ten's (a faction stratagem's: "a stratagem", "?", 0; read its record instead, M149).
 [[nodiscard]] std::string_view stratagem_name(Stratagem s);  // "Command Re-roll", as the rules name it
 [[nodiscard]] std::string_view stratagem_key(Stratagem s);   // "CommandReroll"; also the JSON name
 [[nodiscard]] std::optional<Stratagem> stratagem_from_key(std::string_view key);

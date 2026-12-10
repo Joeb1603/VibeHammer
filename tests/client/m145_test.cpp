@@ -88,8 +88,9 @@ TEST(M145_Builder, TheCoverageLineCountsFromTheInventory) {
     EXPECT_LE(listed, static_cast<std::size_t>(inv.not_applied()));
     // M146 (D-148): Synapse is applied by its record, so it is no longer listed.
     EXPECT_EQ(std::find(c.army_rules.begin(), c.army_rules.end(), "Synapse"), c.army_rules.end());
-    EXPECT_EQ(c.stratagems.size(), 6u);  // Invasion Fleet's
-    EXPECT_NE(c.line.find("6 stratagems"), std::string::npos) << c.line;
+    // Invasion Fleet's six, of which M149 (D-151) applies three (Adrenal Surge, Rapid Regeneration, Endless Swarm).
+    EXPECT_EQ(c.stratagems.size(), 3u);
+    EXPECT_NE(c.line.find("3 stratagems"), std::string::npos) << c.line;
     EXPECT_NE(c.line.find("not applied:"), std::string::npos) << c.line;
 }
 
@@ -131,9 +132,10 @@ TEST(M145_Notice, WithArmyRulesOnItListsEachSidesRulesNotApplied) {
                            [&name](const NoticeRule& r) { return r.name == name; });
     };
     EXPECT_FALSE(has("Synapse (army rule)"));
+    // Invasion Fleet's six stratagems, three applied since M149 (D-151).
     EXPECT_EQ(std::count_if(tyranids.army.begin(), tyranids.army.end(),
                             [](const NoticeRule& r) { return r.name.find("(stratagem)") != std::string::npos; }),
-              6);
+              3);
 }
 
 // ---- the datasheet window's labels ----

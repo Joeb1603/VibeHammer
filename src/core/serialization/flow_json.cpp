@@ -1031,6 +1031,14 @@ void to_json(Json& j, const PendingDecision& v) {
                 if (k.unit) j["unit"] = *k.unit;
                 j["candidates"] = k.candidates;
                 j["count"] = k.count;
+            } else if constexpr (std::is_same_v<T, decision::HealWound>) {
+                j["unit"] = k.unit;  // D-151
+                j["models"] = k.models;
+            } else if constexpr (std::is_same_v<T, decision::ReturnModel>) {
+                j["unit"] = k.unit;  // D-151
+                j["models"] = k.models;
+                if (k.optional) j["optional"] = true;
+                if (k.revive) j["revive"] = true;
             }
         },
         v.kind);
@@ -1087,6 +1095,11 @@ void from_json(const Json& j, PendingDecision& v) {
                                       j.at("count").get<int>()};  // D-150
         if (const auto it = j.find("unit"); it != j.end()) d.unit = it->get<UnitId>();
         v.kind = d;
+    } else if (kind == "HealWound") {
+        v.kind = decision::HealWound{j.at("unit").get<UnitId>(), j.at("models").get<std::vector<ModelId>>()};  // D-151
+    } else if (kind == "ReturnModel") {
+        v.kind = decision::ReturnModel{j.at("unit").get<UnitId>(), j.at("models").get<std::vector<ModelId>>(),
+                                       j.value("optional", false), j.value("revive", false)};  // D-151
     } else if (kind == "ResolveSecondary") {
         const std::optional<SecondaryStep> step = secondary_step_from_name(j.at("step").get<std::string>());
         if (!step || *step == SecondaryStep::Draw) {
@@ -1145,6 +1158,9 @@ void to_json(Json& j, const RuleResolution& v) {
     if (v.wounded) j["wounded"] = *v.wounded;
     if (v.mortal_wounds != 0) j["mortal_wounds"] = v.mortal_wounds;
     if (v.mortal_rolled) j["mortal_rolled"] = true;
+    if (v.heal_left != 0) j["heal_left"] = v.heal_left;  // M149 (D-151): each omitted when unset
+    if (!v.returned.empty()) j["returned"] = v.returned;
+    if (v.row) j["row"] = *v.row;
 }
 void from_json(const Json& j, RuleResolution& v) {
     v = RuleResolution{};
@@ -1156,6 +1172,9 @@ void from_json(const Json& j, RuleResolution& v) {
     if (const auto it = j.find("wounded"); it != j.end()) v.wounded = it->get<UnitId>();
     v.mortal_wounds = j.value("mortal_wounds", 0);
     v.mortal_rolled = j.value("mortal_rolled", false);
+    v.heal_left = j.value("heal_left", 0);  // M149 (D-151)
+    if (const auto it = j.find("returned"); it != j.end()) it->get_to(v.returned);
+    if (const auto it = j.find("row"); it != j.end()) v.row = it->get<std::uint32_t>();
 }
 void to_json(Json& j, const DeferredShooting& v) {
     j = Json{{"unit", v.unit}, {"context", v.context}, {"selections", v.selections}};

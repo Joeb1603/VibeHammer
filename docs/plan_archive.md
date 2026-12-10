@@ -10625,3 +10625,71 @@ Not here:
 - [x] The client (`M148_Picks`, `M148_Text`, `M148_DiceCards`) and the bot (`M148_Bot`); Debug arena games with army
   rules on (the stock lists at Incursion and Strike Force) finish with nothing rejected.
 - [x] Docs: D-150, `CLAUDE.md`, the roadmap and the coverage report.
+
+## M149: faction stratagems as data (D-151) ✅ (done)
+
+**Scope:** batch 4.1's item 5.
+- A stratagem record: its CP, WHEN as a window timing (M148's triggers, and new ones only as the records need them),
+  TARGET as a unit filter, EFFECT from the blocks and M148's steps, and its restrictions.
+- The closed `Stratagem` enum becomes an id; the ten core stratagems keep theirs, and every older save and replay reads
+  and plays as before (format 8 kept).
+- 15.01's limits on every stratagem; app 15.01.01's cost changes (Lord of Chaos, Will of the Hive Mind); app 15.01.02.
+- Healing and returning models (app 02.02.04, 01.02.03), from M148: Infernal Vigour and Endless Swarm, with a set-up
+  decision for each returned model.
+- *Records:* Let the Galaxy Burn, Contemptuous Disregard, Endless Ire, Infernal Vigour, Fleshy Curse (a D6 table,
+  22.03), Wreathed in Warpflame, Adrenal Surge, Rapid Regeneration, Endless Swarm, and the cost changes Lord of Chaos
+  and Will of the Hive Mind.
+- The client words the cards from their structure (D-135); the bot declines faction stratagems until M154.
+
+Not here:
+- Predatory Imperative: M151, with Hyper Adaptations (it selects a second one; D-151 section 8).
+- Bringers of Despair, Millennia of Experience, Overrun (M150); Black Crusade, Death Frenzy (M151).
+- The bot's use of faction stratagems and cost changes (M154); the client's fuller cards and auras (M153).
+
+**Rules:**
+- 15, 15.01, 01.07, 03.03, 06.02, 08.02, 22.03, 24.12.
+- The app's rules (D-093): 15.01.01, 15.01.02, 15.01.03, 02.02.04, 01.02.03, 01.03.01, 01.03.02.
+- Decisions: D-095, D-096, D-097, D-099, D-112, D-114, D-135, D-136, D-147, D-148, D-149 and D-150.
+
+**Design** (D-151 records it as built)
+1. **The id** (`core/state/stratagems.hpp`): `enum class Stratagem : std::uint16_t`, the core ten 0-9 with their JSON
+   names, a faction stratagem `kFirstRecordStratagem` (256) + its record's index, JSON `"record:N"`;
+   `is_core_stratagem`, `record_stratagem`, `stratagem_record`.
+2. **The record** (`core/state/rule_record.hpp`): `RecordStratagem{cp, when, target}` in `RuleRecord::stratagem`,
+   `RecordTarget`, the filter's `any_keywords`, `within_in` and `visible`, `RecordOn::phases`, the triggers
+   `shoot_step`, `targets_selected` and `stratagem_targets`, `RecordHeal`, `RecordRollStep::table`
+   (`RecordTableRow`), `RecordEffect::stratagem_cost` and `if_in_aura`, `RuleLifetime::Attacks`.
+3. **The queries** (`core/rules/record_stratagems.hpp`): `faction_stratagems`, `stratagem_label`,
+   `stratagem_base_cost`, `faction_stratagem_problem`, `faction_target_sets`, `can_use_faction_stratagem`,
+   `stratagem_discounts`, `discount_problem`, `discounted_cost`, `best_discount`, `selected_attack_targets`.
+4. **The engine:** `engine/stratagems.cpp` (the answers with their cost changes, the Shoot step's, the faction
+   windows, the use and its `RuleUse`), `engine/triggered_rules.cpp` (`fire_trigger`'s windows,
+   `start_faction_stratagem`, the table's roll, the heal's roll), `engine/healing.cpp` (`HealWound`, `ReturnModel`,
+   `StopReturningModels`), the `targets_selected` trigger in `shooting.cpp` / `fight.cpp`, the `Attacks` lifetime in
+   `attack_flow.cpp`, `Unit::destroyed_models` kept in `mission_state.cpp`, `returned_model_problem` /
+   `returned_model_positions` (`state/deployment.cpp`).
+5. **Decisions, actions, events, windows:** `decision::HealWound`, `decision::ReturnModel`; `action::HealWound`,
+   `ReturnModel`, `StopReturningModels`, `UseStratagem::also` / `discount`; `event::ModelHealed`, `ModelReturned`,
+   `StratagemUsed::name` / `also` / `discount`, `RuleDiceRolled::row` / `heal` / `return_models`;
+   `WindowTiming::AfterTargetsSelected`; `RuleResolution::heal_left`, `returned`, `row`. Each new field omitted from
+   JSON when unset.
+6. **The client:** `stratagem_card` / `stratagem_card_line`, `StratagemPicks` (faction and discounted buttons, the
+   headline and the cards in the hint), words for every new decision, action, event and dice card; the decision panel's
+   and the dice pop-up's discounted buttons, the Shoot step's card on hover.
+7. **The bot:** drops faction stratagems and discounted answers; the first listed `HealWound` / `ReturnModel`
+   (`fallback.cpp`).
+
+**Acceptance**
+- [x] Each rule and record tested (`tests/m149_stratagems_test.cpp`): `R15_01_*`, `R15_01_01_*`, `R15_01_02_*`,
+  `R02_02_04_*`, `R01_02_03_*`, `R22_03_*`, `AR_LordOfChaos`, `AR_WillOfTheHiveMind`, `AR_LetTheGalaxyBurn`,
+  `AR_ContemptuousDisregard`, `AR_EndlessIre`, `AR_InfernalVigour`, `AR_FleshyCurse`, `AR_WreathedInWarpflame`,
+  `AR_AdrenalSurge`, `AR_RapidRegeneration`, `AR_EndlessSwarm`, `D151_*`. The refusals are covered: not enough CP,
+  the same stratagem twice in a phase, a target outside the filter, a battle-shocked target, and the cost change used
+  twice in a round.
+- [x] The core ten's JSON identical, `"record:N"` round-tripped (`D151_Ids`); a save with a stratagem's step running
+  and kept models (`D151_Save`); army rules off: no faction stratagem, no new window (`D151_Off`), every replay and
+  save byte for byte, format 8 kept.
+- [x] The client (`M149_Card`, `M149_Picks`, `M149_Text`) and the bot (`M149_Bot`); Debug arena games with army rules
+  on (the stock lists at Incursion and Strike Force) finish.
+- [x] 33 of the 43 stock rules applied; the coverage report regenerated.
+- [x] Docs: D-151, `CLAUDE.md`, the roadmap and the coverage report.

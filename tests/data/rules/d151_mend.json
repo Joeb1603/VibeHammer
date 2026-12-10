@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "d151-test-0001",
+    "hash": "fnv1a64:d151000000000001"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "heal": {
+            "dice": 3
+          }
+        }
+      ]
+    }
+  ]
+}

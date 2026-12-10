@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008961002",
+    "hash": "fnv1a64:164d310525825bd9"
+  },
+  "cp": 2,
+  "when": {
+    "on": "destroyed",
+    "player": "any",
+    "units": {
+      "selected": "focus"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "CHARACTER"
+      ],
+      "not_keywords": [
+        "DAMNED"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 12,
+              "visible": true
+            },
+            "count": 1,
+            "as": "focus"
+          }
+        }
+      ]
+    }
+  ]
+}

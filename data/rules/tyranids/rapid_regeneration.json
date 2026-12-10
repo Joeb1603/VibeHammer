@@ -1,0 +1,53 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008349002",
+    "hash": "fnv1a64:6609b522075115f6"
+  },
+  "cp": 1,
+  "when": {
+    "on": "targets_selected",
+    "phase": [
+      "shooting",
+      "fight"
+    ],
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TYRANIDS"
+      ]
+    },
+    "targeted": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 6+"
+          }
+        }
+      ]
+    },
+    {
+      "for": "phase",
+      "if": {
+        "in_aura": "Synapse"
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 5+"
+          }
+        }
+      ]
+    }
+  ]
+}

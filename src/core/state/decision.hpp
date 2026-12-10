@@ -66,13 +66,16 @@ enum class WindowTiming : std::uint8_t {
     EndOfTurn,             // 07.02 End of Turn step
     AfterShooting,         // a unit's ranged attacks are resolved
     AfterDestroyed,        // a unit was destroyed (once the attacks are resolved, 05.04.04)
+    // M149 (D-151): just after a unit has selected its targets (10.02 with its Shoot action; 12.04 once its melee
+    // attacks are declared), its attacks not yet made (Contemptuous Disregard, Rapid Regeneration).
+    AfterTargetsSelected,
 };
 
 [[nodiscard]] std::string_view window_timing_name(WindowTiming t);  // "AfterRoll"; also the JSON name
 [[nodiscard]] std::optional<WindowTiming> window_timing_from_name(std::string_view name);
 
 // 15: a stratagem (core/state/stratagems.hpp defines its values). Declared here for decision::SelectModelAndEnemy.
-enum class Stratagem : std::uint8_t;
+enum class Stratagem : std::uint16_t;  // M149 (D-151): an id (core/state/stratagems.hpp)
 
 namespace decision {
 // 09.02 Move Units: select a friendly unit that has not been selected to move, and its move type.
@@ -332,6 +335,23 @@ struct SelectRuleTargets {
     int count = 1;
     friend bool operator==(const SelectRuleTargets&, const SelectRuleTargets&) = default;
 };
+// M149 (D-151): app 02.02.04: a unit heals a wound and more than one of its models has lost wounds: its player selects
+// the model (`models`, in model order) that regains one lost wound. Answered by action::HealWound.
+struct HealWound {
+    UnitId unit;
+    std::vector<ModelId> models;
+    friend bool operator==(const HealWound&, const HealWound&) = default;
+};
+// M149 (D-151): app 01.02.03: a destroyed model of `unit` (one of `models`, in model order) is returned (or, `revive`,
+// revived with one wound remaining by app 02.02.04) and its player sets it up. `optional`: "up to" a number of models
+// (answered by action::ReturnModel or action::StopReturningModels); otherwise only by action::ReturnModel.
+struct ReturnModel {
+    UnitId unit;
+    std::vector<ModelId> models;
+    bool optional = false;
+    bool revive = false;
+    friend bool operator==(const ReturnModel&, const ReturnModel&) = default;
+};
 }  // namespace decision
 
 // Appended at the end only: the bots' state_hash hashes the index (D-054).
@@ -351,7 +371,7 @@ using DecisionKind = std::variant<decision::MoveUnits, decision::MoveModels, dec
                                   decision::RemoveOperationMarker, decision::SelectCardItems,
                                   decision::ChooseAttacker, decision::ChooseSecondaryMissions,
                                   decision::ResolveSecondary, decision::ChooseRuleOption,
-                                  decision::SelectRuleTargets>;
+                                  decision::SelectRuleTargets, decision::HealWound, decision::ReturnModel>;
 
 struct PendingDecision {
     Side side = Side::A;  // the player who must act (not necessarily the active player, 01.03)

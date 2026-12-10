@@ -1,0 +1,84 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010152003",
+    "hash": "fnv1a64:06c9c37f9e2c0e55"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": "shooting",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "PSYKER"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 12,
+              "visible": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "roll": {
+            "table": [
+              {
+                "from": 1,
+                "to": 1,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": 1,
+                      "units": "selected",
+                      "psychic": true
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 2,
+                "to": 4,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": "D3",
+                      "units": "selected",
+                      "psychic": true
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 5,
+                "to": 6,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": "2D3",
+                      "units": "selected",
+                      "psychic": true
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

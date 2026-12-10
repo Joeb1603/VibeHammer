@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -31,6 +32,9 @@ struct GameState;
 
 // Whether a record is in play (army rules on with an attachment): the off path's one check.
 [[nodiscard]] bool records_in_play(const GameState& state) noexcept;
+// M149 (D-151): `unit` is within the aura of side `side`'s army rule named `rule` (its record's name: "Synapse"; the
+// unit is then "within Synapse Range of your army").
+[[nodiscard]] bool in_rule_aura(const GameState& state, Side side, std::string_view rule, const Unit& unit);
 // M148 (D-150): `unit` matches the filter `f` read for side `side` (friendly or enemy to it, its selections by name,
 // keywords).
 [[nodiscard]] bool record_unit_matches(const GameState& state, const RecordUnitFilter& f, Side side, const Unit& unit);

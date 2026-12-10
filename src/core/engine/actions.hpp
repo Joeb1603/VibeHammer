@@ -255,6 +255,12 @@ struct UseStratagem {
     // D-114 (M112): 15.03 Epic Challenge's CHARACTER model of `unit` (EFFECT: "Select one CHARACTER model in your
     // unit"), selected with the stratagem; absent for every other stratagem.
     std::optional<ModelId> model{};
+    // M149 (D-151): a faction stratagem's further targets ("up to two units": Adrenal Surge, Endless Swarm), `unit`
+    // first; empty for every other use. JSON "also", omitted when empty.
+    std::vector<UnitId> also{};
+    // M149 (D-151): 15.01.01: the rule that changes this use's CP cost (Lord of Chaos, Will of the Hive Mind: the
+    // record's effect, its block 0), used with the stratagem; absent: none. JSON "discount", omitted when absent.
+    std::optional<RuleBlockRef> discount{};
     friend bool operator==(const UseStratagem&, const UseStratagem&) = default;
 };
 // D-096 (M95): use no stratagem in the open window (the rules there are optional, 01.03.02). Changes nothing else.
@@ -401,6 +407,23 @@ struct SelectRuleTargets {
     std::vector<UnitId> units;
     friend bool operator==(const SelectRuleTargets&, const SelectRuleTargets&) = default;
 };
+// M149 (D-151): answers HealWound: the model that regains one lost wound (app 02.02.04).
+struct HealWound {
+    ModelId model;
+    friend bool operator==(const HealWound&, const HealWound&) = default;
+};
+// M149 (D-151): answers ReturnModel: the destroyed model set up at `position` (and `facing_deg`, an oval base's), app
+// 01.02.03.
+struct ReturnModel {
+    ModelId model;
+    Position position;
+    float facing_deg = 0.0f;
+    friend bool operator==(const ReturnModel&, const ReturnModel&) = default;
+};
+// M149 (D-151): answers an optional ReturnModel: no more models are returned to the unit ("up to").
+struct StopReturningModels {
+    friend bool operator==(const StopReturningModels&, const StopReturningModels&) = default;
+};
 }  // namespace action
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -422,7 +445,8 @@ using GameAction = std::variant<action::StartMove, action::ProposeModelMove, act
                                 action::DeclineSurgeMove, action::GainMobile, action::RemoveOperationMarker,
                                 action::SelectCardItems, action::ChooseAttacker, action::ChooseSecondaryMissions,
                                 action::ResolveSecondary, action::UseRule, action::ChooseRuleOption,
-                                action::SelectRuleTargets>;
+                                action::SelectRuleTargets, action::HealWound, action::ReturnModel,
+                                action::StopReturningModels>;
 
 [[nodiscard]] std::string_view action_name(const GameAction& a);  // also the JSON "kind"
 [[nodiscard]] std::string_view action_rule(const GameAction& a);  // e.g. "09.02"

@@ -64,6 +64,7 @@ std::vector<ModelId> bearers(GameState& state, const BuiltPart& p, const Invento
 // The grants of core abilities and keywords, written into the models (D-148).
 void write_grants(GameState& state, const ArmyRulesState& rules, const RecordAttachment& a) {
     const RuleRecord& rec = rules.records[a.record];
+    if (rec.stratagem) return;  // M149 (D-151): a stratagem's grants are written when it is used
     for (const RecordEffect& e : rec.effects) {
         if (e.when == RecordWhen::Aura || e.trigger) continue;  // D-150: a triggered grant is written when it resolves
         for (const RecordBlock& b : e.blocks) {
@@ -162,7 +163,7 @@ void attach_records(GameState& state, ArmyRulesState& rules, const std::vector<B
                     break;
                 case RuleKind::DetachmentRule: attach(std::nullopt, {}); break;
                 case RuleKind::CoreAbility:
-                case RuleKind::Stratagem: break;
+                case RuleKind::Stratagem: attach(std::nullopt, {}); break;  // M149 (D-151): the side's (D-147 section 4)
             }
         }
     }

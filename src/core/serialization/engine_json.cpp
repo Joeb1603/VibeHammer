@@ -1,5 +1,6 @@
 #include "core/serialization/engine_json.hpp"
 
+#include <algorithm>
 #include <stdexcept>
 #include <string>
 #include <type_traits>
@@ -245,9 +246,27 @@ void from_json(const Json& j, RollKind& v) {
 }
 
 // ---- D-096: stratagems and reaction windows ----
-void to_json(Json& j, Stratagem v) { j = std::string(stratagem_key(v)); }
+// M149 (D-151): the core ten by their names, as before; a faction stratagem as "record:N" (its record's index).
+void to_json(Json& j, Stratagem v) {
+    if (const std::optional<std::uint32_t> r = stratagem_record(v)) {
+        j = "record:" + std::to_string(*r);
+        return;
+    }
+    j = std::string(stratagem_key(v));
+}
 void from_json(const Json& j, Stratagem& v) {
-    const std::optional<Stratagem> s = j.is_string() ? stratagem_from_key(j.get<std::string>()) : std::nullopt;
+    std::optional<Stratagem> s = j.is_string() ? stratagem_from_key(j.get<std::string>()) : std::nullopt;
+    if (!s && j.is_string()) {
+        const std::string t = j.get<std::string>();
+        constexpr std::string_view kRecord = "record:";
+        if (t.size() > kRecord.size() && t.compare(0, kRecord.size(), kRecord) == 0 &&
+            std::all_of(t.begin() + static_cast<std::ptrdiff_t>(kRecord.size()), t.end(),
+                        [](char c) { return c >= '0' && c <= '9'; }) &&
+            t.size() <= kRecord.size() + 5) {
+            const unsigned long n = std::stoul(t.substr(kRecord.size()));
+            if (n + kFirstRecordStratagem <= 0xFFFFu) s = record_stratagem(static_cast<std::uint32_t>(n));
+        }
+    }
     if (!s) json_detail::bad_enum("Stratagem", j);
     v = *s;
 }
@@ -334,6 +353,8 @@ void to_json(Json& j, const GameAction& v) {
                 if (a.die) j["die"] = *a.die;  // omitted when absent (a charge roll, Insane Bravery)
                 if (a.mode) j["mode"] = *a.mode;  // D-097: omitted when absent (every stratagem but 15.11)
                 if (a.model) j["model"] = *a.model;  // D-114: omitted when absent (every stratagem but 15.03)
+                if (!a.also.empty()) j["also"] = a.also;  // M149 (D-151): omitted when empty
+                if (a.discount) j["discount"] = *a.discount;
             } else if constexpr (std::is_same_v<T, SelectModelAndEnemy>) {
                 j["model"] = a.model;  // D-099 (15.05, 15.06)
                 j["enemy"] = a.enemy;
@@ -380,6 +401,14 @@ void to_json(Json& j, const GameAction& v) {
                 j["option"] = a.option;  // D-150
             } else if constexpr (std::is_same_v<T, SelectRuleTargets>) {
                 j["units"] = a.units;  // D-150
+            } else if constexpr (std::is_same_v<T, HealWound>) {
+                j["model"] = a.model;  // D-151
+            } else if constexpr (std::is_same_v<T, ReturnModel>) {
+                j["model"] = a.model;  // D-151
+                j["position"] = a.position;
+                if (a.facing_deg != 0.0f) j["facing_deg"] = a.facing_deg;  // D-074: omitted when 0
+            } else if constexpr (std::is_same_v<T, StopReturningModels>) {
+                // D-151: no fields
             } else if constexpr (std::is_same_v<T, Embark>) {
                 j["unit"] = a.unit;  // D-113 (18.02)
                 j["transport"] = a.transport;
@@ -474,6 +503,8 @@ void from_json(const Json& j, GameAction& v) {
         if (const auto it = j.find("die"); it != j.end() && !it->is_null()) a.die = it->get<std::size_t>();
         if (const auto it = j.find("mode"); it != j.end() && !it->is_null()) a.mode = it->get<StratagemMode>();  // D-097
         if (const auto it = j.find("model"); it != j.end() && !it->is_null()) a.model = it->get<ModelId>();  // D-114
+        if (const auto it = j.find("also"); it != j.end()) a.also = it->get<std::vector<UnitId>>();  // M149 (D-151)
+        if (const auto it = j.find("discount"); it != j.end()) a.discount = it->get<RuleBlockRef>();
         v = a;
     } else if (kind == "DeclineStratagems") {
         v = DeclineStratagems{};  // D-096
@@ -529,6 +560,13 @@ void from_json(const Json& j, GameAction& v) {
         v = ChooseRuleOption{j.at("option").get<std::uint32_t>()};  // D-150
     } else if (kind == "SelectRuleTargets") {
         v = SelectRuleTargets{j.at("units").get<std::vector<UnitId>>()};  // D-150
+    } else if (kind == "HealWound") {
+        v = HealWound{j.at("model").get<ModelId>()};  // D-151
+    } else if (kind == "ReturnModel") {
+        v = ReturnModel{j.at("model").get<ModelId>(), j.at("position").get<Position>(),
+                        j.value("facing_deg", 0.0f)};  // D-151
+    } else if (kind == "StopReturningModels") {
+        v = StopReturningModels{};  // D-151
     } else if (kind == "Embark") {
         v = Embark{j.at("unit").get<UnitId>(), j.at("transport").get<UnitId>()};  // D-113
     } else if (kind == "DeclineEmbark") {
@@ -861,6 +899,22 @@ void to_json(Json& j, const GameEvent& v) {
                 if (e.mortal_wounds != 0) j["mortal_wounds"] = e.mortal_wounds;
                 if (e.on != 0) j["on"] = e.on;
                 if (e.success) j["success"] = true;
+                if (e.row) j["row"] = *e.row;                          // D-151
+                if (e.heal != 0) j["heal"] = e.heal;                   // D-151
+                if (e.return_models) j["return_models"] = true;        // D-151
+            } else if constexpr (std::is_same_v<T, ModelHealed>) {
+                j["name"] = e.rule;  // D-151
+                j["unit"] = e.unit;
+                j["model"] = e.model;
+                j["wounds_remaining"] = e.wounds_remaining;
+            } else if constexpr (std::is_same_v<T, ModelReturned>) {
+                j["name"] = e.rule;  // D-151
+                j["unit"] = e.unit;
+                j["model"] = e.model;
+                j["position"] = e.position;
+                if (e.facing_deg != 0.0f) j["facing_deg"] = e.facing_deg;
+                j["wounds_remaining"] = e.wounds_remaining;
+                if (e.revived) j["revived"] = true;
             } else if constexpr (std::is_same_v<T, TakeToTheSkiesDeclared>) {
                 j["unit"] = e.unit;  // D-115 (21.03)
                 j["move_type"] = e.move_type;
@@ -915,6 +969,9 @@ void to_json(Json& j, const GameEvent& v) {
                 j["cost"] = e.cost;
                 j["cp_left"] = e.cp_left;
                 if (e.mode) j["mode"] = *e.mode;  // D-097: omitted when absent
+                if (!e.name.empty()) j["name"] = e.name;  // M149 (D-151): each omitted when empty
+                if (!e.also.empty()) j["also"] = e.also;
+                if (!e.discount.empty()) j["discount"] = e.discount;
             } else if constexpr (std::is_same_v<T, DiceRerolled>) {
                 j["roll"] = e.roll;  // 15.02 (D-096)
                 j["unit"] = e.unit;
@@ -1162,6 +1219,9 @@ void from_json(const Json& j, GameEvent& v) {
         StratagemUsed u{j.at("side").get<Side>(), j.at("stratagem").get<Stratagem>(), j.at("unit").get<UnitId>(),
                         j.at("cost").get<int>(), j.at("cp_left").get<int>()};  // D-096
         if (const auto it = j.find("mode"); it != j.end() && !it->is_null()) u.mode = it->get<StratagemMode>();  // D-097
+        if (const auto it = j.find("name"); it != j.end()) u.name = it->get<std::string>();  // M149 (D-151)
+        if (const auto it = j.find("also"); it != j.end()) u.also = it->get<std::vector<UnitId>>();
+        if (const auto it = j.find("discount"); it != j.end()) u.discount = it->get<std::string>();
         v = u;
     } else if (kind == "DiceRerolled") {
         DiceRerolled d;  // D-096
@@ -1363,7 +1423,17 @@ void from_json(const Json& j, GameEvent& v) {
                          j.at("dice").get<std::vector<int>>(), j.value("mortal_wounds", 0), j.value("on", 0),
                          j.value("success", false)};  // D-150
         if (const auto it = j.find("unit"); it != j.end()) r.unit = it->get<UnitId>();
+        if (const auto it = j.find("row"); it != j.end()) r.row = it->get<std::uint32_t>();  // D-151
+        r.heal = j.value("heal", 0);
+        r.return_models = j.value("return_models", false);
         v = std::move(r);
+    } else if (kind == "ModelHealed") {
+        v = ModelHealed{j.at("name").get<std::string>(), j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(),
+                        j.at("wounds_remaining").get<int>()};  // D-151
+    } else if (kind == "ModelReturned") {
+        v = ModelReturned{j.at("name").get<std::string>(), j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(),
+                          j.at("position").get<Position>(), j.value("facing_deg", 0.0f),
+                          j.at("wounds_remaining").get<int>(), j.value("revived", false)};  // D-151
     } else if (kind == "TakeToTheSkiesDeclared") {
         v = TakeToTheSkiesDeclared{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>(),
                                    j.at("take").get<bool>(), j.contains("hover") && j.at("hover").get<bool>()};  // D-115

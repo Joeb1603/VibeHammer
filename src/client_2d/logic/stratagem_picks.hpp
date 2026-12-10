@@ -59,6 +59,22 @@ struct RuleChoice {
     friend bool operator==(const RuleChoice&, const RuleChoice&) = default;
 };
 
+// M149 (D-151): a faction stratagem's card in words, from its record's structure only (D-135: no stored prose): its name
+// and CP, WHEN, TARGET and EFFECT ("ENDLESS SWARM (1CP)", "your Command phase", "up to 2 ENDLESS MULTITUDE units from
+// your army within Synapse range, or one other", "up to D3+3 destroyed models return to it, with full wounds (app
+// 01.02.03)"). nullopt for a core stratagem (its own words are the client's, D-096).
+struct StratagemCard {
+    std::string name;
+    int cp = 0;
+    std::string when;
+    std::string target;
+    std::string effect;
+    friend bool operator==(const StratagemCard&, const StratagemCard&) = default;
+};
+[[nodiscard]] std::optional<StratagemCard> stratagem_card(const core::GameState& state, core::Stratagem s);
+// "ENDLESS SWARM (1CP). WHEN: ... TARGET: ... EFFECT: ..." (empty for a core stratagem).
+[[nodiscard]] std::string stratagem_card_line(const core::GameState& state, core::Stratagem s);
+
 class StratagemPicks {
 public:
     StratagemPicks() = default;
@@ -80,9 +96,18 @@ public:
     [[nodiscard]] bool reroll_ready() const;
 
     // D-097 (M96): the window follows no roll (Fire Overwatch, Heroic Intervention, Counteroffensive), and its answers
-    // other than the decline, in the engine's order (by stratagem, then mode, then unit).
+    // other than the decline, in the engine's order (by stratagem, then mode, then unit). M149 (D-151): then each legal
+    // answer that uses a faction stratagem (its targets, "up to" more) or changes a stratagem's cost (15.01.01), in any
+    // window, worded by action_label: "ENDLESS SWARM (1 CP): Termagants (5)", "Command Re-roll (0 CP, Lord of Chaos):
+    // re-roll die 2 (a 1)".
     [[nodiscard]] bool reaction_window() const noexcept { return info_ && !info_->roll; }
     [[nodiscard]] std::vector<ReactionChoice> reactions(const core::GameState& state) const;
+    // M149 (D-151): whether the window offers a faction stratagem, or one of the core ten.
+    [[nodiscard]] bool offers_faction() const;
+    [[nodiscard]] bool offers_core() const;
+    // M149 (D-151): a roll's window: its stratagem answers with a 15.01.01 cost change (Lord of Chaos, Will of the Hive
+    // Mind), Insane Bravery's and Command Re-roll's on the picked die (or the whole roll), each a button.
+    [[nodiscard]] std::vector<ReactionChoice> discounted() const;
     // M147 (D-149): the records' optional re-rolls and roll changes the window offers, in the engine's order (by rule,
     // then dice: an "any" re-roll's failed dice first). Empty when it offers none.
     [[nodiscard]] bool offers_rules() const noexcept { return info_ && !info_->rule_options.empty(); }
@@ -106,6 +131,13 @@ public:
 
 private:
     std::optional<core::WindowInfo> info_;
+    std::string faction_hint_;  // M149 (D-151): the faction stratagems' cards, worded when built
+    // M149 (D-151): with records in play, the deciding side's legal answers (a core button shows only when legal: a
+    // stratagem it can pay only with a cost change has only those answers) and the extra buttons, in the engine's order.
+    bool records_ = false;
+    std::vector<core::GameAction> legal_;
+    std::vector<ReactionChoice> extra_;
+    [[nodiscard]] std::string base_hint() const;
     std::optional<std::size_t> picked_;
     std::vector<RuleChoice> rules_;  // M147 (D-149)
 };

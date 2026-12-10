@@ -110,6 +110,10 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   (`UseRule`) until M154 and answers a rule's selection or choice with the first listed (Focus of Hatred's focus, Death
   Scream's unit). M148's sanity games (Debug, the stock lists, `--army-rules 1 --games 2`, Incursion both ways and
   Strike Force) all finished with 0 rejected, 0 reverted and 0 fallbacks.
+  Since M149 (D-151) with the faction stratagems (Let the Galaxy Burn, Endless Swarm, ...) and 15.01.01's cost changes
+  (Lord of Chaos, Will of the Hive Mind): the bot declines every faction stratagem and every discounted answer until
+  M154 (its core ten as before) and answers a heal's or a returned model's decision with the first listed. M149's
+  sanity games (the same runs) all finished with 0 rejected, 0 reverted and 0 fallbacks.
   Since M86 (D-084) these battles play the objective mission, its block read from
   `data/scenarios/incursion_objectives_44x60.json`, as custom battles do in the client. `--mission <scenario file>`
   (M87) reads the block from another scenario instead (for tuning the mission's numbers), or since M118 (D-120) from a

@@ -16,6 +16,11 @@
 // filter and "if"), "for" (how long its blocks persist, app 01.02.02), "who": "army", "decision" and "limit" on a
 // trigger, the steps "test", "mortal_wounds", "select", "choose", "roll" and "cp" (a gain), the filters
 // {"selected": name} and an attack's "attacker", a re-roll's own "decision", and modifying A.
+// M149 (D-151) adds stratagems (the source kind "stratagem" with "wahapedia"; the record's "cp", "when" and "target"),
+// the steps "heal" (02.02.04, and returning models, 01.02.03) and a roll's "table", a selection's "within_in" and
+// "visible", the filters' "any_keywords", an attack filter's weapon "ability", the triggers "shoot_step",
+// "targets_selected" and "stratagem_targets" (with "cp": {"stratagem_cost": N}, 15.01.01), a list of phases, a
+// stratagem effect's "if": {"in_aura": rule} and the lifetime "attacks".
 // Each record is kept as read (`json`: written back exactly, compared by ==); the typed form is derived from it.
 
 #include <array>
@@ -63,11 +68,17 @@ struct RuleKey {
 // (every one) and "not_keywords" (none of them).
 // M148 (D-150): "selected": the unit is one of that selection's (a triggered rule's "select" ... "as", of the record's
 // side: the focus of hatred).
+// M149 (D-151): "any_keywords" (at least one of them: "PSYKER/DAEMON"); and, where a rule reads them from a model or
+// unit of its own (a stratagem_targets trigger: the rule's models; a selection: its subject unit), "within_in" (within
+// that many inches of it) and "visible" (visible to it, 10.01).
 struct RecordUnitFilter {
     std::optional<bool> friendly;
     std::vector<std::string> keywords;
     std::vector<std::string> not_keywords;
     std::string selected;
+    std::vector<std::string> any_keywords;
+    int within_in = 0;
+    bool visible = false;
     friend bool operator==(const RecordUnitFilter&, const RecordUnitFilter&) = default;
 };
 
@@ -82,6 +93,9 @@ struct RecordAttackFilter {
     RecordUnitFilter target;
     std::optional<bool> target_within_objective;
     std::optional<RecordUnitFilter> attacker;
+    // M149 (D-151): "ability": the weapons with that weapon ability of their own (Let the Galaxy Burn's "Torrent
+    // weapons"); read on A only.
+    std::optional<WeaponAbility> ability;
     friend bool operator==(const RecordAttackFilter&, const RecordAttackFilter&) = default;
 };
 
@@ -198,6 +212,11 @@ enum class RecordTrigger : std::uint8_t {
     Destroyed,           // "destroyed": a unit of "units" is destroyed (resolved once the attacks are, 05.04.04)
     AttackAllocated,     // "attack_allocated": an attack allocated to the rule's model (05.04)
     RuleUsed,            // "rule_used": the unit used the rule "rule" (Despoilers after a Dark Pact)
+    // M149 (D-151):
+    ShootStep,         // "shoot_step": a stratagem's WHEN "your Shooting phase", used at the Shoot decision (10.02)
+    TargetsSelected,   // "targets_selected": just after a unit has selected its targets (10.02 / 04.02 with its Shoot
+                       // action; 12.04 once its melee attacks are declared)
+    StratagemTargets,  // "stratagem_targets": a unit is targeted with a stratagem (15.01.01's cost changes)
 };
 [[nodiscard]] std::string_view to_string(RecordTrigger t);
 
@@ -207,6 +226,7 @@ enum class RecordPlayer : std::uint8_t { Any, Self, Opponent };  // whose turn: 
 struct RecordOn {
     std::vector<RecordTrigger> on;  // one or more
     RecordPhase phase = RecordPhase::Any;
+    std::vector<RecordPhase> phases;  // M149 (D-151): "phase" as a list (any of them); empty: `phase`
     RecordPlayer player = RecordPlayer::Any;
     int round = 0;                           // start_of_battle_round: 0 each
     std::string rule;                        // rule_used: the rule's name
@@ -242,6 +262,8 @@ struct RecordTest {
     friend bool operator==(const RecordTest&, const RecordTest&) = default;
 };
 // "select": `count` units of "units" (on the battlefield; "hit": hit by the subject's attacks), kept as "as".
+// M149 (D-151): the filter's "within_in" and "visible" are measured from the subject unit; a selection "as" a name
+// replaces its side's earlier selection of that name (Endless Ire's new focus of hatred).
 struct RecordSelect {
     RecordUnitFilter units;
     bool hit = false;
@@ -254,18 +276,36 @@ struct RecordChoose {
     std::uint32_t options = 0;
     friend bool operator==(const RecordChoose&, const RecordChoose&) = default;
 };
-// "roll": one D6; on "on"+ the player gains "cp" CP.
+// M149 (D-151): a row of a roll's table: on a face from `from` to `to`, these mortal wounds.
+struct RecordTableRow {
+    int from = 1;
+    int to = 6;
+    RecordMortalWounds mortal_wounds;
+    friend bool operator==(const RecordTableRow&, const RecordTableRow&) = default;
+};
+// "roll": one D6; on "on"+ the player gains "cp" CP. M149 (D-151): or a table of results ("table": Fleshy Curse's D6).
 struct RecordRollStep {
     int on = 4;
     int cp = 0;
+    std::vector<RecordTableRow> table;
     friend bool operator==(const RecordRollStep&, const RecordRollStep&) = default;
+};
+// M149 (D-151): "heal": the subject unit heals `amount` wounds (app 02.02.04: each wound to a model that has lost
+// wounds, else revives a destroyed model, not a CHARACTER, with one wound), or ("return_models": true) its player can
+// return up to `amount` destroyed models to it (app 01.02.03, with full wounds). Each returned model is set up by its
+// player (decision::ReturnModel).
+struct RecordHeal {
+    DiceExpr amount = DiceExpr::fixed(1);
+    bool return_models = false;
+    friend bool operator==(const RecordHeal&, const RecordHeal&) = default;
 };
 // "cp": the player gains that many CP.
 struct RecordCp {
     int amount = 1;
     friend bool operator==(const RecordCp&, const RecordCp&) = default;
 };
-using RecordStep = std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp>;
+using RecordStep =
+    std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp, RecordHeal>;
 
 // 22.01: an aura's range from its source models ("from": a filter of the rule's own models; absent: all of them) to the
 // models of units of "units". The range is one of the record's "values" by name (another rule can modify it) or inches.
@@ -293,6 +333,34 @@ struct RecordEffect {
     std::vector<std::uint32_t> block_option;
     RuleLifetime lifetime = RuleLifetime::Phase;
     bool zero_damage = false;
+    // M149 (D-151): a stratagem_targets effect's change to the stratagem's CP cost (15.01.01: "cp": {"stratagem_cost":
+    // -1}); and a stratagem's effect that holds only for a target within that rule's aura when used ("if": {"in_aura":
+    // "Synapse"}: Rapid Regeneration's 5+).
+    std::optional<int> stratagem_cost;
+    std::string if_in_aura;
+};
+
+// M149 (D-151): a stratagem's TARGET (15.01): its units ("units": the record's side's), and what else they must be:
+// the unit its WHEN is about ("the_trigger_unit"), a target of that unit's attacks ("targeted"), not yet selected to
+// shoot this phase, or eligible to fight (12.04); "count": {"up_to": N, "in_aura": rule}: up to N units within that
+// rule's aura, or one other (Adrenal Surge, Endless Swarm).
+struct RecordTarget {
+    RecordUnitFilter units;
+    bool trigger_unit = false;
+    bool targeted = false;
+    bool not_selected_to_shoot = false;
+    bool eligible_to_fight = false;
+    int up_to = 1;
+    std::string in_aura;
+    friend bool operator==(const RecordTarget&, const RecordTarget&) = default;
+};
+// M149 (D-151): a stratagem record's own parts: its CP cost, its WHEN (a trigger with its phases, player and unit
+// filter) and its TARGET; its EFFECT is the record's effects, each for its targets ("who": the unit, 15.01.03).
+struct RecordStratagem {
+    int cp = 1;
+    RecordOn when;
+    RecordTarget target;
+    friend bool operator==(const RecordStratagem&, const RecordStratagem&) = default;
 };
 
 struct RuleRecord {
@@ -303,6 +371,7 @@ struct RuleRecord {
     std::string army_faction;                             // 22.02 ("If your Army Faction is ..."); empty: none
     std::vector<std::pair<std::string, int>> values;      // "values" (a rule's own numbers, inches for a range)
     std::vector<RecordEffect> effects;
+    std::optional<RecordStratagem> stratagem;  // M149 (D-151): a stratagem's record
     [[nodiscard]] std::optional<int> value(std::string_view name) const;
     friend bool operator==(const RuleRecord& a, const RuleRecord& b) { return a.json == b.json; }
 };

@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M148 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M149 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1, Phase 2 and Phase 3 batch lists; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -191,6 +191,7 @@ Open items still carried are listed under "Later" below.
 | M146 | The record kernel and passive effects (open items) |
 | M147 | Re-rolls and roll changes (open items) |
 | M148 | Triggered effects (open items) |
+| M149 | Faction stratagems as data (open items) |
 
 ---
 
@@ -335,21 +336,8 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
 3. **M147: re-rolls and roll changes** (xhigh). ✅ Done: `docs/plan_archive.md`, D-149.
 4. **M148: triggered effects** (xhigh). ✅ Done: `docs/plan_archive.md`, D-150. (Healing and returning models moved
    to M149, Hyper Adaptations to M151: D-150 section 8.)
-5. **M149: faction stratagems as data** (xhigh).
-   - A stratagem record holds its CP, WHEN as a window timing, TARGET as a unit filter, EFFECT built from the blocks,
-     and its restrictions.
-   - The closed `Stratagem` enum becomes an id; the ten core stratagems keep theirs. New window timings are added as
-     the records need them.
-   - 15.01's limits apply to every stratagem, and 15.01.01's cost changes are in (Lord of Chaos, Will of the Hive
-     Mind).
-   - *Records:* the 15 stratagems of the stock detachments, except those that wait for M150 or M151.
-   - Healing and returning models (app 02.02.04, 01.02.03), from M148 (D-150 section 8): their stock users are
-     Infernal Vigour and Endless Swarm. The reader's `"heal"` (refused naming M149) and `cp`'s object form open here.
-     The stratagem records reuse M148's triggers, windows (`UseRule` beside the stratagems), steps, selections with
-     lifetimes (`GameState::rule_effects`; Endless Ire's new focus is a `select ... "as": "focus"`) and once-per uses.
-   - The client words their cards from their structure (D-135's way).
-   - Format 8 is kept if every older file reads the same (army rules are opt-in). Otherwise a new format reads older
-     files as before.
+5. **M149: faction stratagems as data** (xhigh). ✅ Done: `docs/plan_archive.md`, D-151. (Predatory Imperative moved to
+   M151 with Hyper Adaptations: it selects a second Hyper Adaptation; D-151 section 8.)
 6. **M150: out of sequence, and eligibility** (xhigh).
    - Reactive and extra moves; shooting or charging after advancing or falling back; Fights First granted; redeploying
      before the battle.
@@ -361,6 +349,8 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
    - Hyper Adaptations (Invasion Fleet), from M148 (D-150 section 8): its Hive Predators clause needs [PRECISION] on
      part of an attack pool (05.03.02) and Swarming Instincts a target-conditioned grant on units of either keyword.
      Its trigger (`start_of_battle_round`, `"round": 1`, a choice for the battle) is in since M148.
+   - Predatory Imperative (Invasion Fleet), from M149 (D-151 section 8): it selects a second Hyper Adaptation, so it
+     comes with them. M149's stratagem records (`"cp"`, `"when"`, `"target"`) and windows are in.
    - Every rule of the four stock lists is applied. With army rules on, a bot-against-bot game with each of the three
      detachments runs to the end.
    - A replay with army rules on.
@@ -375,7 +365,8 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
    - Decisions in words: an optional use, a choice, a selection.
    - Each modifier with its source, on the dice cards and the attack previews.
    - Auras drawn on the board.
-   - Stratagem cards worded from their structure.
+   - Stratagem cards worded from their structure (M149 has the words: `stratagem_card`, `stratagem_card_line`; M153
+     shows them as cards).
    - `M153_*` logic tests and screenshots under `xvfb-run`, with the manual mouse checks listed for the user.
 10. **M154: the bot for army rules** (xhigh).
     - The bot's own arithmetic moves onto core's queries: Twin-linked, Feel No Pain and the move allowances.
@@ -424,6 +415,14 @@ Open for the user:
   tests opening no Command Re-roll or Insane Bravery window, Resilient Organism's D set to 0 as final over D-148's floor
   (app 02.02.01), Shadow in the Warp in 08.04 after the battle-shock step, CP gained uncapped, healing moved to M149 and
   Hyper Adaptations to M151;
+- the manual mouse check of M149: a Strike Force custom battle with army rules on: the Shoot step's "LET THE GALAXY
+  BURN" button (its card on hover), the "Use ENDLESS SWARM?" window in the Tyranids' Command phase with Termagants
+  below half strength (the D3+3 card, then each "set up model N" button and "return no more models"), a "Use RAPID
+  REGENERATION?" window when the Termagants are shot, and a discounted button ("(0 CP, Will of the Hive Mind)");
+- D-151's own decisions (section 11), above all: a faction stratagem's id from its record's index, a unit's declared
+  attacks waiting in a `targets_selected` window, Adrenal Surge at the start of the Fight phase, 15.01.01's changes
+  once per battle round for the army and on core stratagems too, CHARACTER models neither revived nor returned, D3+3
+  per Endless Swarm target, and Predatory Imperative moved to M151;
 - carried from Phase 3 (`docs/plan_archive.md`, "Phase 3 of the roadmap: the batch"), still open:
   - the manual mouse checks of M140 and M141 on Windows;
   - a real New Recruit export checked against M141's import (D-143);

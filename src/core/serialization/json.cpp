@@ -464,6 +464,7 @@ void to_json(Json& j, const Unit& v) {
     if (v.performing) j["performing"] = *v.performing;  // D-110 (M108): omitted when it performs no action
     if (v.transport) j["transport"] = *v.transport;  // D-113 (M111): omitted without a transport capacity
     if (v.repositioned) j["repositioned"] = true;    // D-116 (M114): 20.02, omitted when false
+    if (!v.destroyed_models.empty()) j["destroyed_models"] = v.destroyed_models;  // D-151 (M149): omitted when empty
 }
 void from_json(const Json& j, Unit& v) {
     j.at("id").get_to(v.id);
@@ -511,6 +512,8 @@ void from_json(const Json& j, Unit& v) {
         }
         v.repositioned = r.get<bool>();  // D-116 (M114): 20.02
     }
+    v.destroyed_models.clear();
+    if (j.contains("destroyed_models")) j.at("destroyed_models").get_to(v.destroyed_models);  // D-151 (M149)
 }
 
 // M111 (D-113): a unit embarked within a TRANSPORT.

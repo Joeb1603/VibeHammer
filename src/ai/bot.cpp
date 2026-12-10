@@ -61,11 +61,12 @@ BotChoice Bot::decide(const core::GameState& state, core::Side side) {
     // 15.05 Explosives answers the Shoot decision.
     // M108 (D-110): the bot performs no action (16.01): none of its starts is its to take either.
     // M147 (D-149): nor a record's optional re-roll or roll change (UseRule): the bot declines them until M154 (D-147).
+    // M149 (D-151): nor a faction stratagem (plays is false for them) or a 15.01.01 cost change (an optional rule).
     std::erase_if(legal, [this](const core::GameAction& a) {
         if (std::holds_alternative<core::action::StartAction>(a)) return true;
         if (std::holds_alternative<core::action::UseRule>(a)) return true;
         const auto* use = std::get_if<core::action::UseStratagem>(&a);
-        return use != nullptr && !config_.plays(use->stratagem);
+        return use != nullptr && (!config_.plays(use->stratagem) || use->discount.has_value());
     });
 
     std::optional<PolicyResult> chosen;

@@ -1338,7 +1338,9 @@ TEST(M12_NoRulesInTheClient, OnlyTheSessionAndTimelineApplyActions) {
     // secondaries (M133, D-135): the Mission panel, the decision bar's hint and the step-6 picker read the deck and the
     // hands (has_secondaries, secondary_hand, find_secondary_card, fixed_cards).
     // record_effects (M147, D-149): a record's re-roll button names its rule (record_name).
-    const std::regex allowed_logic_rules(R"(#\s*include\s*"core/rules/(shooting|fight)(_types)?\.hpp"|#\s*include\s*"core/rules/(move_types|attack_types|attack_sequence|attacks|characteristics|core_abilities|terrain|stratagem_effects|securing|flying|super_heavy_walker|unit_actions|card_rules|secondaries|record_effects)\.hpp")");
+    // record_stratagems (M149, D-151): a faction stratagem's button, card and log line name it and its cost
+    // (stratagem_label, stratagem_base_cost, discounted_cost, faction_stratagem_record).
+    const std::regex allowed_logic_rules(R"(#\s*include\s*"core/rules/(shooting|fight)(_types)?\.hpp"|#\s*include\s*"core/rules/(move_types|attack_types|attack_sequence|attacks|characteristics|core_abilities|terrain|stratagem_effects|securing|flying|super_heavy_walker|unit_actions|card_rules|secondaries|record_effects|record_stratagems)\.hpp")");
     int files = 0;
     for (const auto& entry : fs::recursive_directory_iterator(client)) {
         const auto ext = entry.path().extension();

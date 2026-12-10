@@ -296,8 +296,22 @@ lifetime mechanism (`GameState::rule_effects`, app 01.02.02), once-per limits co
 and Resilient Organism's D set to 0 is final (app 02.02.01); 22 of the 43 are applied (Dark Pacts, Shadow in the Warp,
 Focus of Hatred, Empyric Wellspring, Chance for Glory, Despoilers, Death Scream, Resilient Organism, Eye of Abaddon,
 Warmaster's Gift, Adaptive Biology), healing moves to M149 and Hyper Adaptations to M151; the bot declines optional uses
-and takes the first listed selection or choice; saves and replays keep format 8. The finished milestones are in
-`docs/plan_archive.md`.
+and takes the first listed selection or choice; saves and replays keep format 8. M149 added faction stratagems as data
+(D-151): the `Stratagem` type is an id (the core ten keep 0-9 and their JSON names; a faction stratagem is 256 plus its
+record's index, JSON `"record:N"`); a stratagem record has its `"cp"`, `"when"` (M148's triggers plus `shoot_step` and
+`targets_selected`, `WindowTiming::AfterTargetsSelected`) and `"target"` (a unit filter: the trigger's unit, a target of
+the attacks, not selected to shoot, eligible to fight, up to N within an aura or one other), offered beside the core ten
+in D-096's window (declining first) or at the Shoot decision, a window opened only for a side that can use one; 15.01's
+limits hold for every stratagem (CP, once per phase, one per unit per phase, no battle-shocked target; app 15.01.02);
+app 15.01.01's cost changes (Lord of Chaos, Will of the Hive Mind) are optional answers (`UseStratagem::discount`), never
+below 0CP, once per battle round for the army, core stratagems too; healing (app 02.02.04: `HealWound`, then a destroyed
+non-CHARACTER model revived with 1 wound) and returning models (app 01.02.03: `ReturnModel` one at a time, full W, in
+coherency, never beyond Starting Strength, `StopReturningModels` first); Fleshy Curse's D6 table is data (psychic mortal
+wounds, 22.03); 33 of the 43 are applied (Lord of Chaos, Will of the Hive Mind, Let the Galaxy Burn, Contemptuous
+Disregard, Endless Ire, Infernal Vigour, Fleshy Curse, Wreathed in Warpflame, Adrenal Surge, Rapid Regeneration, Endless
+Swarm), Predatory Imperative moves to M151; the client words the cards from their structure; the bot declines faction
+stratagems and cost changes until M154 and answers a heal's or a return's decision with the first listed; saves and
+replays keep format 8. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -309,7 +323,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M148, verbatim
+docs/plan_archive.md      the finished milestones M0–M149, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (GW copyright)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -374,7 +388,8 @@ tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
   data/units/*.json       test-only datasheets (M111's stand-in TRANSPORTs, M112's stand-in SMOKE unit, M113's stand-in
                           FLY unit, M114's stand-in AIRCRAFT, M115's stand-in Super-Heavy Walker without a base: no
                           datasheet in data/units/ is any of them)
-  data/rules/*.json       test-only army rule records (M146, D-148: stand-in ids, one stale; M147 d149_*, M148 d150_*)
+  data/rules/*.json       test-only army rule records (M146, D-148: stand-in ids, one stale; M147 d149_*, M148 d150_*,
+                          M149 d151_mend)
   data/legacy/            format-1 replays and an M93 save: the fixtures of D-095's migration to format 2
 ```
 
@@ -475,6 +490,9 @@ std::optional<RollDiceInfo> roll_dice_info(const GameState&);                   
 // window of that moment (AfterSelectedToShoot, CommandAbilities, AttackAllocated, StartOfTurn, ...; declined inline);
 // ChooseRuleOption and SelectRuleTargets are player decisions (inline play stops there); the rules' rolls (RuleTest,
 // RuleMortalWounds, RuleRoll) are RollDice answered inline.
+// D-151 (M149): a faction stratagem is UseStratagem{record_stratagem(i), unit, ..., also, discount} in the window of its
+// WHEN (or at the Shoot decision for "your Shooting phase"; declined inline); HealWound and ReturnModel are player
+// decisions (inline play stops there; StopReturningModels answers an optional ReturnModel).
 bool                    window_pending(const GameState&);                           // a window is pending
 std::optional<WindowInfo> window_info(const GameState&);                            // what it offers, for display and the bot
 std::optional<std::string> forecast_stratagem_problem(const GameState&, Side, Stratagem, WindowTiming,
@@ -689,11 +707,23 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `mission_state.cpp` (destroyed). A selection is read by name (`{"selected": name}`), never a per-rule field: a new
   rule that selects or reads one (M149's Endless Ire, M150's Eager for Vengeance) reuses it. A trigger site fires only
   with records in play (`records_in_play`), so the off path is unchanged.
+- Faction stratagems (M149, D-151): the id (`core/state/stratagems.hpp`: `is_core_stratagem`, `record_stratagem`,
+  `stratagem_record`; JSON `"record:N"`), `RecordStratagem` and `RecordTarget` (`core/state/rule_record.hpp`; also
+  `RecordHeal`, a roll step's `table`, `RecordEffect::stratagem_cost` and `if_in_aura`), `core/rules/record_stratagems.hpp`
+  (`faction_stratagems`, `stratagem_label`, `stratagem_base_cost`, `faction_stratagem_problem`, `faction_target_sets`,
+  `can_use_faction_stratagem`, 15.01.01's `stratagem_discounts` / `discounted_cost` / `best_discount`),
+  `engine/stratagems.cpp` (the answers, the use, its `RuleUse`), `engine/triggered_rules.cpp` (the windows,
+  `start_faction_stratagem`), `engine/healing.cpp` (app 02.02.04 / 01.02.03; `Unit::destroyed_models`, kept only while
+  its side has a heal record), `returned_model_problem` (`state/deployment.hpp`); the client's `stratagem_card`
+  (`client_2d/logic/stratagem_picks.hpp`). Read a stratagem's name and cost through `stratagem_label` and
+  `stratagem_base_cost` (the core-only `stratagem_name` / `stratagem_cost` don't know a record); loop the core ten with
+  `kAllStratagems` and a side's own with `faction_stratagems`.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of
   Movement window, D-112, M110), and Epic Challenge (just after a unit is selected to fight) and Smokescreen (at the
-  start of the opponent's Shooting phase; D-114, M112): every core stratagem is in.
+  start of the opponent's Shooting phase; D-114, M112): every core stratagem is in. Faction stratagems are records since
+  M149 (D-151).
 - A weapon ability the engine doesn't implement is never ignored. A profile with one is refused when selected, with a
   rule-cited reason (D-026, D-071). Implemented: Assault, Heavy, Pistol, Rapid Fire, Blast, Torrent, Hazardous,
   Sustained Hits, Extra Attacks, Twin-linked, Ignores Cover (D-091), Anti, Devastating Wounds, Melta, Lance (D-101),

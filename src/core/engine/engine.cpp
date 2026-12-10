@@ -126,6 +126,14 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                 return std::holds_alternative<decision::ChooseRuleOption>(d);  // D-150
             else if constexpr (std::is_same_v<T, action::SelectRuleTargets>)
                 return std::holds_alternative<decision::SelectRuleTargets>(d);  // D-150
+            else if constexpr (std::is_same_v<T, action::HealWound>)
+                return std::holds_alternative<decision::HealWound>(d);  // D-151
+            else if constexpr (std::is_same_v<T, action::ReturnModel>)
+                return std::holds_alternative<decision::ReturnModel>(d);  // D-151
+            else if constexpr (std::is_same_v<T, action::StopReturningModels>) {
+                const auto* r = std::get_if<decision::ReturnModel>(&d);  // D-151: only "up to"
+                return r != nullptr && r->optional;
+            }
             else static_assert(sizeof(T) == 0, "unhandled action");
         },
         a);

@@ -189,6 +189,9 @@ struct Where {
     std::vector<UnitId> may_engage{};
     bool engage_any = false;
     bool blocks = false;
+    // M149 (D-151): app 01.02.03: a model returned to a unit on the battlefield: wholly on it, anywhere (its coherency is
+    // checked against the models that started the phase there, returned_model_problem).
+    bool returned = false;
 };
 
 Where ingress_where(bool deep_strike, bool enemy_zone_barred) {
@@ -336,7 +339,13 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
     }
     // 03.02: on the battlefield; D-009: wholly within its own deployment zone. M106 (D-108): 24.20 Infiltrators: or,
     // with every model more than 8" from the opponent's deployment zone and every enemy unit, anywhere on it.
-    if (where.disembark) {
+    if (where.returned) {
+        for (const PosedModel& m : placed) {
+            if (wholly_within(v.field, m.pose())) continue;
+            if (out == nullptr) return false;
+            on_field.push_back(SetUpProblem{"03.02: " + model_text(m.id) + " is not wholly on the battlefield", {m.id}});
+        }
+    } else if (where.disembark) {
         // M111 (D-113): 18.04 / 18.05 WHILE MOVING: wholly within the set-up distance of that TRANSPORT (D-009); Rapid
         // after its ingress move this turn, the rules it followed (20.04, 24.09).
         const std::string rule = where.emergency ? "18.05: " : "18.04: ";
@@ -1374,6 +1383,65 @@ std::optional<DisembarkArea> disembark_area(const GameState& state, UnitId unit,
         for (const Model& m : other.models) a.enemy_models.push_back(posed_of(m));
     }
     return a;
+}
+
+// ---- M149 (D-151): app 01.02.03, a model returned (or revived) to a unit on the battlefield ----
+
+std::optional<std::string> returned_model_problem(const GameState& state, UnitId unit, const Model& model,
+                                                  const std::vector<ModelId>& partners) {
+    const Unit* u = state.find_unit(unit);
+    if (u == nullptr || is_destroyed(*u)) return "01.02.03: " + unit_text(unit) + " is not on the battlefield";
+    Where where;
+    where.returned = true;
+    // "They can be set up engaged with one or more enemy units, but only if those enemy units were already engaged
+    // with the unit that model is being returned to."
+    where.may_engage = engaged_enemy_units(state, *u);
+    const std::vector<PosedModel> placed{posed_of(model)};
+    std::vector<SetUpProblem> problems;
+    if (!check_placed(view_for(state, u->side, where), unit, placed, where, &problems)) return problems.front().reason;
+    // "They must be set up in coherency with models in that unit that started that phase on the battlefield" (03.03).
+    std::vector<PosedModel> group;
+    for (const Model& m : u->models) {
+        if (std::find(partners.begin(), partners.end(), m.id) != partners.end()) group.push_back(posed_of(m));
+    }
+    if (group.empty()) return std::nullopt;
+    group.push_back(placed.front());
+    const CoherencyResult c = check_coherency(std::span<const PosedModel>(group));
+    const auto in = [&model](const std::vector<ModelId>& ids) {
+        return std::find(ids.begin(), ids.end(), model.id) != ids.end();
+    };
+    if (in(c.isolated)) {
+        return "01.02.03: " + model_text(model.id) + " would be more than 2\" from every model of " + unit_text(unit) +
+               " that started the phase on the battlefield (03.03)";
+    }
+    if (in(c.too_far)) {
+        return "01.02.03: " + model_text(model.id) + " would be more than 9\" from a model of " + unit_text(unit) +
+               " that started the phase on the battlefield (03.03)";
+    }
+    return std::nullopt;
+}
+
+std::vector<Position> returned_model_positions(const GameState& state, UnitId unit, const Model& model,
+                                               const std::vector<ModelId>& partners, std::size_t cap) {
+    std::vector<Position> out;
+    const Unit* u = state.find_unit(unit);
+    if (u == nullptr || cap == 0) return out;
+    // Own decision (D-151): base to base plus 1" around each partner, every 30 degrees, partners in model order.
+    const float gap = inches_to_mm(1.0f);
+    for (const Model& p : u->models) {
+        if (std::find(partners.begin(), partners.end(), p.id) == partners.end()) continue;
+        const float reach = circumscribed_radius(p.base) + circumscribed_radius(model.base) + gap;
+        for (int step = 0; step < 12; ++step) {
+            const float a = static_cast<float>(step) * 0.5235988f;
+            Model c = model;
+            c.position = Position{p.position.x + reach * std::cos(a), p.position.y + reach * std::sin(a), 0.0f};
+            c.facing_deg = 0.0f;
+            if (returned_model_problem(state, unit, c, partners)) continue;
+            out.push_back(c.position);
+            if (out.size() >= cap) return out;
+        }
+    }
+    return out;
 }
 
 }  // namespace wh40k::core
