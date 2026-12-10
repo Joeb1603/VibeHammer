@@ -86,6 +86,13 @@ public:
     [[nodiscard]] std::size_t computed() const noexcept { return computed_; }
     [[nodiscard]] std::size_t lookups() const noexcept { return lookups_; }
 
+    // M154 (D-156): the state whose army rules the bot's hypothetical reads see (records_view: with the army_rule_odds
+    // key on and records in play), or null (the off path: the datasheets alone, as before M154). Set once, when the
+    // cache is made for a decision; the hypothetical volleys, snapshots and threat ranges read it, and a hit and wound
+    // derivation prices a mandatory re-roll of 1s (D-149) only with it.
+    void set_records(const core::GameState* state) noexcept { records_ = state; }
+    [[nodiscard]] const core::GameState* records() const noexcept { return records_; }
+
 private:
     // (skill or -1, torrent, strength, hit modifier, wound modifier, toughness, [SUSTAINED HITS] X, [TWIN-LINKED], M96
     // (D-097): 15.09 snap shooting, M99 (D-101): the critical wound threshold (24.03) and [DEVASTATING WOUNDS] (24.10),
@@ -109,7 +116,12 @@ private:
     std::map<std::vector<ExprKey>, std::vector<double>> sums_;  // keyed by the sorted expressions
     std::size_t computed_ = 0;
     std::size_t lookups_ = 0;
+    const core::GameState* records_ = nullptr;
 };
+
+// M154 (D-156): `&state` when `key` (MoveWeights::army_rule_odds) is above 0 and records are in play (army rules on,
+// core::records_in_play), else null: what an OddsCache's set_records takes.
+[[nodiscard]] const core::GameState* records_view(const core::GameState& state, double key);
 
 // ---- the target ----
 
@@ -133,7 +145,9 @@ struct TargetSnapshot {
 };
 
 // The target as it is now. Precondition: the unit has models (05.02 target_toughness).
-[[nodiscard]] TargetSnapshot snapshot_of(const core::Unit& target);
+// M154 (D-156): with `records` (an OddsCache's records()), its T and allocation groups from the state forms
+// (target_toughness and create_allocation_groups with the records' modifiers); without, the datasheets' (as before).
+[[nodiscard]] TargetSnapshot snapshot_of(const core::Unit& target, const core::GameState* records = nullptr);
 // A hypothetical version with only `models` unwounded models left (for M44's chain over models left). Keeps the
 // first `models` models of the unit.
 [[nodiscard]] TargetSnapshot snapshot_with_models(const core::Unit& target, int models);
@@ -220,7 +234,9 @@ struct SampledOutcome {
 // weapon selected): whether each roll fails and its mortal wounds from core's make_hazard_rolls on every face (06.03),
 // the mortal wounds inflicted by core's inflict_mortal_wounds (06.02, the engine's first candidate each time), and the
 // loss counted as model_equivalents counts it (a wound off a W-wound model is 1/W). 0 for no roll.
-[[nodiscard]] double hazard_model_equivalents(const core::Unit& firer, int rolls);
+// M154 (D-156): with `records`, Feel No Pain is the unit's against mortal wounds (unit_feel_no_pain: every part's and
+// the records' grants); without, the datasheet's own (feel_no_pain of its abilities, as before).
+[[nodiscard]] double hazard_model_equivalents(const core::Unit& firer, int rolls, const core::GameState* records = nullptr);
 
 // ---- mortal wounds from a stratagem (06.02; D-099, M97) ----
 
@@ -231,7 +247,9 @@ struct SampledOutcome {
 // chance of k): each count inflicted on a copy by core's inflict_mortal_wounds (06.02, the engine's first candidate
 // each time), the loss counted as hazard_model_equivalents counts it (a wound off a W-wound model is 1/W).
 // hazard_model_equivalents stays as it is (its sums are part of the identity proofs).
-[[nodiscard]] double mortal_wound_model_equivalents(const core::Unit& unit, std::span<const double> pmf);
+// M154 (D-156): `records` as for hazard_model_equivalents.
+[[nodiscard]] double mortal_wound_model_equivalents(const core::Unit& unit, std::span<const double> pmf,
+                                                    const core::GameState* records = nullptr);
 
 // 24.30 [RAPID FIRE]: is `gap_mm` within half the profile's range? The same test select_weapon_target records
 // (consistency-tested against it); false for a melee profile.
@@ -360,6 +378,11 @@ struct ShotContext {
 
 // Each model's best usable ranged weapons against `target` in `context` (24.07: its [CLOSE-QUARTERS] weapons or
 // its others, one profile per weapon), as batches of identical attacks. Empty if nothing is usable.
+// M154 (D-156): with `cache.records()` each selection is made as the engine's with the records in play: the weapon
+// abilities granted (weapon_abilities(state, ...): [ASSAULT] for Assault shooting, [CLOSE-QUARTERS]), the real 24.39
+// Damaged (app) -1, a record's cover (record_cover), the records' effects on the attack (record_attack_effects through
+// attack_values) and on its A (record_weapon_attacks), and the target's snapshot with the state forms. Without, the
+// bot's hypothesis passes "not damaged" and reads the datasheets alone (D-147 5.6, M153's values).
 [[nodiscard]] Volley unit_ranged_volley(OddsCache& cache, const core::Unit& attacker, const core::Unit& target,
                                         const ShotContext& context);
 // Each model's best melee weapon (D-021), with all its attacks, as if every model can fight `target`. D-077:

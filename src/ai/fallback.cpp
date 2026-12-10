@@ -138,16 +138,17 @@ std::optional<core::GameAction> preferred(const core::GameState& state, const st
         return first_of<action::ChooseSecondaryMissions>(legal);
     }
     if (std::holds_alternative<decision::ResolveSecondary>(kind)) return first_of<action::ResolveSecondary>(legal);
-    // M148 (D-150): a triggered rule's choice and selection: the first listed (D-136's way; M154 values them).
+    // M148 (D-150): a triggered rule's choice and selection: the first listed (D-136's way; M154's chooser values them
+    // with its rule_choices key on, off by default, D-156).
     if (std::holds_alternative<decision::ChooseRuleOption>(kind)) return first_of<action::ChooseRuleOption>(legal);
     if (std::holds_alternative<decision::SelectRuleTargets>(kind)) return first_of<action::SelectRuleTargets>(legal);
     // M149 (D-151): a heal's model and a returned model's set-up: the first listed (StopReturningModels first where the
-    // return is "up to"; M154 values them).
+    // return is "up to"; M154, D-156: positional, not weighed; normal_answer returns a model its own use returns).
     if (std::holds_alternative<decision::HealWound>(kind)) return first_of<action::HealWound>(legal);
     if (std::holds_alternative<decision::ReturnModel>(kind)) {
         if (!legal.empty()) return legal.front();
     }
-    // M150 (D-152): a redeploy: no unit (listed first; M154 values it).
+    // M150 (D-152): a redeploy: no unit (listed first; M154, D-156: positional, not weighed).
     if (std::holds_alternative<decision::Redeploy>(kind)) return first_of<action::Redeploy>(legal);
     return std::nullopt;
 }
@@ -165,6 +166,11 @@ std::optional<std::string> problem(const core::GameState& state, core::Side side
 }
 
 }  // namespace
+
+std::optional<core::GameAction> preferred_answer(const core::GameState& state, const std::vector<core::GameAction>& legal) {
+    if (!state.pending) return std::nullopt;
+    return preferred(state, legal);
+}
 
 FallbackResult fallback_action(const core::GameState& state, core::Side side) {
     FallbackResult out;

@@ -6,8 +6,10 @@
 #include "core/geometry/distance.hpp"
 #include "core/geometry/engagement.hpp"
 #include "core/geometry/units.hpp"
+#include "core/rules/characteristics.hpp"
 #include "core/rules/charge.hpp"
 #include "core/rules/shooting.hpp"
+#include "core/rules/weapon_abilities.hpp"
 
 namespace wh40k::ai::analysis {
 
@@ -60,12 +62,13 @@ double ThreatRanges::p_charge_after_move(float gap_mm) const {
 
 double ThreatRanges::p_charge_now(float gap_mm) { return p_charge_roll_covers(gap_mm); }
 
-ThreatRanges threat_ranges(const core::Unit& unit) {
+ThreatRanges threat_ranges(const core::Unit& unit, const core::GameState* records) {
     ThreatRanges t;
     if (!unit.models.empty()) {
         float m = -1.0f;
         for (const core::Model& model : unit.models) {
-            const float mm = model.characteristics.move_mm.value_or(0.0f);
+            const float mm = (records != nullptr ? core::move_mm(*records, unit, model) : model.characteristics.move_mm)
+                                 .value_or(0.0f);  // M154 (D-156): with the records' modifiers
             m = m < 0.0f ? mm : std::min(m, mm);  // the unit moves as fast as its slowest model
         }
         t.move_mm = std::max(m, 0.0f);
@@ -78,8 +81,13 @@ ThreatRanges threat_ranges(const core::Unit& unit) {
             for (const core::WeaponProfile& p : w.profiles) {
                 if (p.kind != core::WeaponKind::Ranged || !p.range_mm || !profile_supported(w, p)) continue;
                 t.max_range_mm = std::max(t.max_range_mm, *p.range_mm);
-                if (p.has<core::ability::Assault>()) t.max_assault_range_mm = std::max(t.max_assault_range_mm, *p.range_mm);
-                if (p.has<core::ability::CloseQuarters>()) {
+                // M154 (D-156): with the records in play, the abilities they grant too.
+                const core::WeaponAbilities abilities =
+                    records != nullptr ? core::weapon_abilities(*records, unit, model, p) : core::WeaponAbilities(p);
+                if (abilities.has<core::ability::Assault>()) {
+                    t.max_assault_range_mm = std::max(t.max_assault_range_mm, *p.range_mm);
+                }
+                if (abilities.has<core::ability::CloseQuarters>()) {
                     t.max_close_quarters_range_mm = std::max(t.max_close_quarters_range_mm, *p.range_mm);
                 }
             }
@@ -92,8 +100,8 @@ ThreatRanges threat_ranges(const core::Unit& unit) {
 
 UnitRole unit_role(OddsCache& cache, const core::Unit& unit, const core::Unit& enemy) {
     UnitRole r;
-    const ThreatRanges t = threat_ranges(unit);
-    const TargetSnapshot snap = snapshot_of(enemy);
+    const ThreatRanges t = threat_ranges(unit, cache.records());  // M154 (D-156)
+    const TargetSnapshot snap = snapshot_of(enemy, cache.records());
     if (t.max_range_mm > 0.0f) {
         const ShotContext best{core::ShootingType::Normal, true, t.max_range_mm * 0.5f};
         r.ranged = expected_outcome(cache, unit_ranged_volley(cache, unit, enemy, best), snap).model_equivalents;
@@ -120,8 +128,8 @@ DirectionTable direction_table(OddsCache& cache, const core::Unit& attacker, con
     DirectionTable table;
     table.attacker = attacker.id;
     table.target = target.id;
-    const ThreatRanges t = threat_ranges(attacker);
-    const TargetSnapshot snap = snapshot_of(target);
+    const ThreatRanges t = threat_ranges(attacker, cache.records());  // M154 (D-156)
+    const TargetSnapshot snap = snapshot_of(target, cache.records());
     const AttackOutcome nothing = expected_outcome(cache, Volley{}, snap);
     for (std::size_t i = 0; i < kRangeBands; ++i) {
         BandValue& v = table.bands[i];

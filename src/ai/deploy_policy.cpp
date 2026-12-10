@@ -143,7 +143,7 @@ std::string shift_text(const core::GameState& state, core::Side side, const core
 
 DeployAssessment deploy_assessment(analysis::OddsCache& cache, const core::GameState& state, const core::Unit& unit) {
     DeployAssessment out;
-    out.max_range_mm = analysis::threat_ranges(unit).max_range_mm;
+    out.max_range_mm = analysis::threat_ranges(unit, cache.records()).max_range_mm;  // M154 (D-156)
     double ranged = 0.0;
     double melee = 0.0;
     const core::Side enemy_side = other(unit.side);
@@ -327,11 +327,12 @@ int deploy_cover_count(const core::GameState& state, const core::action::DeployU
 
 std::optional<PolicyResult> heuristic_deploy_policy(const core::GameState& state, core::Side side,
                                                     const std::vector<core::GameAction>& legal, bool cover,
-                                                    bool infiltrate) {
+                                                    bool infiltrate, double army_rule_odds) {
     if (!state.pending || !std::holds_alternative<core::decision::DeployUnits>(state.pending->kind)) {
         return std::nullopt;
     }
     analysis::OddsCache cache;
+    cache.set_records(analysis::records_view(state, army_rule_odds));  // M154 (D-156)
     // The order: by role, then by id (deploy_order, with the assessments kept for the chosen unit).
     std::optional<std::pair<DeployRole, core::UnitId>> next;
     DeployAssessment chosen_role;

@@ -124,6 +124,24 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   Black Crusade, the Tyrannofex's Damaged): the bot takes the first listed hyper adaptation, declines Death Frenzy,
   Black Crusade and Predatory Imperative until M154, and rolls a fight on death's D6 when it comes. M151's sanity games
   (the same runs) all finished with 0 rejected, 0 reverted and 0 fallbacks.
+  M154 (D-156) adds five keys (0 or 1 each) and `rule_samples` (1 or more, whole): `army_rule_odds` (the bot's
+  hypothetical volleys, threat ranges and snapshots read the records in play: their attack effects, granted abilities,
+  cover and A, Feel No Pain, the real app 24.39 Damaged, the state forms of T, Sv and M, a mandatory re-roll of 1s),
+  `rule_uses` (the chooser, `normal/rule_chooser.hpp`, answers a record's optional use), `faction_stratagems` (it weighs
+  the faction stratagems: a window's, the Shoot step's, the Consolidate step's), `stratagem_discounts` (it takes a
+  15.01.01 cost change) and `rule_choices` (it answers a triggered rule's choice and selection); `rule_samples` is its
+  playouts per answer (default 8). Each changes nothing in a game without army rules. D-092's keep rule on the stock
+  Incursion lists with `--army-rules 1` (each key off alone against the full set, the bot on side A and on side B,
+  `--first A` and `--first B`, 100 games each, seeds 1-100; the full set's wins against the key-off bot's, 400 games):
+  `army_rule_odds` 218-182 (+36), `rule_uses` 215-185 (+30) and `faction_stratagems` 216-184 (+32) default to 1;
+  `stratagem_discounts` 200-200 (+0) and `rule_choices` 200-200 (+0) to 0. The full set against all five off (the M153
+  bot): 236-164 (+72). Per run (full-off): `army_rule_odds` key off on A 85-15 (A first) and 78-22 (B first), on B 31-69
+  and 24-76; `rule_uses` 85-15, 79-21, 21-79, 30-70; `faction_stratagems` 85-15, 74-26, 22-78, 35-65;
+  `stratagem_discounts` 85-15, 76-24, 14-86, 25-75; `rule_choices` 85-15, 73-27, 15-85, 27-73; all five 86-14, 76-24,
+  37-63, 37-63 (the Tyranids win most games either way). All 2,400 games finished clean (0 rejected, 0 reverted, 0
+  fallbacks); decision time p95 18-42 ms per run, max 1.8 s. The bot with every core stratagem key off has its windows
+  declined by its session as before (`BotConfig::plays_stratagems` is unchanged), so these keys act in windows only for
+  a bot with a core key on, as the default bot.
   Since M86 (D-084) these battles play the objective mission, its block read from
   `data/scenarios/incursion_objectives_44x60.json`, as custom battles do in the client. `--mission <scenario file>`
   (M87) reads the block from another scenario instead (for tuning the mission's numbers), or since M118 (D-120) from a
@@ -505,3 +523,28 @@ changes. The proof: all thirteen runs, 200 games each (2,600 games), and the mat
 every field, all clean. The soak (`--soak 1 --games 3`, Strike Force): 36 factions in 108 rows, every row drawn and
 clean, house 108 of 108 and pack 108 of 108 games clean; both Titanicus catalogues drawn (a Warhound Warlord, Take and
 Hold); 51 rosters with legality unverified.
+
+## The army-rules identity set (M154, D-156)
+
+M154 (D-156) makes the bot play army rules; with army rules off every run above plays byte for byte as before (the
+fourteen runs at 40 games each, the matrix 15, identical in every field to the reference binary's first games). With
+army rules on its play is new, so these runs are the reference later bot changes diff against (Release, the M154
+defaults, `--per-game 1`; the stock lists are `data/armies/chaos_space_marines_incursion.json` for A and
+`data/armies/tyranids_incursion.json` for B). Each line: games, winners, rejected + reverted + fallbacks, the decision
+times and the SHA-256 (first 16 hex digits) of the run's `game` lines in order.
+
+| Run | Flags | Result |
+|---|---|---|
+| ar_stockA | `--army-a <CSM> --army-b <Tyranids> --army-rules 1 --first A --games 200` | 200 finished, A 38 B 162, 0; p95 27.6 ms, max 723 ms; `ecd7106fe28ab4dc` |
+| ar_stockB | `--army-a <CSM> --army-b <Tyranids> --army-rules 1 --first B --games 200` | 200 finished, A 43 B 157, 0; p95 27.0 ms, max 1145 ms; `9e978a051f89e93d` |
+| ar_random_auto | `--random-armies 1 --army-rules 1 --games 200` | 200 finished, A 49 B 151, 0; p95 9.5 ms, max 540 ms; `b171f00bc47b4b20` |
+| ar_random_hand | `--random-armies 1 --army-rules 1 --deploy hand --games 200` | 200 finished, A 41 B 159, 0; p95 9.8 ms, max 1075 ms; `71e4313877cb1a55` |
+| ar_random_terrain_auto | `--random-armies 1 --army-rules 1 --terrain data/scenarios/incursion_terrain_44x60.json --games 200` | 200 finished, A 47 B 153, 0; p95 13.9 ms, max 383 ms; `b96477115cb7ae79` |
+| ar_random_terrain_hand | the same with `--deploy hand` | 200 finished, A 35 B 165, 0; p95 13.9 ms, max 492 ms; `2966559a413166b5` |
+| ar_matrix | `--matrix 1 --army-rules 1 --games 75` | 75 finished, A 14 B 60, 1 draw, 0; p95 24.4 ms, max 692 ms; `a2d1b32126821f92` |
+
+The M73 lists are format 1 and carry no roster, so they are left out (the stock lists stand for them). The decision
+times at 2,000 points with army rules on (the Strike Force stock lists, `--battle-size strike_force --army-rules 1`) are
+in D-156 section 6. With the five M154 keys 0 (`--weights army_rule_odds=0,rule_uses=0,faction_stratagems=0,
+stratagem_discounts=0,rule_choices=0`) the bot plays as before M154 with army rules on (D-156: the stock lists' games
+checked identical to a pre-M154 binary's).

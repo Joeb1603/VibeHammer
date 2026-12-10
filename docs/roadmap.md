@@ -258,8 +258,9 @@ interface, app 05.03.02's attack pools, app 05.04.05's fight on death, grants fo
 four stock lists is applied (the last four: Hyper Adaptations, Predatory Imperative, Death Frenzy, Black Crusade, and
 the Tyrannofex's Damaged); M152 (done, D-154) Phase 3's muster leftovers (the allies rules typed from Wahapedia,
 BSData's 101 unknown limits read as caps on the army's units, the 116 bearers corrected);
-item 1's blocks are M146–M150, item 5 is M151, and item 4 begins with the stock lists. The client is M153 and the bot
-M154; M155 reviews the batch and plans batch 4.2.*
+item 1's blocks are M146–M150, item 5 is M151, and item 4 begins with the stock lists. The client is M153 (done,
+D-155) and the bot M154 (done, D-156: its odds read the records, and one chooser simulates every optional use, faction
+stratagem, cost change and rule choice); M155 reviews the batch and plans batch 4.2.*
 
 Datasheet abilities, faction rules, detachment rules, enhancements and stratagems. There are thousands of them, so
 they cannot be hand-written one function each. The plan is an **effect layer**: a rule is a data record made of a

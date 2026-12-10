@@ -10906,3 +10906,60 @@ Not here:
   a faction stratagem's card, the Stratagems panel, a hit and a wound roll's cards with their sources, the attack
   preview with its sources, the aura overlay), each read and fixed; saves by `M153_Screens.DISABLED_WriteSavesWithArmyRules`.
 - [x] Docs: D-155, `CLAUDE.md`, `docs/dev/client_flags.md`; the manual mouse checks in "Open for the user".
+
+## M154: the bot for army rules (D-156) ✅ (done)
+
+**Scope:** batch 4.1's item 10.
+- The bot's own arithmetic onto core's queries (D-147 5.6's "Left for M154"): its hypothetical volleys (threat ranges,
+  the move score, the army plan, deployment, the value helpers, stratagem pricing) read the records' attack effects
+  (`record_attack_effects`, `attack_values`), the granted weapon abilities (`weapon_abilities(state, ...)`, so its own
+  [TWIN-LINKED] and [ASSAULT]), the records' cover, the A a record changes, the real `is_damaged` (app 24.39), Feel No
+  Pain (24.12) through `unit_feel_no_pain`, the state forms of T, Sv and M (`target_toughness(state, ...)`,
+  `create_allocation_groups(state, ...)`, `move_mm(state, ...)`) and a mandatory re-roll of 1s (D-149). With army
+  rules off every value is what it was: the new reads run only with records in play and the key on.
+- One chooser (`normal/rule_chooser.hpp`) that answers optional uses (`UseRule`), faction stratagems (`UseStratagem`
+  with a record stratagem, at a window, the Shoot step or the Consolidate step), 15.01.01's cost changes (`discount`),
+  and the mandatory choices answered with the first listed until now (`ChooseRuleOption`, `SelectRuleTargets`): each
+  legal answer is simulated on a scratch copy through the simulator with the bot's own dice (a few samples, common
+  random numbers), and the best by the bot's evaluation (material in unit shares, VP, CP) is taken when it beats the
+  policy's own answer. One mechanism, no code per rule; bounded (answers x samples), and run only when the decision
+  offers such an answer.
+- Each new behaviour behind a key in `normal::MoveWeights`, on by default only if it measures better by D-092's keep
+  rule on the stock lists with army rules on.
+- A second identity set, with army rules on, recorded as its reference in `docs/dev/bot_arena.md`.
+- Decision times at 2,000 points with army rules on (Strike Force stock lists).
+
+Not here:
+- Positional answers (a heal's model, a returned model's set-up, a redeploy, Overrun's Normal move instead, a rule's
+  move): the chooser's material evaluation can't see them, so they stay the first listed or declined (D-156).
+- Any engine change: core gains read-only helpers at most, play with army rules off stays byte for byte.
+
+**Rules:**
+- 15.01, 15.01.01 (app), 24.12, 24.38, 24.39 (app), 01.03.01, 01.03.02, 01.05.02 (app), 02.02.01 (app).
+- Decisions: D-054, D-085, D-092, D-096, D-097, D-099, D-100, D-118 part 6, D-147-D-155.
+
+**Design** (D-156 records it as built)
+1. **The arithmetic:** `analysis::OddsCache::set_records` carries the state whose records the hypothetical reads see
+   (null on the off path); `snapshot_of`, `threat_ranges`, `unit_role`, `unit_ranged_volley`, `unit_melee_volley`,
+   `hazard_model_equivalents` and `mortal_wound_model_equivalents` read the records through it.
+2. **The chooser:** `Simulator::step_paced`, `Simulator::reseed`; `normal::choose_rule_answer` hooked after the policy's
+   answer in `normal_policy`; the playout's answers from the fallback's preferred ones (`preferred_answer`).
+3. **Keys:** `army_rule_odds`, `rule_uses`, `faction_stratagems`, `stratagem_discounts`, `rule_choices` (0 or 1) and
+   `rule_samples`; `Bot::decide` keeps a class of answers only with its key on.
+
+**Acceptance**
+- [x] `M154_*` / `D156_*` (`tests/ai/m154_test.cpp`): the chooser takes a clearly good use, declines a clearly bad one,
+  answers each kind of decision legally; the keys off reproduce M153's answers; the off path unchanged.
+- [x] Each key measured by D-092's keep rule (400 games, stock lists, army rules on); results in D-156 and
+  `docs/dev/bot_arena.md`.
+- [x] The army-rules identity set recorded (200 games each, the matrix 75), all clean.
+- [x] Decision times at 2,000 points with army rules on, against M44's 500 ms budget.
+- [x] The identity set (army rules off) byte for byte: the 40-game check against the reference; the replays pass.
+- [x] Docs: D-156, `CLAUDE.md`, `docs/dev/bot_arena.md`.
+
+**Results** (D-156): the keys by D-092's keep rule on the stock Incursion lists with army rules on (400 games each):
+`army_rule_odds` 218-182 (+36), `rule_uses` 215-185 (+30), `faction_stratagems` 216-184 (+32; at the final defaults
+217-183) on; `stratagem_discounts` 200-200 and `rule_choices` 200-200 off. The defaults against the M153 bot 234-166.
+The army-rules identity set (the stock lists both ways, four random-armies runs, 200 games each; the matrix 75): 1,275
+games, all clean, recorded in `docs/dev/bot_arena.md`. Strike Force with army rules on: p95 153-158 ms (63-65 ms with the
+keys off), the slowest decision 4.0 s (the move planner's). Army rules off: the 40-game identity check identical.

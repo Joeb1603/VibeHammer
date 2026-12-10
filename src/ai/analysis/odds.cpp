@@ -3,6 +3,7 @@
 #include "core/rules/core_abilities.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <stdexcept>
 
@@ -15,6 +16,8 @@
 #include "core/rules/fight.hpp"
 #include "core/rules/mortal_wounds.hpp"
 #include "core/rules/random_characteristics.hpp"
+#include "core/rules/record_effects.hpp"
+#include "core/rules/weapon_abilities.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/state/queries.hpp"
 
@@ -59,22 +62,71 @@ constexpr int kFaces = 6;  // a D6 (01.05): the faces each per-die chance is cou
 
 // ---- per-die chances from core's roll functions ----
 
-HitWoundOdds derive_hit_wound(const core::AttackProfile& profile, int toughness) {
-    HitWoundOdds o;
-    for (int face = 1; face <= kFaces; ++face) {
-        core::ScriptedDice hit_die{face};  // [TORRENT] rolls nothing; the face is simply unused
-        const core::HitRolls h = core::make_hit_rolls(hit_die, profile, 1);
-        o.hit += h.rolled_hits();  // 24.36's extra hits are counted separately (`sustained`)
-        o.critical_hit += h.critical_hits();
-        core::ScriptedDice wound_die{face};
-        const core::WoundRolls w = core::make_wound_rolls(wound_die, profile, 1, toughness);
-        o.wound += w.wounds();
-        o.critical_wound += w.critical_wounds();
+// M154 (D-156): the records' mandatory re-rolls of 1s (D-149: the roller's RollDice{Reroll}) on this profile's hit and
+// wound rolls, read only with the records' state (OddsCache::records).
+struct OnesRerolls {
+    bool hit = false;
+    bool wound = false;
+};
+
+OnesRerolls ones_rerolls(const core::AttackProfile& profile, const core::GameState* records) {
+    OnesRerolls out;
+    if (records == nullptr) return out;
+    for (const core::RuleBlockRef& ref : profile.roll_rules) {
+        const auto* r = std::get_if<core::RecordReroll>(&core::record_block(*records, ref));
+        if (r == nullptr || r->dice != core::RecordDice::Ones || core::roll_rule_optional(*records, ref)) continue;
+        if (r->roll == core::RecordRoll::Hit) out.hit = true;
+        if (r->roll == core::RecordRoll::Wound) out.wound = true;
     }
-    o.hit /= kFaces;
-    o.critical_hit /= kFaces;
-    o.wound /= kFaces;
-    o.critical_wound /= kFaces;
+    return out;
+}
+
+HitWoundOdds derive_hit_wound(const core::AttackProfile& profile, int toughness, const core::GameState* records) {
+    HitWoundOdds o;
+    // M154 (D-156): a die showing 1 is re-rolled once (01.05.02): its chance is the 1's sixth times a fresh die's.
+    const OnesRerolls ones = ones_rerolls(profile, records);
+    if (ones.hit || ones.wound) {
+        std::array<double, kFaces + 1> hit{};
+        std::array<double, kFaces + 1> crit_hit{};
+        std::array<double, kFaces + 1> wound{};
+        std::array<double, kFaces + 1> crit_wound{};
+        for (int face = 1; face <= kFaces; ++face) {
+            core::ScriptedDice hit_die{face};
+            const core::HitRolls h = core::make_hit_rolls(hit_die, profile, 1);
+            hit[static_cast<std::size_t>(face)] = h.rolled_hits();
+            crit_hit[static_cast<std::size_t>(face)] = h.critical_hits();
+            core::ScriptedDice wound_die{face};
+            const core::WoundRolls w = core::make_wound_rolls(wound_die, profile, 1, toughness);
+            wound[static_cast<std::size_t>(face)] = w.wounds();
+            crit_wound[static_cast<std::size_t>(face)] = w.critical_wounds();
+        }
+        const auto chance = [](const std::array<double, kFaces + 1>& per_face, bool reroll_ones) {
+            double fresh = 0.0;
+            for (int f = 1; f <= kFaces; ++f) fresh += per_face[static_cast<std::size_t>(f)] / kFaces;
+            if (!reroll_ones) return fresh;
+            return fresh - per_face[1] / kFaces + fresh / kFaces;  // a 1 rolled again
+        };
+        const bool hit_ones = ones.hit && !profile.torrent;  // [TORRENT] makes no hit roll (24.37)
+        o.hit = chance(hit, hit_ones);
+        o.critical_hit = chance(crit_hit, hit_ones);
+        o.wound = chance(wound, ones.wound);
+        o.critical_wound = chance(crit_wound, ones.wound);
+    } else {
+        for (int face = 1; face <= kFaces; ++face) {
+            core::ScriptedDice hit_die{face};  // [TORRENT] rolls nothing; the face is simply unused
+            const core::HitRolls h = core::make_hit_rolls(hit_die, profile, 1);
+            o.hit += h.rolled_hits();  // 24.36's extra hits are counted separately (`sustained`)
+            o.critical_hit += h.critical_hits();
+            core::ScriptedDice wound_die{face};
+            const core::WoundRolls w = core::make_wound_rolls(wound_die, profile, 1, toughness);
+            o.wound += w.wounds();
+            o.critical_wound += w.critical_wounds();
+        }
+        o.hit /= kFaces;
+        o.critical_hit /= kFaces;
+        o.wound /= kFaces;
+        o.critical_wound /= kFaces;
+    }
     o.sustained = core::sustained_hits(profile);
     o.sustained_random = core::random_sustained_hits(profile);  // M102 (D-104)
     o.devastating = core::devastating_wounds(profile);  // 24.10 (M99)
@@ -135,6 +187,20 @@ bool allowed_for_type(const core::Unit& unit, const core::Model& model, const co
         case core::ShootingType::CloseQuarters: return is_close_quarters(p) || core::is_monster_or_vehicle(unit, model);
         case core::ShootingType::Snap: return true;  // 15.09: an unengaged unit shoots as 04 describes (D-097)
         case core::ShootingType::Indirect: return true;  // 10.07 (M101): every ranged weapon, as Normal shooting
+    }
+    return false;
+}
+
+// M154 (D-156): the same with the abilities in play (the records' grants: [ASSAULT], [CLOSE-QUARTERS]).
+bool allowed_with(const core::Unit& unit, const core::Model& model, const core::WeaponAbilities& abilities,
+                  core::ShootingType type) {
+    switch (type) {
+        case core::ShootingType::Normal: return true;
+        case core::ShootingType::Assault: return abilities.has<core::ability::Assault>();
+        case core::ShootingType::CloseQuarters:
+            return abilities.has<core::ability::CloseQuarters>() || core::is_monster_or_vehicle(unit, model);
+        case core::ShootingType::Snap: return true;
+        case core::ShootingType::Indirect: return true;
     }
     return false;
 }
@@ -275,7 +341,7 @@ const HitWoundOdds& OddsCache::hit_wound(const core::AttackProfile& profile, int
         if (e.toughness == toughness && e.profile == profile) return e.odds;
     }
     ++computed_;
-    entries.push_back(HitWoundEntry{profile, toughness, derive_hit_wound(profile, toughness)});
+    entries.push_back(HitWoundEntry{profile, toughness, derive_hit_wound(profile, toughness, records_)});
     return entries.back().odds;
 }
 
@@ -375,15 +441,21 @@ int TargetSnapshot::wounds_left() const noexcept {
     return total;
 }
 
-TargetSnapshot snapshot_of(const core::Unit& target) {
+const core::GameState* records_view(const core::GameState& state, double key) {
+    return key > 0.0 && core::records_in_play(state) ? &state : nullptr;
+}
+
+TargetSnapshot snapshot_of(const core::Unit& target, const core::GameState* records) {
     TargetSnapshot snap;
     if (target.models.empty()) return snap;
-    snap.toughness = core::target_toughness(target);
+    // M154 (D-156): with the records in play, the state forms (19.02's T with the records' modifiers, the groups' Sv).
+    snap.toughness = records != nullptr ? core::target_toughness(*records, target) : core::target_toughness(target);
     // M104 (D-106): 24.12. M107 (D-109): an attached unit's best among its models' own (an approximation for a unit
     // whose models' Feel No Pain differ; none of our datasheets has one). D-144 follow-up: against a normal attack's
     // wounds (one "against mortal wounds" or "against psychic attacks" is not counted: an approximation of the odds).
     snap.feel_no_pain = core::unit_feel_no_pain(target).value_or(0);
-    const std::vector<core::AllocationGroup> groups = core::create_allocation_groups(target);
+    const std::vector<core::AllocationGroup> groups =
+        records != nullptr ? core::create_allocation_groups(*records, target) : core::create_allocation_groups(target);
     const auto orders = core::legal_allocation_orders(target, groups);
     snap.groups = orders.empty() ? groups : core::order_groups(groups, orders.front());
     for (std::size_t g = 0; g < snap.groups.size(); ++g) {
@@ -718,7 +790,7 @@ bool profile_supported(const core::Weapon& weapon, const core::WeaponProfile& pr
     return profile_supported(profile) && !core::one_shot_problem(weapon, profile);  // 24.26 (M100, D-102)
 }
 
-double hazard_model_equivalents(const core::Unit& firer, int rolls) {
+double hazard_model_equivalents(const core::Unit& firer, int rolls, const core::GameState* records) {
     if (rolls <= 0 || firer.models.empty()) return 0.0;
     // 06.03: whether one roll fails and its mortal wounds (1, or 3 if every model is a MONSTER/VEHICLE), face by face.
     double p_fail = 0.0;
@@ -747,7 +819,10 @@ double hazard_model_equivalents(const core::Unit& firer, int rolls) {
     const double before = left(stripped);
     double expected = 0.0;
     // M104 (D-106): with Feel No Pain (24.12) each mortal wound is lost with chance (X - 1) / 6.
-    const int fnp = core::feel_no_pain(firer.abilities).value_or(0);
+    // M154 (D-156): with the records in play, the unit's against mortal wounds (every part's and the records' grants).
+    const int fnp = (records != nullptr ? core::unit_feel_no_pain(firer, core::WoundOrigin{true, false})
+                                        : core::feel_no_pain(firer.abilities))
+                        .value_or(0);
     const double fnp_lost = fnp > 0 ? (fnp - 1) / static_cast<double>(kFaces) : 1.0;
     for (int k = 1; k <= rolls; ++k) {  // k failed rolls: k x per_failure mortal wounds, inflicted together (06.03)
         const double pk = binomial(rolls, k, p_fail);
@@ -776,7 +851,8 @@ std::vector<double> capped_binomial(int n, double p, int cap) {
     return out;
 }
 
-double mortal_wound_model_equivalents(const core::Unit& unit, std::span<const double> pmf) {
+double mortal_wound_model_equivalents(const core::Unit& unit, std::span<const double> pmf,
+                                      const core::GameState* records) {
     if (unit.models.empty()) return 0.0;
     // 06.02 reads CHARACTER and the models' wounds; the rest is dropped so the copies are cheap (as for hazards).
     core::Unit stripped = stripped_for_attacks(unit, false);  // M107 (D-109): CHARACTER per part
@@ -793,7 +869,9 @@ double mortal_wound_model_equivalents(const core::Unit& unit, std::span<const do
     const double before = left(stripped);
     double expected = 0.0;
     // M104 (D-106): with Feel No Pain (24.12) k mortal wounds lose Binomial(k, (X - 1) / 6) wounds.
-    const int fnp = core::feel_no_pain(unit.abilities).value_or(0);
+    const int fnp = (records != nullptr ? core::unit_feel_no_pain(unit, core::WoundOrigin{true, false})  // M154 (D-156)
+                                        : core::feel_no_pain(unit.abilities))
+                        .value_or(0);
     std::vector<double> lost_pmf(pmf.begin(), pmf.end());
     if (fnp > 0) {
         const double p = (fnp - 1) / static_cast<double>(kFaces);
@@ -855,7 +933,7 @@ std::vector<TargetOutcome> evaluate_batches(OddsCache& cache, const core::GameSt
         for (const core::AttackBatch& b : batches) {
             if (b.target == t) v.push_back(volley_batch(b));
         }
-        out.push_back(TargetOutcome{t, expected_outcome(cache, v, snapshot_of(*unit))});
+        out.push_back(TargetOutcome{t, expected_outcome(cache, v, snapshot_of(*unit, cache.records()))});
     }
     return out;
 }
@@ -899,16 +977,16 @@ std::optional<ShootingPlan> best_shooting(OddsCache& cache, const core::GameStat
     const core::Unit* unit = state.find_unit(shooter);
     const core::Unit* enemy = state.find_unit(target);
     if (unit == nullptr || enemy == nullptr || core::is_destroyed(*enemy)) return std::nullopt;
-    const TargetSnapshot snap = snapshot_of(*enemy);
+    const TargetSnapshot snap = snapshot_of(*enemy, cache.records());
     // D-077 (M68): [HAZARDOUS] priced at `hazard_rate` (0: not, as before M68), one hazard roll per weapon (24.15).
     std::optional<double> one_roll;
     const auto hazard_cost = [&](int rolls) {
         if (!(hazard_rate > 0.0) || rolls <= 0) return 0.0;
         if (rolls == 1) {
-            if (!one_roll) one_roll = hazard_model_equivalents(*unit, 1);
+            if (!one_roll) one_roll = hazard_model_equivalents(*unit, 1, cache.records());
             return hazard_rate * *one_roll;
         }
-        return hazard_rate * hazard_model_equivalents(*unit, rolls);
+        return hazard_rate * hazard_model_equivalents(*unit, rolls, cache.records());
     };
     std::optional<ShootingPlan> best;
     double best_value = 0.0;
@@ -960,7 +1038,7 @@ std::optional<MeleePlanValue> best_melee(OddsCache& cache, const core::GameState
     const core::Unit* unit = state.find_unit(attacker);
     const core::Unit* enemy = state.find_unit(target);
     if (unit == nullptr || enemy == nullptr || core::is_destroyed(*enemy)) return std::nullopt;
-    const TargetSnapshot snap = snapshot_of(*enemy);
+    const TargetSnapshot snap = snapshot_of(*enemy, cache.records());
     const auto options = core::melee_options(state, *unit);
     std::vector<core::MeleeDeclaration> chosen;
     for (const core::Model& model : unit->models) {
@@ -1014,9 +1092,46 @@ void PositionProbe::set_moved(core::UnitId unit, const core::UnitTurnFlags& flag
 
 // ---- hypothetical ----
 
+namespace {
+
+// M154 (D-156): a hypothetical selection's profile and dice as the engine makes them with the records in play
+// (select_weapon_target's 24.39 Damaged; selection_attack_values' records' effects; gather_attack_batches' A).
+struct RecordsPick {
+    core::AttackProfile profile;
+    core::SelectionDice dice;
+};
+
+void record_damaged(core::WeaponSelection& sel, const core::Unit& attacker, const core::Model& model,
+                    const core::WeaponAbilities& abilities) {
+    // App 24.39 (D-119): a damaged model's attacks have -1 to hit; 24.29 [PSYCHIC] ignores it.
+    if (!core::ignores_hit_penalties(abilities) && core::is_damaged(attacker, model)) {
+        sel.hit_modifier -= 1;
+        sel.hit_modifier_rules.push_back(core::HitModifierRule::Damaged);
+    }
+}
+
+RecordsPick records_pick(const core::GameState& records, const core::Unit& attacker, const core::Model& model,
+                         const core::WeaponProfile& p, core::WeaponSelection sel, const core::AttackContext& attack,
+                         const core::Unit& target) {
+    sel.attacker = model.id;
+    const core::RecordAttackEffects fx = core::record_attack_effects(records, attacker, model, p, target);
+    RecordsPick out{core::to_attack_profile(core::attack_values(p, sel, attack, &target, &fx)), {}};
+    if (const std::optional<core::DiceExpr> a = core::record_weapon_attacks(records, attacker, model, p)) {
+        core::WeaponProfile modified = p;
+        modified.attacks = *a;
+        out.dice = core::selection_dice(modified, sel, attack);
+    } else {
+        out.dice = core::selection_dice(p, sel, attack);
+    }
+    return out;
+}
+
+}  // namespace
+
 Volley unit_ranged_volley(OddsCache& cache, const core::Unit& attacker, const core::Unit& target,
                           const ShotContext& context) {
     Volley volley;
+    const core::GameState* records = cache.records();  // M154 (D-156): null on the off path
     if (target.models.empty() || !context.visible) return volley;  // M89 (D-090): 13.09-13.11, not visible
     // M105 (D-107): 24.24 Lone Operative, through core's query: no enemy model more than X" from the unit can see it, or
     // target it with an [INDIRECT FIRE] weapon (the gap is the closest models', as core measures each observer's).
@@ -1024,12 +1139,14 @@ Volley unit_ranged_volley(OddsCache& cache, const core::Unit& attacker, const co
         return volley;
     }
     // M105 (D-107): 24.33 Stealth: every ranged attack at the unit has the benefit of cover, terrain or not.
-    const bool target_cover = context.target_cover || core::has_stealth(target);
+    // M154 (D-156): and a record's benefit of cover (13.08), with the records in play.
+    const bool target_cover = context.target_cover || core::has_stealth(target) ||
+                              (records != nullptr && core::record_cover(*records, target));
     // D-077 (M68): who is engaged (04.02, 10.06, 17.03). With the default context (an unengaged target, close-quarters
     // shooting at the unit engaged with) and no MONSTER/VEHICLE on either side nothing below changes the M67 volley.
     const EngagementFacts facts = facts_of(context, target);
     if (facts.target_engaged && !facts.with_target && !facts.target_mv) return volley;  // 04.02: engaged, not ours
-    const TargetSnapshot snap = snapshot_of(target);
+    const TargetSnapshot snap = snapshot_of(target, records);
     core::AttackContext attack;
     attack.type = core::AttackType::Shooting;
     attack.heavy_conditions_met = context.heavy;
@@ -1046,21 +1163,31 @@ Volley unit_ranged_volley(OddsCache& cache, const core::Unit& attacker, const co
         for (std::size_t w = 0; w < model.weapons.size(); ++w) {
             for (const core::WeaponProfile& p : model.weapons[w].profiles) {
                 if (p.kind != core::WeaponKind::Ranged || !profile_supported(model.weapons[w], p)) continue;
-                if (!allowed_for_type(attacker, model, p, context.type) || !within_range(p, context.gap_mm)) continue;
+                // M154 (D-156): with the records in play, the abilities they grant too (weapon_abilities(state, ...)).
+                const core::WeaponAbilities abilities =
+                    records != nullptr ? core::weapon_abilities(*records, attacker, model, p) : core::WeaponAbilities(p);
+                if (records != nullptr ? !allowed_with(attacker, model, abilities, context.type)
+                                       : !allowed_for_type(attacker, model, p, context.type)) {
+                    continue;
+                }
+                if (!within_range(p, context.gap_mm)) continue;
                 if (!target_allowed(facts, mv_model, p)) continue;  // D-077: 04.02, 10.06, 17.03
                 core::WeaponSelection sel;
                 sel.target = target.id;
                 sel.target_within_half_range = within_half_range(p, context.gap_mm);       // 24.30
                 sel.target_models_at_selection = static_cast<int>(target.models.size());  // 24.05
-                // M145 (D-147): the selection the engine would record (the bot's hypothesis: never damaged, D-147),
-                // then the engine's own profile through the modifier pipeline. M100 (D-102): a [PSYCHIC] weapon
-                // records no -1 and no cover (24.29), as the engine's make_weapon_selections.
-                const core::WeaponAbilities abilities(p);  // nothing is granted in a hypothetical volley (M145)
+                // M145 (D-147): the selection the engine would record (the bot's hypothesis without records: never
+                // damaged, D-147; M154, D-156: with them, the real 24.39), then the engine's own profile through the
+                // modifier pipeline. M100 (D-102): a [PSYCHIC] weapon records no -1 and no cover (24.29), as the
+                // engine's make_weapon_selections.
                 if (!core::ignores_hit_penalties(abilities)) record_hit_rules(sel, facts, mv_model, p);  // D-077
+                if (records != nullptr) record_damaged(sel, attacker, model, abilities);
                 // M89 (D-090): 13.08 Benefit of Cover; not against an [IGNORES COVER] weapon (24.18, M90, D-091).
                 sel.benefit_of_cover = target_cover && core::cover_can_apply(abilities);
-                const core::AttackProfile ap = core::selection_attack_profile(p, sel, attack, target);
-                const core::SelectionDice sd = core::selection_dice(p, sel, attack);
+                std::optional<RecordsPick> rp;
+                if (records != nullptr) rp = records_pick(*records, attacker, model, p, sel, attack, target);
+                const core::AttackProfile ap = rp ? rp->profile : core::selection_attack_profile(p, sel, attack, target);
+                const core::SelectionDice sd = rp ? rp->dice : core::selection_dice(p, sel, attack);
                 std::vector<core::DiceExpr> random;
                 int dice = sd.dice + sd.bonus;
                 if (sd.random) {  // D-069; M102 (D-104): a fixed A rolled only for its random [RAPID FIRE] X is known
@@ -1074,10 +1201,11 @@ Volley unit_ranged_volley(OddsCache& cache, const core::Unit& attacker, const co
                 const VolleyBatch one[] = {VolleyBatch{ap, dice, random}};
                 double value = expected_outcome(cache, one, snap).model_equivalents;
                 if (context.hazard_rate > 0.0 && p.has<core::ability::Hazardous>()) {
-                    if (!hazard) hazard = hazard_model_equivalents(attacker, 1);
+                    if (!hazard) hazard = hazard_model_equivalents(attacker, 1, records);
                     value -= context.hazard_rate * *hazard;  // D-077: its hazard roll, in the target's model equivalents
                 }
-                cands.push_back({Pick{ap, dice, random}, value, is_close_quarters(p), w});
+                cands.push_back({Pick{ap, dice, random}, value,
+                                 records != nullptr ? abilities.has<core::ability::CloseQuarters>() : is_close_quarters(p), w});
             }
         }
         const bool one_set =
@@ -1090,7 +1218,8 @@ Volley unit_ranged_volley(OddsCache& cache, const core::Unit& attacker, const co
 Volley unit_melee_volley(OddsCache& cache, const core::Unit& attacker, const core::Unit& target, double hazard_rate) {
     Volley volley;
     if (target.models.empty()) return volley;
-    const TargetSnapshot snap = snapshot_of(target);
+    const core::GameState* records = cache.records();  // M154 (D-156): null on the off path
+    const TargetSnapshot snap = snapshot_of(target, records);
     core::AttackContext attack;
     attack.type = core::AttackType::Fighting;
     // M100 (D-102): a [ONE SHOT] profile of a spent weapon is not usable (24.26).
@@ -1116,16 +1245,22 @@ Volley unit_melee_volley(OddsCache& cache, const core::Unit& attacker, const cor
                 if (!usable_of(weapon)(p)) continue;
                 core::WeaponSelection sel;
                 sel.target = target.id;
-                // M145 (D-147): the engine's own profile (24.03 [ANTI] against the target's keywords).
-                const core::AttackProfile ap = core::selection_attack_profile(p, sel, attack, target);
+                // M145 (D-147): the engine's own profile (24.03 [ANTI] against the target's keywords). M154 (D-156):
+                // with the records in play, the real 24.39 Damaged and the records' effects and A.
+                std::optional<RecordsPick> rp;
+                if (records != nullptr) {
+                    record_damaged(sel, attacker, model, core::weapon_abilities(*records, attacker, model, p));
+                    rp = records_pick(*records, attacker, model, p, sel, attack, target);
+                }
+                const core::AttackProfile ap = rp ? rp->profile : core::selection_attack_profile(p, sel, attack, target);
                 // M102 (D-104): a random A (rolled before Select Targets in a fight) counts as its expression here.
-                const core::SelectionDice sd = core::selection_dice(p, sel, attack);
+                const core::SelectionDice sd = rp ? rp->dice : core::selection_dice(p, sel, attack);
                 std::vector<core::DiceExpr> random;
                 if (sd.random) random.push_back(*sd.random);
                 const VolleyBatch one{ap, sd.dice + sd.bonus, random};
                 double value = expected_outcome(cache, std::span<const VolleyBatch>(&one, 1), snap).model_equivalents;
                 if (hazard_rate > 0.0 && p.has<core::ability::Hazardous>()) {
-                    if (!hazard) hazard = hazard_model_equivalents(attacker, 1);
+                    if (!hazard) hazard = hazard_model_equivalents(attacker, 1, records);
                     value -= hazard_rate * *hazard;  // D-077: its hazard roll, in the target's model equivalents
                 }
                 if (!best || value > best_value) {
@@ -1144,8 +1279,13 @@ Volley unit_melee_volley(OddsCache& cache, const core::Unit& attacker, const cor
                 if (!usable_of(weapon)(p)) continue;
                 core::WeaponSelection sel;
                 sel.target = target.id;
-                const core::AttackProfile ap = core::selection_attack_profile(p, sel, attack, target);  // D-147
-                const core::SelectionDice sd = core::selection_dice(p, sel, attack);  // M102 (D-104): a random A too
+                std::optional<RecordsPick> rp;  // M154 (D-156)
+                if (records != nullptr) {
+                    record_damaged(sel, attacker, model, core::weapon_abilities(*records, attacker, model, p));
+                    rp = records_pick(*records, attacker, model, p, sel, attack, target);
+                }
+                const core::AttackProfile ap = rp ? rp->profile : core::selection_attack_profile(p, sel, attack, target);  // D-147
+                const core::SelectionDice sd = rp ? rp->dice : core::selection_dice(p, sel, attack);  // M102 (D-104): a random A too
                 std::vector<core::DiceExpr> random;
                 if (sd.random) random.push_back(*sd.random);
                 add_to_volley(volley, ap, sd.dice + sd.bonus, random);

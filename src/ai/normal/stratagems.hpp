@@ -85,17 +85,20 @@ struct ReactionPick {
 // offered or no pair exists); Crushing Impact's in the pending window (nullopt when it isn't offered); and the pending
 // selection's answer (Explosives: the enemy unit worth the most, with its first legal model; Crushing Impact: the pair
 // with the best gain; nullopt when no selection is pending).
+// M154 (D-156): `army_rule_odds` (the key): the mortal wounds' Feel No Pain and Crushing Impact's T read the records in
+// play (analysis::records_view); 0: the datasheets' (as before).
 [[nodiscard]] std::optional<ReactionPick> best_explosives(const core::GameState& state,
-                                                          const std::vector<core::GameAction>& legal);
-[[nodiscard]] std::optional<ReactionPick> best_crushing_impact(const core::GameState& state);
-[[nodiscard]] std::optional<ReactionPick> best_effect_pair(const core::GameState& state);
+                                                          const std::vector<core::GameAction>& legal,
+                                                          double army_rule_odds = 0.0);
+[[nodiscard]] std::optional<ReactionPick> best_crushing_impact(const core::GameState& state, double army_rule_odds = 0.0);
+[[nodiscard]] std::optional<ReactionPick> best_effect_pair(const core::GameState& state, double army_rule_odds = 0.0);
 
 // D-100 (M98): what 15.06 Crushing Impact is expected to gain `unit` where it stands in `after` (just after its charge
 // move, as planned; the window declined inline): the gain of its best pair, as at the window (best_crushing_impact),
 // less kCrushMinGain (the CP's worth; at the window the bot uses it only for more), when that is positive and the engine
 // would offer the stratagem there (core::forecast_stratagem_problem); otherwise 0. In unit shares, as the charge
 // planning's values: it adds this to each planned charge move's value with the crushing_impact key on (charge.hpp).
-[[nodiscard]] double crushing_impact_value(const core::GameState& after, core::UnitId unit);
+[[nodiscard]] double crushing_impact_value(const core::GameState& after, core::UnitId unit, double army_rule_odds = 0.0);
 
 // The answer to `side`'s pending window (UseStratagems), by the keys above. `seed`: the bot's (a heroic charge's move
 // is planned as M42's).

@@ -226,6 +226,28 @@ struct MoveWeights {
     // turn ends (held through it). At 0 a mission-pack game plays as at M133 (D-084's per-objective VP: 0 there); any
     // other game plays the same either way. Measured head-to-head over the matrix (D-136).
     double mission_forecast = 1.0;
+    // M154 (D-156), the bot for army rules. Each changes nothing in a game without army rules (no record in play), so
+    // the identity set plays the same whatever they are. 0 or 1 each:
+    // - `army_rule_odds`: the bot's hypothetical volleys, threat ranges and snapshots read the records in play
+    //   (analysis::OddsCache::set_records: their attack effects, granted abilities, cover and A, Feel No Pain, the real
+    //   24.39 Damaged, the state forms of T, Sv and M, a mandatory re-roll of 1s); at 0 they read the datasheets alone
+    //   (M153's values).
+    // - `rule_uses`: the chooser (normal/rule_chooser.hpp) answers a record's optional use (UseRule) in a window; at 0
+    //   the bot declines every one (M147-M153).
+    // - `faction_stratagems`: the chooser weighs the faction stratagems (a window's, the Shoot step's, the Consolidate
+    //   step's); at 0 the bot uses none (M149-M153).
+    // - `stratagem_discounts`: the chooser takes a 15.01.01 cost change with a stratagem it uses; at 0 never.
+    // - `rule_choices`: the chooser answers a triggered rule's ChooseRuleOption and SelectRuleTargets; at 0 the first
+    //   listed (M148-M153).
+    // `rule_samples` (1 or more): the chooser's playouts per answer (common random numbers across the answers).
+    // Measured head-to-head on the stock Incursion lists with army rules on (D-156, D-092's keep rule, 400 games each):
+    // army_rule_odds +36, rule_uses +30, faction_stratagems +32 (on); stratagem_discounts +0, rule_choices +0 (off).
+    double army_rule_odds = 1.0;
+    double rule_uses = 1.0;
+    double faction_stratagems = 1.0;
+    double stratagem_discounts = 0.0;
+    double rule_choices = 0.0;
+    double rule_samples = 8.0;
 };
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or

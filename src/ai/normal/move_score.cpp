@@ -369,7 +369,7 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
     // the points rule (it ignores the objectives until M87).
     points_rule_ = origin.result_rule == core::ResultRule::PointsDestroyed || origin.result_rule == core::ResultRule::Mission;
     for (const core::Model& m : us_.models) us_extents_.push_back(edge_extents(m.base, m.facing_deg));
-    us_threat_ = analysis::threat_ranges(us_);
+    us_threat_ = analysis::threat_ranges(us_, cache_.records());
     our_ranges_ = ranged_ranges(us_);
     turns_ = turns_left(origin);
     start_engaged_ = core::is_engaged(origin, us_);
@@ -389,7 +389,7 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
         // the focus's, at half range and in melee) plays for the draw (D-066) and keeps its own line.
         const double ours = ranged_share(cache_, origin, us_, *focus, us_threat_.max_range_mm * 0.5f) +
                             melee_share(cache_, origin, us_, *focus);
-        const analysis::ThreatRanges fth = analysis::threat_ranges(*focus);
+        const analysis::ThreatRanges fth = analysis::threat_ranges(*focus, cache_.records());
         const double theirs = ranged_share(cache_, origin, *focus, us_, fth.max_range_mm * 0.5f) +
                               melee_share(cache_, origin, *focus, us_);
         if (ours < theirs) focus = nullptr;
@@ -411,8 +411,8 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
         enemy_round_ = all_round(enemy_models_);
         for (const core::PosedModel& m : enemy_models_) enemy_extents_.push_back(edge_extents(m.base, m.facing_deg));
         enemy_centroid_ = centroid_of(positions_of(*e));
-        enemy_snap_ = analysis::snapshot_of(*e);
-        them_threat_ = analysis::threat_ranges(*e);
+        enemy_snap_ = analysis::snapshot_of(*e, cache_.records());
+        them_threat_ = analysis::threat_ranges(*e, cache_.records());
         enemy_ranges_ = ranged_ranges(*e);
         const std::vector<core::UnitId> with_us = core::engaged_enemy_units(origin, us_);
         const bool engaged_with_us = std::find(with_us.begin(), with_us.end(), e->id) != with_us.end();
@@ -475,8 +475,8 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
             x.unit = *o;
             x.models = core::posed_models(*o);
             x.round = all_round(x.models);
-            x.snap = analysis::snapshot_of(*o);
-            x.threat = analysis::threat_ranges(*o);
+            x.snap = analysis::snapshot_of(*o, cache_.records());
+            x.threat = analysis::threat_ranges(*o, cache_.records());
             x.ranges = ranged_ranges(*o);
             x.engaged = core::is_engaged(origin, *o);
             x.locked = x.engaged && std::find(with_us.begin(), with_us.end(), o->id) == with_us.end();
@@ -492,7 +492,7 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
             x.cq = ranged_share(cache_, origin, *o, us_, 0.0f, true);
             if (!us_.models.empty()) {
                 const analysis::Volley mv = analysis::unit_melee_volley(cache_, *o, us_, x.rate_them);
-                x.melee_wipe = analysis::expected_outcome(cache_, mv, analysis::snapshot_of(us_)).p_wipe();
+                x.melee_wipe = analysis::expected_outcome(cache_, mv, analysis::snapshot_of(us_, cache_.records())).p_wipe();
             }
             if (sight_) x.terrain = terrain_side(*o, x.models);
             others_.push_back(std::move(x));
@@ -546,7 +546,7 @@ void MoveScoreContext::make_lone_approach(const core::Unit& closest) {
         return th.move_mm + std::max(th.max_range_mm, 7.0f * core::MM_PER_INCH);
     };
     const float ours = reach_of(us_threat_);
-    if (ours < reach_of(analysis::threat_ranges(closest))) return;
+    if (ours < reach_of(analysis::threat_ranges(closest, cache_.records()))) return;
     MoveTeam t;
     t.focus = closest.id;
     t.line = false;
@@ -585,7 +585,7 @@ void MoveScoreContext::make_team(const ArmyPlan& plan, const core::Unit& focus, 
         x.mode = pm->mode;
         x.gap_mm = core::unit_distance(*p, focus).value_or(kFar);
         x.models = core::posed_models(*p);
-        const analysis::ThreatRanges pth = analysis::threat_ranges(*p);
+        const analysis::ThreatRanges pth = analysis::threat_ranges(*p, cache_.records());
         const bool moved = our_turn && origin_.flow.stage == core::Stage::MoveUnits && p->phase_flags.selected_to_move;
         x.catch_up_mm = moved || !our_turn ? 0.0f : pth.move_mm;
         x.synced = x.arrival <= 1;
@@ -728,7 +728,7 @@ double MoveScoreContext::ranged_rate(bool ours, core::ShootingType type, bool he
     c.target_cover = cover;  // M89 (D-090): 13.08
     const analysis::Volley v = analysis::unit_ranged_volley(cache_, a, t, c);
     const double share =
-        unit_share(origin_, t, analysis::expected_outcome(cache_, v, analysis::snapshot_of(t)).model_equivalents);
+        unit_share(origin_, t, analysis::expected_outcome(cache_, v, analysis::snapshot_of(t, cache_.records())).model_equivalents);
     rates_.emplace(key, share);
     return share;
 }
@@ -759,7 +759,7 @@ std::pair<double, double> MoveScoreContext::enemy_elsewhere_shooting(float gap_m
     const analysis::Volley v = analysis::unit_ranged_volley(cache_, *enemy_, us_, c);
     std::pair<double, double> out{0.0, 0.0};
     if (!v.empty()) {
-        const analysis::AttackOutcome o = analysis::expected_outcome(cache_, v, analysis::snapshot_of(us_));
+        const analysis::AttackOutcome o = analysis::expected_outcome(cache_, v, analysis::snapshot_of(us_, cache_.records()));
         out = {unit_share(origin_, us_, o.model_equivalents), o.p_wipe()};
     }
     elsewhere_.emplace(band, out);
@@ -773,7 +773,7 @@ double MoveScoreContext::enemy_ranged_wipe(core::ShootingType type, bool heavy, 
     analysis::ShotContext c = shot(false, type, heavy, gap_mm);
     c.target_cover = cover;  // M89 (D-090): 13.08
     const analysis::Volley v = analysis::unit_ranged_volley(cache_, *enemy_, us_, c);
-    const double p = analysis::expected_outcome(cache_, v, analysis::snapshot_of(us_)).p_wipe();
+    const double p = analysis::expected_outcome(cache_, v, analysis::snapshot_of(us_, cache_.records())).p_wipe();
     wipes_.emplace(key, p);
     return p;
 }
@@ -782,7 +782,7 @@ double MoveScoreContext::enemy_melee_wipe() {
     if (!enemy_ || us_.models.empty()) return 0.0;
     if (!melee_wipe_) {
         const analysis::Volley v = analysis::unit_melee_volley(cache_, *enemy_, us_, rate_them_);
-        melee_wipe_ = analysis::expected_outcome(cache_, v, analysis::snapshot_of(us_)).p_wipe();
+        melee_wipe_ = analysis::expected_outcome(cache_, v, analysis::snapshot_of(us_, cache_.records())).p_wipe();
     }
     return *melee_wipe_;
 }
@@ -795,7 +795,7 @@ double MoveScoreContext::enemy_engaged_wipe() {
             analysis::unit_ranged_volley(cache_, *enemy_, us_, shot(false, core::ShootingType::CloseQuarters, false, 0.0f));
         const analysis::Volley melee = analysis::unit_melee_volley(cache_, *enemy_, us_, rate_them_);
         v.insert(v.end(), melee.begin(), melee.end());
-        engaged_wipe_ = analysis::expected_outcome(cache_, v, analysis::snapshot_of(us_)).p_wipe();
+        engaged_wipe_ = analysis::expected_outcome(cache_, v, analysis::snapshot_of(us_, cache_.records())).p_wipe();
     }
     return *engaged_wipe_;
 }
@@ -1364,7 +1364,7 @@ std::pair<double, double> MoveScoreContext::other_ranged(Other& o, bool heavy, f
         c.target_cover = cover;       // M89 (D-090): 13.08
         const analysis::Volley volley = analysis::unit_ranged_volley(cache_, o.unit, us_, c);
         if (!volley.empty()) {
-            const analysis::AttackOutcome out = analysis::expected_outcome(cache_, volley, analysis::snapshot_of(us_));
+            const analysis::AttackOutcome out = analysis::expected_outcome(cache_, volley, analysis::snapshot_of(us_, cache_.records()));
             v = {unit_share(origin_, us_, out.model_equivalents), out.p_wipe()};
         }
     }
@@ -1385,7 +1385,7 @@ std::pair<double, double> MoveScoreContext::other_at_engaged_us(Other& o, float 
         c.hazard_rate = o.rate_them;
         const analysis::Volley volley = analysis::unit_ranged_volley(cache_, o.unit, us_, c);
         if (!volley.empty()) {
-            const analysis::AttackOutcome out = analysis::expected_outcome(cache_, volley, analysis::snapshot_of(us_));
+            const analysis::AttackOutcome out = analysis::expected_outcome(cache_, volley, analysis::snapshot_of(us_, cache_.records()));
             v = {unit_share(origin_, us_, out.model_equivalents), out.p_wipe()};
         }
     }

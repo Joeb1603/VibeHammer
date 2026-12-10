@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M153 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M154 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1, Phase 2 and Phase 3 batch lists; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -196,6 +196,7 @@ Open items still carried are listed under "Later" below.
 | M151 | The long tail, and the stock lists complete (open items) |
 | M152 | Muster rules: the allies rules, BSData's caps on the army's units, the enhancements' bearers (open items) |
 | M153 | The client for army rules (open items) |
+| M154 | The bot for army rules (open items) |
 
 ---
 
@@ -274,8 +275,8 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
   - Wahapedia's, for stratagems, which BSData lacks.
   - Where the two disagree, the record follows its source and the report lists the difference. A correction is made
     only with sources (the roadmap's answer 20).
-- **The bot declines optional uses and faction stratagems until M154.** Mandatory effects apply to its units as to
-  anyone's.
+- **The bot declines optional uses and faction stratagems until M154** (M154's chooser plays them, D-156). Mandatory
+  effects apply to its units as to anyone's.
 - **Sir Hekhtur comes back with the Imperial Knights,** in a later batch.
   - A correction gives him a datasheet of his own (Wahapedia 000002770, a 25 mm base).
   - His rule is a long-tail rule: he makes an emergency disembark (18) when Canis Rex is destroyed, and the unit is not
@@ -347,12 +348,7 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
 7. **M151: the long tail, and the stock lists complete** (high). ✅ Done: `docs/plan_archive.md`, D-153.
 8. **M152: muster rules** (high). ✅ Done: `docs/plan_archive.md`, D-154.
 9. **M153: the client for army rules** (high). ✅ Done: `docs/plan_archive.md`, D-155.
-10. **M154: the bot for army rules** (xhigh).
-    - The bot's own arithmetic moves onto core's queries: Twin-linked, Feel No Pain and the move allowances.
-    - One chooser, which simulates each answer, answers optional uses and faction stratagems. Each new behaviour is
-      behind a key that is on by default only if it measures better.
-    - A second identity set, with army rules on, is recorded as its reference.
-    - Decision times are measured at 2,000 points.
+10. **M154: the bot for army rules** (xhigh). ✅ Done: `docs/plan_archive.md`, D-156.
 11. **M155: the review** (high).
     - The coverage table is regenerated, and the arena and the soak are run with army rules on, for every faction.
     - A review document goes in `docs/dev/reviews/`, like Phase 3's.
@@ -441,6 +437,12 @@ Open for the user:
 - D-155's own decisions (section 3), above all: only a record's modifiers get a line, a logged card naming a record
   only when it reproduces the batch's profile, core stratagems' cards in our own words, "usable now" as a legal
   action, and the cards window only for a human's decision;
+- D-156's own decisions (section 7), above all: the chooser's horizon the phase (a rule paying off later is declined),
+  a CP worth 0.05 unit shares and a once-per-battle use 0.05 more, positional answers (heals, returns, redeploys, rule
+  moves, Overrun's Normal move) not weighed, the arithmetic's leftovers at the datasheets, and `stratagem_discounts` and
+  `rule_choices` off (+0 each in 400 games);
+- watching a bot game with army rules on in the client (optional; the bot is headless and its games are checked by the
+  arena): Dark Pacts, Despoilers, Contemptuous Disregard, Rapid Regeneration and Endless Swarm taken by the bot;
 - a pre-existing slip M153 leaves as it is (D-155 section 5): with army rules off, a loaded save's melee pre-roll card
   says "shooting" (the log is empty after a load); the fix changes the off view, so it waits for the user;
 - carried from Phase 3 (`docs/plan_archive.md`, "Phase 3 of the roadmap: the batch"), still open:

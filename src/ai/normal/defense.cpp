@@ -167,7 +167,7 @@ StanceInfo casualty_stance(analysis::OddsCache& cache, const core::GameState& st
     for (const core::Unit* e : enemy_units(state, unit.side)) {
         if (core::is_engaged(state, *e)) continue;
         const float gap = core::unit_distance(unit, *e).value_or(0.0f);
-        if (analysis::threat_ranges(*e).p_charge_after_move(gap) > 0.0) chargers.emplace_back(gap, e);
+        if (analysis::threat_ranges(*e, cache.records()).p_charge_after_move(gap) > 0.0) chargers.emplace_back(gap, e);
     }
     std::stable_sort(chargers.begin(), chargers.end(),
                      [](const auto& a, const auto& b) { return a.first < b.first; });

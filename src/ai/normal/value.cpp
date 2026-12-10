@@ -95,7 +95,7 @@ double deadly_demise_value(analysis::OddsCache& cache, const core::GameState& st
         if (u.models.empty()) continue;
         const std::optional<float> d = core::unit_distance(enemy, u);
         if (u.id != enemy.id && !(d && core::within(*d, core::inches_to_mm(6.0f)))) continue;
-        const double share = unit_share(state, u, analysis::mortal_wound_model_equivalents(u, pmf));
+        const double share = unit_share(state, u, analysis::mortal_wound_model_equivalents(u, pmf, cache.records()));
         total += u.side == side ? -share : share;
     }
     return expected_deaths * kSix * total;
@@ -167,7 +167,7 @@ std::map<core::ModelId, double> model_worth(analysis::OddsCache& cache, const co
         one.models = {m};
         double value = kWorthFloor;
         if (!enemy.models.empty()) {
-            const analysis::TargetSnapshot snap = analysis::snapshot_of(enemy);
+            const analysis::TargetSnapshot snap = analysis::snapshot_of(enemy, cache.records());
             // At 0" every weapon is in range and within half range: the model's best possible shooting.
             const analysis::Volley ranged =
                 analysis::unit_ranged_volley(cache, one, enemy, analysis::ShotContext{core::ShootingType::Normal, true, 0.0f});
@@ -185,7 +185,7 @@ double melee_share(analysis::OddsCache& cache, const core::GameState& state, con
     if (attacker.models.empty() || target.models.empty()) return 0.0;
     const analysis::Volley v = analysis::unit_melee_volley(cache, attacker, target, hazard_rate(state, attacker, target));
     return unit_share(state, target,
-                      analysis::expected_outcome(cache, v, analysis::snapshot_of(target)).model_equivalents);
+                      analysis::expected_outcome(cache, v, analysis::snapshot_of(target, cache.records())).model_equivalents);
 }
 
 double ranged_share(analysis::OddsCache& cache, const core::GameState& state, const core::Unit& attacker,
@@ -203,7 +203,7 @@ double ranged_share(analysis::OddsCache& cache, const core::GameState& state, co
     context.hazard_rate = hazard_rate(state, attacker, target);  // D-077
     const analysis::Volley v = analysis::unit_ranged_volley(cache, attacker, target, context);
     return unit_share(state, target,
-                      analysis::expected_outcome(cache, v, analysis::snapshot_of(target)).model_equivalents);
+                      analysis::expected_outcome(cache, v, analysis::snapshot_of(target, cache.records())).model_equivalents);
 }
 
 std::optional<analysis::ShotContext> next_turn_shot(const core::GameState& state, const core::Unit& attacker,

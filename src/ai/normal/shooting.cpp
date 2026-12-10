@@ -107,7 +107,7 @@ std::optional<double> declaration_value(analysis::OddsCache& cache, const core::
     if (hazardous) {
         const core::Unit& u = *state.find_unit(unit);
         const int rolls = core::hazardous_weapons_selected(state, core::make_weapon_selections(state, u, type, shots));
-        if (rolls > 0) v -= unit_share(state, u, analysis::hazard_model_equivalents(u, rolls));
+        if (rolls > 0) v -= unit_share(state, u, analysis::hazard_model_equivalents(u, rolls, cache.records()));
     }
     if (aim != nullptr && aim->active()) v += aim->bonus(outs);  // D-083 part 3 (M81)
     if (outcomes != nullptr) *outcomes = std::move(outs);
@@ -149,7 +149,7 @@ std::vector<analysis::TargetOutcome> evaluate_in_best_order(analysis::OddsCache&
         for (const core::AttackBatch& b : batches) {
             if (b.target == t) v.push_back(analysis::volley_batch(b));
         }
-        const analysis::TargetSnapshot snap = analysis::snapshot_of(*unit);
+        const analysis::TargetSnapshot snap = analysis::snapshot_of(*unit, cache.records());
         const std::vector<std::size_t> order = best_batch_order(cache, v, snap);
         analysis::Volley ordered;
         for (const std::size_t i : order) ordered.push_back(v[i]);
@@ -501,7 +501,7 @@ double ShootingAim::reply(core::UnitId target) const {
     double best = 0.0;
     const core::Unit* e = state_->find_unit(target);
     if (e != nullptr && !e->models.empty() && e->side != side_) {
-        const analysis::ThreatRanges reach = analysis::threat_ranges(*e);
+        const analysis::ThreatRanges reach = analysis::threat_ranges(*e, cache_ != nullptr ? cache_->records() : nullptr);  // M154 (D-156)
         const bool engaged = core::is_engaged(*state_, *e);
         const std::vector<core::UnitId> engaged_with = core::engaged_enemy_units(*state_, *e);
         for (const core::Unit& u : state_->units) {
@@ -606,7 +606,7 @@ std::size_t choose_attack_batch(analysis::OddsCache& cache, const core::GameStat
                     v.push_back(analysis::volley_batch(f->batches[j]));
                 }
                 value = unit_share(state, *target,
-                                   best_value_starting_with(cache, v, 0, analysis::snapshot_of(*target)));
+                                   best_value_starting_with(cache, v, 0, analysis::snapshot_of(*target, cache.records())));
             }
         }
         if (!best || value > best_value + kBetter) {
@@ -656,7 +656,7 @@ core::action::RetargetAttacks choose_retarget(analysis::OddsCache& cache, const 
             for (std::size_t j = 0; j < f->batches.size(); ++j) {
                 if (!f->batch_done[j] && f->batches[j].target == id) volley.push_back(analysis::volley_batch(f->batches[j]));
             }
-            v += unit_share(state, *target, best_value_starting_with(cache, volley, 0, analysis::snapshot_of(*target)));
+            v += unit_share(state, *target, best_value_starting_with(cache, volley, 0, analysis::snapshot_of(*target, cache.records())));
         }
         if (v > best_value + kBetter) {
             best = *r;

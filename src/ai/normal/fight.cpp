@@ -172,7 +172,7 @@ std::optional<double> melee_value(analysis::OddsCache& cache, const core::GameSt
         const int rolls = core::hazardous_weapons_selected(state, core::make_melee_selections(state, decls));
         if (rolls > 0) {
             const core::Unit& u = *state.find_unit(unit);
-            v -= unit_share(state, u, analysis::hazard_model_equivalents(u, rolls));
+            v -= unit_share(state, u, analysis::hazard_model_equivalents(u, rolls, cache.records()));
         }
     }
     if (outcomes != nullptr) *outcomes = std::move(outs);
@@ -621,7 +621,7 @@ std::optional<PolicyResult> decide_consolidation(analysis::OddsCache& cache, con
     std::string objective_reason;
     for (const core::GameAction& a : legal) {
         const auto* s = std::get_if<core::action::StartConsolidation>(&a);
-        // M150 (D-152): no Normal move instead (an optional use of a rule, declined until M154).
+        // M150 (D-152): no Normal move instead (an optional use of a rule; positional, not weighed: D-156).
         if (s == nullptr || s->normal_move || !client::fight_move_worthwhile(state, side, a)) continue;
         if (s->objective) {
             const std::string area = state.mission->objectives[*s->objective].name;

@@ -99,9 +99,11 @@ struct DeployAssessment {
 // unit with its forward depths reaching past the zone, up to 8" (and a little) short of the enemy's deployment zone
 // (deploy_candidates' beyond_front_mm), facing the centre of the enemy deployment zone while no enemy unit is set up.
 // Off: M77's (and M89's) heuristic exactly.
+// M154 (D-156): `army_rule_odds` (the key): the assessments read the records in play (analysis::records_view); 0: not.
 [[nodiscard]] std::optional<PolicyResult> heuristic_deploy_policy(const core::GameState& state, core::Side side,
                                                                   const std::vector<core::GameAction>& legal,
-                                                                  bool cover = false, bool infiltrate = false);
+                                                                  bool cover = false, bool infiltrate = false,
+                                                                  double army_rule_odds = 0.0);
 // M89 (D-090): the cover count of a set-up: per model within a terrain area 1, within one with a Dense feature 2 (0 for a
 // unit that doesn't take cover).
 [[nodiscard]] int deploy_cover_count(const core::GameState& state, const core::action::DeployUnit& a);

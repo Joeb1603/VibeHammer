@@ -32,7 +32,7 @@
 //   by the auto-layout as before. With a scenario (which fixes its own deployment) it exits 2.
 // M145 (D-147): --army-rules 0|1 (default 0), with --army-a / --army-b / --random-armies / --mission-pack / --soak: the
 //   battles carry each side's rules inventory (GameState::army_rules), as the builder's "Army rules" checkbox does. M146
-//   (D-148): with the records of the rules they apply, which change play (the bot declines optional uses until M154).
+//   (D-148): with the records of the rules they apply, which change play (M154, D-156: the bot plays them).
 // M116 (D-118): --battle-size incursion|strike_force (default incursion), for --army-a / --army-b / --random-armies only:
 //   the random armies' battle size (25.03: 1000 or 2000 points and the unit limits), and a side not given takes the
 //   other faction's stock list for that size.
@@ -168,6 +168,19 @@ void apply_weights(const std::string& text, wh40k::ai::normal::MoveWeights& w) {
         } else if (key == "take_to_the_skies" || key == "surge") {  // M113 (D-115): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
             (key == "take_to_the_skies" ? w.take_to_the_skies : w.surge) = d;
+        } else if (key == "army_rule_odds" || key == "rule_uses" || key == "faction_stratagems" ||
+                   key == "stratagem_discounts" || key == "rule_choices") {  // M154 (D-156): 0 or 1
+            if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
+            if (key == "army_rule_odds") w.army_rule_odds = d;
+            if (key == "rule_uses") w.rule_uses = d;
+            if (key == "faction_stratagems") w.faction_stratagems = d;
+            if (key == "stratagem_discounts") w.stratagem_discounts = d;
+            if (key == "rule_choices") w.rule_choices = d;
+        } else if (key == "rule_samples") {  // M154 (D-156): 1 or more, whole
+            if (!(d >= 1.0) || d != static_cast<double>(static_cast<int>(d))) {
+                throw std::invalid_argument("rule_samples is a whole number, 1 or more");
+            }
+            w.rule_samples = d;
         } else if (key == "gone_to_ground") {  // M93 (D-094): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument("gone_to_ground is 0 or 1");
             w.gone_to_ground = d;

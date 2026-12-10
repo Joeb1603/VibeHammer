@@ -12,6 +12,7 @@
 #include <nlohmann/json.hpp>
 
 #include "bot.hpp"
+#include "bot_configs.hpp"
 #include "core/engine/engine.hpp"
 #include "support/army_rules_helpers.hpp"
 #include "support/engine_helpers.hpp"
@@ -102,7 +103,9 @@ TEST(M149_Bot, ItDeclinesAFactionStratagemsWindow) {
           });
     ASSERT_TRUE(uses_a_stratagem(legal_actions(gs, Side::B), false));
     ASSERT_TRUE(uses_a_stratagem(legal_actions(gs, Side::B), true));
-    wh40k::ai::Bot bot;
+    // M154 (D-156): the M149 bot (the army rules' keys off); with them on the chooser takes Endless Swarm
+    // (M154_Chooser.ItReturnsTermagantsWithEndlessSwarmForLessCp).
+    wh40k::ai::Bot bot(wh40k::test::without_army_rule_play());
     const wh40k::ai::BotChoice c = bot.decide(gs, Side::B);
     ASSERT_FALSE(c.stopped) << c.reason;
     EXPECT_FALSE(std::holds_alternative<action::UseStratagem>(c.action)) << c.reason;

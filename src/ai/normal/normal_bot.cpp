@@ -15,6 +15,7 @@
 #include "normal/flying.hpp"
 #include "normal/movement.hpp"
 #include "normal/reserves.hpp"
+#include "normal/rule_chooser.hpp"
 #include "normal/shooting.hpp"
 #include "normal/stratagems.hpp"
 #include "normal/transports.hpp"
@@ -39,6 +40,7 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
                                           std::uint64_t seed, const normal::MoveWeights& weights) {
     using namespace core;
     analysis::OddsCache cache;  // per decision: the bot keeps no state between decisions but its plan memo
+    cache.set_records(analysis::records_view(gs, weights.army_rule_odds));  // M154 (D-156): null without records
     const DecisionKind& kind = gs.pending->kind;
     // M95 (D-096): a reaction window, only with a stratagem key on (otherwise the session declines it).
     if (std::holds_alternative<decision::UseStratagems>(kind)) {
@@ -53,13 +55,13 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
     }
     if (std::holds_alternative<decision::SelectModelAndEnemy>(kind)) {
         // M97 (D-099): 15.05 / 15.06's selection: the enemy unit (Explosives) or the pair (Crushing Impact) worth the most.
-        if (const auto pick = normal::best_effect_pair(gs)) return single(pick->action, pick->why);
+        if (const auto pick = normal::best_effect_pair(gs, weights.army_rule_odds)) return single(pick->action, pick->why);
         return std::nullopt;  // the fallback's first legal pair
     }
     if (std::holds_alternative<decision::Shoot>(kind)) {
         // M97 (D-099): 15.05 Explosives first (its unit can still shoot afterwards, and can't use it once it has shot).
         if (weights.explosives > 0.0) {
-            if (const auto pick = normal::best_explosives(gs, legal); pick && pick->value >= normal::kExplosivesMinShare) {
+            if (const auto pick = normal::best_explosives(gs, legal, weights.army_rule_odds); pick && pick->value >= normal::kExplosivesMinShare) {
                 return single(pick->action, pick->why);
             }
         }
@@ -197,6 +199,16 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
     if (std::holds_alternative<decision::PreBattleAbilities>(kind)) {
         return normal::decide_pre_battle(cache, gs, side, legal, seed, weights);
     }
+    // M154 (D-156): a model a rule returns (app 01.02.03: Endless Swarm, D-151) is set up where first listed, as the
+    // chooser's playouts did when they valued the use; with the keys off the first listed answer (StopReturningModels
+    // where the return is "up to"), as M149.
+    if (std::holds_alternative<decision::ReturnModel>(kind) && (weights.rule_uses > 0.0 || weights.faction_stratagems > 0.0)) {
+        for (const GameAction& a : legal) {
+            if (std::holds_alternative<action::ReturnModel>(a) && !is_template(a)) {
+                return single(a, "returns the model where first listed (D-156)");
+            }
+        }
+    }
     return std::nullopt;
 }
 
@@ -204,8 +216,16 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
 
 PolicyResult normal_policy(const GameState& gs, core::Side side, const std::vector<GameAction>& legal,
                            std::uint64_t seed, const normal::MoveWeights& weights) {
-    if (std::optional<PolicyResult> r = normal_answer(gs, side, legal, seed, weights)) return std::move(*r);
-    return normal::default_answer(gs, side, legal, seed);
+    std::optional<PolicyResult> r = normal_answer(gs, side, legal, seed, weights);
+    if (!r) r = normal::default_answer(gs, side, legal, seed);
+    // M154 (D-156): the chooser weighs the army rules' answers the decision offers (none without records in play, so a
+    // game without army rules never gets here) against the policy's own, by simulating each.
+    if (normal::chooser_applies(gs, legal, weights)) {
+        if (auto c = normal::choose_rule_answer(gs, side, legal, r->action, seed, weights)) {
+            return PolicyResult{std::move(c->action), std::move(c->reason), {}};
+        }
+    }
+    return std::move(*r);
 }
 
 }  // namespace wh40k::ai

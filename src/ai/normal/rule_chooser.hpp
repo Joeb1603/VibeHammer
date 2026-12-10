@@ -1,0 +1,75 @@
+#pragma once
+
+// M154 (D-156): the bot's one chooser for army rules. It answers a record's optional use (UseRule) in a window, a
+// faction stratagem (UseStratagem with a record stratagem: a window's, or at the Shoot or the Consolidate decision),
+// 15.01.01's cost change (a use's `discount`), and a triggered rule's ChooseRuleOption and SelectRuleTargets: each legal
+// answer is simulated on a scratch copy (Simulator, the bot's own dice, D-054) a few times, the answer first, then the
+// rest of the phase played out with the fallback's preferred answers (a unit selected to fight fights; every roll made,
+// every window declined), and the answer with the best mean value is taken when it beats the policy's own answer by
+// kChooserMinGain. No answer is valued by its rule's name: one mechanism for every record (D-147).
+//
+// The value of a playout's end for the deciding side (playout_value): every unit's wounds left as unit shares
+// (value.hpp's currency, model equivalents over the starting strength, weighted by points), ours less theirs; the VP
+// margin the mission scored, kills excepted (vp_share's rate); and our CP at kCpShare each. A use limited to once per
+// battle costs kOncePerBattleShare more (own decision: the myopic value can't see a later, better use).
+//
+// Positional answers (a heal's model, a returned model's set-up, a redeploy, Overrun's Normal move instead, a rule's
+// move) are not weighed: the playouts' material value can't tell them apart (D-156). Each class of answer reaches the
+// chooser only with its key on (Bot::decide's filter: rule_uses, faction_stratagems, stratagem_discounts; and
+// rule_choices here).
+
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "core/engine/actions.hpp"
+#include "core/state/game_state.hpp"
+#include "normal/move_score.hpp"
+
+namespace wh40k::ai::normal {
+
+inline constexpr double kCpShare = 0.05;             // a CP's worth in unit shares (own decision)
+inline constexpr double kOncePerBattleShare = 0.05;  // a once-per-battle use's worth (own decision)
+inline constexpr double kChooserMinGain = 0.01;      // how much an answer must beat the policy's own (unit shares)
+inline constexpr std::size_t kMaxChooserAnswers = 6;  // answers weighed beside the policy's
+inline constexpr std::size_t kPlayoutSteps = 400;     // the engine steps of one playout, at most
+inline constexpr int kMaxRuleSamples = 32;
+
+// Whether the decision offers the chooser anything to weigh (cheap: a scan of `legal`, the bot's filtered actions).
+[[nodiscard]] bool chooser_applies(const core::GameState& state, const std::vector<core::GameAction>& legal,
+                                   const MoveWeights& weights);
+
+// The answers the chooser weighs besides `policy` (the policy's own answer), in `legal`'s order, at most
+// kMaxChooserAnswers: per re-roll or roll change the listed answer with the most dice (the lowest face first among
+// one-die answers); per faction stratagem its first three target sets; a use with a cost change in place of the same
+// use without one (stratagem_discounts on); at the Shoot decision only the uses on the policy's shooting unit.
+[[nodiscard]] std::vector<core::GameAction> chooser_answers(const core::GameState& state,
+                                                            const std::vector<core::GameAction>& legal,
+                                                            const core::GameAction& policy, const MoveWeights& weights);
+
+// The value of a playout's end for `side` (see the file comment); `vp_rate` is vp_share of the decision's state.
+[[nodiscard]] double playout_value(const core::GameState& state, core::Side side, double vp_rate);
+
+// The mean playout_value of answering `state`'s decision for `side` with `answer` (then `follow`, when the same
+// decision is pending again: the policy's Shoot after a stratagem used at the Shoot step), over `samples` playouts
+// seeded from `seed`; nullopt when the engine refuses the answer.
+[[nodiscard]] std::optional<double> simulated_value(const core::GameState& state, core::Side side,
+                                                    const core::GameAction& answer,
+                                                    const std::optional<core::GameAction>& follow, std::uint64_t seed,
+                                                    int samples);
+
+struct RuleChoice {
+    core::GameAction action;
+    std::string reason;
+    double gain = 0.0;  // over the policy's answer, unit shares
+};
+
+// The answer to take instead of `policy`, or nullopt to keep the policy's (nothing weighed, or nothing beats it).
+[[nodiscard]] std::optional<RuleChoice> choose_rule_answer(const core::GameState& state, core::Side side,
+                                                           const std::vector<core::GameAction>& legal,
+                                                           const core::GameAction& policy, std::uint64_t seed,
+                                                           const MoveWeights& weights);
+
+}  // namespace wh40k::ai::normal

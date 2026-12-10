@@ -69,7 +69,10 @@ struct ThreatRanges {
     // P(the charge roll alone covers `gap_mm`, e.g. in the Charge phase after this turn's move).
     [[nodiscard]] static double p_charge_now(float gap_mm);
 };
-[[nodiscard]] ThreatRanges threat_ranges(const core::Unit& unit);
+// M154 (D-156): with `records` (an OddsCache's records()), M is the state form's (move_mm with the records' modifiers)
+// and the [ASSAULT] / [CLOSE-QUARTERS] ranges count the abilities the records grant; without, the datasheet's (as before).
+// A record's Charge roll modifier (record_charge_bonus) is not counted: it is against its own targets only (D-156).
+[[nodiscard]] ThreatRanges threat_ranges(const core::Unit& unit, const core::GameState* records = nullptr);
 
 // ---- roles ----
 

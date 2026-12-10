@@ -37,6 +37,12 @@ public:
     // The same for the side that owns the pending decision (a failure when nothing is pending).
     core::ValidationResult step(const core::GameAction& action, std::vector<core::GameEvent>* events = nullptr);
 
+    // M154 (D-156): the same as step(side, action, dice), paced (core::apply_action_paced): the engine stops at the next
+    // roll or window instead of answering it, so a caller can change the bot's dice there (reseed).
+    core::ValidationResult step_paced(core::Side side, const core::GameAction& action, core::DiceSource& dice);
+    // M154 (D-156): the bot's own dice from `dice_seed` on (as a new Simulator's), the state kept.
+    void reseed(std::uint64_t dice_seed) noexcept { dice_ = core::DiceState{dice_seed, 0}; }
+
     // Simulated actions so far (the work budget counts these, never wall-clock time; D-054).
     [[nodiscard]] std::size_t steps() const noexcept { return steps_; }
 
