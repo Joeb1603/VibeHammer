@@ -347,6 +347,7 @@ AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& s
             if (is_attack_time_ability(a)) v.attack_time_abilities.push_back(a);
         }
         v.critical_hit_on = records->critical_hit_on;
+        v.roll_rules = records->roll_rules;  // M147 (D-149)
     }
     // 15.03 Epic Challenge (M112, D-114): the [PRECISION] the weapon abilities query granted at selection (24.28); part
     // of the profile, so its attacks are not identical to the same weapon's without it (D-006).
@@ -392,6 +393,7 @@ AttackProfile to_attack_profile(const AttackValues& v) {
     p.critical_wound_on = v.critical_wound_on;
     p.critical_hit_on = v.critical_hit_on;
     p.unmodified_hit_fails_to = v.unmodified_hit_fails_to;
+    p.roll_rules = v.roll_rules;  // M147 (D-149)
     return p;
 }
 

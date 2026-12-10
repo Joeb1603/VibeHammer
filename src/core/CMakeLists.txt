@@ -107,6 +107,7 @@ add_library(wh40k_core STATIC
     state/mission_pack.cpp
     state/flow.cpp
     state/rule_record.cpp
+    state/rule_uses.cpp
     state/game_state.cpp
     state/mission_queries.cpp
     state/objectives.cpp

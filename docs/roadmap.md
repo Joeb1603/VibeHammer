@@ -28,7 +28,7 @@ pinned data version. Legends, Crusade and the like are out for now (the user, 20
 | Core abilities (24) | All 21 weapon abilities and random A/D (M99: Anti, Devastating Wounds, Melta, Lance; M100: Lethal Hits, Psychic, Cleave, One Shot; M101: Indirect Fire, Precision; M102: a random X, random A in melee, 24.23's choice) | None in the core: the unit core abilities are applied (M104–M115, the app's Damaged in M117); see Phase 1 |
 | Missions | The house mission (D-084) and the mission pack (M118–M134): 25 primaries, 18 secondaries, force dispositions, the matrix, 45 layouts, as data | Faction secondaries and rules that read missions (Phase 4) |
 | Armies | 11 datasheets, 2 factions in custom battles, Incursion only | About 28 faction lists, 256 detachments, well over a thousand datasheets |
-| Unit, faction and detachment rules | Loaded and shown as text; since M146 (D-148) a rule with a record is applied (7 of the stock lists' 43: Synapse, Onslaught, Guardian Organism, Stabilisation Talons and three enhancements) | The largest part of the whole roadmap: Phase 4 |
+| Unit, faction and detachment rules | Loaded and shown as text; since M146 (D-148) a rule with a record is applied (11 of the stock lists' 43 since M147: Synapse, Onslaught, Guardian Organism, Stabilisation Talons, Veterans of the Long War, Vanguard Predator and five enhancements; re-rolls and roll changes since M147, D-149) | The largest part of the whole roadmap: Phase 4 |
 | Bot | Plays the house mission and, through a read-only scoring forecast, the mission pack's cards (M134), uses cover, works as an army; Command Re-roll and Insane Bravery behind keys (M95); Fire Overwatch, Heroic Intervention and Counteroffensive behind keys (M96); Explosives and Crushing Impact behind keys (M97), Crushing Impact priced in its charge planning (M98) | Mission-generic scoring, actions, Epic Challenge and Smokescreen (M112, behind keys, off), when to arrive from reserves (M110 brings them in at once; placing them and Rapid Ingress behind keys, off), riding in transports (M111 disembarks at once and never embarks; `ride` behind a key, off) and Firing Deck, taking to the skies without Hover and surge moves (M113, behind keys, off), abilities |
 | Client | Hotseat, bot, army builder, hand deployment | A screen for every new decision, a mission and layout picker, the full army builder |
 
@@ -245,7 +245,8 @@ Pain, the 118 datasheets that don't load (hull footprints, model types without a
 user's answers (answers 22–25 below). It builds the effect layer through the stock lists' own rules. Items 1–3 started
 in M145 (done, D-147: the design, one modifier pipeline, the rules inventory with the coverage report
 `docs/dev/coverage/army_rules.md` and the pre-game notice); M146 (done, D-148) built item 1's record kernel and its
-passive blocks, with the stock lists' first seven records;
+passive blocks, with the stock lists' first seven records; M147 (done, D-149) its re-rolls and roll changes (mandatory
+and optional, once-per limits), with four more;
 item 1's blocks are M146–M150, item 5 is M151, and item 4 begins with the stock lists. Phase 3's muster leftovers
 are M152, the client M153 and the bot M154; M155 reviews the batch and plans batch 4.2.*
 

@@ -51,6 +51,14 @@ struct EffectChoice {
 // One line on what follows: the dice and what each needs.
 [[nodiscard]] std::string effect_hint(const core::GameState& state);
 
+// M147 (D-149): one answer that uses a record's optional re-roll or roll change in the window (a UseRule of the
+// engine's legal answers), with its button label ("Mark of Legend: re-roll die 2 (a 1)").
+struct RuleChoice {
+    core::GameAction action;
+    std::string label;
+    friend bool operator==(const RuleChoice&, const RuleChoice&) = default;
+};
+
 class StratagemPicks {
 public:
     StratagemPicks() = default;
@@ -75,6 +83,10 @@ public:
     // other than the decline, in the engine's order (by stratagem, then mode, then unit).
     [[nodiscard]] bool reaction_window() const noexcept { return info_ && !info_->roll; }
     [[nodiscard]] std::vector<ReactionChoice> reactions(const core::GameState& state) const;
+    // M147 (D-149): the records' optional re-rolls and roll changes the window offers, in the engine's order (by rule,
+    // then dice: an "any" re-roll's failed dice first). Empty when it offers none.
+    [[nodiscard]] bool offers_rules() const noexcept { return info_ && !info_->rule_options.empty(); }
+    [[nodiscard]] const std::vector<RuleChoice>& rule_choices() const noexcept { return rules_; }
 
     // The answers: decline (the window's first answer, D-096), Command Re-roll of the picked die, Insane Bravery.
     [[nodiscard]] static core::GameAction decline() { return core::action::DeclineStratagems{}; }
@@ -95,6 +107,7 @@ public:
 private:
     std::optional<core::WindowInfo> info_;
     std::optional<std::size_t> picked_;
+    std::vector<RuleChoice> rules_;  // M147 (D-149)
 };
 
 }  // namespace wh40k::client

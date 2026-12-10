@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "615-e6bf-cfd2-9384",
+    "name": "Veterans of the Long War",
+    "hash": "fnv1a64:69384164dcab7c88"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones",
+            "attacks": {
+              "type": "melee",
+              "target": {
+                "within_objective_range": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "attacks": {
+              "type": "melee",
+              "target": {
+                "within_objective_range": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

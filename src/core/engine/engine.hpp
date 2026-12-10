@@ -75,6 +75,11 @@ struct RollDiceInfo {
     // The result each die (or the 2D6 of a battle-shock roll) needs, where one number says it: a hit roll's BS/WS
     // (05.01; none for [TORRENT]), a wound roll's required result (05.02), the unit's Leadership (01.06).
     std::optional<int> need;
+    // M147 (D-149): a RollDice{Reroll}: the roll whose dice are re-rolled, those dice (indices into the window's dice)
+    // and the rules that re-roll them (by name). Empty otherwise.
+    std::optional<RollKind> rerolling{};
+    std::vector<std::size_t> reroll_dice{};
+    std::vector<std::string> reroll_rules{};
     friend bool operator==(const RollDiceInfo&, const RollDiceInfo&) = default;
 };
 [[nodiscard]] std::optional<RollDiceInfo> roll_dice_info(const GameState& state);
@@ -102,6 +107,20 @@ struct StratagemOption {
     friend bool operator==(const StratagemOption&, const StratagemOption&) = default;
 };
 
+// M147 (D-149): a record's optional re-roll or roll change the deciding side can use on the window's roll (01.03.02:
+// the roller's; its answer is action::UseRule with `ref` and the dice).
+struct RuleOption {
+    RuleBlockRef ref;
+    std::string name;            // the rule's name ("Mark of Legend")
+    RecordDice dice = RecordDice::One;  // a re-roll's dice: "any" picks any of `pickable`, "one" one roll
+    std::optional<int> set_to;   // a die set to this value instead (01.05.08)
+    RuleLimit limit = RuleLimit::None;
+    std::vector<bool> pickable;  // per die: the rule can re-roll (or set) it now
+    bool whole_roll = false;     // a roll of several dice added together: re-rolled in full (01.05.02)
+    std::vector<std::size_t> failed;  // "any" on hit or wound rolls: the failed ones, its first answer
+    friend bool operator==(const RuleOption&, const RuleOption&) = default;
+};
+
 // D-096: what the open window offers, for the client and the bot (D-024: they work none of it out themselves). nullopt
 // unless a window is pending.
 struct WindowInfo {
@@ -122,6 +141,8 @@ struct WindowInfo {
     // AfterRoll: the roll as its event, judged from its dice now (as DiceRerolled::result would give it), so the client
     // can show the roll's card without working anything out.
     std::optional<event::RerolledRoll> result;
+    // M147 (D-149): AfterRoll: the records' optional re-rolls and roll changes the deciding side can use (the roller's).
+    std::vector<RuleOption> rule_options{};
     friend bool operator==(const WindowInfo&, const WindowInfo&) = default;
 };
 [[nodiscard]] std::optional<WindowInfo> window_info(const GameState& state);

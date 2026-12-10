@@ -22,6 +22,7 @@
 #include "core/state/unit_actions.hpp"
 #include "core/types/ids.hpp"
 #include "core/state/army_rules.hpp"
+#include "core/state/rule_uses.hpp"
 #include "core/state/shared.hpp"
 
 namespace wh40k::core {
@@ -127,6 +128,10 @@ struct GameState {
     // value for every copy of the state (copying is a reference count), compared by value. A rule's mutable state
     // (M148's uses, selections, durations) goes in a plain field of its own, never here.
     Shared<ArmyRulesState> army_rules;
+    // M147 (D-149): the uses of the records' limited effects (01.03.01: once per phase, turn, battle round or battle),
+    // each ending with its scope. Mutable, so a plain field, never in `army_rules`. JSON "rule_uses", omitted when empty,
+    // so every older file loads and saves unchanged.
+    std::vector<RuleUse> rule_uses;
 
     [[nodiscard]] const SideInfo& side(Side s) const { return sides[side_index(s)]; }
     [[nodiscard]] const Unit* find_unit(UnitId id) const;

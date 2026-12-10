@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d149-test-0001",
+    "name": "Steady",
+    "hash": "fnv1a64:d149000000000001"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "battle_shock",
+            "dice": "one"
+          }
+        }
+      ]
+    }
+  ]
+}

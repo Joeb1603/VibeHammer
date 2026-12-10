@@ -17,7 +17,7 @@ constexpr std::array<std::string_view, 7> kKinds{"core_ability", "army_rule", "d
 
 // The keys of D-147's vocabulary that a later milestone adds (refused until then, with the milestone).
 std::string later(std::string_view key) {
-    static const std::array<std::pair<std::string_view, std::string_view>, 16> kLater{{
+    static const std::array<std::pair<std::string_view, std::string_view>, 15> kLater{{
         {"for", "M148 (durations, 01.02.02)"},
         {"decision", "M148 (decisions)"},
         {"limit", "M148 (once per, 01.03.01)"},
@@ -25,7 +25,6 @@ std::string later(std::string_view key) {
         {"stratagem", "M149 (stratagems)"},
         {"cp", "M149 (stratagems)"},
         {"target", "M149 (stratagems)"},
-        {"reroll", "M147 (re-rolls)"},
         {"move", "M150 (moves)"},
         {"test", "M148 (tests)"},
         {"mortal_wounds", "M148 (mortal wounds)"},
@@ -114,10 +113,95 @@ RecordAttackFilter attack_filter(const Json& j, const std::string& where) {
     }
     if (j.contains("target")) {
         if (f.against) fail(where, "D-148: an attack against the unit has no \"target\" filter");
-        f.target = unit_filter(j.at("target"), where + " target");
+        Json target = j.at("target");
+        if (target.is_object() && target.contains("within_objective_range")) {
+            // M147 (D-149): the target unit within range of one or more objectives (14.02), or of none.
+            const Json& w = target.at("within_objective_range");
+            if (!w.is_boolean()) fail(where, "D-149: \"within_objective_range\" is true or false");
+            f.target_within_objective = w.get<bool>();
+            target.erase("within_objective_range");
+        }
+        f.target = unit_filter(target, where + " target");
         if (f.target.friendly) fail(where, "D-148: an attack's target filter has no side");
     }
     return f;
+}
+
+// M147 (D-149): the rolls a record re-rolls or sets.
+constexpr std::array<std::pair<RecordRoll, std::string_view>, 7> kRolls{{
+    {RecordRoll::Hit, "hit"},
+    {RecordRoll::Wound, "wound"},
+    {RecordRoll::Save, "save"},
+    {RecordRoll::Damage, "damage"},
+    {RecordRoll::Advance, "advance"},
+    {RecordRoll::Charge, "charge"},
+    {RecordRoll::BattleShock, "battle_shock"},
+}};
+
+RecordRoll record_roll(const Json& j, const std::string& where) {
+    for (const auto& [r, n] : kRolls) {
+        if (j == n) return r;
+    }
+    fail(where, "D-149: a roll is \"hit\", \"wound\", \"save\", \"damage\", \"advance\", \"charge\" or "
+                "\"battle_shock\", not " + j.dump());
+}
+
+bool is_attack_roll(RecordRoll r) { return r == RecordRoll::Hit || r == RecordRoll::Wound || r == RecordRoll::Damage; }
+
+// A roll whose every die is a roll of its own (one per attack, or the advance roll's one D6): its 1s, or any of its
+// dice, can be re-rolled one by one (01.05.02).
+bool separate_dice(RecordRoll r) {
+    return r == RecordRoll::Hit || r == RecordRoll::Wound || r == RecordRoll::Save || r == RecordRoll::Advance;
+}
+
+RecordAttackFilter roll_attacks(const Json& b, RecordRoll roll, const std::string& at) {
+    if (!b.contains("attacks")) return {};
+    if (!is_attack_roll(roll)) fail(at, "D-149: \"attacks\" goes with a hit, wound or damage roll");
+    RecordAttackFilter f = attack_filter(b.at("attacks"), at + " attacks");
+    if (f.against) fail(at, "D-149 (own decision): a re-roll or roll change is of the effect's own attacks' rolls");
+    return f;
+}
+
+RecordReroll reroll_block(const Json& b, const std::string& at) {
+    only_keys(b, {"roll", "dice", "attacks"}, at);
+    RecordReroll r;
+    if (!b.contains("roll")) fail(at, "D-148: missing 'roll'");
+    r.roll = record_roll(b.at("roll"), at);
+    const std::string dice = text(b, "dice", at);
+    if (dice == "ones") {
+        r.dice = RecordDice::Ones;
+        if (!separate_dice(r.roll)) {
+            fail(at, "D-149: \"ones\" re-rolls the 1s of a hit, wound, save or advance roll (a roll of dice added "
+                     "together is re-rolled whole, 01.05.02)");
+        }
+    } else if (dice == "any") {
+        r.dice = RecordDice::Any;
+        if (r.roll != RecordRoll::Hit && r.roll != RecordRoll::Wound && r.roll != RecordRoll::Save) {
+            fail(at, "D-149: \"any\" re-rolls any of a hit, wound or save roll's dice");
+        }
+    } else if (dice == "one") {
+        r.dice = RecordDice::One;
+    } else {
+        fail(at, "D-149: dice are \"ones\", \"any\" or \"one\", not '" + dice + "'");
+    }
+    r.attacks = roll_attacks(b, r.roll, at);
+    return r;
+}
+
+RecordSetRoll set_block(const Json& b, const std::string& at) {
+    only_keys(b, {"roll", "set", "attacks"}, at);
+    RecordSetRoll r;
+    if (!b.contains("roll")) fail(at, "D-148: missing 'roll'");
+    r.roll = record_roll(b.at("roll"), at);
+    if (!separate_dice(r.roll)) fail(at, "D-149 (own decision): a die of a hit, wound, save or advance roll is set");
+    r.value = integer(b.at("set"), "set", at);
+    if (r.value < 1 || r.value > 6) fail(at, "D-149 (own decision): a die is set to 1-6 (01.05.08)");
+    r.attacks = roll_attacks(b, r.roll, at);
+    return r;
+}
+
+bool is_roll_rule(const RecordBlock& b) {
+    return std::holds_alternative<RecordReroll>(b) || std::holds_alternative<RecordSetRoll>(b);
 }
 
 // A value's name: the model's characteristics, an attack's, a roll's. W, A and the other rolls wait (D-148).
@@ -314,7 +398,9 @@ RecordBlock do_block(const Json& j, const std::string& where) {
         check_skill_type(ig.skill, ig.attacks, at);
         return ig;
     }
+    if (kind == "reroll") return reroll_block(b, at);  // M147 (D-149)
     if (kind == "roll_change") {
+        if (b.is_object() && b.contains("set")) return set_block(b, at);  // M147 (D-149): 01.05.08
         only_keys(b, {"roll", "dice"}, at);
         if (text(b, "roll", at) != "battle_shock" || text(b, "dice", at) != "3D6") {
             fail(at, "D-148: the roll change read is {\"roll\": \"battle_shock\", \"dice\": \"3D6\"} (01.07)");
@@ -347,7 +433,7 @@ RecordAura aura_of(const Json& j, const RuleRecord& r, const std::string& where)
 }
 
 RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& where) {
-    only_keys(j, {"when", "who", "do"}, where);
+    only_keys(j, {"when", "who", "do", "decision", "limit"}, where);
     RecordEffect e;
     if (j.contains("when")) {
         const Json& w = j.at("when");
@@ -379,6 +465,52 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
     }
     if (!j.contains("do") || !j.at("do").is_array() || j.at("do").empty()) fail(where, "D-148: \"do\" is a non-empty list");
     for (const Json& b : j.at("do")) e.blocks.push_back(do_block(b, where));
+    // M147 (D-149): the roller's decision and a once-per limit, on re-rolls and roll changes only (M148: the others).
+    const bool rolls_only = std::all_of(e.blocks.begin(), e.blocks.end(), is_roll_rule);
+    const bool any_roll_rule = std::any_of(e.blocks.begin(), e.blocks.end(), is_roll_rule);
+    for (const std::string_view key : {"decision", "limit"}) {
+        if (j.contains(key) && !rolls_only) {
+            fail(where, "D-148: '" + std::string(key) + "' is not read yet: " + later(key) +
+                            " adds it (D-147 section 2); M147 reads it on re-rolls and roll changes only (D-149)");
+        }
+    }
+    if (any_roll_rule && !rolls_only) {
+        fail(where, "D-149 (own decision): an effect's re-rolls and roll changes are an effect of their own");
+    }
+    if (j.contains("decision")) {
+        if (j.at("decision") != "optional") fail(where, "D-149: \"decision\" is \"optional\" (absent: mandatory)");
+        e.optional = true;
+    }
+    if (j.contains("limit")) {
+        const Json& l = j.at("limit");
+        const std::optional<RuleLimit> limit = l.is_string() ? rule_limit_from_string(l.get<std::string>()) : std::nullopt;
+        if (!limit) {
+            fail(where, "D-149: a limit is \"once_per_phase\", \"once_per_turn\", \"once_per_battle_round\" or "
+                        "\"once_per_battle\", not " + l.dump());
+        }
+        e.limit = *limit;
+        if (!e.optional) fail(where, "D-149 (own decision): a once-per limit is on an optional use (\"decision\")");
+        if (e.when == RecordWhen::Aura) fail(where, "D-149 (own decision): an aura's once-per limit waits for M148");
+    }
+    if (any_roll_rule && e.when == RecordWhen::Aura && e.aura.units.friendly != std::optional<bool>(true)) {
+        fail(where, "D-149 (own decision): an aura re-rolls or changes friendly units' rolls (the roller's rule)");
+    }
+    std::vector<RecordRoll> rerolled;
+    for (const RecordBlock& b : e.blocks) {
+        if (const auto* x = std::get_if<RecordReroll>(&b)) {
+            if (x->dice != RecordDice::Ones && !e.optional) {
+                fail(where, "D-149: re-rolling \"any\" or \"one\" of a roll is the roller's decision "
+                            "(\"decision\": \"optional\")");
+            }
+            if (std::find(rerolled.begin(), rerolled.end(), x->roll) != rerolled.end()) {
+                fail(where, "D-149 (own decision): an effect re-rolls each roll once (one block per roll)");
+            }
+            rerolled.push_back(x->roll);
+        }
+        if (std::holds_alternative<RecordSetRoll>(b) && !e.optional) {
+            fail(where, "D-149: setting a die is the roller's decision (\"decision\": \"optional\")");
+        }
+    }
     // The combinations M146 applies (D-148, own decisions).
     for (const RecordBlock& b : e.blocks) {
         if (const auto* g = std::get_if<RecordGrant>(&b)) {
@@ -408,6 +540,13 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
 }  // namespace
 
 std::string_view to_string(RuleKind k) { return kKinds[static_cast<std::size_t>(k)]; }
+
+std::string_view to_string(RecordRoll r) {
+    for (const auto& [k, n] : kRolls) {
+        if (k == r) return n;
+    }
+    return "?";
+}
 
 std::optional<RuleKind> rule_kind_from_string(std::string_view s) {
     for (std::size_t i = 0; i < kKinds.size(); ++i) {

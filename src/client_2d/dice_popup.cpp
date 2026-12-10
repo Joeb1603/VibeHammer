@@ -230,6 +230,12 @@ std::optional<core::GameAction> window_buttons(StratagemPicks& picks) {
         if (big_button(picks.reroll_label().c_str(), false)) answer = picks.command_reroll();
         ImGui::EndDisabled();
     }
+    // M147 (D-149): the records' optional re-rolls and roll changes, one button per answer.
+    for (std::size_t i = 0; i < picks.rule_choices().size(); ++i) {
+        ImGui::PushID(static_cast<int>(500 + i));
+        if (big_button(picks.rule_choices()[i].label.c_str(), false)) answer = picks.rule_choices()[i].action;
+        ImGui::PopID();
+    }
     if (big_button(picks.decline_label().c_str(), true) || enter_or_space()) answer = StratagemPicks::decline();
     return answer;
 }

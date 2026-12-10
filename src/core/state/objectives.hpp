@@ -27,6 +27,9 @@ inline constexpr int kMaxKillPoints = 100000;  // the points per kill VP step
 // i.e. while any part of its base is within the area. The area is a circle, so this is the base's edge-to-edge
 // distance to a round "base" the size of the area, at most 0 (EPS_MM tolerance). Works for round and oval bases.
 [[nodiscard]] bool model_within_objective(const Model& model, const ObjectiveArea& area);
+// M147 (D-149): a unit is within range of one or more of the mission's objectives (one of its models is, as above);
+// false without a mission. A record's "within range of an objective marker" (any objective: own decision, D-149).
+[[nodiscard]] bool unit_within_range_of_objective(const GameState& state, const Unit& unit);
 // The same for a base at any pose (M87: the bot tests a planned move's end positions), and the gap behind it: the
 // edge-to-edge distance between the base and the area (0 when they overlap).
 [[nodiscard]] bool within_objective(const BasePose& pose, const ObjectiveArea& area);

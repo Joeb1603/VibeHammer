@@ -60,6 +60,19 @@ BattleShockRoll make_battle_shock_roll(DiceSource& dice, const GameState& state,
     return r;
 }
 
+BattleShockRoll battle_shock_roll_from_faces(const GameState& state, const Unit& unit, const std::vector<int>& faces) {
+    const std::optional<int> best = leadership_target(state, unit);
+    if (!best) throw std::logic_error("01.06: unit '" + unit.name + "' has no model with an Ld characteristic");
+    if (faces.size() < 2) throw std::logic_error("01.06: a battle-shock roll has 2D6 or 3D6");
+    BattleShockRoll r;
+    r.leadership.roll = TwoD6{{faces[0], faces[1]}};
+    if (faces.size() > 2) r.leadership.third_die = faces[2];
+    r.leadership.target = *best;
+    r.leadership.success = r.leadership.total() >= r.leadership.target;  // 01.07
+    r.becomes_battle_shocked = !r.leadership.success;
+    return r;
+}
+
 void apply_battle_shock_roll(Unit& unit, const BattleShockRoll& roll) {
     if (roll.becomes_battle_shocked) {
         unit.battle_shocked = true;  // 01.07: that unit, and each model in it, is battle-shocked

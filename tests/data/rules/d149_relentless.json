@@ -1,0 +1,40 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d149-test-0003",
+    "name": "Relentless",
+    "hash": "fnv1a64:d149000000000003"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "save",
+            "dice": "any"
+          }
+        }
+      ]
+    }
+  ]
+}

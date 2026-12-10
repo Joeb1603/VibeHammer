@@ -9,6 +9,9 @@
 // it, so no rule is ever half applied:
 //   effect:  "when" (absent: always; {"while": {"led": true}}; {"aura": {...}}), "who", "do"
 //   do:      "modify", "grant", "critical", "cover", "ignore_modifiers", "roll_change"
+// M147 (D-149) adds the "reroll" block, roll_change's die "set" to a value (01.05.08), an attack's target "within range
+// of an objective" ({"target": {"within_objective_range": true}}), and the effect's "decision": "optional" and
+// "limit" (01.03.01) on an effect whose blocks are all re-rolls and roll changes (M148 reads them on the others).
 // Each record is kept as read (`json`: written back exactly, compared by ==); the typed form is derived from it.
 
 #include <array>
@@ -24,6 +27,7 @@
 #include "core/model/unit.hpp"
 #include "core/model/weapon.hpp"
 #include "core/rules/modifier_pipeline.hpp"
+#include "core/state/rule_uses.hpp"
 
 namespace wh40k::core {
 
@@ -61,11 +65,14 @@ struct RecordUnitFilter {
 };
 
 // The attacks a block is about: "type" ("ranged" or "melee"), "against" (true: the attacks that target the effect's
-// unit; otherwise the attacks its models make) and "target" (a filter of the target unit's keywords).
+// unit; otherwise the attacks its models make) and "target" (a filter of the target unit's keywords). M147 (D-149): the
+// target's "within_objective_range" (true: the target unit is within range of one or more objectives, 14.02; false:
+// of none), read when the attack's batch is gathered.
 struct RecordAttackFilter {
     std::optional<WeaponKind> type;
     bool against = false;
     RecordUnitFilter target;
+    std::optional<bool> target_within_objective;
     friend bool operator==(const RecordAttackFilter&, const RecordAttackFilter&) = default;
 };
 
@@ -119,8 +126,39 @@ struct RecordRollChange {
     friend bool operator==(const RecordRollChange&, const RecordRollChange&) = default;
 };
 
-using RecordBlock =
-    std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers, RecordRollChange>;
+// M147 (D-149): the rolls a record re-rolls or sets a die of: "hit", "wound", "save", "damage", "advance", "charge" and
+// "battle_shock".
+enum class RecordRoll : std::uint8_t { Hit, Wound, Save, Damage, Advance, Charge, BattleShock };
+[[nodiscard]] std::string_view to_string(RecordRoll r);
+
+// M147 (D-149): which dice a re-roll is of (app 01.05.02: a die is re-rolled once, before modifiers; a roll of several
+// dice added together is re-rolled whole).
+enum class RecordDice : std::uint8_t {
+    Ones,  // "ones": each die of the roll that shows a 1 (a hit, wound or save roll, or the advance roll)
+    Any,   // "any": any of the roll's dice, the roller's pick (each attack's hit, wound or save roll)
+    One,   // "one": one roll (one die; a roll of several dice added together in full)
+};
+
+// "reroll": the effect's unit's (or bearer's) rolls of a kind, of the attacks of "attacks" (hit, wound and damage
+// rolls). Mandatory unless the effect is "decision": "optional"; "any" and "one" are always the roller's decision.
+struct RecordReroll {
+    RecordRoll roll = RecordRoll::Hit;
+    RecordDice dice = RecordDice::Ones;
+    RecordAttackFilter attacks;
+    friend bool operator==(const RecordReroll&, const RecordReroll&) = default;
+};
+
+// "roll_change" with "set" (app 01.05.08): one die of a roll set to a value, the roller's decision; the rules that
+// would take effect had that value been rolled take effect (a 6 is a critical hit).
+struct RecordSetRoll {
+    RecordRoll roll = RecordRoll::Hit;
+    int value = 6;
+    RecordAttackFilter attacks;
+    friend bool operator==(const RecordSetRoll&, const RecordSetRoll&) = default;
+};
+
+using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
+                                 RecordRollChange, RecordReroll, RecordSetRoll>;
 
 enum class RecordWhen : std::uint8_t {
     Always,  // while the source is on the battlefield (22.04: a wargear ability while its bearer is)
@@ -148,6 +186,10 @@ struct RecordEffect {
     RecordAura aura;  // with RecordWhen::Aura
     RecordWho who = RecordWho::Unit;
     std::vector<RecordBlock> blocks;
+    // M147 (D-149): "decision": "optional" (the roller's decision, declining listed first) and "limit" (01.03.01), read
+    // on an effect whose blocks are all re-rolls and roll changes.
+    bool optional = false;
+    RuleLimit limit = RuleLimit::None;
     friend bool operator==(const RecordEffect&, const RecordEffect&) = default;
 };
 

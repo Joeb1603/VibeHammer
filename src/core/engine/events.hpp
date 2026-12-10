@@ -369,8 +369,9 @@ struct MeleeAttacksRolled {
     friend bool operator==(const MeleeAttacksRolled&, const MeleeAttacksRolled&) = default;
 };
 // D-096 (M95): what a re-rolled roll is now: the roll's own event, rebuilt from its dice after the re-roll.
+// M147 (D-149): a battle-shock roll too (a record re-rolls it; 15.02 never does). Appended at the end only.
 using RerolledRoll = std::variant<AdvanceRolled, ChargeRolled, HazardRollsMade, AttackDiceRolled, HitRollsMade,
-                                  WoundRollsMade, SaveRollsMade, DamageRolled, MeleeAttacksRolled>;
+                                  WoundRollsMade, SaveRollsMade, DamageRolled, MeleeAttacksRolled, BattleShockRolled>;
 // D-096 (M95): 15.02 Command Re-roll: the roll's dice before and after (01.05.02: a die is re-rolled once, before
 // modifiers), and the roll as it now stands.
 struct DiceRerolled {
@@ -780,6 +781,20 @@ struct SecondaryMissionAchieved {
     int vp = 0;
     friend bool operator==(const SecondaryMissionAchieved&, const SecondaryMissionAchieved&) = default;
 };
+// M147 (D-149): the records' re-rolls (app 01.05.02: before modifiers, a die once; a roll of several dice added together
+// in full) or a die set to a value (`set_to`, app 01.05.08) of the roll in the window: the rules (by name), the dice
+// changed (indices into the roll's dice), the dice before and after, and the roll as it now stands.
+struct RollChangedByRule {
+    RollKind roll = RollKind::Hit;
+    UnitId unit;
+    std::vector<std::string> rules;
+    std::vector<std::size_t> dice;
+    std::vector<int> before;
+    std::vector<int> after;
+    std::optional<int> set_to;
+    RerolledRoll result;
+    friend bool operator==(const RollChangedByRule&, const RollChangedByRule&) = default;
+};
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -816,7 +831,7 @@ using GameEvent =
                  event::MissionVpScored, event::CardItemsSelected, event::RollOffRolled,
                  event::RollOffResolved, event::AttackerChosen, event::SecondaryMissionsChosen,
                  event::SecondaryMissionsRevealed, event::SecondaryMissionDrawn, event::SecondaryMissionDiscarded,
-                 event::SecondaryMissionAchieved>;
+                 event::SecondaryMissionAchieved, event::RollChangedByRule>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

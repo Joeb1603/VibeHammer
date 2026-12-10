@@ -120,6 +120,8 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                 return std::holds_alternative<decision::ResolveSecondary>(d);  // D-129
             else if constexpr (std::is_same_v<T, action::StartSurgeMove> || std::is_same_v<T, action::DeclineSurgeMove>)
                 return std::holds_alternative<decision::SurgeMove>(d);  // D-115 (21.02)
+            else if constexpr (std::is_same_v<T, action::UseRule>)
+                return std::holds_alternative<decision::UseStratagems>(d);  // D-149: a record's re-roll in the window
             else static_assert(sizeof(T) == 0, "unhandled action");
         },
         a);

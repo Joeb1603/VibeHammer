@@ -1,6 +1,7 @@
 #pragma once
 
 #include <optional>
+#include <vector>
 
 #include "core/dice/dice.hpp"
 #include "core/model/unit.hpp"
@@ -42,6 +43,9 @@ struct BattleShockRoll {
 // M146 (D-148): the engine's form: the unit's Ld in play, and 3D6 instead of 2D6 where a record changes the roll
 // (Synapse; battle_shock_dice).
 [[nodiscard]] BattleShockRoll make_battle_shock_roll(DiceSource& dice, const GameState& state, const Unit& unit);
+// M147 (D-149): the battle-shock roll judged from its dice as they stand (2 or 3: a re-roll by a record, 01.05.02).
+[[nodiscard]] BattleShockRoll battle_shock_roll_from_faces(const GameState& state, const Unit& unit,
+                                                           const std::vector<int>& faces);
 
 // 01.07: a failed roll makes the unit (and each model in it) battle-shocked. A successful roll means
 // only that the unit "does not become battle-shocked"; clearing an existing battle-shock is the

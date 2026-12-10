@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d149-test-0002",
+    "name": "Sure Shot",
+    "hash": "fnv1a64:d149000000000002"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "roll_change": {
+            "roll": "hit",
+            "set": 6,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
