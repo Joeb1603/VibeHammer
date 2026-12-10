@@ -67,6 +67,8 @@ struct RecordAttackEffects {
     int critical_hit_on = 6;
     int critical_wound_on = 6;
     std::vector<RuleBlockRef> roll_rules;
+    bool precision_on_critical_hit = false;          // M151 (D-153): Hive Predators
+    std::optional<RuleBlockRef> devastating_count;  // M151 (D-153): Black Crusade's [DEVASTATING WOUNDS], counted
     [[nodiscard]] bool empty() const;
     [[nodiscard]] std::vector<Modifier> of(ModifiedValue value) const;
     [[nodiscard]] IgnoreModifiers ignores(ModifiedValue value) const;
@@ -138,5 +140,13 @@ void add_record_weapon_abilities(const GameState& state, const Unit& unit, const
 // (the attachment holding for `unit`), or none for the army's (a detachment rule).
 [[nodiscard]] std::optional<UnitId> record_use_unit(const GameState& state, std::uint32_t record, Side side,
                                                     UnitId unit);
+
+// M151 (D-153): app 05.04.05: a fight-on-death block in force for `unit` (Death Frenzy's): its D6's success and its
+// record. None without the records in play.
+struct RecordFightOnDeathInForce {
+    int on = 4;
+    std::uint32_t record = 0;
+};
+[[nodiscard]] std::optional<RecordFightOnDeathInForce> record_fight_on_death(const GameState& state, const Unit& unit);
 
 }  // namespace wh40k::core

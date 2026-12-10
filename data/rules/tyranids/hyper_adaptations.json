@@ -1,0 +1,77 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "9faa-bec0-9a4e-901e",
+    "hash": "fnv1a64:e3c0e6b0b69aaa0e"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "army",
+      "for": "battle",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [
+                {
+                  "grant": {
+                    "weapon_ability": "Sustained Hits 1",
+                    "attacks": {
+                      "attacker": {
+                        "keywords": [
+                          "TYRANIDS"
+                        ]
+                      },
+                      "target": {
+                        "any_keywords": [
+                          "INFANTRY",
+                          "SWARM"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "grant": {
+                    "weapon_ability": "Lethal Hits",
+                    "attacks": {
+                      "attacker": {
+                        "keywords": [
+                          "TYRANIDS"
+                        ]
+                      },
+                      "target": {
+                        "any_keywords": [
+                          "MONSTER",
+                          "VEHICLE"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "hand_written": "hive_predators"
+                }
+              ]
+            ],
+            "names": [
+              "Swarming Instincts",
+              "Hyper-aggression",
+              "Hive Predators"
+            ],
+            "as": "hyper_adaptation"
+          }
+        }
+      ]
+    }
+  ]
+}

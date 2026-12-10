@@ -140,6 +140,10 @@ void to_json(Json& j, const BatchInProgress& v);
 void from_json(const Json& j, BatchInProgress& v);
 void to_json(Json& j, const PendingWoundRerolls& v);
 void from_json(const Json& j, PendingWoundRerolls& v);
+void to_json(Json& j, const AttackPool& v);  // D-153
+void from_json(const Json& j, FightOnDeathEntry& v);
+void to_json(Json& j, const FightOnDeathEntry& v);
+void from_json(const Json& j, AttackPool& v);
 void to_json(Json& j, const BatchRolls& v);  // D-095
 void from_json(const Json& j, BatchRolls& v);
 void to_json(Json& j, const AttackFlow& v);

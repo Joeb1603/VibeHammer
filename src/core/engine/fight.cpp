@@ -449,6 +449,10 @@ std::optional<PendingDecision> fight_decision(const GameState& state) {
 
 void fight_progress(GameState& state, Events& events) {
     FightInProgress& f = *state.flow.fight;
+    // M151 (D-153): app 05.04.05: the unit has fought (or can't): its destroyed models still in play are removed.
+    if (!state.flow.fighting_dead.empty() && (f.attacks_started || !f.overrun_pile_in_pending)) {
+        remove_fighting_dead(state, f.unit, events);
+    }
     if (f.attacks_started) {
         finish_fight(state);  // 04.03: its attacks have been resolved
     } else if (f.overrun_pile_in_pending) {

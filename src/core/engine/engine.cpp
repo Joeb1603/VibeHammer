@@ -282,6 +282,9 @@ std::optional<PendingDecision> compute_decision(const GameState& state) {
         // D-113: a disembark move, or an emergency disembark (before any deadly demise: 24.08's example).
         if (auto d = detail::disembark_decision(state)) return d;
     }
+    if (detail::fight_on_death_in_progress(state)) {
+        return detail::fight_on_death_decision(state);  // M151 (D-153): app 05.04.05's D6
+    }
     if (detail::deadly_demise_in_progress(state)) {
         // D-106: 24.08 (a decision is always pending while one is resolved: advance ends each before it stops).
         if (auto d = detail::deadly_demise_decision(state)) return d;

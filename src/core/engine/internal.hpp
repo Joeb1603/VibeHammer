@@ -421,6 +421,18 @@ void report_unreadable_fights_first(const GameState& state, Events& events);
 // 06.02 with 24.12: a set of mortal wounds outside an attack batch waits for its Feel No Pain roll first.
 [[nodiscard]] std::optional<PendingDecision> feel_no_pain_decision(const GameState& state);
 void make_mortal_wounds_feel_no_pain_roll(GameState& state, DiceSource& dice, Events& events);
+// M151 (D-153): app 05.04.05 Fight On Death (Death Frenzy): a model destroyed in the Fight step while a fight-on-death
+// rule holds for its unit, which has not fought this phase, waits for its D6 (queue_fight_on_death: true when queued, and
+// its removal's rules wait too); on a success it is back in its unit (FlowState::fighting_dead), which is forced to fight
+// next, and removed once the unit's attacks are resolved, its fight ends or the phase ends.
+[[nodiscard]] bool queue_fight_on_death(GameState& state, const Unit& before, const Model& model);
+void model_removed(GameState& state, const Unit& before, const Model& model, Events& events);
+[[nodiscard]] bool fight_on_death_in_progress(const GameState& state);
+[[nodiscard]] std::optional<PendingDecision> fight_on_death_decision(const GameState& state);
+void describe_fight_on_death_roll(const GameState& state, RollDiceInfo& info);
+void make_fight_on_death_roll(GameState& state, DiceSource& dice, Events& events);
+void remove_fighting_dead(GameState& state, UnitId unit, Events& events);
+void remove_all_fighting_dead(GameState& state, Events& events);
 // 24.08: whether the front deadly demise is being resolved now (none waits for an attack in progress: app 05.04.04).
 [[nodiscard]] bool deadly_demise_in_progress(const GameState& state);
 [[nodiscard]] std::optional<PendingDecision> deadly_demise_decision(const GameState& state);

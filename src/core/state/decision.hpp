@@ -42,6 +42,7 @@ enum class RollKind : std::uint8_t {
     RuleTest,       // M148 (D-150): a triggered rule's Leadership or battle-shock test (01.06.01, 01.07.02), the unit's player's
     RuleMortalWounds,  // M148 (D-150): the dice of a triggered rule's mortal wounds (06.02), the rule's player's
     RuleRoll,       // M148 (D-150): a triggered rule's D6 (Eye of Abaddon's 4+), the rule's player's
+    FightOnDeath,   // M151 (D-153): app 05.04.05's D6 for a model destroyed under a fight-on-death rule (Death Frenzy)
 };
 
 [[nodiscard]] std::string_view roll_kind_name(RollKind roll);  // "Hit"; also the JSON name

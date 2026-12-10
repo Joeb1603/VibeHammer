@@ -59,7 +59,9 @@ Json battle(const std::vector<Json>& a, const std::vector<Json>& b, Side first =
     ArmyUnit s;
     s.unit_file = "data/units/chaos_chaos_space_marines/sorcerer.json";
     list.units.push_back(s);
-    Json scenario = with_stock_rules(small_battle(a, b), list);
+    // M151 (D-153): without M151's rules (Hyper Adaptations' choice, Predatory Imperative beside Endless Swarm, ...), so
+    // these tests play as they did before M151.
+    Json scenario = without_records(with_stock_rules(small_battle(a, b), list), m151_rule_names());
     scenario["first_turn"] = first == Side::A ? "A" : "B";
     return scenario;
 }

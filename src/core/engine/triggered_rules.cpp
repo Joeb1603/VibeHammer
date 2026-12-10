@@ -265,6 +265,7 @@ void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& 
     std::string name;
     for (const RecordStep& st : e.steps) {
         if (const auto* s = std::get_if<RecordSelect>(&st)) name = s->as;
+        if (const auto* c = std::get_if<RecordChoose>(&st)) name = c->as;  // M151 (D-153): the choice's name
     }
     if (!e.blocks.empty() || !name.empty()) {
         // A new use replaces the entry still in force for the same subject (own decision).
@@ -286,6 +287,36 @@ void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& 
             if (!contains(m.granted, grant)) m.granted.push_back(grant);
         }
     }
+}
+
+// M151 (D-153, own decision): a stratagem's choice is made once for its targets: the option an earlier target of the
+// same use has (an entry of the record's effect for the side with its option; 15.01: once per phase, so no other use's).
+std::optional<std::uint32_t> shared_option(const GameState& state, const TriggeredRule& r) {
+    if (!is_stratagem_record(state, r.record)) return std::nullopt;
+    const std::optional<UnitId> unit = entry_unit(state, r);
+    for (const ActiveRuleEffect& x : state.rule_effects) {
+        if (x.record == r.record && x.effect == r.effect && x.side == r.side && x.unit != unit && x.option) return x.option;
+    }
+    return std::nullopt;
+}
+
+// M151 (D-153): the option a choice's "unlike" excludes: the one the side's entry of that name has (Predatory
+// Imperative: not the Hyper-adaptation selected at the start of the first battle round).
+std::optional<std::uint32_t> excluded_option(const GameState& state, const TriggeredRule& r, const RecordChoose& c) {
+    if (c.unlike.empty()) return std::nullopt;
+    for (const ActiveRuleEffect& x : state.rule_effects) {
+        if (x.side == r.side && x.name == c.unlike && x.option) return x.option;
+    }
+    return std::nullopt;
+}
+
+std::optional<std::uint32_t> running_excluded_option(const GameState& state) {
+    if (!state.flow.rule_running) return std::nullopt;
+    const RuleResolution& res = *state.flow.rule_running;
+    const RecordEffect& e = effect_of(state, res.rule);
+    if (res.step >= e.steps.size()) return std::nullopt;
+    const auto* c = std::get_if<RecordChoose>(&e.steps[res.step]);
+    return c != nullptr ? excluded_option(state, res.rule, *c) : std::nullopt;
 }
 
 void start_rule(GameState& state, const TriggeredRule& r, Events& events) {
@@ -543,6 +574,7 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
     }
     if (const auto* choose = std::get_if<RecordChoose>(&st)) {
         if (res.rule.unit && !on_battlefield(state, *res.rule.unit)) return std::nullopt;
+        if (shared_option(state, res.rule)) return std::nullopt;  // M151 (D-153): made for an earlier target: progress
         return PendingDecision{res.rule.side,
                                decision::ChooseRuleOption{res.rule.record, res.rule.effect, res.rule.unit, choose->options}};
     }
@@ -674,6 +706,17 @@ void triggered_rule_progress(GameState& state, Events& events) {
     }
     if (heal_progress(state, events)) return;  // M149 (D-151)
     if (redeploy_progress(state)) return;     // M150 (D-152)
+    if (std::holds_alternative<RecordChoose>(st)) {
+        // M151 (D-153): the option chosen for an earlier target of the same stratagem holds for this one too.
+        const std::optional<std::uint32_t> shared = shared_option(state, res.rule);
+        ActiveRuleEffect* x = entry_of(state, res.rule);
+        if (shared && x != nullptr && (!res.rule.unit || on_battlefield(state, *res.rule.unit))) {
+            x->option = *shared;
+            events.push_back(event::RuleOptionChosen{record_name(state, res.rule.record), res.rule.side, res.rule.unit,
+                                                     *shared,
+                                                     rule_option_label(state, res.rule.record, res.rule.effect, *shared)});
+        }
+    }
     next_step(res);  // a selection with no candidates, or a choice whose subject is gone
 }
 
@@ -964,9 +1007,12 @@ void open_allocation_window(GameState& state, UnitId target, ModelId model, std:
 
 // ---- ChooseRuleOption and SelectRuleTargets (D-147 section 4) ----
 
-std::vector<GameAction> legal_for(const GameState&, const decision::ChooseRuleOption& d) {
+std::vector<GameAction> legal_for(const GameState& state, const decision::ChooseRuleOption& d) {
     std::vector<GameAction> out;
-    for (std::uint32_t o = 0; o < d.options; ++o) out.push_back(action::ChooseRuleOption{o});
+    const std::optional<std::uint32_t> excluded = running_excluded_option(state);  // M151 (D-153)
+    for (std::uint32_t o = 0; o < d.options; ++o) {
+        if (o != excluded) out.push_back(action::ChooseRuleOption{o});
+    }
     return out;
 }
 
@@ -994,6 +1040,11 @@ ValidationResult validate_details(const GameState& state, Side, const action::Ch
         return ValidationResult::failure("D-150: " + record_name(state, d.record) + " has " + std::to_string(d.options) +
                                          " options (0-" + std::to_string(d.options - 1) + "), not " +
                                          std::to_string(a.option));
+    }
+    if (running_excluded_option(state) == a.option) {
+        return ValidationResult::failure("D-153: " + record_name(state, d.record) + " can't select " +
+                                         rule_option_label(state, d.record, d.effect, a.option) +
+                                         ": its restriction excludes the one already selected");
     }
     return ValidationResult::success();
 }

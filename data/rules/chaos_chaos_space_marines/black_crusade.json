@@ -1,0 +1,47 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008961005",
+    "hash": "fnv1a64:a7f3415d4ea7a536"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": "movement",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ],
+      "any_keywords": [
+        "INFANTRY",
+        "MOUNTED"
+      ],
+      "not_keywords": [
+        "DAMNED"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "for": "turn",
+      "do": [
+        {
+          "eligible": {
+            "shoot": [
+              "advanced",
+              "fell_back"
+            ]
+          }
+        },
+        {
+          "hand_written": "black_crusade"
+        }
+      ]
+    }
+  ]
+}

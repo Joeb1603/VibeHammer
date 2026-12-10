@@ -21,8 +21,10 @@
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/core_abilities.hpp"
+#include "core/rules/fight.hpp"
 #include "core/rules/mortal_wounds.hpp"
 #include "core/rules/random_characteristics.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/transports.hpp"
 
@@ -265,6 +267,14 @@ void model_destroyed(GameState& state, const Unit& before, ModelId model, Events
     // M111 (D-113): a model destroyed while not on the battlefield (embarked: a disembark's hazard rolls, 18.04 / 18.05)
     // has no deadly demise: no distance can be measured from it (app 01.02.04).
     if (state.find_unit(before.id) == nullptr) return;
+    // M151 (D-153): app 05.04.05: under a fight-on-death rule it is not removed from play yet (its D6 first).
+    if (queue_fight_on_death(state, before, *m)) return;
+    model_removed(state, before, *m, events);
+}
+
+// The rules a destroyed model's removal from play resolves (18.03's emergency disembarks, then 24.08).
+void model_removed(GameState& state, const Unit& before, const Model& model, Events& events) {
+    const Model* m = &model;
     // 18.03: a TRANSPORT model destroyed: each unit embarked within it owes an emergency disembark move (18.05), made
     // before this model's deadly demise (24.08: "after the units embarked within it ... have made their emergency
     // disembark moves"; queued first, so resolved first).
@@ -279,6 +289,107 @@ void model_destroyed(GameState& state, const Unit& before, ModelId model, Events
     DeadlyDemiseInProgress e{before.id, *m};
     if (instances.size() == 1) e.x = instances.front();  // otherwise selected on a 6 (24.02)
     state.flow.deadly_demises.push_back(std::move(e));
+}
+
+// ---- M151 (D-153): app 05.04.05 Fight On Death ----
+
+bool queue_fight_on_death(GameState& state, const Unit& before, const Model& model) {
+    if (!records_in_play(state) || state.flow.stage != Stage::Fight) return false;
+    const Unit* u = state.find_unit(before.id);
+    // "if that model has not fought this phase" (own decision: its unit has not been selected to fight this phase).
+    if (u == nullptr || u->phase_flags.selected_to_fight) return false;
+    const std::optional<RecordFightOnDeathInForce> rule = record_fight_on_death(state, *u);
+    if (!rule) return false;
+    state.flow.fights_on_death.push_back(FightOnDeathEntry{before.id, model, rule->on, std::nullopt});
+    return true;
+}
+
+bool fight_on_death_in_progress(const GameState& state) {
+    return !state.flow.fights_on_death.empty() && !state.flow.attack;  // after the attacks, as 24.08 (app 05.04.04)
+}
+
+std::optional<PendingDecision> fight_on_death_decision(const GameState& state) {
+    const FightOnDeathEntry& e = state.flow.fights_on_death.front();
+    return PendingDecision{unit_of(state, e.unit).side, decision::RollDice{RollKind::FightOnDeath, e.unit}};
+}
+
+namespace {
+
+std::string fight_on_death_rule(const GameState& state, UnitId unit) {
+    const Unit* u = state.find_unit(unit);
+    const std::optional<RecordFightOnDeathInForce> rule = u != nullptr ? record_fight_on_death(state, *u) : std::nullopt;
+    return rule ? record_name(state, rule->record) : std::string("Fight on death");
+}
+
+}  // namespace
+
+void describe_fight_on_death_roll(const GameState& state, RollDiceInfo& info) {
+    const FightOnDeathEntry& e = state.flow.fights_on_death.front();
+    info.dice = 1;
+    info.model = e.model.id;
+    info.need = e.on;
+    info.rule = fight_on_death_rule(state, e.unit);
+}
+
+void make_fight_on_death_roll(GameState& state, DiceSource& dice, Events& events) {
+    const FightOnDeathEntry e = state.flow.fights_on_death.front();
+    state.flow.fights_on_death.erase(state.flow.fights_on_death.begin());
+    const int roll = roll_d6s(dice, 1).front();
+    const bool stays = roll >= e.on;
+    events.push_back(event::FightOnDeathRolled{fight_on_death_rule(state, e.unit), e.unit, e.model.id, roll, e.on, stays});
+    Unit* u = state.find_unit(e.unit);
+    if (u == nullptr) return;
+    if (!stays) {
+        model_removed(state, *u, e.model, events);  // removed from play now
+        return;
+    }
+    // "do not remove it from play": back in its unit, which fights after the attacking unit (app 05.04.05's "fight
+    // immediately after the attacking unit": with every model of the unit, as a forced fight outside the alternation,
+    // own decision), and then removed.
+    const auto at = std::find_if(u->models.begin(), u->models.end(), [&e](const Model& x) { return x.id.v > e.model.id.v; });
+    u->models.insert(at, e.model);
+    FightOnDeathEntry staying = e;
+    staying.roll = roll;
+    state.flow.fighting_dead.push_back(std::move(staying));
+    u->phase_flags.forced_to_fight = true;
+    u->phase_flags.eligible_to_fight_this_phase = true;
+    const bool can_fight = !fight_type_problem(state, *u, FightType::Normal) || !fight_type_problem(state, *u, FightType::Overrun);
+    if (!can_fight) {
+        remove_fighting_dead(state, u->id, events);  // it can't fight: removed now
+        return;
+    }
+    auto& forced = state.flow.forced_fights;
+    if (std::find(forced.begin(), forced.end(), u->id) == forced.end()) forced.push_back(u->id);
+}
+
+void remove_fighting_dead(GameState& state, UnitId unit, Events& events) {
+    auto& dead = state.flow.fighting_dead;
+    if (std::none_of(dead.begin(), dead.end(), [unit](const FightOnDeathEntry& x) { return x.unit == unit; })) return;
+    std::vector<FightOnDeathEntry> removed;
+    for (auto it = dead.begin(); it != dead.end();) {
+        if (it->unit == unit) {
+            removed.push_back(*it);
+            it = dead.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    std::erase(state.flow.forced_fights, unit);
+    Unit* u = state.find_unit(unit);
+    if (u == nullptr) return;
+    for (const FightOnDeathEntry& x : removed) {
+        const Unit before = *u;
+        const auto it = std::find_if(u->models.begin(), u->models.end(), [&x](const Model& m) { return m.id == x.model.id; });
+        if (it == u->models.end()) continue;  // destroyed again meanwhile (removed then)
+        const Model model = *it;
+        u->models.erase(it);
+        events.push_back(event::FightingDeadRemoved{unit, model.id});
+        model_removed(state, before, model, events);
+    }
+}
+
+void remove_all_fighting_dead(GameState& state, Events& events) {
+    while (!state.flow.fighting_dead.empty()) remove_fighting_dead(state, state.flow.fighting_dead.front().unit, events);
 }
 
 bool deadly_demise_in_progress(const GameState& state) {

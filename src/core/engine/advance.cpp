@@ -50,6 +50,8 @@ void end_game(GameState& state, std::optional<Side> winner, std::string reason, 
     state.flow.effect.reset();              // D-099
     state.flow.feel_no_pain.reset();        // D-106
     state.flow.deadly_demises.clear();      // D-106
+    state.flow.fights_on_death.clear();     // D-153
+    state.flow.fighting_dead.clear();
     state.flow.ingress.reset();             // D-112
     state.flow.embark.reset();              // D-113
     state.flow.disembark.reset();
@@ -284,6 +286,11 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             }
             disembark_progress(state, events);
             continue;
+        }
+        if (fight_on_death_in_progress(state)) {
+            // M151 (D-153): app 05.04.05's D6 for each model destroyed under a fight-on-death rule, after the attacks.
+            state.pending = fight_on_death_decision(state);
+            return;
         }
         if (deadly_demise_in_progress(state)) {
             // D-106: 24.08, once the attacking unit's attacks (if any) are resolved (app 05.04.04); then D-007 (below).

@@ -118,7 +118,7 @@ void attach_records(GameState& state, ArmyRulesState& rules, const std::vector<B
     for (const Side side : {Side::A, Side::B}) {
         const SideInventory& inv = rules.sides[side_index(side)];
         for (const InventoryRule& r : inv.rules) {
-            if (r.status != RuleStatus::Record) continue;
+            if (r.status != RuleStatus::Record && r.status != RuleStatus::HandWritten) continue;  // D-153
             std::optional<std::uint32_t> index;
             for (std::uint32_t i = 0; i < rules.records.size(); ++i) {
                 if (record_is_for(rules.records[i], r.key)) index = i;

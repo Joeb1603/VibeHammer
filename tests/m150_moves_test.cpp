@@ -287,13 +287,12 @@ TEST(D152_Reader, TheStockRulesAreAppliedByTheirRecords) {
     for (const std::string name : {"Skulking Horrors", "OVERRUN"}) {
         EXPECT_EQ(status(gs, Side::B, name), RuleStatus::Record) << name;
     }
-    // M151's (D-152: Black Crusade's "6 wounds this turn using that ability" waits for M151's counts).
-    EXPECT_EQ(status(gs, Side::A, "BLACK CRUSADE"), RuleStatus::NotApplied);
-    for (const std::string name : {"DEATH FRENZY", "PREDATORY IMPERATIVE"}) {
-        EXPECT_EQ(status(gs, Side::B, name), RuleStatus::NotApplied) << name;
-    }
-    EXPECT_EQ(faction_stratagems(gs, Side::A).size(), 8u);
-    EXPECT_EQ(faction_stratagems(gs, Side::B).size(), 4u);
+    // M151 (D-153): Black Crusade (with a hand-written rule), Death Frenzy and Predatory Imperative are applied too.
+    EXPECT_EQ(status(gs, Side::A, "BLACK CRUSADE"), RuleStatus::HandWritten);
+    EXPECT_EQ(status(gs, Side::B, "DEATH FRENZY"), RuleStatus::Record);
+    EXPECT_EQ(status(gs, Side::B, "PREDATORY IMPERATIVE"), RuleStatus::HandWritten);  // Hive Predators' option
+    EXPECT_EQ(faction_stratagems(gs, Side::A).size(), 9u);
+    EXPECT_EQ(faction_stratagems(gs, Side::B).size(), 6u);
     const GameState tyr = build(with_stock_rules(
         small_battle({legionaries()}, {with_enhancement(hive_tyrant(), "Alien Cunning"), termagants()}),
         csm_strike_force(), taking(tyranids_strike_force(), 4, "Alien Cunning", "Hive Tyrant")));

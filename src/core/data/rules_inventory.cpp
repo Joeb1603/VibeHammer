@@ -22,6 +22,8 @@ constexpr std::array<std::string_view, 4> kStatuses{"engine", "record", "hand_wr
 constexpr std::string_view kNoRecord = "D-147: no record yet";
 constexpr std::string_view kStale = "D-146/D-147: stale record (its source text changed)";
 constexpr std::string_view kByRecord = "D-148: by its record";
+// M151 (D-153): a record that names a hand-written rule (D-147's long tail) is applied by both.
+constexpr std::string_view kHandWritten = "D-153: by its record and a hand-written rule";
 
 bool iequals(std::string_view a, std::string_view b) {
     if (a.size() != b.size()) return false;
@@ -47,7 +49,9 @@ bool is_rule_link(const Datasheet& ds, const std::string& name) {
 
 // A detachment entry that only repeats a core weapon ability's text (Invasion Fleet's "Lethal Hits"): its name is one.
 bool repeats_core_weapon_ability(const std::string& name) {
-    return !std::holds_alternative<ability::Unknown>(parse_weapon_ability(name));
+    if (!std::holds_alternative<ability::Unknown>(parse_weapon_ability(name))) return true;
+    // M151 (D-153): or one that "always takes the form [X Y]" named bare ("Sustained Hits": [SUSTAINED HITS X]).
+    return !std::holds_alternative<ability::Unknown>(parse_weapon_ability(name + " 1"));
 }
 
 std::string datasheet_id(const Catalogue* c, const std::string& unit_file) {
@@ -179,8 +183,9 @@ void apply_records(std::vector<InventoryRule>& rules, const RuleRecords* records
             r.reason = "22.02 (D-148): the rule needs the army faction " + rec->army_faction;
             continue;
         }
-        r.status = RuleStatus::Record;
-        r.reason = std::string(kByRecord);
+        const bool hand = has_hand_written(*rec);
+        r.status = hand ? RuleStatus::HandWritten : RuleStatus::Record;
+        r.reason = std::string(hand ? kHandWritten : kByRecord);
     }
 }
 
@@ -297,7 +302,7 @@ void add_army_rules(Json& scenario, const ArmyList& a, const ArmyList& b, const 
         // M146 (D-148): the records of the rules a record applies, copied in (each once), so the game is self-contained.
         if (records == nullptr) continue;
         for (const InventoryRule& r : state.sides[side_index(side)].rules) {
-            if (r.status != RuleStatus::Record) continue;
+            if (r.status != RuleStatus::Record && r.status != RuleStatus::HandWritten) continue;  // D-153
             const RuleRecord* rec = records->find(r.key);
             if (rec != nullptr && std::find(state.records.begin(), state.records.end(), *rec) == state.records.end()) {
                 state.records.push_back(*rec);

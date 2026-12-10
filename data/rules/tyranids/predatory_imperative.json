@@ -1,0 +1,89 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008349006",
+    "hash": "fnv1a64:4b51b6931448d9ce"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TYRANIDS"
+      ]
+    },
+    "count": {
+      "up_to": 2,
+      "in_aura": "Synapse"
+    }
+  },
+  "effects": [
+    {
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [
+                {
+                  "grant": {
+                    "weapon_ability": "Sustained Hits 1",
+                    "attacks": {
+                      "attacker": {
+                        "keywords": [
+                          "TYRANIDS"
+                        ]
+                      },
+                      "target": {
+                        "any_keywords": [
+                          "INFANTRY",
+                          "SWARM"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "grant": {
+                    "weapon_ability": "Lethal Hits",
+                    "attacks": {
+                      "attacker": {
+                        "keywords": [
+                          "TYRANIDS"
+                        ]
+                      },
+                      "target": {
+                        "any_keywords": [
+                          "MONSTER",
+                          "VEHICLE"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "hand_written": "hive_predators"
+                }
+              ]
+            ],
+            "names": [
+              "Swarming Instincts",
+              "Hyper-aggression",
+              "Hive Predators"
+            ],
+            "unlike": "hyper_adaptation"
+          }
+        }
+      ]
+    }
+  ]
+}

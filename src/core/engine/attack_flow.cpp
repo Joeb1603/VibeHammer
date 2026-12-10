@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
 #include <string>
 
 #include "core/engine/engine.hpp"
@@ -178,20 +179,63 @@ bool casualty_decision_needed(const GameState& state, const AttackFlow& f) {
 
 // After batch `index`'s wound rolls (05.02), and any re-rolls of them (24.38): the batch is done if nothing wounded,
 // otherwise 05.03 starts.
+// The batch's 05.03 starts with these attacks: its groups created now; the order and the save rolls follow.
+void start_pool(GameState& state, std::size_t index, const WoundSplit& split) {
+    AttackFlow& f = flow_of(state);
+    const Unit& target = unit_ref(state, f.batches[index].target);
+    BatchInProgress b{index, split.saves, create_allocation_groups(state, target), std::nullopt, std::nullopt};
+    b.devastating = split.devastating;
+    b.mortal = split.saves == 0;  // no normal damage to resolve first: straight to the mortal wounds (06.02)
+    f.current = std::move(b);
+}
+
+// M151 (D-153): Hive Predators: the batch's wound rolls split into app 05.03.02's attack pools: the attacks that scored
+// a critical hit, with [PRECISION] (24.28), and the others. Own decisions: the automatic wounds (24.23) and the first
+// wound rolls (in roll order) are those attacks' (the dice are rolled together, D-006); the [PRECISION] pool is
+// resolved first. Returns whether the batch was split (or given [PRECISION] whole).
+bool split_precision_pool(GameState& state, std::size_t index, const WoundRolls& wounds) {
+    AttackFlow& f = flow_of(state);
+    const int hits = std::exchange(f.precision_hits, 0);
+    if (!f.batches[index].profile.precision_on_critical_hit || hits <= 0) return false;
+    AttackProfile precise = f.batches[index].profile;
+    precise.precision_on_critical_hit = false;
+    // In the profile's canonical order (by kind, attacks.cpp), as attack_values places an Epic Challenge's.
+    const WeaponAbility precision_ability = ability::Precision{};
+    auto& abilities = precise.attack_time_abilities;
+    abilities.insert(std::find_if(abilities.begin(), abilities.end(),
+                                  [&](const WeaponAbility& x) { return x.index() > precision_ability.index(); }),
+                     precision_ability);
+    const auto rolled = static_cast<std::size_t>(std::max(0, std::min(hits - wounds.automatic, static_cast<int>(wounds.rolls.size()))));
+    WoundRolls first{wounds.required, {wounds.rolls.begin(), wounds.rolls.begin() + static_cast<std::ptrdiff_t>(rolled)},
+                     wounds.automatic};
+    WoundRolls rest{wounds.required, {wounds.rolls.begin() + static_cast<std::ptrdiff_t>(rolled), wounds.rolls.end()}, 0};
+    const WoundSplit a = split_wounds(precise, first);
+    const WoundSplit b = split_wounds(f.batches[index].profile, rest);
+    if (a.saves + a.devastating == 0) return false;  // no attack of the pool wounded: the batch as it is
+    if (b.saves + b.devastating == 0) {
+        f.batches[index].profile = std::move(precise);  // every attack that wounded scored a critical hit
+        start_pool(state, index, a);
+        return true;
+    }
+    AttackBatch pool = f.batches[index];
+    pool.profile = std::move(precise);
+    f.batches.push_back(std::move(pool));
+    f.batch_done.push_back(false);
+    f.pools.push_back(AttackPool{index, b.saves, b.devastating});
+    start_pool(state, f.batches.size() - 1, a);
+    return true;
+}
+
 void after_wound_rolls(GameState& state, std::size_t index, const WoundRolls& wounds) {
     AttackFlow& f = flow_of(state);
+    if (split_precision_pool(state, index, wounds)) return;  // M151 (D-153)
     // 24.10 (D-101): the critical wounds of a [DEVASTATING WOUNDS] batch end their attack sequence: no save roll.
     const WoundSplit split = split_wounds(f.batches[index].profile, wounds);
     if (split.saves == 0 && split.devastating == 0) {
         f.batch_done[index] = true;  // every attack failed: nothing to save
         return;
     }
-    // 05.03 Create Groups now; the order and the save rolls follow.
-    const Unit& target = unit_ref(state, f.batches[index].target);
-    BatchInProgress b{index, split.saves, create_allocation_groups(state, target), std::nullopt, std::nullopt};
-    b.devastating = split.devastating;
-    b.mortal = split.saves == 0;  // no normal damage to resolve first: straight to the mortal wounds (06.02)
-    f.current = std::move(b);
+    start_pool(state, index, split);  // 05.03 Create Groups now
 }
 
 // The batch whose dice are being rolled (D-095).
@@ -261,6 +305,8 @@ void make_batch_wound_rolls(GameState& state, DiceSource& dice, Events& events) 
         f.hit_batches.push_back(r.batch);
     }
     const WoundRolls wounds = judge_wound_rolls(batch.profile, toughness, faces, f.automatic_wounds);
+    // M151 (D-153): Hive Predators: the hits the attacks that scored a critical hit scored (with their sustained hits).
+    if (batch.profile.precision_on_critical_hit) f.precision_hits = r.hits->critical_hits() + r.hits->sustained_hits;
     events.push_back(event::WoundRollsMade{r.batch, wounds});
     // D-096: 15.02's window; M147 (D-149): after the records' mandatory re-rolls and [TWIN-LINKED]'s choice
     // (park_twin_linked_rerolls).
@@ -345,6 +391,14 @@ void resolve_devastating(GameState& state, const std::vector<ModelId>& priority,
         target, b.devastating, batch.profile.damage, priority_chooser(priority), false, roll, b.precision, fnp,
         attack_wound_origin(batch.profile, true).psychic_attack);  // D-144 follow-up
     events.push_back(event::DevastatingWoundsInflicted{f.attacker, target.id, result});
+    if (const std::optional<RuleBlockRef>& ref = batch.profile.devastating_count) {
+        // M151 (D-153): Black Crusade: the wounds its unit has inflicted using that ability this turn (the mortal
+        // wounds of each critical wound that reached a model).
+        for (ActiveRuleEffect& x : state.rule_effects) {
+            if (x.record != ref->record || x.effect != ref->effect || x.unit != std::optional<UnitId>(f.attacker)) continue;
+            for (const DevastatingStep& step : result.steps) x.wounds += step.damage.damage;
+        }
+    }
     if (!result.steps.empty()) report_unreadable_feel_no_pain(before, events);  // D-106
     for (const DevastatingStep& step : result.steps) {
         if (step.damage.destroyed) model_destroyed(state, before, step.damage.model, events);  // D-106 (24.08)
@@ -633,6 +687,7 @@ std::optional<PendingDecision> attack_decision(const GameState& state) {
         }
         return std::nullopt;
     }
+    if (!f.pools.empty()) return std::nullopt;  // M151 (D-153): the next attack pool starts (progress)
     if (has_lost_batches(state, f)) {
         // 04.03.03 (D-093): the attacking unit's player can select new targets when one exists; otherwise the attacks
         // are lost (attack_progress).
@@ -717,6 +772,19 @@ void attack_progress(GameState& state, DiceSource& dice, Events& events) {
         return;
     }
 
+    if (!f.pools.empty()) {
+        // M151 (D-153): app 05.03.02: the next attack pool, its groups created now; lost when the target is destroyed
+        // (05.04: "any excess attacks are lost").
+        const AttackPool pool = f.pools.front();
+        f.pools.erase(f.pools.begin());
+        const Unit* target = state.find_unit(f.batches[pool.batch].target);
+        if (target == nullptr || is_destroyed(*target)) {
+            f.batch_done[pool.batch] = true;
+            return;
+        }
+        start_pool(state, pool.batch, WoundSplit{pool.saves, pool.devastating});
+        return;
+    }
     if (f.pending_mortal_wounds > 0) {
         // Only reached when the attacking unit is gone (attack_decision asks otherwise): nothing to inflict.
         f.pending_mortal_wounds = 0;
@@ -742,6 +810,8 @@ void attack_progress(GameState& state, DiceSource& dice, Events& events) {
     if (options.empty()) {
         // 04.03: all weapons have been used; the attacks have been resolved. Then 24.15's hazard rolls, which wait for
         // the attacking unit's player (attack_decision) unless none are made (D-071).
+        // M151 (D-153): app 05.04.05: the unit's destroyed models that fought are removed from play now.
+        if (!state.flow.fighting_dead.empty()) remove_fighting_dead(state, f.attacker, events);
         if (f.hazard_rolls > 0) {
             f.hazard_rolls = 0;
             return;
@@ -836,6 +906,7 @@ void make_attack_roll(GameState& state, RollKind roll, DiceSource& dice, Events&
         case RollKind::RuleTest:  // D-150: a triggered rule's rolls (triggered_rules.cpp)
         case RollKind::RuleMortalWounds:
         case RollKind::RuleRoll:
+        case RollKind::FightOnDeath:  // D-153: after the attacks (unit_abilities.cpp)
             break;
     }
     throw std::logic_error("attack flow: an attack makes no " + std::string(roll_kind_name(roll)) + " roll");
@@ -902,6 +973,7 @@ void apply_attack_roll(GameState& state, RollKind roll, std::size_t batch, const
         case RollKind::RuleTest:  // D-150: a triggered rule's rolls (triggered_rules.cpp)
         case RollKind::RuleMortalWounds:
         case RollKind::RuleRoll:
+        case RollKind::FightOnDeath:  // D-153: after the attacks (unit_abilities.cpp)
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll waits in a window");
@@ -955,6 +1027,7 @@ event::RerolledRoll attack_roll_result(const GameState& state, RollKind roll, st
         case RollKind::RuleTest:  // D-150: a triggered rule's rolls (triggered_rules.cpp)
         case RollKind::RuleMortalWounds:
         case RollKind::RuleRoll:
+        case RollKind::FightOnDeath:  // D-153: after the attacks (unit_abilities.cpp)
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll is re-rolled here");
@@ -1041,6 +1114,7 @@ void describe_attack_roll(const GameState& state, RollKind roll, RollDiceInfo& i
         case RollKind::RuleTest:  // D-150: triggered_rules.cpp
         case RollKind::RuleMortalWounds:
         case RollKind::RuleRoll:
+        case RollKind::FightOnDeath:  // D-153: unit_abilities.cpp
             return;
     }
 }

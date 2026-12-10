@@ -111,9 +111,10 @@ SideInventory tyranids_inventory(const ArmyList& list, const RuleRecords* record
 TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     const RuleRecords records = load_rule_records(repo_root());
     // M147 (D-149): four more; M148 (D-150): eleven more; M149 (D-151): eleven more (nine stratagems, two cost changes);
-    // M150 (D-152): six more (three stratagems, two enhancements, Skulking Horrors)
-    ASSERT_EQ(records.records.size(), 39u);
-    ASSERT_EQ(records.files.size(), 39u);
+    // M150 (D-152): six more (three stratagems, two enhancements, Skulking Horrors); M151 (D-153): five more (three
+    // stratagems, Hyper Adaptations, the Tyrannofex's Damaged)
+    ASSERT_EQ(records.records.size(), 44u);
+    ASSERT_EQ(records.files.size(), 44u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);
@@ -190,13 +191,14 @@ TEST(D148_Reader, TheBlocksOfLaterMilestonesAreRefusedNamingThem) {
     refused(Json{{"mortal_wounds", Json::object()}}, "M148");
     refused(Json{{"heal", Json::object()}}, "a step of a triggered effect");  // M149 (D-151) reads it, as a step
     refused(Json{{"move", Json::object()}}, "a step of a triggered effect");  // M150 (D-152) reads it, as a step
-    refused(Json{{"fight_on_death", Json::object()}}, "M151");
+    // M151 (D-153) reads fighting on death, as a stratagem's block only.
+    refused(Json{{"fight_on_death", Json::object()}}, "D-153");
     Json j = synapse_json();
     j["effects"][0]["for"] = "phase";
     EXPECT_NE(refusal(j).find("M148"), std::string::npos) << refusal(j);
     j = synapse_json();
-    j["effects"][0]["when"] = Json{{"while", {{"engaged", true}}}};  // M148 (D-150): conditions beyond "led" are M151's
-    EXPECT_NE(refusal(j).find("M151"), std::string::npos) << refusal(j);
+    j["effects"][0]["when"] = Json{{"while", {{"engaged", true}}}};  // M151 (D-153): "led" and wounds remaining are read
+    EXPECT_NE(refusal(j).find("D-153: the conditions read are"), std::string::npos) << refusal(j);
 }
 
 // ==== staleness (D-146) ====
@@ -322,7 +324,7 @@ TEST(D148_Save, WithArmyRulesOffNothingIsAddedAndTheQueriesAreTheUnitOnlyOnes) {
     inventory_only["army_rules"].erase("records");
     for (const char* side : {"A", "B"}) {
         for (Json& r : inventory_only["army_rules"][side]["rules"]) {
-            if (r["status"] == "record") {
+            if (r["status"] == "record" || r["status"] == "hand_written") {  // M151 (D-153): or with a hand-written rule
                 r["status"] = "not_applied";
                 r["reason"] = "D-147: no record yet";
             }

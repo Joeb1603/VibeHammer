@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M150 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M151 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1, Phase 2 and Phase 3 batch lists; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -193,6 +193,7 @@ Open items still carried are listed under "Later" below.
 | M148 | Triggered effects (open items) |
 | M149 | Faction stratagems as data (open items) |
 | M150 | Out of sequence, and eligibility (open items) |
+| M151 | The long tail, and the stock lists complete (open items) |
 
 ---
 
@@ -341,20 +342,7 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
    M151 with Hyper Adaptations: it selects a second Hyper Adaptation; D-151 section 8.)
 6. **M150: out of sequence, and eligibility** (xhigh). ✅ Done: `docs/plan_archive.md`, D-152. (Black Crusade moved to
    M151: D-152 section 8.)
-7. **M151: the long tail, and the stock lists complete** (high).
-   - Each rule that no block fits gets a new block if other rules will use it. Otherwise it gets a small hand-written
-     rule behind the record interface, with its own tests (e.g. Death Frenzy's fight on death, 05.04.05).
-   - Hyper Adaptations (Invasion Fleet), from M148 (D-150 section 8): its Hive Predators clause needs [PRECISION] on
-     part of an attack pool (05.03.02) and Swarming Instincts a target-conditioned grant on units of either keyword.
-     Its trigger (`start_of_battle_round`, `"round": 1`, a choice for the battle) is in since M148.
-   - Predatory Imperative (Invasion Fleet), from M149 (D-151 section 8): it selects a second Hyper Adaptation, so it
-     comes with them. M149's stratagem records (`"cp"`, `"when"`, `"target"`) and windows are in.
-   - Black Crusade (Veterans of the Long War), from M150 (D-152 section 8): its "this ability has not already inflicted
-     6 wounds this turn" needs a count of the wounds one ability has inflicted this turn, which no block reads. M150's
-     `ends_move` trigger, rule moves and Fights First grant are in.
-   - Every rule of the four stock lists is applied. With army rules on, a bot-against-bot game with each of the three
-     detachments runs to the end.
-   - A replay with army rules on.
+7. **M151: the long tail, and the stock lists complete** (high). ✅ Done: `docs/plan_archive.md`, D-153.
 8. **M152: muster rules** (high).
    - Typed muster rules (M144's `"muster_rules"`): Titanic Support (Wahapedia 000008534), Freeblades (000008461),
      Dreadblades (000008514) and the Titanicus Traitoris keyword swap.
@@ -434,6 +422,15 @@ Open for the user:
   with records in play, Overrun's "end within Engagement Range" checked for moves of more than 3", the Charge roll's
   +1 capped at 12, Bringers of Despair at the start of the Fight phase, the redeploy order (the Attacker first) and
   Black Crusade moved to M151;
+- the manual mouse check of M151: a Strike Force custom battle with army rules on: the Hyper Adaptations choice at the
+  start of the first battle round (three named buttons), "BLACK CRUSADE" at the start of the Chaos Space Marines'
+  Movement phase (then a Legionaries unit shooting after it Advanced), "PREDATORY IMPERATIVE" in the Tyranids' Command
+  phase (the round-1 option has no button), and "DEATH FRENZY" when Termagants are attacked in the Fight phase (the
+  fight on death roll's card, then the forced fight);
+- D-153's own decisions (section 11), above all: Black Crusade at the start of the Movement phase with its count
+  checked per batch, Hive Predators' pool by roll order and resolved first, one Predatory Imperative choice for both
+  units, Death Frenzy's D6 after the attacks with the model out of play until its 4+ and its unit's fight forced, and
+  a bare "Sustained Hits" detachment text counted as the engine's;
 - carried from Phase 3 (`docs/plan_archive.md`, "Phase 3 of the roadmap: the batch"), still open:
   - the manual mouse checks of M140 and M141 on Windows;
   - a real New Recruit export checked against M141's import (D-143);

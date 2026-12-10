@@ -320,8 +320,16 @@ move instead: `StartConsolidation::normal_move`), the `eligible` block read by 1
 at a `charge_target`, Fights First granted (12.04), and redeploying after deployment (app 03.02.03: `Stage::Redeploy`,
 the trigger `deployed`, `decision::Redeploy`, into strategic reserves where the rule says); 39 of the 43 are applied
 (Skulking Horrors, Millennia of Experience, Bringers of Despair, Overrun, Eager for Vengeance, Alien Cunning), Black
-Crusade moves to M151; the bot declines and stops redeploying at once; saves and replays keep format 8. The finished
-milestones are in `docs/plan_archive.md`.
+Crusade moves to M151; the bot declines and stops redeploying at once; saves and replays keep format 8. M151 completed
+the stock lists (D-153): a record's `{"hand_written": name}` block names a rule core implements behind the record
+interface (the inventory's `HandWritten`), a weapon ability granted for attacks against some targets (`grant`'s
+`"attacks"`), `choose`'s named options with `"as"` and `"unlike"`, app 05.03.02's attack pools (Hive Predators' [PRECISION]
+pool, resolved first), app 05.04.05's fight on death (Death Frenzy: a D6 per model destroyed in the Fight step,
+`RollDice{FightOnDeath}`; on a 4+ back in play and its unit forced to fight next, then removed), Black Crusade's
+[DEVASTATING WOUNDS] until its unit has inflicted 6 wounds with it, and a wounds-remaining condition (the Tyrannofex's
+Damaged): every rule of the four stock lists is applied (44 records); the bot declines and takes the first listed
+option; a replay with army rules on (`tests/replays/m151_army_rules.json`); saves and replays keep format 8. The
+finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -333,7 +341,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M150, verbatim
+docs/plan_archive.md      the finished milestones M0–M151, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (GW copyright)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -506,6 +514,8 @@ std::optional<RollDiceInfo> roll_dice_info(const GameState&);                   
 // D-152 (M150): a rule's Normal move is UseRule / UseStratagem in an AfterMoveEnded window (or at the Consolidate
 // decision: UseStratagem, and StartConsolidation{normal_move}), then the movement sub-machine's MoveModels with
 // MoveInProgress::rule_move_in; Redeploy answers decision::Redeploy in Stage::Redeploy (inline play stops there).
+// D-153 (M151): a fight on death's D6 is RollDice{FightOnDeath} (the destroyed model's player, answered inline); its unit
+// then answers 12.08's ForcedFight.
 bool                    window_pending(const GameState&);                           // a window is pending
 std::optional<WindowInfo> window_info(const GameState&);                            // what it offers, for display and the bot
 std::optional<std::string> forecast_stratagem_problem(const GameState&, Side, Stratagem, WindowTiming,
@@ -741,6 +751,17 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `detail::charge_roll_for`), and redeploying (`engine/redeploy.cpp`: `after_deployment`, `Stage::Redeploy`,
   `decision::Redeploy`, `RuleResolution::redeployed` / `redeploying`). A new rule move reuses the `move` step; never
   start a `MoveInProgress` for a rule by hand.
+- The long tail (M151, D-153): hand-written rules (`RecordHandWritten`, `hand_written_block` in
+  `core/rules/record_effects.cpp`: `kHivePredators`, `kBlackCrusade`; `RuleStatus::HandWritten`), target-conditioned
+  grants (`RecordGrant::attacks`, read by `record_attack_effects`; `add_record_weapon_abilities` skips them), app
+  05.03.02's pools (`AttackProfile::precision_on_critical_hit`, `AttackFlow::precision_hits` / `pools`,
+  `split_precision_pool` and `start_pool` in `engine/attack_flow.cpp`), app 05.04.05 (`RecordFightOnDeath`,
+  `record_fight_on_death`, `FlowState::fights_on_death` / `fighting_dead`, `queue_fight_on_death`,
+  `make_fight_on_death_roll`, `remove_fighting_dead` in `engine/unit_abilities.cpp`), Black Crusade's count
+  (`ActiveRuleEffect::wounds`, `AttackProfile::devastating_count`, `resolve_devastating`), `choose`'s `"unlike"`
+  (`excluded_option`) and one choice per stratagem use (`shared_option`, `engine/triggered_rules.cpp`), and
+  `RecordWhen::WoundsRemaining`. A new rule no block fits is a hand-written block with a name, never code keyed on a
+  rule's name elsewhere.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

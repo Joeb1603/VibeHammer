@@ -94,6 +94,7 @@ std::string roll_label(core::RollKind roll) {
         case core::RollKind::RuleTest: return "Rule's test";                  // D-150 (app 01.06.01, 01.07.02)
         case core::RollKind::RuleMortalWounds: return "Rule's mortal wounds";  // D-150 (06.02)
         case core::RollKind::RuleRoll: return "Rule's roll";                   // D-150
+        case core::RollKind::FightOnDeath: return "Fight on death roll";       // D-153 (app 05.04.05)
     }
     return "Roll";
 }
@@ -582,7 +583,11 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
         std::string s = core::record_name(state, d->record);
         if (d->unit) s += " (" + unit_name(state, *d->unit) + ")";
         const std::string until = lasts(d->record, d->effect);
-        return s + ": choose one of its " + std::to_string(d->options) + " options" +
+        // M151 (D-153): a restriction that excludes the option already selected (Predatory Imperative) leaves one fewer.
+        const std::size_t offered = core::legal_actions(state, state.pending->side).size();
+        const std::string excluded =
+            offered < d->options ? "; its restriction excludes the one already selected (D-153)" : std::string();
+        return s + ": choose one of its " + std::to_string(d->options) + " options" + excluded +
                (until.empty() ? std::string() : "; it holds " + until) + " (app 01.02.02).";
     }
     if (const auto* d = std::get_if<core::decision::SelectRuleTargets>(&state.pending->kind)) {

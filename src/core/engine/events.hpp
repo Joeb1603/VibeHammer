@@ -842,6 +842,24 @@ struct UnitRedeployed {
     bool returned = false;
     friend bool operator==(const UnitRedeployed&, const UnitRedeployed&) = default;
 };
+// M151 (D-153): app 05.04.05: the D6 for `model` of `unit`, destroyed under `rule` (Death Frenzy): on `on`+ (`stays`)
+// it is not removed from play and fights with its unit.
+struct FightOnDeathRolled {
+    std::string rule;
+    UnitId unit;
+    ModelId model;
+    int roll = 0;
+    int on = 4;
+    bool stays = false;
+    friend bool operator==(const FightOnDeathRolled&, const FightOnDeathRolled&) = default;
+};
+// M151 (D-153): app 05.04.05: a destroyed model that stayed to fight is removed from play (its unit has fought, or the
+// phase ended); the rules its destruction triggers are resolved now.
+struct FightingDeadRemoved {
+    UnitId unit;
+    ModelId model;
+    friend bool operator==(const FightingDeadRemoved&, const FightingDeadRemoved&) = default;
+};
 // M149 (D-151): app 01.02.03: a destroyed model returned to `unit` and set up (`revived`: by a heal, app 02.02.04, with
 // one wound remaining).
 struct ModelReturned {
@@ -921,7 +939,8 @@ using GameEvent =
                  event::SecondaryMissionsRevealed, event::SecondaryMissionDrawn, event::SecondaryMissionDiscarded,
                  event::SecondaryMissionAchieved, event::RollChangedByRule, event::RuleUsed,
                  event::RuleOptionChosen, event::RuleUnitsSelected, event::RuleTestTaken, event::RuleDiceRolled,
-                 event::ModelHealed, event::ModelReturned, event::UnitRedeployed>;
+                 event::ModelHealed, event::ModelReturned, event::UnitRedeployed, event::FightOnDeathRolled,
+                 event::FightingDeadRemoved>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

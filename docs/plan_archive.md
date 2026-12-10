@@ -10750,3 +10750,58 @@ Not here:
 - [x] 39 of the 43 stock rules applied (Black Crusade moved to M151, D-152 section 8); the coverage report regenerated
   (49 rule entries by records).
 - [x] Docs: D-152, `CLAUDE.md`, the roadmap and the coverage report.
+
+## M151: the long tail, and the stock lists complete (D-153) ✅ (done)
+
+**Scope:** batch 4.1's item 7.
+- Each rule that no block fits gets a new block if other rules will use it. Otherwise it gets a small hand-written
+  rule behind the record interface, with its own tests (e.g. Death Frenzy's fight on death, 05.04.05).
+- Hyper Adaptations (Invasion Fleet), from M148 (D-150 section 8): its Hive Predators clause needs [PRECISION] on
+  part of an attack pool (05.03.02) and Swarming Instincts a target-conditioned grant on units of either keyword.
+  Its trigger (`start_of_battle_round`, `"round": 1`, a choice for the battle) is in since M148.
+- Predatory Imperative (Invasion Fleet), from M149 (D-151 section 8): it selects a second Hyper Adaptation, so it
+  comes with them. M149's stratagem records (`"cp"`, `"when"`, `"target"`) and windows are in.
+- Black Crusade (Veterans of the Long War), from M150 (D-152 section 8): its "this ability has not already inflicted
+  6 wounds this turn" needs a count of the wounds one ability has inflicted this turn, which no block reads. M150's
+  `ends_move` trigger, rule moves and Fights First grant are in.
+- Death Frenzy (Invasion Fleet) and the Tyrannofex's "Damaged: 1-5 Wounds Remaining".
+- Every rule of the four stock lists is applied. With army rules on, a bot-against-bot game with each of the three
+  detachments runs to the end.
+- A replay with army rules on.
+
+Not here:
+- The bot's use of these rules (M154): it declines the stratagems and takes the first listed option.
+- The client's fuller cards (M153).
+
+**Rules:**
+- 05.01-05.04, 10.02, 12.08, 15.01, 24.10, 24.23, 24.28, 24.36.
+- The app's rules (D-093): 05.03.02 (attack pools), 05.04.05 (Fight On Death) and the FAQ's Q49, 01.02.02,
+  15.01-15.01.03.
+- Decisions: D-093, D-095, D-096, D-103, D-136, D-147-D-152.
+
+**Design** (D-153 records it as built)
+1. **The records:** a hand-written block (`{"hand_written": "hive_predators" | "black_crusade"}`, the inventory's
+   `HandWritten`), `fight_on_death` (a stratagem's block, D-147 block 13), `grant`'s `"attacks"` (a grant for some
+   targets, decided when the batch is gathered), `choose`'s object form (`"options"`, `"names"`, `"as"`, `"unlike"`),
+   and the condition `{"while": {"wounds_remaining": {"from", "to"}}}`.
+2. **The engine:** app 05.03.02's attack pools (`AttackFlow::precision_hits`, `pools`; the precision pool first);
+   app 05.04.05's fight on death (`FlowState::fights_on_death`, `fighting_dead`, `RollDice{FightOnDeath}`, 12.08's forced
+   fight, the removal after the unit's attacks, its fight or the phase); Black Crusade's count
+   (`ActiveRuleEffect::wounds`, `AttackProfile::devastating_count`); Predatory Imperative's shared and excluded options.
+3. **The client and the bot:** words for each new block, decision, roll and event; the bot declines and takes the first
+   listed option.
+
+**Acceptance**
+- [x] Each rule and record tested (`tests/m151_long_tail_test.cpp`): `AR_HyperAdaptations`, `AR_PredatoryImperative`,
+  `AR_DeathFrenzy`, `AR_BlackCrusade`, `AR_TyrannofexDamaged`, `R05_03_02_AttackPools`, `R05_04_05_FightOnDeath`,
+  `D153_*`; the refusals: a fight on death on a 3, the 7th wound without [DEVASTATING WOUNDS], Hive Predators without a
+  critical hit, Predatory Imperative choosing the round-1 option, the Tyrannofex at 6 wounds.
+- [x] Every new state field written only when set (`D153_Save`); army rules off: no new decision, window or roll
+  (`D153_Off`), every replay and save byte for byte, format 8 kept.
+- [x] `D153_StockLists`: no rule of the four stock lists' inventories is listed as not applied.
+- [x] The client (`M151_Card`, `M151_Text`) and the bot (`M151_Bot`); Debug arena games with army rules on (the stock
+  lists: Veterans of the Long War and Invasion Fleet at Incursion, `--first A` and `--first B`, two games each; Veterans
+  of the Long War with Cabal of Chaos against Invasion Fleet at Strike Force) finish with 0 rejected, 0 reverted and 0
+  fallbacks.
+- [x] A replay with army rules on: `tests/replays/m151_army_rules.json` (`D153_Replay`).
+- [x] Docs: D-153, `CLAUDE.md`, the roadmap and the coverage report (51 rule entries by records, 3 hand-written).

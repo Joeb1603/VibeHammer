@@ -370,6 +370,8 @@ void to_json(Json& j, const AttackProfile& v) {
     if (v.critical_hit_on != 6) j["critical_hit_on"] = v.critical_hit_on;        // D-148: omitted when 6
     if (v.unmodified_hit_fails_to != 1) j["unmodified_hit_fails_to"] = v.unmodified_hit_fails_to;  // D-103 (10.07)
     if (!v.roll_rules.empty()) j["roll_rules"] = v.roll_rules;  // D-149: omitted when empty
+    if (v.precision_on_critical_hit) j["precision_on_critical_hit"] = true;  // D-153: omitted when false
+    if (v.devastating_count) j["devastating_count"] = *v.devastating_count;  // D-153: omitted when none
 }
 void from_json(const Json& j, AttackProfile& v) {
     get_opt(j, "skill", v.skill);
@@ -387,6 +389,9 @@ void from_json(const Json& j, AttackProfile& v) {
         j.contains("unmodified_hit_fails_to") ? j.at("unmodified_hit_fails_to").get<int>() : 1;  // D-103
     v.roll_rules.clear();
     if (const auto it = j.find("roll_rules"); it != j.end()) it->get_to(v.roll_rules);  // D-149
+    v.precision_on_critical_hit = j.value("precision_on_critical_hit", false);  // D-153
+    v.devastating_count.reset();
+    if (const auto it = j.find("devastating_count"); it != j.end()) v.devastating_count = it->get<RuleBlockRef>();
 }
 
 // ---- D-069 Random Characteristics ----
@@ -577,6 +582,8 @@ void to_json(Json& j, const AttackFlow& v) {
     if (v.automatic_wounds != 0) j["automatic_wounds"] = v.automatic_wounds;  // D-102 (24.23); omitted when 0
     if (!v.surge_watch.empty()) j["surge_watch"] = v.surge_watch;  // D-115 (21.01); omitted when empty
     if (!v.hit_batches.empty()) j["hit_batches"] = v.hit_batches;  // D-150; omitted when empty
+    if (v.precision_hits != 0) j["precision_hits"] = v.precision_hits;  // D-153; omitted when 0
+    if (!v.pools.empty()) j["pools"] = v.pools;                          // D-153; omitted when empty
 }
 void from_json(const Json& j, AttackFlow& v) {
     j.at("attacker").get_to(v.attacker);
@@ -601,6 +608,19 @@ void from_json(const Json& j, AttackFlow& v) {
     if (const auto it = j.find("surge_watch"); it != j.end()) it->get_to(v.surge_watch);  // D-115
     v.hit_batches.clear();
     if (const auto it = j.find("hit_batches"); it != j.end()) it->get_to(v.hit_batches);  // D-150
+    v.precision_hits = j.value("precision_hits", 0);  // D-153
+    v.pools.clear();
+    if (const auto it = j.find("pools"); it != j.end()) it->get_to(v.pools);
+}
+
+// M151 (D-153): app 05.03.02's attack pool.
+void to_json(Json& j, const AttackPool& v) {
+    j = Json{{"batch", v.batch}, {"saves", v.saves}, {"devastating", v.devastating}};
+}
+void from_json(const Json& j, AttackPool& v) {
+    j.at("batch").get_to(v.batch);
+    j.at("saves").get_to(v.saves);
+    j.at("devastating").get_to(v.devastating);
 }
 
 // M113 (D-115): 21.01's record of one enemy unit with a surge rule while a unit shoots, and a surge move offered.
@@ -716,6 +736,19 @@ void from_json(const Json& j, PendingFeelNoPain& v) {
     v.psychic = j.value("psychic", false);  // D-150
     if (v.mortal_wounds <= 0) throw DataError("state JSON: D-106: a Feel No Pain roll needs mortal wounds: " + j.dump());
 }
+// M151 (D-153): app 05.04.05.
+void to_json(Json& j, const FightOnDeathEntry& v) {
+    j = Json{{"unit", v.unit}, {"model", v.model}, {"on", v.on}};
+    if (v.roll) j["roll"] = *v.roll;
+}
+void from_json(const Json& j, FightOnDeathEntry& v) {
+    j.at("unit").get_to(v.unit);
+    j.at("model").get_to(v.model);
+    j.at("on").get_to(v.on);
+    v.roll.reset();
+    if (const auto it = j.find("roll"); it != j.end() && !it->is_null()) v.roll = it->get<int>();
+}
+
 void to_json(Json& j, const DeadlyDemiseInProgress& v) {
     j = Json{{"unit", v.unit}, {"model", v.model}};
     if (v.x) j["x"] = *v.x;
@@ -801,6 +834,8 @@ void to_json(Json& j, const FlowState& v) {
     if (v.effect) j["effect"] = *v.effect;  // D-099 (15.05, 15.06); omitted when absent
     if (v.feel_no_pain) j["feel_no_pain"] = *v.feel_no_pain;  // D-106 (24.12); omitted when absent
     if (!v.deadly_demises.empty()) j["deadly_demises"] = v.deadly_demises;  // D-106 (24.08); omitted when empty
+    if (!v.fights_on_death.empty()) j["fights_on_death"] = v.fights_on_death;  // D-153; omitted when empty
+    if (!v.fighting_dead.empty()) j["fighting_dead"] = v.fighting_dead;        // D-153; omitted when empty
     if (v.pre_battle) j["pre_battle"] = *v.pre_battle;  // D-108 (24.31); omitted when absent
     if (v.ingress) j["ingress"] = *v.ingress;  // D-112 (15.07); omitted when absent
     // D-113 (M111): each omitted when absent or empty.
@@ -853,6 +888,10 @@ void from_json(const Json& j, FlowState& v) {
     }
     v.deadly_demises.clear();
     if (const auto it = j.find("deadly_demises"); it != j.end()) it->get_to(v.deadly_demises);
+    v.fights_on_death.clear();
+    if (const auto it = j.find("fights_on_death"); it != j.end()) it->get_to(v.fights_on_death);  // D-153
+    v.fighting_dead.clear();
+    if (const auto it = j.find("fighting_dead"); it != j.end()) it->get_to(v.fighting_dead);
     v.pre_battle.reset();
     if (const auto it = j.find("pre_battle"); it != j.end() && !it->is_null()) v.pre_battle = it->get<PreBattleStep>();
     // D-108: the step's state exactly while the stage is PreBattle (a conservative check: no older file has either).
