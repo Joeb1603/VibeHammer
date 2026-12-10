@@ -204,6 +204,15 @@ void detachment_errors(const ArmyList& list, const Catalogue& c, std::span<const
     }
 }
 
+// M152 (D-154): each unit's datasheet name, for the conditional caps ("" when unresolved).
+std::vector<std::string> army_names(const ArmyList& list, std::span<const Datasheet* const> sheets) {
+    std::vector<std::string> out;
+    for (std::size_t i = 0; i < list.units.size(); ++i) {
+        out.push_back(i < sheets.size() && sheets[i] != nullptr ? sheets[i]->name : std::string());
+    }
+    return out;
+}
+
 // ---- 25.03, 25.04: units ----
 
 void unit_checks(const ArmyList& list, const Catalogue& c, std::span<const Datasheet* const> sheets,
@@ -235,10 +244,12 @@ void unit_checks(const ArmyList& list, const Catalogue& c, std::span<const Datas
     }
     // 25.04 "all restrictions placed on it by the rules and units" (D-139 section 8): the category limits per battle
     // size. A limit whose cap depends on the army's other units (`unknown`) is not checked: unverified_limits notes it
-    // (D-146).
+    // (D-146). M152 (D-154): one BSData's conditions give is checked on the army's units.
+    const std::vector<std::string> army = army_names(list, sheets);
     for (const CategoryLimit& limit : c.category_limits) {
         if (limit.unknown) continue;
-        const std::optional<int> cap = category_limit_cap(limit, list.battle_size, std::span<const std::string>(r.detachments));
+        const std::optional<int> cap = category_limit_cap(limit, list.battle_size,
+                                                          std::span<const std::string>(r.detachments), army);
         if (!cap) continue;
         int count = 0;
         std::optional<std::size_t> last;
@@ -251,11 +262,81 @@ void unit_checks(const ArmyList& list, const Catalogue& c, std::span<const Datas
             last = i;
         }
         if (count > *cap) {
-            out.push_back({last, "25.04 (D-139): the army's '" + limit.category + "' units " +
+            out.push_back({last, std::string(limit.conditional ? "25.04 (D-154): " : "25.04 (D-139): ") + "the army's '" +
+                                     limit.category + "' units " +
                                      (limit.per == LimitPer::Points ? "cost " + std::to_string(count) + " points"
                                                                     : "number " + std::to_string(count)) +
                                      ", more than the " + std::string(battle_size_name(list.battle_size)) + " limit of " +
-                                     std::to_string(*cap) + (limit.per == LimitPer::Points ? " points" : "")});
+                                     std::to_string(*cap) + (limit.per == LimitPer::Points ? " points" : "") +
+                                     (limit.conditional ? " with the army's other units" : "")});
+        }
+    }
+}
+
+// ---- 25.04 (M152, D-154): the allies rules ----
+
+std::string rule_label(const MusterRule& rule) {
+    return rule.swap ? rule.rule + " (" + rule.swap->rule + ")" : rule.rule;
+}
+
+std::string option_text(const AllyOption& o, const std::string& faction) {
+    std::string kws;
+    for (const std::string& k : o.keywords) kws += k + " ";
+    return std::to_string(o.models) + " " + kws + faction + " model" + (o.models == 1 ? "" : "s");
+}
+
+void ally_checks(const ArmyList& list, const Catalogue& c, std::span<const Datasheet* const> sheets,
+                 std::vector<ArmyProblem>& out) {
+    const ArmyRoster& r = *list.roster;
+    for (const MusterRule* rule : ally_rules(c)) {
+        const AllyAllowance& a = *rule->allies;
+        const std::vector<std::size_t> allied = ally_units(list, c, sheets, *rule);
+        if (allied.empty()) continue;
+        const std::string label = rule_label(*rule);
+        // "If every model in your army has the <K> keyword".
+        for (std::size_t i = 0; i < list.units.size() && i < sheets.size(); ++i) {
+            if (sheets[i] == nullptr) continue;
+            const std::vector<std::string> kws = offered_keywords(c, list.units[i].unit_file, *sheets[i]);
+            if (std::none_of(kws.begin(), kws.end(), [&](const std::string& k) { return iequals(k, a.every_model); })) {
+                out.push_back({i, "25.04 (D-154): " + label + ": an army can include " + a.faction +
+                                      " models only if every model in it has the " + a.every_model + " keyword; " +
+                                      sheets[i]->name + " does not"});
+            }
+        }
+        // "you can include [either] <option> [or <option>]".
+        int models = 0;
+        std::vector<std::string> names;
+        for (const std::size_t i : allied) {
+            for (const ArmyModelGroup& g : list.units[i].models) models += g.count;
+            if (std::find(names.begin(), names.end(), sheets[i]->name) == names.end()) names.push_back(sheets[i]->name);
+        }
+        const bool fits = std::any_of(a.options.begin(), a.options.end(), [&](const AllyOption& o) {
+            if (models > o.models) return false;
+            return std::all_of(allied.begin(), allied.end(), [&](std::size_t i) {
+                const std::vector<std::string> kws = offered_keywords(c, list.units[i].unit_file, *sheets[i]);
+                return std::all_of(o.keywords.begin(), o.keywords.end(), [&](const std::string& k) {
+                    return std::any_of(kws.begin(), kws.end(), [&](const std::string& x) { return iequals(x, k); });
+                });
+            });
+        });
+        if (!fits) {
+            std::vector<std::string> options;
+            for (const AllyOption& o : a.options) options.push_back(option_text(o, a.faction));
+            out.push_back({allied.back(), "25.04 (D-154): " + label + ": an army can include " +
+                                              (options.size() > 1 ? "either " : "") + joined(options, " or ") +
+                                              "; it has " + std::to_string(models) + " " + a.faction + " model" +
+                                              (models == 1 ? "" : "s") + " (" + joined(names) + ")"});
+        }
+        // "None of these models can be your WARLORD, and they cannot be given Enhancements."
+        for (const std::size_t i : allied) {
+            if (a.not_warlord && r.warlord && r.warlord->unit == i) {
+                out.push_back({i, "25.04 (D-154): " + label + ": none of the " + a.faction +
+                                      " models it allows can be your WARLORD (" + sheets[i]->name + ")"});
+            }
+            if (a.no_enhancements && list.units[i].enhancement) {
+                out.push_back({i, "25.04 (D-154): " + label + ": the " + a.faction +
+                                      " models it allows cannot be given enhancements (" + sheets[i]->name + ")"});
+            }
         }
     }
 }
@@ -436,6 +517,32 @@ std::vector<std::string> roster_bodyguards(const Catalogue& c, const ArmyList& l
     return bodyguards_with(c, detachments, roster_enhancement(c, list, i), sheet);
 }
 
+bool ally_unit(const Catalogue& c, const MusterRule& rule, std::string_view army_faction, std::string_view unit_file,
+               const Datasheet& sheet) {
+    if (!rule.allies || iequals(rule.allies->faction, army_faction)) return false;
+    const std::vector<std::string> factions = offered_faction_keywords(c, unit_file, sheet);
+    return std::any_of(factions.begin(), factions.end(),
+                       [&](const std::string& f) { return iequals(f, rule.allies->faction); });
+}
+
+std::vector<std::size_t> ally_units(const ArmyList& list, const Catalogue& c, std::span<const Datasheet* const> sheets,
+                                    const MusterRule& rule) {
+    std::vector<std::size_t> out;
+    if (!list.roster) return out;
+    for (std::size_t i = 0; i < list.units.size() && i < sheets.size(); ++i) {
+        if (sheets[i] != nullptr && ally_unit(c, rule, list.roster->army_faction, list.units[i].unit_file, *sheets[i])) {
+            out.push_back(i);
+        }
+    }
+    return out;
+}
+
+std::vector<ArmyProblem> ally_problems(const ArmyList& list, const Catalogue& c, std::span<const Datasheet* const> sheets) {
+    std::vector<ArmyProblem> out;
+    if (list.roster) ally_checks(list, c, sheets, out);
+    return out;
+}
+
 std::vector<ArmyProblem> unverified_limits(const ArmyList& list, const Catalogue& c,
                                           std::span<const Datasheet* const> sheets) {
     std::vector<ArmyProblem> out;
@@ -491,6 +598,7 @@ std::vector<ArmyProblem> muster_problems(const ArmyList& list, const Catalogue& 
         }
     }
     unit_checks(list, c, sheets, points, out);  // 25.03, 25.04
+    ally_checks(list, c, sheets, out);          // 25.04 (M152, D-154)
     detachment_errors(list, c, sheets, out);    // 25.04
     warlord_checks(list, c, sheets, out);       // 25.04
     enhancement_checks(list, c, sheets, out);   // 25.03, 25.04

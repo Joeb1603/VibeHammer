@@ -631,25 +631,49 @@
       "name": "Reaver Titan",
       "id": "b7e8-f3ae-be53-9ba5",
       "via": "Library - Titans",
-      "path": "data/units/library_titans/reaver_titan.json"
+      "path": "data/units/library_titans/reaver_titan.json",
+      "faction_keywords": [
+        "Adeptus Titanicus"
+      ],
+      "keywords": [
+        "Imperium"
+      ]
     },
     {
       "name": "Warbringer Nemesis Titan",
       "id": "8e6f-4e09-12d5-fafd",
       "via": "Library - Titans",
-      "path": "data/units/library_titans/warbringer_nemesis_titan.json"
+      "path": "data/units/library_titans/warbringer_nemesis_titan.json",
+      "faction_keywords": [
+        "Adeptus Titanicus"
+      ],
+      "keywords": [
+        "Imperium"
+      ]
     },
     {
       "name": "Warhound Titan",
       "id": "8eb5-a990-6eb0-9b41",
       "via": "Library - Titans",
-      "path": "data/units/library_titans/warhound_titan.json"
+      "path": "data/units/library_titans/warhound_titan.json",
+      "faction_keywords": [
+        "Adeptus Titanicus"
+      ],
+      "keywords": [
+        "Imperium"
+      ]
     },
     {
       "name": "Warlord Titan",
       "id": "eafa-cd47-1c2f-61ee",
       "via": "Library - Titans",
-      "path": "data/units/library_titans/warlord_titan.json"
+      "path": "data/units/library_titans/warlord_titan.json",
+      "faction_keywords": [
+        "Adeptus Titanicus"
+      ],
+      "keywords": [
+        "Imperium"
+      ]
     }
   ],
   "detachments": [
@@ -1617,7 +1641,126 @@
       "per": "units",
       "incursion": null,
       "strike_force": null,
-      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "conditional": {
+        "incursion": [
+          {
+            "set": 0
+          },
+          {
+            "set": 1
+          },
+          {
+            "increment": 3,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 3
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 3
+                }
+              ]
+            }
+          },
+          {
+            "increment": 2,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 2
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 2
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          }
+        ],
+        "strike_force": [
+          {
+            "set": 0
+          },
+          {
+            "set": 2
+          },
+          {
+            "increment": 3,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 3
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 3
+                }
+              ]
+            }
+          },
+          {
+            "increment": 2,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 2
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 2
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
       "datasheets": [
         "Callidus Assassin",
         "Culexus Assassin",
@@ -1674,7 +1817,384 @@
       "per": "units",
       "incursion": null,
       "strike_force": null,
-      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "conditional": {
+        "incursion": [
+          {
+            "set": 0
+          },
+          {
+            "set": 1
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Inquisitor",
+                    "Inquisitor Coteaz",
+                    "Inquisitor Draxus",
+                    "Inquisitor Greyfax",
+                    "Inquisitor Kroyle"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Voidsmen-at-Arms"
+                  ],
+                  "at_least": 2
+                },
+                {
+                  "count": [
+                    "Navigator",
+                    "Rogue Trader Entourage"
+                  ],
+                  "at_least": 2
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Inquisitor",
+                    "Inquisitor Coteaz",
+                    "Inquisitor Draxus",
+                    "Inquisitor Greyfax",
+                    "Inquisitor Kroyle"
+                  ],
+                  "at_least": 3
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 3
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Voidsmen-at-Arms"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Navigator",
+                    "Rogue Trader Entourage"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 2
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 2
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Inquisitor",
+                    "Inquisitor Coteaz",
+                    "Inquisitor Draxus",
+                    "Inquisitor Greyfax",
+                    "Inquisitor Kroyle"
+                  ],
+                  "at_least": 2
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 2
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 3
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 3
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Voidsmen-at-Arms"
+                  ],
+                  "at_least": 3
+                },
+                {
+                  "count": [
+                    "Navigator",
+                    "Rogue Trader Entourage"
+                  ],
+                  "at_least": 3
+                }
+              ]
+            }
+          }
+        ],
+        "strike_force": [
+          {
+            "set": 0
+          },
+          {
+            "set": 2
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Inquisitor",
+                    "Inquisitor Coteaz",
+                    "Inquisitor Draxus",
+                    "Inquisitor Greyfax",
+                    "Inquisitor Kroyle"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Voidsmen-at-Arms"
+                  ],
+                  "at_least": 2
+                },
+                {
+                  "count": [
+                    "Navigator",
+                    "Rogue Trader Entourage"
+                  ],
+                  "at_least": 2
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Inquisitor",
+                    "Inquisitor Coteaz",
+                    "Inquisitor Draxus",
+                    "Inquisitor Greyfax",
+                    "Inquisitor Kroyle"
+                  ],
+                  "at_least": 3
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 3
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Voidsmen-at-Arms"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Navigator",
+                    "Rogue Trader Entourage"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 2
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 2
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Inquisitor",
+                    "Inquisitor Coteaz",
+                    "Inquisitor Draxus",
+                    "Inquisitor Greyfax",
+                    "Inquisitor Kroyle"
+                  ],
+                  "at_least": 2
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 2
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 3
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 3
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Voidsmen-at-Arms"
+                  ],
+                  "at_least": 3
+                },
+                {
+                  "count": [
+                    "Navigator",
+                    "Rogue Trader Entourage"
+                  ],
+                  "at_least": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
       "datasheets": [
         "Aquila Kill Team",
         "Corvus Blackstar",
@@ -1749,6 +2269,23 @@
         "Martial Agent [Crucible]"
       ],
       "imported": 3
+    }
+  ],
+  "muster_rules": [
+    {
+      "rule": "Titanic Support",
+      "source": "wahapedia:000008534",
+      "hash": "fnv1a64:e12d2efbfd8d492c",
+      "allies": {
+        "faction": "Adeptus Titanicus",
+        "every_model": "Imperium",
+        "options": [
+          {
+            "keywords": [],
+            "models": 1
+          }
+        ]
+      }
     }
   ]
 }

@@ -34,6 +34,9 @@
       "path": "data/units/library_titans/reaver_titan.json",
       "faction_keywords": [
         "Titanicus Traitoris"
+      ],
+      "keywords": [
+        "Chaos"
       ]
     },
     {
@@ -42,6 +45,9 @@
       "path": "data/units/library_titans/warbringer_nemesis_titan.json",
       "faction_keywords": [
         "Titanicus Traitoris"
+      ],
+      "keywords": [
+        "Chaos"
       ]
     },
     {
@@ -50,6 +56,9 @@
       "path": "data/units/library_titans/warhound_titan.json",
       "faction_keywords": [
         "Titanicus Traitoris"
+      ],
+      "keywords": [
+        "Chaos"
       ]
     },
     {
@@ -58,6 +67,9 @@
       "path": "data/units/library_titans/warlord_titan.json",
       "faction_keywords": [
         "Titanicus Traitoris"
+      ],
+      "keywords": [
+        "Chaos"
       ]
     },
     {
@@ -1070,7 +1082,44 @@
       "per": "units",
       "incursion": null,
       "strike_force": null,
-      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "conditional": {
+        "incursion": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0
+          },
+          {
+            "increment": 1,
+            "per": {
+              "count": [
+                "Bloodletters"
+              ],
+              "every": 1,
+              "times": 1
+            }
+          }
+        ],
+        "strike_force": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0
+          },
+          {
+            "increment": 1,
+            "per": {
+              "count": [
+                "Bloodletters"
+              ],
+              "every": 1,
+              "times": 1
+            }
+          }
+        ]
+      },
       "datasheets": [
         "Bloodcrushers",
         "Bloodmaster",
@@ -1092,7 +1141,46 @@
       "per": "units",
       "incursion": null,
       "strike_force": null,
-      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "conditional": {
+        "incursion": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0
+          },
+          {
+            "increment": 1,
+            "per": {
+              "count": [
+                "Nurglings",
+                "Plaguebearers"
+              ],
+              "every": 1,
+              "times": 1
+            }
+          }
+        ],
+        "strike_force": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0
+          },
+          {
+            "increment": 1,
+            "per": {
+              "count": [
+                "Nurglings",
+                "Plaguebearers"
+              ],
+              "every": 1,
+              "times": 1
+            }
+          }
+        ]
+      },
       "datasheets": [
         "Beasts of Nurgle",
         "Epidemius",
@@ -1113,7 +1201,44 @@
       "per": "units",
       "incursion": null,
       "strike_force": null,
-      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "conditional": {
+        "incursion": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0
+          },
+          {
+            "increment": 1,
+            "per": {
+              "count": [
+                "Daemonettes"
+              ],
+              "every": 1,
+              "times": 1
+            }
+          }
+        ],
+        "strike_force": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0
+          },
+          {
+            "increment": 1,
+            "per": {
+              "count": [
+                "Daemonettes"
+              ],
+              "every": 1,
+              "times": 1
+            }
+          }
+        ]
+      },
       "datasheets": [
         "Contorted Epitome",
         "Fiends",
@@ -1135,7 +1260,46 @@
       "per": "units",
       "incursion": null,
       "strike_force": null,
-      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "conditional": {
+        "incursion": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0
+          },
+          {
+            "increment": 1,
+            "per": {
+              "count": [
+                "Blue Horrors",
+                "Pink Horrors"
+              ],
+              "every": 1,
+              "times": 1
+            }
+          }
+        ],
+        "strike_force": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0
+          },
+          {
+            "increment": 1,
+            "per": {
+              "count": [
+                "Blue Horrors",
+                "Pink Horrors"
+              ],
+              "every": 1,
+              "times": 1
+            }
+          }
+        ]
+      },
       "datasheets": [
         "Burning Chariot",
         "Changecaster",
@@ -1157,7 +1321,182 @@
       "per": "units",
       "incursion": null,
       "strike_force": null,
-      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "conditional": {
+        "incursion": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0,
+            "if": {
+              "any": [
+                {
+                  "count": [
+                    "Chaos Questoris Knight Magaera",
+                    "Chaos Questoris Knight Styrix",
+                    "Knight Abominant",
+                    "Knight Desecrator",
+                    "Knight Despoiler",
+                    "Knight Rampager",
+                    "Knight Ruinator"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Knight Tyrant"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Chaos Acastus Knight Asterius",
+                    "Chaos Acastus Knight Porphyrion"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Chaos Cerastus Knight Acheron",
+                    "Chaos Cerastus Knight Atrapos",
+                    "Chaos Cerastus Knight Castigator",
+                    "Chaos Cerastus Knight Lancer"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          },
+          {
+            "set": 3,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Chaos Questoris Knight Magaera",
+                    "Chaos Questoris Knight Styrix",
+                    "Knight Abominant",
+                    "Knight Desecrator",
+                    "Knight Despoiler",
+                    "Knight Rampager",
+                    "Knight Ruinator"
+                  ],
+                  "less_than": 1
+                },
+                {
+                  "count": [
+                    "Knight Tyrant"
+                  ],
+                  "less_than": 1
+                },
+                {
+                  "count": [
+                    "Chaos Acastus Knight Asterius",
+                    "Chaos Acastus Knight Porphyrion"
+                  ],
+                  "less_than": 1
+                },
+                {
+                  "count": [
+                    "Chaos Cerastus Knight Acheron",
+                    "Chaos Cerastus Knight Atrapos",
+                    "Chaos Cerastus Knight Castigator",
+                    "Chaos Cerastus Knight Lancer"
+                  ],
+                  "less_than": 1
+                }
+              ]
+            }
+          }
+        ],
+        "strike_force": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0,
+            "if": {
+              "any": [
+                {
+                  "count": [
+                    "Chaos Questoris Knight Magaera",
+                    "Chaos Questoris Knight Styrix",
+                    "Knight Abominant",
+                    "Knight Desecrator",
+                    "Knight Despoiler",
+                    "Knight Rampager",
+                    "Knight Ruinator"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Knight Tyrant"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Chaos Acastus Knight Asterius",
+                    "Chaos Acastus Knight Porphyrion"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Chaos Cerastus Knight Acheron",
+                    "Chaos Cerastus Knight Atrapos",
+                    "Chaos Cerastus Knight Castigator",
+                    "Chaos Cerastus Knight Lancer"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          },
+          {
+            "set": 3,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Chaos Questoris Knight Magaera",
+                    "Chaos Questoris Knight Styrix",
+                    "Knight Abominant",
+                    "Knight Desecrator",
+                    "Knight Despoiler",
+                    "Knight Rampager",
+                    "Knight Ruinator"
+                  ],
+                  "less_than": 1
+                },
+                {
+                  "count": [
+                    "Knight Tyrant"
+                  ],
+                  "less_than": 1
+                },
+                {
+                  "count": [
+                    "Chaos Acastus Knight Asterius",
+                    "Chaos Acastus Knight Porphyrion"
+                  ],
+                  "less_than": 1
+                },
+                {
+                  "count": [
+                    "Chaos Cerastus Knight Acheron",
+                    "Chaos Cerastus Knight Atrapos",
+                    "Chaos Cerastus Knight Castigator",
+                    "Chaos Cerastus Knight Lancer"
+                  ],
+                  "less_than": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
       "datasheets": [
         "War Dog Brigand",
         "War Dog Executioner",
@@ -1173,7 +1512,104 @@
       "per": "units",
       "incursion": null,
       "strike_force": null,
-      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "conditional": {
+        "incursion": [
+          {
+            "set": -1
+          },
+          {
+            "set": 1
+          },
+          {
+            "set": 0,
+            "if": {
+              "any": [
+                {
+                  "count": [
+                    "War Dog Brigand",
+                    "War Dog Executioner",
+                    "War Dog Huntsman",
+                    "War Dog Karnivore",
+                    "War Dog Moirax",
+                    "War Dog Stalker"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Knight Tyrant"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Chaos Cerastus Knight Acheron",
+                    "Chaos Cerastus Knight Atrapos",
+                    "Chaos Cerastus Knight Castigator",
+                    "Chaos Cerastus Knight Lancer"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Chaos Acastus Knight Asterius",
+                    "Chaos Acastus Knight Porphyrion"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          }
+        ],
+        "strike_force": [
+          {
+            "set": -1
+          },
+          {
+            "set": 1
+          },
+          {
+            "set": 0,
+            "if": {
+              "any": [
+                {
+                  "count": [
+                    "War Dog Brigand",
+                    "War Dog Executioner",
+                    "War Dog Huntsman",
+                    "War Dog Karnivore",
+                    "War Dog Moirax",
+                    "War Dog Stalker"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Knight Tyrant"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Chaos Cerastus Knight Acheron",
+                    "Chaos Cerastus Knight Atrapos",
+                    "Chaos Cerastus Knight Castigator",
+                    "Chaos Cerastus Knight Lancer"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Chaos Acastus Knight Asterius",
+                    "Chaos Acastus Knight Porphyrion"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
       "datasheets": [
         "Chaos Questoris Knight Magaera",
         "Chaos Questoris Knight Styrix",
@@ -1190,7 +1626,114 @@
       "per": "units",
       "incursion": null,
       "strike_force": null,
-      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "conditional": {
+        "incursion": [
+          {
+            "set": -1
+          },
+          {
+            "set": 1
+          },
+          {
+            "set": 0,
+            "if": {
+              "any": [
+                {
+                  "count": [
+                    "War Dog Brigand",
+                    "War Dog Executioner",
+                    "War Dog Huntsman",
+                    "War Dog Karnivore",
+                    "War Dog Moirax",
+                    "War Dog Stalker"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Knight Tyrant"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Chaos Questoris Knight Magaera",
+                    "Chaos Questoris Knight Styrix",
+                    "Knight Abominant",
+                    "Knight Desecrator",
+                    "Knight Despoiler",
+                    "Knight Rampager",
+                    "Knight Ruinator"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Chaos Cerastus Knight Acheron",
+                    "Chaos Cerastus Knight Atrapos",
+                    "Chaos Cerastus Knight Castigator",
+                    "Chaos Cerastus Knight Lancer"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          }
+        ],
+        "strike_force": [
+          {
+            "set": -1
+          },
+          {
+            "set": 1
+          },
+          {
+            "set": 0,
+            "if": {
+              "any": [
+                {
+                  "count": [
+                    "War Dog Brigand",
+                    "War Dog Executioner",
+                    "War Dog Huntsman",
+                    "War Dog Karnivore",
+                    "War Dog Moirax",
+                    "War Dog Stalker"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Knight Tyrant"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Chaos Questoris Knight Magaera",
+                    "Chaos Questoris Knight Styrix",
+                    "Knight Abominant",
+                    "Knight Desecrator",
+                    "Knight Despoiler",
+                    "Knight Rampager",
+                    "Knight Ruinator"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Chaos Cerastus Knight Acheron",
+                    "Chaos Cerastus Knight Atrapos",
+                    "Chaos Cerastus Knight Castigator",
+                    "Chaos Cerastus Knight Lancer"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
       "datasheets": [
         "Chaos Acastus Knight Asterius",
         "Chaos Acastus Knight Porphyrion"
@@ -1202,7 +1745,110 @@
       "per": "units",
       "incursion": null,
       "strike_force": null,
-      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "conditional": {
+        "incursion": [
+          {
+            "set": -1
+          },
+          {
+            "set": 1
+          },
+          {
+            "set": 0,
+            "if": {
+              "any": [
+                {
+                  "count": [
+                    "War Dog Brigand",
+                    "War Dog Executioner",
+                    "War Dog Huntsman",
+                    "War Dog Karnivore",
+                    "War Dog Moirax",
+                    "War Dog Stalker"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Knight Tyrant"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Chaos Questoris Knight Magaera",
+                    "Chaos Questoris Knight Styrix",
+                    "Knight Abominant",
+                    "Knight Desecrator",
+                    "Knight Despoiler",
+                    "Knight Rampager",
+                    "Knight Ruinator"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Chaos Acastus Knight Asterius",
+                    "Chaos Acastus Knight Porphyrion"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          }
+        ],
+        "strike_force": [
+          {
+            "set": -1
+          },
+          {
+            "set": 1
+          },
+          {
+            "set": 0,
+            "if": {
+              "any": [
+                {
+                  "count": [
+                    "War Dog Brigand",
+                    "War Dog Executioner",
+                    "War Dog Huntsman",
+                    "War Dog Karnivore",
+                    "War Dog Moirax",
+                    "War Dog Stalker"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Knight Tyrant"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Chaos Questoris Knight Magaera",
+                    "Chaos Questoris Knight Styrix",
+                    "Knight Abominant",
+                    "Knight Desecrator",
+                    "Knight Despoiler",
+                    "Knight Rampager",
+                    "Knight Ruinator"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Chaos Acastus Knight Asterius",
+                    "Chaos Acastus Knight Porphyrion"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
       "datasheets": [
         "Chaos Cerastus Knight Acheron",
         "Chaos Cerastus Knight Atrapos",
@@ -1249,6 +1895,31 @@
       "no_detachments": true,
       "warlord_without_character": true,
       "disposition": "take_and_hold"
+    },
+    {
+      "rule": "Dreadblades",
+      "source": "wahapedia:000008514",
+      "hash": "fnv1a64:4bd62648b7a99e9a",
+      "allies": {
+        "faction": "Chaos Knights",
+        "every_model": "Chaos",
+        "options": [
+          {
+            "keywords": [
+              "Titanic"
+            ],
+            "models": 1
+          },
+          {
+            "keywords": [
+              "War Dog"
+            ],
+            "models": 3
+          }
+        ],
+        "not_warlord": true,
+        "no_enhancements": true
+      }
     }
   ]
 }

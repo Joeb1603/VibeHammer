@@ -325,11 +325,17 @@ TEST(R25_04_Enhancements, AnEnhancementsRestrictionOnItsBearer) {
     EXPECT_FALSE(enhancement_bearer_problem(*thrusters, jump, "Chaos Lord with Jump Pack").has_value());
     EXPECT_TRUE(enhancement_bearer_problem(*thrusters, lord, "Chaos Lord").has_value());
     EXPECT_EQ(find_enhancement(csm, "Warp-fuelled Thrusters", "Chaos Cult"), nullptr);
-    // Without a restriction any model may bear it (25.04's own conditions are the list's: M139).
+    // Without a restriction any model may bear it (25.04's own conditions are the list's: M139). Since M152 (D-154)
+    // every enhancement has a bearer (Chaplet of Sacrifice's is Wahapedia's "ADEPTA SORORITAS model only"), so the
+    // case without one is shown on a copy.
     const Enhancement* chaplet = find_enhancement(sisters, "Chaplet of Sacrifice");
     ASSERT_NE(chaplet, nullptr);
-    EXPECT_FALSE(chaplet->bearer.has_value());
+    ASSERT_TRUE(chaplet->bearer.has_value());
+    EXPECT_EQ(chaplet->bearer->kind, BearerCondition::Kind::Keyword);
     EXPECT_FALSE(enhancement_bearer_problem(*chaplet, arco, "Arco-Flagellant").has_value());
+    Enhancement unrestricted = *chaplet;
+    unrestricted.bearer.reset();
+    EXPECT_FALSE(enhancement_bearer_problem(unrestricted, arco, "Arco-Flagellant").has_value());
 }
 
 TEST(R25_04_Enhancements, EveryBearerConditionIsReadable) {
@@ -343,7 +349,7 @@ TEST(R25_04_Enhancements, EveryBearerConditionIsReadable) {
     for (const Catalogue& c : catalogues()) {
         for (const Enhancement& e : c.enhancements) with_bearer += e.bearer ? 1 : 0;
     }
-    EXPECT_EQ(with_bearer, 1053u);
+    EXPECT_EQ(with_bearer, 1169u);  // M152 (D-154): every one, 116 corrected from Wahapedia's "X only" line
 }
 
 // ==== 19.01: the pairings a selection adds (D-139 section 5) ====

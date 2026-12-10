@@ -55,6 +55,9 @@ struct CatalogueDatasheet {
     // M144 (D-146): faction keywords this catalogue's entry link adds to the datasheet's file (the Titans' "Adeptus
     // Titanicus" or "Titanicus Traitoris"); omitted from JSON when empty. Read through offered_faction_keywords.
     std::vector<std::string> faction_keywords;
+    // M152 (D-154): other keywords the link adds (IMPERIUM or CHAOS on the Titans: Titanicus Traitoris's swap as BSData
+    // gives it); omitted from JSON when empty. Read through offered_keywords.
+    std::vector<std::string> keywords;
     friend bool operator==(const CatalogueDatasheet&, const CatalogueDatasheet&) = default;
 };
 
@@ -174,6 +177,47 @@ struct DetachmentLimit {  // a category limit while a detachment is chosen
     friend bool operator==(const DetachmentLimit&, const DetachmentLimit&) = default;
 };
 
+// M152 (D-154): a condition on the army's units, read from BSData's conditions on a category limit's modifiers: the
+// number of the army's units whose datasheet is one of `count` passes `test` against `value`; all / any / not.
+enum class CountTest : std::uint8_t { AtLeast, AtMost, LessThan, GreaterThan, EqualTo, NotEqualTo };
+struct ArmyCondition {
+    enum class Kind : std::uint8_t { Count, All, Any, Not };
+    Kind kind = Kind::Count;
+    std::vector<std::string> count;     // Count: datasheet names
+    CountTest test = CountTest::AtLeast;
+    int value = 0;
+    std::vector<ArmyCondition> terms;   // All, Any; Not has one
+    friend bool operator==(const ArmyCondition&, const ArmyCondition&) = default;
+};
+
+// M152 (D-154): BSData's repeat on a modifier: the step's value once per `every` of the army's units whose datasheet
+// is one of `count` (`times` each; a part rounded up with round_up).
+struct CapRepeat {
+    std::vector<std::string> count;
+    int every = 1;
+    int times = 1;
+    bool round_up = false;
+    friend bool operator==(const CapRepeat&, const CapRepeat&) = default;
+};
+
+// M152 (D-154): one step of a conditional cap: set, increment or decrement by `value` (when `when` holds; per `per`).
+struct CapStep {
+    enum class Op : std::uint8_t { Set, Increment, Decrement };
+    Op op = Op::Set;
+    int value = 0;
+    std::optional<ArmyCondition> when;
+    std::optional<CapRepeat> per;
+    friend bool operator==(const CapStep&, const CapStep&) = default;
+};
+
+// M152 (D-154): a cap that depends on the army's units: steps per battle size, applied in order (a negative result: no
+// cap). Replaces D-139's `unknown` for the 101 limits BSData's conditions give.
+struct ConditionalCap {
+    std::vector<CapStep> incursion;
+    std::vector<CapStep> strike_force;
+    friend bool operator==(const ConditionalCap&, const ConditionalCap&) = default;
+};
+
 // D-139 section 8: a category maximum over offered datasheets, per battle size (nullopt: no cap).
 struct CategoryLimit {
     std::string category;
@@ -182,6 +226,7 @@ struct CategoryLimit {
     std::optional<int> strike_force;
     std::vector<DetachmentLimit> with_detachment;
     std::optional<std::string> unknown;  // why a modifier can't be read before mustering
+    std::optional<ConditionalCap> conditional;  // M152 (D-154): the cap on the army's units (incursion/strike_force null)
     std::vector<std::string> datasheets;
     int imported = 0;
     friend bool operator==(const CategoryLimit&, const CategoryLimit&) = default;
@@ -199,12 +244,41 @@ struct ArmyRule {
 // ("When mustering your army, if your Army Faction is <K>, ignore the Select Detachment Rules step. In the Select
 // Warlord step, select one <K> model from your army to be your WARLORD, even though that model does not have the
 // CHARACTER keyword. Your army has the Take and Hold force disposition.").
+//
+// M152 (D-154): or an allies rule, typed by the fetch tool from Wahapedia's text (BSData has only its caps): Titanic
+// Support, Freeblades and Dreadblades: "If every model in your army has the <every_model> keyword, you can include
+// [either] <option> [or <option>] in your army, even if they do not have the Faction keyword you selected in the Select
+// Army Faction step. [None of these models can be your WARLORD, and they cannot be given Enhancements.]"
+struct AllyOption {  // up to `models` models with every one of `keywords` (none: any model of the faction)
+    std::vector<std::string> keywords;
+    int models = 0;
+    friend bool operator==(const AllyOption&, const AllyOption&) = default;
+};
+struct AllyAllowance {
+    std::string faction;      // the allied units' faction keyword ("Imperial Knights")
+    std::string every_model;  // "If every model in your army has the <K> keyword"
+    std::vector<AllyOption> options;  // "either ... or ..."
+    bool not_warlord = false;      // "None of these models can be your WARLORD"
+    bool no_enhancements = false;  // "they cannot be given Enhancements"
+    friend bool operator==(const AllyAllowance&, const AllyAllowance&) = default;
+};
+struct RuleSource {  // a Wahapedia rule: its name, its row ("wahapedia:<id>") and its text's hash (D-147's fnv1a64)
+    std::string rule;
+    std::string source;
+    std::string hash;
+    friend bool operator==(const RuleSource&, const RuleSource&) = default;
+};
 struct MusterRule {
     std::string rule;                 // its name
     std::string army_faction;         // <K>: the rule applies when the roster's army faction is this keyword
     bool no_detachments = false;      // "ignore the Select Detachment Rules step"
     bool warlord_without_character = false;  // the Warlord is any <K> model
     ForceDisposition disposition = ForceDisposition::TakeAndHold;  // "Your army has the ... force disposition"
+    // M152 (D-154): an allies rule (army_faction empty, the flags false): its source, and Titanicus Traitoris's swap
+    // ("replace all instances of the IMPERIUM keyword with CHAOS ... on this Army Rules card") where it applies.
+    std::optional<RuleSource> source;
+    std::optional<AllyAllowance> allies;
+    std::optional<RuleSource> swap;
     friend bool operator==(const MusterRule&, const MusterRule&) = default;
 };
 
@@ -272,7 +346,7 @@ void from_json(const nlohmann::json& j, Catalogue& v);  // strict: throws DataEr
 [[nodiscard]] const std::vector<std::string>& army_faction_keywords(const Catalogue& c);
 
 // M144 (D-146): the muster rule that applies to an army of this catalogue whose army faction is `army_faction`
-// (case-insensitive); nullptr when none does.
+// (case-insensitive); nullptr when none does. Towering Example's form only (M152: allies rules are ally_rules').
 [[nodiscard]] const MusterRule* muster_rule(const Catalogue& c, std::string_view army_faction);
 
 // M144 (D-146): a datasheet's faction keywords in an army of this catalogue: its file's (`sheet`) and those the
@@ -280,6 +354,12 @@ void from_json(const nlohmann::json& j, Catalogue& v);  // strict: throws DataEr
 // as its datasheet), each once.
 [[nodiscard]] std::vector<std::string> offered_faction_keywords(const Catalogue& c, std::string_view unit_file,
                                                                 const Datasheet& sheet);
+// M152 (D-154): every keyword of a datasheet in an army of this catalogue: its file's keywords and faction keywords and
+// those the catalogue's link adds (offered_faction_keywords, CatalogueDatasheet::keywords), each once.
+[[nodiscard]] std::vector<std::string> offered_keywords(const Catalogue& c, std::string_view unit_file,
+                                                        const Datasheet& sheet);
+// M152 (D-154): the catalogue's allies rules (Titanic Support, Freeblades, Dreadblades), in the file's order.
+[[nodiscard]] std::vector<const MusterRule*> ally_rules(const Catalogue& c);
 // The offered datasheet at `unit_file`, read as offered_faction_keywords reads it; nullptr when not offered.
 [[nodiscard]] const CatalogueDatasheet* offered_at(const Catalogue& c, std::string_view unit_file);
 
@@ -303,9 +383,16 @@ void from_json(const nlohmann::json& j, Catalogue& v);  // strict: throws DataEr
 // The offered datasheets with no unit_availability_problem, in the file's order.
 [[nodiscard]] std::vector<const CatalogueDatasheet*> available_units(const Catalogue& c,
                                                                      std::span<const std::string> detachments);
-// D-139 section 8: a category limit's cap at `size`, a chosen detachment's where it changes it; nullopt: no cap.
+// D-139 section 8: a category limit's cap at `size`, a chosen detachment's where it changes it; nullopt: no cap. A
+// conditional limit (M152) has none here: see the form with the army's units.
 [[nodiscard]] std::optional<int> category_limit_cap(const CategoryLimit& limit, BattleSize size,
                                                     std::span<const std::string> detachments);
+// M152 (D-154): the same with the army's units (`army`: each unit's datasheet name): a conditional limit's steps on
+// them (a negative result: no cap), else the form above.
+[[nodiscard]] std::optional<int> category_limit_cap(const CategoryLimit& limit, BattleSize size,
+                                                    std::span<const std::string> detachments,
+                                                    std::span<const std::string> army);
+[[nodiscard]] bool army_condition_holds(const ArmyCondition& condition, std::span<const std::string> army);
 
 // 25.04 "the enhancements ... from the detachments you selected": the catalogue's enhancements of `detachment`, or of
 // any of `detachments` (each once), in the file's order.

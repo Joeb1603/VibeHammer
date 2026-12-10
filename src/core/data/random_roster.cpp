@@ -287,7 +287,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
     for (int attempt = 0; attempt < kAttempts; ++attempt) {
         if (stats != nullptr) ++stats->attempts;
         ArmyRoster roster;
-        if (!c.muster_rules.empty()) {
+        if (std::any_of(c.muster_rules.begin(), c.muster_rules.end(), [](const MusterRule& r) { return !r.allies; })) {
             // M144 (D-146): a catalogue with a muster rule (Towering Example): the army faction first; with the rule's
             // faction no detachment (the Select Detachment Rules step is ignored) and the rule's disposition.
             roster.army_faction = rng.below(4) == 0 ? army_factions[rng.below(army_factions.size())] : army_factions.front();
@@ -359,13 +359,17 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             continue;
         }
         ArmyList list{faction.name, faction.id, {}, size, std::nullopt};
+        const std::vector<const MusterRule*> allies = ally_rules(c);  // M152 (D-154)
         std::map<std::string, int> copies;
         int points = 0;
         const auto category_ok = [&](const Datasheet& ds, int cost) {
+            std::vector<std::string> army;  // M152 (D-154): the units' datasheets with the candidate, for a conditional cap
+            for (const ArmyUnit& u : list.units) army.push_back(pool.sheets.at(u.unit_file).name);
+            army.push_back(ds.name);
             for (const CategoryLimit& limit : c.category_limits) {
                 if (limit.unknown) continue;
                 if (std::find(limit.datasheets.begin(), limit.datasheets.end(), ds.name) == limit.datasheets.end()) continue;
-                const std::optional<int> cap = category_limit_cap(limit, size, chosen);
+                const std::optional<int> cap = category_limit_cap(limit, size, chosen, army);
                 if (!cap) continue;
                 int count = limit.per == LimitPer::Points ? cost : 1;
                 std::map<std::string, int> earlier;
@@ -388,6 +392,15 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             if (!unit) return false;
             const int cost = unit_points(ds, *unit, copies[file]);
             if (points + cost > points_limit || !category_ok(ds, cost)) return false;
+            if (!allies.empty()) {
+                // M152 (D-154): the allies rules hold with the unit added (every model's keyword, the options).
+                ArmyList trial = list;
+                trial.roster = roster;
+                trial.units.push_back(*unit);
+                std::vector<const Datasheet*> ptrs;
+                for (const ArmyUnit& u : trial.units) ptrs.push_back(&pool.sheets.at(u.unit_file));
+                if (!ally_problems(trial, c, ptrs).empty()) return false;
+            }
             list.units.push_back(*unit);
             points += cost;
             ++copies[file];
@@ -473,6 +486,11 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
                     ArmyUnit& u = list.units[i];
                     const Datasheet& ds = pool.sheets.at(u.unit_file);
                     if (u.enhancement || sheet_has(ds, "Epic Hero")) continue;
+                    if (std::any_of(allies.begin(), allies.end(), [&](const MusterRule* a) {
+                            return a->allies->no_enhancements && ally_unit(c, *a, roster.army_faction, u.unit_file, ds);
+                        })) {
+                        continue;  // M152 (D-154): "they cannot be given Enhancements"
+                    }
                     const bool character = sheet_has(ds, "Character");
                     if (!character && !e->upgrade) continue;
                     std::optional<std::string> model;

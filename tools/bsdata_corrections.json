@@ -1,5 +1,5 @@
 {
-  "note": "M144 (D-146): corrections over BSData, applied by tools/fetch_bsdata.py (--all). BSData stays the source of data/; each correction overrides one entry, keyed by its BSData id, and cites its sources. `expect` is BSData's value it replaces: a correction whose `expect` BSData no longer has (a later catalogue set) is stale, not applied, and reported (docs/dev/coverage/, a swap's change list). Kinds: weapon_keywords (a weapon profile's Keywords text), drop_model (a model entry removed from its unit; `expect` is the model's name), enhancement_points, enhancement_upgrade (25.04's Upgrade tag). Wahapedia's export and the Munitorum Field Manual transcription are third-party and unverified.",
+  "note": "M144 (D-146): corrections over BSData, applied by tools/fetch_bsdata.py (--all). BSData stays the source of data/; each correction overrides one entry, keyed by its BSData id, and cites its sources. `expect` is BSData's value it replaces: a correction whose `expect` BSData no longer has (a later catalogue set) is stale, not applied, and reported (docs/dev/coverage/, a swap's change list). Kinds: weapon_keywords (a weapon profile's Keywords text), drop_model (a model entry removed from its unit; `expect` is the model's name), enhancement_points, enhancement_upgrade (25.04's Upgrade tag), enhancement_bearer (M152, D-154: whom an enhancement can be given to, as the catalogue file's bearer expression; `expect` null where BSData names no bearer; from Wahapedia's \"X only\" line, the row cited). Wahapedia's export and the Munitorum Field Manual transcription are third-party and unverified.",
   "corrections": [
     {
       "id": "e6ea-f4d7-ac69-0368",
@@ -67,6 +67,1448 @@
       "sources": [
         "docs/wahapedia/Enhancements.csv: Hagiomnifex, Sanctified Orators, upgrade true",
         "Munitorum Field Manual v1.6, read through a third-party transcription (github.com/richardsolomou/wh40k-11e-mfm, data/adepta-sororitas.yaml; unverified)"
+      ]
+    },
+    {
+      "id": "65ae-c95a-cd9e-f0b0",
+      "entry": "Bane-forged weapons (Warptide, Chaos Daemons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "all": [
+          {
+            "keyword": "Legiones Daemonica"
+          },
+          {
+            "keyword": "Battleline"
+          }
+        ]
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Bane-Forged Weapons (Warptide, id 000011028002): \"LEGIONES DAEMONICA BATTLELINE unit only.\""
+      ]
+    },
+    {
+      "id": "92b0-64dd-9d71-181a",
+      "entry": "Soul-hungry Slaughterers (Warptide, Chaos Daemons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "all": [
+          {
+            "keyword": "Legiones Daemonica"
+          },
+          {
+            "keyword": "Battleline"
+          }
+        ]
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Soul-Hungry Slaughterers (Warptide, id 000011028003): \"LEGIONES DAEMONICA BATTLELINE unit only.\""
+      ]
+    },
+    {
+      "id": "68b0-c798-79a8-28f5",
+      "entry": "Snarling Rivalry (Hunting Warpack, Chaos Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Executioner"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Snarling Rivalry (Hunting Warpack, id 000011016003): \"EXECUTIONER unit only.\""
+      ]
+    },
+    {
+      "id": "86be-ae4a-d7ce-6192",
+      "entry": "Soul-spoor Auspicator (Hunting Warpack, Chaos Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Huntsman"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Soul-Spoor Auspicator (Hunting Warpack, id 000011016002): \"HUNTSMAN unit only.\""
+      ]
+    },
+    {
+      "id": "18c9-6770-6371-582b",
+      "entry": "Despot's Claim (Renegade Raiders, Chaos Space Marines)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Heretic Astartes"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Despot’s Claim (Renegade Raiders, id 000008968002): \"HERETIC ASTARTES model only.\""
+      ]
+    },
+    {
+      "id": "a3f6-e18b-d9e6-b841",
+      "entry": "Dread Reaver (Renegade Raiders, Chaos Space Marines)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Heretic Astartes"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Dread Reaver (Renegade Raiders, id 000008968003): \"HERETIC ASTARTES model only.\""
+      ]
+    },
+    {
+      "id": "b5e6-8586-a9a9-b6b",
+      "entry": "Mark of the Hound (Renegade Raiders, Chaos Space Marines)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Heretic Astartes"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Mark of the Hound (Renegade Raiders, id 000008968004): \"HERETIC ASTARTES model only.\""
+      ]
+    },
+    {
+      "id": "8ee0-de8d-3895-b1ac",
+      "entry": "Tyrant's Lash (Renegade Raiders, Chaos Space Marines)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Heretic Astartes"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Tyrant’s Lash (Renegade Raiders, id 000008968005): \"HERETIC ASTARTES model only.\""
+      ]
+    },
+    {
+      "id": "f208-950f-f62d-943a",
+      "entry": "Eater of Dread (Dread Talons, Chaos Space Marines)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Heretic Astartes"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Eater of Dread (Dread Talons, id 000008972002): \"HERETIC ASTARTES model only.\""
+      ]
+    },
+    {
+      "id": "d3d-1a0c-87b8-3401",
+      "entry": "Willbreaker (Dread Talons, Chaos Space Marines)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Heretic Astartes"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Willbreaker (Dread Talons, id 000008972005): \"HERETIC ASTARTES model only.\""
+      ]
+    },
+    {
+      "id": "281c-52a2-198-1047",
+      "entry": "Ironbound Enmity (Fellhammer Siege-host, Chaos Space Marines)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Heretic Astartes"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Ironbound Enmity (Fellhammer Siege-host, id 000008976004): \"HERETIC ASTARTES model only.\""
+      ]
+    },
+    {
+      "id": "786c-288a-5ed6-676e",
+      "entry": "Warp Tracer (Fellhammer Siege-host, Chaos Space Marines)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Heretic Astartes"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Warp Tracer (Fellhammer Siege-host, id 000008976005): \"HERETIC ASTARTES model only.\""
+      ]
+    },
+    {
+      "id": "5bd4-e482-a053-1184",
+      "entry": "Forge's Blessing (Soulforged Warpack, Chaos Space Marines)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Heretic Astartes"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Forge’s Blessing (Soulforged Warpack, id 000008985002): \"HERETIC ASTARTES model only.\""
+      ]
+    },
+    {
+      "id": "da72-b2d6-58a6-b821",
+      "entry": "Soul Harvester (Soulforged Warpack, Chaos Space Marines)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Heretic Astartes"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Soul Harvester (Soulforged Warpack, id 000008985005): \"HERETIC ASTARTES model only.\""
+      ]
+    },
+    {
+      "id": "a82c-bf6-f3dd-81ac",
+      "entry": "Tempting Addendum (Soulforged Warpack, Chaos Space Marines)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Heretic Astartes"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Tempting Addendum (Soulforged Warpack, id 000008985004): \"HERETIC ASTARTES model only.\""
+      ]
+    },
+    {
+      "id": "69c2-d22c-7296-c8d8",
+      "entry": "Terrorglut Parasite (Nightmare Hunt, Chaos Space Marines)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Heretic Astartes"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Terrorglut Parasite (Nightmare Hunt, id 000010641004): \"HERETIC ASTARTES model only.\""
+      ]
+    },
+    {
+      "id": "84aa-293d-a9dc-e7a8",
+      "entry": "Eager for Bloodshed (Huron's Marauders, Chaos Space Marines)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Heretic Astartes"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Eager for Bloodshed (Huron’s Marauders, id 000010688005): \"HERETIC ASTARTES model only.\""
+      ]
+    },
+    {
+      "id": "cef3-5dde-3b79-4cad",
+      "entry": "Empyric Symbiote (Renegade Warband, Chaos Space Marines)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Heretic Astartes"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Empyric Symbiote (Renegade Warband, id 000010694005): \"HERETIC ASTARTES model only.\""
+      ]
+    },
+    {
+      "id": "3b06-4a0d-209b-59bf",
+      "entry": "Eyes of the Hunter (Renegade Warband, Chaos Space Marines)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Heretic Astartes"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Eyes of the Hunter (Renegade Warband, id 000010694003): \"HERETIC ASTARTES model only.\""
+      ]
+    },
+    {
+      "id": "1dd9-391a-242d-7c99",
+      "entry": "Weaponised Hatred (Renegade Warband, Chaos Space Marines)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Heretic Astartes"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Weaponised Hatred (Renegade Warband, id 000010694002): \"HERETIC ASTARTES model only.\""
+      ]
+    },
+    {
+      "id": "12d7-6407-cf26-3abb",
+      "entry": "Insectile Murmuration (Flyblown Host, Death Guard)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Plague Marines"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Insectile Murmuration (Flyblown Host, id 000009729002): \"PLAGUE MARINES unit only.\""
+      ]
+    },
+    {
+      "id": "ca9d-efd7-c509-04ca",
+      "entry": "Plagueveil (Flyblown Host, Death Guard)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Plague Marines"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Plagueveil (Flyblown Host, id 000009729003): \"PLAGUE MARINES unit only.\""
+      ]
+    },
+    {
+      "id": "c1af-55bd-1303-dbb7",
+      "entry": "Warp Walker (Carnival of Excess, Emperor's Children)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "any": [
+          {
+            "keyword": "Emperor's Children"
+          },
+          {
+            "keyword": "Keeper of Secrets"
+          }
+        ]
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Warp Walker (Carnival of Excess, id 000010010005): \"Emperor’s Children or Keeper of Secrets model only.\""
+      ]
+    },
+    {
+      "id": "2c2a-02e4-f184-df16",
+      "entry": "Duplicitous Malediction (Changehost of Deceit, Thousand Sons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "any": [
+          {
+            "keyword": "Thousand Sons"
+          },
+          {
+            "keyword": "Lord of Change"
+          }
+        ]
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Duplicitous Malediction (Changehost of Deceit, id 000010197004): \"THOUSAND SONS or Lord of Change model only.\""
+      ]
+    },
+    {
+      "id": "1dc7-5ba1-1758-a0dd",
+      "entry": "Nethershriek Mind-eater (Changehost of Deceit, Thousand Sons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "any": [
+          {
+            "keyword": "Thousand Sons"
+          },
+          {
+            "keyword": "Lord of Change"
+          }
+        ]
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Nethershriek Mind-eater (Changehost of Deceit, id 000010197002): \"THOUSAND SONS or Lord of Change model only.\""
+      ]
+    },
+    {
+      "id": "eddd-9b27-00c2-b0ce",
+      "entry": "Blood-forged Armour (Khorne Daemonkin, World Eaters)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "any": [
+          {
+            "keyword": "Blood Legions"
+          },
+          {
+            "keyword": "World Eaters"
+          }
+        ]
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Blood-forged Armour (Khorne Daemonkin, id 000010078003): \"Blood Legions or World Eaters model only.\""
+      ]
+    },
+    {
+      "id": "ebfb-d2a4-5280-a6e6",
+      "entry": "Gore-stained Veterans (Butchers of Khorne, World Eaters)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Terminator Squad"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Gore-Stained Veterans (Butchers of Khorne, id 000010980003): \"TERMINATOR SQUAD unit only.\""
+      ]
+    },
+    {
+      "id": "22d9-3548-9e6e-fffb",
+      "entry": "Sanctified in Slaughter (Butchers of Khorne, World Eaters)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Terminator Squad"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Sanctified in Slaughter (Butchers of Khorne, id 000010980002): \"TERMINATOR SQUAD unit only.\""
+      ]
+    },
+    {
+      "id": "ab0f-119b-4628-eb86",
+      "entry": "Chaplet of Sacrifice (Hallowed Martyrs, Adepta Sororitas)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Adepta Sororitas"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Chaplet of Sacrifice (Hallowed Martyrs, id 000008470004): \"ADEPTA SORORITAS model only.\""
+      ]
+    },
+    {
+      "id": "302c-b8d2-7d21-305f",
+      "entry": "Saintly Example (Hallowed Martyrs, Adepta Sororitas)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Adepta Sororitas"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Saintly Example (Hallowed Martyrs, id 000008470002): \"ADEPTA SORORITAS model only.\""
+      ]
+    },
+    {
+      "id": "7056-256b-9392-bbbc",
+      "entry": "Through Suffering, Strength (Hallowed Martyrs, Adepta Sororitas)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Adepta Sororitas"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Through Suffering, Strength (Hallowed Martyrs, id 000008470003): \"ADEPTA SORORITAS model only.\""
+      ]
+    },
+    {
+      "id": "e77d-7180-7b77-4c42",
+      "entry": "Psalm of Righteous Judgement (Penitent Host, Adepta Sororitas)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Adepta Sororitas"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Psalm of Righteous Judgement (Penitent Host, id 000009029002): \"ADEPTA SORORITAS model only.\""
+      ]
+    },
+    {
+      "id": "32e8-f267-c03d-c48e",
+      "entry": "Fire and Fury (Bringers of Flame, Adepta Sororitas)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Adepta Sororitas"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Fire and Fury (Bringers of Flame, id 000009033004): \"ADEPTA SORORITAS model only.\""
+      ]
+    },
+    {
+      "id": "9105-7062-e61d-cc8b",
+      "entry": "Manual of Saint Griselda (Bringers of Flame, Adepta Sororitas)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Adepta Sororitas"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Manual of Saint Griselda (Bringers of Flame, id 000009033003): \"ADEPTA SORORITAS model only.\""
+      ]
+    },
+    {
+      "id": "b16a-1b5e-85a6-0e1b",
+      "entry": "Righteous Rage (Bringers of Flame, Adepta Sororitas)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Adepta Sororitas"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Righteous Rage (Bringers of Flame, id 000009033002): \"ADEPTA SORORITAS model only.\""
+      ]
+    },
+    {
+      "id": "ac74-f4fb-2471-0cd2",
+      "entry": "Blade of Saint Ellynor (Army of Faith, Adepta Sororitas)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Adepta Sororitas"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Blade of Saint Ellynor (Army of Faith, id 000009037003): \"ADEPTA SORORITAS model only.\""
+      ]
+    },
+    {
+      "id": "ea36-91b8-f9d0-524b",
+      "entry": "Divine Aspect (Army of Faith, Adepta Sororitas)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Adepta Sororitas"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Divine Aspect (Army of Faith, id 000009037004): \"ADEPTA SORORITAS model only.\""
+      ]
+    },
+    {
+      "id": "b6bd-5c3a-835b-08a8",
+      "entry": "Triptych of the Macharian Crusade (Army of Faith, Adepta Sororitas)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Adepta Sororitas"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Triptych of the Macharian Crusade (Army of Faith, id 000009037005): \"ADEPTA SORORITAS model only.\""
+      ]
+    },
+    {
+      "id": "5344-3b0c-c939-e6a2",
+      "entry": "Eyes of the Oracle (Champions of Faith, Adepta Sororitas)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Adepta Sororitas"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Eyes of the Oracle (Champions of Faith, id 000009831004): \"ADEPTA SORORITAS model only.\""
+      ]
+    },
+    {
+      "id": "6a87-e11a-7a83-54ac",
+      "entry": "Mark of Devotion (Champions of Faith, Adepta Sororitas)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Adepta Sororitas"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Mark of Devotion (Champions of Faith, id 000009831003): \"ADEPTA SORORITAS model only.\""
+      ]
+    },
+    {
+      "id": "2c1d-5416-8c0d-f790",
+      "entry": "Sanctified Amulet (Champions of Faith, Adepta Sororitas)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Adepta Sororitas"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Sanctified Amulet (Champions of Faith, id 000009831005): \"ADEPTA SORORITAS model only.\""
+      ]
+    },
+    {
+      "id": "4e52-3be7-153f-2ef8",
+      "entry": "Triptych of Judgement (Champions of Faith, Adepta Sororitas)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Adepta Sororitas"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Triptych of Judgement (Champions of Faith, id 000009831002): \"ADEPTA SORORITAS model only.\""
+      ]
+    },
+    {
+      "id": "bd97-06c3-a527-9a3e",
+      "entry": "Symphonic Payload (Chorus of Condemnation, Adepta Sororitas)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Exorcist"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Symphonic Payload (Chorus of Condemnation, id 000010860003): \"EXORCIST unit only.\""
+      ]
+    },
+    {
+      "id": "becb-e7cd-ff9f-f8ac",
+      "entry": "Perfervid Haste (Sacred Champions, Adepta Sororitas)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Adepta Sororitas"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Perfervid Haste (Sacred Champions, id 000010864003): \"ADEPTA SORORITAS model only.\""
+      ]
+    },
+    {
+      "id": "9cc7-bfa9-ca48-9853",
+      "entry": "Writ of Compunction (Sacred Champions, Adepta Sororitas)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Celestian Sacresants"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Writ of Compunction (Sacred Champions, id 000010864002): \"CELESTIAN SACRESANTS unit only.\""
+      ]
+    },
+    {
+      "id": "bda5-8424-0337-d8ff",
+      "entry": "Stealth-screened Cybercanids (Cohort Acquisitus, Adeptus Mechanicus)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Serberys Raiders"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Stealth-Screened Cybercanids (Cohort Acquisitus, id 000010871003): \"SERBERYS RAIDERS unit only.\""
+      ]
+    },
+    {
+      "id": "f8b3-8f83-2256-0216",
+      "entry": "Blackweave Shroud (Ordo Xenos Alien Hunters, Agents of the Imperium)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Agents of the Imperium"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Blackweave Shroud (Ordo Xenos Alien Hunters, id 000009126004): \"AGENTS OF THE IMPERIUM model only.\""
+      ]
+    },
+    {
+      "id": "5947-a87c-2425-2a48",
+      "entry": "Universal Anathema (Ordo Xenos Alien Hunters, Agents of the Imperium)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Agents of the Imperium"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Universal Anathema (Ordo Xenos Alien Hunters, id 000009126005): \"AGENTS OF THE IMPERIUM model only.\""
+      ]
+    },
+    {
+      "id": "c390-c4f9-4c37-5475",
+      "entry": "Clandestine Operation (Imperialis Fleet, Agents of the Imperium)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Agents of the Imperium"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Clandestine Operation (Imperialis Fleet, id 000009138002): \"AGENTS OF THE IMPERIUM model only.\""
+      ]
+    },
+    {
+      "id": "e180-015c-b361-d651",
+      "entry": "Digital Weapons (Imperialis Fleet, Agents of the Imperium)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Agents of the Imperium"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Digital Weapons (Imperialis Fleet, id 000009138004): \"AGENTS OF THE IMPERIUM model only.\""
+      ]
+    },
+    {
+      "id": "5311-c819-50b2-1464",
+      "entry": "Eye of the Augurium (Hallowed Conclave, Grey Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Grey Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Eye of the Augurium (Hallowed Conclave, id 000010352002): \"GREY KNIGHTS model only.\""
+      ]
+    },
+    {
+      "id": "8084-85d-a3a4-87e6",
+      "entry": "Inescapable Judgement (Psychic) (Hallowed Conclave, Grey Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Grey Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Inescapable Judgement (Psychic) (Hallowed Conclave, id 000010352003): \"GREY KNIGHTS model only.\""
+      ]
+    },
+    {
+      "id": "15d6-0fd2-69cf-6c36",
+      "entry": "Mandulian Reliquary (Warpbane Task Force, Grey Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Grey Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Mandulian Reliquary (Warpbane Task Force, id 000009777002): \"GREY KNIGHTS model only.\""
+      ]
+    },
+    {
+      "id": "729d-a08a-9b1f-5180",
+      "entry": "Paragon of Sanctity (Warpbane Task Force, Grey Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Grey Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Paragon of Sanctity (Warpbane Task Force, id 000009777005): \"GREY KNIGHTS model only.\""
+      ]
+    },
+    {
+      "id": "53d5-cb9a-c034-d6c9",
+      "entry": "Banishing Wave (Psychic) (Brotherhood Strike, Grey Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Grey Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Banishing Wave (Psychic) (Brotherhood Strike, id 000010348002): \"GREY KNIGHTS model only.\""
+      ]
+    },
+    {
+      "id": "9264-31fe-7ae2-98a3",
+      "entry": "Blinding Aura (Brotherhood Strike, Grey Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Grey Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Blinding Aura (Brotherhood Strike, id 000010348003): \"GREY KNIGHTS model only.\""
+      ]
+    },
+    {
+      "id": "981f-93de-3614-8ab7",
+      "entry": "Purity of Purpose (Brotherhood Strike, Grey Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Grey Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Purity of Purpose (Brotherhood Strike, id 000010348004): \"GREY KNIGHTS model only.\""
+      ]
+    },
+    {
+      "id": "9e5e-7b9a-9ccb-9ec9",
+      "entry": "Tome of Forbidden Ways (Brotherhood Strike, Grey Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Grey Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Tome of Forbidden Ways (Brotherhood Strike, id 000010348005): \"GREY KNIGHTS model only.\""
+      ]
+    },
+    {
+      "id": "160b-59d1-c37e-d3d5",
+      "entry": "Doomseer's Amulet (Augurium Task Force, Grey Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Grey Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Doomseer’s Amulet (Augurium Task Force, id 000010364005): \"GREY KNIGHTS model only.\""
+      ]
+    },
+    {
+      "id": "2678-0019-5c33-c623",
+      "entry": "Grimoire of Conjunctions (Augurium Task Force, Grey Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Grey Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Grimoire of Conjunctions (Augurium Task Force, id 000010364002): \"GREY KNIGHTS model only.\""
+      ]
+    },
+    {
+      "id": "c611-bc2c-1f4a-383f",
+      "entry": "One Foot in the Future (Augurium Task Force, Grey Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Grey Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: One Foot in the Future (Augurium Task Force, id 000010364004): \"GREY KNIGHTS model only.\""
+      ]
+    },
+    {
+      "id": "b12b-6a6b-1572-808d",
+      "entry": "Shield of Prophecy (Augurium Task Force, Grey Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Grey Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Shield of Prophecy (Augurium Task Force, id 000010364003): \"GREY KNIGHTS model only.\""
+      ]
+    },
+    {
+      "id": "a8ae-3a93-2fa9-fbce",
+      "entry": "Sigil of Exigence (Sanctic Spearhead, Grey Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Grey Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Sigil of Exigence (Sanctic Spearhead, id 000010360004): \"GREY KNIGHTS model only.\""
+      ]
+    },
+    {
+      "id": "5a01-f1f1-db42-1453",
+      "entry": "Pyresoul (Psychic) (Banishers, Grey Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Grey Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Pyresoul (Psychic) (Banishers, id 000010356005): \"GREY KNIGHTS model only.\""
+      ]
+    },
+    {
+      "id": "14e8-e8fd-ac0f-6924",
+      "entry": "Sigil of the Hunt (Banishers, Grey Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Grey Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Sigil of the Hunt (Banishers, id 000010356002): \"GREY KNIGHTS model only.\""
+      ]
+    },
+    {
+      "id": "54af-e64e-34b5-d9bd",
+      "entry": "Sixty-sixth Seal (Banishers, Grey Knights)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Grey Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: The Sixty-sixth Seal (Banishers, id 000010356004): \"GREY KNIGHTS model only.\" (D-139's close name for Sixty-sixth Seal)"
+      ]
+    },
+    {
+      "id": "7d25-b49e-85d4-d20a",
+      "entry": "Bastion Shield (Hearthband, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Leagues of Votann"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Bastion Shield (Hearthband, id 000009823002): \"LEAGUES OF VOTANN model only.\""
+      ]
+    },
+    {
+      "id": "ef91-2506-ac67-5a93",
+      "entry": "Ironskein (Hearthband, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Leagues of Votann"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Ironskein (Hearthband, id 000009823004): \"LEAGUES OF VOTANN model only.\""
+      ]
+    },
+    {
+      "id": "2908-04e0-3f3c-dfab",
+      "entry": "Eye For Weakness (Persecution Prospect, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Leagues of Votann"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Eye for Weakness (Persecution Prospect, id 000010439002): \"LEAGUES OF VOTANN model only.\""
+      ]
+    },
+    {
+      "id": "6194-dfd6-e9af-6585",
+      "entry": "Nomad Strategist (Persecution Prospect, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Leagues of Votann"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Nomad Strategist (Persecution Prospect, id 000010439005): \"LEAGUES OF VOTANN model only.\""
+      ]
+    },
+    {
+      "id": "b031-0da4-5d52-dd4f",
+      "entry": "Surgical Saboteur (Persecution Prospect, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Leagues of Votann"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Surgical Saboteur (Persecution Prospect, id 000010439004): \"LEAGUES OF VOTANN model only.\""
+      ]
+    },
+    {
+      "id": "5e4b-a70c-c422-6c61",
+      "entry": "Writ of Acquisition (Persecution Prospect, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Leagues of Votann"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Writ of Acquisition (Persecution Prospect, id 000010439003): \"LEAGUES OF VOTANN model only.\""
+      ]
+    },
+    {
+      "id": "0817-8eb3-9b75-ad7e",
+      "entry": "Ancestral Crest (Needgaârd Oathband, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Leagues of Votann"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Ancestral Crest (Needgaârd Oathband, id 000010435005): \"LEAGUES OF VOTANN model only.\""
+      ]
+    },
+    {
+      "id": "7c61-0dcb-0802-cb98",
+      "entry": "Dead Reckoning (Needgaârd Oathband, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Leagues of Votann"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Dead Reckoning (Needgaârd Oathband, id 000010435003): \"LEAGUES OF VOTANN model only.\""
+      ]
+    },
+    {
+      "id": "d187-cd04-8370-8612",
+      "entry": "Iron Ambassador (Needgaârd Oathband, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Leagues of Votann"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Iron Ambassador (Needgaârd Oathband, id 000010435004): \"LEAGUES OF VOTANN model equipped with an Autoch-pattern combi-bolter only.\""
+      ],
+      "note": "Wahapedia's line also says \"equipped with an Autoch-pattern combi-bolter\": wargear the bearer condition can't hold; BSData's `unread` stays (D-154)"
+    },
+    {
+      "id": "9c61-9b04-2baf-1c12",
+      "entry": "Oathbound Speculator (Needgaârd Oathband, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Leagues of Votann"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Oathbound Speculator (Needgaârd Oathband, id 000010435002): \"LEAGUES OF VOTANN model only.\""
+      ]
+    },
+    {
+      "id": "1b78-e427-3c50-e81d",
+      "entry": "Dêlvwerke Navigator (Dêlve Assault Shift, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Leagues of Votann"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Dêlvwerke Navigator (Dêlve Assault Shift, id 000010443002): \"LEAGUES OF VOTANN model only.\""
+      ]
+    },
+    {
+      "id": "97da-2424-fa61-1bdf",
+      "entry": "Multiwave System Jammer (Dêlve Assault Shift, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Leagues of Votann"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Multiwave System Jammer (Dêlve Assault Shift, id 000010443003): \"LEAGUES OF VOTANN model only.\""
+      ]
+    },
+    {
+      "id": "71cf-2707-fc5f-5f50",
+      "entry": "Piledriver (Dêlve Assault Shift, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Leagues of Votann"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Piledriver (Dêlve Assault Shift, id 000010443005): \"LEAGUES OF VOTANN model only.\""
+      ]
+    },
+    {
+      "id": "fe19-a88f-cca8-bd73",
+      "entry": "Quake Supervisor (Dêlve Assault Shift, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Leagues of Votann"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Quake Supervisor (Dêlve Assault Shift, id 000010443004): \"LEAGUES OF VOTANN model only.\""
+      ]
+    },
+    {
+      "id": "3383-7b1a-0d06-7cf3",
+      "entry": "Trivârg Cyber Implant (Brandfast Oathband, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Leagues of Votann"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Trivärg Cyber Implant (Brandfast Oathband, id 000010447003): \"LEAGUES OF VOTANN model only.\""
+      ]
+    },
+    {
+      "id": "874b-263c-74b0-1804",
+      "entry": "Asset Manipulator (Mercenary Oathband, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Leagues of Votann"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Asset Manipulator (Mercenary Oathband, id 000010708005): \"LEAGUES OF VOTANN model only.\""
+      ]
+    },
+    {
+      "id": "201a-6d33-642b-89ea",
+      "entry": "Etacarn SB9 Targeting Implant (Mercenary Oathband, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Leagues of Votann"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Etacarn SB9 Targeting Implant (Mercenary Oathband, id 000010708004): \"LEAGUES OF VOTANN model only.\""
+      ]
+    },
+    {
+      "id": "5e68-0685-59e6-34f1",
+      "entry": "Optimised Attack Lines (Armoured Trailblazers, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Sagitaur"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Optimised Attack Lines (Armoured Trailblazers, id 000011056003): \"SAGITAUR unit only.\""
+      ]
+    },
+    {
+      "id": "6a72-3574-4f55-1bc4",
+      "entry": "Saturation Rounds (Armoured Trailblazers, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Sagitaur"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Saturation Rounds (Armoured Trailblazers, id 000011056002): \"SAGITAUR unit only.\""
+      ]
+    },
+    {
+      "id": "df55-c20a-27f8-c415",
+      "entry": "Pan-spectral Lockons (Farseekers, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Pioneers"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Pan-Spectral Lockons (Farseekers, id 000011060002): \"PIONEERS unit only.\""
+      ]
+    },
+    {
+      "id": "c839-8281-c627-ecba",
+      "entry": "Shroudwërke Talismans (Farseekers, Xenos - Leagues of Votann)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Yaegirs"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Shroudwërke Talismans (Farseekers, id 000011060003): \"YAEGIRS unit only.\""
+      ]
+    },
+    {
+      "id": "3cc5-4b3-9380-981a",
+      "entry": "Enaegic Dermal Bond (Awakened Dynasty, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Necrons"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Enaegic Dermal Bond (Awakened Dynasty, id 000008372005): \"NECRONS model only.\""
+      ]
+    },
+    {
+      "id": "76a0-7f0a-49e7-992a",
+      "entry": "Nether-realm Casket (Awakened Dynasty, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Necrons"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Nether-realm Casket (Awakened Dynasty, id 000008372003): \"NECRONS model only.\""
+      ]
+    },
+    {
+      "id": "a89b-612a-b6f-40ee",
+      "entry": "Phasal Subjugator (Awakened Dynasty, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Necrons"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Phasal Subjugator (Aura) (Awakened Dynasty, id 000008372004): \"NECRONS model only.\""
+      ]
+    },
+    {
+      "id": "a562-e37c-3a4d-d152",
+      "entry": "Veil of Darkness (Awakened Dynasty, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Necrons"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Veil of Darkness (Awakened Dynasty, id 000008372002): \"NECRONS model only.\""
+      ]
+    },
+    {
+      "id": "cb96-5b69-ad55-31ce",
+      "entry": "Eternal Madness (Annihilation Legion, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Necrons"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Eternal Madness (Annihilation Legion, id 000008543002): \"NECRONS model only.\""
+      ]
+    },
+    {
+      "id": "8923-bbd7-b53b-71c6",
+      "entry": "Ingrained Superiority (Annihilation Legion, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Necrons"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Ingrained Superiority (Annihilation Legion, id 000008543003): \"NECRONS model only.\""
+      ]
+    },
+    {
+      "id": "11d5-61c1-bc4a-d9ca",
+      "entry": "Arisen Tyrant (Hypercrypt Legion, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Necrons"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Arisen Tyrant (Hypercrypt Legion, id 000008554003): \"NECRONS model only.\""
+      ]
+    },
+    {
+      "id": "d191-f492-ef11-6c9d",
+      "entry": "Dimensional Overseer (Hypercrypt Legion, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Necrons"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Dimensional Overseer (Hypercrypt Legion, id 000008554002): \"NECRONS model only.\""
+      ]
+    },
+    {
+      "id": "e294-31a1-a398-8695",
+      "entry": "Hyperspatial Transfer Node (Hypercrypt Legion, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Necrons"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Hyperspatial Transfer Node (Hypercrypt Legion, id 000008554004): \"NECRONS model only.\""
+      ]
+    },
+    {
+      "id": "ebd8-d7a3-52cf-4a4b",
+      "entry": "Osteoclave Fulcrum (Hypercrypt Legion, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Necrons"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Osteoclave Fulcrum (Hypercrypt Legion, id 000008554005): \"NECRONS model only.\""
+      ]
+    },
+    {
+      "id": "0def-3e8b-cd0d-f2aa",
+      "entry": "Chrono-impedance Fields (Starshatter Arsenal, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Necrons"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Chrono-impedance Fields (Starshatter Arsenal, id 000009749005): \"NECRONS model only.\""
+      ]
+    },
+    {
+      "id": "40fb-0220-5d6a-4b29",
+      "entry": "Demanding Leader (Starshatter Arsenal, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Necrons"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Demanding Leader (Starshatter Arsenal, id 000009749004): \"NECRONS model only.\""
+      ]
+    },
+    {
+      "id": "d8be-0f2f-0902-ae47",
+      "entry": "Miniaturised Nebuloscope (Starshatter Arsenal, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Necrons"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Miniaturised Nebuloscope (Starshatter Arsenal, id 000009749003): \"NECRONS model only.\""
+      ]
+    },
+    {
+      "id": "855d-dea4-9142-0b71",
+      "entry": "Gauntlet of Compression (Cryptek Conclave, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Necrons"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Gauntlet of Compression (Cryptek Conclave, id 000010664004): \"NECRONS model only.\""
+      ]
+    },
+    {
+      "id": "cede-96ee-5e36-d4de",
+      "entry": "Quantum Abacus (Cryptek Conclave, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Necrons"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Quantum Abacus (Cryptek Conclave, id 000010664002): \"NECRONS model only.\""
+      ]
+    },
+    {
+      "id": "3f7d-0bb3-4dac-e7f0",
+      "entry": "Enlivened Sentinels (Hand of the Dynasty, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Necron Warriors"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Enlivened Sentinels (Hand of the Dynasty, id 000010883002): \"NECRON WARRIORS unit only.\""
+      ]
+    },
+    {
+      "id": "c52f-551b-cf6a-f3df",
+      "entry": "Tools of Dominion (Hand of the Dynasty, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Immortals"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Tools of Dominion (Hand of the Dynasty, id 000010883003): \"IMMORTALS unit only.\""
+      ]
+    },
+    {
+      "id": "8cbd-2a03-051c-5313",
+      "entry": "Deepening Madness (Skyshroud Spearhead, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "all": [
+          {
+            "keyword": "Destroyer Cult"
+          },
+          {
+            "keyword": "Mounted"
+          }
+        ]
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Deepening Madness (Skyshroud Spearhead, id 000010887003): \"DESTROYER CULT MOUNTED unit only.\""
+      ]
+    },
+    {
+      "id": "584a-8c54-370a-0a87",
+      "entry": "Recursive Reanimation (Skyshroud Spearhead, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Tomb Blades"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Recursive Reanimation (Skyshroud Spearhead, id 000010887002): \"TOMB BLADES unit only.\""
+      ]
+    },
+    {
+      "id": "f6dc-cb62-4dad-528d",
+      "entry": "Mortality Shroud (Aura) (The Phaeron's Armoury, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Obelisk"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Mortality Shroud (Aura) (The Phaeron's Armoury, id 000010891003): \"OBELISK unit only.\""
+      ]
+    },
+    {
+      "id": "cb60-485d-6054-36e5",
+      "entry": "Prelocational Optimiser (The Phaeron's Armoury, Xenos - Necrons)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Necrons"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Relocational Optimiser (The Phaeron's Armoury, id 000010891002): \"NECRONS model only.\" (D-139's close name for Prelocational Optimiser)"
+      ]
+    },
+    {
+      "id": "bfd3-e26-ad9d-3079",
+      "entry": "Da Boss Is Watchin' (War Horde, Xenos - Orks)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Orks"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Da Boss is Watchin' (War Horde, id 000008367003): \"ORKS model only.\""
+      ]
+    },
+    {
+      "id": "ed0c-e9cb-399f-a5a2",
+      "entry": "Follow Me Ladz (War Horde, Xenos - Orks)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Orks"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Follow Me Ladz (War Horde, id 000008367005): \"ORKS model only.\""
+      ]
+    },
+    {
+      "id": "40fb-e485-dca0-cb12",
+      "entry": "Headwoppa’s Killchoppa (War Horde, Xenos - Orks)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Orks"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Headwoppa's Killchoppa (War Horde, id 000008367002): \"ORKS model only.\""
+      ]
+    },
+    {
+      "id": "e201-253f-1f52-e389",
+      "entry": "Kunnin’ But Brutal (War Horde, Xenos - Orks)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "Orks"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Kunnin' But Brutal (War Horde, id 000008367004): \"ORKS model only.\""
+      ]
+    },
+    {
+      "id": "8890-1932-b85c-f7de",
+      "entry": "Precision of the Patient Hunter (Kauyon, Xenos - T'au Empire)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "T'au Empire"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Precision of the Patient Hunter (Kauyon, id 000008442003): \"T’AU EMPIRE model only.\""
+      ]
+    },
+    {
+      "id": "a4bd-c0a7-e26e-ece8",
+      "entry": "Solid-image Projection Unit (Kauyon, Xenos - T'au Empire)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "T'au Empire"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Solid-image Projection Unit (Kauyon, id 000008442004): \"T’AU EMPIRE model only.\""
+      ]
+    },
+    {
+      "id": "2dfa-595c-d3ff-b712",
+      "entry": "Strategic Conqueror (Mont'ka, Xenos - T'au Empire)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "T'au Empire"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Strategic Conqueror (Mont’ka, id 000008811004): \"T’AU EMPIRE model only.\""
+      ]
+    },
+    {
+      "id": "34f8-64e7-2649-37c1",
+      "entry": "Strike Swiftly (Mont'ka, Xenos - T'au Empire)",
+      "kind": "enhancement_bearer",
+      "expect": null,
+      "value": {
+        "keyword": "T'au Empire"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Strike Swiftly (Mont’ka, id 000008811005): \"T’AU EMPIRE model only.\""
       ]
     }
   ]

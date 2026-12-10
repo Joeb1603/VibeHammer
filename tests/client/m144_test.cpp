@@ -78,13 +78,13 @@ TEST(M144_Builder, AnUnknownLimitsUnitIsANoteAndStartStaysEnabled) {
     ArmyBuilder b(root);
     b.set_battle_size(BattleSize::StrikeForce);
     ASSERT_EQ(b.load(Side::A, dir / "marines.json"), std::nullopt);
+    // M152 (D-154): the limit is read from BSData's conditions now, so it is checked (the list keeps within it) and
+    // there is no note; a limit still unknown would be one (core's D146_Unverified keeps the note's form).
     const std::vector<BuilderProblem> notes = b.unverified(Side::A);
     const auto agent = std::find_if(notes.begin(), notes.end(), [](const BuilderProblem& p) {
         return p.text.find("'Assigned Agents - Character'") != std::string::npos;
     });
-    ASSERT_NE(agent, notes.end());
-    EXPECT_TRUE(agent->unit.has_value());  // the first unit it covers
-    EXPECT_EQ(agent->text.rfind("25.04 (D-146): legality unverified", 0), 0u) << agent->text;
+    EXPECT_EQ(agent, notes.end());
     EXPECT_TRUE(b.problems(Side::A).empty()) << problems_text(b, Side::A);
     EXPECT_TRUE(b.can_start()) << b.start_problem().value_or("");
     fs::remove_all(dir);

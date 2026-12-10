@@ -192,7 +192,9 @@ TEST(R25_04_ToweringExample, TheArmyFactionIsTheMusterRules) {
     for (const auto& [id, keyword] : {std::pair<std::string, std::string>{kTitanicus, "Adeptus Titanicus"},
                                       {kTraitoris, "Titanicus Traitoris"}}) {
         const Catalogue& c = catalogue_of(id);
-        ASSERT_EQ(c.muster_rules.size(), 1u) << id;
+        // M152 (D-154): and one allies rule (Freeblades, Dreadblades) after it, which muster_rule never returns.
+        ASSERT_EQ(c.muster_rules.size(), 2u) << id;
+        EXPECT_EQ(ally_rules(c).size(), 1u) << id;
         EXPECT_EQ(c.muster_rules[0].rule, "Towering Example");
         EXPECT_EQ(c.muster_rules[0].army_faction, keyword);
         EXPECT_TRUE(c.muster_rules[0].no_detachments);
@@ -437,7 +439,20 @@ TEST(D146_Unverified, AnAssignedAgentInASpaceMarineArmyIsANoteNotAProblem) {
     const std::vector<ArmyProblem> none = unverified_limits(l, f, factions().resolve);
     for (const ArmyProblem& n : none) EXPECT_EQ(n.reason.find("Assigned Agents"), std::string::npos) << n.reason;
     l.units.push_back(unit_of(c, "Inquisitor Greyfax"));  // an Assigned Agents CHARACTER with list data
-    const std::vector<ArmyProblem> notes = unverified_limits(l, f, factions().resolve);
+    // M152 (D-154): BSData's conditions are read, so the limit is checked and there is no note; the note's form is kept
+    // for a limit still unknown (here a copy of the catalogue with this one unread again).
+    EXPECT_TRUE(with(unverified_limits(l, f, factions().resolve), "Assigned Agents").empty());
+    Catalogue unread = c;
+    for (CategoryLimit& limit : unread.category_limits) {
+        if (limit.category != "Assigned Agents - Character") continue;
+        limit.conditional.reset();
+        limit.unknown = "a modifier's conditions depend on the army's other units (D-139)";
+    }
+    std::vector<Datasheet> held;
+    for (const ArmyUnit& u : l.units) held.push_back(sheet(u.unit_file));
+    std::vector<const Datasheet*> ptrs;
+    for (const Datasheet& d : held) ptrs.push_back(&d);
+    const std::vector<ArmyProblem> notes = unverified_limits(l, unread, ptrs);
     const std::vector<ArmyProblem> agents = with(notes, "'Assigned Agents - Character'");
     ASSERT_EQ(agents.size(), 1u) << all(notes);
     EXPECT_EQ(agents[0].unit, l.units.size() - 1);
@@ -454,11 +469,14 @@ TEST(D146_Unverified, AnAssignedAgentInASpaceMarineArmyIsANoteNotAProblem) {
 
 TEST(D146_Unverified, EveryUnknownLimitIsAnAllyCap) {
     // D-146 section 5 (correcting D-139's "the Knights' War Dog share"): the 101 unknown limits are all ally caps.
+    // M152 (D-154): each is now read from BSData's conditions (`conditional`), none is unknown.
     std::size_t unknown = 0;
+    std::size_t conditional = 0;
     for (const Faction& f : factions().all) {
         for (const CategoryLimit& limit : f.loaded.data->category_limits) {
-            if (!limit.unknown) continue;
-            ++unknown;
+            if (limit.unknown) ++unknown;
+            if (!limit.conditional) continue;
+            ++conditional;
             const std::string& k = limit.category;
             const bool ally = k.rfind("Assigned Agents", 0) == 0 || k == "Faction: Imperial Knights" ||
                               k.find("War Dog") != std::string::npos || k.find("Abhorrent") != std::string::npos ||
@@ -469,7 +487,8 @@ TEST(D146_Unverified, EveryUnknownLimitIsAnAllyCap) {
             EXPECT_TRUE(ally) << f.id << ": " << k;
         }
     }
-    EXPECT_EQ(unknown, 101u);
+    EXPECT_EQ(unknown, 0u);
+    EXPECT_EQ(conditional, 101u);
 }
 
 // ==== D-146 section 6: 25.04's two halves ====

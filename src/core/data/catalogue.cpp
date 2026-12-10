@@ -300,9 +300,120 @@ Json write_enhancement(const Enhancement& e) {
     return j;
 }
 
+// ---- M152 (D-154): conditional caps ----
+
+constexpr std::pair<CountTest, const char*> kCountTests[] = {
+    {CountTest::AtLeast, "at_least"}, {CountTest::AtMost, "at_most"},   {CountTest::LessThan, "less_than"},
+    {CountTest::GreaterThan, "greater_than"}, {CountTest::EqualTo, "equal_to"}, {CountTest::NotEqualTo, "not_equal_to"}};
+
+ArmyCondition read_army_condition(const Json& j, const std::string& where) {
+    if (!j.is_object() || j.size() != (j.contains("count") ? 2U : 1U)) {
+        fail(where, "D-154: a condition is {\"count\": [...], <test>: n}, {\"all\"}, {\"any\"} or {\"not\"}");
+    }
+    ArmyCondition c;
+    if (j.contains("count")) {
+        c.kind = ArmyCondition::Kind::Count;
+        c.count = strings(j, "count", where, true);
+        bool found = false;
+        for (const auto& [test, key] : kCountTests) {
+            if (!j.contains(key)) continue;
+            c.test = test;
+            c.value = integer(j, key, where);
+            found = true;
+        }
+        if (!found) fail(where, "D-154: a count's test is at_least, at_most, less_than, greater_than, equal_to or not_equal_to");
+        return c;
+    }
+    if (j.contains("not")) {
+        c.kind = ArmyCondition::Kind::Not;
+        c.terms.push_back(read_army_condition(j.at("not"), where + ".not"));
+        return c;
+    }
+    const char* key = j.contains("all") ? "all" : j.contains("any") ? "any" : nullptr;
+    if (key == nullptr || !j.at(key).is_array() || j.at(key).size() < 2) {
+        fail(where, "D-154: 'all' and 'any' list two conditions or more");
+    }
+    c.kind = j.contains("all") ? ArmyCondition::Kind::All : ArmyCondition::Kind::Any;
+    for (std::size_t i = 0; i < j.at(key).size(); ++i) {
+        c.terms.push_back(read_army_condition(j.at(key).at(i), where + "." + key + "[" + std::to_string(i) + "]"));
+    }
+    return c;
+}
+
+Json write_army_condition(const ArmyCondition& c) {
+    switch (c.kind) {
+        case ArmyCondition::Kind::Count: {
+            Json j = {{"count", c.count}};
+            for (const auto& [test, key] : kCountTests) {
+                if (test == c.test) j[key] = c.value;
+            }
+            return j;
+        }
+        case ArmyCondition::Kind::Not:
+            return {{"not", write_army_condition(c.terms.front())}};
+        case ArmyCondition::Kind::All:
+        case ArmyCondition::Kind::Any: {
+            Json terms = Json::array();
+            for (const ArmyCondition& t : c.terms) terms.push_back(write_army_condition(t));
+            return {{c.kind == ArmyCondition::Kind::All ? "all" : "any", terms}};
+        }
+    }
+    return {};
+}
+
+constexpr std::pair<CapStep::Op, const char*> kCapOps[] = {
+    {CapStep::Op::Set, "set"}, {CapStep::Op::Increment, "increment"}, {CapStep::Op::Decrement, "decrement"}};
+
+std::vector<CapStep> read_cap_steps(const Json& j, const char* key, const std::string& where) {
+    std::vector<CapStep> out = list<CapStep>(j, key, where, true, [](const Json& s, const std::string& at) {
+        check_keys(s, {"set", "increment", "decrement", "if", "per"}, at);
+        CapStep step;
+        int ops = 0;
+        for (const auto& [op, name] : kCapOps) {
+            if (!s.contains(name)) continue;
+            step.op = op;
+            step.value = integer(s, name, at);
+            ++ops;
+        }
+        if (ops != 1) fail(at, "D-154: a step sets, increments or decrements");
+        if (s.contains("if")) step.when = read_army_condition(s.at("if"), at + ".if");
+        if (s.contains("per")) {
+            const Json& r = s.at("per");
+            const std::string rat = at + ".per";
+            check_keys(r, {"count", "every", "times", "round_up"}, rat);
+            step.per = CapRepeat{strings(r, "count", rat, true), integer(r, "every", rat), integer(r, "times", rat),
+                                 flag(r, "round_up", rat)};
+            if (step.per->every < 1 || step.op == CapStep::Op::Set) fail(rat, "D-154: a repeat is every 1 or more, not of a set");
+        }
+        return step;
+    });
+    if (out.empty() || out.front().op != CapStep::Op::Set || out.front().when || out.front().per) {
+        fail(where, "D-154: a conditional cap starts with its plain value (\"set\")");
+    }
+    return out;
+}
+
+Json write_cap_steps(const std::vector<CapStep>& steps) {
+    Json out = Json::array();
+    for (const CapStep& step : steps) {
+        Json j = Json::object();
+        for (const auto& [op, name] : kCapOps) {
+            if (op == step.op) j[name] = step.value;
+        }
+        if (step.when) j["if"] = write_army_condition(*step.when);
+        if (step.per) {
+            Json r = {{"count", step.per->count}, {"every", step.per->every}, {"times", step.per->times}};
+            if (step.per->round_up) r["round_up"] = true;
+            j["per"] = r;
+        }
+        out.push_back(j);
+    }
+    return out;
+}
+
 CategoryLimit read_category_limit(const Json& j, const std::string& where) {
-    check_keys(j, {"category", "per", "incursion", "strike_force", "with_detachment", "unknown", "datasheets",
-                   "imported"},
+    check_keys(j, {"category", "per", "incursion", "strike_force", "with_detachment", "unknown", "conditional",
+                   "datasheets", "imported"},
                where);
     CategoryLimit l;
     l.category = str(j, "category", where);
@@ -322,6 +433,15 @@ CategoryLimit read_category_limit(const Json& j, const std::string& where) {
         }
     }
     l.unknown = opt_str(j, "unknown", where);
+    if (j.contains("conditional")) {  // M152 (D-154)
+        const Json& c = j.at("conditional");
+        const std::string at = where + ".conditional";
+        check_keys(c, {"incursion", "strike_force"}, at);
+        l.conditional = ConditionalCap{read_cap_steps(c, "incursion", at), read_cap_steps(c, "strike_force", at)};
+        if (l.unknown || !l.with_detachment.empty() || l.incursion || l.strike_force) {
+            fail(where, "D-154: a conditional limit has no plain caps, no detachment's and is not unknown");
+        }
+    }
     l.datasheets = strings(j, "datasheets", where, true);
     l.imported = integer(j, "imported", where);
     return l;
@@ -340,9 +460,47 @@ Json write_category_limit(const CategoryLimit& l) {
         j["with_detachment"] = w;
     }
     put_opt(j, "unknown", l.unknown);
+    if (l.conditional) {
+        j["conditional"] = {{"incursion", write_cap_steps(l.conditional->incursion)},
+                            {"strike_force", write_cap_steps(l.conditional->strike_force)}};
+    }
     j["datasheets"] = l.datasheets;
     j["imported"] = l.imported;
     return j;
+}
+
+// M152 (D-154): an allies rule (Titanic Support, Freeblades, Dreadblades), typed by the fetch tool from Wahapedia.
+RuleSource read_rule_source(const Json& j, const std::string& where) {
+    RuleSource s{str(j, "rule", where), str(j, "source", where), str(j, "hash", where)};
+    if (s.source.rfind("wahapedia:", 0) != 0 || s.hash.rfind("fnv1a64:", 0) != 0) {
+        fail(where, "D-154: an allies rule's source is \"wahapedia:<id>\" with its text's \"fnv1a64:\" hash");
+    }
+    return s;
+}
+
+MusterRule read_ally_rule(const Json& r, const std::string& at) {
+    check_keys(r, {"rule", "source", "hash", "allies", "swap"}, at);
+    MusterRule m;
+    m.source = read_rule_source(r, at);
+    m.rule = m.source->rule;
+    const Json& a = r.at("allies");
+    const std::string aat = at + ".allies";
+    check_keys(a, {"faction", "every_model", "options", "not_warlord", "no_enhancements"}, aat);
+    AllyAllowance allies;
+    allies.faction = str(a, "faction", aat);
+    allies.every_model = str(a, "every_model", aat);
+    allies.options = list<AllyOption>(a, "options", aat, true, [](const Json& o, const std::string& oat) {
+        check_keys(o, {"keywords", "models"}, oat);
+        AllyOption opt{strings(o, "keywords", oat, true), integer(o, "models", oat)};
+        if (opt.models < 1) fail(oat, "D-154: an option allows one model or more");
+        return opt;
+    });
+    if (allies.options.empty()) fail(aat, "D-154: an allies rule has an option");
+    allies.not_warlord = flag(a, "not_warlord", aat);
+    allies.no_enhancements = flag(a, "no_enhancements", aat);
+    m.allies = std::move(allies);
+    if (r.contains("swap")) m.swap = read_rule_source(r.at("swap"), at + ".swap");
+    return m;
 }
 
 // The file's cross-references: every enhancement's detachments are the catalogue's, each detachment and enhancement
@@ -386,7 +544,7 @@ void derive(Catalogue& c, const std::filesystem::path& repo_root, KeywordCache& 
     std::vector<std::string> first_seen;
     std::vector<std::string> ruled;  // M144 (D-146): a muster rule's army faction comes first (Towering Example's)
     for (const MusterRule& r : c.muster_rules) {
-        if (!has(ruled, r.army_faction)) ruled.push_back(r.army_faction);
+        if (!r.allies && !has(ruled, r.army_faction)) ruled.push_back(r.army_faction);  // M152: not an allies rule's
     }
     for (const CatalogueDatasheet& d : c.datasheets) {
         if (!d.path || c.derived.by_path.contains(*d.path)) continue;
@@ -458,6 +616,7 @@ void to_json(Json& j, const Catalogue& v) {
         put_opt(s, "excluded", d.excluded);
         put_opt(s, "error", d.error);
         put_list(s, "faction_keywords", d.faction_keywords);
+        put_list(s, "keywords", d.keywords);
         sheets.push_back(s);
     }
     j["datasheets"] = sheets;
@@ -487,7 +646,23 @@ void to_json(Json& j, const Catalogue& v) {
     }
     if (!v.muster_rules.empty()) {
         Json rules = Json::array();
+        const auto source = [](const RuleSource& x) {
+            return Json{{"rule", x.rule}, {"source", x.source}, {"hash", x.hash}};
+        };
         for (const MusterRule& r : v.muster_rules) {
+            if (r.allies) {  // M152 (D-154)
+                Json j2 = source(*r.source);
+                const AllyAllowance& a = *r.allies;
+                Json options = Json::array();
+                for (const AllyOption& o : a.options) options.push_back({{"keywords", o.keywords}, {"models", o.models}});
+                Json allowance = {{"faction", a.faction}, {"every_model", a.every_model}, {"options", options}};
+                if (a.not_warlord) allowance["not_warlord"] = true;
+                if (a.no_enhancements) allowance["no_enhancements"] = true;
+                j2["allies"] = allowance;
+                if (r.swap) j2["swap"] = source(*r.swap);
+                rules.push_back(j2);
+                continue;
+            }
             rules.push_back({{"rule", r.rule},
                              {"army_faction", r.army_faction},
                              {"no_detachments", r.no_detachments},
@@ -523,10 +698,11 @@ Catalogue parse_catalogue(const Json& j, const std::string& where) {
         return CatalogueLink{str(l, "name", w), str(l, "file", w), l.at("import_root_entries").get<bool>()};
     });
     c.datasheets = list<CatalogueDatasheet>(j, "datasheets", where, true, [](const Json& d, const std::string& w) {
-        check_keys(d, {"name", "id", "path", "via", "excluded", "error", "faction_keywords"}, w);
+        check_keys(d, {"name", "id", "path", "via", "excluded", "error", "faction_keywords", "keywords"}, w);
         CatalogueDatasheet s{str(d, "name", w),         str(d, "id", w),          opt_str(d, "path", w),
                              opt_str(d, "via", w),      opt_str(d, "excluded", w), opt_str(d, "error", w),
-                             strings(d, "faction_keywords", w, false)};
+                             strings(d, "faction_keywords", w, false), strings(d, "keywords", w, false)};
+        if (!s.keywords.empty() && s.faction_keywords.empty()) fail(w, "D-154: a link's keywords come with its faction's");
         if (s.path.has_value() == (s.excluded.has_value() || s.error.has_value())) {
             fail(w, "D-137: an offered datasheet has a path, or is excluded or failed");
         }
@@ -563,6 +739,7 @@ Catalogue parse_catalogue(const Json& j, const std::string& where) {
         return ArmyRule{str(r, "name", at), str(r, "id", at), str(r, "text", at)};
     });
     c.muster_rules = list<MusterRule>(j, "muster_rules", where, false, [](const Json& r, const std::string& at) {
+        if (r.contains("allies")) return read_ally_rule(r, at);  // M152 (D-154)
         check_keys(r, {"rule", "army_faction", "no_detachments", "warlord_without_character", "disposition"}, at);
         MusterRule m;
         m.rule = str(r, "rule", at);
@@ -644,9 +821,31 @@ const CatalogueDatasheet* find_offered(const Catalogue& c, std::string_view name
 const std::vector<std::string>& army_faction_keywords(const Catalogue& c) { return c.derived.army_faction_keywords; }
 
 const MusterRule* muster_rule(const Catalogue& c, std::string_view army_faction) {
-    const auto it = std::find_if(c.muster_rules.begin(), c.muster_rules.end(),
-                                 [&](const MusterRule& r) { return iequals(r.army_faction, army_faction); });
+    const auto it = std::find_if(c.muster_rules.begin(), c.muster_rules.end(), [&](const MusterRule& r) {
+        return !r.allies && iequals(r.army_faction, army_faction);
+    });
     return it == c.muster_rules.end() ? nullptr : &*it;
+}
+
+std::vector<const MusterRule*> ally_rules(const Catalogue& c) {
+    std::vector<const MusterRule*> out;
+    for (const MusterRule& r : c.muster_rules) {
+        if (r.allies) out.push_back(&r);
+    }
+    return out;
+}
+
+std::vector<std::string> offered_keywords(const Catalogue& c, std::string_view unit_file, const Datasheet& sheet) {
+    std::vector<std::string> out;
+    const auto add = [&](const std::vector<std::string>& from) {
+        for (const std::string& k : from) {
+            if (std::none_of(out.begin(), out.end(), [&](const std::string& x) { return iequals(x, k); })) out.push_back(k);
+        }
+    };
+    add(sheet.keywords);
+    add(offered_faction_keywords(c, unit_file, sheet));
+    if (const CatalogueDatasheet* d = offered_at(c, unit_file)) add(d->keywords);
+    return out;
 }
 
 const CatalogueDatasheet* offered_at(const Catalogue& c, std::string_view unit_file) {
@@ -720,6 +919,59 @@ std::optional<int> category_limit_cap(const CategoryLimit& limit, BattleSize siz
         if (chosen(detachments, d.detachment)) return size == BattleSize::Incursion ? d.incursion : d.strike_force;
     }
     return size == BattleSize::Incursion ? limit.incursion : limit.strike_force;
+}
+
+bool army_condition_holds(const ArmyCondition& condition, std::span<const std::string> army) {
+    switch (condition.kind) {
+        case ArmyCondition::Kind::Count: {
+            const auto n = static_cast<int>(std::count_if(army.begin(), army.end(), [&](const std::string& name) {
+                return contains(condition.count, name);
+            }));
+            switch (condition.test) {
+                case CountTest::AtLeast: return n >= condition.value;
+                case CountTest::AtMost: return n <= condition.value;
+                case CountTest::LessThan: return n < condition.value;
+                case CountTest::GreaterThan: return n > condition.value;
+                case CountTest::EqualTo: return n == condition.value;
+                case CountTest::NotEqualTo: return n != condition.value;
+            }
+            return false;
+        }
+        case ArmyCondition::Kind::All:
+            return std::all_of(condition.terms.begin(), condition.terms.end(),
+                               [&](const ArmyCondition& t) { return army_condition_holds(t, army); });
+        case ArmyCondition::Kind::Any:
+            return std::any_of(condition.terms.begin(), condition.terms.end(),
+                               [&](const ArmyCondition& t) { return army_condition_holds(t, army); });
+        case ArmyCondition::Kind::Not:
+            return !army_condition_holds(condition.terms.front(), army);
+    }
+    return false;
+}
+
+std::optional<int> category_limit_cap(const CategoryLimit& limit, BattleSize size, std::span<const std::string> detachments,
+                                      std::span<const std::string> army) {
+    if (!limit.conditional) return category_limit_cap(limit, size, detachments);
+    // M152 (D-154): BSData's modifiers in order on the constraint's value; a repeat counts the army's units.
+    int cap = 0;
+    for (const CapStep& step : size == BattleSize::Incursion ? limit.conditional->incursion : limit.conditional->strike_force) {
+        if (step.when && !army_condition_holds(*step.when, army)) continue;
+        int value = step.value;
+        if (step.per) {
+            const auto n = static_cast<int>(std::count_if(army.begin(), army.end(), [&](const std::string& name) {
+                return contains(step.per->count, name);
+            }));
+            const int repeats = step.per->round_up ? (n + step.per->every - 1) / step.per->every : n / step.per->every;
+            value *= repeats * step.per->times;
+        }
+        switch (step.op) {
+            case CapStep::Op::Set: cap = value; break;
+            case CapStep::Op::Increment: cap += value; break;
+            case CapStep::Op::Decrement: cap -= value; break;
+        }
+    }
+    if (cap < 0) return std::nullopt;  // BSData's -1: no maximum
+    return cap;
 }
 
 std::vector<const Enhancement*> enhancements_of(const Catalogue& c, std::string_view detachment) {

@@ -256,9 +256,10 @@ consolidation, eligibility after falling back, Fights First granted, redeploying
 of the 43; Black Crusade moved to M151); M151 (done, D-153) the long tail (hand-written rules behind the record
 interface, app 05.03.02's attack pools, app 05.04.05's fight on death, grants for some targets), so every rule of the
 four stock lists is applied (the last four: Hyper Adaptations, Predatory Imperative, Death Frenzy, Black Crusade, and
-the Tyrannofex's Damaged);
-item 1's blocks are M146–M150, item 5 is M151, and item 4 begins with the stock lists. Phase 3's muster leftovers
-are M152, the client M153 and the bot M154; M155 reviews the batch and plans batch 4.2.*
+the Tyrannofex's Damaged); M152 (done, D-154) Phase 3's muster leftovers (the allies rules typed from Wahapedia,
+BSData's 101 unknown limits read as caps on the army's units, the 116 bearers corrected);
+item 1's blocks are M146–M150, item 5 is M151, and item 4 begins with the stock lists. The client is M153 and the bot
+M154; M155 reviews the batch and plans batch 4.2.*
 
 Datasheet abilities, faction rules, detachment rules, enhancements and stratagems. There are thousands of them, so
 they cannot be hand-written one function each. The plan is an **effect layer**: a rule is a data record made of a
@@ -423,7 +424,7 @@ Answered by the user on 2026-12-08, while planning Phase 4 (`PLAN.md`, "Phase 4 
     draft, and proposes a drafting tool only if it pays off.
 25. **Enhancements BSData gives no bearer** (D-146 section 8): all 116 are corrected from Wahapedia's "X only" line (a
     correction per enhancement, citing its row), in M152, and BSData's other bearers are cross-checked. Sanctified in
-    Slaughter is "TERMINATOR SQUAD unit only".
+    Slaughter is "TERMINATOR SQUAD unit only". *Done in M152 (D-154).*
 
 Still open:
 

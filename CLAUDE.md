@@ -328,7 +328,13 @@ pool, resolved first), app 05.04.05's fight on death (Death Frenzy: a D6 per mod
 `RollDice{FightOnDeath}`; on a 4+ back in play and its unit forced to fight next, then removed), Black Crusade's
 [DEVASTATING WOUNDS] until its unit has inflicted 6 wounds with it, and a wounds-remaining condition (the Tyrannofex's
 Damaged): every rule of the four stock lists is applied (44 records); the bot declines and takes the first listed
-option; a replay with army rules on (`tests/replays/m151_army_rules.json`); saves and replays keep format 8. The
+option; a replay with army rules on (`tests/replays/m151_army_rules.json`); saves and replays keep format 8. M152 added the
+muster rules (D-154): the allies rules typed from Wahapedia's text (Titanic Support, Freeblades, Dreadblades and
+Titanicus Traitoris's keyword swap; `MusterRule::allies`: every model's keyword, the options in models, not the Warlord,
+no enhancements), BSData's 101 unknown category limits read from its conditions as caps on the army's units
+(`CategoryLimit::conditional`; none unknown), and the 116 bearer-less enhancements corrected from Wahapedia's "X only"
+line (kind `enhancement_bearer`) with BSData's other bearers cross-checked in `roster_data.md`; `army_problems` checks
+them ("25.04 (D-154): ") and random rosters respect them; play is byte for byte as before. The
 finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -341,7 +347,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M151, verbatim
+docs/plan_archive.md      the finished milestones M0–M152, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (GW copyright)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -762,6 +768,11 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`excluded_option`) and one choice per stratagem use (`shared_option`, `engine/triggered_rules.cpp`), and
   `RecordWhen::WoundsRemaining`. A new rule no block fits is a hand-written block with a name, never code keyed on a
   rule's name elsewhere.
+- Muster rules (M152, D-154): `MusterRule`'s allies form (`AllyAllowance`; `ally_rules`, never `muster_rule`, which is
+  Towering Example's), `offered_keywords` (a datasheet's keywords with its link's), `CategoryLimit::conditional` read
+  through `category_limit_cap(limit, size, detachments, army)` (the army's datasheet names), `ally_units` /
+  `ally_problems` (`core/data/muster.hpp`); the fetch tool's `type_ally_rule`, `cap_steps`, `correct_bearer` and
+  `bearer_crosscheck`. A new allies rule is a typed sentence form, never text the engine reads.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

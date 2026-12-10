@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M151 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M152 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1, Phase 2 and Phase 3 batch lists; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -194,6 +194,7 @@ Open items still carried are listed under "Later" below.
 | M149 | Faction stratagems as data (open items) |
 | M150 | Out of sequence, and eligibility (open items) |
 | M151 | The long tail, and the stock lists complete (open items) |
+| M152 | Muster rules: the allies rules, BSData's caps on the army's units, the enhancements' bearers (open items) |
 
 ---
 
@@ -343,13 +344,7 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
 6. **M150: out of sequence, and eligibility** (xhigh). ✅ Done: `docs/plan_archive.md`, D-152. (Black Crusade moved to
    M151: D-152 section 8.)
 7. **M151: the long tail, and the stock lists complete** (high). ✅ Done: `docs/plan_archive.md`, D-153.
-8. **M152: muster rules** (high).
-   - Typed muster rules (M144's `"muster_rules"`): Titanic Support (Wahapedia 000008534), Freeblades (000008461),
-     Dreadblades (000008514) and the Titanicus Traitoris keyword swap.
-   - The 101 unknown category limits are read from BSData's conditions, so `unverified_limits` notes only what is still
-     unread.
-   - The 116 bearers are corrected (the user's answer above), and BSData's other bearers are cross-checked in
-     `docs/dev/coverage/roster_data.md`.
+8. **M152: muster rules** (high). ✅ Done: `docs/plan_archive.md`, D-154.
 9. **M153: the client for army rules** (high).
    - Decisions in words: an optional use, a choice, a selection.
    - Each modifier with its source, on the dice cards and the attack previews.
@@ -431,6 +426,16 @@ Open for the user:
   checked per batch, Hive Predators' pool by roll order and resolved first, one Predatory Imperative choice for both
   units, Death Frenzy's D6 after the attacks with the model out of play until its 4+ and its unit's fight forced, and
   a bare "Sustained Hits" detachment text counted as the engine's;
+- D-154's own decisions (section 4), above all: the allies rules typed from Wahapedia's text, "every model" read per
+  unit from the datasheet's and the link's keywords, "either ... or" counted in models, two problems where BSData's cap
+  and the allies rule agree, and random rosters' draws kept where nothing new refuses them;
+- BSData's data the allies rules expose (D-154 section 4, not corrected): Library - Titans offers Emperor's Children
+  the Imperium Titans (its hidden modifiers name six Chaos catalogues, not Emperor's Children), so an Emperor's Children
+  army can't include a Titan; and Chief Librarian Mephiston, Kaius Konorius (no IMPERIUM), Traitor Enforcer and Chaos
+  Cerastus Knight Acheron (no CHAOS) block their armies' allies;
+- the bearers' cross-check (`docs/dev/coverage/roster_data.md`, "Enhancement bearers"): 69 differences listed (most a
+  chapter's or a Legion's restriction Wahapedia states elsewhere, the Crucible units, Grav-assault Transport), none
+  applied;
 - carried from Phase 3 (`docs/plan_archive.md`, "Phase 3 of the roadmap: the batch"), still open:
   - the manual mouse checks of M140 and M141 on Windows;
   - a real New Recruit export checked against M141's import (D-143);
@@ -438,7 +443,8 @@ Open for the user:
   - the corrections' sources (M144, D-146 section 1);
   - the Cybernetica Datasmith, Lemartes and the Primaris Psyker (each with an unreadable Feel No Pain), and the
     datasheets that don't load: each with its faction;
-  - the 10 enhancements BSData ties to a datasheet or a selection (D-139, D-140): M152's cross-check;
+  - the 10 enhancements BSData ties to a datasheet or a selection (D-139, D-140): listed with their Wahapedia lines
+    by M152's cross-check (D-154), still not offered by a detachment;
   - Pactbound Zealots' "same Mark of Chaos" pairings (D-139): batch 4.2;
   - the Windows workflow's first full run since PR #73: M145 makes one.
 

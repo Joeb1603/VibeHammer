@@ -11,6 +11,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "core/data/army_list.hpp"
@@ -40,6 +41,16 @@ namespace wh40k::core {
 // unit. Empty for a format-1 list.
 [[nodiscard]] std::vector<ArmyProblem> muster_problems(const ArmyList& list, const Catalogue& c,
                                                        std::span<const Datasheet* const> sheets);
+
+// M152 (D-154): an allies rule (Titanic Support, Freeblades, Dreadblades): does a unit of the datasheet at `unit_file`
+// come under it in an army of this catalogue with this army faction (the rule's faction keyword, not the army's);
+// the list's units that do; and the rules' problems alone (muster_problems has them too), rule-cited "25.04 (D-154)".
+[[nodiscard]] bool ally_unit(const Catalogue& c, const MusterRule& rule, std::string_view army_faction,
+                             std::string_view unit_file, const Datasheet& sheet);
+[[nodiscard]] std::vector<std::size_t> ally_units(const ArmyList& list, const Catalogue& c,
+                                                  std::span<const Datasheet* const> sheets, const MusterRule& rule);
+[[nodiscard]] std::vector<ArmyProblem> ally_problems(const ArmyList& list, const Catalogue& c,
+                                                     std::span<const Datasheet* const> sheets);
 
 // M144 (D-146): 25.04's "all restrictions" that can't be checked: one note per category limit BSData marks unknown (its
 // cap depends on the army's other units, D-139 section 8) that covers a unit of the list, naming the first such unit:

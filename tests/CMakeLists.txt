@@ -104,7 +104,8 @@ add_executable(wh40k_tests
     m142_random_roster_test.cpp
     m142_feel_no_pain_condition_test.cpp
     m143_frozen_test.cpp
-    m144_phase3_fixup_test.cpp)
+    m144_phase3_fixup_test.cpp
+    m152_muster_rules_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)
 target_include_directories(wh40k_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

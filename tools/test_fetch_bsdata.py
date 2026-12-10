@@ -1439,7 +1439,7 @@ class D146_Corrections(unittest.TestCase):
 
     def test_the_shipped_table_cites_sources_and_matches_bsdata_at_the_pin(self):
         shipped = fb.shipped_corrections()
-        self.assertEqual(len(shipped.items), 6)
+        self.assertEqual(len(shipped.items), 122)   # M152 (D-154): and 116 enhancement bearers
         for c in shipped.items:
             self.assertTrue(c["sources"], c["id"])
         # The reports --all writes record each correction's status at the pin (D137_Datasheets and D139_RosterData
@@ -1579,6 +1579,139 @@ class D147_StratagemStubs(unittest.TestCase):
         self.assertEqual(stubs[fb.name_key("Invasion Fleet")],
                          [{"wahapedia": "10", "name": "Swarm", "cp": 1, "type": "Battle Tactic",
                            "hash": fb.fnv1a64("line one\nline two")}])
+
+
+# ---- D-154 (M152): muster rules: allies rules, conditional caps, enhancement bearers ----
+
+FREEBLADES = ("If every model in your army has the IMPERIUM keyword, you can include either one Titanic Imperial Knights "
+              "model or up to three Armiger models in your army, even if they do not have the Faction keyword you "
+              "selected in the Select Army Faction step. None of these models can be your WARLORD, and they cannot be "
+              "given Enhancements.")
+TITANIC = ("If every model in your army has the IMPERIUM keyword, you can include 1 ADEPTUS TITANICUS model in your "
+           "army, even if it does not have the Faction keyword you selected in the Select Army Faction step.")
+SWAP = ("You can use the ADEPTUS TITANICUS datasheets in this document to represent TITANICUS TRAITORIS models if you "
+        "wish. To do so, on those datasheets and on this Army Rules card, replace all instances of the IMPERIUM keyword "
+        "with CHAOS, and replace all instances of the ADEPTUS TITANICUS Faction keyword with TITANICUS TRAITORIS. For "
+        "the purposes of points values, use those published for the equivalent ADEPTUS TITANICUS models.")
+ALLY_KNOWN = {fb.keyword_key(k): k for k in ("Imperium", "Chaos", "Titanic", "Armiger", "Imperial Knights",
+                                              "Adeptus Titanicus", "Titanicus Traitoris")}
+ALLY_FACTIONS = {"Imperial Knights", "Adeptus Titanicus", "Titanicus Traitoris"}
+
+
+class D154_AlliesRules(unittest.TestCase):
+    def test_an_allies_rule_is_typed_with_its_options_and_restrictions(self):
+        r = fb.type_ally_rule({"id": "000008461", "name": "Freeblades", "description": FREEBLADES}, ALLY_KNOWN,
+                              ALLY_FACTIONS)
+        self.assertEqual(r, {"rule": "Freeblades", "source": "wahapedia:000008461", "hash": fb.fnv1a64(FREEBLADES),
+                             "allies": {"faction": "Imperial Knights", "every_model": "Imperium",
+                                        "options": [{"keywords": ["Titanic"], "models": 1},
+                                                    {"keywords": ["Armiger"], "models": 3}],
+                                        "not_warlord": True, "no_enhancements": True}})
+
+    def test_titanic_support_and_the_traitoris_swap(self):
+        r = fb.type_ally_rule({"id": "000008534", "name": "Titanic Support", "description": TITANIC}, ALLY_KNOWN,
+                              ALLY_FACTIONS)
+        self.assertEqual(r["allies"], {"faction": "Adeptus Titanicus", "every_model": "Imperium",
+                                       "options": [{"keywords": [], "models": 1}]})
+        s = fb.swap_ally_rule(r, {"id": "000008535", "name": "Titanicus Traitoris", "description": SWAP}, ALLY_KNOWN)
+        self.assertEqual(s["allies"], {"faction": "Titanicus Traitoris", "every_model": "Chaos",
+                                       "options": [{"keywords": [], "models": 1}]})
+        self.assertEqual(s["swap"], {"rule": "Titanicus Traitoris", "source": "wahapedia:000008535",
+                                     "hash": fb.fnv1a64(SWAP)})
+        self.assertEqual(s["rule"], "Titanic Support")
+
+    def test_any_other_text_is_not_typed(self):
+        for text in (FREEBLADES.replace("IMPERIUM", "IMPERIUM or CHAOS"), TITANIC.replace("1 ADEPTUS", "1 ODD"),
+                     TITANIC + " And something else."):
+            self.assertIsNone(fb.type_ally_rule({"id": "x", "name": "X", "description": text}, ALLY_KNOWN,
+                                                ALLY_FACTIONS), text)
+        self.assertIsNone(fb.swap_ally_rule({"allies": {}}, {"id": "x", "name": "X", "description": "Other."},
+                                            ALLY_KNOWN))
+
+
+class D154_ConditionalCaps(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.cs, _ = roster_set(Path(cls.tmp.name))
+        rd = fb.RosterData(cls.cs)
+        written = {i: f"data/units/{i}.json" for i in ("abaddon", "lord", "shard", "squad", "elite", "ally-1")}
+        cls.sheets = fb.offered_datasheets(cls.cs, "Chaos - Legion", written)
+        cls.ctx = {size: fb.ArmyContext(rd, "Chaos - Legion", size, cls.sheets) for size in ("incursion", "strike_force")}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def count(self, kind: str, n: int, child: str = "cat-legion") -> dict:
+        return {"type": kind, "scope": "force", "field": "selections", "childId": child, "value": n}
+
+    def test_a_cap_on_the_armys_units_is_steps_in_order(self):
+        con = {"id": "c1", "type": "max", "value": -1}
+        holder = {"modifiers": [
+            {"type": "set", "field": "c1", "value": 1, "conditions": [self.count("atLeast", 2)]},
+            {"type": "set", "field": "c1", "value": 2,
+             "conditions": [{"type": "instanceOf", "scope": "roster", "field": "selections", "childId": fb.INCURSION,
+                             "value": 1}]},
+            {"type": "increment", "field": "c1", "value": 1,
+             "repeats": [{"value": 3, "repeats": 1, "field": "selections", "scope": "force", "childId": "cat-legion",
+                          "roundUp": True}]},
+            {"type": "set", "field": "other", "value": 9}]}
+        legion = ["Abaddon", "Elite", "Lord", "Shard", "Squad"]
+        self.assertEqual(fb.cap_steps(self.ctx["strike_force"], holder, con), [
+            {"set": -1}, {"set": 1, "if": {"count": legion, "at_least": 2}},
+            {"increment": 1, "per": {"count": legion, "every": 3, "times": 1, "round_up": True}}])
+        self.assertEqual(fb.cap_steps(self.ctx["incursion"], holder, con)[2], {"set": 2})   # the battle size, known
+
+    def test_what_is_not_a_count_of_the_army_stays_unknown(self):
+        con = {"id": "c1", "type": "max", "value": 1}
+        for m in ({"type": "set", "field": "c1", "value": 1, "conditions": [
+                      {**self.count("atLeast", 1), "percentValue": True}]},
+                  {"type": "multiply", "field": "c1", "value": 2},
+                  {"type": "set", "field": "c1", "value": 1.5}):
+            self.assertIsNone(fb.cap_steps(self.ctx["strike_force"], {"modifiers": [m]}, con), m)
+
+
+class D154_Bearers(unittest.TestCase):
+    def test_a_bearer_is_corrected_and_a_stale_one_reported(self):
+        c = fb.Corrections({"corrections": [correction("enhancement_bearer", "e1", None, {"keyword": "Grey Knights"}),
+                                            correction("enhancement_bearer", "e2", None, {"keyword": "Necrons"})]})
+        e1 = {"id": "e1", "points": 20, "max": 1, "text": "GREY KNIGHTS model only."}
+        e2 = {"id": "e2", "points": 20, "bearer": {"keyword": "Character"}, "text": "t"}
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            fb.correct_bearer(c, e1)
+            fb.correct_bearer(c, e2)
+        self.assertEqual(list(e1), ["id", "points", "max", "bearer", "text"])
+        self.assertEqual(e1["bearer"], {"keyword": "Grey Knights"})
+        self.assertEqual(e2["bearer"], {"keyword": "Character"})   # BSData now has one: not replaced
+        self.assertEqual(c.status["e1"], {"status": "applied"})
+        self.assertEqual(c.status["e2"]["status"], "stale")
+        self.assertIn("stale, not applied", err.getvalue())
+
+    def test_wahapedias_x_only_line_reads_as_a_bearer(self):
+        known = {fb.keyword_key(k): k for k in ("Adeptus Astartes", "Infantry", "Mounted", "Terminator", "Big Mek",
+                                                 "Warboss", "Tyranids", "Monster", "Dedicated Transport", "Fly")}
+        cases = {
+            "TERMINATOR SQUAD unit only.": None,   # no such keyword here: read as None (the line, unread)
+            "<b>ADEPTUS ASTARTES INFANTRY</b> model only. Text.":
+                {"all": [{"keyword": "Adeptus Astartes"}, {"keyword": "Infantry"}]},
+            "Adeptus Astartes Infantry/Mounted model only (excluding Terminator models).":
+                {"all": [{"any": [{"all": [{"keyword": "Adeptus Astartes"}, {"keyword": "Infantry"}]},
+                                  {"all": [{"keyword": "Adeptus Astartes"}, {"keyword": "Mounted"}]}]},
+                         {"not": {"keyword": "Terminator"}}]},
+            "Big Mek/Warboss Infantry model only.":
+                {"any": [{"all": [{"keyword": "Big Mek"}, {"keyword": "Infantry"}]},
+                         {"all": [{"keyword": "Warboss"}, {"keyword": "Infantry"}]}]},
+            "TYRANIDS model only (excluding Monsters models).":
+                {"all": [{"keyword": "Tyranids"}, {"not": {"keyword": "Monster"}}]},
+        }
+        for text, want in cases.items():
+            line, got = fb.wahapedia_bearer(text, known)
+            self.assertTrue(line.endswith("only.") or line.endswith(").") , text)
+            self.assertEqual(got, want, text)
+        self.assertEqual(fb.wahapedia_bearer("Each time this model fights.", known), (None, None))
+        line, got = fb.wahapedia_bearer("TYRANIDS model with the Deep Strike ability only.", known)
+        self.assertIsNone(got)   # an ability: not read
 
 
 if __name__ == "__main__":
