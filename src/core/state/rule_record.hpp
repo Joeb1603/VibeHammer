@@ -36,6 +36,7 @@
 #include "core/model/unit.hpp"
 #include "core/model/weapon.hpp"
 #include "core/rules/modifier_pipeline.hpp"
+#include "core/rules/move_types.hpp"
 #include "core/state/rule_uses.hpp"
 
 namespace wh40k::core {
@@ -96,6 +97,8 @@ struct RecordAttackFilter {
     // M149 (D-151): "ability": the weapons with that weapon ability of their own (Let the Galaxy Burn's "Torrent
     // weapons"); read on A only.
     std::optional<WeaponAbility> ability;
+    // M150 (D-152): "if the bearer's unit Fell Back this turn": the attacking unit made a fall-back move this turn.
+    bool fell_back = false;
     friend bool operator==(const RecordAttackFilter&, const RecordAttackFilter&) = default;
 };
 
@@ -108,6 +111,10 @@ struct RecordModify {
     std::string rule;                 // with value AuraRange: the rule (by name) whose aura's range this is
     Modifier modifier;                // its source is set to the record's when applied
     RecordAttackFilter attacks;
+    // M150 (D-152): with value ChargeRoll ("charge"): the charge target the modifier needs ("each time you select your
+    // focus of hatred as a target of that unit's charge, add 1 to the Charge roll"), read when charge targets are
+    // selected (11.04).
+    std::optional<RecordUnitFilter> charge_target;
     friend bool operator==(const RecordModify&, const RecordModify&) = default;
 };
 
@@ -183,8 +190,30 @@ struct RecordSetRoll {
     friend bool operator==(const RecordSetRoll&, const RecordSetRoll&) = default;
 };
 
+// M150 (D-152): D-147 block 8 (`move`) as a consolidation's: models can move `add` inches more (12.08's 3"), as long
+// as the unit ends the move engaged where `end_engaged` (a model that moved more than 3" then needs it), and, where
+// `normal_move_in` is set, the unit can make a Normal move of up to that many inches instead of the consolidation move
+// (unengaged, within `normal_move_in_aura`'s range when named).
+struct RecordConsolidation {
+    int add = 0;
+    bool end_engaged = false;
+    int normal_move_in = 0;
+    std::string normal_move_in_aura;
+    friend bool operator==(const RecordConsolidation&, const RecordConsolidation&) = default;
+};
+
+// M150 (D-152): D-147 block 8 (`move`) as eligibility: the unit is eligible to shoot (10.02) or to declare a charge
+// (11.02) in a turn in which it advanced or fell back.
+struct RecordEligible {
+    bool shoot_after_advance = false;
+    bool shoot_after_fall_back = false;
+    bool charge_after_advance = false;
+    bool charge_after_fall_back = false;
+    friend bool operator==(const RecordEligible&, const RecordEligible&) = default;
+};
+
 using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
-                                 RecordRollChange, RecordReroll, RecordSetRoll>;
+                                 RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible>;
 
 enum class RecordWhen : std::uint8_t {
     Always,  // while the source is on the battlefield (22.04: a wargear ability while its bearer is)
@@ -217,6 +246,15 @@ enum class RecordTrigger : std::uint8_t {
     TargetsSelected,   // "targets_selected": just after a unit has selected its targets (10.02 / 04.02 with its Shoot
                        // action; 12.04 once its melee attacks are declared)
     StratagemTargets,  // "stratagem_targets": a unit is targeted with a stratagem (15.01.01's cost changes)
+    // M150 (D-152): "ends_move": an enemy unit (the trigger's unit, "units") ends a move in the Movement phase (a normal,
+    // advance or fall-back move, "moves"; an ingress or disembark move too when "moves" is absent).
+    EndsMove,
+    // M150 (D-152): "consolidate_step": a stratagem's WHEN "just before a unit from your army Consolidates", used at the
+    // Consolidate decision (12.07), as shoot_step at the Shoot decision.
+    ConsolidateStep,
+    // M150 (D-152): "deployed": "after both players have deployed their armies" (the Redeploy stage, the Companion's
+    // step 9).
+    Deployed,
 };
 [[nodiscard]] std::string_view to_string(RecordTrigger t);
 
@@ -232,6 +270,10 @@ struct RecordOn {
     std::string rule;                        // rule_used: the rule's name
     std::optional<RecordUnitFilter> units;   // the trigger's unit
     bool wounded = false;                    // "if": {"wounded": true}: a subject model has lost wounds (02.02.05)
+    // M150 (D-152): ends_move's "moves" (empty: every move of the phase) and "if": {"unengaged": true} (the rule's unit
+    // is not within Engagement Range of an enemy unit).
+    std::vector<MoveType> moves;
+    bool unengaged = false;
     friend bool operator==(const RecordOn&, const RecordOn&) = default;
 };
 
@@ -304,8 +346,22 @@ struct RecordCp {
     int amount = 1;
     friend bool operator==(const RecordCp&, const RecordCp&) = default;
 };
-using RecordStep =
-    std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp, RecordHeal>;
+// M150 (D-152): D-147 block 8 (`move`) as a step: the subject makes a Normal move of up to `up_to` inches (D6: rolled
+// first), outside its own Movement phase (app 07.02.01, app 03.01.04). The effect's last step.
+struct RecordMoveStep {
+    DiceExpr up_to = DiceExpr::fixed(6);
+    friend bool operator==(const RecordMoveStep&, const RecordMoveStep&) = default;
+};
+// M150 (D-152): app 03.02.03: up to `up_to` units of `units` are redeployed, one at a time (in strategic reserves too
+// where `reserves`, regardless of their limit: the Companion's step 9).
+struct RecordRedeploy {
+    RecordUnitFilter units;
+    int up_to = 1;
+    bool reserves = false;
+    friend bool operator==(const RecordRedeploy&, const RecordRedeploy&) = default;
+};
+using RecordStep = std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp,
+                                RecordHeal, RecordMoveStep, RecordRedeploy>;
 
 // 22.01: an aura's range from its source models ("from": a filter of the rule's own models; absent: all of them) to the
 // models of units of "units". The range is one of the record's "values" by name (another rule can modify it) or inches.
@@ -340,6 +396,11 @@ struct RecordEffect {
     std::string if_in_aura;
 };
 
+// M150 (D-152): the effect ends in a Normal move (its last step).
+[[nodiscard]] inline bool has_move_step(const RecordEffect& e) {
+    return !e.steps.empty() && std::holds_alternative<RecordMoveStep>(e.steps.back());
+}
+
 // M149 (D-151): a stratagem's TARGET (15.01): its units ("units": the record's side's), and what else they must be:
 // the unit its WHEN is about ("the_trigger_unit"), a target of that unit's attacks ("targeted"), not yet selected to
 // shoot this phase, or eligible to fight (12.04); "count": {"up_to": N, "in_aura": rule}: up to N units within that
@@ -352,6 +413,13 @@ struct RecordTarget {
     bool eligible_to_fight = false;
     int up_to = 1;
     std::string in_aura;
+    // M150 (D-152): "not within Engagement Range of one or more enemy units"; "within N\" of that enemy unit" (the
+    // trigger's unit); "within Engagement Range of" a selection ("engaged_with": "focus"); the unit about to consolidate
+    // (consolidate_step).
+    bool unengaged = false;
+    int near_trigger_unit = 0;
+    std::string engaged_with;
+    bool about_to_consolidate = false;
     friend bool operator==(const RecordTarget&, const RecordTarget&) = default;
 };
 // M149 (D-151): a stratagem record's own parts: its CP cost, its WHEN (a trigger with its phases, player and unit

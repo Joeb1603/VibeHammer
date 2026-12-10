@@ -411,11 +411,13 @@ TEST(M140_Coverage, RefusedWeaponsAbilitiesDetachmentRulesAndEnhancements) {
     EXPECT_TRUE(c.detachment_rules.empty());
     EXPECT_FALSE(c.stratagems.empty());
     EXPECT_NE(c.line.find("stratagem"), std::string::npos) << c.line;
-    // The stock Tyranids mustered: a datasheet ability (Skulking Horrors, M150) and the Invasion Fleet's detachment rule
-    // (Hyper Adaptations, M151: D-150) are listed as not applied.
+    // The stock Tyranids mustered: a datasheet ability (the Tyrannofex's Damaged) and the Invasion Fleet's detachment rule
+    // (Hyper Adaptations, M151: D-150) are listed as not applied. M150 (D-152): Skulking Horrors is applied by its
+    // record, so it is not listed.
     ASSERT_EQ(b.start_roster(Side::B), std::nullopt);
     c = b.coverage(Side::B);
-    EXPECT_NE(std::find(c.abilities.begin(), c.abilities.end(), "Skulking Horrors"), c.abilities.end());
+    EXPECT_EQ(std::find(c.abilities.begin(), c.abilities.end(), "Skulking Horrors"), c.abilities.end());
+    EXPECT_NE(std::find(c.abilities.begin(), c.abilities.end(), "Damaged: 1-5 Wounds Remaining"), c.abilities.end());
     EXPECT_FALSE(c.detachment_rules.empty());
     EXPECT_NE(c.line.find("abilit"), std::string::npos) << c.line;
     EXPECT_NE(c.line.find("detachment rule"), std::string::npos) << c.line;

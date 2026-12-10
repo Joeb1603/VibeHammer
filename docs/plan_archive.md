@@ -10693,3 +10693,60 @@ Not here:
   on (the stock lists at Incursion and Strike Force) finish.
 - [x] 33 of the 43 stock rules applied; the coverage report regenerated.
 - [x] Docs: D-151, `CLAUDE.md`, the roadmap and the coverage report.
+
+## M150: out of sequence, and eligibility (D-152) ✅ (done)
+
+**Scope:** batch 4.1's item 6 (D-147 section 2's block 8, `move`).
+- Reactive and extra moves: a Normal move of up to X" or D6" outside the unit's own Movement phase, triggered when an
+  enemy unit ends a move within X" (D-147's trigger list), its player's optional use, then a move decision validated by
+  the same movement rules as any Normal move (03.01, engagement, 09.05, app 09.05.01's one Normal move per phase, app
+  03.01.04's "up to"); app 07.02.01: the out-of-phase move uses no other phase-locked rule.
+- A consolidation's extra distance, or a Normal move instead of it (12.07, 12.08).
+- Eligibility: shooting or declaring a charge after advancing or falling back, read where 10.02 and 11.02 decide it
+  through one query; Fights First granted through `Model::granted` (24.13, 12.04).
+- Redeploying after deployment (app 03.02.03; the Companion's step 9): up to N units removed and deployed again with
+  every normal rule, or set up in strategic reserves where the rule says so.
+- *Records:* Skulking Horrors (Termagants), Millennia of Experience, Overrun and Bringers of Despair (stratagems), Eager
+  for Vengeance and Alien Cunning (enhancements). Black Crusade only if its whole text fits the blocks.
+- The client words every new decision, window, event and dice card; the bot declines every optional use and faction
+  stratagem (M154) and answers a new mandatory decision with the first listed.
+
+Not here:
+- Black Crusade if its "has not already inflicted 6 wounds this turn using that ability" count doesn't fit (M151).
+- Moves outside the Movement phase triggered by "ends a move" (none of the records needs them); moves through models
+  and terrain (no record needs them).
+- The bot's use of these rules (M154); the client's fuller cards (M153).
+
+**Rules:**
+- 03.01-03.04, 09.02, 09.04-09.07, 10.02, 10.04-10.06, 11.02, 11.04, 12.04, 12.07, 12.08, 20, 24.13, 24.20, 24.31,
+  24.32.
+- The app's rules (D-093): 07.02.01, 07.02.02, 09.05.01, 03.01.04, 03.02.01, 03.02.03, 12.04.01, 15.01-15.01.03; the
+  Tournament Companion's step 9 Redeploy Units.
+- Decisions: D-093, D-095, D-096, D-097, D-107, D-108, D-109, D-112, D-147-D-151.
+
+**Design** (D-152 records it as built)
+1. **The records:** the trigger `ends_move` (`"moves"`, the trigger's `"if": {"unengaged": true}`), the step
+   `move` (`{"type": "normal", "up_to": 6 | "D6"}`), the blocks `consolidation` (`add`, `end_engaged`, a Normal move
+   instead) and `eligible` (shoot or charge after an advance or fall-back move), `grant` of Fights First, the attack
+   filter's `fell_back`, a `charge` roll modifier with its `charge_target`, the trigger `deployed` with the step
+   `redeploy`, the stratagem WHEN `consolidate_step`, and TARGET's `unengaged`, `near_trigger_unit`, `engaged_with` and
+   `about_to_consolidate`.
+2. **The engine:** a move that ended in the Movement phase fires `ends_move` once its After Moving decisions are made;
+   a rule's move is a `MoveInProgress` of type Normal with its own maximum (`rule_move_in`), driven by the movement
+   sub-machine; app 09.05.01's `made_normal_move`; Overrun at the Consolidate decision; the `Redeploy` stage after
+   deployment; the eligibility query in 10.02 and 11.02; the charge roll's modifier where charge targets are selected.
+3. **The client and the bot:** words for each new decision, window, action, event and roll; the bot declines.
+
+**Acceptance**
+- [x] Each rule and record tested (`tests/m150_moves_test.cpp`): `AR_SkulkingHorrors`, `AR_MillenniaOfExperience`,
+  `AR_Overrun`, `AR_BringersOfDespair`, `AR_EagerForVengeance`, `AR_AlienCunning`, `R09_05_01_*`, `R10_02_*`,
+  `R11_02_*`, `R12_04_*`, `R12_08_*`, `R07_02_01_*`, `R03_02_03_*`, `D152_*`; the refusals: a reactive move ending
+  engaged, a second Normal move in a phase, Overrun's 3" exceeded without ending engaged, a redeploy into an illegal
+  place, Bringers of Despair's target not engaged with the focus.
+- [x] Every new state field written only when set (`D152_Json`); army rules off: no new window, decision or stage
+  (`D152_ArmyRulesOff`, `R03_02_03_*`), every replay and save byte for byte, format 8 kept.
+- [x] The client (`M150_Card`, `M150_Text`) and the bot (`M150_Bot`); Debug arena games with army rules on (the stock
+  lists at Incursion and Strike Force) finish.
+- [x] 39 of the 43 stock rules applied (Black Crusade moved to M151, D-152 section 8); the coverage report regenerated
+  (49 rule entries by records).
+- [x] Docs: D-152, `CLAUDE.md`, the roadmap and the coverage report.

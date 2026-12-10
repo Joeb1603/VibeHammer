@@ -591,6 +591,18 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::Consol
             for (auto& s : nonempty_subsets(options)) out.push_back(action::StartConsolidation{u.id, std::move(s)});
         }
     }
+    if (records_in_play(state)) {
+        // M150 (D-152): a Normal move instead of the consolidation move (Overrun), then the stratagems used "just before
+        // a unit Consolidates".
+        for (const Unit& u : state.units) {
+            if (u.side == side && !normal_move_instead_problem(state, u)) {
+                action::StartConsolidation a{u.id, {}, std::nullopt};
+                a.normal_move = true;
+                out.push_back(std::move(a));
+            }
+        }
+        append_consolidate_step_stratagems(state, side, out);
+    }
     return out;
 }
 
@@ -607,6 +619,14 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
         return ValidationResult::failure("12.08: " + unit_label(a.unit) + " was not eligible to fight this phase");
     }
     if (auto p = aircraft_move_problem(*u, "consolidation")) return ValidationResult::failure(*p);  // M114 (D-116)
+    if (a.normal_move) {  // M150 (D-152)
+        if (!a.targets.empty() || a.objective) {
+            return ValidationResult::failure("12.08 (D-152): a Normal move instead of a consolidation selects no enemy "
+                                             "unit or objective");
+        }
+        if (auto p = normal_move_instead_problem(state, *u)) return ValidationResult::failure(std::move(*p));
+        return ValidationResult::success();
+    }
     if (auto p = consolidation_choice_problem(state, *u, a.targets, a.objective)) {
         return ValidationResult::failure(std::move(*p));
     }
@@ -615,6 +635,12 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
 
 void apply_details(GameState& state, Side side, const action::StartConsolidation& a, DiceSource&, Events& events) {
     note_step_actor(state, side);
+    if (a.normal_move) {
+        // M150 (D-152): instead of making that consolidation move, a Normal move of up to X" (Overrun's 6").
+        const std::optional<RecordConsolidation> c = record_consolidation(state, *state.find_unit(a.unit));
+        begin_rule_move(state, a.unit, c.value().normal_move_in, true, events);
+        return;
+    }
     const Unit& u = *state.find_unit(a.unit);
     const ConsolidationMode mode = *consolidation_mode(state, u);  // 12.08: the first mode that applies
     state.flow.activation = Activation{u.id, ActivationKind::Move};
@@ -639,6 +665,27 @@ ValidationResult validate_details(const GameState&, Side, const action::EndConso
 void apply_details(GameState& state, Side side, const action::EndConsolidations&, DiceSource&, Events&) {
     note_step_actor(state, side);
     state.flow.step_done[side_index(side)] = true;
+}
+
+// M150 (D-152): why `u` can't make a Normal move instead of its consolidation move now, or nullopt: it is about to
+// consolidate (12.07), a record in force allows it (Overrun's), within its aura ("within Synapse Range of your army"),
+// unengaged and able to make a Normal move (09.05, app 09.05.01).
+std::optional<std::string> normal_move_instead_problem(const GameState& state, const Unit& u) {
+    const std::string who = unit_label(u.id);
+    const std::optional<RecordConsolidation> c = record_consolidation(state, u);
+    if (!c || c->normal_move_in == 0) return "12.08 (D-152): no rule lets " + who + " make a Normal move instead";
+    if (!eligible_to_consolidate(state, u)) return "12.07: " + who + " is not eligible to consolidate";
+    if (!c->normal_move_in_aura.empty() && !in_rule_aura(state, u.side, c->normal_move_in_aura, u)) {
+        return "12.08 (D-152): " + who + " is not within " + c->normal_move_in_aura + " Range of its army";
+    }
+    if (auto p = rule_move_problem(state, u)) return p;
+    return std::nullopt;
+}
+
+void rule_move_instead_of_consolidation(GameState& state, UnitId unit, Events&) {
+    Unit& u = *state.find_unit(unit);
+    u.phase_flags.consolidated = true;  // 12.07: the unit has resolved its consolidation this step
+    if (state.flow.stage == Stage::Fight) refresh_fight_eligibility(state);
 }
 
 // ---- 12.08 forced fights ----

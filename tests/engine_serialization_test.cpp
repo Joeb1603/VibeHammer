@@ -104,6 +104,7 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
         {Side::B, decision::SelectRuleTargets{4, 0, std::nullopt, {UnitId{5}, UnitId{6}}, 1}},  // M148 (D-150)
         {Side::A, decision::HealWound{UnitId{2}, {ModelId{3}, ModelId{4}}}},                       // M149 (D-151)
         {Side::B, decision::ReturnModel{UnitId{2}, {ModelId{9}}, true, false}},                    // M149 (D-151)
+        {Side::B, decision::Redeploy{3, {UnitId{1}, UnitId{2}}, 2, true}},                          // M150 (D-152)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<DecisionKind>);
     for (const auto& d : all) {
@@ -325,6 +326,7 @@ TEST(Serialization, EveryActionKindRoundTrips) {
         action::HealWound{ModelId{4}},                                                            // M149 (D-151)
         action::ReturnModel{ModelId{9}, Position{120.0f, 80.5f, 0.0f}, 30.0f},                    // M149 (D-151)
         action::StopReturningModels{},                                                            // M149 (D-151)
+        action::Redeploy{UnitId{7}, true},                                                        // M150 (D-152)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameAction>);
     for (const auto& a : all) {
@@ -521,6 +523,7 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::RuleDiceRolled{"Eye of Abaddon", Side::A, std::nullopt, {5}, 0, 4, true},                       // M148
         event::ModelHealed{"INFERNAL VIGOUR", UnitId{2}, ModelId{3}, 4},                                       // M149
         event::ModelReturned{"ENDLESS SWARM", UnitId{2}, ModelId{9}, Position{120.0f, 80.5f, 0.0f}, 0.0f, 1, false},  // M149
+        event::UnitRedeployed{UnitId{7}, Side::B, true, false},                                                // M150
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

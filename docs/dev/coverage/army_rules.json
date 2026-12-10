@@ -4,9 +4,9 @@
   "totals": {
     "rules": 10476,
     "engine": 727,
-    "record": 43,
+    "record": 49,
     "hand_written": 0,
-    "not_applied": 9706,
+    "not_applied": 9700,
     "stale": 0,
     "not_selectable": 4845,
     "empty_links": 74
@@ -15223,15 +15223,15 @@
         },
         "enhancement": {
           "engine": 0,
-          "record": 5,
+          "record": 6,
           "hand_written": 0,
-          "not_applied": 57
+          "not_applied": 56
         },
         "stratagem": {
           "engine": 0,
-          "record": 6,
+          "record": 8,
           "hand_written": 0,
-          "not_applied": 87
+          "not_applied": 85
         },
         "core_ability": {
           "engine": 21,
@@ -16043,8 +16043,8 @@
             "name": "BRINGERS OF DESPAIR"
           },
           "name": "BRINGERS OF DESPAIR",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:164d310525825bd9",
@@ -16065,8 +16065,8 @@
             "name": "MILLENNIA OF EXPERIENCE"
           },
           "name": "MILLENNIA OF EXPERIENCE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:a7f3415d4ea7a536",
@@ -21103,8 +21103,8 @@
             "name": "Eager for Vengeance"
           },
           "name": "Eager for Vengeance",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:73c4e6700c2fbf68",
@@ -143012,9 +143012,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 5,
+          "record": 6,
           "hand_written": 0,
-          "not_applied": 71
+          "not_applied": 70
         },
         "wargear_ability": {
           "engine": 0,
@@ -143030,15 +143030,15 @@
         },
         "enhancement": {
           "engine": 0,
-          "record": 3,
+          "record": 4,
           "hand_written": 0,
-          "not_applied": 31
+          "not_applied": 30
         },
         "stratagem": {
           "engine": 0,
-          "record": 3,
+          "record": 4,
           "hand_written": 0,
-          "not_applied": 48
+          "not_applied": 47
         },
         "core_ability": {
           "engine": 11,
@@ -143505,8 +143505,8 @@
             "name": "OVERRUN"
           },
           "name": "OVERRUN",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:4b51b6931448d9ce",
@@ -144348,8 +144348,8 @@
             "name": "Skulking Horrors"
           },
           "name": "Skulking Horrors",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Termagants"
           ]
@@ -145323,8 +145323,8 @@
             "name": "Alien Cunning"
           },
           "name": "Alien Cunning",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:cda0d490f93f2fb8",

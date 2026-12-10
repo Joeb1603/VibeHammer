@@ -131,6 +131,7 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::RuleDiceRolled>) return {"RuleDiceRolled", "D-150"};
     else if constexpr (std::is_same_v<T, event::ModelHealed>) return {"ModelHealed", "02.02.04"};  // D-151 (app)
     else if constexpr (std::is_same_v<T, event::ModelReturned>) return {"ModelReturned", "01.02.03"};  // D-151 (app)
+    else if constexpr (std::is_same_v<T, event::UnitRedeployed>) return {"UnitRedeployed", "03.02.03"};  // D-152 (app)
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 

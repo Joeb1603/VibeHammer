@@ -683,7 +683,7 @@ std::vector<std::vector<std::size_t>> rule_answers(const GameState& state, const
 }
 
 // M149 (D-151): the moment a window is, for the faction stratagems' WHEN.
-StratagemMoment moment_of(const StratagemWindow& w) { return StratagemMoment{w.timing, w.unit, false}; }
+StratagemMoment moment_of(const StratagemWindow& w) { return StratagemMoment{w.timing, w.unit, false, w.moved, false}; }
 
 // M149 (D-151): the answers that use core stratagem `s` as `a` (its target, die, mode and model): without a change to
 // its cost (when it can pay it), then with each 15.01.01 rule that can change it.
@@ -876,6 +876,7 @@ void close_window(GameState& state, Events& events) {
         case WindowTiming::AfterShooting:
         case WindowTiming::AfterDestroyed:
         case WindowTiming::AfterTargetsSelected:  // M149 (D-151)
+        case WindowTiming::AfterMoveEnded:        // M150 (D-152)
             return;
     }
 }
@@ -996,7 +997,21 @@ void append_shoot_step_stratagems(const GameState& state, Side side, std::vector
     // M149 (D-151): the faction stratagems used "in your Shooting phase" (Let the Galaxy Burn), after Explosives.
     if (!at_shoot_step(state, side)) return;
     for (const Stratagem s : faction_stratagems(state, side)) {
-        add_faction_uses(state, side, s, StratagemMoment{std::nullopt, std::nullopt, true}, out);
+        add_faction_uses(state, side, s, StratagemMoment{std::nullopt, std::nullopt, true, std::nullopt, false}, out);
+    }
+}
+
+bool at_consolidate_step(const GameState& state, Side side) {
+    return state.pending && state.pending->side == side &&
+           std::holds_alternative<decision::Consolidate>(state.pending->kind) && !state.flow.window &&
+           !state.flow.move && !state.flow.activation;
+}
+
+void append_consolidate_step_stratagems(const GameState& state, Side side, std::vector<GameAction>& out) {
+    // M150 (D-152): "just before a unit from your army Consolidates" (Overrun), at the Consolidate decision.
+    if (!records_in_play(state) || !at_consolidate_step(state, side)) return;
+    for (const Stratagem s : faction_stratagems(state, side)) {
+        add_faction_uses(state, side, s, StratagemMoment{std::nullopt, std::nullopt, false, std::nullopt, true}, out);
     }
 }
 
@@ -1191,8 +1206,14 @@ ValidationResult validate_faction(const GameState& state, Side side, const actio
     }
     StratagemMoment moment;
     if (!state.flow.window) {
-        if (!at_shoot_step(state, side)) return ValidationResult::failure("15.01 (D-151): " + name + "'s WHEN is not now");
-        moment.shoot_step = true;
+        // M150 (D-152): or the Consolidate decision.
+        if (at_shoot_step(state, side)) {
+            moment.shoot_step = true;
+        } else if (at_consolidate_step(state, side)) {
+            moment.consolidate_step = true;
+        } else {
+            return ValidationResult::failure("15.01 (D-151): " + name + "'s WHEN is not now");
+        }
     } else {
         if (is_roll_window(*state.flow.window)) {
             return ValidationResult::failure("15.01 (D-151): " + name + "'s WHEN is not now");

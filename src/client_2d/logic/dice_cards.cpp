@@ -719,6 +719,17 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                         cards.push_back(card);
                     } else if constexpr (std::is_same_v<T, ev::RuleDiceRolled>) {
                         if (!show) return;
+                        if (e.move_in > 0) {
+                            // M150 (D-152): a move step's D6: the maximum distance of the rule's Normal move (app 03.01.04).
+                            DiceCard card{roll_label(core::RollKind::RuleRoll),
+                                          e.rule + (e.unit ? ": " + unit_name(state, *e.unit) : std::string()),
+                                          "D6: the Normal move's maximum distance", "", "03.01.04", e.side, {}};
+                            for (const int face : e.dice) card.dice.push_back(DieFace{face, true, false, true});
+                            card.result = "Up to " + std::to_string(e.move_in) + "\"";
+                            identify(card, core::RollKind::RuleRoll, e.unit);
+                            cards.push_back(card);
+                            return;
+                        }
                         if (e.row || e.heal > 0) {
                             // M149 (D-151): a table's D6 (its row) or a heal's roll (the wounds, or the models).
                             DiceCard card{roll_label(core::RollKind::RuleRoll),
@@ -929,6 +940,9 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
                                                         : ": the wounds the unit heals (app 02.02.04)");
                 } else if (const auto* t = std::get_if<core::RecordRollStep>(step); t != nullptr && !t->table.empty()) {
                     card.need = "One D6 on its table: " + table_text(t->table);
+                } else if (std::holds_alternative<core::RecordMoveStep>(*step)) {  // M150 (D-152)
+                    card.purpose = info->rule + ": " + unit;
+                    card.need = info->expression + ": the maximum distance of its Normal move (app 03.01.04)";
                 }
             }
             break;

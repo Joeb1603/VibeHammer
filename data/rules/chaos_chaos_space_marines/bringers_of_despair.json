@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008961004",
+    "hash": "fnv1a64:39c227905bdaf2dd"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": "fight",
+    "player": "any"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ],
+      "not_keywords": [
+        "DAMNED"
+      ]
+    },
+    "engaged_with": "focus"
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Fights First"
+          }
+        }
+      ]
+    }
+  ]
+}

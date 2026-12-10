@@ -112,6 +112,8 @@ struct StratagemWindow {
     // M148 (D-150): the optional triggered rules the window offers (a trigger's window: its side's, each used once);
     // omitted from JSON when empty.
     std::vector<TriggeredRule> triggered{};
+    // M150 (D-152): an AfterMoveEnded window's move (absent: an ingress or disembark move); omitted from JSON when absent.
+    std::optional<MoveType> moved{};
     friend bool operator==(const StratagemWindow&, const StratagemWindow&) = default;
 };
 

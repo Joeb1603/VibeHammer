@@ -81,6 +81,23 @@ std::vector<ModelId> sources_in(const Unit& u, const std::vector<ModelId>& model
 }
 
 // 01.03.01: the use a limited triggered rule counts as (the unit it is attached to; none: the army's).
+// M150 (D-152): an ends_move trigger's unit (t.unit) ended one of the trigger's moves on the battlefield, matches its
+// "units" filter for the rule's side, and (its "within_in") is within that range of one of the rule's models.
+bool move_ended_near(const GameState& state, const RecordAttachment& a, const RecordOn& o, const Trigger& t,
+                     const Unit* holder) {
+    const Unit* moved = t.unit ? state.find_unit(*t.unit) : nullptr;
+    if (moved == nullptr || is_destroyed(*moved) || holder == nullptr || !o.units) return false;
+    if (!record_unit_matches(state, *o.units, a.side, *moved)) return false;
+    if (!o.moves.empty() && (!t.move || !contains(o.moves, *t.move))) return false;
+    if (o.units->within_in == 0) return true;
+    const float range = inches_to_mm(static_cast<float>(o.units->within_in));
+    return std::any_of(holder->models.begin(), holder->models.end(), [&](const Model& m) {
+        if (!a.models.empty() && !contains(a.models, m.id)) return false;
+        const std::optional<float> d = model_distance_to_unit(pose_of(m), *moved);
+        return d && within(*d, range);
+    });
+}
+
 RuleUse use_of(const GameState& state, const TriggeredRule& r) {
     return RuleUse{r.record, r.effect, r.side,
                    r.unit ? record_use_unit(state, r.record, r.side, *r.unit) : std::optional<UnitId>{},
@@ -325,9 +342,12 @@ WindowTiming trigger_window(RecordTrigger kind) {
         case RecordTrigger::Destroyed: return WindowTiming::AfterDestroyed;
         case RecordTrigger::AttackAllocated: return WindowTiming::AttackAllocated;
         case RecordTrigger::TargetsSelected: return WindowTiming::AfterTargetsSelected;  // M149 (D-151)
+        case RecordTrigger::EndsMove: return WindowTiming::AfterMoveEnded;                // M150 (D-152)
         case RecordTrigger::RuleUsed: break;  // mandatory only (the record parser's check): no window
         case RecordTrigger::ShootStep:         // M149 (D-151): a stratagem's WHEN at the Shoot decision: no window
         case RecordTrigger::StratagemTargets:  // M149 (D-151): a cost change, read when a stratagem is used
+        case RecordTrigger::ConsolidateStep:   // M150 (D-152): a stratagem's WHEN at the Consolidate decision
+        case RecordTrigger::Deployed:          // M150 (D-152): mandatory only (a redeploy): no window
             break;
     }
     return WindowTiming::AfterDestroyed;
@@ -361,7 +381,9 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
             // The attachment's unit on the battlefield with a source model left (none: the army's).
             const Unit* holder = nullptr;
             if (a.unit) {
-                holder = state.find_unit(*a.unit);
+                // M150 (D-152, own decision): "after both players have deployed their armies" holds for a bearer set
+                // up in strategic reserves or embarked too (Alien Cunning).
+                holder = t.kind == RecordTrigger::Deployed ? find_unit_anywhere(state, *a.unit) : state.find_unit(*a.unit);
                 if (holder == nullptr || is_destroyed(*holder) || sources_in(*holder, a.models).empty()) continue;
             }
             TriggeredRule r{a.record, ei, a.side, std::nullopt, {}, {}};
@@ -395,6 +417,7 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     const Unit* d = t.unit ? find_unit_anywhere(state, *t.unit) : nullptr;
                     if (d == nullptr || !o.units || !record_unit_matches(state, *o.units, a.side, *d)) continue;
                 }
+                if (t.kind == RecordTrigger::EndsMove && !move_ended_near(state, a, o, t, holder)) continue;
                 if (holder != nullptr) {
                     r.unit = holder->id;
                     if (e.who == RecordWho::Models) r.models = sources_in(*holder, a.models);
@@ -407,6 +430,14 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     return (r.models.empty() || contains(r.models, m.id)) && is_wounded(*u, m);
                 });
                 if (!wounded) continue;
+            }
+            if (o.unengaged) {  // M150 (D-152): "if this unit is not within Engagement Range of one or more enemy units"
+                const Unit* u = r.unit ? state.find_unit(*r.unit) : nullptr;
+                if (u == nullptr || is_engaged(state, *u)) continue;
+            }
+            if (has_move_step(e)) {  // M150 (D-152): its Normal move needs a unit that can make one now
+                const Unit* u = r.unit ? state.find_unit(*r.unit) : nullptr;
+                if (u == nullptr || rule_move_problem(state, *u)) continue;
             }
             if (limit_spent(state, r)) continue;
             // Own decision: an effect for the battle already in force is not made again (Adaptive Biology's).
@@ -422,9 +453,11 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
     const std::vector<TriggeredRule> found = triggered_rules(state, t);
     // M149 (D-151): a side with a faction stratagem it can use at this moment is offered the window too (a side with
     // none is offered nothing more than before).
+    // M150 (D-152): a redeploy's trigger (before the battle) opens no window.
+    const bool window = t.kind != RecordTrigger::RuleUsed && t.kind != RecordTrigger::Deployed;
     bool stratagem = false;
-    if (t.kind != RecordTrigger::RuleUsed) {
-        const StratagemMoment moment{trigger_window(t.kind), t.unit, false};
+    if (window) {
+        const StratagemMoment moment{trigger_window(t.kind), t.unit, false, t.move, false};
         stratagem = can_use_faction_stratagem(state, Side::A, moment) || can_use_faction_stratagem(state, Side::B, moment);
     }
     if (found.empty() && !stratagem) return false;
@@ -433,6 +466,7 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
     for (const Side side : {active, opponent(active)}) {  // 01.03.02: the active player's rules first
         StratagemWindow w{trigger_window(t.kind), std::nullopt, t.unit, 0, {}, {}, {}};
         w.sides = {side};
+        w.moved = t.move;  // M150 (D-152): the move an ends_move trigger is about
         for (const TriggeredRule& r : found) {
             if (r.side != side) continue;
             if (effect_of(state, r).optional) {
@@ -441,7 +475,7 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
                 q.push_back(QueuedRule{std::nullopt, r});  // own decision: a player's mandatory rules first
             }
         }
-        if (t.kind != RecordTrigger::RuleUsed) q.push_back(QueuedRule{std::move(w), {}});
+        if (window) q.push_back(QueuedRule{std::move(w), {}});
     }
     std::vector<QueuedRule>& queue = state.flow.rule_queue;
     queue.insert(front ? queue.begin() : queue.end(), q.begin(), q.end());
@@ -452,7 +486,34 @@ void fire_or_open_window(GameState& state, const Trigger& t, WindowTiming timing
     if (!fire_trigger(state, t, events)) open_window(state, timing, t.unit);
 }
 
+bool trigger_in_play(const GameState& state, RecordTrigger t) {
+    if (!records_in_play(state)) return false;
+    const ArmyRulesState& ar = *state.army_rules;
+    for (const RecordAttachment& a : ar.attachments) {
+        const RuleRecord& r = ar.records[a.record];
+        if (r.stratagem && contains(r.stratagem->when.on, t)) return true;
+        for (const RecordEffect& e : r.effects) {
+            if (e.trigger && contains(e.trigger->on, t)) return true;
+        }
+    }
+    return false;
+}
+
+void fire_move_ended(GameState& state, Events& events) {
+    const EndedMove ended = *state.flow.ended_move;
+    state.flow.ended_move.reset();
+    const Unit* u = state.find_unit(ended.unit);
+    if (u == nullptr || is_destroyed(*u)) return;  // it embarked, or was destroyed, before the rules triggered
+    Trigger t;
+    t.kind = RecordTrigger::EndsMove;
+    t.unit = ended.unit;
+    t.move = ended.type;
+    (void)fire_trigger(state, t, events);
+}
+
 bool triggered_rules_pending(const GameState& state) {
+    // M150 (D-152): a rule's move is made through the movement sub-machine first (its rule then goes on).
+    if (state.flow.move && state.flow.move->rule_move_in) return false;
     if (state.flow.rule_running) return true;
     if (state.flow.attack) return false;  // 05.04.04: the rules wait for the attacking unit's attacks
     return !state.flow.rule_queue.empty() || state.flow.deferred_shooting.has_value();
@@ -492,12 +553,20 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
         // 01.06: the unit's controlling player makes its leadership roll (D-095).
         return PendingDecision{u->side, decision::RollDice{RollKind::RuleTest, u->id}};
     }
+    if (const auto* mv = std::get_if<RecordMoveStep>(&st)) {
+        // M150 (D-152): a D6" move's roll (its player's, D-095) before the move; the move itself is progress.
+        if (mv->up_to.is_fixed() || res.distance || res.started || !res.rule.unit) return std::nullopt;
+        const Unit* u = state.find_unit(*res.rule.unit);
+        if (u == nullptr || rule_move_problem(state, *u)) return std::nullopt;
+        return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, *res.rule.unit}};
+    }
     if (std::holds_alternative<RecordRollStep>(st)) {
         if (res.row) return std::nullopt;  // M149 (D-151): the table row's mortal wounds: progress
         if (res.rule.unit && !on_battlefield(state, *res.rule.unit)) return std::nullopt;
         return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, res.rule.unit.value()}};
     }
     if (std::holds_alternative<RecordHeal>(st)) return heal_decision(state);  // M149 (D-151)
+    if (std::holds_alternative<RecordRedeploy>(st)) return redeploy_decision(state);  // M150 (D-152)
     return std::nullopt;  // mortal wounds' units and CP: progress
 }
 
@@ -589,7 +658,22 @@ void triggered_rule_progress(GameState& state, Events& events) {
         res.mortal_wounds = res.mortal_rolled ? mw.amount.fixed_value() : 0;
         return;
     }
+    if (const auto* mv = std::get_if<RecordMoveStep>(&st)) {
+        // M150 (D-152): the move, made through the movement sub-machine (triggered_rules_pending waits for it); once
+        // made (or when the unit can't make it now: 09.05, app 09.05.01), the next step.
+        if (res.started) {
+            next_step(res);
+            return;
+        }
+        res.started = true;
+        const Unit* u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
+        if (u == nullptr || rule_move_problem(state, *u)) return;
+        const int inches = mv->up_to.is_fixed() ? mv->up_to.fixed_value() : res.distance.value_or(0);
+        if (inches > 0) begin_rule_move(state, u->id, inches, false, events);
+        return;
+    }
     if (heal_progress(state, events)) return;  // M149 (D-151)
+    if (redeploy_progress(state)) return;     // M150 (D-152)
     next_step(res);  // a selection with no candidates, or a choice whose subject is gone
 }
 
@@ -746,6 +830,15 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
                 roll_heal_amount(state, dice, events);
                 return;
             }
+            if (const auto* mv = std::get_if<RecordMoveStep>(&e.steps.at(res.step))) {
+                // M150 (D-152): a move's "up to D6\"": the distance (app 03.01.04: its maximum).
+                const CharacteristicRoll r = roll_characteristic(dice, mv->up_to);
+                res.distance = r.value;
+                event::RuleDiceRolled rolled{name, res.rule.side, res.rule.unit, r.dice, 0, 0, false};
+                rolled.move_in = r.value;
+                events.push_back(std::move(rolled));
+                return;
+            }
             const RecordRollStep& x = std::get<RecordRollStep>(e.steps.at(res.step));
             if (!x.table.empty()) {
                 // M149 (D-151): a table's D6 (Fleshy Curse): its row's mortal wounds follow.
@@ -798,6 +891,11 @@ void describe_rule_roll(const GameState& state, RollDiceInfo& info) {
         case RollKind::RuleRoll:
             if (heal_roll_running(state)) {  // M149 (D-151)
                 describe_heal_roll(state, info);
+                return;
+            }
+            if (const auto* mv = std::get_if<RecordMoveStep>(&e.steps.at(res.step))) {  // M150 (D-152)
+                info.dice = mv->up_to.num_dice;
+                info.expression = to_string(mv->up_to);
                 return;
             }
             info.dice = 1;

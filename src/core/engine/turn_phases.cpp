@@ -156,6 +156,9 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
         case Stage::DetermineFirstTurn:
             start_roll_off(state);  // M126 (D-128): the Companion's steps 5 and 10
             break;
+        case Stage::Redeploy:
+            queue_deployed_rules(state);  // M150 (D-152): the Companion's step 9, the Attacker's rules first
+            break;
         case Stage::PreBattle:
             // D-108: the side that resolves first (the one taking the first turn, unless it has no units to resolve).
             events.push_back(event::PreBattleStarted{side_to_resolve(state).value_or(state.first_turn)});
@@ -193,6 +196,8 @@ void on_leave_stage(GameState& state, Events& events) {
             u.phase_flags.epic_challenge.reset();
             u.phase_flags.smokescreen = false;
             u.phase_flags.moved = false;  // M113 (D-115): 21.02's "this phase" (set only with surge rules)
+            // M150 (D-152): app 09.05.01's "in a phase" (recorded for every unit only with records in play).
+            if (records_in_play(state)) u.phase_flags.made_normal_move = false;
         }
         // M121 (D-123): 08.05: the mission rules at the end of the Command phase, after the other rules there.
         if (stage == Stage::EndOfCommandPhase) score_mission(state, ScoringMoment::EndOfCommandPhase, events);
@@ -258,6 +263,10 @@ void end_of_turn_rules(GameState& state, Events& events) {
     // M121 (D-123): 07.02's End of Turn step: both players consult their mission, after every other rule there.
     // M127 (D-129): achieving a Tactical secondary card and discarding are queued here, as decisions.
     score_mission(state, ScoringMoment::EndOfTurn, events);
+}
+
+bool move_end_decision_pending(const GameState& state) {
+    return mobile_roll_decision(state) || battle_shock_decision(state) || embark_decision(state);
 }
 
 std::optional<PendingDecision> stage_decision(const GameState& state) {

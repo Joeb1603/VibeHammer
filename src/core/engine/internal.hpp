@@ -319,6 +319,9 @@ void apply_details(GameState& state, Side side, const action::UseRule& a, DiceSo
 // dice after a re-roll.
 void apply_move_roll(GameState& state, RollKind roll, const std::vector<int>& faces);  // Advance, Hazard (09.07)
 void apply_charge_roll(GameState& state, const std::vector<int>& faces, Events& events);  // 11.02, charge.cpp
+// M150 (D-152): `u`'s charge roll for the charge targets `targets`, with the records' modifiers for them (Eager for
+// Vengeance); the roll as it stands without one.
+[[nodiscard]] int charge_roll_for(const GameState& state, const Unit& u, const std::vector<UnitId>& targets);
 [[nodiscard]] event::ChargeRolled charge_roll_result(const GameState& state, UnitId unit,
                                                      const std::vector<int>& faces);
 // RandomAttacks, Hit, Wound, Save, Damage and [HAZARDOUS]'s Hazard rolls; attack_flow.cpp.
@@ -355,6 +358,25 @@ void pass_battle_shock_automatically(GameState& state, UnitId unit, Events& even
 // The stratagem answers of the Shoot decision, after the Shoot templates: Explosives (each target, then with each
 // 15.01.01 rule that can change its cost), then the faction stratagems used in your Shooting phase.
 void append_shoot_step_stratagems(const GameState& state, Side side, std::vector<GameAction>& out);
+// M150 (D-152): the Consolidate decision of `side` (12.07), where a stratagem used "just before a unit Consolidates"
+// (Overrun) answers it; and those answers, appended to its legal actions.
+[[nodiscard]] bool at_consolidate_step(const GameState& state, Side side);
+void append_consolidate_step_stratagems(const GameState& state, Side side, std::vector<GameAction>& out);
+// M150 (D-152): a Normal move instead of a consolidation move (Overrun): why `u` can't make one now, and its end.
+[[nodiscard]] std::optional<std::string> normal_move_instead_problem(const GameState& state, const Unit& u);
+void rule_move_instead_of_consolidation(GameState& state, UnitId unit, Events& events);
+// M150 (D-152): a rule's Normal move of up to `inches` for `unit` (the movement sub-machine's MoveModels decisions),
+// outside its Movement phase or instead of a consolidation move.
+void begin_rule_move(GameState& state, UnitId unit, int inches, bool instead_of_consolidation, Events& events);
+// M150 (D-152): `unit` ended a move in the Movement phase (`type`: none for a set-up): ends_move fires once the move's
+// After Moving decisions are made (with a record that has the trigger).
+void note_move_ended(GameState& state, UnitId unit, std::optional<MoveType> type);
+// M150 (D-152): a record in play has trigger `t` (an effect's or a stratagem's WHEN).
+[[nodiscard]] bool trigger_in_play(const GameState& state, RecordTrigger t);
+// M150 (D-152): fires the move that ended (FlowState::ended_move) as ends_move.
+void fire_move_ended(GameState& state, Events& events);
+// M150 (D-152): a decision that follows a move's end first (24.35's D6, a battle-shock roll, 18.02's Embark).
+[[nodiscard]] bool move_end_decision_pending(const GameState& state);
 
 // ---- effects.cpp: D-099 (M97) the EFFECT of 15.05 Explosives and 15.06 Crushing Impact (FlowState::effect) ----
 
@@ -671,6 +693,7 @@ struct Trigger {
     std::optional<ModelId> model;                     // attack_allocated: the model the attack is allocated to
     std::vector<std::pair<ModelId, UnitId>> hits;     // has_shot: each attacking model and a unit its batch hit
     std::vector<ModelId> shooters;                    // has_shot: the models that made the attacks
+    std::optional<MoveType> move;                     // M150 (D-152) ends_move: the move (none: a set-up)
 };
 // The window a trigger's optional rules are offered in.
 [[nodiscard]] WindowTiming trigger_window(RecordTrigger kind);
@@ -741,6 +764,25 @@ void describe_heal_roll(const GameState& state, RollDiceInfo& info);
 void apply_details(GameState& state, Side side, const action::HealWound& a, DiceSource& dice, Events& events);
 void apply_details(GameState& state, Side side, const action::ReturnModel& a, DiceSource& dice, Events& events);
 void apply_details(GameState& state, Side side, const action::StopReturningModels& a, DiceSource& dice, Events& events);
+
+// ---- redeploy.cpp: M150 (D-152) app 03.02.03, the Companion's step 9 ----
+// The Redeploy stage's rules (deployed), queued the Attacker's first (else the side taking the first turn).
+void queue_deployed_rules(GameState& state);
+// "After both players have deployed their armies": the Redeploy stage while a side has a record that triggers then,
+// else what follows deployment (after_redeploy).
+void after_deployment(GameState& state, DiceSource& dice, Events& events);
+void after_redeploy(GameState& state, DiceSource& dice, Events& events);
+// The running rule's redeploy step: its decision (Redeploy, or DeployUnits for the unit removed), or nullopt; and its
+// progress when there is none (false: the running step is not a redeploy step).
+[[nodiscard]] bool redeploy_running(const GameState& state);
+[[nodiscard]] std::optional<UnitId> redeploying_unit(const GameState& state);
+[[nodiscard]] std::optional<PendingDecision> redeploy_decision(const GameState& state);
+bool redeploy_progress(GameState& state);
+// Own decision (D-152): CannotSetUp for the unit being redeployed puts it back where it was.
+void return_redeployed_unit(GameState& state, Side side, UnitId unit, Events& events);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::Redeploy& d);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::Redeploy& a);
+void apply_details(GameState& state, Side side, const action::Redeploy& a, DiceSource& dice, Events& events);
 
 // ---- helpers ----
 // Every non-empty subset of `ids` (at most 2^10 - 1), in bit order: the target sets legal_actions lists

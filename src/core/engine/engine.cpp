@@ -83,7 +83,9 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                 return std::holds_alternative<decision::RollDice>(d);  // D-095
             else if constexpr (std::is_same_v<T, action::UseStratagem>)
                 // D-096; D-099 (M97): 15.05 Explosives also answers the Shoot decision (10.02).
-                return std::holds_alternative<decision::UseStratagems>(d) || std::holds_alternative<decision::Shoot>(d);
+                // M150 (D-152): and a faction stratagem the Consolidate decision (12.07: Overrun).
+                return std::holds_alternative<decision::UseStratagems>(d) || std::holds_alternative<decision::Shoot>(d) ||
+                       std::holds_alternative<decision::Consolidate>(d);
             else if constexpr (std::is_same_v<T, action::DeclineStratagems>)
                 return std::holds_alternative<decision::UseStratagems>(d);  // D-096
             else if constexpr (std::is_same_v<T, action::SelectModelAndEnemy>)
@@ -128,6 +130,8 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                 return std::holds_alternative<decision::SelectRuleTargets>(d);  // D-150
             else if constexpr (std::is_same_v<T, action::HealWound>)
                 return std::holds_alternative<decision::HealWound>(d);  // D-151
+            else if constexpr (std::is_same_v<T, action::Redeploy>)
+                return std::holds_alternative<decision::Redeploy>(d);  // D-152 (app 03.02.03)
             else if constexpr (std::is_same_v<T, action::ReturnModel>)
                 return std::holds_alternative<decision::ReturnModel>(d);  // D-151
             else if constexpr (std::is_same_v<T, action::StopReturningModels>) {
@@ -152,7 +156,8 @@ std::vector<GameEvent> start_game_impl(GameState& state, DiceSource& dice) {
         detail::enter_stage(state, Stage::Deploy, dice, events);
     } else {
         // D-003: straight into round 1; M106 (D-108): first the Resolve Pre-battle Abilities step if a unit can scout.
-        detail::start_pre_battle_or_first_round(state, dice, events);
+        // M150 (D-152): first the Redeploy stage, with a rule that triggers "after both players have deployed".
+        detail::after_deployment(state, dice, events);
     }
     detail::advance(state, dice, events);
     return events;

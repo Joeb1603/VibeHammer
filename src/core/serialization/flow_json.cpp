@@ -145,6 +145,8 @@ void to_json(Json& j, const MoveInProgress& v) {
     if (v.objective) j["objective"] = *v.objective;
     if (v.take_to_the_skies) j["take_to_the_skies"] = *v.take_to_the_skies;  // D-115 (21.03): omitted when absent
     if (v.mobile) j["mobile"] = *v.mobile;  // D-117 (24.35): omitted when absent
+    if (v.rule_move_in) j["rule_move_in"] = *v.rule_move_in;                     // D-152: omitted when absent
+    if (v.instead_of_consolidation) j["instead_of_consolidation"] = true;  // D-152: omitted when false
 }
 void from_json(const Json& j, MoveInProgress& v) {
     j.at("unit").get_to(v.unit);
@@ -163,6 +165,9 @@ void from_json(const Json& j, MoveInProgress& v) {
     }
     v.mobile.reset();
     if (const auto it = j.find("mobile"); it != j.end() && !it->is_null()) v.mobile = it->get<bool>();  // D-117
+    v.rule_move_in.reset();
+    if (const auto it = j.find("rule_move_in"); it != j.end() && !it->is_null()) v.rule_move_in = it->get<int>();  // D-152
+    v.instead_of_consolidation = j.value("instead_of_consolidation", false);  // D-152
 }
 void to_json(Json& j, ConsolidationMode v) { j = std::string(consolidation_mode_name(v)); }
 void from_json(const Json& j, ConsolidationMode& v) {
@@ -638,6 +643,7 @@ void to_json(Json& j, const StratagemWindow& v) {
     if (!v.reroll_due.empty()) j["reroll_due"] = v.reroll_due;  // D-149: omitted when empty
     if (!v.set_dice.empty()) j["set_dice"] = v.set_dice;        // D-149: omitted when empty
     if (!v.triggered.empty()) j["triggered"] = v.triggered;  // D-150: omitted when empty
+    if (v.moved) j["moved"] = *v.moved;                       // D-152: omitted when absent
 }
 void from_json(const Json& j, StratagemWindow& v) {
     j.at("timing").get_to(v.timing);
@@ -657,6 +663,8 @@ void from_json(const Json& j, StratagemWindow& v) {
     if (const auto it = j.find("set_dice"); it != j.end()) it->get_to(v.set_dice);  // D-149
     v.triggered.clear();
     if (const auto it = j.find("triggered"); it != j.end()) it->get_to(v.triggered);  // D-150
+    v.moved.reset();
+    if (const auto it = j.find("moved"); it != j.end() && !it->is_null()) v.moved = it->get<MoveType>();  // D-152
 }
 
 // D-096 (M95): one side's record of the stratagems it has used (15.01).
@@ -813,6 +821,11 @@ void to_json(Json& j, const FlowState& v) {
     if (!v.rule_queue.empty()) j["rule_queue"] = v.rule_queue;
     if (v.rule_running) j["rule_running"] = *v.rule_running;
     if (v.deferred_shooting) j["deferred_shooting"] = *v.deferred_shooting;
+    if (v.ended_move) {  // M150 (D-152): omitted when absent
+        Json e{{"unit", v.ended_move->unit}};
+        if (v.ended_move->type) e["type"] = *v.ended_move->type;
+        j["ended_move"] = std::move(e);
+    }
 }
 void from_json(const Json& j, FlowState& v) {
     j.at("stage").get_to(v.stage);
@@ -900,6 +913,12 @@ void from_json(const Json& j, FlowState& v) {
     v.deferred_shooting.reset();
     if (const auto it = j.find("deferred_shooting"); it != j.end() && !it->is_null()) {
         v.deferred_shooting = it->get<DeferredShooting>();
+    }
+    v.ended_move.reset();
+    if (const auto it = j.find("ended_move"); it != j.end() && !it->is_null()) {  // M150 (D-152)
+        EndedMove e{it->at("unit").get<UnitId>(), std::nullopt};
+        if (const auto t = it->find("type"); t != it->end()) e.type = t->get<MoveType>();
+        v.ended_move = e;
     }
     v.end_of_turn_rules_done = false;
     if (const auto it = j.find("end_of_turn_rules_done"); it != j.end()) {  // M127 (D-129)
@@ -1039,6 +1058,11 @@ void to_json(Json& j, const PendingDecision& v) {
                 j["models"] = k.models;
                 if (k.optional) j["optional"] = true;
                 if (k.revive) j["revive"] = true;
+            } else if constexpr (std::is_same_v<T, decision::Redeploy>) {
+                j["record"] = k.record;  // D-152
+                j["candidates"] = k.candidates;
+                j["left"] = k.left;
+                if (k.reserves) j["reserves"] = true;
             }
         },
         v.kind);
@@ -1100,6 +1124,9 @@ void from_json(const Json& j, PendingDecision& v) {
     } else if (kind == "ReturnModel") {
         v.kind = decision::ReturnModel{j.at("unit").get<UnitId>(), j.at("models").get<std::vector<ModelId>>(),
                                        j.value("optional", false), j.value("revive", false)};  // D-151
+    } else if (kind == "Redeploy") {
+        v.kind = decision::Redeploy{j.at("record").get<std::uint32_t>(), j.at("candidates").get<std::vector<UnitId>>(),
+                                    j.at("left").get<int>(), j.value("reserves", false)};  // D-152
     } else if (kind == "ResolveSecondary") {
         const std::optional<SecondaryStep> step = secondary_step_from_name(j.at("step").get<std::string>());
         if (!step || *step == SecondaryStep::Draw) {
@@ -1161,6 +1188,9 @@ void to_json(Json& j, const RuleResolution& v) {
     if (v.heal_left != 0) j["heal_left"] = v.heal_left;  // M149 (D-151): each omitted when unset
     if (!v.returned.empty()) j["returned"] = v.returned;
     if (v.row) j["row"] = *v.row;
+    if (v.distance) j["distance"] = *v.distance;  // M150 (D-152): each omitted when unset
+    if (!v.redeployed.empty()) j["redeployed"] = v.redeployed;
+    if (v.redeploying) j["redeploying"] = *v.redeploying;
 }
 void from_json(const Json& j, RuleResolution& v) {
     v = RuleResolution{};
@@ -1175,6 +1205,9 @@ void from_json(const Json& j, RuleResolution& v) {
     v.heal_left = j.value("heal_left", 0);  // M149 (D-151)
     if (const auto it = j.find("returned"); it != j.end()) it->get_to(v.returned);
     if (const auto it = j.find("row"); it != j.end()) v.row = it->get<std::uint32_t>();
+    if (const auto it = j.find("distance"); it != j.end()) v.distance = it->get<int>();  // M150 (D-152)
+    if (const auto it = j.find("redeployed"); it != j.end()) it->get_to(v.redeployed);
+    if (const auto it = j.find("redeploying"); it != j.end()) v.redeploying = it->get<UnitId>();
 }
 void to_json(Json& j, const DeferredShooting& v) {
     j = Json{{"unit", v.unit}, {"context", v.context}, {"selections", v.selections}};

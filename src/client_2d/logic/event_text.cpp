@@ -703,6 +703,11 @@ std::string body(const core::GameEvent& e) {
                 // M149 (D-151): "FLESHY CURSE: rolled 3 (row 2 of its table)", "ENDLESS SWARM: rolled 2 -> up to 4
                 // models return to unit 5", "INFERNAL VIGOUR: rolled 6 -> 4 wounds healed on unit 2".
                 if (x.row) return x.rule + ": rolled " + dice + " (row " + std::to_string(*x.row + 1) + " of its table)";
+                // M150 (D-152): "SKULKING HORRORS: rolled 4 -> a Normal move of up to 4\"".
+                if (x.move_in > 0) {
+                    return x.rule + ": rolled " + dice + " -> a Normal move of up to " + std::to_string(x.move_in) + "\"" +
+                           (x.unit ? " for " + unit(*x.unit) : std::string());
+                }
                 if (x.heal > 0) {
                     return x.rule + ": rolled " + dice + " -> " +
                            (x.return_models ? "up to " + std::to_string(x.heal) + " model(s) return"
@@ -719,6 +724,11 @@ std::string body(const core::GameEvent& e) {
                 // M149 (D-151): "INFERNAL VIGOUR: model 4 of unit 2 heals 1 wound (3 W left)" (app 02.02.04).
                 return x.rule + ": " + model(x.model) + " of " + unit(x.unit) + " heals 1 wound (" +
                        std::to_string(x.wounds_remaining) + " W left)";
+            } else if constexpr (std::is_same_v<T, ev::UnitRedeployed>) {
+                // M150 (D-152): app 03.02.03.
+                if (x.returned) return unit(x.unit) + " had no legal place and returns where it was (D-152)";
+                return unit(x.unit) + (x.reserves ? " is redeployed into strategic reserves"
+                                                  : " is removed from the battlefield to be redeployed");
             } else if constexpr (std::is_same_v<T, ev::ModelReturned>) {
                 // M149 (D-151): "ENDLESS SWARM: model 9 returns to unit 5 (1 W)" / "... is revived in unit 5 (1 W)".
                 return x.rule + ": " + model(x.model) + (x.revived ? " is revived in " : " returns to ") + unit(x.unit) +

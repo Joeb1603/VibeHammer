@@ -186,10 +186,13 @@ std::optional<core::UnitId> board_unit(const core::GameAction& action) {
             if constexpr (std::is_same_v<T, a::StartMove>) {
                 if (x.move_type == core::MoveType::RemainStationary) return std::nullopt;
                 return x.unit;
+            } else if constexpr (std::is_same_v<T, a::StartConsolidation>) {
+                // M150 (D-152): a Normal move instead of consolidating is a panel button, not a board pick.
+                if (x.normal_move) return std::nullopt;
+                return x.unit;
             } else if constexpr (std::is_same_v<T, a::Shoot> ||
                           std::is_same_v<T, a::DeclareCharge> || std::is_same_v<T, a::StartChargeMove> ||
-                          std::is_same_v<T, a::StartPileIn> || std::is_same_v<T, a::StartConsolidation> ||
-                          std::is_same_v<T, a::SelectToFight>) {
+                          std::is_same_v<T, a::StartPileIn> || std::is_same_v<T, a::SelectToFight>) {
                 return x.unit;
             } else {
                 return std::nullopt;

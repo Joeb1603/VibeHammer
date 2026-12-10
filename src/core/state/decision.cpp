@@ -135,6 +135,7 @@ std::string_view window_timing_name(WindowTiming t) {
         case WindowTiming::AfterShooting: return "AfterShooting";                // D-150
         case WindowTiming::AfterDestroyed: return "AfterDestroyed";              // D-150
         case WindowTiming::AfterTargetsSelected: return "AfterTargetsSelected";  // D-151
+        case WindowTiming::AfterMoveEnded: return "AfterMoveEnded";              // D-152
     }
     return "?";
 }
@@ -146,7 +147,8 @@ std::optional<WindowTiming> window_timing_from_name(std::string_view name) {
                                  WindowTiming::AfterSelectedToShoot, WindowTiming::CommandAbilities,
                                  WindowTiming::AttackAllocated, WindowTiming::StartOfBattleRound,
                                  WindowTiming::StartOfTurn, WindowTiming::EndOfTurn, WindowTiming::AfterShooting,
-                                 WindowTiming::AfterDestroyed, WindowTiming::AfterTargetsSelected}) {
+                                 WindowTiming::AfterDestroyed, WindowTiming::AfterTargetsSelected,
+                                 WindowTiming::AfterMoveEnded}) {
         if (window_timing_name(t) == name) return t;
     }
     return std::nullopt;
@@ -199,6 +201,7 @@ std::string_view decision_rule(const PendingDecision& d) {
             else if constexpr (std::is_same_v<T, decision::SelectRuleTargets>) return "D-150";
             else if constexpr (std::is_same_v<T, decision::HealWound>) return "02.02.04";  // D-151 (app)
             else if constexpr (std::is_same_v<T, decision::ReturnModel>) return "01.02.03";  // D-151 (app)
+            else if constexpr (std::is_same_v<T, decision::Redeploy>) return "03.02.03";     // D-152 (app)
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         d.kind);
@@ -251,6 +254,7 @@ std::string_view decision_name(const DecisionKind& kind) {
             else if constexpr (std::is_same_v<T, decision::SelectRuleTargets>) return "SelectRuleTargets";  // D-150
             else if constexpr (std::is_same_v<T, decision::HealWound>) return "HealWound";                  // D-151
             else if constexpr (std::is_same_v<T, decision::ReturnModel>) return "ReturnModel";              // D-151
+            else if constexpr (std::is_same_v<T, decision::Redeploy>) return "Redeploy";                    // D-152
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         kind);
@@ -339,6 +343,8 @@ std::string what_to_do(const PendingDecision& d) {
                         return "use a rule now that unit " + unit + " is destroyed, or decline";
                     case WindowTiming::AfterTargetsSelected:  // M149 (D-151)
                         return "use a stratagem now that unit " + unit + " has selected its targets, or decline";
+                    case WindowTiming::AfterMoveEnded:  // M150 (D-152)
+                        return "use a rule now that unit " + unit + " has ended a move, or decline";
                 }
                 return std::string("use a stratagem, or decline");
             } else if constexpr (std::is_same_v<T, decision::SnapShoot>) {
@@ -414,6 +420,8 @@ std::string what_to_do(const PendingDecision& d) {
             } else if constexpr (std::is_same_v<T, decision::ReturnModel>) {
                 return std::string("set up a destroyed model ") + (k.revive ? "revived" : "returned") + " to unit " +
                        std::to_string(k.unit.v) + (k.optional ? ", or return no more" : "");
+            } else if constexpr (std::is_same_v<T, decision::Redeploy>) {
+                return "redeploy one more unit (up to " + std::to_string(k.left) + "), or no more";  // D-152
             } else {
                 static_assert(sizeof(T) == 0, "unhandled decision");
             }
@@ -471,6 +479,8 @@ std::string_view decision_rule(const GameState& state, const PendingDecision& d)
                 return "D-150";
             case WindowTiming::AfterTargetsSelected:  // M149 (D-151): only faction stratagems
                 return "15.01";
+            case WindowTiming::AfterMoveEnded:  // M150 (D-152): the records' rules and faction stratagems
+                return "D-152";
         }
     }
     return decision_rule(d);

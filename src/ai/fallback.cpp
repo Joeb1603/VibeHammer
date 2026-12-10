@@ -147,6 +147,8 @@ std::optional<core::GameAction> preferred(const core::GameState& state, const st
     if (std::holds_alternative<decision::ReturnModel>(kind)) {
         if (!legal.empty()) return legal.front();
     }
+    // M150 (D-152): a redeploy: no unit (listed first; M154 values it).
+    if (std::holds_alternative<decision::Redeploy>(kind)) return first_of<action::Redeploy>(legal);
     return std::nullopt;
 }
 

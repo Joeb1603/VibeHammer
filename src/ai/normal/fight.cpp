@@ -621,7 +621,8 @@ std::optional<PolicyResult> decide_consolidation(analysis::OddsCache& cache, con
     std::string objective_reason;
     for (const core::GameAction& a : legal) {
         const auto* s = std::get_if<core::action::StartConsolidation>(&a);
-        if (s == nullptr || !client::fight_move_worthwhile(state, side, a)) continue;
+        // M150 (D-152): no Normal move instead (an optional use of a rule, declined until M154).
+        if (s == nullptr || s->normal_move || !client::fight_move_worthwhile(state, side, a)) continue;
         if (s->objective) {
             const std::string area = state.mission->objectives[*s->objective].name;
             const std::string head = name_of(state, s->unit) + ": consolidate onto " + area;

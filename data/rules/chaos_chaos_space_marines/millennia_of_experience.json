@@ -1,0 +1,51 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008961007",
+    "hash": "fnv1a64:3dd8c55c2eb66c6f"
+  },
+  "cp": 1,
+  "when": {
+    "on": "ends_move",
+    "phase": "movement",
+    "player": "opponent",
+    "units": {
+      "side": "enemy"
+    },
+    "moves": [
+      "normal",
+      "advance",
+      "fall_back"
+    ]
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ],
+      "any_keywords": [
+        "INFANTRY",
+        "MOUNTED"
+      ],
+      "not_keywords": [
+        "DAMNED"
+      ]
+    },
+    "unengaged": true,
+    "near_trigger_unit": 8
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "move": {
+            "type": "normal",
+            "up_to": 6
+          }
+        }
+      ]
+    }
+  ]
+}

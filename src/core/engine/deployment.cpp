@@ -108,6 +108,10 @@ void apply_details(GameState& state, Side side, const action::CannotSetUp& a, Di
         apply_emergency_cannot(state, side, a, events);  // M111 (D-113): 18.05, every model destroyed
         return;
     }
+    if (redeploying_unit(state) == a.unit) {
+        return_redeployed_unit(state, side, a.unit, events);  // M150 (D-152)
+        return;
+    }
     Unit& unit = move_onto_battlefield(state, state.undeployed, a.unit);
     unit.models.clear();
     events.push_back(event::UnitNotSetUp{a.unit, side});

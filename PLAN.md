@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M149 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M150 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1, Phase 2 and Phase 3 batch lists; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -192,6 +192,7 @@ Open items still carried are listed under "Later" below.
 | M147 | Re-rolls and roll changes (open items) |
 | M148 | Triggered effects (open items) |
 | M149 | Faction stratagems as data (open items) |
+| M150 | Out of sequence, and eligibility (open items) |
 
 ---
 
@@ -338,11 +339,8 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
    to M149, Hyper Adaptations to M151: D-150 section 8.)
 5. **M149: faction stratagems as data** (xhigh). ✅ Done: `docs/plan_archive.md`, D-151. (Predatory Imperative moved to
    M151 with Hyper Adaptations: it selects a second Hyper Adaptation; D-151 section 8.)
-6. **M150: out of sequence, and eligibility** (xhigh).
-   - Reactive and extra moves; shooting or charging after advancing or falling back; Fights First granted; redeploying
-     before the battle.
-   - *Records:* Skulking Horrors, Millennia of Experience, Overrun, Black Crusade, Eager for Vengeance, Alien Cunning
-     and Bringers of Despair.
+6. **M150: out of sequence, and eligibility** (xhigh). ✅ Done: `docs/plan_archive.md`, D-152. (Black Crusade moved to
+   M151: D-152 section 8.)
 7. **M151: the long tail, and the stock lists complete** (high).
    - Each rule that no block fits gets a new block if other rules will use it. Otherwise it gets a small hand-written
      rule behind the record interface, with its own tests (e.g. Death Frenzy's fight on death, 05.04.05).
@@ -351,6 +349,9 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
      Its trigger (`start_of_battle_round`, `"round": 1`, a choice for the battle) is in since M148.
    - Predatory Imperative (Invasion Fleet), from M149 (D-151 section 8): it selects a second Hyper Adaptation, so it
      comes with them. M149's stratagem records (`"cp"`, `"when"`, `"target"`) and windows are in.
+   - Black Crusade (Veterans of the Long War), from M150 (D-152 section 8): its "this ability has not already inflicted
+     6 wounds this turn" needs a count of the wounds one ability has inflicted this turn, which no block reads. M150's
+     `ends_move` trigger, rule moves and Fights First grant are in.
    - Every rule of the four stock lists is applied. With army rules on, a bot-against-bot game with each of the three
      detachments runs to the end.
    - A replay with army rules on.
@@ -423,6 +424,16 @@ Open for the user:
   attacks waiting in a `targets_selected` window, Adrenal Surge at the start of the Fight phase, 15.01.01's changes
   once per battle round for the army and on core stratagems too, CHARACTER models neither revived nor returned, D3+3
   per Endless Swarm target, and Predatory Imperative moved to M151;
+- the manual mouse check of M150: a Strike Force custom battle with army rules on: the "Use Skulking Horrors?" window
+  when a Chaos Space Marines unit ends a move within 8" of the Termagants (its D6 card, then the move of up to that many
+  inches), the "MILLENNIA OF EXPERIENCE" button after a Tyranids unit's move, "BRINGERS OF DESPAIR" at the start of the
+  Fight phase, "OVERRUN" at the Consolidate step and its "Normal move instead of consolidating" button, and Alien
+  Cunning's redeploy buttons after deployment (a Hive Tyrant with the enhancement);
+- D-152's own decisions (section 11), above all: `ends_move` only for the Movement phase's moves and set-ups, a rule's
+  move firing no `ends_move` (app 07.02.01), a failed rule move kept with its distance, app 09.05.01's count kept only
+  with records in play, Overrun's "end within Engagement Range" checked for moves of more than 3", the Charge roll's
+  +1 capped at 12, Bringers of Despair at the start of the Fight phase, the redeploy order (the Attacker first) and
+  Black Crusade moved to M151;
 - carried from Phase 3 (`docs/plan_archive.md`, "Phase 3 of the roadmap: the batch"), still open:
   - the manual mouse checks of M140 and M141 on Windows;
   - a real New Recruit export checked against M141's import (D-143);

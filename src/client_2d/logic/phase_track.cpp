@@ -32,7 +32,7 @@ PhaseTrack phase_track(const core::GameState& state) {
         return t;
     }
     // D-081: the deployment step is nobody's turn either (01.03); it comes before battle round 1.
-    t.deploying = stage == core::Stage::Deploy;
+    t.deploying = stage == core::Stage::Deploy || stage == core::Stage::Redeploy;  // M150 (D-152): step 9 too
     t.pre_battle = stage == core::Stage::PreBattle;  // D-108: nobody's turn either
     const bool between_turns = stage == core::Stage::NotStarted || stage == core::Stage::StartOfBattleRound ||
                                stage == core::Stage::EndOfBattleRound || stage == core::Stage::GameOver ||

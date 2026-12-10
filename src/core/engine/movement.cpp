@@ -25,6 +25,7 @@
 #include "core/rules/charge.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/fight.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/rules/flying.hpp"
 #include "core/rules/leadership.hpp"
 #include "core/rules/mortal_wounds.hpp"
@@ -92,10 +93,20 @@ void revert_move(GameState& state, std::vector<std::string> reasons, Events& eve
             m->facing_deg = s.facing_deg;  // D-074: its facing at the start of the move too (03.01 Ending a Move)
         }
     }
+    // M150 (D-152): a rule's move (outside the unit's Movement phase) goes back to its MoveModels decision, with the same
+    // distance (as D-018's charge move); a Normal move instead of a consolidation goes back to the Consolidate decision
+    // (as D-022's).
+    if (mv.rule_move_in && !mv.instead_of_consolidation) {
+        mv.paths.clear();
+        mv.take_to_the_skies.reset();
+        mv.mobile.reset();
+        events.push_back(event::UnitMoveReverted{mv.unit, std::move(reasons)});
+        return;
+    }
     // 03 sidebar: the unit has not been selected to make that move, so it can be selected again. A charge
     // move goes back to selecting charge targets with the same charge roll (D-018).
     // Pile-in and consolidation moves go back to the same decision (D-022).
-    if (is_movement_phase_move(mv.type)) {
+    if (is_movement_phase_move(mv.type) && !mv.rule_move_in) {
         u->phase_flags.selected_to_move = false;
     }
     events.push_back(event::UnitMoveReverted{mv.unit, std::move(reasons)});
@@ -277,6 +288,27 @@ void begin_move(GameState& state, const action::StartMove& a, DiceSource&, Event
     }
     state.flow.activation = Activation{u.id, ActivationKind::Move};  // 01.03
     state.flow.move = std::move(mv);
+}
+
+// ---- M150 (D-152): a rule's move ----
+
+void begin_rule_move(GameState& state, UnitId unit, int inches, bool instead_of_consolidation, Events& events) {
+    const Unit& u = *state.find_unit(unit);
+    events.push_back(event::MoveStarted{u.id, MoveType::Normal, std::nullopt});
+    MoveInProgress mv;
+    mv.unit = u.id;
+    mv.type = MoveType::Normal;
+    mv.rule_move_in = inches;  // app 03.01.04: "up to X\"" is its maximum distance
+    mv.instead_of_consolidation = instead_of_consolidation;
+    for (const Model& m : u.models) mv.starts.push_back(ModelStart{m.id, m.position, m.facing_deg});
+    state.flow.activation = Activation{u.id, ActivationKind::Move};  // 01.03
+    state.flow.move = std::move(mv);
+}
+
+void note_move_ended(GameState& state, UnitId unit, std::optional<MoveType> type) {
+    if (!records_in_play(state) || phase_of(state.flow.stage) != Phase::Movement) return;
+    if (!trigger_in_play(state, RecordTrigger::EndsMove)) return;
+    state.flow.ended_move = EndedMove{unit, type};
 }
 
 // ---- D-095 (M94): the rolls a move waits for ----
@@ -574,11 +606,23 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
     if (mv.type == MoveType::Advance) u.turn_flags.advanced = true;   // 09.06 After Moving
     if (mv.type == MoveType::FallBack) u.turn_flags.fell_back = true;  // 09.07 After Moving
     // M111 (D-113): 18.04 Rapid Disembark reads "that TRANSPORT made a normal ... move this phase" (recorded only for a
-    // unit with a transport capacity, so every other state is as before).
-    if (mv.type == MoveType::Normal && u.transport) u.phase_flags.made_normal_move = true;
+    // unit with a transport capacity, so every other state is as before). M150 (D-152): app 09.05.01's "one Normal move
+    // in a phase", recorded for every unit with records in play.
+    if (mv.type == MoveType::Normal && (u.transport || records_in_play(state))) u.phase_flags.made_normal_move = true;
     events.push_back(event::UnitMoveCommitted{u.id, mv.type});
     action_after_move(state, u.id, mv.type, events);  // M108 (D-110): 16.01, a move ends the action it performs
     card_rules_move_ended(state, u.id, events);       // M122 (D-124): "each time a friendly unit ends a move"
+    if (mv.rule_move_in) {
+        // M150 (D-152): a rule's move: app 07.02.01, it triggers no other phase-locked rule (ends_move); a Normal move
+        // instead of a consolidation counts as the unit's consolidation (12.08: it has consolidated this phase).
+        if (mv.instead_of_consolidation) rule_move_instead_of_consolidation(state, u.id, events);
+        if (is_movement_phase_move(mv.type) && state.flow.stage == Stage::MoveUnits) offer_embark(state, u.id);
+        if (mv.mobile.value_or(false)) state.flow.mobile_roll = u.id;
+        finish_move(state);
+        return;
+    }
+    // M150 (D-152): a move that ended in the Movement phase fires ends_move once its After Moving decisions are made.
+    if (is_movement_phase_move(mv.type)) note_move_ended(state, u.id, mv.type);
     if (mv.type == MoveType::PileIn || mv.type == MoveType::Consolidation) {
         fight_move_committed(state, mv, events);  // 12.02 / 12.06 / 12.07 / 12.08 After Moving
     }
@@ -700,16 +744,23 @@ std::optional<float> max_move_distance_mm(const GameState& state, ModelId model)
     if (m == nullptr || !move_mm(state, *u, *m)) return std::nullopt;
     if (mv.type == MoveType::Charge) {
         if (!u->phase_flags.charge_roll) return std::nullopt;
-        return inches_to_mm(static_cast<float>(*u->phase_flags.charge_roll));  // 11.04: the charge roll
+        // 11.04: the charge roll (M150, D-152: with a record's modifier for its charge targets).
+        return inches_to_mm(static_cast<float>(detail::charge_roll_for(state, *u, mv.targets)));
     }
     // 24.32: the X" in Scouts X" (M106, D-108); M111 (D-113): a DEDICATED TRANSPORT's, its embarked units' (24.31).
     if (mv.type == MoveType::Scout) return scout_move_distance_mm(state, *u);
     if (mv.type == MoveType::PileIn) return inches_to_mm(kPileInDistanceInches);                // 12.03
-    if (mv.type == MoveType::Consolidation) return inches_to_mm(kConsolidationDistanceInches);  // 12.08
+    if (mv.type == MoveType::Consolidation) {
+        // 12.08; M150 (D-152): a record's additional distance (Overrun's 3").
+        const std::optional<RecordConsolidation> c = record_consolidation(state, *u);
+        return inches_to_mm(kConsolidationDistanceInches + static_cast<float>(c ? c->add : 0));
+    }
     if (mv.type == MoveType::Surge) return surge_move_distance_mm(state, *u);  // M113 (D-115): 21.02, rolled
     // M113 (D-115): 21.03: while a FLYING unit's declaration waits, the maximum distance isn't known.
     if (detail::awaits_skies_declaration(state, mv)) return std::nullopt;
-    float max = *move_mm(state, *u, *m);  // 09.05 / 09.07: M (D-147: in play)
+    // 09.05 / 09.07: M (D-147: in play). M150 (D-152): a rule's Normal move "of up to X\"" (app 03.01.04: X is its
+    // maximum distance).
+    float max = mv.rule_move_in ? inches_to_mm(static_cast<float>(*mv.rule_move_in)) : *move_mm(state, *u, *m);
     if (mv.type == MoveType::Advance) {
         if (!u->phase_flags.advance_roll) return std::nullopt;  // D-095: the advance roll waits to be made
         max += inches_to_mm(static_cast<float>(*u->phase_flags.advance_roll));  // 09.06: advance roll + M
@@ -1057,6 +1108,10 @@ std::optional<GameState> preview_fight_move(const GameState& state, Side side, c
         !std::holds_alternative<action::StartConsolidation>(start)) {
         return std::nullopt;
     }
+    // M150 (D-152): a Normal move instead of consolidating is not a fight move.
+    if (const auto* c = std::get_if<action::StartConsolidation>(&start); c != nullptr && c->normal_move) {
+        return std::nullopt;
+    }
     if (!validate_action(state, side, start).ok()) return std::nullopt;
     GameState copy = state;
     NoDice dice;
@@ -1146,6 +1201,19 @@ std::vector<std::string> move_end_problems(const GameState& state) {
         return out;
     }
     if (mv.type == MoveType::Consolidation) {
+        // M150 (D-152): a record's additional distance (Overrun's) only "as long as your unit can end that move within
+        // Engagement Range of one or more enemy units".
+        if (const std::optional<RecordConsolidation> c = record_consolidation(state, u);
+            c && c->end_engaged && !is_engaged(state, u)) {
+            for (const ModelPath& p : mv.paths) {
+                if (more_than(path_length(p.points), inches_to_mm(kConsolidationDistanceInches))) {
+                    out.push_back("12.08 (D-152): " + detail::unit_label(u.id) + "'s model " + std::to_string(p.model.v) +
+                                  " moved more than 3\", and the additional distance needs the unit to end the move "
+                                  "engaged with one or more enemy units");
+                    break;
+                }
+            }
+        }
         if (mv.consolidation_mode == ConsolidationMode::Ongoing) {
             for (std::string& p : still_engaged_problems(state, u, mv.starts, "12.08")) out.push_back(std::move(p));
         } else if (mv.consolidation_mode == ConsolidationMode::Engaging) {

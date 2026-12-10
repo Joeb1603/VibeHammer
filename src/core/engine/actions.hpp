@@ -151,6 +151,9 @@ struct StartConsolidation {
     UnitId unit;
     std::vector<UnitId> targets;
     std::optional<std::size_t> objective{};
+    // M150 (D-152): instead of the consolidation move, a Normal move a rule allows (Overrun); no targets or objective.
+    // JSON "normal_move", omitted when false.
+    bool normal_move = false;
     friend bool operator==(const StartConsolidation&, const StartConsolidation&) = default;
 };
 // 12.07: this player makes no more consolidation moves this step.
@@ -424,6 +427,13 @@ struct ReturnModel {
 struct StopReturningModels {
     friend bool operator==(const StopReturningModels&, const StopReturningModels&) = default;
 };
+// M150 (D-152): answers Redeploy: the unit removed from the battlefield and deployed again (a DeployUnits decision
+// follows), or set up in strategic reserves (`reserves`); no unit: no more units are redeployed.
+struct Redeploy {
+    std::optional<UnitId> unit;
+    bool reserves = false;
+    friend bool operator==(const Redeploy&, const Redeploy&) = default;
+};
 }  // namespace action
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -446,7 +456,7 @@ using GameAction = std::variant<action::StartMove, action::ProposeModelMove, act
                                 action::SelectCardItems, action::ChooseAttacker, action::ChooseSecondaryMissions,
                                 action::ResolveSecondary, action::UseRule, action::ChooseRuleOption,
                                 action::SelectRuleTargets, action::HealWound, action::ReturnModel,
-                                action::StopReturningModels>;
+                                action::StopReturningModels, action::Redeploy>;
 
 [[nodiscard]] std::string_view action_name(const GameAction& a);  // also the JSON "kind"
 [[nodiscard]] std::string_view action_rule(const GameAction& a);  // e.g. "09.02"

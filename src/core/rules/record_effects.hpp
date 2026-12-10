@@ -38,6 +38,13 @@ struct GameState;
 // M148 (D-150): `unit` matches the filter `f` read for side `side` (friendly or enemy to it, its selections by name,
 // keywords).
 [[nodiscard]] bool record_unit_matches(const GameState& state, const RecordUnitFilter& f, Side side, const Unit& unit);
+// M150 (D-152): why `unit` can't make a rule's Normal move now (outside its Movement phase: Skulking Horrors,
+// Millennia of Experience, Overrun's), or nullopt: on the battlefield, every model with a Move (02.02), not AIRCRAFT
+// (23.02), unengaged (09.05; engaged solely with AIRCRAFT units does not count, 23.02) and no Normal move made this
+// phase (app 09.05.01).
+[[nodiscard]] std::optional<std::string> rule_move_problem(const GameState& state, const Unit& unit);
+// M150 (D-152): `unit` is in side `side`'s selection named `name` (its focus of hatred).
+[[nodiscard]] bool in_named_selection(const GameState& state, Side side, const std::string& name, UnitId unit);
 
 // The records' modifiers of a model's characteristic (M, T, Sv, InSv, Ld, OC), each with its record as source, and
 // whether a record has its detrimental modifiers ignored (02.02.02).
@@ -94,6 +101,18 @@ void add_record_weapon_abilities(const GameState& state, const Unit& unit, const
 
 // 01.07: the D6 the unit's battle-shock test rolls: 2, or 3 with a record's roll change (Synapse).
 [[nodiscard]] int battle_shock_dice(const GameState& state, const Unit& unit);
+
+// ---- M150 (D-152) ----
+
+// A record makes `unit` eligible to shoot (`charge`: to declare a charge) in a turn in which it made a `move` move
+// (Advance or FallBack: Eager for Vengeance's "eligible to shoot and declare a charge in a turn in which it Fell Back").
+// Read by 10.02 (unit_shoot_problem, shooting_type_problem) and 11.02 (declare_charge_problem); false with no record.
+[[nodiscard]] bool record_eligible_after(const GameState& state, const Unit& unit, bool charge, MoveType move);
+// The net of the records' modifiers of `unit`'s charge roll for the charge targets `targets` (Eager for Vengeance: +1
+// when its focus of hatred is one of them, 11.04); 0 with no record.
+[[nodiscard]] int record_charge_bonus(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets);
+// The consolidation block in force for `unit` (Overrun's, "until the end of the phase"), or nullopt.
+[[nodiscard]] std::optional<RecordConsolidation> record_consolidation(const GameState& state, const Unit& unit);
 
 // ---- M147 (D-149): re-rolls and roll changes ----
 

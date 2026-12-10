@@ -419,6 +419,7 @@ void apply_disembark_set_up(GameState& state, Side side, const action::DeployUni
     events.push_back(event::UnitDisembarked{id, d.transport, d.mode, side, std::move(destroyed), shocked});
     if (empty) unit_destroyed(state, id, std::nullopt, false, events);  // D-121: 18.05, by no unit
     if (!empty) card_rules_move_ended(state, id, events);  // M122 (D-124): the disembark move ends
+    if (!empty) note_move_ended(state, id, std::nullopt);  // M150 (D-152): ends_move
     // 18.04 Tactical After Moving: "Select your unit to make a normal or advance move" (D-113: none for M '-').
     if (moves) state.flow.disembarked_move = id;
 }

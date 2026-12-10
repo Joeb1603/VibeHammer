@@ -172,6 +172,8 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
             } else if constexpr (std::is_same_v<T, a::Fight>) {
                 return "Fight with " + unit_name(state, x.unit);
             } else if constexpr (std::is_same_v<T, a::StartConsolidation>) {
+                // M150 (D-152): "Normal move instead: Termagants (7), up to 6\"" (Overrun).
+                if (x.normal_move) return "Normal move instead of consolidating: " + unit_name(state, x.unit);
                 if (x.objective) {  // M90 (D-091): Objective Consolidation
                     const bool known = state.mission && *x.objective < state.mission->objectives.size();
                     return "Consolidate: " + unit_name(state, x.unit) + " onto " +
@@ -522,6 +524,12 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 return running_rule(state) + "set up model " + std::to_string(x.model.v) + " at " + at_inches(x.position);
             } else if constexpr (std::is_same_v<T, a::StopReturningModels>) {
                 return running_rule(state) + "return no more models";  // M149 (D-151): "up to"
+            } else if constexpr (std::is_same_v<T, a::Redeploy>) {
+                // M150 (D-152): "ALIEN CUNNING: redeploy Termagants (7)" / "... into strategic reserves" / "redeploy no
+                // more units" (app 03.02.03).
+                if (!x.unit) return running_rule(state) + "redeploy no more units";
+                return running_rule(state) + "redeploy " + unit_name(state, *x.unit) +
+                       (x.reserves ? " into strategic reserves" : std::string());
             } else {
                 static_assert(sizeof(T) == 0, "unhandled action");
             }
@@ -609,6 +617,18 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
                "battlefield, in coherency with the unit's models that started the phase there, and engaged only " +
                "with enemy units already engaged with it; or return no more (app 01.02.03).";
     }
+    if (const auto* d = std::get_if<core::decision::Redeploy>(&state.pending->kind)) {
+        // M150 (D-152): app 03.02.03, the Companion's step 9.
+        return core::record_name(state, d->record) + ": redeploy up to " + std::to_string(d->left) +
+               " more unit(s), one at a time: each is removed from the battlefield and deployed again with every " +
+               "normal rule (app 03.02.03)" +
+               (d->reserves ? ", or set up in strategic reserves however many units are already there" : "") +
+               "; or redeploy no more.";
+    }
+    if (state.flow.stage == core::Stage::Redeploy &&
+        std::holds_alternative<core::decision::DeployUnits>(state.pending->kind)) {
+        return running_rule(state) + "deploy the unit again with every normal rule (app 03.02.03).";
+    }
     if (const auto* d = std::get_if<core::decision::SurgeMove>(&state.pending->kind)) {
         // 21.01 / 21.02 (M113, D-115).
         std::string s;
@@ -677,6 +697,12 @@ std::optional<std::string> move_note(const core::GameState& state) {
     if (mv.type == core::MoveType::Surge && !mv.targets.empty()) {
         return "Surge move (21.02): end each moved model closer to the surge target, " + unit_name(state, mv.targets.front()) +
                " (engaged with it if you can), and engaged with no other enemy unit.";
+    }
+    if (mv.rule_move_in) {
+        // M150 (D-152): a rule's Normal move (Skulking Horrors, Millennia of Experience, Overrun).
+        return "A rule's Normal move of up to " + std::to_string(*mv.rule_move_in) + "\" (app 03.01.04)" +
+               (mv.instead_of_consolidation ? ", instead of the consolidation move" : "") +
+               ": the unit must end it unengaged (09.05), and it makes one Normal move a phase (app 09.05.01).";
     }
     if (mv.take_to_the_skies.value_or(false)) {
         return std::string("Taking to the skies (21.03): FLY models move through models and terrain features, but "

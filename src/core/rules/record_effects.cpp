@@ -9,6 +9,8 @@
 #include "core/geometry/units.hpp"
 #include "core/model/attached.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/aircraft.hpp"
+#include "core/rules/characteristics.hpp"
 #include "core/state/game_state.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/queries.hpp"
@@ -70,6 +72,7 @@ bool model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m) 
 bool attack_matches(const GameState& s, const RecordAttackFilter& f, const WeaponProfile& profile, const Unit& target,
                     Side side, const Unit& attacker, const Model& model) {
     if (f.type && *f.type != profile.kind) return false;
+    if (f.fell_back && !attacker.turn_flags.fell_back) return false;  // M150 (D-152): "if the unit Fell Back this turn"
     if (f.attacker && !model_matches(*f.attacker, attacker, model)) return false;  // M148 (D-150)
     if (!f.target.selected.empty() && !in_selection(s, side, f.target.selected, target.id)) return false;
     if (!keywords_match(f.target, target)) return false;
@@ -295,6 +298,27 @@ bool record_unit_matches(const GameState& state, const RecordUnitFilter& f, Side
     return unit_matches(state, f, side, unit);
 }
 
+bool in_named_selection(const GameState& state, Side side, const std::string& name, UnitId unit) {
+    return in_selection(state, side, name, unit);
+}
+
+std::optional<std::string> rule_move_problem(const GameState& state, const Unit& unit) {
+    const std::string u = "unit " + std::to_string(unit.id.v);
+    if (state.find_unit(unit.id) == nullptr || is_destroyed(unit)) return "D-152: " + u + " is not on the battlefield";
+    if (!std::all_of(unit.models.begin(), unit.models.end(),
+                     [&](const Model& m) { return move_mm(state, unit, m).has_value(); })) {
+        return "02.02: " + u + " has a model with M '-' and cannot move";
+    }
+    if (auto p = aircraft_move_problem(unit, "normal")) return p;
+    if (is_engaged(state, unit) && !engaged_solely_with_aircraft(state, unit)) {
+        return "09.05: a Normal move needs " + u + " to be unengaged";
+    }
+    if (unit.phase_flags.made_normal_move) {
+        return "app 09.05.01 (D-152): " + u + " has made a Normal move this phase (one per phase)";
+    }
+    return std::nullopt;
+}
+
 RecordValueEffects record_characteristic_effects(const GameState& state, const Unit& unit, const Model& model,
                                                  ModifiedValue value) {
     RecordValueEffects out;
@@ -465,6 +489,49 @@ int battle_shock_dice(const GameState& state, const Unit& unit) {
         if (const auto* c = std::get_if<RecordRollChange>(&b)) dice = std::max(dice, c->dice);
     });
     return dice;
+}
+
+// ---- M150 (D-152) ----
+
+bool record_eligible_after(const GameState& state, const Unit& unit, bool charge, MoveType move) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return false;
+    bool eligible = false;
+    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t, const RecordBlock& b) {
+        const auto* e = std::get_if<RecordEligible>(&b);
+        if (e == nullptr) return;
+        if (move == MoveType::Advance) eligible = eligible || (charge ? e->charge_after_advance : e->shoot_after_advance);
+        if (move == MoveType::FallBack) eligible = eligible || (charge ? e->charge_after_fall_back : e->shoot_after_fall_back);
+    });
+    return eligible;
+}
+
+int record_charge_bonus(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return 0;
+    int net = 0;
+    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t, const RecordBlock& b) {
+        const auto* m = std::get_if<RecordModify>(&b);
+        if (m == nullptr || m->value != ModifiedValue::ChargeRoll || !m->charge_target) return;
+        const bool selected = std::any_of(targets.begin(), targets.end(), [&](UnitId t) {
+            const Unit* u = state.find_unit(t);
+            return u != nullptr && u->side != unit.side && unit_matches(state, *m->charge_target, unit.side, *u);
+        });
+        if (!selected) return;
+        const int amount = m->modifier.amount.fixed_value();
+        net += m->modifier.op == ModifierOp::Subtract ? -amount : amount;
+    });
+    return net;
+}
+
+std::optional<RecordConsolidation> record_consolidation(const GameState& state, const Unit& unit) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return std::nullopt;
+    std::optional<RecordConsolidation> out;
+    for_each_block(state, *ar, unit, nullptr, [&out](std::uint32_t, const RecordBlock& b) {
+        if (const auto* c = std::get_if<RecordConsolidation>(&b); c != nullptr && !out) out = *c;
+    });
+    return out;
 }
 
 // ---- M147 (D-149) ----
