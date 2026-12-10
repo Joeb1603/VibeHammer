@@ -10491,3 +10491,69 @@ Not here:
 - [x] A game with army rules on saves and reloads identically (`D148_Save`, `M146_Session`). Army rules off: every
   replay and save byte for byte (the guards), and format 8 kept.
 - [x] Docs: D-148, `CLAUDE.md`, `docs/dev/bot_arena.md`, the roadmap and the coverage report.
+
+## M147: re-rolls and roll changes (D-149) ✅ (done)
+
+**Scope:** batch 4.1's item 3.
+- Re-rolls as record blocks: of all the dice or only the 1s, or of one die; mandatory, or the roller's decision; once
+  per turn or phase; never more than once (D-011, app 01.05.02), and a roll of several dice added together re-rolled
+  whole.
+- Roll changes: a die set to a value (app 01.05.08). (A test on 3D6, Synapse's battle-shock, came in M146: D-148.)
+- The stock records: the Legionaries' Veterans of the Long War and the Genestealers' Vanguard Predator, and the two
+  enhancements that are exactly "one re-roll a turn": Mark of Legend and Perfectly Adapted.
+
+In scope:
+- **The blocks** (D-147 section 2): `reroll` and `roll_change`'s `set`; an effect's `"decision"` and `"limit"` on them.
+- **The condition** the records need: the attack's target "within range of an objective marker" (14.02, D-009, M129's
+  polygon objectives), on the attack filter. The rest of `while` stays M148's.
+- **Pacing** (D-095): each re-roll is a roll of its roller's; inline play gives exactly the paced result.
+- **Optional uses** in D-096's window just after the roll, declining first; the bot declines them (D-147, until M154).
+- **Never more than once:** with Command Re-roll (15.02's scope kept), [TWIN-LINKED] and another record.
+- **Once-per state** (01.03.01) as a plain `GameState` field, written only when set, for M148 to generalise.
+- **The client's words** for the new decision, roll kind and event; the bot answers each new decision legally.
+- **Byte for byte with army rules off;** format 8 kept; the coverage report regenerated.
+
+Not here:
+- Triggers, durations, the other `while` conditions and the general once-per limits (M148).
+- The bot's pricing of a record's re-roll (M154) and the client's previews (M153).
+
+**Rules:**
+- 01.05 Dice, 01.06, 01.07 Battle-shock Rolls, 05.01-05.04, 09 (the advance roll), 11.02 (the charge roll), 14.02,
+  15.02 Command Re-roll, 24.38 [TWIN-LINKED].
+- The app's rules (D-093): 01.05.02 Re-rolls, 01.05.07 Treated As, 01.05.08 Set To, 01.03.01 Player's Rules, 01.03.02
+  Rules Sequencing.
+- Decisions: D-011, D-072, D-093, D-095, D-096, D-104, D-147 and D-148.
+
+**Design** (D-149 records it as built)
+1. **The blocks** (`core/state/rule_record.hpp`): `RecordRoll`, `RecordDice`, `RecordReroll`, `RecordSetRoll`;
+   `RecordEffect::optional` and `limit`; `RecordAttackFilter::target_within_objective`.
+2. **The state:**
+   - `RuleUse`, `RuleLimit` and `RuleBlockRef` (`core/state/rule_uses.hpp`); `GameState::rule_uses`.
+   - `AttackProfile::roll_rules`, `StratagemWindow::reroll_due` and `set_dice`, `PendingWoundRerolls::rerolled`.
+   - Each is omitted from JSON when empty.
+3. **The queries** (`core/rules/record_effects.hpp`): `record_roll_rules`, `record_effect`, `record_block`,
+   `record_name`, `record_use_unit`; the attack's rules in `record_attack_effects`; `unit_within_range_of_objective`
+   (`core/state/objectives.hpp`).
+4. **The engine** (`engine/stratagems.cpp`, `attack_flow.cpp`, `command.cpp`, `rolls.cpp`, `turn_phases.cpp`):
+   - `after_roll`: the mandatory re-rolls (`RollDice{Reroll}`), then [TWIN-LINKED]'s choice, then the window.
+   - `UseRule` in the window; `RollChangedByRule`.
+   - A battle-shock roll waits in the window with records in play.
+   - `end_rule_uses` at a phase's, turn's or battle round's end.
+5. **The client:** the button, card and log words; a button per `UseRule` answer (`StratagemPicks::rule_choices`).
+6. **The bot:** never takes a `UseRule` (`Bot::decide`).
+
+**Acceptance**
+- [x] Each block tested on test-only records (`d149_*`) and the stock ones:
+  - mandatory 1s, paced and inline;
+  - any die, one die, a whole roll (3D6 battle-shock);
+  - a die set to 6 (a critical hit);
+  - the refusals: a second re-roll, a use twice in a turn, the other side, a die listed twice, not the first die of a
+    whole roll.
+- [x] With Command Re-roll (`R15_02_*`) and [TWIN-LINKED] (`R24_38_*`): no die re-rolled twice; a set die not
+  re-rolled.
+- [x] The stock records `AR_*`: Veterans of the Long War, Vanguard Predator, Mark of Legend and Perfectly Adapted, each
+  Record in the inventory and the report (14 rule entries by records).
+- [x] A save round trip with the use state and every new field, and a replay of the steps (`D149_Save`). Army rules
+  off: every replay and save byte for byte (the guards), format 8 kept (`D149_Off`).
+- [x] The client (`M147_DiceCards`, `M147_Picks`) and the bot (`M147_Bot`).
+- [x] Docs: D-149, `CLAUDE.md`, the roadmap and the coverage report.

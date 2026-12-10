@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M146 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M147 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1, Phase 2 and Phase 3 batch lists; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -189,6 +189,7 @@ Open items still carried are listed under "Later" below.
 | M144 | The Phase 3 fix-up: Titanicus mustered, a corrections table over BSData, the Ynnead Warlord by ids, unverified limits, 25.04's two halves (open items) |
 | M145 | The effect layer's design, one modifier pipeline and the rules inventory (open items) |
 | M146 | The record kernel and passive effects (open items) |
+| M147 | Re-rolls and roll changes (open items) |
 
 ---
 
@@ -330,15 +331,7 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
 1. **M145: the effect layer's design, one modifier pipeline and the rules inventory** (max, plan mode). ✅ Done:
    `docs/plan_archive.md`, D-147.
 2. **M146: the record kernel and passive effects** (xhigh). ✅ Done: `docs/plan_archive.md`, D-148.
-3. **M147: re-rolls and roll changes** (xhigh).
-   - Re-rolls:
-     - of all the dice or only the 1s;
-     - mandatory, or the roller's decision (as [TWIN-LINKED]'s is);
-     - of one die, once per turn or phase;
-     - never more than once (D-011, 01.05.02), and a roll of several dice added together is re-rolled whole.
-   - Roll changes: a die set to a value (01.05.08). (A test on 3D6, Synapse's battle-shock, came in M146 with the rest of
-     Synapse: D-148.)
-   - *Records:* the Legionaries' Veterans of the Long War and the Genestealers' Vanguard Predator.
+3. **M147: re-rolls and roll changes** (xhigh). ✅ Done: `docs/plan_archive.md`, D-149.
 4. **M148: triggered effects** (xhigh).
    - Triggers: the start or end of a phase or turn, a unit selected to shoot or fight, a unit that has just shot, a
      model destroyed.
@@ -348,8 +341,9 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
    - Leadership tests (01.06.01), mortal wounds (06.02), psychic attacks (22.03), healing and returning models
      (02.02.04, 01.02.03), and gaining CP.
    - *Records:* Dark Pacts, Shadow in the Warp, Focus of Hatred, Hyper-adaptations, Empyric Wellspring, Chance for
-     Glory, Despoilers, Death Scream, Resilient Organism, Eye of Abaddon, Mark of Legend and Warmaster's Gift (from
-     M146: it needs the focus; its critical-threshold block is in, D-148).
+     Glory, Despoilers, Death Scream, Resilient Organism, Eye of Abaddon and Warmaster's Gift (from M146: it needs the
+     focus; its critical-threshold block is in, D-148). (Mark of Legend came in M147, D-149.)
+   - M147's `GameState::rule_uses` (01.03.01's once-per uses of re-rolls) becomes the general once-per state.
    - 22.03 leaves `D119_Coverage`'s exemptions.
 5. **M149: faction stratagems as data** (xhigh).
    - A stratagem record holds its CP, WHEN as a window timing, TARGET as a unit filter, EFFECT built from the blocks,
@@ -420,6 +414,12 @@ Open for the user:
   (Synapse, Onslaught and Guardian Organism no longer listed) and a battle-shock card in Synapse range (three dice);
 - D-148's own decisions (section 9), above all: Synapse's 3D6 pulled into M146, Warmaster's Gift waiting for M148,
   Plunging Fire's TOWERING clause on with army rules off (54 TOWERING datasheets, none in the stock lists);
+- the manual mouse check of M147: a Strike Force custom battle with army rules on, the Legionaries fighting with a
+  wound roll of 1 (the re-roll's card and its Roll button), and a Hive Tyrant with Perfectly Adapted advancing (the
+  window's "Perfectly Adapted: re-roll die 1" button);
+- D-149's own decisions (section 9), above all: a mandatory re-roll as the roller's own RollDice, optional ones in the
+  window just after the roll, Veterans of the Long War's "instead", a save roll "made for the bearer" only when its
+  model alone takes the saves, Mark of Legend applied in M147, and `auto_decline` declining the rules' options too;
 - carried from Phase 3 (`docs/plan_archive.md`, "Phase 3 of the roadmap: the batch"), still open:
   - the manual mouse checks of M140 and M141 on Windows;
   - a real New Recruit export checked against M141's import (D-143);

@@ -148,6 +148,9 @@ struct BatchRolls {
 struct PendingWoundRerolls {
     std::size_t batch = 0;  // index into AttackFlow::batches
     WoundRolls rolls;       // 05.02, as rolled
+    // M147 (D-149): the wound rolls a record's mandatory re-roll has already re-rolled (01.05.02: never again), ascending.
+    // Omitted from JSON when empty.
+    std::vector<std::size_t> rerolled{};
     friend bool operator==(const PendingWoundRerolls&, const PendingWoundRerolls&) = default;
 };
 

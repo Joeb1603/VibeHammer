@@ -277,7 +277,15 @@ an aura (22.01), and its blocks (`modify`, `grant`, `critical`, `cover`, `ignore
 reader through the state forms of M145's queries; seven of the stock lists' rules are applied (Synapse whole, with
 battle-shock tests on 3D6; Onslaught, Guardian Organism, Stabilisation Talons, Synaptic Linchpin, Conduit of Chaos,
 Touched by the Warp), and 22.05 Plunging Fire's TOWERING clause with 23.03 is a core source (army rules off too); saves
-and replays keep format 8. The finished milestones are in `docs/plan_archive.md`.
+and replays keep format 8. M147 added re-rolls and roll changes (D-149): the blocks `reroll` (the 1s, any or one die of
+a hit, wound, save, damage, advance, charge or battle-shock roll; a roll of dice added together re-rolled whole, app
+01.05.02) and `roll_change`'s `set` (app 01.05.08), an effect's `"decision": "optional"` and once-per `"limit"` (app
+01.03.01: `GameState::rule_uses`, written only when set), and the target's `within_objective_range` (14.02); a
+mandatory re-roll of 1s is the roller's own `RollDice{Reroll}` (D-095), before [TWIN-LINKED]'s choice and the window,
+and an optional one or a set is `UseRule` in D-096's window just after the roll (declining first); no die is re-rolled
+twice, by Command Re-roll, Twin-linked or a record; Veterans of the Long War, Vanguard Predator, Mark of Legend and
+Perfectly Adapted are applied (11 of the 43); the bot declines every optional use until M154; saves and replays keep
+format 8. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -289,7 +297,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M146, verbatim
+docs/plan_archive.md      the finished milestones M0–M147, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (GW copyright)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -448,6 +456,9 @@ std::optional<RollDiceInfo> roll_dice_info(const GameState&);                   
 // StartScoutMove (then MoveModels with MoveType::Scout); inline play stops there too (a player's choice, not a roll).
 // D-114 (M112): two more window timings, AfterSelectedToFight (15.03 Epic Challenge, its UseStratagem naming the
 // CHARACTER model) and StartOfPhase (15.10 Smokescreen, at the start of the opponent's Shooting phase).
+// D-149 (M147): a record's mandatory re-roll of 1s is its roller's RollDice{Reroll} just after the roll; a record's
+// optional re-roll or roll change is UseRule{record, effect, block, dice}, answering the AfterRoll window's
+// UseStratagems (inline play declines it, as every window).
 bool                    window_pending(const GameState&);                           // a window is pending
 std::optional<WindowInfo> window_info(const GameState&);                            // what it offers, for display and the bot
 std::optional<std::string> forecast_stratagem_problem(const GameState&, Side, Stratagem, WindowTiming,
@@ -641,6 +652,15 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   unit's toughness or Ld through the forms that take the state (`model_toughness(state, unit, model)`,
   `weapon_abilities(state, ...)`, `target_toughness(state, ...)`, `leadership_target(state, ...)`); the unit-only forms
   don't see records. A record's mutable state (M148's uses, selections, durations) goes in a plain field, never in
+  `ArmyRulesState`.
+- Re-rolls and roll changes (M147, D-149): `RecordReroll`, `RecordSetRoll`, `RecordEffect::optional` and `limit`
+  (`core/state/rule_record.hpp`), `RuleUse`, `RuleLimit` and `RuleBlockRef` (`core/state/rule_uses.hpp`;
+  `GameState::rule_uses`), `record_roll_rules` and the attack's `roll_rules` (`AttackProfile::roll_rules`, decided when
+  the batch is gathered; `core/rules/record_effects.hpp`), `unit_within_range_of_objective`
+  (`core/state/objectives.hpp`), `engine/stratagems.cpp` (`after_roll`: the mandatory re-rolls' `RollDice{Reroll}`, then
+  `park_twin_linked_rerolls`, then the window; `UseRule`; `RollChangedByRule`; `end_rule_uses`), `WindowInfo::rule_options`
+  and `RollDiceInfo::reroll_*` for display. A die re-rolled or set is in `StratagemWindow::rerolled` / `set_dice` (and
+  `PendingWoundRerolls::rerolled`): never re-roll one again. A once-per use goes in `rule_uses`, never in
   `ArmyRulesState`.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot

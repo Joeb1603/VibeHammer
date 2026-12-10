@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "853e-48b8-4cc5-3704",
+    "name": "Vanguard Predator",
+    "hash": "fnv1a64:af04bdd4b7e62cc1"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones",
+            "attacks": {
+              "target": {
+                "within_objective_range": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

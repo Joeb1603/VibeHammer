@@ -160,6 +160,7 @@ bool GameSession::declines_window() const {
     // D-097: every stratagem the window offers is one the side doesn't play.
     const std::optional<core::WindowInfo> info = core::window_info(state());
     if (!info) return false;
+    if (!info->rule_options.empty()) return false;  // M147 (D-149): a record's optional re-roll is no stratagem
     return std::all_of(info->options.begin(), info->options.end(), [&](const core::StratagemOption& o) {
         return std::find(declined.begin(), declined.end(), o.stratagem) != declined.end();
     });

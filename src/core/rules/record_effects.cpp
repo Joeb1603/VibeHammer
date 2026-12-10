@@ -1,12 +1,14 @@
 #include "core/rules/record_effects.hpp"
 
 #include <algorithm>
+#include <tuple>
 
 #include "core/geometry/distance.hpp"
 #include "core/geometry/units.hpp"
 #include "core/model/attached.hpp"
 #include "core/model/keywords.hpp"
 #include "core/state/game_state.hpp"
+#include "core/state/objectives.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/transports.hpp"
 
@@ -41,9 +43,11 @@ bool model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m) 
     return true;
 }
 
-bool attack_matches(const RecordAttackFilter& f, const WeaponProfile& profile, const Unit& target) {
+bool attack_matches(const GameState& s, const RecordAttackFilter& f, const WeaponProfile& profile, const Unit& target) {
     if (f.type && *f.type != profile.kind) return false;
-    return unit_matches(f.target, target.side, target);
+    if (!unit_matches(f.target, target.side, target)) return false;
+    // M147 (D-149): the target within range of an objective (14.02), or of none.
+    return !f.target_within_objective || unit_within_range_of_objective(s, target) == *f.target_within_objective;
 }
 
 // 19.04: a CHARACTER model is leading the unit (its leader part has a model left).
@@ -150,16 +154,18 @@ bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, 
     return false;
 }
 
-// Calls f(record index, block) for each block of each effect that holds for `unit` (and `model`).
+// Calls f(record index, effect index, effect) for each effect that holds for `unit` (and `model`).
 template <typename F>
-void for_each_block(const GameState& s, const ArmyRulesState& ar, const Unit& unit, const Model* model, F&& f) {
+void for_each_effect(const GameState& s, const ArmyRulesState& ar, const Unit& unit, const Model* model, F&& f) {
     for (std::uint32_t ri = 0; ri < ar.records.size(); ++ri) {
         for (const Side side : {Side::A, Side::B}) {
             const bool attached = std::any_of(ar.attachments.begin(), ar.attachments.end(), [ri, side](const RecordAttachment& a) {
                 return a.record == ri && a.side == side;
             });
             if (!attached) continue;
-            for (const RecordEffect& e : ar.records[ri].effects) {
+            const std::vector<RecordEffect>& effects = ar.records[ri].effects;
+            for (std::uint32_t ei = 0; ei < effects.size(); ++ei) {
+                const RecordEffect& e = effects[ei];
                 bool holds = false;
                 if (e.when == RecordWhen::Aura) {
                     holds = aura_holds(s, ar, ri, side, e.aura, unit);
@@ -168,11 +174,34 @@ void for_each_block(const GameState& s, const ArmyRulesState& ar, const Unit& un
                         return a.record == ri && a.side == side && own_effect_holds(e, a, unit, model);
                     });
                 }
-                if (!holds) continue;
-                for (const RecordBlock& b : e.blocks) f(ri, b);
+                if (holds) f(ri, ei, e);
             }
         }
     }
+}
+
+// Calls f(record index, block) for each block of each effect that holds for `unit` (and `model`).
+template <typename F>
+void for_each_block(const GameState& s, const ArmyRulesState& ar, const Unit& unit, const Model* model, F&& f) {
+    for_each_effect(s, ar, unit, model, [&f](std::uint32_t ri, std::uint32_t, const RecordEffect& e) {
+        for (const RecordBlock& b : e.blocks) f(ri, b);
+    });
+}
+
+// M147 (D-149): the roll a re-roll or set block is of.
+std::optional<RecordRoll> roll_of_block(const RecordBlock& b) {
+    if (const auto* r = std::get_if<RecordReroll>(&b)) return r->roll;
+    if (const auto* x = std::get_if<RecordSetRoll>(&b)) return x->roll;
+    return std::nullopt;
+}
+
+const RecordAttackFilter& roll_block_attacks(const RecordBlock& b) {
+    if (const auto* r = std::get_if<RecordReroll>(&b)) return r->attacks;
+    return std::get<RecordSetRoll>(b).attacks;
+}
+
+void add_ref(std::vector<RuleBlockRef>& out, const RuleBlockRef& ref) {
+    if (std::find(out.begin(), out.end(), ref) == out.end()) out.push_back(ref);
 }
 
 bool is_attack_value(ModifiedValue v) {
@@ -206,7 +235,8 @@ RecordValueEffects record_characteristic_effects(const GameState& state, const U
 }
 
 bool RecordAttackEffects::empty() const {
-    return granted.empty() && modifiers.empty() && ignore.empty() && critical_hit_on == 6 && critical_wound_on == 6;
+    return granted.empty() && modifiers.empty() && ignore.empty() && critical_hit_on == 6 && critical_wound_on == 6 &&
+           roll_rules.empty();
 }
 
 std::vector<Modifier> RecordAttackEffects::of(ModifiedValue value) const {
@@ -229,7 +259,7 @@ RecordAttackEffects record_attack_effects(const GameState& state, const Unit& at
     // The attacker's effects: its attacks' values, granted abilities, critical thresholds, ignored modifiers.
     for_each_block(state, *ar, attacker, &model, [&](std::uint32_t ri, const RecordBlock& b) {
         if (const auto* m = std::get_if<RecordModify>(&b)) {
-            if (is_attack_value(m->value) && !m->attacks.against && attack_matches(m->attacks, profile, target)) {
+            if (is_attack_value(m->value) && !m->attacks.against && attack_matches(state, m->attacks, profile, target)) {
                 out.modifiers.emplace_back(m->value, sourced(m->modifier, ri));
             }
         } else if (const auto* g = std::get_if<RecordGrant>(&b)) {
@@ -238,16 +268,25 @@ RecordAttackEffects record_attack_effects(const GameState& state, const Unit& at
             const bool own = std::find(profile.abilities.begin(), profile.abilities.end(), a) != profile.abilities.end();
             if (!own && std::find(out.granted.begin(), out.granted.end(), a) == out.granted.end()) out.granted.push_back(a);
         } else if (const auto* c = std::get_if<RecordCritical>(&b)) {
-            if (!attack_matches(c->attacks, profile, target)) return;
+            if (!attack_matches(state, c->attacks, profile, target)) return;
             int& on = c->wound ? out.critical_wound_on : out.critical_hit_on;
             on = std::min(on, c->on);
         } else if (const auto* ig = std::get_if<RecordIgnoreModifiers>(&b)) {
-            if (!attack_matches(ig->attacks, profile, target)) return;
+            if (!attack_matches(state, ig->attacks, profile, target)) return;
             for (const ModifiedValue v : ig->values) {
                 if (is_attack_value(v) && std::find(out.ignore.begin(), out.ignore.end(), v) == out.ignore.end()) {
                     out.ignore.push_back(v);
                 }
             }
+        }
+    });
+    // M147 (D-149): the re-rolls and roll changes of its hit, wound and damage rolls (the attacker's own).
+    for_each_effect(state, *ar, attacker, &model, [&](std::uint32_t ri, std::uint32_t ei, const RecordEffect& e) {
+        for (std::uint32_t bi = 0; bi < e.blocks.size(); ++bi) {
+            const std::optional<RecordRoll> roll = roll_of_block(e.blocks[bi]);
+            if (!roll || (*roll != RecordRoll::Hit && *roll != RecordRoll::Wound && *roll != RecordRoll::Damage)) continue;
+            if (!attack_matches(state, roll_block_attacks(e.blocks[bi]), profile, target)) continue;
+            add_ref(out.roll_rules, RuleBlockRef{ri, ei, bi});
         }
     });
     // The target's: attacks against it (05.04.02 Modifying Damage, and the others' values), of the attack's type.
@@ -294,6 +333,60 @@ int battle_shock_dice(const GameState& state, const Unit& unit) {
         if (const auto* c = std::get_if<RecordRollChange>(&b)) dice = std::max(dice, c->dice);
     });
     return dice;
+}
+
+// ---- M147 (D-149) ----
+
+std::vector<RuleBlockRef> record_roll_rules(const GameState& state, const Unit& unit, const Model* model,
+                                            RecordRoll roll) {
+    std::vector<RuleBlockRef> out;
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return out;
+    const auto collect = [&](const Model* m) {
+        for_each_effect(state, *ar, unit, m, [&](std::uint32_t ri, std::uint32_t ei, const RecordEffect& e) {
+            for (std::uint32_t bi = 0; bi < e.blocks.size(); ++bi) {
+                if (roll_of_block(e.blocks[bi]) == roll) add_ref(out, RuleBlockRef{ri, ei, bi});
+            }
+        });
+    };
+    if (model != nullptr) {
+        collect(model);
+    } else {
+        // D-149 (own decision): a roll made for the unit is made for each of its models: a bearer's rule holds for it.
+        collect(nullptr);
+        for (const Model& m : unit.models) collect(&m);
+        std::sort(out.begin(), out.end(), [](const RuleBlockRef& a, const RuleBlockRef& b) {
+            return std::tie(a.record, a.effect, a.block) < std::tie(b.record, b.effect, b.block);
+        });
+    }
+    return out;
+}
+
+const RecordEffect& record_effect(const GameState& state, const RuleBlockRef& ref) {
+    return state.army_rules->records.at(ref.record).effects.at(ref.effect);
+}
+
+const RecordBlock& record_block(const GameState& state, const RuleBlockRef& ref) {
+    return record_effect(state, ref).blocks.at(ref.block);
+}
+
+std::string record_name(const GameState& state, std::uint32_t record) {
+    const RuleRecord& r = state.army_rules->records.at(record);
+    for (const SideInventory& inv : state.army_rules->sides) {
+        for (const InventoryRule& rule : inv.rules) {
+            if (record_is_for(r, rule.key)) return rule.name;
+        }
+    }
+    return r.key.name.empty() ? std::string("a rule") : r.key.name;
+}
+
+std::optional<UnitId> record_use_unit(const GameState& state, std::uint32_t record, Side side, UnitId unit) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return std::nullopt;
+    for (const RecordAttachment& a : ar->attachments) {
+        if (a.record == record && a.side == side && a.unit == unit) return unit;
+    }
+    return std::nullopt;  // the army's (a detachment rule)
 }
 
 }  // namespace wh40k::core

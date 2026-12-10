@@ -364,6 +364,7 @@ void to_json(Json& j, const AttackProfile& v) {
     if (v.critical_wound_on != 6) j["critical_wound_on"] = v.critical_wound_on;  // D-101 (24.03): omitted when 6
     if (v.critical_hit_on != 6) j["critical_hit_on"] = v.critical_hit_on;        // D-148: omitted when 6
     if (v.unmodified_hit_fails_to != 1) j["unmodified_hit_fails_to"] = v.unmodified_hit_fails_to;  // D-103 (10.07)
+    if (!v.roll_rules.empty()) j["roll_rules"] = v.roll_rules;  // D-149: omitted when empty
 }
 void from_json(const Json& j, AttackProfile& v) {
     get_opt(j, "skill", v.skill);
@@ -379,6 +380,8 @@ void from_json(const Json& j, AttackProfile& v) {
     v.critical_hit_on = j.contains("critical_hit_on") ? j.at("critical_hit_on").get<int>() : 6;        // D-148
     v.unmodified_hit_fails_to =
         j.contains("unmodified_hit_fails_to") ? j.at("unmodified_hit_fails_to").get<int>() : 1;  // D-103
+    v.roll_rules.clear();
+    if (const auto it = j.find("roll_rules"); it != j.end()) it->get_to(v.roll_rules);  // D-149
 }
 
 // ---- D-069 Random Characteristics ----
@@ -537,10 +540,15 @@ void from_json(const Json& j, BatchRolls& v) {
     v.lethal_chosen = j.contains("lethal_chosen") && j.at("lethal_chosen").get<bool>();  // D-104
 }
 
-void to_json(Json& j, const PendingWoundRerolls& v) { j = Json{{"batch", v.batch}, {"rolls", v.rolls}}; }
+void to_json(Json& j, const PendingWoundRerolls& v) {
+    j = Json{{"batch", v.batch}, {"rolls", v.rolls}};
+    if (!v.rerolled.empty()) j["rerolled"] = v.rerolled;  // D-149: omitted when empty
+}
 void from_json(const Json& j, PendingWoundRerolls& v) {
     j.at("batch").get_to(v.batch);
     j.at("rolls").get_to(v.rolls);
+    v.rerolled.clear();
+    if (const auto it = j.find("rerolled"); it != j.end()) it->get_to(v.rerolled);  // D-149
 }
 
 void to_json(Json& j, const AttackFlow& v) {
@@ -619,6 +627,8 @@ void to_json(Json& j, const StratagemWindow& v) {
     }
     if (v.unit) j["unit"] = *v.unit;
     if (!v.rerolled.empty()) j["rerolled"] = v.rerolled;  // omitted when no die has been re-rolled
+    if (!v.reroll_due.empty()) j["reroll_due"] = v.reroll_due;  // D-149: omitted when empty
+    if (!v.set_dice.empty()) j["set_dice"] = v.set_dice;        // D-149: omitted when empty
 }
 void from_json(const Json& j, StratagemWindow& v) {
     j.at("timing").get_to(v.timing);
@@ -632,6 +642,10 @@ void from_json(const Json& j, StratagemWindow& v) {
     if (const auto it = j.find("faces"); it != j.end()) it->get_to(v.faces);
     v.rerolled.clear();
     if (const auto it = j.find("rerolled"); it != j.end()) it->get_to(v.rerolled);
+    v.reroll_due.clear();
+    if (const auto it = j.find("reroll_due"); it != j.end()) it->get_to(v.reroll_due);  // D-149
+    v.set_dice.clear();
+    if (const auto it = j.find("set_dice"); it != j.end()) it->get_to(v.set_dice);  // D-149
 }
 
 // D-096 (M95): one side's record of the stratagems it has used (15.01).

@@ -4,9 +4,9 @@
   "totals": {
     "rules": 10476,
     "engine": 727,
-    "record": 9,
+    "record": 14,
     "hand_written": 0,
-    "not_applied": 9740,
+    "not_applied": 9735,
     "stale": 0,
     "not_selectable": 4845,
     "empty_links": 74
@@ -6513,9 +6513,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 1,
+          "record": 2,
           "hand_written": 0,
-          "not_applied": 193
+          "not_applied": 192
         },
         "wargear_ability": {
           "engine": 0,
@@ -7827,8 +7827,8 @@
             "name": "Veterans of the Long War"
           },
           "name": "Veterans of the Long War",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Legionaries"
           ]
@@ -15205,9 +15205,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 1,
+          "record": 2,
           "hand_written": 0,
-          "not_applied": 255
+          "not_applied": 254
         },
         "wargear_ability": {
           "engine": 0,
@@ -15223,9 +15223,9 @@
         },
         "enhancement": {
           "engine": 0,
-          "record": 2,
+          "record": 3,
           "hand_written": 0,
-          "not_applied": 60
+          "not_applied": 59
         },
         "stratagem": {
           "engine": 0,
@@ -17667,8 +17667,8 @@
             "name": "Veterans of the Long War"
           },
           "name": "Veterans of the Long War",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Legionaries"
           ]
@@ -21125,8 +21125,8 @@
             "name": "Mark of Legend"
           },
           "name": "Mark of Legend",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:5c543539e3dbfe06",
@@ -143012,9 +143012,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 2,
+          "record": 3,
           "hand_written": 0,
-          "not_applied": 74
+          "not_applied": 73
         },
         "wargear_ability": {
           "engine": 0,
@@ -143030,9 +143030,9 @@
         },
         "enhancement": {
           "engine": 0,
-          "record": 1,
+          "record": 2,
           "hand_written": 0,
-          "not_applied": 33
+          "not_applied": 32
         },
         "stratagem": {
           "engine": 0,
@@ -145088,8 +145088,8 @@
             "name": "Vanguard Predator"
           },
           "name": "Vanguard Predator",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Genestealers"
           ]
@@ -145334,8 +145334,8 @@
             "name": "Perfectly Adapted"
           },
           "name": "Perfectly Adapted",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:efa1ea8f3452c891",

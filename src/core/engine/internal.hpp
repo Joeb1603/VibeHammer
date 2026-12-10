@@ -277,8 +277,21 @@ void describe_attack_roll(const GameState& state, RollKind roll, RollDiceInfo& i
 // side can use a stratagem there (the roll then waits in FlowState::window, `faces` parked in it), or applies the roll
 // at once (as in M94). `batch`: the attack batch of an attack roll. `rerolled`: dice already re-rolled (Twin-linked's,
 // 01.05.02).
+// M147 (D-149): first the records' mandatory re-rolls (RollDice{Reroll} for the roller, while any is due), then a wound
+// roll's [TWIN-LINKED] choice (24.38, D-072), then the window (open_roll_window).
 void after_roll(GameState& state, RollKind roll, UnitId unit, std::size_t batch, std::vector<int> faces,
                 std::vector<std::size_t> rerolled, Events& events);
+// M147 (D-149): the window just after the roll, with no mandatory re-roll or Twin-linked choice before it (after
+// Twin-linked's answer): opened if a side can use a stratagem or a record's optional re-roll there, else the roll is
+// applied at once.
+void open_roll_window(GameState& state, RollKind roll, UnitId unit, std::size_t batch, std::vector<int> faces,
+                      std::vector<std::size_t> rerolled, Events& events);
+// M147 (D-149): the RollDice{Reroll} answer: the records' mandatory re-rolls of the window's roll (its 1s).
+void make_mandatory_rerolls(GameState& state, DiceSource& dice, Events& events);
+// M147 (D-149): the window's RollDice{Reroll} (the dice due, the rules) for describe_roll.
+void describe_mandatory_rerolls(const GameState& state, RollDiceInfo& info);
+// M147 (D-149): the end of a phase, turn or battle round ends the record uses limited to it (01.03.01).
+void end_rule_uses(GameState& state, RuleLimit scope);
 // 08.03: opens the window just before the front battle-shock test's roll if Insane Bravery can be used there (15.04).
 void offer_battle_shock_window(GameState& state);
 // The open window's decision (the side whose turn it is in the window, 01.03.02), or nullopt.
@@ -293,6 +306,8 @@ void end_phase_stratagems(GameState& state);
 void apply_details(GameState& state, Side side, const action::UseStratagem& a, DiceSource& dice, Events& events);
 void apply_details(GameState& state, Side side, const action::DeclineStratagems& a, DiceSource& dice,
                    Events& events);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::UseRule& a);
+void apply_details(GameState& state, Side side, const action::UseRule& a, DiceSource& dice, Events& events);
 
 // Each roll module: a roll's consequence (M94's code) once its window closes, or at once; and its event rebuilt from its
 // dice after a re-roll.
@@ -305,6 +320,22 @@ void apply_attack_roll(GameState& state, RollKind roll, std::size_t batch, const
                        Events& events);
 [[nodiscard]] event::RerolledRoll attack_roll_result(const GameState& state, RollKind roll, std::size_t batch,
                                                      const std::vector<int>& faces);
+// M147 (D-149): a wound roll's 24.38 choice after the records' mandatory re-rolls: parks the batch's wound rolls for
+// the attacker (PendingWoundRerolls) when its profile has [TWIN-LINKED] and a failed wound roll not yet re-rolled;
+// false otherwise. attack_flow.cpp.
+[[nodiscard]] bool park_twin_linked_rerolls(GameState& state, std::size_t batch, const std::vector<int>& faces,
+                                            const std::vector<std::size_t>& rerolled);
+// M147 (D-149): the batch's hit or wound rolls judged from `faces`: the indices of those that failed (the "any" re-roll's
+// convenience answer); attack_flow.cpp.
+[[nodiscard]] std::vector<std::size_t> failed_attack_dice(const GameState& state, RollKind roll, std::size_t batch,
+                                                          const std::vector<int>& faces);
+// M147 (D-149): the model the current batch's save rolls are made for when the current allocation group (05.04) is one
+// model on the battlefield, else nullopt (the roll is the unit's); attack_flow.cpp.
+[[nodiscard]] std::optional<ModelId> save_roll_model(const GameState& state);
+// M147 (D-149): the battle-shock roll in the window, applied (01.07, 08.03) or rebuilt from its dice; command.cpp.
+void apply_battle_shock_faces(GameState& state, UnitId unit, const std::vector<int>& faces, Events& events);
+[[nodiscard]] event::BattleShockRolled battle_shock_roll_result(const GameState& state, UnitId unit,
+                                                                const std::vector<int>& faces);
 // 15.04: the front battle-shock test (08.03) passes automatically (01.05.01): no dice; command.cpp.
 void pass_battle_shock_automatically(GameState& state, UnitId unit, Events& events);
 // D-099 (M97): 15.05 Explosives at the Shoot decision (10.02): why `side` can't use it on `target`, or nullopt; and the

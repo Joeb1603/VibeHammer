@@ -368,6 +368,11 @@ void to_json(Json& j, const GameAction& v) {
             } else if constexpr (std::is_same_v<T, ResolveSecondary>) {
                 j["step"] = std::string(secondary_step_name(a.step));  // D-129
                 if (a.card) j["card"] = *a.card;  // omitted when none
+            } else if constexpr (std::is_same_v<T, UseRule>) {
+                j["record"] = a.record;  // D-149
+                j["effect"] = a.effect;
+                j["block"] = a.block;
+                j["dice"] = a.dice;
             } else if constexpr (std::is_same_v<T, Embark>) {
                 j["unit"] = a.unit;  // D-113 (18.02)
                 j["transport"] = a.transport;
@@ -508,6 +513,9 @@ void from_json(const Json& j, GameAction& v) {
         ResolveSecondary r{*step, std::nullopt};
         if (j.contains("card")) r.card = j.at("card").get<std::string>();
         v = r;
+    } else if (kind == "UseRule") {
+        v = UseRule{j.at("record").get<std::uint32_t>(), j.at("effect").get<std::uint32_t>(),
+                    j.at("block").get<std::uint32_t>(), j.at("dice").get<std::vector<std::size_t>>()};  // D-149
     } else if (kind == "Embark") {
         v = Embark{j.at("unit").get<UnitId>(), j.at("transport").get<UnitId>()};  // D-113
     } else if (kind == "DeclineEmbark") {
@@ -533,6 +541,30 @@ void from_json(const Json& j, GameAction& v) {
 
 // ---- events ----
 namespace event {
+
+namespace {
+
+// D-096 (M95): a re-rolled roll's "result", the roll's own event. M147 (D-149): a battle-shock roll's too.
+RerolledRoll rerolled_roll_from_json(const Json& j, std::string_view what) {
+    const GameEvent result = j.at("result").get<GameEvent>();
+    return std::visit(
+        [&j, what](const auto& r) -> RerolledRoll {
+            using R = std::decay_t<decltype(r)>;
+            if constexpr (std::is_constructible_v<RerolledRoll, R> &&
+                          (std::is_same_v<R, AdvanceRolled> || std::is_same_v<R, ChargeRolled> ||
+                           std::is_same_v<R, HazardRollsMade> || std::is_same_v<R, AttackDiceRolled> ||
+                           std::is_same_v<R, HitRollsMade> || std::is_same_v<R, WoundRollsMade> ||
+                           std::is_same_v<R, SaveRollsMade> || std::is_same_v<R, DamageRolled> ||
+                           std::is_same_v<R, MeleeAttacksRolled> || std::is_same_v<R, BattleShockRolled>)) {
+                return r;
+            } else {
+                bad_enum(what, j);
+            }
+        },
+        result);
+}
+
+}  // namespace
 
 void to_json(Json& j, const GameEvent& v) {
     j = Json{{"kind", std::string(event_name(v))}, {"rule", std::string(event_rule(v))}};
@@ -778,6 +810,15 @@ void to_json(Json& j, const GameEvent& v) {
                 j["side"] = e.side;  // D-129
                 j["card"] = e.card;
                 j["vp"] = e.vp;
+            } else if constexpr (std::is_same_v<T, RollChangedByRule>) {
+                j["roll"] = e.roll;  // D-149 (app 01.05.02, 01.05.08)
+                j["unit"] = e.unit;
+                j["rules"] = e.rules;
+                j["dice"] = e.dice;
+                j["before"] = e.before;
+                j["after"] = e.after;
+                if (e.set_to) j["set_to"] = *e.set_to;  // omitted for a re-roll
+                j["result"] = std::visit([](const auto& r) { return Json(GameEvent{r}); }, e.result);
             } else if constexpr (std::is_same_v<T, TakeToTheSkiesDeclared>) {
                 j["unit"] = e.unit;  // D-115 (21.03)
                 j["move_type"] = e.move_type;
@@ -1087,22 +1128,7 @@ void from_json(const Json& j, GameEvent& v) {
         if (const auto it = j.find("die"); it != j.end() && !it->is_null()) d.die = it->get<std::size_t>();
         j.at("before").get_to(d.before);
         j.at("after").get_to(d.after);
-        const GameEvent result = j.at("result").get<GameEvent>();
-        d.result = std::visit(
-            [&j](const auto& r) -> RerolledRoll {
-                using R = std::decay_t<decltype(r)>;
-                if constexpr (std::is_constructible_v<RerolledRoll, R> &&
-                              (std::is_same_v<R, AdvanceRolled> || std::is_same_v<R, ChargeRolled> ||
-                               std::is_same_v<R, HazardRollsMade> || std::is_same_v<R, AttackDiceRolled> ||
-                               std::is_same_v<R, HitRollsMade> || std::is_same_v<R, WoundRollsMade> ||
-                               std::is_same_v<R, SaveRollsMade> || std::is_same_v<R, DamageRolled> ||
-                               std::is_same_v<R, MeleeAttacksRolled>)) {
-                    return r;
-                } else {
-                    bad_enum("DiceRerolled result", j);
-                }
-            },
-            result);
+        d.result = rerolled_roll_from_json(j, "DiceRerolled result");
         v = std::move(d);
     } else if (kind == "BattleShockPassedAutomatically") {
         v = BattleShockPassedAutomatically{j.at("unit").get<UnitId>()};  // D-096
@@ -1264,6 +1290,17 @@ void from_json(const Json& j, GameEvent& v) {
     } else if (kind == "SecondaryMissionAchieved") {
         v = SecondaryMissionAchieved{j.at("side").get<Side>(), j.at("card").get<std::string>(),
                                      j.at("vp").get<int>()};  // D-129
+    } else if (kind == "RollChangedByRule") {
+        RollChangedByRule c;  // D-149
+        j.at("roll").get_to(c.roll);
+        j.at("unit").get_to(c.unit);
+        j.at("rules").get_to(c.rules);
+        j.at("dice").get_to(c.dice);
+        j.at("before").get_to(c.before);
+        j.at("after").get_to(c.after);
+        if (const auto it = j.find("set_to"); it != j.end()) c.set_to = it->get<int>();
+        c.result = rerolled_roll_from_json(j, "RollChangedByRule result");
+        v = std::move(c);
     } else if (kind == "TakeToTheSkiesDeclared") {
         v = TakeToTheSkiesDeclared{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>(),
                                    j.at("take").get<bool>(), j.contains("hover") && j.at("hover").get<bool>()};  // D-115

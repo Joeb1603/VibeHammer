@@ -67,6 +67,16 @@ bool model_within_objective(const Model& model, const ObjectiveArea& area) {
     return within_objective(pose_of(model), area);
 }
 
+bool unit_within_range_of_objective(const GameState& state, const Unit& unit) {
+    if (!state.mission) return false;
+    for (const ObjectiveArea& area : state.mission->objectives) {
+        for (const Model& m : unit.models) {
+            if (model_within_objective(m, area)) return true;
+        }
+    }
+    return false;
+}
+
 std::array<int, 2> level_of_control(const GameState& state, const ObjectiveArea& area) {
     std::array<int, 2> levels{};
     for (const Unit& u : state.units) {

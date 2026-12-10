@@ -34,6 +34,7 @@ std::string_view roll_noun(RollKind roll) {
         case RollKind::Mobile: return "the Super-Heavy Walker roll";  // D-117 (24.35)
         case RollKind::RollOff: return "the roll-off";  // D-128 (app 01.05.05)
         case RollKind::SecondaryDraw: return "the secondary mission draw";  // D-129
+        case RollKind::Reroll: return "the re-rolls";  // D-149 (app 01.05.02)
     }
     return "the roll";
 }
@@ -62,6 +63,7 @@ std::string_view roll_kind_name(RollKind roll) {
         case RollKind::Mobile: return "Mobile";  // D-117
         case RollKind::RollOff: return "RollOff";  // D-128
         case RollKind::SecondaryDraw: return "SecondaryDraw";  // D-129
+        case RollKind::Reroll: return "Reroll";  // D-149
     }
     return "?";
 }
@@ -72,7 +74,7 @@ std::optional<RollKind> roll_kind_from_name(std::string_view name) {
                              RollKind::Damage, RollKind::Explosives, RollKind::CrushingImpact,
                              RollKind::SustainedHits, RollKind::MeleeAttacks, RollKind::FeelNoPain,
                              RollKind::DeadlyDemise, RollKind::DeadlyDemiseWounds, RollKind::Surge,
-                             RollKind::Mobile, RollKind::RollOff, RollKind::SecondaryDraw}) {
+                             RollKind::Mobile, RollKind::RollOff, RollKind::SecondaryDraw, RollKind::Reroll}) {
         if (roll_kind_name(r) == name) return r;
     }
     return std::nullopt;
@@ -100,6 +102,7 @@ std::string_view roll_rule(RollKind roll) {
         case RollKind::Mobile: return "24.35";  // D-117
         case RollKind::RollOff: return "01.05.05";  // D-128: app-only (D-093)
         case RollKind::SecondaryDraw: return "D-129";  // the Companion's Tactical Missions
+        case RollKind::Reroll: return "01.05.02";  // D-149: app-only (D-093)
     }
     return "?";
 }

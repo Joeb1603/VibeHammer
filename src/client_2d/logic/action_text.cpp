@@ -17,6 +17,7 @@
 #include "core/rules/super_heavy_walker.hpp"
 #include "core/rules/unit_actions.hpp"
 #include "core/rules/move_types.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/rules/shooting_types.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/queries.hpp"
@@ -71,6 +72,7 @@ std::string roll_label(core::RollKind roll) {
         case core::RollKind::Mobile: return "Super-Heavy Walker roll";  // D-117 (24.35)
         case core::RollKind::RollOff: return "Roll-off";  // D-128 (app 01.05.05)
         case core::RollKind::SecondaryDraw: return "Draw a secondary mission";  // D-129
+        case core::RollKind::Reroll: return "Re-rolls";  // D-149 (app 01.05.02)
     }
     return "Roll";
 }
@@ -211,6 +213,21 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 const std::string n = std::to_string(x.retargets.size()) + " weapon" + (x.retargets.size() == 1 ? "" : "s");
                 return "Retarget " + n + " at " + units(state, targets);
             } else if constexpr (std::is_same_v<T, a::RollDice>) {
+                // M147 (D-149): "Roll: re-roll the Wound rolls of 1 (Veterans of the Long War)".
+                if (x.roll == core::RollKind::Reroll) {
+                    std::string s = "Roll: re-roll ";
+                    if (const auto& w = state.flow.window; w && w->roll) s += "the " + roll_label(*w->roll) + " of 1 ";
+                    else s += "the 1s ";
+                    s += "for " + unit_name(state, x.unit);
+                    if (const auto info = core::roll_dice_info(state); info && !info->reroll_rules.empty()) {
+                        s += " (";
+                        for (std::size_t i = 0; i < info->reroll_rules.size(); ++i) {
+                            s += (i == 0 ? "" : ", ") + info->reroll_rules[i];
+                        }
+                        s += ")";
+                    }
+                    return s;
+                }
                 return "Roll: " + roll_label(x.roll) + " for " + unit_name(state, x.unit);  // D-095
             } else if constexpr (std::is_same_v<T, a::UseStratagem>) {
                 // D-096: "Command Re-roll (1 CP): die 3 (a 1)", "Insane Bravery (1 CP): Termagants pass".
@@ -422,6 +439,31 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 if (x.unit) s += " (" + unit_name(state, *x.unit) + ")";
                 // M128 (D-130): a selection for each objective names its objective.
                 if (x.objective) s += " (" + core::subject_label(state, core::objective_subject(*x.objective)) + ")";
+                return s;
+            } else if constexpr (std::is_same_v<T, a::UseRule>) {
+                // M147 (D-149): "Mark of Legend: re-roll die 2 (a 1)", "Vanguard Predator: re-roll dice 1, 3",
+                // "Stand-in: set die 1 (a 3) to 6".
+                const bool known = state.army_rules && x.record < state.army_rules->records.size();
+                std::string s = known ? core::record_name(state, x.record) : std::string("Rule");
+                const auto& w = state.flow.window;
+                bool set = false;
+                int value = 0;
+                if (known && x.effect < state.army_rules->records[x.record].effects.size() &&
+                    x.block < state.army_rules->records[x.record].effects[x.effect].blocks.size()) {
+                    const auto& b = state.army_rules->records[x.record].effects[x.effect].blocks[x.block];
+                    if (const auto* sr = std::get_if<core::RecordSetRoll>(&b)) {
+                        set = true;
+                        value = sr->value;
+                    }
+                }
+                s += set ? ": set die " : (x.dice.size() == 1 ? ": re-roll die " : ": re-roll dice ");
+                for (std::size_t i = 0; i < x.dice.size(); ++i) {
+                    s += (i == 0 ? "" : ", ") + std::to_string(x.dice[i] + 1);
+                    if (x.dice.size() == 1 && w && x.dice[i] < w->faces.size()) {
+                        s += " (a " + std::to_string(w->faces[x.dice[i]]) + ")";
+                    }
+                }
+                if (set) s += " to " + std::to_string(value);
                 return s;
             } else {
                 static_assert(sizeof(T) == 0, "unhandled action");

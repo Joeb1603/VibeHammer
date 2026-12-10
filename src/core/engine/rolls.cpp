@@ -94,6 +94,9 @@ void apply_details(GameState& state, Side side, const action::RollDice& a, DiceS
         case RollKind::SecondaryDraw:
             make_secondary_draw(state, side, dice, events);  // D-129
             return;
+        case RollKind::Reroll:
+            make_mandatory_rerolls(state, dice, events);  // M147 (D-149): app 01.05.02
+            return;
     }
     throw std::logic_error("D-095: unknown roll");
 }
@@ -199,6 +202,9 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
         case RollKind::SecondaryDraw:
             // D-129: the dice of one draw from the cards left (a value past the last whole multiple is rolled again).
             info.dice = secondary_draw_dice(secondary_hand(state, state.pending->side)->deck.size());
+            break;
+        case RollKind::Reroll:
+            detail::describe_mandatory_rerolls(state, info);  // M147 (D-149): the records' re-rolls of 1s
             break;
     }
     return info;

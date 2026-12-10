@@ -38,6 +38,7 @@ enum class RollKind : std::uint8_t {
     Mobile,         // M115 (D-117): 24.35's D6 when a move with MOBILE gained ends (on a 1 the unit is battle-shocked)
     RollOff,        // M126 (D-128): app 01.05.05 a roll-off's D6, each player's own (FlowState::roll_off; unit 0)
     SecondaryDraw,  // M127 (D-129): a Tactical player draws a secondary mission card (Secondaries::due; unit 0)
+    Reroll,         // M147 (D-149): the records' mandatory re-rolls of the roll in the window (its 1s, 01.05.02)
 };
 
 [[nodiscard]] std::string_view roll_kind_name(RollKind roll);  // "Hit"; also the JSON name

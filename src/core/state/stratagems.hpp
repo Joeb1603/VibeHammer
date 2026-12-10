@@ -85,6 +85,11 @@ struct StratagemWindow {
     std::vector<Side> sides;        // 01.03.02: the sides still to answer, in order; the first answers now
     std::vector<int> faces;         // AfterRoll: the roll's dice, as rolled (and as re-rolled)
     std::vector<std::size_t> rerolled{};  // 01.05.02: the dice already re-rolled, ascending (Twin-linked's too)
+    // M147 (D-149): the dice the records' mandatory re-rolls are due on (the 1s), ascending: while not empty the roller
+    // makes them (RollDice{Reroll}) before the roll goes on; and the dice a record has set to a value (01.05.08),
+    // ascending, never re-rolled or set again. Each omitted from JSON when empty.
+    std::vector<std::size_t> reroll_due{};
+    std::vector<std::size_t> set_dice{};
     friend bool operator==(const StratagemWindow&, const StratagemWindow&) = default;
 };
 

@@ -110,8 +110,8 @@ SideInventory tyranids_inventory(const ArmyList& list, const RuleRecords* record
 
 TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     const RuleRecords records = load_rule_records(repo_root());
-    ASSERT_EQ(records.records.size(), 7u);
-    ASSERT_EQ(records.files.size(), 7u);
+    ASSERT_EQ(records.records.size(), 11u);  // M147 (D-149): four more
+    ASSERT_EQ(records.files.size(), 11u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);
@@ -180,7 +180,7 @@ TEST(D148_Reader, TheBlocksOfLaterMilestonesAreRefusedNamingThem) {
         const std::string what = refusal(j);
         EXPECT_NE(what.find(milestone), std::string::npos) << what;
     };
-    refused(Json{{"reroll", Json::object()}}, "M147");
+    refused(Json{{"reroll", Json::object()}}, "missing 'roll'");  // M147 (D-149) reads it
     refused(Json{{"test", Json::object()}}, "M148");
     refused(Json{{"mortal_wounds", Json::object()}}, "M148");
     refused(Json{{"heal", Json::object()}}, "M149");

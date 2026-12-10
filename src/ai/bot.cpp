@@ -60,8 +60,10 @@ BotChoice Bot::decide(const core::GameState& state, core::Side side) {
     // D-099 (M97): the answers of stratagems the bot doesn't play are not its to take (as GameSession::legal_offered):
     // 15.05 Explosives answers the Shoot decision.
     // M108 (D-110): the bot performs no action (16.01): none of its starts is its to take either.
+    // M147 (D-149): nor a record's optional re-roll or roll change (UseRule): the bot declines them until M154 (D-147).
     std::erase_if(legal, [this](const core::GameAction& a) {
         if (std::holds_alternative<core::action::StartAction>(a)) return true;
+        if (std::holds_alternative<core::action::UseRule>(a)) return true;
         const auto* use = std::get_if<core::action::UseStratagem>(&a);
         return use != nullptr && !config_.plays(use->stratagem);
     });

@@ -377,6 +377,17 @@ struct ResolveSecondary {
     std::optional<std::string> card;
     friend bool operator==(const ResolveSecondary&, const ResolveSecondary&) = default;
 };
+// M147 (D-149): use a record's optional re-roll or roll change (D-147 section 4's UseRule) in the open AfterRoll window:
+// block `block` of effect `effect` of record `record` (ArmyRulesState::records), on `dice` (indices into the window's
+// dice: the dice to re-roll; for "one" the roll's first die, a roll of several dice added together re-rolled whole; for
+// a die set to a value, that die). The roller's answer, as DeclineStratagems is. Never a template.
+struct UseRule {
+    std::uint32_t record = 0;
+    std::uint32_t effect = 0;
+    std::uint32_t block = 0;
+    std::vector<std::size_t> dice;
+    friend bool operator==(const UseRule&, const UseRule&) = default;
+};
 }  // namespace action
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -397,7 +408,7 @@ using GameAction = std::variant<action::StartMove, action::ProposeModelMove, act
                                 action::CancelDisembark, action::TakeToTheSkies, action::StartSurgeMove,
                                 action::DeclineSurgeMove, action::GainMobile, action::RemoveOperationMarker,
                                 action::SelectCardItems, action::ChooseAttacker, action::ChooseSecondaryMissions,
-                                action::ResolveSecondary>;
+                                action::ResolveSecondary, action::UseRule>;
 
 [[nodiscard]] std::string_view action_name(const GameAction& a);  // also the JSON "kind"
 [[nodiscard]] std::string_view action_rule(const GameAction& a);  // e.g. "09.02"

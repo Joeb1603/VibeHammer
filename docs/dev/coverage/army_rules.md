@@ -14,7 +14,7 @@ BSData commit: `0f9035541630ae6d83869bab34b63d909767d081`.
 
 | Rules | By the engine | By records | Hand-written | Not applied | Stale | Entry abilities not selectable | Empty rule links |
 |---|---|---|---|---|---|---|---|
-| 10476 | 727 | 9 | 0 | 9740 | 0 | 4845 | 74 |
+| 10476 | 727 | 14 | 0 | 9735 | 0 | 4845 | 74 |
 
 Entry abilities not selectable: abilities on wargear entries list building can't select (marks, armour,
 upgrades, Crusade boons; D-147 6.3), counted and not listed. Empty rule links: links without text.
@@ -27,9 +27,9 @@ Applied / rules, by kind.
 |---|---|---|---|---|---|---|---|
 | `data/catalogues/aeldari_craftworlds.json` | 0 / 8 | 0 / 125 | 0 / 4 | 1 / 22 | 0 / 52 | 0 / 78 | 14 / 16 |
 | `data/catalogues/aeldari_drukhari.json` | 0 / 7 | 0 / 80 | 0 / 2 | 0 / 10 | 0 / 30 | 0 / 45 | 12 / 12 |
-| `data/catalogues/chaos_chaos_daemons.json` | 0 / 19 | 1 / 194 | 0 / 0 | 0 / 10 | 0 / 29 | 0 / 46 | 18 / 18 |
+| `data/catalogues/chaos_chaos_daemons.json` | 0 / 19 | 2 / 194 | 0 / 0 | 0 / 10 | 0 / 29 | 0 / 46 | 18 / 18 |
 | `data/catalogues/chaos_chaos_knights.json` | 0 / 18 | 0 / 174 | 0 / 0 | 0 / 8 | 0 / 28 | 0 / 39 | 18 / 18 |
-| `data/catalogues/chaos_chaos_space_marines.json` | 0 / 19 | 1 / 256 | 0 / 2 | 0 / 19 | 2 / 62 | 0 / 93 | 21 / 21 |
+| `data/catalogues/chaos_chaos_space_marines.json` | 0 / 19 | 2 / 256 | 0 / 2 | 0 / 19 | 3 / 62 | 0 / 93 | 21 / 21 |
 | `data/catalogues/chaos_death_guard.json` | 0 / 7 | 0 / 120 | 0 / 0 | 0 / 9 | 0 / 28 | 0 / 45 | 15 / 15 |
 | `data/catalogues/chaos_emperors_children.json` | 0 / 8 | 0 / 108 | 0 / 0 | 0 / 11 | 0 / 34 | 0 / 51 | 17 / 17 |
 | `data/catalogues/chaos_thousand_sons.json` | 0 / 11 | 0 / 121 | 0 / 2 | 0 / 9 | 0 / 30 | 0 / 45 | 17 / 17 |
@@ -60,4 +60,4 @@ Applied / rules, by kind.
 | `data/catalogues/necrons.json` | 0 / 5 | 0 / 83 | 0 / 2 | 0 / 12 | 0 / 38 | 0 / 63 | 16 / 16 |
 | `data/catalogues/orks.json` | 0 / 11 | 0 / 75 | 0 / 0 | 0 / 17 | 0 / 38 | 0 / 40 | 16 / 17 |
 | `data/catalogues/tau_empire.json` | 0 / 13 | 0 / 69 | 0 / 0 | 2 / 13 | 0 / 23 | 0 / 31 | 14 / 16 |
-| `data/catalogues/tyranids.json` | 1 / 11 | 2 / 76 | 0 / 1 | 2 / 17 | 1 / 34 | 0 / 51 | 11 / 11 |
+| `data/catalogues/tyranids.json` | 1 / 11 | 3 / 76 | 0 / 1 | 2 / 17 | 2 / 34 | 0 / 51 | 11 / 11 |

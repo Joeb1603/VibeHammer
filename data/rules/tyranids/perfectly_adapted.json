@@ -1,0 +1,53 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "ae4f-4b00-7733-1cf2",
+    "hash": "fnv1a64:cda0d490f93f2fb8"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "one"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "one"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "damage",
+            "dice": "one"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "advance",
+            "dice": "one"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "charge",
+            "dice": "one"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "save",
+            "dice": "one"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -255,12 +255,9 @@ void make_batch_wound_rolls(GameState& state, DiceSource& dice, Events& events) 
     if (r.hits->hits() > 0) mark_surge_hit(f, batch.target);  // M113 (D-115): 21.01 "this unit was hit" (the hits stand)
     const WoundRolls wounds = judge_wound_rolls(batch.profile, toughness, faces, f.automatic_wounds);
     events.push_back(event::WoundRollsMade{r.batch, wounds});
-    if (twin_linked(batch.profile) && !failed_wound_rolls(wounds).empty()) {
-        f.rolling.reset();
-        f.wound_rerolls = PendingWoundRerolls{r.batch, wounds};  // 24.38: the attacker is asked (attack_decision)
-        return;
-    }
-    after_roll(state, RollKind::Wound, f.attacker, r.batch, faces, {}, events);  // D-096: 15.02's window
+    // D-096: 15.02's window; M147 (D-149): after the records' mandatory re-rolls and [TWIN-LINKED]'s choice
+    // (park_twin_linked_rerolls).
+    after_roll(state, RollKind::Wound, f.attacker, r.batch, faces, {}, events);
 }
 
 void declare_order(GameState& state, std::vector<std::size_t> order, Events& events) {
@@ -779,6 +776,7 @@ void make_attack_roll(GameState& state, RollKind roll, DiceSource& dice, Events&
         case RollKind::Mobile:  // D-117: not an attack, and 15.02 doesn't list it
         case RollKind::RollOff:  // D-128: not an attack, and 15.02 doesn't list it
         case RollKind::SecondaryDraw:  // D-129: not an attack, and 15.02 doesn't list it
+        case RollKind::Reroll:  // D-149: a window's re-roll (stratagems.cpp)
             break;
     }
     throw std::logic_error("attack flow: an attack makes no " + std::string(roll_kind_name(roll)) + " roll");
@@ -841,6 +839,7 @@ void apply_attack_roll(GameState& state, RollKind roll, std::size_t batch, const
         case RollKind::Mobile:  // D-117: not an attack, and 15.02 doesn't list it
         case RollKind::RollOff:  // D-128: not an attack, and 15.02 doesn't list it
         case RollKind::SecondaryDraw:  // D-129: not an attack, and 15.02 doesn't list it
+        case RollKind::Reroll:  // D-149: a window's re-roll (stratagems.cpp)
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll waits in a window");
@@ -890,6 +889,7 @@ event::RerolledRoll attack_roll_result(const GameState& state, RollKind roll, st
         case RollKind::Mobile:  // D-117: not an attack, and 15.02 doesn't list it
         case RollKind::RollOff:  // D-128: not an attack, and 15.02 doesn't list it
         case RollKind::SecondaryDraw:  // D-129: not an attack, and 15.02 doesn't list it
+        case RollKind::Reroll:  // D-149: a window's re-roll (stratagems.cpp)
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll is re-rolled here");
@@ -972,6 +972,7 @@ void describe_attack_roll(const GameState& state, RollKind roll, RollDiceInfo& i
         case RollKind::Mobile:  // D-117: not an attack, and 15.02 doesn't list it
         case RollKind::RollOff:  // D-128: not an attack, and 15.02 doesn't list it
         case RollKind::SecondaryDraw:  // D-129
+        case RollKind::Reroll:  // D-149: stratagems.cpp
             return;
     }
 }
@@ -1072,6 +1073,82 @@ ValidationResult validate_details(const GameState& state, Side, const action::Or
     return ValidationResult::success();
 }
 
+// 24.38 (D-072): a [TWIN-LINKED] batch with a failed wound roll not yet re-rolled (M147, D-149: 01.05.02, a record's
+// re-roll first) waits for its attacker's re-roll choice (attack_decision), with the rolls as they stand.
+bool park_twin_linked_rerolls(GameState& state, std::size_t batch, const std::vector<int>& faces,
+                              const std::vector<std::size_t>& rerolled) {
+    AttackFlow& f = flow_of(state);
+    const AttackBatch& b = f.batches.at(batch);
+    if (!twin_linked(b.profile)) return false;
+    const WoundRolls wounds =
+        judge_wound_rolls(b.profile, target_toughness(state, unit_ref(state, b.target)), faces, f.automatic_wounds);
+    const std::vector<std::size_t> failed = failed_wound_rolls(wounds);
+    if (std::all_of(failed.begin(), failed.end(), [&rerolled](std::size_t i) {
+            return std::find(rerolled.begin(), rerolled.end(), i) != rerolled.end();
+        })) {
+        return false;
+    }
+    f.rolling.reset();
+    f.wound_rerolls = PendingWoundRerolls{batch, wounds, rerolled};  // 24.38: the attacker is asked (attack_decision)
+    return true;
+}
+
+// M147 (D-149): the dice of an attack's hit or wound roll (or a save roll) that failed, as the roll's judge has them.
+std::vector<std::size_t> failed_attack_dice(const GameState& state, RollKind roll, std::size_t batch,
+                                            const std::vector<int>& faces) {
+    std::vector<std::size_t> out;
+    if (!state.flow.attack || batch >= state.flow.attack->batches.size()) return out;
+    const AttackFlow& f = *state.flow.attack;
+    const AttackBatch& b = f.batches[batch];
+    switch (roll) {
+        case RollKind::Hit: {
+            const HitRolls hits = judge_hit_rolls(b.profile, b.attack_dice, faces);
+            for (std::size_t i = 0; i < hits.rolls.size(); ++i) {
+                if (hits.rolls[i].outcome == HitOutcome::Fail) out.push_back(i);
+            }
+            return out;
+        }
+        case RollKind::Wound:
+            return failed_wound_rolls(judge_wound_rolls(b.profile, target_toughness(state, unit_ref(state, b.target)),
+                                                        faces, f.automatic_wounds));
+        case RollKind::Save: {
+            // 05.04's check against the first allocation group in the order (D-149: the roll's failure as it stands
+            // now, for listing the answers only).
+            if (!f.current || !f.current->order) return out;
+            const std::vector<AllocationGroup> groups = allocation_groups(*f.current);
+            if (groups.empty()) return out;
+            for (std::size_t i = 0; i < faces.size(); ++i) {
+                if (check_save_roll(faces[i], groups.front(), b.profile.armour_penetration).outcome ==
+                    SaveOutcome::InflictsDamage) {
+                    out.push_back(i);
+                }
+            }
+            return out;
+        }
+        default:
+            return out;
+    }
+}
+
+// M147 (D-149): the model a save roll is made for, when the current allocation group (05.04) is one model: the bearer of
+// a rule re-rolling "a saving throw made for the bearer" (own decision: otherwise the roll is the unit's).
+std::optional<ModelId> save_roll_model(const GameState& state) {
+    if (!state.flow.attack || !state.flow.attack->current || !state.flow.attack->current->order) return std::nullopt;
+    const AttackFlow& f = *state.flow.attack;
+    const Unit* target = find_unit_anywhere(state, f.batches.at(f.current->batch).target);
+    if (target == nullptr) return std::nullopt;
+    for (const AllocationGroup& g : allocation_groups(*f.current)) {
+        std::vector<ModelId> alive;
+        for (const ModelId id : g.models) {
+            if (find_model(*target, id) != nullptr) alive.push_back(id);  // a destroyed model is removed
+        }
+        if (alive.empty()) continue;
+        if (alive.size() == 1) return alive.front();
+        return std::nullopt;
+    }
+    return std::nullopt;
+}
+
 // ---- 24.38 RerollWoundRolls (D-072) ----
 
 namespace {
@@ -1087,8 +1164,14 @@ const PendingWoundRerolls& pending_rerolls(const GameState& state) {
 }  // namespace
 
 std::vector<GameAction> legal_for(const GameState& state, const decision::RerollWoundRolls&) {
-    // D-072 (a D-004 extension): every failed wound roll first, then none. Any other subset is valid too.
-    return {action::RerollWoundRolls{failed_wound_rolls(pending_rerolls(state).rolls)}, action::RerollWoundRolls{}};
+    // D-072 (a D-004 extension): every failed wound roll first, then none. Any other subset is valid too. M147 (D-149):
+    // not the dice a record has re-rolled (01.05.02).
+    const PendingWoundRerolls& p = pending_rerolls(state);
+    std::vector<std::size_t> failed = failed_wound_rolls(p.rolls);
+    std::erase_if(failed, [&p](std::size_t i) {
+        return std::find(p.rerolled.begin(), p.rerolled.end(), i) != p.rerolled.end();
+    });
+    return {action::RerollWoundRolls{std::move(failed)}, action::RerollWoundRolls{}};
 }
 
 ValidationResult validate_details(const GameState& state, Side, const action::RerollWoundRolls& a) {
@@ -1104,6 +1187,9 @@ ValidationResult validate_details(const GameState& state, Side, const action::Re
         } else if (std::find(seen.begin(), seen.end(), i) != seen.end()) {
             r.reasons.push_back("D-011: wound roll " + std::to_string(i) +
                                 " is listed twice; a dice can't be re-rolled more than once");
+        } else if (std::find(p.rerolled.begin(), p.rerolled.end(), i) != p.rerolled.end()) {
+            r.reasons.push_back("D-149: wound roll " + std::to_string(i) +
+                                " has already been re-rolled (app 01.05.02: a dice is never re-rolled more than once)");
         }
         seen.push_back(i);
     }
@@ -1116,13 +1202,16 @@ void apply_details(GameState& state, Side, const action::RerollWoundRolls& a, Di
     f.wound_rerolls.reset();
     const AttackBatch& batch = f.batches[p.batch];
     std::vector<WoundReroll> rerolls = reroll_wound_rolls(dice, batch.profile, p.rolls, a.indices);  // D-011
-    std::vector<std::size_t> rerolled;
-    for (const WoundReroll& r : rerolls) rerolled.push_back(r.index);  // ascending (reroll_wound_rolls' order)
+    std::vector<std::size_t> rerolled = p.rerolled;  // M147 (D-149): with a record's re-rolls before
+    for (const WoundReroll& r : rerolls) {
+        rerolled.insert(std::upper_bound(rerolled.begin(), rerolled.end(), r.index), r.index);
+    }
     events.push_back(event::WoundRollsRerolled{p.batch, std::move(rerolls), p.rolls});
     std::vector<int> faces;
     for (const WoundRoll& r : p.rolls.rolls) faces.push_back(r.unmodified);
-    // D-096: then 15.02's window, with the dice Twin-linked re-rolled out of reach (01.05.02).
-    after_roll(state, RollKind::Wound, f.attacker, p.batch, faces, std::move(rerolled), events);
+    // D-096: then 15.02's window, with the dice Twin-linked re-rolled out of reach (01.05.02). M147 (D-149): the records'
+    // mandatory re-rolls came before Twin-linked's choice.
+    open_roll_window(state, RollKind::Wound, f.attacker, p.batch, faces, std::move(rerolled), events);
 }
 
 // ---- 24.28 SelectPrecisionGroup (D-103) ----

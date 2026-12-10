@@ -60,6 +60,7 @@ struct AttackValues {
     RollModifiers wound;  // `net` is AttackProfile::wound_modifier
     int critical_wound_on = 6;
     int critical_hit_on = 6;  // M146 (D-148)
+    std::vector<RuleBlockRef> roll_rules;  // M147 (D-149): the records' re-rolls and roll changes
     std::vector<WeaponAbility> attack_time_abilities;
     bool snap_shooting = false;
     int unmodified_hit_fails_to = 1;

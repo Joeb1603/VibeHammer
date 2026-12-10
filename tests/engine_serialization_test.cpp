@@ -115,7 +115,8 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
                              RollKind::Surge,                   // M113 (D-115)
                              RollKind::Mobile,                  // M115 (D-117)
                              RollKind::RollOff,                 // M126 (D-128)
-                             RollKind::SecondaryDraw}) {        // M127 (D-129)
+                             RollKind::SecondaryDraw,           // M127 (D-129)
+                             RollKind::Reroll}) {               // M147 (D-149)
         const PendingDecision d{Side::A, decision::RollDice{r, UnitId{3}}};
         EXPECT_EQ(round_trip(d), d) << describe(d);
         EXPECT_EQ(Json(d).at("roll").get<std::string>(), roll_kind_name(r));
@@ -313,6 +314,7 @@ TEST(Serialization, EveryActionKindRoundTrips) {
         action::ChooseAttacker{Side::B},                                                          // M126 (D-128)
         action::ChooseSecondaryMissions{SecondaryMode::Fixed, {"Test Kills", "Test Hold"}},       // M127 (D-129)
         action::ResolveSecondary{SecondaryStep::Discard, std::nullopt},                           // M127 (D-129)
+        action::UseRule{2, 1, 0, {0, 3}},                                                         // M147 (D-149)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameAction>);
     for (const auto& a : all) {
@@ -499,6 +501,10 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::SecondaryMissionDrawn{Side::A, "Test Hold"},                                                    // M127
         event::SecondaryMissionDiscarded{Side::A, "Test Pair", SecondaryDiscard::Swap, 2},                     // M127
         event::SecondaryMissionAchieved{Side::B, "Test Kills", 5},                                             // M127
+        event::RollChangedByRule{RollKind::Wound, UnitId{1}, {"Veterans of the Long War"}, {0, 2}, {1, 4, 1}, {5, 4, 3},
+                                 std::nullopt, event::WoundRollsMade{0, WoundRolls{3, {}}}},                   // M147
+        event::RollChangedByRule{RollKind::Hit, UnitId{1}, {"Sure Shot"}, {1}, {2, 2}, {2, 6}, 6,
+                                 event::SaveRollsMade{UnitId{2}, {2, 6}}},                                     // M147
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

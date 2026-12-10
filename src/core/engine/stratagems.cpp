@@ -24,6 +24,7 @@
 #include "core/model/keywords.hpp"
 #include "core/rules/charge.hpp"
 #include "core/rules/fight.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/rules/stratagem_effects.hpp"
 #include "core/rules/stratagem_targets.hpp"
@@ -97,6 +98,7 @@ std::pair<std::size_t, std::size_t> reroll_group(const GameState& state, const S
     switch (roll_of(w)) {
         case RollKind::Charge:
         case RollKind::Damage:  // one attack's D (D-069): its dice are added together
+        case RollKind::BattleShock:  // M147 (D-149): 2D6 or 3D6 added together (a record's re-roll)
             return {0, w.faces.size()};
         case RollKind::RandomAttacks: {
             // One roll per selection (D-069), each its expression's dice, in order; M102 (D-104): then its random
@@ -129,13 +131,14 @@ std::pair<std::size_t, std::size_t> reroll_group(const GameState& state, const S
 }
 
 // The dice a player can pick for Command Re-roll: the first die of each roll none of whose dice has been re-rolled.
+// M147 (D-149): nor set to a value by a record (01.05.08; own decision).
 std::vector<std::size_t> pickable_dice(const GameState& state, const StratagemWindow& w) {
     std::vector<std::size_t> out;
     std::size_t i = 0;
     while (i < w.faces.size()) {
         const auto [first, last] = reroll_group(state, w, i);
         bool fresh = true;
-        for (std::size_t k = first; k < last; ++k) fresh = fresh && !contains(w.rerolled, k);
+        for (std::size_t k = first; k < last; ++k) fresh = fresh && !contains(w.rerolled, k) && !contains(w.set_dice, k);
         if (fresh) out.push_back(first);
         i = std::max(last, i + 1);
     }
@@ -450,7 +453,210 @@ std::vector<UnitId> targets_of(const GameState& state, Side side, Stratagem s, c
     return out;
 }
 
+// ---- M147 (D-149): the records' re-rolls (app 01.05.02) and roll changes (app 01.05.08) of the window's roll ----
+
+std::optional<RecordRoll> record_roll_of(RollKind k) {
+    switch (k) {
+        case RollKind::Hit: return RecordRoll::Hit;
+        case RollKind::Wound: return RecordRoll::Wound;
+        case RollKind::Save: return RecordRoll::Save;
+        case RollKind::Damage: return RecordRoll::Damage;
+        case RollKind::Advance: return RecordRoll::Advance;
+        case RollKind::Charge: return RecordRoll::Charge;
+        case RollKind::BattleShock: return RecordRoll::BattleShock;
+        default: return std::nullopt;
+    }
+}
+
+std::optional<RecordRoll> block_roll(const RecordBlock& b) {
+    if (const auto* r = std::get_if<RecordReroll>(&b)) return r->roll;
+    if (const auto* x = std::get_if<RecordSetRoll>(&b)) return x->roll;
+    return std::nullopt;
+}
+
+// The player who makes the window's roll (its unit's controlling player): a record's re-roll there is theirs.
+std::optional<Side> roller_of(const GameState& state, const StratagemWindow& w) {
+    if (!w.unit) return std::nullopt;
+    const Unit* u = find_unit_anywhere(state, *w.unit);
+    if (u == nullptr) return std::nullopt;
+    return u->side;
+}
+
+// 15.09 / 10.07: "you cannot re-roll hit rolls" when snap shooting, or with an [INDIRECT FIRE] weapon in indirect
+// shooting: no rule re-rolls them (Command Re-roll's own refusals say so too).
+bool hit_rerolls_barred(const GameState& state, const StratagemWindow& w) {
+    if (roll_of(w) != RollKind::Hit || !state.flow.attack) return false;
+    const AttackFlow& f = *state.flow.attack;
+    return f.context.snap_shooting ||
+           (w.batch < f.batches.size() && f.batches[w.batch].profile.unmodified_hit_fails_to > 1);
+}
+
+// The records' re-roll and set blocks that hold for the window's roll, in record order: an attack's hit, wound and
+// damage rolls the attack's own (decided when its batch was gathered); a save roll's the target's (a bearer's when its
+// model alone is the current allocation group, own decision); the others the unit's.
+std::vector<RuleBlockRef> window_roll_rules(const GameState& state, const StratagemWindow& w) {
+    std::vector<RuleBlockRef> out;
+    if (!records_in_play(state) || w.timing != WindowTiming::AfterRoll || !w.roll || !w.unit) return out;
+    const std::optional<RecordRoll> roll = record_roll_of(*w.roll);
+    if (!roll) return out;
+    if (*roll == RecordRoll::Hit || *roll == RecordRoll::Wound || *roll == RecordRoll::Damage) {
+        if (!state.flow.attack || w.batch >= state.flow.attack->batches.size()) return out;
+        for (const RuleBlockRef& ref : state.flow.attack->batches[w.batch].profile.roll_rules) {
+            if (block_roll(record_block(state, ref)) == roll) out.push_back(ref);
+        }
+        return out;
+    }
+    const Unit* u = find_unit_anywhere(state, *w.unit);
+    if (u == nullptr) return out;
+    const Model* model = nullptr;
+    if (*roll == RecordRoll::Save) {
+        const std::optional<ModelId> lone = save_roll_model(state);
+        model = lone ? find_model(*u, *lone) : nullptr;
+        if (model == nullptr) {
+            // Only the unit's own rules: a bearer's holds when its model alone takes the saves.
+            for (const RuleBlockRef& ref : record_roll_rules(state, *u, nullptr, *roll)) {
+                if (record_effect(state, ref).who == RecordWho::Unit) out.push_back(ref);
+            }
+            return out;
+        }
+    }
+    return record_roll_rules(state, *u, model, *roll);
+}
+
+// The dice block `b` can change in the window now: a re-roll's the dice not re-rolled or set before (01.05.02; a roll of
+// several dice added together by its first die, re-rolled whole), "ones" only the 1s; a set's the dice not set before.
+std::vector<std::size_t> rule_dice(const GameState& state, const StratagemWindow& w, const RecordBlock& b) {
+    std::vector<std::size_t> out;
+    if (const auto* r = std::get_if<RecordReroll>(&b)) {
+        if (hit_rerolls_barred(state, w)) return out;
+        for (const std::size_t first : pickable_dice(state, w)) {
+            if (r->dice == RecordDice::Ones && w.faces[first] != 1) continue;
+            out.push_back(first);
+        }
+        return out;
+    }
+    for (std::size_t i = 0; i < w.faces.size(); ++i) {
+        if (!contains(w.set_dice, i)) out.push_back(i);
+    }
+    return out;
+}
+
+bool is_whole_roll(const GameState& state, const StratagemWindow& w) {
+    if (w.faces.empty()) return false;
+    const auto [first, last] = reroll_group(state, w, 0);
+    return first == 0 && last == w.faces.size() && w.faces.size() > 1;
+}
+
+// 01.03.01: the use a limited effect of `ref` by `side` counts as.
+RuleUse use_of(const GameState& state, const RuleBlockRef& ref, Side side, const StratagemWindow& w) {
+    return RuleUse{ref.record, ref.effect, side, record_use_unit(state, ref.record, side, unit_of(w)),
+                   record_effect(state, ref).limit};
+}
+
+bool limit_used(const GameState& state, const RuleUse& use) {
+    return std::any_of(state.rule_uses.begin(), state.rule_uses.end(), [&use](const RuleUse& u) {
+        return u.record == use.record && u.effect == use.effect && u.side == use.side && u.unit == use.unit;
+    });
+}
+
+// Why `side` can't use rule block `ref` on the window's roll now, or nullopt.
+std::optional<std::string> rule_problem(const GameState& state, Side side, const StratagemWindow& w,
+                                        const RuleBlockRef& ref) {
+    if (!state.army_rules || ref.record >= state.army_rules->records.size() ||
+        ref.effect >= state.army_rules->records[ref.record].effects.size() ||
+        ref.block >= state.army_rules->records[ref.record].effects[ref.effect].blocks.size()) {
+        return std::string("D-149: no such rule block");
+    }
+    const std::string name = record_name(state, ref.record);
+    if (w.timing != WindowTiming::AfterRoll || !w.roll) {
+        return "D-149: " + name + " is used just after its roll (app 01.05.02)";
+    }
+    const std::vector<RuleBlockRef> rules = window_roll_rules(state, w);
+    if (std::find(rules.begin(), rules.end(), ref) == rules.end()) {
+        return "D-149: " + name + " doesn't apply to " + std::string(roll_kind_name(*w.roll)) + " roll of " +
+               unit_label(unit_of(w));
+    }
+    if (roller_of(state, w) != side) {
+        return "D-149: " + name + " is the rule of the player making the roll (app 01.03.01)";
+    }
+    const RecordEffect& e = record_effect(state, ref);
+    if (!e.optional) return "D-149: " + name + "'s re-roll is mandatory: it is made with the roll (RollDice)";
+    if (e.limit != RuleLimit::None && limit_used(state, use_of(state, ref, side, w))) {
+        return "D-149: " + name + " can be used " + std::string(limit_words(e.limit)) + " (app 01.03.01), and " +
+               side_label(side) + " has used it";
+    }
+    if (rule_dice(state, w, record_block(state, ref)).empty()) {
+        if (std::holds_alternative<RecordReroll>(record_block(state, ref)) && hit_rerolls_barred(state, w)) {
+            return state.flow.attack->context.snap_shooting
+                       ? std::string("15.09: you cannot re-roll hit rolls when snap shooting")
+                       : std::string("10.07: you cannot re-roll the hit rolls of an [INDIRECT FIRE] weapon in indirect "
+                                     "shooting");
+        }
+        return "D-149: no die of this roll can be re-rolled or set by " + name +
+               " (app 01.05.02: a dice is never re-rolled more than once)";
+    }
+    return std::nullopt;
+}
+
+// The optional rule blocks `side` can use on the window's roll now.
+std::vector<RuleBlockRef> rule_options(const GameState& state, Side side, const StratagemWindow& w) {
+    std::vector<RuleBlockRef> out;
+    if (!records_in_play(state) || w.timing != WindowTiming::AfterRoll || roller_of(state, w) != side) return out;
+    for (const RuleBlockRef& ref : window_roll_rules(state, w)) {
+        if (!rule_problem(state, side, w, ref)) out.push_back(ref);
+    }
+    return out;
+}
+
+// The records' mandatory re-rolls due on the window's roll: the 1s of each mandatory "ones" re-roll (01.05.02: each die
+// once), and the rules that re-roll them.
+struct MandatoryRerolls {
+    std::vector<std::size_t> dice;  // ascending
+    std::vector<std::string> rules;
+};
+MandatoryRerolls mandatory_rerolls(const GameState& state, const StratagemWindow& w) {
+    MandatoryRerolls out;
+    for (const RuleBlockRef& ref : window_roll_rules(state, w)) {
+        const RecordBlock& b = record_block(state, ref);
+        if (record_effect(state, ref).optional || !std::holds_alternative<RecordReroll>(b)) continue;
+        const std::vector<std::size_t> dice = rule_dice(state, w, b);
+        if (dice.empty()) continue;
+        for (const std::size_t d : dice) {
+            if (!contains(out.dice, d)) out.dice.insert(std::upper_bound(out.dice.begin(), out.dice.end(), d), d);
+        }
+        const std::string name = record_name(state, ref.record);
+        if (!contains(out.rules, name)) out.rules.push_back(name);
+    }
+    return out;
+}
+
+// The answers UseRule takes for `ref` (legal_for's listing): "any" the failed dice first, then each die alone;
+// optional "ones" every 1 first, then each alone; "one" and a set each die (a roll of dice added together once).
+std::vector<std::vector<std::size_t>> rule_answers(const GameState& state, const StratagemWindow& w,
+                                                   const RuleBlockRef& ref) {
+    std::vector<std::vector<std::size_t>> out;
+    const RecordBlock& b = record_block(state, ref);
+    const std::vector<std::size_t> dice = rule_dice(state, w, b);
+    if (const auto* r = std::get_if<RecordReroll>(&b); r != nullptr && r->dice != RecordDice::One) {
+        std::vector<std::size_t> first = dice;  // "ones": every 1
+        if (r->dice == RecordDice::Any) {
+            first.clear();
+            for (const std::size_t d : failed_attack_dice(state, roll_of(w), w.batch, w.faces)) {
+                if (contains(dice, d)) first.push_back(d);
+            }
+        }
+        if (!first.empty()) out.push_back(first);
+        if (dice.size() > 1 || first.empty()) {
+            for (const std::size_t d : dice) out.push_back({d});
+        }
+        return out;
+    }
+    for (const std::size_t d : dice) out.push_back({d});
+    return out;
+}
+
 bool can_use_any(const GameState& state, Side side, const StratagemWindow& w) {
+    if (!rule_options(state, side, w).empty()) return true;  // M147 (D-149): a record's optional re-roll
     for (const Stratagem s : kStratagems) {
         if (is_roll_stratagem(s) != is_roll_window(w)) continue;
         if (is_roll_stratagem(s)) {
@@ -502,7 +708,9 @@ void apply_roll(GameState& state, const StratagemWindow& w, Events& events) {
         case RollKind::MeleeAttacks:  // M102 (D-104)
             apply_melee_attacks_roll(state, w.faces);
             return;
-        case RollKind::BattleShock:
+        case RollKind::BattleShock:  // M147 (D-149): a record can re-roll it (15.02 doesn't)
+            apply_battle_shock_faces(state, unit_of(w), w.faces, events);
+            return;
         case RollKind::Explosives:      // D-099: 15.02 lists neither stratagem's roll
         case RollKind::CrushingImpact:
         case RollKind::SustainedHits:   // D-104: nor this one
@@ -513,6 +721,7 @@ void apply_roll(GameState& state, const StratagemWindow& w, Events& events) {
         case RollKind::Mobile:  // D-117: 15.02 doesn't list it
         case RollKind::RollOff:  // D-128: 15.02 doesn't list it (a roll-off)
         case RollKind::SecondaryDraw:  // D-129: 15.02 doesn't list it (a card drawn)
+        case RollKind::Reroll:  // D-149: a re-roll of the window's own roll
             break;
     }
     throw std::logic_error("D-096: a " + std::string(roll_kind_name(roll)) + " roll has no window after it");
@@ -536,7 +745,8 @@ event::RerolledRoll rerolled_result(const GameState& state, const StratagemWindo
             return attack_roll_result(state, roll_of(w), w.batch, w.faces);
         case RollKind::MeleeAttacks:  // M102 (D-104)
             return melee_attacks_roll_result(state, w.faces);
-        case RollKind::BattleShock:
+        case RollKind::BattleShock:  // M147 (D-149): a record's re-roll
+            return battle_shock_roll_result(state, unit, w.faces);
         case RollKind::Explosives:  // D-099: never re-rolled (15.02)
         case RollKind::CrushingImpact:
         case RollKind::SustainedHits:  // D-104
@@ -547,9 +757,10 @@ event::RerolledRoll rerolled_result(const GameState& state, const StratagemWindo
         case RollKind::Mobile:  // D-117: 15.02 doesn't list it
         case RollKind::RollOff:  // D-128: 15.02 doesn't list it (a roll-off)
         case RollKind::SecondaryDraw:  // D-129: 15.02 doesn't list it (a card drawn)
+        case RollKind::Reroll:  // D-149: a re-roll of the window's own roll
             break;
     }
-    throw std::logic_error("D-096: a battle-shock, Explosives or Crushing Impact roll is not re-rolled");
+    throw std::logic_error("D-096: an Explosives or Crushing Impact roll is not re-rolled");
 }
 
 // Closes the window: an AfterRoll window applies its roll; a BeforeRoll window offers the next battle-shock test's
@@ -672,15 +883,85 @@ std::vector<UnitId> explosives_targets(const GameState& state, Side side) {
 // D-096: the open window's roll as its event, judged from its dice now (window_info's result).
 event::RerolledRoll window_roll_result(const GameState& state) { return rerolled_result(state, *state.flow.window); }
 
-void after_roll(GameState& state, RollKind roll, UnitId unit, std::size_t batch, std::vector<int> faces,
-                std::vector<std::size_t> rerolled, Events& events) {
-    StratagemWindow w{WindowTiming::AfterRoll, roll, unit, batch, {}, std::move(faces), std::move(rerolled)};
+namespace {
+
+// The window just after the roll: opened if a side can use a stratagem (or, M147, a record's optional re-roll) there,
+// else the roll is applied at once (as in M94).
+void open_after(GameState& state, StratagemWindow w, Events& events) {
     w.sides = window_sides(state, w);
     if (w.sides.empty()) {
         apply_roll(state, w, events);  // no side can use a stratagem here: as in M94
         return;
     }
     state.flow.window = std::move(w);
+}
+
+// M147 (D-149): once the mandatory re-rolls are made: a wound roll's [TWIN-LINKED] choice (24.38, D-072: an optional
+// re-roll of the attacker's, its own decision before the window), then the window.
+void after_mandatory(GameState& state, StratagemWindow w, Events& events) {
+    if (w.roll == RollKind::Wound && state.flow.attack && park_twin_linked_rerolls(state, w.batch, w.faces, w.rerolled)) {
+        return;
+    }
+    open_after(state, std::move(w), events);
+}
+
+}  // namespace
+
+void after_roll(GameState& state, RollKind roll, UnitId unit, std::size_t batch, std::vector<int> faces,
+                std::vector<std::size_t> rerolled, Events& events) {
+    StratagemWindow w{WindowTiming::AfterRoll, roll, unit, batch, {}, std::move(faces), std::move(rerolled)};
+    if (records_in_play(state)) {
+        // M147 (D-149): 01.03.02: the roller's mandatory rules first: the records' re-rolls of its 1s, a roll of its own
+        // (D-095: the roller makes it, RollDice{Reroll}).
+        MandatoryRerolls due = mandatory_rerolls(state, w);
+        if (!due.dice.empty()) {
+            w.reroll_due = std::move(due.dice);
+            state.flow.window = std::move(w);
+            return;
+        }
+    }
+    after_mandatory(state, std::move(w), events);
+}
+
+void open_roll_window(GameState& state, RollKind roll, UnitId unit, std::size_t batch, std::vector<int> faces,
+                      std::vector<std::size_t> rerolled, Events& events) {
+    StratagemWindow w{WindowTiming::AfterRoll, roll, unit, batch, {}, std::move(faces), std::move(rerolled)};
+    open_after(state, std::move(w), events);
+}
+
+void make_mandatory_rerolls(GameState& state, DiceSource& dice, Events& events) {
+    StratagemWindow w = std::move(window_of(state));
+    state.flow.window.reset();
+    if (w.reroll_due.empty()) throw std::logic_error("D-149: no re-roll is due");
+    const MandatoryRerolls due = mandatory_rerolls(state, w);  // as when it was due: nothing has changed since
+    const std::vector<int> before = w.faces;
+    std::vector<std::size_t> changed;
+    for (const std::size_t die : w.reroll_due) {
+        const auto [first, last] = reroll_group(state, w, die);
+        for (std::size_t k = first; k < last; ++k) {
+            w.faces[k] = dice.roll_d6();  // 01.05.02: before any modifier
+            w.rerolled.insert(std::upper_bound(w.rerolled.begin(), w.rerolled.end(), k), k);
+            changed.push_back(k);
+        }
+    }
+    w.reroll_due.clear();
+    events.push_back(event::RollChangedByRule{roll_of(w), unit_of(w), due.rules, std::move(changed), before, w.faces,
+                                              std::nullopt, rerolled_result(state, w)});
+    after_mandatory(state, std::move(w), events);
+}
+
+void describe_mandatory_rerolls(const GameState& state, RollDiceInfo& info) {
+    const StratagemWindow& w = window_of(state);
+    const MandatoryRerolls due = mandatory_rerolls(state, w);
+    info.rerolling = w.roll;
+    info.reroll_dice = w.reroll_due;
+    info.reroll_rules = due.rules;
+    info.dice = static_cast<int>(w.reroll_due.size());
+    info.expression = "D6";
+}
+
+void end_rule_uses(GameState& state, RuleLimit scope) {
+    std::erase_if(state.rule_uses, [scope](const RuleUse& u) { return u.limit == scope; });
 }
 
 void offer_battle_shock_window(GameState& state) {
@@ -702,6 +983,10 @@ void open_window(GameState& state, WindowTiming timing, std::optional<UnitId> un
 std::optional<PendingDecision> window_decision(const GameState& state) {
     if (!state.flow.window) return std::nullopt;
     const StratagemWindow& w = *state.flow.window;
+    if (!w.reroll_due.empty()) {
+        // M147 (D-149): the records' mandatory re-rolls, made by the roller (D-095).
+        return PendingDecision{roller_of(state, w).value(), decision::RollDice{RollKind::Reroll, unit_of(w)}};
+    }
     if (w.sides.empty()) throw std::logic_error("D-096: an open window has no side to answer");
     return PendingDecision{w.sides.front(), decision::UseStratagems{w.timing, w.unit}};
 }
@@ -741,6 +1026,12 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::UseStr
                     out.push_back(action::UseStratagem{s, u, std::nullopt, mode});
                 }
             }
+        }
+    }
+    // M147 (D-149): the records' optional re-rolls and roll changes, after the stratagems.
+    for (const RuleBlockRef& ref : rule_options(state, side, w)) {
+        for (std::vector<std::size_t>& dice : rule_answers(state, w, ref)) {
+            out.push_back(action::UseRule{ref.record, ref.effect, ref.block, std::move(dice)});
         }
     }
     return out;
@@ -802,6 +1093,10 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
             if (contains(w.rerolled, k)) {
                 return ValidationResult::failure("D-011: die " + std::to_string(k) +
                                                  " has already been re-rolled (a die is re-rolled only once)");
+            }
+            if (contains(w.set_dice, k)) {
+                return ValidationResult::failure("D-149: die " + std::to_string(k) +
+                                                 " was set to a value (01.05.08), so it is not re-rolled (own decision)");
             }
         }
         return ValidationResult::success();
@@ -878,6 +1173,95 @@ void apply_details(GameState& state, Side, const action::DeclineStratagems&, Dic
     continue_window(state, true, events);
 }
 
+// ---- M147 (D-149): UseRule, a record's optional re-roll or roll change ----
+
+ValidationResult validate_details(const GameState& state, Side side, const action::UseRule& a) {
+    if (!state.flow.window) {
+        return ValidationResult::failure("D-149: a rule's re-roll is used just after its roll (app 01.05.02)");
+    }
+    const StratagemWindow& w = *state.flow.window;
+    const RuleBlockRef ref{a.record, a.effect, a.block};
+    if (auto p = rule_problem(state, side, w, ref)) return ValidationResult::failure(std::move(*p));
+    const std::string name = record_name(state, ref.record);
+    const RecordBlock& b = record_block(state, ref);
+    if (a.dice.empty()) return ValidationResult::failure("D-149: pick the dice " + name + " re-rolls or sets");
+    const bool one = std::holds_alternative<RecordSetRoll>(b) || std::get<RecordReroll>(b).dice == RecordDice::One;
+    if (one && a.dice.size() != 1) {
+        return ValidationResult::failure("D-149: " + name + " re-rolls or sets one die (" +
+                                         (is_whole_roll(state, w) ? std::string("this roll's dice are added together: its "
+                                                                                "first die stands for the whole roll")
+                                                                  : std::string("pick it")) +
+                                         ")");
+    }
+    const std::vector<std::size_t> allowed = rule_dice(state, w, b);
+    std::vector<std::size_t> seen;
+    for (const std::size_t d : a.dice) {
+        if (d >= w.faces.size()) {
+            return ValidationResult::failure("D-149: die " + std::to_string(d) + " is not one of the roll's " +
+                                             std::to_string(w.faces.size()) + " dice");
+        }
+        if (contains(seen, d)) {
+            return ValidationResult::failure("D-149: die " + std::to_string(d) +
+                                             " is listed twice (app 01.05.02: a dice is never re-rolled more than once)");
+        }
+        seen.push_back(d);
+        if (contains(allowed, d)) continue;
+        if (std::holds_alternative<RecordSetRoll>(b)) {
+            return ValidationResult::failure("D-149: die " + std::to_string(d) + " has already been set (01.05.08)");
+        }
+        if (contains(w.rerolled, d)) {
+            return ValidationResult::failure("D-149: die " + std::to_string(d) +
+                                             " has already been re-rolled (app 01.05.02: a dice is never re-rolled "
+                                             "more than once)");
+        }
+        if (contains(w.set_dice, d)) {
+            return ValidationResult::failure("D-149: die " + std::to_string(d) +
+                                             " was set to a value (01.05.08), so it is not re-rolled (own decision)");
+        }
+        if (std::get<RecordReroll>(b).dice == RecordDice::Ones && w.faces[d] != 1) {
+            return ValidationResult::failure("D-149: " + name + " re-rolls 1s, and die " + std::to_string(d) + " is a " +
+                                             std::to_string(w.faces[d]));
+        }
+        return ValidationResult::failure("D-149: a roll of several dice added together is re-rolled whole (app "
+                                         "01.05.02): pick its first die (" +
+                                         std::to_string(reroll_group(state, w, d).first) + ")");
+    }
+    return ValidationResult::success();
+}
+
+void apply_details(GameState& state, Side side, const action::UseRule& a, DiceSource& dice, Events& events) {
+    StratagemWindow& w = window_of(state);
+    const RuleBlockRef ref{a.record, a.effect, a.block};
+    const RecordEffect& e = record_effect(state, ref);
+    if (e.limit != RuleLimit::None) state.rule_uses.push_back(use_of(state, ref, side, w));  // 01.03.01
+    const RecordBlock& b = record_block(state, ref);
+    const std::vector<int> before = w.faces;
+    std::vector<std::size_t> changed;
+    std::optional<int> set_to;
+    if (const auto* x = std::get_if<RecordSetRoll>(&b)) {
+        // 01.05.08: the die is set to the value; the rules that take effect had it been rolled take effect.
+        const std::size_t d = a.dice.front();
+        w.faces[d] = x->value;
+        w.set_dice.insert(std::upper_bound(w.set_dice.begin(), w.set_dice.end(), d), d);
+        changed.push_back(d);
+        set_to = x->value;
+    } else {
+        // 01.05.02: each die once, before modifiers; a roll of several dice added together in full.
+        for (const std::size_t die : a.dice) {
+            const auto [first, last] = reroll_group(state, w, die);
+            for (std::size_t k = first; k < last; ++k) {
+                w.faces[k] = dice.roll_d6();
+                w.rerolled.insert(std::upper_bound(w.rerolled.begin(), w.rerolled.end(), k), k);
+                changed.push_back(k);
+            }
+        }
+        std::sort(changed.begin(), changed.end());
+    }
+    events.push_back(event::RollChangedByRule{roll_of(w), unit_of(w), {record_name(state, ref.record)},
+                                              std::move(changed), before, w.faces, set_to, rerolled_result(state, w)});
+    continue_window(state, false, events);
+}
+
 }  // namespace detail
 
 bool window_pending(const GameState& state) {
@@ -916,9 +1300,35 @@ std::optional<WindowInfo> window_info(const GameState& state) {
                                                    stratagem_cost(s)});
         }
     }
+    // M147 (D-149): the records' optional re-rolls and roll changes of the roll (the roller's).
+    for (const RuleBlockRef& ref : detail::rule_options(state, info.side, w)) {
+        RuleOption o;
+        o.ref = ref;
+        o.name = record_name(state, ref.record);
+        const RecordBlock& b = record_block(state, ref);
+        if (const auto* x = std::get_if<RecordSetRoll>(&b)) {
+            o.set_to = x->value;
+        } else {
+            o.dice = std::get<RecordReroll>(b).dice;
+        }
+        o.limit = record_effect(state, ref).limit;
+        o.pickable.assign(w.faces.size(), false);
+        for (const std::size_t d : detail::rule_dice(state, w, b)) {
+            const auto [first, last] =
+                o.set_to ? std::pair<std::size_t, std::size_t>{d, d + 1} : detail::reroll_group(state, w, d);
+            for (std::size_t k = first; k < last; ++k) o.pickable[k] = true;
+        }
+        o.whole_roll = !o.set_to && detail::is_whole_roll(state, w);
+        if (o.dice == RecordDice::Any && !o.set_to) {
+            for (const std::size_t d : detail::failed_attack_dice(state, *w.roll, w.batch, w.faces)) {
+                if (d < o.pickable.size() && o.pickable[d]) o.failed.push_back(d);
+            }
+        }
+        info.rule_options.push_back(std::move(o));
+    }
     const RollKind roll = detail::roll_of(w);
     info.pickable.assign(w.faces.size(), false);
-    if (roll != RollKind::Charge) {
+    if (roll != RollKind::Charge && roll != RollKind::BattleShock) {  // M147: 15.02 never re-rolls a battle-shock roll
         for (const std::size_t die : detail::pickable_dice(state, w)) {
             const auto [first, last] = detail::reroll_group(state, w, die);
             for (std::size_t k = first; k < last; ++k) info.pickable[k] = true;

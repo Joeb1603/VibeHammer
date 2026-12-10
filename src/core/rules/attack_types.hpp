@@ -11,6 +11,7 @@
 
 #include "core/model/dice_expr.hpp"
 #include "core/model/weapon.hpp"
+#include "core/state/rule_uses.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -114,6 +115,10 @@ struct AttackProfile {
     // above 1 marks the attacks of an [INDIRECT FIRE] weapon in indirect shooting, whose hit rolls can't be re-rolled.
     // Omitted from JSON when 1.
     int unmodified_hit_fails_to = 1;
+    // M147 (D-149): the records' re-rolls and roll changes of this attack's hit, wound and damage rolls, decided when its
+    // batch is gathered (as the other record effects, D-148): two attacks with different ones are not identical (D-006).
+    // Omitted from JSON when empty.
+    std::vector<RuleBlockRef> roll_rules{};
     friend bool operator==(const AttackProfile&, const AttackProfile&) = default;
 };
 

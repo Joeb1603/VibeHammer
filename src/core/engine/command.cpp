@@ -11,6 +11,7 @@
 #include "core/state/transports.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/leadership.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/rules/unit_strength.hpp"
 #include "core/state/queries.hpp"
 
@@ -64,21 +65,46 @@ void battle_shock_step(GameState& state) {
     offer_battle_shock_window(state);  // D-096: 15.04, just before the first roll
 }
 
-void make_owed_battle_shock_roll(GameState& state, DiceSource& dice, Events& events) {
-    std::vector<UnitId>& owed = state.flow.battle_shock_tests;
-    if (owed.empty()) throw std::logic_error("D-095: no battle-shock roll is owed");
-    Unit& u = *find_any_unit(state, owed.front());  // M111 (D-113): an embarked unit too
-    owed.erase(owed.begin());
+namespace {
+
+// 01.07 / 08.03: a battle-shock roll's consequence, once it stands (M147: after a record's re-roll).
+void settle_battle_shock_roll(GameState& state, Unit& u, const BattleShockRoll& roll, Events& events) {
     const bool was_shocked = u.battle_shocked;
-    const BattleShockRoll roll = make_battle_shock_roll(dice, state, u);  // one roll per unit (D-015)
     apply_battle_shock_roll(u, roll);
-    events.push_back(event::BattleShockRolled{u.id, roll});
     action_after_battle_shock(state, u, events);  // M108 (D-110): 01.07, FAQ Q16
     if (was_shocked && roll.leadership.success) {
         u.battle_shocked = false;  // 08.03: it is no longer battle-shocked
         events.push_back(event::BattleShockEnded{u.id});
     }
     offer_battle_shock_window(state);  // D-096: 15.04, just before the next unit's roll
+}
+
+}  // namespace
+
+void make_owed_battle_shock_roll(GameState& state, DiceSource& dice, Events& events) {
+    std::vector<UnitId>& owed = state.flow.battle_shock_tests;
+    if (owed.empty()) throw std::logic_error("D-095: no battle-shock roll is owed");
+    Unit& u = *find_any_unit(state, owed.front());  // M111 (D-113): an embarked unit too
+    owed.erase(owed.begin());
+    const BattleShockRoll roll = make_battle_shock_roll(dice, state, u);  // one roll per unit (D-015)
+    events.push_back(event::BattleShockRolled{u.id, roll});
+    if (records_in_play(state)) {
+        // M147 (D-149): a record can re-roll it (15.02 doesn't): the roll waits in its window like any other.
+        std::vector<int> faces{roll.leadership.roll.dice[0], roll.leadership.roll.dice[1]};
+        if (roll.leadership.third_die) faces.push_back(*roll.leadership.third_die);
+        after_roll(state, RollKind::BattleShock, u.id, 0, std::move(faces), {}, events);
+        return;
+    }
+    settle_battle_shock_roll(state, u, roll, events);
+}
+
+void apply_battle_shock_faces(GameState& state, UnitId unit, const std::vector<int>& faces, Events& events) {
+    Unit& u = *find_any_unit(state, unit);
+    settle_battle_shock_roll(state, u, battle_shock_roll_from_faces(state, u, faces), events);
+}
+
+event::BattleShockRolled battle_shock_roll_result(const GameState& state, UnitId unit, const std::vector<int>& faces) {
+    return event::BattleShockRolled{unit, battle_shock_roll_from_faces(state, *find_unit_anywhere(state, unit), faces)};
 }
 
 // D-096: 15.04 Insane Bravery: the front test's battle-shock roll is automatically successful (01.05.01): no dice are

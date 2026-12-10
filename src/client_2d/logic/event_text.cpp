@@ -657,6 +657,20 @@ std::string body(const core::GameEvent& e) {
                 // M126 (D-128): "Side A decides: Side B is the Attacker, Side A the Defender".
                 return side(x.chooser) + " decides: " + side(x.attacker) + " is the Attacker, " +
                        side(core::opponent(x.attacker)) + " the Defender";
+            } else if constexpr (std::is_same_v<T, ev::RollChangedByRule>) {
+                // M147 (D-149): "Veterans of the Long War re-rolls (Wound): 1 -> 5, 1 -> 3; Wound rolls ...", or
+                // "Stand-in sets (Hit): 3 -> 6; Hit rolls ...".
+                std::string rules;
+                for (std::size_t i = 0; i < x.rules.size(); ++i) rules += (i == 0 ? "" : ", ") + x.rules[i];
+                std::string changed;
+                for (const std::size_t d : x.dice) {
+                    if (d >= x.before.size() || d >= x.after.size()) continue;
+                    changed += (changed.empty() ? "" : ", ") + std::to_string(x.before[d]) + " -> " +
+                               std::to_string(x.after[d]);
+                }
+                return (rules.empty() ? std::string("A rule") : rules) + (x.set_to ? " sets (" : " re-rolls (") +
+                       std::string(core::roll_kind_name(x.roll)) + "): " + changed + "; " +
+                       std::visit([](const auto& r) { return body(core::GameEvent{r}); }, x.result);
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }
@@ -702,6 +716,7 @@ bool is_roll_event(const core::GameEvent& event) {
            std::holds_alternative<ev::ChargeRolled>(event) || std::holds_alternative<ev::HazardRollsMade>(event) ||
            std::holds_alternative<ev::BattleShockRolled>(event) || std::holds_alternative<ev::DamageRolled>(event) ||
            std::holds_alternative<ev::DiceRerolled>(event) ||
+           std::holds_alternative<ev::RollChangedByRule>(event) ||  // D-149
            std::holds_alternative<ev::BattleShockPassedAutomatically>(event) ||  // D-096
            std::holds_alternative<ev::StratagemDiceRolled>(event) ||            // D-099
            std::holds_alternative<ev::FeelNoPainRolled>(event) ||               // D-106

@@ -260,6 +260,13 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         if (const auto bravery = stratagems_.insane_bravery()) {
             if (row.button(stratagems_.insane_bravery_label())) chosen = bravery;
         }
+        // M147 (D-149): the records' optional re-rolls and roll changes, one button per answer.
+        const std::vector<RuleChoice>& rules = stratagems_.rule_choices();
+        for (std::size_t i = 0; i < rules.size(); ++i) {
+            ImGui::PushID(static_cast<int>(400 + i));
+            if (row.button(rules[i].label)) chosen = rules[i].action;
+            ImGui::PopID();
+        }
         // M96 (D-097): a window that follows no roll: one button per stratagem, mode and unit; the hovered button's unit
         // is outlined on the board.
         const std::vector<ReactionChoice> reactions = stratagems_.reactions(gs);

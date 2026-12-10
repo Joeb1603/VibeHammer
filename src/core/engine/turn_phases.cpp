@@ -148,6 +148,7 @@ void on_leave_stage(GameState& state, Events& events) {
     if (is_phase_end(stage)) {
         // 14.02's control at the end of the phase was determined on entering the step (14.02.01, D-097).
         end_phase_stratagems(state);  // D-096: 15.01's "in the same phase" ends
+        end_rule_uses(state, RuleLimit::OncePerPhase);  // M147 (D-149): 01.03.01's "once per phase"
         if (stage == Stage::EndOfFightPhase) {
             for (Unit& u : state.units) u.phase_flags.fights_first = false;  // D-097: 15.12's "until the end of the phase"
         }
@@ -186,9 +187,11 @@ void on_leave_stage(GameState& state, Events& events) {
             clear_secondary_dues(state);
             // M119 (D-121): the tags that last "until the end of the turn" end last (M121 scores before this).
             expire_end_of_turn_tags(state, events);
+            end_rule_uses(state, RuleLimit::OncePerTurn);  // M147 (D-149): 01.03.01's "once per turn"
             events.push_back(event::TurnEnded{state.flow.battle_round, side});  // 07.02
             break;
         case Stage::EndOfBattleRound:
+            end_rule_uses(state, RuleLimit::OncePerBattleRound);  // M147 (D-149)
             events.push_back(event::BattleRoundEnded{state.flow.battle_round});  // 07.03
             break;
         case Stage::DetermineRoles:

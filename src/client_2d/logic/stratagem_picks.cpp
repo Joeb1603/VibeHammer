@@ -2,6 +2,7 @@
 
 #include <algorithm>
 
+#include "action_text.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/stratagem_effects.hpp"
 #include "core/state/queries.hpp"
@@ -96,6 +97,12 @@ std::string effect_hint(const core::GameState& state) {
 }
 
 StratagemPicks::StratagemPicks(const core::GameState& state) : info_(core::window_info(state)) {
+    if (info_ && !info_->rule_options.empty() && state.pending) {
+        // M147 (D-149): the engine's UseRule answers, each a button.
+        for (const core::GameAction& a : core::legal_actions(state, state.pending->side)) {
+            if (std::holds_alternative<core::action::UseRule>(a)) rules_.push_back(RuleChoice{a, action_label(state, a)});
+        }
+    }
     if (!info_ || info_->whole_roll) return;
     // The only pickable die (a damage or advance roll) is picked already: one click less.
     const auto n = std::count(info_->pickable.begin(), info_->pickable.end(), true);
@@ -194,6 +201,12 @@ std::string StratagemPicks::headline() const {
     if (offers(core::Stratagem::EpicChallenge)) return "Epic Challenge? (15.03)";  // M112 (D-114)
     if (offers(core::Stratagem::Smokescreen)) return "Smokescreen? (15.10)";
     if (info_->timing == core::WindowTiming::BeforeRoll) return "Insane Bravery? (15.04)";
+    if (info_->options.empty() && !info_->rule_options.empty()) {
+        // M147 (D-149): only a record's optional re-roll or roll change.
+        const bool set = std::all_of(info_->rule_options.begin(), info_->rule_options.end(),
+                                     [](const core::RuleOption& o) { return o.set_to.has_value(); });
+        return set ? "Change the roll? (01.05.08)" : "Re-roll? (01.05.02)";
+    }
     return "Command Re-roll? (15.02)";
 }
 
@@ -234,8 +247,28 @@ std::string StratagemPicks::hint() const {
     if (info_->timing == core::WindowTiming::BeforeRoll) {
         return "You have " + cp + ". Insane Bravery passes this battle-shock test with no dice rolled, once per battle.";
     }
-    if (info_->whole_roll) return "You have " + cp + ". Command Re-roll re-rolls the whole charge roll.";
-    return "You have " + cp + ". Click a die to pick the one to re-roll (a die is re-rolled only once).";
+    if (info_->options.empty() && !info_->rule_options.empty()) {
+        // M147 (D-149): "Mark of Legend (once per turn): re-roll one die."
+        std::string s;
+        for (const core::RuleOption& o : info_->rule_options) {
+            if (!s.empty()) s += " ";
+            s += o.name;
+            if (o.limit != core::RuleLimit::None) s += " (" + std::string(core::limit_words(o.limit)) + ")";
+            if (o.set_to) {
+                s += ": set one die to " + std::to_string(*o.set_to) + ".";
+            } else if (o.dice == core::RecordDice::One) {
+                s += o.whole_roll ? ": re-roll the whole roll." : ": re-roll one die.";
+            } else if (o.dice == core::RecordDice::Ones) {
+                s += ": re-roll the 1s.";
+            } else {
+                s += ": re-roll any of the dice.";
+            }
+        }
+        return s + " A die is re-rolled only once.";
+    }
+    const std::string rules = info_->rule_options.empty() ? std::string() : " Or use a rule's re-roll (its buttons).";
+    if (info_->whole_roll) return "You have " + cp + ". Command Re-roll re-rolls the whole charge roll." + rules;
+    return "You have " + cp + ". Click a die to pick the one to re-roll (a die is re-rolled only once)." + rules;
 }
 
 }  // namespace wh40k::client

@@ -189,6 +189,24 @@ void identify(DiceCard& card, core::RollKind roll, std::optional<core::UnitId> u
 
 // D-096: the card of a Command Re-roll (15.02): the roll's own card built from its new dice, the re-rolled die (each
 // die of a charge roll, re-rolled in full) marked, with its old and new faces.
+// M147 (D-149): the card of a record's re-roll or roll change: the roll's own card from its new dice, the dice changed
+// marked.
+void mark_rule_change(DiceCard& card, const core::event::RollChangedByRule& e) {
+    std::string rules;
+    for (const std::string& r : e.rules) rules += (rules.empty() ? "" : ", ") + r;
+    card.title = (rules.empty() ? std::string("A rule") : rules) + ": " + card.title;
+    card.rule = e.set_to ? "01.05.08" : "01.05.02";
+    std::string change;
+    for (const std::size_t d : e.dice) {
+        if (d < card.dice.size()) card.dice[d].rerolled = true;
+        if (d < e.before.size() && d < e.after.size()) {
+            change += (change.empty() ? "" : ", ") + std::string("die ") + std::to_string(d + 1) + ": " +
+                      std::to_string(e.before[d]) + " -> " + std::to_string(e.after[d]);
+        }
+    }
+    if (!change.empty()) card.result = (e.set_to ? "Set " : "Re-rolled ") + change + ". " + card.result;
+}
+
 void mark_reroll(DiceCard& card, const core::event::DiceRerolled& e) {
     card.title = "Command Re-roll: " + card.title;
     card.rule = "15.02";
@@ -659,6 +677,11 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                         const std::size_t before = cards.size();
                         std::visit([&](const auto& roll) { self(roll, self); }, e.result);
                         if (show && cards.size() > before) mark_reroll(cards.back(), e);
+                    } else if constexpr (std::is_same_v<T, ev::RollChangedByRule>) {
+                        // M147 (D-149): as a Command Re-roll's card.
+                        const std::size_t before = cards.size();
+                        std::visit([&](const auto& roll) { self(roll, self); }, e.result);
+                        if (show && cards.size() > before) mark_rule_change(cards.back(), e);
                     }
             };
             std::visit([&](const auto& e) { handle(e, handle); }, event);
@@ -796,6 +819,17 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
             card.need = info->expression + ": picks one of the cards left in the deck (a value past the last whole "
                         "multiple of them is rolled again)";
             break;
+        case core::RollKind::Reroll: {  // M147 (D-149): the records' re-rolls of 1s (app 01.05.02)
+            std::string rules;
+            for (const std::string& r : info->reroll_rules) rules += (rules.empty() ? "" : ", ") + r;
+            std::string dice;
+            for (const std::size_t d : info->reroll_dice) dice += (dice.empty() ? "" : ", ") + std::to_string(d + 1);
+            card.purpose = (info->rerolling ? roll_label(*info->rerolling) : std::string("The roll")) + " of " + unit +
+                           ": " + (rules.empty() ? std::string("a rule") : rules);
+            card.need = "Re-roll " + plural(info->dice, "die", "dice") + " (" + dice +
+                        "): a 1 is re-rolled, never more than once";
+            break;
+        }
     }
     return card;
 }
