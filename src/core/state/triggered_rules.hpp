@@ -41,6 +41,12 @@ struct RuleResolution {
     std::optional<UnitId> wounded;    // a unit owed `mortal_wounds` (06.02)
     int mortal_wounds = 0;
     bool mortal_rolled = false;       // their dice are rolled
+    // M149 (D-151): a "heal" step's wounds (or models to return) still owed to the subject once rolled (`started`); the
+    // models returned or revived by this resolution (not among the models that started the phase on the battlefield,
+    // app 01.02.03); a "roll" table's row whose mortal wounds are being inflicted.
+    int heal_left = 0;
+    std::vector<ModelId> returned;
+    std::optional<std::uint32_t> row;
     friend bool operator==(const RuleResolution&, const RuleResolution&) = default;
 };
 

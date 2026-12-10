@@ -110,8 +110,9 @@ SideInventory tyranids_inventory(const ArmyList& list, const RuleRecords* record
 
 TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     const RuleRecords records = load_rule_records(repo_root());
-    ASSERT_EQ(records.records.size(), 22u);  // M147 (D-149): four more; M148 (D-150): eleven more
-    ASSERT_EQ(records.files.size(), 22u);
+    // M147 (D-149): four more; M148 (D-150): eleven more; M149 (D-151): eleven more (nine stratagems, two cost changes)
+    ASSERT_EQ(records.records.size(), 33u);
+    ASSERT_EQ(records.files.size(), 33u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);
@@ -138,8 +139,8 @@ TEST(D148_Reader, ARecordIsReadStrictly) {
     j["source"]["hash"] = "fnv1a64:XYZ";
     refused(j, "16 lower-case hex digits");
     j = good;
-    j["source"]["kind"] = "stratagem";
-    refused(j, "M149");
+    j["source"]["kind"] = "stratagem";  // M149 (D-151): a stratagem's source is its Wahapedia id, not a name
+    refused(j, "'name' is not a key here");
     j = good;
     j["effects"][0]["do"][1]["modify"]["subtract"] = 1;
     refused(j, "exactly one of set, add");
@@ -186,7 +187,7 @@ TEST(D148_Reader, TheBlocksOfLaterMilestonesAreRefusedNamingThem) {
     refused(Json{{"reroll", Json::object()}}, "missing 'roll'");  // M147 (D-149) reads it
     refused(Json{{"test", Json::object()}}, "M148");
     refused(Json{{"mortal_wounds", Json::object()}}, "M148");
-    refused(Json{{"heal", Json::object()}}, "M149");
+    refused(Json{{"heal", Json::object()}}, "a step of a triggered effect");  // M149 (D-151) reads it, as a step
     refused(Json{{"move", Json::object()}}, "M150");
     refused(Json{{"fight_on_death", Json::object()}}, "M151");
     Json j = synapse_json();

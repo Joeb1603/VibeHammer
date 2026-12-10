@@ -11,6 +11,8 @@
 #include "core/rules/attack_sequence.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/stratagem_effects.hpp"
+#include "core/state/rule_record.hpp"
+#include "core/state/triggered_rules.hpp"
 #include "core/state/queries.hpp"
 #include "action_text.hpp"
 #include "event_text.hpp"
@@ -35,6 +37,32 @@ core::Side other(core::Side s) { return s == core::Side::A ? core::Side::B : cor
 
 std::string plural(int n, const std::string& one, const std::string& many) {
     return std::to_string(n) + " " + (n == 1 ? one : many);
+}
+
+// M149 (D-151): a roll table's rows in words, from the record's structure (D-135): "1: 1 mortal wound; 2-4: D3 mortal
+// wounds; 5-6: 2D3 mortal wounds (psychic, 22.03)".
+std::string table_text(const std::vector<core::RecordTableRow>& table) {
+    std::string s;
+    bool psychic = false;
+    for (const core::RecordTableRow& row : table) {
+        const std::string faces =
+            row.from == row.to ? std::to_string(row.from) : std::to_string(row.from) + "-" + std::to_string(row.to);
+        const bool one = row.mortal_wounds.amount.is_fixed() && row.mortal_wounds.amount.fixed_value() == 1;
+        s += (s.empty() ? "" : "; ") + faces + ": " + core::to_string(row.mortal_wounds.amount) +
+             (one ? " mortal wound" : " mortal wounds");
+        psychic = psychic || row.mortal_wounds.psychic;
+    }
+    return s + (psychic ? " (psychic, 22.03)" : "");
+}
+
+// M149 (D-151): the step a rule's roll is for, while it resolves: a heal (app 02.02.04 / 01.02.03) or a table.
+const core::RecordStep* running_step(const core::GameState& state) {
+    if (!state.flow.rule_running || !state.army_rules) return nullptr;
+    const core::RuleResolution& res = *state.flow.rule_running;
+    if (res.rule.record >= state.army_rules->records.size()) return nullptr;
+    const core::RuleRecord& r = state.army_rules->records[res.rule.record];
+    if (res.rule.effect >= r.effects.size() || res.step >= r.effects[res.rule.effect].steps.size()) return nullptr;
+    return &r.effects[res.rule.effect].steps[res.step];
 }
 
 // What the attacks in the log so far are (04.03): who attacks, with which batches and weapons.
@@ -691,6 +719,22 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                         cards.push_back(card);
                     } else if constexpr (std::is_same_v<T, ev::RuleDiceRolled>) {
                         if (!show) return;
+                        if (e.row || e.heal > 0) {
+                            // M149 (D-151): a table's D6 (its row) or a heal's roll (the wounds, or the models).
+                            DiceCard card{roll_label(core::RollKind::RuleRoll),
+                                          e.rule + (e.unit ? ": " + unit_name(state, *e.unit) : std::string()),
+                                          e.row ? std::string("One D6 on the rule's table")
+                                                : std::string(e.return_models ? "Up to that many destroyed models return"
+                                                                              : "The wounds the unit heals"),
+                                          "", e.row ? "D-151" : (e.return_models ? "01.02.03" : "02.02.04"), e.side, {}};
+                            for (const int face : e.dice) card.dice.push_back(DieFace{face, true, false, true});
+                            card.result = e.row ? "Row " + std::to_string(*e.row + 1)
+                                                : (e.return_models ? "Up to " + plural(e.heal, "model", "models")
+                                                                   : plural(e.heal, "wound", "wounds"));
+                            identify(card, core::RollKind::RuleRoll, e.unit);
+                            cards.push_back(card);
+                            return;
+                        }
                         // M148 (D-150): a record's D6 (its success on `on`+) or its mortal wounds' roll (06.02).
                         const bool d6 = e.on > 0;
                         DiceCard card{roll_label(d6 ? core::RollKind::RuleRoll : core::RollKind::RuleMortalWounds),
@@ -877,6 +921,16 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
         case core::RollKind::RuleRoll:  // M148 (D-150)
             card.purpose = info->rule;
             card.need = "One D6: on a " + need + " the rule takes effect";
+            if (const core::RecordStep* step = running_step(state)) {  // M149 (D-151)
+                if (const auto* h = std::get_if<core::RecordHeal>(step)) {
+                    card.purpose = info->rule + ": " + unit;
+                    card.need = info->expression + (h->return_models
+                                                        ? ": up to that many destroyed models return (app 01.02.03)"
+                                                        : ": the wounds the unit heals (app 02.02.04)");
+                } else if (const auto* t = std::get_if<core::RecordRollStep>(step); t != nullptr && !t->table.empty()) {
+                    card.need = "One D6 on its table: " + table_text(t->table);
+                }
+            }
             break;
     }
     return card;

@@ -95,4 +95,14 @@ struct InfiltratorsArea {
 };
 [[nodiscard]] std::optional<InfiltratorsArea> infiltrators_area(const GameState& state, UnitId unit);
 
+// M149 (D-151): app 01.02.03: why destroyed model `model` (at its position and facing) can't be set up as it returns
+// to `unit` (or revives, app 02.02.04), or nullopt: wholly on the battlefield, not on another model or a Light or Dense
+// feature (03.01, D-087), engaged only with enemy units already engaged with the unit, and in coherency (03.03) with
+// `partners` (the unit's models that started the phase on the battlefield).
+[[nodiscard]] std::optional<std::string> returned_model_problem(const GameState& state, UnitId unit, const Model& model,
+                                                                const std::vector<ModelId>& partners);
+// Positions where it can be set up (at most `cap`; a scan around each partner): the answers the engine lists.
+[[nodiscard]] std::vector<Position> returned_model_positions(const GameState& state, UnitId unit, const Model& model,
+                                                             const std::vector<ModelId>& partners, std::size_t cap);
+
 }  // namespace wh40k::core

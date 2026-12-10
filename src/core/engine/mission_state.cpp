@@ -132,6 +132,7 @@ void record_turn_start(GameState& state, Events& events) {
 }
 
 void record_model_destroyed(GameState& state, const Unit& before, ModelId model) {
+    keep_destroyed_model(state, before, model);  // M149 (D-151): app 01.02.03, 02.02.04
     MissionState* ms = recording(state);
     if (ms == nullptr) return;
     const Model* m = find_model(before, model);

@@ -28,7 +28,7 @@ pinned data version. Legends, Crusade and the like are out for now (the user, 20
 | Core abilities (24) | All 21 weapon abilities and random A/D (M99: Anti, Devastating Wounds, Melta, Lance; M100: Lethal Hits, Psychic, Cleave, One Shot; M101: Indirect Fire, Precision; M102: a random X, random A in melee, 24.23's choice) | None in the core: the unit core abilities are applied (M104–M115, the app's Damaged in M117); see Phase 1 |
 | Missions | The house mission (D-084) and the mission pack (M118–M134): 25 primaries, 18 secondaries, force dispositions, the matrix, 45 layouts, as data | Faction secondaries and rules that read missions (Phase 4) |
 | Armies | 11 datasheets, 2 factions in custom battles, Incursion only | About 28 faction lists, 256 detachments, well over a thousand datasheets |
-| Unit, faction and detachment rules | Loaded and shown as text; since M146 (D-148) a rule with a record is applied (22 of the stock lists' 43 since M148: Synapse, Onslaught, Guardian Organism, Stabilisation Talons, Veterans of the Long War, Vanguard Predator, Dark Pacts, Shadow in the Warp, Focus of Hatred, Empyric Wellspring, Chance for Glory, Despoilers, Death Scream, Resilient Organism and eight enhancements; re-rolls and roll changes since M147, D-149; triggered effects since M148, D-150) | The largest part of the whole roadmap: Phase 4 |
+| Unit, faction and detachment rules | Loaded and shown as text; since M146 (D-148) a rule with a record is applied (33 of the stock lists' 43 since M149: Synapse, Onslaught, Guardian Organism, Stabilisation Talons, Veterans of the Long War, Vanguard Predator, Dark Pacts, Shadow in the Warp, Focus of Hatred, Empyric Wellspring, Chance for Glory, Despoilers, Death Scream, Resilient Organism, Lord of Chaos, Will of the Hive Mind, nine stratagems and eight enhancements; re-rolls and roll changes since M147, D-149; triggered effects since M148, D-150; faction stratagems since M149, D-151) | The largest part of the whole roadmap: Phase 4 |
 | Bot | Plays the house mission and, through a read-only scoring forecast, the mission pack's cards (M134), uses cover, works as an army; Command Re-roll and Insane Bravery behind keys (M95); Fire Overwatch, Heroic Intervention and Counteroffensive behind keys (M96); Explosives and Crushing Impact behind keys (M97), Crushing Impact priced in its charge planning (M98) | Mission-generic scoring, actions, Epic Challenge and Smokescreen (M112, behind keys, off), when to arrive from reserves (M110 brings them in at once; placing them and Rapid Ingress behind keys, off), riding in transports (M111 disembarks at once and never embarks; `ride` behind a key, off) and Firing Deck, taking to the skies without Hover and surge moves (M113, behind keys, off), abilities |
 | Client | Hotseat, bot, army builder, hand deployment | A screen for every new decision, a mission and layout picker, the full army builder |
 
@@ -106,7 +106,7 @@ Firing Deck with transports (18), M113 (D-115) Hover, M115 (D-117) Super-Heavy W
 
 | Section | What it adds | Depends on |
 |---|---|---|
-| 15 Stratagems | CP spending, 15.01, the eleven core stratagems (M95: 15.01, Command Re-roll, Insane Bravery; M96: Fire Overwatch with Snap Shooting, Heroic Intervention, Counteroffensive; M97: Explosives, Crushing Impact; M110: Rapid Ingress) | Phase 0 items 2 and 3 |
+| 15 Stratagems | CP spending, 15.01, the eleven core stratagems (M95: 15.01, Command Re-roll, Insane Bravery; M96: Fire Overwatch with Snap Shooting, Heroic Intervention, Counteroffensive; M97: Explosives, Crushing Impact; M110: Rapid Ingress); faction stratagems as records with app 15.01.01-15.01.03 since M149 (D-151) | Phase 0 items 2 and 3 |
 | 16 Actions | Starting, completing and interrupting actions (M108, D-110: done, with test-only actions) | none; Phase 2 needs it |
 | 17.02 FRAME | Models measured to a frame, not a base (done in M115, D-117: hull footprints from the fetch tool's table, as ovals; a rectangle and a FRAME model's overhang open) | the fetch tool's "Hull" bases |
 | 19 Attached Units | Leaders and Support joined to bodyguards; 19.02 allocation, Precision | Leader, Support |
@@ -249,6 +249,8 @@ in M145 (done, D-147: the design, one modifier pipeline, the rules inventory wit
 passive blocks, with the stock lists' first seven records; M147 (done, D-149) its re-rolls and roll changes (mandatory
 and optional, once-per limits), with four more; M148 (done, D-150) its triggered effects (triggers in 01.03.02's
 order, tests, mortal wounds, selections and persisting effects with one lifetime mechanism, CP), with eleven more;
+M149 (done, D-151) faction stratagems as data (the `Stratagem` id, a record's CP, WHEN and TARGET, 15.01's limits,
+app 15.01.01's cost changes, healing and returning models), with eleven more (33 of the 43);
 item 1's blocks are M146–M150, item 5 is M151, and item 4 begins with the stock lists. Phase 3's muster leftovers
 are M152, the client M153 and the bot M154; M155 reviews the batch and plans batch 4.2.*
 

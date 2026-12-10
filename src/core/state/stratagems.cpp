@@ -15,7 +15,7 @@ std::string_view stratagem_name(Stratagem s) {
         case Stratagem::EpicChallenge: return "Epic Challenge";
         case Stratagem::Smokescreen: return "Smokescreen";
     }
-    return "?";
+    return "a stratagem";  // M149 (D-151): a faction stratagem's name is its record's
 }
 
 std::string_view stratagem_key(Stratagem s) {
@@ -54,7 +54,7 @@ std::string_view stratagem_rule(Stratagem s) {
         case Stratagem::EpicChallenge: return "15.03";
         case Stratagem::Smokescreen: return "15.10";
     }
-    return "?";
+    return "15.01";  // M149 (D-151): a faction stratagem is used by 15.01
 }
 
 int stratagem_cost(Stratagem s) {

@@ -141,6 +141,12 @@ std::optional<core::GameAction> preferred(const core::GameState& state, const st
     // M148 (D-150): a triggered rule's choice and selection: the first listed (D-136's way; M154 values them).
     if (std::holds_alternative<decision::ChooseRuleOption>(kind)) return first_of<action::ChooseRuleOption>(legal);
     if (std::holds_alternative<decision::SelectRuleTargets>(kind)) return first_of<action::SelectRuleTargets>(legal);
+    // M149 (D-151): a heal's model and a returned model's set-up: the first listed (StopReturningModels first where the
+    // return is "up to"; M154 values them).
+    if (std::holds_alternative<decision::HealWound>(kind)) return first_of<action::HealWound>(legal);
+    if (std::holds_alternative<decision::ReturnModel>(kind)) {
+        if (!legal.empty()) return legal.front();
+    }
     return std::nullopt;
 }
 

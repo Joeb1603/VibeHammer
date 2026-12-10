@@ -9,6 +9,7 @@
 #include "core/engine/internal.hpp"
 #include "core/state/transports.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/rules/shooting.hpp"
 
 namespace wh40k::core::detail {
@@ -29,9 +30,7 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::Shoot&
     }
     // D-099 (M97): 15.05 Explosives, for each unit it can target, after every Shoot template (the earlier answers keep
     // their indices).
-    for (const UnitId u : explosives_targets(state, side)) {
-        out.push_back(action::UseStratagem{Stratagem::Explosives, u, std::nullopt});
-    }
+    append_shoot_step_stratagems(state, side, out);  // M149 (D-151): with 15.01.01's changes and the faction ones
     append_start_actions(state, side, out);  // M108 (D-110): 16.01, after them (only in a game with actions)
     return out;
 }
@@ -102,14 +101,20 @@ void apply_details(GameState& state, Side, const action::Shoot& a, DiceSource&, 
     events.push_back(event::ShootingStarted{a.unit, a.type, selections});
     report_unreadable_target_abilities(state, selections, events);  // M105 (D-107): 24.33 / 24.24 not applied
     report_unreadable_damaged(u, events);                            // M117 (D-119): 24.39 not applied
-    Trigger selected;
-    selected.kind = RecordTrigger::SelectedToShoot;
-    selected.unit = a.unit;
-    if (fire_trigger(state, selected, events)) {
+    if (records_in_play(state)) {
         // M148 (D-150): the rules triggered as the unit is selected to shoot (a Dark Pact) are resolved first; its
-        // attacks, recorded at Select Targets (04.02), are made after them.
-        state.flow.deferred_shooting = DeferredShooting{a.unit, context, std::move(selections), a.type};
-        return;
+        // attacks, recorded at Select Targets (04.02), are made after them. M149 (D-151): then the stratagems used
+        // "just after an enemy unit has selected its targets" (Contemptuous Disregard, Rapid Regeneration), which read
+        // the targets from the deferred attacks.
+        state.flow.deferred_shooting = DeferredShooting{a.unit, context, selections, a.type};
+        Trigger selected;
+        selected.kind = RecordTrigger::SelectedToShoot;
+        selected.unit = a.unit;
+        Trigger targets = selected;
+        targets.kind = RecordTrigger::TargetsSelected;
+        const bool fired = fire_trigger(state, selected, events);
+        if (fire_trigger(state, targets, events) || fired) return;
+        state.flow.deferred_shooting.reset();
     }
     start_attacks(state, a.unit, context, std::move(selections), events, a.type);  // 04.03; apply_action advances
 }

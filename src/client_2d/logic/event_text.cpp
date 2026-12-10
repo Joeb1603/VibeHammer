@@ -347,10 +347,16 @@ std::string body(const core::GameEvent& e) {
             } else if constexpr (std::is_same_v<T, ev::StratagemUsed>) {
                 // D-096: "Side A uses Command Re-roll on unit 1: 1 CP (2 CP left)". D-097: Heroic Intervention's mode,
                 // "Side B uses Heroic Intervention (Into the Fray) on unit 3: 2 CP (1 CP left)".
+                // M149 (D-151): a faction stratagem by its name, its further targets, and a 15.01.01 cost change:
+                // "Side B uses ENDLESS SWARM on unit 5 and unit 6: 0 CP with Will of the Hive Mind (1 CP left)".
                 const std::string mode =
                     x.mode ? " (" + std::string(core::stratagem_mode_name(*x.mode)) + ")" : std::string();
-                return side(x.side) + " uses " + std::string(core::stratagem_name(x.stratagem)) + mode + " on " +
-                       unit(x.unit) + ": " + std::to_string(x.cost) + " CP (" + std::to_string(x.cp_left) + " CP left)";
+                std::string on = unit(x.unit);
+                for (const core::UnitId u : x.also) on += " and " + unit(u);
+                return side(x.side) + " uses " + (x.name.empty() ? std::string(core::stratagem_name(x.stratagem)) : x.name) +
+                       mode + " on " + on + ": " + std::to_string(x.cost) + " CP" +
+                       (x.discount.empty() ? std::string() : " with " + x.discount) + " (" + std::to_string(x.cp_left) +
+                       " CP left)";
             } else if constexpr (std::is_same_v<T, ev::DiceRerolled>) {
                 // D-096: "Re-roll: 1 -> 5; Hit rolls (batch 0): ...".
                 std::string changed;
@@ -694,12 +700,29 @@ std::string body(const core::GameEvent& e) {
             } else if constexpr (std::is_same_v<T, ev::RuleDiceRolled>) {
                 std::string dice;
                 for (const int d : x.dice) dice += (dice.empty() ? "" : ", ") + std::to_string(d);
+                // M149 (D-151): "FLESHY CURSE: rolled 3 (row 2 of its table)", "ENDLESS SWARM: rolled 2 -> up to 4
+                // models return to unit 5", "INFERNAL VIGOUR: rolled 6 -> 4 wounds healed on unit 2".
+                if (x.row) return x.rule + ": rolled " + dice + " (row " + std::to_string(*x.row + 1) + " of its table)";
+                if (x.heal > 0) {
+                    return x.rule + ": rolled " + dice + " -> " +
+                           (x.return_models ? "up to " + std::to_string(x.heal) + " model(s) return"
+                                            : std::to_string(x.heal) + " wound(s) healed") +
+                           (x.unit ? std::string(x.return_models ? " to " : " on ") + unit(*x.unit) : std::string());
+                }
                 if (x.on > 0) {
                     return x.rule + ": rolled " + dice + " (" + std::to_string(x.on) + "+ " +
                            (x.success ? "succeeds)" : "fails)");
                 }
                 return x.rule + ": " + dice + " -> " + std::to_string(x.mortal_wounds) + " mortal wound(s)" +
                        (x.unit ? " on " + unit(*x.unit) : std::string());
+            } else if constexpr (std::is_same_v<T, ev::ModelHealed>) {
+                // M149 (D-151): "INFERNAL VIGOUR: model 4 of unit 2 heals 1 wound (3 W left)" (app 02.02.04).
+                return x.rule + ": " + model(x.model) + " of " + unit(x.unit) + " heals 1 wound (" +
+                       std::to_string(x.wounds_remaining) + " W left)";
+            } else if constexpr (std::is_same_v<T, ev::ModelReturned>) {
+                // M149 (D-151): "ENDLESS SWARM: model 9 returns to unit 5 (1 W)" / "... is revived in unit 5 (1 W)".
+                return x.rule + ": " + model(x.model) + (x.revived ? " is revived in " : " returns to ") + unit(x.unit) +
+                       " (" + std::to_string(x.wounds_remaining) + " W)";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }

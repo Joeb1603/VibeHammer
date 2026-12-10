@@ -343,6 +343,11 @@ struct StratagemUsed {
     int cost = 0;
     int cp_left = 0;  // the side's CP after paying
     std::optional<StratagemMode> mode{};  // D-097: Heroic Intervention's mode
+    // M149 (D-151): a faction stratagem's name (its inventory's), its further targets, and the rule that changed its
+    // cost (15.01.01); each omitted from JSON when empty.
+    std::string name{};
+    std::vector<UnitId> also{};
+    std::string discount{};
     friend bool operator==(const StratagemUsed&, const StratagemUsed&) = default;
 };
 // M102 (D-104): 24.36 with a random X: one roll of X per critical hit of the batch, made once its hit rolls stand.
@@ -820,6 +825,26 @@ struct RuleUnitsSelected {
     std::vector<UnitId> units;
     friend bool operator==(const RuleUnitsSelected&, const RuleUnitsSelected&) = default;
 };
+// M149 (D-151): app 02.02.04: a model of `unit` regained one lost wound (`rule`'s heal).
+struct ModelHealed {
+    std::string rule;
+    UnitId unit;
+    ModelId model;
+    int wounds_remaining = 0;
+    friend bool operator==(const ModelHealed&, const ModelHealed&) = default;
+};
+// M149 (D-151): app 01.02.03: a destroyed model returned to `unit` and set up (`revived`: by a heal, app 02.02.04, with
+// one wound remaining).
+struct ModelReturned {
+    std::string rule;
+    UnitId unit;
+    ModelId model;
+    Position position;
+    float facing_deg = 0.0f;
+    int wounds_remaining = 0;
+    bool revived = false;
+    friend bool operator==(const ModelReturned&, const ModelReturned&) = default;
+};
 // M148 (D-150): a Leadership test (app 01.06.01) or Battle-shock test (app 01.07.02) a triggered rule makes a unit take;
 // `roll.modifier` is the net modifier (a record's -1), `becomes_battle_shocked` a failed battle-shock test's.
 struct RuleTestTaken {
@@ -840,6 +865,11 @@ struct RuleDiceRolled {
     int mortal_wounds = 0;
     int on = 0;
     bool success = false;
+    // M149 (D-151): a table's D6 (its row, 0-based: Fleshy Curse), or a heal step's roll (`heal`: the wounds to heal, or
+    // with `return_models` the models that can return, app 02.02.04 / 01.02.03); each omitted from JSON when unset.
+    std::optional<std::uint32_t> row{};
+    int heal = 0;
+    bool return_models = false;
     friend bool operator==(const RuleDiceRolled&, const RuleDiceRolled&) = default;
 };
 }  // namespace event
@@ -879,7 +909,8 @@ using GameEvent =
                  event::RollOffResolved, event::AttackerChosen, event::SecondaryMissionsChosen,
                  event::SecondaryMissionsRevealed, event::SecondaryMissionDrawn, event::SecondaryMissionDiscarded,
                  event::SecondaryMissionAchieved, event::RollChangedByRule, event::RuleUsed,
-                 event::RuleOptionChosen, event::RuleUnitsSelected, event::RuleTestTaken, event::RuleDiceRolled>;
+                 event::RuleOptionChosen, event::RuleUnitsSelected, event::RuleTestTaken, event::RuleDiceRolled,
+                 event::ModelHealed, event::ModelReturned>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

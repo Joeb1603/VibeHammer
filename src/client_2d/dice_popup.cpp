@@ -230,6 +230,13 @@ std::optional<core::GameAction> window_buttons(StratagemPicks& picks) {
         if (big_button(picks.reroll_label().c_str(), false)) answer = picks.command_reroll();
         ImGui::EndDisabled();
     }
+    // M149 (D-151): a stratagem with a 15.01.01 cost change (Command Re-roll's on the picked die).
+    const std::vector<ReactionChoice> cheaper = picks.discounted();
+    for (std::size_t i = 0; i < cheaper.size(); ++i) {
+        ImGui::PushID(static_cast<int>(700 + i));
+        if (big_button(cheaper[i].label.c_str(), false)) answer = cheaper[i].action;
+        ImGui::PopID();
+    }
     // M147 (D-149): the records' optional re-rolls and roll changes, one button per answer.
     for (std::size_t i = 0; i < picks.rule_choices().size(); ++i) {
         ImGui::PushID(static_cast<int>(500 + i));

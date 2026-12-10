@@ -1,0 +1,51 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008961006",
+    "hash": "fnv1a64:ac6ed6021066ec51"
+  },
+  "cp": 1,
+  "when": {
+    "on": "shoot_step",
+    "phase": "shooting",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ],
+      "not_keywords": [
+        "TZEENTCH"
+      ]
+    },
+    "not_selected_to_shoot": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Ignores Cover",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "A",
+            "set": 6,
+            "attacks": {
+              "type": "ranged",
+              "ability": "Torrent"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

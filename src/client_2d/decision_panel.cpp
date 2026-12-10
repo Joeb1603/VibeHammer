@@ -260,6 +260,13 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         if (const auto bravery = stratagems_.insane_bravery()) {
             if (row.button(stratagems_.insane_bravery_label())) chosen = bravery;
         }
+        // M149 (D-151): a roll's stratagem with a 15.01.01 cost change (Command Re-roll's on the picked die).
+        const std::vector<ReactionChoice> cheaper = stratagems_.discounted();
+        for (std::size_t i = 0; i < cheaper.size(); ++i) {
+            ImGui::PushID(static_cast<int>(600 + i));
+            if (row.button(cheaper[i].label)) chosen = cheaper[i].action;
+            ImGui::PopID();
+        }
         // M147 (D-149): the records' optional re-rolls and roll changes, one button per answer.
         const std::vector<RuleChoice>& rules = stratagems_.rule_choices();
         for (std::size_t i = 0; i < rules.size(); ++i) {
@@ -552,6 +559,13 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
                 ImGui::SetItemTooltip("%s", "Explosives (15.05): one model of the unit throws at an unengaged enemy "
                                             "unit within 8\" that it can see: six D6, each 4+ is a mortal wound. The "
                                             "unit can still shoot afterwards.");
+            }
+            // M149 (D-151): a faction stratagem at the Shoot step (Let the Galaxy Burn): its unit outlined while
+            // hovered, its card in words (D-135).
+            if (const auto* use = std::get_if<core::action::UseStratagem>(&steps[i]);
+                use != nullptr && !core::is_core_stratagem(use->stratagem)) {
+                if (ImGui::IsItemHovered()) hovered_reaction_unit_ = use->unit;
+                ImGui::SetItemTooltip("%s", stratagem_card_line(gs, use->stratagem).c_str());
             }
             // M108 (D-110): a Start action button at the Shoot step: its unit outlined while hovered, the card on hover.
             if (const auto* start = std::get_if<core::action::StartAction>(&steps[i]);

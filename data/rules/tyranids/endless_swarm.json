@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008349007",
+    "hash": "fnv1a64:963945e6744d6263"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ENDLESS MULTITUDE"
+      ]
+    },
+    "count": {
+      "up_to": 2,
+      "in_aura": "Synapse"
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "heal": {
+            "dice": "D3+3",
+            "return_models": true
+          }
+        }
+      ]
+    }
+  ]
+}

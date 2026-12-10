@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010152002",
+    "hash": "fnv1a64:54ecd3465cacaf7b"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ],
+      "any_keywords": [
+        "PSYKER",
+        "DAEMON"
+      ],
+      "not_keywords": [
+        "KHORNE"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "heal": {
+            "dice": "D3+1"
+          }
+        }
+      ]
+    }
+  ]
+}

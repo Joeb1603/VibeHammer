@@ -38,6 +38,11 @@ bool keywords_match(const RecordUnitFilter& f, const Unit& unit) {
     for (const std::string& k : f.not_keywords) {
         if (has_keyword(unit, k)) return false;
     }
+    // M149 (D-151): one of them at least ("PSYKER/DAEMON").
+    if (!f.any_keywords.empty() && std::none_of(f.any_keywords.begin(), f.any_keywords.end(),
+                                                [&unit](const std::string& k) { return has_keyword(unit, k); })) {
+        return false;
+    }
     return true;
 }
 
@@ -53,6 +58,10 @@ bool model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m) 
     }
     for (const std::string& k : f.not_keywords) {
         if (model_has_keyword(unit, m, k)) return false;
+    }
+    if (!f.any_keywords.empty() && std::none_of(f.any_keywords.begin(), f.any_keywords.end(),
+                                                [&](const std::string& k) { return model_has_keyword(unit, m, k); })) {
+        return false;
     }
     return true;
 }
@@ -201,6 +210,8 @@ void for_each_effect(const GameState& s, const ArmyRulesState& ar, const Unit& u
                 return a.record == ri && a.side == side;
             });
             if (!attached) continue;
+            // M149 (D-151): a stratagem holds only through the entries its uses make (below).
+            if (ar.records[ri].stratagem) break;
             const std::vector<RecordEffect>& effects = ar.records[ri].effects;
             for (std::uint32_t ei = 0; ei < effects.size(); ++ei) {
                 const RecordEffect& e = effects[ei];
@@ -267,6 +278,19 @@ Modifier sourced(const Modifier& m, std::uint32_t ri) {
 
 bool records_in_play(const GameState& state) noexcept { return rules_of(state) != nullptr; }
 
+bool in_rule_aura(const GameState& state, Side side, std::string_view rule, const Unit& unit) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return false;
+    for (std::uint32_t ri = 0; ri < ar->records.size(); ++ri) {
+        const RuleRecord& r = ar->records[ri];
+        if (r.stratagem || r.key.name != rule) continue;
+        for (const RecordEffect& e : r.effects) {
+            if (e.when == RecordWhen::Aura && !e.trigger && aura_holds(state, *ar, ri, side, e.aura, unit)) return true;
+        }
+    }
+    return false;
+}
+
 bool record_unit_matches(const GameState& state, const RecordUnitFilter& f, Side side, const Unit& unit) {
     return unit_matches(state, f, side, unit);
 }
@@ -324,6 +348,11 @@ std::optional<DiceExpr> record_weapon_attacks(const GameState& state, const Unit
         const auto* m = std::get_if<RecordModify>(&b);
         if (m == nullptr || m->value != ModifiedValue::Attacks || m->attacks.against) return;
         if (m->attacks.type && *m->attacks.type != profile.kind) return;
+        if (m->attacks.ability && std::none_of(profile.abilities.begin(), profile.abilities.end(), [&](const WeaponAbility& a) {
+                return a.index() == m->attacks.ability->index();  // M149 (D-151): the weapons with that ability
+            })) {
+            return;
+        }
         mods.push_back(sourced(m->modifier, ri));
     });
     if (mods.empty()) return std::nullopt;

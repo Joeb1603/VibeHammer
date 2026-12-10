@@ -1,6 +1,8 @@
 #include "action_text.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <cstdlib>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -18,6 +20,7 @@
 #include "core/rules/unit_actions.hpp"
 #include "core/rules/move_types.hpp"
 #include "core/rules/record_effects.hpp"
+#include "core/rules/record_stratagems.hpp"
 #include "core/rules/shooting_types.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/queries.hpp"
@@ -46,6 +49,21 @@ std::string units(const core::GameState& state, const std::vector<core::UnitId>&
     std::string out;
     for (const core::UnitId id : ids) out += (out.empty() ? "" : " + ") + unit_name(state, id);
     return out;
+}
+
+// M149 (D-151): "ENDLESS SWARM: ", the name of the rule whose step is resolving (empty when none).
+std::string running_rule(const core::GameState& state) {
+    if (!state.flow.rule_running || !state.army_rules) return "";
+    return core::record_name(state, state.flow.rule_running->rule.record) + ": ";
+}
+
+// (21.3", 28.0"): a position in inches, one decimal.
+std::string at_inches(const core::Position& p) {
+    const auto one = [](float mm) {
+        const long tenths = std::lround(core::mm_to_inches(mm) * 10.0f);
+        return std::to_string(tenths / 10) + "." + std::to_string(std::labs(tenths % 10));
+    };
+    return "(" + one(p.x) + "\", " + one(p.y) + "\")";
 }
 
 }  // namespace
@@ -234,8 +252,19 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 return "Roll: " + roll_label(x.roll) + " for " + unit_name(state, x.unit);  // D-095
             } else if constexpr (std::is_same_v<T, a::UseStratagem>) {
                 // D-096: "Command Re-roll (1 CP): die 3 (a 1)", "Insane Bravery (1 CP): Termagants pass".
-                const std::string head = std::string(core::stratagem_name(x.stratagem)) + " (" +
-                                         std::to_string(core::stratagem_use_cost(x.stratagem, x.mode)) + " CP)";
+                // M149 (D-151): the cost after a 15.01.01 change, with the rule's name: "Explosives (0 CP, Lord of
+                // Chaos): ..."; a faction stratagem by its name and its targets: "ENDLESS SWARM (1 CP): Termagants (5)
+                // + Termagants 2 (6)".
+                const int cost =
+                    core::discounted_cost(state, core::stratagem_base_cost(state, x.stratagem, x.mode), x.discount);
+                const std::string changed = x.discount ? ", " + core::record_name(state, x.discount->record) : "";
+                const std::string head =
+                    core::stratagem_label(state, x.stratagem) + " (" + std::to_string(cost) + " CP" + changed + ")";
+                if (!core::is_core_stratagem(x.stratagem)) {
+                    std::vector<core::UnitId> targets{x.unit};
+                    targets.insert(targets.end(), x.also.begin(), x.also.end());
+                    return head + ": " + units(state, targets);
+                }
                 // D-097 (M96): "Fire Overwatch (1 CP): Termagants snap shoot", "Heroic Intervention, Into the Fray (2 CP):
                 // Termagants charge", "Counteroffensive (2 CP): Termagants fight next".
                 switch (x.stratagem) {
@@ -244,8 +273,7 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                     case core::Stratagem::HeroicIntervention:
                         return std::string(core::stratagem_name(x.stratagem)) +
                                (x.mode ? ", " + std::string(core::stratagem_mode_name(*x.mode)) : std::string()) + " (" +
-                               std::to_string(core::stratagem_use_cost(x.stratagem, x.mode)) + " CP): " +
-                               unit_name(state, x.unit) + " charge";
+                               std::to_string(cost) + " CP" + changed + "): " + unit_name(state, x.unit) + " charge";
                     case core::Stratagem::Counteroffensive:
                         return head + ": " + unit_name(state, x.unit) + " fight next";
                     case core::Stratagem::RapidIngress:  // M110 (D-112): "Rapid Ingress (1 CP): Termagants 2 (5) arrive"
@@ -486,6 +514,14 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                                               : nullptr;
                 return (d != nullptr ? core::record_name(state, d->record) + ": select " : std::string("Select ")) +
                        units(state, x.units);
+            } else if constexpr (std::is_same_v<T, a::HealWound>) {
+                // M149 (D-151): "INFERNAL VIGOUR: heal 1 wound of model 4" (app 02.02.04).
+                return running_rule(state) + "heal 1 wound of model " + std::to_string(x.model.v);
+            } else if constexpr (std::is_same_v<T, a::ReturnModel>) {
+                // M149 (D-151): "ENDLESS SWARM: set up model 9 at (21.3", 28.0")" (app 01.02.03).
+                return running_rule(state) + "set up model " + std::to_string(x.model.v) + " at " + at_inches(x.position);
+            } else if constexpr (std::is_same_v<T, a::StopReturningModels>) {
+                return running_rule(state) + "return no more models";  // M149 (D-151): "up to"
             } else {
                 static_assert(sizeof(T) == 0, "unhandled action");
             }
@@ -530,6 +566,7 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
             case core::RuleLifetime::BattleRound: return "until the end of the battle round";
             case core::RuleLifetime::UntilYourNextCommandPhase: return "until the start of your next Command phase";
             case core::RuleLifetime::Battle: return "for the rest of the battle";
+            case core::RuleLifetime::Attacks: return "until the attacking unit has finished making its attacks";
         }
         return "";
     };
@@ -553,6 +590,24 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
         }
         const std::string until = lasts(d->record, d->effect);
         return s + (named && !until.empty() ? "; the selection holds " + until + " (app 01.02.02)." : std::string("."));
+    }
+    // M149 (D-151): a heal's steps (app 02.02.04, 01.02.03), with the wounds or models still to come.
+    const int left = state.flow.rule_running ? state.flow.rule_running->heal_left : 0;
+    if (const auto* d = std::get_if<core::decision::HealWound>(&state.pending->kind)) {
+        return running_rule(state) + "pick the model of " + unit_name(state, d->unit) + " that heals 1 wound (" +
+               std::to_string(left) + " to heal). Each wound heals a model that has lost wounds; once none has, a " +
+               "destroyed model (not a CHARACTER) can be revived with 1 wound (app 02.02.04).";
+    }
+    if (const auto* d = std::get_if<core::decision::ReturnModel>(&state.pending->kind)) {
+        if (d->revive) {
+            return running_rule(state) + "set up a revived model of " + unit_name(state, d->unit) +
+                   " with 1 wound: wholly on the battlefield, in coherency with the unit's models that started the " +
+                   "phase there, and engaged only with enemy units already engaged with it (app 02.02.04, 01.02.03).";
+        }
+        return running_rule(state) + "set up a destroyed model of " + unit_name(state, d->unit) + " (up to " +
+               std::to_string(left) + " more, never beyond its Starting Strength) with its full wounds: wholly on the " +
+               "battlefield, in coherency with the unit's models that started the phase there, and engaged only " +
+               "with enemy units already engaged with it; or return no more (app 01.02.03).";
     }
     if (const auto* d = std::get_if<core::decision::SurgeMove>(&state.pending->kind)) {
         // 21.01 / 21.02 (M113, D-115).

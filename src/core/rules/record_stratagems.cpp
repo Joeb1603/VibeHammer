@@ -1,0 +1,399 @@
+#include "core/rules/record_stratagems.hpp"
+
+#include <algorithm>
+
+#include "core/geometry/distance.hpp"
+#include "core/geometry/units.hpp"
+#include "core/model/keywords.hpp"
+#include "core/rules/fight.hpp"
+#include "core/rules/record_effects.hpp"
+#include "core/rules/shooting.hpp"
+#include "core/state/game_state.hpp"
+#include "core/state/queries.hpp"
+#include "core/state/transports.hpp"
+
+namespace wh40k::core {
+
+namespace {
+
+template <typename T>
+bool contains(const std::vector<T>& v, const T& x) {
+    return std::find(v.begin(), v.end(), x) != v.end();
+}
+
+// The engine's wording (engine/internal.hpp's side_label and unit_label).
+std::string side_label(Side side) { return side == Side::A ? "Side A" : "Side B"; }
+std::string unit_label(UnitId id) { return "unit " + std::to_string(id.v); }
+
+Side turn_of(const GameState& state) {
+    return state.flow.turn_in_round == 0 ? state.first_turn : opponent(state.first_turn);  // 07.02
+}
+
+bool phase_is(RecordPhase p, Stage stage) {
+    switch (p) {
+        case RecordPhase::Any: return true;
+        case RecordPhase::Command: return phase_of(stage) == Phase::Command;
+        case RecordPhase::Movement: return phase_of(stage) == Phase::Movement;
+        case RecordPhase::Shooting: return phase_of(stage) == Phase::Shooting;
+        case RecordPhase::Charge: return phase_of(stage) == Phase::Charge;
+        case RecordPhase::Fight: return phase_of(stage) == Phase::Fight;
+    }
+    return false;
+}
+
+bool phases_match(const RecordOn& o, Stage stage) {
+    if (o.phases.empty()) return phase_is(o.phase, stage);
+    return std::any_of(o.phases.begin(), o.phases.end(), [stage](RecordPhase p) { return phase_is(p, stage); });
+}
+
+bool player_is(RecordPlayer p, Side side, Side turn) {
+    switch (p) {
+        case RecordPlayer::Any: return true;
+        case RecordPlayer::Self: return side == turn;
+        case RecordPlayer::Opponent: return side != turn;
+    }
+    return false;
+}
+
+bool attached_to(const ArmyRulesState& ar, std::uint32_t record, Side side) {
+    return std::any_of(ar.attachments.begin(), ar.attachments.end(),
+                       [record, side](const RecordAttachment& a) { return a.record == record && a.side == side; });
+}
+
+const Unit* on_field(const GameState& state, UnitId id) {
+    const Unit* u = state.find_unit(id);
+    return u != nullptr && !is_destroyed(*u) ? u : nullptr;
+}
+
+bool any_source_in(const Unit& unit, const RecordAttachment& a) {
+    if (a.models.empty()) return true;
+    return std::any_of(unit.models.begin(), unit.models.end(),
+                       [&a](const Model& m) { return contains(a.models, m.id); });
+}
+
+// The rule's use (01.03.01): 15.01.01's rules are used "once per battle round" by "one unit (model) from your army":
+// one use for the army (own decision, D-151).
+bool cost_rule_spent(const GameState& state, const RuleBlockRef& ref, Side side) {
+    return std::any_of(state.rule_uses.begin(), state.rule_uses.end(), [&](const RuleUse& u) {
+        return u.record == ref.record && u.effect == ref.effect && u.side == side && !u.unit;
+    });
+}
+
+// Whether `target` is "its unit" (Lord of Chaos: the rule's unit) or within the filter's range of one of the rule's
+// models (Will of the Hive Mind: a friendly TYRANIDS unit within 12" of that model).
+bool cost_rule_reaches(const GameState& state, const ArmyRulesState& ar, std::uint32_t record, const RecordEffect& e,
+                       Side side, const Unit& target) {
+    const RecordUnitFilter* f = e.trigger && e.trigger->units ? &*e.trigger->units : nullptr;
+    if (f != nullptr && !record_unit_matches(state, *f, side, target)) return false;
+    for (const RecordAttachment& a : ar.attachments) {
+        if (a.record != record || a.side != side || !a.unit) continue;
+        const Unit* holder = on_field(state, *a.unit);
+        if (holder == nullptr || !any_source_in(*holder, a)) continue;
+        if (f == nullptr || f->within_in == 0) {
+            if (holder->id == target.id) return true;  // "its unit is targeted"
+            continue;
+        }
+        const float range = inches_to_mm(static_cast<float>(f->within_in));
+        for (const Model& m : holder->models) {
+            if (!a.models.empty() && !contains(a.models, m.id)) continue;
+            const std::optional<float> d = model_distance_to_unit(pose_of(m), target);
+            if (d && within(*d, range)) return true;
+        }
+    }
+    return false;
+}
+
+std::string label_of(const GameState& state, Stratagem s) { return stratagem_label(state, s); }
+
+}  // namespace
+
+std::optional<WindowTiming> trigger_timing(RecordTrigger t) {
+    switch (t) {
+        case RecordTrigger::StartOfBattleRound: return WindowTiming::StartOfBattleRound;
+        case RecordTrigger::StartOfTurn: return WindowTiming::StartOfTurn;
+        case RecordTrigger::EndOfTurn: return WindowTiming::EndOfTurn;
+        case RecordTrigger::StartOfPhase: return WindowTiming::StartOfPhase;
+        case RecordTrigger::EndOfPhase: return WindowTiming::EndOfPhase;
+        case RecordTrigger::CommandPhase: return WindowTiming::CommandAbilities;
+        case RecordTrigger::SelectedToShoot: return WindowTiming::AfterSelectedToShoot;
+        case RecordTrigger::SelectedToFight: return WindowTiming::AfterSelectedToFight;
+        case RecordTrigger::HasShot: return WindowTiming::AfterShooting;
+        case RecordTrigger::Destroyed: return WindowTiming::AfterDestroyed;
+        case RecordTrigger::AttackAllocated: return WindowTiming::AttackAllocated;
+        case RecordTrigger::TargetsSelected: return WindowTiming::AfterTargetsSelected;
+        case RecordTrigger::RuleUsed:
+        case RecordTrigger::ShootStep:
+        case RecordTrigger::StratagemTargets:
+            break;
+    }
+    return std::nullopt;
+}
+
+const RuleRecord* faction_stratagem_record(const GameState& state, Stratagem s) {
+    const std::optional<std::uint32_t> ri = stratagem_record(s);
+    if (!ri || !state.army_rules || *ri >= state.army_rules->records.size()) return nullptr;
+    const RuleRecord& r = state.army_rules->records[*ri];
+    return r.stratagem ? &r : nullptr;
+}
+
+std::vector<Stratagem> faction_stratagems(const GameState& state, Side side) {
+    std::vector<Stratagem> out;
+    if (!records_in_play(state)) return out;
+    const ArmyRulesState& ar = *state.army_rules;
+    for (std::uint32_t ri = 0; ri < ar.records.size(); ++ri) {
+        if (ar.records[ri].stratagem && attached_to(ar, ri, side)) out.push_back(record_stratagem(ri));
+    }
+    return out;
+}
+
+bool has_faction_stratagem_on(const GameState& state, Side side, RecordTrigger t) {
+    if (!records_in_play(state)) return false;
+    const ArmyRulesState& ar = *state.army_rules;
+    for (std::uint32_t ri = 0; ri < ar.records.size(); ++ri) {
+        const RuleRecord& r = ar.records[ri];
+        if (r.stratagem && contains(r.stratagem->when.on, t) && attached_to(ar, ri, side)) return true;
+    }
+    return false;
+}
+
+std::string stratagem_label(const GameState& state, Stratagem s) {
+    const std::optional<std::uint32_t> ri = stratagem_record(s);
+    if (!ri) return std::string(stratagem_name(s));
+    if (faction_stratagem_record(state, s) == nullptr) return "stratagem " + std::to_string(*ri);
+    return record_name(state, *ri);
+}
+
+int stratagem_base_cost(const GameState& state, Stratagem s, std::optional<StratagemMode> mode) {
+    if (is_core_stratagem(s)) return stratagem_use_cost(s, mode);
+    const RuleRecord* r = faction_stratagem_record(state, s);
+    return r != nullptr ? r->stratagem->cp : 0;
+}
+
+std::optional<std::string> faction_when_problem(const GameState& state, Side side, Stratagem s,
+                                                const StratagemMoment& moment) {
+    const RuleRecord* r = faction_stratagem_record(state, s);
+    const std::string name = label_of(state, s);
+    if (r == nullptr || !attached_to(*state.army_rules, *stratagem_record(s), side)) {
+        return "15.01: " + side_label(side) + " has no stratagem " + name + " (its detachments' stratagems, D-147)";
+    }
+    const RecordOn& o = r->stratagem->when;
+    const RecordTrigger on = o.on.front();
+    const std::string when = "15.01 (D-151): " + name + "'s WHEN is not now";
+    if (on == RecordTrigger::ShootStep) {
+        if (!moment.shoot_step) return when + " (your Shooting phase, before a unit is selected to shoot)";
+    } else if (moment.shoot_step || moment.timing != trigger_timing(on)) {
+        return when;
+    }
+    if (!phases_match(o, state.flow.stage) || !player_is(o.player, side, turn_of(state))) return when;
+    if (o.units) {
+        const Unit* u = moment.unit ? find_unit_anywhere(state, *moment.unit) : nullptr;
+        if (u == nullptr || !record_unit_matches(state, *o.units, side, *u)) return when;
+    }
+    return std::nullopt;
+}
+
+namespace {
+
+// One unit against the TARGET (its filter and conditions), 15.01's one stratagem per unit per phase and 01.07.
+std::optional<std::string> target_problem(const GameState& state, Side side, const RuleRecord& r, Stratagem s,
+                                          const StratagemMoment& moment, UnitId target) {
+    const RecordTarget& t = r.stratagem->target;
+    const std::string name = label_of(state, s);
+    const Unit* u = on_field(state, target);
+    if (u == nullptr || u->side != side) {
+        return "15.01: " + name + " targets one of " + side_label(side) + "'s units on the battlefield (" +
+               unit_label(target) + " is not)";
+    }
+    if (contains(state.stratagems[side_index(side)].targeted_this_phase, target)) {
+        return "15.01: " + unit_label(target) + " has already been targeted by a stratagem of " + side_label(side) +
+               " this phase";
+    }
+    if (u->battle_shocked) {
+        return "01.07: " + unit_label(target) + " is battle-shocked, so its player can't target it with stratagems";
+    }
+    const std::string not_target = "15.01 (D-151): " + unit_label(target) + " is not " + name + "'s TARGET";
+    if (!record_unit_matches(state, t.units, side, *u)) return not_target + " (its keywords)";
+    if (t.trigger_unit && moment.unit != target) return not_target + " (the unit its WHEN is about)";
+    if (t.targeted && (!moment.unit || !contains(selected_attack_targets(state, *moment.unit), target))) {
+        return not_target + " (a target of the attacking unit's attacks)";
+    }
+    if (t.not_selected_to_shoot && u->phase_flags.selected_to_shoot) {
+        return not_target + " (it has been selected to shoot this phase)";
+    }
+    if (t.eligible_to_fight && !eligible_to_fight(state, *u)) return not_target + " (it is not eligible to fight, 12.04)";
+    return std::nullopt;
+}
+
+}  // namespace
+
+std::optional<std::string> faction_stratagem_problem(const GameState& state, Side side, Stratagem s,
+                                                     const StratagemMoment& moment, const std::vector<UnitId>& targets,
+                                                     std::optional<RuleBlockRef> discount) {
+    if (auto p = faction_when_problem(state, side, s, moment)) return p;
+    const RuleRecord& r = *faction_stratagem_record(state, s);
+    const std::string name = label_of(state, s);
+    const std::size_t i = side_index(side);
+    if (targets.empty()) return "15.01: select the unit(s) " + name + " targets";
+    if (discount) {
+        if (auto p = discount_problem(state, side, r.stratagem->cp, targets, *discount)) return p;
+    }
+    const int cost = discounted_cost(state, r.stratagem->cp, discount);
+    if (state.command_points[i] < cost) {
+        return "15.01: " + side_label(side) + " has " + std::to_string(state.command_points[i]) + " CP; " + name +
+               " costs " + std::to_string(cost) + "CP";
+    }
+    if (contains(state.stratagems[i].used_this_phase, s)) {
+        return "15.01: " + side_label(side) + " has already used " + name + " this phase";
+    }
+    for (std::size_t k = 0; k < targets.size(); ++k) {
+        if (std::find(targets.begin(), targets.begin() + static_cast<std::ptrdiff_t>(k), targets[k]) !=
+            targets.begin() + static_cast<std::ptrdiff_t>(k)) {
+            return "15.01: " + unit_label(targets[k]) + " is listed twice";
+        }
+        if (auto p = target_problem(state, side, r, s, moment, targets[k])) return p;
+    }
+    const RecordTarget& t = r.stratagem->target;
+    if (targets.size() > 1) {
+        if (static_cast<int>(targets.size()) > t.up_to) {
+            return "15.01 (D-151): " + name + " targets " + (t.up_to > 1 ? "up to " + std::to_string(t.up_to) + " units"
+                                                                         : std::string("one unit"));
+        }
+        for (const UnitId u : targets) {
+            if (!in_rule_aura(state, side, t.in_aura, *state.find_unit(u))) {
+                return "15.01 (D-151): " + name + " targets up to " + std::to_string(t.up_to) + " units within " +
+                       t.in_aura + " range, or one other (" + unit_label(u) + " is not within it)";
+            }
+        }
+    }
+    return std::nullopt;
+}
+
+std::vector<std::vector<UnitId>> faction_target_sets(const GameState& state, Side side, Stratagem s,
+                                                     const StratagemMoment& moment) {
+    std::vector<std::vector<UnitId>> out;
+    if (faction_when_problem(state, side, s, moment)) return out;
+    const RuleRecord& r = *faction_stratagem_record(state, s);
+    std::vector<UnitId> single;
+    for (const Unit& u : state.units) {
+        if (u.side == side && !target_problem(state, side, r, s, moment, u.id)) single.push_back(u.id);
+    }
+    for (const UnitId u : single) out.push_back({u});
+    const RecordTarget& t = r.stratagem->target;
+    if (t.up_to < 2) return out;
+    std::vector<UnitId> near;
+    for (const UnitId u : single) {
+        if (in_rule_aura(state, side, t.in_aura, *state.find_unit(u))) near.push_back(u);
+    }
+    // Own decision (D-151): every set of 2..N units in the aura, in unit order (N is 2 in the stock records).
+    std::vector<std::vector<UnitId>> grow;
+    for (std::size_t a = 0; a < near.size(); ++a) grow.push_back({near[a]});
+    for (int size = 2; size <= t.up_to; ++size) {
+        std::vector<std::vector<UnitId>> next;
+        for (const std::vector<UnitId>& g : grow) {
+            const auto last = std::find(near.begin(), near.end(), g.back());
+            for (auto it = last + 1; it != near.end(); ++it) {
+                std::vector<UnitId> x = g;
+                x.push_back(*it);
+                next.push_back(x);
+            }
+        }
+        for (const std::vector<UnitId>& x : next) out.push_back(x);
+        grow = std::move(next);
+    }
+    return out;
+}
+
+bool can_use_faction_stratagem(const GameState& state, Side side, const StratagemMoment& moment) {
+    if (!records_in_play(state)) return false;
+    const int reach = state.command_points[side_index(side)] + best_discount(state, side);
+    for (const Stratagem s : faction_stratagems(state, side)) {
+        if (faction_when_problem(state, side, s, moment)) continue;
+        if (contains(state.stratagems[side_index(side)].used_this_phase, s)) continue;
+        const int base = stratagem_base_cost(state, s, std::nullopt);
+        if (reach < base) continue;
+        for (const std::vector<UnitId>& t : faction_target_sets(state, side, s, moment)) {
+            if (!faction_stratagem_problem(state, side, s, moment, t, std::nullopt)) return true;
+            for (const RuleBlockRef& d : stratagem_discounts(state, side, base, t)) {
+                if (!faction_stratagem_problem(state, side, s, moment, t, d)) return true;
+            }
+        }
+    }
+    return false;
+}
+
+std::vector<RuleBlockRef> stratagem_discounts(const GameState& state, Side side, int base,
+                                              const std::vector<UnitId>& targets) {
+    std::vector<RuleBlockRef> out;
+    if (base <= 0 || !records_in_play(state)) return out;  // own decision (D-151): no change offered to a 0CP use
+    const ArmyRulesState& ar = *state.army_rules;
+    for (std::uint32_t ri = 0; ri < ar.records.size(); ++ri) {
+        const std::vector<RecordEffect>& effects = ar.records[ri].effects;
+        for (std::uint32_t ei = 0; ei < effects.size(); ++ei) {
+            if (!effects[ei].stratagem_cost) continue;
+            const RuleBlockRef ref{ri, ei, 0};
+            if (!discount_problem(state, side, base, targets, ref)) out.push_back(ref);
+        }
+    }
+    return out;
+}
+
+std::optional<std::string> discount_problem(const GameState& state, Side side, int base,
+                                            const std::vector<UnitId>& targets, const RuleBlockRef& d) {
+    if (!records_in_play(state) || d.record >= state.army_rules->records.size() ||
+        d.effect >= state.army_rules->records[d.record].effects.size() ||
+        !state.army_rules->records[d.record].effects[d.effect].stratagem_cost || d.block != 0) {
+        return std::string("15.01.01 (D-151): no such rule changes a stratagem's cost");
+    }
+    const ArmyRulesState& ar = *state.army_rules;
+    const RecordEffect& e = ar.records[d.record].effects[d.effect];
+    const std::string name = record_name(state, d.record);
+    if (!attached_to(ar, d.record, side)) return "15.01.01 (D-151): " + name + " is not " + side_label(side) + "'s rule";
+    if (base <= 0) return "15.01.01: the stratagem costs 0CP already (never below 0)";
+    if (cost_rule_spent(state, d, side)) {
+        return "15.01.01 (D-151): " + name + " can be used " + std::string(limit_words(e.limit)) + " (app 01.03.01), and " +
+               side_label(side) + " has used it";
+    }
+    const bool reaches = std::any_of(targets.begin(), targets.end(), [&](UnitId id) {
+        const Unit* u = on_field(state, id);
+        return u != nullptr && cost_rule_reaches(state, ar, d.record, e, side, *u);
+    });
+    if (!reaches) return "15.01.01 (D-151): " + name + " changes the cost of a stratagem that targets its unit (or a "
+                         "unit within its range)";
+    return std::nullopt;
+}
+
+int discounted_cost(const GameState& state, int base, std::optional<RuleBlockRef> discount) {
+    if (!discount || !state.army_rules || discount->record >= state.army_rules->records.size()) return base;
+    const std::vector<RecordEffect>& effects = state.army_rules->records[discount->record].effects;
+    if (discount->effect >= effects.size() || !effects[discount->effect].stratagem_cost) return base;
+    return std::max(0, base + *effects[discount->effect].stratagem_cost);  // 15.01.01: never below 0CP
+}
+
+int best_discount(const GameState& state, Side side) {
+    if (!records_in_play(state)) return 0;
+    const ArmyRulesState& ar = *state.army_rules;
+    int best = 0;
+    for (std::uint32_t ri = 0; ri < ar.records.size(); ++ri) {
+        const std::vector<RecordEffect>& effects = ar.records[ri].effects;
+        for (std::uint32_t ei = 0; ei < effects.size(); ++ei) {
+            const std::optional<int>& c = effects[ei].stratagem_cost;
+            if (!c || *c >= 0 || !attached_to(ar, ri, side) || cost_rule_spent(state, RuleBlockRef{ri, ei, 0}, side)) {
+                continue;
+            }
+            best = std::max(best, -*c);
+        }
+    }
+    return best;
+}
+
+std::vector<UnitId> selected_attack_targets(const GameState& state, UnitId attacker) {
+    std::vector<UnitId> out;
+    const std::optional<DeferredShooting>& d = state.flow.deferred_shooting;
+    if (!d || d->unit != attacker) return out;
+    for (const WeaponSelection& w : d->selections) {
+        if (!contains(out, w.target)) out.push_back(w.target);
+    }
+    return out;
+}
+
+}  // namespace wh40k::core

@@ -365,7 +365,9 @@ TEST(D150_Reader, MalformedTriggersAndStepsAreRefusedWithTheirReason) {
     refused(effect(start, Json{{"roll", {{"on", 7}, {"do", Json::array({cp})}}}}), "a D6's success is 2-6");
     refused(effect(start, Json{{"choose", Json::array({Json::array({cp})})}}), "two or more options");
     refused(effect(start, Json{{"cp", 0}}), "at least 1");
-    refused(effect(start, Json{{"cp", {{"amount", 1}}}}), "M149");
+    // M149 (D-151): "cp" as an object is a stratagem_targets rule's cost change ({"stratagem_cost": N}).
+    refused(effect(start, Json{{"cp", {{"amount", 1}}}}), "'amount' is not a key here");
+    refused(effect(start, Json{{"cp", {{"stratagem_cost", -1}}}}), "changed by a stratagem_targets rule");
     // A duration is a triggered effect's; a step needs a trigger.
     refused(Json{{"who", "unit"}, {"for", "phase"}, {"do", Json::array({Json{{"modify", {{"value", "OC"}, {"add", 1}}}}})}},
             "a triggered effect's duration");
@@ -373,8 +375,9 @@ TEST(D150_Reader, MalformedTriggersAndStepsAreRefusedWithTheirReason) {
     Json bad_for = effect(start, cp);
     bad_for["for"] = "fortnight";
     refused(bad_for, "\"for\" is \"phase\"");
-    // Healing and returning models (02.02.04, 01.02.03) are M149's.
-    refused(effect(start, Json{{"heal", {{"wounds", 1}}}}), "M149");
+    // Healing and returning models (02.02.04, 01.02.03): M149 (D-151) reads "heal" with its "dice".
+    refused(effect(start, Json{{"heal", {{"wounds", 1}}}}), "'wounds' is not a key here");
+    refused(effect(start, Json{{"heal", Json::object()}}), "a heal has \"dice\"");
 }
 
 // ==== Dark Pacts: a window when selected to shoot or fight (D-096/D-097), declining first ====
@@ -836,7 +839,14 @@ TEST(AR_EyeOfAbaddon, TheFocusDestroyedTheBearerRollsAD6And1CPOn4Plus) {
         EXPECT_EQ(e.success, face >= 4);
         EXPECT_EQ(gs.command_points[0], face >= 4 ? 1 : 0);
         EXPECT_EQ(events_of<event::CommandPointGained>(rolled).size(), face >= 4 ? 1u : 0u);
-        EXPECT_TRUE(deciding<decision::Shoot>(gs, Side::A));
+        if (face >= 4) {
+            // M149 (D-151): at the same moment the CP gained pays for Endless Ire (2CP, 1CP with the Chaos Lord's Lord
+            // of Chaos), offered just after the focus was destroyed; declined.
+            ASSERT_TRUE(window_pending(gs)) << describe(gs, *gs.pending);
+            EXPECT_EQ(window_info(gs)->timing, WindowTiming::AfterDestroyed);
+            paced(gs, action::DeclineStratagems{});
+        }
+        EXPECT_TRUE(deciding<decision::Shoot>(gs, Side::A)) << describe(gs, *gs.pending);
     }
 }
 

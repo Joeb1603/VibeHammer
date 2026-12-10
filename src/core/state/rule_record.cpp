@@ -17,15 +17,10 @@ constexpr std::array<std::string_view, 7> kKinds{"core_ability", "army_rule", "d
 
 // The keys of D-147's vocabulary that a later milestone adds (refused until then, with the milestone).
 std::string later(std::string_view key) {
-    static const std::array<std::pair<std::string_view, std::string_view>, 8> kLater{{
-        {"stratagem", "M149 (stratagems)"},
-        {"target", "M149 (stratagems)"},
+    static const std::array<std::pair<std::string_view, std::string_view>, 3> kLater{{
         {"move", "M150 (moves)"},
-        {"heal", "M149 (heal and revive, 02.02.04, 01.02.03; D-150)"},
         {"fight_on_death", "M151 (fight on death)"},
         {"while", "M151 (conditions beyond \"led\")"},
-        {"when", "M149 (a stratagem's WHEN)"},
-        {"cp", "M149 (a stratagem's cost; M148 reads a gain, {\"cp\": N})"},
     }};
     for (const auto& [k, m] : kLater) {
         if (k == key) return std::string(m);
@@ -78,9 +73,24 @@ WeaponKind weapon_kind(const Json& v, const std::string& where) {
     fail(where, "D-148: a type is \"ranged\" or \"melee\", not " + v.dump());
 }
 
-RecordUnitFilter unit_filter(const Json& j, const std::string& where) {
-    only_keys(j, {"side", "keywords", "not_keywords", "selected"}, where);
+// `relative`: the filter may measure from a model or unit of the rule's own (M149: "within_in", "visible").
+RecordUnitFilter unit_filter(const Json& j, const std::string& where, bool relative = false) {
+    only_keys(j, {"side", "keywords", "not_keywords", "selected", "any_keywords", "within_in", "visible"}, where);
     RecordUnitFilter f;
+    if ((j.contains("within_in") || j.contains("visible")) && !relative) {
+        fail(where, "D-151: \"within_in\" and \"visible\" measure from a selection's subject or a stratagem_targets "
+                    "rule's models");
+    }
+    if (j.contains("within_in")) {
+        f.within_in = integer(j.at("within_in"), "within_in", where);  // M149 (D-151)
+        if (f.within_in < 1) fail(where, "D-151: a range is at least 1\"");
+    }
+    if (j.contains("visible")) {
+        if (j.at("visible") != true) fail(where, "D-151: \"visible\" is true or omitted");
+        f.visible = true;
+    }
+    f.any_keywords = keywords(j, "any_keywords", where);  // M149 (D-151): one of them at least
+    if (f.any_keywords.size() == 1) fail(where, "D-151: \"any_keywords\" lists two or more (one: \"keywords\")");
     if (j.contains("selected")) {
         f.selected = text(j, "selected", where);  // M148 (D-150): a selection of the record's side
         if (f.selected.empty()) fail(where, "D-150: a selection has a name");
@@ -101,8 +111,15 @@ RecordUnitFilter unit_filter(const Json& j, const std::string& where) {
 }
 
 RecordAttackFilter attack_filter(const Json& j, const std::string& where) {
-    only_keys(j, {"type", "against", "target", "attacker"}, where);
+    only_keys(j, {"type", "against", "target", "attacker", "ability"}, where);
     RecordAttackFilter f;
+    if (j.contains("ability")) {
+        // M149 (D-151): the weapons with this ability of their own (24: "Torrent weapons").
+        const std::string name = text(j, "ability", where);
+        WeaponAbility a = parse_weapon_ability(name);
+        if (std::holds_alternative<ability::Unknown>(a)) fail(where, "D-151: '" + name + "' is not a weapon ability (24)");
+        f.ability = std::move(a);
+    }
     if (j.contains("attacker")) {
         // M148 (D-150): the attacking model's keywords (Focus of Hatred's "HERETIC ASTARTES model ... (excluding DAMNED
         // models)").
@@ -332,6 +349,8 @@ RecordModify modify_block(const Json& j, const std::string& where) {
             m.attacks.target_within_objective) {
             fail(where, "D-150 (own decision): A is added to (or set) for a type of weapon (\"attacks\": {\"type\": ...})");
         }
+    } else if (m.attacks.ability) {
+        fail(where, "D-151 (own decision): a weapon ability's filter is read on A (the weapon's own characteristic)");
     }
     return m;
 }
@@ -435,7 +454,7 @@ RecordBlock do_block(const Json& j, const std::string& where) {
 
 // ---- M148 (D-150): triggers and steps ----
 
-constexpr std::array<std::pair<RecordTrigger, std::string_view>, 12> kTriggers{{
+constexpr std::array<std::pair<RecordTrigger, std::string_view>, 15> kTriggers{{
     {RecordTrigger::StartOfBattleRound, "start_of_battle_round"},
     {RecordTrigger::StartOfTurn, "start_of_turn"},
     {RecordTrigger::EndOfTurn, "end_of_turn"},
@@ -448,6 +467,9 @@ constexpr std::array<std::pair<RecordTrigger, std::string_view>, 12> kTriggers{{
     {RecordTrigger::Destroyed, "destroyed"},
     {RecordTrigger::AttackAllocated, "attack_allocated"},
     {RecordTrigger::RuleUsed, "rule_used"},
+    {RecordTrigger::ShootStep, "shoot_step"},              // M149 (D-151): a stratagem's WHEN only
+    {RecordTrigger::TargetsSelected, "targets_selected"},  // M149 (D-151): a stratagem's WHEN only
+    {RecordTrigger::StratagemTargets, "stratagem_targets"},  // M149 (D-151): 15.01.01's cost changes
 }};
 
 RecordTrigger trigger_of(const Json& j, const std::string& where) {
@@ -483,7 +505,15 @@ RecordOn on_of(const Json& w, const std::string& where) {
     } else {
         o.on.push_back(trigger_of(on, where));
     }
-    if (w.contains("phase")) o.phase = phase_of(w.at("phase"), where);
+    if (w.contains("phase")) {
+        if (w.at("phase").is_array()) {
+            // M149 (D-151): a list of phases (any of them: "Your opponent's Shooting phase or the Fight phase").
+            if (w.at("phase").size() < 2) fail(where, "D-151: a list of phases has two or more");
+            for (const Json& p : w.at("phase")) o.phases.push_back(phase_of(p, where));
+        } else {
+            o.phase = phase_of(w.at("phase"), where);
+        }
+    }
     if (w.contains("player")) {
         const Json& p = w.at("player");
         if (p == "self") {
@@ -495,7 +525,7 @@ RecordOn on_of(const Json& w, const std::string& where) {
         }
     }
     const bool phased = has_trigger(o, RecordTrigger::StartOfPhase) || has_trigger(o, RecordTrigger::EndOfPhase);
-    if (phased && o.phase == RecordPhase::Any) fail(where, "D-150: a phase's start or end names the phase");
+    if (phased && o.phase == RecordPhase::Any && o.phases.empty()) fail(where, "D-150: a phase's start or end names the phase");
     if (has_trigger(o, RecordTrigger::CommandPhase) && w.contains("phase")) {
         fail(where, "D-150: \"command_phase\" is the Command phase's");
     }
@@ -508,11 +538,18 @@ RecordOn on_of(const Json& w, const std::string& where) {
         fail(where, "D-150: \"rule\" goes with rule_used, which names it");
     }
     if (w.contains("rule")) o.rule = text(w, "rule", where);
-    if (has_trigger(o, RecordTrigger::Destroyed) != w.contains("units") &&
-        !(w.contains("units") && has_trigger(o, RecordTrigger::RuleUsed))) {
+    // M149 (D-151): a stratagem's WHEN may name its trigger's unit (selected to shoot, targets selected), and a
+    // stratagem_targets rule the targeted unit (measured from the rule's models).
+    const bool unit_named = has_trigger(o, RecordTrigger::RuleUsed) || has_trigger(o, RecordTrigger::SelectedToShoot) ||
+                            has_trigger(o, RecordTrigger::SelectedToFight) ||
+                            has_trigger(o, RecordTrigger::TargetsSelected) ||
+                            has_trigger(o, RecordTrigger::StratagemTargets);
+    if (has_trigger(o, RecordTrigger::Destroyed) != w.contains("units") && !(w.contains("units") && unit_named)) {
         fail(where, "D-150: \"units\" names the destroyed unit (destroyed) or the rule's user (rule_used)");
     }
-    if (w.contains("units")) o.units = unit_filter(w.at("units"), where + " units");
+    if (w.contains("units")) {
+        o.units = unit_filter(w.at("units"), where + " units", has_trigger(o, RecordTrigger::StratagemTargets));
+    }
     if (w.contains("if")) {
         if (w.at("if") != Json{{"wounded", true}}) fail(where, "D-150: the condition read is {\"wounded\": true}");
         o.wounded = true;
@@ -604,12 +641,54 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
             x.hit = true;
             units.erase("hit");
         }
-        x.units = unit_filter(units, at + " units");
+        x.units = unit_filter(units, at + " units", true);
         if (!x.hit && x.units.friendly == std::nullopt) fail(at, "D-150: a selection names the side of its units");
         if (b.contains("count")) x.count = integer(b.at("count"), "count", at);
         if (x.count < 1) fail(at, "D-150: a selection is of 1 or more units");
         if (b.contains("as")) x.as = text(b, "as", at);
         return x;
+    }
+    if (kind == "roll" && b.is_object() && b.contains("table")) {
+        // M149 (D-151): a D6's table of mortal wounds (Fleshy Curse), each face in exactly one row.
+        only_keys(b, {"table"}, at);
+        RecordRollStep x;
+        const Json& t = b.at("table");
+        if (!t.is_array() || t.size() < 2) fail(at, "D-151: a table has two or more rows");
+        std::array<int, 7> seen{};
+        for (const Json& row : t) {
+            only_keys(row, {"from", "to", "do"}, at + " row");
+            RecordTableRow r;
+            r.from = integer(row.at("from"), "from", at);
+            r.to = integer(row.at("to"), "to", at);
+            if (r.from < 1 || r.to > 6 || r.from > r.to) fail(at, "D-151: a row is a range of a D6's faces");
+            for (int f = r.from; f <= r.to; ++f) {
+                if (seen[static_cast<std::size_t>(f)]++ != 0) fail(at, "D-151: a face is in one row");
+            }
+            const Json& d = row.at("do");
+            if (!d.is_array() || d.size() != 1 || !d[0].is_object() || d[0].size() != 1 || !d[0].contains("mortal_wounds")) {
+                fail(at, "D-151 (own decision): a row's result is one mortal_wounds block");
+            }
+            r.mortal_wounds = mortal_wounds_of(d[0].at("mortal_wounds"), at + " row");
+            x.table.push_back(std::move(r));
+        }
+        for (int f = 1; f <= 6; ++f) {
+            if (seen[static_cast<std::size_t>(f)] == 0) fail(at, "D-151: every face of the D6 is in a row");
+        }
+        return x;
+    }
+    if (kind == "heal") {
+        // M149 (D-151): app 02.02.04 (heal), app 01.02.03 (return models).
+        only_keys(b, {"dice", "return_models"}, at);
+        RecordHeal h;
+        if (!b.contains("dice")) fail(at, "D-151: a heal has \"dice\" (a number or D3+1, ...)");
+        const Json& d = b.at("dice");
+        h.amount = d.is_number_integer() ? DiceExpr::fixed(d.get<int>()) : parse_dice_expr(text(b, "dice", at));
+        if (h.amount.is_fixed() && h.amount.fixed_value() < 1) fail(at, "D-151: a heal is of 1 or more");
+        if (b.contains("return_models")) {
+            if (b.at("return_models") != true) fail(at, "D-151: \"return_models\" is true or omitted");
+            h.return_models = true;
+        }
+        return h;
     }
     if (kind == "roll") {
         only_keys(b, {"on", "do"}, at);
@@ -627,7 +706,7 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
     }
     // "cp"
     if (!b.is_number_integer()) {
-        fail(at, "D-150: M148 reads a CP gain ({\"cp\": N}); " + later("cp"));
+        fail(at, "D-151: \"cp\" is a gain ({\"cp\": N}) or a stratagem_targets rule's {\"stratagem_cost\": N}");
     }
     RecordCp c;
     c.amount = b.get<int>();
@@ -637,7 +716,7 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
 
 bool is_step(const std::string& kind) {
     return kind == "test" || kind == "mortal_wounds" || kind == "select" || kind == "choose" || kind == "roll" ||
-           kind == "cp";
+           kind == "cp" || kind == "heal";
 }
 
 RecordAura aura_of(const Json& j, const RuleRecord& r, const std::string& where) {
@@ -731,9 +810,52 @@ void check_triggered(RecordEffect& e, const std::string& where) {
     }
 }
 
+// M149 (D-151): what a stratagem's effect may be (own decisions: what the records need, each applied whole). Its
+// blocks persist for its targets ("who": the unit, 15.01.03) for its "for"; its steps are resolved for each target.
+void check_stratagem_effect(const RecordEffect& e, const std::string& where) {
+    for (const RecordBlock& b : e.blocks) {
+        if (const auto* g = std::get_if<RecordGrant>(&b)) {
+            if (!g->keyword.empty()) fail(where, "D-151 (own decision): a stratagem grants no keyword (it waits)");
+        } else if (const auto* m = std::get_if<RecordModify>(&b)) {
+            if (m->value == ModifiedValue::AuraRange || is_model_characteristic(m->value)) {
+                fail(where, "D-151 (own decision): a stratagem modifies its units' attacks (it waits for the others)");
+            }
+        } else if (!std::holds_alternative<RecordCritical>(b)) {
+            fail(where, "D-151 (own decision): a stratagem's blocks are modify, grant and critical (the others wait)");
+        }
+    }
+    for (const RecordStep& st : e.steps) {
+        if (std::holds_alternative<RecordTest>(st) || std::holds_alternative<RecordChoose>(st) ||
+            std::holds_alternative<RecordCp>(st)) {
+            fail(where, "D-151 (own decision): a stratagem's steps are select, mortal_wounds, roll and heal");
+        }
+        if (const auto* x = std::get_if<RecordSelect>(&st); x != nullptr && x->hit) {
+            fail(where, "D-151: \"hit\" units are a has_shot trigger's");
+        }
+        if (const auto* x = std::get_if<RecordRollStep>(&st); x != nullptr && x->table.empty()) {
+            fail(where, "D-151 (own decision): a stratagem's roll is a table");
+        }
+    }
+    if (e.steps.empty() && e.blocks.empty()) fail(where, "D-151: a stratagem's effect does something");
+}
+
 RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& where) {
-    only_keys(j, {"when", "who", "do", "decision", "limit", "for"}, where);
+    const bool stratagem = r.key.kind == RuleKind::Stratagem;
+    if (stratagem) {
+        // M149 (D-151): a stratagem's WHEN, TARGET and CP are the record's; an effect is its blocks and steps, how long
+        // they last, and an "if" read as it is used.
+        only_keys(j, {"do", "for", "if"}, where);
+    } else {
+        only_keys(j, {"when", "who", "do", "decision", "limit", "for"}, where);
+    }
     RecordEffect e;
+    if (j.contains("if")) {
+        const Json& c = j.at("if");
+        if (!c.is_object() || c.size() != 1 || !c.contains("in_aura")) {
+            fail(where, "D-151: a stratagem effect's condition read is {\"in_aura\": rule}");
+        }
+        e.if_in_aura = text(c, "in_aura", where);
+    }
     if (j.contains("when")) {
         const Json& w = j.at("when");
         if (w.is_object() && w.contains("on")) {
@@ -770,7 +892,7 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
                         "M148)");
         }
     }
-    if (!e.trigger) {
+    if (!e.trigger && !stratagem) {
         for (const std::string_view key : {"for"}) {
             if (j.contains(key)) fail(where, "D-150: \"for\" is a triggered effect's duration (M148: \"when\": {\"on\": ...})");
         }
@@ -782,17 +904,32 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
                         "\"battle\", not " + f.dump());
         }
         e.lifetime = *l;
+        if (e.lifetime == RuleLifetime::Attacks && !stratagem) {
+            fail(where, "D-151 (own decision): \"attacks\" is a stratagem's duration (\"until the attacking unit has "
+                        "finished making its attacks\")");
+        }
     }
     if (!j.contains("do") || !j.at("do").is_array() || j.at("do").empty()) fail(where, "D-148: \"do\" is a non-empty list");
     for (const Json& b : j.at("do")) {
         const std::string kind = b.is_object() && b.size() == 1 ? b.begin().key() : std::string();
+        if (kind == "cp" && b.at(kind).is_object()) {
+            // M149 (D-151): 15.01.01: a stratagem_targets rule's change to that use's CP cost.
+            only_keys(b.at(kind), {"stratagem_cost"}, where + " cp");
+            if (!e.trigger || e.trigger->on != std::vector<RecordTrigger>{RecordTrigger::StratagemTargets}) {
+                fail(where, "D-151: a stratagem's cost is changed by a stratagem_targets rule");
+            }
+            const int n = integer(b.at(kind).at("stratagem_cost"), "stratagem_cost", where);
+            if (n == 0) fail(where, "D-151: a cost change is not 0");
+            e.stratagem_cost = n;
+            continue;
+        }
         if (!is_step(kind)) {
             e.blocks.push_back(do_block(b, where));
             e.block_option.push_back(0);
             continue;
         }
-        // M148 (D-150): a step of a triggered effect.
-        if (!e.trigger) {
+        // M148 (D-150): a step of a triggered effect. M149 (D-151): or of a stratagem's.
+        if (!e.trigger && !stratagem) {
             fail(where, "D-150: '" + kind + "' is a step of a triggered effect (M148 reads it with \"when\": {\"on\": ...})");
         }
         const std::string at = where + " " + kind;
@@ -841,6 +978,24 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         e.limit = *limit;
         if (!e.optional) fail(where, "D-149 (own decision): a once-per limit is on an optional use (\"decision\")");
         if (e.when == RecordWhen::Aura) fail(where, "D-149 (own decision): an aura's once-per limit waits for M148");
+    }
+    if (e.trigger && e.trigger->on == std::vector<RecordTrigger>{RecordTrigger::StratagemTargets}) {
+        // M149 (D-151): 15.01.01: the cost change is the effect's only part, its player's optional use.
+        if (!e.stratagem_cost || !e.blocks.empty() || !e.steps.empty() || !e.optional || e.who == RecordWho::Leaders ||
+            e.who == RecordWho::Army) {
+            fail(where, "D-151 (own decision): a stratagem_targets rule is its unit's (or its models') optional "
+                        "{\"cp\": {\"stratagem_cost\": N}}");
+        }
+        return e;
+    }
+    for (const RecordTrigger t : {RecordTrigger::ShootStep, RecordTrigger::TargetsSelected, RecordTrigger::StratagemTargets}) {
+        if (e.trigger && has_trigger(*e.trigger, t)) {
+            fail(where, "D-151: '" + std::string(to_string(t)) + "' is a stratagem's WHEN (or a cost change's)");
+        }
+    }
+    if (stratagem) {
+        check_stratagem_effect(e, where);
+        return e;
     }
     if (e.trigger) check_triggered(e, where);
     if (any_roll_rule && e.when == RecordWhen::Aura && e.aura.units.friendly != std::optional<bool>(true)) {
@@ -920,8 +1075,44 @@ std::optional<int> RuleRecord::value(std::string_view name) const {
     return std::nullopt;
 }
 
+// M149 (D-151): a stratagem's TARGET.
+RecordTarget target_of(const Json& j, const std::string& where) {
+    only_keys(j, {"units", "the_trigger_unit", "targeted", "not_selected_to_shoot", "eligible_to_fight", "count"}, where);
+    RecordTarget t;
+    if (!j.contains("units")) fail(where, "D-151: a TARGET names its units");
+    t.units = unit_filter(j.at("units"), where + " units");
+    if (t.units.friendly != std::optional<bool>(true)) {
+        fail(where, "D-151: a stratagem targets units of its player's army (\"side\": \"friendly\", 15.01)");
+    }
+    const auto flag = [&](std::string_view key, bool& out) {
+        if (!j.contains(key)) return;
+        if (j.at(key) != true) fail(where, "D-151: '" + std::string(key) + "' is true or omitted");
+        out = true;
+    };
+    flag("the_trigger_unit", t.trigger_unit);
+    flag("targeted", t.targeted);
+    flag("not_selected_to_shoot", t.not_selected_to_shoot);
+    flag("eligible_to_fight", t.eligible_to_fight);
+    if (j.contains("count")) {
+        const Json& c = j.at("count");
+        only_keys(c, {"up_to", "in_aura"}, where + " count");
+        t.up_to = integer(c.at("up_to"), "up_to", where);
+        if (t.up_to < 2) fail(where, "D-151: \"up_to\" is 2 or more (one unit is the default)");
+        if (!c.contains("in_aura")) fail(where, "D-151 (own decision): up to N units within a rule's aura, or one other");
+        t.in_aura = text(c, "in_aura", where);
+    }
+    if (t.trigger_unit && (t.targeted || t.up_to > 1)) fail(where, "D-151: the trigger's unit is the one target");
+    return t;
+}
+
 RuleRecord parse_rule_record(const Json& j, const std::string& where) {
-    only_keys(j, {"kind", "source", "army_faction", "values", "effects"}, where);
+    const bool is_stratagem = j.is_object() && j.contains("source") && j.at("source").is_object() &&
+                              j.at("source").value("kind", std::string()) == "stratagem";
+    if (is_stratagem) {
+        only_keys(j, {"kind", "source", "army_faction", "values", "cp", "when", "target", "effects"}, where);
+    } else {
+        only_keys(j, {"kind", "source", "army_faction", "values", "effects"}, where);
+    }
     if (!j.contains("kind") || j.at("kind") != "vibehammer-army-rule") {
         fail(where, "D-147: a record's kind is \"vibehammer-army-rule\"");
     }
@@ -956,7 +1147,9 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
             r.key.id = text(s, "id", sw);
             break;
         case RuleKind::Stratagem:
-            fail(sw, "D-148: a stratagem's record waits for M149");
+            only_keys(s, {"kind", "wahapedia", "hash"}, sw);  // M149 (D-151): D-147 section 3's key
+            r.key.id = text(s, "wahapedia", sw);
+            break;
         case RuleKind::CoreAbility:
             break;
     }
@@ -970,6 +1163,33 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
         const Json& v = j.at("values");
         if (!v.is_object() || v.empty()) fail(where, "D-148: \"values\" is a non-empty object of numbers");
         for (auto it = v.begin(); it != v.end(); ++it) r.values.emplace_back(it.key(), integer(it.value(), it.key(), where));
+    }
+    if (is_stratagem) {
+        // M149 (D-151): its CP (15.01), WHEN (a trigger) and TARGET.
+        RecordStratagem st;
+        if (!j.contains("cp")) fail(where, "D-151: a stratagem has its CP cost");
+        st.cp = integer(j.at("cp"), "cp", where);
+        if (st.cp < 0) fail(where, "D-151: a CP cost is 0 or more");
+        if (!j.contains("when") || !j.at("when").is_object() || !j.at("when").contains("on")) {
+            fail(where, "D-151: a stratagem's WHEN is a trigger ({\"on\": ...})");
+        }
+        st.when = on_of(j.at("when"), where + " when");
+        if (st.when.on.size() != 1 || st.when.on.front() == RecordTrigger::StratagemTargets ||
+            st.when.on.front() == RecordTrigger::RuleUsed || st.when.on.front() == RecordTrigger::AttackAllocated ||
+            st.when.wounded || st.when.round != 0) {
+            fail(where, "D-151 (own decision): a stratagem's WHEN is one moment of a phase, a unit's selection, its "
+                        "targets' selection or a unit destroyed");
+        }
+        if (!j.contains("target")) fail(where, "D-151: a stratagem has its TARGET");
+        st.target = target_of(j.at("target"), where + " target");
+        const RecordTrigger on = st.when.on.front();
+        const bool unit_moment = on == RecordTrigger::SelectedToShoot || on == RecordTrigger::SelectedToFight ||
+                                 on == RecordTrigger::TargetsSelected || on == RecordTrigger::HasShot;
+        if (st.target.trigger_unit && !unit_moment) fail(where, "D-151: the trigger's unit is a unit's moment's");
+        if (st.target.targeted && on != RecordTrigger::TargetsSelected) {
+            fail(where, "D-151: a target of the attacking unit's attacks is a targets_selected moment's");
+        }
+        r.stratagem = std::move(st);
     }
     if (!j.contains("effects") || !j.at("effects").is_array() || j.at("effects").empty()) {
         fail(where, "D-148: \"effects\" is a non-empty list");

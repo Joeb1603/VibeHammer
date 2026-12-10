@@ -4,9 +4,9 @@
   "totals": {
     "rules": 10476,
     "engine": 727,
-    "record": 30,
+    "record": 43,
     "hand_written": 0,
-    "not_applied": 9719,
+    "not_applied": 9706,
     "stale": 0,
     "not_selectable": 4845,
     "empty_links": 74
@@ -6507,9 +6507,9 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 1,
+          "record": 2,
           "hand_written": 0,
-          "not_applied": 18
+          "not_applied": 17
         },
         "datasheet_ability": {
           "engine": 0,
@@ -6591,8 +6591,8 @@
             "name": "Lord of Chaos"
           },
           "name": "Lord of Chaos",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Lord",
             "Chaos Lord with Jump Pack",
@@ -15199,9 +15199,9 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 1,
+          "record": 2,
           "hand_written": 0,
-          "not_applied": 18
+          "not_applied": 17
         },
         "datasheet_ability": {
           "engine": 0,
@@ -15229,9 +15229,9 @@
         },
         "stratagem": {
           "engine": 0,
-          "record": 0,
+          "record": 6,
           "hand_written": 0,
-          "not_applied": 93
+          "not_applied": 87
         },
         "core_ability": {
           "engine": 21,
@@ -15313,8 +15313,8 @@
             "name": "Lord of Chaos"
           },
           "name": "Lord of Chaos",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Lord",
             "Chaos Lord in Terminator Armour",
@@ -16021,8 +16021,8 @@
             "name": "LET THE GALAXY BURN"
           },
           "name": "LET THE GALAXY BURN",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:5d7fd40ae9ec3f76",
@@ -16032,8 +16032,8 @@
             "name": "CONTEMPTUOUS DISREGARD"
           },
           "name": "CONTEMPTUOUS DISREGARD",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:39c227905bdaf2dd",
@@ -16054,8 +16054,8 @@
             "name": "ENDLESS IRE"
           },
           "name": "ENDLESS IRE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:3dd8c55c2eb66c6f",
@@ -16549,8 +16549,8 @@
             "name": "INFERNAL VIGOUR"
           },
           "name": "INFERNAL VIGOUR",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:06c9c37f9e2c0e55",
@@ -16560,8 +16560,8 @@
             "name": "FLESHY CURSE"
           },
           "name": "FLESHY CURSE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:04e2f0c9baffb5d0",
@@ -16571,8 +16571,8 @@
             "name": "WREATHED IN WARPFLAME"
           },
           "name": "WREATHED IN WARPFLAME",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:29c324980b7a0b69",
@@ -37141,9 +37141,9 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 2,
+          "record": 3,
           "hand_written": 0,
-          "not_applied": 12
+          "not_applied": 11
         },
         "datasheet_ability": {
           "engine": 0,
@@ -37375,8 +37375,8 @@
             "name": "Will of the Hive Mind"
           },
           "name": "Will of the Hive Mind",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Winged Hive Tyrant"
           ]
@@ -143006,9 +143006,9 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 2,
+          "record": 3,
           "hand_written": 0,
-          "not_applied": 9
+          "not_applied": 8
         },
         "datasheet_ability": {
           "engine": 0,
@@ -143036,9 +143036,9 @@
         },
         "stratagem": {
           "engine": 0,
-          "record": 0,
+          "record": 3,
           "hand_written": 0,
-          "not_applied": 51
+          "not_applied": 48
         },
         "core_ability": {
           "engine": 11,
@@ -143152,8 +143152,8 @@
             "name": "Will of the Hive Mind"
           },
           "name": "Will of the Hive Mind",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Winged Hive Tyrant",
             "Hive Tyrant"
@@ -143472,8 +143472,8 @@
             "name": "ADRENAL SURGE"
           },
           "name": "ADRENAL SURGE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:6609b522075115f6",
@@ -143483,8 +143483,8 @@
             "name": "RAPID REGENERATION"
           },
           "name": "RAPID REGENERATION",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:056afaacd5509f50",
@@ -143527,8 +143527,8 @@
             "name": "ENDLESS SWARM"
           },
           "name": "ENDLESS SWARM",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:c4d386505ea32d35",

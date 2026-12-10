@@ -50,7 +50,9 @@ struct RuleUse {
 // M148 (D-150): how long a triggered rule's effect lasts (app 01.02.02 Persisting Rules Effects): until the end of the
 // phase (the default when the text names none), the turn, the battle round, the start of its player's next Command
 // phase, or the battle.
-enum class RuleLifetime : std::uint8_t { Phase, Turn, BattleRound, UntilYourNextCommandPhase, Battle };
+// M149 (D-151): "attacks": until the attacking unit the effect was used against has finished making its attacks
+// (Contemptuous Disregard; ended once its attacks are resolved, and at the end of the phase at the latest).
+enum class RuleLifetime : std::uint8_t { Phase, Turn, BattleRound, UntilYourNextCommandPhase, Battle, Attacks };
 
 [[nodiscard]] std::string_view to_string(RuleLifetime l);  // "phase", "turn", "battle_round", ...
 [[nodiscard]] std::optional<RuleLifetime> rule_lifetime_from_string(std::string_view s);

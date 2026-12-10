@@ -1,9 +1,14 @@
 #include "stratagem_picks.hpp"
 
 #include <algorithm>
+#include <cctype>
+
+#include <nlohmann/json.hpp>
 
 #include "action_text.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/record_effects.hpp"
+#include "core/rules/record_stratagems.hpp"
 #include "core/rules/stratagem_effects.hpp"
 #include "core/state/queries.hpp"
 #include "core/rules/characteristics.hpp"
@@ -20,7 +25,209 @@ const core::StratagemEffect* pending_selection(const core::GameState& state) {
     return state.flow.effect ? &*state.flow.effect : nullptr;
 }
 
+// ---- M149 (D-151): a faction stratagem's card, from its record's structure (D-135) ----
+
+using Json = nlohmann::json;
+
+std::string upper(std::string s) {
+    for (char& c : s) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    return s;
+}
+
+std::string capitalised(std::string s) {
+    if (!s.empty()) s[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(s[0])));
+    return s;
+}
+
+std::string joined(const Json& list, const std::string& sep) {
+    std::string out;
+    for (const Json& x : list) out += (out.empty() ? "" : sep) + x.get<std::string>();
+    return out;
+}
+
+std::string text_of(const Json& v) { return v.is_string() ? v.get<std::string>() : v.dump(); }
+
+// "HERETIC ASTARTES PSYKER or DAEMON unit (not KHORNE)", "your focus unit".
+std::string unit_words(const Json& f, const std::string& noun = "unit") {
+    if (f.contains("selected")) return "your " + f.at("selected").get<std::string>() + " " + noun;
+    std::string s;
+    if (f.contains("keywords")) s = joined(f.at("keywords"), " ") + " ";
+    if (f.contains("any_keywords")) s += joined(f.at("any_keywords"), " or ") + " ";
+    s += noun;
+    if (f.contains("not_keywords")) s += " (not " + joined(f.at("not_keywords"), " or ") + ")";
+    const std::string side = f.value("side", std::string());
+    if (side == "friendly") s += " from your army";
+    if (side == "enemy") s = "enemy " + s;
+    if (f.contains("within_in")) s += " within " + text_of(f.at("within_in")) + "\"";
+    if (f.value("visible", false)) s += " and visible to it";
+    return s;
+}
+
+std::string phase_words(const Json& when) {
+    const std::string player = when.value("player", std::string("any"));
+    const std::string whose = player == "self" ? "your " : player == "opponent" ? "your opponent's " : "the ";
+    if (!when.contains("phase")) return player == "self" ? "your turn" : "any phase";
+    const Json& p = when.at("phase");
+    std::string phases;
+    if (p.is_array()) {
+        for (const Json& x : p) phases += (phases.empty() ? "" : " or ") + capitalised(x.get<std::string>());
+    } else {
+        phases = capitalised(p.get<std::string>());
+    }
+    return whose + phases + " phase";
+}
+
+std::string when_words(const Json& when) {
+    const std::string on = when.value("on", std::string());
+    const std::string units = when.contains("units") ? unit_words(when.at("units")) : std::string("unit");
+    const std::string phase = capitalised(phase_words(when));
+    if (on == "shoot_step") return phase + ", before a unit is selected to shoot";
+    if (on == "selected_to_shoot") return phase + ", just after a " + units + " is selected to shoot";
+    if (on == "selected_to_fight") return phase + ", just after a " + units + " is selected to fight";
+    if (on == "targets_selected") return phase + ", just after an " + units + " has selected its targets";
+    if (on == "destroyed") return "Any phase, just after " + units + " is destroyed";
+    if (on == "command_phase") {
+        Json command = when;
+        command["phase"] = "command";
+        return capitalised(phase_words(command));
+    }
+    if (on == "start_of_phase") return "The start of " + phase_words(when);
+    if (on == "end_of_phase") return "The end of " + phase_words(when);
+    return on;
+}
+
+std::string target_words(const Json& t) {
+    const Json f = t.value("units", Json::object());
+    const bool several = t.contains("count");
+    const std::string that = several ? " that are" : " that is";
+    std::string conditions;
+    if (t.value("targeted", false)) conditions += that + " a target of one or more of those attacks";
+    if (t.value("not_selected_to_shoot", false)) {
+        conditions += several ? " that have not been selected to shoot this phase"
+                              : " that has not been selected to shoot this phase";
+    }
+    if (t.value("eligible_to_fight", false)) conditions += that + " eligible to fight";
+    if (several) {
+        const Json& c = t.at("count");
+        return "up to " + text_of(c.at("up_to")) + " " + unit_words(f, "units") + " within " +
+               c.at("in_aura").get<std::string>() + " range" + conditions + ", or one other";
+    }
+    return (t.value("the_trigger_unit", false) ? "that " : "one ") + unit_words(f) + conditions;
+}
+
+std::string weapons_words(const Json& attacks) {
+    std::string s = attacks.contains("type") ? attacks.at("type").get<std::string>() + " " : std::string();
+    if (attacks.contains("ability")) s += "[" + upper(attacks.at("ability").get<std::string>()) + "] ";
+    return "its " + s + "weapons";
+}
+
+std::string block_words(const Json& b) {
+    if (b.contains("modify")) {
+        const Json& m = b.at("modify");
+        const Json attacks = m.value("attacks", Json::object());
+        const std::string value = m.value("value", std::string("?"));
+        const std::string whose = attacks.value("against", false) ? "each attack that targets it" : weapons_words(attacks);
+        if (m.contains("set")) return "the " + value + " of " + whose + " is " + text_of(m.at("set"));
+        if (m.contains("worsen")) return "worsen the " + value + " of " + whose + " by " + text_of(m.at("worsen"));
+        if (m.contains("improve")) return "improve the " + value + " of " + whose + " by " + text_of(m.at("improve"));
+        if (m.contains("add")) return "add " + text_of(m.at("add")) + " to the " + value + " of " + whose;
+        if (m.contains("subtract")) return "subtract " + text_of(m.at("subtract")) + " from the " + value + " of " + whose;
+    }
+    if (b.contains("grant")) {
+        const Json& g = b.at("grant");
+        if (g.contains("weapon_ability")) {
+            return weapons_words(g.value("weapons", Json::object())) + " have [" +
+                   upper(g.at("weapon_ability").get<std::string>()) + "]";
+        }
+        if (g.contains("core_ability")) return "its models have " + g.at("core_ability").get<std::string>();
+    }
+    if (b.contains("critical")) {
+        const Json& c = b.at("critical");
+        const std::string roll = c.value("roll", std::string("hit"));
+        return "an unmodified " + roll + " roll of " + text_of(c.at("on")) + "+ for its models' attacks is a critical " + roll;
+    }
+    if (b.contains("select")) {
+        const Json& x = b.at("select");
+        std::string s = "select " + text_of(x.value("count", Json(1))) + " " + unit_words(x.at("units"));
+        if (x.contains("as")) s += " as your new " + x.at("as").get<std::string>();
+        return s;
+    }
+    if (b.contains("mortal_wounds")) {
+        const Json& m = b.at("mortal_wounds");
+        const std::string n = text_of(m.at("dice"));
+        return n + (n == "1" ? " mortal wound" : " mortal wounds") +
+               (m.value("units", std::string()) == "selected" ? " on that unit" : "") +
+               (m.value("psychic", false) ? " (psychic, 22.03)" : "");
+    }
+    if (b.contains("roll") && b.at("roll").contains("table")) {
+        std::string s = "roll one D6: ";
+        bool first = true;
+        for (const Json& row : b.at("roll").at("table")) {
+            const int from = row.at("from").get<int>();
+            const int to = row.at("to").get<int>();
+            s += (first ? "" : "; ") + (from == to ? std::to_string(from) : std::to_string(from) + "-" + std::to_string(to)) +
+                 ": ";
+            std::string results;
+            for (const Json& d : row.at("do")) results += (results.empty() ? "" : ", ") + block_words(d);
+            s += results;
+            first = false;
+        }
+        return s;
+    }
+    if (b.contains("heal")) {
+        const Json& h = b.at("heal");
+        const std::string n = text_of(h.at("dice"));
+        return h.value("return_models", false)
+                   ? "up to " + n + " destroyed models return to each unit, with full wounds (app 01.02.03)"
+                   : "it heals " + n + " wounds; once none of its models has lost wounds, a destroyed model (not a "
+                                       "CHARACTER) is revived with 1 wound (app 02.02.04)";
+    }
+    return b.dump();
+}
+
+std::string lifetime_words(const std::string& f) {
+    if (f == "phase") return "until the end of the phase";
+    if (f == "turn") return "until the end of the turn";
+    if (f == "battle_round") return "until the end of the battle round";
+    if (f == "attacks") return "until the attacking unit has finished making its attacks";
+    if (f == "until_your_next_command_phase") return "until the start of your next Command phase";
+    if (f == "battle") return "for the rest of the battle";
+    return f;
+}
+
+std::string effect_words(const Json& effects) {
+    std::string out;
+    for (const Json& e : effects) {
+        std::string s;
+        for (const Json& b : e.at("do")) s += (s.empty() ? "" : "; ") + block_words(b);
+        if (e.contains("if")) s = "if it is within " + e.at("if").at("in_aura").get<std::string>() + " range, " + s;
+        if (e.contains("for") && !std::any_of(e.at("do").begin(), e.at("do").end(),
+                                              [](const Json& b) { return b.contains("select"); })) {
+            s += ", " + lifetime_words(e.at("for").get<std::string>());
+        } else if (e.contains("for")) {
+            s += " (the selection holds " + lifetime_words(e.at("for").get<std::string>()) + ")";
+        }
+        out += (out.empty() ? "" : ". ") + capitalised(s);
+    }
+    return out + ".";
+}
+
 }  // namespace
+
+std::optional<StratagemCard> stratagem_card(const core::GameState& state, core::Stratagem s) {
+    const core::RuleRecord* r = core::faction_stratagem_record(state, s);
+    if (r == nullptr || !r->stratagem) return std::nullopt;
+    const Json& j = r->json;
+    return StratagemCard{core::stratagem_label(state, s), r->stratagem->cp, when_words(j.at("when")),
+                         capitalised(target_words(j.at("target"))), effect_words(j.at("effects"))};
+}
+
+std::string stratagem_card_line(const core::GameState& state, core::Stratagem s) {
+    const std::optional<StratagemCard> c = stratagem_card(state, s);
+    if (!c) return "";
+    return c->name + " (" + std::to_string(c->cp) + "CP). WHEN: " + c->when + ". TARGET: " + c->target + ". EFFECT: " +
+           c->effect;
+}
 
 std::vector<EffectChoice> effect_choices(const core::GameState& state, std::optional<core::ModelId> model) {
     std::vector<EffectChoice> out;
@@ -97,6 +304,21 @@ std::string effect_hint(const core::GameState& state) {
 }
 
 StratagemPicks::StratagemPicks(const core::GameState& state) : info_(core::window_info(state)) {
+    if (info_ && state.pending && core::records_in_play(state)) {
+        // M149 (D-151): the faction stratagems' answers and the 15.01.01 cost changes, each a button worded by
+        // action_label; the cards' words for the hint.
+        records_ = true;
+        legal_ = core::legal_actions(state, state.pending->side);
+        for (const core::GameAction& a : legal_) {
+            const auto* u = std::get_if<core::action::UseStratagem>(&a);
+            if (u == nullptr || (core::is_core_stratagem(u->stratagem) && !u->discount)) continue;
+            extra_.push_back(ReactionChoice{a, action_label(state, a), u->unit});
+        }
+        for (const core::StratagemOption& o : info_->options) {
+            if (core::is_core_stratagem(o.stratagem)) continue;
+            faction_hint_ += (faction_hint_.empty() ? "" : " ") + stratagem_card_line(state, o.stratagem);
+        }
+    }
     if (info_ && !info_->rule_options.empty() && state.pending) {
         // M147 (D-149): the engine's UseRule answers, each a button.
         for (const core::GameAction& a : core::legal_actions(state, state.pending->side)) {
@@ -108,6 +330,29 @@ StratagemPicks::StratagemPicks(const core::GameState& state) : info_(core::windo
     const auto n = std::count(info_->pickable.begin(), info_->pickable.end(), true);
     if (n == 1) picked_ = static_cast<std::size_t>(std::find(info_->pickable.begin(), info_->pickable.end(), true) -
                                                    info_->pickable.begin());
+}
+
+bool StratagemPicks::offers_faction() const {
+    return info_ && std::any_of(info_->options.begin(), info_->options.end(), [](const core::StratagemOption& o) {
+               return !core::is_core_stratagem(o.stratagem);
+           });
+}
+
+bool StratagemPicks::offers_core() const {
+    return info_ && std::any_of(info_->options.begin(), info_->options.end(), [](const core::StratagemOption& o) {
+               return core::is_core_stratagem(o.stratagem);
+           });
+}
+
+std::vector<ReactionChoice> StratagemPicks::discounted() const {
+    std::vector<ReactionChoice> out;
+    if (!info_ || reaction_window()) return out;
+    for (const ReactionChoice& c : extra_) {
+        const auto& u = std::get<core::action::UseStratagem>(c.action);
+        if (u.stratagem == core::Stratagem::CommandReroll && !info_->whole_roll && u.die != picked_) continue;
+        out.push_back(c);
+    }
+    return out;
 }
 
 bool StratagemPicks::offers(core::Stratagem s) const {
@@ -159,7 +404,15 @@ std::string StratagemPicks::insane_bravery_label() const {
 std::vector<ReactionChoice> StratagemPicks::reactions(const core::GameState& state) const {
     std::vector<ReactionChoice> out;
     if (!reaction_window()) return out;
+    // M149 (D-151): with records in play, a core answer the side can't pay without a cost change is not a button.
+    const auto offered = [this](const core::GameAction& a) {
+        return !records_ || std::find(legal_.begin(), legal_.end(), a) != legal_.end();
+    };
+    const auto push = [&out, &offered](ReactionChoice c) {
+        if (offered(c.action)) out.push_back(std::move(c));
+    };
     for (const core::StratagemOption& o : info_->options) {
+        if (!core::is_core_stratagem(o.stratagem)) continue;  // M149 (D-151): its answers are extra_'s
         // "Fire Overwatch (1 CP)", or Heroic Intervention's mode: "Leap to Defend (1 CP)".
         const std::string head = (o.mode ? std::string(core::stratagem_mode_name(*o.mode)) : o.name) + " (" +
                                  std::to_string(o.cost) + " CP): ";
@@ -168,16 +421,16 @@ std::vector<ReactionChoice> StratagemPicks::reactions(const core::GameState& sta
                 // M112 (D-114): 15.03 Epic Challenge: one answer per CHARACTER model, "Epic Challenge (1 CP): Chaos
                 // Lord (3), model 3".
                 for (const core::ModelId m : o.models) {
-                    out.push_back(ReactionChoice{core::action::UseStratagem{o.stratagem, u, std::nullopt, o.mode, m},
-                                                 head + unit_display_name(state, u) + ", model " + std::to_string(m.v),
-                                                 u});
+                    push(ReactionChoice{core::action::UseStratagem{o.stratagem, u, std::nullopt, o.mode, m},
+                                        head + unit_display_name(state, u) + ", model " + std::to_string(m.v), u});
                 }
                 continue;
             }
-            out.push_back(ReactionChoice{core::action::UseStratagem{o.stratagem, u, std::nullopt, o.mode},
-                                         head + unit_display_name(state, u), u});
+            push(ReactionChoice{core::action::UseStratagem{o.stratagem, u, std::nullopt, o.mode},
+                                head + unit_display_name(state, u), u});
         }
     }
+    out.insert(out.end(), extra_.begin(), extra_.end());  // M149 (D-151)
     return out;
 }
 
@@ -188,6 +441,15 @@ std::string StratagemPicks::decline_label() const {
 
 std::string StratagemPicks::headline() const {
     if (!info_) return "";
+    if (offers_faction() && !offers_core()) {
+        // M149 (D-151): "Use ENDLESS IRE? (15.01)", with the records' triggered rules of the moment.
+        std::string names;
+        for (const core::StratagemOption& o : info_->options) names += (names.empty() ? "" : ", ") + o.name;
+        for (const core::RuleOption& o : info_->rule_options) {
+            if (names.find(o.name) == std::string::npos) names += ", " + o.name;
+        }
+        return "Use " + names + "? (15.01)";
+    }
     // D-097 (M96): the windows that follow no roll, by what they offer.
     if (offers(core::Stratagem::CrushingImpact)) return "Crushing Impact? (15.06)";  // D-099 (M97)
     // M110 (D-112): the end of the opponent's Movement phase can offer both 15.08 and 15.07 (one of them is used).
@@ -220,6 +482,17 @@ std::string StratagemPicks::headline() const {
 
 std::string StratagemPicks::hint() const {
     if (!info_) return "";
+    if (!offers_faction()) return base_hint();
+    // M149 (D-151): the faction stratagems' cards, worded from their records (D-135).
+    if (!offers_core()) {
+        std::string s = "You have " + std::to_string(info_->command_points) + " CP. " + faction_hint_;
+        for (const core::RuleOption& o : info_->rule_options) s += " Or " + o.name + ".";
+        return s;
+    }
+    return base_hint() + " Or " + faction_hint_;
+}
+
+std::string StratagemPicks::base_hint() const {
     const std::string cp = std::to_string(info_->command_points) + " CP";
     if (offers(core::Stratagem::CrushingImpact)) {
         return "You have " + cp + ". Crushing Impact: a model of your unit engaged with an enemy unit rolls a D6 per "

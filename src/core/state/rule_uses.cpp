@@ -18,12 +18,13 @@ constexpr std::array<std::pair<RuleLimit, std::string_view>, 4> kLimits{{
     {RuleLimit::OncePerBattle, "once_per_battle"},
 }};
 
-constexpr std::array<std::pair<RuleLifetime, std::string_view>, 5> kLifetimes{{
+constexpr std::array<std::pair<RuleLifetime, std::string_view>, 6> kLifetimes{{
     {RuleLifetime::Phase, "phase"},
     {RuleLifetime::Turn, "turn"},
     {RuleLifetime::BattleRound, "battle_round"},
     {RuleLifetime::UntilYourNextCommandPhase, "until_your_next_command_phase"},
     {RuleLifetime::Battle, "battle"},
+    {RuleLifetime::Attacks, "attacks"},  // M149 (D-151)
 }};
 
 }  // namespace

@@ -346,8 +346,15 @@ void apply_battle_shock_faces(GameState& state, UnitId unit, const std::vector<i
 void pass_battle_shock_automatically(GameState& state, UnitId unit, Events& events);
 // D-099 (M97): 15.05 Explosives at the Shoot decision (10.02): why `side` can't use it on `target`, or nullopt; and the
 // units it can target, in unit order (legal_for(Shoot) lists them after the Shoot templates).
-[[nodiscard]] std::optional<std::string> explosives_problem(const GameState& state, Side side, UnitId target);
+// M149 (D-151): `cost`: the use's CP after 15.01.01's changes (absent: its own).
+[[nodiscard]] std::optional<std::string> explosives_problem(const GameState& state, Side side, UnitId target,
+                                                            std::optional<int> cost = std::nullopt);
 [[nodiscard]] std::vector<UnitId> explosives_targets(const GameState& state, Side side);
+// M149 (D-151): the Shoot decision's moment (10.02: your Shooting phase, no unit selected, no attack, window or effect).
+[[nodiscard]] bool at_shoot_step(const GameState& state, Side side);
+// The stratagem answers of the Shoot decision, after the Shoot templates: Explosives (each target, then with each
+// 15.01.01 rule that can change its cost), then the faction stratagems used in your Shooting phase.
+void append_shoot_step_stratagems(const GameState& state, Side side, std::vector<GameAction>& out);
 
 // ---- effects.cpp: D-099 (M97) the EFFECT of 15.05 Explosives and 15.06 Crushing Impact (FlowState::effect) ----
 
@@ -707,6 +714,33 @@ void open_allocation_window(GameState& state, UnitId target, ModelId model, std:
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::SelectRuleTargets& a);
 void apply_details(GameState& state, Side side, const action::ChooseRuleOption& a, DiceSource& dice, Events& events);
 void apply_details(GameState& state, Side side, const action::SelectRuleTargets& a, DiceSource& dice, Events& events);
+// M149 (D-151): a faction stratagem's EFFECT once its CP are paid (15.01 step 3): for each target, each effect (an
+// "if" in its aura only where it holds): its blocks persist (GameState::rule_effects, with its core abilities granted
+// to the models), its steps are resolved as a triggered rule's (queued at the front, before `set_aside`, the window it
+// was used in, which opens again after them). Returns whether steps were queued.
+bool start_faction_stratagem(GameState& state, Side side, Stratagem s, const std::vector<UnitId>& targets,
+                             std::optional<StratagemWindow> set_aside, Events& events);
+
+// ---- healing.cpp: M149 (D-151) app 02.02.04 healing, app 01.02.03 returned models ----
+// Whether `side` has a record that heals or returns models (its destroyed models are then kept).
+[[nodiscard]] bool keeps_destroyed_models(const GameState& state, Side side);
+// A model destroyed (`before`: its unit before): kept in Unit::destroyed_models while its side heals or returns models.
+void keep_destroyed_model(GameState& state, const Unit& before, ModelId model);
+// The running rule's heal step: its decision (RollDice RuleRoll for a random amount, HealWound, ReturnModel), or
+// nullopt; and its progress when there is none (false: the running step is not a heal step).
+[[nodiscard]] std::optional<PendingDecision> heal_decision(const GameState& state);
+bool heal_progress(GameState& state, Events& events);
+[[nodiscard]] bool heal_roll_running(const GameState& state);
+void roll_heal_amount(GameState& state, DiceSource& dice, Events& events);
+void describe_heal_roll(const GameState& state, RollDiceInfo& info);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::HealWound& d);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::ReturnModel& d);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::HealWound& a);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::ReturnModel& a);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::StopReturningModels& a);
+void apply_details(GameState& state, Side side, const action::HealWound& a, DiceSource& dice, Events& events);
+void apply_details(GameState& state, Side side, const action::ReturnModel& a, DiceSource& dice, Events& events);
+void apply_details(GameState& state, Side side, const action::StopReturningModels& a, DiceSource& dice, Events& events);
 
 // ---- helpers ----
 // Every non-empty subset of `ids` (at most 2^10 - 1), in bit order: the target sets legal_actions lists

@@ -200,6 +200,10 @@ struct Unit {
     // during the battle (23.02: an AIRCRAFT unit at the end of the opponent's turn), so 20.03 does not destroy it at the
     // end of the third battle round. Set from then on. JSON "repositioned", omitted when false.
     bool repositioned = false;
+    // M149 (D-151): app 01.02.03 / 02.02.04: the unit's destroyed models as they were set up, in the order destroyed,
+    // kept only while its side has a record that heals or returns models (a model returned or revived leaves the list).
+    // JSON "destroyed_models", omitted when empty, so every older file reads and writes as before.
+    std::vector<Model> destroyed_models;
 
     friend bool operator==(const Unit&, const Unit&) = default;
 };
