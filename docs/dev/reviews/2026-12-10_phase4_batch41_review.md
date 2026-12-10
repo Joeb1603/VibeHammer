@@ -88,8 +88,12 @@ the Debug `wh40k_datasheet_check`):
   read only with army rules on, so the off path is untouched), with the test
   `R22_02_FactionAbilities.AnArmyRuleAttachesInAMissionPackGame` (the stock Strike Force lists on a Take and Hold
   layout: Dark Pacts and Synapse on every unit that has them; it fails without the fix). The same one-game trace now
-  uses Dark Pacts, Resilient Organism and Shadow in the Warp through the chooser. The soak with army rules on was run
-  again on the fixed binary (below). The matrix half of question 11 stands.
+  uses Dark Pacts, Resilient Organism and Shadow in the Warp through the chooser. The soak with army rules on, run
+  again on the fixed binary (751755d, `--soak 1 --games 3 --army-rules 1`): the same summary, 108 of 108 rows drawn and
+  clean, house 108 of 108 and pack 108 of 108 games clean, 0 rejected, 0 reverted, 0 fallbacks, exit 0. With army rules
+  off the fix changes nothing (the parts are read only with army rules on): the first 15 matrix games of the identity
+  set are identical to `main`'s binary, and the full `ctest` passed (3,194 of 3,194). The matrix half of question 11
+  stands.
 - **The stock lists at Strike Force with army rules on, both ways** (`--army-a
   data/armies/chaos_space_marines_strike_force.json --army-b data/armies/tyranids_strike_force.json --battle-size
   strike_force --army-rules 1 --games 3 --per-game 1`, the house mission): `--first A`: 3 of 3 finished, winners B, A, A
