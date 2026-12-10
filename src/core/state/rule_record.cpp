@@ -779,7 +779,10 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
     if (kind == "roll" && b.is_object() && b.contains("table")) {
         // M149 (D-151): a D6's table of mortal wounds (Fleshy Curse), each face in exactly one row.
         only_keys(b, {"table"}, at);
-        RecordRollStep x;
+        // Built in place: GCC 13's -O3 flags moving a RecordRollStep into the variant (-Wmaybe-uninitialized, a false
+        // positive on `cp`), which -Werror makes fatal in a Linux Release build.
+        RecordStep step{std::in_place_type<RecordRollStep>};
+        RecordRollStep& x = std::get<RecordRollStep>(step);
         const Json& t = b.at("table");
         if (!t.is_array() || t.size() < 2) fail(at, "D-151: a table has two or more rows");
         std::array<int, 7> seen{};
@@ -802,7 +805,7 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
         for (int f = 1; f <= 6; ++f) {
             if (seen[static_cast<std::size_t>(f)] == 0) fail(at, "D-151: every face of the D6 is in a row");
         }
-        return x;
+        return step;
     }
     if (kind == "heal") {
         // M149 (D-151): app 02.02.04 (heal), app 01.02.03 (return models).
@@ -848,7 +851,8 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
     }
     if (kind == "roll") {
         only_keys(b, {"on", "do"}, at);
-        RecordRollStep x;
+        RecordStep step{std::in_place_type<RecordRollStep>};  // built in place, as the table's form above
+        RecordRollStep& x = std::get<RecordRollStep>(step);
         x.on = integer(b.at("on"), "on", at);
         if (x.on < 2 || x.on > 6) fail(at, "D-150: a D6's success is 2-6");
         const Json& d = b.at("do");
@@ -858,7 +862,7 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
         }
         x.cp = d[0].at("cp").get<int>();
         if (x.cp < 1) fail(at, "D-150: a CP gain is at least 1");
-        return x;
+        return step;
     }
     // "cp"
     if (!b.is_number_integer()) {
