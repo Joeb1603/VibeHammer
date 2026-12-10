@@ -12,7 +12,8 @@ namespace wh40k::client {
 
 // M106 (D-108): KeepAway is the 8" round each enemy model that a scout move must end beyond (24.32) and a unit with
 // Infiltrators must be set up beyond outside its zone (24.20).
-enum class RingKind { MoveRange, Engagement, Coherency, WeaponRange, ChargeDistance, KeepAway };
+// M153 (D-155): Aura, an army rule's aura range (22.01).
+enum class RingKind { MoveRange, Engagement, Coherency, WeaponRange, ChargeDistance, KeepAway, Aura };
 
 // D-074 part 3 (M66): a ring round an oval base, `offset_mm` out from its edge at `facing_deg`: the ellipse's offset
 // curve (offset_outline), not a scaled ellipse.

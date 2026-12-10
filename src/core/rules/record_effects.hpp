@@ -103,6 +103,42 @@ void add_record_weapon_abilities(const GameState& state, const Unit& unit, const
 
 // 01.07: the D6 the unit's battle-shock test rolls: 2, or 3 with a record's roll change (Synapse).
 [[nodiscard]] int battle_shock_dice(const GameState& state, const Unit& unit);
+// M153 (D-155): the records whose roll change makes the unit's battle-shock test 3D6 now (Synapse), each once, in record
+// order; empty with none (battle_shock_dice is then 2).
+[[nodiscard]] std::vector<std::uint32_t> battle_shock_dice_records(const GameState& state, const Unit& unit);
+
+// ---- M153 (D-155): read-only views for the client ----
+
+// An aura in play (22.01): a record's passive aura effect of side `side`, the source models on the battlefield it is
+// measured from with each one's range (its own "range_in", or another record's change of it: Synaptic Linchpin), and the
+// units it applies to now (aura_holds), in unit order.
+struct AuraSourceModel {
+    ModelId model;
+    float range_mm = 0.0f;
+    friend bool operator==(const AuraSourceModel&, const AuraSourceModel&) = default;
+};
+struct AuraInPlay {
+    std::uint32_t record = 0;
+    std::uint32_t effect = 0;
+    Side side = Side::A;
+    std::vector<AuraSourceModel> sources;
+    std::vector<UnitId> affected;
+    friend bool operator==(const AuraInPlay&, const AuraInPlay&) = default;
+};
+// Every aura in play, by record, effect and side; empty with army rules off.
+[[nodiscard]] std::vector<AuraInPlay> auras_in_play(const GameState& state);
+
+// An effect of a record that holds for a unit (or one of its models) now: its passive effects and the triggered
+// effects' persisting entries (with the option chosen), as the readers see them (for_each_effect).
+struct RecordInEffect {
+    std::uint32_t record = 0;
+    std::uint32_t effect = 0;
+    std::optional<std::uint32_t> option;
+    friend bool operator==(const RecordInEffect&, const RecordInEffect&) = default;
+};
+// Those of `unit` (`model`: of that model; nullptr: of the unit as a whole), each once, in for_each_effect's order;
+// empty with army rules off.
+[[nodiscard]] std::vector<RecordInEffect> records_in_effect(const GameState& state, const Unit& unit, const Model* model);
 
 // ---- M150 (D-152) ----
 
@@ -113,6 +149,10 @@ void add_record_weapon_abilities(const GameState& state, const Unit& unit, const
 // The net of the records' modifiers of `unit`'s charge roll for the charge targets `targets` (Eager for Vengeance: +1
 // when its focus of hatred is one of them, 11.04); 0 with no record.
 [[nodiscard]] int record_charge_bonus(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets);
+// M153 (D-155): the same modifiers, each with its record as source (record_charge_bonus is their net), for the client's
+// charge card.
+[[nodiscard]] std::vector<Modifier> record_charge_modifiers(const GameState& state, const Unit& unit,
+                                                            const std::vector<UnitId>& targets);
 // The consolidation block in force for `unit` (Overrun's, "until the end of the phase"), or nullopt.
 [[nodiscard]] std::optional<RecordConsolidation> record_consolidation(const GameState& state, const Unit& unit);
 

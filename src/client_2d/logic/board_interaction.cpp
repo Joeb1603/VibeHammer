@@ -1,5 +1,7 @@
 #include "board_interaction.hpp"
 
+#include "army_rules_view.hpp"
+
 #include <algorithm>
 #include <type_traits>
 #include <variant>
@@ -106,6 +108,12 @@ void describe(const core::GameState& state, const a::Shoot& shoot, MenuEntry& en
         }
     }
     for (EffectLine& line : random_characteristic_lines(*p)) entry.effects.push_back(std::move(line));  // D-069
+    // M153 (D-155): the army rules' modifiers of these attacks, each with its source (core's selection_attack_values).
+    if (!selections.empty()) {
+        for (EffectLine& line : selection_record_lines(state, selections.front(), context, AttackRoll::All)) {
+            entry.effects.push_back(std::move(line));
+        }
+    }
 }
 
 void describe(const core::GameState& state, const a::Fight& fight, core::UnitId target, MenuEntry& entry) {
@@ -129,6 +137,12 @@ void describe(const core::GameState& state, const a::Fight& fight, core::UnitId 
         attacker != nullptr ? core::fighting_context(*attacker) : core::AttackContext{core::AttackType::Fighting, false};
     entry.effects = effect_lines(*p, selections, context, std::nullopt, state.find_unit(target));
     for (EffectLine& line : random_characteristic_lines(*p)) entry.effects.push_back(std::move(line));  // D-069
+    // M153 (D-155): the army rules' modifiers of these attacks, each with its source (core's selection_attack_values).
+    if (!selections.empty()) {
+        for (EffectLine& line : selection_record_lines(state, selections.front(), context, AttackRoll::All)) {
+            entry.effects.push_back(std::move(line));
+        }
+    }
 }
 
 // D-038 / D-045: every click menu ends with Cancel. Its action is never submitted (choose() handles the

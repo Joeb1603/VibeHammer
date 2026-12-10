@@ -334,7 +334,13 @@ Titanicus Traitoris's keyword swap; `MusterRule::allies`: every model's keyword,
 no enhancements), BSData's 101 unknown category limits read from its conditions as caps on the army's units
 (`CategoryLimit::conditional`; none unknown), and the 116 bearer-less enhancements corrected from Wahapedia's "X only"
 line (kind `enhancement_bearer`) with BSData's other bearers cross-checked in `roster_data.md`; `army_problems` checks
-them ("25.04 (D-154): ") and random rosters respect them; play is byte for byte as before. The
+them ("25.04 (D-154): ") and random rosters respect them; play is byte for byte as before. M153 made the client for
+army rules (D-155): with army rules on, a cards window beside a human's decision words every stratagem and rule it is
+about (core stratagems in our own words), the headline names a rule instead of its index, each record modifier and
+re-roll is shown with its source on the dice cards and the attack previews (core's `selection_attack_values`), the
+datasheet window lists the rules in effect, auras are drawn on the board (22.01) with the units in them marked, and the
+sidebar's Stratagems panel lists a side's stratagems, usable now or why not (15.01); with army rules off the client
+shows exactly what it showed before, and play is byte for byte as before. The
 finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -347,7 +353,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M152, verbatim
+docs/plan_archive.md      the finished milestones M0–M153, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (GW copyright)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -773,6 +779,13 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   through `category_limit_cap(limit, size, detachments, army)` (the army's datasheet names), `ally_units` /
   `ally_problems` (`core/data/muster.hpp`); the fetch tool's `type_ally_rule`, `cap_steps`, `correct_bearer` and
   `bearer_crosscheck`. A new allies rule is a typed sentence form, never text the engine reads.
+- The client for army rules (M153, D-155): core's read-only `selection_attack_values` (`core/rules/attacks.hpp`: the
+  values a batch's profile is built from), `record_charge_modifiers`, `battle_shock_dice_records`, `auras_in_play` and
+  `records_in_effect` (`core/rules/record_effects.hpp`); in `client_2d/logic/`: `army_rules_view.hpp` (modifiers with
+  their sources, the attack, charge and battle-shock lines, the datasheet's lines, `aura_views` / `aura_circles` /
+  `aura_tooltip`, `stratagem_list`), `stratagem_picks.hpp` (`core_stratagem_card`, `rule_card`, `decision_cards`),
+  `decision_headline` (`action_text.hpp`), `RingKind::Aura`, `--open-stratagems`. Every view returns nothing without
+  records in play; a new block needs its words in `rule_block_words` / `block_words` (`M153_Cards` fails on raw JSON).
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

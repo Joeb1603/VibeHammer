@@ -211,7 +211,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
     // D-051: casualties are picked on the board; without the board only the default order is offered.
     if (casualties_) {
         if (!begin_bar("Use default order")) return std::nullopt;
-        headline(gs, session.pending()->side, core::describe(gs, *session.pending()));
+        headline(gs, session.pending()->side, decision_headline(gs, *session.pending()));
         ImGui::TextWrapped("Pick the casualties on the board, or use the default order.");
         ImGui::TableNextColumn();
         if (primary_button("Use default order", false)) chosen = casualties_->action();
@@ -345,7 +345,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
     const bool lone = view.buttons.size() == 1 && view.templates.empty();
     if (!begin_bar(lone ? action_label(gs, view.buttons.front()) : std::string())) return std::nullopt;
 
-    headline(gs, session.pending()->side, core::describe(gs, *session.pending()));
+    headline(gs, session.pending()->side, decision_headline(gs, *session.pending()));
     if (const std::optional<std::string> hint = decision_hint(gs)) ImGui::TextWrapped("%s", hint->c_str());  // M113
     bool path_hint = false;
     bool deploy_hint = false;
@@ -415,7 +415,7 @@ std::optional<core::GameAction> DecisionPanel::draw_mission_picks(const GameSess
     if (!begin_bar(secondary ? "Use Fixed: Engage on All Fronts and Behind Enemy Lines" : "Select these (99)")) {
         return std::nullopt;
     }
-    headline(gs, session.pending()->side, core::describe(gs, *session.pending()));
+    headline(gs, session.pending()->side, decision_headline(gs, *session.pending()));
     ImGui::TextWrapped("%s", missions_.hint().c_str());
     const float em = ImGui::GetFontSize();
     const std::size_t n = secondary ? missions_.fixed_cards().size() : missions_.items().size();
@@ -481,7 +481,7 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
 
     // D-029: while picking a target the headline says so; otherwise it is the decision.
     const std::string prompt = board.prompt(gs);
-    headline(gs, session.pending()->side, prompt.empty() ? core::describe(gs, *session.pending()) : prompt);
+    headline(gs, session.pending()->side, prompt.empty() ? decision_headline(gs, *session.pending()) : prompt);
     ImGui::TextWrapped("%s", board.hint(gs).c_str());
     if (const std::optional<std::string> note = move_note(gs)) ImGui::TextWrapped("%s", note->c_str());  // M113
     // D-031: weapons are only chosen after the target; "Custom..." on the target edits them per model here.

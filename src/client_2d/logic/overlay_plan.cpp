@@ -139,6 +139,7 @@ std::string_view ring_name(RingKind kind) {
         case RingKind::WeaponRange: return "Weapon ranges";
         case RingKind::ChargeDistance: return "Charge distance";
         case RingKind::KeepAway: return "8\" keep-away";  // M106 (D-108)
+        case RingKind::Aura: return "Aura";  // M153 (D-155)
     }
     return "";
 }
@@ -173,6 +174,9 @@ std::string_view ring_meaning(RingKind kind) {
             return "8\" around the enemy models: a scout move must end more than 8\" from every enemy unit (24.32), and "
                    "a unit with Infiltrators set up outside its deployment zone must be more than 8\" from every enemy "
                    "unit and the enemy's deployment zone (24.20)";
+        case RingKind::Aura:  // M153 (D-155)
+            return "an army rule's aura: a unit with a model within this range of one of its source models is within "
+                   "the aura and gains its effect (22.01); the units in it are marked";
     }
     return "";
 }
@@ -187,6 +191,7 @@ std::string_view ring_summary(RingKind kind) {
         case RingKind::WeaponRange: return "the selected model's weapon ranges, while choosing shots";
         case RingKind::ChargeDistance: return "the charge roll: how far a unit that rolled to charge can move";
         case RingKind::KeepAway: return "8\" around the enemy models, for a scout move or an Infiltrators set-up (24.32, 24.20)";
+        case RingKind::Aura: return "the army rules' auras (with army rules on), the units in them marked (22.01)";
     }
     return "";
 }

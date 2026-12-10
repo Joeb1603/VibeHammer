@@ -10860,3 +10860,49 @@ Not here:
 - [x] The Release soak (`--soak 1 --games 1`, Strike Force): 36 faction rows, 36 drawn, 36 clean, house mission 36 of
   36 games clean, mission pack 36 of 36; 0 rosters with legality unverified (M145's soak at `--games 3`: 51 of 108).
 - [x] Docs: D-154, `CLAUDE.md`, the coverage report.
+
+## M153: the client for army rules (D-155) ✅ (done)
+
+**Scope:** batch 4.1's item 9.
+- Decisions in words, from a record's structure only (D-135): an optional use (`UseRule`: the rule, what it does and
+  its limit), a choice (`ChooseRuleOption`), a selection (`SelectRuleTargets`), a faction stratagem's answer (its cost
+  and a cost change), and the decisions a running rule makes (a heal, a returned model, a rule's move).
+- Each modifier with its source on the dice cards (hit, wound, save, damage, charge, battle-shock, a rule's Leadership
+  test; a re-roll's source) and the attack previews (the shoot and fight menus), from core's queries, never recomputed
+  in the client; the datasheet window shows the characteristics a record changes and the abilities it grants, with
+  their sources.
+- Auras drawn on the board (22.01), toggled like the other overlays, the aura's name on hover and the units in it
+  marked.
+- Stratagem cards (WHEN, TARGET, EFFECT, CP) in the window and at the Shoot step, core and faction; a side's stratagem
+  list (its faction stratagems and the core ten, usable now or why not) from the sidebar.
+- `M153_*` logic tests and screenshots under `xvfb-run`, with the manual mouse checks listed for the user.
+
+Not here:
+- The bot's use of army rules (M154).
+- Any engine change: play stays byte for byte as before; a read-only query core lacks is added with a test.
+
+**Rules:**
+- 22.01, 15.01; the app's 02.02.01, 01.03.01 and 01.03.02 (D-093).
+- Decisions: D-024, D-095, D-096, D-135, D-147-D-154.
+
+**Design** (D-155 records it as built)
+1. **Core:** `selection_attack_values` (`core/rules/attacks.hpp`; `gather_attack_batches` builds each profile from it),
+   `record_charge_modifiers`, `battle_shock_dice_records`, `auras_in_play`, `records_in_effect`
+   (`core/rules/record_effects.hpp`).
+2. **The client's logic:** `army_rules_view.hpp` (modifiers with their sources, the attack, charge and battle-shock
+   lines, the datasheet's lines, the auras, a side's stratagem list), `stratagem_picks.hpp` (`core_stratagem_card`,
+   `rule_card`, `decision_cards`; words for every block of the stock records), `dice_cards.cpp`,
+   `board_interaction.cpp`, `decision_headline`, `RingKind::Aura`, `--open-stratagems`.
+3. **The screen:** the cards window beside a human's decision, the Stratagems panel, the aura rings, tooltip and marks,
+   the datasheet window's "Army rules in effect now".
+
+**Acceptance**
+- [x] Every new view and wording tested with army rules on and off (`tests/client/m153_test.cpp`: `M153_Off`,
+  `M153_Modifiers`, `M153_DiceCards`, `M153_Previews`, `M153_Headline`, `M153_Auras`, `M153_Datasheet`,
+  `M153_Stratagems`, `M153_Cards`); off shows nothing new (`M153_Off`).
+- [x] The core queries tested (`tests/m153_client_queries_test.cpp`: `D155_Queries`, the batch's profile included).
+- [x] No engine change: the replays, saved-file and coverage guards pass; the core, client and bot test binaries pass.
+- [x] Screenshots under `xvfb-run` (the pre-game notice, the `UseRule` window with its card, the `ChooseRuleOption`,
+  a faction stratagem's card, the Stratagems panel, a hit and a wound roll's cards with their sources, the attack
+  preview with its sources, the aura overlay), each read and fixed; saves by `M153_Screens.DISABLED_WriteSavesWithArmyRules`.
+- [x] Docs: D-155, `CLAUDE.md`, `docs/dev/client_flags.md`; the manual mouse checks in "Open for the user".

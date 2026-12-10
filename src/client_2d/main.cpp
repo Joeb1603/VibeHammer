@@ -57,6 +57,7 @@
 #include <vector>
 
 #include "action_text.hpp"
+#include "army_rules_view.hpp"
 #include "army_builder.hpp"
 #include "army_builder_screen.hpp"
 #include "layout_editor_screen.hpp"
@@ -729,6 +730,12 @@ public:
     void open_notice(bool open) {
         if (open && mode_ == Mode::Play) notice_open_ = true;
     }
+    // --open-stratagems (M153, D-155): the sidebar's Stratagems panel open on that side's list.
+    void open_stratagems(std::optional<core::Side> side) {
+        if (!side) return;
+        stratagems_open_ = true;
+        stratagems_side_ = *side;
+    }
     // --open-add, --open-detachments (M140): open a side's add-unit list or detachment list in the builder.
     void open_builder_lists(const std::optional<std::pair<core::Side, std::string>>& add,
                             std::optional<core::Side> detachments) {
@@ -867,6 +874,9 @@ public:
             rings.insert(rings.end(), disembark->rings.begin(), disembark->rings.end());
         }
         ring_circles_ = ring_circles(state(), rings, drag_overrides(), drag_facings());
+        // M153 (D-155): the army rules' auras (22.01), drawn with the other rings; the units in them are marked.
+        auras_ = overlays_.auras ? aura_views(state()) : std::vector<AuraView>{};
+        for (const Circle& c : aura_circles(state(), auras_)) ring_circles_.push_back(c);
         // Rings stop at the battlefield edge (no model can be beyond it).
         const Rectangle field = camera_.to_screen(core::Rect{0.0f, 0.0f, state().battlefield.width_mm,
                                                              state().battlefield.depth_mm});
@@ -875,6 +885,7 @@ public:
         draw_reach();  // D-040: under the rings
         draw_overlays(camera_, outline_arcs(ring_circles_), ui_scale());
         draw_ring_paths(camera_, outline_paths(ring_circles_), ui_scale());  // D-074 part 3: oval rings
+        draw_aura_marks();  // M153 (D-155)
         EndScissorMode();
         draw_selection_and_moves();
         draw_deploy_ghost();  // M76: over the battlefield's models
@@ -1825,6 +1836,19 @@ private:
         if (IsKeyPressed(KEY_END)) go_to(timeline_.size() - 1);
     }
 
+    // M153 (D-155): a small mark on each model of a unit inside an aura (22.01), in the aura ring's colour.
+    void draw_aura_marks() {
+        if (auras_.empty()) return;
+        const Color colour = ring_color(RingKind::Aura);
+        for (const core::Unit& u : state().units) {
+            if (!in_an_aura(auras_, u.id)) continue;
+            for (const core::Model& m : u.models) {
+                const Vector2 at = camera_.to_screen(m.position.x, m.position.y);
+                DrawCircleV(at, 3.0f * ui_scale(), colour);
+            }
+        }
+    }
+
     // D-028: what the rings under the cursor mean.
     void draw_ring_tooltip(const core::Position& at) {
         std::vector<RingKind> kinds;
@@ -1835,12 +1859,20 @@ private:
         const std::vector<std::string> terrain = terrain_tooltip(state(), at);  // M88 (D-087)
         std::vector<std::string> objectives = objective_tooltip(state(), at);  // M109 (D-111)
         for (std::string& line : mission_tooltip(state(), at)) objectives.push_back(std::move(line));  // M133 (D-135)
-        if (kinds.empty() && terrain.empty() && objectives.empty()) return;
+        const std::vector<std::string> auras = aura_tooltip(state(), auras_, at);  // M153 (D-155)
+        if (kinds.empty() && terrain.empty() && objectives.empty() && auras.empty()) return;
         ImGui::BeginTooltip();
         ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
         for (const RingKind k : kinds) {
             ImGui::TextColored(to_imvec(ring_color(k)), "%s", std::string(ring_name(k)).c_str());
             ImGui::TextUnformatted(std::string(ring_meaning(k)).c_str());
+        }
+        for (const std::string& line : auras) {  // M153 (D-155): each aura's name, what it does and who is in it
+            if (line.rfind("  ", 0) == 0) {
+                ImGui::TextUnformatted(line.c_str());
+            } else {
+                ImGui::TextColored(to_imvec(ring_color(RingKind::Aura)), "%s", line.c_str());
+            }
         }
         for (const std::string& line : objectives) {
             ImGui::TextColored(ImVec4(0.95f, 0.85f, 0.45f, 1.0f), "%s", line.c_str());
@@ -2037,14 +2069,18 @@ private:
             bool open = true;
             const bool visible = ImGui::Begin(sheet_title(id).c_str(), &open, ImGuiWindowFlags_NoCollapse);
             ImGui::PopStyleColor(2);
-            if (visible) draw_datasheet(datasheet_view(*u, state().army_rules ? &*state().army_rules : nullptr));
+            if (visible) {
+                draw_datasheet(datasheet_view(*u, state().army_rules ? &*state().army_rules : nullptr),
+                               army_rule_lines(state(), *u));  // M153 (D-155)
+            }
             ImGui::End();
             if (open) keep.push_back(id);
         }
         open_sheets_ = std::move(keep);
     }
 
-    static void draw_datasheet(const DatasheetView& v) {
+    // M153 (D-155): `in_effect`: the army rules in effect on the unit now (army_rule_lines; empty with them off).
+    static void draw_datasheet(const DatasheetView& v, const std::vector<std::string>& in_effect = {}) {
         ImGui::Text("%s, %s", v.side.c_str(), v.models.c_str());
         // M107 (D-109): an attached unit's parts (19.01).
         if (!v.parts.empty()) ImGui::TextDisabled("Attached unit (19.01):");
@@ -2089,6 +2125,13 @@ private:
                                a.label.c_str());
             ImGui::TextUnformatted(a.text.c_str());
             ImGui::Spacing();
+        }
+        if (!in_effect.empty()) {  // M153 (D-155): each with its source
+            ImGui::SeparatorText("Army rules in effect now");
+            for (const std::string& line : in_effect) {
+                ImGui::Bullet();
+                ImGui::TextColored(ImVec4(0.5f, 0.9f, 0.85f, 1.0f), "%s", line.c_str());
+            }
         }
         ImGui::SeparatorText("Keywords (hover for what they mean)");
         draw_help_tokens(v.keyword_help, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
@@ -2638,6 +2681,7 @@ private:
         ImGui::End();
         if (has_view()) draw_datasheets();  // D-034
         if (mode_ == Mode::Play && notice_open_) draw_notice();  // M145 (D-147)
+        if (has_view() && !notice_open_) draw_decision_cards();  // M153 (D-155)
         // D-033: the dice pop-up, over everything else.
         if (has_view() && mode_ == Mode::Play) {
             // D-096 (M95): the rolled card of a roll a human's window waits after carries the window's buttons.
@@ -2784,8 +2828,14 @@ private:
             if (mission && ImGui::CollapsingHeader("Mission", ImGuiTreeNodeFlags_DefaultOpen)) draw_mission_panel(*mission);
         };
         if (pack) draw_mission();
+        if (stratagems_open_) ImGui::SetNextItemOpen(false, ImGuiCond_Once);  // M153: --open-stratagems shows the list
         if (ImGui::CollapsingHeader("Game", ImGuiTreeNodeFlags_DefaultOpen)) draw_game_info();
         if (!pack) draw_mission();
+        // M153 (D-155): each side's stratagems (15.01), with army rules on.
+        if (state().army_rules) {
+            if (stratagems_open_) ImGui::SetNextItemOpen(true, ImGuiCond_Once);
+            if (ImGui::CollapsingHeader("Stratagems")) draw_stratagem_list();
+        }
         ImGui::SeparatorText("Log");
         const float files_h = files_open_ ? frame * 6.0f : frame;
         const float log_h = std::max(frame * 4.0f, ImGui::GetContentRegionAvail().y - files_h);
@@ -2793,6 +2843,94 @@ private:
         draw_logs();
         ImGui::EndChild();
         draw_files();
+    }
+
+    // M153 (D-155): a side's faction stratagems and the core ten, each usable now (green) or why not; the card on hover.
+    void draw_stratagem_list() {
+        if (ImGui::RadioButton("Side A", stratagems_side_ == core::Side::A)) stratagems_side_ = core::Side::A;
+        ImGui::SameLine();
+        if (ImGui::RadioButton("Side B", stratagems_side_ == core::Side::B)) stratagems_side_ = core::Side::B;
+        ImGui::SameLine();
+        ImGui::TextDisabled("%d CP", state().command_points[core::side_index(stratagems_side_)]);
+        ImGui::PushTextWrapPos(0.0f);
+        bool core_heading = false;
+        for (const StratagemRow& row : stratagem_list(state(), stratagems_side_)) {
+            if (!row.faction && !core_heading) {
+                ImGui::SeparatorText("Core stratagems");
+                core_heading = true;
+            }
+            const ImVec4 colour = row.usable ? ImVec4(0.45f, 0.95f, 0.45f, 1.0f) : ImVec4(0.75f, 0.75f, 0.75f, 1.0f);
+            ImGui::TextColored(colour, "%s (%dCP)", row.card.name.c_str(), row.card.cp);
+            if (ImGui::IsItemHovered()) draw_card_tooltip(row.card);
+            ImGui::Indent();
+            ImGui::TextDisabled("%s", row.why.c_str());
+            ImGui::Unindent();
+        }
+        ImGui::PopTextWrapPos();
+    }
+
+    static void draw_card_tooltip(const StratagemCard& card) {
+        ImGui::BeginTooltip();
+        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
+        draw_stratagem_card(card, {});
+        ImGui::PopTextWrapPos();
+        ImGui::EndTooltip();
+    }
+
+    // M153 (D-155): a card's WHEN / TARGET / EFFECT (15.01), as the printed cards set them out.
+    static void draw_stratagem_card(const StratagemCard& card, const std::string& discount) {
+        ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.4f, 1.0f), "%s", card.name.c_str());
+        ImGui::SameLine();
+        ImGui::TextColored(ImVec4(0.55f, 0.8f, 1.0f, 1.0f), "%dCP", card.cp);
+        if (!discount.empty()) ImGui::TextColored(ImVec4(0.55f, 0.8f, 1.0f, 1.0f), "%s", discount.c_str());
+        for (const auto& [label, text] : {std::pair<const char*, const std::string*>{"WHEN:", &card.when},
+                                          {"TARGET:", &card.target}, {"EFFECT:", &card.effect}}) {
+            ImGui::TextDisabled("%s", label);
+            ImGui::SameLine();
+            ImGui::TextWrapped("%s", text->c_str());
+        }
+    }
+
+    static void draw_rule_card(const RuleCard& card) {
+        ImGui::TextColored(ImVec4(0.5f, 0.9f, 0.85f, 1.0f), "%s", card.name.c_str());
+        std::string notes = card.optional ? "optional" : "";
+        if (!card.limit.empty()) notes += (notes.empty() ? "" : ", ") + card.limit;
+        if (!notes.empty()) {
+            ImGui::SameLine();
+            ImGui::TextDisabled("(%s)", notes.c_str());
+        }
+        for (const auto& [label, text] : {std::pair<const char*, const std::string*>{"WHEN:", &card.when},
+                                          {"FOR:", &card.who}, {"EFFECT:", &card.effect}}) {
+            ImGui::TextDisabled("%s", label);
+            ImGui::SameLine();
+            ImGui::TextWrapped("%s", text->c_str());
+        }
+    }
+
+    // M153 (D-155): the cards of what a human's pending decision is about (decision_cards), beside the action bar at
+    // the board's top right: a window's stratagems and rules, the Shoot step's stratagems, a running rule's own decision.
+    void draw_decision_cards() {
+        if (mode_ != Mode::Play || !state().pending || bot_sides_[core::side_index(state().pending->side)]) return;
+        const std::vector<DecisionCard> cards = decision_cards(state());
+        if (cards.empty()) return;
+        const Rectangle area = board_area();
+        const float em = ImGui::GetFontSize();
+        const float width = em * 22.0f;
+        ImGui::SetNextWindowPos(ImVec2(area.x + area.width - width - em * 0.5f, area.y + em * 0.5f), ImGuiCond_Always);
+        ImGui::SetNextWindowSizeConstraints(ImVec2(width, 0.0f), ImVec2(width, area.height * 0.8f));
+        ImGui::SetNextWindowBgAlpha(0.92f);
+        if (ImGui::Begin("Cards (hover a button for its words)##cards", nullptr,
+                         ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing |
+                             ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoCollapse)) {
+            ImGui::PushTextWrapPos(0.0f);
+            for (std::size_t i = 0; i < cards.size(); ++i) {
+                if (i > 0) ImGui::Separator();
+                if (cards[i].stratagem) draw_stratagem_card(*cards[i].stratagem, cards[i].discount);
+                if (cards[i].rule) draw_rule_card(*cards[i].rule);
+            }
+            ImGui::PopTextWrapPos();
+        }
+        ImGui::End();
     }
 
     void draw_toolbar() {
@@ -2952,6 +3090,7 @@ private:
         overlay_toggle(RingKind::Coherency, &overlays_.coherency);
         overlay_toggle(RingKind::WeaponRange, &overlays_.ranges);
         overlay_toggle(RingKind::ChargeDistance, &overlays_.charge);
+        if (state().army_rules) overlay_toggle(RingKind::Aura, &overlays_.auras);  // M153 (D-155)
         ImGui::Spacing();
         if (ImGui::Checkbox("Show dice pop-ups", &settings_.show_dice)) {
             if (!settings_.show_dice) dice_.clear();  // D-033
@@ -3538,6 +3677,9 @@ private:
     float applied_scale_ = 0.0f;  // the scale the ImGui style was last built for
     ImGuiStyle base_style_;
     std::vector<Circle> ring_circles_;  // this frame's rings, for the board tooltip
+    std::vector<AuraView> auras_;       // M153 (D-155): this frame's auras, for the board's marks and tooltip
+    bool stratagems_open_ = false;      // M153 (D-155): --open-stratagems
+    core::Side stratagems_side_ = core::Side::A;
     char path_[512] = {};
     char save_path_[512] = {};
     char export_path_[512] = {};
@@ -3685,6 +3827,7 @@ int main(int argc, char** argv) {
     app.open_slot(options.open_slot);      // M75
     app.open_builder_lists(options.open_add, options.open_detachments);  // M140
     app.open_notice(options.open_notice);  // M145
+    app.open_stratagems(options.open_stratagems);  // M153
 
     // --screenshot: render a few frames (ImGui needs them for layout), save the last one, exit.
     int frames_left = options.screenshot ? 4 : -1;
