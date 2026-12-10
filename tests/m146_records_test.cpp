@@ -26,7 +26,9 @@
 #include "core/rules/shooting.hpp"
 #include "core/rules/weapon_abilities.hpp"
 #include "core/serialization/json.hpp"
+#include "core/state/force_disposition.hpp"
 #include "core/state/game_state.hpp"
+#include "core/state/mission_pack.hpp"
 #include "core/state/shared.hpp"
 #include "support/army_rules_helpers.hpp"
 #include "test_helpers.hpp"
@@ -342,6 +344,35 @@ TEST(R22_02_FactionAbilities, AnArmyRuleAppliesWhenTheArmyFactionIsOnTheDatashee
     const Unit& gants = unit_with(gs, Side::B, "Termagants");
     EXPECT_TRUE(attached_to(gs, "Synapse", gants.id));
     EXPECT_EQ(gs.army_rules->sides[1].army_faction, "Tyranids");
+}
+
+// D-148 (the batch's end): a mission-pack game (M126, D-128) is built from its expanded scenario; its records attach to
+// its units as a custom battle's do, while they wait to be set up by hand (they attached to none before the fix).
+TEST(R22_02_FactionAbilities, AnArmyRuleAttachesInAMissionPackGame) {
+    MissionPackChoice pack;
+    pack.dispositions = {ForceDisposition::TakeAndHold, ForceDisposition::TakeAndHold};
+    pack.layout = "data/layouts/take_and_hold_mirror_1.json";
+    const Json scenario = with_stock_rules(mission_pack_battle_scenario(csm_strike_force(), tyranids_strike_force(),
+                                                                        stock_factions(), stock_resolver(), pack));
+    const GameState gs = build_game_state(scenario, stock_resolver(),
+                                          [](const std::string& file) { return read_json_file(repo_root() / file); });
+    ASSERT_TRUE(is_mission_pack(gs));
+    ASSERT_TRUE(gs.army_rules);
+    EXPECT_TRUE(gs.units.empty());  // every unit is set up by hand (D-128)
+    EXPECT_FALSE(gs.army_rules->attachments.empty());
+    int checked = 0;
+    for (const Side side : {Side::A, Side::B}) {
+        const char* name = side == Side::A ? "Dark Pacts" : "Synapse";
+        const InventoryRule* rule = rule_named(gs.army_rules->sides[side_index(side)], RuleKind::ArmyRule, name);
+        ASSERT_NE(rule, nullptr) << name;
+        ASSERT_EQ(rule->status, RuleStatus::Record) << name;
+        for (const Unit& u : gs.undeployed) {
+            if (u.side != side || std::find(rule->units.begin(), rule->units.end(), u.name) == rule->units.end()) continue;
+            EXPECT_TRUE(attached_to(gs, name, u.id)) << name << " on " << u.name;
+            ++checked;
+        }
+    }
+    EXPECT_GT(checked, 2);
 }
 
 TEST(R22_02_FactionAbilities, AnotherArmyFactionLeavesTheArmyRuleOut) {

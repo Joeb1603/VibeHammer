@@ -76,14 +76,20 @@ the Debug `wh40k_datasheet_check`):
   fallbacks in every game; exit 0. Against the run with army rules off, 8 of the 216 games differ, all on the house
   mission and all with Chaos Space Marines or Tyranids on a side (the only factions with records): 8 of those 12 house
   games. Their 12 pack games are the same as with army rules off (round, steps
-  and winner). **Not explained (a check for batch 4.2's first milestone):** two random-roster games on the pack
+  and winner). **Found and fixed at the batch's end (the orchestrator's):** two random-roster games on the pack
   (`--random-armies 1 --faction-a chaos_space_marines --faction-b tyranids --mission-pack roster --games 2 --per-game 1`)
-  have the same actions and trace hashes with army rules on and off (only the state hash differs), while the stock
-  Strike Force lists given with `--army-a` / `--army-b` on the pack (`--mission-pack take_and_hold,take_and_hold`, one
-  game) play differently with army rules on. Either the random rosters drawn there use no rule that the bot or the
-  engine acts on, or army rules don't reach a random roster's units on the pack; M155 changes no code and didn't trace
-  it further. With the matrix finding below, it means the army-rules runs exercise the pack only through lists given by
-  hand. Question 11.
+  had the same actions and trace hashes with army rules on and off. A probe of the built state showed the records
+  carried but **no attachment at all**: `build_game_state_impl`'s mission-pack branch (M126) built the expanded scenario
+  without passing on M146's list of built parts, so in every mission-pack game with army rules on no army rule (22.02)
+  or datasheet or wargear ability (22.04) attached to a unit; enhancements, detachment rules and faction stratagems
+  (attached without a part) still played, which is why the stock lists on the pack played differently while random
+  rosters (whose detachments and enhancements have no records) did not. The client's mission-pack battles had the same gap with the
+  builder's "Army rules" box ticked (its default). The fix passes the parts on (`scenario_loader.cpp`, one argument;
+  read only with army rules on, so the off path is untouched), with the test
+  `R22_02_FactionAbilities.AnArmyRuleAttachesInAMissionPackGame` (the stock Strike Force lists on a Take and Hold
+  layout: Dark Pacts and Synapse on every unit that has them; it fails without the fix). The same one-game trace now
+  uses Dark Pacts, Resilient Organism and Shadow in the Warp through the chooser. The soak with army rules on was run
+  again on the fixed binary (below). The matrix half of question 11 stands.
 - **The stock lists at Strike Force with army rules on, both ways** (`--army-a
   data/armies/chaos_space_marines_strike_force.json --army-b data/armies/tyranids_strike_force.json --battle-size
   strike_force --army-rules 1 --games 3 --per-game 1`, the house mission): `--first A`: 3 of 3 finished, winners B, A, A
@@ -488,15 +494,14 @@ The roadmap's "a faction is done when", for each of the two factions:
     - (b) Leave them listed.
     - *Recommendation: (a),* in batch 4.2's first milestone (they block legal armies' allies).
 11. **The matrix with army rules on** (section 2's finding: the arena's matrix strips each stock list's roster, so
-    `--matrix 1 --army-rules 1` plays no army rule; and the random rosters' pack games played the same with army rules
-    on and off, not explained yet).
+    `--matrix 1 --army-rules 1` plays no army rule; the random rosters' pack games playing the same with army rules
+    on and off was a loader bug, fixed at the batch's end: section 2).
     - (a) Keep each stock list's army faction and detachments on the matrix, with the pack's force disposition
       overriding the roster's, so mission-pack games play army rules in the arena and the army-rules identity set's
       matrix entry means something.
     - (b) Drop the matrix entry from the army-rules identity set and rely on `--mission-pack roster` with random rosters
       (the soak's pack games) for army rules on the mission pack.
     - *Recommendation: (a),* in batch 4.2's first milestone (a small arena change; the army-rules identity set's matrix
-      entry is re-recorded), with the random rosters' pack games checked in the same milestone (traced until it is
-      clear whether their rules play). The stock lists are the ones whose rules are all applied, so they are the lists that show
+      entry is re-recorded). The stock lists are the ones whose rules are all applied, so they are the lists that show
       whether army rules play right on the pack's missions; random rosters apply few rules (most of every other
       faction's rules are not applied yet) and change from run to run.

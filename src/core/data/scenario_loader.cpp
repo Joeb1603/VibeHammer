@@ -934,7 +934,8 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
     if (scenario.contains("mission_pack")) {
         // M126 (D-128): the Companion's mission sequence: expanded from the matrix and the layout, then built as before.
         ExpandedPack e = expand_mission_pack(scenario, files);
-        GameState pack_game = build_game_state_impl(e.scenario, resolve, files);
+        // D-148: the expanded scenario's parts too, so a mission-pack game's records attach to its units.
+        GameState pack_game = build_game_state_impl(e.scenario, resolve, files, parts);
         pack_game.mission->pack = std::move(e.pack);
         if (!e.secondary_deck.is_null()) attach_secondaries(pack_game, e.secondary_deck, files, e.secondary_where);
         return pack_game;

@@ -470,8 +470,8 @@ Open for the user:
   datasheets that don't load, the sentence-form reader (kept as triage), Crucible content, the Marks of Chaos, the bot's
   turn horizon, the own decisions of D-147 to D-156, the two client slips that change the off view, BSData's keyword
   gaps, the matrix with army rules on (M154's army-rules identity set's matrix entry plays no army rule: the arena
-  strips each stock list's roster; random rosters' pack games played the same with army rules on and off, not explained
-  yet); the review's section 6 gathers the batch's manual mouse checks on Windows into one checklist;
+  strips each stock list's roster; the pack's missing record attachments were fixed at the batch's end); the
+  review's section 6 gathers the batch's manual mouse checks on Windows into one checklist;
 - a window offering only a rule (Dark Pacts) has a decline button labelled "No stratagem" (noticed at M153; the
   review's question 9).
 
