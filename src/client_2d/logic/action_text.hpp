@@ -19,6 +19,9 @@ namespace wh40k::client {
 // M113 (D-115): a hint under the headline for 21.03's TakeToTheSkies and 21.02's SurgeMove decisions; nullopt otherwise.
 // M133 (D-135): and mission_hint's for the mission decisions.
 [[nodiscard]] std::optional<std::string> decision_hint(const core::GameState& state);
+// M153 (D-155): the decision panel's headline: core's describe, with a record's rule named in place of its index for
+// ChooseRuleOption and SelectRuleTargets ("Side A: choose one of Dark Pacts' 2 options (D-150)").
+[[nodiscard]] std::string decision_headline(const core::GameState& state, const core::PendingDecision& pending);
 // M133 (D-135): a hint for the Attacker's choice (step 5), a secondary mission step (the card in words) and the marker
 // an action removes; nullopt for any other decision.
 [[nodiscard]] std::optional<std::string> mission_hint(const core::GameState& state);

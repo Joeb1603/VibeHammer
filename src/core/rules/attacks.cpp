@@ -597,6 +597,16 @@ std::vector<AbilityEffect> ability_effects(const WeaponProfile& weapon, const We
     return out;
 }
 
+AttackValues selection_attack_values(const GameState& state, const WeaponSelection& selection,
+                                    const AttackContext& context) {
+    const WeaponProfile& wp = selected_profile(state, selection);
+    const Unit& target = require_unit(state, selection.target);
+    if (!records_in_play(state)) return attack_values(wp, selection, context, &target);
+    const Unit& attacker = *find_unit_of_model(state, selection.attacker);
+    const RecordAttackEffects fx = record_attack_effects(state, attacker, require_model(state, selection.attacker), wp, target);
+    return attack_values(wp, selection, context, &target, &fx);
+}
+
 std::vector<AttackBatch> gather_attack_batches(const GameState& state,
                                                std::span<const WeaponSelection> selections,
                                                const AttackContext& context) {
@@ -607,16 +617,7 @@ std::vector<AttackBatch> gather_attack_batches(const GameState& state,
         const WeaponProfile& wp = selected_profile(state, sel);
         // The hit modifier, cover, [MELTA] and [ANTI] of this selection against its target (D-089, D-101).
         // M146 (D-148): with the records' effects on the attack (decided here, once its targets are selected).
-        const Unit& target = require_unit(state, sel.target);
-        AttackProfile profile;
-        if (records_in_play(state)) {
-            const Unit& attacker = *find_unit_of_model(state, sel.attacker);
-            const RecordAttackEffects fx =
-                record_attack_effects(state, attacker, require_model(state, sel.attacker), wp, target);
-            profile = to_attack_profile(attack_values(wp, sel, context, &target, &fx));
-        } else {
-            profile = selection_attack_profile(wp, sel, context, target);
-        }
+        const AttackProfile profile = to_attack_profile(selection_attack_values(state, sel, context));
         // M148 (D-150): with the records' modifiers of its A (Chance for Glory).
         std::optional<WeaponProfile> modified;
         if (records_in_play(state)) {

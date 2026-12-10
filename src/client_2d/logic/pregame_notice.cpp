@@ -36,8 +36,10 @@ PregameNotice pregame_notice(const core::GameState& state) {
         return n;
     }
     n.army_rules = true;
-    n.summary = "Army rules are on. Each side's rules beyond the core rules are listed; until Phase 4's records only "
-                "the core abilities are applied (D-147).";
+    // M153 (D-155): the rules are applied by their records since M146 (D-148); the ones that are not are listed.
+    n.summary = "Army rules are on. Each side's rules beyond the core rules are applied by their records (D-148); the "
+                "ones not applied are listed with why (D-147). In play, the Stratagems panel and the cards beside a "
+                "decision word them.";
     for (const core::Side side : {core::Side::A, core::Side::B}) {
         NoticeSide& out = n.sides[core::side_index(side)];
         const core::SideInventory& inv = state.army_rules->sides[core::side_index(side)];

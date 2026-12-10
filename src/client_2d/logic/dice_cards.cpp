@@ -5,6 +5,8 @@
 #include <type_traits>
 #include <variant>
 
+#include "army_rules_view.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/dice/modifiers.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/events.hpp"
@@ -96,6 +98,18 @@ const core::AttackBatch* current_batch(const AttackContext& c) {
     return c.batch && *c.batch < c.batches.size() ? &c.batches[*c.batch] : nullptr;
 }
 
+// M153 (D-155): the records' part of the batch's attacks for `roll`, each modifier with its source (core's
+// selection_attack_values for the batch's first selection; none unless they give exactly the batch's profile).
+std::vector<EffectLine> record_lines(const core::GameState& state, const AttackContext& c, AttackRoll roll) {
+    const core::AttackBatch* batch = current_batch(c);
+    if (batch == nullptr || batch->selections.empty() || batch->selections.front() >= c.selections.size()) return {};
+    return selection_record_lines(state, c.selections[batch->selections.front()], c.context, roll, &batch->profile);
+}
+
+void append(std::vector<EffectLine>& notes, std::vector<EffectLine> lines) {
+    for (EffectLine& l : lines) notes.push_back(std::move(l));
+}
+
 const core::WeaponProfile* selection_profile(const core::GameState& state, const core::WeaponSelection& s) {
     const core::Model* m = core::find_model(state, s.attacker);
     if (m == nullptr || s.weapon_index >= m->weapons.size()) return nullptr;
@@ -133,6 +147,7 @@ std::vector<EffectLine> attack_notes(const core::GameState& state, const AttackC
             notes.push_back(std::move(line));
         }
     }
+    append(notes, record_lines(state, c, AttackRoll::Hit));  // M153 (D-155)
     return notes;
 }
 
@@ -288,6 +303,7 @@ DiceCard wound_card(const core::GameState& state, const AttackContext& c, const 
     if (c.attacker) card.roller = side_of(state, *c.attacker, core::Side::A);
     identify(card, core::RollKind::Wound, c.attacker);
     card.need = wound_need(c, rolls.required);
+    card.notes = record_lines(state, c, AttackRoll::Wound);  // M153 (D-155)
     int wounds = 0;
     int criticals = 0;
     for (const core::WoundRoll& r : rolls.rolls) {
@@ -445,6 +461,7 @@ DiceCard damage_roll_card(const core::GameState& state, const AttackContext& c, 
     DiceCard card{roll_label(core::RollKind::Damage), attack_purpose(state, c), damage_need(c), "", "05.04",
                   side_of(state, e.attacker, core::Side::A), {}};
     identify(card, core::RollKind::Damage, e.attacker);
+    card.notes = record_lines(state, c, AttackRoll::Damage);  // M153 (D-155)
     for (const int face : e.roll.dice) card.dice.push_back(DieFace{face, true, false, true});
     std::string line = characteristic_roll_text(e.damage, e.roll);
     line = line.substr(line.find("-> ") + 3);  // "4+1 = 5"
@@ -461,6 +478,7 @@ DiceCard save_card(const core::GameState& state, const AttackContext& c, core::U
     const int ap = armour_penetration(c);
     const core::AllocationGroup* group = c.groups.empty() ? nullptr : &c.groups.front();
     card.need = save_need(c);
+    card.notes = record_lines(state, c, AttackRoll::Save);  // M153 (D-155)
     int saved = 0;
     for (const int r : rolls) {
         DieFace d;
@@ -574,6 +592,7 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                                           std::to_string(*e.skies_distance) + "\" charge (21.03)";
                         }
                         if (e.eligible_targets.empty()) card.result += ": no unit can be reached";
+                        card.notes = charge_record_lines(state, e.unit, e.eligible_targets);  // M153 (D-155)
                         identify(card, core::RollKind::Charge, e.unit);
                         cards.push_back(card);
                     } else if constexpr (std::is_same_v<T, ev::HazardRollsMade>) {
@@ -603,6 +622,7 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                                       (l.success ? "passed" : (e.roll.becomes_battle_shocked ? "battle-shocked" : "failed"));
                         card.roll = core::RollKind::BattleShock;
                         card.unit = e.unit;
+                        card.notes = battle_shock_record_lines(state, e.unit);  // M153 (D-155)
                         cards.push_back(card);
                     } else if constexpr (std::is_same_v<T, ev::BattleShockPassedAutomatically>) {
                         if (!show) return;
@@ -727,6 +747,13 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                         if (l.third_die) card.dice.push_back(DieFace{*l.third_die, l.success, false, false});
                         card.result = std::to_string(l.total()) + ": " +
                                       (l.success ? "passed" : (e.becomes_battle_shocked ? "battle-shocked" : "failed"));
+                        // M153 (D-155): its modifier's source (the rule taking the test) and the records' Ld / 3D6.
+                        if (l.modifier != 0) {
+                            card.notes.push_back(EffectLine{e.rule + ": " + (l.modifier > 0 ? "+" : "") +
+                                                                std::to_string(l.modifier) + " to the test",
+                                                            EffectKind::Active});
+                        }
+                        append(card.notes, battle_shock_record_lines(state, e.unit, e.battle_shock));
                         identify(card, core::RollKind::RuleTest, e.unit);
                         cards.push_back(card);
                     } else if constexpr (std::is_same_v<T, ev::RuleDiceRolled>) {
@@ -810,6 +837,13 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
         // The batch the roll is for (the log names a batch with a random A only once it is gathered).
         const core::AttackFlow& f = *state.flow.attack;
         c.attacker = f.attacker;
+        // M153 (D-155): with army rules on, a game loaded mid-attack (no log of its declarations) still names the
+        // records' modifiers: the flow's own selections and context.
+        if (c.selections.empty() && core::records_in_play(state)) {
+            c.selections = f.selections;
+            c.context = f.context;
+            c.melee = f.context.type == core::AttackType::Fighting;  // "fighting", not "shooting" (the log would say)
+        }
         if (f.rolling) c.batch = f.rolling->batch;
         if (f.current) c.batch = f.current->batch;
         if (c.batch && *c.batch < f.batches.size()) {
@@ -831,13 +865,21 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
             card.purpose = unit + " advancing";
             card.need = "Add the roll to the unit's Move this phase";
             break;
-        case core::RollKind::Charge:
+        case core::RollKind::Charge: {
             card.purpose = unit + " charging";
             card.need = "2D6: how far the charge can move (it must end in engagement range)";
+            // M153 (D-155): the records' modifiers for the enemy units it could charge.
+            std::vector<core::UnitId> enemies;
+            for (const core::Unit& u : state.units) {
+                if (u.side != info->roller) enemies.push_back(u.id);
+            }
+            card.notes = charge_record_lines(state, info->unit, enemies);
             break;
+        }
         case core::RollKind::BattleShock:
             card.purpose = unit;
-            card.need = "2D6: need " + need + " to pass";
+            card.need = std::to_string(info->dice) + "D6: need " + need + " to pass";  // M153: 3D6 with Synapse (D-148)
+            card.notes = battle_shock_record_lines(state, info->unit);  // M153 (D-155)
             break;
         case core::RollKind::Hazard:
             card.purpose = unit + (state.flow.attack ? " after its attacks ([HAZARDOUS] weapons)" : std::string());
@@ -855,14 +897,17 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
         case core::RollKind::Wound:
             card.purpose = attack_purpose(state, c);
             card.need = wound_need(c, info->need.value_or(0));
+            card.notes = record_lines(state, c, AttackRoll::Wound);  // M153 (D-155)
             break;
         case core::RollKind::Save:
             card.purpose = save_purpose(state, c, info->unit);
             card.need = save_need(c);
+            card.notes = record_lines(state, c, AttackRoll::Save);  // M153 (D-155)
             break;
         case core::RollKind::Damage:
             card.purpose = attack_purpose(state, c);
             card.need = damage_need(c);
+            card.notes = record_lines(state, c, AttackRoll::Damage);  // M153 (D-155)
             break;
         case core::RollKind::SustainedHits:  // M102 (D-104)
             card.purpose = attack_purpose(state, c);
@@ -933,6 +978,7 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
         }
         case core::RollKind::RuleTest:  // M148 (D-150): app 01.06.01 / 01.07.02
             card.title = info->battle_shock_test ? "Battle-shock test" : "Leadership test";
+            card.notes = battle_shock_record_lines(state, info->unit, info->battle_shock_test);  // M153 (D-155)
             card.purpose = unit + ": " + info->rule;
             card.need = info->expression + ": need " + need + " to pass (after its modifiers)" +
                         (info->battle_shock_test ? "; failed: battle-shocked" : "; failed: the rule's mortal wounds");

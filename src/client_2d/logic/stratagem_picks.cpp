@@ -51,7 +51,9 @@ std::string text_of(const Json& v) { return v.is_string() ? v.get<std::string>()
 
 // "HERETIC ASTARTES PSYKER or DAEMON unit (not KHORNE)", "your focus unit".
 std::string unit_words(const Json& f, const std::string& noun = "unit") {
+    if (f.is_string()) return f.get<std::string>() == "selected" ? "the selected " + noun : f.get<std::string>();
     if (f.contains("selected")) return "your " + f.at("selected").get<std::string>() + " " + noun;
+    if (f.value("hit", false)) return "enemy " + noun + " hit by those attacks";  // M153 (D-155): Death Scream
     std::string s;
     if (f.contains("keywords")) s = joined(f.at("keywords"), " ") + " ";
     if (f.contains("any_keywords")) s += joined(f.at("any_keywords"), " or ") + " ";
@@ -83,10 +85,15 @@ std::string when_words(const Json& when) {
     const std::string on = when.value("on", std::string());
     const std::string units = when.contains("units") ? unit_words(when.at("units")) : std::string("unit");
     const std::string phase = capitalised(phase_words(when));
+    // M153 (D-155): a moment with no phase (a rule's "each time a unit is selected to shoot or fight") reads "Just
+    // after ...", not "Any phase, just after ...".
+    const std::string just = when.contains("phase") || when.value("player", std::string("any")) == "self"
+                                 ? phase + ", just"
+                                 : std::string("Just");
     if (on == "shoot_step") return phase + ", before a unit is selected to shoot";
-    if (on == "selected_to_shoot") return phase + ", just after a " + units + " is selected to shoot";
-    if (on == "selected_to_fight") return phase + ", just after a " + units + " is selected to fight";
-    if (on == "targets_selected") return phase + ", just after an " + units + " has selected its targets";
+    if (on == "selected_to_shoot") return just + " after a " + units + " is selected to shoot";
+    if (on == "selected_to_fight") return just + " after a " + units + " is selected to fight";
+    if (on == "targets_selected") return just + " after an " + units + " has selected its targets";
     if (on == "destroyed") return "Any phase, just after " + units + " is destroyed";
     if (on == "command_phase") {
         Json command = when;
@@ -107,9 +114,24 @@ std::string when_words(const Json& when) {
             }
             moves += " ";
         }
-        return phase + ", just after an " + units + " ends a " + moves + "move";
+        return just + " after an " + units + " ends a " + moves + "move";
     }
     if (on == "consolidate_step") return phase + ", just before a unit from your army Consolidates";  // M150 (D-152)
+    // M153 (D-155): the triggered rules' other moments (D-150).
+    const std::string player = when.value("player", std::string("any"));
+    const std::string turn = player == "self" ? "your turn" : player == "opponent" ? "your opponent's turn" : "each turn";
+    if (on == "start_of_battle_round") return "The start of each battle round";
+    if (on == "start_of_turn") return "The start of " + turn;
+    if (on == "end_of_turn") return "The end of " + turn;
+    if (on == "has_shot") return just + " after this " + units + " has shot";
+    if (on == "attack_allocated") return "Each time an attack is allocated to this model";
+    if (on == "rule_used") {
+        return (when.contains("phase") ? phase + ", just" : std::string("Just")) + " after " +
+               (when.contains("units") ? "a " + units + " uses " : std::string("it uses ")) +
+               when.value("rule", std::string("a rule"));
+    }
+    if (on == "stratagem_targets") return "Each time you target this unit with a Stratagem";
+    if (on == "deployed") return "After both armies have deployed";
     return on;
 }
 
@@ -144,10 +166,122 @@ std::string target_words(const Json& t) {
 std::string weapons_words(const Json& attacks) {
     std::string s = attacks.contains("type") ? attacks.at("type").get<std::string>() + " " : std::string();
     if (attacks.contains("ability")) s += "[" + upper(attacks.at("ability").get<std::string>()) + "] ";
-    return "its " + s + "weapons";
+    std::string out = "its " + s + "weapons";
+    // M153 (D-155): the attacks' conditions (Focus of Hatred's target, Eager for Vengeance's fall back).
+    if (attacks.contains("target")) {
+        const Json& t = attacks.at("target");
+        if (t.contains("within_objective_range")) {
+            out += t.at("within_objective_range").get<bool>() ? " against a unit within range of an objective"
+                                                              : " against a unit not within range of an objective";
+        } else if (t.contains("selected") || t.contains("keywords") || t.contains("any_keywords")) {
+            out += " against " + unit_words(t);
+        }
+    }
+    if (attacks.value("fell_back", false)) out += " in a turn in which it Fell Back";
+    return out;
+}
+
+// M153 (D-155): a roll's name in a record ("hit" -> "hit roll", "battle_shock" -> "battle-shock test").
+std::string roll_words(const std::string& roll) {
+    if (roll == "battle_shock") return "battle-shock test";
+    return roll + " roll";
+}
+
+std::string block_words(const Json& b);
+
+// M153 (D-155): the blocks a triggered rule or a passive one has beside the stratagems' (D-150's steps, D-149's re-rolls).
+std::optional<std::string> rule_block_words(const Json& b) {
+    if (b.contains("test")) {
+        const Json& t = b.at("test");
+        const bool shock = t.value("kind", std::string()) == "battle_shock";
+        std::string s = t.contains("units") ? unit_words(t.at("units")) + " takes a " : std::string("it takes a ");
+        s += shock ? "Battle-shock test" : "Leadership test";
+        for (const Json& m : t.value("modifiers", Json::array())) {
+            if (m.contains("subtract")) s += ", subtracting " + text_of(m.at("subtract"));
+            if (m.contains("add")) s += ", adding " + text_of(m.at("add"));
+            if (m.contains("within")) {
+                const Json& w = m.at("within");
+                s += " if it is within " + text_of(w.at("range")) + "\" of " + unit_words(w.at("of"), "model");
+            }
+        }
+        std::string fail;
+        for (const Json& f : t.value("fail", Json::array())) fail += (fail.empty() ? "" : ", ") + block_words(f);
+        if (!fail.empty()) s += "; if it is failed: " + fail;
+        return s;
+    }
+    if (b.contains("cp")) {
+        const Json& c = b.at("cp");
+        if (c.is_object() && c.contains("stratagem_cost")) {
+            const int by = c.at("stratagem_cost").get<int>();
+            return std::string(by < 0 ? "reduce" : "increase") + " that Stratagem's CP cost by " +
+                   std::to_string(by < 0 ? -by : by) + " (15.01.01)";
+        }
+        return "you gain " + text_of(c) + "CP";
+    }
+    if (b.contains("roll") && b.at("roll").contains("on")) {
+        const Json& r = b.at("roll");
+        std::string then;
+        for (const Json& d : r.value("do", Json::array())) then += (then.empty() ? "" : ", ") + block_words(d);
+        return "roll one D6: on a " + text_of(r.at("on")) + "+, " + then;
+    }
+    if (b.contains("redeploy")) {
+        const Json& r = b.at("redeploy");
+        std::string s = "redeploy up to " + text_of(r.at("up_to")) + " " + unit_words(r.at("units"), "units");
+        if (r.value("reserves", false)) s += " (they can be placed into strategic reserves)";
+        return s + " (app 03.02.03)";
+    }
+    if (b.contains("reroll")) {
+        const Json& r = b.at("reroll");
+        const std::string dice = r.value("dice", std::string("any"));
+        std::string s = dice == "ones" ? "re-roll a " + roll_words(r.at("roll").get<std::string>()) + " of 1"
+                        : dice == "one" ? "re-roll one die of a " + roll_words(r.at("roll").get<std::string>())
+                                        : "re-roll a " + roll_words(r.at("roll").get<std::string>());
+        if (r.contains("attacks")) s += " for " + weapons_words(r.at("attacks"));
+        return s;
+    }
+    if (b.contains("roll_change")) {
+        const Json& r = b.at("roll_change");
+        const std::string roll = roll_words(r.at("roll").get<std::string>());
+        if (r.contains("dice")) return "its " + roll + "s roll " + text_of(r.at("dice"));
+        if (r.contains("set")) return "change one die of a " + roll + " to " + text_of(r.at("set")) + " (app 01.05.08)";
+    }
+    if (b.contains("ignore_modifiers")) {
+        const Json& i = b.at("ignore_modifiers");
+        return weapons_words(i.value("attacks", Json::object())) + " ignore modifiers to " + joined(i.at("values"), " and ") +
+               " (app 02.02.02)";
+    }
+    if (b.contains("cover")) return std::string("it has the benefit of cover (13.08)");
+    if (b.contains("grant") && b.at("grant").contains("keyword")) {
+        return "its models have the " + b.at("grant").at("keyword").get<std::string>() + " keyword";
+    }
+    if (b.contains("modify")) {
+        const Json& m = b.at("modify");
+        if (m.contains("rule")) {  // Synaptic Linchpin: another rule's range
+            return "its " + m.at("rule").get<std::string>() + " range is " + text_of(m.value("set", Json(0))) + "\"";
+        }
+        if (m.contains("charge_target")) {
+            return "add " + text_of(m.value("add", Json(1))) + " to its Charge roll if one of its charge targets is " +
+                   unit_words(m.at("charge_target"));
+        }
+        const std::string value = m.value("value", std::string("?"));
+        if (value == "hit" || value == "wound") {
+            const std::string whose = m.contains("attacks") ? " for " + weapons_words(m.at("attacks")) : std::string();
+            if (m.contains("add")) return "add " + text_of(m.at("add")) + " to its " + value + " rolls" + whose;
+            if (m.contains("subtract")) return "subtract " + text_of(m.at("subtract")) + " from its " + value + " rolls" + whose;
+        }
+        if (!m.contains("attacks")) {  // a model's characteristic
+            if (m.contains("set")) return "its " + value + " is " + text_of(m.at("set"));
+            if (m.contains("add")) return "add " + text_of(m.at("add")) + " to its " + value;
+            if (m.contains("subtract")) return "subtract " + text_of(m.at("subtract")) + " from its " + value;
+            if (m.contains("improve")) return "improve its " + value + " by " + text_of(m.at("improve"));
+            if (m.contains("worsen")) return "worsen its " + value + " by " + text_of(m.at("worsen"));
+        }
+    }
+    return std::nullopt;
 }
 
 std::string block_words(const Json& b) {
+    if (const std::optional<std::string> r = rule_block_words(b)) return *r;
     if (b.contains("modify")) {
         const Json& m = b.at("modify");
         const Json attacks = m.value("attacks", Json::object());
@@ -337,6 +471,205 @@ std::string stratagem_card_line(const core::GameState& state, core::Stratagem s)
     if (!c) return "";
     return c->name + " (" + std::to_string(c->cp) + "CP). WHEN: " + c->when + ". TARGET: " + c->target + ". EFFECT: " +
            c->effect;
+}
+
+std::optional<StratagemCard> core_stratagem_card(core::Stratagem s) {
+    if (!core::is_core_stratagem(s)) return std::nullopt;
+    using S = core::Stratagem;
+    const std::string name(core::stratagem_name(s));
+    switch (s) {
+        case S::CommandReroll:
+            return StratagemCard{name, 1, "Any phase, just after you make a roll for a unit from your army",
+                                 "That unit or model from your army",
+                                 "You re-roll that roll, test or saving throw (15.02; a die is re-rolled only once)."};
+        case S::InsaneBravery:
+            return StratagemCard{name, 1, "Your Command phase, just before you take a Battle-shock test for a unit",
+                                 "That unit from your army",
+                                 "It automatically passes that Battle-shock test (15.04; once per battle)."};
+        case S::Explosives:
+            return StratagemCard{name, 1, "Your Shooting phase, before a unit is selected to shoot",
+                                 "One unit from your army that is not within Engagement Range",
+                                 "One of its models throws at an enemy unit within 8\" that it can see: roll six D6, each "
+                                 "4+ is a mortal wound (15.05)."};
+        case S::CrushingImpact:
+            return StratagemCard{name, 1, "Your Charge phase, just after a unit from your army ends a Charge move",
+                                 "That unit",
+                                 "One of its models engaged with an enemy unit rolls one D6 per point of its T: each 5+ "
+                                 "is a mortal wound on that enemy unit, each 1 one on your unit, at most 6 each (15.06)."};
+        case S::RapidIngress:
+            return StratagemCard{name, 1, "The end of your opponent's Movement phase",
+                                 "One unit from your army in strategic reserves",
+                                 "It arrives now by an ingress move, as if it were your Movement phase (15.07)."};
+        case S::FireOverwatch:
+            return StratagemCard{name, 1, "Your opponent's Movement or Charge phase, just after an enemy unit moves",
+                                 "One unit from your army not within Engagement Range",
+                                 "It shoots at that enemy unit with snap shooting: only an unmodified 6 hits, and it is "
+                                 "not critical (15.08, 15.09)."};
+        case S::EpicChallenge:
+            return StratagemCard{name, 1, "The Fight phase, just after a unit from your army is selected to fight",
+                                 "One CHARACTER model in that unit",
+                                 "Its melee weapons have [PRECISION] until the end of the phase (15.03)."};
+        case S::Smokescreen:
+            return StratagemCard{name, 1, "The start of your opponent's Shooting phase", "One SMOKE unit from your army",
+                                 "Until the end of the phase, it has the benefit of cover against ranged attacks, and so "
+                                 "has a unit the attacking model can't fully see because of it (15.10)."};
+        case S::HeroicIntervention:
+            return StratagemCard{name, 1, "The end of your opponent's Charge phase",
+                                 "One unit from your army that is eligible to declare a charge",
+                                 "It declares a charge now: Leap to Defend at an enemy unit that charged this phase, or "
+                                 "Into the Fray (+1CP) at one within 6\", its roll at most 6 (15.11)."};
+        case S::Counteroffensive:
+            return StratagemCard{name, 2, "The Fight phase, just after an enemy unit has fought",
+                                 "One unit from your army that is eligible to fight",
+                                 "It gains Fights First until the end of the phase and must be the next unit you select "
+                                 "to fight (15.12)."};
+        default:
+            return std::nullopt;
+    }
+}
+
+std::optional<StratagemCard> any_stratagem_card(const core::GameState& state, core::Stratagem s) {
+    if (core::is_core_stratagem(s)) return core_stratagem_card(s);
+    return stratagem_card(state, s);
+}
+
+namespace {
+
+std::string who_words(const std::string& who) {
+    if (who == "unit") return "this unit";
+    if (who == "bearer") return "the bearer";
+    if (who == "this_model") return "this model";
+    if (who == "leaders") return "the Leaders of its unit";
+    if (who == "models") return "its models";
+    if (who == "army") return "your army";
+    return who;
+}
+
+// When an effect acts: its trigger (one of several), its aura (22.01), "while leading" (19.04), its wounds remaining,
+// or always.
+std::string rule_when_words(const Json& record, const Json& e) {
+    if (!e.contains("when")) return "Always";
+    const Json& w = e.at("when");
+    if (w.contains("aura")) {
+        const Json& a = w.at("aura");
+        std::string range = text_of(a.value("range", Json("?")));
+        if (a.at("range").is_string() && record.contains("values")) range = text_of(record.at("values").value(range, Json(range)));
+        return "Aura (22.01): " + unit_words(a.value("units", Json::object()), "units") + " within " + range + "\" of " +
+               (a.contains("from") ? unit_words(a.at("from"), "model") + " of its unit" : std::string("its models"));
+    }
+    if (w.contains("while")) {
+        const Json& x = w.at("while");
+        if (x.value("led", false)) return "While this model is leading a unit (19.04)";
+        if (x.contains("wounds_remaining")) {
+            const Json& r = x.at("wounds_remaining");
+            return "While this model has " + text_of(r.at("from")) + "-" + text_of(r.at("to")) + " wounds remaining";
+        }
+    }
+    if (w.contains("on")) {
+        const Json& on = w.at("on");
+        std::string out;
+        const Json list = on.is_array() ? on : Json::array({on});
+        for (const Json& o : list) {
+            Json one = w;
+            one["on"] = o;
+            std::string part = when_words(one);
+            if (!out.empty() && part.rfind("Just ", 0) == 0) part[0] = 'j';  // "...; or just after ..."
+            out += (out.empty() ? "" : "; or ") + part;
+        }
+        if (w.contains("if") && w.at("if").value("wounded", false)) out += ", if it has lost wounds";
+        if (w.contains("if") && w.at("if").value("unengaged", false)) out += ", if that unit is not engaged";
+        return out;
+    }
+    return "Always";
+}
+
+}  // namespace
+
+RuleCard rule_card(const core::GameState& state, std::uint32_t record, std::uint32_t effect) {
+    RuleCard card;
+    if (!state.army_rules || record >= state.army_rules->records.size()) return card;
+    const core::RuleRecord& r = state.army_rules->records[record];
+    card.name = core::record_name(state, record);
+    const Json& effects = r.json.at("effects");
+    if (effect >= effects.size()) return card;
+    const Json& e = effects.at(effect);
+    card.when = rule_when_words(r.json, e);
+    card.who = who_words(e.value("who", std::string("unit")));
+    card.effect = effect_words(Json::array({e}));
+    std::string limit = e.value("limit", std::string());
+    std::replace(limit.begin(), limit.end(), '_', ' ');
+    card.limit = limit;
+    card.optional = e.value("decision", std::string()) == "optional";
+    return card;
+}
+
+std::string rule_card_line(const RuleCard& card) {
+    std::string head = card.name;
+    std::string notes = card.optional ? "optional" : "";
+    if (!card.limit.empty()) notes += (notes.empty() ? "" : ", ") + card.limit;
+    if (!notes.empty()) head += " (" + notes + ")";
+    return head + ". WHEN: " + card.when + ". FOR: " + card.who + ". EFFECT: " + card.effect;
+}
+
+std::vector<DecisionCard> decision_cards(const core::GameState& state) {
+    std::vector<DecisionCard> out;
+    if (!state.pending || !state.army_rules) return out;  // army rules off: nothing new (D-155)
+    const auto add_stratagem = [&](core::Stratagem s, const std::vector<core::GameAction>& legal) {
+        for (const DecisionCard& c : out) {
+            if (c.stratagem && c.stratagem->name == core::stratagem_label(state, s)) return;
+        }
+        DecisionCard card;
+        card.stratagem = any_stratagem_card(state, s);
+        if (!card.stratagem) return;
+        for (const core::GameAction& a : legal) {
+            const auto* u = std::get_if<core::action::UseStratagem>(&a);
+            if (u == nullptr || u->stratagem != s || !u->discount) continue;
+            card.discount = core::record_name(state, u->discount->record) + " can make it cheaper (15.01.01)";
+            break;
+        }
+        out.push_back(std::move(card));
+    };
+    const auto add_rule = [&](std::uint32_t record, std::uint32_t effect) {
+        DecisionCard card;
+        card.rule = rule_card(state, record, effect);
+        if (card.rule->name.empty()) return;
+        for (const DecisionCard& c : out) {
+            if (c.rule && *c.rule == *card.rule) return;
+        }
+        out.push_back(std::move(card));
+    };
+    const core::Side side = state.pending->side;
+    if (const std::optional<core::WindowInfo> w = core::window_info(state)) {
+        const std::vector<core::GameAction> legal =
+            core::records_in_play(state) ? core::legal_actions(state, side) : std::vector<core::GameAction>{};
+        for (const core::StratagemOption& o : w->options) add_stratagem(o.stratagem, legal);
+        for (const core::GameAction& a : legal) {
+            if (const auto* u = std::get_if<core::action::UseRule>(&a)) add_rule(u->record, u->effect);
+        }
+        return out;
+    }
+    const core::DecisionKind& k = state.pending->kind;
+    if (std::holds_alternative<core::decision::Shoot>(k)) {
+        const std::vector<core::GameAction> legal = core::legal_actions(state, side);
+        for (const core::GameAction& a : legal) {
+            if (const auto* u = std::get_if<core::action::UseStratagem>(&a)) add_stratagem(u->stratagem, legal);
+        }
+        return out;
+    }
+    // A rule's own decision: the running rule's card (D-150's choices and selections, D-151's heals and returns, D-152's
+    // moves and redeploys, D-153's fight on death).
+    if (state.flow.rule_running && core::records_in_play(state)) {
+        const core::RuleResolution& res = *state.flow.rule_running;
+        const core::RuleRecord* r = res.rule.record < state.army_rules->records.size()
+                                        ? &state.army_rules->records[res.rule.record]
+                                        : nullptr;
+        if (r != nullptr && r->stratagem) {
+            add_stratagem(core::record_stratagem(res.rule.record), {});
+        } else {
+            add_rule(res.rule.record, res.rule.effect);
+        }
+    }
+    return out;
 }
 
 std::vector<EffectChoice> effect_choices(const core::GameState& state, std::optional<core::ModelId> model) {

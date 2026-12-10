@@ -128,3 +128,19 @@ Added in M145 (the rules inventory, D-147):
   side's rules inventory (`GameState::army_rules`), read by the pre-game notice and the datasheet window's labels.
 - `--open-notice 1` opens the pre-game notice over the game the run starts (an interactive battle start opens it
   itself; a scripted run doesn't).
+
+Added in M153 (the client for army rules, D-155):
+- `--open-stratagems A|B` opens the sidebar's Stratagems panel on that side (the Game section folded so the list
+  shows): each faction stratagem, then the core ten, "Usable now" in green or why not. The panel exists only with army
+  rules on.
+- `M153_Screens.DISABLED_WriteSavesWithArmyRules` writes seven saves with the stock lists' rules (run it with
+  `WH40K_SCREEN_DIR=<dir> wh40k_client_tests --gtest_also_run_disabled_tests --gtest_filter=M153_Screens.*`), each
+  shown by `--load <save> --screenshot <png>`: `m153_start.json` (with `--open-notice 1`: the pre-game notice; without:
+  the Synapse aura's ring and the marked Termagants), `m153_shoot_step.json` (with `--click-units 1,2`: the boltguns'
+  preview with Focus of Hatred's re-roll, and LET THE GALAXY BURN's card), `m153_dark_pact_window.json` (the "Use Dark
+  Pacts?" window and its card), `m153_dark_pact_choice.json` (its choice), `m153_swarm_window.json` (ENDLESS SWARM's
+  card with Will of the Hive Mind; with `--open-stratagems B` the list), `m153_hit_roll.json` (a hit roll's card with
+  Focus of Hatred's re-roll) and `m153_wound_roll.json` (the Termagants' wound roll card with "Synapse: S +1").
+- With army rules on, a cards window at the board's top right shows the cards of a human's decision (hover a button
+  for M149's tooltip card too), and the rings list gains "Aura" (22.01; the tooltip inside a ring names it and the units
+  in it).

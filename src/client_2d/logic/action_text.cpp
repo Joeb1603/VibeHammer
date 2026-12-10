@@ -730,4 +730,21 @@ std::optional<std::string> performing_text(const core::GameState& state, const c
            "; a move other than a pile-in or consolidation ends it, 16.01)";
 }
 
+// M153 (D-155): the headline with a record's name, never its index.
+std::string decision_headline(const core::GameState& state, const core::PendingDecision& pending) {
+    const std::string side = pending.side == core::Side::A ? "Side A: " : "Side B: ";
+    const std::string rule = " (" + std::string(core::decision_rule(state, pending)) + ")";
+    const auto possessive = [](const std::string& name) {
+        return name + (!name.empty() && name.back() == 's' ? "'" : "'s");
+    };
+    if (const auto* c = std::get_if<core::decision::ChooseRuleOption>(&pending.kind)) {
+        return side + "choose one of " + possessive(core::record_name(state, c->record)) + " " +
+               std::to_string(c->options) + " options" + rule;
+    }
+    if (const auto* t = std::get_if<core::decision::SelectRuleTargets>(&pending.kind)) {
+        return side + "select " + std::to_string(t->count) + " unit(s) for " + core::record_name(state, t->record) + rule;
+    }
+    return core::describe(state, pending);
+}
+
 }  // namespace wh40k::client

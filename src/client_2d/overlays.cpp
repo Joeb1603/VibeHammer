@@ -13,6 +13,7 @@ Color ring_color(RingKind kind) {
         case RingKind::WeaponRange: return Color{240, 200, 80, 160};
         case RingKind::ChargeDistance: return Color{200, 120, 240, 170};
         case RingKind::KeepAway: return Color{255, 140, 40, 180};  // M106 (D-108)
+        case RingKind::Aura: return Color{80, 230, 210, 150};      // M153 (D-155)
     }
     return WHITE;
 }

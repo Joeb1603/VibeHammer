@@ -183,6 +183,9 @@ LaunchOptions parse_launch_args(const std::vector<std::string>& args) {
                 if (value != "0" && value != "1") throw std::invalid_argument("not 0 or 1");
                 if (key == "--army-rules") o.army_rules = value == "1";
                 else o.open_notice = value == "1";
+            } else if (key == "--open-stratagems") {  // M153 (D-155)
+                if (value != "A" && value != "B") throw std::invalid_argument("expected A or B");
+                o.open_stratagems = value == "A" ? core::Side::A : core::Side::B;
             } else if (key == "--open-detachments") {
                 if (value != "A" && value != "B") throw std::invalid_argument("expected A or B");
                 o.open_detachments = value == "A" ? core::Side::A : core::Side::B;

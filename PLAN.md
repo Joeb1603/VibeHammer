@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M152 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M153 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1, Phase 2 and Phase 3 batch lists; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -195,6 +195,7 @@ Open items still carried are listed under "Later" below.
 | M150 | Out of sequence, and eligibility (open items) |
 | M151 | The long tail, and the stock lists complete (open items) |
 | M152 | Muster rules: the allies rules, BSData's caps on the army's units, the enhancements' bearers (open items) |
+| M153 | The client for army rules (open items) |
 
 ---
 
@@ -345,13 +346,7 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
    M151: D-152 section 8.)
 7. **M151: the long tail, and the stock lists complete** (high). ✅ Done: `docs/plan_archive.md`, D-153.
 8. **M152: muster rules** (high). ✅ Done: `docs/plan_archive.md`, D-154.
-9. **M153: the client for army rules** (high).
-   - Decisions in words: an optional use, a choice, a selection.
-   - Each modifier with its source, on the dice cards and the attack previews.
-   - Auras drawn on the board.
-   - Stratagem cards worded from their structure (M149 has the words: `stratagem_card`, `stratagem_card_line`; M153
-     shows them as cards).
-   - `M153_*` logic tests and screenshots under `xvfb-run`, with the manual mouse checks listed for the user.
+9. **M153: the client for army rules** (high). ✅ Done: `docs/plan_archive.md`, D-155.
 10. **M154: the bot for army rules** (xhigh).
     - The bot's own arithmetic moves onto core's queries: Twin-linked, Feel No Pain and the move allowances.
     - One chooser, which simulates each answer, answers optional uses and faction stratagems. Each new behaviour is
@@ -436,6 +431,18 @@ Open for the user:
 - the bearers' cross-check (`docs/dev/coverage/roster_data.md`, "Enhancement bearers"): 69 differences listed (most a
   chapter's or a Legion's restriction Wahapedia states elsewhere, the Crucible units, Grav-assault Transport), none
   applied;
+- the manual mouse check of M153 on Windows: a Strike Force custom battle with army rules on: the pre-game notice; the
+  cards window beside the "Use Dark Pacts?" window and its choice, beside "Use ENDLESS SWARM?" (Will of the Hive Mind's
+  line) and at the Shoot step (LET THE GALAXY BURN); the sidebar's Stratagems panel for each side (usable now in green,
+  why not in grey, a card on hover); a hit roll's card at the focus (Focus of Hatred's re-roll) and the Termagants'
+  wound roll in Synapse range ("Synapse: S +1"), a battle-shock card in Synapse range ("3D6: need ..."); the shoot and
+  fight menus' record lines; the Synapse ring round a Hive Tyrant (the "Aura" toggle, its tooltip naming the units in
+  it, their marked models); a datasheet's "Army rules in effect now"; and with army rules off, none of these;
+- D-155's own decisions (section 3), above all: only a record's modifiers get a line, a logged card naming a record
+  only when it reproduces the batch's profile, core stratagems' cards in our own words, "usable now" as a legal
+  action, and the cards window only for a human's decision;
+- a pre-existing slip M153 leaves as it is (D-155 section 5): with army rules off, a loaded save's melee pre-roll card
+  says "shooting" (the log is empty after a load); the fix changes the off view, so it waits for the user;
 - carried from Phase 3 (`docs/plan_archive.md`, "Phase 3 of the roadmap: the batch"), still open:
   - the manual mouse checks of M140 and M141 on Windows;
   - a real New Recruit export checked against M141's import (D-143);

@@ -566,6 +566,89 @@ bool record_cover(const GameState& state, const Unit& unit) {
     return cover;
 }
 
+std::vector<std::uint32_t> battle_shock_dice_records(const GameState& state, const Unit& unit) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return {};
+    std::vector<std::uint32_t> out;
+    for_each_block(state, *ar, unit, nullptr, [&out](std::uint32_t ri, const RecordBlock& b) {
+        const auto* c = std::get_if<RecordRollChange>(&b);
+        if (c != nullptr && c->dice > 2 && std::find(out.begin(), out.end(), ri) == out.end()) out.push_back(ri);
+    });
+    return out;
+}
+
+std::vector<AuraInPlay> auras_in_play(const GameState& state) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return {};
+    std::vector<AuraInPlay> out;
+    for (std::uint32_t ri = 0; ri < ar->records.size(); ++ri) {
+        const RuleRecord& r = ar->records[ri];
+        if (r.stratagem) continue;
+        for (std::uint32_t ei = 0; ei < r.effects.size(); ++ei) {
+            const RecordEffect& e = r.effects[ei];
+            if (e.when != RecordWhen::Aura || e.trigger) continue;
+            for (const Side side : {Side::A, Side::B}) {
+                AuraInPlay aura{ri, ei, side, {}, {}};
+                const auto add_source = [&](const Unit& su, const Model& m) {
+                    for (const AuraSourceModel& x : aura.sources) {
+                        if (x.model == m.id) return;
+                    }
+                    std::vector<Modifier> mods;
+                    range_modifiers(*ar, r.key.name, side, su, m, mods);
+                    const float base = inches_to_mm(static_cast<float>(e.aura.range_in));
+                    const float range =
+                        mods.empty() ? base : apply_distance_modifiers(ModifiedValue::AuraRange, base, mods).value_mm;
+                    aura.sources.push_back(AuraSourceModel{m.id, range});
+                };
+                for (const RecordAttachment& a : ar->attachments) {
+                    if (a.side != side || !a.unit) continue;
+                    const Unit* su = state.find_unit(*a.unit);
+                    if (su == nullptr) continue;
+                    // Its own sources, then (D-148) a model another record gives this rule's range.
+                    bool gives = false;
+                    if (a.record != ri) {
+                        for (const RecordEffect& other : ar->records[a.record].effects) {
+                            for (const RecordBlock& b : other.blocks) {
+                                const auto* mod = std::get_if<RecordModify>(&b);
+                                gives = gives || (mod != nullptr && mod->value == ModifiedValue::AuraRange &&
+                                                  mod->rule == r.key.name);
+                            }
+                        }
+                        if (!gives) continue;
+                    }
+                    for (const Model& m : su->models) {
+                        if (gives) {
+                            if (contains(a.models, m.id)) add_source(*su, m);
+                            continue;
+                        }
+                        if (!a.models.empty() && !contains(a.models, m.id)) continue;
+                        if (e.aura.from && !model_matches(*e.aura.from, *su, m)) continue;
+                        add_source(*su, m);
+                    }
+                }
+                if (aura.sources.empty()) continue;
+                for (const Unit& u : state.units) {
+                    if (aura_holds(state, *ar, ri, side, e.aura, u)) aura.affected.push_back(u.id);
+                }
+                out.push_back(std::move(aura));
+            }
+        }
+    }
+    return out;
+}
+
+std::vector<RecordInEffect> records_in_effect(const GameState& state, const Unit& unit, const Model* model) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return {};
+    std::vector<RecordInEffect> out;
+    for_each_effect(state, *ar, unit, model,
+                    [&out](std::uint32_t ri, std::uint32_t ei, const RecordEffect&, std::optional<std::uint32_t> chosen) {
+                        const RecordInEffect x{ri, ei, chosen};
+                        if (std::find(out.begin(), out.end(), x) == out.end()) out.push_back(x);
+                    });
+    return out;
+}
+
 int battle_shock_dice(const GameState& state, const Unit& unit) {
     const ArmyRulesState* ar = rules_of(state);
     if (ar == nullptr) return 2;
@@ -592,21 +675,30 @@ bool record_eligible_after(const GameState& state, const Unit& unit, bool charge
 }
 
 int record_charge_bonus(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets) {
-    const ArmyRulesState* ar = rules_of(state);
-    if (ar == nullptr) return 0;
+    if (rules_of(state) == nullptr) return 0;
     int net = 0;
-    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t, const RecordBlock& b) {
+    for (const Modifier& m : record_charge_modifiers(state, unit, targets)) {
+        const int amount = m.amount.fixed_value();
+        net += m.op == ModifierOp::Subtract ? -amount : amount;
+    }
+    return net;
+}
+
+std::vector<Modifier> record_charge_modifiers(const GameState& state, const Unit& unit,
+                                              const std::vector<UnitId>& targets) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return {};
+    std::vector<Modifier> out;
+    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t ri, const RecordBlock& b) {
         const auto* m = std::get_if<RecordModify>(&b);
         if (m == nullptr || m->value != ModifiedValue::ChargeRoll || !m->charge_target) return;
         const bool selected = std::any_of(targets.begin(), targets.end(), [&](UnitId t) {
             const Unit* u = state.find_unit(t);
             return u != nullptr && u->side != unit.side && unit_matches(state, *m->charge_target, unit.side, *u);
         });
-        if (!selected) return;
-        const int amount = m->modifier.amount.fixed_value();
-        net += m->modifier.op == ModifierOp::Subtract ? -amount : amount;
+        if (selected) out.push_back(sourced(m->modifier, ri));
     });
-    return net;
+    return out;
 }
 
 std::optional<RecordConsolidation> record_consolidation(const GameState& state, const Unit& unit) {

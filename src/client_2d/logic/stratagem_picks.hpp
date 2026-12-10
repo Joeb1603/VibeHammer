@@ -75,6 +75,42 @@ struct StratagemCard {
 // "ENDLESS SWARM (1CP). WHEN: ... TARGET: ... EFFECT: ..." (empty for a core stratagem).
 [[nodiscard]] std::string stratagem_card_line(const core::GameState& state, core::Stratagem s);
 
+// M153 (D-155): a core stratagem's card in the client's own words (15.02-15.12; D-096's words): its name, CP (FAQ Q45's
+// base mode), WHEN, TARGET and EFFECT. nullopt for a faction stratagem.
+[[nodiscard]] std::optional<StratagemCard> core_stratagem_card(core::Stratagem s);
+// Either: a faction stratagem's from its record (stratagem_card), a core one's (core_stratagem_card).
+[[nodiscard]] std::optional<StratagemCard> any_stratagem_card(const core::GameState& state, core::Stratagem s);
+
+// M153 (D-155): a rule's card (one effect of a record that isn't a stratagem), worded from the record's structure only
+// (D-135): its name, when it acts (a trigger, an aura, "while leading", or always), whom it is for, what it does (its
+// blocks and steps), its limit (app 01.03.01) and whether it is optional ("Optional: you can use it, D-150") or not.
+struct RuleCard {
+    std::string name;    // "Dark Pacts"
+    std::string when;    // "Your Shooting phase, just after a unit is selected to shoot, or ..."; "Always"
+    std::string who;     // "this unit", "the bearer", "your army"
+    std::string effect;  // "It takes a Leadership test; if it is failed: D3 mortal wounds. Select one: ..."
+    std::string limit;   // "once per battle"; empty: none
+    bool optional = false;
+    friend bool operator==(const RuleCard&, const RuleCard&) = default;
+};
+// Effect `effect` of record `record` (army rules on; an empty card otherwise).
+[[nodiscard]] RuleCard rule_card(const core::GameState& state, std::uint32_t record, std::uint32_t effect);
+// "Dark Pacts (optional, once per battle). WHEN: ... FOR: ... EFFECT: ..."
+[[nodiscard]] std::string rule_card_line(const RuleCard& card);
+
+// M153 (D-155): the cards of what the pending decision is about, for the cards beside the action bar: in a window, each
+// stratagem it offers (core and faction, in the window's order) and each record whose use it offers; at the Shoot step,
+// each stratagem a legal answer uses; at a rule's own decision (a choice, a selection, a heal, returning models, a
+// redeploy, a rule's move, a fight on death's roll), the running rule's. Empty with no such decision, and with army
+// rules off (the client then shows what it showed before).
+struct DecisionCard {
+    std::optional<StratagemCard> stratagem;
+    std::optional<RuleCard> rule;
+    std::string discount;  // 15.01.01: "Will of the Hive Mind can make it 0CP" (a legal discounted answer); empty: none
+    friend bool operator==(const DecisionCard&, const DecisionCard&) = default;
+};
+[[nodiscard]] std::vector<DecisionCard> decision_cards(const core::GameState& state);
+
 class StratagemPicks {
 public:
     StratagemPicks() = default;

@@ -74,6 +74,11 @@ struct RecordAttackEffects;
                                          const RecordAttackEffects* records = nullptr);
 // Exactly the AttackProfile the engine has always made from the same inputs (the saved field, D-006's comparison).
 [[nodiscard]] AttackProfile to_attack_profile(const AttackValues& values);
+// M153 (D-155): the values gather_attack_batches gives one selection's attacks against its target (the records' effects
+// decided now, when records are in play; attack_values without them otherwise): to_attack_profile of it is the batch's
+// AttackProfile. Read-only, for the client's previews and dice cards (each modifier with its source).
+[[nodiscard]] AttackValues selection_attack_values(const GameState& state, const WeaponSelection& selection,
+                                                   const AttackContext& context);
 
 // M145 (D-147): the source of a hit modifier the selection recorded.
 [[nodiscard]] CoreSource hit_modifier_source(HitModifierRule rule);
