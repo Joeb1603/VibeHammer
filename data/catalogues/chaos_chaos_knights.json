@@ -806,25 +806,49 @@
       "name": "Reaver Titan",
       "id": "b7e8-f3ae-be53-9ba5",
       "via": "Library - Titans",
-      "path": "data/units/library_titans/reaver_titan.json"
+      "path": "data/units/library_titans/reaver_titan.json",
+      "faction_keywords": [
+        "Titanicus Traitoris"
+      ],
+      "keywords": [
+        "Chaos"
+      ]
     },
     {
       "name": "Warbringer Nemesis Titan",
       "id": "8e6f-4e09-12d5-fafd",
       "via": "Library - Titans",
-      "path": "data/units/library_titans/warbringer_nemesis_titan.json"
+      "path": "data/units/library_titans/warbringer_nemesis_titan.json",
+      "faction_keywords": [
+        "Titanicus Traitoris"
+      ],
+      "keywords": [
+        "Chaos"
+      ]
     },
     {
       "name": "Warhound Titan",
       "id": "8eb5-a990-6eb0-9b41",
       "via": "Library - Titans",
-      "path": "data/units/library_titans/warhound_titan.json"
+      "path": "data/units/library_titans/warhound_titan.json",
+      "faction_keywords": [
+        "Titanicus Traitoris"
+      ],
+      "keywords": [
+        "Chaos"
+      ]
     },
     {
       "name": "Warlord Titan",
       "id": "eafa-cd47-1c2f-61ee",
       "via": "Library - Titans",
-      "path": "data/units/library_titans/warlord_titan.json"
+      "path": "data/units/library_titans/warlord_titan.json",
+      "faction_keywords": [
+        "Titanicus Traitoris"
+      ],
+      "keywords": [
+        "Chaos"
+      ]
     }
   ],
   "detachments": [
@@ -1703,6 +1727,9 @@
       ],
       "upgrade": true,
       "max": 3,
+      "bearer": {
+        "keyword": "Executioner"
+      },
       "text": "This unit’s ranged attacks have [IGNORES COVER]."
     },
     {
@@ -1714,6 +1741,9 @@
       ],
       "upgrade": true,
       "max": 3,
+      "bearer": {
+        "keyword": "Huntsman"
+      },
       "text": "This unit’s ranged attacks have +6\" R."
     }
   ],
@@ -1988,7 +2018,44 @@
       "per": "units",
       "incursion": null,
       "strike_force": null,
-      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "conditional": {
+        "incursion": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0
+          },
+          {
+            "increment": 1,
+            "per": {
+              "count": [
+                "Bloodletters"
+              ],
+              "every": 1,
+              "times": 1
+            }
+          }
+        ],
+        "strike_force": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0
+          },
+          {
+            "increment": 1,
+            "per": {
+              "count": [
+                "Bloodletters"
+              ],
+              "every": 1,
+              "times": 1
+            }
+          }
+        ]
+      },
       "datasheets": [
         "Bloodcrushers",
         "Bloodmaster",
@@ -2010,7 +2077,46 @@
       "per": "units",
       "incursion": null,
       "strike_force": null,
-      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "conditional": {
+        "incursion": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0
+          },
+          {
+            "increment": 1,
+            "per": {
+              "count": [
+                "Nurglings",
+                "Plaguebearers"
+              ],
+              "every": 1,
+              "times": 1
+            }
+          }
+        ],
+        "strike_force": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0
+          },
+          {
+            "increment": 1,
+            "per": {
+              "count": [
+                "Nurglings",
+                "Plaguebearers"
+              ],
+              "every": 1,
+              "times": 1
+            }
+          }
+        ]
+      },
       "datasheets": [
         "Beasts of Nurgle",
         "Epidemius",
@@ -2031,7 +2137,44 @@
       "per": "units",
       "incursion": null,
       "strike_force": null,
-      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "conditional": {
+        "incursion": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0
+          },
+          {
+            "increment": 1,
+            "per": {
+              "count": [
+                "Daemonettes"
+              ],
+              "every": 1,
+              "times": 1
+            }
+          }
+        ],
+        "strike_force": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0
+          },
+          {
+            "increment": 1,
+            "per": {
+              "count": [
+                "Daemonettes"
+              ],
+              "every": 1,
+              "times": 1
+            }
+          }
+        ]
+      },
       "datasheets": [
         "Contorted Epitome",
         "Fiends",
@@ -2053,7 +2196,46 @@
       "per": "units",
       "incursion": null,
       "strike_force": null,
-      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "conditional": {
+        "incursion": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0
+          },
+          {
+            "increment": 1,
+            "per": {
+              "count": [
+                "Blue Horrors",
+                "Pink Horrors"
+              ],
+              "every": 1,
+              "times": 1
+            }
+          }
+        ],
+        "strike_force": [
+          {
+            "set": -1
+          },
+          {
+            "set": 0
+          },
+          {
+            "increment": 1,
+            "per": {
+              "count": [
+                "Blue Horrors",
+                "Pink Horrors"
+              ],
+              "every": 1,
+              "times": 1
+            }
+          }
+        ]
+      },
       "datasheets": [
         "Burning Chariot",
         "Changecaster",
@@ -2120,6 +2302,28 @@
         "Immortal Champion [Crucible]"
       ],
       "imported": 3
+    }
+  ],
+  "muster_rules": [
+    {
+      "rule": "Titanic Support",
+      "source": "wahapedia:000008534",
+      "hash": "fnv1a64:e12d2efbfd8d492c",
+      "allies": {
+        "faction": "Titanicus Traitoris",
+        "every_model": "Chaos",
+        "options": [
+          {
+            "keywords": [],
+            "models": 1
+          }
+        ]
+      },
+      "swap": {
+        "rule": "Titanicus Traitoris",
+        "source": "wahapedia:000008535",
+        "hash": "fnv1a64:08412ece3b8de004"
+      }
     }
   ]
 }

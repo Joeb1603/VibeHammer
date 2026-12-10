@@ -1076,6 +1076,9 @@
         "War Horde"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Orks"
+      },
       "text": "**ORKS** model only. (Once per battle, per army) In your Movement phase, you can use this ability. If you do, this unit is **riled up** until the start of your next turn."
     },
     {
@@ -1086,6 +1089,9 @@
         "War Horde"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Orks"
+      },
       "text": "**ORKS** model only. This unit has +2\" **M**."
     },
     {
@@ -1096,6 +1102,9 @@
         "War Horde"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Orks"
+      },
       "text": "**ORKS** model only. If this unit made a **charge move** this turn, this model's melee attacks have +1 **AP**."
     },
     {
@@ -1106,6 +1115,9 @@
         "War Horde"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Orks"
+      },
       "text": "**ORKS** model only. When this unit is selected to make a **fall-back move**, that **fall-back move** does not prevent this unit from being **eligible to shoot/declare a charge**."
     },
     {

@@ -335,7 +335,8 @@ def hull_footprints() -> dict:
 # catalogue set) is stale: not applied, and reported. Datasheet corrections are applied to the catalogue tree as it is
 # loaded (CatalogueSet), so every reader sees them; enhancement corrections where an enhancement's record is read.
 CORRECTIONS = Path(__file__).resolve().parent / "bsdata_corrections.json"
-CORRECTION_KINDS = ("weapon_keywords", "drop_model", "enhancement_points", "enhancement_upgrade")
+CORRECTION_KINDS = ("weapon_keywords", "drop_model", "enhancement_points", "enhancement_upgrade",
+                    "enhancement_bearer")   # M152 (D-154): an enhancement's bearer (the file's expression form)
 TREE_KINDS = ("weapon_keywords", "drop_model")
 
 
@@ -441,6 +442,18 @@ def apply_tree_corrections(nodes: dict[str, dict], corrections: Corrections) -> 
             have = {l.get("targetId") for l in unit.get("categoryLinks", [])}
             unit.setdefault("categoryLinks", []).extend(
                 dict(l) for l in left[0].get("categoryLinks", []) if l.get("targetId") not in have)
+
+
+def correct_bearer(corrections: Corrections | None, rec: dict) -> None:
+    """M152 (D-154): an enhancement's bearer (25.04), corrected on its finished record: `expect` is BSData's bearer
+    expression (null: BSData names none), `value` the corrected one, from Wahapedia's "X only" line. The record's key
+    order is kept (the bearer after "max", before "unread" and "text")."""
+    if corrections is None:
+        return
+    if (c := corrections.find("enhancement_bearer", rec["id"])) and corrections.check(c, rec.get("bearer")):
+        rest = {k: rec.pop(k) for k in ("unread", "text") if k in rec}
+        rec["bearer"] = c["value"]
+        rec.update(rest)
 
 
 def correct_enhancement(corrections: Corrections | None, rec: dict) -> None:
@@ -2343,6 +2356,7 @@ def convert_all(cs: CatalogueSet, sha: str, fetched: str, root: Path = ROOT, log
             old.unlink()
             log(f"removed {old.relative_to(root)}")
     roster = roster_data(cs, {"datasheets": records})   # M137 (D-139)
+    added = {stem: r.pop("_links", {}) for stem, r in roster.items()}   # M152 (D-154)
     for stem, lst in offers.items():
         node = cs.nodes[stem]
         listing = []
@@ -2357,12 +2371,13 @@ def convert_all(cs: CatalogueSet, sha: str, fetched: str, root: Path = ROOT, log
             elif records[o["id"]]["path"]:
                 item["path"] = records[o["id"]]["path"]
                 # M144 (D-146): a faction catalogue's own link to a datasheet whose file has no faction keyword (the
-                # Titans): Library - Titans links each Titan twice (Imperium and Chaos), so an imported Titan's keyword
-                # isn't read (an allied Titan is Titanic Support, Phase 4); a datasheet with its own faction keyword
-                # keeps it (the Legion catalogues' Crucible daemons, whose links add their god's Legion).
-                if (not o["via"] and not cs.is_library(stem) and not file_factions.get(o["id"])
-                        and (extra := link_faction_keywords(o["link"], []))):
-                    item["faction_keywords"] = extra
+                # Titans); a datasheet with its own faction keyword keeps it (the Legion catalogues' Crucible daemons,
+                # whose links add their god's Legion). M152 (D-154): an imported one's too, by the link visible for the
+                # catalogue (Library - Titans links each Titan twice, Imperium and Chaos: Titanicus Traitoris's swap),
+                # and the link's other keywords (IMPERIUM or CHAOS).
+                if not cs.is_library(stem) and not file_factions.get(o["id"]):
+                    if extra := added.get(stem, {}).get(o["id"]):
+                        item.update(extra)
             else:
                 item["error"] = records[o["id"]]["error"]
             listing.append(item)
@@ -3358,6 +3373,7 @@ def read_enhancements(rd: RosterData, stem: str, dets: list[dict]) -> list[dict]
         if unread:
             rec["unread"] = unread
         rec["text"] = "\n\n".join(r["text"] for r in rule_texts(rd, node) if r["text"])
+        correct_bearer(getattr(rd.cs, "corrections", None), rec)   # M152 (D-154)
         out.append(rec)
     order = {d: i for i, d in enumerate(names.values())}
     return sorted(out, key=lambda r: (order[r["detachments"][0]], r["name"], r["id"]))
@@ -3471,6 +3487,82 @@ def carriers(rd: RosterData, stem: str, sheets: list[dict], category: str) -> li
     return out
 
 
+# M152 (D-154): the category limits whose caps depend on the army's other units (D-139 section 8's "unknown"), read as
+# steps over counts of the army's units: BSData's comparisons and core's names for them.
+COUNT_TESTS = {"atLeast": "at_least", "atMost": "at_most", "lessThan": "less_than", "greaterThan": "greater_than",
+               "equalTo": "equal_to", "notEqualTo": "not_equal_to"}
+ARMY_SCOPES = ("force", "roster")   # one army is one force of the roster
+
+
+class ArmyContext(RosterContext):
+    """M152 (D-154): RosterContext for a category limit's modifiers, where a count of a category's units in the army
+    (force or roster scope, selections) becomes a term on the army: {"count": [the offered datasheets that carry the
+    category], "<test>": n}. Anything else it doesn't know stays unknown (None)."""
+
+    def __init__(self, rd: RosterData, primary: str, size: str, sheets: list[dict]):
+        super().__init__(rd, primary, size)
+        self.sheets = sheets
+        self._names: dict[str, list[str]] = {}
+
+    def names(self, category: str) -> list[str]:
+        if category not in self._names:
+            self._names[category] = sorted({s["entry"]["name"] for s in carriers(self.rd, self.primary, self.sheets,
+                                                                                    category)})
+        return self._names[category]
+
+    def army_count(self, c: dict) -> bool:
+        return (c.get("scope") in ARMY_SCOPES and c.get("field", "selections") == "selections"
+                and c.get("childId") in self.rd.categories and not c.get("percentValue"))
+
+    def condition(self, c: dict):
+        v = super().condition(c)
+        if v is not None or not self.army_count(c):
+            return v
+        kind, value = c.get("type"), float(c.get("value", 0) or 0)
+        if kind in ("instanceOf", "notInstanceOf"):
+            kind, value = ("atLeast" if kind == "instanceOf" else "lessThan"), 1.0
+        if kind not in COUNT_TESTS or not value.is_integer():
+            return None
+        return {"count": self.names(c["childId"]), COUNT_TESTS[kind]: int(value)}
+
+
+def cap_steps(ctx: ArmyContext, holder: dict, con: dict) -> list[dict] | None:
+    """M152 (D-154): a constraint's value as steps over the army: {"set": its value}, then each of the holder's
+    modifiers of it in order ({"set" | "increment" | "decrement": n}, with "if": a condition on the army's counts, and
+    "per": {"count", "every", "times"} for a repeat), the ones known false left out; a negative value is no cap. None
+    when a modifier can't be read so."""
+    base = float(con.get("value", 0))
+    if not base.is_integer():
+        return None
+    steps: list[dict] = [{"set": int(base)}]
+    for m in modifiers_of(holder):
+        if m.get("field") != con.get("id"):
+            continue
+        op, value = m.get("type"), float(m.get("value", 0) or 0)
+        if op not in ("set", "increment", "decrement") or not value.is_integer():
+            return None
+        when = ctx.group(m.get("conditions", []), m.get("conditionGroups", []), "and")
+        if when is None:
+            return None
+        if when is False:
+            continue
+        step: dict = {op: int(value)}
+        if when is not True:
+            step["if"] = when
+        if m.get("repeats"):
+            if len(m["repeats"]) != 1 or op == "set":
+                return None
+            r = m["repeats"][0]
+            every, times = float(r.get("value", 1) or 0), float(r.get("repeats", 1) or 0)
+            if not ctx.army_count(r) or every < 1 or not every.is_integer() or not times.is_integer():
+                return None
+            step["per"] = {"count": ctx.names(r["childId"]), "every": int(every), "times": int(times)}
+            if r.get("roundUp"):
+                step["per"]["round_up"] = True
+        steps.append(step)
+    return steps
+
+
 def read_allies(rd: RosterData, stem: str, sheets: list[dict], dets: list[dict]) -> tuple[list[dict], list[dict]]:
     """M137 (D-139): the catalogues a faction catalogue imports datasheets from (D-137's via) with their counts, and the
     category limits in its catalogues that cover its datasheets (points or units, per battle size; with a detachment
@@ -3515,7 +3607,16 @@ def read_allies(rd: RosterData, stem: str, sheets: list[dict], dets: list[dict])
                         variants[det_ids[did]] = alt
                 if variants:
                     rec["with_detachment"] = variants
-                if all(rec[k] is None for k in BATTLE_SIZES) and not variants and "unknown" not in rec:
+                if "unknown" in rec and not variants and not referenced([holder], det_ids):
+                    # M152 (D-154): a cap that depends on the army's other units, read where every condition is a
+                    # count of a category's units in the army (or known now): the steps per battle size.
+                    army = {size: ArmyContext(rd, stem, size, sheets) for size in BATTLE_SIZES}
+                    steps = {size: cap_steps(ctx, holder, con) for size, ctx in army.items()}
+                    if all(v is not None for v in steps.values()):
+                        del rec["unknown"]
+                        rec["conditional"] = steps
+                if all(rec[k] is None for k in BATTLE_SIZES) and not variants and "unknown" not in rec \
+                        and "conditional" not in rec:
                     continue   # no limit for this army
                 rec["datasheets"] = sorted({s["entry"]["name"] for s in covered})
                 rec["imported"] = sum(1 for s in covered if s["via"])
@@ -3524,8 +3625,10 @@ def read_allies(rd: RosterData, stem: str, sheets: list[dict], dets: list[dict])
 
 
 def roster_data(cs: CatalogueSet, run: dict) -> dict[str, dict]:
-    """M137 (D-139): every faction catalogue's roster data, by file stem."""
+    """M137 (D-139): every faction catalogue's roster data, by file stem. M152 (D-154): with its ally rules (typed from
+    Wahapedia) and, under "_links", what its links add to its datasheets (written on the catalogue's datasheets)."""
     rd = RosterData(cs)
+    typed = typed_ally_rules(rd)
     written = {i: r["path"] for i, r in run["datasheets"].items() if r.get("path")}
     out = {}
     for stem in cs.faction_catalogues():
@@ -3535,9 +3638,189 @@ def roster_data(cs: CatalogueSet, run: dict) -> dict[str, dict]:
         enhs = read_enhancements(rd, stem, dets)
         read_attachments(rd, stem, sheets, dets, enhs)
         allies, limits = read_allies(rd, stem, sheets, dets)
-        out[stem] = {"detachments": dets, "enhancements": enhs, "warlord": read_warlord(rd, stem, sheets),
+        warlord = read_warlord(rd, stem, sheets)
+        links = {s["id"]: k for s in sheets if (k := link_keywords(rd, stem, s))}   # M152 (D-154)
+        out[stem] = {"detachments": dets, "enhancements": enhs, "warlord": warlord,
                      "allies": allies, "category_limits": limits, **army_rules(cs.nodes[stem])}
+        if allowed := ally_rules(rd, stem, sheets, warlord, links, typed):   # M152 (D-154)
+            out[stem]["muster_rules"] = out[stem].get("muster_rules", []) + allowed
+        out[stem]["_links"] = links   # convert_all writes them on the catalogue's datasheets, then drops the key
     return out
+
+
+def entry_categories(rd: RosterData, node: dict | None) -> list[str]:
+    """The category names a node's own category links name, in order."""
+    out = []
+    for l in (node or {}).get("categoryLinks", []) or []:
+        n = l.get("name") or rd.categories.get(l.get("targetId", ""), {}).get("name", "")
+        if n and n not in out:
+            out.append(n)
+    return out
+
+
+def visible_link(rd: RosterData, stem: str, s: dict) -> dict | None:
+    """M152 (D-154): the link a catalogue offers a datasheet through: its own, or for one imported from another
+    catalogue (`via`) the one of that catalogue's root links to the entry that is not hidden for this army (Library -
+    Titans links each Titan twice, an IMPERIUM link hidden for the Chaos catalogues and a CHAOS one for the others);
+    None when not exactly one is."""
+    if not s.get("via"):
+        return s.get("link")
+    links = [l for l in rd.cs.nodes[s["via"]].get("entryLinks", []) or [] if l.get("targetId") == s["id"]]
+    if len(links) <= 1:
+        return links[0] if links else None
+    shown = [l for l in links if RosterContext(rd, stem).hidden([l]) is False]
+    return shown[0] if len(shown) == 1 else None
+
+
+def link_keywords(rd: RosterData, stem: str, s: dict) -> dict | None:
+    """M144 (D-146), M152 (D-154): what the catalogue's link adds to a datasheet whose entry has no faction keyword (the
+    Titans): its faction keywords, and its other keywords (IMPERIUM or CHAOS: Titanicus Traitoris's keyword swap, as
+    BSData gives it) the entry lacks; a link's "Allies: ..." category and a category holding a limit (Titanic Support)
+    are no keywords. Imported datasheets too (by their visible link: the allied Titans). None when it adds none."""
+    own = entry_categories(rd, s["entry"])
+    if any(n.startswith("Faction: ") for n in own):
+        return None   # D-146: a datasheet with its own faction keyword keeps it (the Crucible daemons)
+    link_ = visible_link(rd, stem, s)
+    factions, keywords = [], []
+    for n in entry_categories(rd, link_):
+        if n in own or n.startswith("Allies: ") or n == s["entry"].get("name"):
+            continue
+        cat = next((c for c in rd.categories.values() if c.get("name") == n), {})
+        if cat.get("constraints"):
+            continue
+        if n.startswith("Faction: "):
+            factions.append(n.removeprefix("Faction: "))
+        else:
+            keywords.append(n)
+    if not factions:
+        return None
+    return {"faction_keywords": factions, **({"keywords": keywords} if keywords else {})}
+
+
+# M152 (D-154): the allies' muster rules BSData encodes no text for (only their caps), typed from Wahapedia's
+# Abilities.csv by their exact sentence form: Titanic Support (000008534), Freeblades (000008461), Dreadblades
+# (000008514), and Titanicus Traitoris (000008535), the keyword swap on the Titanicus army rules card.
+ALLY_RULE_IDS = ("000008534", "000008461", "000008514")
+KEYWORD_SWAP_ID = "000008535"
+_ALLY_RULE = re.compile(
+    r"If every model in your army has the (?P<every>[\w' ]+?) keyword, you can include (?P<what>.+?) in your army, "
+    r"even if (?:it does|they do) not have the Faction keyword you selected in the Select Army Faction step\."
+    r"(?P<rest>(?: None of these models can be your WARLORD, and they cannot be given Enhancements\.)?)")
+_ALLY_OPTION = re.compile(r"(?:up to )?(?P<n>\d+|one|two|three) (?P<kw>[\w' ]+?) models?")
+_KEYWORD_SWAP = re.compile(
+    r"You can use the (?P<from>[\w' ]+?) datasheets in this document to represent (?P<to>[\w' ]+?) models if you "
+    r"wish\. To do so, on those datasheets and on this Army Rules card, replace all instances of the (?P<a>[\w' ]+?) "
+    r"keyword with (?P<b>[\w' ]+?), and replace all instances of the (?P<c>[\w' ]+?) Faction keyword with "
+    r"(?P<d>[\w' ]+?)\. For the purposes of points values, use those published for the equivalent (?P=from) models\.")
+NUMBER_WORDS = {"one": 1, "two": 2, "three": 3}
+
+
+def ally_rule_text(text: str) -> str:
+    """A Wahapedia text as the sentence forms read it: no markup, plain spaces and apostrophes."""
+    return re.sub(r"\s+", " ", strip_html(text).replace("\u2019", "'").replace("\u00a0", " ")).strip()
+
+
+def type_ally_rule(row: dict, known: dict[str, str], factions: set[str]) -> dict | None:
+    """M152 (D-154): one ally rule's typed record from its Wahapedia row, or None when its text is not the form read:
+    the keyword every model must have, the allied faction keyword, the options ("either A or B": the models of one
+    of them, each with its keywords and how many), and "None of these models can be your WARLORD, and they cannot be
+    given Enhancements"."""
+    m = _ALLY_RULE.fullmatch(ally_rule_text(row.get("description", "")))
+    if not m:
+        return None
+    every = split_keywords(m.group("every"), known)
+    what = m.group("what").removeprefix("either ")
+    parts = re.split(r" or ", what)
+    options, faction = [], None
+    for part in parts:
+        o = _ALLY_OPTION.fullmatch(part)
+        kws = split_keywords(o.group("kw"), known) if o else None
+        if not kws:
+            return None
+        named = [k for k in kws if k in factions]
+        if len(named) > 1 or (named and faction not in (None, named[0])):
+            return None
+        faction = named[0] if named else faction
+        n = o.group("n")
+        options.append({"keywords": [k for k in kws if k not in factions],
+                        "models": int(n) if n.isdigit() else NUMBER_WORDS[n]})
+    if not every or len(every) != 1 or faction is None:
+        return None
+    allies = {"faction": faction, "every_model": every[0], "options": options}
+    if m.group("rest"):
+        allies |= {"not_warlord": True, "no_enhancements": True}
+    return {"rule": row["name"], "source": f"wahapedia:{row['id']}", "hash": fnv1a64(row.get("description", "")),
+            "allies": allies}
+
+
+def swap_ally_rule(rule: dict, row: dict, known: dict[str, str]) -> dict | None:
+    """M152 (D-154): Titanicus Traitoris (000008535): "on this Army Rules card, replace all instances of the IMPERIUM
+    keyword with CHAOS, and ... the ADEPTUS TITANICUS Faction keyword with TITANICUS TRAITORIS" (the card: its
+    faction's rules, Titanic Support among them). The swapped rule, or None when the text is not that form."""
+    m = _KEYWORD_SWAP.fullmatch(ally_rule_text(row.get("description", "")))
+    if not m:
+        return None
+    swap = {}
+    for a, b in (("a", "b"), ("c", "d")):
+        ka, kb = split_keywords(m.group(a), known), split_keywords(m.group(b), known)
+        if not ka or not kb or len(ka) != 1 or len(kb) != 1:
+            return None
+        swap[ka[0]] = kb[0]
+    allies = dict(rule["allies"])
+    allies["faction"] = swap.get(allies["faction"], allies["faction"])
+    allies["every_model"] = swap.get(allies["every_model"], allies["every_model"])
+    allies["options"] = [{**o, "keywords": [swap.get(k, k) for k in o["keywords"]]} for o in allies["options"]]
+    return {**rule, "allies": allies,
+            "swap": {"rule": row["name"], "source": f"wahapedia:{row['id']}", "hash": fnv1a64(row.get("description", ""))}}
+
+
+def typed_ally_rules(rd: RosterData, folder: Path = WAHAPEDIA) -> list[dict]:
+    """M152 (D-154): the ally rules from Wahapedia's Abilities.csv, each typed, and each rule of the swap's faction
+    swapped too (Titanic Support for TITANICUS TRAITORIS). An ally rule whose text is not the form read is reported."""
+    if not (folder / "Abilities.csv").exists():
+        return []
+    rows = {r["id"]: r for r in wahapedia_rows("Abilities.csv", folder)}
+    known = {keyword_key(c["name"].removeprefix("Faction: ")): c["name"].removeprefix("Faction: ")
+             for c in rd.categories.values() if c.get("name")}
+    factions = {c["name"].removeprefix("Faction: ") for c in rd.categories.values()
+                if (c.get("name") or "").startswith("Faction: ")}
+    out = []
+    swap_row = rows.get(KEYWORD_SWAP_ID)
+    for rid in ALLY_RULE_IDS:
+        row = rows.get(rid)
+        rule = type_ally_rule(row, known, factions) if row else None
+        if rule is None:
+            print(f"warning: Wahapedia ability {rid}: not the ally rule form read (D-154); not typed", file=sys.stderr)
+            continue
+        out.append(rule)
+        if swap_row is not None and swap_row.get("faction_id") == row.get("faction_id"):
+            swapped = swap_ally_rule(rule, swap_row, known)
+            if swapped is None:
+                print(f"warning: Wahapedia ability {KEYWORD_SWAP_ID}: not the keyword swap form read (D-154)",
+                      file=sys.stderr)
+            else:
+                out.append(swapped)
+    return out
+
+
+def ally_rules(rd: RosterData, stem: str, sheets: list[dict], warlord: list[dict], links: dict, typed: list[dict]
+               ) -> list[dict]:
+    """M152 (D-154): the ally rules of a faction catalogue: each typed rule whose allied faction keyword is that of a
+    datasheet it offers through another catalogue (its entry's or its visible link's, `links`), and not one of its own
+    army factions (the faction keywords of the CHARACTER datasheets it offers that may be the Warlord, as D-140 derives
+    them: an Imperial Knights army's knights are no allies)."""
+    cannot = {w["datasheet"] for w in warlord if w["rule"] == "cannot"}
+    own, allied = set(), set()
+    for s in sheets:
+        cats = entry_categories(rd, s["entry"])
+        fk = [n.removeprefix("Faction: ") for n in cats if n.startswith("Faction: ")]
+        fk += links.get(s["id"], {}).get("faction_keywords", [])
+        if "Character" in cats and s["entry"]["name"] not in cannot:
+            own.update(fk)
+        if s.get("via"):
+            allied.update(fk)
+    allied -= own
+    return [r for r in typed if r["allies"]["faction"] in allied]
 
 
 # M144 (D-146): Towering Example, exactly as both Titanicus catalogues write it (the keyword captured).
@@ -3680,7 +3963,11 @@ def enhancement_key(name: str) -> str:
     return name_key(re.sub(r"\((?:aura|upgrade|one per army)\)", "", name, flags=re.IGNORECASE))
 
 
-def enhancement_crosscheck(roster: dict, folder: Path) -> dict:
+def enhancement_pairs(roster: dict, folder: Path) -> dict:
+    """M137 (D-139): our enhancements matched to Wahapedia's (its detachments with DP): by name in the same
+    detachment, then by a close name ("Incandeum", "Incandaeum"). M152 (D-154): factored out for the bearers' cross-check.
+    {"enhs": ours, "wah": Wahapedia's rows, "pairs": [(row, ours, detachment, close)], "unmatched": [(row, detachment,
+    its detachment is ours)]}."""
     dets = {r["id"]: r for r in wahapedia_rows("Detachments.csv", folder) if r.get("dp", "").strip()}
     wah = [r for r in wahapedia_rows("Enhancements.csv", folder) if r.get("detachment_id") in dets]
     enhs = unique_by_id(roster, "enhancements")
@@ -3690,15 +3977,7 @@ def enhancement_crosscheck(roster: dict, folder: Path) -> dict:
             ours_by.setdefault((enhancement_key(e["name"]), name_key(d)), e)
     our_det_keys = {name_key(d["name"]) for s in roster.values() for d in s["detachments"]}
     matched: set[str] = set()
-    points_diff, upgrade_diff, missing_det, missing_enh, names_differ, unmatched = [], [], [], [], [], []
-
-    def compare(w: dict, e: dict, det: str) -> None:
-        cost = int(w["cost"]) if w["cost"].strip().isdigit() else None
-        if cost != e["points"]:
-            points_diff.append({"name": e["name"], "detachment": det, "ours": e["points"], "wahapedia": cost})
-        if (w["upgrade"].strip().lower() == "true") != bool(e.get("upgrade")):
-            upgrade_diff.append({"name": e["name"], "detachment": det, "ours": bool(e.get("upgrade")),
-                                 "wahapedia": w["upgrade"].strip().lower() == "true"})
+    pairs, unmatched, missing = [], [], []
     for w in wah:
         det = dets[w["detachment_id"]]["name"]
         e = ours_by.get((enhancement_key(w["name"]), name_key(det)))
@@ -3706,7 +3985,7 @@ def enhancement_crosscheck(roster: dict, folder: Path) -> dict:
             unmatched.append(w)
             continue
         matched.add(e["id"])
-        compare(w, e, det)
+        pairs.append((w, e, det, False))
     for w in unmatched:   # then a close name in the same detachment (a spelling: "Incandeum", "Incandaeum")
         det = dets[w["detachment_id"]]["name"]
         key = enhancement_key(w["name"]).removeprefix("the")
@@ -3715,17 +3994,195 @@ def enhancement_crosscheck(roster: dict, folder: Path) -> dict:
                    key=lambda x: x[0], default=(0.0, None))
         e = best[1]
         if e is None or (best[0] < 0.75 and key not in enhancement_key(e["name"])):
-            (missing_enh if name_key(det) in our_det_keys else missing_det).append(f"{w['name']} ({det})")
+            missing.append((w, det, name_key(det) in our_det_keys))
             continue
         matched.add(e["id"])
-        names_differ.append({"wahapedia": w["name"], "ours": e["name"], "detachment": det})
+        pairs.append((w, e, det, True))
+    return {"enhs": enhs, "wah": wah, "pairs": pairs, "unmatched": missing, "matched": matched}
+
+
+def enhancement_crosscheck(roster: dict, folder: Path) -> dict:
+    found = enhancement_pairs(roster, folder)
+    enhs, wah, matched = found["enhs"], found["wah"], found["matched"]
+    points_diff, upgrade_diff, missing_det, missing_enh, names_differ = [], [], [], [], []
+
+    def compare(w: dict, e: dict, det: str) -> None:
+        cost = int(w["cost"]) if w["cost"].strip().isdigit() else None
+        if cost != e["points"]:
+            points_diff.append({"name": e["name"], "detachment": det, "ours": e["points"], "wahapedia": cost})
+        if (w["upgrade"].strip().lower() == "true") != bool(e.get("upgrade")):
+            upgrade_diff.append({"name": e["name"], "detachment": det, "ours": bool(e.get("upgrade")),
+                                 "wahapedia": w["upgrade"].strip().lower() == "true"})
+    for w, e, det, close in found["pairs"]:
+        if close:
+            names_differ.append({"wahapedia": w["name"], "ours": e["name"], "detachment": det})
         compare(w, e, det)
+    for w, det, ours in found["unmatched"]:
+        (missing_enh if ours else missing_det).append(f"{w['name']} ({det})")
     ours_only = sorted(f"{e['name']} ({', '.join(e['detachments'])})" for e in enhs if e["id"] not in matched)
     return {"read": len(enhs), "uncosted": sum(1 for e in enhs if e.get("uncosted")),
             "upgrade": sum(1 for e in enhs if e.get("upgrade")), "wahapedia": len(wah), "matched": len(matched),
             "names_differ": names_differ, "points_differ": points_diff, "upgrade_differs": upgrade_diff,
             "wahapedia_only_detachment_absent": sorted(missing_det), "wahapedia_only": sorted(missing_enh),
             "ours_only": ours_only}
+
+
+# M152 (D-154): the enhancements' bearers against Wahapedia's "X only" line (the first sentence of its text).
+_ONLY_LINE = re.compile(r"(?P<who>[^.]+?) only(?: \((?P<ex>excluding [^)]*)\))?\.")
+
+
+def wahapedia_bearer(description: str, known: dict[str, str]) -> tuple[str | None, dict | None]:
+    """M152 (D-154): an enhancement's Wahapedia "X only" line and the bearer expression it reads as (the catalogue
+    file's form: keywords; " or " alternatives; "(excluding A and B models)"), or (line, None) when the line says more
+    (wargear, an ability, "A/B") and (None, None) when there is no such line."""
+    text = ally_rule_text(description).replace("\u2011", "-")
+    m = _ONLY_LINE.match(text)
+    if not m:
+        return None, None
+    line, who, ex = m.group(0), m.group("who"), m.group("ex")
+    if inner := re.fullmatch(r"(.*?) \((excluding [^)]*)\)", who):
+        who, ex = inner.group(1), inner.group(2)
+    who = re.sub(r"\s+(?:models?|units?)$", "", who.strip(), flags=re.IGNORECASE)
+
+    def words(text_: str) -> list[str] | None:   # a phrase's keywords; a plural ("Monsters") as its singular
+        kws = split_keywords(text_, known)
+        if kws is None and text_.lower().endswith("s"):
+            kws = split_keywords(text_[:-1], known)
+        return kws or None
+
+    def conj(kws: list[str]) -> dict:
+        return {"keyword": kws[0]} if len(kws) == 1 else {"all": [{"keyword": k} for k in kws]}
+
+    def phrase(text_: str) -> list[dict] | None:
+        """A phrase's alternatives: "A/B" is A or B, with the words a multi-keyword end shares ("Adeptus Custodes
+        Infantry/Mounted" is ADEPTUS CUSTODES with INFANTRY or MOUNTED; "INFANTRY/MOUNTED THOUSAND SONS PSYKER" the
+        other way round)."""
+        parts = [words(p.strip()) for p in text_.split("/")]
+        if any(p is None for p in parts):
+            return None
+        if len(parts) > 1 and len(parts[0]) > 1 and all(len(p) == 1 for p in parts[1:]):
+            return [conj(parts[0])] + [conj(parts[0][:-1] + p) for p in parts[1:]]
+        if len(parts) > 1 and len(parts[-1]) > 1 and all(len(p) == 1 for p in parts[:-1]):
+            return [conj(p + parts[-1][1:]) for p in parts[:-1]] + [conj(parts[-1])]
+        return [conj(p) for p in parts]
+    alts = []
+    for a in re.split(r",\s*|\s+or\s+", who):
+        got = phrase(a)
+        if got is None:
+            return line, None
+        alts += got
+    if not alts:
+        return line, None
+    expr = alts[0] if len(alts) == 1 else {"any": alts}
+    if ex:
+        terms = []
+        for i in re.split(r",\s*|\s+and\s+|\s+or\s+", ex.removeprefix("excluding ")):
+            i = re.sub(r"\s+(?:models?|units?)$", "", i.strip(), flags=re.IGNORECASE)
+            got = phrase(i) if i else []
+            if got is None:
+                return line, None
+            terms += got
+        if not terms:
+            return line, None
+        expr = {"all": [expr, {"not": terms[0] if len(terms) == 1 else {"any": terms}}]}
+    return line, expr
+
+
+def bearer_allows_facts(expr: dict, facts: dict) -> bool:
+    """A bearer expression on a datasheet's facts (core's bearer_allows, for the cross-check): keywords and faction
+    keywords with its name (app 02.01.01), the datasheet, any of its model types."""
+    if "keyword" in expr:
+        return keyword_key(expr["keyword"]) in facts["keywords"]
+    if "datasheet" in expr:
+        return expr["datasheet"] == facts["name"]
+    if "model" in expr:
+        return expr["model"] in facts["models"]
+    if "all" in expr:
+        return all(bearer_allows_facts(x, facts) for x in expr["all"])
+    if "any" in expr:
+        return any(bearer_allows_facts(x, facts) for x in expr["any"])
+    return not bearer_allows_facts(expr["not"], facts)
+
+
+def bearer_crosscheck(roster: dict, root: Path, folder: Path) -> dict:
+    """M152 (D-154): each enhancement's bearer (BSData's, or a correction's) against Wahapedia's "X only" line, compared
+    by what each allows among the datasheets its catalogues offer (CHARACTER units without EPIC HERO, every unit for an
+    Upgrade: 25.04): the differences, the lines not read, and the Wahapedia-only enhancements' lines (BSData ties them
+    to a datasheet or a selection, D-139)."""
+    found = enhancement_pairs(roster, folder)
+    facts_of: dict[str, dict] = {}
+
+    def facts(path: str) -> dict:
+        if path not in facts_of:
+            d = json.loads((root / path).read_text(encoding="utf-8"))
+            kws = {keyword_key(k) for k in d.get("keywords", []) + d.get("faction_keywords", []) + [d["name"]]}
+            facts_of[path] = {"name": d["name"], "keywords": kws, "models": {m["name"] for m in d.get("model_types", [])}}
+        return facts_of[path]
+    known: dict[str, str] = {}
+    offered: dict[str, list[str]] = {}
+    counts: dict[str, dict[str, int]] = {}
+    for stem in roster:   # the catalogue files convert_all wrote: each datasheet with what its link adds
+        listing = json.loads((root / "data" / "catalogues" / f"{slug(stem)}.json").read_text(encoding="utf-8"))
+        offered[stem] = []
+        for item in listing["datasheets"]:
+            if not item.get("path"):
+                continue
+            f = facts(item["path"])
+            key = f"{item['path']}|{stem}"
+            extra = item.get("faction_keywords", []) + item.get("keywords", [])
+            facts_of[key] = {**f, "keywords": f["keywords"] | {keyword_key(k) for k in extra}}
+            offered[stem].append(key)
+            d = json.loads((root / item["path"]).read_text(encoding="utf-8"))
+            for k in d.get("keywords", []) + d.get("faction_keywords", []) + [d["name"]] + extra:
+                known.setdefault(keyword_key(k), k)
+            if not item.get("via") and keyword_key("Character") in facts_of[key]["keywords"]:
+                for k in d.get("faction_keywords", []) + item.get("faction_keywords", []):
+                    counts.setdefault(stem, {}).setdefault(keyword_key(k), 0)
+                    counts[stem][keyword_key(k)] += 1
+    # The army's own datasheets: those with the faction keyword the most of the catalogue's own CHARACTER datasheets
+    # have (core's first army faction keyword, D-140); BSData's bearers leave it out (allied units take none).
+    army = {stem: max(sorted(c), key=lambda k: c[k]) for stem, c in counts.items()}
+    corrected = {c["id"] for c in json.loads(CORRECTIONS.read_text(encoding="utf-8"))["corrections"]
+                 if c["kind"] == "enhancement_bearer"}
+    compared, agree, differ, unread, nobearer = 0, 0, [], [], []
+    for w, e, det, _close in found["pairs"]:
+        line, theirs = wahapedia_bearer(w.get("description", ""), known)
+        ours = e.get("bearer")
+        row = {"name": e["name"], "id": e["id"], "detachment": det, "wahapedia": line, "ours": bearer_text(ours),
+               "corrected": e["id"] in corrected}
+        if line is None:
+            if ours is not None:
+                nobearer.append(row)
+            continue
+        if theirs is None:
+            unread.append(row)
+            continue
+        compared += 1
+        only_ours, only_theirs = set(), set()
+        for stem in e["catalogues"]:
+            for path in offered.get(stem, []):
+                f = facts(path)
+                kw = f["keywords"]
+                if army.get(stem) not in kw or keyword_key("Epic Hero") in kw or (not e.get("upgrade") and keyword_key("Character") not in kw):
+                    continue
+                a = ours is None or bearer_allows_facts(ours, f)
+                b = bearer_allows_facts(theirs, f)
+                if a and not b:
+                    only_ours.add(f["name"])
+                elif b and not a:
+                    only_theirs.add(f["name"])
+        if only_ours or only_theirs:
+            differ.append({**row, "only_ours": sorted(only_ours), "only_wahapedia": sorted(only_theirs)})
+        else:
+            agree += 1
+    wah_only = []
+    for w, det, ours_det in found["unmatched"]:
+        if ours_det:
+            line, _ = wahapedia_bearer(w.get("description", ""), known)
+            wah_only.append({"name": w["name"], "detachment": det, "wahapedia": line})
+    return {"compared": compared, "agree": agree, "differ": differ, "not_read": unread,
+            "no_line": nobearer, "wahapedia_only": sorted(wah_only, key=lambda x: (x["name"], x["detachment"])),
+            "corrected": len(corrected), "without_bearer": sum(1 for x in found["enhs"] if "bearer" not in x)}
 
 
 def pairing_crosscheck(roster: dict, folder: Path) -> dict:
@@ -3840,16 +4297,66 @@ def roster_report(cs: CatalogueSet, run: dict, sha: str, root: Path = ROOT, fold
                        for stem, r in sorted(roster.items())],
         "detachments": detachment_crosscheck(roster, gdmissions_detachments(gdm_folder), folder),
         "enhancements": {"costed_in_bsdata": costed_enhancements(cs), **enhancement_crosscheck(roster, folder)},
+        "bearers": bearer_crosscheck(roster, root, folder),
         "pairings": pairing_crosscheck(roster, folder),
         "transports": transport_crosscheck(run, root, folder),
         "warlord": warlord_crosscheck(roster, run, folder),
         "allies": [{"catalogue": stem, "allies": r["allies"], "category_limits": [
-            {k: v for k, v in c.items() if k != "datasheets"} for c in r["category_limits"]]}
+            {k: (True if k == "conditional" else v) for k, v in c.items() if k != "datasheets"}
+            for c in r["category_limits"]]}
             for stem, r in sorted(roster.items())],
-        "corrections": cs.corrections.report("enhancement_points", "enhancement_upgrade")
+        "corrections": cs.corrections.report("enhancement_points", "enhancement_upgrade", "enhancement_bearer")
         if getattr(cs, "corrections", None) else [],
     }
     return report, roster_markdown(report)
+
+
+def bearer_text(expr: dict | None) -> str:
+    if expr is None:
+        return "any"
+    if "keyword" in expr:
+        return expr["keyword"].upper()
+    if "datasheet" in expr:
+        return f"datasheet {expr['datasheet']}"
+    if "model" in expr:
+        return f"model {expr['model']}"
+    if "not" in expr:
+        return f"not {bearer_text(expr['not'])}"
+    joint = " and " if "all" in expr else " or "
+    return "(" + joint.join(bearer_text(x) for x in expr.get("all", expr.get("any", []))) + ")"
+
+
+def bearers_markdown(b: dict | None) -> list[str]:
+    """M152 (D-154): the bearers' cross-check section."""
+    if not b:
+        return []
+    out = ["", "## Enhancement bearers (25.04; M152, D-154)", "",
+           f"Every enhancement has a bearer condition: BSData's, or for {b['corrected']} one corrected from Wahapedia's "
+           "\"X only\" line (`tools/bsdata_corrections.json`, kind `enhancement_bearer`); "
+           f"{b['without_bearer']} have none. Each matched enhancement's bearer against its Wahapedia line, compared by "
+           "what each allows among its catalogues' datasheets with the army's faction keyword (the one most of the "
+           "catalogue's own CHARACTER datasheets have; BSData's bearers leave it out), CHARACTER units without EPIC "
+           f"HERO (every unit for an Upgrade): {b['compared']} compared, {b['agree']} agree, {len(b['differ'])} differ "
+           f"(below), {len(b['not_read'])} Wahapedia lines not read (wargear, an ability, a name that is no keyword), "
+           f"{len(b['no_line'])} without an \"X only\" line. BSData's bearers are not changed for these: a "
+           "difference is often the detachment's own restriction (a chapter, a Legion) that Wahapedia states elsewhere.",
+           "", "| Enhancement | Detachment | Wahapedia | Ours | Ours only | Wahapedia only |", "|---|---|---|---|---|---|"]
+    for x in b["differ"]:
+        def names(v: list[str]) -> str:
+            return ", ".join(v[:6]) + (f" (+{len(v) - 6})" if len(v) > 6 else "") or "-"
+        out.append(f"| {md_cell(x['name'])} | {md_cell(x['detachment'])} | {md_cell(x['wahapedia'])} | "
+                   f"{md_cell(x['ours'])} | {md_cell(names(x['only_ours']))} | "
+                   f"{md_cell(names(x['only_wahapedia']))} |")
+    out += ["", f"Wahapedia lines not read ({len(b['not_read'])}):", ""]
+    out += [f"- {x['name']} ({x['detachment']}): \"{x['wahapedia']}\"; ours {x['ours']}"
+            for x in b["not_read"]] or ["None."]
+    out += ["", f"No \"X only\" line ({len(b['no_line'])}):", ""]
+    out += [f"- {x['name']} ({x['detachment']}): ours {x['ours']}" for x in b["no_line"]] or ["None."]
+    out += ["", f"The Wahapedia-only enhancements of a detachment we read ({len(b['wahapedia_only'])}; BSData ties "
+            "them to a datasheet or a selection, above), with their lines:", ""]
+    out += [f"- {x['name']} ({x['detachment']}): \"{x['wahapedia'] or 'no X only line'}\""
+            for x in b["wahapedia_only"]] or ["None."]
+    return out
 
 
 def roster_markdown(r: dict) -> str:
@@ -3910,6 +4417,7 @@ def roster_markdown(r: dict) -> str:
     out += [f"- {x}" for x in e["wahapedia_only"]] or ["None."]
     out += ["", f"Ours only ({len(e['ours_only'])}):", ""]
     out += [f"- {x}" for x in e["ours_only"]] or ["None."]
+    out += bearers_markdown(r.get("bearers"))
     out += ["", "## Pairings (19.01)", "",
             f"{p['enhancement_pairings']} leader lists an enhancement changes. Wahapedia's `support_leader` column "
             "against ours (the bodyguards the bearer can lead):", ""]
@@ -3949,6 +4457,7 @@ def roster_markdown(r: dict) -> str:
                            + "".join(f" (with {k}: {fmt_cap(v['incursion'])}, {fmt_cap(v['strike_force'])})"
                                      for k, v in (c.get("with_detachment") or {}).items())
                            + (" (unknown)" if c.get("unknown") else "")
+                           + (" (conditional: on the army's units, M152)" if c.get("conditional") else "")
                            for c in a["category_limits"]) or "-"
         out.append(f"| {a['catalogue']} | {md_cell(allies)} | {md_cell(limits)} |")
     out += corrections_markdown(r.get("corrections", []))

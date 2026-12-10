@@ -10805,3 +10805,58 @@ Not here:
   fallbacks.
 - [x] A replay with army rules on: `tests/replays/m151_army_rules.json` (`D153_Replay`).
 - [x] Docs: D-153, `CLAUDE.md`, the roadmap and the coverage report (51 rule entries by records, 3 hand-written).
+
+## M152: muster rules (D-154) ✅ (done)
+
+**Scope:** batch 4.1's item 8, the muster leftovers of Phase 3 (the user's answers of 2026-12-08).
+- Typed muster rules (M144's `"muster_rules"`): Titanic Support (Wahapedia 000008534, "If every model in your army has
+  the IMPERIUM keyword"; its cap of one Titan was read already), Freeblades (000008461), Dreadblades (000008514) and the
+  Titanicus Traitoris keyword swap (000008535: the Chaos version of Titanic Support). Each is checked by
+  `army_problems` with a problem in the builder's citation form and respected by `random_roster_army`. Typed fields
+  only: no text the engine reads.
+- The 101 unknown category limits read from BSData's conditions by the fetch tool, so `unverified_limits` notes only
+  what is still unread (the count before and after in D-154).
+- The 116 bearer-less enhancements corrected from Wahapedia's "X only" line, as a new correction kind in
+  `tools/bsdata_corrections.json` (each with its id, `expect`, value and the Wahapedia row it cites), applied by the
+  fetch tool where it reads the bearer; a stale one reported and not applied.
+- BSData's other bearers cross-checked against Wahapedia in `docs/dev/coverage/roster_data.md` (and `.json`): each
+  difference listed, none changed without a clear source; the 10 enhancements BSData ties to a datasheet or a selection
+  included.
+
+Not here:
+- The client's new screens (none: the problems go through the builder's existing lines).
+- Correcting BSData's keywords or links where the allies rules expose a gap (listed for the user).
+
+**Rules:**
+- 25.03, 25.04, 19.01; the app's 25.x and 02.06.01 Bearer (through D-093).
+- Wahapedia's Army Rules cards 000008534, 000008461, 000008514, 000008535.
+- Decisions: D-139-D-146.
+
+**Design** (D-154 records it as built)
+1. **The fetch tool:** the allies rules typed by exact sentence form (`type_ally_rule`, `swap_ally_rule`,
+   `typed_ally_rules`) and attached where a catalogue offers the faction's datasheets through another catalogue
+   (`ally_rules`); the visible link's keywords on each offered datasheet (`link_keywords`, `visible_link`); conditional
+   caps (`ArmyContext`, `cap_steps`) in place of `unknown`; the `enhancement_bearer` correction kind (`correct_bearer`);
+   the bearers' cross-check (`wahapedia_bearer`, `bearer_crosscheck`, the report's "Enhancement bearers" section).
+2. **Core:** `MusterRule`'s allies form (`AllyAllowance`, `AllyOption`, `RuleSource`), `ally_rules`, `offered_keywords`,
+   `CatalogueDatasheet::keywords`; `CategoryLimit::conditional` (`ConditionalCap`, `CapStep`, `CapRepeat`,
+   `ArmyCondition`), `category_limit_cap(..., army)`, `army_condition_holds`; `ally_unit`, `ally_units`,
+   `ally_problems` (`core/data/muster.hpp`), checked in `muster_problems`; `random_roster_army` respecting both.
+3. **The client:** none new (the builder's problem lines).
+
+**Acceptance**
+- [x] `R25_04_AlliesRules`, `R25_04_TitanicSupport`, `R25_04_Freeblades`, `R25_04_Dreadblades`
+  (`tests/m152_muster_rules_test.cpp`): the happy paths and the refusals (a Titan in an army with a model without
+  IMPERIUM, a second Titan, Freeblades over its cap and mixed, a Knight Warlord, an enhancement on a Knight, Dreadblades
+  over its cap, a Traitoris army's CHAOS keyword).
+- [x] `D154_ConditionalLimits` (101 unknown before, 0 after, 101 conditional; the steps; the file written back exactly),
+  `D154_Corrections` (the 116 applied, each citing its Wahapedia line; the four close names; Sanctified in Slaughter
+  refused on a Warhound), `D154_RandomRosters` (every faction's random rosters legal, with no note).
+- [x] `D105_FetchTool`: `D154_AlliesRules`, `D154_ConditionalCaps`, `D154_Bearers` (a stale bearer correction
+  reported, not applied); the shipped table's count (122).
+- [x] The client: `M152_Builder` (the new problems through the builder's lines, Start disabled); M144's note test now
+  finds no note (the limit is checked).
+- [x] Play byte for byte: no stock list, scenario or replay changed; the identity set untouched.
+- [x] The Release soak (`--soak 1 --games 1`, Strike Force): 36 faction rows, 36 drawn, 36 clean, house mission 36 of
+  36 games clean, mission pack 36 of 36; 0 rosters with legality unverified (M145's soak at `--games 3`: 51 of 108).
+- [x] Docs: D-154, `CLAUDE.md`, the coverage report.

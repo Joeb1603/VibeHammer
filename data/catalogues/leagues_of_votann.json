@@ -837,6 +837,9 @@
       "detachments": [
         "Hearthband"
       ],
+      "bearer": {
+        "keyword": "Leagues of Votann"
+      },
       "text": "Each time a ranged attack targets the bearer’s unit, if the attacking model is within 12\" of the bearer’s unit, worsen the Armour Penetration characteristic of that attack by 1. If you spend 1YP, until the end of the phase, if the attacking model is within 18\" of the bearer’s unit, worsen the Armour Penetration characteristic of that attack by 1 instead."
     },
     {
@@ -858,6 +861,9 @@
       "detachments": [
         "Hearthband"
       ],
+      "bearer": {
+        "keyword": "Leagues of Votann"
+      },
       "text": "Add 2 to the bearer’s Wounds characteristic."
     },
     {
@@ -879,6 +885,9 @@
       "detachments": [
         "Persecution Prospect"
       ],
+      "bearer": {
+        "keyword": "Leagues of Votann"
+      },
       "text": "Each time a model in the bearer's unit makes an attack that targets an assailed unit, add 1 to the Wound roll."
     },
     {
@@ -888,6 +897,9 @@
       "detachments": [
         "Persecution Prospect"
       ],
+      "bearer": {
+        "keyword": "Leagues of Votann"
+      },
       "text": "Once per battle, at the end of your opponent's Fight phase, if the bearer is on the battlefield, it can use this Enhancement. If it does, select one ^^**Hernkyn^^** unit from your army, and, for every 2YP you just spent, select up to one additional ^^**Hernkyn^^** unit from your army. You can remove those units from the battlefield and place them into Strategic Reserves. You cannot select a unit that is within Engagement Range of one or more enemy units (excluding assailed units)."
     },
     {
@@ -897,6 +909,9 @@
       "detachments": [
         "Persecution Prospect"
       ],
+      "bearer": {
+        "keyword": "Leagues of Votann"
+      },
       "text": "In your Shooting phase, after this model has shot, select one ^^**Monster^^** or ^^**Vehicle^^** unit hit by one or more of those attacks; until the start of your next Shooting phase, that model is pinned."
     },
     {
@@ -906,6 +921,9 @@
       "detachments": [
         "Persecution Prospect"
       ],
+      "bearer": {
+        "keyword": "Leagues of Votann"
+      },
       "text": "In your Shooting phase, after the bearer's unit has shot, you gain 1YP for each assailed unit hit by one or more of those attacks (to a maximum of 3YP)."
     },
     {
@@ -915,6 +933,9 @@
       "detachments": [
         "Needgaârd Oathband"
       ],
+      "bearer": {
+        "keyword": "Leagues of Votann"
+      },
       "text": "Once per turn, when you target the bearer's unit with the Command Re-roll Stratagem, the bearer can use this Enhancement. If it does, spend 1YP and reduces the CP cost of that Stratagem by 1CP."
     },
     {
@@ -924,6 +945,9 @@
       "detachments": [
         "Needgaârd Oathband"
       ],
+      "bearer": {
+        "keyword": "Leagues of Votann"
+      },
       "text": "**^^Leagues of Votann^^** model only. At the end of the turn, if the bearer is on the battlefield and you spent no YP in that turn, you gain 1YP."
     },
     {
@@ -933,6 +957,9 @@
       "detachments": [
         "Needgaârd Oathband"
       ],
+      "bearer": {
+        "keyword": "Leagues of Votann"
+      },
       "unread": "its hide depends on more than the bearer's keywords and the detachment (D-139)",
       "text": "**^^Leagues of Votann^^** model equipped with an Autoch-pattern combi-bolter only. Once per battle, when the bearer's unit is selected to shoot, the bearer can use this Enhancement. If it does, spend up to 3YP, and, until the end of the phase, add the number of YP you just spent to the Damage characteristic of the bearer's ranged weapons."
     },
@@ -943,6 +970,9 @@
       "detachments": [
         "Needgaârd Oathband"
       ],
+      "bearer": {
+        "keyword": "Leagues of Votann"
+      },
       "text": "Each time a model in the bearer's unit makes an attack, re-roll a Wound roll of 1. Each time the bearer's unit is selected to shoot or fight, you can spend 3YP. If you do, until the end of the phase, each time a model in the bearer's unit makes an attack, add 1 to the Wound roll."
     },
     {
@@ -1014,6 +1044,9 @@
       "detachments": [
         "Dêlve Assault Shift"
       ],
+      "bearer": {
+        "keyword": "Leagues of Votann"
+      },
       "text": "In the Reinforcements step of your Movement phase, the bearer can use this Enhancement. If it does, select one friendly ^^**Cthonian Beserks^^** unit visible to the bearer and then spend any number of YP. Return one destroyed model (excluding ^^**Character**^^ models) to that unit, and then, for every 2YP you just spent, return up to one additional destroyed model (excluding ^^**Character**^^ models) to that unit."
     },
     {
@@ -1023,6 +1056,9 @@
       "detachments": [
         "Dêlve Assault Shift"
       ],
+      "bearer": {
+        "keyword": "Leagues of Votann"
+      },
       "text": "Once per battle, in your Movement phase, if the bearer is on the battlefield, it can use this Enhancement. If it does, select one friendly ^^**Cthonian^^** unit that is in Reserves. Until the end of the phase, for the purposes of setting up that unit on the battlefield, treat the current battle round number as one higher than it actually is."
     },
     {
@@ -1032,6 +1068,9 @@
       "detachments": [
         "Dêlve Assault Shift"
       ],
+      "bearer": {
+        "keyword": "Leagues of Votann"
+      },
       "text": "Each time the bearer's unit is selected to fight, the bearer can use this Enhancement. If it does, spend up to 2YP and, until the end of the phase, add the number of YP you just spent to the Damage characteristic of the bearer's melee weapons."
     },
     {
@@ -1041,6 +1080,9 @@
       "detachments": [
         "Dêlve Assault Shift"
       ],
+      "bearer": {
+        "keyword": "Leagues of Votann"
+      },
       "text": "While the bearer is within 3\" of one or more friendly ^^**Leagues of Votann Artillery^^** units, the bearer has the Lone Operative ability, and each time one of those ^^**Artillery^^** units makes a ranged attack that targets an enemy unit visible to the bearer, add 1 to the Hit roll."
     },
     {
@@ -1086,6 +1128,9 @@
       "detachments": [
         "Brandfast Oathband"
       ],
+      "bearer": {
+        "keyword": "Leagues of Votann"
+      },
       "text": "In your Shooting phase, each time the bearer's unit is selected to shoot, if it disembarked from a ^^**Transport^^** this turn, or if you spend 2YP, until the end of the phase, ranged weapons equipped by model in that unit have the [**^^Sustained Hits 2^^**] ability."
     },
     {
@@ -1095,6 +1140,9 @@
       "detachments": [
         "Mercenary Oathband"
       ],
+      "bearer": {
+        "keyword": "Leagues of Votann"
+      },
       "text": "At the start of the Command phase, you can spend 3YP. If you do, until the end of the turn, while an enemy unit is within 3” of the bearer, subtract 1 from the Objective Control characteristic of models in that enemy unit."
     },
     {
@@ -1104,6 +1152,9 @@
       "detachments": [
         "Mercenary Oathband"
       ],
+      "bearer": {
+        "keyword": "Leagues of Votann"
+      },
       "text": "Each time a model in the bearer’s unit makes an attack, re‑roll a Hit roll of 1. Each time the bearer’s unit is selected to shoot or fight, you can spend 3YP. If you do, until the end of the phase, each time a model in the bearer’s unit makes an attack, that attack has the [SUSTAINED HITS 1] ability."
     },
     {
@@ -1138,6 +1189,9 @@
         "Armoured Trailblazers"
       ],
       "upgrade": true,
+      "bearer": {
+        "keyword": "Sagitaur"
+      },
       "text": "This unit has MOBILE."
     },
     {
@@ -1148,6 +1202,9 @@
         "Armoured Trailblazers"
       ],
       "upgrade": true,
+      "bearer": {
+        "keyword": "Sagitaur"
+      },
       "text": "This unit’s ranged attacks have [IGNORES COVER]."
     },
     {
@@ -1158,6 +1215,9 @@
         "Farseekers"
       ],
       "upgrade": true,
+      "bearer": {
+        "keyword": "Pioneers"
+      },
       "text": "In your Shooting phase, you can select one **visible** enemy unit within 12\" of this unit. That enemy unit is **spotted**: \n- While a unit is spotted, that unit has +3\" **detection range**."
     },
     {
@@ -1168,6 +1228,9 @@
         "Farseekers"
       ],
       "upgrade": true,
+      "bearer": {
+        "keyword": "Yaegirs"
+      },
       "text": "This unit has -3\" **detection range**."
     },
     {

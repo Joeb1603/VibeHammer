@@ -916,6 +916,9 @@
         "Kauyon"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "T'au Empire"
+      },
       "text": "**^^T’au Empire^^** model only. Each time the bearer makes a ranged attack, add 1 to the Hit roll. From the third battle round onwards, add 1 to the Wound roll as well."
     },
     {
@@ -926,6 +929,9 @@
         "Kauyon"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "T'au Empire"
+      },
       "text": "**^^T’au Empire^^** model only. After both players have deployed their armies, select up to three **^^T’au Empire^^** units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves if you wish, regardless of how many units are already in Strategic Reserves."
     },
     {
@@ -1008,6 +1014,9 @@
         "Mont'ka"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "T'au Empire"
+      },
       "text": "**^^T’au Empire^^** model only. At the start of the first battle round, before the first turn begins, select one objective marker on the battlefield. While a friendly **^^T’au Empire^^** model is within range of that objective marker and the bearer is on the battlefield, add 1 to that friendly model's Objective Control characteristic."
     },
     {
@@ -1018,6 +1027,9 @@
         "Mont'ka"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "T'au Empire"
+      },
       "text": "In the Resolve Pre-battle Abilities step, you can select up to two friendly **T’AU EMPIRE** units within 6\" of this model that do not have the **Scouts** ability. Until the end of the battle, all models in the selected units have the **Scouts 6\"** ability."
     },
     {

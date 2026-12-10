@@ -801,25 +801,49 @@
       "name": "Reaver Titan",
       "id": "b7e8-f3ae-be53-9ba5",
       "via": "Library - Titans",
-      "path": "data/units/library_titans/reaver_titan.json"
+      "path": "data/units/library_titans/reaver_titan.json",
+      "faction_keywords": [
+        "Adeptus Titanicus"
+      ],
+      "keywords": [
+        "Imperium"
+      ]
     },
     {
       "name": "Warbringer Nemesis Titan",
       "id": "8e6f-4e09-12d5-fafd",
       "via": "Library - Titans",
-      "path": "data/units/library_titans/warbringer_nemesis_titan.json"
+      "path": "data/units/library_titans/warbringer_nemesis_titan.json",
+      "faction_keywords": [
+        "Adeptus Titanicus"
+      ],
+      "keywords": [
+        "Imperium"
+      ]
     },
     {
       "name": "Warhound Titan",
       "id": "8eb5-a990-6eb0-9b41",
       "via": "Library - Titans",
-      "path": "data/units/library_titans/warhound_titan.json"
+      "path": "data/units/library_titans/warhound_titan.json",
+      "faction_keywords": [
+        "Adeptus Titanicus"
+      ],
+      "keywords": [
+        "Imperium"
+      ]
     },
     {
       "name": "Warlord Titan",
       "id": "eafa-cd47-1c2f-61ee",
       "via": "Library - Titans",
-      "path": "data/units/library_titans/warlord_titan.json"
+      "path": "data/units/library_titans/warlord_titan.json",
+      "faction_keywords": [
+        "Adeptus Titanicus"
+      ],
+      "keywords": [
+        "Imperium"
+      ]
     }
   ],
   "detachments": [
@@ -1238,6 +1262,9 @@
         "Hallowed Martyrs"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Adepta Sororitas"
+      },
       "text": "ADEPTA SORORITAS model only. At the end of your Command phase, if the bearer is on the battlefield, you can re-roll one Miracle dice from your Miracle dice pool and return it to your Miracle dice pool with the new result you rolled. When doing so, if the bearer's unit is below its Starting Strength, you can re-roll up to 3 Miracle dice in this way instead."
     },
     {
@@ -1268,6 +1295,9 @@
         "Hallowed Martyrs"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Adepta Sororitas"
+      },
       "text": "ADEPTA SORORITAS model only. When the bearer is destroyed, you gain an additional D3 Miracle dice."
     },
     {
@@ -1278,6 +1308,9 @@
         "Hallowed Martyrs"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Adepta Sororitas"
+      },
       "text": "**^^Adepta Sororitas^^** model only. Add 1 to the Attacks, Strength and Damage characteristics of the bearer’s melee weapons. If the bearer has lost one or more wounds, add 2 to the Attacks, Strength and Damage characteristics of the bearer’s melee weapons instead."
     },
     {
@@ -1352,6 +1385,9 @@
         "Penitent Host"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Adepta Sororitas"
+      },
       "text": "ADEPTA SORORITAS model only. While the bearer is on the battlefield, each time an enemy unit is destroyed by a PENITENT unit from your army, you can discard 1 Miracle dice to gain 1 Miracle dice showing a value of 6."
     },
     {
@@ -1388,6 +1424,9 @@
         "Bringers of Flame"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Adepta Sororitas"
+      },
       "text": "**^^Adepta Sororitas^^** model only. While the bearer is leading a unit, add 1 to the Attacks characteristic of Torrent weapons equipped by models in that unit, and all other ranged weapons equipped by models that unit have the **[SUSTAINED HITS 1]** ability."
     },
     {
@@ -1418,6 +1457,9 @@
         "Bringers of Flame"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Adepta Sororitas"
+      },
       "text": "ADEPTA SORORITAS model only. At the start of your Command phase, you can discard up to 2 Miracle dice. Then, add 1 Miracle dice to your Miracle Dice pool showing a value equal to the sum of the two Miracle dice you discarded (to a maximum of 6)."
     },
     {
@@ -1428,6 +1470,9 @@
         "Bringers of Flame"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Adepta Sororitas"
+      },
       "text": "**^^Adepta Sororitas^^** model only. Each time the bearer is selected to fight, you can first discard up to 3 Miracle dice. For each Miracle dice just discarded, until the end of the phase, add 1 to the Attacks and Strength characteristics of the bearer's melee weapons."
     },
     {
@@ -1438,6 +1483,9 @@
         "Army of Faith"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Adepta Sororitas"
+      },
       "text": "ADEPTA SORORITAS model only. Improve the Strength and Armour Penetration characteristics of the bearer's melee weapons by 1, and those weapons have the [Precision] ability. In addition, each time the bearer fights, if one or more enemy models is destroyed by those attacks, you gain 1 Miracle dice."
     },
     {
@@ -1448,6 +1496,9 @@
         "Army of Faith"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Adepta Sororitas"
+      },
       "text": "ADEPTA SORORITAS model only. In your Movement phase, you can select one enemy unit within 12\" of that bearer; that unit must take a Battle-shock test. If that test is failed, you gain 1 Miracle dice."
     },
     {
@@ -1478,6 +1529,9 @@
         "Army of Faith"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Adepta Sororitas"
+      },
       "text": "ADEPTA SORORITAS model only. Each time the bearer uses an Act of Faith to substitute a saving throw, that saving throw is successful, irrespective of the value of the Miracle dice used."
     },
     {
@@ -1488,6 +1542,9 @@
         "Champions of Faith"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Adepta Sororitas"
+      },
       "text": "ADEPTA SORORITAS model only. The bearer’s weapons have the [PRECISION] ability. Each time the bearer’s unit destroys an enemy Character model, you gain 1CP."
     },
     {
@@ -1498,6 +1555,9 @@
         "Champions of Faith"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Adepta Sororitas"
+      },
       "text": "**^^Adepta Sororitas^^** model only. Add 1 to the Attacks characteristic of the bearer’s melee weapons. While the bearer’s unit is Righteous, add 2 to the Attacks characteristic and add 1 to the Damage characteristic of the bearer’s melee weapons instead."
     },
     {
@@ -1508,6 +1568,9 @@
         "Champions of Faith"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Adepta Sororitas"
+      },
       "text": "ADEPTA SORORITAS model only. Enemy units that are set up on the battlefield from Reserves cannot be set up within 12\" of the bearer"
     },
     {
@@ -1518,6 +1581,9 @@
         "Champions of Faith"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Adepta Sororitas"
+      },
       "text": "ADEPTA SORORITAS model only. Each time a model in the bearer’s unit makes an attack, you can ignore any or all modifiers to that attack’s Ballistic Skill or Weapon Skill characteristics and/or any or all modifiers to the Hit roll."
     },
     {
@@ -1542,6 +1608,9 @@
       ],
       "upgrade": true,
       "max": 3,
+      "bearer": {
+        "keyword": "Exorcist"
+      },
       "text": "This unit can re‑roll rolls to determine the **A** of a weapon."
     },
     {
@@ -1552,6 +1621,9 @@
         "Sacred Champions"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Adepta Sororitas"
+      },
       "text": "This unit has +1\" M."
     },
     {
@@ -1563,6 +1635,9 @@
       ],
       "upgrade": true,
       "max": 3,
+      "bearer": {
+        "keyword": "Celestian Sacresants"
+      },
       "text": "This unit has +1 OC."
     },
     {
@@ -1819,7 +1894,126 @@
       "per": "units",
       "incursion": null,
       "strike_force": null,
-      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "conditional": {
+        "incursion": [
+          {
+            "set": 0
+          },
+          {
+            "set": 1
+          },
+          {
+            "increment": 3,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 3
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 3
+                }
+              ]
+            }
+          },
+          {
+            "increment": 2,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 2
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 2
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          }
+        ],
+        "strike_force": [
+          {
+            "set": 0
+          },
+          {
+            "set": 2
+          },
+          {
+            "increment": 3,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 3
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 3
+                }
+              ]
+            }
+          },
+          {
+            "increment": 2,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 2
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 2
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
       "datasheets": [
         "Callidus Assassin",
         "Culexus Assassin",
@@ -1876,7 +2070,384 @@
       "per": "units",
       "incursion": null,
       "strike_force": null,
-      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "conditional": {
+        "incursion": [
+          {
+            "set": 0
+          },
+          {
+            "set": 1
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Inquisitor",
+                    "Inquisitor Coteaz",
+                    "Inquisitor Draxus",
+                    "Inquisitor Greyfax",
+                    "Inquisitor Kroyle"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Voidsmen-at-Arms"
+                  ],
+                  "at_least": 2
+                },
+                {
+                  "count": [
+                    "Navigator",
+                    "Rogue Trader Entourage"
+                  ],
+                  "at_least": 2
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Inquisitor",
+                    "Inquisitor Coteaz",
+                    "Inquisitor Draxus",
+                    "Inquisitor Greyfax",
+                    "Inquisitor Kroyle"
+                  ],
+                  "at_least": 3
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 3
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Voidsmen-at-Arms"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Navigator",
+                    "Rogue Trader Entourage"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 2
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 2
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Inquisitor",
+                    "Inquisitor Coteaz",
+                    "Inquisitor Draxus",
+                    "Inquisitor Greyfax",
+                    "Inquisitor Kroyle"
+                  ],
+                  "at_least": 2
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 2
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 3
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 3
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Voidsmen-at-Arms"
+                  ],
+                  "at_least": 3
+                },
+                {
+                  "count": [
+                    "Navigator",
+                    "Rogue Trader Entourage"
+                  ],
+                  "at_least": 3
+                }
+              ]
+            }
+          }
+        ],
+        "strike_force": [
+          {
+            "set": 0
+          },
+          {
+            "set": 2
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Inquisitor",
+                    "Inquisitor Coteaz",
+                    "Inquisitor Draxus",
+                    "Inquisitor Greyfax",
+                    "Inquisitor Kroyle"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Voidsmen-at-Arms"
+                  ],
+                  "at_least": 2
+                },
+                {
+                  "count": [
+                    "Navigator",
+                    "Rogue Trader Entourage"
+                  ],
+                  "at_least": 2
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Inquisitor",
+                    "Inquisitor Coteaz",
+                    "Inquisitor Draxus",
+                    "Inquisitor Greyfax",
+                    "Inquisitor Kroyle"
+                  ],
+                  "at_least": 3
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 3
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Voidsmen-at-Arms"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "count": [
+                    "Navigator",
+                    "Rogue Trader Entourage"
+                  ],
+                  "at_least": 1
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 2
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 2
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Inquisitor",
+                    "Inquisitor Coteaz",
+                    "Inquisitor Draxus",
+                    "Inquisitor Greyfax",
+                    "Inquisitor Kroyle"
+                  ],
+                  "at_least": 2
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 2
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [],
+                  "at_least": 3
+                },
+                {
+                  "count": [
+                    "Inquisitorial Agents"
+                  ],
+                  "at_least": 3
+                }
+              ]
+            }
+          },
+          {
+            "increment": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Voidsmen-at-Arms"
+                  ],
+                  "at_least": 3
+                },
+                {
+                  "count": [
+                    "Navigator",
+                    "Rogue Trader Entourage"
+                  ],
+                  "at_least": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
       "datasheets": [
         "Aquila Kill Team",
         "Corvus Blackstar",
@@ -1931,7 +2502,396 @@
       "per": "units",
       "incursion": null,
       "strike_force": null,
-      "unknown": "a modifier's conditions depend on the army's other units (D-139)",
+      "conditional": {
+        "incursion": [
+          {
+            "set": -1
+          },
+          {
+            "set": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Armiger Helverin",
+                    "Armiger Moirax",
+                    "Armiger Warglaive"
+                  ],
+                  "equal_to": 0
+                },
+                {
+                  "any": [
+                    {
+                      "count": [
+                        "Canis Rex",
+                        "Knight Crusader",
+                        "Knight Defender",
+                        "Knight Errant",
+                        "Knight Gallant",
+                        "Knight Paladin",
+                        "Knight Preceptor",
+                        "Knight Warden",
+                        "Questoris Knight Magaera",
+                        "Questoris Knight Styrix"
+                      ],
+                      "greater_than": 0
+                    },
+                    {
+                      "count": [
+                        "Knight Castellan",
+                        "Knight Valiant"
+                      ],
+                      "greater_than": 0
+                    },
+                    {
+                      "count": [
+                        "Cerastus Knight Acheron",
+                        "Cerastus Knight Atrapos",
+                        "Cerastus Knight Castigator",
+                        "Cerastus Knight Lancer"
+                      ],
+                      "greater_than": 0
+                    },
+                    {
+                      "count": [
+                        "Acastus Knight Asterius",
+                        "Acastus Knight Porphyrion"
+                      ],
+                      "greater_than": 0
+                    },
+                    {
+                      "count": [
+                        "Knight Destrier"
+                      ],
+                      "greater_than": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "set": 3,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Armiger Helverin",
+                    "Armiger Moirax",
+                    "Armiger Warglaive"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "any": [
+                    {
+                      "count": [
+                        "Canis Rex",
+                        "Knight Crusader",
+                        "Knight Defender",
+                        "Knight Errant",
+                        "Knight Gallant",
+                        "Knight Paladin",
+                        "Knight Preceptor",
+                        "Knight Warden",
+                        "Questoris Knight Magaera",
+                        "Questoris Knight Styrix"
+                      ],
+                      "equal_to": 0
+                    },
+                    {
+                      "count": [
+                        "Knight Castellan",
+                        "Knight Valiant"
+                      ],
+                      "equal_to": 0
+                    },
+                    {
+                      "count": [
+                        "Acastus Knight Asterius",
+                        "Acastus Knight Porphyrion"
+                      ],
+                      "equal_to": 0
+                    },
+                    {
+                      "count": [
+                        "Cerastus Knight Acheron",
+                        "Cerastus Knight Atrapos",
+                        "Cerastus Knight Castigator",
+                        "Cerastus Knight Lancer"
+                      ],
+                      "equal_to": 0
+                    },
+                    {
+                      "count": [
+                        "Knight Destrier"
+                      ],
+                      "equal_to": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "set": 0,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Armiger Helverin",
+                    "Armiger Moirax",
+                    "Armiger Warglaive"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "any": [
+                    {
+                      "count": [
+                        "Canis Rex",
+                        "Knight Crusader",
+                        "Knight Defender",
+                        "Knight Errant",
+                        "Knight Gallant",
+                        "Knight Paladin",
+                        "Knight Preceptor",
+                        "Knight Warden",
+                        "Questoris Knight Magaera",
+                        "Questoris Knight Styrix"
+                      ],
+                      "greater_than": 0
+                    },
+                    {
+                      "count": [
+                        "Knight Castellan",
+                        "Knight Valiant"
+                      ],
+                      "greater_than": 0
+                    },
+                    {
+                      "count": [
+                        "Acastus Knight Asterius",
+                        "Acastus Knight Porphyrion"
+                      ],
+                      "greater_than": 0
+                    },
+                    {
+                      "count": [
+                        "Cerastus Knight Acheron",
+                        "Cerastus Knight Atrapos",
+                        "Cerastus Knight Castigator",
+                        "Cerastus Knight Lancer"
+                      ],
+                      "greater_than": 0
+                    },
+                    {
+                      "count": [
+                        "Knight Destrier"
+                      ],
+                      "greater_than": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "strike_force": [
+          {
+            "set": -1
+          },
+          {
+            "set": 1,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Armiger Helverin",
+                    "Armiger Moirax",
+                    "Armiger Warglaive"
+                  ],
+                  "equal_to": 0
+                },
+                {
+                  "any": [
+                    {
+                      "count": [
+                        "Canis Rex",
+                        "Knight Crusader",
+                        "Knight Defender",
+                        "Knight Errant",
+                        "Knight Gallant",
+                        "Knight Paladin",
+                        "Knight Preceptor",
+                        "Knight Warden",
+                        "Questoris Knight Magaera",
+                        "Questoris Knight Styrix"
+                      ],
+                      "greater_than": 0
+                    },
+                    {
+                      "count": [
+                        "Knight Castellan",
+                        "Knight Valiant"
+                      ],
+                      "greater_than": 0
+                    },
+                    {
+                      "count": [
+                        "Cerastus Knight Acheron",
+                        "Cerastus Knight Atrapos",
+                        "Cerastus Knight Castigator",
+                        "Cerastus Knight Lancer"
+                      ],
+                      "greater_than": 0
+                    },
+                    {
+                      "count": [
+                        "Acastus Knight Asterius",
+                        "Acastus Knight Porphyrion"
+                      ],
+                      "greater_than": 0
+                    },
+                    {
+                      "count": [
+                        "Knight Destrier"
+                      ],
+                      "greater_than": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "set": 3,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Armiger Helverin",
+                    "Armiger Moirax",
+                    "Armiger Warglaive"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "any": [
+                    {
+                      "count": [
+                        "Canis Rex",
+                        "Knight Crusader",
+                        "Knight Defender",
+                        "Knight Errant",
+                        "Knight Gallant",
+                        "Knight Paladin",
+                        "Knight Preceptor",
+                        "Knight Warden",
+                        "Questoris Knight Magaera",
+                        "Questoris Knight Styrix"
+                      ],
+                      "equal_to": 0
+                    },
+                    {
+                      "count": [
+                        "Knight Castellan",
+                        "Knight Valiant"
+                      ],
+                      "equal_to": 0
+                    },
+                    {
+                      "count": [
+                        "Acastus Knight Asterius",
+                        "Acastus Knight Porphyrion"
+                      ],
+                      "equal_to": 0
+                    },
+                    {
+                      "count": [
+                        "Cerastus Knight Acheron",
+                        "Cerastus Knight Atrapos",
+                        "Cerastus Knight Castigator",
+                        "Cerastus Knight Lancer"
+                      ],
+                      "equal_to": 0
+                    },
+                    {
+                      "count": [
+                        "Knight Destrier"
+                      ],
+                      "equal_to": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "set": 0,
+            "if": {
+              "all": [
+                {
+                  "count": [
+                    "Armiger Helverin",
+                    "Armiger Moirax",
+                    "Armiger Warglaive"
+                  ],
+                  "at_least": 1
+                },
+                {
+                  "any": [
+                    {
+                      "count": [
+                        "Canis Rex",
+                        "Knight Crusader",
+                        "Knight Defender",
+                        "Knight Errant",
+                        "Knight Gallant",
+                        "Knight Paladin",
+                        "Knight Preceptor",
+                        "Knight Warden",
+                        "Questoris Knight Magaera",
+                        "Questoris Knight Styrix"
+                      ],
+                      "greater_than": 0
+                    },
+                    {
+                      "count": [
+                        "Knight Castellan",
+                        "Knight Valiant"
+                      ],
+                      "greater_than": 0
+                    },
+                    {
+                      "count": [
+                        "Acastus Knight Asterius",
+                        "Acastus Knight Porphyrion"
+                      ],
+                      "greater_than": 0
+                    },
+                    {
+                      "count": [
+                        "Cerastus Knight Acheron",
+                        "Cerastus Knight Atrapos",
+                        "Cerastus Knight Castigator",
+                        "Cerastus Knight Lancer"
+                      ],
+                      "greater_than": 0
+                    },
+                    {
+                      "count": [
+                        "Knight Destrier"
+                      ],
+                      "greater_than": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
       "datasheets": [
         "Acastus Knight Asterius",
         "Acastus Knight Porphyrion",
@@ -1992,6 +2952,48 @@
         "Reliquant Knight [Crucible]"
       ],
       "imported": 3
+    }
+  ],
+  "muster_rules": [
+    {
+      "rule": "Titanic Support",
+      "source": "wahapedia:000008534",
+      "hash": "fnv1a64:e12d2efbfd8d492c",
+      "allies": {
+        "faction": "Adeptus Titanicus",
+        "every_model": "Imperium",
+        "options": [
+          {
+            "keywords": [],
+            "models": 1
+          }
+        ]
+      }
+    },
+    {
+      "rule": "Freeblades",
+      "source": "wahapedia:000008461",
+      "hash": "fnv1a64:8e8ad0bbf7cb7972",
+      "allies": {
+        "faction": "Imperial Knights",
+        "every_model": "Imperium",
+        "options": [
+          {
+            "keywords": [
+              "Titanic"
+            ],
+            "models": 1
+          },
+          {
+            "keywords": [
+              "Armiger"
+            ],
+            "models": 3
+          }
+        ],
+        "not_warlord": true,
+        "no_enhancements": true
+      }
     }
   ]
 }

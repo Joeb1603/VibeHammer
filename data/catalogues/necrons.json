@@ -1176,6 +1176,9 @@
         "Awakened Dynasty"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Necrons"
+      },
       "text": "NECRONS model only. The bearer has the Feel No Pain 4+ ability.\n\nThis ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
     },
     {
@@ -1186,6 +1189,9 @@
         "Awakened Dynasty"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Necrons"
+      },
       "text": "NECRONS model only. While the bearer is leading a unit, models in that unit have the Stealth ability."
     },
     {
@@ -1196,6 +1202,9 @@
         "Awakened Dynasty"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Necrons"
+      },
       "text": "NECRONS model only. While a friendly NECRONS unit (excluding CHARACTER units) is within 6\" of the bearer, each time a model in that unit makes an attack, add 1 to the hit roll."
     },
     {
@@ -1206,6 +1215,9 @@
         "Awakened Dynasty"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Necrons"
+      },
       "text": "NECRONS model only. (Once per battle, per army) At the end of your opponent’s turn, if this unit is unengaged, you can use this ability. If you do: \n- Place this unit in strategic reserves. \n- This unit has Deep Strike until the start of your next Shooting phase. \n- This unit must make an ingress move in your next Movement phase (including in your first turn)."
     },
     {
@@ -1229,6 +1241,9 @@
         "Annihilation Legion"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Necrons"
+      },
       "text": "NECRONS model only. In the Fight phase, each time a model in the bearer's unit is destroyed, if that model had not fought this phase, roll one D6. On a 4+, do not remove the destroyed model from play; it can fight after the attacking model's unit has finished making its attacks, and is then removed from play."
     },
     {
@@ -1239,6 +1254,9 @@
         "Annihilation Legion"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Necrons"
+      },
       "text": "NECRONS model only. Each time a model in the bearer's unit makes an attack, on a Critical Wound, improve the Armour Penetration characteristic of that attack by 1."
     },
     {
@@ -1366,6 +1384,9 @@
         "Hypercrypt Legion"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Necrons"
+      },
       "text": "NECRONS model only. Each time a model in the bearer's unit makes an attack, re-roll a Hit roll of 1. If the bearer's unit was set up on the battlefield this turn, you can re-roll the Hit roll instead."
     },
     {
@@ -1376,6 +1397,9 @@
         "Hypercrypt Legion"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Necrons"
+      },
       "text": "NECRONS model only. While the bearer is on the battlefield or in Strategic Reserves, add 1 to the number of units from your army that you can select for the Hyperphasing rule."
     },
     {
@@ -1386,6 +1410,9 @@
         "Hypercrypt Legion"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Necrons"
+      },
       "text": "NECRONS model only. Each time the bearer's unit Advances, do not make an Advance roll for it. Instead, until the end of the phase, add 6\" to the Move characteristic of models in the bearer's unit."
     },
     {
@@ -1396,6 +1423,9 @@
         "Hypercrypt Legion"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Necrons"
+      },
       "text": "NECRONS model only. Models in the bearer's unit have the Deep Strike ability."
     },
     {
@@ -1406,6 +1436,9 @@
         "Starshatter Arsenal"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Necrons"
+      },
       "text": "In your Command phase, select one friendly **^^Necrons Vehicle^^** or **^^Necrons Mounted^^** unit (excluding Titanic units) within 6\" of the bearer. Until the start of your next Command phase, each time an attack is allocated to a model in that unit, subtract 1 from the Damage characteristic of that attack."
     },
     {
@@ -1416,6 +1449,9 @@
         "Starshatter Arsenal"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Necrons"
+      },
       "text": "In your Command phase, select one friendly NECRONS VEHICLE or NECRONS MOUNTED unit (excluding TITANIC units) within 6\" of the bearer. Until the start of your next Command phase, that unit is eligible to shoot in a turn in which it Fell Back."
     },
     {
@@ -1446,6 +1482,9 @@
         "Starshatter Arsenal"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Necrons"
+      },
       "text": "Ranged weapons equipped by models in the bearer’s unit have the [IGNORES COVER] ability."
     },
     {
@@ -1469,6 +1508,9 @@
         "Cryptek Conclave"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Necrons"
+      },
       "text": "Add 6\" to the Range characteristic of ranged weapons equipped by models in the bearer’s unit."
     },
     {
@@ -1492,6 +1534,9 @@
         "Cryptek Conclave"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Necrons"
+      },
       "text": "Each time you select the bearer’s unit as the target of a Stratagem, roll one D6, adding 1 if it is within range of one or more objectives: on a 4+, you gain 1CP."
     },
     {
@@ -1666,6 +1711,9 @@
         "Hand of the Dynasty"
       ],
       "upgrade": true,
+      "bearer": {
+        "keyword": "Necron Warriors"
+      },
       "text": "This unit has Scouts 5\"."
     },
     {
@@ -1676,6 +1724,9 @@
         "Hand of the Dynasty"
       ],
       "upgrade": true,
+      "bearer": {
+        "keyword": "Immortals"
+      },
       "text": "This unit’s ranged attacks have [RAPID FIRE 1].\n\nThis ability always takes the form **[RAPID FIRE X]**. Each time you gather **attack dice** for a **[RAPID FIRE]** weapon, add **X** additional **attack dice** if the target unit was within half range of that weapon in the Select Targets step. \n***Example:** If a **[RAPID FIRE 1]** weapon with an **A** characteristic of 1 targets a unit that is within half range, you would gather one additional **attack dice** for that weapon (for a total of two for that weapon).*"
     },
     {
@@ -1686,6 +1737,16 @@
         "Skyshroud Spearhead"
       ],
       "upgrade": true,
+      "bearer": {
+        "all": [
+          {
+            "keyword": "Destroyer Cult"
+          },
+          {
+            "keyword": "Mounted"
+          }
+        ]
+      },
       "text": "This unit’s ranged attacks have [ASSAULT]."
     },
     {
@@ -1696,6 +1757,9 @@
         "Skyshroud Spearhead"
       ],
       "upgrade": true,
+      "bearer": {
+        "keyword": "Tomb Blades"
+      },
       "text": "When this unit activates its Reanimation Protocols, +1 to the roll."
     },
     {
@@ -1706,6 +1770,9 @@
         "The Phaeron's Armoury"
       ],
       "upgrade": true,
+      "bearer": {
+        "keyword": "Obelisk"
+      },
       "text": "In your opponent’s Battle-shock step, if an enemy unit within 8\" of this unit is below starting strength, that enemy unit makes a battle‑shock roll."
     },
     {
@@ -1716,6 +1783,9 @@
         "The Phaeron's Armoury"
       ],
       "max": 1,
+      "bearer": {
+        "keyword": "Necrons"
+      },
       "text": "When this unit is selected to shoot, if this unit was set up using a Monolith’s Eternity Gate ability this turn, this unit’s ranged attacks have: \n- [LETHAL HITS]. \n- Or: [SUSTAINED HITS 1]."
     }
   ],
