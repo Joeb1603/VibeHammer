@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M154 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M155 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1, Phase 2 and Phase 3 batch lists; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -349,11 +349,20 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
 8. **M152: muster rules** (high). ✅ Done: `docs/plan_archive.md`, D-154.
 9. **M153: the client for army rules** (high). ✅ Done: `docs/plan_archive.md`, D-155.
 10. **M154: the bot for army rules** (xhigh). ✅ Done: `docs/plan_archive.md`, D-156.
-11. **M155: the review** (high).
+11. **M155: the review** (high). ✅ Review written (D-157, `docs/dev/reviews/2026-12-10_phase4_batch41_review.md`);
+    batch 4.2 is planned with the user once they answer its questions.
     - The coverage table is regenerated, and the arena and the soak are run with army rules on, for every faction.
     - A review document goes in `docs/dev/reviews/`, like Phase 3's.
     - The sentence-form reader is measured (the user's answer above).
     - Batch 4.2 (the rest of Chaos Space Marines and Tyranids) is planned with the user.
+    - Results: the coverage table regenerated unchanged since M151 (731 by the engine, 51 by records, 3 hand-written,
+      9,691 not applied); both soaks (army rules off and on) clean for every faction, 216 games each, and the stock
+      lists' Strike Force games with army rules on both ways finished clean (the review's section 2). The reader
+      (`tools/measure_sentence_forms.py`, run by no test) drafts 42 of the 44 stock rules whole (the other two are
+      hand-written), but only 63 (16%) of the two factions' 399 rules left and 545 (14.5%) of every faction's 3,759, and
+      5 of 24 hand-checked drafts were wrong: no drafting tool now; the reader stays as triage (sorting the rules by the
+      block each is missing). The review proposes batch 4.2 (13 milestones, M156-M168, block first) and asks eleven
+      questions (its section 8).
 
 **Done when** (batch 4.1):
 - every rule of the four stock lists is applied, by a record or a hand-written rule, and tested;
@@ -456,6 +465,15 @@ Open for the user:
     by M152's cross-check (D-154), still not offered by a detachment;
   - Pactbound Zealots' "same Mark of Chaos" pairings (D-139): batch 4.2;
   - the Windows workflow's first full run since PR #73: M145 makes one.
+- the batch 4.1 review's eleven questions (D-157; `docs/dev/reviews/2026-12-10_phase4_batch41_review.md` section 8):
+  batch 4.2's scope (both factions, block first), the allied units' rules in the Chaos Space Marines catalogue, the
+  datasheets that don't load, the sentence-form reader (kept as triage), Crucible content, the Marks of Chaos, the bot's
+  turn horizon, the own decisions of D-147 to D-156, the two client slips that change the off view, BSData's keyword
+  gaps, the matrix with army rules on (M154's army-rules identity set's matrix entry plays no army rule: the arena
+  strips each stock list's roster; random rosters' pack games played the same with army rules on and off, not explained
+  yet); the review's section 6 gathers the batch's manual mouse checks on Windows into one checklist;
+- a window offering only a rule (Dark Pacts) has a decline button labelled "No stratagem" (noticed at M153; the
+  review's question 9).
 
 ---
 
