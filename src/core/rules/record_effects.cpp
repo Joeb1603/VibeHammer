@@ -643,8 +643,12 @@ std::vector<RecordInEffect> records_in_effect(const GameState& state, const Unit
     std::vector<RecordInEffect> out;
     for_each_effect(state, *ar, unit, model,
                     [&out](std::uint32_t ri, std::uint32_t ei, const RecordEffect&, std::optional<std::uint32_t> chosen) {
-                        const RecordInEffect x{ri, ei, chosen};
-                        if (std::find(out.begin(), out.end(), x) == out.end()) out.push_back(x);
+                        // Compared field by field: GCC 13's -O3 flags a local RecordInEffect compared whole
+                        // (-Wmaybe-uninitialized on its optional, a false positive -Werror makes fatal).
+                        const auto same = [&](const RecordInEffect& r) {
+                            return r.record == ri && r.effect == ei && r.option == chosen;
+                        };
+                        if (std::none_of(out.begin(), out.end(), same)) out.push_back(RecordInEffect{ri, ei, chosen});
                     });
     return out;
 }
