@@ -80,6 +80,37 @@ bool attack_matches(const GameState& s, const RecordAttackFilter& f, const Weapo
     return !f.target_within_objective || unit_within_range_of_objective(s, target) == *f.target_within_objective;
 }
 
+// M151 (D-153): the filter reads nothing of a target (a grant applied before one is selected).
+bool target_free(const RecordAttackFilter& f) {
+    return f.target == RecordUnitFilter{} && !f.target_within_objective;
+}
+
+// M151 (D-153): the attacks a grant's filter is about, without a target (the weapon abilities' query).
+bool attacker_matches(const RecordAttackFilter& f, const WeaponProfile& profile, const Unit& attacker, const Model& model) {
+    if (f.type && *f.type != profile.kind) return false;
+    if (f.fell_back && !attacker.turn_flags.fell_back) return false;
+    return !f.attacker || model_matches(*f.attacker, attacker, model);
+}
+
+bool iequals(std::string_view a, std::string_view b) {
+    return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](char x, char y) {
+               return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y));
+           });
+}
+
+// M151 (D-153): Black Crusade's weapons: "bolt pistols, boltguns and combi-bolters" (by the weapon's name).
+bool black_crusade_weapon(const WeaponProfile& profile) {
+    for (const std::string_view n : {"Bolt pistol", "Boltgun", "Combi-bolter"}) {
+        if (iequals(profile.name, n)) return true;
+    }
+    return false;
+}
+
+const RecordHandWritten* hand_written_block(const RecordBlock& b, std::string_view name) {
+    const auto* h = std::get_if<RecordHandWritten>(&b);
+    return h != nullptr && h->name == name ? h : nullptr;
+}
+
 // 19.04: a CHARACTER model is leading the unit (its leader part has a model left).
 bool led(const Unit& unit) {
     const AttachedUnit* leader = attached_part(unit, AttachedRole::Leader);
@@ -104,6 +135,9 @@ bool own_effect_holds(const RecordEffect& e, const RecordAttachment& a, const Un
         return false;
     }
     if (e.when == RecordWhen::Led && !led(unit)) return false;
+    if (e.when == RecordWhen::WoundsRemaining) {  // M151 (D-153): the model's wounds remaining
+        if (model == nullptr || model->wounds_remaining < e.wounds_from || model->wounds_remaining > e.wounds_to) return false;
+    }
     switch (e.who) {
         case RecordWho::Unit: return true;
         case RecordWho::Models: return model != nullptr && contains(a.models, model->id);
@@ -345,20 +379,41 @@ std::string rule_option_label(const GameState& state, std::uint32_t record, std:
     if (!e.contains("do")) return fallback;
     for (const nlohmann::json& step : e.at("do")) {
         if (!step.is_object() || !step.contains("choose")) continue;
-        const nlohmann::json& opts = step.at("choose");
+        const nlohmann::json& c = step.at("choose");
+        const nlohmann::json& opts = c.is_object() ? c.at("options") : c;  // M151 (D-153): or the object form
         if (!opts.is_array() || option >= opts.size()) return fallback;
         std::string out;
         for (const nlohmann::json& b : opts.at(option)) {
             std::string part;
             if (b.contains("grant") && b.at("grant").contains("weapon_ability")) {
-                part = "[" + b.at("grant").at("weapon_ability").get<std::string>() + "]";
-                for (char& c : part) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+                const nlohmann::json& g = b.at("grant");
+                part = "[" + g.at("weapon_ability").get<std::string>() + "]";
+                for (char& ch : part) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+                // M151 (D-153): the targets it is for.
+                if (g.contains("attacks") && g.at("attacks").contains("target")) {
+                    const nlohmann::json& t = g.at("attacks").at("target");
+                    for (const char* key : {"keywords", "any_keywords"}) {
+                        if (!t.contains(key)) continue;
+                        std::string list;
+                        for (const nlohmann::json& k : t.at(key)) {
+                            list += (list.empty() ? "" : (std::string_view(key) == "keywords" ? " and " : " or ")) +
+                                    k.get<std::string>();
+                        }
+                        part += " against " + list + " units";
+                    }
+                }
+            } else if (b.contains("hand_written") && b.at("hand_written") == std::string(kHivePredators)) {
+                part = "[PRECISION] for an attack that scores a critical hit against a CHARACTER unit";
             } else {
                 part = b.dump();
             }
             out += (out.empty() ? "" : ", ") + part;
         }
-        return out.empty() ? fallback : out;
+        if (out.empty()) return fallback;
+        if (c.is_object() && c.contains("names") && option < c.at("names").size()) {
+            return c.at("names").at(option).get<std::string>() + " (" + out + ")";
+        }
+        return out;
     }
     return fallback;
 }
@@ -388,7 +443,7 @@ std::optional<DiceExpr> record_weapon_attacks(const GameState& state, const Unit
 
 bool RecordAttackEffects::empty() const {
     return granted.empty() && modifiers.empty() && ignore.empty() && critical_hit_on == 6 && critical_wound_on == 6 &&
-           roll_rules.empty();
+           roll_rules.empty() && !precision_on_critical_hit && !devastating_count;
 }
 
 std::vector<Modifier> RecordAttackEffects::of(ModifiedValue value) const {
@@ -416,9 +471,16 @@ RecordAttackEffects record_attack_effects(const GameState& state, const Unit& at
             }
         } else if (const auto* g = std::get_if<RecordGrant>(&b)) {
             if (!g->weapon_ability || (g->weapons && *g->weapons != profile.kind)) return;
+            // M151 (D-153): the attacks it is granted for (Hyper Adaptations: against these targets).
+            if (!attack_matches(state, g->attacks, profile, target, attacker.side, attacker, model)) return;
             const WeaponAbility& a = *g->weapon_ability;
             const bool own = std::find(profile.abilities.begin(), profile.abilities.end(), a) != profile.abilities.end();
             if (!own && std::find(out.granted.begin(), out.granted.end(), a) == out.granted.end()) out.granted.push_back(a);
+        } else if (hand_written_block(b, kHivePredators) != nullptr) {
+            // M151 (D-153): Hive Predators: TYRANIDS models' attacks against a CHARACTER unit.
+            if (model_has_keyword(attacker, model, "TYRANIDS") && has_keyword(target, "CHARACTER")) {
+                out.precision_on_critical_hit = true;
+            }
         } else if (const auto* c = std::get_if<RecordCritical>(&b)) {
             if (!attack_matches(state, c->attacks, profile, target, attacker.side, attacker, model)) return;
             int& on = c->wound ? out.critical_wound_on : out.critical_hit_on;
@@ -445,6 +507,27 @@ RecordAttackEffects record_attack_effects(const GameState& state, const Unit& at
             add_ref(out.roll_rules, RuleBlockRef{ri, ei, bi});
         }
     });
+    // M151 (D-153): Black Crusade: [DEVASTATING WOUNDS] for its unit's bolt weapons while the entry's count is below 6
+    // (decided when the batch is gathered; the batch's mortal wounds are counted, D-153).
+    if (black_crusade_weapon(profile)) {
+        const bool own = std::any_of(profile.abilities.begin(), profile.abilities.end(), [](const WeaponAbility& a) {
+            return std::holds_alternative<ability::DevastatingWounds>(a);
+        });
+        for (const ActiveRuleEffect& x : state.rule_effects) {
+            if (own || out.devastating_count || x.record >= ar->records.size() || x.effect >= ar->records[x.record].effects.size()) {
+                continue;
+            }
+            const RecordEffect& e = ar->records[x.record].effects[x.effect];
+            if (!entry_holds(x, attacker, &model) || x.wounds >= kBlackCrusadeWounds) continue;
+            for (std::uint32_t bi = 0; bi < e.blocks.size(); ++bi) {
+                if (hand_written_block(e.blocks[bi], kBlackCrusade) == nullptr || !block_holds(e, bi, x.option)) continue;
+                const WeaponAbility dw = ability::DevastatingWounds{};
+                if (std::find(out.granted.begin(), out.granted.end(), dw) == out.granted.end()) out.granted.push_back(dw);
+                out.devastating_count = RuleBlockRef{x.record, x.effect, bi};
+                break;
+            }
+        }
+    }
     // The target's: attacks against it (05.04.02 Modifying Damage, and the others' values), of the attack's type.
     for_each_block(state, *ar, target, nullptr, [&](std::uint32_t ri, const RecordBlock& b) {
         const auto* m = std::get_if<RecordModify>(&b);
@@ -462,6 +545,8 @@ void add_record_weapon_abilities(const GameState& state, const Unit& unit, const
     for_each_block(state, *ar, unit, &model, [&](std::uint32_t ri, const RecordBlock& b) {
         const auto* g = std::get_if<RecordGrant>(&b);
         if (g == nullptr || !g->weapon_ability || (g->weapons && *g->weapons != profile.kind)) return;
+        // M151 (D-153): a grant for some targets only is decided with its target (record_attack_effects).
+        if (!target_free(g->attacks) || !attacker_matches(g->attacks, profile, unit, model)) return;
         const WeaponAbility& a = *g->weapon_ability;
         if (std::find(profile.abilities.begin(), profile.abilities.end(), a) != profile.abilities.end()) return;
         for (const SourcedAbility& x : out.granted()) {
@@ -593,6 +678,18 @@ std::optional<UnitId> record_use_unit(const GameState& state, std::uint32_t reco
         if (a.record == record && a.side == side && a.unit == unit) return unit;
     }
     return std::nullopt;  // the army's (a detachment rule)
+}
+
+std::optional<RecordFightOnDeathInForce> record_fight_on_death(const GameState& state, const Unit& unit) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return std::nullopt;
+    std::optional<RecordFightOnDeathInForce> out;
+    for_each_block(state, *ar, unit, nullptr, [&out](std::uint32_t ri, const RecordBlock& b) {
+        if (const auto* f = std::get_if<RecordFightOnDeath>(&b); f != nullptr && (!out || f->on < out->on)) {
+            out = RecordFightOnDeathInForce{f->on, ri};
+        }
+    });
+    return out;
 }
 
 }  // namespace wh40k::core

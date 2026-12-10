@@ -681,6 +681,18 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                         }
                         identify(card, core::RollKind::DeadlyDemise, e.unit);
                         cards.push_back(card);
+                    } else if constexpr (std::is_same_v<T, ev::FightOnDeathRolled>) {
+                        if (!show) return;
+                        // M151 (D-153): app 05.04.05's D6 for a model destroyed under a fight-on-death rule.
+                        DiceCard card{roll_label(core::RollKind::FightOnDeath),
+                                      e.rule + ": model " + std::to_string(e.model.v) + " of " + unit_name(state, e.unit) +
+                                          " is destroyed",
+                                      "On a " + std::to_string(e.on) + "+ it fights with its unit before it is removed",
+                                      "", "05.04.05", side_of(state, e.unit, core::Side::A),
+                                      {DieFace{e.roll, e.stays, false, false}}};
+                        card.result = e.stays ? "It fights before it is removed" : "It is removed";
+                        identify(card, core::RollKind::FightOnDeath, e.unit);
+                        cards.push_back(card);
                     } else if constexpr (std::is_same_v<T, ev::DeadlyDemiseWoundsRolled>) {
                         if (!show) return;
                         // M104 (D-106): 24.08's random X, rolled separately for each unit within 6".
@@ -945,6 +957,11 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
                     card.need = info->expression + ": the maximum distance of its Normal move (app 03.01.04)";
                 }
             }
+            break;
+        case core::RollKind::FightOnDeath:  // M151 (D-153): app 05.04.05
+            card.purpose = info->rule + ": " + (info->model ? "model " + std::to_string(info->model->v) + " of " : std::string()) +
+                           unit + " is destroyed";
+            card.need = "One D6: on a " + need + " it is not removed yet and fights with its unit after the attacking unit";
             break;
     }
     return card;

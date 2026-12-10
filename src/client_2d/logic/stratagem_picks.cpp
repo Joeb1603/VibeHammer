@@ -162,8 +162,21 @@ std::string block_words(const Json& b) {
     if (b.contains("grant")) {
         const Json& g = b.at("grant");
         if (g.contains("weapon_ability")) {
-            return weapons_words(g.value("weapons", Json::object())) + " have [" +
-                   upper(g.at("weapon_ability").get<std::string>()) + "]";
+            std::string s = weapons_words(g.value("weapons", Json::object())) + " have [" +
+                            upper(g.at("weapon_ability").get<std::string>()) + "]";
+            // M151 (D-153): the targets it is for (Hyper Adaptations).
+            if (g.contains("attacks") && g.at("attacks").contains("target")) {
+                const Json& t = g.at("attacks").at("target");
+                for (const char* key : {"keywords", "any_keywords"}) {
+                    if (!t.contains(key)) continue;
+                    std::string list;
+                    for (const Json& k : t.at(key)) {
+                        list += (list.empty() ? "" : (std::string(key) == "keywords" ? " " : " or ")) + k.get<std::string>();
+                    }
+                    s += " against " + list + " units";
+                }
+            }
+            return s;
         }
         if (g.contains("core_ability")) return "its models have " + g.at("core_ability").get<std::string>();
     }
@@ -216,6 +229,58 @@ std::string block_words(const Json& b) {
                                   text_of(n.at("up_to")) + "\" while not within Engagement Range of any enemy units";
             if (n.contains("in_aura")) instead = "if it is within " + n.at("in_aura").get<std::string>() + " range of your army, " + instead;
             s += (s.empty() ? "" : "; ") + instead;
+        }
+        return s;
+    }
+    if (b.contains("eligible")) {  // M150 (D-152) / M151 (D-153): 10.02, 11.02
+        const Json& e = b.at("eligible");
+        std::string s;
+        for (const char* what : {"shoot", "charge"}) {
+            if (!e.contains(what)) continue;
+            std::string moves;
+            for (const Json& m : e.at(what)) {
+                const std::string move = m.get<std::string>();
+                const std::string name = move == "advanced" ? "Advanced" : move == "fell_back" ? "Fell Back" : move;
+                moves += (moves.empty() ? "" : " or ") + name;
+            }
+            s += (s.empty() ? "" : "; ") + std::string("it is eligible to ") + what + " in a turn in which it " + moves;
+        }
+        return s;
+    }
+    if (b.contains("fight_on_death")) {  // M151 (D-153): app 05.04.05
+        return "each time a model in it is destroyed, if it has not fought this phase, roll one D6: on a " +
+               text_of(b.at("fight_on_death").at("on")) +
+               "+ it is not removed from play; it can fight after the attacking unit has finished making its attacks, "
+               "then it is removed (app 05.04.05)";
+    }
+    if (b.contains("hand_written")) {  // M151 (D-153): the long tail's rules in core
+        const std::string name = b.at("hand_written").get<std::string>();
+        if (name == "black_crusade") {
+            return "its bolt pistols, boltguns and combi-bolters have [DEVASTATING WOUNDS] until it has inflicted 6 "
+                   "wounds this turn with that ability";
+        }
+        if (name == "hive_predators") {
+            return "its TYRANIDS models' attacks that score a critical hit against a CHARACTER unit have [PRECISION] "
+                   "(app 05.03.02)";
+        }
+        return name;
+    }
+    if (b.contains("choose")) {  // M148 (D-150); M151 (D-153): the object form, with the options' names
+        const Json& c = b.at("choose");
+        const Json& opts = c.is_object() ? c.at("options") : c;
+        std::string s = "select one: ";
+        for (std::size_t i = 0; i < opts.size(); ++i) {
+            std::string option;
+            for (const Json& d : opts.at(i)) option += (option.empty() ? "" : ", ") + block_words(d);
+            if (c.is_object() && c.contains("names") && i < c.at("names").size()) {
+                option = c.at("names").at(i).get<std::string>() + " (" + option + ")";
+            }
+            s += (i == 0 ? "" : "; ") + option;
+        }
+        if (c.is_object() && c.contains("unlike")) {
+            std::string unlike = c.at("unlike").get<std::string>();
+            std::replace(unlike.begin(), unlike.end(), '_', ' ');
+            s += "; not the " + unlike + " already selected";
         }
         return s;
     }

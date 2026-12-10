@@ -79,8 +79,10 @@ ArmyList csm_with_sorcerer() {
     return list;
 }
 
+// M151 (D-153): without M151's rules (Hyper Adaptations' choice at the start of the first battle round, Black
+// Crusade's window at the start of the Movement phase, ...), so these tests play as they did before M151.
 Json battle(const std::vector<Json>& a, const std::vector<Json>& b) {
-    return with_stock_rules(small_battle(a, b), csm_with_sorcerer());
+    return without_records(with_stock_rules(small_battle(a, b), csm_with_sorcerer()), m151_rule_names());
 }
 
 GameAction neutral(const GameState& gs) {
@@ -278,7 +280,8 @@ TEST(D151_Ids, TheCoreTenKeepTheirJsonAndAFactionStratagemIsItsRecord) {
 }
 
 TEST(D151_Reader, TheStockStratagemsAndCostRulesAreAppliedByTheirRecords) {
-    const GameState gs = build(battle({legionaries(), chaos_lord(50.0f)}, {termagants(), hive_tyrant()}));
+    const GameState gs = build(with_stock_rules(small_battle({legionaries(), chaos_lord(50.0f)}, {termagants(), hive_tyrant()}),
+                                                csm_with_sorcerer()));
     const auto status = [&gs](Side side, const std::string& name) {
         for (const InventoryRule& r : gs.army_rules->sides[side_index(side)].rules) {
             if (r.name == name) return r.status;
@@ -292,16 +295,13 @@ TEST(D151_Reader, TheStockStratagemsAndCostRulesAreAppliedByTheirRecords) {
     for (const std::string name : {"ADRENAL SURGE", "RAPID REGENERATION", "ENDLESS SWARM", "Will of the Hive Mind"}) {
         EXPECT_EQ(status(Side::B, name), RuleStatus::Record) << name;
     }
-    // M151's (D-151: Predatory Imperative moves to M151 with Hyper Adaptations; D-152: Black Crusade too). M150 (D-152)
-    // applies Bringers of Despair, Millennia of Experience and Overrun (D152_Reader).
-    for (const std::string name : {"BLACK CRUSADE"}) {
-        EXPECT_EQ(status(Side::A, name), RuleStatus::NotApplied) << name;
-    }
-    for (const std::string name : {"DEATH FRENZY", "PREDATORY IMPERATIVE"}) {
-        EXPECT_EQ(status(Side::B, name), RuleStatus::NotApplied) << name;
-    }
-    EXPECT_EQ(faction_stratagems(gs, Side::A).size(), 8u);
-    EXPECT_EQ(faction_stratagems(gs, Side::B).size(), 4u);
+    // M150 (D-152) applies Bringers of Despair, Millennia of Experience and Overrun (D152_Reader); M151 (D-153) Black
+    // Crusade (with a hand-written rule), Death Frenzy and Predatory Imperative (D153_Reader).
+    EXPECT_EQ(status(Side::A, "BLACK CRUSADE"), RuleStatus::HandWritten);
+    EXPECT_EQ(status(Side::B, "DEATH FRENZY"), RuleStatus::Record);
+    EXPECT_EQ(status(Side::B, "PREDATORY IMPERATIVE"), RuleStatus::HandWritten);  // Hive Predators' option
+    EXPECT_EQ(faction_stratagems(gs, Side::A).size(), 9u);
+    EXPECT_EQ(faction_stratagems(gs, Side::B).size(), 6u);
     const Stratagem ire = stratagem_named(gs, Side::A, "ENDLESS IRE");
     EXPECT_EQ(stratagem_base_cost(gs, ire, std::nullopt), 2);
     EXPECT_EQ(faction_stratagem_record(gs, ire)->stratagem->when.on.front(), RecordTrigger::Destroyed);

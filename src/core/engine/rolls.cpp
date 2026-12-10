@@ -102,6 +102,9 @@ void apply_details(GameState& state, Side side, const action::RollDice& a, DiceS
         case RollKind::RuleRoll:
             make_rule_roll(state, a.roll, dice, events);
             return;
+        case RollKind::FightOnDeath:
+            make_fight_on_death_roll(state, dice, events);  // M151 (D-153): app 05.04.05
+            return;
     }
     throw std::logic_error("D-095: unknown roll");
 }
@@ -216,6 +219,9 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
         case RollKind::RuleMortalWounds:
         case RollKind::RuleRoll:
             detail::describe_rule_roll(state, info);
+            break;
+        case RollKind::FightOnDeath:
+            detail::describe_fight_on_death_roll(state, info);  // M151 (D-153): one D6, its success the rule's
             break;
     }
     return info;

@@ -120,11 +120,15 @@ struct RecordModify {
 
 // "grant": a weapon ability (to the weapons of "weapons": {"type"}; absent: every weapon), a core ability (24.12 Feel No
 // Pain, 24.33 Stealth) or a keyword.
+// M151 (D-153): a weapon ability granted to the attacks of "attacks" (the attacking model's keywords, the target's:
+// Hyper Adaptations' "each time a TYRANIDS model makes an attack that targets an enemy INFANTRY or SWARM unit, that
+// attack has [SUSTAINED HITS 1]"), decided when the attack's batch is gathered (the target is known then).
 struct RecordGrant {
     std::optional<WeaponAbility> weapon_ability;
     std::optional<WeaponKind> weapons;
     std::optional<AbilityText> core_ability;
     std::string keyword;
+    RecordAttackFilter attacks;
     friend bool operator==(const RecordGrant&, const RecordGrant&) = default;
 };
 
@@ -212,13 +216,40 @@ struct RecordEligible {
     friend bool operator==(const RecordEligible&, const RecordEligible&) = default;
 };
 
+// M151 (D-153): D-147 block 13, "fight_on_death": each time a model of the effect's unit is destroyed while it holds, if
+// that model has not fought this phase, its player rolls one D6: on `on`+ it is not removed from play and fights with
+// its unit after the attacking unit has finished making its attacks (app 05.04.05; Death Frenzy).
+struct RecordFightOnDeath {
+    int on = 4;
+    friend bool operator==(const RecordFightOnDeath&, const RecordFightOnDeath&) = default;
+};
+
+// M151 (D-153): D-147's long tail: a clause no block covers and no other rule of the catalogues needs, applied by a small
+// hand-written rule behind the record interface (the record names it, so the inventory, staleness and the notice treat
+// it like any record; its status is "hand_written"). The names known:
+// - "hive_predators" (Hyper Adaptations): each time a TYRANIDS model makes an attack that targets an enemy CHARACTER
+//   unit, if a Critical Hit is scored, that attack has [PRECISION] (an attack pool of its own, app 05.03.02);
+// - "black_crusade" (Black Crusade): the unit's bolt pistols, boltguns and combi-bolters have [DEVASTATING WOUNDS] while
+//   the unit has not already inflicted 6 wounds this turn using that ability (counted on the effect's entry).
+struct RecordHandWritten {
+    std::string name;
+    friend bool operator==(const RecordHandWritten&, const RecordHandWritten&) = default;
+};
+inline constexpr std::string_view kHivePredators = "hive_predators";
+inline constexpr std::string_view kBlackCrusade = "black_crusade";
+inline constexpr int kBlackCrusadeWounds = 6;  // "has not already inflicted 6 wounds this turn"
+
 using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
-                                 RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible>;
+                                 RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible,
+                                 RecordFightOnDeath, RecordHandWritten>;
 
 enum class RecordWhen : std::uint8_t {
     Always,  // while the source is on the battlefield (22.04: a wargear ability while its bearer is)
     Led,     // {"while": {"led": true}}: while a CHARACTER model is leading the effect's unit (19.04)
     Aura,    // {"aura": ...} (22.01)
+    // M151 (D-153): {"while": {"wounds_remaining": {"from": X, "to": Y}}}: while the rule's model has X-Y wounds
+    // remaining (a datasheet's damaged profile: the Tyrannofex's "Damaged: 1-5 Wounds Remaining"); "this_model" only.
+    WoundsRemaining,
 };
 enum class RecordWho : std::uint8_t {
     Unit,     // "unit": every model of the unit that has the rule (the whole attached unit, 19.04)
@@ -314,8 +345,14 @@ struct RecordSelect {
     friend bool operator==(const RecordSelect&, const RecordSelect&) = default;
 };
 // "choose": one of `options` lists of blocks (their blocks are the effect's, RecordEffect::block_option).
+// M151 (D-153): the object form {"options": [...], "as": name, "unlike": name}: the option chosen is kept under `as`
+// (Hyper Adaptations' "hyper_adaptation"), and the option its side keeps under `unlike` can't be chosen (Predatory
+// Imperative: "You cannot select the same Hyper-adaptation you selected at the start of the first battle round"; the
+// two records list the same options in the same order).
 struct RecordChoose {
     std::uint32_t options = 0;
+    std::string as;
+    std::string unlike;
     friend bool operator==(const RecordChoose&, const RecordChoose&) = default;
 };
 // M149 (D-151): a row of a roll's table: on a face from `from` to `to`, these mortal wounds.
@@ -394,6 +431,9 @@ struct RecordEffect {
     // "Synapse"}: Rapid Regeneration's 5+).
     std::optional<int> stratagem_cost;
     std::string if_in_aura;
+    // M151 (D-153): with RecordWhen::WoundsRemaining, the range of the model's wounds remaining (02.02.05) it holds in.
+    int wounds_from = 0;
+    int wounds_to = 0;
 };
 
 // M150 (D-152): the effect ends in a Normal move (its last step).
@@ -446,6 +486,10 @@ struct RuleRecord {
 
 // Reads a record strictly (DataError with `where` otherwise).
 [[nodiscard]] RuleRecord parse_rule_record(const nlohmann::json& j, const std::string& where);
+
+// M151 (D-153): the record names a hand-written rule (a RecordHandWritten block): the inventory's status is then
+// "hand_written" (D-147's long tail), the name of the first such rule in `name`.
+[[nodiscard]] bool has_hand_written(const RuleRecord& record, std::string* name = nullptr);
 
 // Whether the record is the one for the inventory's key (D-147 section 3's keys).
 [[nodiscard]] bool record_is_for(const RuleRecord& record, const RuleKey& key);

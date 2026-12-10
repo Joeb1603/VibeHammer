@@ -106,6 +106,14 @@ inline const std::vector<std::string>& m150_rule_names() {
     return names;
 }
 
+// M151 (D-153): the stock lists' rules M151 applies by their records (the long tail): Hyper Adaptations' choice at the
+// start of the first battle round, its stratagem and the others.
+inline const std::vector<std::string>& m151_rule_names() {
+    static const std::vector<std::string> names{"Hyper Adaptions", "PREDATORY IMPERATIVE", "DEATH FRENZY", "BLACK CRUSADE",
+                                                "Damaged: 1-5 Wounds Remaining"};
+    return names;
+}
+
 // M148 (D-150): `scenario`'s army rules with the rules named listed as not applied and their records left out (as before
 // the milestone that applies them), so an earlier milestone's tests of its own rules play as they did.
 inline nlohmann::json without_records(nlohmann::json scenario, const std::vector<std::string>& names) {
@@ -113,7 +121,10 @@ inline nlohmann::json without_records(nlohmann::json scenario, const std::vector
     std::vector<core::RuleKey> dropped;
     for (core::SideInventory& side : rules.sides) {
         for (core::InventoryRule& r : side.rules) {
-            if (r.status != core::RuleStatus::Record || std::find(names.begin(), names.end(), r.name) == names.end()) continue;
+            if ((r.status != core::RuleStatus::Record && r.status != core::RuleStatus::HandWritten) ||
+                std::find(names.begin(), names.end(), r.name) == names.end()) {
+                continue;
+            }
             r.status = core::RuleStatus::NotApplied;
             r.reason = "D-147: no record yet";
             dropped.push_back(r.key);
@@ -130,12 +141,13 @@ inline nlohmann::json without_records(nlohmann::json scenario, const std::vector
 // re-rolls, whose flows the new windows (a Dark Pact on selection, the focus of hatred's re-roll, Shadow in the Warp in
 // each Command phase) would interleave. M149 (D-151): M149's stratagems and cost changes left out too (their windows,
 // a 0CP use with Will of the Hive Mind, would interleave as well). M150 (D-152): and M150's (Skulking Horrors' window
-// after a move).
+// after a move). M151 (D-153): and M151's (Hyper Adaptations' choice at the start of the first battle round).
 inline nlohmann::json with_m147_rules(nlohmann::json scenario, const core::ArmyList& a = csm_strike_force(),
                                       const core::ArmyList& b = tyranids_strike_force()) {
     std::vector<std::string> names = m148_rule_names();
     names.insert(names.end(), m149_rule_names().begin(), m149_rule_names().end());
     names.insert(names.end(), m150_rule_names().begin(), m150_rule_names().end());
+    names.insert(names.end(), m151_rule_names().begin(), m151_rule_names().end());  // M151 (D-153)
     return without_records(with_stock_rules(std::move(scenario), a, b), names);
 }
 

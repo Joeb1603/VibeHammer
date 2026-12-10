@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008349004",
+    "hash": "fnv1a64:056afaacd5509f50"
+  },
+  "cp": 1,
+  "when": {
+    "on": "targets_selected",
+    "phase": "fight",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TYRANIDS"
+      ]
+    },
+    "targeted": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "fight_on_death": {
+            "on": 4
+          }
+        }
+      ]
+    }
+  ]
+}

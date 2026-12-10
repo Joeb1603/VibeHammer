@@ -164,6 +164,16 @@ struct PendingWoundRerolls {
     friend bool operator==(const PendingWoundRerolls&, const PendingWoundRerolls&) = default;
 };
 
+// M151 (D-153): app 05.03.02: an attack pool of a batch split by its hit and wound rolls (Hive Predators' [PRECISION]
+// on the attacks that scored a critical hit), waiting for 05.03 and 05.04 once the pool before it is resolved: its
+// batch, its attacks that make a save roll and its critical wounds' mortal wounds (24.10).
+struct AttackPool {
+    std::size_t batch = 0;
+    int saves = 0;
+    int devastating = 0;
+    friend bool operator==(const AttackPool&, const AttackPool&) = default;
+};
+
 // 04.03 Resolve Attacks in progress for one attacking unit.
 struct AttackFlow {
     UnitId attacker;
@@ -197,6 +207,11 @@ struct AttackFlow {
     // M148 (D-150): the batches that scored one or more hits (a "has_shot" trigger's units hit, Death Scream), in the
     // order their wound rolls were made. Kept only with the records in play; JSON omitted when empty.
     std::vector<std::size_t> hit_batches{};
+    // M151 (D-153): Hive Predators: the hits of the batch being rolled that the attacks which scored a critical hit
+    // scored (its critical hits and their [SUSTAINED HITS]), from its wound rolls until its pools are made; and the
+    // pools waiting (app 05.03.02). JSON omitted when 0 / empty.
+    int precision_hits = 0;
+    std::vector<AttackPool> pools{};
     friend bool operator==(const AttackFlow&, const AttackFlow&) = default;
 };
 
@@ -325,6 +340,18 @@ struct DeadlyDemiseInProgress {
     friend bool operator==(const DeadlyDemiseInProgress&, const DeadlyDemiseInProgress&) = default;
 };
 
+// M151 (D-153): app 05.04.05 Fight On Death: a model destroyed while a fight-on-death rule held for its unit (Death
+// Frenzy), not removed from play: its D6 (on `on`+ it stays to fight, otherwise it is removed), and while it stays, the
+// model itself (back in its unit until the unit has fought or the phase ends; then removed, and the rules its
+// destruction triggers resolved: 24.08, 18.03).
+struct FightOnDeathEntry {
+    UnitId unit;
+    Model model;               // the model as it was when destroyed
+    int on = 4;                // the D6's success
+    std::optional<int> roll{};  // the D6, once rolled
+    friend bool operator==(const FightOnDeathEntry&, const FightOnDeathEntry&) = default;
+};
+
 // M106 (D-108): the Resolve Pre-battle Abilities step in progress: the units still to resolve their pre-battle ability
 // (24.31 Scouts' scout move, made or not), in id order, and how many each side has resolved (the players alternate from
 // the first-turn player, FAQ Q54). Set only while the stage is PreBattle.
@@ -391,6 +418,10 @@ struct FlowState {
     // destroyed by an attack wait until the attacking unit's attacks are resolved (app 05.04.04). Omitted from JSON when
     // empty.
     std::vector<DeadlyDemiseInProgress> deadly_demises{};
+    // M151 (D-153): app 05.04.05: the destroyed models waiting for their fight-on-death D6 (after the attacks, as 24.08),
+    // and those that stay to fight (back in their units). Omitted from JSON when empty.
+    std::vector<FightOnDeathEntry> fights_on_death{};
+    std::vector<FightOnDeathEntry> fighting_dead{};
     // M106 (D-108): the Resolve Pre-battle Abilities step, while the stage is PreBattle. Omitted from JSON when absent.
     std::optional<PreBattleStep> pre_battle{};
     // M110 (D-112): 15.07 Rapid Ingress's unit (in strategic reserves), until it makes its ingress move (20.04: the

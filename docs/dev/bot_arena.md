@@ -120,6 +120,10 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   (the first listed answer). M150's sanity games (the same runs: `--army-a`/`--army-b` the stock lists, `--first A` and
   `--first B` at Incursion, two games each, and one Strike Force game) all finished with 0 rejected, 0 reverted and 0
   fallbacks.
+  Since M151 (D-153) with every rule of the four stock lists (Hyper Adaptations, Predatory Imperative, Death Frenzy,
+  Black Crusade, the Tyrannofex's Damaged): the bot takes the first listed hyper adaptation, declines Death Frenzy,
+  Black Crusade and Predatory Imperative until M154, and rolls a fight on death's D6 when it comes. M151's sanity games
+  (the same runs) all finished with 0 rejected, 0 reverted and 0 fallbacks.
   Since M86 (D-084) these battles play the objective mission, its block read from
   `data/scenarios/incursion_objectives_44x60.json`, as custom battles do in the client. `--mission <scenario file>`
   (M87) reads the block from another scenario instead (for tuning the mission's numbers), or since M118 (D-120) from a

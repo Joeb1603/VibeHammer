@@ -38,6 +38,7 @@ std::string_view roll_noun(RollKind roll) {
         case RollKind::RuleTest: return "the rule's test";                      // D-150 (app 01.06.01, 01.07.02)
         case RollKind::RuleMortalWounds: return "the rule's mortal wounds";     // D-150 (06.02)
         case RollKind::RuleRoll: return "the rule's roll";                      // D-150
+        case RollKind::FightOnDeath: return "the fight on death roll";          // D-153 (app 05.04.05)
     }
     return "the roll";
 }
@@ -70,6 +71,7 @@ std::string_view roll_kind_name(RollKind roll) {
         case RollKind::RuleTest: return "RuleTest";                  // D-150
         case RollKind::RuleMortalWounds: return "RuleMortalWounds";  // D-150
         case RollKind::RuleRoll: return "RuleRoll";                  // D-150
+        case RollKind::FightOnDeath: return "FightOnDeath";          // D-153
     }
     return "?";
 }
@@ -81,7 +83,8 @@ std::optional<RollKind> roll_kind_from_name(std::string_view name) {
                              RollKind::SustainedHits, RollKind::MeleeAttacks, RollKind::FeelNoPain,
                              RollKind::DeadlyDemise, RollKind::DeadlyDemiseWounds, RollKind::Surge,
                              RollKind::Mobile, RollKind::RollOff, RollKind::SecondaryDraw, RollKind::Reroll,
-                             RollKind::RuleTest, RollKind::RuleMortalWounds, RollKind::RuleRoll}) {
+                             RollKind::RuleTest, RollKind::RuleMortalWounds, RollKind::RuleRoll,
+                             RollKind::FightOnDeath}) {
         if (roll_kind_name(r) == name) return r;
     }
     return std::nullopt;
@@ -113,6 +116,7 @@ std::string_view roll_rule(RollKind roll) {
         case RollKind::RuleTest: return "01.06.01";  // D-150: app-only (D-093); a battle-shock test's 01.07.02
         case RollKind::RuleMortalWounds: return "06.02";  // D-150
         case RollKind::RuleRoll: return "D-150";
+        case RollKind::FightOnDeath: return "05.04.05";  // D-153: app-only (D-093)
     }
     return "?";
 }

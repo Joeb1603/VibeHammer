@@ -348,6 +348,13 @@ AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& s
         }
         v.critical_hit_on = records->critical_hit_on;
         v.roll_rules = records->roll_rules;  // M147 (D-149)
+        v.devastating_count = records->devastating_count;  // M151 (D-153)
+        // Hive Predators: not for a weapon that has [PRECISION] already (or is given it).
+        v.precision_on_critical_hit = records->precision_on_critical_hit && !weapon.has<ability::Precision>() &&
+                                      !selection.precision &&
+                                      std::none_of(records->granted.begin(), records->granted.end(), [](const WeaponAbility& a) {
+                                          return std::holds_alternative<ability::Precision>(a);
+                                      });
     }
     // 15.03 Epic Challenge (M112, D-114): the [PRECISION] the weapon abilities query granted at selection (24.28); part
     // of the profile, so its attacks are not identical to the same weapon's without it (D-006).
@@ -394,6 +401,8 @@ AttackProfile to_attack_profile(const AttackValues& v) {
     p.critical_hit_on = v.critical_hit_on;
     p.unmodified_hit_fails_to = v.unmodified_hit_fails_to;
     p.roll_rules = v.roll_rules;  // M147 (D-149)
+    p.precision_on_critical_hit = v.precision_on_critical_hit;  // M151 (D-153)
+    p.devastating_count = v.devastating_count;
     return p;
 }
 

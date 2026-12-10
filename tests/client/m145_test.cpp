@@ -7,9 +7,12 @@
 #include <string>
 #include <vector>
 
+#include <nlohmann/json.hpp>
+
 #include "army_builder.hpp"
 #include "core/data/army_list.hpp"
 #include "core/data/rules_inventory.hpp"
+#include "core/serialization/json.hpp"
 #include "datasheet_view.hpp"
 #include "launch_options.hpp"
 #include "pregame_notice.hpp"
@@ -88,11 +91,20 @@ TEST(M145_Builder, TheCoverageLineCountsFromTheInventory) {
     EXPECT_LE(listed, static_cast<std::size_t>(inv.not_applied()));
     // M146 (D-148): Synapse is applied by its record, so it is no longer listed.
     EXPECT_EQ(std::find(c.army_rules.begin(), c.army_rules.end(), "Synapse"), c.army_rules.end());
-    // Invasion Fleet's six, of which M149 (D-151) applies three (Adrenal Surge, Rapid Regeneration, Endless Swarm) and
-    // M150 (D-152) one more (Overrun).
-    EXPECT_EQ(c.stratagems.size(), 2u);
-    EXPECT_NE(c.line.find("2 stratagems"), std::string::npos) << c.line;
-    EXPECT_NE(c.line.find("not applied:"), std::string::npos) << c.line;
+    // Invasion Fleet's six, of which M149 (D-151) applies three (Adrenal Surge, Rapid Regeneration, Endless Swarm),
+    // M150 (D-152) one more (Overrun) and M151 (D-153) the last two (Death Frenzy, Predatory Imperative).
+    EXPECT_TRUE(c.stratagems.empty());
+    EXPECT_EQ(c.line, "The engine plays all of this list.");
+    // A faction with no records counts its stratagems not applied.
+    ASSERT_EQ(b.set_faction(Side::B, "genestealer_cults"), std::nullopt);
+    ASSERT_EQ(b.start_roster(Side::B), std::nullopt);
+    const RosterView v = b.roster_view(Side::B);
+    ASSERT_FALSE(v.detachments.empty());
+    ASSERT_EQ(b.set_detachment(Side::B, v.detachments.front().name, true), std::nullopt);
+    const CoverageView gsc = b.coverage(Side::B);
+    EXPECT_FALSE(gsc.stratagems.empty());
+    EXPECT_NE(gsc.line.find(std::to_string(gsc.stratagems.size()) + " stratagems"), std::string::npos) << gsc.line;
+    EXPECT_NE(gsc.line.find("not applied:"), std::string::npos) << gsc.line;
 }
 
 // ---- the pre-game notice ----
@@ -108,7 +120,24 @@ TEST(M145_Notice, WithArmyRulesOffItSaysOnlyTheCoreRulesArePlayed) {
 }
 
 TEST(M145_Notice, WithArmyRulesOnItListsEachSidesRulesNotApplied) {
-    const GameState gs = stock_battle(true);
+    // M151 (D-153): every rule of the stock lists is applied, so nothing is listed...
+    for (const NoticeSide& s : pregame_notice(stock_battle(true)).sides) {
+        EXPECT_TRUE(s.army.empty()) << s.title;
+        EXPECT_TRUE(s.units.empty()) << s.title;
+    }
+    // ... so the stock battle with a few rules marked not applied (as before M151) is listed instead.
+    nlohmann::json j = stock_battle(true);
+    for (const char* side : {"A", "B"}) {
+        for (nlohmann::json& r : j.at("army_rules").at(side).at("rules")) {
+            const std::string name = r.at("name").get<std::string>();
+            if (name == "BLACK CRUSADE" || name == "DEATH FRENZY" || name == "PREDATORY IMPERATIVE" ||
+                name == "Damaged: 1-5 Wounds Remaining") {
+                r["status"] = "not_applied";
+                r["reason"] = "D-147: no record yet";
+            }
+        }
+    }
+    const GameState gs = j.get<GameState>();
     const PregameNotice n = pregame_notice(gs);
     ASSERT_TRUE(n.army_rules);
     for (const Side side : {Side::A, Side::B}) {
@@ -118,7 +147,7 @@ TEST(M145_Notice, WithArmyRulesOnItListsEachSidesRulesNotApplied) {
         EXPECT_NE(s.applied.find(std::to_string(inv.applied()) + " rules applied"), std::string::npos) << s.applied;
         EXPECT_FALSE(s.army.empty());
         // M148 (D-150): every rule of the CSM stock list's units is applied (Chance for Glory and Despoilers by their
-        // records), so Side A lists no unit; the Tyranids still list Skulking Horrors (M150) and the Tyrannofex's Damaged.
+        // records), so Side A lists no unit; the Tyranids list the Tyrannofex's Damaged (marked not applied above).
         EXPECT_EQ(s.units.empty(), side == Side::A);
         for (const NoticeRule& r : s.army) EXPECT_FALSE(r.reason.empty()) << r.name;
         for (const NoticeUnit& u : s.units) {
@@ -133,7 +162,7 @@ TEST(M145_Notice, WithArmyRulesOnItListsEachSidesRulesNotApplied) {
                            [&name](const NoticeRule& r) { return r.name == name; });
     };
     EXPECT_FALSE(has("Synapse (army rule)"));
-    // Invasion Fleet's six stratagems, three applied since M149 (D-151) and Overrun since M150 (D-152).
+    // Invasion Fleet's six stratagems: the two marked not applied above.
     EXPECT_EQ(std::count_if(tyranids.army.begin(), tyranids.army.end(),
                             [](const NoticeRule& r) { return r.name.find("(stratagem)") != std::string::npos; }),
               2);

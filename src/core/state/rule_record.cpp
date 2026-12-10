@@ -16,14 +16,8 @@ constexpr std::array<std::string_view, 7> kKinds{"core_ability", "army_rule", "d
                                                  "detachment_rule", "enhancement", "stratagem"};
 
 // The keys of D-147's vocabulary that a later milestone adds (refused until then, with the milestone).
-std::string later(std::string_view key) {
-    static const std::array<std::pair<std::string_view, std::string_view>, 2> kLater{{
-        {"fight_on_death", "M151 (fight on death)"},
-        {"while", "M151 (conditions beyond \"led\")"},
-    }};
-    for (const auto& [k, m] : kLater) {
-        if (k == key) return std::string(m);
-    }
+std::string later(std::string_view /*key*/) {
+    // M151 (D-153): none of batch 4.1's is left (fight_on_death and the wounds-remaining condition are read).
     return {};
 }
 
@@ -386,7 +380,7 @@ bool grantable(const WeaponAbility& a) {
 }
 
 RecordGrant grant_block(const Json& j, const std::string& where) {
-    only_keys(j, {"weapon_ability", "weapons", "core_ability", "keyword"}, where);
+    only_keys(j, {"weapon_ability", "weapons", "core_ability", "keyword", "attacks"}, where);
     RecordGrant g;
     const int kinds = static_cast<int>(j.contains("weapon_ability")) + static_cast<int>(j.contains("core_ability")) +
                       static_cast<int>(j.contains("keyword"));
@@ -401,8 +395,15 @@ RecordGrant grant_block(const Json& j, const std::string& where) {
             only_keys(j.at("weapons"), {"type"}, where + " weapons");
             g.weapons = weapon_kind(j.at("weapons").at("type"), where);
         }
-    } else if (j.contains("weapons")) {
-        fail(where, "D-148: \"weapons\" goes with a weapon_ability");
+        if (j.contains("attacks")) {
+            // M151 (D-153): the attacks it is granted to (the attacking model's and the target's keywords).
+            g.attacks = attack_filter(j.at("attacks"), where + " attacks");
+            if (g.attacks.against || g.attacks.ability || g.attacks.fell_back || g.attacks.target_within_objective) {
+                fail(where, "D-153 (own decision): a grant's attacks are filtered by type, attacker and target keywords");
+            }
+        }
+    } else if (j.contains("weapons") || j.contains("attacks")) {
+        fail(where, "D-148: \"weapons\" and \"attacks\" go with a weapon_ability");
     }
     if (j.contains("core_ability")) {
         AbilityText a = make_ability_text(text(j, "core_ability", where), "");
@@ -515,6 +516,25 @@ RecordBlock do_block(const Json& j, const std::string& where) {
     if (kind == "reroll") return reroll_block(b, at);  // M147 (D-149)
     if (kind == "consolidation") return consolidation_block(b, at);  // M150 (D-152)
     if (kind == "eligible") return eligible_block(b, at);            // M150 (D-152)
+    if (kind == "fight_on_death") {
+        // M151 (D-153): D-147 block 13 (app 05.04.05).
+        only_keys(b, {"on"}, at);
+        if (!b.contains("on")) fail(at, "D-153: a fight on death has its D6's \"on\"");
+        RecordFightOnDeath f;
+        f.on = integer(b.at("on"), "on", at);
+        if (f.on < 2 || f.on > 6) fail(at, "D-153: a D6's success is 2-6");
+        return f;
+    }
+    if (kind == "hand_written") {
+        // M151 (D-153): D-147's long tail, a rule the record names.
+        if (!b.is_string()) fail(at, "D-153: a hand-written rule is named (\"hand_written\": name)");
+        const std::string name = b.get<std::string>();
+        if (name != kHivePredators && name != kBlackCrusade) {
+            fail(at, "D-153: '" + name + "' is not a hand-written rule (\"" + std::string(kHivePredators) + "\", \"" +
+                         std::string(kBlackCrusade) + "\")");
+        }
+        return RecordHandWritten{name};
+    }
     if (kind == "roll_change") {
         if (b.is_object() && b.contains("set")) return set_block(b, at);  // M147 (D-149): 01.05.08
         only_keys(b, {"roll", "dice"}, at);
@@ -949,7 +969,7 @@ void check_triggered(RecordEffect& e, const std::string& where) {
             }
         } else if (std::holds_alternative<RecordRollChange>(b) || std::holds_alternative<RecordCover>(b) ||
                    std::holds_alternative<RecordIgnoreModifiers>(b) || std::holds_alternative<RecordConsolidation>(b) ||
-                   std::holds_alternative<RecordEligible>(b)) {
+                   std::holds_alternative<RecordEligible>(b) || std::holds_alternative<RecordFightOnDeath>(b)) {
             fail(where, "D-150 (own decision): a triggered effect's blocks are modify, grant, critical, reroll and set");
         } else if (const auto* x = std::get_if<RecordReroll>(&b)) {
             if (e.optional) fail(where, "D-150: a triggered effect's re-roll is optional by its own \"decision\"");
@@ -978,10 +998,13 @@ void check_stratagem_effect(const RecordEffect& e, const std::string& where) {
             if (m->value == ModifiedValue::AuraRange || is_model_characteristic(m->value)) {
                 fail(where, "D-151 (own decision): a stratagem modifies its units' attacks (it waits for the others)");
             }
-        } else if (!std::holds_alternative<RecordCritical>(b) && !std::holds_alternative<RecordConsolidation>(b)) {
-            // M150 (D-152): and a consolidation's (Overrun).
-            fail(where, "D-151 (own decision): a stratagem's blocks are modify, grant, critical and consolidation (the "
-                        "others wait)");
+        } else if (!std::holds_alternative<RecordCritical>(b) && !std::holds_alternative<RecordConsolidation>(b) &&
+                   !std::holds_alternative<RecordEligible>(b) && !std::holds_alternative<RecordFightOnDeath>(b) &&
+                   !std::holds_alternative<RecordHandWritten>(b)) {
+            // M150 (D-152): and a consolidation's (Overrun). M151 (D-153): eligibility (Black Crusade), fighting on
+            // death (Death Frenzy) and a hand-written rule.
+            fail(where, "D-151 (own decision): a stratagem's blocks are modify, grant, critical, consolidation, eligible, "
+                        "fight_on_death and hand_written (the others wait)");
         }
     }
     for (std::size_t k = 0; k < e.steps.size(); ++k) {
@@ -991,9 +1014,12 @@ void check_stratagem_effect(const RecordEffect& e, const std::string& where) {
         }
     }
     for (const RecordStep& st : e.steps) {
-        if (std::holds_alternative<RecordTest>(st) || std::holds_alternative<RecordChoose>(st) ||
-            std::holds_alternative<RecordCp>(st)) {
-            fail(where, "D-151 (own decision): a stratagem's steps are select, mortal_wounds, roll and heal");
+        if (std::holds_alternative<RecordTest>(st) || std::holds_alternative<RecordCp>(st)) {
+            // M151 (D-153): and a choice (Predatory Imperative's Hyper-adaptation).
+            fail(where, "D-151 (own decision): a stratagem's steps are select, choose, mortal_wounds, roll and heal");
+        }
+        if (const auto* x = std::get_if<RecordChoose>(&st); x != nullptr && e.steps.size() != 1) {
+            fail(where, "D-153 (own decision): a stratagem's choice is its effect's only step (made once for its targets)");
         }
         if (const auto* x = std::get_if<RecordSelect>(&st); x != nullptr && x->hit) {
             fail(where, "D-151: \"hit\" units are a has_shot trigger's");
@@ -1032,11 +1058,24 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
                 e.when = RecordWhen::Aura;
                 e.aura = aura_of(w.at("aura"), r, where + " aura");
             } else if (w.contains("while")) {
-                if (w.at("while") != Json{{"led", true}}) {
-                    fail(where, "D-148: the condition read is {\"led\": true} (19.04); the others: " + later("while") +
-                                    " adds them");
+                const Json& c = w.at("while");
+                if (c == Json{{"led", true}}) {
+                    e.when = RecordWhen::Led;
+                } else if (c.is_object() && c.size() == 1 && c.contains("wounds_remaining")) {
+                    // M151 (D-153): a model's wounds remaining (a datasheet's damaged profile).
+                    const Json& wr = c.at("wounds_remaining");
+                    only_keys(wr, {"from", "to"}, where + " wounds_remaining");
+                    if (!wr.contains("from") || !wr.contains("to")) fail(where, "D-153: wounds remaining are \"from\" X \"to\" Y");
+                    e.when = RecordWhen::WoundsRemaining;
+                    e.wounds_from = integer(wr.at("from"), "from", where);
+                    e.wounds_to = integer(wr.at("to"), "to", where);
+                    if (e.wounds_from < 1 || e.wounds_to < e.wounds_from) {
+                        fail(where, "D-153: wounds remaining are a range of 1 or more (\"from\" <= \"to\")");
+                    }
+                } else {
+                    fail(where, "D-153: the conditions read are {\"led\": true} (19.04) and {\"wounds_remaining\": "
+                                "{\"from\": X, \"to\": Y}}");
                 }
-                e.when = RecordWhen::Led;
             } else {
                 only_keys(w, {"aura", "while"}, where + " when");
             }
@@ -1057,6 +1096,9 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
             fail(where, "D-148: who is \"unit\", \"this_model\", \"bearer\" or \"leaders\" (and \"army\" on a trigger, "
                         "M148)");
         }
+    }
+    if (e.when == RecordWhen::WoundsRemaining && e.who != RecordWho::Models) {
+        fail(where, "D-153 (own decision): wounds remaining are the rule's own model's (\"who\": \"this_model\")");
     }
     if (!e.trigger && !stratagem) {
         for (const std::string_view key : {"for"}) {
@@ -1100,8 +1142,27 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         }
         const std::string at = where + " " + kind;
         if (kind == "choose") {
-            const Json& opts = b.at(kind);
+            // M151 (D-153): or {"options": [...], "as": name, "unlike": name}.
+            const Json& c = b.at(kind);
+            RecordChoose chosen;
+            if (c.is_object()) {
+                only_keys(c, {"options", "as", "unlike", "names"}, at);
+                if (c.contains("as")) chosen.as = text(c, "as", at);
+                if (c.contains("unlike")) chosen.unlike = text(c, "unlike", at);
+                if (!c.contains("as") && !c.contains("unlike") && !c.contains("names")) {
+                    fail(at, "D-153: a choice's object form has \"as\", \"unlike\" or \"names\"");
+                }
+            }
+            const Json& opts = c.is_object() ? c.at("options") : c;
             if (!opts.is_array() || opts.size() < 2) fail(at, "D-150: a choice is of two or more options");
+            if (c.is_object() && c.contains("names")) {
+                // M151 (D-153): the options' names, as the rule names them (shown with the option).
+                const Json& n = c.at("names");
+                if (!n.is_array() || n.size() != opts.size() ||
+                    std::any_of(n.begin(), n.end(), [](const Json& x) { return !x.is_string() || x.get<std::string>().empty(); })) {
+                    fail(at, "D-153: \"names\" names each option");
+                }
+            }
             if (std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& x) { return std::holds_alternative<RecordChoose>(x); })) {
                 fail(at, "D-150 (own decision): an effect has one choice");
             }
@@ -1112,7 +1173,8 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
                     e.block_option.push_back(static_cast<std::uint32_t>(k + 1));
                 }
             }
-            e.steps.push_back(RecordChoose{static_cast<std::uint32_t>(opts.size())});
+            chosen.options = static_cast<std::uint32_t>(opts.size());
+            e.steps.push_back(std::move(chosen));
             continue;
         }
         e.steps.push_back(step_of(kind, b.at(kind), at));
@@ -1182,6 +1244,14 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         }
         if (std::holds_alternative<RecordSetRoll>(b) && !e.optional && !e.trigger) {
             fail(where, "D-149: setting a die is the roller's decision (\"decision\": \"optional\")");
+        }
+    }
+    for (const RecordBlock& b : e.blocks) {
+        if (std::holds_alternative<RecordFightOnDeath>(b)) {
+            fail(where, "D-153 (own decision): fighting on death is a stratagem's (Death Frenzy)");
+        }
+        if (std::holds_alternative<RecordHandWritten>(b) && !e.trigger) {
+            fail(where, "D-153 (own decision): a hand-written rule is a stratagem's or a triggered effect's");
         }
     }
     // The combinations M146 applies (D-148, own decisions).
@@ -1409,6 +1479,18 @@ bool record_is_for(const RuleRecord& record, const RuleKey& key) {
         case RuleKind::Enhancement:
         case RuleKind::Stratagem: return record.key.id == key.id;
         case RuleKind::CoreAbility: return false;
+    }
+    return false;
+}
+
+bool has_hand_written(const RuleRecord& record, std::string* name) {
+    for (const RecordEffect& e : record.effects) {
+        for (const RecordBlock& b : e.blocks) {
+            if (const auto* h = std::get_if<RecordHandWritten>(&b)) {
+                if (name != nullptr) *name = h->name;
+                return true;
+            }
+        }
     }
     return false;
 }

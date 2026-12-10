@@ -73,6 +73,9 @@ struct ActiveRuleEffect {
     std::string name;                     // a selection's name; empty: none
     std::vector<UnitId> selected;
     RuleLifetime until = RuleLifetime::Phase;
+    // M151 (D-153): the wounds the unit has inflicted using the effect's ability (Black Crusade's "while that unit has
+    // not already inflicted 6 wounds this turn using that ability"). JSON "wounds", omitted when 0.
+    int wounds = 0;
     friend bool operator==(const ActiveRuleEffect&, const ActiveRuleEffect&) = default;
 };
 

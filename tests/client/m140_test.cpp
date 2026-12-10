@@ -403,25 +403,32 @@ TEST(M140_Coverage, RefusedWeaponsAbilitiesDetachmentRulesAndEnhancements) {
     EXPECT_GT(c.applied, 0);
     EXPECT_NE(c.line.find("not applied:"), std::string::npos) << c.line;
     // Mustered: the stock roster's detachments. M148 (D-150): Dark Pacts and both detachment rules (Focus of Hatred,
-    // Empyric Wellspring) are applied. M149 (D-151): Lord of Chaos too, and six of the stratagems; the others (M150,
-    // M151) are not.
+    // Empyric Wellspring) are applied. M149 (D-151): Lord of Chaos too, and six of the stratagems; M150 (D-152) and M151
+    // (D-153) the others, so the engine plays all of the list.
     ASSERT_EQ(b.start_roster(Side::A), std::nullopt);
     c = b.coverage(Side::A);
     EXPECT_TRUE(c.army_rules.empty());
     EXPECT_TRUE(c.detachment_rules.empty());
-    EXPECT_FALSE(c.stratagems.empty());
-    EXPECT_NE(c.line.find("stratagem"), std::string::npos) << c.line;
-    // The stock Tyranids mustered: a datasheet ability (the Tyrannofex's Damaged) and the Invasion Fleet's detachment rule
-    // (Hyper Adaptations, M151: D-150) are listed as not applied. M150 (D-152): Skulking Horrors is applied by its
-    // record, so it is not listed.
+    EXPECT_TRUE(c.stratagems.empty());
+    EXPECT_EQ(c.line, "The engine plays all of this list.");
+    // The stock Tyranids mustered: M150 (D-152) applies Skulking Horrors, M151 (D-153) the Tyrannofex's Damaged and the
+    // Invasion Fleet's detachment rule (Hyper Adaptations) and its last stratagems, so nothing is listed.
     ASSERT_EQ(b.start_roster(Side::B), std::nullopt);
     c = b.coverage(Side::B);
-    EXPECT_EQ(std::find(c.abilities.begin(), c.abilities.end(), "Skulking Horrors"), c.abilities.end());
-    EXPECT_NE(std::find(c.abilities.begin(), c.abilities.end(), "Damaged: 1-5 Wounds Remaining"), c.abilities.end());
-    EXPECT_FALSE(c.detachment_rules.empty());
-    EXPECT_NE(c.line.find("abilit"), std::string::npos) << c.line;
-    EXPECT_NE(c.line.find("detachment rule"), std::string::npos) << c.line;
+    EXPECT_TRUE(c.abilities.empty());
+    EXPECT_TRUE(c.detachment_rules.empty());
+    EXPECT_TRUE(c.stratagems.empty());
+    EXPECT_EQ(c.line, "The engine plays all of this list.");
+    // A faction with no records lists its detachment's stratagems not applied.
+    ASSERT_EQ(b.set_faction(Side::B, "genestealer_cults"), std::nullopt);
+    ASSERT_EQ(b.start_roster(Side::B), std::nullopt);
+    const RosterView v = b.roster_view(Side::B);
+    ASSERT_FALSE(v.detachments.empty());
+    ASSERT_EQ(b.set_detachment(Side::B, v.detachments.front().name, true), std::nullopt);
+    c = b.coverage(Side::B);
+    EXPECT_FALSE(c.stratagems.empty());
     EXPECT_NE(c.line.find("stratagem"), std::string::npos) << c.line;
+    EXPECT_NE(c.line.find("not applied:"), std::string::npos) << c.line;
     // A datasheet with a refused weapon profile (D-071): the Leagues of Votann's Arkanyst Evaluator says so in the
     // add-unit list (and can't be added: the weapon is its only one of the kind).
     ASSERT_EQ(b.set_faction(Side::B, "leagues_of_votann"), std::nullopt);

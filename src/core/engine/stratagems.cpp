@@ -799,6 +799,7 @@ void apply_roll(GameState& state, const StratagemWindow& w, Events& events) {
         case RollKind::RuleTest:  // D-150: a triggered rule's rolls open no window (own decision)
         case RollKind::RuleMortalWounds:
         case RollKind::RuleRoll:
+        case RollKind::FightOnDeath:  // D-153: 15.02 doesn't list it (own decision: no window)
             break;
     }
     throw std::logic_error("D-096: a " + std::string(roll_kind_name(roll)) + " roll has no window after it");
@@ -838,6 +839,7 @@ event::RerolledRoll rerolled_result(const GameState& state, const StratagemWindo
         case RollKind::RuleTest:  // D-150: a triggered rule's rolls open no window (own decision)
         case RollKind::RuleMortalWounds:
         case RollKind::RuleRoll:
+        case RollKind::FightOnDeath:  // D-153: 15.02 doesn't list it (own decision: no window)
             break;
     }
     throw std::logic_error("D-096: an Explosives or Crushing Impact roll is not re-rolled");

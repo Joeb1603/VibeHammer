@@ -69,6 +69,7 @@ add_executable(wh40k_client_tests
     m148_test.cpp
     m149_test.cpp
     m150_test.cpp
+    m151_test.cpp
     m141_test.cpp
     m144_test.cpp
     m111_test.cpp

@@ -729,6 +729,15 @@ std::string body(const core::GameEvent& e) {
                 if (x.returned) return unit(x.unit) + " had no legal place and returns where it was (D-152)";
                 return unit(x.unit) + (x.reserves ? " is redeployed into strategic reserves"
                                                   : " is removed from the battlefield to be redeployed");
+            } else if constexpr (std::is_same_v<T, ev::FightOnDeathRolled>) {
+                // M151 (D-153): "DEATH FRENZY: model 4 of unit 2 is destroyed: D6 -> 5 (4+): it fights before it is
+                // removed" (app 05.04.05).
+                return x.rule + ": " + model(x.model) + " of " + unit(x.unit) + " is destroyed: D6 -> " +
+                       std::to_string(x.roll) + " (" + std::to_string(x.on) + "+): " +
+                       (x.stays ? "it fights with its unit before it is removed" : "it is removed");
+            } else if constexpr (std::is_same_v<T, ev::FightingDeadRemoved>) {
+                // M151 (D-153): app 05.04.05.
+                return model(x.model) + " of " + unit(x.unit) + " has fought and is removed from play (05.04.05)";
             } else if constexpr (std::is_same_v<T, ev::ModelReturned>) {
                 // M149 (D-151): "ENDLESS SWARM: model 9 returns to unit 5 (1 W)" / "... is revived in unit 5 (1 W)".
                 return x.rule + ": " + model(x.model) + (x.revived ? " is revived in " : " returns to ") + unit(x.unit) +

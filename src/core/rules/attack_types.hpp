@@ -119,6 +119,12 @@ struct AttackProfile {
     // batch is gathered (as the other record effects, D-148): two attacks with different ones are not identical (D-006).
     // Omitted from JSON when empty.
     std::vector<RuleBlockRef> roll_rules{};
+    // M151 (D-153): Hive Predators: an attack that scores a critical hit against a CHARACTER unit has [PRECISION] (its
+    // pool split off after the wound rolls, app 05.03.02). Omitted from JSON when false.
+    bool precision_on_critical_hit = false;
+    // M151 (D-153): Black Crusade: the [DEVASTATING WOUNDS] the record's effect gave this attack, whose mortal wounds its
+    // unit's entry counts (record, effect, block). Omitted from JSON when none.
+    std::optional<RuleBlockRef> devastating_count{};
     friend bool operator==(const AttackProfile&, const AttackProfile&) = default;
 };
 

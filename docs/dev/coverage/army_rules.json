@@ -3,10 +3,10 @@
   "bsdata_commit": "0f9035541630ae6d83869bab34b63d909767d081",
   "totals": {
     "rules": 10476,
-    "engine": 727,
-    "record": 49,
-    "hand_written": 0,
-    "not_applied": 9700,
+    "engine": 731,
+    "record": 51,
+    "hand_written": 3,
+    "not_applied": 9691,
     "stale": 0,
     "not_selectable": 4845,
     "empty_links": 74
@@ -15230,8 +15230,8 @@
         "stratagem": {
           "engine": 0,
           "record": 8,
-          "hand_written": 0,
-          "not_applied": 85
+          "hand_written": 1,
+          "not_applied": 84
         },
         "core_ability": {
           "engine": 21,
@@ -16076,8 +16076,8 @@
             "name": "BLACK CRUSADE"
           },
           "name": "BLACK CRUSADE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written"
         },
         {
           "hash": "fnv1a64:b238e1e76d76149b",
@@ -37158,10 +37158,10 @@
           "not_applied": 4
         },
         "detachment_rule": {
-          "engine": 1,
+          "engine": 2,
           "record": 0,
           "hand_written": 0,
-          "not_applied": 12
+          "not_applied": 11
         },
         "enhancement": {
           "engine": 0,
@@ -37443,8 +37443,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "a core weapon ability's text (24)",
+          "status": "engine"
         },
         {
           "hash": "fnv1a64:a5d5faa67b687dbe",
@@ -92912,10 +92912,10 @@
           "not_applied": 11
         },
         "detachment_rule": {
-          "engine": 1,
+          "engine": 2,
           "record": 0,
           "hand_written": 0,
-          "not_applied": 16
+          "not_applied": 15
         },
         "enhancement": {
           "engine": 0,
@@ -93252,8 +93252,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "a core weapon ability's text (24)",
+          "status": "engine"
         },
         {
           "hash": "fnv1a64:c727de6b30f9fece",
@@ -140785,10 +140785,10 @@
           "not_applied": 0
         },
         "detachment_rule": {
-          "engine": 2,
+          "engine": 3,
           "record": 0,
           "hand_written": 0,
-          "not_applied": 11
+          "not_applied": 10
         },
         "enhancement": {
           "engine": 0,
@@ -141047,8 +141047,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "a core weapon ability's text (24)",
+          "status": "engine"
         },
         {
           "hash": "fnv1a64:435f8a14f315a4c9",
@@ -143012,9 +143012,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 6,
+          "record": 7,
           "hand_written": 0,
-          "not_applied": 70
+          "not_applied": 69
         },
         "wargear_ability": {
           "engine": 0,
@@ -143023,10 +143023,10 @@
           "not_applied": 1
         },
         "detachment_rule": {
-          "engine": 2,
+          "engine": 3,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 15
+          "hand_written": 1,
+          "not_applied": 13
         },
         "enhancement": {
           "engine": 0,
@@ -143036,9 +143036,9 @@
         },
         "stratagem": {
           "engine": 0,
-          "record": 4,
-          "hand_written": 0,
-          "not_applied": 47
+          "record": 5,
+          "hand_written": 1,
+          "not_applied": 45
         },
         "core_ability": {
           "engine": 11,
@@ -143285,8 +143285,8 @@
             "name": "Hyper Adaptions"
           },
           "name": "Hyper Adaptions",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written"
         },
         {
           "hash": "fnv1a64:24e4eeda4dc198e5",
@@ -143296,8 +143296,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "a core weapon ability's text (24)",
+          "status": "engine"
         },
         {
           "hash": "fnv1a64:2592f01d35e9f740",
@@ -143494,8 +143494,8 @@
             "name": "DEATH FRENZY"
           },
           "name": "DEATH FRENZY",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:2e343e08f2ec4779",
@@ -143516,8 +143516,8 @@
             "name": "PREDATORY IMPERATIVE"
           },
           "name": "PREDATORY IMPERATIVE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written"
         },
         {
           "hash": "fnv1a64:963945e6744d6263",
@@ -144962,8 +144962,8 @@
             "name": "Damaged: 1-5 Wounds Remaining"
           },
           "name": "Damaged: 1-5 Wounds Remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tyrannofex"
           ]

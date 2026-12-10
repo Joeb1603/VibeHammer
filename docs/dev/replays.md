@@ -97,6 +97,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D135_Replay.DISABLED_RegenerateM133Replay
 # and m134_mission_pack_bot_game.json (a whole bot game on the mission pack, with its fixture scenario, seed 134) (M134):
 ./build/linux/tests/ai/wh40k_ai_tests --gtest_also_run_disabled_tests --gtest_filter=M134_Replay.DISABLED_RegenerateM134Replay
+# and m151_army_rules.json (army rules on: Hive Predators, Black Crusade and a shot at the Termagants, seed 151) (M151):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D153_Replay.DISABLED_RegenerateM151Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -433,3 +435,9 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   checks it is what `mission_pack_battle_scenario` makes now), seed 134, format 8: the roll-offs, the secondaries,
   Locate and Deny's selection and five battle rounds scored by the cards. Its `TheSavedFileMatchesTheGame` checks it is
   what the bot plays now, so a bot change that changes mission-pack play regenerates it on purpose.
+- M151 (D-153): no format change. New: `m151_army_rules.json` (`D153_Replay`), the first replay with army rules on: a
+  battle of a Chaos Legionaries unit against Termagants with the stock lists' records, seed 151, format 8: Hyper
+  Adaptations' choice at the start of the first battle round (Hive Predators), Focus of Hatred's selection, the faction
+  stratagem Black Crusade at the start of side A's Movement phase (`UseStratagem` `record:9`), an advance and the
+  Legionaries' Boltguns at the Termagants; it stops as the Charge phase starts. It uses a stratagem, so
+  `D095_Closure` checks it paced only.

@@ -115,8 +115,13 @@ TEST(D147_Inventory, OnlyTheCoreAbilitiesAndTheRecordsAreApplied) {
                 EXPECT_EQ(r.status, RuleStatus::Engine);
                 EXPECT_EQ(r.reason.rfind("core ability (24.", 0), 0u) << r.reason;
             } else if (r.key.kind == RuleKind::DetachmentRule && r.status == RuleStatus::Engine) {
-                // Invasion Fleet's "Lethal Hits": only a copy of 24.23's text.
+                // Invasion Fleet's "Lethal Hits": only a copy of 24.23's text. M151 (D-153): and its "Sustained Hits",
+                // 24.36's text named bare.
                 EXPECT_EQ(r.reason, "a core weapon ability's text (24)");
+            } else if (const RuleRecord* rec = records().find(r.key); rec != nullptr && has_hand_written(*rec)) {
+                // M151 (D-153): a record with a hand-written rule (Black Crusade, Hive Predators' option).
+                EXPECT_EQ(r.status, RuleStatus::HandWritten);
+                EXPECT_EQ(r.reason, "D-153: by its record and a hand-written rule");
             } else if (records().find(r.key) != nullptr) {
                 EXPECT_EQ(r.status, RuleStatus::Record);
                 EXPECT_EQ(r.reason, "D-148: by its record");

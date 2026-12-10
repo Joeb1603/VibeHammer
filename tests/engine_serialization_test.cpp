@@ -122,7 +122,8 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
                              RollKind::RollOff,                 // M126 (D-128)
                              RollKind::SecondaryDraw,           // M127 (D-129)
                              RollKind::Reroll,                  // M147 (D-149)
-                             RollKind::RuleTest, RollKind::RuleMortalWounds, RollKind::RuleRoll}) {  // M148 (D-150)
+                             RollKind::RuleTest, RollKind::RuleMortalWounds, RollKind::RuleRoll,     // M148 (D-150)
+                             RollKind::FightOnDeath}) {                                              // M151 (D-153)
         const PendingDecision d{Side::A, decision::RollDice{r, UnitId{3}}};
         EXPECT_EQ(round_trip(d), d) << describe(d);
         EXPECT_EQ(Json(d).at("roll").get<std::string>(), roll_kind_name(r));
@@ -524,6 +525,8 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::ModelHealed{"INFERNAL VIGOUR", UnitId{2}, ModelId{3}, 4},                                       // M149
         event::ModelReturned{"ENDLESS SWARM", UnitId{2}, ModelId{9}, Position{120.0f, 80.5f, 0.0f}, 0.0f, 1, false},  // M149
         event::UnitRedeployed{UnitId{7}, Side::B, true, false},                                                // M150
+        event::FightOnDeathRolled{"DEATH FRENZY", UnitId{3}, ModelId{12}, 5, 4, true},                         // M151
+        event::FightingDeadRemoved{UnitId{3}, ModelId{12}},                                                    // M151
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

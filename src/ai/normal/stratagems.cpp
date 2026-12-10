@@ -566,6 +566,7 @@ std::optional<RerollPick> best_command_reroll(analysis::OddsCache& cache, const 
         case core::RollKind::RuleTest:        // M148 (D-150): a triggered rule's rolls open no window
         case core::RollKind::RuleMortalWounds:
         case core::RollKind::RuleRoll:
+        case core::RollKind::FightOnDeath:    // M151 (D-153): no window follows it
             break;
     }
     return std::nullopt;

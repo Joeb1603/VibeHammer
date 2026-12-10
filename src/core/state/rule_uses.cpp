@@ -68,6 +68,7 @@ void to_json(nlohmann::json& j, const ActiveRuleEffect& v) {
     if (!v.name.empty()) j["name"] = v.name;
     if (!v.selected.empty()) j["selected"] = v.selected;
     j["until"] = std::string(to_string(v.until));
+    if (v.wounds != 0) j["wounds"] = v.wounds;  // M151 (D-153)
 }
 
 void from_json(const nlohmann::json& j, ActiveRuleEffect& v) {
@@ -80,6 +81,7 @@ void from_json(const nlohmann::json& j, ActiveRuleEffect& v) {
     if (const auto it = j.find("option"); it != j.end()) v.option = it->get<std::uint32_t>();
     if (const auto it = j.find("name"); it != j.end()) it->get_to(v.name);
     if (const auto it = j.find("selected"); it != j.end()) it->get_to(v.selected);
+    if (const auto it = j.find("wounds"); it != j.end()) it->get_to(v.wounds);  // M151 (D-153)
     const std::optional<RuleLifetime> l = rule_lifetime_from_string(j.at("until").get<std::string>());
     if (!l) json_detail::bad_enum("RuleLifetime", j.at("until"));
     v.until = *l;

@@ -40,6 +40,12 @@ using Json = nlohmann::json;
 
 namespace {
 
+// M151 (D-153): the stock rules without M151's (Hyper Adaptations' choice at the start of the first battle round,
+// Black Crusade's window at the start of the Movement phase, ...), so these tests play as they did before M151.
+Json stock_rules(Json scenario, const ArmyList& a = csm_strike_force(), const ArmyList& b = tyranids_strike_force()) {
+    return without_records(with_stock_rules(std::move(scenario), a, b), m151_rule_names());
+}
+
 const AttackContext kShooting{AttackType::Shooting};
 const AttackContext kFighting{AttackType::Fighting};
 
@@ -263,7 +269,7 @@ Pair selected_to_fight(Json scenario, Side side, const std::string& attacker, co
 }
 
 // Side A's Shoot step: the Legionaries 12" from the Termagants, their boltguns fired (no CP): the Dark Pact's window.
-Pair dark_pact_window(Json scenario = with_stock_rules(small_battle({legionaries()}, {termagants()}))) {
+Pair dark_pact_window(Json scenario = stock_rules(small_battle({legionaries()}, {termagants()}))) {
     Pair p = shoot_step(std::move(scenario), Side::A, "Aspiring Champion", "Termagants");
     paced(p.gs, fire(p.gs, p.unit, "Boltgun", p.target));
     return p;
@@ -475,7 +481,7 @@ TEST(AR_DarkPacts, AFailedTestInflictsD3MortalWoundsBeforeTheUnitShoots) {
 }
 
 TEST(AR_DarkPacts, OfferedWhenTheUnitIsSelectedToFight) {
-    Pair p = selected_to_fight(with_stock_rules(small_battle({legionaries()}, {termagants()})), Side::A, "Aspiring Champion",
+    Pair p = selected_to_fight(stock_rules(small_battle({legionaries()}, {termagants()})), Side::A, "Aspiring Champion",
                                "Termagants");
     ASSERT_TRUE(window_at(p.gs, WindowTiming::AfterSelectedToFight, Side::A));
     EXPECT_EQ(option_names(p.gs), (std::vector<std::string>{"Dark Pacts"}));
@@ -525,7 +531,7 @@ TEST(R01_06_01_LeadershipTest, IsALeadershipRollOf2D6AgainstTheUnitsLd) {
 // ==== 06.02 Mortal Wounds: a rule's are rolled by its player and allocated by the unit's ====
 
 TEST(R06_02_MortalWounds, ARulesMortalWoundsAreItsPlayersRollAndTheUnitsPlayersCasualties) {
-    Json scenario = with_stock_rules(small_battle({legionaries()}, {termagants()}));
+    Json scenario = stock_rules(small_battle({legionaries()}, {termagants()}));
     add_test_record(scenario, Side::A, "d150_psychic_bolt", {"Legionaries"});
     Pair p = placed(std::move(scenario), Side::A, "Aspiring Champion", "Termagants", 12.0f);
     start_game_paced(p.gs);
@@ -555,7 +561,7 @@ namespace {
 // Side A's Start of Shooting phase: the Legionaries' Psychic Bolt (D3 psychic mortal wounds) used at the Termagants,
 // which have `fnp` (a stand-in ability), its D3 rolled 1: the casualty order next.
 GameState psychic_bolt_at_gants(const char* fnp) {
-    Json scenario = with_stock_rules(small_battle({legionaries()}, {termagants()}));
+    Json scenario = stock_rules(small_battle({legionaries()}, {termagants()}));
     add_test_record(scenario, Side::A, "d150_psychic_bolt", {"Legionaries"});
     Pair p = placed(std::move(scenario), Side::A, "Aspiring Champion", "Termagants", 12.0f);
     p.gs.find_unit(p.target)->abilities.push_back(make_ability_text(fnp, "Test only (M148, D-150)."));
@@ -599,7 +605,7 @@ TEST(R22_03_PsychicAbilities, AnotherRulesMortalWoundsAreNotPsychic) {
 // ==== Despoilers and Empyric Wellspring: rules triggered by a Dark Pact (01.03.02: resolved just after it) ====
 
 TEST(AR_Despoilers, AfterTheUnitsDarkPactItCanRerollItsHitRollsForThePhase) {
-    Pair p = shoot_step(without_records(with_stock_rules(small_battle({terminators()}, {termagants()})), {"Focus of Hatred"}),
+    Pair p = shoot_step(without_records(stock_rules(small_battle({terminators()}, {termagants()})), {"Focus of Hatred"}),
                         Side::A, "Accursed weapon and combi-bolter", "Termagants");
     paced(p.gs, fire(p.gs, p.unit, "Combi-bolter", p.target));
     paced(p.gs, use(p.gs, "Dark Pacts", p.unit));
@@ -619,7 +625,7 @@ TEST(AR_Despoilers, AfterTheUnitsDarkPactItCanRerollItsHitRollsForThePhase) {
 }
 
 TEST(AR_Despoilers, WithoutADarkPactTheHitRollsStand) {
-    Pair p = shoot_step(without_records(with_stock_rules(small_battle({terminators()}, {termagants()})), {"Focus of Hatred"}),
+    Pair p = shoot_step(without_records(stock_rules(small_battle({terminators()}, {termagants()})), {"Focus of Hatred"}),
                         Side::A, "Accursed weapon and combi-bolter", "Termagants");
     paced(p.gs, fire(p.gs, p.unit, "Combi-bolter", p.target));
     paced(p.gs, action::DeclineStratagems{});
@@ -629,7 +635,7 @@ TEST(AR_Despoilers, WithoutADarkPactTheHitRollsStand) {
 }
 
 TEST(AR_EmpyricWellspring, APsykersDarkPactInTheShootingPhaseGivesItsRangedAttacksPlus1Strength) {
-    Pair p = shoot_step(with_stock_rules(small_battle({sorcerer()}, {termagants()}), csm_with_sorcerer()), Side::A, "Sorcerer", "Termagants", 6.0f);
+    Pair p = shoot_step(stock_rules(small_battle({sorcerer()}, {termagants()}), csm_with_sorcerer()), Side::A, "Sorcerer", "Termagants", 6.0f);
     const auto strength = [&p]() {
         const Unit& s = *p.gs.find_unit(p.unit);
         return attack_profile(p.gs, s.models.front(), "Bolt pistol", *p.gs.find_unit(p.target), kShooting).strength;
@@ -659,7 +665,7 @@ TEST(AR_EmpyricWellspring, NotForAUnitThatIsNoPsyker) {
 
 TEST(AR_ChanceForGlory, AtTheStartOfTheFightPhaseItsMeleeWeaponsImproveBy1OncePerBattle) {
     // The Chaos Lord 1" from the Termagants (engaged, so the Fight phase has decisions after its start).
-    Pair p = placed(with_stock_rules(small_battle({chaos_lord()}, {termagants()})), Side::A, "Chaos Lord", "Termagants", 1.0f);
+    Pair p = placed(stock_rules(small_battle({chaos_lord()}, {termagants()})), Side::A, "Chaos Lord", "Termagants", 1.0f);
     start_game_paced(p.gs);
     drive(p.gs, [](const GameState& gs) {
         return window_at(gs, WindowTiming::StartOfPhase, Side::A) && phase_of(gs.flow.stage) == Phase::Fight;
@@ -713,7 +719,7 @@ GameState focus_battle(Json scenario) {
 }  // namespace
 
 TEST(AR_FocusOfHatred, AtTheStartOfTheCommandPhaseItsPlayerSelectsAnEnemyUnit) {
-    GameState gs = focus_battle(with_stock_rules(small_battle({legionaries()}, {termagants(), genestealers()})));
+    GameState gs = focus_battle(stock_rules(small_battle({legionaries()}, {termagants(), genestealers()})));
     EXPECT_EQ(gs.flow.stage, Stage::StartOfCommandPhase);
     const UnitId legion = unit_with(gs, Side::A, "Aspiring Champion").id;
     const UnitId gants = unit_with(gs, Side::B, "Termagants").id;
@@ -750,7 +756,7 @@ TEST(AR_FocusOfHatred, AtTheStartOfTheCommandPhaseItsPlayerSelectsAnEnemyUnit) {
 }
 
 TEST(AR_FocusOfHatred, TheFocusLastsUntilTheStartOfItsPlayersNextCommandPhase) {
-    GameState gs = focus_battle(with_stock_rules(small_battle({legionaries()}, {termagants(), genestealers()})));
+    GameState gs = focus_battle(stock_rules(small_battle({legionaries()}, {termagants(), genestealers()})));
     const UnitId gants = unit_with(gs, Side::B, "Termagants").id;
     const UnitId stealers = unit_with(gs, Side::B, "Genestealer").id;
     paced(gs, action::SelectRuleTargets{{stealers}});
@@ -768,7 +774,7 @@ TEST(AR_FocusOfHatred, TheFocusLastsUntilTheStartOfItsPlayersNextCommandPhase) {
 }
 
 TEST(AR_FocusOfHatred, TheHitRerollIsTheAttackersWindowAfterTheHitRoll) {
-    Pair p = shoot_step(with_stock_rules(small_battle({legionaries()}, {termagants()})), Side::A, "Aspiring Champion",
+    Pair p = shoot_step(stock_rules(small_battle({legionaries()}, {termagants()})), Side::A, "Aspiring Champion",
                         "Termagants");
     ASSERT_EQ(p.gs.rule_effects.size(), 1u);  // the Termagants: the focus (the first listed answer)
     paced(p.gs, fire(p.gs, p.unit, "Boltgun", p.target));
@@ -786,7 +792,7 @@ TEST(AR_FocusOfHatred, TheHitRerollIsTheAttackersWindowAfterTheHitRoll) {
 }
 
 TEST(AR_WarmastersGift, TheBearersWoundRollsOf5PlusAreCriticalAtTheFocus) {
-    GameState gs = focus_battle(with_stock_rules(
+    GameState gs = focus_battle(stock_rules(
         small_battle({with_enhancement(chaos_lord(), "Warmaster's Gift")}, {termagants(), genestealers()}),
         taking(csm_strike_force(), 1, "Warmaster's Gift", "Chaos Lord")));
     const Model& lord = unit_with(gs, Side::A, "Chaos Lord").models.front();
@@ -805,7 +811,7 @@ namespace {
 // with the Eye of Abaddon and the Legionaries with the test-only Psychic Bolt, which is used at the Termagants (one
 // model left) and destroys them.
 GameState termagants_destroyed(const std::string& focus) {
-    Json scenario = with_stock_rules(
+    Json scenario = stock_rules(
         small_battle({legionaries(), with_enhancement(chaos_lord(50.0f), "Eye of Abaddon")}, {termagants(), genestealers()}),
         taking(csm_strike_force(), 1, "Eye of Abaddon", "Chaos Lord"));
     add_test_record(scenario, Side::A, "d150_psychic_bolt", {"Legionaries"});
@@ -863,7 +869,7 @@ namespace {
 // Side A's Command phase, battle round 1: the Legionaries 3" below the Hive Tyrant (SYNAPSE), the Chaos Lord far away:
 // the Tyranids' window at 08.04.
 GameState shadow_window() {
-    GameState gs = build(with_stock_rules(small_battle({legionaries(), chaos_lord(50.0f)}, {hive_tyrant(), termagants(5.0f)})));
+    GameState gs = build(stock_rules(small_battle({legionaries(), chaos_lord(50.0f)}, {hive_tyrant(), termagants(5.0f)})));
     Unit& tyrant = unit_with(gs, Side::B, "Hive Tyrant");
     row_at(tyrant, 20, 30, +1);
     row_below(unit_with(gs, Side::A, "Aspiring Champion"), tyrant.models.front(), 3.0f);
@@ -932,7 +938,7 @@ namespace {
 // Side B's Shoot step: the Screamer-killer 10" from the Legionaries, its Bio-plasmic scream (made A 4, no [BLAST] for
 // the test) fired, its hit roll `hits` (the rest 1s), its wound rolls 1s: the attacks resolved.
 GameState screamed(int hits) {
-    Pair p = shoot_step(with_stock_rules(small_battle({legionaries()}, {screamer_killer()})), Side::B, "Screamer-killer",
+    Pair p = shoot_step(stock_rules(small_battle({legionaries()}, {screamer_killer()})), Side::B, "Screamer-killer",
                         "Aspiring Champion", 10.0f);
     WeaponProfile& scream = p.gs.find_unit(p.unit)->models.front().weapons.front().profiles.front();
     scream.attacks = DiceExpr::fixed(4);
@@ -977,7 +983,7 @@ namespace {
 // two of the wound rolls 6s, both saves failed, the casualty order given (as with Feel No Pain, D-106, each attack then
 // waits): the first allocation's window next.
 GameState tyrannofex_wounded() {
-    Pair p = shoot_step(without_records(with_stock_rules(small_battle({legionaries()}, {tyrannofex()})),
+    Pair p = shoot_step(without_records(stock_rules(small_battle({legionaries()}, {tyrannofex()})),
                                         {"Dark Pacts", "Focus of Hatred"}),
                         Side::A, "Aspiring Champion", "Tyrannofex");
     paced(p.gs, fire(p.gs, p.unit, "Boltgun", p.target));
@@ -1032,7 +1038,7 @@ TEST(AR_ResilientOrganism, DecliningTakesTheDamage) {
 TEST(AR_AdaptiveBiology, FeelNoPain5PlusAndFromTheStartOfATurnWoundedFeelNoPain4Plus) {
     for (const bool wounded : {false, true}) {
         SCOPED_TRACE(wounded);
-        GameState gs = build(with_stock_rules(small_battle({legionaries()}, {with_enhancement(hive_tyrant(), "Adaptive Biology")}),
+        GameState gs = build(stock_rules(small_battle({legionaries()}, {with_enhancement(hive_tyrant(), "Adaptive Biology")}),
                                               csm_strike_force(),
                                               taking(tyranids_strike_force(), 4, "Adaptive Biology", "Hive Tyrant")));
         Unit& tyrant = unit_with(gs, Side::B, "Hive Tyrant");
@@ -1051,7 +1057,7 @@ TEST(AR_AdaptiveBiology, FeelNoPain5PlusAndFromTheStartOfATurnWoundedFeelNoPain4
 }
 
 TEST(AR_AdaptiveBiology, TheFeelNoPain4PlusIsGainedOnceAtTheFirstStartOfATurnWounded) {
-    GameState gs = build(with_stock_rules(small_battle({legionaries()}, {with_enhancement(hive_tyrant(), "Adaptive Biology")}),
+    GameState gs = build(stock_rules(small_battle({legionaries()}, {with_enhancement(hive_tyrant(), "Adaptive Biology")}),
                                           csm_strike_force(), taking(tyranids_strike_force(), 4, "Adaptive Biology", "Hive Tyrant")));
     unit_with(gs, Side::B, "Hive Tyrant").models.front().wounds_remaining -= 1;
     ScriptedDice none{std::vector<int>{}};
@@ -1067,7 +1073,7 @@ TEST(AR_AdaptiveBiology, TheFeelNoPain4PlusIsGainedOnceAtTheFirstStartOfATurnWou
 // ==== app 01.02.02 Persisting Rules Effects: one lifetime mechanism ====
 
 TEST(R01_02_02_PersistingEffects, AnEffectForTheTurnOrTheBattleRoundEndsWithIt) {
-    Json scenario = with_stock_rules(small_battle({legionaries()}, {termagants()}));
+    Json scenario = stock_rules(small_battle({legionaries()}, {termagants()}));
     add_test_record(scenario, Side::A, "d150_rally", {"Legionaries"});
     GameState gs = build(std::move(scenario));
     const UnitId legion = unit_with(gs, Side::A, "Aspiring Champion").id;
@@ -1099,7 +1105,7 @@ TEST(R01_02_02_PersistingEffects, AnEffectForTheTurnOrTheBattleRoundEndsWithIt) 
 }
 
 TEST(R01_02_02_PersistingEffects, AChoiceAtTheStartOfBattleRound1HoldsForTheBattle) {
-    Json scenario = with_stock_rules(small_battle({legionaries()}, {termagants()}));
+    Json scenario = stock_rules(small_battle({legionaries()}, {termagants()}));
     add_test_record(scenario, Side::A, "d150_adaptations", {});
     GameState gs = build(std::move(scenario));
     ScriptedDice none{std::vector<int>{}};
@@ -1141,7 +1147,7 @@ TEST(R01_03_01_PlayersRules, AUsePastItsLimitIsRefused) {
 // ==== app 01.03.02 Rules Sequencing ====
 
 TEST(R01_03_02_RulesSequencing, RulesTriggeredTogetherResolveTheActivePlayersFirst) {
-    Json scenario = with_stock_rules(small_battle({legionaries()}, {termagants()}));
+    Json scenario = stock_rules(small_battle({legionaries()}, {termagants()}));
     add_test_record(scenario, Side::A, "d150_tithe", {});
     add_test_record(scenario, Side::B, "d150_tithe", {});
     GameState gs = build(first_turn(std::move(scenario), Side::B));
@@ -1159,7 +1165,7 @@ TEST(R01_03_02_RulesSequencing, RulesTriggeredTogetherResolveTheActivePlayersFir
 }
 
 TEST(R01_03_02_RulesSequencing, ARuleTriggeredByAUseIsResolvedJustAfterIt) {
-    Pair p = shoot_step(without_records(with_stock_rules(small_battle({terminators()}, {termagants()})), {"Focus of Hatred"}),
+    Pair p = shoot_step(without_records(stock_rules(small_battle({terminators()}, {termagants()})), {"Focus of Hatred"}),
                         Side::A, "Accursed weapon and combi-bolter", "Termagants");
     paced(p.gs, fire(p.gs, p.unit, "Combi-bolter", p.target));
     std::vector<GameEvent> events = paced(p.gs, use(p.gs, "Dark Pacts", p.unit));
@@ -1210,7 +1216,7 @@ TEST(D150_Choice, AnOptionOutOfRangeIsRefused) {
 
 TEST(D150_Pacing, InlinePlayDeclinesTheWindowsAndAnswersTheRollsAsPacedPlayDoes) {
     // Inline (apply_action) declines every window: the Dark Pact is not made, and the hit roll is made inline.
-    Pair inline_p = shoot_step(with_stock_rules(small_battle({legionaries()}, {termagants()})), Side::A, "Aspiring Champion",
+    Pair inline_p = shoot_step(stock_rules(small_battle({legionaries()}, {termagants()})), Side::A, "Aspiring Champion",
                                "Termagants");
     Pair paced_p = inline_p;
     const int n = [&] {
