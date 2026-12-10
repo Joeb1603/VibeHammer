@@ -52,7 +52,7 @@ target_include_directories(wh40k_client_logic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
 target_link_libraries(wh40k_client_logic PUBLIC wh40k_core)
 
 if(MSVC)
-    target_compile_options(wh40k_client_logic PRIVATE /W4 /WX /permissive- /utf-8)
+    target_compile_options(wh40k_client_logic PRIVATE /W4 /WX /permissive- /utf-8 /bigobj)
 else()
     target_compile_options(wh40k_client_logic PRIVATE -Wall -Wextra -Wpedantic -Wshadow=local -Werror)
 endif()
