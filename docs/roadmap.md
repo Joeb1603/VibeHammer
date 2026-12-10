@@ -260,7 +260,11 @@ the Tyrannofex's Damaged); M152 (done, D-154) Phase 3's muster leftovers (the al
 BSData's 101 unknown limits read as caps on the army's units, the 116 bearers corrected);
 item 1's blocks are M146–M150, item 5 is M151, and item 4 begins with the stock lists. The client is M153 (done,
 D-155) and the bot M154 (done, D-156: its odds read the records, and one chooser simulates every optional use, faction
-stratagem, cost change and rule choice); M155 reviews the batch and plans batch 4.2.*
+stratagem, cost change and rule choice). M155 (done, D-157) reviewed the batch
+(`docs/dev/reviews/2026-12-10_phase4_batch41_review.md`): a sentence-form reader would draft about one rule in seven
+whole, so records stay hand-written and the reader is kept as triage (`tools/measure_sentence_forms.py`); it proposes
+batch 4.2 (the rest of Chaos Space Marines and Tyranids, block first), planned with the user once they answer its
+questions.*
 
 Datasheet abilities, faction rules, detachment rules, enhancements and stratagems. There are thousands of them, so
 they cannot be hand-written one function each. The plan is an **effect layer**: a rule is a data record made of a
