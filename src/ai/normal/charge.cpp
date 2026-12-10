@@ -130,7 +130,7 @@ double others_threat(analysis::OddsCache& cache, const core::GameState& state, c
         if (core::is_engaged(state, *y) || reaches_another(state, *y, u)) continue;
         const float gap = core::unit_distance(u, *y).value_or(0.0f);
         const double melee = melee_share(cache, state, *y, u);
-        loss += analysis::threat_ranges(*y).p_charge_after_move(gap) * melee;
+        loss += analysis::threat_ranges(*y, cache.records()).p_charge_after_move(gap) * melee;
         if (!engaged) {
             loss += ranged_share(cache, state, *y, u, gap);
         } else if (u_mv) {
@@ -592,7 +592,7 @@ double hold_value(analysis::OddsCache& cache, const core::GameState& state, core
         }
         Exchange stay(x.them(), x.us());
         if (turns >= 2) stay.they_hit(ours.ranged);
-        if (charge.value() > stay.value() + kBetter) p_charged = analysis::threat_ranges(*e).p_charge_after_move(gap);
+        if (charge.value() > stay.value() + kBetter) p_charged = analysis::threat_ranges(*e, cache.records()).p_charge_after_move(gap);
     }
     Exchange charged = x;  // they charge us: they strike first, we reply; then our turn engaged
     charged.they_hit(theirs.melee);
@@ -737,7 +737,7 @@ std::optional<ChargeProspect> charge_prospect(analysis::OddsCache& cache, const 
                 plan_charge_move(after_roll, side, id, std::vector<core::UnitId>(t.begin(), t.end()), seed, {});
             if (!move) return false;
             value[r] = charged_value(cache, move->after, id, t, turns, credit ? &*credit : nullptr, objectives);
-            if (crushing_impact) value[r] += crushing_impact_value(move->after, id);  // D-100 (M98)
+            if (crushing_impact) value[r] += crushing_impact_value(move->after, id, cache.records() != nullptr ? 1.0 : 0.0);  // D-100, D-156
             if (deadly_demise) value[r] += charge_deadly_demise_value(cache, move->after, id, t);  // D-106 (M104)
             eng[r] = move->score.engaged;
             if (move->score.engaged == static_cast<int>(u.models.size())) full_roll = *roll;
@@ -903,7 +903,8 @@ std::optional<PolicyResult> decide_charge_targets(analysis::OddsCache& cache, co
         double v = charged_value(cache, plan->after, d.unit, s->targets, turns, credit ? &*credit : nullptr,
                                  objectives ? &*objectives : nullptr);
         // D-100 (M98): what Crushing Impact is expected to gain at the move's end, with its key on.
-        const double crush = weights.crushing_impact > 0.0 ? crushing_impact_value(plan->after, d.unit) : 0.0;
+        const double crush =
+            weights.crushing_impact > 0.0 ? crushing_impact_value(plan->after, d.unit, weights.army_rule_odds) : 0.0;
         if (crush > 0.0) v += crush;
         // M104 (D-106): 24.08's value at the targets, with its key on.
         if (weights.deadly_demise > 0.0) v += charge_deadly_demise_value(cache, plan->after, d.unit, s->targets);

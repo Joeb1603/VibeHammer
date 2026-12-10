@@ -28,6 +28,11 @@ struct FallbackResult {
 // then every other non-template legal action in order.
 [[nodiscard]] FallbackResult fallback_action(const core::GameState& state, core::Side side);
 
+// M154 (D-156): the kind's preferred answer above (not validated; nullopt when the kind has none), from `legal` (the
+// pending side's legal actions), for the chooser's playouts (normal/rule_chooser.hpp).
+[[nodiscard]] std::optional<core::GameAction> preferred_answer(const core::GameState& state,
+                                                               const std::vector<core::GameAction>& legal);
+
 // D-054 loop guard: the same state hash (which includes the pending decision) seen `kLoopLimit` times means
 // the bot is going round in circles, so it uses the fallback instead.
 class LoopGuard {

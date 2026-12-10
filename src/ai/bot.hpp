@@ -45,7 +45,9 @@ struct BotConfig {
         return false;
     }
     // D-096 (M95): whether the bot answers reaction windows (a stratagem key on). If not, its session declines every
-    // window for it (GameSession::auto_decline), and the bot never sees one.
+    // window for it (GameSession::auto_decline), and the bot never sees one. M154 (D-156): so the army rules' keys
+    // (rule_uses, faction_stratagems, stratagem_discounts) act in windows only for a bot with a core stratagem key on,
+    // as the default bot; a bot with all of them off plays as before, its windows declined by its session.
     [[nodiscard]] bool plays_stratagems() const noexcept {
         for (const core::Stratagem s : core::kAllStratagems) {
             if (plays(s)) return true;

@@ -20,4 +20,16 @@ inline wh40k::ai::BotConfig without_stratagems(wh40k::ai::BotConfig c = {}) {
     return c;
 }
 
+// M154 (D-156): the bot as it was before M154 in a game with army rules: it declines every record's optional use, faction
+// stratagem and cost change, takes the first listed choice or selection, and its odds read the datasheets alone (M147-
+// M153). A game without army rules plays the same either way.
+inline wh40k::ai::BotConfig without_army_rule_play(wh40k::ai::BotConfig c = {}) {
+    c.move.army_rule_odds = 0.0;
+    c.move.rule_uses = 0.0;
+    c.move.faction_stratagems = 0.0;
+    c.move.stratagem_discounts = 0.0;
+    c.move.rule_choices = 0.0;
+    return c;
+}
+
 }  // namespace wh40k::test

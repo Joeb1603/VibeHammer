@@ -13,6 +13,7 @@
 #include "core/engine/engine.hpp"
 #include "core/geometry/distance.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/characteristics.hpp"
 #include "core/rules/charge.hpp"
 #include "core/rules/fight.hpp"
 #include "normal/charge.hpp"
@@ -55,7 +56,7 @@ const core::AttackBatch* window_batch(const GameState& gs) {
 // Expected model equivalents of one attack die of `profile` at `target` now (a random D mixed over its values).
 double one_attack_die(analysis::OddsCache& cache, const core::AttackProfile& profile, const core::Unit& target) {
     const std::vector<analysis::VolleyBatch> volley{analysis::VolleyBatch{profile, 1, {}}};
-    return analysis::expected_outcome(cache, volley, analysis::snapshot_of(target)).model_equivalents;
+    return analysis::expected_outcome(cache, volley, analysis::snapshot_of(target, cache.records())).model_equivalents;
 }
 
 // Hits one attack die scores on average (24.36: [SUSTAINED HITS X] adds X per critical hit).
@@ -120,7 +121,7 @@ std::optional<RerollPick> hit_or_wound(analysis::OddsCache& cache, const GameSta
         gain = die_value;  // a missed hit re-rolled is worth a fresh attack die
     } else if (const auto* wo = std::get_if<core::event::WoundRollsMade>(&*w.result)) {
         die = lowest_failed(w, [&](std::size_t i) { return wo->rolls.rolls[i].outcome == core::WoundOutcome::Fail; });
-        const double hits = hits_per_die(cache, batch->profile, analysis::snapshot_of(*target).toughness);
+        const double hits = hits_per_die(cache, batch->profile, analysis::snapshot_of(*target, cache.records()).toughness);
         gain = hits > 0.0 ? die_value / hits : 0.0;  // a failed wound re-rolled is worth a hit
     }
     if (!die) return std::nullopt;
@@ -144,8 +145,8 @@ std::optional<RerollPick> save(analysis::OddsCache& cache, const GameState& gs, 
     double p_save = 0.0;
     for (int f = 1; f <= 6; ++f) p_save += fails(f) ? 0.0 : 1.0 / 6.0;
     // One damaging attack's worth to our unit: a fresh attack die's value over the chance it gets through to damage.
-    const analysis::HitWoundOdds& o = cache.hit_wound(batch->profile, analysis::snapshot_of(*target).toughness);
-    const double through = hits_per_die(cache, batch->profile, analysis::snapshot_of(*target).toughness) * o.wound *
+    const analysis::HitWoundOdds& o = cache.hit_wound(batch->profile, analysis::snapshot_of(*target, cache.records()).toughness);
+    const double through = hits_per_die(cache, batch->profile, analysis::snapshot_of(*target, cache.records()).toughness) * o.wound *
                            cache.unsaved(group, ap);
     const double unsaved_value = through > 1e-9 ? one_attack_die(cache, batch->profile, *target) / through : 0.0;
     return RerollPick{die, p_save * unsaved_value, "re-rolls a failed save"};
@@ -184,7 +185,7 @@ std::optional<RerollPick> random_attacks(analysis::OddsCache& cache, const GameS
     return best;
 }
 
-std::optional<RerollPick> hazard(const GameState& gs, const core::WindowInfo& w) {
+std::optional<RerollPick> hazard(analysis::OddsCache& cache, const GameState& gs, const core::WindowInfo& w) {
     const core::Unit* unit = window_unit(gs, w);
     if (unit == nullptr || unit->models.empty()) return std::nullopt;
     const auto fails = [&](int face) {
@@ -197,7 +198,7 @@ std::optional<RerollPick> hazard(const GameState& gs, const core::WindowInfo& w)
     for (int f = 1; f <= 6; ++f) failing += fails(f) ? 1 : 0;
     if (failing == 0 || failing == 6) return std::nullopt;
     // One failure's loss: one roll's expected loss over the chance it fails (06.03 via hazard_model_equivalents).
-    const double loss = analysis::hazard_model_equivalents(*unit, 1) * 6.0 / failing;
+    const double loss = analysis::hazard_model_equivalents(*unit, 1, cache.records()) * 6.0 / failing;
     return RerollPick{die, loss * (6 - failing) / 6.0, "re-rolls a failed hazard roll"};
 }
 
@@ -334,19 +335,23 @@ std::string two_places(double v) {
 }
 
 // 15.05: six D6 at 4+ as a share of `enemy`.
-double explosives_value(const GameState& state, const core::Unit& enemy) {
+// M154 (D-156): `records` (analysis::records_view) reaches the mortal wounds' Feel No Pain and Crushing Impact's T.
+double explosives_value(const GameState& state, const core::Unit& enemy, const GameState* records) {
     const std::vector<double> pmf =
         analysis::capped_binomial(core::kExplosivesDice, kExplosivesHit, core::kExplosivesDice);
-    return unit_share(state, enemy, analysis::mortal_wound_model_equivalents(enemy, pmf));
+    return unit_share(state, enemy, analysis::mortal_wound_model_equivalents(enemy, pmf, records));
 }
 
 // 15.06: `model`'s T D6: the 5+s as a share of `enemy`, less the 1s as a share of `unit`, each capped at 6.
-double crush_gain(const GameState& state, const core::Unit& unit, const core::Model& model, const core::Unit& enemy) {
-    const int t = model.characteristics.toughness;
-    const double them = unit_share(state, enemy, analysis::mortal_wound_model_equivalents(
-                                                     enemy, analysis::capped_binomial(t, kCrushFive, core::kCrushingImpactCap)));
-    const double us = unit_share(state, unit, analysis::mortal_wound_model_equivalents(
-                                                  unit, analysis::capped_binomial(t, kCrushOne, core::kCrushingImpactCap)));
+double crush_gain(const GameState& state, const core::Unit& unit, const core::Model& model, const core::Unit& enemy,
+                  const GameState* records) {
+    const int t = records != nullptr ? core::toughness(*records, unit, model) : model.characteristics.toughness;
+    const double them =
+        unit_share(state, enemy, analysis::mortal_wound_model_equivalents(
+                                     enemy, analysis::capped_binomial(t, kCrushFive, core::kCrushingImpactCap), records));
+    const double us =
+        unit_share(state, unit, analysis::mortal_wound_model_equivalents(
+                                    unit, analysis::capped_binomial(t, kCrushOne, core::kCrushingImpactCap), records));
     return them - us;
 }
 
@@ -356,7 +361,7 @@ struct PairValue {
 };
 
 // Explosives' enemy unit worth the most for `unit`, with the first legal model for it (ties keep the first).
-std::optional<PairValue> best_explosives_pair(const GameState& state, const core::Unit& unit) {
+std::optional<PairValue> best_explosives_pair(const GameState& state, const core::Unit& unit, const GameState* records) {
     std::optional<PairValue> best;
     std::vector<core::UnitId> seen;
     for (const core::EffectPair& p : core::explosives_pairs(state, unit)) {
@@ -364,20 +369,20 @@ std::optional<PairValue> best_explosives_pair(const GameState& state, const core
         seen.push_back(p.enemy);
         const core::Unit* enemy = state.find_unit(p.enemy);
         if (enemy == nullptr) continue;
-        const double v = explosives_value(state, *enemy);
+        const double v = explosives_value(state, *enemy, records);
         if (!best || v > best->value + kBetter) best = PairValue{p, v};
     }
     return best;
 }
 
 // Crushing Impact's pair with the best gain for `unit` (ties keep the first).
-std::optional<PairValue> best_crush_pair(const GameState& state, const core::Unit& unit) {
+std::optional<PairValue> best_crush_pair(const GameState& state, const core::Unit& unit, const GameState* records) {
     std::optional<PairValue> best;
     for (const core::EffectPair& p : core::crushing_impact_pairs(state, unit)) {
         const core::Unit* enemy = state.find_unit(p.enemy);
         const core::Model* model = core::find_model(unit, p.model);
         if (enemy == nullptr || model == nullptr) continue;
-        const double v = crush_gain(state, unit, *model, *enemy);
+        const double v = crush_gain(state, unit, *model, *enemy, records);
         if (!best || v > best->value + kBetter) best = PairValue{p, v};
     }
     return best;
@@ -385,14 +390,16 @@ std::optional<PairValue> best_crush_pair(const GameState& state, const core::Uni
 
 }  // namespace
 
-std::optional<ReactionPick> best_explosives(const GameState& state, const std::vector<core::GameAction>& legal) {
+std::optional<ReactionPick> best_explosives(const GameState& state, const std::vector<core::GameAction>& legal,
+                                            double army_rule_odds) {
+    const GameState* records = analysis::records_view(state, army_rule_odds);  // M154 (D-156)
     std::optional<ReactionPick> best;
     for (const core::GameAction& a : legal) {
         const auto* use = std::get_if<core::action::UseStratagem>(&a);
         if (use == nullptr || use->stratagem != core::Stratagem::Explosives) continue;
         const core::Unit* unit = state.find_unit(use->unit);
         if (unit == nullptr) continue;
-        const std::optional<PairValue> p = best_explosives_pair(state, *unit);
+        const std::optional<PairValue> p = best_explosives_pair(state, *unit, records);
         if (!p || (best && !(p->value > best->value + kBetter))) continue;
         best = ReactionPick{a, p->value,
                             client::unit_display_name(state, use->unit) + ": Explosives at " +
@@ -402,7 +409,7 @@ std::optional<ReactionPick> best_explosives(const GameState& state, const std::v
     return best;
 }
 
-std::optional<ReactionPick> best_crushing_impact(const GameState& state) {
+std::optional<ReactionPick> best_crushing_impact(const GameState& state, double army_rule_odds) {
     const std::optional<core::WindowInfo> w = core::window_info(state);
     if (!w || w->timing != core::WindowTiming::AfterChargeMove || !w->unit ||
         !offered(*w, core::Stratagem::CrushingImpact)) {
@@ -410,7 +417,7 @@ std::optional<ReactionPick> best_crushing_impact(const GameState& state) {
     }
     const core::Unit* unit = state.find_unit(*w->unit);
     if (unit == nullptr) return std::nullopt;
-    const std::optional<PairValue> p = best_crush_pair(state, *unit);
+    const std::optional<PairValue> p = best_crush_pair(state, *unit, analysis::records_view(state, army_rule_odds));
     if (!p) return std::nullopt;
     return ReactionPick{core::action::UseStratagem{core::Stratagem::CrushingImpact, unit->id, std::nullopt}, p->value,
                         client::unit_display_name(state, unit->id) + ": Crushing Impact on " +
@@ -418,14 +425,15 @@ std::optional<ReactionPick> best_crushing_impact(const GameState& state) {
                             " for 1 CP, 15.06)"};
 }
 
-std::optional<ReactionPick> best_effect_pair(const GameState& state) {
+std::optional<ReactionPick> best_effect_pair(const GameState& state, double army_rule_odds) {
     if (!state.pending || !state.flow.effect) return std::nullopt;
     const auto* d = std::get_if<core::decision::SelectModelAndEnemy>(&state.pending->kind);
     if (d == nullptr) return std::nullopt;
     const core::Unit* unit = state.find_unit(d->unit);
     if (unit == nullptr) return std::nullopt;
-    const std::optional<PairValue> p = d->stratagem == core::Stratagem::Explosives ? best_explosives_pair(state, *unit)
-                                                                                    : best_crush_pair(state, *unit);
+    const GameState* records = analysis::records_view(state, army_rule_odds);  // M154 (D-156)
+    const std::optional<PairValue> p = d->stratagem == core::Stratagem::Explosives ? best_explosives_pair(state, *unit, records)
+                                                                                    : best_crush_pair(state, *unit, records);
     if (!p) return std::nullopt;
     return ReactionPick{core::action::SelectModelAndEnemy{p->pair.model, p->pair.enemy}, p->value,
                         std::string(core::stratagem_name(d->stratagem)) + ": model " +
@@ -433,14 +441,14 @@ std::optional<ReactionPick> best_effect_pair(const GameState& state) {
                             client::unit_display_name(state, p->pair.enemy) + " (" + two_places(p->value) + ")"};
 }
 
-double crushing_impact_value(const GameState& after, core::UnitId unit) {
+double crushing_impact_value(const GameState& after, core::UnitId unit, double army_rule_odds) {
     const core::Unit* u = after.find_unit(unit);
     if (u == nullptr || u->models.empty()) return 0.0;
     if (core::forecast_stratagem_problem(after, u->side, core::Stratagem::CrushingImpact,
                                          core::WindowTiming::AfterChargeMove, unit, unit)) {
         return 0.0;
     }
-    const std::optional<PairValue> p = best_crush_pair(after, *u);
+    const std::optional<PairValue> p = best_crush_pair(after, *u, analysis::records_view(after, army_rule_odds));
     if (!p || !(p->value >= kCrushMinGain)) return 0.0;
     return p->value - kCrushMinGain;
 }
@@ -546,7 +554,7 @@ std::optional<RerollPick> best_command_reroll(analysis::OddsCache& cache, const 
         case core::RollKind::RandomAttacks:
             return random_attacks(cache, state, *w);
         case core::RollKind::Hazard:
-            return hazard(state, *w);
+            return hazard(cache, state, *w);
         case core::RollKind::Charge:
             return charge(state, *w);
         case core::RollKind::Advance:
@@ -662,7 +670,7 @@ PolicyResult decide_stratagems(analysis::OddsCache& cache, const GameState& stat
     if (w->timing == core::WindowTiming::AfterChargeMove) {
         // D-099 (M97): just after a charge move, 15.06 Crushing Impact.
         if (weights.crushing_impact > 0.0) {
-            if (const auto pick = best_crushing_impact(state); pick && pick->value >= kCrushMinGain) {
+            if (const auto pick = best_crushing_impact(state, weights.army_rule_odds); pick && pick->value >= kCrushMinGain) {
                 return PolicyResult{pick->action, pick->why, {}};
             }
         }

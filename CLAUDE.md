@@ -296,7 +296,7 @@ lifetime mechanism (`GameState::rule_effects`, app 01.02.02), once-per limits co
 and Resilient Organism's D set to 0 is final (app 02.02.01); 22 of the 43 are applied (Dark Pacts, Shadow in the Warp,
 Focus of Hatred, Empyric Wellspring, Chance for Glory, Despoilers, Death Scream, Resilient Organism, Eye of Abaddon,
 Warmaster's Gift, Adaptive Biology), healing moves to M149 and Hyper Adaptations to M151; the bot declines optional uses
-and takes the first listed selection or choice; saves and replays keep format 8. M149 added faction stratagems as data
+(until M154) and takes the first listed selection or choice; saves and replays keep format 8. M149 added faction stratagems as data
 (D-151): the `Stratagem` type is an id (the core ten keep 0-9 and their JSON names; a faction stratagem is 256 plus its
 record's index, JSON `"record:N"`); a stratagem record has its `"cp"`, `"when"` (M148's triggers plus `shoot_step` and
 `targets_selected`, `WindowTiming::AfterTargetsSelected`) and `"target"` (a unit filter: the trigger's unit, a target of
@@ -320,14 +320,14 @@ move instead: `StartConsolidation::normal_move`), the `eligible` block read by 1
 at a `charge_target`, Fights First granted (12.04), and redeploying after deployment (app 03.02.03: `Stage::Redeploy`,
 the trigger `deployed`, `decision::Redeploy`, into strategic reserves where the rule says); 39 of the 43 are applied
 (Skulking Horrors, Millennia of Experience, Bringers of Despair, Overrun, Eager for Vengeance, Alien Cunning), Black
-Crusade moves to M151; the bot declines and stops redeploying at once; saves and replays keep format 8. M151 completed
+Crusade moves to M151; the bot declines (until M154) and stops redeploying at once; saves and replays keep format 8. M151 completed
 the stock lists (D-153): a record's `{"hand_written": name}` block names a rule core implements behind the record
 interface (the inventory's `HandWritten`), a weapon ability granted for attacks against some targets (`grant`'s
 `"attacks"`), `choose`'s named options with `"as"` and `"unlike"`, app 05.03.02's attack pools (Hive Predators' [PRECISION]
 pool, resolved first), app 05.04.05's fight on death (Death Frenzy: a D6 per model destroyed in the Fight step,
 `RollDice{FightOnDeath}`; on a 4+ back in play and its unit forced to fight next, then removed), Black Crusade's
 [DEVASTATING WOUNDS] until its unit has inflicted 6 wounds with it, and a wounds-remaining condition (the Tyrannofex's
-Damaged): every rule of the four stock lists is applied (44 records); the bot declines and takes the first listed
+Damaged): every rule of the four stock lists is applied (44 records); the bot declines (until M154) and takes the first listed
 option; a replay with army rules on (`tests/replays/m151_army_rules.json`); saves and replays keep format 8. M152 added the
 muster rules (D-154): the allies rules typed from Wahapedia's text (Titanic Support, Freeblades, Dreadblades and
 Titanicus Traitoris's keyword swap; `MusterRule::allies`: every model's keyword, the options in models, not the Warlord,
@@ -340,8 +340,15 @@ about (core stratagems in our own words), the headline names a rule instead of i
 re-roll is shown with its source on the dice cards and the attack previews (core's `selection_attack_values`), the
 datasheet window lists the rules in effect, auras are drawn on the board (22.01) with the units in them marked, and the
 sidebar's Stratagems panel lists a side's stratagems, usable now or why not (15.01); with army rules off the client
-shows exactly what it showed before, and play is byte for byte as before. The
-finished milestones are in `docs/plan_archive.md`.
+shows exactly what it showed before, and play is byte for byte as before. M154 made the bot play army rules (D-156): its
+odds, threat ranges and snapshots read the records in play (`OddsCache::set_records`: the records' attack effects,
+granted abilities, cover and A, Feel No Pain, the real app 24.39 Damaged, the state forms of T, Sv and M, a mandatory
+re-roll of 1s), and one chooser (`normal/rule_chooser.hpp`) answers every record's optional use, faction stratagem and
+15.01.01 cost change, and a triggered rule's choice or selection, by simulating each legal answer to the end of the
+phase on a scratch copy with the bot's own dice and taking the best when it beats the policy's own; keys in
+`MoveWeights` by D-092's keep rule on the stock lists with army rules on: `army_rule_odds` (+36), `rule_uses` (+30) and
+`faction_stratagems` (+32) on, `stratagem_discounts` and `rule_choices` (+0 each) off; with army rules off the bot plays
+byte for byte as before. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -353,7 +360,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M153, verbatim
+docs/plan_archive.md      the finished milestones M0–M154, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (GW copyright)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -786,6 +793,16 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `aura_tooltip`, `stratagem_list`), `stratagem_picks.hpp` (`core_stratagem_card`, `rule_card`, `decision_cards`),
   `decision_headline` (`action_text.hpp`), `RingKind::Aura`, `--open-stratagems`. Every view returns nothing without
   records in play; a new block needs its words in `rule_block_words` / `block_words` (`M153_Cards` fails on raw JSON).
+- The bot for army rules (M154, D-156): `analysis::OddsCache::set_records` and `records_view(state, key)` (null without
+  records in play or with `army_rule_odds` 0: the datasheets' values, as before), read by `snapshot_of`, `threat_ranges`,
+  `unit_ranged_volley` / `unit_melee_volley` (`records_pick`: `record_attack_effects` through `attack_values`,
+  `record_weapon_attacks`, `record_cover`, `is_damaged`), `hazard_model_equivalents` and
+  `mortal_wound_model_equivalents` (`unit_feel_no_pain`); `normal/rule_chooser.hpp` (`chooser_applies`,
+  `chooser_answers`, `simulated_value`, `playout_value`, `choose_rule_answer`, hooked after the policy in
+  `normal_policy`), `Simulator::step_paced` / `reseed`, `fallback.hpp`'s `preferred_answer` (the playouts' answers);
+  `Bot::decide` keeps a class of army-rules answers only with its key on. A new record needs no bot code: the chooser
+  values its answers by playing them out (never by a rule's name); a positional answer (a heal's model, a return's
+  set-up, a redeploy, a rule's move) is not weighed.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

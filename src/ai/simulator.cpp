@@ -38,6 +38,18 @@ core::ValidationResult Simulator::step(core::Side side, const core::GameAction& 
     return v;
 }
 
+core::ValidationResult Simulator::step_paced(core::Side side, const core::GameAction& action, core::DiceSource& dice) {
+    core::ValidationResult v = core::validate_action(state_, side, action);
+    if (!v.ok()) return v;
+    try {
+        (void)core::apply_action_paced(state_, side, action, dice, backup_);
+        ++steps_;
+    } catch (const std::exception& e) {
+        return core::ValidationResult::failure(std::string("engine error in the bot's simulation: ") + e.what());
+    }
+    return v;
+}
+
 core::ValidationResult Simulator::step(const core::GameAction& action, std::vector<core::GameEvent>* events) {
     if (!state_.pending) return core::ValidationResult::failure("D-054: nothing is pending in the simulation");
     return step(state_.pending->side, action, events);

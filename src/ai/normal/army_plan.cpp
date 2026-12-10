@@ -120,7 +120,7 @@ public:
             if (u.models.empty()) continue;
             Info i;
             i.unit = &u;
-            i.threat = analysis::threat_ranges(u);
+            i.threat = analysis::threat_ranges(u, cache_.records());  // M154 (D-156)
             i.ranges = usable_ranges(u);
             i.engaged_with = core::engaged_enemy_units(state, u);
             i.mv = monster_or_vehicle(u);

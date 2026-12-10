@@ -10,6 +10,7 @@
 #include <nlohmann/json.hpp>
 
 #include "bot.hpp"
+#include "bot_configs.hpp"
 #include "core/engine/engine.hpp"
 #include "support/army_rules_helpers.hpp"
 #include "support/engine_helpers.hpp"
@@ -74,7 +75,9 @@ TEST(M147_Bot, ItDeclinesARecordsOptionalRollChange) {
         SCOPED_TRACE(cp);
         const GameState gs = sure_shot_window(cp);
         ASSERT_FALSE(window_info(gs)->rule_options.empty());
-        wh40k::ai::Bot bot;
+        // M154 (D-156): the M147 bot (the army rules' keys off); with them on the chooser sets the missed hit to 6
+        // (M154_Chooser.ItSetsAMissedHitToSix).
+        wh40k::ai::Bot bot(wh40k::test::without_army_rule_play());
         const wh40k::ai::BotChoice c = bot.decide(gs, Side::A);
         ASSERT_FALSE(c.stopped);
         EXPECT_FALSE(std::holds_alternative<action::UseRule>(c.action)) << c.reason;

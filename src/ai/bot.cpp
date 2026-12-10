@@ -60,13 +60,17 @@ BotChoice Bot::decide(const core::GameState& state, core::Side side) {
     // D-099 (M97): the answers of stratagems the bot doesn't play are not its to take (as GameSession::legal_offered):
     // 15.05 Explosives answers the Shoot decision.
     // M108 (D-110): the bot performs no action (16.01): none of its starts is its to take either.
-    // M147 (D-149): nor a record's optional re-roll or roll change (UseRule): the bot declines them until M154 (D-147).
-    // M149 (D-151): nor a faction stratagem (plays is false for them) or a 15.01.01 cost change (an optional rule).
+    // M147 (D-149): nor a record's optional re-roll or roll change (UseRule), M149 (D-151) a faction stratagem or a
+    // 15.01.01 cost change (an optional rule), unless its M154 key is on (D-156: the chooser, normal/rule_chooser.hpp,
+    // weighs them; with every key off the bot declines them, as M147-M153).
     std::erase_if(legal, [this](const core::GameAction& a) {
         if (std::holds_alternative<core::action::StartAction>(a)) return true;
-        if (std::holds_alternative<core::action::UseRule>(a)) return true;
+        if (std::holds_alternative<core::action::UseRule>(a)) return !(config_.move.rule_uses > 0.0);
         const auto* use = std::get_if<core::action::UseStratagem>(&a);
-        return use != nullptr && (!config_.plays(use->stratagem) || use->discount.has_value());
+        if (use == nullptr) return false;
+        if (use->discount.has_value() && !(config_.move.stratagem_discounts > 0.0)) return true;
+        if (core::is_core_stratagem(use->stratagem)) return !config_.plays(use->stratagem);
+        return !(config_.move.faction_stratagems > 0.0);
     });
 
     std::optional<PolicyResult> chosen;
@@ -80,7 +84,8 @@ BotChoice Bot::decide(const core::GameState& state, core::Side side) {
             // D-081: the set-up step is answered before the policy, by the M77 heuristic (D-085: M74's Auto-place spots
             // in id order when the heuristic has no answer).
             std::optional<PolicyResult> deploy = heuristic_deploy_policy(state, side, legal, normal::cover_on(state, config_.move),
-                                                                         config_.move.infiltrate > 0.0);  // D-108
+                                                                         config_.move.infiltrate > 0.0,  // D-108
+                                                                         config_.move.army_rule_odds);   // D-156
             if (!deploy) deploy = deploy_policy(state, side, legal);
             if (deploy) {
                 chosen = std::move(deploy);

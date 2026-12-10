@@ -453,7 +453,7 @@ PolicyResult default_answer(const GameState& gs, core::Side side, const std::vec
             std::optional<core::UnitId> unit;
             if (const auto* p = std::get_if<action::StartPileIn>(&a)) unit = p->unit;
             if (const auto* c = std::get_if<action::StartConsolidation>(&a); c != nullptr && !c->normal_move) {
-                unit = c->unit;  // M150 (D-152): no Normal move instead (declined until M154)
+                unit = c->unit;  // M150 (D-152): no Normal move instead (positional: not weighed, D-156)
             }
             if (!unit || !client::fight_move_worthwhile(gs, side, a)) continue;
             const std::string reason =
