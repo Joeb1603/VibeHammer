@@ -133,7 +133,8 @@ target_compile_features(wh40k_core PUBLIC cxx_std_20)
 target_link_libraries(wh40k_core PUBLIC nlohmann_json::nlohmann_json)
 
 if(MSVC)
-    target_compile_options(wh40k_core PRIVATE /W4 /WX /permissive- /utf-8)
+    # /bigobj: replay.cpp exceeds the default section limit since batch 4.1 (C1128); the test targets already use it.
+    target_compile_options(wh40k_core PRIVATE /W4 /WX /permissive- /utf-8 /bigobj)
 else()
     target_compile_options(wh40k_core PRIVATE -Wall -Wextra -Wpedantic -Wshadow=local -Werror)
 endif()
