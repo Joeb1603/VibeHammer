@@ -833,6 +833,15 @@ struct ModelHealed {
     int wounds_remaining = 0;
     friend bool operator==(const ModelHealed&, const ModelHealed&) = default;
 };
+// M150 (D-152): app 03.02.03: `unit` is removed from the battlefield to be deployed again (or, `reserves`, set up in
+// strategic reserves); `returned`: no legal spot was found, so it is back where it was (app 03.02.01).
+struct UnitRedeployed {
+    UnitId unit;
+    Side side = Side::A;
+    bool reserves = false;
+    bool returned = false;
+    friend bool operator==(const UnitRedeployed&, const UnitRedeployed&) = default;
+};
 // M149 (D-151): app 01.02.03: a destroyed model returned to `unit` and set up (`revived`: by a heal, app 02.02.04, with
 // one wound remaining).
 struct ModelReturned {
@@ -870,6 +879,8 @@ struct RuleDiceRolled {
     std::optional<std::uint32_t> row{};
     int heal = 0;
     bool return_models = false;
+    // M150 (D-152): a move step's D6, its "up to" distance in inches; omitted from JSON when 0.
+    int move_in = 0;
     friend bool operator==(const RuleDiceRolled&, const RuleDiceRolled&) = default;
 };
 }  // namespace event
@@ -910,7 +921,7 @@ using GameEvent =
                  event::SecondaryMissionsRevealed, event::SecondaryMissionDrawn, event::SecondaryMissionDiscarded,
                  event::SecondaryMissionAchieved, event::RollChangedByRule, event::RuleUsed,
                  event::RuleOptionChosen, event::RuleUnitsSelected, event::RuleTestTaken, event::RuleDiceRolled,
-                 event::ModelHealed, event::ModelReturned>;
+                 event::ModelHealed, event::ModelReturned, event::UnitRedeployed>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "359c-db2c-681a-8d62",
+    "name": "Skulking Horrors",
+    "hash": "fnv1a64:06c755f650397407"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_move",
+        "phase": "movement",
+        "player": "opponent",
+        "units": {
+          "side": "enemy",
+          "within_in": 8
+        },
+        "if": {
+          "unengaged": true
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "move": {
+            "type": "normal",
+            "up_to": "D6"
+          }
+        }
+      ]
+    }
+  ]
+}

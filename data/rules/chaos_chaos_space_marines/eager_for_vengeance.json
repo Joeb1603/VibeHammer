@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "bb91-cc38-e79d-7ce0",
+    "hash": "fnv1a64:fcc8429ef3b0daa3"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "eligible": {
+            "shoot": [
+              "fell_back"
+            ],
+            "charge": [
+              "fell_back"
+            ]
+          }
+        },
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "selected": "focus"
+              },
+              "fell_back": true
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "charge",
+            "add": 1,
+            "charge_target": {
+              "selected": "focus"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

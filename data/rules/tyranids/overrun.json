@@ -1,0 +1,40 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008349005",
+    "hash": "fnv1a64:2e343e08f2ec4779"
+  },
+  "cp": 1,
+  "when": {
+    "on": "consolidate_step",
+    "phase": "fight",
+    "player": "any"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TYRANIDS"
+      ]
+    },
+    "about_to_consolidate": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "consolidation": {
+            "add": 3,
+            "end_engaged": true,
+            "or_normal_move": {
+              "up_to": 6,
+              "in_aura": "Synapse"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

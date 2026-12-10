@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cctype>
+#include <string>
+#include <vector>
 
 #include <nlohmann/json.hpp>
 
@@ -93,26 +95,50 @@ std::string when_words(const Json& when) {
     }
     if (on == "start_of_phase") return "The start of " + phase_words(when);
     if (on == "end_of_phase") return "The end of " + phase_words(when);
+    if (on == "ends_move") {
+        // M150 (D-152): "just after an enemy unit ends a Normal, Advance or Fall Back move".
+        std::string moves;
+        if (when.contains("moves")) {
+            const Json& m = when.at("moves");
+            for (std::size_t i = 0; i < m.size(); ++i) {
+                const std::string x = m[i].get<std::string>();
+                const std::string word = x == "normal" ? "Normal" : x == "advance" ? "Advance" : "Fall Back";
+                moves += (i == 0 ? "" : i + 1 == m.size() ? " or " : ", ") + word;
+            }
+            moves += " ";
+        }
+        return phase + ", just after an " + units + " ends a " + moves + "move";
+    }
+    if (on == "consolidate_step") return phase + ", just before a unit from your army Consolidates";  // M150 (D-152)
     return on;
 }
 
 std::string target_words(const Json& t) {
     const Json f = t.value("units", Json::object());
     const bool several = t.contains("count");
-    const std::string that = several ? " that are" : " that is";
-    std::string conditions;
-    if (t.value("targeted", false)) conditions += that + " a target of one or more of those attacks";
+    const std::string is = several ? "are " : "is ";
+    std::vector<std::string> parts;  // each after "that", joined by "and"
+    if (t.value("targeted", false)) parts.push_back(is + "a target of one or more of those attacks");
     if (t.value("not_selected_to_shoot", false)) {
-        conditions += several ? " that have not been selected to shoot this phase"
-                              : " that has not been selected to shoot this phase";
+        parts.push_back(several ? "have not been selected to shoot this phase" : "has not been selected to shoot this phase");
     }
-    if (t.value("eligible_to_fight", false)) conditions += that + " eligible to fight";
+    if (t.value("eligible_to_fight", false)) parts.push_back(is + "eligible to fight");
+    // M150 (D-152): Millennia of Experience's and Bringers of Despair's conditions.
+    if (t.contains("near_trigger_unit")) parts.push_back(is + "within " + text_of(t.at("near_trigger_unit")) + "\" of that unit");
+    if (t.contains("engaged_with")) {
+        parts.push_back(is + "within Engagement Range of your " + t.at("engaged_with").get<std::string>());
+    }
+    if (t.value("unengaged", false)) parts.push_back(is + "not within Engagement Range of one or more enemy units");
+    std::string conditions;
+    for (std::size_t i = 0; i < parts.size(); ++i) conditions += (i == 0 ? " that " : " and ") + parts[i];
     if (several) {
         const Json& c = t.at("count");
         return "up to " + text_of(c.at("up_to")) + " " + unit_words(f, "units") + " within " +
                c.at("in_aura").get<std::string>() + " range" + conditions + ", or one other";
     }
-    return (t.value("the_trigger_unit", false) ? "that " : "one ") + unit_words(f) + conditions;
+    // M150 (D-152): Overrun's "That TYRANIDS unit" (the unit about to consolidate).
+    const bool that_unit = t.value("the_trigger_unit", false) || t.value("about_to_consolidate", false);
+    return (that_unit ? "that " : "one ") + unit_words(f) + conditions;
 }
 
 std::string weapons_words(const Json& attacks) {
@@ -171,6 +197,25 @@ std::string block_words(const Json& b) {
             for (const Json& d : row.at("do")) results += (results.empty() ? "" : ", ") + block_words(d);
             s += results;
             first = false;
+        }
+        return s;
+    }
+    if (b.contains("move")) {  // M150 (D-152): app 03.01.04
+        return "it can make a Normal move of up to " + text_of(b.at("move").at("up_to")) + "\"";
+    }
+    if (b.contains("consolidation")) {  // M150 (D-152): Overrun
+        const Json& c = b.at("consolidation");
+        std::string s;
+        if (c.contains("add")) {
+            s = "each time it Consolidates, its models can move an additional " + text_of(c.at("add")) + "\"";
+            if (c.value("end_engaged", false)) s += " as long as it can end that move within Engagement Range of one or more enemy units";
+        }
+        if (c.contains("or_normal_move")) {
+            const Json& n = c.at("or_normal_move");
+            std::string instead = "instead of that Consolidation move it can make a Normal move of up to " +
+                                  text_of(n.at("up_to")) + "\" while not within Engagement Range of any enemy units";
+            if (n.contains("in_aura")) instead = "if it is within " + n.at("in_aura").get<std::string>() + " range of your army, " + instead;
+            s += (s.empty() ? "" : "; ") + instead;
         }
         return s;
     }

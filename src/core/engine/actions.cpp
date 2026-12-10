@@ -64,6 +64,7 @@ std::string_view action_name(const GameAction& a) {
             else if constexpr (std::is_same_v<T, action::HealWound>) return "HealWound";                  // D-151
             else if constexpr (std::is_same_v<T, action::ReturnModel>) return "ReturnModel";              // D-151
             else if constexpr (std::is_same_v<T, action::StopReturningModels>) return "StopReturningModels";  // D-151
+            else if constexpr (std::is_same_v<T, action::Redeploy>) return "Redeploy";                        // D-152
             else static_assert(sizeof(T) == 0, "unhandled action");
         },
         a);
@@ -131,6 +132,7 @@ std::string_view action_rule(const GameAction& a) {
             else if constexpr (std::is_same_v<T, action::HealWound>) return "02.02.04";  // D-151 (app)
             else if constexpr (std::is_same_v<T, action::ReturnModel> || std::is_same_v<T, action::StopReturningModels>)
                 return "01.02.03";  // D-151 (app)
+            else if constexpr (std::is_same_v<T, action::Redeploy>) return "03.02.03";  // D-152 (app)
             else static_assert(sizeof(T) == 0, "unhandled action");
         },
         a);

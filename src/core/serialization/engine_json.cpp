@@ -316,6 +316,7 @@ void to_json(Json& j, const GameAction& v) {
                 j["unit"] = a.unit;
                 j["targets"] = a.targets;
                 if (a.objective) j["objective"] = *a.objective;  // M90 (D-091): omitted when empty
+                if (a.normal_move) j["normal_move"] = true;      // M150 (D-152): omitted when false
             } else if constexpr (std::is_same_v<T, RemoveModelForCoherency>) {
                 j["unit"] = a.unit;
                 j["model"] = a.model;
@@ -409,6 +410,9 @@ void to_json(Json& j, const GameAction& v) {
                 if (a.facing_deg != 0.0f) j["facing_deg"] = a.facing_deg;  // D-074: omitted when 0
             } else if constexpr (std::is_same_v<T, StopReturningModels>) {
                 // D-151: no fields
+            } else if constexpr (std::is_same_v<T, Redeploy>) {
+                if (a.unit) j["unit"] = *a.unit;  // D-152: omitted when no more units are redeployed
+                if (a.reserves) j["reserves"] = true;
             } else if constexpr (std::is_same_v<T, Embark>) {
                 j["unit"] = a.unit;  // D-113 (18.02)
                 j["transport"] = a.transport;
@@ -475,6 +479,7 @@ void from_json(const Json& j, GameAction& v) {
     } else if (kind == "StartConsolidation") {
         StartConsolidation a{j.at("unit").get<UnitId>(), j.at("targets").get<std::vector<UnitId>>()};
         if (j.contains("objective")) a.objective = j.at("objective").get<std::size_t>();
+        a.normal_move = j.value("normal_move", false);  // M150 (D-152)
         v = a;
     } else if (kind == "RemoveModelForCoherency") {
         v = RemoveModelForCoherency{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>()};
@@ -567,6 +572,11 @@ void from_json(const Json& j, GameAction& v) {
                         j.value("facing_deg", 0.0f)};  // D-151
     } else if (kind == "StopReturningModels") {
         v = StopReturningModels{};  // D-151
+    } else if (kind == "Redeploy") {
+        Redeploy a;  // D-152
+        if (const auto it = j.find("unit"); it != j.end()) a.unit = it->get<UnitId>();
+        a.reserves = j.value("reserves", false);
+        v = a;
     } else if (kind == "Embark") {
         v = Embark{j.at("unit").get<UnitId>(), j.at("transport").get<UnitId>()};  // D-113
     } else if (kind == "DeclineEmbark") {
@@ -902,6 +912,7 @@ void to_json(Json& j, const GameEvent& v) {
                 if (e.row) j["row"] = *e.row;                          // D-151
                 if (e.heal != 0) j["heal"] = e.heal;                   // D-151
                 if (e.return_models) j["return_models"] = true;        // D-151
+                if (e.move_in != 0) j["move_in"] = e.move_in;          // D-152
             } else if constexpr (std::is_same_v<T, ModelHealed>) {
                 j["name"] = e.rule;  // D-151
                 j["unit"] = e.unit;
@@ -915,6 +926,11 @@ void to_json(Json& j, const GameEvent& v) {
                 if (e.facing_deg != 0.0f) j["facing_deg"] = e.facing_deg;
                 j["wounds_remaining"] = e.wounds_remaining;
                 if (e.revived) j["revived"] = true;
+            } else if constexpr (std::is_same_v<T, UnitRedeployed>) {
+                j["unit"] = e.unit;  // D-152 (app 03.02.03)
+                j["side"] = e.side;
+                if (e.reserves) j["reserves"] = true;
+                if (e.returned) j["returned"] = true;
             } else if constexpr (std::is_same_v<T, TakeToTheSkiesDeclared>) {
                 j["unit"] = e.unit;  // D-115 (21.03)
                 j["move_type"] = e.move_type;
@@ -1426,10 +1442,14 @@ void from_json(const Json& j, GameEvent& v) {
         if (const auto it = j.find("row"); it != j.end()) r.row = it->get<std::uint32_t>();  // D-151
         r.heal = j.value("heal", 0);
         r.return_models = j.value("return_models", false);
+        r.move_in = j.value("move_in", 0);  // D-152
         v = std::move(r);
     } else if (kind == "ModelHealed") {
         v = ModelHealed{j.at("name").get<std::string>(), j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(),
                         j.at("wounds_remaining").get<int>()};  // D-151
+    } else if (kind == "UnitRedeployed") {
+        v = UnitRedeployed{j.at("unit").get<UnitId>(), j.at("side").get<Side>(), j.value("reserves", false),
+                           j.value("returned", false)};  // D-152
     } else if (kind == "ModelReturned") {
         v = ModelReturned{j.at("name").get<std::string>(), j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(),
                           j.at("position").get<Position>(), j.value("facing_deg", 0.0f),

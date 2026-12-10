@@ -9,6 +9,7 @@
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/core_abilities.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::core {
@@ -36,10 +37,12 @@ std::optional<std::string> declare_charge_problem(const GameState& state, const 
     if (is_engaged(state, unit)) {
         return "11.02: " + who + " is engaged and cannot declare a charge";
     }
-    if (unit.turn_flags.advanced) {
+    // M150 (D-152): unless a record makes it eligible to declare a charge in a turn in which it Advanced or Fell Back
+    // (Eager for Vengeance).
+    if (unit.turn_flags.advanced && !record_eligible_after(state, unit, true, MoveType::Advance)) {
         return "11.02: " + who + " made an advance move this turn and cannot declare a charge";
     }
-    if (unit.turn_flags.fell_back) {
+    if (unit.turn_flags.fell_back && !record_eligible_after(state, unit, true, MoveType::FallBack)) {
         return "11.02: " + who + " made a fall-back move this turn and cannot declare a charge";
     }
     if (action_bars_charge(unit)) {  // M108 (D-110)

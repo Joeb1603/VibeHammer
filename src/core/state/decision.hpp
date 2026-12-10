@@ -69,6 +69,9 @@ enum class WindowTiming : std::uint8_t {
     // M149 (D-151): just after a unit has selected its targets (10.02 with its Shoot action; 12.04 once its melee
     // attacks are declared), its attacks not yet made (Contemptuous Disregard, Rapid Regeneration).
     AfterTargetsSelected,
+    // M150 (D-152): just after an enemy unit ends a move in the Movement phase (Skulking Horrors, Millennia of
+    // Experience).
+    AfterMoveEnded,
 };
 
 [[nodiscard]] std::string_view window_timing_name(WindowTiming t);  // "AfterRoll"; also the JSON name
@@ -352,6 +355,16 @@ struct ReturnModel {
     bool revive = false;
     friend bool operator==(const ReturnModel&, const ReturnModel&) = default;
 };
+// M150 (D-152): app 03.02.03: a redeploy rule's player selects the next unit to redeploy (one of `candidates`, in unit
+// order; `reserves`: or to set up in strategic reserves) or redeploys no more (`left`: how many more it may).
+// Answered by action::Redeploy.
+struct Redeploy {
+    std::uint32_t record = 0;
+    std::vector<UnitId> candidates;
+    int left = 0;
+    bool reserves = false;
+    friend bool operator==(const Redeploy&, const Redeploy&) = default;
+};
 }  // namespace decision
 
 // Appended at the end only: the bots' state_hash hashes the index (D-054).
@@ -371,7 +384,8 @@ using DecisionKind = std::variant<decision::MoveUnits, decision::MoveModels, dec
                                   decision::RemoveOperationMarker, decision::SelectCardItems,
                                   decision::ChooseAttacker, decision::ChooseSecondaryMissions,
                                   decision::ResolveSecondary, decision::ChooseRuleOption,
-                                  decision::SelectRuleTargets, decision::HealWound, decision::ReturnModel>;
+                                  decision::SelectRuleTargets, decision::HealWound, decision::ReturnModel,
+                                  decision::Redeploy>;
 
 struct PendingDecision {
     Side side = Side::A;  // the player who must act (not necessarily the active player, 01.03)

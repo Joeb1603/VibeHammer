@@ -1908,7 +1908,8 @@ private:
 
     // M76 (D-082 part 2): the Game panel's units not set up yet (D-081), by side: the side setting a unit up now first.
     void draw_not_set_up(const core::GameState& s) {
-        const bool deploying = s.flow.stage == core::Stage::Deploy && s.pending &&
+        // M150 (D-152): and a unit redeployed in the Redeploy stage (app 03.02.03).
+        const bool deploying = (s.flow.stage == core::Stage::Deploy || s.flow.stage == core::Stage::Redeploy) && s.pending &&
                                std::holds_alternative<core::decision::DeployUnits>(s.pending->kind);
         const core::Side now = deploying ? s.pending->side : core::Side::A;
         ImGui::Spacing();

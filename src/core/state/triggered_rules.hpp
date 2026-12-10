@@ -47,6 +47,12 @@ struct RuleResolution {
     int heal_left = 0;
     std::vector<ModelId> returned;
     std::optional<std::uint32_t> row;
+    // M150 (D-152): a move step's D6 once rolled (its "up to" distance); a redeploy step's units redeployed so far, and
+    // the one removed from the battlefield and waiting to be deployed again (in GameState::undeployed). Each omitted
+    // from JSON when unset.
+    std::optional<int> distance;
+    std::vector<UnitId> redeployed;
+    std::optional<UnitId> redeploying;
     friend bool operator==(const RuleResolution&, const RuleResolution&) = default;
 };
 

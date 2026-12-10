@@ -98,6 +98,14 @@ inline const std::vector<std::string>& m149_rule_names() {
     return names;
 }
 
+// M150 (D-152): the stock lists' rules M150 applies by their records (moves out of sequence, Fights First granted).
+// Eager for Vengeance and Alien Cunning are enhancements no stock list takes (a test takes them).
+inline const std::vector<std::string>& m150_rule_names() {
+    static const std::vector<std::string> names{"Skulking Horrors", "MILLENNIA OF EXPERIENCE", "BRINGERS OF DESPAIR",
+                                                "OVERRUN"};
+    return names;
+}
+
 // M148 (D-150): `scenario`'s army rules with the rules named listed as not applied and their records left out (as before
 // the milestone that applies them), so an earlier milestone's tests of its own rules play as they did.
 inline nlohmann::json without_records(nlohmann::json scenario, const std::vector<std::string>& names) {
@@ -121,11 +129,13 @@ inline nlohmann::json without_records(nlohmann::json scenario, const std::vector
 // M148 (D-150): the stock lists' rules as M147 applied them (M148's triggered rules left out), for M147's tests of its
 // re-rolls, whose flows the new windows (a Dark Pact on selection, the focus of hatred's re-roll, Shadow in the Warp in
 // each Command phase) would interleave. M149 (D-151): M149's stratagems and cost changes left out too (their windows,
-// a 0CP use with Will of the Hive Mind, would interleave as well).
+// a 0CP use with Will of the Hive Mind, would interleave as well). M150 (D-152): and M150's (Skulking Horrors' window
+// after a move).
 inline nlohmann::json with_m147_rules(nlohmann::json scenario, const core::ArmyList& a = csm_strike_force(),
                                       const core::ArmyList& b = tyranids_strike_force()) {
     std::vector<std::string> names = m148_rule_names();
     names.insert(names.end(), m149_rule_names().begin(), m149_rule_names().end());
+    names.insert(names.end(), m150_rule_names().begin(), m150_rule_names().end());
     return without_records(with_stock_rules(std::move(scenario), a, b), names);
 }
 

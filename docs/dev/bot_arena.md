@@ -114,6 +114,12 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   (Lord of Chaos, Will of the Hive Mind): the bot declines every faction stratagem and every discounted answer until
   M154 (its core ten as before) and answers a heal's or a returned model's decision with the first listed. M149's
   sanity games (the same runs) all finished with 0 rejected, 0 reverted and 0 fallbacks.
+  Since M150 (D-152) with the moves out of sequence (Skulking Horrors, Millennia of Experience, Overrun's Normal move
+  instead of a consolidation), Bringers of Despair, Eager for Vengeance and Alien Cunning's redeploy step: the bot
+  declines each optional use and faction stratagem, never takes the Normal move instead, and stops redeploying at once
+  (the first listed answer). M150's sanity games (the same runs: `--army-a`/`--army-b` the stock lists, `--first A` and
+  `--first B` at Incursion, two games each, and one Strike Force game) all finished with 0 rejected, 0 reverted and 0
+  fallbacks.
   Since M86 (D-084) these battles play the objective mission, its block read from
   `data/scenarios/incursion_objectives_44x60.json`, as custom battles do in the client. `--mission <scenario file>`
   (M87) reads the block from another scenario instead (for tuning the mission's numbers), or since M118 (D-120) from a

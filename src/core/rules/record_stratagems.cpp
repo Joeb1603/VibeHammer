@@ -121,9 +121,12 @@ std::optional<WindowTiming> trigger_timing(RecordTrigger t) {
         case RecordTrigger::Destroyed: return WindowTiming::AfterDestroyed;
         case RecordTrigger::AttackAllocated: return WindowTiming::AttackAllocated;
         case RecordTrigger::TargetsSelected: return WindowTiming::AfterTargetsSelected;
+        case RecordTrigger::EndsMove: return WindowTiming::AfterMoveEnded;  // M150 (D-152)
         case RecordTrigger::RuleUsed:
         case RecordTrigger::ShootStep:
         case RecordTrigger::StratagemTargets:
+        case RecordTrigger::ConsolidateStep:  // M150 (D-152): at the Consolidate decision, no window
+        case RecordTrigger::Deployed:         // M150 (D-152): the Redeploy stage's mandatory rules
             break;
     }
     return std::nullopt;
@@ -181,7 +184,10 @@ std::optional<std::string> faction_when_problem(const GameState& state, Side sid
     const std::string when = "15.01 (D-151): " + name + "'s WHEN is not now";
     if (on == RecordTrigger::ShootStep) {
         if (!moment.shoot_step) return when + " (your Shooting phase, before a unit is selected to shoot)";
-    } else if (moment.shoot_step || moment.timing != trigger_timing(on)) {
+    } else if (on == RecordTrigger::ConsolidateStep) {
+        // M150 (D-152): "just before a unit from your army Consolidates": at the Consolidate decision.
+        if (!moment.consolidate_step) return when + " (just before one of your units Consolidates)";
+    } else if (moment.shoot_step || moment.consolidate_step || moment.timing != trigger_timing(on)) {
         return when;
     }
     if (!phases_match(o, state.flow.stage) || !player_is(o.player, side, turn_of(state))) return when;
@@ -189,6 +195,8 @@ std::optional<std::string> faction_when_problem(const GameState& state, Side sid
         const Unit* u = moment.unit ? find_unit_anywhere(state, *moment.unit) : nullptr;
         if (u == nullptr || !record_unit_matches(state, *o.units, side, *u)) return when;
     }
+    // M150 (D-152): "just after an enemy unit ends a Normal, Advance or Fall Back move".
+    if (!o.moves.empty() && (!moment.move || !contains(o.moves, *moment.move))) return when;
     return std::nullopt;
 }
 
@@ -221,6 +229,29 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
         return not_target + " (it has been selected to shoot this phase)";
     }
     if (t.eligible_to_fight && !eligible_to_fight(state, *u)) return not_target + " (it is not eligible to fight, 12.04)";
+    // M150 (D-152): "not within Engagement Range of one or more enemy units".
+    if (t.unengaged && is_engaged(state, *u)) return not_target + " (it is within Engagement Range of an enemy unit)";
+    if (t.near_trigger_unit > 0) {  // "within 8\" of that enemy unit"
+        const Unit* other = moment.unit ? on_field(state, *moment.unit) : nullptr;
+        const std::optional<float> d = other != nullptr ? unit_distance(*u, *other) : std::nullopt;
+        if (!d || !within(*d, inches_to_mm(static_cast<float>(t.near_trigger_unit)))) {
+            return not_target + " (it is not within " + std::to_string(t.near_trigger_unit) + "\" of " +
+                   (moment.unit ? unit_label(*moment.unit) : std::string("the unit its WHEN is about")) + ")";
+        }
+    }
+    if (!t.engaged_with.empty()) {  // "within Engagement Range of your focus of hatred"
+        const std::vector<UnitId> engaged_with = engaged_enemy_units(state, *u);
+        const bool engaged = std::any_of(engaged_with.begin(), engaged_with.end(),
+                                         [&](UnitId e) { return in_named_selection(state, side, t.engaged_with, e); });
+        if (!engaged) return not_target + " (it is not within Engagement Range of its " + t.engaged_with + ")";
+    }
+    if (t.about_to_consolidate && !eligible_to_consolidate(state, *u)) {
+        return not_target + " (the unit about to Consolidate, 12.08)";
+    }
+    // An effect's Normal move needs a unit that can make one now (09.05, app 09.05.01).
+    if (std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) { return has_move_step(e); })) {
+        if (auto p = rule_move_problem(state, *u)) return not_target + " (" + *p + ")";
+    }
     return std::nullopt;
 }
 

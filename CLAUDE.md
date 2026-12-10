@@ -311,7 +311,17 @@ wounds, 22.03); 33 of the 43 are applied (Lord of Chaos, Will of the Hive Mind, 
 Disregard, Endless Ire, Infernal Vigour, Fleshy Curse, Wreathed in Warpflame, Adrenal Surge, Rapid Regeneration, Endless
 Swarm), Predatory Imperative moves to M151; the client words the cards from their structure; the bot declines faction
 stratagems and cost changes until M154 and answers a heal's or a return's decision with the first listed; saves and
-replays keep format 8. The finished milestones are in `docs/plan_archive.md`.
+replays keep format 8. M150 added moves out of sequence and eligibility (D-152): the trigger `ends_move` (a Movement
+phase move or set-up ending, once its After Moving decisions are made; `WindowTiming::AfterMoveEnded`), a rule's Normal
+move of up to X" or D6" (the step `move`: a `MoveInProgress` with `rule_move_in`, app 03.01.04, through the movement
+sub-machine; app 09.05.01's one Normal move a phase, `made_normal_move` with records in play; app 07.02.01: a rule's
+move fires no `ends_move`), Overrun's `consolidation` block at the Consolidate decision (+3" ending engaged, or a Normal
+move instead: `StartConsolidation::normal_move`), the `eligible` block read by 10.02 and 11.02, a Charge roll modifier
+at a `charge_target`, Fights First granted (12.04), and redeploying after deployment (app 03.02.03: `Stage::Redeploy`,
+the trigger `deployed`, `decision::Redeploy`, into strategic reserves where the rule says); 39 of the 43 are applied
+(Skulking Horrors, Millennia of Experience, Bringers of Despair, Overrun, Eager for Vengeance, Alien Cunning), Black
+Crusade moves to M151; the bot declines and stops redeploying at once; saves and replays keep format 8. The finished
+milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -323,7 +333,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 CLAUDE.md                 this file
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
-docs/plan_archive.md      the finished milestones M0–M149, verbatim
+docs/plan_archive.md      the finished milestones M0–M150, verbatim
 docs/roadmap.md           long-range map: what a full game with any army on any mission still needs, by phase
 docs/rules/               verbatim 11th ed Core Rules, one file per section (GW copyright)
   00_index.md             rule number -> file lookup (all 156 rule numbers)
@@ -493,6 +503,9 @@ std::optional<RollDiceInfo> roll_dice_info(const GameState&);                   
 // D-151 (M149): a faction stratagem is UseStratagem{record_stratagem(i), unit, ..., also, discount} in the window of its
 // WHEN (or at the Shoot decision for "your Shooting phase"; declined inline); HealWound and ReturnModel are player
 // decisions (inline play stops there; StopReturningModels answers an optional ReturnModel).
+// D-152 (M150): a rule's Normal move is UseRule / UseStratagem in an AfterMoveEnded window (or at the Consolidate
+// decision: UseStratagem, and StartConsolidation{normal_move}), then the movement sub-machine's MoveModels with
+// MoveInProgress::rule_move_in; Redeploy answers decision::Redeploy in Stage::Redeploy (inline play stops there).
 bool                    window_pending(const GameState&);                           // a window is pending
 std::optional<WindowInfo> window_info(const GameState&);                            // what it offers, for display and the bot
 std::optional<std::string> forecast_stratagem_problem(const GameState&, Side, Stratagem, WindowTiming,
@@ -718,6 +731,16 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`client_2d/logic/stratagem_picks.hpp`). Read a stratagem's name and cost through `stratagem_label` and
   `stratagem_base_cost` (the core-only `stratagem_name` / `stratagem_cost` don't know a record); loop the core ten with
   `kAllStratagems` and a side's own with `faction_stratagems`.
+- Out of sequence, and eligibility (M150, D-152): the trigger `ends_move` (`FlowState::ended_move`, `note_move_ended`
+  at a Movement phase commit, an ingress or a disembark; `fire_move_ended` once `move_end_decision_pending` is false),
+  a rule's move (`RecordMoveStep`, `begin_rule_move`, `MoveInProgress::rule_move_in`, `rule_move_problem` in
+  `core/rules/record_effects.hpp`; `revert_move` keeps it), Overrun (`RecordConsolidation`, `record_consolidation`,
+  `normal_move_instead_problem` and `rule_move_instead_of_consolidation` in `engine/fight.cpp`, `at_consolidate_step`
+  in `engine/stratagems.cpp`), eligibility (`RecordEligible`, `record_eligible_after`, read by `unit_shoot_problem`,
+  `shooting_type_problem`, `declare_charge_problem`), the Charge roll's modifier (`record_charge_bonus`,
+  `detail::charge_roll_for`), and redeploying (`engine/redeploy.cpp`: `after_deployment`, `Stage::Redeploy`,
+  `decision::Redeploy`, `RuleResolution::redeployed` / `redeploying`). A new rule move reuses the `move` step; never
+  start a `MoveInProgress` for a rule by hand.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

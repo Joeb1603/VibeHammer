@@ -45,6 +45,7 @@ constexpr std::array<StageInfo, kStageCount> kStages{{
     {Stage::DetermineRoles, "DetermineRoles", "D-128", Phase::None},          // M126: Companion step 5
     {Stage::DetermineFirstTurn, "DetermineFirstTurn", "D-128", Phase::None},  // M126: Companion step 10
     {Stage::SelectSecondaries, "SelectSecondaries", "D-129", Phase::None},  // M127: Companion step 6
+    {Stage::Redeploy, "Redeploy", "03.02.03", Phase::None},                 // M150 (D-152): Companion step 9
 }};
 
 const StageInfo& info(Stage stage) {

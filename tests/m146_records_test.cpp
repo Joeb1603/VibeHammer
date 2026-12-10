@@ -110,9 +110,10 @@ SideInventory tyranids_inventory(const ArmyList& list, const RuleRecords* record
 
 TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     const RuleRecords records = load_rule_records(repo_root());
-    // M147 (D-149): four more; M148 (D-150): eleven more; M149 (D-151): eleven more (nine stratagems, two cost changes)
-    ASSERT_EQ(records.records.size(), 33u);
-    ASSERT_EQ(records.files.size(), 33u);
+    // M147 (D-149): four more; M148 (D-150): eleven more; M149 (D-151): eleven more (nine stratagems, two cost changes);
+    // M150 (D-152): six more (three stratagems, two enhancements, Skulking Horrors)
+    ASSERT_EQ(records.records.size(), 39u);
+    ASSERT_EQ(records.files.size(), 39u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);
@@ -168,7 +169,7 @@ TEST(D148_Reader, ARecordIsReadStrictly) {
     refused(j, "a bound on D waits");
     j = good;
     j["effects"][0]["do"][1] = Json{{"grant", {{"core_ability", "Deep Strike"}}}};
-    refused(j, "Feel No Pain X+ and Stealth only");
+    refused(j, "Feel No Pain X+, Stealth and Fights First only");  // M150 (D-152): Fights First granted too
     j = good;
     j["effects"][0]["when"]["aura"]["range"] = "no_such_value";
     refused(j, "not one of the record's values");
@@ -188,7 +189,7 @@ TEST(D148_Reader, TheBlocksOfLaterMilestonesAreRefusedNamingThem) {
     refused(Json{{"test", Json::object()}}, "M148");
     refused(Json{{"mortal_wounds", Json::object()}}, "M148");
     refused(Json{{"heal", Json::object()}}, "a step of a triggered effect");  // M149 (D-151) reads it, as a step
-    refused(Json{{"move", Json::object()}}, "M150");
+    refused(Json{{"move", Json::object()}}, "a step of a triggered effect");  // M150 (D-152) reads it, as a step
     refused(Json{{"fight_on_death", Json::object()}}, "M151");
     Json j = synapse_json();
     j["effects"][0]["for"] = "phase";

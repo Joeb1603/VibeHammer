@@ -59,6 +59,7 @@ void end_game(GameState& state, std::optional<Side> winner, std::string reason, 
     state.flow.rule_queue.clear();  // D-150
     state.flow.rule_running.reset();
     state.flow.deferred_shooting.reset();
+    state.flow.ended_move.reset();  // D-152
     end_firing_deck(state);
     state.pending.reset();
     events.push_back(event::GameOver{winner, std::move(reason), std::move(points), vp});
@@ -198,11 +199,11 @@ void next_stage(GameState& state, DiceSource& dice, Events& events) {
             // so it has no "next stage in declaration order"). M106 (D-108): first the Resolve Pre-battle Abilities
             // step, if a unit can make a scout move. M126 (D-128): in a mission-pack game first the Companion's step 10
             // (step 9 Redeploy Units has no rule of ours to resolve).
-            if (is_mission_pack(state)) {
-                enter_stage(state, Stage::DetermineFirstTurn, dice, events);
-                return;
-            }
-            start_pre_battle_or_first_round(state, dice, events);
+            // M150 (D-152): step 9 Redeploy Units, with a rule of ours to resolve.
+            after_deployment(state, dice, events);
+            return;
+        case Stage::Redeploy:
+            after_redeploy(state, dice, events);  // M150 (D-152): every redeploy rule is resolved
             return;
         case Stage::DetermineRoles:
             // M126 (D-128): step 5 is done; step 8 deploys the armies (or, with nothing to set up, step 10 follows).
@@ -211,11 +212,19 @@ void next_stage(GameState& state, DiceSource& dice, Events& events) {
                 enter_stage(state, Stage::SelectSecondaries, dice, events);
                 return;
             }
-            enter_stage(state, state.undeployed.empty() ? Stage::DetermineFirstTurn : Stage::Deploy, dice, events);
+            if (state.undeployed.empty()) {
+                after_deployment(state, dice, events);  // M150 (D-152): step 9 first, with a rule of ours
+                return;
+            }
+            enter_stage(state, Stage::Deploy, dice, events);
             return;
         case Stage::SelectSecondaries:
             // M127 (D-129): step 6 is done; step 8 deploys the armies (or step 10 follows).
-            enter_stage(state, state.undeployed.empty() ? Stage::DetermineFirstTurn : Stage::Deploy, dice, events);
+            if (state.undeployed.empty()) {
+                after_deployment(state, dice, events);  // M150 (D-152)
+                return;
+            }
+            enter_stage(state, Stage::Deploy, dice, events);
             return;
         case Stage::DetermineFirstTurn:
             // M126 (D-128): step 10 is done; step 11 Resolve Pre-battle Rules (D-108's step), then the battle.
@@ -307,7 +316,9 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
         if (triggered_rules_pending(state)) {
             // M148 (D-150): the records' triggered rules, in 01.03.02's order, once no attack is in progress (05.04.04);
             // then a shooting unit's attacks set aside for them (D-007 first: a side wiped out ends the game).
-            if (!state.flow.activation && end_game_if_side_wiped_out(state, events)) return;
+            if (state.flow.stage != Stage::Redeploy && !state.flow.activation && end_game_if_side_wiped_out(state, events)) {
+                return;  // M150 (D-152): not while units are redeployed, before the battle (as D-081)
+            }
             if (auto d = triggered_rule_decision(state)) {
                 state.pending = std::move(d);
                 return;
@@ -324,6 +335,11 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
                 return;
             }
             surge_progress(state, events);  // the offer lapses (21.02 ELIGIBLE IF)
+            continue;
+        }
+        if (state.flow.stage == Stage::Redeploy) {
+            // M150 (D-152): no wipe-out check before battle round 1 (as D-081); its rules ran (above).
+            next_stage(state, dice, events);
             continue;
         }
         if (state.flow.stage == Stage::Deploy) {
@@ -410,6 +426,12 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
         }
         if (!state.flow.activation && end_game_if_side_wiped_out(state, events)) {
             return;
+        }
+        if (state.flow.ended_move && !move_end_decision_pending(state)) {
+            // M150 (D-152): a move ended in the Movement phase: its ends_move rules, once its After Moving decisions are
+            // made (24.35's D6, 09.07's battle-shock roll, 18.02's Embark).
+            fire_move_ended(state, events);
+            continue;
         }
         if (auto d = stage_decision(state)) {
             state.pending = std::move(d);

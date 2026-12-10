@@ -72,9 +72,13 @@ enum class Stage : std::uint8_t {
     // M127 (D-129): step 6 Select Secondary Missions (each player's ChooseSecondaryMissions), between DetermineRoles and
     // Deploy in a mission-pack game whose mission has a secondary deck. Appended (state_hash hashes the integer).
     SelectSecondaries,
+    // M150 (D-152): the Tournament Companion's step 9 Redeploy Units ("after both players have deployed their armies",
+    // app 03.02.03), entered after Deploy only while a side has a rule that triggers then; its rules run through the
+    // rule queue (D-150). Appended (state_hash hashes the integer).
+    Redeploy,
 };
 
-inline constexpr std::size_t kStageCount = static_cast<std::size_t>(Stage::SelectSecondaries) + 1;
+inline constexpr std::size_t kStageCount = static_cast<std::size_t>(Stage::Redeploy) + 1;
 
 // D-081, D-108: before the battle: not started, the armies being set up (Deploy) or the Resolve Pre-battle Abilities
 // step (PreBattle). No battle round has started.
@@ -237,7 +241,22 @@ struct MoveInProgress {
     // fall-back move ends (its player's GainMobile answer). Absent until declared, and for every other unit and move
     // type. JSON omitted when absent.
     std::optional<bool> mobile{};
+    // M150 (D-152): a Normal move a rule makes outside the unit's own Movement phase (a reactive move, or Overrun's move
+    // instead of a consolidation): its maximum distance in inches (app 03.01.04: "up to X\"", not M), and whether it is
+    // made instead of a consolidation move (12.07: the unit has then consolidated). Out of phase (app 07.02.01): no other
+    // phase-locked rule is used for it. Each omitted from JSON when absent or false.
+    std::optional<int> rule_move_in{};
+    bool instead_of_consolidation = false;
     friend bool operator==(const MoveInProgress&, const MoveInProgress&) = default;
+};
+
+// M150 (D-152): a move that ended in the Movement phase, waiting for its After Moving decisions (24.35's D6, 09.07's
+// battle-shock roll, 18.02's Embark) before the rules it triggers ("ends_move") are found. `type` is absent for an
+// ingress or disembark move (a set-up). Kept only while a record with an ends_move trigger is in play.
+struct EndedMove {
+    UnitId unit;
+    std::optional<MoveType> type;
+    friend bool operator==(const EndedMove&, const EndedMove&) = default;
 };
 
 // 11.02: a unit that has declared a charge, until the charge is resolved. D-095 (M94): first its charge roll waits for
@@ -411,6 +430,8 @@ struct FlowState {
     std::vector<QueuedRule> rule_queue{};
     std::optional<RuleResolution> rule_running{};
     std::optional<DeferredShooting> deferred_shooting{};
+    // M150 (D-152): a move that ended, its ends_move rules not yet found. Omitted from JSON when absent.
+    std::optional<EndedMove> ended_move{};
     friend bool operator==(const FlowState&, const FlowState&) = default;
 };
 

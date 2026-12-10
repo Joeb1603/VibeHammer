@@ -367,14 +367,15 @@ std::optional<ShootingType> shooting_type_from_name(std::string_view name) {
     return std::nullopt;
 }
 
-std::optional<std::string> unit_shoot_problem(const GameState&, const Unit& unit) {
+std::optional<std::string> unit_shoot_problem(const GameState& state, const Unit& unit) {
     if (is_destroyed(unit)) {
         return "10.02: " + unit_label(unit.id) + " is not on the battlefield";
     }
     if (unit.phase_flags.selected_to_shoot) {
         return "10.02: " + unit_label(unit.id) + " has already been selected to shoot this phase";
     }
-    if (unit.turn_flags.fell_back) {
+    // M150 (D-152): unless a record makes it eligible to shoot in a turn in which it Fell Back (Eager for Vengeance).
+    if (unit.turn_flags.fell_back && !record_eligible_after(state, unit, false, MoveType::FallBack)) {
         return "09.07: " + unit_label(unit.id) + " made a fall-back move this turn and is not eligible to shoot";
     }
     if (action_bars_shooting(unit)) {  // M108 (D-110)
@@ -392,10 +393,12 @@ std::optional<std::string> shooting_type_problem(const GameState& state, const U
     const std::string who = unit_label(unit.id);
     const bool engaged = is_engaged(state, unit);
     const bool advanced = unit.turn_flags.advanced;
+    // M150 (D-152): a record that makes the unit eligible to shoot in a turn in which it Advanced lifts the bar.
+    const bool barred = advanced && !record_eligible_after(state, unit, false, MoveType::Advance);
     switch (type) {
         case ShootingType::Normal:
             if (engaged) return rule + ": " + who + " is engaged; normal shooting needs an unengaged unit";
-            if (advanced) return rule + ": " + who + " made an advance move this turn";
+            if (barred) return rule + ": " + who + " made an advance move this turn";
             return std::nullopt;
         case ShootingType::Assault:
             if (engaged) return rule + ": " + who + " is engaged; assault shooting needs an unengaged unit";
@@ -408,7 +411,7 @@ std::optional<std::string> shooting_type_problem(const GameState& state, const U
             return std::nullopt;
         case ShootingType::CloseQuarters:
             if (!engaged) return rule + ": " + who + " is unengaged; close-quarters shooting needs an engaged unit";
-            if (advanced) return rule + ": " + who + " made an advance move this turn";
+            if (barred) return rule + ": " + who + " made an advance move this turn";
             if (!unit_is_monster_or_vehicle(unit) && !unit_has_ranged_profile(unit, [&state, &unit](const Model& m, const WeaponProfile& p) {
                     return is_close_quarters(weapon_abilities(state, unit, m, p));
                 })) {
@@ -422,7 +425,7 @@ std::optional<std::string> shooting_type_problem(const GameState& state, const U
         case ShootingType::Indirect:
             // 10.07 (M101, D-103): unengaged, no advance move this turn, one or more [INDIRECT FIRE] weapons.
             if (engaged) return rule + ": " + who + " is engaged; indirect shooting needs an unengaged unit";
-            if (advanced) return rule + ": " + who + " made an advance move this turn";
+            if (barred) return rule + ": " + who + " made an advance move this turn";
             if (!has_indirect_fire_weapon(unit)) return rule + ": " + who + " has no [INDIRECT FIRE] weapons";  // 24.19
             return std::nullopt;
     }

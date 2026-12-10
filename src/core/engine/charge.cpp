@@ -10,9 +10,12 @@
 #include "core/dice/dice.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/model/keywords.hpp"
 #include "core/rules/aircraft.hpp"
 #include "core/rules/charge.hpp"
 #include "core/rules/flying.hpp"
+#include "core/rules/record_effects.hpp"
+#include "core/state/queries.hpp"
 
 namespace wh40k::core::detail {
 
@@ -96,6 +99,40 @@ void make_charge_roll(GameState& state, DiceSource& dice, Events& events) {
     after_roll(state, RollKind::Charge, u.id, 0, {roll.dice[0], roll.dice[1]}, {}, events);
 }
 
+namespace {
+
+// M150 (D-152): with a record's charge-roll modifier, the targets that can be selected: every unit within the widest
+// roll, each set checked with its own roll (charge_roll_for). Without one, eligible_charge_targets at the roll.
+std::vector<std::vector<UnitId>> charge_target_sets(const GameState& state, const Unit& u) {
+    const int roll = charge_roll_of(u);
+    const std::optional<StratagemMode> heroic = heroic_of(state);
+    std::vector<UnitId> enemies;
+    if (records_in_play(state)) {
+        for (const Unit& e : state.units) {
+            if (e.side != u.side && !is_destroyed(e)) enemies.push_back(e.id);
+        }
+    }
+    const int widest = enemies.empty() ? roll : std::max(roll, charge_roll_for(state, u, enemies));
+    std::vector<std::vector<UnitId>> out = nonempty_subsets(eligible_charge_targets(state, u, widest, heroic));
+    if (widest == roll) return out;
+    std::erase_if(out, [&](const std::vector<UnitId>& set) {
+        const std::vector<UnitId> reach = eligible_charge_targets(state, u, charge_roll_for(state, u, set), heroic);
+        return std::any_of(set.begin(), set.end(),
+                           [&reach](UnitId t) { return std::find(reach.begin(), reach.end(), t) == reach.end(); });
+    });
+    return out;
+}
+
+}  // namespace
+
+int charge_roll_for(const GameState& state, const Unit& u, const std::vector<UnitId>& targets) {
+    const int roll = charge_roll_of(u);
+    const int bonus = record_charge_bonus(state, u, targets);
+    if (bonus == 0) return roll;
+    // 02.02.01: a charge roll is never greater than 12; 15.11 Into the Fray's 6 (own decision: on the roll as it stands).
+    return into_the_fray(state, std::clamp(roll + bonus, 0, 12));
+}
+
 event::ChargeRolled charge_roll_result(const GameState& state, UnitId unit, const std::vector<int>& faces) {
     return charge_rolled(state, *state.find_unit(unit), TwoD6{{faces.at(0), faces.at(1)}});
 }
@@ -108,6 +145,7 @@ void apply_charge_roll(GameState& state, const std::vector<int>& faces, Events& 
     u.phase_flags.charge_roll = total;
     const std::optional<StratagemMode> heroic = heroic_of(state);
     if (!eligible_charge_targets(state, u, total, heroic).empty()) return;
+    if (!charge_target_sets(state, u).empty()) return;  // M150 (D-152): within reach with a record's modifier
     // 11.02 Attempt Charge: no charge move is possible without a charge target (11.04 Before Moving). D-097: a heroic
     // charge's mode narrows the targets (15.11).
     const std::string roll = "the charge roll (" + std::to_string(total) + "\")";
@@ -177,9 +215,8 @@ void apply_details(GameState& state, Side, const action::EndChargeStep&, DiceSou
 
 std::vector<GameAction> legal_for(const GameState& state, const decision::SelectChargeTargets& d) {
     const Unit& u = *state.find_unit(d.unit);
-    const std::vector<UnitId> eligible = eligible_charge_targets(state, u, charge_roll_of(u), heroic_of(state));
     std::vector<GameAction> out;
-    for (auto& targets : nonempty_subsets(eligible)) out.push_back(action::StartChargeMove{d.unit, std::move(targets)});
+    for (auto& targets : charge_target_sets(state, u)) out.push_back(action::StartChargeMove{d.unit, std::move(targets)});
     out.push_back(action::SkipChargeMove{d.unit});
     return out;
 }
@@ -194,7 +231,7 @@ ValidationResult validate_details(const GameState& state, Side, const action::St
         return ValidationResult::failure("11.04: select one or more enemy units as charge targets");
     }
     const Unit& u = *state.find_unit(d.unit);
-    const int roll = charge_roll_of(u);
+    const int roll = charge_roll_for(state, u, a.targets);  // M150 (D-152): with a record's modifier for these targets
     const std::optional<StratagemMode> heroic = heroic_of(state);
     const std::vector<UnitId> eligible = eligible_charge_targets(state, u, roll, heroic);
     ValidationResult r;

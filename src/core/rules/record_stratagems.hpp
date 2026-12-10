@@ -28,6 +28,10 @@ struct StratagemMoment {
     std::optional<WindowTiming> timing;
     std::optional<UnitId> unit;
     bool shoot_step = false;
+    // M150 (D-152): the move the window's unit ended (AfterMoveEnded), and the Consolidate decision (12.08: "just
+    // before a unit Consolidates", used before the unit starts its consolidation move).
+    std::optional<MoveType> move;
+    bool consolidate_step = false;
 };
 
 // The window timing a stratagem's (or a triggered rule's) trigger opens at.

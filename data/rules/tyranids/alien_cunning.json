@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "1b44-a62d-8dcf-c9d9",
+    "hash": "fnv1a64:b0bc3d942bb410d5"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "deployed"
+      },
+      "who": "army",
+      "do": [
+        {
+          "redeploy": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "TYRANIDS"
+              ]
+            },
+            "up_to": 3,
+            "reserves": true
+          }
+        }
+      ]
+    }
+  ]
+}

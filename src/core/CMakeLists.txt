@@ -51,6 +51,7 @@ add_library(wh40k_core STATIC
     engine/transports.cpp
     engine/triggered_rules.cpp
     engine/healing.cpp
+    engine/redeploy.cpp
     engine/turn_phases.cpp
     engine/unit_abilities.cpp
     engine/unit_actions.cpp

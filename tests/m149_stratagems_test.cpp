@@ -292,15 +292,16 @@ TEST(D151_Reader, TheStockStratagemsAndCostRulesAreAppliedByTheirRecords) {
     for (const std::string name : {"ADRENAL SURGE", "RAPID REGENERATION", "ENDLESS SWARM", "Will of the Hive Mind"}) {
         EXPECT_EQ(status(Side::B, name), RuleStatus::Record) << name;
     }
-    // M150 and M151's (D-151: Predatory Imperative moves to M151 with Hyper Adaptations).
-    for (const std::string name : {"BRINGERS OF DESPAIR", "MILLENNIA OF EXPERIENCE", "BLACK CRUSADE"}) {
+    // M151's (D-151: Predatory Imperative moves to M151 with Hyper Adaptations; D-152: Black Crusade too). M150 (D-152)
+    // applies Bringers of Despair, Millennia of Experience and Overrun (D152_Reader).
+    for (const std::string name : {"BLACK CRUSADE"}) {
         EXPECT_EQ(status(Side::A, name), RuleStatus::NotApplied) << name;
     }
-    for (const std::string name : {"OVERRUN", "DEATH FRENZY", "PREDATORY IMPERATIVE"}) {
+    for (const std::string name : {"DEATH FRENZY", "PREDATORY IMPERATIVE"}) {
         EXPECT_EQ(status(Side::B, name), RuleStatus::NotApplied) << name;
     }
-    EXPECT_EQ(faction_stratagems(gs, Side::A).size(), 6u);
-    EXPECT_EQ(faction_stratagems(gs, Side::B).size(), 3u);
+    EXPECT_EQ(faction_stratagems(gs, Side::A).size(), 8u);
+    EXPECT_EQ(faction_stratagems(gs, Side::B).size(), 4u);
     const Stratagem ire = stratagem_named(gs, Side::A, "ENDLESS IRE");
     EXPECT_EQ(stratagem_base_cost(gs, ire, std::nullopt), 2);
     EXPECT_EQ(faction_stratagem_record(gs, ire)->stratagem->when.on.front(), RecordTrigger::Destroyed);
