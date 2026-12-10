@@ -1,0 +1,64 @@
+#pragma once
+
+// M148 (D-150): the triggered rules waiting and being resolved (FlowState::rule_queue, FlowState::rule_running), and a
+// unit's shooting waiting for the rules triggered as it was selected to shoot (FlowState::deferred_shooting).
+//
+// When a trigger fires, the rules it triggers are queued in 01.03.02's order (app): the active player's mandatory
+// ones, then a window of their optional ones (D-096's UseStratagems, answered by UseRule or DeclineStratagems), then the
+// opposing player's mandatory ones, then a window of theirs. A rule triggered meanwhile is queued behind them (it waits
+// until the current list is done). The queue's head is resolved once no attack is in progress (05.04.04: a rule
+// triggered by a unit destroyed waits for the attacking unit's attacks).
+
+#include <cstdint>
+#include <optional>
+#include <vector>
+
+#include <nlohmann/json.hpp>
+
+#include "core/rules/attack_types.hpp"
+#include "core/rules/shooting_types.hpp"
+#include "core/state/stratagems.hpp"
+#include "core/types/ids.hpp"
+
+namespace wh40k::core {
+
+// A queued rule: a triggered rule to resolve, or (with `offer`) a window to open for its sides (a window set aside while
+// a rule used in it was resolved keeps what it still offers).
+struct QueuedRule {
+    std::optional<StratagemWindow> offer;
+    TriggeredRule rule;
+    friend bool operator==(const QueuedRule&, const QueuedRule&) = default;
+};
+
+// The triggered rule being resolved: its steps in order (RecordEffect::steps), each a decision of its player's or a
+// roll (D-095).
+struct RuleResolution {
+    TriggeredRule rule;
+    std::uint32_t step = 0;           // the step being resolved
+    bool started = false;             // the step's units to test (or to wound) are listed in `owed`
+    std::vector<UnitId> owed;         // in order
+    std::vector<UnitId> selected;     // this resolution's selection ("select")
+    std::optional<UnitId> wounded;    // a unit owed `mortal_wounds` (06.02)
+    int mortal_wounds = 0;
+    bool mortal_rolled = false;       // their dice are rolled
+    friend bool operator==(const RuleResolution&, const RuleResolution&) = default;
+};
+
+// 10.02: a unit selected to shoot, its targets selected, whose attacks start once the rules triggered by its selection
+// are resolved (Dark Pacts' test and mortal wounds come first: the attacks are gathered with the pact's ability).
+struct DeferredShooting {
+    UnitId unit;
+    AttackContext context;
+    std::vector<WeaponSelection> selections;
+    ShootingType type = ShootingType::Normal;
+    friend bool operator==(const DeferredShooting&, const DeferredShooting&) = default;
+};
+
+void to_json(nlohmann::json& j, const QueuedRule& v);
+void from_json(const nlohmann::json& j, QueuedRule& v);
+void to_json(nlohmann::json& j, const RuleResolution& v);
+void from_json(const nlohmann::json& j, RuleResolution& v);
+void to_json(nlohmann::json& j, const DeferredShooting& v);
+void from_json(const nlohmann::json& j, DeferredShooting& v);
+
+}  // namespace wh40k::core

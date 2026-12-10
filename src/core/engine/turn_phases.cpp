@@ -8,6 +8,7 @@
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/pre_battle.hpp"
@@ -29,6 +30,19 @@ bool is_phase_end(Stage s) {
            s == Stage::EndOfChargePhase || s == Stage::EndOfFightPhase;
 }
 
+// M148 (D-150): fires a trigger that names no unit (the start or end of a phase, a turn or a battle round, the Command
+// phase's rules): false when no record is in play or nothing triggers.
+bool fire_moment(GameState& state, RecordTrigger kind, Events& events) {
+    if (!records_in_play(state)) return false;
+    Trigger t;
+    t.kind = kind;
+    return fire_trigger(state, t, events);
+}
+
+void fire_moment_or_open_window(GameState& state, RecordTrigger kind, WindowTiming timing, Events& events) {
+    if (!fire_moment(state, kind, events)) open_window(state, timing, std::nullopt);
+}
+
 }  // namespace
 
 void on_enter_stage(GameState& state, DiceSource&, Events& events) {
@@ -41,11 +55,15 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
         // M109 (D-111): 14.03: rules "at the end of your <phase> phase" secure what their units control (FAQ Q19:
         // control taken in this check counts), before the window (own decision: they are the active player's rules).
         secure_objectives(state, phase_of(stage), events);
-        open_window(state, WindowTiming::EndOfPhase, std::nullopt);
+        // M148 (D-150): with the records' rules "at the end of the phase", in 01.03.02's order.
+        fire_moment_or_open_window(state, RecordTrigger::EndOfPhase, WindowTiming::EndOfPhase, events);
     }
     if (is_phase_start(stage)) {
         events.push_back(event::PhaseStarted{phase_of(stage), side});
     }
+    // M148 (D-150): app 01.02.02: the effects that last "until the start of your next Command phase" end as it starts,
+    // before its rules (a new focus of hatred).
+    if (stage == Stage::StartOfCommandPhase) end_rule_effects(state, RuleLifetime::UntilYourNextCommandPhase, side);
     switch (stage) {
         case Stage::StartOfBattleRound:
             events.push_back(event::BattleRoundStarted{state.flow.battle_round});  // 07.01
@@ -55,12 +73,14 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
                 queue_card_selections(state, CardRuleWhen::StartOfBattle, state.first_turn);
                 queue_card_selections(state, CardRuleWhen::StartOfBattle, opponent(state.first_turn));
             }
+            fire_moment(state, RecordTrigger::StartOfBattleRound, events);  // M148 (D-150)
             break;
         case Stage::StartOfTurn:
             events.push_back(event::TurnStarted{state.flow.battle_round, side});  // 07.02
             record_turn_start(state, events);  // M119 (D-121): the turn history's start of the turn
             // M122 (D-124): the cards' "START OF YOUR TURN" rules, once the tags that last until now have ended.
             queue_card_selections(state, CardRuleWhen::StartOfYourTurn, side);
+            fire_moment(state, RecordTrigger::StartOfTurn, events);  // M148 (D-150)
             break;
         case Stage::StartOfCommandPhase:
             // D-084 (M86): in their own Command phase from the first scoring round, the player scores each objective
@@ -68,6 +88,7 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             // phases and turns, 14.02). M121 (D-123): as the house card's block, through the scoring language.
             score_mission(state, ScoringMoment::StartOfCommandPhase, events);
             queue_secondary_draws(state, side);  // M127 (D-129): a Tactical player draws two secondary missions
+            fire_moment(state, RecordTrigger::StartOfPhase, events);  // M148 (D-150): Focus of Hatred
             break;
         case Stage::EndOfCommandPhase:
             queue_secondary_swap(state, side);  // M127 (D-129): the once-per-battle swap, before 08.05's scoring
@@ -78,6 +99,11 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
         case Stage::BattleShock:
             battle_shock_step(state);  // 08.03: each roll waits for the active player (D-095)
             break;
+        case Stage::CommandAbilities:
+            // M148 (D-150): 08.04: the rules used in the Command phase (Shadow in the Warp, in either player's), after
+            // 08.03's battle-shock tests.
+            fire_moment(state, RecordTrigger::CommandPhase, events);
+            break;
         case Stage::StartOfMovementPhase:
             for (Unit& u : state.units) {
                 u.phase_flags = UnitPhaseFlags{};  // 09.02 "not been selected to move this phase"; D-005 rolls
@@ -86,6 +112,7 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             for (Unit& u : state.reserves) u.phase_flags = UnitPhaseFlags{};
             // M111 (D-113): "... or embarked within a TRANSPORT".
             for (EmbarkedUnit& e : state.embarked) e.unit.phase_flags = UnitPhaseFlags{};
+            fire_moment(state, RecordTrigger::StartOfPhase, events);  // M148 (D-150)
             break;
         case Stage::StartOfShootingPhase:
             for (Unit& u : state.units) {
@@ -94,19 +121,22 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             for (EmbarkedUnit& e : state.embarked) e.unit.phase_flags.selected_to_shoot = false;  // D-113: 24.14 step 1
             // M112 (D-114): 15.10 Smokescreen: "Start of your opponent's Shooting phase" (the turn player's own rules at
             // the start of the phase would come first, 01.03.02; none exist).
-            open_window(state, WindowTiming::StartOfPhase, std::nullopt);
+            // M148 (D-150): with the records' rules at the start of the phase, in 01.03.02's order.
+            fire_moment_or_open_window(state, RecordTrigger::StartOfPhase, WindowTiming::StartOfPhase, events);
             break;
         case Stage::StartOfChargePhase:
             for (Unit& u : state.units) {
                 u.phase_flags.declared_charge = false;  // 11.02 "has not declared a charge this phase"
                 u.phase_flags.charge_roll.reset();
             }
+            fire_moment(state, RecordTrigger::StartOfPhase, events);  // M148 (D-150)
             break;
         case Stage::StartOfFightPhase:
         case Stage::PileIn:
         case Stage::Fight:
         case Stage::Consolidate:
             on_enter_fight_stage(state, events);  // fight.cpp
+            if (stage == Stage::StartOfFightPhase) fire_moment(state, RecordTrigger::StartOfPhase, events);  // D-150
             break;
         case Stage::EndOfTurn:
             // 14.02: control at the end of each turn. 14.02.01 (app-only, D-093, M92): the first thing done at the end of
@@ -114,6 +144,7 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             update_objective_control(state, false, events);
             // M122 (D-124): the cards' "at the end of your turn" selections, after 03.03 and M120's marker removals.
             queue_card_selections(state, CardRuleWhen::EndOfYourTurn, side);
+            fire_moment(state, RecordTrigger::EndOfTurn, events);  // M148 (D-150)
             break;
         case Stage::Deploy:
             // D-081: the side that sets up first (the one taking the second turn, unless it has no units). M126 (D-128):
@@ -149,6 +180,7 @@ void on_leave_stage(GameState& state, Events& events) {
         // 14.02's control at the end of the phase was determined on entering the step (14.02.01, D-097).
         end_phase_stratagems(state);  // D-096: 15.01's "in the same phase" ends
         end_rule_uses(state, RuleLimit::OncePerPhase);  // M147 (D-149): 01.03.01's "once per phase"
+        end_rule_effects(state, RuleLifetime::Phase, side);  // M148 (D-150): app 01.02.02 "until the end of the phase"
         if (stage == Stage::EndOfFightPhase) {
             for (Unit& u : state.units) u.phase_flags.fights_first = false;  // D-097: 15.12's "until the end of the phase"
         }
@@ -188,10 +220,12 @@ void on_leave_stage(GameState& state, Events& events) {
             // M119 (D-121): the tags that last "until the end of the turn" end last (M121 scores before this).
             expire_end_of_turn_tags(state, events);
             end_rule_uses(state, RuleLimit::OncePerTurn);  // M147 (D-149): 01.03.01's "once per turn"
+            end_rule_effects(state, RuleLifetime::Turn, side);  // M148 (D-150): "until the end of the turn"
             events.push_back(event::TurnEnded{state.flow.battle_round, side});  // 07.02
             break;
         case Stage::EndOfBattleRound:
             end_rule_uses(state, RuleLimit::OncePerBattleRound);  // M147 (D-149)
+            end_rule_effects(state, RuleLifetime::BattleRound, side);  // M148 (D-150)
             events.push_back(event::BattleRoundEnded{state.flow.battle_round});  // 07.03
             break;
         case Stage::DetermineRoles:

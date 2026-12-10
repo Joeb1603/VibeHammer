@@ -54,7 +54,7 @@ GameAction neutral(const GameState& gs) {
 // Side A's Shoot step: the Havocs (with the test-only record `record`) 12" from the Termagants, their four lascannons
 // fired (no CP): the hit roll pending.
 GameState volley(const std::string& record) {
-    Json scenario = with_stock_rules(small_battle({havocs()}, {termagants()}));
+    Json scenario = with_m147_rules(small_battle({havocs()}, {termagants()}));
     add_test_record(scenario, Side::A, record, {"Havocs"});
     GameState gs = build(scenario);
     Unit& gants = unit_with(gs, Side::B, "Termagants");

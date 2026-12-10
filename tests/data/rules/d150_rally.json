@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d150-test-0004",
+    "name": "Rally",
+    "hash": "fnv1a64:d150000000000004"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_turn",
+        "player": "self"
+      },
+      "who": "unit",
+      "for": "turn",
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_battle_round"
+      },
+      "who": "unit",
+      "for": "battle_round",
+      "do": [
+        {
+          "modify": {
+            "value": "M",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

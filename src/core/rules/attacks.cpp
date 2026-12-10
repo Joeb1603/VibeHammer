@@ -608,7 +608,16 @@ std::vector<AttackBatch> gather_attack_batches(const GameState& state,
         } else {
             profile = selection_attack_profile(wp, sel, context, target);
         }
-        const SelectionDice dice = selection_dice(wp, sel, context);
+        // M148 (D-150): with the records' modifiers of its A (Chance for Glory).
+        std::optional<WeaponProfile> modified;
+        if (records_in_play(state)) {
+            const Unit& attacker = *find_unit_of_model(state, sel.attacker);
+            if (auto modified_a = record_weapon_attacks(state, attacker, require_model(state, sel.attacker), wp)) {
+                modified = wp;
+                modified->attacks = *modified_a;
+            }
+        }
+        const SelectionDice dice = selection_dice(modified ? *modified : wp, sel, context);
 
         if (std::find(target_order.begin(), target_order.end(), sel.target) == target_order.end()) {
             target_order.push_back(sel.target);

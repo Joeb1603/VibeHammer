@@ -97,6 +97,11 @@ void apply_details(GameState& state, Side side, const action::RollDice& a, DiceS
         case RollKind::Reroll:
             make_mandatory_rerolls(state, dice, events);  // M147 (D-149): app 01.05.02
             return;
+        case RollKind::RuleTest:  // M148 (D-150): a triggered rule's test, mortal wounds or roll
+        case RollKind::RuleMortalWounds:
+        case RollKind::RuleRoll:
+            make_rule_roll(state, a.roll, dice, events);
+            return;
     }
     throw std::logic_error("D-095: unknown roll");
 }
@@ -180,7 +185,8 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
             if (state.flow.feel_no_pain) {
                 info.dice = state.flow.feel_no_pain->mortal_wounds;
                 if (const Unit* u = find_unit_anywhere(state, d.unit)) {
-                    info.need = unit_feel_no_pain(*u, WoundOrigin{true, false});  // D-113; D-144 follow-up: 06.02
+                    // D-113; D-144 follow-up: 06.02; M148 (D-150): 22.03's psychic attacks
+                    info.need = unit_feel_no_pain(*u, WoundOrigin{true, state.flow.feel_no_pain->psychic});
                 }
             } else {
                 detail::describe_attack_roll(state, d.roll, info);
@@ -205,6 +211,11 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
             break;
         case RollKind::Reroll:
             detail::describe_mandatory_rerolls(state, info);  // M147 (D-149): the records' re-rolls of 1s
+            break;
+        case RollKind::RuleTest:  // M148 (D-150)
+        case RollKind::RuleMortalWounds:
+        case RollKind::RuleRoll:
+            detail::describe_rule_roll(state, info);
             break;
     }
     return info;

@@ -21,6 +21,7 @@
 #include "core/state/mission_pack.hpp"
 #include "core/state/stratagems.hpp"
 #include "core/state/surging.hpp"
+#include "core/state/triggered_rules.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -129,6 +130,11 @@ struct BatchInProgress {
     // that reached a model with the ability, in 05.04's order, while the batch's damage is resolved. Omitted from JSON
     // when empty.
     std::vector<int> feel_no_pain{};
+    // M148 (D-150): a record's "attack allocated" rule (Resilient Organism): the attacks that inflict damage (in 05.04's
+    // order) whose allocation the target's player has answered, and the one whose D they set to 0 (app 02.02.01: a set
+    // to 0 is final). Kept only while such a rule can be used; omitted from JSON when 0 / absent.
+    std::size_t allocations_answered = 0;
+    std::optional<std::size_t> zero_damage{};
     friend bool operator==(const BatchInProgress&, const BatchInProgress&) = default;
 };
 
@@ -184,6 +190,9 @@ struct AttackFlow {
     // shooting in its Shooting phase started, and whether a batch at it scored a hit. Kept only in a game with surge
     // rules (GameState::surge_rules), so every other state reads and writes as before. JSON omitted when empty.
     std::vector<SurgeWatch> surge_watch{};
+    // M148 (D-150): the batches that scored one or more hits (a "has_shot" trigger's units hit, Death Scream), in the
+    // order their wound rolls were made. Kept only with the records in play; JSON omitted when empty.
+    std::vector<std::size_t> hit_batches{};
     friend bool operator==(const AttackFlow&, const AttackFlow&) = default;
 };
 
@@ -280,6 +289,7 @@ struct PendingFeelNoPain {
     UnitId unit;
     int mortal_wounds = 0;
     std::vector<ModelId> priority;  // the casualty order (D-013)
+    bool psychic = false;  // M148 (D-150): a psychic ability's mortal wounds (22.03): JSON omitted when false
     friend bool operator==(const PendingFeelNoPain&, const PendingFeelNoPain&) = default;
 };
 
@@ -396,6 +406,11 @@ struct FlowState {
     // turn's flags, 23.02, the mission scoring) have run, before the secondary missions' decisions; reset as the step
     // ends. JSON "end_of_turn_rules_done", omitted when false.
     bool end_of_turn_rules_done = false;
+    // M148 (D-150): the triggered rules waiting (01.03.02's order), the one being resolved, and a unit's shooting waiting
+    // for the rules its selection triggered. Each omitted from JSON when empty or absent.
+    std::vector<QueuedRule> rule_queue{};
+    std::optional<RuleResolution> rule_running{};
+    std::optional<DeferredShooting> deferred_shooting{};
     friend bool operator==(const FlowState&, const FlowState&) = default;
 };
 

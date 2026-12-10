@@ -194,6 +194,11 @@ std::optional<CasualtyPreview> preview_casualties(const GameState& state, std::s
                                                         : 0;
         return preview_mortal_wounds(state, target, count, picks);
     }
+    if (detail::rule_casualties_pending(state)) {
+        // M148 (D-150): a triggered rule's mortal wounds (a failed Dark Pact's D3).
+        return preview_mortal_wounds(state, state.flow.rule_running->wounded.value(),
+                                     detail::rule_mortal_wounds_owed(state), picks);
+    }
     if (state.flow.attack && state.flow.attack->pending_mortal_wounds > 0) {
         return preview_mortal_wounds(state, state.flow.attack->attacker, state.flow.attack->pending_mortal_wounds,
                                      picks);

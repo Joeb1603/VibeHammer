@@ -39,6 +39,9 @@ enum class RollKind : std::uint8_t {
     RollOff,        // M126 (D-128): app 01.05.05 a roll-off's D6, each player's own (FlowState::roll_off; unit 0)
     SecondaryDraw,  // M127 (D-129): a Tactical player draws a secondary mission card (Secondaries::due; unit 0)
     Reroll,         // M147 (D-149): the records' mandatory re-rolls of the roll in the window (its 1s, 01.05.02)
+    RuleTest,       // M148 (D-150): a triggered rule's Leadership or battle-shock test (01.06.01, 01.07.02), the unit's player's
+    RuleMortalWounds,  // M148 (D-150): the dice of a triggered rule's mortal wounds (06.02), the rule's player's
+    RuleRoll,       // M148 (D-150): a triggered rule's D6 (Eye of Abaddon's 4+), the rule's player's
 };
 
 [[nodiscard]] std::string_view roll_kind_name(RollKind roll);  // "Hit"; also the JSON name
@@ -53,7 +56,16 @@ enum class WindowTiming : std::uint8_t {
     AfterAttacks,  // D-097: just after an enemy unit has resolved its attacks in the Fight step (15.12)
     AfterChargeMove,  // D-099 (M97): just after a friendly unit ends a charge move in its own Charge phase (15.06)
     AfterSelectedToFight,  // D-114 (M112): just after a friendly unit is selected to fight in the Fight phase (15.03)
-    StartOfPhase,          // D-114: the start of the opponent's Shooting phase (15.10 Smokescreen)
+    StartOfPhase,          // D-114: the start of the opponent's Shooting phase (15.10 Smokescreen); M148: any phase's
+    // M148 (D-150): the moments of the records' triggers (their optional rules: UseRule).
+    AfterSelectedToShoot,  // just after a unit is selected to shoot (10.02), its attacks not yet made
+    CommandAbilities,      // 08.04: the rules triggered in the Command phase
+    AttackAllocated,       // 05.04: an attack is allocated to a model (Resilient Organism)
+    StartOfBattleRound,    // 07.01
+    StartOfTurn,           // 07.02
+    EndOfTurn,             // 07.02 End of Turn step
+    AfterShooting,         // a unit's ranged attacks are resolved
+    AfterDestroyed,        // a unit was destroyed (once the attacks are resolved, 05.04.04)
 };
 
 [[nodiscard]] std::string_view window_timing_name(WindowTiming t);  // "AfterRoll"; also the JSON name
@@ -300,6 +312,26 @@ struct ResolveSecondary {
     std::string card;
     friend bool operator==(const ResolveSecondary&, const ResolveSecondary&) = default;
 };
+// M148 (D-150): a triggered rule's "choose" step (D-147 section 4): its player picks one of the rule's `options` (Dark
+// Pacts' ability). The rule is effect `effect` of record `record` (ArmyRulesState::records), for `unit` (its subject;
+// none: the army's). Answered by action::ChooseRuleOption.
+struct ChooseRuleOption {
+    std::uint32_t record = 0;
+    std::uint32_t effect = 0;
+    std::optional<UnitId> unit;
+    std::uint32_t options = 0;
+    friend bool operator==(const ChooseRuleOption&, const ChooseRuleOption&) = default;
+};
+// M148 (D-150): a triggered rule's "select" step (D-147 section 4): its player selects `count` of the `candidates`, in
+// unit order (Focus of Hatred's focus, Death Scream's unit hit). Answered by action::SelectRuleTargets.
+struct SelectRuleTargets {
+    std::uint32_t record = 0;
+    std::uint32_t effect = 0;
+    std::optional<UnitId> unit;
+    std::vector<UnitId> candidates;
+    int count = 1;
+    friend bool operator==(const SelectRuleTargets&, const SelectRuleTargets&) = default;
+};
 }  // namespace decision
 
 // Appended at the end only: the bots' state_hash hashes the index (D-054).
@@ -318,7 +350,8 @@ using DecisionKind = std::variant<decision::MoveUnits, decision::MoveModels, dec
                                   decision::TakeToTheSkies, decision::SurgeMove, decision::GainMobile,
                                   decision::RemoveOperationMarker, decision::SelectCardItems,
                                   decision::ChooseAttacker, decision::ChooseSecondaryMissions,
-                                  decision::ResolveSecondary>;
+                                  decision::ResolveSecondary, decision::ChooseRuleOption,
+                                  decision::SelectRuleTargets>;
 
 struct PendingDecision {
     Side side = Side::A;  // the player who must act (not necessarily the active player, 01.03)

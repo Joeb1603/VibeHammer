@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "203d-c50f-a438-4982",
+    "name": "Despoilers",
+    "hash": "fnv1a64:5f129c861662314c"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Dark Pacts"
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

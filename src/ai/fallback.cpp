@@ -138,6 +138,9 @@ std::optional<core::GameAction> preferred(const core::GameState& state, const st
         return first_of<action::ChooseSecondaryMissions>(legal);
     }
     if (std::holds_alternative<decision::ResolveSecondary>(kind)) return first_of<action::ResolveSecondary>(legal);
+    // M148 (D-150): a triggered rule's choice and selection: the first listed (D-136's way; M154 values them).
+    if (std::holds_alternative<decision::ChooseRuleOption>(kind)) return first_of<action::ChooseRuleOption>(legal);
+    if (std::holds_alternative<decision::SelectRuleTargets>(kind)) return first_of<action::SelectRuleTargets>(legal);
     return std::nullopt;
 }
 

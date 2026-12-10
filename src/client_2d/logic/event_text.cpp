@@ -671,6 +671,35 @@ std::string body(const core::GameEvent& e) {
                 return (rules.empty() ? std::string("A rule") : rules) + (x.set_to ? " sets (" : " re-rolls (") +
                        std::string(core::roll_kind_name(x.roll)) + "): " + changed + "; " +
                        std::visit([](const auto& r) { return body(core::GameEvent{r}); }, x.result);
+            } else if constexpr (std::is_same_v<T, ev::RuleUsed>) {
+                // M148 (D-150): "Side A uses Dark Pacts (unit 3)".
+                return side(x.side) + " uses " + x.rule + (x.unit ? " (" + unit(*x.unit) + ")" : std::string());
+            } else if constexpr (std::is_same_v<T, ev::RuleOptionChosen>) {
+                return x.rule + (x.unit ? " (" + unit(*x.unit) + ")" : std::string()) + ": " +
+                       (x.label.empty() ? "option " + std::to_string(x.option + 1) : x.label);
+            } else if constexpr (std::is_same_v<T, ev::RuleUnitsSelected>) {
+                std::string us;
+                for (const core::UnitId u : x.units) us += (us.empty() ? "" : ", ") + unit(u);
+                return side(x.side) + " selects " + us + " (" + x.rule +
+                       (x.as.empty() ? std::string() : ": " + x.as) + ")";
+            } else if constexpr (std::is_same_v<T, ev::RuleTestTaken>) {
+                // M148 (D-150): "Dark Pacts: unit 3's Leadership test: 4+2 = 6 vs 6+, passed".
+                std::string dice = std::to_string(x.roll.roll.dice[0]) + "+" + std::to_string(x.roll.roll.dice[1]);
+                if (x.roll.third_die) dice += "+" + std::to_string(*x.roll.third_die);
+                if (x.roll.modifier != 0) dice += (x.roll.modifier > 0 ? "+" : "") + std::to_string(x.roll.modifier);
+                return x.rule + ": " + unit(x.unit) + "'s " + (x.battle_shock ? "Battle-shock" : "Leadership") +
+                       " test: " + dice + " = " + std::to_string(x.roll.total()) + " vs " +
+                       std::to_string(x.roll.target) + "+, " + (x.roll.success ? "passed" : "failed") +
+                       (x.becomes_battle_shocked ? " (battle-shocked)" : "");
+            } else if constexpr (std::is_same_v<T, ev::RuleDiceRolled>) {
+                std::string dice;
+                for (const int d : x.dice) dice += (dice.empty() ? "" : ", ") + std::to_string(d);
+                if (x.on > 0) {
+                    return x.rule + ": rolled " + dice + " (" + std::to_string(x.on) + "+ " +
+                           (x.success ? "succeeds)" : "fails)");
+                }
+                return x.rule + ": " + dice + " -> " + std::to_string(x.mortal_wounds) + " mortal wound(s)" +
+                       (x.unit ? " on " + unit(*x.unit) : std::string());
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }
@@ -717,6 +746,7 @@ bool is_roll_event(const core::GameEvent& event) {
            std::holds_alternative<ev::BattleShockRolled>(event) || std::holds_alternative<ev::DamageRolled>(event) ||
            std::holds_alternative<ev::DiceRerolled>(event) ||
            std::holds_alternative<ev::RollChangedByRule>(event) ||  // D-149
+           std::holds_alternative<ev::RuleTestTaken>(event) || std::holds_alternative<ev::RuleDiceRolled>(event) ||  // D-150
            std::holds_alternative<ev::BattleShockPassedAutomatically>(event) ||  // D-096
            std::holds_alternative<ev::StratagemDiceRolled>(event) ||            // D-099
            std::holds_alternative<ev::FeelNoPainRolled>(event) ||               // D-106

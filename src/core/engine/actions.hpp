@@ -386,7 +386,20 @@ struct UseRule {
     std::uint32_t effect = 0;
     std::uint32_t block = 0;
     std::vector<std::size_t> dice;
+    // M148 (D-150): in a trigger's window, the triggered rule's subject (its unit; none: the army's), `block` and `dice`
+    // unused (0, empty). JSON omitted when absent.
+    std::optional<UnitId> unit{};
     friend bool operator==(const UseRule&, const UseRule&) = default;
+};
+// M148 (D-150): answers ChooseRuleOption: the option picked (0-based; Dark Pacts' first is [LETHAL HITS]).
+struct ChooseRuleOption {
+    std::uint32_t option = 0;
+    friend bool operator==(const ChooseRuleOption&, const ChooseRuleOption&) = default;
+};
+// M148 (D-150): answers SelectRuleTargets: the units selected, in unit order.
+struct SelectRuleTargets {
+    std::vector<UnitId> units;
+    friend bool operator==(const SelectRuleTargets&, const SelectRuleTargets&) = default;
 };
 }  // namespace action
 
@@ -408,7 +421,8 @@ using GameAction = std::variant<action::StartMove, action::ProposeModelMove, act
                                 action::CancelDisembark, action::TakeToTheSkies, action::StartSurgeMove,
                                 action::DeclineSurgeMove, action::GainMobile, action::RemoveOperationMarker,
                                 action::SelectCardItems, action::ChooseAttacker, action::ChooseSecondaryMissions,
-                                action::ResolveSecondary, action::UseRule>;
+                                action::ResolveSecondary, action::UseRule, action::ChooseRuleOption,
+                                action::SelectRuleTargets>;
 
 [[nodiscard]] std::string_view action_name(const GameAction& a);  // also the JSON "kind"
 [[nodiscard]] std::string_view action_rule(const GameAction& a);  // e.g. "09.02"

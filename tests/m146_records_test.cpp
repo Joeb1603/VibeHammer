@@ -110,8 +110,8 @@ SideInventory tyranids_inventory(const ArmyList& list, const RuleRecords* record
 
 TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     const RuleRecords records = load_rule_records(repo_root());
-    ASSERT_EQ(records.records.size(), 11u);  // M147 (D-149): four more
-    ASSERT_EQ(records.files.size(), 11u);
+    ASSERT_EQ(records.records.size(), 22u);  // M147 (D-149): four more; M148 (D-150): eleven more
+    ASSERT_EQ(records.files.size(), 22u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);
@@ -147,8 +147,11 @@ TEST(D148_Reader, ARecordIsReadStrictly) {
     j["effects"][0]["do"][1]["modify"]["value"] = "W";
     refused(j, "modifying W");
     j = good;
-    j["effects"][0]["do"][1]["modify"]["value"] = "A";
-    refused(j, "modifying A waits for M148");
+    j["effects"][0]["do"][1]["modify"]["value"] = "A";  // M148 (D-150): A is read, added to (or set) by weapon type
+    EXPECT_EQ(refusal(j), "");
+    j["effects"][0]["do"][1]["modify"].erase("add");
+    j["effects"][0]["do"][1]["modify"]["subtract"] = 1;
+    refused(j, "A is added to (or set) for a type of weapon");
     j = good;
     j["effects"][0]["do"][1] = Json{{"grant", {{"weapon_ability", "Precision"}}}};
     refused(j, "granting [Precision] waits");
@@ -190,8 +193,8 @@ TEST(D148_Reader, TheBlocksOfLaterMilestonesAreRefusedNamingThem) {
     j["effects"][0]["for"] = "phase";
     EXPECT_NE(refusal(j).find("M148"), std::string::npos) << refusal(j);
     j = synapse_json();
-    j["effects"][0]["when"] = Json{{"while", {{"engaged", true}}}};
-    EXPECT_NE(refusal(j).find("M148"), std::string::npos) << refusal(j);
+    j["effects"][0]["when"] = Json{{"while", {{"engaged", true}}}};  // M148 (D-150): conditions beyond "led" are M151's
+    EXPECT_NE(refusal(j).find("M151"), std::string::npos) << refusal(j);
 }
 
 // ==== staleness (D-146) ====
@@ -411,8 +414,9 @@ TEST(D148_Attach, ADetachmentRuleAppliesToEveryUnitOfItsArmy) {
     add_test_record(scenario, Side::B, "d148_doctrine", {});
     const GameState gs = build(scenario);
     const auto army = std::find_if(gs.army_rules->attachments.begin(), gs.army_rules->attachments.end(),
-                                   [&gs](const RecordAttachment& a) {
-                                       return gs.army_rules->records[a.record].key.kind == RuleKind::DetachmentRule;
+                                   [&gs](const RecordAttachment& a) {  // M148 (D-150): the CSM's have records too
+                                       const RuleKey& k = gs.army_rules->records[a.record].key;
+                                       return k.kind == RuleKind::DetachmentRule && k.id == "d148-test-0009";
                                    });
     ASSERT_NE(army, gs.army_rules->attachments.end());
     EXPECT_EQ(army->side, Side::B);

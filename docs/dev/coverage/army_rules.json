@@ -4,9 +4,9 @@
   "totals": {
     "rules": 10476,
     "engine": 727,
-    "record": 14,
+    "record": 30,
     "hand_written": 0,
-    "not_applied": 9735,
+    "not_applied": 9719,
     "stale": 0,
     "not_selectable": 4845,
     "empty_links": 74
@@ -6507,15 +6507,15 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 0,
+          "record": 1,
           "hand_written": 0,
-          "not_applied": 19
+          "not_applied": 18
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 2,
+          "record": 4,
           "hand_written": 0,
-          "not_applied": 192
+          "not_applied": 190
         },
         "wargear_ability": {
           "engine": 0,
@@ -6558,8 +6558,8 @@
             "name": "Dark Pacts"
           },
           "name": "Dark Pacts",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Lord",
             "Fellgor Beastmen",
@@ -7682,8 +7682,8 @@
             "name": "Chance for Glory"
           },
           "name": "Chance for Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Lord"
           ]
@@ -7799,8 +7799,8 @@
             "name": "Despoilers"
           },
           "name": "Despoilers",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Terminator Squad"
           ]
@@ -11069,9 +11069,9 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 0,
+          "record": 1,
           "hand_written": 0,
-          "not_applied": 18
+          "not_applied": 17
         },
         "datasheet_ability": {
           "engine": 0,
@@ -11120,8 +11120,8 @@
             "name": "Dark Pacts"
           },
           "name": "Dark Pacts",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Dark Commune",
             "Traitor Enforcer",
@@ -15199,15 +15199,15 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 0,
+          "record": 1,
           "hand_written": 0,
-          "not_applied": 19
+          "not_applied": 18
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 2,
+          "record": 4,
           "hand_written": 0,
-          "not_applied": 254
+          "not_applied": 252
         },
         "wargear_ability": {
           "engine": 0,
@@ -15217,15 +15217,15 @@
         },
         "detachment_rule": {
           "engine": 0,
-          "record": 0,
+          "record": 2,
           "hand_written": 0,
-          "not_applied": 19
+          "not_applied": 17
         },
         "enhancement": {
           "engine": 0,
-          "record": 3,
+          "record": 5,
           "hand_written": 0,
-          "not_applied": 59
+          "not_applied": 57
         },
         "stratagem": {
           "engine": 0,
@@ -15250,8 +15250,8 @@
             "name": "Dark Pacts"
           },
           "name": "Dark Pacts",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Abaddon the Despoiler",
             "Haarken Worldclaimer",
@@ -15757,8 +15757,8 @@
             "name": "Focus of Hatred"
           },
           "name": "Focus of Hatred",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:4a3fbbb603c54715",
@@ -15845,8 +15845,8 @@
             "name": "Empyric Wellspring"
           },
           "name": "Empyric Wellspring",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:4ebb74b5effd58c8",
@@ -17443,8 +17443,8 @@
             "name": "Chance for Glory"
           },
           "name": "Chance for Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Lord"
           ]
@@ -17739,8 +17739,8 @@
             "name": "Despoilers"
           },
           "name": "Despoilers",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Terminator Squad"
           ]
@@ -21114,8 +21114,8 @@
             "name": "Eye of Abaddon"
           },
           "name": "Eye of Abaddon",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:ba0abdfa14a5c749",
@@ -21136,8 +21136,8 @@
             "name": "Warmaster's Gift"
           },
           "name": "Warmaster's Gift",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:a69670df119e382d",
@@ -37141,9 +37141,9 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 1,
+          "record": 2,
           "hand_written": 0,
-          "not_applied": 13
+          "not_applied": 12
         },
         "datasheet_ability": {
           "engine": 0,
@@ -37345,8 +37345,8 @@
             "name": "Shadow in the Warp"
           },
           "name": "Shadow in the Warp",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Winged Tyranid Prime",
             "Parasite of Mortrex",
@@ -143006,15 +143006,15 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 1,
+          "record": 2,
           "hand_written": 0,
-          "not_applied": 10
+          "not_applied": 9
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 3,
+          "record": 5,
           "hand_written": 0,
-          "not_applied": 73
+          "not_applied": 71
         },
         "wargear_ability": {
           "engine": 0,
@@ -143030,9 +143030,9 @@
         },
         "enhancement": {
           "engine": 0,
-          "record": 2,
+          "record": 3,
           "hand_written": 0,
-          "not_applied": 32
+          "not_applied": 31
         },
         "stratagem": {
           "engine": 0,
@@ -143057,8 +143057,8 @@
             "name": "Shadow in the Warp"
           },
           "name": "Shadow in the Warp",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Winged Hive Tyrant",
             "Hive Tyrant",
@@ -144920,8 +144920,8 @@
             "name": "Death Scream"
           },
           "name": "Death Scream",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Screamer-killer"
           ]
@@ -144948,8 +144948,8 @@
             "name": "Resilient Organism"
           },
           "name": "Resilient Organism",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tyrannofex"
           ]
@@ -145312,8 +145312,8 @@
             "name": "Adaptive Biology"
           },
           "name": "Adaptive Biology",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:b0bc3d942bb410d5",

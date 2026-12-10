@@ -124,6 +124,11 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::SecondaryMissionDiscarded>) return {"SecondaryMissionDiscarded", "D-129"};
     else if constexpr (std::is_same_v<T, event::SecondaryMissionAchieved>) return {"SecondaryMissionAchieved", "D-129"};
     else if constexpr (std::is_same_v<T, event::RollChangedByRule>) return {"RollChangedByRule", "01.05.02"};  // D-149
+    else if constexpr (std::is_same_v<T, event::RuleUsed>) return {"RuleUsed", "D-150"};
+    else if constexpr (std::is_same_v<T, event::RuleOptionChosen>) return {"RuleOptionChosen", "D-150"};
+    else if constexpr (std::is_same_v<T, event::RuleUnitsSelected>) return {"RuleUnitsSelected", "D-150"};
+    else if constexpr (std::is_same_v<T, event::RuleTestTaken>) return {"RuleTestTaken", "01.06"};  // app 01.06.01
+    else if constexpr (std::is_same_v<T, event::RuleDiceRolled>) return {"RuleDiceRolled", "D-150"};
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 

@@ -19,6 +19,7 @@ void from_json(const Json& j, TwoD6& v) { j.get_to(v.dice); }
 void to_json(Json& j, const LeadershipRoll& v) {
     j = Json{{"roll", v.roll}, {"target", v.target}, {"success", v.success}};
     if (v.third_die) j["third_die"] = *v.third_die;  // M146 (D-148): Synapse's 3D6; omitted when absent
+    if (v.modifier != 0) j["modifier"] = v.modifier;  // M148 (D-150): omitted when 0
 }
 void from_json(const Json& j, LeadershipRoll& v) {
     j.at("roll").get_to(v.roll);
@@ -26,6 +27,7 @@ void from_json(const Json& j, LeadershipRoll& v) {
     j.at("success").get_to(v.success);
     v.third_die.reset();
     if (j.contains("third_die")) v.third_die = j.at("third_die").get<int>();
+    v.modifier = j.value("modifier", 0);  // M148 (D-150)
 }
 void to_json(Json& j, const BattleShockRoll& v) {
     j = Json{{"leadership", v.leadership}, {"becomes_battle_shocked", v.becomes_battle_shocked}};
@@ -373,6 +375,11 @@ void to_json(Json& j, const GameAction& v) {
                 j["effect"] = a.effect;
                 j["block"] = a.block;
                 j["dice"] = a.dice;
+                if (a.unit) j["unit"] = *a.unit;  // D-150: omitted when absent
+            } else if constexpr (std::is_same_v<T, ChooseRuleOption>) {
+                j["option"] = a.option;  // D-150
+            } else if constexpr (std::is_same_v<T, SelectRuleTargets>) {
+                j["units"] = a.units;  // D-150
             } else if constexpr (std::is_same_v<T, Embark>) {
                 j["unit"] = a.unit;  // D-113 (18.02)
                 j["transport"] = a.transport;
@@ -514,8 +521,14 @@ void from_json(const Json& j, GameAction& v) {
         if (j.contains("card")) r.card = j.at("card").get<std::string>();
         v = r;
     } else if (kind == "UseRule") {
-        v = UseRule{j.at("record").get<std::uint32_t>(), j.at("effect").get<std::uint32_t>(),
-                    j.at("block").get<std::uint32_t>(), j.at("dice").get<std::vector<std::size_t>>()};  // D-149
+        UseRule u{j.at("record").get<std::uint32_t>(), j.at("effect").get<std::uint32_t>(),
+                  j.at("block").get<std::uint32_t>(), j.at("dice").get<std::vector<std::size_t>>()};  // D-149
+        if (const auto it = j.find("unit"); it != j.end()) u.unit = it->get<UnitId>();  // D-150
+        v = u;
+    } else if (kind == "ChooseRuleOption") {
+        v = ChooseRuleOption{j.at("option").get<std::uint32_t>()};  // D-150
+    } else if (kind == "SelectRuleTargets") {
+        v = SelectRuleTargets{j.at("units").get<std::vector<UnitId>>()};  // D-150
     } else if (kind == "Embark") {
         v = Embark{j.at("unit").get<UnitId>(), j.at("transport").get<UnitId>()};  // D-113
     } else if (kind == "DeclineEmbark") {
@@ -819,6 +832,35 @@ void to_json(Json& j, const GameEvent& v) {
                 j["after"] = e.after;
                 if (e.set_to) j["set_to"] = *e.set_to;  // omitted for a re-roll
                 j["result"] = std::visit([](const auto& r) { return Json(GameEvent{r}); }, e.result);
+            } else if constexpr (std::is_same_v<T, RuleUsed>) {
+                j["name"] = e.rule;  // D-150 ("rule" is the event's rule number)
+                j["side"] = e.side;
+                if (e.unit) j["unit"] = *e.unit;
+            } else if constexpr (std::is_same_v<T, RuleOptionChosen>) {
+                j["name"] = e.rule;  // D-150
+                j["side"] = e.side;
+                if (e.unit) j["unit"] = *e.unit;
+                j["option"] = e.option;
+                if (!e.label.empty()) j["label"] = e.label;
+            } else if constexpr (std::is_same_v<T, RuleUnitsSelected>) {
+                j["name"] = e.rule;  // D-150
+                j["side"] = e.side;
+                if (!e.as.empty()) j["as"] = e.as;
+                j["units"] = e.units;
+            } else if constexpr (std::is_same_v<T, RuleTestTaken>) {
+                j["name"] = e.rule;  // D-150
+                j["unit"] = e.unit;
+                if (e.battle_shock) j["battle_shock"] = true;
+                j["roll"] = e.roll;
+                if (e.becomes_battle_shocked) j["becomes_battle_shocked"] = true;
+            } else if constexpr (std::is_same_v<T, RuleDiceRolled>) {
+                j["name"] = e.rule;  // D-150
+                j["side"] = e.side;
+                if (e.unit) j["unit"] = *e.unit;
+                j["dice"] = e.dice;
+                if (e.mortal_wounds != 0) j["mortal_wounds"] = e.mortal_wounds;
+                if (e.on != 0) j["on"] = e.on;
+                if (e.success) j["success"] = true;
             } else if constexpr (std::is_same_v<T, TakeToTheSkiesDeclared>) {
                 j["unit"] = e.unit;  // D-115 (21.03)
                 j["move_type"] = e.move_type;
@@ -1301,6 +1343,27 @@ void from_json(const Json& j, GameEvent& v) {
         if (const auto it = j.find("set_to"); it != j.end()) c.set_to = it->get<int>();
         c.result = rerolled_roll_from_json(j, "RollChangedByRule result");
         v = std::move(c);
+    } else if (kind == "RuleUsed") {
+        RuleUsed r{j.at("name").get<std::string>(), j.at("side").get<Side>(), std::nullopt};  // D-150
+        if (const auto it = j.find("unit"); it != j.end()) r.unit = it->get<UnitId>();
+        v = std::move(r);
+    } else if (kind == "RuleOptionChosen") {
+        RuleOptionChosen r{j.at("name").get<std::string>(), j.at("side").get<Side>(), std::nullopt,
+                           j.at("option").get<std::uint32_t>(), j.value("label", std::string())};  // D-150
+        if (const auto it = j.find("unit"); it != j.end()) r.unit = it->get<UnitId>();
+        v = std::move(r);
+    } else if (kind == "RuleUnitsSelected") {
+        v = RuleUnitsSelected{j.at("name").get<std::string>(), j.at("side").get<Side>(), j.value("as", std::string()),
+                              j.at("units").get<std::vector<UnitId>>()};  // D-150
+    } else if (kind == "RuleTestTaken") {
+        v = RuleTestTaken{j.at("name").get<std::string>(), j.at("unit").get<UnitId>(), j.value("battle_shock", false),
+                          j.at("roll").get<LeadershipRoll>(), j.value("becomes_battle_shocked", false)};  // D-150
+    } else if (kind == "RuleDiceRolled") {
+        RuleDiceRolled r{j.at("name").get<std::string>(), j.at("side").get<Side>(), std::nullopt,
+                         j.at("dice").get<std::vector<int>>(), j.value("mortal_wounds", 0), j.value("on", 0),
+                         j.value("success", false)};  // D-150
+        if (const auto it = j.find("unit"); it != j.end()) r.unit = it->get<UnitId>();
+        v = std::move(r);
     } else if (kind == "TakeToTheSkiesDeclared") {
         v = TakeToTheSkiesDeclared{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>(),
                                    j.at("take").get<bool>(), j.contains("hover") && j.at("hover").get<bool>()};  // D-115

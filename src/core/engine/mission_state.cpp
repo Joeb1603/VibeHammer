@@ -13,6 +13,7 @@
 #include "core/state/queries.hpp"
 #include "core/state/transports.hpp"
 #include "core/rules/characteristics.hpp"
+#include "core/rules/record_effects.hpp"
 
 namespace wh40k::core {
 
@@ -143,6 +144,13 @@ void record_model_destroyed(GameState& state, const Unit& before, ModelId model)
 
 void unit_destroyed(GameState& state, UnitId unit, std::optional<UnitId> by, bool on_battlefield, Events& events) {
     events.push_back(event::UnitDestroyed{unit});
+    if (records_in_play(state)) {
+        // M148 (D-150): "each time ... is destroyed" (Eye of Abaddon), resolved once the attacks are (05.04.04).
+        Trigger destroyed;
+        destroyed.kind = RecordTrigger::Destroyed;
+        destroyed.unit = unit;
+        fire_trigger(state, destroyed, events);
+    }
     MissionState* ms = recording(state);
     if (ms == nullptr) return;
     const Unit* u = find_unit_anywhere(state, unit);
@@ -178,6 +186,8 @@ std::optional<UnitId> mortal_wounds_cause(const GameState& state, UnitId victim)
         by = state.flow.deadly_demises.front().unit;  // 24.08 (own decision: the exploding model's unit)
     } else if (state.flow.effect) {
         by = state.flow.effect->unit;  // 15.05 Explosives, 15.06 Crushing Impact
+    } else if (state.flow.rule_running) {
+        by = state.flow.rule_running->rule.unit;  // M148 (D-150): a triggered rule's mortal wounds: its subject's
     } else if (state.flow.attack) {
         by = state.flow.attack->attacker;  // the attacking unit ([HAZARDOUS]: itself, below)
     }

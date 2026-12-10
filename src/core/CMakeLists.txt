@@ -49,6 +49,7 @@ add_library(wh40k_core STATIC
     engine/stratagems.cpp
     engine/surging.cpp
     engine/transports.cpp
+    engine/triggered_rules.cpp
     engine/turn_phases.cpp
     engine/unit_abilities.cpp
     engine/unit_actions.cpp

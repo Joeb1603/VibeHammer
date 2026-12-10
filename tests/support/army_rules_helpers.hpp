@@ -80,6 +80,43 @@ inline nlohmann::json with_stock_rules(nlohmann::json scenario, const core::Army
     return scenario;
 }
 
+// M148 (D-150): the stock lists' rules M148 applies by their records (triggered rules).
+inline const std::vector<std::string>& m148_rule_names() {
+    static const std::vector<std::string> names{"Dark Pacts",         "Focus of Hatred",    "Empyric Wellspring",
+                                                "Chance for Glory",   "Despoilers",         "Eye of Abaddon",
+                                                "Warmaster's Gift",   "Shadow in the Warp", "Death Scream",
+                                                "Resilient Organism", "Adaptive Biology"};
+    return names;
+}
+
+// M148 (D-150): `scenario`'s army rules with the rules named listed as not applied and their records left out (as before
+// the milestone that applies them), so an earlier milestone's tests of its own rules play as they did.
+inline nlohmann::json without_records(nlohmann::json scenario, const std::vector<std::string>& names) {
+    core::ArmyRulesState rules = scenario.at("army_rules").get<core::ArmyRulesState>();
+    std::vector<core::RuleKey> dropped;
+    for (core::SideInventory& side : rules.sides) {
+        for (core::InventoryRule& r : side.rules) {
+            if (r.status != core::RuleStatus::Record || std::find(names.begin(), names.end(), r.name) == names.end()) continue;
+            r.status = core::RuleStatus::NotApplied;
+            r.reason = "D-147: no record yet";
+            dropped.push_back(r.key);
+        }
+    }
+    std::erase_if(rules.records, [&dropped](const core::RuleRecord& r) {
+        return std::any_of(dropped.begin(), dropped.end(), [&r](const core::RuleKey& k) { return core::record_is_for(r, k); });
+    });
+    scenario["army_rules"] = rules;
+    return scenario;
+}
+
+// M148 (D-150): the stock lists' rules as M147 applied them (M148's triggered rules left out), for M147's tests of its
+// re-rolls, whose flows the new windows (a Dark Pact on selection, the focus of hatred's re-roll, Shadow in the Warp in
+// each Command phase) would interleave.
+inline nlohmann::json with_m147_rules(nlohmann::json scenario, const core::ArmyList& a = csm_strike_force(),
+                                      const core::ArmyList& b = tyranids_strike_force()) {
+    return without_records(with_stock_rules(std::move(scenario), a, b), m148_rule_names());
+}
+
 // A list whose unit `index` takes the enhancement `name` (25.04), so its inventory lists it (an enhancement is listed
 // when the list takes it; the record attaches to the scenario's model that has it).
 inline core::ArmyList taking(core::ArmyList list, std::size_t index, const std::string& name, const std::string& model) {

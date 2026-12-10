@@ -106,6 +106,10 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   M145 (D-147): `--army-rules 1` (with these, `--mission-pack` or `--soak`) has the battles carry each side's rules
   inventory, as the builder's "Army rules" checkbox does; since M146 (D-148) with the records of the rules it applies
   (Synapse, Onslaught, Guardian Organism, Stabilisation Talons and the enhancements' records), which change play.
+  Since M147 (D-149) and M148 (D-150) with their re-rolls and triggered rules: the bot declines every optional use
+  (`UseRule`) until M154 and answers a rule's selection or choice with the first listed (Focus of Hatred's focus, Death
+  Scream's unit). M148's sanity games (Debug, the stock lists, `--army-rules 1 --games 2`, Incursion both ways and
+  Strike Force) all finished with 0 rejected, 0 reverted and 0 fallbacks.
   Since M86 (D-084) these battles play the objective mission, its block read from
   `data/scenarios/incursion_objectives_44x60.json`, as custom battles do in the client. `--mission <scenario file>`
   (M87) reads the block from another scenario instead (for tuning the mission's numbers), or since M118 (D-120) from a

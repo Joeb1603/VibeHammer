@@ -132,6 +132,9 @@ struct GameState {
     // each ending with its scope. Mutable, so a plain field, never in `army_rules`. JSON "rule_uses", omitted when empty,
     // so every older file loads and saves unchanged.
     std::vector<RuleUse> rule_uses;
+    // M148 (D-150): the triggered rules' persisting effects and selections (app 01.02.02), each until its lifetime ends.
+    // Mutable, so a plain field. JSON "rule_effects", omitted when empty, so every older file reads and writes as before.
+    std::vector<ActiveRuleEffect> rule_effects;
 
     [[nodiscard]] const SideInfo& side(Side s) const { return sides[side_index(s)]; }
     [[nodiscard]] const Unit* find_unit(UnitId id) const;

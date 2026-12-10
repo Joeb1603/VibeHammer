@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "9a33-6b21-25e3-b5ac",
+    "hash": "fnv1a64:5c543539e3dbfe06"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "critical": {
+            "roll": "wound",
+            "on": 5,
+            "attacks": {
+              "target": {
+                "selected": "focus"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

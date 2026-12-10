@@ -102,6 +102,15 @@ void apply_details(GameState& state, Side, const action::Shoot& a, DiceSource&, 
     events.push_back(event::ShootingStarted{a.unit, a.type, selections});
     report_unreadable_target_abilities(state, selections, events);  // M105 (D-107): 24.33 / 24.24 not applied
     report_unreadable_damaged(u, events);                            // M117 (D-119): 24.39 not applied
+    Trigger selected;
+    selected.kind = RecordTrigger::SelectedToShoot;
+    selected.unit = a.unit;
+    if (fire_trigger(state, selected, events)) {
+        // M148 (D-150): the rules triggered as the unit is selected to shoot (a Dark Pact) are resolved first; its
+        // attacks, recorded at Select Targets (04.02), are made after them.
+        state.flow.deferred_shooting = DeferredShooting{a.unit, context, std::move(selections), a.type};
+        return;
+    }
     start_attacks(state, a.unit, context, std::move(selections), events, a.type);  // 04.03; apply_action advances
 }
 

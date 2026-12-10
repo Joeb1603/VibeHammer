@@ -1,0 +1,54 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Dark Pacts",
+    "hash": "fnv1a64:d7b233688334a9a9"
+  },
+  "army_faction": "HERETIC ASTARTES",
+  "effects": [
+    {
+      "when": {
+        "on": [
+          "selected_to_shoot",
+          "selected_to_fight"
+        ]
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "test": {
+            "kind": "leadership",
+            "fail": [
+              {
+                "mortal_wounds": {
+                  "dice": "D3"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "choose": [
+            [
+              {
+                "grant": {
+                  "weapon_ability": "Lethal Hits"
+                }
+              }
+            ],
+            [
+              {
+                "grant": {
+                  "weapon_ability": "Sustained Hits 1"
+                }
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -123,7 +123,7 @@ ModelChooser priority_chooser(const std::vector<ModelId>& priority) {
 // 06.02 for `count` mortal wounds with the casualty priority; `fnp_dice` are 24.12's D6s, one per mortal wound in order
 // (empty without the ability).
 void inflict_now(GameState& state, Unit& u, int count, const std::vector<ModelId>& priority,
-                 const std::vector<int>& fnp_dice, Events& events) {
+                 const std::vector<int>& fnp_dice, Events& events, bool psychic = false) {
     const Unit before = u;
     std::size_t next = 0;
     const FeelNoPainRoller roller = [&fnp_dice, &next](const Unit&, ModelId, int wounds) {
@@ -136,7 +136,7 @@ void inflict_now(GameState& state, Unit& u, int count, const std::vector<ModelId
         return out;
     };
     const MortalWoundsResult result = inflict_mortal_wounds(u, count, priority_chooser(priority), false,
-                                                            fnp_dice.empty() ? FeelNoPainRoller{} : roller);
+                                                            fnp_dice.empty() ? FeelNoPainRoller{} : roller, psychic);
     events.push_back(event::MortalWoundsInflicted{u.id, result});
     if (!result.steps.empty()) report_unreadable_feel_no_pain(u, events);
     for (const DamageResult& d : result.steps) {
@@ -210,15 +210,15 @@ void report_unreadable_fights_first(const GameState& state, Events& events) {
 }
 
 void inflict_mortal_wounds_by_priority(GameState& state, Unit& u, int count, const std::vector<ModelId>& priority,
-                                       Events& events) {
-    if (count > 0 && unit_feel_no_pain(u, WoundOrigin{true, false})) {  // D-144 follow-up: one against mortal wounds
+                                       Events& events, bool psychic) {
+    if (count > 0 && unit_feel_no_pain(u, WoundOrigin{true, psychic})) {  // D-144 follow-up: one against mortal wounds
         // 24.12 (D-106): the unit's player rolls a D6 per mortal wound first (feel_no_pain_decision). D-109 (M107): in
         // an attached unit each D6 is read against the X of the model that would lose that wound, and a model without
-        // the ability uses none (resolve_damage).
-        state.flow.feel_no_pain = PendingFeelNoPain{u.id, count, priority};
+        // the ability uses none (resolve_damage). M148 (D-150): a psychic ability's are psychic attacks (22.03).
+        state.flow.feel_no_pain = PendingFeelNoPain{u.id, count, priority, psychic};
         return;
     }
-    inflict_now(state, u, count, priority, {}, events);
+    inflict_now(state, u, count, priority, {}, events, psychic);
 }
 
 std::optional<PendingDecision> feel_no_pain_decision(const GameState& state) {
@@ -232,9 +232,9 @@ void make_mortal_wounds_feel_no_pain_roll(GameState& state, DiceSource& dice, Ev
     Unit* u = find_any_unit(state, p.unit);  // M111 (D-113): a disembarking unit's hazard casualties, embarked
     if (u == nullptr) throw std::logic_error("D-106: unknown " + unit_label(p.unit));
     const std::vector<int> faces = roll_d6s(dice, p.mortal_wounds);
-    events.push_back(event::FeelNoPainRolled{p.unit, std::nullopt, unit_feel_no_pain(*u, WoundOrigin{true, false}).value(),
-                                             faces});
-    inflict_now(state, *u, p.mortal_wounds, p.priority, faces, events);  // 06.02, each mortal wound its D6 in order
+    events.push_back(event::FeelNoPainRolled{p.unit, std::nullopt,
+                                             unit_feel_no_pain(*u, WoundOrigin{true, p.psychic}).value(), faces});
+    inflict_now(state, *u, p.mortal_wounds, p.priority, faces, events, p.psychic);  // 06.02, each its D6 in order
 }
 
 // ---- 24.08 Deadly Demise ----

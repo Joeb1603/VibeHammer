@@ -3,6 +3,7 @@
 // Engine internals shared between engine/*.cpp. Not part of the public API.
 
 #include <optional>
+#include <utility>
 #include <string>
 #include <vector>
 
@@ -13,6 +14,7 @@
 #include "core/engine/validation.hpp"
 #include "core/rules/scoring.hpp"
 #include "core/state/game_state.hpp"
+#include "core/state/rule_record.hpp"
 
 namespace wh40k::core::detail {
 
@@ -67,6 +69,9 @@ void apply_details(GameState& state, Side side, const action::StartMove& a, Dice
 // D-097: opens a reaction window that follows no roll (the end of a phase, just after a unit has fought), if a side can
 // use a stratagem there (never once the battle is over). `unit` is the unit that has just fought (AfterAttacks).
 void open_window(GameState& state, WindowTiming timing, std::optional<UnitId> unit);
+// M148 (D-150): opens a triggered rules' window `w` (its side's optional rules with the stratagems of its moment), if
+// its side can use one of them (never once the battle is over); otherwise nothing.
+void open_offer_window(GameState& state, StratagemWindow w);
 // charge.cpp: 11.02 Declare Charge for `unit` (D-097: also by 15.11 Heroic Intervention, in its mode).
 void declare_charge(GameState& state, UnitId unit, std::optional<StratagemMode> heroic, Events& events);
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::Shoot& a);
@@ -179,8 +184,9 @@ void resolve_move_mortal_wounds(GameState& state, const std::vector<ModelId>& pr
 // (D-013), with the MortalWoundsInflicted / ModelDestroyed / UnitDestroyed events. Shared by Desperate Escape
 // (09.07), [HAZARDOUS] (24.15), the stratagems' effects (D-099) and deadly demises (24.08). M104 (D-106): for a unit
 // with Feel No Pain the set waits for its roll first (FlowState::feel_no_pain); unit_abilities.cpp.
+// M148 (D-150): `psychic` when a psychic ability inflicts them (22.03: psychic attacks).
 void inflict_mortal_wounds_by_priority(GameState& state, Unit& unit, int count, const std::vector<ModelId>& priority,
-                                       Events& events);
+                                       Events& events, bool psychic = false);
 
 [[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::MoveModels& d);
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::ProposeModelMove& a);
@@ -646,6 +652,61 @@ void apply_details(GameState& state, Side side, const action::TakeToTheSkies& a,
 void apply_details(GameState& state, Side side, const action::GainMobile& a, DiceSource& dice, Events& events);
 [[nodiscard]] std::optional<PendingDecision> mobile_roll_decision(const GameState& state);
 void make_mobile_roll(GameState& state, DiceSource& dice, Events& events);
+
+// ---- triggered_rules.cpp: M148 (D-150) the records' triggered rules ----
+
+// What happened: the trigger's kind, its unit (selected, that has shot, destroyed, that used the rule, attacked), the
+// rule used (by name), the model an attack is allocated to, and each attacking model with a unit its attacks hit.
+struct Trigger {
+    RecordTrigger kind = RecordTrigger::StartOfTurn;
+    std::optional<UnitId> unit;
+    std::string rule;
+    std::optional<ModelId> model;                     // attack_allocated: the model the attack is allocated to
+    std::vector<std::pair<ModelId, UnitId>> hits;     // has_shot: each attacking model and a unit its batch hit
+    std::vector<ModelId> shooters;                    // has_shot: the models that made the attacks
+};
+// The window a trigger's optional rules are offered in.
+[[nodiscard]] WindowTiming trigger_window(RecordTrigger kind);
+// The rules `t` triggers, in attachment order (each its side's).
+[[nodiscard]] std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger& t);
+// Fires `t`: queues the rules it triggers in 01.03.02's order (the active player's mandatory ones, a window of their
+// optional ones and stratagems, then the opposing player's), at the queue's front with `front`. False (and nothing
+// queued) when it triggers none, or no record is in play: the caller then opens its D-096 window as before.
+bool fire_trigger(GameState& state, const Trigger& t, Events& events, bool front = false);
+// As fire_trigger, falling back to open_window(timing, unit) when nothing triggers (the sites D-097/D-114 opened).
+void fire_or_open_window(GameState& state, const Trigger& t, WindowTiming timing, Events& events);
+// Whether the triggered rules (or a shooting deferred for them) have work now.
+[[nodiscard]] bool triggered_rules_pending(const GameState& state);
+// The decision the triggered rule being resolved needs (pure), or nullopt if progress can move on.
+[[nodiscard]] std::optional<PendingDecision> triggered_rule_decision(const GameState& state);
+// One step of automatic work: the queue's head opened or started, a step resolved, a deferred shooting started.
+void triggered_rule_progress(GameState& state, Events& events);
+// 01.02.02: the persisting effects that last until `lifetime` ends (UntilYourNextCommandPhase: `side`'s).
+void end_rule_effects(GameState& state, RuleLifetime lifetime, Side side);
+// The window's optional triggered rules `side` can use now (stratagems.cpp's offers).
+[[nodiscard]] std::vector<TriggeredRule> triggered_options(const GameState& state, Side side, const StratagemWindow& w);
+[[nodiscard]] std::optional<std::string> triggered_use_problem(const GameState& state, Side side,
+                                                               const StratagemWindow& w, const action::UseRule& a);
+// UseRule in a trigger's window: the window is set aside (queued at the front) while the rule is resolved; in an
+// AttackAllocated window the attack's D is set to 0 (the window carries the attack's index in `batch`).
+void use_triggered_rule(GameState& state, Side side, const action::UseRule& a, Events& events);
+// The RollDice answers of RuleTest, RuleMortalWounds and RuleRoll.
+void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& events);
+void describe_rule_roll(const GameState& state, RollDiceInfo& info);
+// OrderCasualties for the rule's mortal wounds (06.02).
+[[nodiscard]] bool rule_casualties_pending(const GameState& state);
+void resolve_rule_casualties(GameState& state, const std::vector<ModelId>& priority, Events& events);
+[[nodiscard]] int rule_mortal_wounds_owed(const GameState& state);
+// Resilient Organism: the "attack allocated" rule `target`'s player can use for an attack allocated to `model`.
+[[nodiscard]] std::optional<TriggeredRule> allocation_rule(const GameState& state, const Unit& target, ModelId model);
+[[nodiscard]] bool allocation_rule_possible(const GameState& state, const Unit& target);
+void open_allocation_window(GameState& state, UnitId target, ModelId model, std::size_t step);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::ChooseRuleOption& d);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::SelectRuleTargets& d);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::ChooseRuleOption& a);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::SelectRuleTargets& a);
+void apply_details(GameState& state, Side side, const action::ChooseRuleOption& a, DiceSource& dice, Events& events);
+void apply_details(GameState& state, Side side, const action::SelectRuleTargets& a, DiceSource& dice, Events& events);
 
 // ---- helpers ----
 // Every non-empty subset of `ids` (at most 2^10 - 1), in bit order: the target sets legal_actions lists

@@ -56,6 +56,9 @@ void end_game(GameState& state, std::optional<Side> winner, std::string reason, 
     state.flow.disembarked_move.reset();
     state.flow.emergency_disembarks.clear();
     state.flow.surges.clear();  // D-115
+    state.flow.rule_queue.clear();  // D-150
+    state.flow.rule_running.reset();
+    state.flow.deferred_shooting.reset();
     end_firing_deck(state);
     state.pending.reset();
     events.push_back(event::GameOver{winner, std::move(reason), std::move(points), vp});
@@ -299,6 +302,17 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
                 return;
             }
             effect_progress(state, events);
+            continue;
+        }
+        if (triggered_rules_pending(state)) {
+            // M148 (D-150): the records' triggered rules, in 01.03.02's order, once no attack is in progress (05.04.04);
+            // then a shooting unit's attacks set aside for them (D-007 first: a side wiped out ends the game).
+            if (!state.flow.activation && end_game_if_side_wiped_out(state, events)) return;
+            if (auto d = triggered_rule_decision(state)) {
+                state.pending = std::move(d);
+                return;
+            }
+            triggered_rule_progress(state, events);
             continue;
         }
         if (surge_offer_pending(state)) {

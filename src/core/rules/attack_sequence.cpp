@@ -491,7 +491,8 @@ DamageResult resolve_damage(Unit& target, ModelId model, int damage, const FeelN
 InflictDamageResult inflict_damage(Unit& target, std::span<const AllocationGroup> ordered_groups,
                                    std::span<const int> save_rolls, const AttackProfile& profile,
                                    const ModelChooser& choose_model, bool ask_when_forced,
-                                   const DamageRoller& roll_damage, const FeelNoPainRoller& fnp) {
+                                   const DamageRoller& roll_damage, const FeelNoPainRoller& fnp,
+                                   const AllocationGate& zero_damage) {
     InflictDamageResult out;
     std::vector<int> rolls(save_rolls.begin(), save_rolls.end());
     std::sort(rolls.begin(), rolls.end());  // lowest result(s) to highest result(s)
@@ -523,7 +524,9 @@ InflictDamageResult inflict_damage(Unit& target, std::span<const AllocationGroup
                 }
             }
             int d = damage;
-            if (random_damage) {
+            if (zero_damage && zero_damage(out.steps.size(), target, chosen)) {
+                d = 0;  // M148 (D-150): the attack's D set to 0 (app 02.02.01: final; no damage roll)
+            } else if (random_damage) {
                 // D-069: each attack's random D is rolled once its model is selected (05.04 Resolve Damage).
                 step.damage_roll = roll_damage(profile.damage);
                 d = step.damage_roll->value;

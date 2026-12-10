@@ -18,6 +18,7 @@
 #include "core/rules/charge.hpp"
 #include "core/rules/fight.hpp"
 #include "core/rules/random_characteristics.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::core::detail {
@@ -392,7 +393,11 @@ void apply_details(GameState& state, Side, const action::SelectToFight& a, DiceS
     events.push_back(event::UnitSelectedToFight{u.id, a.type, forced});
     // M112 (D-114): 15.03 Epic Challenge's window, "just after a friendly CHARACTER unit is selected to fight" (in the
     // Fight step or as a forced fight: its WHEN is the Fight phase).
-    open_window(state, WindowTiming::AfterSelectedToFight, u.id);
+    // M148 (D-150): with the rules triggered as the unit is selected to fight (a Dark Pact), in 01.03.02's order.
+    Trigger selected;
+    selected.kind = RecordTrigger::SelectedToFight;
+    selected.unit = u.id;
+    fire_or_open_window(state, selected, WindowTiming::AfterSelectedToFight, events);
 }
 
 ValidationResult validate_details(const GameState& state, Side side, const action::PassFight&) {
@@ -481,8 +486,11 @@ void apply_details(GameState& state, Side, const action::SelectRandomAttackWeapo
     // M102 (D-104): 04.01 for these weapons; their A waits for its roll (fight_decision).
     const Unit& u = *state.find_unit(a.unit);
     for (const MeleeWeaponChoice& c : a.weapons) {
-        const WeaponProfile& p = find_model(u, c.model)->weapons[c.weapon_index].profiles[c.profile_index];
-        state.flow.fight->random_attacks.push_back(MeleeRandomAttacks{c, p.attacks, std::nullopt});
+        const Model& m = *find_model(u, c.model);
+        const WeaponProfile& p = m.weapons[c.weapon_index].profiles[c.profile_index];
+        // M148 (D-150): the A with the records' modifiers of it (D3 with +1: D3+1).
+        state.flow.fight->random_attacks.push_back(
+            MeleeRandomAttacks{c, record_weapon_attacks(state, u, m, p).value_or(p.attacks), std::nullopt});
     }
 }
 

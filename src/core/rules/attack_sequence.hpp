@@ -230,11 +230,17 @@ struct InflictDamageResult {
 // only when there is more than one legal model, or for every damaging step when `ask_when_forced`
 // (D-051's preview, which follows each step). D-069: a random D is rolled by `roll_damage` for each attack that
 // inflicts damage, after its model is selected; a random D without a roller is a programmer error (std::logic_error).
+// M148 (D-150): `zero_damage` is asked for each attack that inflicts damage, once its model is selected (05.04 Select
+// Model: the attack is allocated to it), with the attack's index among the save rolls (lowest first): true sets that
+// attack's D to 0 (a record's "attack allocated" rule, Resilient Organism; app 02.02.01: a value set to 0 is final, so
+// no damage roll is made for it).
+using AllocationGate = std::function<bool(std::size_t step, const Unit& target, ModelId model)>;
 [[nodiscard]] InflictDamageResult inflict_damage(Unit& target, std::span<const AllocationGroup> ordered_groups,
                                                  std::span<const int> save_rolls,
                                                  const AttackProfile& profile, const ModelChooser& choose_model,
                                                  bool ask_when_forced = false, const DamageRoller& roll_damage = {},
-                                                 const FeelNoPainRoller& fnp = {});
+                                                 const FeelNoPainRoller& fnp = {},
+                                                 const AllocationGate& zero_damage = {});
 
 // ---- One batch, 05.01 to 05.04 ----
 

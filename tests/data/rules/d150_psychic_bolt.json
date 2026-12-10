@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d150-test-0001",
+    "name": "Psychic Bolt",
+    "hash": "fnv1a64:d150000000000001"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": 1
+          }
+        },
+        {
+          "mortal_wounds": {
+            "dice": "D3",
+            "units": "selected",
+            "psychic": true
+          }
+        }
+      ]
+    }
+  ]
+}
