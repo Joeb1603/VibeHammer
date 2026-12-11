@@ -4,6 +4,19 @@
 workflow. Pull requests here are opened by Claude Code and reviewed by Codex. Every review comment becomes a conversation
 that must be resolved before the pull request merges, so flag what matters and say why.
 
+## Before merging into `main`
+
+- Push changes only to a feature branch and open a PR against `main`. Keep the existing automatic GitHub Codex review and resolve its review conversations.
+- Before merging, review the exact latest PR commit with GPT-6.2 Sol. In a clean checkout of that commit, signed in to Codex with ChatGPT (not an API key), run:
+
+  ```sh
+  git fetch origin main
+  codex review -c 'review_model="gpt-6.2-sol"' --base origin/main
+  ```
+
+- Record the model and reviewed commit SHA on the PR. Address blocking findings and rerun if the head changes. The built-in GitHub review does not count as the Sol pass unless it identifies both Sol and the reviewed head. If Sol or the ChatGPT sign-in is unavailable, leave the PR open and tell the maintainer rather than falling back to a different model or an API key.
+- Don't enable auto-merge for an agent-managed PR. Merge only when the reviews are resolved and GitHub still reports the reviewed head SHA. With GitHub CLI, use `gh pr merge <PR> --rebase --match-head-commit <reviewed-SHA>`.
+
 ## Code Review Rules
 
 Flag as P1:
