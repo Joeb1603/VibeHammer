@@ -205,6 +205,9 @@ To package the game, run `powershell -ExecutionPolicy Bypass -File tools\package
 add `docs/releases/vX.Y.Z.md`, and push the tag `vX.Y.Z`. The Release workflow then builds the zip, tests
 it and publishes it.
 
+Changes reach `main` only through pull requests. Codex reviews each one against the rules in `AGENTS.md`, and a pull
+request merges once every review conversation is resolved.
+
 ## Repository layout
 
 | Path | What it is |
@@ -224,6 +227,7 @@ it and publishes it.
 | `docs/dev/` | developer reference: replays, client flags, the bot arena, packaging and data regeneration |
 | `PLAN.md`, `docs/plan_archive.md` | the milestone plan (current and upcoming), and the finished milestones |
 | `CLAUDE.md` | the architecture and conventions |
+| `AGENTS.md` | the review rules Codex applies to pull requests |
 
 ## Rules text and copyright
 
