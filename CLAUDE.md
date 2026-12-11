@@ -865,10 +865,15 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
      with both positions in a sentence each and your recommendation, and leave the thread unresolved until they answer.
   4. Resolve a thread once it is settled: fixed, agreed, or the user's answer applied. After pushing fixes, ask for one
      more `@codex review`; at most two review rounds a pull request, then settle the rest in the threads.
-  5. Follow `AGENTS.md` → Before merging into `main`: review the exact latest PR head with GPT-6.2 Sol using
-     ChatGPT sign-in, and record the reviewed SHA. When the reviews are resolved, rebase-merge only that SHA.
-     Do not enable auto-merge or merge when the Sol pass is missing, stale, or has unresolved blocking findings.
-  The user gave standing permission to merge on 2026-11-23 and set up this review flow on 2026-12-11.
+  5. Once Codex's last review round is in (no more fixes to push), turn on auto-merge (rebase: `PUT
+     .../pulls/N/ccr/auto_merge` with `merge_method=rebase`); GitHub merges when the last conversation is resolved.
+  6. A Sol review (GPT-6.2 Sol through the Codex CLI) only when the user asks for one on a pull request: then follow
+     `AGENTS.md` → Before merging into `main` (no auto-merge on that pull request until the Sol pass on its latest head is
+     recorded and its findings resolved; merge only that SHA). The Codex CLI and its ChatGPT sign-in last only as long as
+     the container: install it (`npm install -g @openai/codex`) and run `codex login --device-auth`, which gives the user
+     a code to enter. Otherwise don't run it.
+  The user gave standing permission to merge on 2026-11-23, set up this review flow on 2026-12-11 and made the Sol review
+  optional the same day.
 - When work is fully finished and pushed (merged), end the reply with a ready-to-paste prompt for the next piece of
   work (normally the next milestone in `PLAN.md`), headed with the model to use, the `/effort` level (per `PLAN.md`'s
   "Effort levels") and whether plan mode is needed (`PLAN.md` marks those; batch milestones need none). The user asked
