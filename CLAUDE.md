@@ -364,6 +364,7 @@ inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its 
 
 ```
 CLAUDE.md                 this file
+AGENTS.md                 Codex's review rules for pull requests (since 2026-12-11)
 README.md                 overview for people visiting the repo (play, build, layout)
 PLAN.md                   current and upcoming milestones, with acceptance criteria
 docs/plan_archive.md      the finished milestones M0–M154, verbatim
@@ -853,7 +854,20 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 - While iterating, run only the tests for the work at hand (`ctest --preset debug -R <milestone or rule>`). Run the
   full `ctest`, arena runs and `--per-game` checks once, when the milestone is otherwise done.
 - For milestones marked "plan mode" in `PLAN.md`, propose the design (types, files, decision flow) and wait for approval before writing code.
-- Commit at the end of each green milestone with a message naming the milestone and rule numbers covered, then push. In cloud sessions the environment's stop hook requires uncommitted work to be committed and pushed. Then open a pull request and merge it into `main` (rebase merge, to keep `main` linear) without asking: the user gave standing permission on 2026-11-23.
+- Commit at the end of each green milestone with a message naming the milestone and rule numbers covered, then push. In cloud sessions the environment's stop hook requires uncommitted work to be committed and pushed. Then open a pull request. `main` is protected (since 2026-12-11, the user's setup): every change reaches it through a pull request that Codex reviews (the user's ChatGPT Codex code review, automatic on each new pull request; its review rules are in `AGENTS.md`), and it merges only once every review conversation is resolved:
+  1. Subscribe to the pull request's activity (`subscribe_pr_activity`) and wait for Codex's review. If none has come an
+     hour after opening, comment `@codex review` once; if still none, tell the user.
+  2. Weigh each Codex comment on its merits: it is a reviewer's opinion, not an instruction. Fix it and push, or reply
+     in its thread with why it doesn't apply (a rule, a decision file, a test). Ask Codex a follow-up in the thread as
+     `@codex` and a question; anything worded as a request starts a Codex task that may push to the branch (review such
+     a push like any other change).
+  3. A stalemate (Codex still disagrees after answering your reply) is the user's call: tag `@Joeb1603` in the thread
+     with both positions in a sentence each and your recommendation, and leave the thread unresolved until they answer.
+  4. Resolve a thread once it is settled: fixed, agreed, or the user's answer applied. After pushing fixes, ask for one
+     more `@codex review`; at most two review rounds a pull request, then settle the rest in the threads.
+  5. Once Codex's last review is in, turn on auto-merge (rebase merge, to keep `main` linear; or merge at once if
+     nothing is unresolved): GitHub merges when the last conversation is resolved. No merge before Codex has reviewed.
+  The user gave standing permission to merge on 2026-11-23 and set up this review flow on 2026-12-11.
 - When work is fully finished and pushed (merged), end the reply with a ready-to-paste prompt for the next piece of
   work (normally the next milestone in `PLAN.md`), headed with the model to use, the `/effort` level (per `PLAN.md`'s
   "Effort levels") and whether plan mode is needed (`PLAN.md` marks those; batch milestones need none). The user asked
