@@ -458,6 +458,9 @@ needs the X11/GL dev packages (libxrandr, libxinerama, libxcursor, libxi, libgl1
 cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build/linux && (cd build/linux && ctest)
 ```
+The three test targets precompile the headers their files share (`cmake/TestPch.cmake`, option `WH40K_TEST_PCH`, on;
+about 10% off their build on GCC and MSVC). A test file can then compile without an include it needs: configure with
+`-DWH40K_TEST_PCH=OFF` to check a file's own includes.
 GCC's `-Wshadow=local` stands in for MSVC's shadowing warnings, but not every MSVC warning has a GCC twin (an unused
 generic-lambda parameter, C4100). The `Windows build` workflow (`.github/workflows/windows.yml`) builds with MSVC and
 runs every test, on demand only (since 2026-12-06: Actions minutes are metered, Windows counts
