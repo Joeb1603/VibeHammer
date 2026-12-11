@@ -462,12 +462,14 @@ The three test targets precompile the headers their files share (`cmake/TestPch.
 about 10% off their build on GCC and MSVC). A test file can then compile without an include it needs: configure with
 `-DWH40K_TEST_PCH=OFF` to check a file's own includes.
 GCC's `-Wshadow=local` stands in for MSVC's shadowing warnings, but not every MSVC warning has a GCC twin (an unused
-generic-lambda parameter, C4100). The `Windows build` workflow (`.github/workflows/windows.yml`) builds with MSVC and
-runs every test, on demand only (since 2026-12-06: Actions minutes are metered, Windows counts
-double and a run takes 2-3 hours). While working, avoid what MSVC flags and GCC doesn't (shadowing, unused parameters,
-narrowing conversions); start a run (`gh api -X POST repos/{owner}/{repo}/actions/workflows/windows.yml/dispatches -f
-ref=main`) before a release or after a change likely to trip MSVC, and fix a red one first. The Release workflow
-builds and runs every test itself.
+generic-lambda parameter, C4100). The `Windows build` workflow (`.github/workflows/windows.yml`) builds the program
+with MSVC (the engine, the client and the tools; about half an hour), on demand only (since 2026-12-06: Actions minutes
+are metered and Windows counts double). Its `tests` input (`-f "inputs[tests]=true"`) builds and runs every test too,
+2-3 hours: the test programs are three quarters of a full build (since 2026-12-11, the user's call). While working,
+avoid what MSVC flags and GCC doesn't (shadowing, unused parameters, narrowing conversions); start a run (`gh api -X
+POST repos/{owner}/{repo}/actions/workflows/windows.yml/dispatches -f ref=main`) after a change likely to trip MSVC,
+and fix a red one first; add the tests before a release, or after a change whose behaviour could differ on MSVC
+(evaluation order, floating point, the standard library). The Release workflow builds and runs every test itself.
 Regenerating `tests/replays/` (on purpose only) and the rules for saved replays: `docs/dev/replays.md`.
 
 - Packaging (`tools\package.ps1`), GitHub

@@ -1,14 +1,21 @@
-# Builds VibeHammer with MSVC and runs every test on Windows. Cloud sessions build only on Linux with GCC, and MSVC's
-# /W4 /WX flags warnings GCC does not (shadowing, unused parameters): the Windows build broke silently from M95 until
-# the v0.2.0 release found it.
+# Builds VibeHammer with MSVC on Windows. Cloud sessions build only on Linux with GCC, and MSVC's /W4 /WX flags warnings
+# GCC does not (shadowing, unused parameters): the Windows build broke silently from M95 until the v0.2.0 release found it.
 # On demand only (2026-12-06): Actions minutes are metered and Windows runners count
-# double, and a build takes 2-3 hours; running on every pull request and push spent a month's minutes in a week. Start
-# it from the Actions tab, or `gh api -X POST repos/{owner}/{repo}/actions/workflows/windows.yml/dispatches -f ref=main`,
-# before a release or after a change likely to trip MSVC-only warnings. The Release workflow builds and tests itself.
+# double; running on every pull request and push spent a month's minutes in a week. Start it from the Actions tab, or
+# `gh api -X POST repos/{owner}/{repo}/actions/workflows/windows.yml/dispatches -f ref=main`, before a release or after a
+# change likely to trip MSVC.
+# By default it builds the program only (2026-12-11): the engine, the client and the tools, about half an hour. The test
+# programs are three quarters of a full build (2-3 hours), and no Windows failure so far was a program bug only the tests
+# found. Tick "tests" (or add `-f "inputs[tests]=true"`) to build and run every test too; the Release workflow always does.
 name: Windows build
 
 on:
   workflow_dispatch:
+    inputs:
+      tests:
+        description: 'Also build and run every test (2-3 hours instead of about half an hour)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -39,12 +46,24 @@ jobs:
           Write-Host "Using $generator"
           "GENERATOR=$generator" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
-      - name: Build (Release)
+      - name: Configure
         run: |
           cmake -S . -B build/default -G "$env:GENERATOR" -A x64
           if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      # The program: the executables pull in wh40k_core, wh40k_client_logic and wh40k_ai.
+      - name: Build the program (Release)
+        if: ${{ !inputs.tests }}
+        run: |
+          cmake --build build/default --config Release --target wh40k_client_2d wh40k_bot_arena wh40k_datasheet_check
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Build everything (Release)
+        if: ${{ inputs.tests }}
+        run: |
           cmake --build build/default --config Release
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Test (Release)
+        if: ${{ inputs.tests }}
         run: ctest --test-dir build/default -C Release --output-on-failure --parallel 4
