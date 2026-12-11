@@ -1,0 +1,2 @@
+# Override the dedicated local Codex reviewer, not the coding session or the GitHub app.
+review_model = "gpt-6.2-sol"
