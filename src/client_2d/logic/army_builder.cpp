@@ -368,8 +368,16 @@ std::optional<std::string> ArmyBuilder::check_group(Side side, std::size_t unit,
 
 int ArmyBuilder::copies(Side side, const std::string& unit_file) const {
     const auto& units = list(side).units;
-    return static_cast<int>(
-        std::count_if(units.begin(), units.end(), [&](const core::ArmyUnit& u) { return u.unit_file == unit_file; }));
+    if (!has_roster(side)) {
+        return static_cast<int>(
+            std::count_if(units.begin(), units.end(), [&](const core::ArmyUnit& u) { return u.unit_file == unit_file; }));
+    }
+    // 25.03 "the number of units with the same datasheet name" (a roster's limit, as muster_problems counts it): a
+    // catalogue can offer two files of one name. A file that doesn't load is named by its path (sheet_info).
+    const std::string& name = sheet_info(unit_file).name;
+    return static_cast<int>(std::count_if(units.begin(), units.end(), [&](const core::ArmyUnit& u) {
+        return u.unit_file == unit_file || sheet_info(u.unit_file).name == name;
+    }));
 }
 
 void ArmyBuilder::touched(Side side) { edited_[core::side_index(side)] = true; }

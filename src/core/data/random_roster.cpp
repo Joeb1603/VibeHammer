@@ -360,7 +360,8 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
         }
         ArmyList list{faction.name, faction.id, {}, size, std::nullopt};
         const std::vector<const MusterRule*> allies = ally_rules(c);  // M152 (D-154)
-        std::map<std::string, int> copies;
+        std::map<std::string, int> copies;  // by file: the points of later copies (unit_points)
+        std::map<std::string, int> named;   // by datasheet name: 25.03's unit limit
         int points = 0;
         const auto category_ok = [&](const Datasheet& ds, int cost) {
             std::vector<std::string> army;  // M152 (D-154): the units' datasheets with the candidate, for a conditional cap
@@ -387,7 +388,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
         };
         const auto try_add = [&](const std::string& file) {
             const Datasheet& ds = pool.sheets.at(file);
-            if (copies[file] >= roster_unit_limit(ds, size)) return false;  // 25.03
+            if (named[ds.name] >= roster_unit_limit(ds, size)) return false;  // 25.03: units with the same datasheet name
             const std::optional<ArmyUnit> unit = detail::random_unit(ds, file, rng);
             if (!unit) return false;
             const int cost = unit_points(ds, *unit, copies[file]);
@@ -404,6 +405,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             list.units.push_back(*unit);
             points += cost;
             ++copies[file];
+            ++named[ds.name];
             return true;
         };
         if (!try_add(warlords[rng.below(warlords.size())])) continue;

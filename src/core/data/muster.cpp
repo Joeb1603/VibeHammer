@@ -233,8 +233,10 @@ void unit_checks(const ArmyList& list, const Catalogue& c, std::span<const Datas
             out.push_back({i, *p});
         }
         if (sheets[i] == nullptr) continue;
-        // 25.03: the unit limit (D-141: computed from the keywords, BSData's lower force limit kept).
-        const int copy = ++copies[u.unit_file];
+        // 25.03: the unit limit (D-141: computed from the keywords, BSData's lower force limit kept), on "the number of
+        // units with the same datasheet name": counted by name, not by file, since a catalogue can offer two files of one
+        // name (Black Templars' own Gladiator Lancer and the Space Marines one).
+        const int copy = ++copies[sheets[i]->name];
         const int limit = roster_unit_limit(*sheets[i], list.battle_size);
         if (copy > limit) {
             out.push_back({i, "25.03: at " + std::string(battle_size_name(list.battle_size)) + " an army may include at most " +
