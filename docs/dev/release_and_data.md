@@ -13,7 +13,8 @@ Moved verbatim from `CLAUDE.md` in M84. `CLAUDE.md` keeps a pointer here; read t
   `docs/releases/vX.Y.Z.md`, then push tag `vX.Y.Z` (or run the Release workflow by hand with that tag). Cloud
   sessions can't push tags (the git proxy refuses them): they start it with
   `gh api -X POST repos/{owner}/{repo}/actions/workflows/release.yml/dispatches -f ref=main -f "inputs[tag]=vX.Y.Z"`.
-  The `Windows build` workflow runs on demand only (Actions minutes); the Release workflow builds and runs every test.
+  The `Windows build` workflow runs on demand only (Actions minutes) and builds the program only unless its `tests`
+  input is ticked; the Release workflow builds and runs every test.
   `.github/workflows/release.yml` builds on Windows, runs ctest, packages and attaches
   `VibeHammer-vX.Y.Z-windows-x64.zip`.
 
