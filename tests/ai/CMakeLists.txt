@@ -72,6 +72,8 @@ add_executable(wh40k_ai_tests
     m154_test.cpp)
 
 target_link_libraries(wh40k_ai_tests PRIVATE wh40k_ai GTest::gtest_main)
+wh40k_test_pch(wh40k_ai_tests "${PROJECT_SOURCE_DIR}/src/client_2d/logic/session.hpp"
+               "${PROJECT_SOURCE_DIR}/src/ai/bot.hpp" "${PROJECT_SOURCE_DIR}/src/ai/arena.hpp")
 target_include_directories(wh40k_ai_tests PRIVATE ${PROJECT_SOURCE_DIR}/tests)
 target_compile_definitions(wh40k_ai_tests PRIVATE
     WH40K_REPO_ROOT="${PROJECT_SOURCE_DIR}"
