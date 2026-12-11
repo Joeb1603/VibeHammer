@@ -6,16 +6,22 @@ that must be resolved before the pull request merges, so flag what matters and s
 
 ## Before merging into `main`
 
-- Push changes only to a feature branch and open a PR against `main`. Keep the existing automatic GitHub Codex review and resolve its review conversations.
-- Before merging, review the exact latest PR commit with GPT-6.2 Sol. In a clean checkout of that commit, signed in to Codex with ChatGPT (not an API key), run:
+- Push changes only to a feature branch and open a PR against `main`. The automatic GitHub Codex review is the required
+  review: resolve its review conversations, and the PR then merges (auto-merge, rebase).
+- A review with GPT-6.2 Sol is optional, run only when the maintainer asks for one on a PR (since 2026-12-11; it was
+  required from 31d6ffe until then). When asked, in a clean checkout of the PR's latest commit, signed in to Codex with
+  ChatGPT (not an API key), run:
 
   ```sh
   git fetch origin main
   codex review -c 'review_model="gpt-6.2-sol"' --base origin/main
   ```
 
-- Record the model and reviewed commit SHA on the PR. Address blocking findings and rerun if the head changes. The built-in GitHub review does not count as the Sol pass unless it identifies both Sol and the reviewed head. If Sol or the ChatGPT sign-in is unavailable, leave the PR open and tell the maintainer rather than falling back to a different model or an API key.
-- Don't enable auto-merge for an agent-managed PR. Merge only when the reviews are resolved and GitHub still reports the reviewed head SHA. With GitHub CLI, use `gh pr merge <PR> --rebase --match-head-commit <reviewed-SHA>`.
+  Record the model and the reviewed commit SHA on the PR, and post each finding as a review comment so it is resolved
+  like the others. Rerun it if the head changes before merging. Until the Sol pass is done, don't enable auto-merge on
+  that PR; then merge only the reviewed SHA (`gh pr merge <PR> --rebase --match-head-commit <reviewed-SHA>`, or the REST
+  merge with `sha`). If Sol or the ChatGPT sign-in is unavailable, leave that PR open and tell the maintainer rather than
+  falling back to a different model or an API key.
 
 ## Code Review Rules
 
