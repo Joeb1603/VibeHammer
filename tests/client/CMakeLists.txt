@@ -86,6 +86,7 @@ add_executable(wh40k_client_tests
     client_logic_test.cpp)
 
 target_link_libraries(wh40k_client_tests PRIVATE wh40k_client_logic GTest::gtest_main)
+wh40k_test_pch(wh40k_client_tests "${PROJECT_SOURCE_DIR}/src/client_2d/logic/session.hpp")
 # The shared test helpers (tests/test_helpers.hpp, tests/support/) use only core and gtest.
 target_include_directories(wh40k_client_tests PRIVATE ${PROJECT_SOURCE_DIR}/tests)
 target_compile_definitions(wh40k_client_tests PRIVATE

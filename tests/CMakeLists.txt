@@ -109,6 +109,7 @@ add_executable(wh40k_tests
     m153_client_queries_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)
+wh40k_test_pch(wh40k_tests)
 target_include_directories(wh40k_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 # Lets tests find data/ (scenario unit_file paths are relative to the repo root) and the saved replays.
 target_compile_definitions(wh40k_tests PRIVATE
