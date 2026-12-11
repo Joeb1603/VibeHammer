@@ -288,7 +288,8 @@ TEST(M149_Text, InfernalVigoursHealHasWords) {
     EXPECT_TRUE(has(line, "INFERNAL VIGOUR: model ")) << line;
     EXPECT_TRUE(has(line, " heals 1 wound (2 W left)")) << line;
     log.push_back(LogEntry{"roll", rolled});
-    const DiceCard* card = card_titled(dice_cards(gs, log, 1), roll_label(RollKind::RuleRoll));
+    const std::vector<DiceCard> cards = dice_cards(gs, log, 1);  // kept: the card points into it
+    const DiceCard* card = card_titled(cards, roll_label(RollKind::RuleRoll));
     ASSERT_NE(card, nullptr);
     EXPECT_EQ(card->rule, "02.02.04");
     EXPECT_EQ(card->result, "4 wounds");
@@ -351,7 +352,8 @@ TEST(M149_Text, FleshyCursesTableHasWords) {
     const std::string line = format_event(the_one<event::RuleDiceRolled>(rolled));
     EXPECT_TRUE(has(line, "FLESHY CURSE: rolled 3 (row 2 of its table)")) << line;
     log.push_back(LogEntry{"roll", rolled});
-    const DiceCard* card = card_titled(dice_cards(gs, log, 2), roll_label(RollKind::RuleRoll));
+    const std::vector<DiceCard> cards = dice_cards(gs, log, 2);  // kept: the card points into it
+    const DiceCard* card = card_titled(cards, roll_label(RollKind::RuleRoll));
     ASSERT_NE(card, nullptr);
     EXPECT_EQ(card->result, "Row 2");
     EXPECT_EQ(card->rule, "D-151");
