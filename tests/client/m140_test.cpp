@@ -369,6 +369,37 @@ TEST(M140_AddUnit, TheCataloguesDatasheetsSearchableFilterableWithTheUnloadableG
     EXPECT_TRUE(b.add_unit(Side::A, first.unit_file).has_value());
 }
 
+// 25.03 "the number of units with the same datasheet name": Black Templars' own Gladiator Lancer and the Space Marines
+// one share one limit in the builder too.
+TEST(M140_AddUnit, DatasheetsOfOneNameShareTheUnitLimit) {
+    const std::string own = "data/units/imperium_black_templars/gladiator_lancer.json";
+    const std::string marines = "data/units/imperium_space_marines/gladiator_lancer.json";
+    ArmyBuilder b(repo_root());
+    ASSERT_EQ(b.set_faction(Side::A, "imperium_black_templars"), std::nullopt);
+    ASSERT_EQ(b.list(Side::A).battle_size, BattleSize::Incursion);
+    ASSERT_EQ(b.add_unit(Side::A, own), std::nullopt);
+    ASSERT_EQ(b.add_unit(Side::A, marines), std::nullopt);
+    const std::string refusal = "25.03: at Incursion an army may include at most 2 'Gladiator Lancer' units";
+    for (const std::string& file : {own, marines}) {
+        const std::optional<std::string> why = b.add_unit(Side::A, file);
+        ASSERT_TRUE(why) << file;
+        EXPECT_NE(why->find(refusal), std::string::npos) << *why;
+    }
+    const std::optional<std::string> copy = b.duplicate_unit(Side::A, 0);
+    ASSERT_TRUE(copy);
+    EXPECT_NE(copy->find(refusal), std::string::npos) << *copy;
+    std::size_t listed = 0;
+    for (const AddUnitView& v : b.add_list(Side::A, AddUnitFilter{"Gladiator Lancer", "", false})) {
+        if (v.unit_file != own && v.unit_file != marines) continue;
+        ++listed;
+        EXPECT_EQ(v.copies, 2) << v.unit_file;
+        ASSERT_TRUE(v.refusal) << v.unit_file;
+        EXPECT_NE(v.refusal->find(refusal), std::string::npos) << *v.refusal;
+    }
+    EXPECT_EQ(listed, 2u);
+    EXPECT_FALSE(any_problem(b, Side::A, "'Gladiator Lancer' units"));
+}
+
 TEST(M140_AddUnit, EachFactionsDatasheetsAreReadOnce) {
     ArmyBuilder b(repo_root());
     ASSERT_EQ(b.set_faction(Side::A, "imperium_space_wolves"), std::nullopt);  // the biggest: 164 offered

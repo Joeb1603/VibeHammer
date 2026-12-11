@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdint>
 #include <fstream>
 #include <memory>
 #include <regex>
@@ -22,8 +23,10 @@
 #include "core/data/army_list.hpp"
 #include "core/data/attachment.hpp"
 #include "core/data/catalogue.hpp"
+#include "core/data/faction_index.hpp"
 #include "core/data/load_error.hpp"
 #include "core/data/muster.hpp"
+#include "core/data/random_roster.hpp"
 #include "core/data/scenario_loader.hpp"
 #include "core/model/keywords.hpp"
 #include "core/serialization/json.hpp"
@@ -367,6 +370,51 @@ TEST(R25_03_SelectBattleSize, TooManyUnitsWithTheSameDatasheetName) {
     l.units.push_back(new_unit(kHavocs));
     const auto p = with(problems(l, csm()), "25.03: at Incursion an army may include at most 2 'Havocs' units (this is the third)");
     ASSERT_EQ(p.size(), 1u) << all(problems(l, csm()));
+    EXPECT_EQ(p.front().unit, l.units.size() - 1);
+}
+
+// 25.03 "the number of units with the same datasheet name": Black Templars offers its own Gladiator Lancer and the Space
+// Marines one, two files of one name, which share one unit limit.
+constexpr const char* kOwnLancer = "data/units/imperium_black_templars/gladiator_lancer.json";
+constexpr const char* kMarinesLancer = "data/units/imperium_space_marines/gladiator_lancer.json";
+
+const Faction& black_templars() {
+    static const Faction f = [] {
+        const auto root = repo_root();
+        const std::vector<FactionIndexEntry> index = faction_index(root, load_factions(root));
+        const FactionIndexEntry* e = find_index_entry(index, "imperium_black_templars");
+        if (e == nullptr) throw std::logic_error("no Black Templars faction");
+        return catalogue_faction(root, *e);
+    }();
+    return f;
+}
+
+int count_named(const ArmyList& l, const std::string& name) {
+    return static_cast<int>(std::count_if(l.units.begin(), l.units.end(),
+                                          [&](const ArmyUnit& u) { return army_resolver()(u.unit_file).name == name; }));
+}
+
+TEST(R25_03_SelectBattleSize, DatasheetsOfOneNameShareTheUnitLimit) {
+    ASSERT_EQ(army_resolver()(kOwnLancer).name, "Gladiator Lancer");
+    ASSERT_EQ(army_resolver()(kMarinesLancer).name, "Gladiator Lancer");
+    // A legal Strike Force roster without a Gladiator Lancer (the first seed that draws none).
+    ArmyList l;
+    for (std::uint64_t seed = 1;; ++seed) {
+        ASSERT_LE(seed, 20u) << "no seed draws a roster without a Gladiator Lancer";
+        l = random_roster_army(black_templars(), army_resolver(), seed, BattleSize::StrikeForce);
+        if (count_named(l, "Gladiator Lancer") == 0) break;
+    }
+    const std::string limit = "'Gladiator Lancer' units";
+    // Three in all (two of one file, one of the other): within the limit of 3.
+    l.units.push_back(new_unit(kOwnLancer));
+    l.units.push_back(new_unit(kOwnLancer));
+    l.units.push_back(new_unit(kMarinesLancer));
+    EXPECT_TRUE(with(problems(l, black_templars()), limit).empty()) << all(problems(l, black_templars()));
+    // A fourth, though only the second of its file, is one too many.
+    l.units.push_back(new_unit(kMarinesLancer));
+    const auto p = with(problems(l, black_templars()),
+                        "25.03: at Strike Force an army may include at most 3 'Gladiator Lancer' units (this is the fourth)");
+    ASSERT_EQ(p.size(), 1u) << all(problems(l, black_templars()));
     EXPECT_EQ(p.front().unit, l.units.size() - 1);
 }
 
