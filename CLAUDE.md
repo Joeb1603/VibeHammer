@@ -865,8 +865,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
      with both positions in a sentence each and your recommendation, and leave the thread unresolved until they answer.
   4. Resolve a thread once it is settled: fixed, agreed, or the user's answer applied. After pushing fixes, ask for one
      more `@codex review`; at most two review rounds a pull request, then settle the rest in the threads.
-  5. Once Codex's last review is in, turn on auto-merge (rebase merge, to keep `main` linear; or merge at once if
-     nothing is unresolved): GitHub merges when the last conversation is resolved. No merge before Codex has reviewed.
+  5. Follow `AGENTS.md` → Before merging into `main`: review the exact latest PR head with GPT-6.2 Sol using
+     ChatGPT sign-in, and record the reviewed SHA. When the reviews are resolved, rebase-merge only that SHA.
+     Do not enable auto-merge or merge when the Sol pass is missing, stale, or has unresolved blocking findings.
   The user gave standing permission to merge on 2026-11-23 and set up this review flow on 2026-12-11.
 - When work is fully finished and pushed (merged), end the reply with a ready-to-paste prompt for the next piece of
   work (normally the next milestone in `PLAN.md`), headed with the model to use, the `/effort` level (per `PLAN.md`'s
