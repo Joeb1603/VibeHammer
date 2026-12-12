@@ -327,6 +327,9 @@ engine feature reaches it as new legal actions. What has to change is how it val
 8. **Time.** 2,000 points with reserves and reactions is far more to search than today's 1,000; budgets and the
    p95 time per decision are re-measured at each step.
 
+The user's playtest of 2026-12-12 (`docs/playtest_feedback.md` item 6) found units still holding back off the
+objectives and not trying to kill, as `docs/botfeedback.md` item 1 did at M70: item 1 here is the fix.
+
 Done when: on every primary mission the bot beats a baseline that ignores the mission, and loses no mission family
 badly to itself with sides swapped.
 
@@ -341,6 +344,10 @@ One slice per engine feature, each through `GameSession::submit` as now:
 - ability effects made visible: which modifiers apply to a roll and why, auras drawn on the board;
 - the army builder for every faction and battle size, roster import, and a coverage warning per list;
 - the terrain editor (Phase 2 needs it early). *Done early in M129 (D-131).*
+
+- the user's playtest notes of 2026-12-12 (`docs/playtest_feedback.md`): waiting on the opponent's dice (on by
+  default), the secondary draw shown as a draw, clearer mission and card texts, Fire Overwatch's targets on the board,
+  lines from shooter to target, and each weapon's expected outcome against each target.
 
 Mouse-only flows still need the user's manual pass on Windows after each.
 
