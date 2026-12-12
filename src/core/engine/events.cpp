@@ -152,18 +152,20 @@ std::string_view event_rule(const GameEvent& e) {
             if constexpr (std::is_same_v<T, event::GameOver>) {
                 if (x.vp) return "D-084";
                 if (x.points) return "D-076";
+                return name_rule<T>().rule;
             }
             // D-099 (M97): 15.05 Explosives or 15.06 Crushing Impact.
-            if constexpr (std::is_same_v<T, event::ModelAndEnemySelected> ||
-                          std::is_same_v<T, event::StratagemDiceRolled>) {
+            else if constexpr (std::is_same_v<T, event::ModelAndEnemySelected> ||
+                               std::is_same_v<T, event::StratagemDiceRolled>) {
                 return stratagem_rule(x.stratagem);
             }
-            if constexpr (std::is_same_v<T, event::UnreadableAbility>) return x.rule;  // D-106: the ability's rule
+            else if constexpr (std::is_same_v<T, event::UnreadableAbility>) return x.rule;  // D-106: the ability's rule
             // M111 (D-113): 18.04's disembark move, or 18.05's emergency disembark move.
-            if constexpr (std::is_same_v<T, event::DisembarkStarted> || std::is_same_v<T, event::UnitDisembarked>) {
+            else if constexpr (std::is_same_v<T, event::DisembarkStarted> ||
+                               std::is_same_v<T, event::UnitDisembarked>) {
                 return disembark_mode_rule(x.mode);
             }
-            return name_rule<T>().rule;
+            else return name_rule<T>().rule;
         },
         e);
 }
