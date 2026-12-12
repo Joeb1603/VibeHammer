@@ -481,6 +481,11 @@ Open for the user:
 The long-range map from here to a full game with any army on any mission (phases, order, open questions) is
 `docs/roadmap.md`. The items below are the nearer, smaller ones; each roadmap item still becomes a milestone here first.
 
+- **Playtest feedback (2026-12-12):** `docs/playtest_feedback.md`, seven items from the user's play of `main` after
+  batch 4.1, none done: the opponent's dice to accept (on by default, the user's top item), the secondary draw, the
+  mission texts, Fire Overwatch's targets, shooter-to-target lines, the bot playing to survive, and expected outcomes
+  when picking targets. To schedule with the user beside batch 4.2.
+
 - **Dice pop-up polish:** done in M95 (a shown critical die has a gold border).
 - **Engine-paced dice rolls (Option 2 of M20):** done in M94 (D-095).
 0. **Deployment step:** done in M74 (engine), M76 (client) and M77 (the bots' heuristic), in the custom-battles batch
