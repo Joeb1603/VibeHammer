@@ -1,0 +1,87 @@
+# Playtest feedback: the user's notes from playing `main`
+
+Notes from the user's playtest of `main` after batch 4.1 (M145-M155), recorded 2026-12-12 against `fa1b734`. Nothing
+here had been done then; items 1 and 2 are done since (D-158). Each item says what was seen, what the code does today (where it was checked) and what a fix
+could look like. A fix needs a milestone in `PLAN.md` first, agreed with the user. `docs/botfeedback.md` holds the
+older bot notes (M70); item 6 below overlaps its first item.
+
+The items fall into three groups:
+- the client: items 1-5 and 7 (roadmap Phase 6);
+- the bot: item 6 (roadmap Phase 5);
+- the words of the mission cards: item 3 (Phase 6, with the cards' data from Phase 2).
+
+## 1. Seeing the opponent's dice (the user's top item)
+
+- [x] **Done (D-158).** "Wait for me on the bot's dice", on by default; volleys are still one card per roll.
+- **Seen.** With the bot as opponent you can't tell what it rolled: its dice go by without you seeing them. The
+  user wants an option that makes you accept each of the enemy's rolls before the game goes on, **on by default**.
+- **Today.** `AppSettings::show_dice` (D-033) is already on by default, but a bot's dice card rolls and continues by
+  itself at the bot's speed (`dice_popup.hpp`, D-054, D-062): it shows no Continue button. So "on" shows the bot's
+  rolls only for as long as the bot's pace allows. If `vibehammer_settings.json` turned `show_dice` off in an earlier
+  game, every pop-up is off, the human's own too.
+- **A fix.** A new setting, "Wait for me on the opponent's rolls", on by default: a bot's dice card stops with a
+  Continue button, like the human's own. Possibly by roll kind (hit, wound, save, damage, battle-shock, charge), so
+  that a 20-shot volley is one card and not one click per die. Check that the defaults and the saved settings file
+  don't leave it off for someone upgrading.
+
+## 2. The secondary-card draw is shown as a dice roll
+
+- [x] **Done (D-158).** A Draw button, no dice, then the card drawn face up with its words.
+- **Seen.** Drawing secondary cards (Tactical) feels odd: it's a dice roll.
+- **Today.** M127 (D-129) made each draw a `RollDice{SecondaryDraw}`: D6s that pick a card uniformly from the deck, so
+  that drawing goes through D-095's dice like every random event (determinism, saves and replays). The client words it
+  "Draw a secondary mission" and shows the dice card (`dice_cards.cpp`).
+- **A fix.** Keep the engine as it is (the dice keep the game replayable), but show the draw as a draw: a "Draw"
+  button and the card turned face up, with no dice faces shown. The D6s can stay in the log for anyone who wants them.
+
+## 3. The mission texts and other descriptions are hard to follow
+
+- [ ] **Seen.** The mission texts are "about as clear as mud", and other descriptions, missions' especially, are weak.
+  (The user raised this twice.)
+- **Today.** No card's own text is stored: the client writes each card in our own words from its structure
+  (`card_text.hpp`, M133, D-135), which reads like the scoring language (rows, counts, filters) rather than a card.
+- **A fix.** A writing pass on `card_text` with the user: for each card a one-line summary first ("Hold more
+  objectives than your opponent"), then what scores, when and how much, then the details. Check each card's words
+  against the app's card in `docs/gdmissions/` for clarity (in our own words, not its text). The same pass for the
+  other weak descriptions the user meets: secondaries' WHEN DRAWN, actions, card rules' selections, the Mission
+  panel's VP lines. Ask the user for the worst examples first.
+
+## 4. Fire Overwatch's targets are picked only from the top bar
+
+- [ ] **Seen.** In Fire Overwatch the targets were picked only through the top bar, not by clicking on the board as
+  in a normal Shoot.
+- **Today.** Not yet checked in the code. Fire Overwatch's unit answers a `SnapShoot` decision with a Shoot of type
+  Snap (D-097, M96), and the decision panel has its own path for it (`decision_panel.cpp`).
+- **A fix.** Snap shooting uses the same board flow as the Shooting phase: click shooters and targets on the board,
+  with the same previews. Confirm by a save waiting at a SnapShoot decision (`--load`) before planning it.
+
+## 5. Who is shooting whom isn't shown
+
+- [ ] **Seen.** There is no visual cue for what is shooting what, the bot's shooting especially.
+- **A fix.** While a unit's attacks are declared and resolved, draw a line or arrow from each firing model (or the
+  unit) to its target unit, coloured by weapon, and keep it during the dice. The same for fights (who fights whom),
+  overwatch and the opponent's turn. A short "Hive Tyrant shoots Legionaries 1 with Heavy venom cannon" banner too.
+
+## 6. The bots don't go for objectives or kills; they play to survive
+
+- [ ] **Seen.** Some bot units mess about off the objectives and don't try to take them or kill anything: they seem
+  to be trying only to stay alive.
+- **Today.** This is `docs/botfeedback.md`'s item 1 again (2026-11-09, M70), after M78-M83 (teamwork), M87 and M134
+  (objectives and the mission forecast). Each unit's move is still scored largely on its own exchange with the
+  enemy (D-066, D-077), so a unit that loses its trade holds back. The objective terms (D-086) are written for the
+  house mission and only read the mission pack's forecast; M91's terrain and objective play is off by default
+  (D-092).
+- **A fix.** Roadmap Phase 5 item 1 (mission-generic scoring: value moves by the expected VP swing) and the army-wide
+  position (arriving together). Bot personalities (`PLAN.md`'s Later item 2) could give an Aggressive preset now.
+  Measure "turns a unit spends more than 12\" from any objective and any enemy" in the arena, so the fix can be shown.
+
+## 7. Help picking the right weapon for the target
+
+- [ ] **Seen.** When selecting targets, the user wants to see which attack is more effective: a strong attack (high
+  S, AP, D) against a tough target, many dice against a horde.
+- **Today.** The client's attack previews (`selection_attack_values`, M153) show the values a profile is built
+  from, not an outcome. The bot already computes expected damage per weapon and target (its odds cache).
+- **A fix.** On the target picker, an expected-outcome line per weapon and candidate target: average wounds caused
+  and models killed (or "best into this target" / "wasted on this target" badges), from a read-only core query of
+  the expected hits, wounds, failed saves and damage. The core part is a query like the bot's odds (shared, not the
+  bot's code). Rank the targets in the list by it.
