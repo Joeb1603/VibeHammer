@@ -156,7 +156,9 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
     ImGui::PushStyleColor(ImGuiCol_Button, side_colour);
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, side_colour);
     ImGui::PushStyleColor(ImGuiCol_ButtonActive, side_colour);
-    ImGui::SmallButton(card.roller == core::Side::A ? "Side A rolls" : "Side B rolls");
+    // D-158: a secondary card drawn is a draw, not a roll.
+    ImGui::SmallButton(card.card_draw ? (card.roller == core::Side::A ? "Side A draws" : "Side B draws")
+                                      : (card.roller == core::Side::A ? "Side A rolls" : "Side B rolls"));
     ImGui::PopStyleColor(3);
     ImGui::SameLine();
     ImGui::TextDisabled("%s  (%s)", counter.c_str(), card.rule.c_str());
@@ -276,8 +278,9 @@ bool DicePopup::draw_prompt(Rectangle area, float ui_scale, const DiceCard& card
         prompt_shown_ = true;
         prompt_focus_ = true;
     }
-    begin_card_window(area, ui_scale, card, Look::FaceDown, "Not rolled yet", now, prompt_focus_);
-    const bool roll = big_button("Roll", true) || enter_or_space();
+    begin_card_window(area, ui_scale, card, Look::FaceDown, card.card_draw ? "Not drawn yet" : "Not rolled yet", now,
+                      prompt_focus_);
+    const bool roll = big_button(card.card_draw ? "Draw" : "Roll", true) || enter_or_space();  // D-158
     ImGui::End();
     if (roll) prompt_shown_ = false;
     return roll;
@@ -369,7 +372,7 @@ std::optional<core::GameAction> DicePopup::draw(Rectangle area, float ui_scale, 
             }
         } else if (revealed_) {
             if (!revealed_at_) revealed_at_ = now;
-            if (now - *revealed_at_ >= pace->dwell_s) auto_advance = true;
+            if (!pace->wait_for_continue && now - *revealed_at_ >= pace->dwell_s) auto_advance = true;
         }
     }
     // M48 (D-059): a left click on the bare board: io.WantCaptureMouse is false when no ImGui window is under
@@ -391,6 +394,8 @@ std::optional<core::GameAction> DicePopup::draw(Rectangle area, float ui_scale, 
     // bot's while the bots are paused or the setting is off). A paced card has a dim line instead; Enter / Space
     // and a click on the pop-up or the bare board still skip its wait.
     const bool buttons = !pace.has_value();
+    // D-158: a bot's card that waits for Continue shows it once its dice show (it still rolls by itself).
+    const bool continue_button = buttons || (revealed_ && pace->wait_for_continue);
     if (revealed_) {
         ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.3f);
         ImGui::PushTextWrapPos(0.0f);  // M61: a re-roll card's result can be long (the window edge wraps it)
@@ -402,7 +407,7 @@ std::optional<core::GameAction> DicePopup::draw(Rectangle area, float ui_scale, 
         if (window != nullptr) {
             answer = window_buttons(*window);  // D-096: the window's answer closes the card
             advance = answer.has_value();
-        } else if (buttons) {
+        } else if (continue_button) {
             if (big_button(label, true) || enter_or_space()) advance = true;
         } else {
             dim_button_row("Continuing...");
@@ -419,7 +424,7 @@ std::optional<core::GameAction> DicePopup::draw(Rectangle area, float ui_scale, 
     // M48: a click on the pop-up itself skips; on its button, the button acts on its release instead. M49: with
     // no button (a paced card), a click anywhere on the pop-up, its dim line included, skips.
     if (ImGui::IsWindowHovered()) {
-        click_target = buttons && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)
+        click_target = continue_button && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)
                            ? DiceClickTarget::PopUpButton
                            : DiceClickTarget::PopUp;
     }
@@ -427,8 +432,8 @@ std::optional<core::GameAction> DicePopup::draw(Rectangle area, float ui_scale, 
     if (click_skips_bot_dice_wait(clicked, click_target) && !advance) {
         if (!revealed_ && !rolling_since_) {
             rolling_since_ = now;
-        } else if (revealed_) {
-            auto_advance = true;
+        } else if (revealed_ && !continue_button) {
+            auto_advance = true;  // D-158: a card waiting for Continue goes on only by its button (or Enter / Space)
         }
     }
     if (advance || auto_advance) next();

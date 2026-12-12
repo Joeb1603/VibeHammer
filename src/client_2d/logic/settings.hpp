@@ -62,6 +62,9 @@ struct AppSettings {
     bool auto_allocate = false;   // D-038
     bool warn_end_shooting = true;  // D-038
     bool offer_stratagems = true;   // D-096 (M95): a human is asked at each reaction window; off: declined for them
+    // D-158 (playtest feedback item 1): against one bot, its dice card stays up once rolled until you press Continue,
+    // even with "Show dice pop-ups" off (it then shows only the bot's cards). Missing in an older file, so on.
+    bool wait_on_bot_dice = true;
     float ui_scale = 1.0f;        // the user's "UI scale" (D-028), kMinUiScale..kMaxUiScale
     CustomBattleSettings custom_battle;  // M75: the army builder's last setup
 

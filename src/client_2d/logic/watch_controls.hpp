@@ -32,6 +32,14 @@ enum class DiceClickTarget { BareBoard, PopUp, PopUpButton, OtherWindow };
 [[nodiscard]] bool bot_dice_paced(bool bot_card, bool paused) noexcept;
 [[nodiscard]] bool dice_buttons_shown(bool bot_card, bool paused) noexcept;
 
+// D-158 (playtest feedback item 1): a bot's paced card, once its dice show, waits for Continue (it doesn't go on
+// by itself after its dwell) when "Wait for me on the bot's dice" is on and a human plays against it (never while
+// watching bot vs bot).
+[[nodiscard]] bool bot_dice_wait_for_continue(bool wait_setting, bool watching) noexcept;
+// D-158: whether a roll's card is shown at all: every card with "Show dice pop-ups" on; with it off, a bot's card
+// still is while the bot's dice are waited on (a human plays against it and the setting is on).
+[[nodiscard]] bool dice_card_shown(bool show_dice, bool bot_card, bool wait_on_bot_dice) noexcept;
+
 // One speed faster / slower (Slow, Normal, Fast, Instant), stopping at the ends.
 [[nodiscard]] BotSpeed faster(BotSpeed speed);
 [[nodiscard]] BotSpeed slower(BotSpeed speed);

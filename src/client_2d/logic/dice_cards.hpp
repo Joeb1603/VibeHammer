@@ -39,6 +39,10 @@ struct DiceCard {
     // waiting just after a roll finds its card. nullopt on a card with no roll of its own.
     std::optional<core::RollKind> roll{};
     core::UnitId unit{};
+    // Playtest feedback item 2 (D-158): a secondary mission card drawn (RollDice{SecondaryDraw}), not dice: the
+    // pre-roll card has a Draw button and no dice, and the card drawn is shown face up (its name as the result, its
+    // words as the notes). The D6s that picked it stay in core (D-129) and the log.
+    bool card_draw = false;
 };
 
 // D-053 (M37): whether the card has dice to roll. A card with none ("No hits to roll for") is shown with its

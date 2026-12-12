@@ -7,6 +7,7 @@
 
 #include "army_rules_view.hpp"
 #include "core/rules/record_effects.hpp"
+#include "core/rules/secondaries.hpp"
 #include "core/dice/modifiers.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/events.hpp"
@@ -17,6 +18,7 @@
 #include "core/state/triggered_rules.hpp"
 #include "core/state/queries.hpp"
 #include "action_text.hpp"
+#include "card_text.hpp"
 #include "event_text.hpp"
 #include "unit_style.hpp"
 
@@ -493,6 +495,24 @@ DiceCard save_card(const core::GameState& state, const AttackContext& c, core::U
     return card;
 }
 
+// D-158 (playtest feedback item 2): the secondary card drawn, face up: its name and its words, no dice.
+DiceCard secondary_drawn_card(const core::GameState& state, const core::event::SecondaryMissionDrawn& e) {
+    DiceCard card;
+    card.title = "Secondary mission drawn";
+    card.purpose = state.side(e.side).name + " draws a card from their secondary mission deck";
+    card.result = e.card;
+    card.rule = "D-129";
+    card.roller = e.side;
+    card.roll = core::RollKind::SecondaryDraw;
+    card.card_draw = true;
+    if (const core::SecondaryCard* sc = core::find_secondary_card(state, e.card)) {
+        for (std::string& line : secondary_card_lines(*sc, core::SecondaryMode::Tactical, state.battle_rounds)) {
+            card.notes.push_back(EffectLine{std::move(line), EffectKind::Info});
+        }
+    }
+    return card;
+}
+
 std::vector<DieFace> two_dice(const core::TwoD6& roll, bool pass, bool neutral) {
     return {DieFace{roll.dice[0], pass, false, neutral}, DieFace{roll.dice[1], pass, false, neutral}};
 }
@@ -566,6 +586,8 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                         if (show) cards.push_back(sustained_hits_card(state, c, e));
                     } else if constexpr (std::is_same_v<T, ev::MeleeAttacksRolled>) {
                         if (show) cards.push_back(melee_attacks_card(state, e));  // M102 (D-104)
+                    } else if constexpr (std::is_same_v<T, ev::SecondaryMissionDrawn>) {
+                        if (show) cards.push_back(secondary_drawn_card(state, e));  // D-158
                     } else if constexpr (std::is_same_v<T, ev::AdvanceRolled>) {
                         // D-045: a kept roll (D-005) was not rolled again, so there is nothing to roll.
                         if (!show || e.reused) return;
@@ -960,11 +982,16 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
                                : "Roll-off: the winner decides who is the Attacker";
             card.need = "The highest roll wins; on a tie both roll again";
             break;
-        case core::RollKind::SecondaryDraw:  // M127 (D-129)
-            card.purpose = "Draw a secondary mission card";
-            card.need = info->expression + ": picks one of the cards left in the deck (a value past the last whole "
-                        "multiple of them is rolled again)";
+        case core::RollKind::SecondaryDraw: {  // M127 (D-129); D-158: shown as a draw, not dice
+            card.dice.clear();
+            card.card_draw = true;
+            const core::SecondaryHand* hand = core::secondary_hand(state, info->roller);
+            const std::size_t left = hand != nullptr ? hand->deck.size() : 0;
+            card.purpose = state.side(info->roller).name + " draws a card from their secondary mission deck (" +
+                           plural(static_cast<int>(left), "card", "cards") + " left)";
+            card.need = "The card is drawn at random";
             break;
+        }
         case core::RollKind::Reroll: {  // M147 (D-149): the records' re-rolls of 1s (app 01.05.02)
             std::string rules;
             for (const std::string& r : info->reroll_rules) rules += (rules.empty() ? "" : ", ") + r;

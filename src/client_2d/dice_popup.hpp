@@ -32,6 +32,8 @@ void draw_die_face(ImDrawList* dl, ImVec2 p, float size, const DieFace& die, Die
 struct DicePace {
     double roll_pause_s = 0.0;
     double dwell_s = 0.0;
+    // D-158: once its dice show, the card waits for Continue (Enter / Space too) instead of its dwell.
+    bool wait_for_continue = false;
 };
 
 // D-096 (M95): how a human's pre-roll card with Insane Bravery's window before it was answered.

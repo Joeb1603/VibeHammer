@@ -49,6 +49,14 @@ bool dice_buttons_shown(bool bot_card, bool paused) noexcept {
     return !bot_dice_paced(bot_card, paused);
 }
 
+bool bot_dice_wait_for_continue(bool wait_setting, bool watching) noexcept {
+    return wait_setting && !watching;
+}
+
+bool dice_card_shown(bool show_dice, bool bot_card, bool wait_on_bot_dice) noexcept {
+    return show_dice || (bot_card && wait_on_bot_dice);
+}
+
 std::string watch_status(const WatchControls& controls, BotSpeed speed) {
     if (controls.paused()) return "Paused";
     return std::string("Playing at ") + bot_speed_name(speed) + " speed";
