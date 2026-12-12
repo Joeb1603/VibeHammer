@@ -3785,7 +3785,9 @@ int main(int argc, char** argv) {
     // M70: --window opens at that size (for screenshots of a small window) and is not maximized.
     InitWindow(options.window ? options.window->width : kWindowWidth,
                options.window ? options.window->height : kWindowHeight, title.c_str());
-    SetTargetFPS(60);
+    // The monitor's refresh rate (165 Hz panels and the like), 60 when it can't be read; animations run on GetTime().
+    const int refresh_hz = GetMonitorRefreshRate(GetCurrentMonitor());
+    SetTargetFPS(refresh_hz > 0 ? refresh_hz : 60);
     SetExitKey(KEY_NULL);  // Esc cancels a board selection (D-029), it doesn't quit
     rlImGuiSetup(true);
 
