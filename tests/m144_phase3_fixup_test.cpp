@@ -273,7 +273,7 @@ TEST(D146_Titans, EveryTitanWithASourcedFootprintLoadsWithItsListData) {
     EXPECT_EQ(unit_points(sheet(kWarhound), *default_unit(sheet(kWarhound), kWarhound), 0), 1100);
     const Datasheet warbringer = sheet(kWarbringer);
     EXPECT_EQ(unit_points(warbringer, *default_unit(warbringer, kWarbringer), 0), 2600);  // over every battle size
-    const Base& hound = sheet(kWarhound).model_types[0].base;
+    const Base hound = sheet(kWarhound).model_types[0].base;  // a copy: a reference into the temporary would dangle
     EXPECT_EQ(hound.shape, BaseShape::Oval);
     EXPECT_FLOAT_EQ(hound.length_mm, 216.0f);  // 8.5 x 7 in
     EXPECT_FLOAT_EQ(hound.diameter_mm, 178.0f);

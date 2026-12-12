@@ -1170,7 +1170,8 @@ TEST(D097_Windows, EachNewFieldRoundTripsAndIsOmittedOtherwise) {
     for (const char* key : {"snap_shooter", "heroic", "next_to_fight", "snap_shooting"}) {
         EXPECT_EQ(text.find(key), std::string::npos) << key;
     }
-    for (const Json& u : Json(plain).at("units")) EXPECT_FALSE(u.at("phase_flags").contains("fights_first"));
+    const Json plain_json = Json(plain);  // a named value: a range-for over a temporary's member dangles before C++23
+    for (const Json& u : plain_json.at("units")) EXPECT_FALSE(u.at("phase_flags").contains("fights_first"));
 }
 
 TEST(D097_Windows, TheActionsAndEventsRoundTripWithTheirNewFields) {

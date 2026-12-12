@@ -1,7 +1,7 @@
 # Playtest feedback: the user's notes from playing `main`
 
 Notes from the user's playtest of `main` after batch 4.1 (M145-M155), recorded 2026-12-12 against `fa1b734`. Nothing
-here has been done yet. Each item says what was seen, what the code does today (where it was checked) and what a fix
+here had been done then; items 1 and 2 are done since (D-158). Each item says what was seen, what the code does today (where it was checked) and what a fix
 could look like. A fix needs a milestone in `PLAN.md` first, agreed with the user. `docs/botfeedback.md` holds the
 older bot notes (M70); item 6 below overlaps its first item.
 
@@ -12,7 +12,8 @@ The items fall into three groups:
 
 ## 1. Seeing the opponent's dice (the user's top item)
 
-- [ ] **Seen.** With the bot as opponent you can't tell what it rolled: its dice go by without you seeing them. The
+- [x] **Done (D-158).** "Wait for me on the bot's dice", on by default; volleys are still one card per roll.
+- **Seen.** With the bot as opponent you can't tell what it rolled: its dice go by without you seeing them. The
   user wants an option that makes you accept each of the enemy's rolls before the game goes on, **on by default**.
 - **Today.** `AppSettings::show_dice` (D-033) is already on by default, but a bot's dice card rolls and continues by
   itself at the bot's speed (`dice_popup.hpp`, D-054, D-062): it shows no Continue button. So "on" shows the bot's
@@ -25,7 +26,8 @@ The items fall into three groups:
 
 ## 2. The secondary-card draw is shown as a dice roll
 
-- [ ] **Seen.** Drawing secondary cards (Tactical) feels odd: it's a dice roll.
+- [x] **Done (D-158).** A Draw button, no dice, then the card drawn face up with its words.
+- **Seen.** Drawing secondary cards (Tactical) feels odd: it's a dice roll.
 - **Today.** M127 (D-129) made each draw a `RollDice{SecondaryDraw}`: D6s that pick a card uniformly from the deck, so
   that drawing goes through D-095's dice like every random event (determinism, saves and replays). The client words it
   "Draw a secondary mission" and shows the dice card (`dice_cards.cpp`).

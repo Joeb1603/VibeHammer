@@ -1467,8 +1467,15 @@ private:
             if (session_->state().result && !before.result) victory_pending_ = true;  // D-038
             // D-033: a pop-up for each roll the action made. While they show, the screen stays at the
             // moment of the roll (an earlier roll's moment if pop-ups were already showing).
-            std::vector<DiceCard> cards =
-                settings_.show_dice ? dice_cards(session_->state(), session_->log(), dice_seen_) : std::vector<DiceCard>{};
+            // D-158: with the pop-ups off, a bot's cards still show while its dice are waited on.
+            const bool bot_cards_waited = settings_.wait_on_bot_dice && !watching();
+            std::vector<DiceCard> cards = settings_.show_dice || bot_cards_waited
+                                              ? dice_cards(session_->state(), session_->log(), dice_seen_)
+                                              : std::vector<DiceCard>{};
+            std::erase_if(cards, [&](const DiceCard& card) {
+                return !dice_card_shown(settings_.show_dice, bot_sides_[core::side_index(card.roller)],
+                                        bot_cards_waited);
+            });
             if (!cards.empty() && !dice_.active()) {
                 before_dice_ = std::move(before);
                 log_before_dice_ = log_before;
@@ -3098,6 +3105,13 @@ private:
         }
         ImGui::SetItemTooltip("Show each dice roll in a pop-up. On: you make your own rolls with its Roll button. "
                               "Off: your rolls are made for you, as the bot's always are.");
+        if (ImGui::Checkbox("Wait for me on the bot's dice", &settings_.wait_on_bot_dice) &&
+            !settings_.wait_on_bot_dice && !settings_.show_dice) {
+            dice_.clear();  // D-158: nothing else shows a card now
+        }
+        ImGui::SetItemTooltip("Against the bot, each of its rolls stays on screen until you press Continue (Enter or "
+                              "Space), so you can see what it rolled; also with the dice pop-ups off. Off: its dice go "
+                              "on by themselves at the bot's speed.");
         if (ImGui::Checkbox("Offer stratagems", &settings_.offer_stratagems)) sync_auto_answers();  // D-096
         ImGui::SetItemTooltip("Ask you whenever you can use a stratagem: Command Re-roll just after one of your rolls, "
                               "Insane Bravery just before a battle-shock roll (15.02, 15.04); in your opponent's turn, "
@@ -3208,7 +3222,8 @@ private:
             return std::nullopt;
         }
         return DicePace{ai::bot_dice_roll_pause_seconds(settings_.bot_speed),
-                        ai::bot_dice_dwell_seconds(settings_.bot_speed)};
+                        ai::bot_dice_dwell_seconds(settings_.bot_speed),
+                        bot_dice_wait_for_continue(settings_.wait_on_bot_dice, watching())};  // D-158
     }
 
     // M45: Watch bot vs bot (both sides are bots).
@@ -3299,7 +3314,8 @@ private:
     // D-033: the action bar while a dice pop-up is open: who is rolling and what for, matching the pop-up.
     void draw_rolling(const DiceCard& card, const char* window_hint = nullptr) {
         ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.25f);
-        const std::string tag = side_name(card.roller) + " rolls: " + state().side(card.roller).name;
+        const std::string tag =
+            side_name(card.roller) + (card.card_draw ? " draws: " : " rolls: ") + state().side(card.roller).name;
         chip(tag.c_str(), to_imvec(side_color(card.roller)));
         ImGui::SameLine(0.0f, ImGui::GetFontSize() * 0.6f);
         ImGui::AlignTextToFramePadding();
@@ -3310,7 +3326,10 @@ private:
         if (!watching() && shown_card() == ShownCard::Bots) draw_watch_buttons();
         // M49 (D-060): a bot's card that rolls by itself has no Roll button to point at.
         const char* how = window_hint != nullptr ? window_hint
-                          : bot_dice_pace()      ? "The bot rolls its own dice."
+                          : bot_dice_pace()      ? (bot_dice_pace()->wait_for_continue
+                                                        ? "The bot rolls its own dice; press Continue once you've seen them."
+                                                        : "The bot rolls its own dice.")
+                          : card.card_draw       ? "Draw the card in the pop-up."  // D-158
                                                  : "Roll the dice in the pop-up.";
         const std::string hint = (card.purpose.empty() ? std::string() : card.purpose + ". ") + how;
         ImGui::TextWrapped("%s", hint.c_str());
