@@ -8,6 +8,18 @@
 
 namespace wh40k::test {
 
+// M156 (D-162): the bot as it was before M156: no heading for a unit with nowhere to go (`purpose`) and its own losses
+// counted in full (`aggression`). The per-game pins of the older bots are played with it.
+inline wh40k::ai::normal::MoveWeights without_m156(wh40k::ai::normal::MoveWeights w) {
+    w.purpose = 0.0;
+    w.aggression = 0.0;
+    return w;
+}
+inline wh40k::ai::BotConfig without_m156(wh40k::ai::BotConfig c = {}) {
+    c.move = without_m156(c.move);
+    return c;
+}
+
 inline wh40k::ai::BotConfig without_stratagems(wh40k::ai::BotConfig c = {}) {
     c.move.command_reroll = 0.0;
     c.move.insane_bravery = 0.0;
@@ -17,7 +29,7 @@ inline wh40k::ai::BotConfig without_stratagems(wh40k::ai::BotConfig c = {}) {
     c.move.explosives = 0.0;  // M97 (D-099): the own-turn stratagems too
     c.move.crushing_impact = 0.0;
     c.move.scout = 0.0;  // M106 (D-108): nor a scout move (on by default since M106; the older bots made none)
-    return c;
+    return without_m156(c);
 }
 
 // M154 (D-156): the bot as it was before M154 in a game with army rules: it declines every record's optional use, faction

@@ -4,6 +4,7 @@
 // only approaches its focus, and the move reason names the focus and the partners. A unit without partners moves as
 // it does with no plan at all (normal::no_plan, what Generation::M77 read; D-085, M85: the switch itself went, and with
 // it the comparisons with the whole pre-batch Movement phase). Hand-built roster positions (the M79 fixtures' units).
+// M156 (D-162): the tests run with M156's keys at 0 (m80_weights), the bot they describe.
 
 #include <gtest/gtest.h>
 
@@ -20,6 +21,7 @@
 #include "arena.hpp"
 #include "auto_actions.hpp"
 #include "bot.hpp"
+#include "bot_configs.hpp"
 #include "core/data/scenario_loader.hpp"
 #include "core/engine/actions.hpp"
 #include "core/engine/engine.hpp"
@@ -44,6 +46,9 @@ using wh40k::test::in;
 namespace mf = wh40k::test::monsters;
 
 namespace {
+
+// M156 (D-162): the weights as at M80 to M155 (M156's two keys 0).
+MoveWeights m80_weights() { return wh40k::test::without_m156(MoveWeights{}); }
 
 // The roster scenario's units by id (D-076: Side A first): the chainsword Legionaries (1), the Chaos Lord (2), the
 // boltgun Legionaries (5), the Genestealers (7), a Screamer-killer (8), the Tyrant Guard (9), the Hive Tyrant (10).
@@ -90,7 +95,7 @@ float gap_in(const GameState& gs, UnitId a, UnitId b) {
 
 // The side to move's whole Movement phase, played by the bot (each StartMove's reason in `reasons`).
 GameState play_movement(GameState gs, std::vector<std::string>* reasons = nullptr) {
-    Bot bot(BotConfig{});
+    Bot bot(wh40k::test::without_m156());
     const Side side = gs.pending.value().side;
     for (int i = 0; i < 400 && gs.pending && gs.pending->side == side &&
                     (std::holds_alternative<decision::MoveUnits>(gs.pending->kind) ||
@@ -182,7 +187,7 @@ TEST(M80_Normal, TwoLegionariesUnitsAdvanceTogetherOnAScreamerKiller) {
     EXPECT_EQ(group.target, kScreamer);
     EXPECT_EQ(plan.find(kChainswords)->partners, std::vector<UnitId>{kBoltguns});
 
-    MoveWeights follow_any;
+    MoveWeights follow_any = m80_weights();
     follow_any.follow = 0.0;  // every paying group followed
     const GameState together = play_movement_with(gs, follow_any);
     EXPECT_LT(gap_in(together, kChainswords, kScreamer), 22.0f);
@@ -193,7 +198,7 @@ TEST(M80_Normal, TwoLegionariesUnitsAdvanceTogetherOnAScreamerKiller) {
     // measured). Two 180-point Legionaries units put 2.55 at risk for this +0.13, so today's Normal keeps their
     // pre-batch moves here (an open item for M81's focus fire and joint charges): the chainswords keep away alone.
     // (D-085, M85: this compared the moves with the pre-batch Normal's, Generation::M77, which played them the same.)
-    EXPECT_LT(group.gain, MoveWeights{}.follow * group.risk);
+    EXPECT_LT(group.gain, m80_weights().follow * group.risk);
     const GameState now = play_movement(gs);
     EXPECT_GT(gap_in(now, kChainswords, kScreamer), 22.0f);
     EXPECT_GT(gap_in(now, kChainswords, kBoltguns), 6.0f);
@@ -229,9 +234,9 @@ TEST(M80_Normal, ALoneUnitWaitsOutsideTheMonstersChargeReach) {
         }
         Simulator sim(gs, 0);
         ASSERT_TRUE(sim.step(Side::A, action::StartMove{kChainswords, MoveType::Normal, std::nullopt}).ok());
-        const std::optional<PlannedMove> together = plan_unit_move(cache, sim.state(), &group);
+        const std::optional<PlannedMove> together = plan_unit_move(cache, sim.state(), &group, m80_weights());
         const ArmyPlan none = no_plan(sim.state(), Side::A);
-        const std::optional<PlannedMove> alone = plan_unit_move(cache, sim.state(), &none);
+        const std::optional<PlannedMove> alone = plan_unit_move(cache, sim.state(), &none, m80_weights());
         ASSERT_TRUE(together && alone);
         EXPECT_EQ(together->candidate.ends, alone->candidate.ends) << together->candidate.label;
         EXPECT_LT(screamer.p_charge_after_move(in(gap_in(together->after, kChainswords, kScreamer))), 0.1);
@@ -266,11 +271,11 @@ TEST(M80_Normal, AUnitWithoutPartnersMovesAsBefore) {
         Simulator sim(gs, 0);
         wh40k::core::ScriptedDice dice{4};
         ASSERT_TRUE(sim.step(Side::A, action::StartMove{kLord, type, std::nullopt}, dice).ok());
-        const MoveScoreContext ctx(cache, sim.state(), kLord, MoveWeights{}, &plan);
+        const MoveScoreContext ctx(cache, sim.state(), kLord, m80_weights(), &plan);
         EXPECT_EQ(ctx.team(), nullptr);
-        const std::optional<PlannedMove> now = plan_unit_move(cache, sim.state());
+        const std::optional<PlannedMove> now = plan_unit_move(cache, sim.state(), nullptr, m80_weights());
         const ArmyPlan none = no_plan(sim.state(), Side::A);
-        const std::optional<PlannedMove> before = plan_unit_move(cache, sim.state(), &none);
+        const std::optional<PlannedMove> before = plan_unit_move(cache, sim.state(), &none, m80_weights());
         ASSERT_TRUE(now && before);
         EXPECT_EQ(now->candidate.ends, before->candidate.ends);
         EXPECT_EQ(now->candidate.label, before->candidate.label);
@@ -315,7 +320,7 @@ TEST(M80_Normal, TheDesperateEscapeGuardStillHolds) {
     const Side side = gs.pending->side;
     const std::vector<GameAction> legal = legal_actions(gs, side);
     ASSERT_NE(std::find(legal.begin(), legal.end(), escape), legal.end());
-    Bot bot(BotConfig{});
+    Bot bot(wh40k::test::without_m156());
     const BotChoice c = bot.decide(gs, side);
     EXPECT_NE(c.action, escape) << c.reason;
     EXPECT_TRUE(validate_action(gs, side, c.action).ok());
@@ -345,7 +350,7 @@ TEST(M80_MoveScore, TheGroupsLineFollowsTheFocus) {
     ASSERT_EQ(plan.groups.size(), 1u) << describe(gs, plan);
     Simulator sim(gs, 0);
     ASSERT_TRUE(sim.step(Side::B, action::StartMove{kGenestealers, MoveType::Normal, std::nullopt}).ok());
-    const MoveScoreContext ctx(cache, sim.state(), kGenestealers, MoveWeights{}, &plan);
+    const MoveScoreContext ctx(cache, sim.state(), kGenestealers, m80_weights(), &plan);
     ASSERT_NE(ctx.team(), nullptr);
     ASSERT_NE(ctx.enemy(), nullptr);
     EXPECT_EQ(ctx.enemy()->id, kChainswords);
@@ -365,7 +370,7 @@ TEST(M80_MoveScore, TheGroupsLineFollowsTheFocus) {
     EXPECT_EQ(own.team()->support_next, ctx.team()->support_next);
     // Without the plan (no_plan, as M77 read) the line is the closest enemy unit's and there is no team.
     const ArmyPlan none = no_plan(sim.state(), Side::B);
-    const MoveScoreContext old(cache, sim.state(), kGenestealers, MoveWeights{}, &none);
+    const MoveScoreContext old(cache, sim.state(), kGenestealers, m80_weights(), &none);
     EXPECT_EQ(old.team(), nullptr);
 }
 

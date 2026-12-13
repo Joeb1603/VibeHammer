@@ -91,6 +91,15 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   VP, none there: kills only). Any other game plays the same either way. Default 1
   (measured +106 games in 300, 202-96 with 2 draws, over the matrix twice with the key off for each side in turn; better
   on every family).
+  M156 (D-162) adds `purpose` (0 or more, default 0.2) and `aggression` (0 to 1, default 0.5): a unit the army plan
+  gives no group, area set or lone approach heads for the closer, in turns, of its closest enemy unit and the nearest
+  objective with VP its side doesn't control (x `purpose` per turn saved); and the move score's line counts the unit's
+  own losses, and its survival term, x (1 - `aggression`) (the Aggressive preset). Both 0: the M155 bot. Kept on by the
+  user's priority for M156 (an active opponent), not D-092's margin: 207-193 in 400 on the objective scenario (D-092's
+  procedure) and 166-133 (1 draw) in 300 over the matrix against the M155 bot, with about half the idle
+  unit-turns. M156 also adds the idle unit-turns: the summary's "idle unit-turns (M156), per game" line and the end of
+  the `--per-game` line, " idle a/b" (a unit at the end of its own turn more than 12" from every enemy unit and objective
+  that neither shot nor was selected to fight). Compare a `--per-game` line of an older binary without that field.
 - `--stand-in <unit name>=<ability>` (M106, repeatable): every unit of that name (set up or waiting) gets that core
   ability as a stand-in, e.g. `--stand-in Genestealers=Infiltrators`, for measuring a key no datasheet exercises. M113
   (D-115): `<unit name>=keyword:<KEYWORD>` gives it that keyword instead (e.g. `"Hive Tyrant=keyword:Fly"`).
@@ -548,3 +557,11 @@ times at 2,000 points with army rules on (the Strike Force stock lists, `--battl
 in D-156 section 6. With the five M154 keys 0 (`--weights army_rule_odds=0,rule_uses=0,faction_stratagems=0,
 stratagem_discounts=0,rule_choices=0`) the bot plays as before M154 with army rules on (D-156: the stock lists' games
 checked identical to a pre-M154 binary's).
+
+M156 (D-162) changes play at the defaults on purpose (`purpose` 0.2 and `aggression` 0.5), and every `--per-game` line
+now ends with the idle unit-turns (" idle a/b"). The proof that nothing else changed: the thirteen runs of the identity
+set (V1, both bot scenarios, Strike, the rosters, the objective scenario, the terrain scenario with `--first A` and
+`--first B`, random armies auto and hand, with and without `--terrain`, the M73 lists), 40 games each, with `--weights
+purpose=0,aggression=0` identical, line for line, to the M155 binary built with M156's arena counter (520 of 520 games).
+Compare a line from a binary older than M156 without the idle field. From M156 on the reference for every run is the
+M156 binary at the defaults; the army-rules references above predate it.

@@ -79,6 +79,8 @@ normal::MoveWeights m90_weights() {
     w.command_reroll = 0.0;  // M95 (D-096): no stratagem, as the M90 bot played
     w.fire_overwatch = 0.0;  // M96 (D-097): on by default since M96, off for this older bot
     w.scout = 0.0;           // M106 (D-108): on by default since M106, off for this older bot
+    w.purpose = 0.0;  // M156 (D-162): on by default since M156, off for this older bot
+    w.aggression = 0.0;
     return w;
 }
 
@@ -93,6 +95,8 @@ normal::MoveWeights m91_weights() {
     w.command_reroll = 0.0;  // M95 (D-096): m91_bot_game.json was played without stratagems
     w.fire_overwatch = 0.0;  // M96 (D-097): on by default since M96, off for this older bot
     w.scout = 0.0;           // M106 (D-108): on by default since M106, off for this older bot
+    w.purpose = 0.0;  // M156 (D-162): on by default since M156, off for this older bot
+    w.aggression = 0.0;
     return w;
 }
 

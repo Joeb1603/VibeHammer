@@ -34,7 +34,7 @@ If your Claude Code version doesn't have `/effort`, put "think hard" (for high) 
 
 ## Done so far
 
-V1 (M0–M13) and the post-V1 milestones M14–M155 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
+V1 (M0–M13) and the post-V1 milestones M14–M156 are done; Phase 1 of the roadmap ended with M117, Phase 2 with M134, Phase 3 with M144, and M145 began Phase 4. Their full text
 (prompts, acceptance checks, results and open items) is in `docs/plan_archive.md`, with the Phase 1, Phase 2 and Phase 3 batch lists; read a section there only when the current milestone needs it. Still open from
 M97 and M98: the manual mouse checks on Windows (M94–M98), Explosives' CP against a later Command Re-roll, the
 thresholds, and Explosives in the Start and End of Shooting phase steps.
@@ -477,42 +477,13 @@ Open for the user:
 
 ---
 
-## Playtest item 6: the bot plays for the mission (M156)
-
-The user's choice of 2026-12-13 ("Plan a measured bot milestone") for `docs/playtest_feedback.md`'s item 6: some bot
-units stay off the objectives and don't try to kill anything, as if playing only to survive. This milestone takes the
-number M156; batch 4.2's proposed numbers (the M155 review's M156-M168) move up by one when it is planned. Effort: high.
-No plan mode, but the measurement comes first and decides what is built.
-
-1. **Measure first.** The arena counts, per side, the *idle unit-turns*: a unit on the battlefield at the end of its
-   own turn that is more than 12" from every objective and every enemy unit, did not shoot or fight, and is not in
-   strategic reserves or embarked. Reported in the summary (mean per game, by side) and in `--per-game`. Measured on
-   the objective scenario, the stock lists' Strike Force custom battle and the mission pack (`--mission-pack`,
-   `--matrix 1`), 200 games each, before any change; the numbers go in the decision file.
-2. **Find the cause.** `--trace` a few games with high counts and name which move-score terms keep the idle units back
-   (D-066's and D-077's survival and exchange, D-086's objective terms, D-136's forecast). Write it down before changing
-   anything.
-3. **The fix, behind keys.** At most three changes, each its own `MoveWeights` key, from:
-   - value a move by its expected VP swing (the mission forecast's VP for this turn and the next, both sides: roadmap
-     Phase 5 item 1), on every mission, not only the pack;
-   - weigh a unit's survival by what it can still score or kill (a unit with no reachable objective or target is worth
-     moving forward, not keeping safe);
-   - an Aggressive bias (a lower survival weight) as a preset, the first step of the Later list's bot personalities.
-4. **Keep only what wins.** D-092's keep rule: a key defaults on only if it measures better (400 games against the
-   bot at the defaults, both sides swapped) and does not raise idle unit-turns; the identity set (`--per-game`) is
-   unchanged with every new key at 0.
-
-**Done when:** idle unit-turns are measured and reported by the arena (tested); the cause is written in the decision
-file; each change is a key with its measurement recorded; the bot at the new defaults wins more than it loses against
-the M155 bot and has fewer idle unit-turns, or the decision file says why no change was kept; full `ctest` passes.
-
 ## Later (post-V1, rough order)
 The long-range map from here to a full game with any army on any mission (phases, order, open questions) is
 `docs/roadmap.md`. The items below are the nearer, smaller ones; each roadmap item still becomes a milestone here first.
 
 - **Playtest feedback (2026-12-12):** `docs/playtest_feedback.md`, seven items from the user's play of `main` after
-  batch 4.1: items 1, 2, 4, 5 and 7 and item 3's cards are done (D-158 to D-161); item 6, the bot playing to survive,
-  is M156 above; item 3's other descriptions wait for the user's worst examples.
+  batch 4.1: items 1, 2, 4, 5, 6 and 7 and item 3's cards are done (D-158 to D-162; item 6, the bot playing to survive,
+  in M156); item 3's other descriptions wait for the user's worst examples.
 
 - **Dice pop-up polish:** done in M95 (a shown critical die has a gold border).
 - **Engine-paced dice rolls (Option 2 of M20):** done in M94 (D-095).
@@ -531,7 +502,9 @@ The long-range map from here to a full game with any army on any mission (phases
    M90 adds Objective Consolidation (12.08). M91 built the objective terms into charges, pile-ins and consolidations
    (off by default: no measured gain, D-092).
    - **Bot personalities** (after M87): Aggressive (values kills and charges, takes risks) and Tactical (values
-     objectives, holds home, trades carefully), as weight presets on the one bot.
+     objectives, holds home, trades carefully), as weight presets on the one bot. *M156 (D-162): the Aggressive bias
+     is the `aggression` key (0.5), on by default with `purpose`; a Tactical preset and a choice in the client are
+     open.*
 3. **Unit-specific abilities** for the two V1 units (Bolter Discipline, Tactical Mainstay, Skulking Horrors, Synapse).
    *Phase 4: Skulking Horrors and Synapse are batch 4.1's (M145–M155, the stock lists); Bolter Discipline and
    Tactical Mainstay come with Space Marines.*

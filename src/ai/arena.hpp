@@ -78,6 +78,12 @@ struct TeamworkStats {
     std::array<int, 2> covered_selections{};
     std::array<int, 2> refused_hidden{};
     std::array<int, 2> refused_terrain{};
+    // M156 (playtest item 6): at the end of each of a side's own turns (TurnEnded), its units on the battlefield with
+    // models (`unit_turns`), and of them the idle ones (`idle_unit_turns`): more than 12" from every enemy unit with
+    // models and from every objective (14.01, objectives_within; none without a mission), and neither shot (10.02) nor
+    // was selected to fight (12.04) in that turn. Units in strategic reserves or embarked are not on the battlefield.
+    std::array<int, 2> unit_turns{};
+    std::array<int, 2> idle_unit_turns{};
 };
 
 // Counts TeamworkStats from the accepted actions' events and the state after each one.
@@ -93,11 +99,13 @@ public:
 
 private:
     void flush_shooting();
+    void count_idle(const core::GameState& after, core::Side side);  // M156, at TurnEnded
     TeamworkStats stats_;
     std::array<std::vector<std::uint32_t>, 2> ganged_;  // distinct enemy unit ids ganged up on, sorted
     std::array<std::vector<std::pair<std::uint32_t, int>>, 2> phase_shots_;  // target id, selections (this phase)
     std::vector<std::uint32_t> seen_;       // units ever on the battlefield with models, sorted
     std::vector<std::uint32_t> contacted_;  // of those, the ones that came within 12" of an enemy unit, sorted
+    std::vector<std::uint32_t> acted_;      // M156: units that shot or were selected to fight this turn, sorted
 };
 
 struct GameRecord {

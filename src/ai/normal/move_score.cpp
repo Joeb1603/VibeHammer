@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 
 #include "analysis/charge_odds.hpp"
@@ -261,7 +262,10 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
     }
     // Ties (positions the score cannot tell apart): the winning side closes, the losing side keeps away.
     if (s.gap_mm < kFar) {
-        s.tie_break = -kGapTieBreakPerInch * ctx.lean() * static_cast<double>(s.gap_mm / core::MM_PER_INCH);
+        // M156 (D-162): an Aggressive bot closes in unless it loses its exchange by more than its aggression.
+        const double a = std::clamp(ctx.weights().aggression, 0.0, 1.0);
+        const double lean = a > 0.0 ? ctx.lean() + a : ctx.lean();
+        s.tie_break = -kGapTieBreakPerInch * lean * static_cast<double>(s.gap_mm / core::MM_PER_INCH);
     }
     s.total = s.shoot_now + s.charge + s.hold + s.edge + s.coherency + s.tie_break;
     // D-083 part 2 (M80): approach and cohesion, for a unit with partners only (added only then, so every other score
@@ -513,7 +517,65 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
                    !start_engaged_) {
             make_lone_approach(*e);
         }
+        // M156 (D-162): a unit with nowhere to go still heads for the enemy or an objective.
+        // Not in the last battle round (turns_left below 2): a heading beyond this move's reach gains nothing then.
+        if (!team_ && weights_.purpose > 0.0 && !start_engaged_ && turns_ >= 2) make_purpose_approach();
+        // M156 (D-162): the Aggressive preset: the survival term counts less with our losses.
+        survival_weight_ *= 1.0 - std::clamp(weights_.aggression, 0.0, 1.0);
     }
+}
+
+// M156 (D-162, MoveWeights::purpose): no group, no area set and no lone approach. The unit heads for whichever it reaches
+// sooner (in turns of its Move plus the advance's mean): its closest enemy unit, until it is within its Move plus its
+// attack's reach (its longest range, at least 7": a charge at even odds), or the nearest objective with VP that its side
+// doesn't control, until it is within its Move (under objectives_on only: with the objective weights 0 the bot reads no
+// objective, D-086). Within that horizon the line and the objective terms decide.
+void MoveScoreContext::make_purpose_approach() {
+    if (!enemy_) return;
+    const float m = us_threat_.move_mm;
+    if (!(m > 0.0f)) return;
+    MoveTeam t;
+    t.focus = enemy_->id;
+    t.line = false;
+    t.purpose = true;
+    t.per_turn_mm = m + kMeanAdvanceMm;
+    const std::vector<core::Position> at = positions_of(us_);
+    const auto turns = [&](float gap, float reach) {
+        return static_cast<double>(std::max(0.0f, gap - reach) / t.per_turn_mm);
+    };
+    const float enemy_reach = m + std::max(us_threat_.max_range_mm, 7.0f * core::MM_PER_INCH);
+    const float enemy_gap = core::unit_distance(us_, *enemy_).value_or(kFar);
+    double best = enemy_gap < kFar ? turns(enemy_gap, enemy_reach) : std::numeric_limits<double>::infinity();
+    std::optional<std::size_t> best_area;
+    if (objectives_on(origin_, weights_)) {  // the objectives as the bot sees them (D-086's gate)
+        const std::vector<int> vps = area_vps(origin_, us_.side, cards_on(origin_, weights_));
+        const std::vector<core::ObjectiveArea>& areas = origin_.mission->objectives;
+        for (std::size_t i = 0; i < areas.size(); ++i) {
+            if (i >= vps.size() || vps[i] <= 0 || areas[i].controller == us_.side) continue;
+            const double n = turns(centroid_gap_mm(at, areas[i]), m);
+            if (n < best) {
+                best = n;
+                best_area = i;
+            }
+        }
+    }
+    if (best_area) {
+        const core::ObjectiveArea& area = origin_.mission->objectives[*best_area];
+        t.area = *best_area;
+        t.area_centre = area.centre;
+        t.area_radius_mm = area.diameter_mm * 0.5f;
+        t.area_text = area.name + " (move up)";
+        t.start_gap_mm = centroid_gap_mm(at, area);
+        t.reach_mm = m;
+    } else if (enemy_gap < kFar) {
+        t.alone = true;
+        t.focus_models = enemy_models_;
+        t.start_gap_mm = enemy_gap;
+        t.reach_mm = enemy_reach;
+    } else {
+        return;
+    }
+    team_ = std::move(t);
 }
 
 // M87 (D-086): a unit that follows no group and that the plan sends to an area heads for it beyond its Move, instead of
@@ -639,7 +701,8 @@ double MoveScoreContext::approach_term(const std::vector<core::Position>& positi
         const auto area_turns = [&](float x) {
             return static_cast<double>(std::max(0.0f, x - team_->reach_mm) / team_->per_turn_mm);
         };
-        return weights_.objective_approach * team_->area_value * (area_turns(team_->start_gap_mm) - area_turns(g));
+        const double w = team_->purpose ? weights_.purpose : weights_.objective_approach * team_->area_value;  // M156
+        return w * (area_turns(team_->start_gap_mm) - area_turns(g));
     }
     float gap_mm = kFar;
     if (team_->alone && line_gap_mm) {
@@ -656,7 +719,7 @@ double MoveScoreContext::approach_term(const std::vector<core::Position>& positi
     const auto turns = [&](float g) {
         return static_cast<double>(std::max(0.0f, g - team_->reach_mm) / team_->per_turn_mm);
     };
-    const double w = team_->alone ? weights_.approach_alone : weights_.approach;
+    const double w = team_->purpose ? weights_.purpose : team_->alone ? weights_.approach_alone : weights_.approach;
     return w * (turns(team_->start_gap_mm) - turns(gap_mm));
 }
 
@@ -694,7 +757,7 @@ double MoveScoreContext::reply_share(float gap_mm) const {
 
 ScoreLine MoveScoreContext::new_line() const {
     return ScoreLine(alive_share(origin_, us_), enemy_ ? alive_share(origin_, *enemy_) : 0.0, our_discount_,
-                     their_discount_);
+                     their_discount_, 1.0 - std::clamp(weights_.aggression, 0.0, 1.0));  // M156 (D-162)
 }
 
 analysis::ShotContext MoveScoreContext::shot(bool ours, core::ShootingType type, bool heavy, float gap_mm) const {

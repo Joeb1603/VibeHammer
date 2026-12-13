@@ -21,6 +21,7 @@
 #include "arena.hpp"
 #include "auto_actions.hpp"
 #include "bot.hpp"
+#include "bot_configs.hpp"
 #include "core/dice/dice.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/movement.hpp"
@@ -204,10 +205,12 @@ void expect_clean(const PlayedMove& p, const std::string& what) {
     EXPECT_TRUE(p.start.has_value()) << what;
 }
 
-std::optional<normal::MoveTypeValues> values_at(const GameState& gs) {
+std::optional<normal::MoveTypeValues> values_at(const GameState& gs,
+                                                const normal::MoveWeights& weights = normal::MoveWeights{}) {
     analysis::OddsCache cache;
     normal::MoveTypeValues values;
-    if (!normal::decide_move_units(cache, gs, Side::A, legal_actions(gs, Side::A), decision_seed(gs), &values)) {
+    if (!normal::decide_move_units(cache, gs, Side::A, legal_actions(gs, Side::A), decision_seed(gs), &values, nullptr,
+                                   weights)) {
         return std::nullopt;
     }
     return values;
@@ -216,6 +219,8 @@ std::optional<normal::MoveTypeValues> values_at(const GameState& gs) {
 }  // namespace
 
 // ==== Acceptance: holds still for [HEAVY] when that's best (24.16, 09.04) ====
+// M156 (D-162): with M156's `aggression` on by default the bot closes on an equal enemy here and gives up [HEAVY] (the
+// Aggressive preset, by the user's choice), so these two tests describe the bot with M156's keys at 0.
 
 TEST(M43_Heavy, InTheLastTurnFarFromAnotherIntercessorSquadItRemainsStationaryAndFiresHeavyFocusedFire) {
     // Nothing comes after this turn (D-007), no charge can reach, and moving more than 3" would lose [HEAVY]: the
@@ -224,11 +229,11 @@ TEST(M43_Heavy, InTheLastTurnFarFromAnotherIntercessorSquadItRemainsStationaryAn
     layout.marine_enemy = true;
     layout.last_turn = true;
     const GameState gs = move_fixture(Mover::Intercessors, layout);
-    const auto values = values_at(gs);
+    const auto values = values_at(gs, wh40k::test::without_m156().move);
     ASSERT_TRUE(values && values->remain_stationary && values->advance);
     EXPECT_GT(*values->remain_stationary, *values->advance);
     if (values->normal) EXPECT_GE(*values->remain_stationary, *values->normal);
-    Bot bot(normal_level());
+    Bot bot(wh40k::test::without_m156());
     const PlayedMove p = play_move(gs, bot);
     expect_clean(p, "last turn");
     ASSERT_TRUE(p.start);
@@ -244,7 +249,7 @@ TEST(M43_Heavy, FarFromAnotherIntercessorSquadItMovesNoMoreThanThreeInchesAndKee
     MoveLayout layout{20.0f, -4.6f};
     layout.marine_enemy = true;
     const GameState gs = move_fixture(Mover::Intercessors, layout);
-    Bot bot(normal_level());
+    Bot bot(wh40k::test::without_m156());
     const PlayedMove p = play_move(gs, bot);
     expect_clean(p, "round 1");
     ASSERT_TRUE(p.start);

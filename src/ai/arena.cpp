@@ -209,6 +209,12 @@ void TeamworkCounter::observe(const std::vector<core::GameEvent>& events, const 
             }
         } else if (std::holds_alternative<core::event::PhaseEnded>(e)) {
             flush_shooting();
+        } else if (std::holds_alternative<core::event::TurnStarted>(e)) {  // M156: a new turn, nobody has acted
+            acted_.clear();
+        } else if (const auto* f = std::get_if<core::event::UnitSelectedToFight>(&e)) {
+            insert_id(acted_, f->unit.v);
+        } else if (const auto* te = std::get_if<core::event::TurnEnded>(&e)) {  // M156: idle unit-turns
+            count_idle(after, te->side);
         } else if (const auto* vp = std::get_if<core::event::VictoryPointsScored>(&e)) {  // M87 (D-086)
             if (stats_.area_vp.size() <= vp->objective) stats_.area_vp.resize(vp->objective + 1, std::array<int, 2>{});
             stats_.area_vp[vp->objective][core::side_index(vp->side)] += vp->vp;
@@ -216,6 +222,7 @@ void TeamworkCounter::observe(const std::vector<core::GameEvent>& events, const 
             const core::Unit* u = after.find_unit(sh->unit);
             if (u == nullptr) continue;
             const std::size_t s = core::side_index(u->side);
+            insert_id(acted_, sh->unit.v);  // M156
             ++stats_.shoots[s];
             stats_.shoot_targets[s] += distinct_targets(*sh);
             if (!after.terrain.empty()) {  // M88 (D-089)
@@ -257,6 +264,20 @@ void TeamworkCounter::observe(const std::vector<core::GameEvent>& events, const 
         if (stats_.first_engagement_round[s] == 0 && core::is_engaged(after, u)) {
             stats_.first_engagement_round[s] = std::max(1, after.flow.battle_round);
         }
+    }
+}
+
+void TeamworkCounter::count_idle(const core::GameState& after, core::Side side) {
+    const std::size_t s = core::side_index(side);
+    for (const core::Unit& u : after.units) {
+        if (u.side != side || u.models.empty()) continue;
+        ++stats_.unit_turns[s];
+        if (has_id(acted_, u.id.v)) continue;
+        const bool near_enemy = std::any_of(after.units.begin(), after.units.end(), [&](const core::Unit& e) {
+            return e.side != side && !e.models.empty() && within_12(u, e);
+        });
+        if (near_enemy || !core::objectives_within(after, u, 12.0f).empty()) continue;
+        ++stats_.idle_unit_turns[s];
     }
 }
 
@@ -482,6 +503,8 @@ ArenaResult run_arena(const ScenarioForSeed& scenario_for, int games, std::uint6
             r.teamwork.covered_selections[s] += t.covered_selections[s];
             r.teamwork.refused_hidden[s] += t.refused_hidden[s];
             r.teamwork.refused_terrain[s] += t.refused_terrain[s];
+            r.teamwork.unit_turns[s] += t.unit_turns[s];  // M156
+            r.teamwork.idle_unit_turns[s] += t.idle_unit_turns[s];
         }
         // M87 (D-086)
         r.teamwork.largest_cluster += g.teamwork.largest_cluster;
@@ -549,14 +572,15 @@ PerGameReport run_per_game(const ScenarioForSeed& scenario_for, int games, std::
         std::snprintf(buf, sizeof buf,
                       "game %llu: finished %d winner %s round %d steps %zu surviving %d/%d wounds lost %d/%d coherency "
                       "%d/%d fight steps %d/%d fight moves %d/%d rejected %zu reverted %zu fallbacks %zu "
-                      "actions %016llx state %016llx trace %016llx\n",
+                      "actions %016llx state %016llx trace %016llx idle %d/%d\n",
                       static_cast<unsigned long long>(s), g.finished ? 1 : 0,
                       g.winner ? (*g.winner == core::Side::A ? "A" : "B") : "none", g.end_round, g.steps,
                       g.surviving_models[0], g.surviving_models[1], g.wounds_lost[0], g.wounds_lost[1],
                       g.coherency_removed[0], g.coherency_removed[1], g.fight_move_steps[0], g.fight_move_steps[1],
                       g.fight_moves[0], g.fight_moves[1], g.rejected, g.reverted, g.fallbacks,
                       hash_text(nlohmann::json(session.history()).dump()),
-                      hash_text(nlohmann::json(session.state()).dump()), hash_text(trace));
+                      hash_text(nlohmann::json(session.state()).dump()), hash_text(trace),
+                      g.teamwork.idle_unit_turns[0], g.teamwork.idle_unit_turns[1]);  // M156
         out.text += buf;
         out.clean = out.clean && g.finished && g.rejected == 0 && g.reverted == 0;
     }
@@ -819,6 +843,11 @@ std::string format_arena(const ArenaResult& r, const core::GameState& scenario) 
                       static_cast<int>(r.games.size()) - r.engaged_games[0],
                       ratio(t.first_engagement_round[1], r.engaged_games[1]),
                       static_cast<int>(r.games.size()) - r.engaged_games[1]);
+        out += buf;
+        std::snprintf(buf, sizeof buf,
+                      "idle unit-turns (M156), per game: A %.2f of %.2f (%.1f%%) / B %.2f of %.2f (%.1f%%)\n",
+                      t.idle_unit_turns[0] / n, t.unit_turns[0] / n, 100.0 * ratio(t.idle_unit_turns[0], t.unit_turns[0]),
+                      t.idle_unit_turns[1] / n, t.unit_turns[1] / n, 100.0 * ratio(t.idle_unit_turns[1], t.unit_turns[1]));
         out += buf;
         std::snprintf(buf, sizeof buf,
                       "largest melee (M87), per game: the most units in one connected group of engagements at a Fight "

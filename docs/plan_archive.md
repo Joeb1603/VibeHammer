@@ -10963,3 +10963,60 @@ Not here:
 The army-rules identity set (the stock lists both ways, four random-armies runs, 200 games each; the matrix 75): 1,275
 games, all clean, recorded in `docs/dev/bot_arena.md`. Strike Force with army rules on: p95 153-158 ms (63-65 ms with the
 keys off), the slowest decision 4.0 s (the move planner's). Army rules off: the 40-game identity check identical.
+
+---
+
+## Playtest item 6: the bot plays for the mission (M156)
+
+The user's choice of 2026-12-13 ("Plan a measured bot milestone") for `docs/playtest_feedback.md`'s item 6: some bot
+units stay off the objectives and don't try to kill anything, as if playing only to survive. This milestone takes the
+number M156; batch 4.2's proposed numbers (the M155 review's M156-M168) move up by one when it is planned. Effort: high.
+No plan mode, but the measurement comes first and decides what is built.
+
+1. **Measure first.** The arena counts, per side, the *idle unit-turns*: a unit on the battlefield at the end of its
+   own turn that is more than 12" from every objective and every enemy unit, did not shoot or fight, and is not in
+   strategic reserves or embarked. Reported in the summary (mean per game, by side) and in `--per-game`. Measured on
+   the objective scenario, the stock lists' Strike Force custom battle and the mission pack (`--mission-pack`,
+   `--matrix 1`), 200 games each, before any change; the numbers go in the decision file.
+2. **Find the cause.** `--trace` a few games with high counts and name which move-score terms keep the idle units back
+   (D-066's and D-077's survival and exchange, D-086's objective terms, D-136's forecast). Write it down before changing
+   anything.
+3. **The fix, behind keys.** At most three changes, each its own `MoveWeights` key, from:
+   - value a move by its expected VP swing (the mission forecast's VP for this turn and the next, both sides: roadmap
+     Phase 5 item 1), on every mission, not only the pack;
+   - weigh a unit's survival by what it can still score or kill (a unit with no reachable objective or target is worth
+     moving forward, not keeping safe);
+   - an Aggressive bias (a lower survival weight) as a preset, the first step of the Later list's bot personalities.
+4. **Keep only what wins.** D-092's keep rule: a key defaults on only if it measures better (400 games against the
+   bot at the defaults, both sides swapped) and does not raise idle unit-turns; the identity set (`--per-game`) is
+   unchanged with every new key at 0.
+
+**Done when:** idle unit-turns are measured and reported by the arena (tested); the cause is written in the decision
+file; each change is a key with its measurement recorded; the bot at the new defaults wins more than it loses against
+the M155 bot and has fewer idle unit-turns, or the decision file says why no change was kept; full `ctest` passes.
+
+**The user's priority (2026-12-13, when the milestone started):** the game was "basically unplayable" with the bots as
+they were, and a fun, active opponent matters more now than statistical skill. So step 4's keep rule became: a key that
+makes the bot clearly more active stays on unless it measures clearly worse (D-162 part 7; later bot milestones keep
+D-092's rule).
+
+**Results** (D-162): the M155 bot idled 9.6% / 8.3% of its unit-turns on the objective scenario (200 games; 60 games
+with no engagement), 0.0% / 0.5% on the mission pack (its layouts put objectives everywhere), 11.9% / 17.8% on the
+Strike Force stock lists (44 of 200 games with no engagement). The cause: a unit with no group, area set or lone
+approach (its closest enemy unit outreaching it) scored every move about 0 beyond the line's horizon and drifted back; a
+unit losing its trade kept out of reach. Two keys, both on by default: `purpose` 0.2 (such a unit heads for the closer
+of its closest enemy unit and the nearest objective with VP its side doesn't control) and `aggression` 0.5 (its own
+losses and survival term x 0.5, the Aggressive preset). The new bot against the M155 bot: 207-193 on the objective
+scenario (D-092's 400 games), 166-133 with 1 draw over the matrix (300 games); its idle unit-turns about half of the
+old bot's, the games with no engagement 60 of 200 down to 41 of 400 (one side changed), and on the mission pack (both
+sides new) half as many units that never come within 12" of the enemy and no game without an engagement. On the Strike
+Force stock lists (both sides new, 50 games) 5.5% / 11.6% idle and 1 game without an engagement. With both keys 0 the
+identity set plays exactly as the M155 binary (40 games of each of the thirteen runs). The third candidate (the VP swing
+on every mission) stays roadmap Phase 5 item 1.
+
+**Acceptance**
+- [x] Idle unit-turns in the arena's summary and `--per-game` (`M156_Arena`).
+- [x] The cause written down (D-162 part 3).
+- [x] Each change a key with its measurement (D-162 parts 4-5, `docs/dev/bot_arena.md`).
+- [x] The bot at the new defaults wins more than it loses against the M155 bot, with fewer idle unit-turns.
+- [x] Full `ctest` passes.

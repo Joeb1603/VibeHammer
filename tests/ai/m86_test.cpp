@@ -10,6 +10,7 @@
 
 #include "arena.hpp"
 #include "bot.hpp"
+#include "bot_configs.hpp"
 #include "core/data/army_list.hpp"
 #include "core/data/scenario_loader.hpp"
 #include "core/serialization/json.hpp"
@@ -45,10 +46,14 @@ TEST(M86_Bot, WithoutObjectiveWeightsTheBotPlaysTheObjectiveScenarioExactlyAsThe
     // rule), so only the final state differs (the mission, its control and VP, and the result).
     // M87 (D-086): the bot now plays for the objectives; with both objective weights 0 it plays as at M86, which this
     // test keeps (M87_Regression checks that the default weights don't).
-    BotConfig m86;
+    // M156 (D-162): with M156's keys on, this seed's game has a fight next to an objective, where M90's Objective
+    // Consolidation (12.08, a rule the bot takes whatever its weights) differs from the rosters' game; the test keeps
+    // the bot it describes, M156's keys at 0.
+    BotConfig m86 = wh40k::test::without_m156();
     m86.move.objective = 0.0;
     m86.move.objective_approach = 0.0;
-    const PerGameReport rosters = run_per_game(wh40k::test::load_rosters_scenario(), 1, 1, BotConfig{}, BotConfig{});
+    const PerGameReport rosters = run_per_game(wh40k::test::load_rosters_scenario(), 1, 1, wh40k::test::without_m156(),
+                                               wh40k::test::without_m156());
     const PerGameReport mission = run_per_game(objectives(), 1, 1, m86, m86);
     EXPECT_TRUE(rosters.clean);
     EXPECT_TRUE(mission.clean);
