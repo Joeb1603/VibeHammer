@@ -1911,6 +1911,17 @@ private:
         return ai::forecast_attack(gs, a);
     }; }
 
+    // D-160: a choice's weapon with its profile, as the weapon menus word it ("Bolt Rifle - Focused Fire").
+    template <class Choice, class Option>
+    static std::string weapon_label(const Choice& c, const std::vector<Option>& options) {
+        std::string profile;
+        for (const Option& o : options) {
+            if (o.weapon == c.weapon && o.declaration.profile_index == c.profile_index) profile = o.profile;
+        }
+        if (profile.rfind(c.weapon, 0) == 0) return profile;
+        return profile.empty() ? c.weapon : c.weapon + " (" + profile + ")";
+    }
+
     // D-160: while picking a target, the hovered target's best weapon choice and its expected outcome there.
     std::optional<std::string> best_weapon_text(core::UnitId target) {
         if (!board_.picking_target() || board_.custom_editor() || !board_.clickable(target) || target == board_.actor()) {
@@ -1921,7 +1932,7 @@ private:
         const MeleePlan* fight = shot ? nullptr : board_.melee_plan();
         const BestWeaponKey key{target.v, shot ? shot->unit().v : (fight ? fight->unit().v : 0u),
                                 shot ? static_cast<int>(shot->type()) : -1,
-                                session_ ? session_->history().size() : std::size_t{0}};
+                                session_ ? session_->history().size() : std::size_t{0}, generation_};
         if (best_weapon_cache_ && best_weapon_cache_->first == key) return best_weapon_cache_->second;
         std::vector<core::GameAction> choices;
         std::vector<std::string> names;
@@ -1931,7 +1942,7 @@ private:
                 ShotPlan p = *plan;
                 p.set_default(c);
                 choices.emplace_back(p.expand());
-                names.push_back(c.weapon);
+                names.push_back(weapon_label(c, plan->options()));
             }
         } else if (const MeleePlan* melee = board_.melee_plan()) {
             for (const MeleeChoice& c : melee->choices()) {
@@ -1939,7 +1950,7 @@ private:
                 MeleePlan p = *melee;
                 p.set_default(c);
                 choices.emplace_back(p.expand());
-                names.push_back(c.weapon);
+                names.push_back(weapon_label(c, melee->options()));
             }
         }
         std::optional<std::string> text;
@@ -3810,8 +3821,8 @@ private:
     DicePopup dice_;                    // D-033: the rolls waiting to be shown
     AttackViewHold attack_hold_;        // D-159: the attack drawn on the board, kept while its dice show
     // D-160: the hovered target's best weapon line, by (target, steps taken).
-    // D-160: the target, the attacker, its shooting type (-1 when fighting) and the history's length.
-    using BestWeaponKey = std::tuple<std::uint32_t, std::uint32_t, int, std::size_t>;
+    // D-160: the target, the attacker, its shooting type (-1 when fighting), the history's length and the session.
+    using BestWeaponKey = std::tuple<std::uint32_t, std::uint32_t, int, std::size_t, std::uint64_t>;
     std::optional<std::pair<BestWeaponKey, std::optional<std::string>>> best_weapon_cache_;
     std::optional<core::GameState> before_dice_;  // the state drawn while they show (before the roll's action)
     std::size_t log_before_dice_ = 0;   // the log entries shown while they show
