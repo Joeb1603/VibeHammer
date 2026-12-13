@@ -54,6 +54,7 @@
 #include <random>
 #include <variant>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "action_text.hpp"
@@ -1915,7 +1916,12 @@ private:
         if (!board_.picking_target() || board_.custom_editor() || !board_.clickable(target) || target == board_.actor()) {
             return std::nullopt;
         }
-        const auto key = std::make_pair(target, session_ ? session_->history().size() : std::size_t{0});
+        // The key names the attacker and its shooting type too: a shooter can be switched without an action.
+        const ShotPlan* shot = board_.shot_plan();
+        const MeleePlan* fight = shot ? nullptr : board_.melee_plan();
+        const BestWeaponKey key{target.v, shot ? shot->unit().v : (fight ? fight->unit().v : 0u),
+                                shot ? static_cast<int>(shot->type()) : -1,
+                                session_ ? session_->history().size() : std::size_t{0}};
         if (best_weapon_cache_ && best_weapon_cache_->first == key) return best_weapon_cache_->second;
         std::vector<core::GameAction> choices;
         std::vector<std::string> names;
@@ -3804,7 +3810,9 @@ private:
     DicePopup dice_;                    // D-033: the rolls waiting to be shown
     AttackViewHold attack_hold_;        // D-159: the attack drawn on the board, kept while its dice show
     // D-160: the hovered target's best weapon line, by (target, steps taken).
-    std::optional<std::pair<std::pair<core::UnitId, std::size_t>, std::optional<std::string>>> best_weapon_cache_;
+    // D-160: the target, the attacker, its shooting type (-1 when fighting) and the history's length.
+    using BestWeaponKey = std::tuple<std::uint32_t, std::uint32_t, int, std::size_t>;
+    std::optional<std::pair<BestWeaponKey, std::optional<std::string>>> best_weapon_cache_;
     std::optional<core::GameState> before_dice_;  // the state drawn while they show (before the roll's action)
     std::size_t log_before_dice_ = 0;   // the log entries shown while they show
     std::size_t dice_seen_ = 0;         // log entries already turned into dice pop-ups
