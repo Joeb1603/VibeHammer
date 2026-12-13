@@ -6,6 +6,7 @@ add_library(wh40k_ai STATIC
     analysis/terrain_sight.cpp
     analysis/threat.cpp
     arena.cpp
+    attack_forecast_ai.cpp
     attach_plan.cpp
     bot.cpp
     bot_driver.cpp

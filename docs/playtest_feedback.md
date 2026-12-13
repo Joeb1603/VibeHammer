@@ -1,7 +1,7 @@
 # Playtest feedback: the user's notes from playing `main`
 
 Notes from the user's playtest of `main` after batch 4.1 (M145-M155), recorded 2026-12-12 against `fa1b734`. Nothing
-here had been done then; items 1 and 2 are done since (D-158), items 4 and 5 too (D-159). Each item says what was seen, what the code does today (where it was checked) and what a fix
+here had been done then; items 1 and 2 are done since (D-158), items 4 and 5 too (D-159), item 7 (D-160) and item 3's cards (D-161). Each item says what was seen, what the code does today (where it was checked) and what a fix
 could look like. A fix needs a milestone in `PLAN.md` first, agreed with the user. `docs/botfeedback.md` holds the
 older bot notes (M70); item 6 below overlaps its first item.
 
@@ -36,7 +36,9 @@ The items fall into three groups:
 
 ## 3. The mission texts and other descriptions are hard to follow
 
-- [ ] **Seen.** The mission texts are "about as clear as mud", and other descriptions, missions' especially, are weak.
+- [x] **Cards done (D-161).** Each card starts with its aim, and its rows read as sentences. Other descriptions wait
+  for the user's worst examples.
+- **Seen.** The mission texts are "about as clear as mud", and other descriptions, missions' especially, are weak.
   (The user raised this twice.)
 - **Today.** No card's own text is stored: the client writes each card in our own words from its structure
   (`card_text.hpp`, M133, D-135), which reads like the scoring language (rows, counts, filters) rather than a card.
@@ -79,7 +81,8 @@ The items fall into three groups:
 
 ## 7. Help picking the right weapon for the target
 
-- [ ] **Seen.** When selecting targets, the user wants to see which attack is more effective: a strong attack (high
+- [x] **Done (D-160).** Each weapon choice shows its expected outcome at the target; the best is green.
+- **Seen.** When selecting targets, the user wants to see which attack is more effective: a strong attack (high
   S, AP, D) against a tough target, many dice against a horde.
 - **Today.** The client's attack previews (`selection_attack_values`, M153) show the values a profile is built
   from, not an outcome. The bot already computes expected damage per weapon and target (its odds cache).

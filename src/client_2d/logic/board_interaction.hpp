@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "attack_forecast.hpp"
 #include "casualty_picks.hpp"
 #include "core/engine/actions.hpp"
 #include "core/state/game_state.hpp"
@@ -32,7 +33,16 @@ struct MenuEntry {
     std::vector<HelpEntry> help{};
     // D-038: "Cancel" at the end of a move-type menu: picks nothing and drops the unit.
     bool cancel = false;
+    // D-160 (playtest item 7): a weapon choice's target, and the expected outcome there (set by the client through
+    // annotate_forecasts; `best` on the entry that does the most to it).
+    std::optional<core::UnitId> target{};
+    std::optional<AttackForecast> forecast{};
+    bool best = false;
 };
+
+// D-160: each weapon entry's expected outcome at its target from `forecaster` (nothing without one), and `best` on the
+// entry expected to destroy the most models there (then the most damage), when there are two or more.
+void annotate_forecasts(std::vector<MenuEntry>& menu, const core::GameState& state, const AttackForecaster& forecaster);
 
 // The panel's "End ... phase" button: the actions to submit, in order (D-029).
 struct EndPhase {

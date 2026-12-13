@@ -14,6 +14,9 @@
 
 namespace wh40k::client {
 
+// D-161 (playtest item 3): the card's aim in one line, in our own words (empty for a card without one). card_lines and
+// secondary_card_lines start with it ("Aim: ...").
+[[nodiscard]] std::string card_summary(const std::string& name);
 // What a count counts: "objectives (controlled by you, central)", "enemy units destroyed this turn".
 [[nodiscard]] std::string count_text(const core::ScoringCount& count);
 // A row: "+3 VP per objective (controlled by you)", "or: 5 VP if 2 or more ...", "and then: ...".

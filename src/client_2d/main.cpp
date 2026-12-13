@@ -63,6 +63,8 @@
 #include "layout_editor_screen.hpp"
 #include "mission_panel.hpp"
 #include "mission_view.hpp"
+#include "attack_forecast.hpp"
+#include "attack_forecast_ai.hpp"
 #include "attack_view.hpp"
 #include "auto_actions.hpp"
 #include "base_shape.hpp"
@@ -1078,6 +1080,7 @@ private:
                 selected_unit_ = unit;
                 if (!r.menu.empty()) {
                     menu_ = r.menu;
+                    annotate_forecasts(menu_, session_->state(), forecaster());  // D-160
                     cli_menu_frames_ = 2;  // opened a frame later: the first frames' windows would close it
                     const core::Unit* u = session_->state().find_unit(unit);
                     if (u != nullptr && !u->models.empty()) {
@@ -1353,6 +1356,7 @@ private:
         if (r.submit) submit(*r.submit);
         if (!r.menu.empty()) {
             menu_ = r.menu;
+            annotate_forecasts(menu_, state(), forecaster());  // D-160
             open_menu_ = true;
             menu_anchor_ = camera_.to_world(GetMousePosition());
         }
@@ -1901,6 +1905,45 @@ private:
 
     // M88 (D-088): while picking a shooting target, why the hovered enemy unit can't be selected (13.09 Hidden, 13.10 /
     // 13.11 terrain, range...), from the engine's own reasons.
+    // D-160 (playtest item 7): the expected outcome of an attack, from the bot's exact odds (read-only).
+    static AttackForecaster forecaster() { return [](const core::GameState& gs, const core::GameAction& a) {
+        return ai::forecast_attack(gs, a);
+    }; }
+
+    // D-160: while picking a target, the hovered target's best weapon choice and its expected outcome there.
+    std::optional<std::string> best_weapon_text(core::UnitId target) {
+        if (!board_.picking_target() || board_.custom_editor() || !board_.clickable(target) || target == board_.actor()) {
+            return std::nullopt;
+        }
+        const auto key = std::make_pair(target, session_ ? session_->history().size() : std::size_t{0});
+        if (best_weapon_cache_ && best_weapon_cache_->first == key) return best_weapon_cache_->second;
+        std::vector<core::GameAction> choices;
+        std::vector<std::string> names;
+        if (const ShotPlan* plan = board_.shot_plan()) {
+            for (const ShotChoice& c : plan->choices()) {
+                if (c.target != target) continue;
+                ShotPlan p = *plan;
+                p.set_default(c);
+                choices.emplace_back(p.expand());
+                names.push_back(c.weapon);
+            }
+        } else if (const MeleePlan* melee = board_.melee_plan()) {
+            for (const MeleeChoice& c : melee->choices()) {
+                if (c.target != target) continue;
+                MeleePlan p = *melee;
+                p.set_default(c);
+                choices.emplace_back(p.expand());
+                names.push_back(c.weapon);
+            }
+        }
+        std::optional<std::string> text;
+        if (const std::optional<BestChoice> best = best_choice(choices, target, state(), forecaster())) {
+            text = "Best here: " + names[best->index] + ", " + forecast_short(best->forecast);
+        }
+        best_weapon_cache_ = std::make_pair(key, text);
+        return text;
+    }
+
     std::optional<std::string> refused_target_text(core::UnitId target) {
         if (board_.picking_effect()) return board_.effect_refusal(state(), target);  // D-100 (M98): the selection's
         if (!board_.picking_target() || board_.clickable(target)) return std::nullopt;
@@ -1938,6 +1981,9 @@ private:
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
             ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "%s", secures->c_str());
             ImGui::PopTextWrapPos();
+        }
+        if (const std::optional<std::string> best = best_weapon_text(h.unit->id)) {  // D-160
+            ImGui::TextColored(ImVec4(0.55f, 0.95f, 0.55f, 1.0f), "%s", best->c_str());
         }
         if (const std::optional<std::string> refused = refused_target_text(h.unit->id)) {  // M88
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
@@ -2599,15 +2645,17 @@ private:
     // D-037: one menu choice: its label, then a weapon's stats and what its abilities do to this volley
     // (green: applies, grey: doesn't), with the abilities' help on hover. True if it was clicked.
     static bool menu_entry(const MenuEntry& e) {
-        if (e.detail.empty() && e.effects.empty()) {
+        const std::string forecast = e.forecast ? (e.best ? "Best here. " : "") + forecast_text(*e.forecast) : std::string();
+        if (e.detail.empty() && e.effects.empty() && forecast.empty()) {
             const bool clicked = ImGui::Selectable(e.label.c_str());
             help_tooltip_for_last_item(e.help);
             return clicked;
         }
         const float spacing = ImGui::GetTextLineHeightWithSpacing();
-        const std::size_t lines = 1 + (e.detail.empty() ? 0 : 1) + e.effects.size();
+        const std::size_t lines = 1 + (e.detail.empty() ? 0 : 1) + (forecast.empty() ? 0 : 1) + e.effects.size();
         float width = ImGui::CalcTextSize(e.label.c_str()).x;
         width = std::max(width, ImGui::CalcTextSize(e.detail.c_str()).x);
+        width = std::max(width, ImGui::CalcTextSize(forecast.c_str()).x);
         for (const EffectLine& l : e.effects) width = std::max(width, ImGui::CalcTextSize(("+ " + l.text).c_str()).x);
         const ImVec2 start = ImGui::GetCursorPos();
         const float height = spacing * static_cast<float>(lines) - ImGui::GetStyle().ItemSpacing.y;
@@ -2617,6 +2665,10 @@ private:
         ImGui::SetCursorPos(start);
         ImGui::TextUnformatted(e.label.c_str());
         if (!e.detail.empty()) ImGui::TextDisabled("%s", e.detail.c_str());
+        if (!forecast.empty()) {  // D-160: the expected outcome at the target, green on the best choice
+            ImGui::TextColored(e.best ? ImVec4(0.45f, 0.95f, 0.45f, 1.0f) : ImVec4(0.8f, 0.8f, 0.6f, 1.0f), "%s",
+                               forecast.c_str());
+        }
         draw_effect_lines(e.effects);
         ImGui::SetCursorPos(end);
         ImGui::Dummy(ImVec2(0.0f, 0.0f));
@@ -3751,6 +3803,8 @@ private:
     std::vector<std::string> reasons_;  // the last rejection, rule-cited
     DicePopup dice_;                    // D-033: the rolls waiting to be shown
     AttackViewHold attack_hold_;        // D-159: the attack drawn on the board, kept while its dice show
+    // D-160: the hovered target's best weapon line, by (target, steps taken).
+    std::optional<std::pair<std::pair<core::UnitId, std::size_t>, std::optional<std::string>>> best_weapon_cache_;
     std::optional<core::GameState> before_dice_;  // the state drawn while they show (before the roll's action)
     std::size_t log_before_dice_ = 0;   // the log entries shown while they show
     std::size_t dice_seen_ = 0;         // log entries already turned into dice pop-ups

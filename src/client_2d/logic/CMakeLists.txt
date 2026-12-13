@@ -3,6 +3,7 @@
 add_library(wh40k_client_logic STATIC
     action_text.cpp
     army_builder.cpp
+    attack_forecast.cpp
     attack_view.cpp
     auto_actions.cpp
     auto_charge_move.cpp

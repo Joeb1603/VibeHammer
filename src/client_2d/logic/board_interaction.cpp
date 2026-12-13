@@ -632,6 +632,7 @@ ClickResult BoardInteraction::click(const core::GameState& state, core::UnitId u
                 label += ": " + std::to_string(at) + (at == 1 ? " model" : " models");
                 if (own > 0) label += " (+" + std::to_string(own) + " with their own weapons)";
                 MenuEntry entry{label, shoot};
+                entry.target = unit;  // D-160: the target whose expected outcome the client adds
                 describe(state, shoot, entry, &c);
                 result.menu.push_back(std::move(entry));
             }
@@ -765,6 +766,7 @@ ClickResult BoardInteraction::melee_menu(const core::GameState& state, core::Uni
             label += " (+" + std::to_string(other) + " at another target)";
         }
         MenuEntry entry{label, fight};
+        entry.target = unit;  // D-160
         describe(state, fight, unit, entry);
         result.menu.push_back(std::move(entry));
     }
