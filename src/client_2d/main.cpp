@@ -1477,6 +1477,9 @@ private:
                 return !dice_card_shown(settings_.show_dice, bot_sides_[core::side_index(card.roller)],
                                         bot_cards_waited);
             });
+            // D-159: the attack this action started, drawn while its dice show (it may be over already).
+            attack_hold_.capture(attack_view_of_events(dice_.active() && before_dice_ ? *before_dice_ : before,
+                                                       session_->log(), log_before));
             if (!cards.empty() && !dice_.active()) {
                 before_dice_ = std::move(before);
                 log_before_dice_ = log_before;

@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "core/state/game_state.hpp"
+#include "session.hpp"
 #include "unit_style.hpp"
 
 namespace wh40k::client {
@@ -45,6 +46,12 @@ struct AttackView {
 // The view of the attacks being resolved now; nullopt when no unit's attacks are.
 [[nodiscard]] std::optional<AttackView> attack_view(const core::GameState& state);
 
+// The view of the last attack started in `log` from entry `from` on (its ShootingStarted or MeleeAttacksDeclared event),
+// drawn on `shown` (the state on screen while its dice show: the one before the action), every line Now; nullopt when
+// none started. For an attack resolved within one submit, which no drawn state holds (Codex's review of PR 109).
+[[nodiscard]] std::optional<AttackView> attack_view_of_events(const core::GameState& shown,
+                                                              const std::vector<LogEntry>& log, std::size_t from);
+
 // The colour of the n-th weapon of a view (a fixed palette that reads on the board, repeating).
 [[nodiscard]] Rgb attack_weapon_colour(int index);
 
@@ -53,6 +60,8 @@ struct AttackView {
 class AttackViewHold {
 public:
     void update(const core::GameState& state, bool dice_showing);
+    // Takes `view` (attack_view_of_events after a submit) when there is one; kept as update() keeps any.
+    void capture(std::optional<AttackView> view);
     [[nodiscard]] const std::optional<AttackView>& view() const noexcept { return view_; }
     void clear() noexcept { view_.reset(); }
 

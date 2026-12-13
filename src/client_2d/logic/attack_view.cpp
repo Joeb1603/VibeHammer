@@ -71,15 +71,73 @@ Rgb attack_weapon_colour(int index) {
     return kPalette[static_cast<std::size_t>(((index % n) + n) % n)];
 }
 
+namespace {
+
+enum class AttackKind { Shooting, Snap, Fighting };
+
+// The view of `selections` by `attacker`'s models, each selection with its state (D-159).
+std::optional<AttackView> view_of(const core::GameState& state, core::UnitId attacker_id, AttackKind kind,
+                                  const std::vector<core::WeaponSelection>& selections,
+                                  const std::vector<AttackLineState>& selection_state) {
+    const core::Unit* attacker = state.find_unit(attacker_id);
+    if (attacker == nullptr) return std::nullopt;
+    AttackView view;
+    view.attacker = attacker_id;
+    view.side = attacker->side;
+    std::vector<core::UnitId> targets;
+    std::optional<std::string> now_weapon;
+    std::optional<core::UnitId> now_target;
+    for (std::size_t i = 0; i < selections.size(); ++i) {
+        const core::WeaponSelection& sel = selections[i];
+        const core::Model* m = find_on_board(state, sel.attacker, nullptr);
+        if (m == nullptr) continue;  // destroyed since, or not on the battlefield
+        std::string name = sel.weapon_index < m->weapons.size() ? weapon_label(m->weapons[sel.weapon_index], sel.profile_index)
+                                                                : std::string("weapon");
+        if (std::find(targets.begin(), targets.end(), sel.target) == targets.end()) targets.push_back(sel.target);
+        const auto w = std::find_if(view.weapons.begin(), view.weapons.end(),
+                                    [&](const AttackWeapon& x) { return x.name == name; });
+        int weapon = static_cast<int>(w - view.weapons.begin());
+        if (w == view.weapons.end()) {
+            weapon = static_cast<int>(view.weapons.size());
+            view.weapons.push_back({name, attack_weapon_colour(weapon)});
+        }
+        const AttackLineState line_state = i < selection_state.size() ? selection_state[i] : AttackLineState::Waiting;
+        if (line_state == AttackLineState::Now && !now_weapon) {
+            now_weapon = name;
+            now_target = sel.target;
+        }
+        const std::optional<core::Position> to = closest_model(state, sel.target, m->position);
+        if (!to) continue;
+        const AttackLine line{m->id, sel.target, m->position, *to, weapon, line_state};
+        // One line per model, weapon and target (a weapon with several selections is one line).
+        if (std::find_if(view.lines.begin(), view.lines.end(), [&](const AttackLine& l) {
+                return l.model == line.model && l.target == line.target && l.weapon == line.weapon;
+            }) == view.lines.end()) {
+            view.lines.push_back(line);
+        }
+    }
+    if (targets.empty()) return std::nullopt;
+
+    const std::string who = unit_display_name(state, attacker_id);
+    switch (kind) {
+        case AttackKind::Fighting: view.banner = who + " fighting " + join_names(state, targets); break;
+        case AttackKind::Snap: view.banner = who + " firing overwatch at " + join_names(state, targets); break;
+        case AttackKind::Shooting: view.banner = who + " shooting at " + join_names(state, targets); break;
+    }
+    if (now_weapon && view.weapons.size() > 1) {
+        view.banner += ": " + *now_weapon;
+        if (targets.size() > 1 && now_target) view.banner += " at " + unit_display_name(state, *now_target);
+    } else if (view.weapons.size() == 1) {
+        view.banner += ": " + view.weapons.front().name;
+    }
+    return view;
+}
+
+}  // namespace
+
 std::optional<AttackView> attack_view(const core::GameState& state) {
     if (!state.flow.attack) return std::nullopt;
     const core::AttackFlow& flow = *state.flow.attack;
-    const core::Unit* attacker = state.find_unit(flow.attacker);
-    if (attacker == nullptr) return std::nullopt;
-    AttackView view;
-    view.attacker = flow.attacker;
-    view.side = attacker->side;
-
     // Each selection's batch: Now (being resolved), Done, or Waiting.
     std::vector<AttackLineState> selection_state(flow.selections.size(), AttackLineState::Waiting);
     for (std::size_t b = 0; b < flow.batches.size(); ++b) {
@@ -93,55 +151,36 @@ std::optional<AttackView> attack_view(const core::GameState& state) {
             if (i < selection_state.size()) selection_state[i] = s;
         }
     }
+    const AttackKind kind = flow.context.type == core::AttackType::Fighting ? AttackKind::Fighting
+                            : flow.context.snap_shooting                   ? AttackKind::Snap
+                                                                            : AttackKind::Shooting;
+    return view_of(state, flow.attacker, kind, flow.selections, selection_state);
+}
 
-    std::vector<core::UnitId> targets;
-    std::optional<std::string> now_weapon;
-    std::optional<core::UnitId> now_target;
-    for (std::size_t i = 0; i < flow.selections.size(); ++i) {
-        const core::WeaponSelection& sel = flow.selections[i];
-        const core::Model* m = find_on_board(state, sel.attacker, nullptr);
-        if (m == nullptr) continue;  // destroyed since, or not on the battlefield
-        std::string name = sel.weapon_index < m->weapons.size() ? weapon_label(m->weapons[sel.weapon_index], sel.profile_index)
-                                                                : std::string("weapon");
-        if (std::find(targets.begin(), targets.end(), sel.target) == targets.end()) targets.push_back(sel.target);
-        const auto w = std::find_if(view.weapons.begin(), view.weapons.end(),
-                                    [&](const AttackWeapon& x) { return x.name == name; });
-        int weapon = static_cast<int>(w - view.weapons.begin());
-        if (w == view.weapons.end()) {
-            weapon = static_cast<int>(view.weapons.size());
-            view.weapons.push_back({name, attack_weapon_colour(weapon)});
-        }
-        if (selection_state[i] == AttackLineState::Now && !now_weapon) {
-            now_weapon = name;
-            now_target = sel.target;
-        }
-        const std::optional<core::Position> to = closest_model(state, sel.target, m->position);
-        if (!to) continue;
-        const AttackLine line{m->id, sel.target, m->position, *to, weapon, selection_state[i]};
-        // One line per model, weapon and target (a weapon with several selections is one line).
-        if (std::find_if(view.lines.begin(), view.lines.end(), [&](const AttackLine& l) {
-                return l.model == line.model && l.target == line.target && l.weapon == line.weapon;
-            }) == view.lines.end()) {
-            view.lines.push_back(line);
+std::optional<AttackView> attack_view_of_events(const core::GameState& shown, const std::vector<LogEntry>& log,
+                                                std::size_t from) {
+    std::optional<AttackView> out;
+    for (std::size_t i = from; i < log.size(); ++i) {
+        for (const core::GameEvent& e : log[i].events) {
+            if (const auto* s = std::get_if<core::event::ShootingStarted>(&e)) {
+                const AttackKind kind = s->type == core::ShootingType::Snap ? AttackKind::Snap : AttackKind::Shooting;
+                if (auto v = view_of(shown, s->unit, kind, s->selections,
+                                     std::vector<AttackLineState>(s->selections.size(), AttackLineState::Now))) {
+                    out = std::move(v);
+                }
+            } else if (const auto* m = std::get_if<core::event::MeleeAttacksDeclared>(&e)) {
+                if (auto v = view_of(shown, m->unit, AttackKind::Fighting, m->selections,
+                                     std::vector<AttackLineState>(m->selections.size(), AttackLineState::Now))) {
+                    out = std::move(v);
+                }
+            }
         }
     }
-    if (targets.empty()) return std::nullopt;
+    return out;
+}
 
-    const std::string who = unit_display_name(state, flow.attacker);
-    if (flow.context.type == core::AttackType::Fighting) {
-        view.banner = who + " fighting " + join_names(state, targets);
-    } else if (flow.context.snap_shooting) {
-        view.banner = who + " firing overwatch at " + join_names(state, targets);
-    } else {
-        view.banner = who + " shooting at " + join_names(state, targets);
-    }
-    if (now_weapon) {
-        view.banner += ": " + *now_weapon;
-        if (targets.size() > 1 && now_target) view.banner += " at " + unit_display_name(state, *now_target);
-    } else if (view.weapons.size() == 1) {
-        view.banner += ": " + view.weapons.front().name;
-    }
-    return view;
+void AttackViewHold::capture(std::optional<AttackView> view) {
+    if (view) view_ = std::move(view);
 }
 
 void AttackViewHold::update(const core::GameState& state, bool dice_showing) {
