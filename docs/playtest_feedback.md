@@ -68,7 +68,8 @@ The items fall into three groups:
 
 ## 6. The bots don't go for objectives or kills; they play to survive
 
-- [ ] **Seen.** Some bot units mess about off the objectives and don't try to take them or kill anything: they seem
+- [ ] **Planned as M156 (`PLAN.md`).** Measure idle units first, then fixes behind keys, kept only if they win.
+- **Seen.** Some bot units mess about off the objectives and don't try to take them or kill anything: they seem
   to be trying only to stay alive.
 - **Today.** This is `docs/botfeedback.md`'s item 1 again (2026-11-09, M70), after M78-M83 (teamwork), M87 and M134
   (objectives and the mission forecast). Each unit's move is still scored largely on its own exchange with the
