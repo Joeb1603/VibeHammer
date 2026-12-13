@@ -179,3 +179,25 @@ TEST(D159_Screens, DISABLED_WriteSaves) {
     ASSERT_TRUE(roll_pending(hit.state()));
     save_game_file(out / "d159_attack.json", hit, SavePlayers{});
 }
+
+// Codex's review of PR 109: an attack resolved within one submit (automatic rolls, windows declined) is in no state the
+// client draws; its view comes from the log's ShootingStarted, drawn on the state before the action.
+TEST(D159_AttackView, AnAttackResolvedInOneSubmitIsTakenFromTheLog) {
+    GameSession s(wh40k::test::shoot_step(3), {true, true}, {true, true});
+    const GameState before = s.state();
+    const std::size_t log_before = s.log().size();
+    ASSERT_TRUE(s.submit(wh40k::test::rifle_volley(s.state())).ok());
+    const std::optional<AttackView> view = attack_view_of_events(before, s.log(), log_before);
+    ASSERT_TRUE(view.has_value());
+    EXPECT_EQ(view->attacker, before.units[0].id);
+    EXPECT_NE(view->banner.find("shooting at"), std::string::npos) << view->banner;
+    EXPECT_EQ(view->lines.size(), before.units[0].models.size());
+    for (const AttackLine& l : view->lines) EXPECT_EQ(l.state, AttackLineState::Now);
+    AttackViewHold hold;
+    hold.capture(view);
+    hold.update(before, true);  // the drawn state has no attack; the dice still show
+    EXPECT_EQ(hold.view(), view);
+    hold.update(before, false);
+    EXPECT_FALSE(hold.view().has_value());
+    EXPECT_FALSE(attack_view_of_events(before, s.log(), s.log().size()).has_value());  // nothing new
+}
