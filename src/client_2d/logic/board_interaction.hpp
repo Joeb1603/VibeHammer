@@ -82,7 +82,7 @@ public:
     [[nodiscard]] bool can_undo_pick() const noexcept { return picks_ && !picks_->picks().empty(); }
     void undo_pick(const core::GameState& state);
     // D-041: a Cancel button while a shooter is picked and its target is being chosen.
-    [[nodiscard]] bool can_cancel() const noexcept { return mode_ == Mode::Shoot; }
+    [[nodiscard]] bool can_cancel() const noexcept { return mode_ == Mode::Shoot && !actor_fixed_; }  // D-159
     [[nodiscard]] bool clickable(core::UnitId unit) const;
     // Whether the board is waiting for a click now: only then is what can't be clicked drawn grey.
     [[nodiscard]] bool waiting_for_click() const;

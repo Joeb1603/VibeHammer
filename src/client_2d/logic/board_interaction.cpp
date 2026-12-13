@@ -274,6 +274,13 @@ BoardInteraction::BoardInteraction(const core::GameState& state, std::vector<cor
         actor_ = f->unit;
         actor_fixed_ = true;
         melee_.emplace(state, f->unit);
+    } else if (const auto* sn = std::get_if<d::SnapShoot>(&kind)) {
+        // D-159: 15.08 Fire Overwatch's unit shoots on the board like any shooter (click a target, then a weapon),
+        // its one answer being the snap Shoot template (D-097); the shooter is fixed.
+        mode_ = Mode::Shoot;
+        actor_ = sn->unit;
+        actor_fixed_ = true;
+        shot_.emplace(state, sn->unit, core::ShootingType::Snap);
     } else if (const auto* e = std::get_if<d::SelectModelAndEnemy>(&kind)) {
         // D-100 (M98): 15.05 / 15.06's selection: click an enemy unit (optionally a model of the unit first).
         mode_ = Mode::PickEffect;
@@ -432,6 +439,11 @@ std::string BoardInteraction::hint(const core::GameState& state) const {
         case Mode::Shoot: {
             const std::string name = unit_name(state, *actor_);
             const auto choices = shot_->choices();
+            if (actor_fixed_) {  // D-159: Fire Overwatch's snap shooting (15.08, 15.09)
+                if (choices.empty()) return name + " has no target it can snap shoot at: its stratagem ends unused.";
+                return "Fire Overwatch: click a target for the " + name + ", then pick a weapon (or Custom... to "
+                       "choose per model). Snap shooting hits only on an unmodified 6 (15.09).";
+            }
             if (choices.empty()) return name + " has no target in range. Click it again to pick another unit.";
             return "Click a target for the " + name + ", then pick a weapon (or Custom... to choose per model). "
                    "Click the " + name + " again to pick another unit.";
@@ -578,7 +590,7 @@ ClickResult BoardInteraction::click(const core::GameState& state, core::UnitId u
             return pick_actor(state, unit);
         case Mode::Shoot: {
             if (unit == actor_) {
-                cancel();  // click the shooter again: pick another unit
+                if (!actor_fixed_) cancel();  // click the shooter again: pick another unit (D-159: not a fixed one)
                 return {};
             }
             if (!actions_of(unit).empty()) return pick_actor(state, unit);  // another friendly shooter
@@ -825,8 +837,10 @@ void BoardInteraction::cancel() {
         mode_ = Mode::Melee;
         return;
     }
-    shot_.reset();
-    if (!actor_fixed_) actor_.reset();
+    if (!actor_fixed_) {
+        shot_.reset();  // D-159: a fixed shooter (Fire Overwatch) keeps its plan and goes on picking a target
+        actor_.reset();
+    }
     mode_ = base_mode_;
 }
 
@@ -845,6 +859,11 @@ std::vector<core::GameAction> BoardInteraction::step_buttons() const {
     if (custom_editor()) return out;  // the panel's Back and Shoot / Fight only (D-031, D-032)
     if (mode_ == Mode::RemoveModel) return out;  // D-042: a model is clicked, then confirmed
     if (mode_ == Mode::PickEffect) return out;   // D-100: the selection's buttons are effect_buttons
+    if (mode_ == Mode::Shoot && actor_fixed_) {
+        // D-159: Fire Overwatch with no target the shooter can reach: the snap Shoot with no shots ends it.
+        if (shot_ && shot_->choices().empty()) out.push_back(core::action::Shoot{*actor_, shot_->type(), {}});
+        return out;
+    }
     if (mode_ == Mode::PickCasualties) {  // D-051: or skip the picking with the default order (D-058)
         if (picks_ && !picks_->picks().empty()) {
             // M47: finish from the picks so far: the picks, then the default order for the rest.
