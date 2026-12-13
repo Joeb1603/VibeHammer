@@ -1,0 +1,49 @@
+#pragma once
+
+// D-160 (the playtest feedback of 2026-12-12, item 7): help picking the right weapon for the target. The expected
+// outcome of a weapon choice at its target (hits, wounds, damage and models destroyed), worded for the shot and fight
+// menus and the target tooltip. The numbers come from a forecaster the client is given (the client exe's is the bot's
+// odds, wh40k_ai's `forecast_attack`: exact expectations from core's own roll functions); this library only words them,
+// so it stays free of the bot (D-024, D-054). No raylib.
+
+#include <functional>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "core/engine/actions.hpp"
+#include "core/state/game_state.hpp"
+
+namespace wh40k::client {
+
+struct AttackForecast {
+    core::UnitId target;
+    double attack_dice = 0.0;
+    double hits = 0.0;
+    double wounds = 0.0;
+    double unsaved = 0.0;           // attacks that get past the save (or none is made)
+    double damage = 0.0;            // wounds the target is expected to lose (excess damage lost, 05.04)
+    double models_destroyed = 0.0;
+    int target_models = 0;          // models in the target now
+    int target_wounds = 0;          // wounds left in the target now
+    friend bool operator==(const AttackForecast&, const AttackForecast&) = default;
+};
+
+// The expected outcome of a Shoot or Fight action at each of its targets (empty for anything else).
+using AttackForecaster = std::function<std::vector<AttackForecast>(const core::GameState&, const core::GameAction&)>;
+
+// The forecast's line: "Expected: 6.7 hits, 2.2 unsaved, 1.1 of 10 models destroyed (2.2 of 10 wounds)".
+[[nodiscard]] std::string forecast_text(const AttackForecast& f);
+// The short form for a tooltip: "1.1 of 10 models (2.2 wounds)".
+[[nodiscard]] std::string forecast_short(const AttackForecast& f);
+
+// D-160: the best weapon choice at `target` among `choices` (Shoot or Fight actions, each the whole unit's), by models
+// destroyed there and then damage: its index and forecast; nullopt when none reaches it.
+struct BestChoice {
+    std::size_t index = 0;
+    AttackForecast forecast;
+};
+[[nodiscard]] std::optional<BestChoice> best_choice(const std::vector<core::GameAction>& choices, core::UnitId target,
+                                                    const core::GameState& state, const AttackForecaster& forecaster);
+
+}  // namespace wh40k::client

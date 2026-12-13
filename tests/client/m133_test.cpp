@@ -324,14 +324,16 @@ TEST(M133_CardText, BattlefieldDominanceInWords) {
     const PrimaryCardFile card = parse_primary_card(
         read_json_file(repo_root() / "data/missions/primaries/take_and_hold/battlefield_dominance.json"), Side::A, "card");
     const std::vector<std::string> lines = card_lines(card.card, 5);
-    ASSERT_EQ(lines.size(), 5u);
-    EXPECT_EQ(lines[0], "Battle rounds 1-2, at the end of your turn");
-    EXPECT_EQ(lines[1], "  2 VP if more objectives (controlled by you) than objectives (controlled by your opponent)");
-    EXPECT_EQ(lines[2], "Battle rounds 2-5, at the end of your Command phase (at the end of your turn in the last "
-                        "battle round)");
-    EXPECT_EQ(lines[3], "  +3 VP per one of objectives (controlled by you)");
-    EXPECT_EQ(lines[4], "  and then: +2 VP per one of of those, objectives (not your home objective), if one or more "
-                        "objectives (controlled by you, your home objective)");
+    // D-161 (playtest item 3): the aim first, then each row as a sentence.
+    ASSERT_EQ(lines.size(), 6u);
+    EXPECT_EQ(lines[0], "Aim: " + card_summary("Battlefield Dominance"));
+    EXPECT_EQ(lines[1], "Battle rounds 1-2, at the end of your turn");
+    EXPECT_EQ(lines[2], "  2 VP if you control more objectives than your opponent");
+    EXPECT_EQ(lines[3], "Battle rounds 2-5, at the end of your Command phase (in the last battle round: at the end of "
+                        "your turn instead)");
+    EXPECT_EQ(lines[4], "  +3 VP for each objective you control");
+    EXPECT_EQ(lines[5], "  plus: +2 VP for each of those objectives, other than your home objective, if you control your "
+                        "home objective");
 }
 
 // ==== The pickers ====
