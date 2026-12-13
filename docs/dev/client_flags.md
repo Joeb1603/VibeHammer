@@ -144,3 +144,6 @@ Added in M153 (the client for army rules, D-155):
 - With army rules on, a cards window at the board's top right shows the cards of a human's decision (hover a button
   for M149's tooltip card too), and the rings list gains "Aura" (22.01; the tooltip inside a ring names it and the units
   in it).
+- D-159 (playtest items 4 and 5): `D159_Screens.DISABLED_WriteSaves` (with `WH40K_SCREEN_DIR`) writes
+  `d159_snap_shoot.json` (Fire Overwatch's snap shooting waiting: the board picks its target) and `d159_attack.json`
+  (a volley waiting for its hit roll: the attack lines and banner), each shown by `--load <save> --screenshot <png>`.

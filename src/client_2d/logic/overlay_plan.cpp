@@ -70,7 +70,8 @@ std::vector<Ring> plan_overlays(const core::GameState& state, std::optional<core
     }
 
     // While choosing shots: the selected model's ranged weapon ranges, if it is the deciding side's.
-    if (toggles.ranges && selected_model && std::holds_alternative<core::decision::Shoot>(pending.kind)) {
+    if (toggles.ranges && selected_model && (std::holds_alternative<core::decision::Shoot>(pending.kind) ||
+                                              std::holds_alternative<core::decision::SnapShoot>(pending.kind))) {
         const core::Unit* unit = nullptr;
         if (const core::Model* m = find_model(state, *selected_model, &unit); m != nullptr && unit->side == pending.side) {
             std::vector<float> ranges;

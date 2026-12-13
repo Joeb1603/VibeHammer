@@ -1,0 +1,63 @@
+#pragma once
+
+// D-159 (the playtest feedback of 2026-12-12, item 5): who is attacking whom. While a unit's attacks are resolved
+// (GameState::flow.attack: a Shooting phase volley, Fire Overwatch's snap shooting, a fight), each attacking model's
+// line to the target unit it attacks, coloured by weapon, with the batch being resolved now marked, and a one-line
+// banner ("Termagants shooting at Intercessor Squad: Fleshborer"). The client keeps the last view up while its dice
+// cards are still showing (AttackViewHold), so the bot's attacks stay drawn as its dice are read. No raylib.
+
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "core/state/game_state.hpp"
+#include "unit_style.hpp"
+
+namespace wh40k::client {
+
+enum class AttackLineState { Waiting, Now, Done };
+
+struct AttackLine {
+    core::ModelId model;          // the attacking model
+    core::UnitId target;          // the unit it attacks
+    core::Position from;          // the model's position
+    core::Position to;            // the target unit's model closest to it
+    int weapon = 0;               // index into AttackView::weapons (its colour)
+    AttackLineState state = AttackLineState::Waiting;
+    friend bool operator==(const AttackLine&, const AttackLine&) = default;
+};
+
+struct AttackWeapon {
+    std::string name;  // "Fleshborer", or the profile name of a weapon with several ("Bolt rifle - Rapid fire")
+    Rgb colour;
+    friend bool operator==(const AttackWeapon&, const AttackWeapon&) = default;
+};
+
+struct AttackView {
+    core::UnitId attacker;
+    core::Side side = core::Side::A;
+    std::vector<AttackLine> lines;      // one per attacking model, weapon and target
+    std::vector<AttackWeapon> weapons;  // in order of first use
+    std::string banner;                 // "Termagants shooting at Intercessor Squad: Fleshborer"
+    friend bool operator==(const AttackView&, const AttackView&) = default;
+};
+
+// The view of the attacks being resolved now; nullopt when no unit's attacks are.
+[[nodiscard]] std::optional<AttackView> attack_view(const core::GameState& state);
+
+// The colour of the n-th weapon of a view (a fixed palette that reads on the board, repeating).
+[[nodiscard]] Rgb attack_weapon_colour(int index);
+
+// Keeps the last attack view while the client still shows its dice cards: update() each frame with the state and
+// whether a dice card is up; the view goes once neither has it.
+class AttackViewHold {
+public:
+    void update(const core::GameState& state, bool dice_showing);
+    [[nodiscard]] const std::optional<AttackView>& view() const noexcept { return view_; }
+    void clear() noexcept { view_.reset(); }
+
+private:
+    std::optional<AttackView> view_;
+};
+
+}  // namespace wh40k::client

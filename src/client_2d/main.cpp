@@ -63,6 +63,7 @@
 #include "layout_editor_screen.hpp"
 #include "mission_panel.hpp"
 #include "mission_view.hpp"
+#include "attack_view.hpp"
 #include "auto_actions.hpp"
 #include "base_shape.hpp"
 #include "battlefield_view.hpp"
@@ -2282,8 +2283,75 @@ private:
                  static_cast<int>(kRulerText * s), r->over ? RED : RAYWHITE);
     }
 
+    // D-159 (playtest item 5): who is attacking whom: a line from each attacking model to the target unit, coloured by
+    // weapon (the batch resolved now bright, the rest faint), and a banner over the board naming the attacker, its
+    // targets and the weapon now; kept up while the attack's dice cards still show (the bot's too).
+    void draw_attack_lines() {
+        attack_hold_.update(state(), dice_.current() != nullptr);
+        const std::optional<AttackView>& view = attack_hold_.view();
+        if (!view) return;
+        const float s = ui_scale();
+        for (const AttackLine& l : view->lines) {
+            const Rgb c = view->weapons[static_cast<std::size_t>(l.weapon)].colour;
+            const unsigned char alpha = l.state == AttackLineState::Now ? 255 : l.state == AttackLineState::Waiting ? 140 : 60;
+            const float width = (l.state == AttackLineState::Now ? 3.0f : 1.75f) * s;
+            const Color colour{c.r, c.g, c.b, alpha};
+            const Vector2 a = camera_.to_screen(l.from);
+            const Vector2 b = camera_.to_screen(l.to);
+            DrawLineEx(a, b, width, colour);
+            // An arrowhead at the target's end.
+            const float dx = b.x - a.x;
+            const float dy = b.y - a.y;
+            const float len = std::sqrt(dx * dx + dy * dy);
+            if (len > 12.0f * s) {
+                const float ux = dx / len;
+                const float uy = dy / len;
+                const float head = 10.0f * s;
+                const Vector2 back{b.x - ux * head, b.y - uy * head};
+                DrawTriangle(b, Vector2{back.x + uy * head * 0.5f, back.y - ux * head * 0.5f},
+                             Vector2{back.x - uy * head * 0.5f, back.y + ux * head * 0.5f}, colour);
+                DrawTriangle(b, Vector2{back.x - uy * head * 0.5f, back.y + ux * head * 0.5f},
+                             Vector2{back.x + uy * head * 0.5f, back.y - ux * head * 0.5f}, colour);
+            }
+        }
+        // The banner, centred at the top of the board, with a colour key when there are several weapons.
+        const Rectangle area = board_area();
+        const int size = static_cast<int>(kRulerText * 1.05f * s);
+        const float pad = 6.0f * s;
+        const float title_w = static_cast<float>(MeasureText(view->banner.c_str(), size));
+        float key_w = 0.0f;
+        if (view->weapons.size() > 1) {
+            for (const AttackWeapon& w : view->weapons) {
+                key_w += static_cast<float>(size) + 4.0f * s + static_cast<float>(MeasureText(w.name.c_str(), size)) + 14.0f * s;
+            }
+        }
+        const float w = std::max(title_w, key_w);
+        const float rows = view->weapons.size() > 1 ? 2.0f : 1.0f;
+        const float x = area.x + std::max(4.0f * s, (area.width - w) * 0.5f);
+        const float y = area.y + 8.0f * s;
+        const Rgb side = side_rgb(view->side);
+        DrawRectangleRec(Rectangle{x - pad, y - pad, w + 2.0f * pad, rows * (static_cast<float>(size) + 4.0f * s) + 2.0f * pad - 4.0f * s},
+                         Color{15, 15, 20, 215});
+        DrawRectangleLinesEx(Rectangle{x - pad, y - pad, w + 2.0f * pad,
+                                       rows * (static_cast<float>(size) + 4.0f * s) + 2.0f * pad - 4.0f * s},
+                             2.0f * s, Color{side.r, side.g, side.b, 255});
+        DrawText(view->banner.c_str(), static_cast<int>(x + (w - title_w) * 0.5f), static_cast<int>(y), size, RAYWHITE);
+        if (view->weapons.size() > 1) {
+            float kx = x + (w - key_w) * 0.5f;
+            const float ky = y + static_cast<float>(size) + 4.0f * s;
+            for (const AttackWeapon& wp : view->weapons) {
+                DrawRectangleRec(Rectangle{kx, ky + 2.0f * s, static_cast<float>(size) - 4.0f * s, static_cast<float>(size) - 4.0f * s},
+                                 Color{wp.colour.r, wp.colour.g, wp.colour.b, 255});
+                kx += static_cast<float>(size) + 4.0f * s;
+                DrawText(wp.name.c_str(), static_cast<int>(kx), static_cast<int>(ky), size, Color{220, 220, 220, 255});
+                kx += static_cast<float>(MeasureText(wp.name.c_str(), size)) + 14.0f * s;
+            }
+        }
+    }
+
     void draw_selection_and_moves() {
         const core::GameState& gs = state();
+        draw_attack_lines();  // D-159
         auto outline = [&](core::UnitId id, Color colour) {
             if (const core::Unit* u = gs.find_unit(id)) {
                 for (const core::Model& m : u->models) {
@@ -3677,6 +3745,7 @@ private:
     std::vector<core::UnitId> open_sheets_;  // D-034: the open datasheet windows
     std::vector<std::string> reasons_;  // the last rejection, rule-cited
     DicePopup dice_;                    // D-033: the rolls waiting to be shown
+    AttackViewHold attack_hold_;        // D-159: the attack drawn on the board, kept while its dice show
     std::optional<core::GameState> before_dice_;  // the state drawn while they show (before the roll's action)
     std::size_t log_before_dice_ = 0;   // the log entries shown while they show
     std::size_t dice_seen_ = 0;         // log entries already turned into dice pop-ups

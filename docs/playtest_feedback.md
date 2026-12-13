@@ -1,7 +1,7 @@
 # Playtest feedback: the user's notes from playing `main`
 
 Notes from the user's playtest of `main` after batch 4.1 (M145-M155), recorded 2026-12-12 against `fa1b734`. Nothing
-here had been done then; items 1 and 2 are done since (D-158). Each item says what was seen, what the code does today (where it was checked) and what a fix
+here had been done then; items 1 and 2 are done since (D-158), items 4 and 5 too (D-159). Each item says what was seen, what the code does today (where it was checked) and what a fix
 could look like. A fix needs a milestone in `PLAN.md` first, agreed with the user. `docs/botfeedback.md` holds the
 older bot notes (M70); item 6 below overlaps its first item.
 
@@ -48,7 +48,8 @@ The items fall into three groups:
 
 ## 4. Fire Overwatch's targets are picked only from the top bar
 
-- [ ] **Seen.** In Fire Overwatch the targets were picked only through the top bar, not by clicking on the board as
+- [x] **Done (D-159).** Snap shooting is picked on the board, the shooter fixed.
+- **Seen.** In Fire Overwatch the targets were picked only through the top bar, not by clicking on the board as
   in a normal Shoot.
 - **Today.** Not yet checked in the code. Fire Overwatch's unit answers a `SnapShoot` decision with a Shoot of type
   Snap (D-097, M96), and the decision panel has its own path for it (`decision_panel.cpp`).
@@ -57,7 +58,8 @@ The items fall into three groups:
 
 ## 5. Who is shooting whom isn't shown
 
-- [ ] **Seen.** There is no visual cue for what is shooting what, the bot's shooting especially.
+- [x] **Done (D-159).** A line per attacking model, coloured by weapon, and a banner; kept while the dice show.
+- **Seen.** There is no visual cue for what is shooting what, the bot's shooting especially.
 - **A fix.** While a unit's attacks are declared and resolved, draw a line or arrow from each firing model (or the
   unit) to its target unit, coloured by weapon, and keep it during the dice. The same for fights (who fights whom),
   overwatch and the opponent's turn. A short "Hive Tyrant shoots Legionaries 1 with Heavy venom cannon" banner too.
