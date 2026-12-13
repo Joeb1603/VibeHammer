@@ -2293,7 +2293,9 @@ private:
         const float s = ui_scale();
         for (const AttackLine& l : view->lines) {
             const Rgb c = view->weapons[static_cast<std::size_t>(l.weapon)].colour;
-            const unsigned char alpha = l.state == AttackLineState::Now ? 255 : l.state == AttackLineState::Waiting ? 140 : 60;
+            const auto alpha = static_cast<unsigned char>(l.state == AttackLineState::Now       ? 255
+                                                         : l.state == AttackLineState::Waiting ? 140
+                                                                                               : 60);
             const float width = (l.state == AttackLineState::Now ? 3.0f : 1.75f) * s;
             const Color colour{c.r, c.g, c.b, alpha};
             const Vector2 a = camera_.to_screen(l.from);
