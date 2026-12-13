@@ -2,7 +2,8 @@
 // horizon (MoveWeights::approach_alone), unless that unit outreaches it; within the horizon, and for an outreached
 // unit, the score is as before (the score with no plan: normal::no_plan, as the pre-batch Normal read). The follow gate
 // is 0.1 (was 0.2). (D-085, M85: Hard's test, ranking its moves without the lone approach, went with Hard.)
-// Hand-built roster positions (the M79/M80 fixtures' units).
+// Hand-built roster positions (the M79/M80 fixtures' units). M156 (D-162): the tests run with M156's `purpose` and
+// `aggression` at 0 (m83_weights), the bot these tests describe; `purpose` heads the units M83 leaves without a heading.
 
 #include <gtest/gtest.h>
 
@@ -58,6 +59,14 @@ Unit& unit(GameState& gs, UnitId id) {
     Unit* u = gs.find_unit(id);
     if (u == nullptr) throw std::logic_error("no such unit");
     return *u;
+}
+
+// M156 (D-162): the weights as at M83 (M156's two keys 0).
+MoveWeights m83_weights() {
+    MoveWeights w;
+    w.purpose = 0.0;
+    w.aggression = 0.0;
+    return w;
 }
 
 // Started with `first` taking the first turn, at its first Move Units decision.
@@ -124,7 +133,7 @@ TEST(M83_Normal, AUnitWithoutAGroupClosesInBeyondTheHorizon) {
         Simulator sim(gs, 0);
         wh40k::core::ScriptedDice dice{4};
         ASSERT_TRUE(sim.step(Side::A, action::StartMove{id, MoveType::Normal, std::nullopt}, dice).ok());
-        const MoveScoreContext ctx(cache, sim.state(), id, MoveWeights{}, &plan);
+        const MoveScoreContext ctx(cache, sim.state(), id, m83_weights(), &plan);
         ASSERT_NE(ctx.team(), nullptr);
         EXPECT_TRUE(ctx.team()->alone);
         EXPECT_EQ(ctx.team()->focus, closest);
@@ -132,19 +141,19 @@ TEST(M83_Normal, AUnitWithoutAGroupClosesInBeyondTheHorizon) {
         EXPECT_TRUE(ctx.team()->partners.empty());
         EXPECT_FALSE(ctx.supported());
         const ArmyPlan none = no_plan(sim.state(), Side::A);
-        const MoveScoreContext before(cache, sim.state(), id, MoveWeights{}, &none);
+        const MoveScoreContext before(cache, sim.state(), id, m83_weights(), &none);
         EXPECT_EQ(before.team(), nullptr);
-        MoveWeights off;
+        MoveWeights off = m83_weights();
         off.approach_alone = 0.0;
         const MoveScoreContext zero(cache, sim.state(), id, off, &plan);
         EXPECT_EQ(zero.team(), nullptr);
-        const std::optional<PlannedMove> now = plan_unit_move(cache, sim.state());
+        const std::optional<PlannedMove> now = plan_unit_move(cache, sim.state(), nullptr, m83_weights());
         ASSERT_TRUE(now);
         EXPECT_GT(now->score.approach, 0.0);
     }
     std::vector<std::string> reasons;
-    const GameState now = play_movement(gs, MoveWeights{}, &reasons);
-    MoveWeights no_approach;
+    const GameState now = play_movement(gs, m83_weights(), &reasons);
+    MoveWeights no_approach = m83_weights();
     no_approach.approach_alone = 0.0;
     const GameState then = play_movement(gs, no_approach);
     const float lord_start = gap_in(gs, kLord, kGuard);
@@ -174,11 +183,11 @@ TEST(M83_Normal, AnOutreachedUnitKeepsItsMove) {
         Simulator sim(gs, 0);
         wh40k::core::ScriptedDice dice{4};
         ASSERT_TRUE(sim.step(Side::B, action::StartMove{kTermagants, type, std::nullopt}, dice).ok());
-        const MoveScoreContext ctx(cache, sim.state(), kTermagants, MoveWeights{}, &plan);
+        const MoveScoreContext ctx(cache, sim.state(), kTermagants, m83_weights(), &plan);
         EXPECT_EQ(ctx.team(), nullptr);
-        const std::optional<PlannedMove> now = plan_unit_move(cache, sim.state());
+        const std::optional<PlannedMove> now = plan_unit_move(cache, sim.state(), nullptr, m83_weights());
         const ArmyPlan none = no_plan(sim.state(), Side::B);
-        const std::optional<PlannedMove> before = plan_unit_move(cache, sim.state(), &none);
+        const std::optional<PlannedMove> before = plan_unit_move(cache, sim.state(), &none, m83_weights());
         ASSERT_TRUE(now && before);
         EXPECT_EQ(now->candidate.ends, before->candidate.ends);
         EXPECT_EQ(now->candidate.label, before->candidate.label);
@@ -201,7 +210,7 @@ TEST(M83_Normal, WithinTheHorizonTheScoreIsAsBefore) {
     Simulator sim(gs, 0);
     wh40k::core::ScriptedDice dice{4};
     ASSERT_TRUE(sim.step(Side::A, action::StartMove{kHavocs, MoveType::Normal, std::nullopt}, dice).ok());
-    const std::optional<PlannedMove> now = plan_unit_move(cache, sim.state());
+    const std::optional<PlannedMove> now = plan_unit_move(cache, sim.state(), nullptr, m83_weights());
     ASSERT_TRUE(now);
     EXPECT_DOUBLE_EQ(now->score.approach, 0.0);
     EXPECT_DOUBLE_EQ(now->score.cohesion, 0.0);
@@ -216,6 +225,6 @@ TEST(M83_Normal, OneUnitASideHasNoApproach) {
     wh40k::core::ScriptedDice dice{4};
     ASSERT_TRUE(sim.step(u.side, action::StartMove{u.id, MoveType::Normal, std::nullopt}, dice).ok());
     OddsCache cache;
-    const MoveScoreContext ctx(cache, sim.state(), u.id, MoveWeights{}, nullptr);
+    const MoveScoreContext ctx(cache, sim.state(), u.id, m83_weights(), nullptr);
     EXPECT_EQ(ctx.team(), nullptr);
 }

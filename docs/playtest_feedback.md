@@ -1,7 +1,7 @@
 # Playtest feedback: the user's notes from playing `main`
 
 Notes from the user's playtest of `main` after batch 4.1 (M145-M155), recorded 2026-12-12 against `fa1b734`. Nothing
-here had been done then; items 1 and 2 are done since (D-158), items 4 and 5 too (D-159), item 7 (D-160) and item 3's cards (D-161). Each item says what was seen, what the code does today (where it was checked) and what a fix
+here had been done then; items 1 and 2 are done since (D-158), items 4 and 5 too (D-159), item 7 (D-160), item 3's cards (D-161) and item 6 (M156, D-162). Each item says what was seen, what the code does today (where it was checked) and what a fix
 could look like. A fix needs a milestone in `PLAN.md` first, agreed with the user. `docs/botfeedback.md` holds the
 older bot notes (M70); item 6 below overlaps its first item.
 
@@ -68,7 +68,9 @@ The items fall into three groups:
 
 ## 6. The bots don't go for objectives or kills; they play to survive
 
-- [ ] **Planned as M156 (`PLAN.md`).** Measure idle units first, then fixes behind keys, kept only if they win.
+- [x] **Done in M156 (D-162).** Idle unit-turns measured in the arena; units with nowhere to go now head for the
+  enemy or an objective (`purpose`) and the bot counts its own losses less (`aggression`, the Aggressive preset), both on
+  by default: about half as many idle units, far fewer games without a fight, and not worse in the arena.
 - **Seen.** Some bot units mess about off the objectives and don't try to take them or kill anything: they seem
   to be trying only to stay alive.
 - **Today.** This is `docs/botfeedback.md`'s item 1 again (2026-11-09, M70), after M78-M83 (teamwork), M87 and M134

@@ -353,8 +353,14 @@ byte for byte as before. M155 reviewed batch 4.1 (D-157,
 army rules on for every faction, and the user's sentence-form reader measured (`tools/measure_sentence_forms.py`, run by
 no test): it would draft about one rule in seven whole, one draft in five of those wrong, so records stay hand-written
 and the reader is kept to sort the rules not applied by the block each is missing; it proposes batch 4.2 (the rest of
-Chaos Space Marines and Tyranids, block first), planned with the user once they answer its questions. The finished
-milestones are in `docs/plan_archive.md`.
+Chaos Space Marines and Tyranids, block first), planned with the user once they answer its questions. M156 (playtest
+item 6, D-162) made the bot play for the mission: the arena counts idle unit-turns (a unit at the end of its own turn
+more than 12" from every enemy unit and objective that neither shot nor fought; summary and `--per-game`), and two
+`MoveWeights` keys, on by default by the user's priority (an active opponent over a statistically stronger one, not
+D-092's margin): `purpose` (a unit with no group, area set or lone approach heads for the closer of its closest enemy
+unit and the nearest objective with VP its side doesn't control) and `aggression` (its own losses and survival term x (1
+- aggression): the Aggressive preset); tests pin older bots with `wh40k::test::without_m156`. The finished milestones
+are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria

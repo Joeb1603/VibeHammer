@@ -248,6 +248,21 @@ struct MoveWeights {
     double stratagem_discounts = 0.0;
     double rule_choices = 0.0;
     double rule_samples = 8.0;
+    // M156 (playtest item 6: the bot played to survive; measured in D-162), 0 or more each.
+    // - `purpose`: a unit the army plan gives no group and no area set (and that the M83 lone approach skips, its closest
+    //   enemy unit outreaching it) still heads somewhere: x the turns saved towards the closer, in turns, of its closest
+    //   enemy unit (beyond its Move plus its attack's reach) and the nearest objective with VP its side doesn't control
+    //   (beyond its Move; under objectives_on only), as approach_alone weighs the lone approach; not in the last battle
+    //   round. Without it such a unit scored every move about 0
+    //   beyond the line's horizon and drifted back (D-162's cause).
+    // - `aggression`, 0 to 1: our unit's own losses on the move score's line count x (1 - aggression), the survival term
+    //   x (1 - aggression), and the tie-break closes in unless the unit loses its exchange by more than it: the
+    //   Aggressive preset (PLAN.md's Later list, bot personalities).
+    // Measured (D-162, 400 games on the objective scenario against the M155 bot, D-092's procedure): 207-193 with both
+    // on, and about half the idle unit-turns; on by default by the user's priority for this milestone (an active
+    // opponent over a statistically stronger one, 2026-12-13), not D-092's 10-game margin.
+    double purpose = 0.2;
+    double aggression = 0.5;
 };
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or
@@ -301,8 +316,9 @@ struct MoveScore {
 // half-turn's losses weighted by the discount reached by then.
 class ScoreLine {
 public:
-    ScoreLine(double us, double them, double our_discount, double their_discount)
-        : x_(us, them), our_discount_(our_discount), their_discount_(their_discount) {}
+    // M156: `our_loss_weight`, what one share of our losses counts (1 - MoveWeights::aggression).
+    ScoreLine(double us, double them, double our_discount, double their_discount, double our_loss_weight = 1.0)
+        : x_(us, them), our_discount_(our_discount), their_discount_(their_discount), w_us_(our_loss_weight) {}
     void we_hit(double rate) {
         const double before = x_.them();
         x_.we_hit(rate);
@@ -391,6 +407,9 @@ struct MoveTeam {
     float area_radius_mm = 0.0f;
     double area_value = 0.0;  // one scoring of it for us, in shares (VP x vp_share)
     std::string area_text;    // "Centre (take)"
+    // M156 (MoveWeights::purpose): no group, no area set and no lone approach: towards the closer of the closest enemy
+    // unit (`alone`) and the nearest objective with VP we don't control (`area`), weighed by `purpose`.
+    bool purpose = false;
 };
 
 // Everything the score needs about the position before the move: the two units, their threat ranges and rates,
@@ -660,6 +679,7 @@ private:
     // D-083 part 2 (M80)
     void make_team(const ArmyPlan& plan, const core::Unit& focus, bool line);
     void make_lone_approach(const core::Unit& closest);
+    void make_purpose_approach();  // M156
     std::optional<MoveTeam> team_;
     // M87 (D-086)
     void make_area_approach(const ArmyPlan& plan, const AreaSet& set);
