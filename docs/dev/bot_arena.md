@@ -574,3 +574,11 @@ games). `ar_matrix` is re-recorded (the M157 binary, Release, the defaults, `--p
 sha256sum`'s first 16 hex digits): 75 finished, A 13 B 61, 1 draw, 0; p95 56.4 ms, max 1343 ms; `d15d3a672a7290bd`
 (the M156 binary, without the rosters: A 18 B 57, p95 35.5 ms, `f3fbc9d091bf75d4`). From M157 on the M157 binary is the
 reference for `ar_matrix`; the M156 binary stays the reference for the rest.
+
+M158 (D-164) adds conditions, subjects and durations to the record format; no stock record uses them, so play is
+unchanged. The proof: the thirteen runs at 40 games and the matrix at 75 (army rules off) identical, line for line, to
+the M157 binary (595 of 595 games), and `ar_matrix` (75) too. The six other army-rules runs at 40 play identically
+(every game's `actions` and `trace`), but the `state` hash differs in the games a wipe-out ended in the middle of a
+phase (77 of 240): the new `UnitPhaseFlags::targeted` is recorded with records in play and is cleared only when
+the phase ends. Compare those runs without the `state` field (`sed 's/ state [0-9a-f]*//'`) against a binary older
+than M158.
