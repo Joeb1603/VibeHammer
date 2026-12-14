@@ -49,7 +49,9 @@ against `docs/gdmissions/` and `docs/wahapedia/` (read only); `D139_RosterData` 
 
 **Corrections over BSData (M144, D-146).** `tools/bsdata_corrections.json` lists the few BSData values that are wrong
 at the pin, each keyed by its BSData id with a readable `entry`, a `kind` (`weapon_keywords`, `drop_model`,
-`enhancement_points`, `enhancement_upgrade`), `expect` (BSData's value it replaces), `value` and `sources` (each a
+`enhancement_points`, `enhancement_upgrade`; M152's `enhancement_bearer`; M157's `datasheet_keywords`, a datasheet
+entry's own category links by name, and `hidden_for_catalogues`, the primary catalogues a link's "hidden" modifier
+names, D-163), `expect` (BSData's value it replaces), `value` and `sources` (each a
 citation). `--all` applies each where it reads the entry, so the datasheets, catalogue files and both reports follow;
 nothing under `data/` is hand-edited. A correction whose `expect` BSData no longer has (after a swap) is **stale**: not
 applied, listed in both reports' "Corrections over BSData" table and in the swap's change list ("Corrections not

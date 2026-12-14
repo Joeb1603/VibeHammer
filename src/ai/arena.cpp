@@ -650,6 +650,16 @@ core::MissionPackChoice matrix_choice(const core::MissionMatrix& matrix, std::si
     return pack;
 }
 
+core::ArmyList pack_stock_list(core::ArmyList list, bool army_rules, bool& free) {
+    free = army_rules && list.roster.has_value();
+    if (free) {
+        list.roster->disposition.reset();  // D-163: the pairing's disposition overrides the roster's (answer 11)
+    } else {
+        list.roster.reset();  // M139 (D-141): format 1, a free disposition
+    }
+    return list;
+}
+
 core::GameState random_armies_battle(const ArmySource& source, std::uint64_t seed, core::Side first_turn,
                                      core::DeploymentMode mode, std::array<bool, 2> attach, std::array<bool, 2> reserves,
                                      core::BattleSize size) {

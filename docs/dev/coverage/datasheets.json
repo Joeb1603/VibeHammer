@@ -24189,6 +24189,340 @@
         "docs/wahapedia/Datasheets.csv and Datasheets_abilities.csv: Sir Hekhtur is a datasheet of his own (000002770, 25mm) whose rule \"Using Sir Hekhtur\" brings him into play when Canis Rex is destroyed (Phase 4)"
       ],
       "status": "applied"
+    },
+    {
+      "id": "ab35-2c36-9389-d1d5",
+      "entry": "Chief Librarian Mephiston (Imperium - Blood Angels)",
+      "kind": "datasheet_keywords",
+      "expect": [
+        "Epic Hero",
+        "Character",
+        "Infantry",
+        "Tacticus",
+        "Psyker",
+        "Faction: Adeptus Astartes",
+        "Faction: Blood Angels",
+        "Chief Librarian Mephiston",
+        "Explosives"
+      ],
+      "value": [
+        "Epic Hero",
+        "Character",
+        "Infantry",
+        "Tacticus",
+        "Psyker",
+        "Faction: Adeptus Astartes",
+        "Faction: Blood Angels",
+        "Chief Librarian Mephiston",
+        "Explosives",
+        "Imperium"
+      ],
+      "sources": [
+        "docs/wahapedia/Datasheets_keywords.csv: datasheet 000000155 (Chief Librarian Mephiston): \"Imperium\""
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "3a3c-2481-fcc6-41cb",
+      "entry": "Kaius Konorius (Imperium - Ultramarines)",
+      "kind": "datasheet_keywords",
+      "expect": [
+        "Epic Hero",
+        "Explosives",
+        "Infantry",
+        "Faction: Adeptus Astartes",
+        "Faction: Ultramarines",
+        "Character",
+        "Support",
+        "Tacticus"
+      ],
+      "value": [
+        "Epic Hero",
+        "Explosives",
+        "Infantry",
+        "Faction: Adeptus Astartes",
+        "Faction: Ultramarines",
+        "Character",
+        "Support",
+        "Tacticus",
+        "Imperium"
+      ],
+      "sources": [
+        "BSData's other Ultramarines datasheets at the pin (Imperium - Ultramarines.json): every one, Kaius Konorius excepted, links the Imperium category (Captain Sicarius, Chief Librarian Tigurius, Roboute Guilliman, Uriel Ventris, Lieutenant Titus, Marneus Calgar, Cato Sicarius, Victrix Honour Guard, Captain Titus, Wardens of Ultramar)",
+        "docs/wahapedia/Datasheets_keywords.csv: datasheet 000004248 (Kaius Konorius) lacks \"Imperium\" too; corrected on the sibling datasheets, the user's approval of 2026-12-14 (D-163)"
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "f69d-2171-5f95-9c88",
+      "entry": "Traitor Enforcer (Chaos - Chaos Space Marines)",
+      "kind": "datasheet_keywords",
+      "expect": [
+        "Character",
+        "Damned",
+        "Leader"
+      ],
+      "value": [
+        "Character",
+        "Damned",
+        "Leader",
+        "Infantry",
+        "Grenades",
+        "Chaos"
+      ],
+      "sources": [
+        "docs/wahapedia/Datasheets_keywords.csv: datasheet 000002589 (Traitor Enforcer): \"Infantry\", \"Grenades\", \"Chaos\", \"Damned\" for ALL MODELS",
+        "BSData gives them on the unit's two model entries (Traitor Enforcer, Traitor Ogryn), not on the unit entry the fetch tool reads a datasheet's keywords from (D-163)"
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "ec6e-d1d6-f7c6-d008",
+      "entry": "Chaos Cerastus Knight Acheron (Chaos - Chaos Knights Library)",
+      "kind": "datasheet_keywords",
+      "expect": [
+        "Faction: Chaos Knights",
+        "Vehicle",
+        "Walker",
+        "Character",
+        "Titanic",
+        "Towering",
+        "Cerastus",
+        "Knight Acheron",
+        "Knight Character"
+      ],
+      "value": [
+        "Faction: Chaos Knights",
+        "Vehicle",
+        "Walker",
+        "Character",
+        "Titanic",
+        "Towering",
+        "Cerastus",
+        "Knight Acheron",
+        "Knight Character",
+        "Chaos"
+      ],
+      "sources": [
+        "docs/wahapedia/Datasheets_keywords.csv: datasheet 000001094 (Chaos Cerastus Knight Acheron): \"Chaos\""
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "3d92-c50-b2c2-1635",
+      "entry": "Reaver Titan: its Chaos link (Library - Titans), shown only to the Chaos catalogues",
+      "kind": "hidden_for_catalogues",
+      "expect": [
+        "d265-877b-e03d-30ca",
+        "46d8-abc8-ef3a-9f85",
+        "c8da-e875-58f7-f6d6",
+        "5108-f98-63c2-53cb",
+        "1069-10ff-3ba9-873b",
+        "df9a-59b2-f464-59ad"
+      ],
+      "value": [
+        "d265-877b-e03d-30ca",
+        "46d8-abc8-ef3a-9f85",
+        "c8da-e875-58f7-f6d6",
+        "5108-f98-63c2-53cb",
+        "1069-10ff-3ba9-873b",
+        "df9a-59b2-f464-59ad",
+        "03fe-a162-4c02-f07b"
+      ],
+      "sources": [
+        "BSData's Library - Titans at the pin: the link's \"hidden\" modifier names six of the seven Chaos army catalogues (Chaos Daemons, Chaos Knights, Chaos Space Marines, Death Guard, Thousand Sons, World Eaters) but not Emperor's Children (03fe-a162-4c02-f07b), so Emperor's Children was offered the Titans as ADEPTUS TITANICUS / IMPERIUM (D-154 section 4 item 6)",
+        "every other Chaos catalogue's offer of the Titans: TITANICUS TRAITORIS, CHAOS (data/catalogues/chaos_*.json); the user's answer 10 of 2026-12-14 (PLAN.md, batch 4.2; D-163)"
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "49c7-851e-6326-fb7c",
+      "entry": "Reaver Titan: its Imperium link (Library - Titans), hidden from the Chaos catalogues",
+      "kind": "hidden_for_catalogues",
+      "expect": [
+        "d265-877b-e03d-30ca",
+        "46d8-abc8-ef3a-9f85",
+        "c8da-e875-58f7-f6d6",
+        "5108-f98-63c2-53cb",
+        "1069-10ff-3ba9-873b",
+        "df9a-59b2-f464-59ad"
+      ],
+      "value": [
+        "d265-877b-e03d-30ca",
+        "46d8-abc8-ef3a-9f85",
+        "c8da-e875-58f7-f6d6",
+        "5108-f98-63c2-53cb",
+        "1069-10ff-3ba9-873b",
+        "df9a-59b2-f464-59ad",
+        "03fe-a162-4c02-f07b"
+      ],
+      "sources": [
+        "BSData's Library - Titans at the pin: the link's \"hidden\" modifier names six of the seven Chaos army catalogues (Chaos Daemons, Chaos Knights, Chaos Space Marines, Death Guard, Thousand Sons, World Eaters) but not Emperor's Children (03fe-a162-4c02-f07b), so Emperor's Children was offered the Titans as ADEPTUS TITANICUS / IMPERIUM (D-154 section 4 item 6)",
+        "every other Chaos catalogue's offer of the Titans: TITANICUS TRAITORIS, CHAOS (data/catalogues/chaos_*.json); the user's answer 10 of 2026-12-14 (PLAN.md, batch 4.2; D-163)"
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "1564-6ed2-e6d4-4dbe",
+      "entry": "Warbringer Nemesis Titan: its Chaos link (Library - Titans), shown only to the Chaos catalogues",
+      "kind": "hidden_for_catalogues",
+      "expect": [
+        "d265-877b-e03d-30ca",
+        "46d8-abc8-ef3a-9f85",
+        "c8da-e875-58f7-f6d6",
+        "5108-f98-63c2-53cb",
+        "1069-10ff-3ba9-873b",
+        "df9a-59b2-f464-59ad"
+      ],
+      "value": [
+        "d265-877b-e03d-30ca",
+        "46d8-abc8-ef3a-9f85",
+        "c8da-e875-58f7-f6d6",
+        "5108-f98-63c2-53cb",
+        "1069-10ff-3ba9-873b",
+        "df9a-59b2-f464-59ad",
+        "03fe-a162-4c02-f07b"
+      ],
+      "sources": [
+        "BSData's Library - Titans at the pin: the link's \"hidden\" modifier names six of the seven Chaos army catalogues (Chaos Daemons, Chaos Knights, Chaos Space Marines, Death Guard, Thousand Sons, World Eaters) but not Emperor's Children (03fe-a162-4c02-f07b), so Emperor's Children was offered the Titans as ADEPTUS TITANICUS / IMPERIUM (D-154 section 4 item 6)",
+        "every other Chaos catalogue's offer of the Titans: TITANICUS TRAITORIS, CHAOS (data/catalogues/chaos_*.json); the user's answer 10 of 2026-12-14 (PLAN.md, batch 4.2; D-163)"
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "ed2a-94a1-d5f8-a036",
+      "entry": "Warbringer Nemesis Titan: its Imperium link (Library - Titans), hidden from the Chaos catalogues",
+      "kind": "hidden_for_catalogues",
+      "expect": [
+        "d265-877b-e03d-30ca",
+        "46d8-abc8-ef3a-9f85",
+        "c8da-e875-58f7-f6d6",
+        "5108-f98-63c2-53cb",
+        "1069-10ff-3ba9-873b",
+        "df9a-59b2-f464-59ad"
+      ],
+      "value": [
+        "d265-877b-e03d-30ca",
+        "46d8-abc8-ef3a-9f85",
+        "c8da-e875-58f7-f6d6",
+        "5108-f98-63c2-53cb",
+        "1069-10ff-3ba9-873b",
+        "df9a-59b2-f464-59ad",
+        "03fe-a162-4c02-f07b"
+      ],
+      "sources": [
+        "BSData's Library - Titans at the pin: the link's \"hidden\" modifier names six of the seven Chaos army catalogues (Chaos Daemons, Chaos Knights, Chaos Space Marines, Death Guard, Thousand Sons, World Eaters) but not Emperor's Children (03fe-a162-4c02-f07b), so Emperor's Children was offered the Titans as ADEPTUS TITANICUS / IMPERIUM (D-154 section 4 item 6)",
+        "every other Chaos catalogue's offer of the Titans: TITANICUS TRAITORIS, CHAOS (data/catalogues/chaos_*.json); the user's answer 10 of 2026-12-14 (PLAN.md, batch 4.2; D-163)"
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "b12e-420e-73a8-6121",
+      "entry": "Warhound Titan: its Chaos link (Library - Titans), shown only to the Chaos catalogues",
+      "kind": "hidden_for_catalogues",
+      "expect": [
+        "d265-877b-e03d-30ca",
+        "46d8-abc8-ef3a-9f85",
+        "c8da-e875-58f7-f6d6",
+        "5108-f98-63c2-53cb",
+        "1069-10ff-3ba9-873b",
+        "df9a-59b2-f464-59ad"
+      ],
+      "value": [
+        "d265-877b-e03d-30ca",
+        "46d8-abc8-ef3a-9f85",
+        "c8da-e875-58f7-f6d6",
+        "5108-f98-63c2-53cb",
+        "1069-10ff-3ba9-873b",
+        "df9a-59b2-f464-59ad",
+        "03fe-a162-4c02-f07b"
+      ],
+      "sources": [
+        "BSData's Library - Titans at the pin: the link's \"hidden\" modifier names six of the seven Chaos army catalogues (Chaos Daemons, Chaos Knights, Chaos Space Marines, Death Guard, Thousand Sons, World Eaters) but not Emperor's Children (03fe-a162-4c02-f07b), so Emperor's Children was offered the Titans as ADEPTUS TITANICUS / IMPERIUM (D-154 section 4 item 6)",
+        "every other Chaos catalogue's offer of the Titans: TITANICUS TRAITORIS, CHAOS (data/catalogues/chaos_*.json); the user's answer 10 of 2026-12-14 (PLAN.md, batch 4.2; D-163)"
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "cc59-104d-e445-689",
+      "entry": "Warhound Titan: its Imperium link (Library - Titans), hidden from the Chaos catalogues",
+      "kind": "hidden_for_catalogues",
+      "expect": [
+        "d265-877b-e03d-30ca",
+        "46d8-abc8-ef3a-9f85",
+        "c8da-e875-58f7-f6d6",
+        "5108-f98-63c2-53cb",
+        "1069-10ff-3ba9-873b",
+        "df9a-59b2-f464-59ad"
+      ],
+      "value": [
+        "d265-877b-e03d-30ca",
+        "46d8-abc8-ef3a-9f85",
+        "c8da-e875-58f7-f6d6",
+        "5108-f98-63c2-53cb",
+        "1069-10ff-3ba9-873b",
+        "df9a-59b2-f464-59ad",
+        "03fe-a162-4c02-f07b"
+      ],
+      "sources": [
+        "BSData's Library - Titans at the pin: the link's \"hidden\" modifier names six of the seven Chaos army catalogues (Chaos Daemons, Chaos Knights, Chaos Space Marines, Death Guard, Thousand Sons, World Eaters) but not Emperor's Children (03fe-a162-4c02-f07b), so Emperor's Children was offered the Titans as ADEPTUS TITANICUS / IMPERIUM (D-154 section 4 item 6)",
+        "every other Chaos catalogue's offer of the Titans: TITANICUS TRAITORIS, CHAOS (data/catalogues/chaos_*.json); the user's answer 10 of 2026-12-14 (PLAN.md, batch 4.2; D-163)"
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "2c2f-442e-aaac-eea5",
+      "entry": "Warlord Titan: its Chaos link (Library - Titans), shown only to the Chaos catalogues",
+      "kind": "hidden_for_catalogues",
+      "expect": [
+        "d265-877b-e03d-30ca",
+        "46d8-abc8-ef3a-9f85",
+        "c8da-e875-58f7-f6d6",
+        "5108-f98-63c2-53cb",
+        "1069-10ff-3ba9-873b",
+        "df9a-59b2-f464-59ad"
+      ],
+      "value": [
+        "d265-877b-e03d-30ca",
+        "46d8-abc8-ef3a-9f85",
+        "c8da-e875-58f7-f6d6",
+        "5108-f98-63c2-53cb",
+        "1069-10ff-3ba9-873b",
+        "df9a-59b2-f464-59ad",
+        "03fe-a162-4c02-f07b"
+      ],
+      "sources": [
+        "BSData's Library - Titans at the pin: the link's \"hidden\" modifier names six of the seven Chaos army catalogues (Chaos Daemons, Chaos Knights, Chaos Space Marines, Death Guard, Thousand Sons, World Eaters) but not Emperor's Children (03fe-a162-4c02-f07b), so Emperor's Children was offered the Titans as ADEPTUS TITANICUS / IMPERIUM (D-154 section 4 item 6)",
+        "every other Chaos catalogue's offer of the Titans: TITANICUS TRAITORIS, CHAOS (data/catalogues/chaos_*.json); the user's answer 10 of 2026-12-14 (PLAN.md, batch 4.2; D-163)"
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "12c5-1c2d-92a5-c628",
+      "entry": "Warlord Titan: its Imperium link (Library - Titans), hidden from the Chaos catalogues",
+      "kind": "hidden_for_catalogues",
+      "expect": [
+        "d265-877b-e03d-30ca",
+        "46d8-abc8-ef3a-9f85",
+        "c8da-e875-58f7-f6d6",
+        "5108-f98-63c2-53cb",
+        "1069-10ff-3ba9-873b",
+        "df9a-59b2-f464-59ad"
+      ],
+      "value": [
+        "d265-877b-e03d-30ca",
+        "46d8-abc8-ef3a-9f85",
+        "c8da-e875-58f7-f6d6",
+        "5108-f98-63c2-53cb",
+        "1069-10ff-3ba9-873b",
+        "df9a-59b2-f464-59ad",
+        "03fe-a162-4c02-f07b"
+      ],
+      "sources": [
+        "BSData's Library - Titans at the pin: the link's \"hidden\" modifier names six of the seven Chaos army catalogues (Chaos Daemons, Chaos Knights, Chaos Space Marines, Death Guard, Thousand Sons, World Eaters) but not Emperor's Children (03fe-a162-4c02-f07b), so Emperor's Children was offered the Titans as ADEPTUS TITANICUS / IMPERIUM (D-154 section 4 item 6)",
+        "every other Chaos catalogue's offer of the Titans: TITANICUS TRAITORIS, CHAOS (data/catalogues/chaos_*.json); the user's answer 10 of 2026-12-14 (PLAN.md, batch 4.2; D-163)"
+      ],
+      "status": "applied"
     }
   ]
 }

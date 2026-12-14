@@ -479,6 +479,7 @@ int main(int argc, char** argv) {
             if (army_a) lists[0] = read_list(*army_a, *source);
             if (army_b) lists[1] = read_list(*army_b, *source);
             const bool sf = battle_size == core::BattleSize::StrikeForce;
+            std::array<bool, 2> free_disposition{false, false};  // M157 (D-163): the stock lists' sides
             for (std::size_t side = 0; side < 2; ++side) {
                 if (lists[side]) continue;
                 // Neither given: the Chaos Space Marines (A) against the other faction (B), as the army battles; one
@@ -487,11 +488,12 @@ int main(int argc, char** argv) {
                 const std::string want = lists[1 - side] ? std::string() : std::string("chaos_space_marines");
                 for (const core::Faction& f : source->factions) {
                     if (lists[side] || f.id == avoid || (!want.empty() && f.id != want)) continue;
-                    lists[side] = core::load_army(root / (sf && !f.strike_force_army.empty() ? f.strike_force_army
-                                                                                             : f.default_army));
                     // M139 (D-141): the stock list's units without its roster (format 1, a free disposition), so every
-                    // pairing of the matrix can be played; the bot's own format-2 lists are M142's.
-                    lists[side]->roster.reset();
+                    // pairing of the matrix can be played; the bot's own format-2 lists are M142's. M157 (D-163): with
+                    // army rules on, its roster kept, the pairing's disposition overriding the roster's (answer 11).
+                    lists[side] = wh40k::ai::pack_stock_list(
+                        core::load_army(root / (sf && !f.strike_force_army.empty() ? f.strike_force_army : f.default_army)),
+                        army_rules, free_disposition[side]);
                 }
                 if (!lists[side]) throw core::DataError("D-079: no faction for side " + std::to_string(side));
             }
@@ -504,6 +506,7 @@ int main(int argc, char** argv) {
                     throw core::DataError("D-136: the matrix lists no such layout for the pairing");
                 }
                 pack->layout = (*layouts)[static_cast<std::size_t>(*pack_layout - 1)];
+                pack->disposition_free = free_disposition;
             }
             const std::array<bool, 2> attach{a.attaches(), b.attaches()};
             const std::array<bool, 2> reserves{a.places_reserves(), b.places_reserves()};
@@ -519,9 +522,11 @@ int main(int argc, char** argv) {
                 scenario_for = [state](std::uint64_t) { return state; };
             } else {
                 const std::uint64_t first_seed = seed;
-                scenario_for = [source, root, la, lb, matrix_file, attach, reserves, first_seed](std::uint64_t s) {
-                    const core::MissionPackChoice choice =
+                scenario_for = [source, root, la, lb, matrix_file, attach, reserves, first_seed,
+                                free_disposition](std::uint64_t s) {
+                    core::MissionPackChoice choice =
                         wh40k::ai::matrix_choice(*matrix_file, static_cast<std::size_t>(s - first_seed));
+                    choice.disposition_free = free_disposition;
                     return wh40k::ai::mission_pack_battle_state(*source, root, la, lb, choice, attach, reserves);
                 };
             }

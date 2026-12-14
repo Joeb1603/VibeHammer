@@ -359,8 +359,15 @@ more than 12" from every enemy unit and objective that neither shot nor fought; 
 `MoveWeights` keys, on by default by the user's priority (an active opponent over a statistically stronger one, not
 D-092's margin): `purpose` (a unit with no group, area set or lone approach heads for the closer of its closest enemy
 unit and the nearest objective with VP its side doesn't control) and `aggression` (its own losses and survival term x (1
-- aggression): the Aggressive preset); tests pin older bots with `wh40k::test::without_m156`. The finished milestones
-are in `docs/plan_archive.md`.
+- aggression): the Aggressive preset); tests pin older bots with `wh40k::test::without_m156`. M157 started batch 4.2
+with its survey and design (D-163, approved by the user): the 549 rule texts not applied in the Chaos Space Marines and
+Tyranids catalogues (594 keys, the allied units' included) read by hand into the new block cases each needs and the
+milestone that writes its record (`docs/dev/coverage/batch42_survey.{md,json}`, `D163_Survey`: the batch's checklist),
+the case vocabulary M158-M161 build (D-163 section 2), the long tail (M168) and the rules that are no record (9 allied
+rules not in play in a Chaos Space Marines army; Crucible); two correction kinds over BSData (`datasheet_keywords`,
+`hidden_for_catalogues`) for the keyword gaps (IMPERIUM, CHAOS) and the Titans Emperor's Children was offered as
+IMPERIUM; and the arena's matrix keeps the stock lists' rosters with army rules on (`ai::pack_stock_list`,
+`MissionPackChoice::disposition_free`, arena only). The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria

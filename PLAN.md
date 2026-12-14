@@ -429,10 +429,8 @@ Open for the user:
 - D-154's own decisions (section 4), above all: the allies rules typed from Wahapedia's text, "every model" read per
   unit from the datasheet's and the link's keywords, "either ... or" counted in models, two problems where BSData's cap
   and the allies rule agree, and random rosters' draws kept where nothing new refuses them;
-- BSData's data the allies rules expose (D-154 section 4, not corrected): Library - Titans offers Emperor's Children
-  the Imperium Titans (its hidden modifiers name six Chaos catalogues, not Emperor's Children), so an Emperor's Children
-  army can't include a Titan; and Chief Librarian Mephiston, Kaius Konorius (no IMPERIUM), Traitor Enforcer and Chaos
-  Cerastus Knight Acheron (no CHAOS) block their armies' allies;
+- ~~BSData's data the allies rules expose (D-154 section 4)~~: corrected in M157 (D-163 section 6, answer 10); the
+  Traitor Enforcer's faction keyword (HERETIC ASTARTES, on its model entries) stays unread, listed in D-163;
 - the bearers' cross-check (`docs/dev/coverage/roster_data.md`, "Enhancement bearers"): 69 differences listed (most a
   chapter's or a Legion's restriction Wahapedia states elsewhere, the Crucible units, Grav-assault Transport), none
   applied;
@@ -514,11 +512,31 @@ decided conservatively and marked "own decision" in its decision file, D-163 onw
 milestone with its full section here when it starts, tests (`AR_<Rule>_*` for records), a replay where play changes,
 the full `ctest` and both identity sets, and a PR merged into `main` after Codex's review.
 
-1. **M157: the survey and the design of batch 4.2** (xhigh, plan mode). Every rule left (the two factions' 399 and the
-   allied units' 155) classified by block, case and milestone (the reader's triage checked by hand); the new block
-   cases' vocabulary fixed (conditions, `who`, durations, triggers, permissions); the long tail named. With it, two small
-   changes the review placed first: the keyword corrections (answer 10) and the matrix keeping the stock lists' rosters
-   (answer 11).
+1. **M157: the survey and the design of batch 4.2** (xhigh, plan mode). ✅ Done: D-163; the design approved by the user
+   on 2026-12-14 ("Approve as proposed").
+   - Every rule left (the two factions' 399 and the allied units' 155) classified by block, case and milestone (the
+     reader's triage checked by hand); the new block cases' vocabulary fixed (conditions, `who`, durations, triggers,
+     permissions); the long tail named. With it, two small changes the review placed first: the keyword corrections
+     (answer 10) and the matrix keeping the stock lists' rosters (answer 11).
+   - Acceptance: the survey in `docs/dev/coverage/batch42_survey.{md,json}`, a row per text with its cases and record
+     milestone, `D163_Survey` checking every rule not applied in the two catalogues has one; the vocabulary in D-163
+     section 2; the corrections through `tools/bsdata_corrections.json` with the fetch tool's tests (`D163_Corrections`)
+     and the data regenerated; the matrix's stock rosters with army rules on (`D163_Matrix`), the identity set unchanged
+     and `ar_matrix` re-recorded; the full `ctest`.
+   - Results: 549 texts (594 source keys): 133 need no new case; texts needing each engine milestone's cases M158 176,
+     M159 137, M160 60, M161 110; records by milestone M162 68, M163 85, M164 84, M165 82, M166 64, M167 134, M168 22,
+     none 10 (9 allied rules not in play in a Chaos Space Marines army, and Crucible). 55 cases for M158-M161 and a
+     record-format change (one record for a text on several datasheets). Two correction kinds (`datasheet_keywords`,
+     `hidden_for_catalogues`) and 12 corrections: IMPERIUM for Mephiston and Kaius Konorius (Wahapedia lacks it for
+     him too: corrected on his sibling datasheets, the user's approval), CHAOS, INFANTRY and GRENADES for the Traitor
+     Enforcer (BSData has them on its model entries only), CHAOS for the Chaos Acheron, and Emperor's Children added to
+     Library - Titans' eight hidden modifiers. The identity set (the thirteen runs at 40 games, the matrix at 75)
+     and the army-rules runs (the stock lists and random armies, 40 games each) identical, line for line, to the M156
+     binary (835 of 835 games); `ar_matrix` with the stock rosters: 75 finished, A 13 B 61, 1 draw, 0 problems, p95
+     56.4 ms (35.5 before: the detachment rules now play), max 1343 ms.
+   - Found and decided with the user: 31 datasheets of the two factions load without list building (M164 and M166 add a
+     fetch-tool pass); The Warmaster's and Shadow Form's options come from Wahapedia's rows (BSData has none); the 9
+     not-in-play rules get their own status in M167.
 2. **M158: conditions, subjects and durations** (xhigh). Unit and target conditions (below Starting or Half-strength,
    battle-shocked, wounded, this turn's moves, objective range, zones, the unit's own keywords), an effect on a
    selected friendly or enemy unit, the missing durations (until the start of your next turn or of a named phase).
@@ -529,17 +547,22 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
 5. **M161: grants, stratagems and objectives** (high). Core and weapon abilities granted, invulnerable saves by attack
    type, cover removed, ineligibility, cost increases and core stratagems' uses changed, sticky objectives (14.03).
 6. **M162: the Marks of Chaos and the Chaos Space Marines' detachments, part 1** (high). The marks (answer 6) with
-   Pactbound Zealots, and about half of the 15 detachments left: their rules, enhancements and stratagems.
-7. **M163: the Chaos Space Marines' detachments, part 2** (high). The other half.
+   Pactbound Zealots, and the detachments Renegade Warband, Renegade Raiders, Dread Talons, Nightmare Hunt,
+   Murdertalon Raiders and Devotees of Destruction: their rules, enhancements and stratagems (68 texts, D-163).
+7. **M163: the Chaos Space Marines' detachments, part 2** (high). Deceptors, Fellhammer Siege-host, Chaos Cult,
+   Soulforged Warpack, Creations of Bile, Huron's Marauders, Warpstrike Champions and Cult of the Arkifane (85 texts).
 8. **M164: the Chaos Space Marines' datasheet abilities** (high), and its 6 hull datasheets (sourced footprints, the
-   user's spot-check).
+   user's spot-check); a fetch-tool pass so its 13 datasheets without list building get it (D-163 section 3).
 9. **M165: the Tyranids' detachments** (high). The 9 left.
 10. **M166: the Tyranids' datasheet abilities and shared rules** (high), the 3 hulls, and [HARPOONED]; Crucible out
-    (answer 5).
+    (answer 5); a fetch-tool pass so its 18 datasheets without list building get it (D-163 section 3).
 11. **M167: the allied units in the Chaos Space Marines catalogue** (high). The Chaos Daemons, Chaos Knights, Titans
-    and Unaligned Forces units' rules a Chaos Space Marines army can take (answer 2), on the blocks of M158-M161.
-12. **M168: the long tail of both** (xhigh). New units added to the army (Spore Mines, Ripper Swarms), a charge out of
-    phase, and the rest M157 names.
+    and Unaligned Forces units' rules a Chaos Space Marines army can take (answer 2), on the blocks of M158-M161; the
+    9 rules that act only with another army faction get the status "not in play" (D-163 section 4). Split by faction if
+    it runs long (134 texts).
+12. **M168: the long tail of both** (xhigh). The 22 rules M157 names (D-163 section 2: new units added to the army,
+    Tunnel Markers, a charge or shooting out of phase, enemy units moved over, swaps and Split, models set back up,
+    and four of a kind).
 13. **M169: the client and the bot** (xhigh). Words for every new block case, the new positional decisions, the
     chooser's turn horizon and re-measuring the off keys (answer 7), and the two wording slips (answer 9).
 14. **M170: the review** (high). Coverage, soaks, the reader re-measured, and batch 4.3 (Space Marines, the next faction
@@ -553,13 +576,20 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
   rules on stays clean for every faction;
 - with army rules off every game plays byte for byte as before (the identity set), and the army-rules identity set is
   re-recorded where play changes by design;
-- the coverage table shows both factions' rules with nothing "not applied" but Crucible;
+- the coverage table shows both factions' rules with nothing "not applied" but Crucible and the rules not in play in
+  a Chaos Space Marines army (D-163 section 4, the user's approval);
 - the review has proposed batch 4.3.
 
 Risks (the review's section 7.5): about 550 rules against 4.1's 44, so the milestone count is an estimate and M157 may
 move rules between milestones; every block case must cost nothing with army rules off; the bot's decision times at
 Strike Force with every detachment's rules; BSData and Wahapedia texts differ in places; the hulls need the user's
 spot-check; build time and disk.
+
+Open for the user (batch 4.2):
+- D-163's own decisions (sections 3, 5 and 6), above all: Afflicted as -1 T only in a Chaos Space Marines army, the
+  Titanicus Traitoris keyword swap applied to records' filters, the Traitor Enforcer's keywords corrected through the
+  table rather than by reading model entries' categories (its HERETIC ASTARTES faction keyword left unread), one record
+  for a text on several datasheets, and the detachments' split between M162 and M163.
 
 ---
 

@@ -550,7 +550,7 @@ times and the SHA-256 (first 16 hex digits) of the run's `game` lines in order.
 | ar_random_hand | `--random-armies 1 --army-rules 1 --deploy hand --games 200` | 200 finished, A 41 B 159, 0; p95 9.8 ms, max 1075 ms; `71e4313877cb1a55` |
 | ar_random_terrain_auto | `--random-armies 1 --army-rules 1 --terrain data/scenarios/incursion_terrain_44x60.json --games 200` | 200 finished, A 47 B 153, 0; p95 13.9 ms, max 383 ms; `b96477115cb7ae79` |
 | ar_random_terrain_hand | the same with `--deploy hand` | 200 finished, A 35 B 165, 0; p95 13.9 ms, max 492 ms; `2966559a413166b5` |
-| ar_matrix | `--matrix 1 --army-rules 1 --games 75` | 75 finished, A 14 B 60, 1 draw, 0; p95 24.4 ms, max 692 ms; `a2d1b32126821f92` |
+| ar_matrix | `--matrix 1 --army-rules 1 --games 75` | 75 finished, A 14 B 60, 1 draw, 0; p95 24.4 ms, max 692 ms; `a2d1b32126821f92` (re-recorded by M157, below) |
 
 The M73 lists are format 1 and carry no roster, so they are left out (the stock lists stand for them). The decision
 times at 2,000 points with army rules on (the Strike Force stock lists, `--battle-size strike_force --army-rules 1`) are
@@ -565,3 +565,12 @@ set (V1, both bot scenarios, Strike, the rosters, the objective scenario, the te
 purpose=0,aggression=0` identical, line for line, to the M155 binary built with M156's arena counter (520 of 520 games).
 Compare a line from a binary older than M156 without the idle field. From M156 on the reference for every run is the
 M156 binary at the defaults; the army-rules references above predate it.
+
+M157 (D-163) keeps each stock list's roster on the matrix with army rules on (`ai::pack_stock_list`: its army faction,
+detachments, Warlord and enhancements; the pairing's force disposition overrides the roster's), so the detachment rules
+and enhancements play there. The proof that nothing else changed: the thirteen runs at 40 games, the matrix at 75 (army
+rules off) and the six other army-rules runs above at 40, identical, line for line, to the M156 binary (835 of 835
+games). `ar_matrix` is re-recorded (the M157 binary, Release, the defaults, `--per-game 1`; the hash is `grep '^game' |
+sha256sum`'s first 16 hex digits): 75 finished, A 13 B 61, 1 draw, 0; p95 56.4 ms, max 1343 ms; `d15d3a672a7290bd`
+(the M156 binary, without the rosters: A 18 B 57, p95 35.5 ms, `f3fbc9d091bf75d4`). From M157 on the M157 binary is the
+reference for `ar_matrix`; the M156 binary stays the reference for the rest.
