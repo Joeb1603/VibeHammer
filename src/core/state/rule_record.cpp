@@ -1114,9 +1114,12 @@ RecordAura aura_of(const Json& j, const RuleRecord& r, const std::string& where)
     return a;
 }
 
-// M158 (D-164): the filter (or one of its branches) is about another rule's aura ("in_aura").
+// M158 (D-164): the filter, or a filter nested in it (its branches, the units near it, the other models), is about
+// another rule's aura ("in_aura").
 bool reads_aura(const RecordUnitFilter& f) {
-    return !f.in_aura.empty() || std::any_of(f.any_of.begin(), f.any_of.end(), reads_aura);
+    return !f.in_aura.empty() || std::any_of(f.any_of.begin(), f.any_of.end(), reads_aura) ||
+           std::any_of(f.near.begin(), f.near.end(), reads_aura) ||
+           std::any_of(f.every_other.begin(), f.every_other.end(), reads_aura);
 }
 
 // M148 (D-150): what a triggered effect may be (own decisions: what the records need, each part applied whole).
