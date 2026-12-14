@@ -855,32 +855,52 @@ void end_rule_effects(GameState& state, RuleLifetime lifetime, Side side, std::o
 // M149 (D-151): the core abilities an ended effect granted (Rapid Regeneration's Feel No Pain) end with it, unless an
 // entry of the same record still holds for the unit. M158 (D-164): a "selected" effect's, for its selected units.
 void strip_ended_grants(GameState& state, const std::vector<ActiveRuleEffect>& ended) {
-    const auto for_selected = [&state](const ActiveRuleEffect& y) {
-        return state.army_rules && y.record < state.army_rules->records.size() &&
-               y.effect < state.army_rules->records[y.record].effects.size() &&
-               state.army_rules->records[y.record].effects[y.effect].who == RecordWho::Selected;
+    if (!state.army_rules) return;
+    const auto effect_of_entry = [&state](const ActiveRuleEffect& y) -> const RecordEffect* {
+        if (y.record >= state.army_rules->records.size() || y.effect >= state.army_rules->records[y.record].effects.size()) {
+            return nullptr;
+        }
+        return &state.army_rules->records[y.record].effects[y.effect];
     };
     // A "selected" effect's grants are its selected units' (not its source unit's).
-    const auto holds_for = [&for_selected](const ActiveRuleEffect& y, UnitId id) {
-        if (for_selected(y)) return std::find(y.selected.begin(), y.selected.end(), id) != y.selected.end();
+    const auto holds_for = [](const ActiveRuleEffect& y, const RecordEffect& e, UnitId id) {
+        if (e.who == RecordWho::Selected) return std::find(y.selected.begin(), y.selected.end(), id) != y.selected.end();
         return y.unit == id;
     };
+    // Whether an entry still in force grants that core ability to that model (write_core_grants's grants: its blocks of
+    // no option or of its chosen one, its source models, the effect's "models").
+    const auto still_granted = [&](std::uint32_t record, const Unit& u, const Model& m, const AbilityText& ability) {
+        return std::any_of(state.rule_effects.begin(), state.rule_effects.end(), [&](const ActiveRuleEffect& y) {
+            const RecordEffect* e = y.record == record ? effect_of_entry(y) : nullptr;
+            if (e == nullptr || !holds_for(y, *e, u.id)) return false;
+            if (e->who != RecordWho::Selected && !y.models.empty() && !contains(y.models, m.id)) return false;
+            if (e->models && !record_model_matches(*e->models, u, m)) return false;
+            for (std::size_t bi = 0; bi < e->blocks.size(); ++bi) {
+                const auto* g = std::get_if<RecordGrant>(&e->blocks[bi]);
+                if (g == nullptr || !g->core_ability || *g->core_ability != ability) continue;
+                const std::uint32_t o = bi < e->block_option.size() ? e->block_option[bi] : 0;
+                if (o == 0 || (y.option && o == *y.option + 1)) return true;
+            }
+            return false;
+        });
+    };
     for (const ActiveRuleEffect& x : ended) {
+        const RecordEffect* e = effect_of_entry(x);
+        if (e == nullptr) continue;
         std::vector<UnitId> subjects;
-        if (for_selected(x)) {
+        if (e->who == RecordWho::Selected) {
             subjects = x.selected;
         } else if (x.unit) {
             subjects.push_back(*x.unit);
         }
         for (const UnitId id : subjects) {
-            const bool held = std::any_of(state.rule_effects.begin(), state.rule_effects.end(), [&](const ActiveRuleEffect& y) {
-                return y.record == x.record && holds_for(y, id);
-            });
-            if (held) continue;
             Unit* u = find_any_unit(state, id);
             if (u == nullptr) continue;
-            const auto strip = [&x](Model& m) {
-                std::erase_if(m.granted, [&x](const GrantedRule& g) { return g.record == x.record && g.ability; });
+            // M158 (D-164): each grant ends unless an entry still in force grants it to that model.
+            const auto strip = [&](Model& m) {
+                std::erase_if(m.granted, [&](const GrantedRule& g) {
+                    return g.record == x.record && g.ability && !still_granted(x.record, *u, m, *g.ability);
+                });
             };
             for (Model& m : u->models) strip(m);
             for (Model& m : u->destroyed_models) strip(m);
