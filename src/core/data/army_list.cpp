@@ -1582,8 +1582,11 @@ Json mission_pack_battle_scenario(const ArmyList& a, const ArmyList& b, const st
         if (const auto p = army_problems(list, *faction, resolve); !p.empty()) {
             throw DataError("custom battle: side " + sname + ": " + p.front().reason);
         }
-        // M139 (D-141): the Companion's step 1: a format-2 roster plays a disposition its detachments give.
-        if (const auto p = disposition_problem(list, *faction, pack.dispositions[side_index(side)])) {
+        // M139 (D-141): the Companion's step 1: a format-2 roster plays a disposition its detachments give. M157 (D-163):
+        // not for the arena's stock lists on the matrix (the pairing's disposition overrides the roster's).
+        if (const auto p = pack.disposition_free[side_index(side)]
+                               ? std::nullopt
+                               : disposition_problem(list, *faction, pack.dispositions[side_index(side)])) {
             throw DataError("custom battle: side " + sname + ": " + *p);
         }
         Json units = Json::array();

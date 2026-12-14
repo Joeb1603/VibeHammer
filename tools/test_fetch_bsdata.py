@@ -8,6 +8,7 @@ and their caps, transport capacities) and its cross-check's readers. M143 (D-145
 catalogue set in a copy of the repo's data (D145_Swap; D145_SwapStates with the engine's checker, its own CTest), and
 the drift report's readers on synthetic exports (D145_Drift). M144 (D-146): the corrections over BSData
 (D146_Corrections), Towering Example, the link faction keywords, warlord_in and the N-of weapon groups (D146_*).
+M157 (D-163): the corrections of a datasheet's keywords and of the catalogues a link is hidden for (D163_Corrections).
 
 Synthetic BSData nodes only (no download, no cache), so CTest can run it anywhere Python 3 is found:
     python tools/test_fetch_bsdata.py
@@ -1439,7 +1440,7 @@ class D146_Corrections(unittest.TestCase):
 
     def test_the_shipped_table_cites_sources_and_matches_bsdata_at_the_pin(self):
         shipped = fb.shipped_corrections()
-        self.assertEqual(len(shipped.items), 122)   # M152 (D-154): and 116 enhancement bearers
+        self.assertEqual(len(shipped.items), 134)   # M152 (D-154): and 116 enhancement bearers; M157 (D-163): 12 more
         for c in shipped.items:
             self.assertTrue(c["sources"], c["id"])
         # The reports --all writes record each correction's status at the pin (D137_Datasheets and D139_RosterData
@@ -1452,6 +1453,103 @@ class D146_Corrections(unittest.TestCase):
         # The datasheet corrections, directly on the pinned catalogues.
         cs = fb.CatalogueSet(fb.ROOT / "data" / "bsdata" / "catalogues")
         self.assertEqual({r["status"] for r in cs.corrections.report(*fb.TREE_KINDS)}, {"applied"})
+
+
+# ---- D-163 (M157): a datasheet's keywords and the catalogues a link is hidden for ----
+
+CATEGORY_ENTRIES = {"id": "gs", "categoryEntries": [{"id": "cat-char", "name": "Character"}, {"id": "cat-imp", "name": "Imperium"},
+                                               {"id": "cat-fac", "name": "Faction: Order"}]}
+
+
+def hidden_link(lid: str, kind: str, *catalogues: str, groups: int = 1) -> dict:
+    """A link hidden by the primary catalogue (Library - Titans' form): `kind` notInstanceOf (an "and" group: hidden
+    for every other catalogue) or instanceOf (an "or" group: hidden for these)."""
+    group = {"type": "and" if kind == "notInstanceOf" else "or",
+             "conditions": [{"childId": c, "field": "selections", "scope": "primary-catalogue", "shared": True,
+                             "type": kind, "value": 1} for c in catalogues]}
+    return link(lid, "u-titan", modifiers=[{"field": "hidden", "type": "set", "value": True,
+                                            "conditionGroups": [copy.deepcopy(group) for _ in range(groups)]}])
+
+
+class D163_Corrections(unittest.TestCase):
+    def quiet(self):
+        return contextlib.redirect_stderr(io.StringIO())
+
+    def test_the_new_kinds_replace_one_list_of_names_with_another(self):
+        for kind in ("datasheet_keywords", "hidden_for_catalogues"):
+            for expect, value in ((["a"], "b"), ("a", ["b"]), ([], ["b"]), (["a"], [""]), (["a"], [1])):
+                with self.assertRaises(ValueError):
+                    fb.Corrections({"corrections": [correction(kind, "x", expect, value)]})
+            fb.Corrections({"corrections": [correction(kind, "x", ["a"], ["a", "b"])]})
+
+    def test_a_datasheets_keywords_are_corrected_by_category_name(self):
+        u = hero(categoryLinks=[{"id": "l1", "targetId": "cat-char", "name": "Character"}])
+        before, _ = convert(copy.deepcopy(u))
+        self.assertEqual(before["keywords"], ["Character"])
+        c = fb.Corrections({"corrections": [correction("datasheet_keywords", "hero", ["Character"],
+                                                       ["Faction: Order", "Character", "Imperium"])]})
+        fb.apply_tree_corrections({"gs": CATEGORY_ENTRIES, "f": {"sharedSelectionEntries": [u]}}, c)
+        self.assertEqual(c.status["hero"], {"status": "applied"})
+        self.assertEqual([l["targetId"] for l in u["categoryLinks"]], ["cat-fac", "cat-char", "cat-imp"])
+        self.assertEqual(u["categoryLinks"][1]["id"], "l1")   # BSData's own link kept
+        out, _ = convert(u)
+        self.assertEqual(out["faction_keywords"], ["Order"])
+        self.assertEqual(out["keywords"], ["Character", "Imperium"])
+
+    def test_a_stale_keyword_correction_is_not_applied(self):
+        u = hero(categoryLinks=[{"id": "l1", "targetId": "cat-char", "name": "Character"}])
+        c = fb.Corrections({"corrections": [correction("datasheet_keywords", "hero", ["Character", "Psyker"],
+                                                       ["Character", "Psyker", "Imperium"])]})
+        with self.quiet() as err:
+            fb.apply_tree_corrections({"gs": CATEGORY_ENTRIES, "f": {"sharedSelectionEntries": [u]}}, c)
+        self.assertEqual(c.status["hero"], {"status": "stale", "found": ["Character"]})
+        self.assertEqual([l["name"] for l in u["categoryLinks"]], ["Character"])
+        self.assertIn("stale, not applied", err.getvalue())
+
+    def test_a_keyword_no_category_has_is_refused(self):
+        u = hero(categoryLinks=[{"id": "l1", "targetId": "cat-char", "name": "Character"}])
+        c = fb.Corrections({"corrections": [correction("datasheet_keywords", "hero", ["Character"], ["Character", "Nowhere"])]})
+        with self.assertRaises(ValueError):
+            fb.apply_tree_corrections({"gs": CATEGORY_ENTRIES, "f": {"sharedSelectionEntries": [u]}}, c)
+
+    def test_a_link_is_hidden_for_one_more_catalogue_in_its_own_form(self):
+        chaos = hidden_link("l-chaos", "notInstanceOf", "cat-a", "cat-b")
+        imperium = hidden_link("l-imp", "instanceOf", "cat-a", "cat-b")
+        c = fb.Corrections({"corrections": [
+            correction("hidden_for_catalogues", "l-chaos", ["cat-a", "cat-b"], ["cat-a", "cat-b", "cat-c"]),
+            correction("hidden_for_catalogues", "l-imp", ["cat-a", "cat-b"], ["cat-a", "cat-b", "cat-c"])]})
+        fb.apply_tree_corrections({"lib": {"entryLinks": [chaos, imperium]}}, c)
+        self.assertEqual({c.status[i]["status"] for i in ("l-chaos", "l-imp")}, {"applied"})
+        for l, kind in ((chaos, "notInstanceOf"), (imperium, "instanceOf")):
+            conds = fb.catalogue_condition_group(l)["conditions"]
+            self.assertEqual([x["childId"] for x in conds], ["cat-a", "cat-b", "cat-c"])
+            self.assertEqual({x["type"] for x in conds}, {kind})
+            self.assertEqual({x["scope"] for x in conds}, {"primary-catalogue"})
+
+    def test_a_link_of_another_form_is_stale(self):
+        two = hidden_link("l-two", "instanceOf", "cat-a", groups=2)
+        other = hidden_link("l-other", "instanceOf", "cat-x")
+        c = fb.Corrections({"corrections": [
+            correction("hidden_for_catalogues", "l-two", ["cat-a"], ["cat-a", "cat-c"]),
+            correction("hidden_for_catalogues", "l-other", ["cat-a"], ["cat-a", "cat-c"])]})
+        with self.quiet():
+            fb.apply_tree_corrections({"lib": {"entryLinks": [two, other]}}, c)
+        self.assertEqual(c.status["l-two"], {"status": "stale", "found": None})
+        self.assertEqual(c.status["l-other"], {"status": "stale", "found": ["cat-x"]})
+
+    def test_the_pinned_titans_and_keywords(self):
+        cs = fb.CatalogueSet(fb.ROOT / "data" / "bsdata" / "catalogues")
+        names = {i: [l["name"] for l in cs.entry(i)["categoryLinks"]]
+                 for i in ("ab35-2c36-9389-d1d5", "3a3c-2481-fcc6-41cb", "f69d-2171-5f95-9c88", "ec6e-d1d6-f7c6-d008")}
+        self.assertIn("Imperium", names["ab35-2c36-9389-d1d5"])   # Chief Librarian Mephiston
+        self.assertIn("Imperium", names["3a3c-2481-fcc6-41cb"])   # Kaius Konorius
+        self.assertTrue({"Chaos", "Infantry", "Grenades"} <= set(names["f69d-2171-5f95-9c88"]))   # Traitor Enforcer
+        self.assertIn("Chaos", names["ec6e-d1d6-f7c6-d008"])      # Chaos Cerastus Knight Acheron
+        emperors_children = "03fe-a162-4c02-f07b"
+        titans = next(n for n in cs.nodes.values() if n.get("name") == "Library - Titans")
+        for l in titans["entryLinks"]:
+            ids = [x["childId"] for x in fb.catalogue_condition_group(l)["conditions"]]
+            self.assertIn(emperors_children, ids, l["name"])
 
 
 # ---- D-146 (M144): Towering Example, link faction keywords, warlord_in, N-of weapon groups ----

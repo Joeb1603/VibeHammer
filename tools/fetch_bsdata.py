@@ -336,8 +336,10 @@ def hull_footprints() -> dict:
 # loaded (CatalogueSet), so every reader sees them; enhancement corrections where an enhancement's record is read.
 CORRECTIONS = Path(__file__).resolve().parent / "bsdata_corrections.json"
 CORRECTION_KINDS = ("weapon_keywords", "drop_model", "enhancement_points", "enhancement_upgrade",
-                    "enhancement_bearer")   # M152 (D-154): an enhancement's bearer (the file's expression form)
-TREE_KINDS = ("weapon_keywords", "drop_model")
+                    "enhancement_bearer",   # M152 (D-154): an enhancement's bearer (the file's expression form)
+                    "datasheet_keywords", "hidden_for_catalogues")   # M157 (D-163): keywords, a link's catalogues
+TREE_KINDS = ("weapon_keywords", "drop_model", "datasheet_keywords", "hidden_for_catalogues")
+LIST_KINDS = ("datasheet_keywords", "hidden_for_catalogues")   # M157 (D-163): `expect` and `value` are lists of names
 
 
 class Corrections:
@@ -354,6 +356,10 @@ class Corrections:
                 raise ValueError(f"correction {c['id']}: every correction cites a source")
             if c["kind"] == "drop_model" and "unit" not in c:
                 raise ValueError(f"correction {c['id']}: drop_model names its unit")
+            if c["kind"] in LIST_KINDS and not all(
+                    isinstance(v, list) and v and all(isinstance(x, str) and x for x in v)
+                    for v in (c["expect"], c["value"])):
+                raise ValueError(f"correction {c['id']}: {c['kind']} replaces one list of names with another")
             if c["id"] in seen:
                 raise ValueError(f"correction {c['id']}: twice")
             seen.add(c["id"])
@@ -408,12 +414,43 @@ def raw_models(node: dict) -> list[dict]:
     return out
 
 
+def catalogue_condition_group(link: dict) -> dict | None:
+    """M157 (D-163): the condition group of a link's "hidden" modifier that names primary catalogues (Library - Titans
+    hides each Titan's Imperium link for the Chaos catalogues, and its Chaos link for every other): the only group of
+    the only such modifier, each condition scoped to the primary catalogue with one type; None otherwise."""
+    groups = [g for m in link.get("modifiers", []) or [] if m.get("field") == "hidden" and m.get("type") == "set"
+              for g in m.get("conditionGroups", []) or []]
+    if len(groups) != 1 or groups[0].get("conditionGroups"):
+        return None
+    conds = groups[0].get("conditions", []) or []
+    if not conds or any(c.get("scope") != "primary-catalogue" or c.get("type") != conds[0].get("type")
+                        for c in conds):
+        return None
+    return groups[0]
+
+
+def category_ids_by_name(nodes: dict[str, dict]) -> dict[str, str]:
+    """M157 (D-163): each category name's id among the catalogues' and the game system's category entries; a name two
+    entries share with different ids is left out (a correction can't name it)."""
+    found: dict[str, set[str]] = {}
+    for node in nodes.values():
+        for c in node.get("categoryEntries", []) or []:
+            if c.get("name") and c.get("id"):
+                found.setdefault(c["name"], set()).add(c["id"])
+    return {n: next(iter(ids)) for n, ids in found.items() if len(ids) == 1}
+
+
 def apply_tree_corrections(nodes: dict[str, dict], corrections: Corrections) -> None:
     """M144 (D-146): the datasheet corrections, applied to the catalogues as loaded.
     - weapon_keywords: a weapon profile's Keywords text (`id`: the profile).
     - drop_model: a model entry (`id`) removed from its unit (`unit`); `expect` is the model's name. A unit left with
       one model type takes that model's categories as its own, as a one-model entry has them (Canis Rex's VEHICLE,
-      WALKER, TITANIC, TOWERING)."""
+      WALKER, TITANIC, TOWERING).
+    - datasheet_keywords (M157, D-163): a datasheet entry's own category links (`id`: the entry), by name in order
+      ("Faction: X" for a faction keyword, as BSData names them); a name the entry lacks is linked to the category of
+      that name.
+    - hidden_for_catalogues (M157, D-163): the primary catalogues a link's "hidden" modifier names (`id`: the link;
+      `catalogue_condition_group`), by catalogue id in order; each condition keeps the first one's form."""
     if not corrections.of_kind(*TREE_KINDS):
         return
     by_id: dict[str, tuple[dict, list | None]] = {}
@@ -442,6 +479,31 @@ def apply_tree_corrections(nodes: dict[str, dict], corrections: Corrections) -> 
             have = {l.get("targetId") for l in unit.get("categoryLinks", [])}
             unit.setdefault("categoryLinks", []).extend(
                 dict(l) for l in left[0].get("categoryLinks", []) if l.get("targetId") not in have)
+    category_ids = category_ids_by_name(nodes) if corrections.of_kind("datasheet_keywords") else {}
+    for c in corrections.of_kind("datasheet_keywords"):
+        hit = by_id.get(c["id"])
+        if hit is None:
+            continue
+        entry = hit[0]
+        links = entry.get("categoryLinks", []) or []
+        if not corrections.check(c, [l.get("name") for l in links]):
+            continue
+        by_name = {l.get("name"): l for l in links}
+        missing = [n for n in c["value"] if n not in by_name and n not in category_ids]
+        if missing:
+            raise ValueError(f"correction {c['id']}: no category named {missing}")
+        entry["categoryLinks"] = [by_name[n] if n in by_name else
+                                  {"name": n, "id": f"{c['id']}:{category_ids[n]}", "primary": False,
+                                   "targetId": category_ids[n]} for n in c["value"]]
+    for c in corrections.of_kind("hidden_for_catalogues"):
+        hit = by_id.get(c["id"])
+        if hit is None:
+            continue
+        group = catalogue_condition_group(hit[0])
+        if not corrections.check(c, [x.get("childId") for x in group["conditions"]] if group else None):
+            continue
+        form = group["conditions"][0]
+        group["conditions"] = [{**form, "childId": cid} for cid in c["value"]]
 
 
 def correct_bearer(corrections: Corrections | None, rec: dict) -> None:

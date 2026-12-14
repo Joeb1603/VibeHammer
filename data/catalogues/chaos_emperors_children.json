@@ -309,10 +309,10 @@
       "via": "Library - Titans",
       "path": "data/units/library_titans/reaver_titan.json",
       "faction_keywords": [
-        "Adeptus Titanicus"
+        "Titanicus Traitoris"
       ],
       "keywords": [
-        "Imperium"
+        "Chaos"
       ]
     },
     {
@@ -321,10 +321,10 @@
       "via": "Library - Titans",
       "path": "data/units/library_titans/warbringer_nemesis_titan.json",
       "faction_keywords": [
-        "Adeptus Titanicus"
+        "Titanicus Traitoris"
       ],
       "keywords": [
-        "Imperium"
+        "Chaos"
       ]
     },
     {
@@ -333,10 +333,10 @@
       "via": "Library - Titans",
       "path": "data/units/library_titans/warhound_titan.json",
       "faction_keywords": [
-        "Adeptus Titanicus"
+        "Titanicus Traitoris"
       ],
       "keywords": [
-        "Imperium"
+        "Chaos"
       ]
     },
     {
@@ -345,10 +345,10 @@
       "via": "Library - Titans",
       "path": "data/units/library_titans/warlord_titan.json",
       "faction_keywords": [
-        "Adeptus Titanicus"
+        "Titanicus Traitoris"
       ],
       "keywords": [
-        "Imperium"
+        "Chaos"
       ]
     },
     {
@@ -2288,14 +2288,19 @@
       "source": "wahapedia:000008534",
       "hash": "fnv1a64:e12d2efbfd8d492c",
       "allies": {
-        "faction": "Adeptus Titanicus",
-        "every_model": "Imperium",
+        "faction": "Titanicus Traitoris",
+        "every_model": "Chaos",
         "options": [
           {
             "keywords": [],
             "models": 1
           }
         ]
+      },
+      "swap": {
+        "rule": "Titanicus Traitoris",
+        "source": "wahapedia:000008535",
+        "hash": "fnv1a64:08412ece3b8de004"
       }
     },
     {

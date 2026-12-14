@@ -338,6 +338,10 @@ struct MissionPackChoice {
     std::string matrix = "data/missions/matrix.json";
     std::array<ForceDisposition, 2> dispositions{ForceDisposition::TakeAndHold, ForceDisposition::TakeAndHold};
     std::string layout;
+    // M157 (D-163): the bot arena's stock lists on the matrix with army rules on (the user's answer 11): a side whose
+    // roster plays the pairing's force disposition whatever its detachments give (disposition_problem not checked).
+    // Only the arena sets it; the builder and the client never do.
+    std::array<bool, 2> disposition_free{false, false};
     friend bool operator==(const MissionPackChoice&, const MissionPackChoice&) = default;
 };
 

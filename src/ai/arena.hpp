@@ -264,6 +264,12 @@ struct ArmySource {
 // each in kForceDispositions order) on its layout (n / 25) mod 3 (the matchup's in the matrix's order): 75 games cover
 // every pairing on each of its layouts.
 [[nodiscard]] core::MissionPackChoice matrix_choice(const core::MissionMatrix& matrix, std::size_t n);
+// M157 (D-163): a faction's stock list as the arena plays it on the mission pack. With army rules on, its roster is
+// kept (army faction, detachments, Warlord, enhancements: the detachment rules and enhancements play) with no
+// disposition recorded, and `free` is set: the pairing's force disposition overrides the roster's (the user's answer
+// 11; MissionPackChoice::disposition_free). With army rules off, the units without the roster (format 1, M139's), as
+// before, so every game without army rules plays as it did.
+[[nodiscard]] core::ArmyList pack_stock_list(core::ArmyList list, bool army_rules, bool& free);
 
 // --random-armies 1: the game with `seed` is a custom battle of a random legal Chaos Space Marines army (side A) and
 // a random legal Tyranid army (side B), drawn with core::random_army_seed(side, seed).

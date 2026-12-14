@@ -1,0 +1,9382 @@
+{
+ "kind": "vibehammer-batch42-survey",
+ "note": "M157 (D-163): every rule text not applied in the Chaos Space Marines and Tyranids catalogues at M157 (their own and the allied units' the Chaos Space Marines catalogue offers), read by hand: the new block cases each needs (`cases`, the vocabulary below), the engine milestones that build them (`engine`) and the milestone that writes its record (`record`; \"none\": not a record, D-163 section 5). `hash` is the text's hash in docs/dev/coverage/army_rules.json, `keys` how many source keys share it, `reader` the sentence-form reader's verdict (D-157). Structure only: no rule text. D163_Survey checks that every rule not applied in the two catalogues has a row.",
+ "catalogues": [
+  "data/catalogues/chaos_chaos_space_marines.json",
+  "data/catalogues/tyranids.json"
+ ],
+ "cases": {
+  "C1": {
+   "milestone": "M158",
+   "kind": "condition",
+   "what": "below Starting Strength, Below Half-strength, at Starting Strength (the unit, an attack's target or attacker)"
+  },
+  "C2": {
+   "milestone": "M158",
+   "kind": "condition",
+   "what": "Battle-shocked or not (the unit, the target, the attacker, an aura's units); ending a unit's battle-shock"
+  },
+  "C3": {
+   "milestone": "M158",
+   "kind": "condition",
+   "what": "this turn or phase: made a Charge move, Advanced, Fell Back, disembarked, arrived from Reserves, set up with Deep Strike or as Reinforcements, selected as a target of attacks, chose a rule; a count of other units that charged"
+  },
+  "C4": {
+   "milestone": "M158",
+   "kind": "condition",
+   "what": "objective range of the unit itself (any, one you control, one you don't control), a selected objective, a charge target's"
+  },
+  "C5": {
+   "milestone": "M158",
+   "kind": "condition",
+   "what": "zones and edges: wholly within N\" of the opponent's deployment zone, within 6\" of a battlefield edge"
+  },
+  "C6": {
+   "milestone": "M158",
+   "kind": "condition",
+   "what": "the effect's own unit's keywords as a rider (the Marks: \"if your unit is a KHORNE unit\", SOUL FORGE, HARVESTER, BATTLELINE, MOUNTED); a unit's own ability"
+  },
+  "C7": {
+   "milestone": "M158",
+   "kind": "condition",
+   "what": "near other units: within N\" (or Engagement Range) of friendly or enemy units of a filter, within Synapse Range, no other enemy unit near the target"
+  },
+  "C8": {
+   "milestone": "M158",
+   "kind": "condition",
+   "what": "the unit's make-up: contains a named model type, N or more models, every other model DAMNED, a model's wargear"
+  },
+  "C9": {
+   "milestone": "M158",
+   "kind": "condition",
+   "what": "the attack: S greater than the target's T, a Psychic Attack, the closest eligible target, a Hidden target, hit by [PSYCHIC] attacks"
+  },
+  "C10": {
+   "milestone": "M158",
+   "kind": "condition",
+   "what": "a roll step's own modifiers (+1 within range of an objective you control, +1 per Battle-shocked enemy unit, -1 if DAMNED) and a test's result (8 or more)"
+  },
+  "C11": {
+   "milestone": "M158",
+   "kind": "condition",
+   "what": "the rest: battle size, battle round, the Warlord is X, visible to a named model, attached at the start of the battle, once per turn per target"
+  },
+  "W1": {
+   "milestone": "M158",
+   "kind": "who",
+   "what": "an effect on a selected unit, friendly or enemy: its own attacks, characteristics and rolls (Hypnotic Gaze, Nurgle's Rot, Forge's Blessing)"
+  },
+  "W2": {
+   "milestone": "M158",
+   "kind": "who",
+   "what": "an aura on enemy units: their characteristics, attacks and tests (Fearsome, Encephalic Diffusion, Mind-breaking Mutations)"
+  },
+  "W3": {
+   "milestone": "M158",
+   "kind": "who",
+   "what": "some models of a unit or of an aura: CHARACTER, Bodyguard, DAMNED or WAR DOG models"
+  },
+  "W4": {
+   "milestone": "M158",
+   "kind": "who",
+   "what": "a named state on a selected unit (disrupted, aflame, grav-pinned, suppressed, tethered, Afflicted) and a victim re-selected when destroyed (hated foe, quarry, prey)"
+  },
+  "D1": {
+   "milestone": "M158",
+   "kind": "duration",
+   "what": "until the start of your next turn or of your next Movement or Shooting phase, until the end of your opponent's next turn or your next Fight phase, while this model is on the battlefield, until this unit has shot"
+  },
+  "F2": {
+   "milestone": "M158",
+   "kind": "select",
+   "what": "one option, or N at random by dice (duplicates no effect, the dice re-rolled where a rule says); each option once per battle"
+  },
+  "T1": {
+   "milestone": "M159",
+   "kind": "trigger",
+   "what": "has fought; after resolving the attacks of a unit selected to shoot or fight"
+  },
+  "T2": {
+   "milestone": "M159",
+   "kind": "trigger",
+   "what": "this unit or model destroys an enemy unit or model (of a filter, the first time, by a weapon)"
+  },
+  "T3": {
+   "milestone": "M159",
+   "kind": "trigger",
+   "what": "a model of this unit, or a friendly unit, is destroyed (\"just destroyed\" stratagem targets, before the last model is removed)"
+  },
+  "T4": {
+   "milestone": "M159",
+   "kind": "trigger",
+   "what": "an enemy unit or model is destroyed (within N\", with Deadly Demise, the selected victim)"
+  },
+  "T5": {
+   "milestone": "M159",
+   "kind": "trigger",
+   "what": "a unit is set up on the battlefield (from Reserves, with Deep Strike, disembarking), friendly or enemy"
+  },
+  "T6": {
+   "milestone": "M159",
+   "kind": "trigger",
+   "what": "a Charge move made or ended; a charge declared (its targets), by this unit or at it"
+  },
+  "T7": {
+   "milestone": "M159",
+   "kind": "trigger",
+   "what": "just after a unit Advances or Falls Back; selected to Advance, Fall Back or make a Normal move (friendly or enemy)"
+  },
+  "T8": {
+   "milestone": "M159",
+   "kind": "trigger",
+   "what": "08.03's Battle-shock step: the opponent's units below Starting Strength take tests (no other test that phase)"
+  },
+  "T9": {
+   "milestone": "M159",
+   "kind": "trigger",
+   "what": "the start of the Reinforcements step"
+  },
+  "T10": {
+   "milestone": "M159",
+   "kind": "trigger",
+   "what": "a unit takes or fails a Battle-shock or Leadership test; re-rolling such tests"
+  },
+  "T11": {
+   "milestone": "M159",
+   "kind": "trigger",
+   "what": "a Dark Pact (or a Desperate Pact, or invoking a contract) and its outcome: passed, the result, the ability gained; riders on it (both abilities, +1 mortal wound, -1 to its test, re-roll its test, passed automatically)"
+  },
+  "T12": {
+   "milestone": "M159",
+   "kind": "trigger",
+   "what": "the others: a saving throw failed, a mortal wound suffered, the start of the battle, an own unit ends a move, an enemy unit has shot or targets this unit"
+  },
+  "T13": {
+   "milestone": "M159",
+   "kind": "do",
+   "what": "fight on death variants: no roll, +1 or -1 by keyword, only when destroyed by a melee attack"
+  },
+  "K1": {
+   "milestone": "M159",
+   "kind": "step",
+   "what": "a dice pool: N D6 (fixed, per model, per model engaged, per wound remaining, per attack allocated), each X+ a mortal wound (or D3), with a cap"
+  },
+  "K2": {
+   "milestone": "M159",
+   "kind": "step",
+   "what": "each enemy unit within N\" or Engagement Range of the rule's models: a test, a roll or mortal wounds"
+  },
+  "K3": {
+   "milestone": "M159",
+   "kind": "step",
+   "what": "healing forms: a model regains up to N lost wounds (no revive), all lost wounds, a selected unit's model; returning models by keyword or Bodyguard"
+  },
+  "K4": {
+   "milestone": "M159",
+   "kind": "step",
+   "what": "a test as a gate: a passed Leadership test gains CP, a failed Battle-shock test adds an effect"
+  },
+  "K5": {
+   "milestone": "M159",
+   "kind": "step",
+   "what": "a model of the rule's own unit destroyed as its cost"
+  },
+  "K6": {
+   "milestone": "M159",
+   "kind": "step",
+   "what": "a roll table whose rows are effects, not only mortal wounds"
+  },
+  "R1": {
+   "milestone": "M160",
+   "kind": "reserves",
+   "what": "a unit removed from the battlefield into Strategic Reserves by a rule"
+  },
+  "R2": {
+   "milestone": "M160",
+   "kind": "reserves",
+   "what": "set-up permissions: from battle round 1 or as a round later, more than N\" from enemy units, not counted to the limits, the Declare Battle Formations step's choices"
+  },
+  "R3": {
+   "milestone": "M160",
+   "kind": "reserves",
+   "what": "set-up denial: enemy units from Reserves not within N\", an arrival stopped on a roll"
+  },
+  "M1": {
+   "milestone": "M160",
+   "kind": "move",
+   "what": "the Advance: no roll and +N\" instead, its roll modified, modifiers to M, Advance and Charge rolls ignored"
+  },
+  "M2": {
+   "milestone": "M160",
+   "kind": "move",
+   "what": "moving through models and terrain (Desperate Escape passed, the tall-terrain D6)"
+  },
+  "M3": {
+   "milestone": "M160",
+   "kind": "move",
+   "what": "surge moves from a rule (D6, D6+2), their re-roll and an objective as destination"
+  },
+  "M4": {
+   "milestone": "M160",
+   "kind": "move",
+   "what": "a rule's move: D3+3\", by keyword, a Fall Back move, ending as close as possible to a unit"
+  },
+  "M5": {
+   "milestone": "M160",
+   "kind": "move",
+   "what": "pile-in and consolidation distances (6\" instead of 3\", +3\")"
+  },
+  "M6": {
+   "milestone": "M160",
+   "kind": "move",
+   "what": "Desperate Escape tests forced and modified, an enemy unit made to Remain Stationary, an Advance forbidden near a unit"
+  },
+  "G1": {
+   "milestone": "M161",
+   "kind": "grant",
+   "what": "core abilities: Lone Operative, Infiltrators, Scouts X\", Deep Strike"
+  },
+  "G2": {
+   "milestone": "M161",
+   "kind": "grant",
+   "what": "weapon abilities: [PRECISION], [HAZARDOUS], [ANTI-X Y+], [INDIRECT FIRE], [PISTOL], [SUSTAINED HITS D3], by a target's condition"
+  },
+  "G3": {
+   "milestone": "M161",
+   "kind": "grant",
+   "what": "saves by attack type: an invulnerable save against ranged attacks, Feel No Pain against mortal wounds or Psychic Attacks, Sv against ranged attacks"
+  },
+  "G4": {
+   "milestone": "M161",
+   "kind": "grant",
+   "what": "cover and eligibility: cannot have the Benefit of Cover, not eligible to charge or shoot, targeted only from within N\""
+  },
+  "G5": {
+   "milestone": "M161",
+   "kind": "modify",
+   "what": "values: halve D or OC, W, detection range, AP on a Critical Wound, every successful wound critical, a weapon by name, another rule's range, Deadly Demise without its roll, a rolled amount"
+  },
+  "G6": {
+   "milestone": "M161",
+   "kind": "rule",
+   "what": "rules about rules: an ability lost or granted, another rule's options, limit or aura membership (Synapse Range, Feed the Swarm)"
+  },
+  "S1": {
+   "milestone": "M161",
+   "kind": "stratagem",
+   "what": "cost changes: the opponent's stratagem +1CP, this model's stratagems at two, three or four times the cost"
+  },
+  "S2": {
+   "milestone": "M161",
+   "kind": "stratagem",
+   "what": "core stratagems changed for a unit (0CP, -1CP, regardless of other uses), Fire Overwatch's hits and its use forbidden, restrictions between stratagems"
+  },
+  "S3": {
+   "milestone": "M161",
+   "kind": "stratagem",
+   "what": "TARGET forms: up to N of a keyword or one other, two targets, a unit in Reserves, more than 3\" from enemies"
+  },
+  "O1": {
+   "milestone": "M161",
+   "kind": "objective",
+   "what": "an objective stays under your control until the opponent's level of control is greater (14.03 secured, by a rule)"
+  },
+  "U1": {
+   "milestone": "M162",
+   "kind": "muster",
+   "what": "the Marks of Chaos as list building, their keywords"
+  },
+  "U2": {
+   "milestone": "faction",
+   "kind": "muster",
+   "what": "attachment, Warlord and keyword rules of the Muster Armies step"
+  },
+  "L1": {
+   "milestone": "M168",
+   "kind": "long tail",
+   "what": "new units added to the army (Spore Mines, Ripper Swarms, Unending Waves)"
+  },
+  "L2": {
+   "milestone": "M168",
+   "kind": "long tail",
+   "what": "a charge or shooting out of phase (Merciless Pursuit, Guns Blazing)"
+  },
+  "L3": {
+   "milestone": "M168",
+   "kind": "long tail",
+   "what": "enemy units moved over during a move (Flying Horror, Slashing Dive)"
+  },
+  "L4": {
+   "milestone": "M168",
+   "kind": "long tail",
+   "what": "treated as fewer models for [BLAST] (Preservation Imperative)"
+  },
+  "L5": {
+   "milestone": "M168",
+   "kind": "long tail",
+   "what": "Tunnel Markers (Surprise Assault, Replenishing Swarms, Tunnel Network)"
+  },
+  "L6": {
+   "milestone": "M168",
+   "kind": "long tail",
+   "what": "a Wound roll replaced by mortal wounds on another unit (Mortal Thralls)"
+  },
+  "L7": {
+   "milestone": "M168",
+   "kind": "long tail",
+   "what": "datasheet abilities borrowed or swapped, models of another type added (Soul Link, Pink and Blue Horrors' Split)"
+  },
+  "L8": {
+   "milestone": "M168",
+   "kind": "long tail",
+   "what": "a destroyed model set back up, or swapped in for another (Chirurgeon, Delightful Agonies, Falsehood)"
+  },
+  "L9": {
+   "milestone": "M168",
+   "kind": "long tail",
+   "what": "a test before an enemy unit may target (Formless Horror)"
+  },
+  "L10": {
+   "milestone": "M168",
+   "kind": "long tail",
+   "what": "a running tally across the battle (Tally of Pestilence)"
+  },
+  "X1": {
+   "milestone": "none",
+   "kind": "not in play",
+   "what": "every effect needs another army faction (LEGIONES DAEMONICA, CHAOS KNIGHTS): not in play in a Chaos Space Marines army (22.02)"
+  },
+  "X2": {
+   "milestone": "none",
+   "kind": "out",
+   "what": "Crucible (answer 5)"
+  },
+  "X3": {
+   "milestone": "faction",
+   "kind": "inventory",
+   "what": "a definition the engine or an existing record already plays (Leader, Sustained Hits, Deep Strike, Shadow in the Warp, Hunter Organism)"
+  },
+  "X4": {
+   "milestone": "faction",
+   "kind": "source",
+   "what": "options BSData's text leaves out, from Wahapedia's rows (The Warmaster, Shadow Form); Afflicted defined only by Death Guard"
+  }
+ },
+ "rows": [
+  {
+   "n": 1,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "*Invulnerable Save",
+   "hash": "fnv1a64:6d71c7f7dda3e64e",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "G3"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 2,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Disciples of Be'lakor",
+   "hash": "fnv1a64:b7c7142d1376be3f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G6",
+    "T11",
+    "G1",
+    "W3"
+   ],
+   "engine": [
+    "M158",
+    "M159",
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 3,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Gloam Rot",
+   "hash": "fnv1a64:ac926ceafcbecbbc",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C9"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 4,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Greater Daemon of Khorne (Aura)",
+   "hash": "fnv1a64:3feeeb0353099594",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "X1"
+   ],
+   "engine": [],
+   "record": "none"
+  },
+  {
+   "n": 5,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Greater Daemon of Nurgle (Aura)",
+   "hash": "fnv1a64:15dbe7d027e9fd9a",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "X1"
+   ],
+   "engine": [],
+   "record": "none"
+  },
+  {
+   "n": 6,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Greater Daemon of Slaanesh (Aura)",
+   "hash": "fnv1a64:7046d2f8cea985c4",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "X1"
+   ],
+   "engine": [],
+   "record": "none"
+  },
+  {
+   "n": 7,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Greater Daemon of Tzeentch (Aura)",
+   "hash": "fnv1a64:4d897f233ee274fa",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "X1"
+   ],
+   "engine": [],
+   "record": "none"
+  },
+  {
+   "n": 8,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Harbingers of Dread",
+   "hash": "fnv1a64:065d6558b1177226",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "X1"
+   ],
+   "engine": [],
+   "record": "none"
+  },
+  {
+   "n": 9,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Huntmaster (Aura)",
+   "hash": "fnv1a64:7c2642ab42064b7a",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 10,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Murderer's Cowl",
+   "hash": "fnv1a64:9a4a0058432349b2",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 11,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Penumbral Puppetry",
+   "hash": "fnv1a64:4607d196172d1d65",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 12,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Scuttling Walker",
+   "hash": "fnv1a64:5265cdd1d070474e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M2"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 13,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Seductive Gambit",
+   "hash": "fnv1a64:20cd6ec9855c664a",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T6",
+    "G6"
+   ],
+   "engine": [
+    "M159",
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 14,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Shadow's Caress",
+   "hash": "fnv1a64:e10ff5914cc22441",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "S2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 15,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "The Shadow of Chaos",
+   "hash": "fnv1a64:7426fb13f1a01ee4",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "X1"
+   ],
+   "engine": [],
+   "record": "none"
+  },
+  {
+   "n": 16,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Warp Rifts",
+   "hash": "fnv1a64:ae700b935f4e2c87",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "X1"
+   ],
+   "engine": [],
+   "record": "none"
+  },
+  {
+   "n": 17,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "A Gory Path",
+   "hash": "fnv1a64:11dc820f73094eea",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "M5"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 18,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Altered Reality (Psychic)",
+   "hash": "fnv1a64:8bc210b5551636d2",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 19,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Bane of Cowards",
+   "hash": "fnv1a64:ca76a3a0302e6d49",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M6",
+    "C2"
+   ],
+   "engine": [
+    "M158",
+    "M160"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 20,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Bastion of Corruption",
+   "hash": "fnv1a64:f9d72077c011a47f",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "R3"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 21,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Beast Handler",
+   "hash": "fnv1a64:25ec49dca4d3f561",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "S2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 22,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Blazing Warpfire (Psychic)",
+   "hash": "fnv1a64:a8f845cc4aea5f8c",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 23,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Blessed by the Plague God",
+   "hash": "fnv1a64:18ccfa4bcd8055ca",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 24,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Blood Throne",
+   "hash": "fnv1a64:efc9f56c5085d75e",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 25,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Bloodlust",
+   "hash": "fnv1a64:8eddb1a6828c6a96",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T6"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 26,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Bloodmaster",
+   "hash": "fnv1a64:172f58656c2f2aec",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 27,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Bounding Leaps",
+   "hash": "fnv1a64:dde007d3014b700c",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 28,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Brass Stampede",
+   "hash": "fnv1a64:b4918b3df525bb97",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T6",
+    "K1"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 29,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Brigand",
+   "hash": "fnv1a64:070815f4cbdd6293",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 30,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Champion Slayer",
+   "hash": "fnv1a64:65d35be984bb232a",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T2",
+    "K3"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 31,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Changecaster",
+   "hash": "fnv1a64:ae2e291123df484e",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 32,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Close-range Killers (Aura)",
+   "hash": "fnv1a64:f0f44e44c700b971",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "W3",
+    "C9"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 33,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Consumed with Hunger (Aura)",
+   "hash": "fnv1a64:6ce02b2e9989a1d7",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "W3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 34,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Cutting Down the Foe",
+   "hash": "fnv1a64:1d07ad78ae7f8b35",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "C3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 35,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Daemon Lord of Khorne (Aura)",
+   "hash": "fnv1a64:8ccdbdac0baa442d",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 36,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Daemon Lord of Nurgle (Aura)",
+   "hash": "fnv1a64:258a8d1d6e04158b",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 37,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Daemon Lord of Slaanesh (Aura)",
+   "hash": "fnv1a64:b2d9e507c79b3e4b",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 38,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Daemon Lord of Tzeentch (Aura)",
+   "hash": "fnv1a64:6ae6974a09738e0c",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 39,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Daemonic Locus",
+   "hash": "fnv1a64:4a40e02a44067396",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K3"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 40,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Daemonic Lord",
+   "hash": "fnv1a64:3731993361add4df",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G1",
+    "C7"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 41,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-10 wounds remaining",
+   "hash": "fnv1a64:5a8d00946e937463",
+   "keys": 5,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 42,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-13 wounds remaining",
+   "hash": "fnv1a64:50308ef7abf33f71",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 43,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-20 wounds remaining",
+   "hash": "fnv1a64:6fb15576c2738166",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 44,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-26 wounds remaining",
+   "hash": "fnv1a64:08ba50ab00865588",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 45,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-33 wounds remaining",
+   "hash": "fnv1a64:0055e79fe0608dbf",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 46,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-5 wounds remaining",
+   "hash": "fnv1a64:d34714c221a4ad71",
+   "keys": 6,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 47,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-6 wounds remaining",
+   "hash": "fnv1a64:4ad07bc45515bc74",
+   "keys": 3,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 48,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-7 wounds remaining",
+   "hash": "fnv1a64:c490d653114a7edf",
+   "keys": 5,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 49,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-7 wounds remaining",
+   "hash": "fnv1a64:f2c0103bf072c57c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G5"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 50,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-9 wounds remaining",
+   "hash": "fnv1a64:040ecbc175555d3f",
+   "keys": 7,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 51,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Dark Fervour (Aura)",
+   "hash": "fnv1a64:299685b9d8e18cc2",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 52,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Dazzling Acrobatics",
+   "hash": "fnv1a64:847a06242dfd2ab0",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 53,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Death’s Heads",
+   "hash": "fnv1a64:085a72bae4c71d1e",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 54,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Delightful Agonies",
+   "hash": "fnv1a64:5db184271892230c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L8"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 55,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Deluge of Nurgle (Aura)",
+   "hash": "fnv1a64:b0b745ce3595002e",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "W2"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 56,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Devastating Charge",
+   "hash": "fnv1a64:8e0371b3bf753512",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T6",
+    "K2"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 57,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Discordant Disruption (Aura)",
+   "hash": "fnv1a64:b5f31a285926423d",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "W2",
+    "G2"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 58,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Disease of Mirth (Aura)",
+   "hash": "fnv1a64:a0f769adce495a1f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K2"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 59,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Dread Dominion (Aura)",
+   "hash": "fnv1a64:2c2a0ab2f4dfb92f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 60,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Eldritch Flames (Psychic)",
+   "hash": "fnv1a64:5da00b0420365762",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G4"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 61,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Executioner",
+   "hash": "fnv1a64:ae662ad5a7d2bc73",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C1",
+    "T2",
+    "K2"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 62,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Exploding Horrors",
+   "hash": "fnv1a64:d6bf56cf8ee3e8b9",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K5"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 63,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Fateskimmer",
+   "hash": "fnv1a64:17153e4655266380",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 64,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Feculent Despair (Aura, Psychic)",
+   "hash": "fnv1a64:a33c19602b89abaf",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W2"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 65,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Flames of Change (Psychic)",
+   "hash": "fnv1a64:5ea57f336dccbc0a",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W4",
+    "D1",
+    "M1"
+   ],
+   "engine": [
+    "M158",
+    "M160"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 66,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Flank Speed",
+   "hash": "fnv1a64:55bb9381b265d933",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M1"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 67,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Fluxmaster",
+   "hash": "fnv1a64:9ff29df8f62bceef",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 68,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Font of Unreality",
+   "hash": "fnv1a64:6c33fbbeae95b1a8",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 69,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Formless Horror",
+   "hash": "fnv1a64:7ff3d68b3bdaef1f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L9"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 70,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Frenzied Rampage (Aura)",
+   "hash": "fnv1a64:e9fc1a9f14d68913",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "W3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 71,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "God-machine",
+   "hash": "fnv1a64:d1586ddba8183723",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 72,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Grav-pinned",
+   "hash": "fnv1a64:0bd844b5ef42f1d5",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W4",
+    "D1",
+    "M1",
+    "G5"
+   ],
+   "engine": [
+    "M158",
+    "M160",
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 73,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Grotesque Regeneration",
+   "hash": "fnv1a64:efa174380ccdf68b",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "K3",
+    "W3"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 74,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Harbinger of Death",
+   "hash": "fnv1a64:39a20630ebe35244",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G2",
+    "G5"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 75,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Harmonic Alignment",
+   "hash": "fnv1a64:bc33d7638f9d3f22",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "K3"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 76,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Horrible Fascination (Psychic)",
+   "hash": "fnv1a64:368d85d73cfb405b",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W1",
+    "K6",
+    "G4"
+   ],
+   "engine": [
+    "M158",
+    "M159",
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 77,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Horrifying Beauty ",
+   "hash": "fnv1a64:4d9b5dadcbd55f23",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K2",
+    "C1"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 78,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Horrors are Pink. Horrors are Blue. Where once there was one, now there are two.",
+   "hash": "fnv1a64:507749d6a77a73e5",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L7"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 79,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Hunters from the Warp",
+   "hash": "fnv1a64:374c6c1f29d41db6",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "R1"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 80,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Huntsman",
+   "hash": "fnv1a64:8933eeadf2121afc",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 81,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Hysterical Frenzy",
+   "hash": "fnv1a64:7e8c94f509057b97",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T13"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 82,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Infected Outbreak",
+   "hash": "fnv1a64:25d81de951f00738",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "O1",
+    "C4"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 83,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Infernal Aegis (Aura)",
+   "hash": "fnv1a64:8c4832f327c4bb54",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 84,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Infernal Attendants",
+   "hash": "fnv1a64:6e10f479d5f2608c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G1",
+    "C7"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 85,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Jolly Gutpipes",
+   "hash": "fnv1a64:2ed17c887e42d071",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 86,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Karnivore / No Prey Can Evade",
+   "hash": "fnv1a64:dd320ee0c198ba39",
+   "keys": 2,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 87,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Keep Counting!",
+   "hash": "fnv1a64:e206f2a020304b4f",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 88,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Lord of Decapitations",
+   "hash": "fnv1a64:07c272375a494a1e",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 89,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Macro-extinction Protocols",
+   "hash": "fnv1a64:8a6f42c598063c98",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 90,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Malefic Destruction",
+   "hash": "fnv1a64:ce44786e5047407f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G5"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 91,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Malefic Impact",
+   "hash": "fnv1a64:0283de3af726ace5",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 92,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Manifestation of Destruction",
+   "hash": "fnv1a64:593e2c8cf2be5c01",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "U2"
+   ],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 93,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Master of Magicks (Psychic)",
+   "hash": "fnv1a64:e4c5af3c2ce56cec",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G2",
+    "G5"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 94,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Meet Your Quota!",
+   "hash": "fnv1a64:4bca803bf58b159a",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 95,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Mesmerising Form",
+   "hash": "fnv1a64:d6b94be0a161b25d",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 96,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Methodical Destruction",
+   "hash": "fnv1a64:56d7d7fcfffaa6c7",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W4",
+    "T4"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 97,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Mischief Makers (Aura)",
+   "hash": "fnv1a64:ad85f03c1d5e9f4d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 98,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Mischief and Confusion",
+   "hash": "fnv1a64:880037e99c85e6fc",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W1",
+    "K6",
+    "G4"
+   ],
+   "engine": [
+    "M158",
+    "M159",
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 99,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Monarch of the Hunt",
+   "hash": "fnv1a64:a6c29aa74bcccdae",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W4",
+    "T4"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 100,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Nurgle’s Rot (Psychic)",
+   "hash": "fnv1a64:0d2c68e6a778cf9f",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "W1",
+    "D1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 101,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Obsessive Ruthlessness",
+   "hash": "fnv1a64:7c5f84d518ecd0e4",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 102,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Offerings for the Dark Gods (Aura)",
+   "hash": "fnv1a64:d645fda25667e128",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 103,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "One Head Looks Back (Aura)",
+   "hash": "fnv1a64:41568195dd5d4f1f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "S1"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 104,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "One Head Looks Forward",
+   "hash": "fnv1a64:f86b5ade0dc6a124",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K4"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 105,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Poxbringer",
+   "hash": "fnv1a64:91ca6e2182987968",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 106,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Prey of the Blood God",
+   "hash": "fnv1a64:2fbd1793319abbdd",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W4",
+    "T4"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 107,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Preysight (Aura)",
+   "hash": "fnv1a64:f5ff22d071987909",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 108,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Prince of Darkness (Aura)",
+   "hash": "fnv1a64:8afd56e195b1707a",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 109,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Prince of Slaanesh",
+   "hash": "fnv1a64:415b7226af4def3e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 110,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Protection Protocols",
+   "hash": "fnv1a64:b6560155c2a814ab",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "S2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 111,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "P’tarix’s Sorcerous Syphon (Aura)",
+   "hash": "fnv1a64:79f91825a58e8cb0",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "W2",
+    "C9"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 112,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Rage Embodied (Aura)",
+   "hash": "fnv1a64:2f9eb6ac8e5914bf",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 113,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Relentless Carnage",
+   "hash": "fnv1a64:db45f60d3cf218df",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K1"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 114,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Repair Auto-simulacra",
+   "hash": "fnv1a64:2b4c4e2d1b6e824f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K3"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 115,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Rider of the Immaterial Winds",
+   "hash": "fnv1a64:1afadeae565f25c7",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "R1"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 116,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Searing Flames",
+   "hash": "fnv1a64:066e2db3e7e12846",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G4",
+    "G5"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 117,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Seed the Garden of Nurgle",
+   "hash": "fnv1a64:92e95f8b027ef932",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "X1"
+   ],
+   "engine": [],
+   "record": "none"
+  },
+  {
+   "n": 118,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Seething Hatred",
+   "hash": "fnv1a64:36f76b8edbc310bc",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 119,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Shadow Form",
+   "hash": "fnv1a64:ca53c14420049f77",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "X4",
+    "G4",
+    "T8"
+   ],
+   "engine": [
+    "M159",
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 120,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Shock Charge",
+   "hash": "fnv1a64:b6f9ec72152b026d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "S2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 121,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Skullmaster’s Fury",
+   "hash": "fnv1a64:8db32df39be3a197",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T6",
+    "G5"
+   ],
+   "engine": [
+    "M159",
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 122,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Skulls for Khorne",
+   "hash": "fnv1a64:0947ac689a26c630",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "T2"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 123,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Skulls of the Fallen",
+   "hash": "fnv1a64:9c2fa6a30f3cbf4e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 124,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Slashing Dive",
+   "hash": "fnv1a64:75a79d6170f905cf",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L3"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 125,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Soporific Musk",
+   "hash": "fnv1a64:6eebe12b811474e9",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M6",
+    "C2"
+   ],
+   "engine": [
+    "M158",
+    "M160"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 126,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Split",
+   "hash": "fnv1a64:8f5cd80d6126c306",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L7"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 127,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Split",
+   "hash": "fnv1a64:e74051394af96054",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L7"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 128,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Stalker",
+   "hash": "fnv1a64:071567c0890df39e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C7"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 129,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Storm of Bolts",
+   "hash": "fnv1a64:5e55ad97250dac7a",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W4",
+    "D1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 130,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Storm of Mutating Sorcery (Psychic)",
+   "hash": "fnv1a64:6831a28e413b52b9",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 131,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Striding Colossus",
+   "hash": "fnv1a64:aa1a5877aba52d5b",
+   "keys": 2,
+   "reader": "not_at_all",
+   "cases": [
+    "S1"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 132,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Striding Colossus",
+   "hash": "fnv1a64:aa3ff4aa2617b509",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "S1"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 133,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Striding Colossus",
+   "hash": "fnv1a64:e2134ec88e13268d",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "S1"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 134,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Sullen Malevolence (Aura)",
+   "hash": "fnv1a64:ce2b60cb248fd99b",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W2",
+    "C8"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 135,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Swallow Energy (Psychic)",
+   "hash": "fnv1a64:78dbdf8f0c15df3e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G3"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 136,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Symphony of Pain (Psychic)",
+   "hash": "fnv1a64:ccddb6dfb03d4e8d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C2"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 137,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Tally of Pestilence",
+   "hash": "fnv1a64:bd4914946dedb315",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L10"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 138,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Taskmaster (Aura)",
+   "hash": "fnv1a64:3509d079ee377d34",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "W3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 139,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "The Dark Master (Aura)",
+   "hash": "fnv1a64:8a853bcb8b7fd98a",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "X1"
+   ],
+   "engine": [],
+   "record": "none"
+  },
+  {
+   "n": 140,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "The Eternal Dance",
+   "hash": "fnv1a64:e793c0d453679e63",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 141,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Titanic Fire Support",
+   "hash": "fnv1a64:1940f88e87681b3c",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "G5"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 142,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Tormentbringer (Aura)",
+   "hash": "fnv1a64:78517e5d05f75525",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 143,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Tranceweaver",
+   "hash": "fnv1a64:4670f29865a06e65",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 144,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Unholy Speed",
+   "hash": "fnv1a64:f8309c316881a0a0",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 145,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Unholy Vigour",
+   "hash": "fnv1a64:145bcc6eb834734d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 146,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Unrestrained Terror (Aura)",
+   "hash": "fnv1a64:3c4b10b72dcb8178",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W3",
+    "K2"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 147,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Virulent Blessing (Psychic)",
+   "hash": "fnv1a64:7909a1ac18e5a2c0",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 148,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Vortex Terrors (Psychic)",
+   "hash": "fnv1a64:15695e3a050a1f95",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 149,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Warp Storms (Psychic)",
+   "hash": "fnv1a64:45f7f194d8139657",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K2"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M167"
+  },
+  {
+   "n": 150,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Wrath of the Omnissiah",
+   "hash": "fnv1a64:e4701ab685d33096",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M167"
+  },
+  {
+   "n": 151,
+   "faction": "chaos_space_marines",
+   "kind": "detachment_rule",
+   "detachment": "Chaos Cult",
+   "name": "Desperate Devotion",
+   "hash": "fnv1a64:8c13ae451ce8ae13",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T7",
+    "C3",
+    "T11"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 152,
+   "faction": "chaos_space_marines",
+   "kind": "detachment_rule",
+   "detachment": "Creations of Bile",
+   "name": "Creations of Bile",
+   "hash": "fnv1a64:d431ab76d01b3800",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "F2",
+    "C11",
+    "W3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 153,
+   "faction": "chaos_space_marines",
+   "kind": "detachment_rule",
+   "detachment": "Cult of the Arkifane",
+   "name": "Soul Forge Boons",
+   "hash": "fnv1a64:71761a4285dcfde9",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M163"
+  },
+  {
+   "n": 154,
+   "faction": "chaos_space_marines",
+   "kind": "detachment_rule",
+   "detachment": "Deceptors",
+   "name": "Masters of Misdirection",
+   "hash": "fnv1a64:4a3fbbb603c54715",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "R2",
+    "G1",
+    "C11"
+   ],
+   "engine": [
+    "M158",
+    "M160",
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 155,
+   "faction": "chaos_space_marines",
+   "kind": "detachment_rule",
+   "detachment": "Devotees of Destruction",
+   "name": "Rain of Ruin",
+   "hash": "fnv1a64:0aaca61b348556f4",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [],
+   "engine": [],
+   "record": "M162"
+  },
+  {
+   "n": 156,
+   "faction": "chaos_space_marines",
+   "kind": "detachment_rule",
+   "detachment": "Dread Talons",
+   "name": "Terror Descends (Aura)",
+   "hash": "fnv1a64:56bb0391ce7fe67d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T8",
+    "C1",
+    "W2"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 157,
+   "faction": "chaos_space_marines",
+   "kind": "detachment_rule",
+   "detachment": "Fellhammer Siege-host",
+   "name": "Iron Fortitude",
+   "hash": "fnv1a64:be0397954aea7800",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C9"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 158,
+   "faction": "chaos_space_marines",
+   "kind": "detachment_rule",
+   "detachment": "Huron's Marauders",
+   "name": "Tyrannical Motivation",
+   "hash": "fnv1a64:47113bf4aa9d7b02",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C11"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 159,
+   "faction": "chaos_space_marines",
+   "kind": "detachment_rule",
+   "detachment": "Murdertalon Raiders",
+   "name": "Prey on the Weak",
+   "hash": "fnv1a64:d574cab23be8b272",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C1",
+    "C2"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 160,
+   "faction": "chaos_space_marines",
+   "kind": "detachment_rule",
+   "detachment": "Nightmare Hunt",
+   "name": "Terror Made Manifest",
+   "hash": "fnv1a64:4ebb74b5effd58c8",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T8",
+    "C1",
+    "C2"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 161,
+   "faction": "chaos_space_marines",
+   "kind": "detachment_rule",
+   "detachment": "Pactbound Zealots",
+   "name": "Marks of Chaos",
+   "hash": "fnv1a64:7b78f918e603f63d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "U1",
+    "T11",
+    "C6"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 162,
+   "faction": "chaos_space_marines",
+   "kind": "detachment_rule",
+   "detachment": "Renegade Raiders",
+   "name": "Raiders and Reavers",
+   "hash": "fnv1a64:c54144e1f21da254",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M162"
+  },
+  {
+   "n": 163,
+   "faction": "chaos_space_marines",
+   "kind": "detachment_rule",
+   "detachment": "Renegade Warband",
+   "name": "Slaves to None",
+   "hash": "fnv1a64:04dcc4c34e31c598",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "G6",
+    "U2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 164,
+   "faction": "chaos_space_marines",
+   "kind": "detachment_rule",
+   "detachment": "Renegade Warband",
+   "name": "Twisted Doctrine",
+   "hash": "fnv1a64:ebaf070ab965287e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T7",
+    "T5",
+    "C2"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 165,
+   "faction": "chaos_space_marines",
+   "kind": "detachment_rule",
+   "detachment": "Renegade Warband",
+   "name": "Vendetta",
+   "hash": "fnv1a64:31f1fa95eb2a19c3",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M162"
+  },
+  {
+   "n": 166,
+   "faction": "chaos_space_marines",
+   "kind": "detachment_rule",
+   "detachment": "Soulforged Warpack",
+   "name": "Debt to the Soulforge",
+   "hash": "fnv1a64:c66db80ae5d94cf2",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T11"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 167,
+   "faction": "chaos_space_marines",
+   "kind": "detachment_rule",
+   "detachment": "Warpstrike Champions",
+   "name": "Warp Portals",
+   "hash": "fnv1a64:5af594fbf2e29286",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "R1",
+    "C11"
+   ],
+   "engine": [
+    "M158",
+    "M160"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 168,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Chaos Cult",
+   "name": "Amulet of Tainted Vigour",
+   "hash": "fnv1a64:76bfe7adefd12697",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K3"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 169,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Chaos Cult",
+   "name": "Cultist's Brand",
+   "hash": "fnv1a64:8054779732c00d0f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C8"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 170,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Chaos Cult",
+   "name": "Incendiary Goad",
+   "hash": "fnv1a64:503cb6bce39d5355",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C1",
+    "W3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 171,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Chaos Cult",
+   "name": "Warped Foresight",
+   "hash": "fnv1a64:6bb8f87cd25839fa",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G1",
+    "C6"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 172,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Creations of Bile",
+   "name": "Helm of All-Seeing",
+   "hash": "fnv1a64:27da0dfe5ea0fedf",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "R3"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 173,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Creations of Bile",
+   "name": "Living Carapace",
+   "hash": "fnv1a64:30f2b6ff869f71c9",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G5"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 174,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Creations of Bile",
+   "name": "Prime Test Subject",
+   "hash": "fnv1a64:865b0809bcb48088",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M163"
+  },
+  {
+   "n": 175,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Creations of Bile",
+   "name": "Surgical Precision",
+   "hash": "fnv1a64:b89bc0c466e4431c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 176,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Cult of the Arkifane",
+   "name": "Crown of Worms",
+   "hash": "fnv1a64:811979564deef360",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "G5"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 177,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Cult of the Arkifane",
+   "name": "Cybinfernal Font",
+   "hash": "fnv1a64:e596cff34dd45740",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M163"
+  },
+  {
+   "n": 178,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Cult of the Arkifane",
+   "name": "Mark of the Soul Forges",
+   "hash": "fnv1a64:0db8dbf49121ad29",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M163"
+  },
+  {
+   "n": 179,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Cult of the Arkifane",
+   "name": "Wyredjinn",
+   "hash": "fnv1a64:64b3035c56fd2e1b",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "C10",
+    "C4"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 180,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Deceptors",
+   "name": "Cursed Fang",
+   "hash": "fnv1a64:a69670df119e382d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 181,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Deceptors",
+   "name": "Falsehood",
+   "hash": "fnv1a64:8a3d707054fd4902",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L8",
+    "R2"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M168"
+  },
+  {
+   "n": 182,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Deceptors",
+   "name": "Shroud of Obfuscation",
+   "hash": "fnv1a64:80361325490f9d1a",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G1"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 183,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Deceptors",
+   "name": "Soul Link",
+   "hash": "fnv1a64:ea011dfdb5248854",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L7"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 184,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Devotees of Destruction",
+   "name": "Eye Of Oblivion",
+   "hash": "fnv1a64:573017030af471c4",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G5",
+    "W1",
+    "D1"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 185,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Devotees of Destruction",
+   "name": "Pact of Destruction",
+   "hash": "fnv1a64:3236f62ff6639eaa",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T11",
+    "T2",
+    "K3"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 186,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Dread Talons",
+   "name": "Eater of Dread",
+   "hash": "fnv1a64:ff25f3e7754d9d2f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C10"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 187,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Dread Talons",
+   "name": "Night's Shroud",
+   "hash": "fnv1a64:520dc9c1911a25b4",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M162"
+  },
+  {
+   "n": 188,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Dread Talons",
+   "name": "Warp-fuelled Thrusters",
+   "hash": "fnv1a64:77062593f5a01aff",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "R1"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 189,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Dread Talons",
+   "name": "Willbreaker",
+   "hash": "fnv1a64:24a25a783dfe0ffc",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T1"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 190,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Fellhammer Siege-host",
+   "name": "Bastion Plate",
+   "hash": "fnv1a64:bc9134fca50e4b7d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T12"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 191,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Fellhammer Siege-host",
+   "name": "Iron Artifice",
+   "hash": "fnv1a64:8175bdda5d970b9f",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "G2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 192,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Fellhammer Siege-host",
+   "name": "Ironbound Enmity",
+   "hash": "fnv1a64:c5bfed33af51502f",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "C4"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 193,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Fellhammer Siege-host",
+   "name": "Warp Tracer",
+   "hash": "fnv1a64:5b5af601debc11bd",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G4"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 194,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Huron's Marauders",
+   "name": "Dread Reputation",
+   "hash": "fnv1a64:e02623693e4c0303",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T5",
+    "K2",
+    "C3"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 195,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Huron's Marauders",
+   "name": "Eager for Bloodshed",
+   "hash": "fnv1a64:4341330f8d2a6508",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G1"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 196,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Huron's Marauders",
+   "name": "Raid Leader",
+   "hash": "fnv1a64:a37ac5d1a79409ed",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "C3",
+    "G4"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 197,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Huron's Marauders",
+   "name": "Voice of the Tyrant",
+   "hash": "fnv1a64:5d91071f51576685",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "G6"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 198,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Murdertalon Raiders",
+   "name": "Pact of Cursed Pinions",
+   "hash": "fnv1a64:3c52d4b577c8b9eb",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M162"
+  },
+  {
+   "n": 199,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Murdertalon Raiders",
+   "name": "Shadowcowl Talisman",
+   "hash": "fnv1a64:94272cbc5a8c2f13",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [],
+   "engine": [],
+   "record": "M162"
+  },
+  {
+   "n": 200,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Nightmare Hunt",
+   "name": "Greyveil Hex",
+   "hash": "fnv1a64:2e1ad190439faa67",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C4",
+    "G4"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 201,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Nightmare Hunt",
+   "name": "Sorrowscent Vulture",
+   "hash": "fnv1a64:a00d6bfdac557596",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "G1"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 202,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Nightmare Hunt",
+   "name": "Terrorglut Parasite",
+   "hash": "fnv1a64:9330384248aee68a",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K2"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 203,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Nightmare Hunt",
+   "name": "Warp-fuelled Thrusters",
+   "hash": "fnv1a64:9326c1bc4e43e0e7",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "R1"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 204,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Pactbound Zealots",
+   "name": "Eye of Tzeentch",
+   "hash": "fnv1a64:ab393bbc98908fc1",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T11",
+    "C10"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 205,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Pactbound Zealots",
+   "name": "Intoxicating Elixir",
+   "hash": "fnv1a64:2b7874c9fd1832a1",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T11",
+    "T1"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 206,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Pactbound Zealots",
+   "name": "Orbs of Unlife",
+   "hash": "fnv1a64:ba6b5a0f2b272287",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K2",
+    "T11",
+    "C10"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 207,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Pactbound Zealots",
+   "name": "Talisman of Burning Blood",
+   "hash": "fnv1a64:384421698bcae6e2",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T11",
+    "G5"
+   ],
+   "engine": [
+    "M159",
+    "M161"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 208,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Renegade Raiders",
+   "name": "Despot's Claim",
+   "hash": "fnv1a64:abc63024f6eea340",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C10",
+    "C5"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 209,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Renegade Raiders",
+   "name": "Dread Reaver",
+   "hash": "fnv1a64:777d2fccc2eb335a",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C5"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 210,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Renegade Raiders",
+   "name": "Mark of the Hound",
+   "hash": "fnv1a64:2da5da8463e34272",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "G1"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 211,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Renegade Raiders",
+   "name": "Tyrant's Lash",
+   "hash": "fnv1a64:9b05feffe8c53139",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M162"
+  },
+  {
+   "n": 212,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Renegade Warband",
+   "name": "Empyric Symbiote",
+   "hash": "fnv1a64:3e50b88bf3afdef9",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "M1"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 213,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Renegade Warband",
+   "name": "Eyes of the Hunter",
+   "hash": "fnv1a64:2ac85ba754134445",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M162"
+  },
+  {
+   "n": 214,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Renegade Warband",
+   "name": "Fratricidal Trophies",
+   "hash": "fnv1a64:7ac5cd291ba54126",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 215,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Renegade Warband",
+   "name": "Weaponised Hatred",
+   "hash": "fnv1a64:304483b9c27656e6",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T4"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 216,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Soulforged Warpack",
+   "name": "Forge's Blessing",
+   "hash": "fnv1a64:fe3182c69b94840a",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 217,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Soulforged Warpack",
+   "name": "Invigorated Mechatendrils",
+   "hash": "fnv1a64:89098c11d5715e8d",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [],
+   "engine": [],
+   "record": "M163"
+  },
+  {
+   "n": 218,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Soulforged Warpack",
+   "name": "Soul Harvester",
+   "hash": "fnv1a64:48e1c09f78cf48ed",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T4"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 219,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Soulforged Warpack",
+   "name": "Tempting Addendum",
+   "hash": "fnv1a64:9bf4b97bf0dba14b",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T11"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 220,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Warpstrike Champions",
+   "name": "Akshur's Binding Runes",
+   "hash": "fnv1a64:4134225ca5f78fe0",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "R2"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 221,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Warpstrike Champions",
+   "name": "Eye of the Warp",
+   "hash": "fnv1a64:0203caca01eb1c5c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T5"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 222,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Warpstrike Champions",
+   "name": "Infernal Fulgurite",
+   "hash": "fnv1a64:55ad72693fe63b67",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "S2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 223,
+   "faction": "chaos_space_marines",
+   "kind": "enhancement",
+   "detachment": "Warpstrike Champions",
+   "name": "Tzagulla",
+   "hash": "fnv1a64:a1a3b0d8d17f34e1",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "T5"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 224,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Chaos Cult",
+   "name": "CHOSEN FOR GLORY",
+   "hash": "fnv1a64:a87485cdae6d70b0",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T11"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 225,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Chaos Cult",
+   "name": "CRAZED FOCUS",
+   "hash": "fnv1a64:141de87ef6384cac",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T11"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 226,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Chaos Cult",
+   "name": "INFERNAL SACRIFICE",
+   "hash": "fnv1a64:78b7364379a2c4a6",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T11"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 227,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Chaos Cult",
+   "name": "MORTAL THRALLS",
+   "hash": "fnv1a64:0d9f3ffefaa24886",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L6"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 228,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Chaos Cult",
+   "name": "RECKLESS HASTE",
+   "hash": "fnv1a64:0ce6719bc131f05e",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M163"
+  },
+  {
+   "n": 229,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Chaos Cult",
+   "name": "SELFLESS DEMISE",
+   "hash": "fnv1a64:3e88270520c21dbe",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T3"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 230,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Creations of Bile",
+   "name": "AUTOSTIMULANTS",
+   "hash": "fnv1a64:3301f54d148e6c96",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M163"
+  },
+  {
+   "n": 231,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Creations of Bile",
+   "name": "DELAYED MUTATIONS",
+   "hash": "fnv1a64:df5610d7d089bc81",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G6"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 232,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Creations of Bile",
+   "name": "DIABOLIC REGENERATION",
+   "hash": "fnv1a64:58e68001b538783c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C6",
+    "K3"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 233,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Creations of Bile",
+   "name": "MASTERS ARE WATCHING",
+   "hash": "fnv1a64:7cc94b6801a1875a",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T13",
+    "C6"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 234,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Creations of Bile",
+   "name": "MONSTROUS VISAGES",
+   "hash": "fnv1a64:e74ed8250ad191fb",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M163"
+  },
+  {
+   "n": 235,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Creations of Bile",
+   "name": "SPECIMENS FOR THE SPIDER",
+   "hash": "fnv1a64:83d2634346d94356",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T1",
+    "T2",
+    "K2"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 236,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Cult of the Arkifane",
+   "name": "BALEFIRE BOON",
+   "hash": "fnv1a64:a6f426795ca909ef",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M163"
+  },
+  {
+   "n": 237,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Cult of the Arkifane",
+   "name": "BIOMECHANOID REGENERATION",
+   "hash": "fnv1a64:99a9af2ec8ad9e04",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K3",
+    "C6"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 238,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Cult of the Arkifane",
+   "name": "FORGE-FIRE SURGE",
+   "hash": "fnv1a64:4ab2253130ba5d3a",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "T7",
+    "C6"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 239,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Cult of the Arkifane",
+   "name": "SOUL-TALLY OFFERING",
+   "hash": "fnv1a64:fdc4407d68e477a1",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M163"
+  },
+  {
+   "n": 240,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Cult of the Arkifane",
+   "name": "TOUCH OF THE ARKIFANE",
+   "hash": "fnv1a64:372d29014ca9f5b6",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T11"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 241,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Cult of the Arkifane",
+   "name": "UNHOLY FORTITUDE",
+   "hash": "fnv1a64:1f2660a827b73124",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M163"
+  },
+  {
+   "n": 242,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Deceptors",
+   "name": "COILS OF DECEPTION",
+   "hash": "fnv1a64:048b1bf40ca64a01",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "T7"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 243,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Deceptors",
+   "name": "DETONATOR",
+   "hash": "fnv1a64:387c9e33c9e197f3",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T4",
+    "G5"
+   ],
+   "engine": [
+    "M159",
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 244,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Deceptors",
+   "name": "FROM ALL SIDES",
+   "hash": "fnv1a64:549a90cadc4f350d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 245,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Deceptors",
+   "name": "PICK THEM OFF",
+   "hash": "fnv1a64:b238e1e76d76149b",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "C1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 246,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Deceptors",
+   "name": "RELENTLESS PURSUIT",
+   "hash": "fnv1a64:da7fe30369582799",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M163"
+  },
+  {
+   "n": 247,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Deceptors",
+   "name": "SCRAMBLED COORDINATES",
+   "hash": "fnv1a64:6ac256ef76683a95",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T9",
+    "R3"
+   ],
+   "engine": [
+    "M159",
+    "M160"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 248,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Devotees of Destruction",
+   "name": "RUINATION’S BOUNTY",
+   "hash": "fnv1a64:ed9601d6f27a0151",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T11"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 249,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Devotees of Destruction",
+   "name": "SNARE OF FIRE",
+   "hash": "fnv1a64:5eb425cec6b2a4be",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M4"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 250,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Devotees of Destruction",
+   "name": "UNDYING HATRED",
+   "hash": "fnv1a64:11677c404bc9be56",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C9"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 251,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Dread Talons",
+   "name": "BLOODY EXAMPLE",
+   "hash": "fnv1a64:c3a676f0fc79a1a3",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T2",
+    "K2"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 252,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Dread Talons",
+   "name": "DEPTHLESS CRUELTY",
+   "hash": "fnv1a64:117101b351dabfd6",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "C1",
+    "C2"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 253,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Dread Talons",
+   "name": "MERCILESS PURSUIT",
+   "hash": "fnv1a64:1f772d948c14f118",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L2"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 254,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Dread Talons",
+   "name": "PITILESS HUNTERS",
+   "hash": "fnv1a64:843d7e53106c1557",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "C1",
+    "C2"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 255,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Dread Talons",
+   "name": "RELENTLESS TERROR",
+   "hash": "fnv1a64:2ad33c3137c66047",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "T7"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 256,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Dread Talons",
+   "name": "SCREAMING DESCENT",
+   "hash": "fnv1a64:57c343aa1bfa94a2",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T9",
+    "R2",
+    "G4"
+   ],
+   "engine": [
+    "M159",
+    "M160",
+    "M161"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 257,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Fellhammer Siege-host",
+   "name": "BRUTAL ATTRITION",
+   "hash": "fnv1a64:f48834301b5556b6",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K1"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 258,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Fellhammer Siege-host",
+   "name": "PERSISTENT ASSAILANTS",
+   "hash": "fnv1a64:64d7fb60de8503f3",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C1",
+    "C3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 259,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Fellhammer Siege-host",
+   "name": "PITILESS CANNONADE",
+   "hash": "fnv1a64:64024a098eb4f87c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 260,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Fellhammer Siege-host",
+   "name": "POINT-BLANK DESTRUCTION",
+   "hash": "fnv1a64:78b603c8d2547f91",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 261,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Fellhammer Siege-host",
+   "name": "SIEGECRAFT",
+   "hash": "fnv1a64:29b3644a2d2a13df",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T6"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 262,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Fellhammer Siege-host",
+   "name": "STEADFAST DETERMINATION",
+   "hash": "fnv1a64:e7ee8bfa7202ba81",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M163"
+  },
+  {
+   "n": 263,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Huron's Marauders",
+   "name": "AT THE TYRANT’S COMMAND",
+   "hash": "fnv1a64:ae3efa1932a2e20e",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M163"
+  },
+  {
+   "n": 264,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Huron's Marauders",
+   "name": "ENCIRCLING SURGE",
+   "hash": "fnv1a64:4301a03fa3c55811",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "R1",
+    "C5"
+   ],
+   "engine": [
+    "M158",
+    "M160"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 265,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Huron's Marauders",
+   "name": "HARDENED KILLERS",
+   "hash": "fnv1a64:8e368f438521a463",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "D1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 266,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Huron's Marauders",
+   "name": "REAVERS’ FLURRY",
+   "hash": "fnv1a64:2c19150d16406e42",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 267,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Huron's Marauders",
+   "name": "SEIZE THE PRIZE",
+   "hash": "fnv1a64:ee7225e9b9c5a05d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T7",
+    "M1"
+   ],
+   "engine": [
+    "M159",
+    "M160"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 268,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Huron's Marauders",
+   "name": "TO THE FAVOURED THE SPOILS",
+   "hash": "fnv1a64:00436edb88073be6",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M3"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 269,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Murdertalon Raiders",
+   "name": "PLUNGING TALONS",
+   "hash": "fnv1a64:a441f4db394954de",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 270,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Murdertalon Raiders",
+   "name": "RAKING PASS",
+   "hash": "fnv1a64:805d38371141d2ee",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T7"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 271,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Murdertalon Raiders",
+   "name": "WARP-TWISTED TERRORS",
+   "hash": "fnv1a64:51a4b4e9dd4c200a",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T12"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 272,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Nightmare Hunt",
+   "name": "HORRIFIC INCURSION",
+   "hash": "fnv1a64:cc307ef05f618cb6",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 273,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Nightmare Hunt",
+   "name": "MALICIOUS SURGE",
+   "hash": "fnv1a64:769f5026be2f389d",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M162"
+  },
+  {
+   "n": 274,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Nightmare Hunt",
+   "name": "PREY ON THE WEAK",
+   "hash": "fnv1a64:c7d28a92b32827a9",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "C1",
+    "C2"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 275,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Nightmare Hunt",
+   "name": "RELENTLESS TERROR",
+   "hash": "fnv1a64:71d8e7d8f4f8bafc",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "T7"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 276,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Nightmare Hunt",
+   "name": "SADISTIC DISPLAY",
+   "hash": "fnv1a64:29c324980b7a0b69",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T2",
+    "K2"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 277,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Nightmare Hunt",
+   "name": "TALONS SUNK DEEP",
+   "hash": "fnv1a64:18367d13750ac1e1",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "C1",
+    "C2"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 278,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Pactbound Zealots",
+   "name": "ETERNAL HATE",
+   "hash": "fnv1a64:2b5648d3f3d80302",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "T13",
+    "C6"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 279,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Pactbound Zealots",
+   "name": "EYE OF THE GODS",
+   "hash": "fnv1a64:59b4da112f0b957f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T2",
+    "G5"
+   ],
+   "engine": [
+    "M159",
+    "M161"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 280,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Pactbound Zealots",
+   "name": "FESTERING MIASMA",
+   "hash": "fnv1a64:ac6fe62fd702bc1a",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C6",
+    "G4"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 281,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Pactbound Zealots",
+   "name": "PROFANE ZEAL",
+   "hash": "fnv1a64:a0b7a88f5e26fd10",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "U1"
+   ],
+   "engine": [],
+   "record": "M162"
+  },
+  {
+   "n": 282,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Pactbound Zealots",
+   "name": "SKINSHIFT",
+   "hash": "fnv1a64:c48652531adf137f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C6",
+    "C1",
+    "K3"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 283,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Pactbound Zealots",
+   "name": "TORPEFYING REFRAIN",
+   "hash": "fnv1a64:bddab05db99b01d1",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "C6"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 284,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Renegade Raiders",
+   "name": "OPPORTUNISTIC RAIDERS",
+   "hash": "fnv1a64:3552809dc606b9a5",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M4"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 285,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Renegade Raiders",
+   "name": "REAVERS’ HASTE",
+   "hash": "fnv1a64:eef3b081c431fb68",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C4"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 286,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Renegade Raiders",
+   "name": "RUINOUS RAID",
+   "hash": "fnv1a64:9f2a8ba1716a547f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 287,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Renegade Raiders",
+   "name": "SCOUR AND SEIZE",
+   "hash": "fnv1a64:542fd9d6b268e997",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "G2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 288,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Renegade Raiders",
+   "name": "UNFAILINGLY OBDURATE",
+   "hash": "fnv1a64:d176a56862b32b87",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M162"
+  },
+  {
+   "n": 289,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Renegade Raiders",
+   "name": "WARPCHARGED ENGINES",
+   "hash": "fnv1a64:45a6ee535342766e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M1"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 290,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Renegade Warband",
+   "name": "CORRUPTED MUNITIONS",
+   "hash": "fnv1a64:e3031e91590d7b4c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M162"
+  },
+  {
+   "n": 291,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Renegade Warband",
+   "name": "NEVER OUTGUNNED",
+   "hash": "fnv1a64:4f6f828ccd1e48e4",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M162"
+  },
+  {
+   "n": 292,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Renegade Warband",
+   "name": "REAVERS’ REACTION",
+   "hash": "fnv1a64:440f004576e65333",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T12"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 293,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Renegade Warband",
+   "name": "RENEGADE CLAIM",
+   "hash": "fnv1a64:fea3f63e192235d7",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "O1"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M162"
+  },
+  {
+   "n": 294,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Renegade Warband",
+   "name": "UNDYING HATRED",
+   "hash": "fnv1a64:64bccd214831cccf",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M162"
+  },
+  {
+   "n": 295,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Renegade Warband",
+   "name": "VENGEFUL DESTRUCTION",
+   "hash": "fnv1a64:c9316c663a86fc11",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M162"
+  },
+  {
+   "n": 296,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Soulforged Warpack",
+   "name": "DAEMONIC POSSESSION",
+   "hash": "fnv1a64:3c9ea0e0c3a5cbfc",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M163"
+  },
+  {
+   "n": 297,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Soulforged Warpack",
+   "name": "DESPERATE PLEDGE",
+   "hash": "fnv1a64:2a25d15f221003a8",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T11"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 298,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Soulforged Warpack",
+   "name": "FEEDING FRENZY",
+   "hash": "fnv1a64:390c590c5782945b",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T7",
+    "M6",
+    "C2"
+   ],
+   "engine": [
+    "M158",
+    "M159",
+    "M160"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 299,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Soulforged Warpack",
+   "name": "GLUT OF SOULS",
+   "hash": "fnv1a64:4cb473410a3488b5",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T11",
+    "T2",
+    "K3"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 300,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Soulforged Warpack",
+   "name": "PREDATORY PURSUIT",
+   "hash": "fnv1a64:79c5b8142e632556",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M4"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 301,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Soulforged Warpack",
+   "name": "UNSTOPPABLE RAMPAGE",
+   "hash": "fnv1a64:479f879cbfb43d02",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M2"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 302,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Warpstrike Champions",
+   "name": "ARMOUR OF CORRUPTION",
+   "hash": "fnv1a64:0b7391c69c84f811",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "S2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 303,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Warpstrike Champions",
+   "name": "EMPYRIC DISLOCATION",
+   "hash": "fnv1a64:1c44537c1e94f169",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "S2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 304,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Warpstrike Champions",
+   "name": "PORTAL OF SPITE",
+   "hash": "fnv1a64:1d0be258d2b93243",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 305,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Warpstrike Champions",
+   "name": "SIEGEBREAKER STRIKE",
+   "hash": "fnv1a64:2c81e2f1a8944b19",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 306,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Warpstrike Champions",
+   "name": "WARP FLICKER",
+   "hash": "fnv1a64:dbde1d226e5217ed",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M163"
+  },
+  {
+   "n": 307,
+   "faction": "chaos_space_marines",
+   "kind": "stratagem",
+   "detachment": "Warpstrike Champions",
+   "name": "WARP-TAINTED",
+   "hash": "fnv1a64:1bbeffe496027203",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "O1"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M163"
+  },
+  {
+   "n": 308,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Agent of Discord (Aura)",
+   "hash": "fnv1a64:7f70767d45b014c2",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "S1"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 309,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Airborne Predator",
+   "hash": "fnv1a64:574f0b4bf3dc3540",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 310,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Architect of Ruin",
+   "hash": "fnv1a64:c4d84a3eb389b418",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W4",
+    "T12"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 311,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Ascended Daemon",
+   "hash": "fnv1a64:46b20e76f9592c78",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 312,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Attached Unit",
+   "hash": "fnv1a64:71e5cae9414a4b41",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "U2"
+   ],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 313,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Attached Unit",
+   "hash": "fnv1a64:c65fbd952a5b28c2",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "U2"
+   ],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 314,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Bestial Raiders",
+   "hash": "fnv1a64:32aa1cf91bf55c29",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "R2"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 315,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Blood Surge",
+   "hash": "fnv1a64:5a8ea9a598780592",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M3",
+    "C2"
+   ],
+   "engine": [
+    "M158",
+    "M160"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 316,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Bringers of Change",
+   "hash": "fnv1a64:ebb0ea8524773076",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C4"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 317,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Brutal Example",
+   "hash": "fnv1a64:d68e53f34e414a75",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "S2",
+    "K5",
+    "C8"
+   ],
+   "engine": [
+    "M158",
+    "M159",
+    "M161"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 318,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Brutal Raider",
+   "hash": "fnv1a64:7136e9c31ee52517",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T6"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 319,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Chirurgeon",
+   "hash": "fnv1a64:d1c46a2ad701884d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L8"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 320,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Chosen Marauders",
+   "hash": "fnv1a64:56e6235b8ae544cb",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 321,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Corrupt Machine Spirits",
+   "hash": "fnv1a64:e4776025e53e8e03",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 322,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Cruel Hunter",
+   "hash": "fnv1a64:253bdf42705774bd",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M5"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 323,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Crushing Charge",
+   "hash": "fnv1a64:4c207ea668b6c9e7",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T6",
+    "K1"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 324,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Cursed Flames",
+   "hash": "fnv1a64:3b72d4be60876a96",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 325,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Daemonforge",
+   "hash": "fnv1a64:87c206adb0cd620b",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 326,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Daemonic Destruction",
+   "hash": "fnv1a64:51cdb0d7f5b6ca85",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T6",
+    "K1"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 327,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Daemonic Ordnance",
+   "hash": "fnv1a64:8a13a911d5f25f5a",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "G2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 328,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Daemonkin (Psychic)",
+   "hash": "fnv1a64:a025329b8a71e6cf",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "M1"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 329,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-4 wounds remaining",
+   "hash": "fnv1a64:9b45631f0f37422a",
+   "keys": 4,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 330,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-6 wounds remaining",
+   "hash": "fnv1a64:a084ce8c2e08ccbc",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 331,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Dark Ascension (Aura)",
+   "hash": "fnv1a64:4df792b8b6fe71d7",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T11"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 332,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Dark Blessing (Aura)",
+   "hash": "fnv1a64:45dec96396eb6a8f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 333,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Dark Destiny",
+   "hash": "fnv1a64:7d37258ddf9a884c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T11"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 334,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Dark Ritual",
+   "hash": "fnv1a64:d33d4cdc57c16b03",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C8"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 335,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Dark Zealotry",
+   "hash": "fnv1a64:262d15851a624a6f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C8"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 336,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Death Hex (Psychic)",
+   "hash": "fnv1a64:705fccb1b644073b",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K6",
+    "W1",
+    "D1"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 337,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Demagogue",
+   "hash": "fnv1a64:fbdbb010096f0c6b",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C2"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 338,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Devoted to Destruction",
+   "hash": "fnv1a64:29893782f751c4ba",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C8"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 339,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Enhanced Warriors",
+   "hash": "fnv1a64:8db028d15b04fab3",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W3",
+    "C11"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 340,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Enrage Machine Spirits",
+   "hash": "fnv1a64:5f447aa98017cbc3",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 341,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Faithful Flock",
+   "hash": "fnv1a64:eb2a33caf1728356",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "C8"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 342,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Fearsome (Aura)",
+   "hash": "fnv1a64:81e96a262bda54eb",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W2"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 343,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Fiery Faith",
+   "hash": "fnv1a64:0c06b43f1cbb823f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T10"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 344,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Fleet Command",
+   "hash": "fnv1a64:55fc63ca67b96897",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C11"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 345,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Flying Horror",
+   "hash": "fnv1a64:5c473d83d8c157c4",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L3"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 346,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "For the Dark Gods",
+   "hash": "fnv1a64:117f6245d6c133d0",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "O1",
+    "C4"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 347,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Formidably Resilient",
+   "hash": "fnv1a64:bb63a4bdaf3db348",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "G5"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 348,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Gift of Chaos (Psychic)",
+   "hash": "fnv1a64:f09dcb201d7d0bb2",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T1",
+    "C9"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 349,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Gift of Chaos (Psychic)",
+   "hash": "fnv1a64:31ed679db5e33344",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T1",
+    "C9"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 350,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Guns Blazing",
+   "hash": "fnv1a64:930bb7cd2654e1ca",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L2"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 351,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Hamadrya’s Knowledge (Psychic)",
+   "hash": "fnv1a64:d859e4e6372ef24d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M4"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 352,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Head Taker",
+   "hash": "fnv1a64:b63797424bcaa334",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T6",
+    "K1"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 353,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Headlong Destruction",
+   "hash": "fnv1a64:a51be04ccf0daef9",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "C9"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 354,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Herald of the Apocalypse (Aura)",
+   "hash": "fnv1a64:4adc1e0fb18e5c93",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T8",
+    "C1"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 355,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Howling Horde",
+   "hash": "fnv1a64:568724a34a6b226e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M3"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 356,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Indentured Daemon Engines",
+   "hash": "fnv1a64:0d71e8a66769c533",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G1",
+    "C7"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 357,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Infused with the Blessings of Nurgle",
+   "hash": "fnv1a64:9b24481dd4db422d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W4",
+    "X4",
+    "D1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 358,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Lord of Badab (Aura)",
+   "hash": "fnv1a64:79a70a74d292d09b",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "C2"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 359,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Lord of Chaos",
+   "hash": "fnv1a64:18cfc9e6c4946d22",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G1",
+    "C7"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 360,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Malign Sacrifice",
+   "hash": "fnv1a64:3ae67212716396b0",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K5",
+    "C8"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 361,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Marked by the Dark Gods",
+   "hash": "fnv1a64:345743a0b9206002",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 362,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Master of Mechanisms",
+   "hash": "fnv1a64:17e164572ecb2313",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W1",
+    "K3"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 363,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Mind-breaking Mutations (Aura)",
+   "hash": "fnv1a64:57cc1c67c74edc35",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W2"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 364,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Murderous Charge",
+   "hash": "fnv1a64:6988bf97ac53f718",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "C3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 365,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Mutated Bodyguard",
+   "hash": "fnv1a64:40627ef32c8971e8",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C8",
+    "W3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 366,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Pack Leader / Warptime (Psychic)",
+   "hash": "fnv1a64:24b102b98f028b52",
+   "keys": 2,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 367,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Plunder",
+   "hash": "fnv1a64:b472d6b2ea752d77",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T12"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 368,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Prescience (Psychic)",
+   "hash": "fnv1a64:dde3351442388e52",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 369,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Raider's Due",
+   "hash": "fnv1a64:31a57ee18dfb0193",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T6",
+    "C4"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 370,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Rapid Assault",
+   "hash": "fnv1a64:ad61bcfb52ad90f6",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "C3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 371,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Reorder Reality",
+   "hash": "fnv1a64:a6b4429ba800fe0a",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W1",
+    "G2",
+    "T12"
+   ],
+   "engine": [
+    "M158",
+    "M159",
+    "M161"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 372,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Sacrificial Dagger",
+   "hash": "fnv1a64:0cc245ec92b1f243",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "C9"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 373,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Scuttling Walker",
+   "hash": "fnv1a64:89e967cf816ae61e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M2"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 374,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Self-repair",
+   "hash": "fnv1a64:aeced938debfbfdd",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K3"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 375,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Siege Crawler",
+   "hash": "fnv1a64:323017e155b67af4",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M1"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 376,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Skulking Nightmare",
+   "hash": "fnv1a64:47e6aee503c30c45",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G1",
+    "C7"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 377,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Soul Eater",
+   "hash": "fnv1a64:f6bb64a915f2331f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T2"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 378,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Spirit Thief",
+   "hash": "fnv1a64:0730aacd52c8a2ec",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 379,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Surgeon Acolyte",
+   "hash": "fnv1a64:38048ff667319655",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C8"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 380,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Terrifying Assault",
+   "hash": "fnv1a64:b471e069f89e2842",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K2"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 381,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Terrifying Crescendo",
+   "hash": "fnv1a64:14248ecfebc8a41f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W1",
+    "D1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 382,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "The Warmaster",
+   "hash": "fnv1a64:9c39758026fc575f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "X4",
+    "T10"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 383,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Trophy Taker",
+   "hash": "fnv1a64:eda1ae58469cb590",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "T2"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 384,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Trophy Takers",
+   "hash": "fnv1a64:2f9fe2e4017e6012",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T2",
+    "C2"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 385,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Twisted Defence Force",
+   "hash": "fnv1a64:4cc462c472847f37",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C4",
+    "G3"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 386,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Unholy Bloodshed",
+   "hash": "fnv1a64:bd72864d3c8c2199",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 387,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Unholy Mechanisms (Aura)",
+   "hash": "fnv1a64:9db613a7e6b1c472",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 388,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Visions of Suffering (Psychic)",
+   "hash": "fnv1a64:efccf6bcd317e337",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "C1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 389,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Warp Rift Firepower",
+   "hash": "fnv1a64:2bb90d61c2779dd7",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "G2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 390,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Warp Strike",
+   "hash": "fnv1a64:cfa7871191d01db4",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "R1",
+    "T2"
+   ],
+   "engine": [
+    "M159",
+    "M160"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 391,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Warp-sighted Butcher",
+   "hash": "fnv1a64:2a4db4d4dafbf829",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "C1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 392,
+   "faction": "chaos_space_marines",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Warpsmith",
+   "hash": "fnv1a64:f0cd0ed1b9479c4c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G1",
+    "C7"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 393,
+   "faction": "chaos_space_marines",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Choice Samples",
+   "hash": "fnv1a64:078588e398e40a53",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K3",
+    "C1",
+    "C8"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M164"
+  },
+  {
+   "n": 394,
+   "faction": "chaos_space_marines",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Leader",
+   "hash": "fnv1a64:b367841754c45a91",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "X3"
+   ],
+   "engine": [],
+   "record": "M164"
+  },
+  {
+   "n": 395,
+   "faction": "tyranids",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Bio-minefield",
+   "hash": "fnv1a64:764800382e5baf9d",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "M6"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 396,
+   "faction": "tyranids",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Chitinous Horrors (Aura)",
+   "hash": "fnv1a64:6fd73cf35f4acc90",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "W2",
+    "G5"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 397,
+   "faction": "tyranids",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Crucible",
+   "hash": "fnv1a64:71247241fe740d86",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "X2"
+   ],
+   "engine": [],
+   "record": "none"
+  },
+  {
+   "n": 398,
+   "faction": "tyranids",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Feeder Tendrils",
+   "hash": "fnv1a64:02fec43e2fdcd706",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "T2"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 399,
+   "faction": "tyranids",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Floating Death",
+   "hash": "fnv1a64:1d41647a53612ba1",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T12",
+    "K5",
+    "K6"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 400,
+   "faction": "tyranids",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Protean Purpose",
+   "hash": "fnv1a64:ea61f52803959201",
+   "keys": 2,
+   "reader": "in_part",
+   "cases": [
+    "G6"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 401,
+   "faction": "tyranids",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Shadow in the Warp",
+   "hash": "fnv1a64:aa5fcf58cf7def6a",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "X3"
+   ],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 402,
+   "faction": "tyranids",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Singular Purpose",
+   "hash": "fnv1a64:aa05934379191787",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C4"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 403,
+   "faction": "tyranids",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Sustained Hits",
+   "hash": "fnv1a64:24e4eeda4dc198e5",
+   "keys": 2,
+   "reader": "in_part",
+   "cases": [
+    "X3"
+   ],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 404,
+   "faction": "tyranids",
+   "kind": "detachment_rule",
+   "detachment": "Ambush Predators",
+   "name": "Deep Strike",
+   "hash": "fnv1a64:ed55a5745dd4127e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "X3"
+   ],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 405,
+   "faction": "tyranids",
+   "kind": "detachment_rule",
+   "detachment": "Ambush Predators",
+   "name": "Mindhunger",
+   "hash": "fnv1a64:741333e968881e1d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G1"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 406,
+   "faction": "tyranids",
+   "kind": "detachment_rule",
+   "detachment": "Assimilation Swarm",
+   "name": "Feed the Swarm",
+   "hash": "fnv1a64:d06f2bf71d134fa1",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K3",
+    "W1",
+    "C6"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 407,
+   "faction": "tyranids",
+   "kind": "detachment_rule",
+   "detachment": "Crusher Stampede",
+   "name": "Enraged Behemoths",
+   "hash": "fnv1a64:708eaac88d8427d1",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C1",
+    "C2"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 408,
+   "faction": "tyranids",
+   "kind": "detachment_rule",
+   "detachment": "Subterranean Assault",
+   "name": "Keywords",
+   "hash": "fnv1a64:1b301bd7713dadc0",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "U2"
+   ],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 409,
+   "faction": "tyranids",
+   "kind": "detachment_rule",
+   "detachment": "Subterranean Assault",
+   "name": "Surprise Assault",
+   "hash": "fnv1a64:d55db78d161a1add",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L5"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 410,
+   "faction": "tyranids",
+   "kind": "detachment_rule",
+   "detachment": "Synaptic Nexus",
+   "name": "Synaptic Imperitives",
+   "hash": "fnv1a64:59d81fdd267d7ae2",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "F2",
+    "M1",
+    "C7"
+   ],
+   "engine": [
+    "M158",
+    "M160"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 411,
+   "faction": "tyranids",
+   "kind": "detachment_rule",
+   "detachment": "Talons of the Norn Queen",
+   "name": "Higher Imperatives",
+   "hash": "fnv1a64:3404d83ef2075d5b",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "G6"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 412,
+   "faction": "tyranids",
+   "kind": "detachment_rule",
+   "detachment": "Unending Swarm",
+   "name": "Insurmountable Odds",
+   "hash": "fnv1a64:9821d9bca7ce3c75",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M3"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 413,
+   "faction": "tyranids",
+   "kind": "detachment_rule",
+   "detachment": "Vanguard Onslaught",
+   "name": "Questing Tendrils",
+   "hash": "fnv1a64:fc9fb0d009fc4d20",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 414,
+   "faction": "tyranids",
+   "kind": "detachment_rule",
+   "detachment": "Vanguard Onslaught",
+   "name": "Vanguard Prime",
+   "hash": "fnv1a64:3adfb9d35c4e42aa",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "U2",
+    "G6"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 415,
+   "faction": "tyranids",
+   "kind": "detachment_rule",
+   "detachment": "Warrior Bioform Onslaught",
+   "name": "Leader-beasts",
+   "hash": "fnv1a64:12b17182f5720a3d",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "U2"
+   ],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 416,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Ambush Predators",
+   "name": "Cryptophotaic Camouflage",
+   "hash": "fnv1a64:b2e99afc45a6940e",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "G5"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 417,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Ambush Predators",
+   "name": "Encircling Horrors",
+   "hash": "fnv1a64:20f7b427b11a53dc",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "M4"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 418,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Assimilation Swarm",
+   "name": "Biophagic Flow (Aura)",
+   "hash": "fnv1a64:614d605838f4b7a5",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "G5"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 419,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Assimilation Swarm",
+   "name": "Instinctive Defense",
+   "hash": "fnv1a64:a874d1e249a7b233",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "S2",
+    "C7"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 420,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Assimilation Swarm",
+   "name": "Parasitic Biomorphology",
+   "hash": "fnv1a64:6f2908486aedf79c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T2",
+    "C7"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 421,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Assimilation Swarm",
+   "name": "Regenerating Monstrosity",
+   "hash": "fnv1a64:f1c6f2d75ac528c6",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "G6"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 422,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Crusher Stampede",
+   "name": "Enraged Reserves",
+   "hash": "fnv1a64:76fa4dc6ab32020b",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T13"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 423,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Crusher Stampede",
+   "name": "Monstrous Nemesis",
+   "hash": "fnv1a64:30b4470427d11d80",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 424,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Crusher Stampede",
+   "name": "Null Nodules",
+   "hash": "fnv1a64:827f746842ca356e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G3",
+    "C9"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 425,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Crusher Stampede",
+   "name": "Ominous Presence",
+   "hash": "fnv1a64:6e305df1021137e1",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 426,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Subterranean Assault",
+   "name": "Synaptic Strategy",
+   "hash": "fnv1a64:7f969f3ecc8ea842",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "S2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 427,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Subterranean Assault",
+   "name": "Tremor Senses",
+   "hash": "fnv1a64:d99f8f73121953c3",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 428,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Subterranean Assault",
+   "name": "Trygon Prime",
+   "hash": "fnv1a64:0621113117353476",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 429,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Subterranean Assault",
+   "name": "Vanguard Intellect",
+   "hash": "fnv1a64:1d5ebf566b6f7050",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "R2"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 430,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Synaptic Nexus",
+   "name": "Power of the Hive Mind",
+   "hash": "fnv1a64:636f42633d22c58f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C9"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 431,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Synaptic Nexus",
+   "name": "Psychostatic Disruption (Aura)",
+   "hash": "fnv1a64:1b32af68401427e3",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "R3"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 432,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Synaptic Nexus",
+   "name": "Synaptic Control",
+   "hash": "fnv1a64:610d5e8c2351a330",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 433,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Synaptic Nexus",
+   "name": "The Dirgeheart of Kharis (Aura)",
+   "hash": "fnv1a64:f7df7c186f31fd11",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W2"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 434,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Talons of the Norn Queen",
+   "name": "Destabilising Predation",
+   "hash": "fnv1a64:7e2c5f69a598010d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 435,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Talons of the Norn Queen",
+   "name": "Synaptoprescience",
+   "hash": "fnv1a64:37ec834a58705d49",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 436,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Unending Swarm",
+   "name": "Adrenalised Onslaught",
+   "hash": "fnv1a64:c2df194f11d51463",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "M5"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 437,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Unending Swarm",
+   "name": "Naturalised Camoflage",
+   "hash": "fnv1a64:0c8a72520db25c0b",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 438,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Unending Swarm",
+   "name": "Piercing Talons",
+   "hash": "fnv1a64:6da46289a2e8d678",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "G5"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 439,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Unending Swarm",
+   "name": "Relentless Hunger",
+   "hash": "fnv1a64:c5c856737f8b418f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 440,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Vanguard Onslaught",
+   "name": "Chameleonic",
+   "hash": "fnv1a64:75bc6440c3aa9f54",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 441,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Vanguard Onslaught",
+   "name": "Hunting Grounds",
+   "hash": "fnv1a64:d96bc89d38952a05",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T5"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 442,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Vanguard Onslaught",
+   "name": "Neuronode",
+   "hash": "fnv1a64:81af2619eb417934",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 443,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Vanguard Onslaught",
+   "name": "Stalker",
+   "hash": "fnv1a64:5299d6d154dc8028",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T12"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 444,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Warrior Bioform Onslaught",
+   "name": "Elevated Might",
+   "hash": "fnv1a64:33e7ef7c4b171936",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 445,
+   "faction": "tyranids",
+   "kind": "enhancement",
+   "detachment": "Warrior Bioform Onslaught",
+   "name": "Ocular Adaptation",
+   "hash": "fnv1a64:e871d12203eaccee",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 446,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Ambush Predators",
+   "name": "COUNTERPREDATION",
+   "hash": "fnv1a64:382ecf85582daf3c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C9"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 447,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Ambush Predators",
+   "name": "HYPERSENSORY ADAPTATIONS",
+   "hash": "fnv1a64:72824bf6637770cb",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G5",
+    "W1"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 448,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Ambush Predators",
+   "name": "SCANNER GHEIST",
+   "hash": "fnv1a64:f3d48526969a6a52",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "R1"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 449,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Assimilation Swarm",
+   "name": "ABLATIVE CARAPACE",
+   "hash": "fnv1a64:b6201c17eba9e4b8",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "C4"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 450,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Assimilation Swarm",
+   "name": "BROODGUARD IMPULSE",
+   "hash": "fnv1a64:e0b4acea83047f5c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T3"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 451,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Assimilation Swarm",
+   "name": "RAPACIOUS HUNGER",
+   "hash": "fnv1a64:c4d386505ea32d35",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T2",
+    "G6",
+    "C6"
+   ],
+   "engine": [
+    "M158",
+    "M159",
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 452,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Assimilation Swarm",
+   "name": "RECLAIM BIOMASS",
+   "hash": "fnv1a64:d9fd2391d419e876",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T3",
+    "G6"
+   ],
+   "engine": [
+    "M159",
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 453,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Assimilation Swarm",
+   "name": "SECURE BIOMASS",
+   "hash": "fnv1a64:ed61b2159af980e6",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C6"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 454,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Assimilation Swarm",
+   "name": "TYRANNOFORMED",
+   "hash": "fnv1a64:082437446f63f7da",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "O1"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 455,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Crusher Stampede",
+   "name": "CORROSIVE VISCERA",
+   "hash": "fnv1a64:51d308acd669118b",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T3",
+    "G5"
+   ],
+   "engine": [
+    "M159",
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 456,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Crusher Stampede",
+   "name": "MASSIVE IMPACT",
+   "hash": "fnv1a64:ecfbb1ab4940f643",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T6",
+    "K1"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 457,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Crusher Stampede",
+   "name": "RAMPAGING MONSTROSITIES",
+   "hash": "fnv1a64:9bc197d8747f102e",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 458,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Crusher Stampede",
+   "name": "SAVAGE ROAR",
+   "hash": "fnv1a64:e10753cb322d86a2",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W1",
+    "K4"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 459,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Crusher Stampede",
+   "name": "SWARM-GUIDED SALVOES",
+   "hash": "fnv1a64:1050d002aff24efb",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 460,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Crusher Stampede",
+   "name": "UNTRAMMELLED FEROCITY",
+   "hash": "fnv1a64:fcda963eeb17943e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M2"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 461,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Subterranean Assault",
+   "name": "ADAPTIVE OPTIMISATION",
+   "hash": "fnv1a64:3e170d530dc809e5",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 462,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Subterranean Assault",
+   "name": "ENFILADING EMERGENCE",
+   "hash": "fnv1a64:21661619cd5ab073",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C3",
+    "D1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 463,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Subterranean Assault",
+   "name": "REPLENISHING SWARMS",
+   "hash": "fnv1a64:c4819b16b72ca6fc",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L5"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 464,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Subterranean Assault",
+   "name": "RETREAT BELOW",
+   "hash": "fnv1a64:d2831d39e5a68b68",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "R1"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 465,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Subterranean Assault",
+   "name": "SWARMING ASSAULT",
+   "hash": "fnv1a64:6b19aae380c74523",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C3",
+    "C7"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 466,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Subterranean Assault",
+   "name": "TUNNEL NETWORK",
+   "hash": "fnv1a64:24a40ff9969c5bbc",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L5"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 467,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Synaptic Nexus",
+   "name": "IMPERATIVE DOMINANCE",
+   "hash": "fnv1a64:43509d2e3670c335",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G6"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 468,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Synaptic Nexus",
+   "name": "IRRESISTIBLE WILL",
+   "hash": "fnv1a64:9711c7ba549a451f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C7",
+    "W1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 469,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Synaptic Nexus",
+   "name": "OVERRIDE INSTINCTS",
+   "hash": "fnv1a64:6f9fd09e6521c9b6",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C3"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 470,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Synaptic Nexus",
+   "name": "REINFORCED HIVE NODE",
+   "hash": "fnv1a64:9f18a5c7f32bacb9",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 471,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Synaptic Nexus",
+   "name": "SYNAPTIC CHANNELLING",
+   "hash": "fnv1a64:ed981ba1349612f9",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G6"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 472,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Synaptic Nexus",
+   "name": "THE SMOTHERING SHADOW",
+   "hash": "fnv1a64:f7fc1905b2174a0d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T10",
+    "K1"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 473,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Talons of the Norn Queen",
+   "name": "CATALYTIC BIOFORTIFICATION",
+   "hash": "fnv1a64:ee46dc85b32df888",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T12",
+    "G3"
+   ],
+   "engine": [
+    "M159",
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 474,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Talons of the Norn Queen",
+   "name": "LESSER PREY",
+   "hash": "fnv1a64:5f78dd012003930f",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 475,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Talons of the Norn Queen",
+   "name": "TANGLESTRIKE ROUNDS",
+   "hash": "fnv1a64:6a7fcc7db39955cb",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W4"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 476,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Unending Swarm",
+   "name": "BOUNDING ADVANCE",
+   "hash": "fnv1a64:9c73aab76c384506",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M1"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 477,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Unending Swarm",
+   "name": "PRESERVATION IMPERATIVE",
+   "hash": "fnv1a64:eb542c0294d65607",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L4"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 478,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Unending Swarm",
+   "name": "SWARMING MASSES",
+   "hash": "fnv1a64:0020662673248872",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C8"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 479,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Unending Swarm",
+   "name": "SYNAPTIC GOADING",
+   "hash": "fnv1a64:542bbb577427170e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M3",
+    "C7"
+   ],
+   "engine": [
+    "M158",
+    "M160"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 480,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Unending Swarm",
+   "name": "TEEMING MASSES",
+   "hash": "fnv1a64:0720d88963128cac",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 481,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Unending Swarm",
+   "name": "UNENDING WAVES",
+   "hash": "fnv1a64:91747d4bf471c355",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L1"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 482,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Vanguard Onslaught",
+   "name": "ASSASSIN BEASTS",
+   "hash": "fnv1a64:fe9a9cdea264a671",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "G2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 483,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Vanguard Onslaught",
+   "name": "HYPERSENSORY SCILLIA",
+   "hash": "fnv1a64:3e3e7bc0596c907f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "S3"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 484,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Vanguard Onslaught",
+   "name": "INVISIBLE HUNTER",
+   "hash": "fnv1a64:74f5e67cac620b08",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "R1",
+    "S3"
+   ],
+   "engine": [
+    "M160",
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 485,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Vanguard Onslaught",
+   "name": "SEEDED BROODS",
+   "hash": "fnv1a64:70a6ba908ff6ab3d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "R2",
+    "S3"
+   ],
+   "engine": [
+    "M160",
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 486,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Vanguard Onslaught",
+   "name": "SURPRISE ASSAULT",
+   "hash": "fnv1a64:ff2d49eeae805b39",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W1",
+    "K4"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 487,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Vanguard Onslaught",
+   "name": "UNSEEN LURKERS",
+   "hash": "fnv1a64:3d58a14cfa86e9e0",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G4"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 488,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Warrior Bioform Onslaught",
+   "name": "ALIEN PHYSIOLOGY",
+   "hash": "fnv1a64:3f7d53b4ead462f5",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C9"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 489,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Warrior Bioform Onslaught",
+   "name": "PARASITIC PAYLOAD",
+   "hash": "fnv1a64:8a424e32572bb29b",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [],
+   "engine": [],
+   "record": "M165"
+  },
+  {
+   "n": 490,
+   "faction": "tyranids",
+   "kind": "stratagem",
+   "detachment": "Warrior Bioform Onslaught",
+   "name": "SYNAPTIC MICRONODES",
+   "hash": "fnv1a64:35abd23f5ec634b5",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "O1"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M165"
+  },
+  {
+   "n": 491,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Adaptable Predators",
+   "hash": "fnv1a64:1e8601fdabe1dae0",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 492,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Adaptive Instincts (Once per turn, per unit)",
+   "hash": "fnv1a64:7bd0384bb752e152",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T12"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 493,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Aerial Seeding",
+   "hash": "fnv1a64:ea26a29ebfdbb3b8",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "R2"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 494,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Aggressive Leader‑beast",
+   "hash": "fnv1a64:9d9f95492a831b79",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M3"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 495,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Airborne Predator",
+   "hash": "fnv1a64:6d2dded033700bd9",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 496,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Alpha Invader",
+   "hash": "fnv1a64:d982c32c1aa047c9",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 497,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Alpha Leader",
+   "hash": "fnv1a64:6647c5155d1e18d9",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 498,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Alpha Warrior",
+   "hash": "fnv1a64:87800f6ad0971387",
+   "keys": 2,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 499,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Alpha Warrior",
+   "hash": "fnv1a64:b2733afb6f779608",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 500,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Bio-stimulus",
+   "hash": "fnv1a64:ba346f985088f309",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C11"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 501,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Blistering Assault",
+   "hash": "fnv1a64:59ccba3d443f8940",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "M3"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 502,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Bounding Leap / Murderlust",
+   "hash": "fnv1a64:a25907f585a90cb0",
+   "keys": 2,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 503,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Brood Progenitor (Aura, Psychic)",
+   "hash": "fnv1a64:fb157c65d57759c8",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 504,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Burning Spray",
+   "hash": "fnv1a64:048915299b759b51",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "G4"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 505,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-4 Wounds Remaining",
+   "hash": "fnv1a64:2a5282b13f0049b2",
+   "keys": 2,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 506,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-5 Wounds Remaining / Damaged: 1-5 wounds remaining",
+   "hash": "fnv1a64:bf58137c98eff88d",
+   "keys": 13,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 507,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Death Blow",
+   "hash": "fnv1a64:3c851bff1b5416c3",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T13"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 508,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Death From Below",
+   "hash": "fnv1a64:758ee56680e63e58",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "R1"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 509,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Defensive Stance",
+   "hash": "fnv1a64:717ee8a31767b838",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "S2",
+    "C4"
+   ],
+   "engine": [
+    "M158",
+    "M161"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 510,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Disruption Bombardment",
+   "hash": "fnv1a64:58292e89692a8618",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W4",
+    "D1",
+    "M1"
+   ],
+   "engine": [
+    "M158",
+    "M160"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 511,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Domination of the Hive Mind (Aura)",
+   "hash": "fnv1a64:273a393fc906e568",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "G6"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 512,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Encephalic Diffusion (Aura, Psychic)",
+   "hash": "fnv1a64:a40989a208c8ea93",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "W2",
+    "C1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 513,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Fear of the Unseen (Aura)",
+   "hash": "fnv1a64:bb20d7739a192de3",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W2",
+    "T8",
+    "C1"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 514,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Feeder Tendrils",
+   "hash": "fnv1a64:acbea7f97f10b74c",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "T2"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 515,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Feeding Frenzy",
+   "hash": "fnv1a64:2d21ad8aca710d04",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 516,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Foul Spores (Aura)",
+   "hash": "fnv1a64:098966a4e3a4b274",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 517,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Grasping Tendrils",
+   "hash": "fnv1a64:fb0a1cf3c92d2e66",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "T7",
+    "M6"
+   ],
+   "engine": [
+    "M159",
+    "M160"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 518,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Grisly Spectacle",
+   "hash": "fnv1a64:b6319e7763351995",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T1",
+    "T2",
+    "K2"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 519,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Harpoon Barbs",
+   "hash": "fnv1a64:343e53c75ab10365",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T7",
+    "K6"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 520,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Hive Commander",
+   "hash": "fnv1a64:8af2baf1cda08c9d",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 521,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Hunter Organism",
+   "hash": "fnv1a64:4c70b74a89f46ee6",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "X3"
+   ],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 522,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Hypersensory Array",
+   "hash": "fnv1a64:32de913b297f61a6",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "S2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 523,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Hypertoxic Miasma (Aura) / Xirat’p’s Sorcerous Barrages (Psychic)",
+   "hash": "fnv1a64:89292aadbd030e51",
+   "keys": 2,
+   "reader": "in_part",
+   "cases": [
+    "K2"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 524,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Hypnotic Gaze (Psychic)",
+   "hash": "fnv1a64:66425962eab17546",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "W1"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 525,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "It Itches!",
+   "hash": "fnv1a64:c64a96af7f10e576",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "C7"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 526,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Malign Presence (Aura)",
+   "hash": "fnv1a64:0bec050324a80fc1",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "S1"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 527,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Neural Disruption",
+   "hash": "fnv1a64:638fe565235e332e",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 528,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Neurocytes",
+   "hash": "fnv1a64:ffbb15063c5b0599",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "C7"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 529,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Neuroloids",
+   "hash": "fnv1a64:aec3a745a5ad604b",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G6"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 530,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Node Lash (Psychic)",
+   "hash": "fnv1a64:367f4d9d46a2a491",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "C2"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 531,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Parasitic Infection",
+   "hash": "fnv1a64:8eea4d2e6a9d498a",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L1"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 532,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Paroxysm (Psychic)",
+   "hash": "fnv1a64:1013e1d81bb06421",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "W1",
+    "K6"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 533,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Pheromone Trail",
+   "hash": "fnv1a64:fde5a8e86cacc5a6",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "S2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 534,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Pouncing Leap",
+   "hash": "fnv1a64:70cc348682e40966",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "S2"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 535,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Psychic Terror (Psychic)",
+   "hash": "fnv1a64:731ad5f2bec70182",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "G6"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 536,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Psychological Saboteur (Aura)",
+   "hash": "fnv1a64:788f6b8167eb3f01",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "W2",
+    "C2"
+   ],
+   "engine": [
+    "M158"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 537,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Seed Spore Mines",
+   "hash": "fnv1a64:b61d1cbe7efa60e6",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L1"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 538,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Spawn Termagants",
+   "hash": "fnv1a64:f54b81fca498a1c6",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K3",
+    "W1"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 539,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Spirit Leech (Aura, Psychic)",
+   "hash": "fnv1a64:a9d3b63f8c5c3470",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T10",
+    "C8",
+    "K3"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 540,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Spore Mine Cysts",
+   "hash": "fnv1a64:0cf508bb35199739",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "L1",
+    "K1"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M168"
+  },
+  {
+   "n": 541,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Subterranean Hunter",
+   "hash": "fnv1a64:0ff482f237f42aff",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "R1"
+   ],
+   "engine": [
+    "M160"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 542,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Subterranean Tunnels",
+   "hash": "fnv1a64:f71c00e9e4c8efe7",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "R2",
+    "T5",
+    "G4"
+   ],
+   "engine": [
+    "M159",
+    "M160",
+    "M161"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 543,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Swallow Whole",
+   "hash": "fnv1a64:be316f5337ddc88e",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "G5",
+    "C9",
+    "T2",
+    "K3"
+   ],
+   "engine": [
+    "M158",
+    "M159",
+    "M161"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 544,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Symbiotic Targeting",
+   "hash": "fnv1a64:bb6697acb6ed3495",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 545,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Terror from the Deep",
+   "hash": "fnv1a64:b432e709039a6bab",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "T5",
+    "K2",
+    "C3"
+   ],
+   "engine": [
+    "M158",
+    "M159"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 546,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Unstoppable Monster",
+   "hash": "fnv1a64:5835e566b743c291",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "K3"
+   ],
+   "engine": [
+    "M159"
+   ],
+   "record": "M166"
+  },
+  {
+   "n": 547,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Vicious Insight",
+   "hash": "fnv1a64:8a95a7e528cb5fda",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 548,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Warp Field (Aura, Psychic)",
+   "hash": "fnv1a64:83c237f7e3fd991e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 549,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Winged Swarm",
+   "hash": "fnv1a64:e764b1b03b5d1c96",
+   "keys": 1,
+   "reader": "read_block_missing",
+   "cases": [
+    "G4"
+   ],
+   "engine": [
+    "M161"
+   ],
+   "record": "M166"
+  }
+ ]
+}
