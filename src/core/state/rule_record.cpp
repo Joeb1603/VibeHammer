@@ -1114,6 +1114,11 @@ RecordAura aura_of(const Json& j, const RuleRecord& r, const std::string& where)
     return a;
 }
 
+// M158 (D-164): the filter (or one of its branches) is about another rule's aura ("in_aura").
+bool reads_aura(const RecordUnitFilter& f) {
+    return !f.in_aura.empty() || std::any_of(f.any_of.begin(), f.any_of.end(), reads_aura);
+}
+
 // M148 (D-150): what a triggered effect may be (own decisions: what the records need, each part applied whole).
 void check_triggered(RecordEffect& e, const std::string& where) {
     const RecordOn& o = *e.trigger;
@@ -1404,6 +1409,8 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         if (kind == "cp" && b.at(kind).is_object()) {
             // M149 (D-151): 15.01.01: a stratagem_targets rule's change to that use's CP cost.
             only_keys(b.at(kind), {"stratagem_cost"}, where + " cp");
+            // M158 (D-164, own decision): offered where no step's condition is read.
+            if (step_if) fail(where, "D-164 (own decision): a cost change (15.01.01) has no \"if\" or \"unless\"");
             if (!e.trigger || e.trigger->on != std::vector<RecordTrigger>{RecordTrigger::StratagemTargets}) {
                 fail(where, "D-151: a stratagem's cost is changed by a stratagem_targets rule");
             }
@@ -1479,6 +1486,23 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
             return g != nullptr && (g->core_ability || !g->keyword.empty());
         })) {
         fail(where, "D-164: a core ability or keyword granted while a condition holds waits for M161");
+    }
+    // M158 (D-164, own decision): every "in_aura" condition reads the auras, so an aura's own conditions, and those of
+    // a change to an aura's range, name no aura (one that did could read itself).
+    const bool range_change = std::any_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
+        const auto* m = std::get_if<RecordModify>(&b);
+        return m != nullptr && m->value == ModifiedValue::AuraRange;
+    });
+    if (e.when == RecordWhen::Aura || range_change) {
+        bool reads = e.while_unit && reads_aura(*e.while_unit);
+        if (e.when == RecordWhen::Aura) {
+            reads = reads || reads_aura(e.aura.units) || (e.aura.from && reads_aura(*e.aura.from)) ||
+                    (e.aura.models && reads_aura(*e.aura.models));
+        }
+        if (reads) {
+            fail(where, "D-164 (own decision): an aura's conditions, and a change to an aura's range's, name no aura "
+                        "(\"in_aura\")");
+        }
     }
     // M158 (D-164, own decision): "while" and "models" are read on the effect's blocks (section 3); an effect with
     // none (a stratagem_targets cost change, a triggered effect or a stratagem of steps only) has neither.
