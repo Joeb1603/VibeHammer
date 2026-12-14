@@ -353,7 +353,7 @@ byte for byte as before. M155 reviewed batch 4.1 (D-157,
 army rules on for every faction, and the user's sentence-form reader measured (`tools/measure_sentence_forms.py`, run by
 no test): it would draft about one rule in seven whole, one draft in five of those wrong, so records stay hand-written
 and the reader is kept to sort the rules not applied by the block each is missing; it proposes batch 4.2 (the rest of
-Chaos Space Marines and Tyranids, block first), planned with the user once they answer its questions. M156 (playtest
+Chaos Space Marines and Tyranids, block first), planned with the user on 2026-12-14 (`PLAN.md`: M157-M170, the allied units included). M156 (playtest
 item 6, D-162) made the bot play for the mission: the arena counts idle unit-turns (a unit at the end of its own turn
 more than 12" from every enemy unit and objective that neither shot nor fought; summary and `--per-game`), and two
 `MoveWeights` keys, on by default by the user's priority (an active opponent over a statistically stronger one, not
