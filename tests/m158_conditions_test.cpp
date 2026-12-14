@@ -1263,3 +1263,24 @@ TEST(R22_01_Auras, AnAurasRangeModifierHoldsWhileItsConditionDoes) {
     b.gs.mission = mission;
     EXPECT_EQ(model_toughness(b.gs, legion, champion).value, t - 1);
 }
+
+TEST(R22_01_Auras, AModelGivenAnAurasRangeIsASourceOfItOnlyWhileItsConditionHolds) {
+    // The Hive Tyrant has no Dread of its own; its record gives Dread's range (+3") while it is within range of an
+    // objective, which makes it a source of Dread then only (D-148).
+    const Json effect = {{"who", "bearer"},
+                         {"while", {{"objective", "any"}}},
+                         {"do", Json::array({{{"modify", {{"value", "range_in"}, {"rule", "Dread"}, {"add", 3}}}}})}};
+    Battle b = battle({{Side::B, {"d164_dread", {"Termagants"}}}}, {}, {hive_tyrant()}, csm_strike_force(),
+                      {{Side::B, "Probe", probe_record(effect), {"Hive Tyrant"}}});
+    Unit& legion = *b.gs.find_unit(b.legion);
+    Model& champion = model_of(legion, "Aspiring Champion");
+    Unit& tyrant = unit_named(b.gs, Side::B, "Hive Tyrant");
+    place(champion, 10.0f, 10.0f);
+    place(tyrant.models.front(), 10.0f, 13.0f);  // within 3" of the champion
+    const int t = model_toughness(legion, champion).value;
+    EXPECT_EQ(model_toughness(b.gs, legion, champion).value, t);  // no objective: not a source
+    Mission mission;
+    mission.objectives.push_back(objective_area("Here", tyrant.models.front().position, 3.0f));
+    b.gs.mission = mission;
+    EXPECT_EQ(model_toughness(b.gs, legion, champion).value, t - 1);
+}

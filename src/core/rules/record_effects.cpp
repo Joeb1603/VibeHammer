@@ -448,6 +448,21 @@ bool source_reaches(const GameState& s, const ArmyRulesState& ar, const RuleReco
     return d && within(*d, range);
 }
 
+// D-148 (own decision): `m` (of the attachment `a`'s models) is given `rule`'s aura range by another record, so it is a
+// source of that aura too. M158 (D-164, section 3): only while that effect's "while" and "models" hold.
+bool gives_range(const GameState& s, const ArmyRulesState& ar, const RecordAttachment& a, const std::string& rule,
+                 Side side, const Unit& su, const Model& m) {
+    if (!contains(a.models, m.id)) return false;
+    for (const RecordEffect& e : ar.records[a.record].effects) {
+        const bool has = std::any_of(e.blocks.begin(), e.blocks.end(), [&rule](const RecordBlock& b) {
+            const auto* mod = std::get_if<RecordModify>(&b);
+            return mod != nullptr && mod->value == ModifiedValue::AuraRange && mod->rule == rule;
+        });
+        if (has && while_holds(s, e, side, &su, a.models) && effect_models_hold(s, e, side, su, &m)) return true;
+    }
+    return false;
+}
+
 // 22.01: `unit` (and `model`; nullptr: the unit as a whole) is within range of the aura of effect `e` of record `ri`
 // (side `side`).
 bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, Side side, const RecordEffect& e,
@@ -471,18 +486,12 @@ bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, 
     // bearer, that unit is within Synapse Range") is a source of it too.
     for (const RecordAttachment& a : ar.attachments) {
         if (a.side != side || a.record == ri || !a.unit) continue;
-        bool gives = false;
-        for (const RecordEffect& other : ar.records[a.record].effects) {
-            for (const RecordBlock& b : other.blocks) {
-                const auto* mod = std::get_if<RecordModify>(&b);
-                gives = gives || (mod != nullptr && mod->value == ModifiedValue::AuraRange && mod->rule == r.key.name);
-            }
-        }
-        if (!gives) continue;
         const Unit* su = battlefield_holder(s, a, unit, on_field);
         if (su == nullptr) continue;
         for (const Model& m : su->models) {
-            if (contains(a.models, m.id) && source_reaches(s, ar, r, side, aura, *su, m, unit, model)) return true;
+            if (gives_range(s, ar, a, r.key.name, side, *su, m) && source_reaches(s, ar, r, side, aura, *su, m, unit, model)) {
+                return true;
+            }
         }
     }
     return false;
@@ -972,22 +981,13 @@ std::vector<AuraInPlay> auras_in_play(const GameState& state) {
                     const Unit* su = state.find_unit(*a.unit);
                     if (su == nullptr) continue;
                     // Its own sources, then (D-148) a model another record gives this rule's range.
-                    bool gives = false;
                     if (a.record != ri) {
-                        for (const RecordEffect& other : ar->records[a.record].effects) {
-                            for (const RecordBlock& b : other.blocks) {
-                                const auto* mod = std::get_if<RecordModify>(&b);
-                                gives = gives || (mod != nullptr && mod->value == ModifiedValue::AuraRange &&
-                                                  mod->rule == r.key.name);
-                            }
+                        for (const Model& m : su->models) {
+                            if (gives_range(state, *ar, a, r.key.name, side, *su, m)) add_source(*su, m);
                         }
-                        if (!gives) continue;
+                        continue;
                     }
                     for (const Model& m : su->models) {
-                        if (gives) {
-                            if (contains(a.models, m.id)) add_source(*su, m);
-                            continue;
-                        }
                         if (!a.models.empty() && !contains(a.models, m.id)) continue;
                         if (e.aura.from && !model_holds(state, *e.aura.from, side, *su, m)) continue;
                         add_source(*su, m);
