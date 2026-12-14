@@ -1106,6 +1106,24 @@ TEST(D164_Reader, ACoreAbilityGrantedWhileAConditionHoldsIsRefusedForEveryEffect
     EXPECT_NE(why.find("M161"), std::string::npos) << why;
 }
 
+TEST(D164_Reader, AnAttackAllocatedEffectWithAConditionIsRefused) {
+    // Resilient Organism's form (the D set to 0 as the attack is allocated) is read where no condition is.
+    const Json zero = {{"modify", {{"value", "D"}, {"set", 0}, {"attacks", {{"against", true}}}}}};
+    const Json plain = {{"when", {{"on", "attack_allocated"}}},
+                        {"who", "this_model"},
+                        {"decision", "optional"},
+                        {"do", Json::array({zero})}};
+    EXPECT_EQ(refusal(one_effect(plain)), "accepted");
+    Json with_while = plain;
+    with_while["while"] = {{"objective", "any"}};
+    Json with_models = plain;
+    with_models["models"] = {{"keywords", Json::array({"CHARACTER"})}};
+    for (const Json& e : {with_while, with_models}) {
+        const std::string why = refusal(one_effect(e));
+        EXPECT_NE(why.find("D-164 (own decision): an attack_allocated effect has no"), std::string::npos) << why;
+    }
+}
+
 TEST(D164_Selected, AnAttackFilterIsReadForTheRecordsSide) {
     // Side A's Mark on a selected enemy unit: -1 to its attacks at a unit within range of an objective A controls.
     Battle b = marked([](Json& r) {
