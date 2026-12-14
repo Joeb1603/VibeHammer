@@ -529,6 +529,8 @@ void finish_attacks(GameState& state, Events& events) {
     }
     // M149 (D-151): "until the attacking unit has finished making its attacks" (Contemptuous Disregard).
     end_rule_effects(state, RuleLifetime::Attacks, Side::A);
+    // M158 (D-164): "until this unit has shot" (Eye of Oblivion's detection range).
+    if (shot) end_unit_rule_effects(state, RuleLifetime::UntilHasShot, *shot->unit);
     state.flow.attack.reset();
     state.flow.activation.reset();
     end_firing_deck(state);  // M111 (D-113): 24.14 step 3, "until this TRANSPORT has resolved all of its attacks"

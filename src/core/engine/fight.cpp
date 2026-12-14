@@ -561,6 +561,7 @@ void apply_details(GameState& state, Side, const action::Fight& a, DiceSource&, 
     // 24.21 [LANCE] (D-101): the context records whether the unit made a charge move this turn.
     const AttackContext context = fighting_context(*state.find_unit(a.unit));
     if (records_in_play(state)) {
+        mark_targeted(state, selections);  // M158 (D-164)
         // M149 (D-151): the stratagems used "just after an enemy unit has selected its targets" (Contemptuous
         // Disregard, Rapid Regeneration) come first; the declared attacks wait for them (as M148's selected to shoot).
         state.flow.deferred_shooting = DeferredShooting{a.unit, context, selections, ShootingType::Normal};

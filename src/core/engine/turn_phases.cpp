@@ -64,6 +64,17 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
     // M148 (D-150): app 01.02.02: the effects that last "until the start of your next Command phase" end as it starts,
     // before its rules (a new focus of hatred).
     if (stage == Stage::StartOfCommandPhase) end_rule_effects(state, RuleLifetime::UntilYourNextCommandPhase, side);
+    // M158 (D-164): "until the start of your next turn / Movement phase / Shooting phase"; the end-of lifetimes' turn or
+    // Fight phase has started.
+    if (!state.rule_effects.empty()) {
+        if (stage == Stage::StartOfTurn) {
+            end_rule_effects(state, RuleLifetime::UntilYourNextTurn, side);
+            arm_rule_effects(state, RuleLifetime::UntilEndOfOpponentsNextTurn, side);
+        }
+        if (stage == Stage::StartOfMovementPhase) end_rule_effects(state, RuleLifetime::UntilYourNextMovementPhase, side);
+        if (stage == Stage::StartOfShootingPhase) end_rule_effects(state, RuleLifetime::UntilYourNextShootingPhase, side);
+        if (stage == Stage::StartOfFightPhase) arm_rule_effects(state, RuleLifetime::UntilEndOfYourNextFightPhase, side);
+    }
     switch (stage) {
         case Stage::StartOfBattleRound:
             events.push_back(event::BattleRoundStarted{state.flow.battle_round});  // 07.01
@@ -185,6 +196,8 @@ void on_leave_stage(GameState& state, Events& events) {
         end_rule_uses(state, RuleLimit::OncePerPhase);  // M147 (D-149): 01.03.01's "once per phase"
         end_rule_effects(state, RuleLifetime::Phase, side);  // M148 (D-150): app 01.02.02 "until the end of the phase"
         end_rule_effects(state, RuleLifetime::Attacks, side);  // M149 (D-151): attacks never made end with the phase
+        end_rule_effects(state, RuleLifetime::UntilHasShot, side);  // M158 (D-164): a unit that never shot: the phase
+        if (stage == Stage::EndOfFightPhase) end_rule_effects(state, RuleLifetime::UntilEndOfYourNextFightPhase, side);
         if (stage == Stage::EndOfFightPhase) {
             for (Unit& u : state.units) u.phase_flags.fights_first = false;  // D-097: 15.12's "until the end of the phase"
             remove_all_fighting_dead(state, events);  // M151 (D-153): app 05.04.05 "or until the end of the phase"
@@ -197,6 +210,7 @@ void on_leave_stage(GameState& state, Events& events) {
             u.phase_flags.epic_challenge.reset();
             u.phase_flags.smokescreen = false;
             u.phase_flags.moved = false;  // M113 (D-115): 21.02's "this phase" (set only with surge rules)
+            u.phase_flags.targeted = false;  // M158 (D-164): "this phase" (set only with records in play)
             // M150 (D-152): app 09.05.01's "in a phase" (recorded for every unit only with records in play).
             if (records_in_play(state)) u.phase_flags.made_normal_move = false;
         }
@@ -228,6 +242,7 @@ void on_leave_stage(GameState& state, Events& events) {
             expire_end_of_turn_tags(state, events);
             end_rule_uses(state, RuleLimit::OncePerTurn);  // M147 (D-149): 01.03.01's "once per turn"
             end_rule_effects(state, RuleLifetime::Turn, side);  // M148 (D-150): "until the end of the turn"
+            end_rule_effects(state, RuleLifetime::UntilEndOfOpponentsNextTurn, side);  // M158 (D-164)
             events.push_back(event::TurnEnded{state.flow.battle_round, side});  // 07.02
             break;
         case Stage::EndOfBattleRound:

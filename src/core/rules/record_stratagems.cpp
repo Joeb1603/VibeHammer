@@ -75,7 +75,7 @@ bool any_source_in(const Unit& unit, const RecordAttachment& a) {
 // one use for the army (own decision, D-151).
 bool cost_rule_spent(const GameState& state, const RuleBlockRef& ref, Side side) {
     return std::any_of(state.rule_uses.begin(), state.rule_uses.end(), [&](const RuleUse& u) {
-        return u.record == ref.record && u.effect == ref.effect && u.side == side && !u.unit;
+        return u.record == ref.record && u.effect == ref.effect && u.side == side && !u.unit && !u.option;
     });
 }
 

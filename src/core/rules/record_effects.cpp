@@ -8,9 +8,15 @@
 #include "core/geometry/distance.hpp"
 #include "core/geometry/units.hpp"
 #include "core/model/attached.hpp"
+#include "core/geometry/oval.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/aircraft.hpp"
+#include "core/rules/attack_sequence.hpp"
 #include "core/rules/characteristics.hpp"
+#include "core/rules/shooting.hpp"
+#include "core/rules/terrain.hpp"
+#include "core/rules/unit_strength.hpp"
+#include "core/state/battlefield_roles.hpp"
 #include "core/state/game_state.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/queries.hpp"
@@ -48,13 +54,181 @@ bool keywords_match(const RecordUnitFilter& f, const Unit& unit) {
     return true;
 }
 
-bool unit_matches(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit) {
+// ---- M158 (D-164): the unit's state (C1-C8) ----
+
+bool state_holds(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit,
+                 const std::vector<ModelId>& own);
+bool state_holds_and_matches(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit);
+bool model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m);
+
+// The models a positional part measures from: `own` where given (a "while" condition: the rule's own models), else all.
+template <typename F>
+bool any_measured_model(const Unit& unit, const std::vector<ModelId>& own, F&& f) {
+    return std::any_of(unit.models.begin(), unit.models.end(),
+                       [&](const Model& m) { return (own.empty() || contains(own, m.id)) && f(m); });
+}
+
+bool events_hold(const Unit& unit, const std::vector<RecordEvent>& events) {
+    const UnitTurnFlags& t = unit.turn_flags;
+    for (const RecordEvent e : events) {
+        bool did = false;
+        switch (e) {
+            case RecordEvent::Charged: did = t.made_charge_move; break;  // 11.04
+            case RecordEvent::Advanced: did = t.advanced; break;
+            case RecordEvent::FellBack: did = t.fell_back; break;
+            case RecordEvent::Disembarked: did = t.disembarked; break;  // 18.04 (FAQ Q18)
+            // App 20.03.01: set up as Reinforcements (an ingress move); a disembark set-up is not (own decision).
+            case RecordEvent::Arrived: did = t.set_up_this_turn && !t.disembarked; break;
+            case RecordEvent::DeepStrike: did = t.deep_struck; break;  // 24.09
+            case RecordEvent::Targeted: did = unit.phase_flags.targeted; break;
+        }
+        if (!did) return false;
+    }
+    return true;
+}
+
+// 14.02: the unit's range of the mission's objectives, with their control by `side`.
+bool objective_holds(const GameState& s, RecordObjectiveRange range, Side side, const Unit& unit,
+                     const std::vector<ModelId>& own) {
+    bool any = false;
+    bool controlled = false;
+    bool not_controlled = false;
+    if (s.mission) {
+        for (const ObjectiveArea& area : s.mission->objectives) {
+            if (!any_measured_model(unit, own, [&area](const Model& m) { return model_within_objective(m, area); })) continue;
+            any = true;
+            (area.controller == side ? controlled : not_controlled) = true;
+        }
+    }
+    switch (range) {
+        case RecordObjectiveRange::Any: return any;
+        case RecordObjectiveRange::Controlled: return controlled;
+        case RecordObjectiveRange::NotControlled: return not_controlled;
+        case RecordObjectiveRange::None: return !any;
+    }
+    return false;
+}
+
+// D-164 (own decision): a base is wholly within `mm` of a zone when it is wholly within the zone, or its gap to the zone
+// plus its own largest dimension is within `mm` (the far side of the base is no further than that).
+bool base_wholly_within_of(const RegionRef& zone, const Model& m, float mm) {
+    const BasePose p = pose_of(m);
+    if (pose_wholly_within(zone, p)) return true;
+    const BaseExtents ext = base_extents(m.base, m.facing_deg);
+    return within(pose_distance(zone, p) + 2.0f * std::max(ext.half_x_mm, ext.half_y_mm), mm);
+}
+
+bool near_holds(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit,
+                const std::vector<ModelId>& own) {
+    const float range = inches_to_mm(static_cast<float>(f.near_in));
+    const std::vector<UnitId> engaged = f.near_engaged ? engaged_enemy_units(s, unit) : std::vector<UnitId>{};
+    const bool near = std::any_of(s.units.begin(), s.units.end(), [&](const Unit& v) {
+        if (v.id == unit.id || is_destroyed(v) || !state_holds_and_matches(s, f.near.front(), side, v)) return false;
+        if (f.near_engaged) return std::find(engaged.begin(), engaged.end(), v.id) != engaged.end();
+        return any_measured_model(unit, own, [&](const Model& m) {
+            const std::optional<float> d = model_distance_to_unit(pose_of(m), v);
+            return d && within(*d, range);
+        });
+    });
+    return near != f.near_none;
+}
+
+bool makeup_holds(const RecordUnitFilter& f, const Unit& unit, const std::vector<ModelId>& own) {
+    for (const std::string& type : f.has_models) {
+        if (std::none_of(unit.models.begin(), unit.models.end(), [&type](const Model& m) { return m.type_name == type; })) {
+            return false;
+        }
+    }
+    if (f.at_least_models != 0 && static_cast<int>(unit.models.size()) < f.at_least_models) return false;
+    if (!f.every_other.empty()) {
+        for (const Model& m : unit.models) {
+            if (contains(own, m.id)) continue;
+            if (std::find(f.except_models.begin(), f.except_models.end(), m.type_name) != f.except_models.end()) continue;
+            if (!model_matches(f.every_other.front(), unit, m)) return false;
+        }
+    }
+    return true;
+}
+
+// `own`: the rule's own models (a "while" condition's: positional parts measure from them; "every_other" skips them).
+bool state_holds(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit,
+                 const std::vector<ModelId>& own) {
+    if (!f.reads_state()) return true;
+    switch (f.strength) {  // Rules Appendix: Starting Strength, Half-strength
+        case RecordStrength::Any: break;
+        case RecordStrength::Starting:
+            if (below_starting_strength(unit)) return false;
+            break;
+        case RecordStrength::BelowStarting:
+            if (!below_starting_strength(unit)) return false;
+            break;
+        case RecordStrength::BelowHalf:
+            if (!below_half_strength(unit)) return false;
+            break;
+        case RecordStrength::AtOrBelowHalf:
+            if (!at_or_below_half_strength(unit)) return false;
+            break;
+    }
+    if (f.battle_shocked && unit.battle_shocked != *f.battle_shocked) return false;  // 01.07
+    if (!events_hold(unit, f.this_turn) || !events_hold(unit, f.this_phase)) return false;
+    if (f.objective && !objective_holds(s, *f.objective, side, unit, own)) return false;
+    if (f.opponent_zone_in != 0) {
+        const RegionRef zone = zone_of(s, opponent(side));
+        const float mm = inches_to_mm(static_cast<float>(f.opponent_zone_in));
+        bool any = false;
+        for (const Model& m : unit.models) {
+            if (!own.empty() && !contains(own, m.id)) continue;
+            if (!base_wholly_within_of(zone, m, mm)) return false;
+            any = true;
+        }
+        if (!any) return false;
+    }
+    if (f.edge_in != 0) {
+        const float mm = inches_to_mm(static_cast<float>(f.edge_in));
+        const bool near_edge = any_measured_model(unit, own, [&](const Model& m) {
+            for (const BattlefieldEdge e : {BattlefieldEdge::North, BattlefieldEdge::South, BattlefieldEdge::East,
+                                            BattlefieldEdge::West}) {
+                if (within(edge_gap(s, pose_of(m), e), mm)) return true;
+            }
+            return false;
+        });
+        if (!near_edge) return false;
+    }
+    if (!f.near.empty() && !near_holds(s, f, side, unit, own)) return false;
+    if (!f.in_aura.empty() && !in_rule_aura(s, side, f.in_aura, unit)) return false;  // "within Synapse Range"
+    if (!makeup_holds(f, unit, own)) return false;
+    if (!f.any_of.empty() && std::none_of(f.any_of.begin(), f.any_of.end(), [&](const RecordUnitFilter& x) {
+            return state_holds_and_matches(s, x, side, unit);
+        })) {
+        return false;
+    }
+    return true;
+}
+
+bool unit_matches(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit,
+                  const std::vector<ModelId>& own) {
     if (f.friendly && (unit.side == side) != *f.friendly) return false;
     if (!f.selected.empty() && !in_selection(s, side, f.selected, unit.id)) return false;
-    return keywords_match(f, unit);
+    return keywords_match(f, unit) && state_holds(s, f, side, unit, own);
+}
+
+bool unit_matches(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit) {
+    return unit_matches(s, f, side, unit, {});
+}
+
+bool state_holds_and_matches(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit) {
+    return unit_matches(s, f, side, unit, {});
+}
+
+// M158 (D-164): a model filter with the unit's state (an aura's "from", an attacker, an effect's "models").
+bool model_holds(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit, const Model& m) {
+    return model_matches(f, unit, m) && state_holds(s, f, side, unit, {});
 }
 
 bool model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m) {
+    // M158 (D-164): the model's type, and whether it is a bodyguard model (19.02).
+    if (!f.types.empty() && std::find(f.types.begin(), f.types.end(), m.type_name) == f.types.end()) return false;
+    if (f.bodyguard && !is_bodyguard_model(unit, m.id)) return false;
     for (const std::string& k : f.keywords) {
         if (!model_has_keyword(unit, m, k)) return false;
     }
@@ -68,28 +242,75 @@ bool model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m) 
     return true;
 }
 
+// M158 (D-164): 22.03: a Psychic Attack is one made with a weapon with [PSYCHIC] (the profile's own).
+bool psychic_weapon(const WeaponProfile& profile) {
+    return std::any_of(profile.abilities.begin(), profile.abilities.end(),
+                       [](const WeaponAbility& a) { return std::holds_alternative<ability::Psychic>(a); });
+}
+
+// M158 (D-164, own decision, D-010): the target is the closest eligible target: no other enemy unit visible to the
+// attacking model is closer to it than the target (ties are all the closest).
+bool closest_target(const GameState& s, const Unit& target, const Unit& attacker, const Model& model) {
+    const std::optional<float> d = model_distance_to_unit(pose_of(model), target);
+    if (!d) return false;
+    return std::none_of(s.units.begin(), s.units.end(), [&](const Unit& v) {
+        if (v.side == attacker.side || v.id == target.id || is_destroyed(v)) return false;
+        const std::optional<float> dv = model_distance_to_unit(pose_of(model), v);
+        return dv && more_than(*d, *dv) && unit_visible_to_model(s, model, v);
+    });
+}
+
+// M158 (D-164, own decision): a hidden unit is one every model of which is hidden (13.09).
+bool hidden_unit(const GameState& s, const Unit& unit) {
+    return !unit.models.empty() && std::all_of(unit.models.begin(), unit.models.end(),
+                                               [&](const Model& m) { return is_hidden(s, unit, m); });
+}
+
 // `side`: the record's (whose selections a "selected" target is read from); `attacker`/`model`: the attacking model.
+// M158 (D-164): `s_beats_t`: the attack's S is greater than the target's T (only a filter that requires it reads it).
 bool attack_matches(const GameState& s, const RecordAttackFilter& f, const WeaponProfile& profile, const Unit& target,
-                    Side side, const Unit& attacker, const Model& model) {
+                    Side side, const Unit& attacker, const Model& model, bool s_beats_t = false) {
     if (f.type && *f.type != profile.kind) return false;
     if (f.fell_back && !attacker.turn_flags.fell_back) return false;  // M150 (D-152): "if the unit Fell Back this turn"
-    if (f.attacker && !model_matches(*f.attacker, attacker, model)) return false;  // M148 (D-150)
+    if (f.attacker && !model_holds(s, *f.attacker, side, attacker, model)) return false;  // M148 (D-150)
+    if (f.psychic && !psychic_weapon(profile)) return false;                               // M158 (D-164)
+    if (f.s_greater_than_t && !s_beats_t) return false;
     if (!f.target.selected.empty() && !in_selection(s, side, f.target.selected, target.id)) return false;
-    if (!keywords_match(f.target, target)) return false;
+    if (!keywords_match(f.target, target) || !state_holds(s, f.target, side, target, {})) return false;
+    if (f.closest && !closest_target(s, target, attacker, model)) return false;
+    if (f.hidden && !hidden_unit(s, target)) return false;
     // M147 (D-149): the target within range of an objective (14.02), or of none.
     return !f.target_within_objective || unit_within_range_of_objective(s, target) == *f.target_within_objective;
 }
 
+// M158 (D-164): an attack against the effect's unit (`side`: the record's): the attack's type and ability, the
+// attacking unit's state and the attacking model.
+bool against_matches(const GameState& s, const RecordAttackFilter& f, const WeaponProfile& profile, Side side,
+                     const Unit& attacker, const Model& model, bool s_beats_t) {
+    if (f.type && *f.type != profile.kind) return false;
+    if (f.ability && std::none_of(profile.abilities.begin(), profile.abilities.end(), [&](const WeaponAbility& a) {
+            return a.index() == f.ability->index();
+        })) {
+        return false;
+    }
+    if (f.fell_back && !attacker.turn_flags.fell_back) return false;
+    if (f.attacker && !model_holds(s, *f.attacker, side, attacker, model)) return false;
+    if (f.psychic && !psychic_weapon(profile)) return false;
+    return !f.s_greater_than_t || s_beats_t;
+}
+
 // M151 (D-153): the filter reads nothing of a target (a grant applied before one is selected).
 bool target_free(const RecordAttackFilter& f) {
-    return f.target == RecordUnitFilter{} && !f.target_within_objective;
+    return f.target == RecordUnitFilter{} && !f.target_within_objective && !f.closest && !f.hidden && !f.s_greater_than_t;
 }
 
 // M151 (D-153): the attacks a grant's filter is about, without a target (the weapon abilities' query).
-bool attacker_matches(const RecordAttackFilter& f, const WeaponProfile& profile, const Unit& attacker, const Model& model) {
+bool attacker_matches(const GameState& s, const RecordAttackFilter& f, const WeaponProfile& profile, const Unit& attacker,
+                      const Model& model) {
     if (f.type && *f.type != profile.kind) return false;
     if (f.fell_back && !attacker.turn_flags.fell_back) return false;
-    return !f.attacker || model_matches(*f.attacker, attacker, model);
+    if (f.psychic && !psychic_weapon(profile)) return false;
+    return !f.attacker || model_holds(s, *f.attacker, attacker.side, attacker, model);
 }
 
 bool iequals(std::string_view a, std::string_view b) {
@@ -127,13 +348,39 @@ bool any_source_in(const Unit& unit, const RecordAttachment& a) {
     return std::any_of(unit.models.begin(), unit.models.end(), [&a](const Model& m) { return contains(a.models, m.id); });
 }
 
-// A non-aura effect of attachment `a` for `unit` (and `model`; nullptr: the unit as a whole).
-bool own_effect_holds(const RecordEffect& e, const RecordAttachment& a, const Unit& unit, const Model* model) {
-    if (!a.unit) {  // the army's: every unit of its side
-        if (unit.side != a.side) return false;
-    } else if (*a.unit != unit.id || !any_source_in(unit, a)) {
+// M158 (D-164): an effect's "while" on the rule's own unit (`own_unit`, its models `own`; null: not on the battlefield).
+bool while_holds(const GameState& s, const RecordEffect& e, Side side, const Unit* own_unit,
+                 const std::vector<ModelId>& own) {
+    if (!e.while_unit && !e.while_on_battlefield) return true;
+    if (own_unit == nullptr || s.find_unit(own_unit->id) == nullptr) return false;  // "while ... on the battlefield"
+    if (!own.empty() && std::none_of(own_unit->models.begin(), own_unit->models.end(),
+                                     [&own](const Model& m) { return contains(own, m.id); })) {
         return false;
     }
+    return !e.while_unit || unit_matches(s, *e.while_unit, side, *own_unit, own);
+}
+
+// M158 (D-164, W3): the effect's "models": only for those models (a read for the whole unit: one of them).
+bool effect_models_hold(const GameState& s, const RecordEffect& e, Side side, const Unit& unit, const Model* model) {
+    if (!e.models) return true;
+    if (model != nullptr) return model_holds(s, *e.models, side, unit, *model);
+    return std::any_of(unit.models.begin(), unit.models.end(),
+                       [&](const Model& m) { return model_holds(s, *e.models, side, unit, m); });
+}
+
+// A non-aura effect of attachment `a` for `unit` (and `model`; nullptr: the unit as a whole).
+bool own_effect_holds(const GameState& s, const RecordEffect& e, const RecordAttachment& a, const Unit& unit,
+                      const Model* model) {
+    if (!a.unit) {  // the army's: every unit of its side
+        if (unit.side != a.side) return false;
+        // M158 (D-164): an army's "while" is read on each unit.
+        if (!while_holds(s, e, a.side, &unit, {})) return false;
+    } else if (*a.unit != unit.id || !any_source_in(unit, a)) {
+        return false;
+    } else if (!while_holds(s, e, a.side, &unit, a.models)) {
+        return false;
+    }
+    if (!effect_models_hold(s, e, a.side, unit, model)) return false;
     if (e.when == RecordWhen::Led && !led(unit)) return false;
     if (e.when == RecordWhen::WoundsRemaining) {  // M151 (D-153): the model's wounds remaining
         if (model == nullptr || model->wounds_remaining < e.wounds_from || model->wounds_remaining > e.wounds_to) return false;
@@ -143,6 +390,7 @@ bool own_effect_holds(const RecordEffect& e, const RecordAttachment& a, const Un
         case RecordWho::Models: return model != nullptr && contains(a.models, model->id);
         case RecordWho::Leaders: return model != nullptr && is_leader_model(unit, model->id);
         case RecordWho::Army: return false;  // M148 (D-150): only a triggered effect's (its persisting entries)
+        case RecordWho::Selected: return false;  // M158 (D-164): only through its persisting entries
     }
     return false;
 }
@@ -171,19 +419,32 @@ void range_modifiers(const ArmyRulesState& ar, const std::string& rule, Side sid
     }
 }
 
-bool source_reaches(const ArmyRulesState& ar, const RuleRecord& r, Side side, const RecordAura& aura, const Unit& su,
-                    const Model& m, const Unit& unit) {
+// M158 (D-164, W3): an aura's "models": the models of `unit` it holds for (`model` alone when one is read).
+bool aura_target_model(const GameState& s, const RecordAura& aura, Side side, const Unit& unit, const Model& m,
+                       const Model* model) {
+    return (model == nullptr || model->id == m.id) && model_holds(s, *aura.models, side, unit, m);
+}
+
+bool source_reaches(const GameState& s, const ArmyRulesState& ar, const RuleRecord& r, Side side, const RecordAura& aura,
+                    const Unit& su, const Model& m, const Unit& unit, const Model* model) {
     std::vector<Modifier> mods;
     range_modifiers(ar, r.key.name, side, su, m, mods);
     const float base = inches_to_mm(static_cast<float>(aura.range_in));
     const float range = mods.empty() ? base : apply_distance_modifiers(ModifiedValue::AuraRange, base, mods).value_mm;
+    if (aura.models) {  // M158 (D-164): measured to each of the aura's models
+        return std::any_of(unit.models.begin(), unit.models.end(), [&](const Model& t) {
+            return aura_target_model(s, aura, side, unit, t, model) && within(base_distance(pose_of(m), pose_of(t)), range);
+        });
+    }
     const std::optional<float> d = model_distance_to_unit(pose_of(m), unit);
     return d && within(*d, range);
 }
 
-// 22.01: `unit` is within range of the aura of record `ri` (side `side`).
-bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, Side side, const RecordAura& aura,
-                const Unit& unit) {
+// 22.01: `unit` (and `model`; nullptr: the unit as a whole) is within range of the aura of effect `e` of record `ri`
+// (side `side`).
+bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, Side side, const RecordEffect& e,
+                const Unit& unit, const Model* model) {
+    const RecordAura& aura = e.aura;
     if (!unit_matches(s, aura.units, side, unit)) return false;
     const bool on_field = s.find_unit(unit.id) != nullptr;
     if (!on_field) return false;
@@ -191,11 +452,11 @@ bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, 
     for (const RecordAttachment& a : ar.attachments) {
         if (a.record != ri || a.side != side) continue;
         const Unit* su = battlefield_holder(s, a, unit, on_field);
-        if (su == nullptr) continue;
+        if (su == nullptr || !while_holds(s, e, side, su, a.models)) continue;  // M158 (D-164): on the source unit
         for (const Model& m : su->models) {
             if (!a.models.empty() && !contains(a.models, m.id)) continue;
-            if (aura.from && !model_matches(*aura.from, *su, m)) continue;
-            if (source_reaches(ar, r, side, aura, *su, m, unit)) return true;
+            if (aura.from && !model_holds(s, *aura.from, side, *su, m)) continue;
+            if (source_reaches(s, ar, r, side, aura, *su, m, unit, model)) return true;
         }
     }
     // D-148 (own decision): a model another record gives this rule's range (Synaptic Linchpin's "within 9" of the
@@ -203,8 +464,8 @@ bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, 
     for (const RecordAttachment& a : ar.attachments) {
         if (a.side != side || a.record == ri || !a.unit) continue;
         bool gives = false;
-        for (const RecordEffect& e : ar.records[a.record].effects) {
-            for (const RecordBlock& b : e.blocks) {
+        for (const RecordEffect& other : ar.records[a.record].effects) {
+            for (const RecordBlock& b : other.blocks) {
                 const auto* mod = std::get_if<RecordModify>(&b);
                 gives = gives || (mod != nullptr && mod->value == ModifiedValue::AuraRange && mod->rule == r.key.name);
             }
@@ -213,7 +474,7 @@ bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, 
         const Unit* su = battlefield_holder(s, a, unit, on_field);
         if (su == nullptr) continue;
         for (const Model& m : su->models) {
-            if (contains(a.models, m.id) && source_reaches(ar, r, side, aura, *su, m, unit)) return true;
+            if (contains(a.models, m.id) && source_reaches(s, ar, r, side, aura, *su, m, unit, model)) return true;
         }
     }
     return false;
@@ -225,8 +486,23 @@ bool block_holds(const RecordEffect& e, std::size_t bi, std::optional<std::uint3
     return o == 0 || (chosen && *chosen + 1 == o);
 }
 
+bool entry_subject(const ActiveRuleEffect& x, const Unit& unit, const Model* model);
+
 // M148 (D-150): a persisting effect's subject: its unit (none: every unit of its side) and its models.
-bool entry_holds(const ActiveRuleEffect& x, const Unit& unit, const Model* model) {
+// M158 (D-164): a "selected" effect's subjects are the units its select step selected (W1); its "while" is read on the
+// rule's own unit (an army's: on each unit) and its "models" on the subject's models.
+bool entry_holds(const GameState& s, const ActiveRuleEffect& x, const RecordEffect& e, const Unit& unit,
+                 const Model* model) {
+    if (e.while_unit || e.while_on_battlefield) {
+        const Unit* own = x.unit ? s.find_unit(*x.unit) : &unit;
+        if (!while_holds(s, e, x.side, own, x.unit ? x.models : std::vector<ModelId>{})) return false;
+    }
+    if (!effect_models_hold(s, e, x.side, unit, model)) return false;
+    if (e.who == RecordWho::Selected) return std::find(x.selected.begin(), x.selected.end(), unit.id) != x.selected.end();
+    return entry_subject(x, unit, model);
+}
+
+bool entry_subject(const ActiveRuleEffect& x, const Unit& unit, const Model* model) {
     if (x.unit) {
         if (*x.unit != unit.id) return false;
     } else if (unit.side != x.side) {
@@ -255,10 +531,10 @@ void for_each_effect(const GameState& s, const ArmyRulesState& ar, const Unit& u
                 if (e.trigger) continue;  // M148 (D-150): it holds through its persisting entries (below)
                 bool holds = false;
                 if (e.when == RecordWhen::Aura) {
-                    holds = aura_holds(s, ar, ri, side, e.aura, unit);
+                    holds = aura_holds(s, ar, ri, side, e, unit, model) && effect_models_hold(s, e, side, unit, model);
                 } else {
                     holds = std::any_of(ar.attachments.begin(), ar.attachments.end(), [&](const RecordAttachment& a) {
-                        return a.record == ri && a.side == side && own_effect_holds(e, a, unit, model);
+                        return a.record == ri && a.side == side && own_effect_holds(s, e, a, unit, model);
                     });
                 }
                 if (holds) f(ri, ei, e, std::optional<std::uint32_t>{});
@@ -268,7 +544,7 @@ void for_each_effect(const GameState& s, const ArmyRulesState& ar, const Unit& u
     for (const ActiveRuleEffect& x : s.rule_effects) {
         if (x.record >= ar.records.size() || x.effect >= ar.records[x.record].effects.size()) continue;
         const RecordEffect& e = ar.records[x.record].effects[x.effect];
-        if (e.blocks.empty() || !entry_holds(x, unit, model)) continue;
+        if (e.blocks.empty() || !entry_holds(s, x, e, unit, model)) continue;
         f(x.record, x.effect, e, x.option);
     }
 }
@@ -322,11 +598,13 @@ bool in_rule_aura(const GameState& state, Side side, std::string_view rule, cons
         const RuleRecord& r = ar->records[ri];
         if (r.stratagem || r.key.name != rule) continue;
         for (const RecordEffect& e : r.effects) {
-            if (e.when == RecordWhen::Aura && !e.trigger && aura_holds(state, *ar, ri, side, e.aura, unit)) return true;
+            if (e.when == RecordWhen::Aura && !e.trigger && aura_holds(state, *ar, ri, side, e, unit, nullptr)) return true;
         }
     }
     return false;
 }
+
+bool record_model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m) { return model_matches(f, unit, m); }
 
 bool record_unit_matches(const GameState& state, const RecordUnitFilter& f, Side side, const Unit& unit) {
     return unit_matches(state, f, side, unit);
@@ -458,21 +736,44 @@ IgnoreModifiers RecordAttackEffects::ignores(ModifiedValue value) const {
     return IgnoreModifiers{std::find(ignore.begin(), ignore.end(), value) != ignore.end()};
 }
 
+namespace {
+
+// M158 (D-164): the attack filter a block of an attacker's effect reads (none: a hand-written one).
+const RecordAttackFilter* attack_filter_of(const RecordBlock& b) {
+    if (const auto* m = std::get_if<RecordModify>(&b)) return &m->attacks;
+    if (const auto* g = std::get_if<RecordGrant>(&b)) return &g->attacks;
+    if (const auto* c = std::get_if<RecordCritical>(&b)) return &c->attacks;
+    if (const auto* ig = std::get_if<RecordIgnoreModifiers>(&b)) return &ig->attacks;
+    if (std::holds_alternative<RecordReroll>(b) || std::holds_alternative<RecordSetRoll>(b)) return &roll_block_attacks(b);
+    return nullptr;
+}
+
+bool needs_s_beats_t(const RecordBlock& b) {
+    const RecordAttackFilter* f = attack_filter_of(b);
+    return f != nullptr && f->s_greater_than_t;
+}
+
+}  // namespace
+
 RecordAttackEffects record_attack_effects(const GameState& state, const Unit& attacker, const Model& model,
                                           const WeaponProfile& profile, const Unit& target) {
     RecordAttackEffects out;
     const ArmyRulesState* ar = rules_of(state);
     if (ar == nullptr) return out;
     // The attacker's effects: its attacks' values, granted abilities, critical thresholds, ignored modifiers.
-    for_each_block(state, *ar, attacker, &model, [&](std::uint32_t ri, const RecordBlock& b) {
+    // M158 (D-164): in two passes: the blocks that read whether the attack's S beats the target's T come second, once
+    // the S is known (the first pass's and the target's modifiers of it).
+    const auto attacker_block = [&](std::uint32_t ri, const RecordBlock& b, bool second, bool s_beats_t) {
+        if (needs_s_beats_t(b) != second) return;
         if (const auto* m = std::get_if<RecordModify>(&b)) {
-            if (is_attack_value(m->value) && !m->attacks.against && attack_matches(state, m->attacks, profile, target, attacker.side, attacker, model)) {
+            if (is_attack_value(m->value) && !m->attacks.against &&
+                attack_matches(state, m->attacks, profile, target, attacker.side, attacker, model, s_beats_t)) {
                 out.modifiers.emplace_back(m->value, sourced(m->modifier, ri));
             }
         } else if (const auto* g = std::get_if<RecordGrant>(&b)) {
             if (!g->weapon_ability || (g->weapons && *g->weapons != profile.kind)) return;
             // M151 (D-153): the attacks it is granted for (Hyper Adaptations: against these targets).
-            if (!attack_matches(state, g->attacks, profile, target, attacker.side, attacker, model)) return;
+            if (!attack_matches(state, g->attacks, profile, target, attacker.side, attacker, model, s_beats_t)) return;
             const WeaponAbility& a = *g->weapon_ability;
             const bool own = std::find(profile.abilities.begin(), profile.abilities.end(), a) != profile.abilities.end();
             if (!own && std::find(out.granted.begin(), out.granted.end(), a) == out.granted.end()) out.granted.push_back(a);
@@ -482,18 +783,51 @@ RecordAttackEffects record_attack_effects(const GameState& state, const Unit& at
                 out.precision_on_critical_hit = true;
             }
         } else if (const auto* c = std::get_if<RecordCritical>(&b)) {
-            if (!attack_matches(state, c->attacks, profile, target, attacker.side, attacker, model)) return;
+            if (!attack_matches(state, c->attacks, profile, target, attacker.side, attacker, model, s_beats_t)) return;
             int& on = c->wound ? out.critical_wound_on : out.critical_hit_on;
             on = std::min(on, c->on);
         } else if (const auto* ig = std::get_if<RecordIgnoreModifiers>(&b)) {
-            if (!attack_matches(state, ig->attacks, profile, target, attacker.side, attacker, model)) return;
+            if (!attack_matches(state, ig->attacks, profile, target, attacker.side, attacker, model, s_beats_t)) return;
             for (const ModifiedValue v : ig->values) {
                 if (is_attack_value(v) && std::find(out.ignore.begin(), out.ignore.end(), v) == out.ignore.end()) {
                     out.ignore.push_back(v);
                 }
             }
         }
+    };
+    bool any_second = false;
+    for_each_block(state, *ar, attacker, &model, [&](std::uint32_t ri, const RecordBlock& b) {
+        any_second = any_second || needs_s_beats_t(b);
+        attacker_block(ri, b, false, false);
     });
+    // The target's: attacks against it (05.04.02 Modifying Damage, and the others' values), of the attack's type.
+    std::vector<std::pair<ModifiedValue, Modifier>> against;
+    const auto against_block = [&](std::uint32_t ri, const RecordBlock& b, bool second, bool s_beats_t) {
+        const auto* m = std::get_if<RecordModify>(&b);
+        if (m == nullptr || !m->attacks.against || !is_attack_value(m->value)) return;
+        if (m->attacks.s_greater_than_t != second) return;
+        // M158 (D-164): the attack's type and ability, the attacking model and unit (the record is the target's).
+        if (!against_matches(state, m->attacks, profile, target.side, attacker, model, s_beats_t)) return;
+        against.emplace_back(m->value, sourced(m->modifier, ri));
+    };
+    for_each_block(state, *ar, target, nullptr, [&](std::uint32_t ri, const RecordBlock& b) {
+        const auto* m = std::get_if<RecordModify>(&b);
+        any_second = any_second || (m != nullptr && m->attacks.against && m->attacks.s_greater_than_t);
+        against_block(ri, b, false, false);
+    });
+    bool s_beats_t = false;
+    if (any_second) {
+        std::vector<Modifier> s_mods = out.of(ModifiedValue::Strength);
+        for (const auto& [v, m] : against) {
+            if (v == ModifiedValue::Strength) s_mods.push_back(m);
+        }
+        const int s = apply_modifiers(ModifiedValue::Strength, profile.strength, s_mods).value;
+        s_beats_t = s > target_toughness(state, target);  // 05.02: both as modified
+        if (s_beats_t) {
+            for_each_block(state, *ar, attacker, &model,
+                           [&](std::uint32_t ri, const RecordBlock& b) { attacker_block(ri, b, true, true); });
+        }
+    }
     // M147 (D-149): the re-rolls and roll changes of its hit, wound and damage rolls (the attacker's own).
     for_each_effect(state, *ar, attacker, &model,
                     [&](std::uint32_t ri, std::uint32_t ei, const RecordEffect& e, std::optional<std::uint32_t> chosen) {
@@ -501,7 +835,8 @@ RecordAttackEffects record_attack_effects(const GameState& state, const Unit& at
             if (!block_holds(e, bi, chosen)) continue;
             const std::optional<RecordRoll> roll = roll_of_block(e.blocks[bi]);
             if (!roll || (*roll != RecordRoll::Hit && *roll != RecordRoll::Wound && *roll != RecordRoll::Damage)) continue;
-            if (!attack_matches(state, roll_block_attacks(e.blocks[bi]), profile, target, attacker.side, attacker, model)) {
+            if (!attack_matches(state, roll_block_attacks(e.blocks[bi]), profile, target, attacker.side, attacker, model,
+                                s_beats_t)) {
                 continue;
             }
             add_ref(out.roll_rules, RuleBlockRef{ri, ei, bi});
@@ -518,7 +853,7 @@ RecordAttackEffects record_attack_effects(const GameState& state, const Unit& at
                 continue;
             }
             const RecordEffect& e = ar->records[x.record].effects[x.effect];
-            if (!entry_holds(x, attacker, &model) || x.wounds >= kBlackCrusadeWounds) continue;
+            if (!entry_holds(state, x, e, attacker, &model) || x.wounds >= kBlackCrusadeWounds) continue;
             for (std::uint32_t bi = 0; bi < e.blocks.size(); ++bi) {
                 if (hand_written_block(e.blocks[bi], kBlackCrusade) == nullptr || !block_holds(e, bi, x.option)) continue;
                 const WeaponAbility dw = ability::DevastatingWounds{};
@@ -528,13 +863,13 @@ RecordAttackEffects record_attack_effects(const GameState& state, const Unit& at
             }
         }
     }
-    // The target's: attacks against it (05.04.02 Modifying Damage, and the others' values), of the attack's type.
-    for_each_block(state, *ar, target, nullptr, [&](std::uint32_t ri, const RecordBlock& b) {
-        const auto* m = std::get_if<RecordModify>(&b);
-        if (m == nullptr || !m->attacks.against || !is_attack_value(m->value)) return;
-        if (m->attacks.type && *m->attacks.type != profile.kind) return;
-        out.modifiers.emplace_back(m->value, sourced(m->modifier, ri));
-    });
+    out.modifiers.insert(out.modifiers.end(), against.begin(), against.end());
+    if (s_beats_t) {
+        against.clear();
+        for_each_block(state, *ar, target, nullptr,
+                       [&](std::uint32_t ri, const RecordBlock& b) { against_block(ri, b, true, true); });
+        out.modifiers.insert(out.modifiers.end(), against.begin(), against.end());
+    }
     return out;
 }
 
@@ -546,7 +881,7 @@ void add_record_weapon_abilities(const GameState& state, const Unit& unit, const
         const auto* g = std::get_if<RecordGrant>(&b);
         if (g == nullptr || !g->weapon_ability || (g->weapons && *g->weapons != profile.kind)) return;
         // M151 (D-153): a grant for some targets only is decided with its target (record_attack_effects).
-        if (!target_free(g->attacks) || !attacker_matches(g->attacks, profile, unit, model)) return;
+        if (!target_free(g->attacks) || !attacker_matches(state, g->attacks, profile, unit, model)) return;
         const WeaponAbility& a = *g->weapon_ability;
         if (std::find(profile.abilities.begin(), profile.abilities.end(), a) != profile.abilities.end()) return;
         for (const SourcedAbility& x : out.granted()) {
@@ -622,13 +957,13 @@ std::vector<AuraInPlay> auras_in_play(const GameState& state) {
                             continue;
                         }
                         if (!a.models.empty() && !contains(a.models, m.id)) continue;
-                        if (e.aura.from && !model_matches(*e.aura.from, *su, m)) continue;
+                        if (e.aura.from && !model_holds(state, *e.aura.from, side, *su, m)) continue;
                         add_source(*su, m);
                     }
                 }
                 if (aura.sources.empty()) continue;
                 for (const Unit& u : state.units) {
-                    if (aura_holds(state, *ar, ri, side, e.aura, u)) aura.affected.push_back(u.id);
+                    if (aura_holds(state, *ar, ri, side, e, u, nullptr)) aura.affected.push_back(u.id);
                 }
                 out.push_back(std::move(aura));
             }
@@ -650,6 +985,18 @@ std::vector<RecordInEffect> records_in_effect(const GameState& state, const Unit
                         };
                         if (std::none_of(out.begin(), out.end(), same)) out.push_back(RecordInEffect{ri, ei, chosen});
                     });
+    return out;
+}
+
+std::vector<Modifier> record_test_modifiers(const GameState& state, const Unit& unit, bool battle_shock) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return {};
+    std::vector<Modifier> out;
+    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t ri, const RecordBlock& b) {
+        const auto* m = std::get_if<RecordModify>(&b);
+        if (m == nullptr || m->value != ModifiedValue::BattleShockRoll || (!battle_shock && !m->leadership_tests)) return;
+        out.push_back(sourced(m->modifier, ri));
+    });
     return out;
 }
 

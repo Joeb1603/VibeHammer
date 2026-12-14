@@ -724,7 +724,14 @@ void fire_or_open_window(GameState& state, const Trigger& t, WindowTiming timing
 // One step of automatic work: the queue's head opened or started, a step resolved, a deferred shooting started.
 void triggered_rule_progress(GameState& state, Events& events);
 // 01.02.02: the persisting effects that last until `lifetime` ends (UntilYourNextCommandPhase: `side`'s).
-void end_rule_effects(GameState& state, RuleLifetime lifetime, Side side);
+void end_rule_effects(GameState& state, RuleLifetime lifetime, Side side, std::optional<UnitId> only = std::nullopt);
+// M158 (D-164): the end-of lifetimes' turn or phase has started (UntilEndOfYourNextFightPhase: `side`'s Fight phase;
+// UntilEndOfOpponentsNextTurn: `side`'s turn, for the other player's effects).
+void arm_rule_effects(GameState& state, RuleLifetime lifetime, Side side);
+// M158 (D-164): each unit the selections target was selected as the target of attacks this phase (records in play).
+void mark_targeted(GameState& state, const std::vector<WeaponSelection>& selections);
+// M158 (D-164): `unit`'s effects of that lifetime end ("until this unit has shot").
+void end_unit_rule_effects(GameState& state, RuleLifetime lifetime, UnitId unit);
 // The window's optional triggered rules `side` can use now (stratagems.cpp's offers).
 [[nodiscard]] std::vector<TriggeredRule> triggered_options(const GameState& state, Side side, const StratagemWindow& w);
 [[nodiscard]] std::optional<std::string> triggered_use_problem(const GameState& state, Side side,

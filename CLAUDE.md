@@ -367,7 +367,14 @@ the case vocabulary M158-M161 build (D-163 section 2), the long tail (M168) and 
 rules not in play in a Chaos Space Marines army; Crucible); two correction kinds over BSData (`datasheet_keywords`,
 `hidden_for_catalogues`) for the keyword gaps (IMPERIUM, CHAOS) and the Titans Emperor's Children was offered as
 IMPERIUM; and the arena's matrix keeps the stock lists' rosters with army rules on (`ai::pack_stock_list`,
-`MissionPackChoice::disposition_free`, arena only). The finished milestones are in `docs/plan_archive.md`.
+`MissionPackChoice::disposition_free`, arena only). M158 added conditions, subjects and durations to the record
+format (D-164): the unit's state as parts of a unit filter (`"strength"`, `"battle_shocked"`, `"this_turn"`,
+`"this_phase"`, `"objective"`, `"opponent_zone"`, `"edge"`, `"near"`, `"in_aura"`, `"models"`, `"any_of"`), the
+attack's own conditions (`"psychic"`, `"closest"`, `"hidden"`, `"s_greater_than_t"`), an effect's `"while"` and
+`"models"`, an aura's `"models"`, a step's `"if"` / `"unless"`, `"who": "selected"`, Battle-shock and Leadership test
+modifiers (`"battle_shock_test"`, `"tests"`), a roll step's `"modifiers"`, five lifetimes and `"until_has_shot"`, a
+choice's `"once_each"`, and `"datasheets"` (one record for several); no stock record uses them yet, so every game plays
+as before. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -831,6 +838,14 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `Bot::decide` keeps a class of army-rules answers only with its key on. A new record needs no bot code: the chooser
   values its answers by playing them out (never by a rule's name); a positional answer (a heal's model, a return's
   set-up, a redeploy, a rule's move) is not weighed.
+- Conditions, subjects and durations (M158, D-164): the filter's state parts in `RecordUnitFilter` and the attack's in
+  `RecordAttackFilter` (`core/state/rule_record.hpp`), read by `state_holds` / `attack_matches` / `against_matches` in
+  `core/rules/record_effects.cpp` (with `while_holds`, `effect_models_hold`, the aura's `models` in `source_reaches`,
+  and `entry_holds` for `"selected"`); `record_test_modifiers` (read by `make_battle_shock_roll` and the test step); a
+  step's condition `step_skipped`, a roll step's `roll_step_modifier`, `"once_each"`'s `option_spent` and the lifetimes'
+  `end_rule_effects` / `arm_rule_effects` / `end_unit_rule_effects` (`engine/triggered_rules.cpp`, called from
+  `turn_phases.cpp` and `attack_flow.cpp`); `UnitTurnFlags::deep_struck` and `UnitPhaseFlags::targeted` are recorded
+  only with records in play. A new condition is a filter part there, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

@@ -540,6 +540,22 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
 2. **M158: conditions, subjects and durations** (xhigh). Unit and target conditions (below Starting or Half-strength,
    battle-shocked, wounded, this turn's moves, objective range, zones, the unit's own keywords), an effect on a
    selected friendly or enemy unit, the missing durations (until the start of your next turn or of a named phase).
+   - The cases: D-163's C1-C10, W1-W3, D1, F1 and F2's "each option once" (D-164): the unit's state as parts of a unit
+     filter (strength, Battle-shocked, this turn's moves and set-ups, this phase's targeting, objective range and
+     control, the opponent's zone, the edges, other units near, another rule's aura, the make-up, one of several), the
+     attack's own conditions (a Psychic Attack, the closest target, a hidden target, S greater than T; the attacking
+     unit's state, `"against"` too), an effect's `"while"` and `"models"`, an aura's `"models"`, a step's `"if"` and
+     `"unless"`, `"who": "selected"`, Battle-shock and Leadership test modifiers (an enemy aura's too), a roll step's own
+     modifiers, the five new lifetimes and "until this unit has shot", a choice's options once each, and one record for
+     several datasheets (`"datasheets"`). The few cases that are a filter part or step of the same forms and that only a
+     later milestone's records use wait for them (D-164 section 8).
+   - Acceptance: the record format reads and refuses each case with its reason (the test records written back exactly);
+     each case read where its blocks are (the characteristics, the attacks, the tests, the triggered rules' steps and
+     entries) and each lifetime played out, in `tests/m158_conditions_test.cpp` on test-only records
+     (`tests/data/rules/d164_*.json`); the new state (`deep_struck`, `targeted`, `armed`, a use's `option`, a roll's
+     `modifier`) written only when set; with army rules off every game byte for byte as before (the identity set), the
+     stock records unchanged (no stock record uses a new case yet, so the army-rules runs are unchanged too); the full
+     `ctest`.
 3. **M159: triggers** (xhigh). Has fought, destroyed by this unit and this unit's models destroyed, set up, a Charge
    move's end, Advance and Fall Back, a charge declared, 08.03's Battle-shock step, the Reinforcements step, a test taken.
 4. **M160: reserves, set-up and moves** (xhigh). Into strategic reserves by a rule, set-up permissions and distances,

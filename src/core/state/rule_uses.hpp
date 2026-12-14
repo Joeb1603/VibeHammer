@@ -44,6 +44,9 @@ struct RuleUse {
     Side side = Side::A;
     std::optional<UnitId> unit;  // the attachment's unit; none: the army's (a detachment rule)
     RuleLimit limit = RuleLimit::OncePerTurn;
+    // M158 (D-164): a choice's option chosen, kept for the battle where the choice is "once_each" (F2). JSON "option",
+    // omitted when absent.
+    std::optional<std::uint32_t> option{};
     friend bool operator==(const RuleUse&, const RuleUse&) = default;
 };
 
@@ -52,7 +55,23 @@ struct RuleUse {
 // phase, or the battle.
 // M149 (D-151): "attacks": until the attacking unit the effect was used against has finished making its attacks
 // (Contemptuous Disregard; ended once its attacks are resolved, and at the end of the phase at the latest).
-enum class RuleLifetime : std::uint8_t { Phase, Turn, BattleRound, UntilYourNextCommandPhase, Battle, Attacks };
+// M158 (D-164): until the start of its player's next turn, next Movement phase or next Shooting phase, until the end of
+// its player's next Fight phase or of the opponent's next turn (ended once that Fight phase or turn has started and
+// ends: ActiveRuleEffect::armed), and until its unit has shot (or the end of the phase).
+enum class RuleLifetime : std::uint8_t {
+    Phase,
+    Turn,
+    BattleRound,
+    UntilYourNextCommandPhase,
+    Battle,
+    Attacks,
+    UntilYourNextTurn,
+    UntilYourNextMovementPhase,
+    UntilYourNextShootingPhase,
+    UntilEndOfYourNextFightPhase,
+    UntilEndOfOpponentsNextTurn,
+    UntilHasShot,
+};
 
 [[nodiscard]] std::string_view to_string(RuleLifetime l);  // "phase", "turn", "battle_round", ...
 [[nodiscard]] std::optional<RuleLifetime> rule_lifetime_from_string(std::string_view s);
@@ -76,6 +95,9 @@ struct ActiveRuleEffect {
     // M151 (D-153): the wounds the unit has inflicted using the effect's ability (Black Crusade's "while that unit has
     // not already inflicted 6 wounds this turn using that ability"). JSON "wounds", omitted when 0.
     int wounds = 0;
+    // M158 (D-164): an end-of lifetime's turn or phase has started (UntilEndOfYourNextFightPhase,
+    // UntilEndOfOpponentsNextTurn): its end ends the effect. JSON "armed", omitted when false.
+    bool armed = false;
     friend bool operator==(const ActiveRuleEffect&, const ActiveRuleEffect&) = default;
 };
 

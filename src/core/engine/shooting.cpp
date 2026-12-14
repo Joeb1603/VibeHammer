@@ -102,6 +102,7 @@ void apply_details(GameState& state, Side, const action::Shoot& a, DiceSource&, 
     report_unreadable_target_abilities(state, selections, events);  // M105 (D-107): 24.33 / 24.24 not applied
     report_unreadable_damaged(u, events);                            // M117 (D-119): 24.39 not applied
     if (records_in_play(state)) {
+        mark_targeted(state, selections);  // M158 (D-164): "selected as the target of one or more attacks this phase"
         // M148 (D-150): the rules triggered as the unit is selected to shoot (a Dark Pact) are resolved first; its
         // attacks, recorded at Select Targets (04.02), are made after them. M149 (D-151): then the stratagems used
         // "just after an enemy unit has selected its targets" (Contemptuous Disregard, Rapid Regeneration), which read

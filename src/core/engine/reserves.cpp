@@ -17,6 +17,7 @@
 #include "core/engine/internal.hpp"
 #include "core/geometry/pose.hpp"
 #include "core/rules/aircraft.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/pre_battle.hpp"
 #include "core/state/queries.hpp"
@@ -157,6 +158,8 @@ void apply_reserves_set_up(GameState& state, Side side, const action::DeployUnit
     Unit& unit = move_onto_battlefield(state, state.reserves, a.unit);
     place(unit, a);
     unit.turn_flags.set_up_this_turn = true;  // 24.16 [HEAVY]
+    // M158 (D-164): "set up using Deep Strike this turn" (recorded only with records in play: a record's only reader).
+    if (deep_strike && records_in_play(state)) unit.turn_flags.deep_struck = true;
     mark_moved(state, unit);                  // M113 (D-115): 21.02 "has not moved this phase"
     if (rapid) {
         state.flow.ingress.reset();  // 15.07's effect is resolved

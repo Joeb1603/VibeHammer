@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d164-test-0005",
+    "name": "Omens",
+    "hash": "fnv1a64:d164000000000005"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "roll": {
+            "on": 5,
+            "do": [
+              {
+                "cp": 1
+              }
+            ],
+            "modifiers": [
+              {
+                "add": 1,
+                "per": {
+                  "side": "enemy",
+                  "battle_shocked": true
+                }
+              },
+              {
+                "add": 1,
+                "if": {
+                  "strength": "below_starting"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

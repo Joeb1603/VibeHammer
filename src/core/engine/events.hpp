@@ -899,6 +899,8 @@ struct RuleDiceRolled {
     bool return_models = false;
     // M150 (D-152): a move step's D6, its "up to" distance in inches; omitted from JSON when 0.
     int move_in = 0;
+    // M158 (D-164): a CP roll's net modifier (the roll step's "modifiers"); omitted from JSON when 0.
+    int modifier = 0;
     friend bool operator==(const RuleDiceRolled&, const RuleDiceRolled&) = default;
 };
 }  // namespace event

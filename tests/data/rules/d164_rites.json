@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d164-test-0004",
+    "name": "Rites",
+    "hash": "fnv1a64:d164000000000004"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "if": {
+            "strength": "below_starting"
+          },
+          "cp": 2
+        },
+        {
+          "unless": {
+            "strength": "below_starting"
+          },
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

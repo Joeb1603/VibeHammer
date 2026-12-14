@@ -1,0 +1,114 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d164-test-0001",
+    "name": "Steadfast",
+    "hash": "fnv1a64:d164000000000001"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "strength": "below_starting"
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "Ld",
+            "improve": 1
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "models": {
+        "types": [
+          "Aspiring Champion"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "T",
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "battle_shocked": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "D",
+            "add": 1,
+            "attacks": {
+              "closest": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "s_greater_than_t": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "on_battlefield": true,
+        "objective": "any"
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "psychic": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
