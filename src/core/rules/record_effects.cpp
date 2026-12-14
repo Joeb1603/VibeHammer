@@ -226,9 +226,16 @@ bool state_holds_and_matches(const GameState& s, const RecordUnitFilter& f, Side
     return unit_matches(s, f, side, unit, {});
 }
 
-// M158 (D-164): a model filter with the unit's state (an aura's "from", an attacker, an effect's "models").
+// M158 (D-164): a model filter with the unit's state (an aura's "from", an attacker, an effect's "models"); its
+// "any_of" branches are model filters too (each its model's own keywords and type, 19.03).
 bool model_holds(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit, const Model& m) {
-    return model_matches(f, unit, m) && state_holds(s, f, side, unit, {});
+    if (!model_matches(f, unit, m)) return false;
+    if (f.any_of.empty()) return state_holds(s, f, side, unit, {});
+    RecordUnitFilter rest = f;
+    rest.any_of.clear();
+    return state_holds(s, rest, side, unit, {}) &&
+           std::any_of(f.any_of.begin(), f.any_of.end(),
+                       [&](const RecordUnitFilter& x) { return model_holds(s, x, side, unit, m); });
 }
 
 bool model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m) {
@@ -417,12 +424,17 @@ void range_modifiers(const GameState& s, const ArmyRulesState& ar, const std::st
     for (const RecordAttachment& a : ar.attachments) {
         if (a.side != side || !a.unit || *a.unit != su.id || !contains(a.models, m.id)) continue;
         for (const RecordEffect& e : ar.records[a.record].effects) {
-            // M158 (D-164, section 3): its "while" and "models" hold (from the rule's own models).
+            const auto changes = [&rule](const RecordBlock& b) {
+                const auto* mod = std::get_if<RecordModify>(&b);
+                return mod != nullptr && mod->value == ModifiedValue::AuraRange && mod->rule == rule;
+            };
+            // M158 (D-164, section 3): an effect that changes this range, while its "while" and "models" hold (from
+            // the rule's own models); only such an effect's condition is read here (D-164: it names no aura).
+            if (std::none_of(e.blocks.begin(), e.blocks.end(), changes)) continue;
             if (!while_holds(s, e, side, &su, a.models) || !effect_models_hold(s, e, side, su, &m)) continue;
             for (const RecordBlock& b : e.blocks) {
-                const auto* mod = std::get_if<RecordModify>(&b);
-                if (mod == nullptr || mod->value != ModifiedValue::AuraRange || mod->rule != rule) continue;
-                Modifier x = mod->modifier;
+                if (!changes(b)) continue;
+                Modifier x = std::get<RecordModify>(b).modifier;
                 x.source.record = a.record;
                 out.push_back(x);
             }

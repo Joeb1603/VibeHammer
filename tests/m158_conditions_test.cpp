@@ -1093,6 +1093,73 @@ TEST(D164_While, OneOfSeveralMeasuresFromTheRulesOwnModels) {
     EXPECT_EQ(objective_control_characteristic(b.gs, legion, bearer), oc + 1);
 }
 
+TEST(D164_While, AConditionOnBeingWithinTheSourcesOwnAuraIsRead) {
+    // Probe 1: the Termagants' aura on friendly units; Probe 2: +1 to their hits while within it (no change to its
+    // range, so the aura's sources are found without reading Probe 2's condition).
+    const Json aura = {{"when", {{"aura", {{"range", 6}, {"units", {{"side", "friendly"}}}}}}},
+                       {"do", Json::array({{{"modify", {{"value", "battle_shock_test"}, {"add", 1}}}}})}};
+    const Json bonus = {{"who", "unit"},
+                        {"while", {{"in_aura", "Probe 1"}}},
+                        {"do", Json::array({{{"modify", {{"value", "hit"}, {"add", 1}}}}})}};
+    Battle b = battle({}, {}, {}, csm_strike_force(),
+                      {{Side::B, "Probe 1", probe_record(aura, 1), {"Termagants"}},
+                       {Side::B, "Probe 2", probe_record(bonus, 2), {"Termagants"}}});
+    const Unit& gants = *b.gs.find_unit(b.gants);
+    const Unit& legion = *b.gs.find_unit(b.legion);
+    EXPECT_EQ(modifiers_of(b.gs, gants, gants.models.front(), "Fleshborer", legion, ModifiedValue::HitRoll), 1u);
+}
+
+TEST(D164_Reader, AnAurasConditionsNameNoAura) {
+    const Json hit = Json::array({{{"modify", {{"value", "hit"}, {"add", 1}}}}});
+    const Json friendly_aura = {{"aura", {{"range", 6}, {"units", {{"side", "friendly"}}}}}};
+    const Json in_aura_units = {{"aura", {{"range", 6}, {"units", {{"side", "friendly"}, {"in_aura", "Synapse"}}}}}};
+    const std::vector<Json> refused = {
+        {{"when", friendly_aura}, {"while", {{"in_aura", "Synapse"}}}, {"do", hit}},
+        {{"when", friendly_aura},
+         {"while", {{"any_of", Json::array({{{"in_aura", "Synapse"}}, {{"battle_shocked", true}}})}}},
+         {"do", hit}},
+        {{"when", in_aura_units}, {"do", hit}},
+        {{"who", "bearer"},
+         {"while", {{"in_aura", "Synapse"}}},
+         {"do", Json::array({{{"modify", {{"value", "range_in"}, {"rule", "Synapse"}, {"add", 3}}}}})}},
+    };
+    for (const Json& e : refused) {
+        const std::string why = refusal(one_effect(e));
+        EXPECT_NE(why.find("D-164 (own decision): an aura's conditions"), std::string::npos) << e.dump() << ": " << why;
+    }
+    // Not an aura and no change to one's range: read as any other condition.
+    EXPECT_EQ(refusal(one_effect({{"who", "unit"}, {"while", {{"in_aura", "Synapse"}}}, {"do", hit}})), "accepted");
+}
+
+TEST(D164_Reader, ACostChangeHasNoStepCondition) {
+    for (const char* key : {"if", "unless"}) {
+        const Json e = {{"when", {{"on", "stratagem_targets"}}},
+                        {"who", "unit"},
+                        {"decision", "optional"},
+                        {"do", Json::array({{{"cp", {{"stratagem_cost", -1}}}, {key, {{"objective", "any"}}}}})}};
+        const std::string why = refusal(one_effect(e));
+        EXPECT_NE(why.find("D-164 (own decision): a cost change (15.01.01) has no"), std::string::npos) << key << ": " << why;
+    }
+}
+
+TEST(D164_Attacks, AnAttackersOneOfSeveralIsReadOnTheAttackingModel) {
+    // 19.03: in an attached unit each model has its own keywords; only the Chaos Lord is a CHARACTER.
+    Json lord = chaos_lord();
+    lord["attached_to"] = 0;
+    lord.erase("formation");  // 19.01: set up with its bodyguard unit
+    const Json attacker = {{"any_of", Json::array({{{"keywords", Json::array({"CHARACTER"})}},
+                                                   {{"keywords", Json::array({"PSYKER"})}}})}};
+    const Json effect = {{"who", "unit"},
+                         {"do", Json::array({{{"modify", {{"value", "hit"}, {"add", 1}, {"attacks", {{"attacker", attacker}}}}}}})}};
+    Battle b = battle({}, {lord}, {}, csm_strike_force(), {{Side::A, "Probe", probe_record(effect), {"Chaos Lord"}}});
+    Unit& legion = *b.gs.find_unit(b.legion);
+    const Unit& gants = *b.gs.find_unit(b.gants);
+    EXPECT_EQ(modifiers_of(b.gs, legion, model_of(legion, "Chaos Lord"), "Plasma pistol", gants, ModifiedValue::HitRoll),
+              1u);
+    EXPECT_EQ(
+        modifiers_of(b.gs, legion, model_of(legion, "Legionary w/ boltgun"), "Boltgun", gants, ModifiedValue::HitRoll), 0u);
+}
+
 TEST(D164_OnceEach, AChoiceWithNoOptionLeftBesidesUnlikesIsSkipped) {
     const Json options = Json::array({Json::array({{{"modify", {{"value", "M"}, {"add", 1}}}}}),
                                       Json::array({{{"modify", {{"value", "Ld"}, {"improve", 1}}}}}),
