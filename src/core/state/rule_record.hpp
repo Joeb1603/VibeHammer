@@ -72,6 +72,32 @@ struct RuleKey {
 // M149 (D-151): "any_keywords" (at least one of them: "PSYKER/DAEMON"); and, where a rule reads them from a model or
 // unit of its own (a stratagem_targets trigger: the rule's models; a selection: its subject unit), "within_in" (within
 // that many inches of it) and "visible" (visible to it, 10.01).
+// M158 (D-164): the unit's state a filter can require (D-163's C1-C8), read for the filter's unit when the filter is read:
+// - "strength" (Rules Appendix): "starting" (at its Starting Strength), "below_starting", "below_half" (Below
+//   Half-strength) or "at_or_below_half";
+// - "battle_shocked" (01.07): true or false;
+// - "this_turn" / "this_phase": what the unit did ("charged": made a Charge move, 11.04; "advanced"; "fell_back";
+//   "disembarked", 18.04; "arrived": set up from reserves, an ingress move, app 20.03.01's "set up as Reinforcements";
+//   "deep_strike": set up using 24.09 Deep Strike; "targeted": selected as the target of one or more attacks, this phase
+//   only), every one listed;
+// - "objective" (14.02): within range of one or more objective markers ("any"), of one its record's side controls
+//   ("controlled"), of one that side does not control ("not_controlled"), or of none ("none");
+// - "opponent_zone": {"wholly_within_in": N}: wholly within N" of the record's opponent's deployment zone;
+// - "edge": {"within_in": N}: within N" of one or more battlefield edges;
+// - "near": {"within_in": N or "engaged": true, "units": filter, "none": true}: within N" (or Engagement Range) of one or
+//   more other units of the filter (never the unit itself; with "none": of none of them);
+// - "in_aura": a rule's name: within that rule's aura of the record's side ("within Synapse Range of your army");
+// - "models": {"contains": [model types], "at_least": N, "every_other": filter, "except": [model types]}: the unit's
+//   make-up (a model of each type; N or more models; every model but the rule's own and those types matching the
+//   filter's keywords);
+// - "any_of": [filters]: one or more of them holds ("Battle-shocked and/or Below Half-strength").
+// A model filter (an aura's "from" and "models", an effect's "models", an attacker) can also name "types" (the model's
+// type is one of them) and "bodyguard" (true: the model is in no leader or support part of its unit, 19.01).
+enum class RecordStrength : std::uint8_t { Any, Starting, BelowStarting, BelowHalf, AtOrBelowHalf };
+enum class RecordEvent : std::uint8_t { Charged, Advanced, FellBack, Disembarked, Arrived, DeepStrike, Targeted };
+enum class RecordObjectiveRange : std::uint8_t { Any, Controlled, NotControlled, None };
+[[nodiscard]] std::string_view to_string(RecordEvent e);
+
 struct RecordUnitFilter {
     std::optional<bool> friendly;
     std::vector<std::string> keywords;
@@ -80,6 +106,33 @@ struct RecordUnitFilter {
     std::vector<std::string> any_keywords;
     int within_in = 0;
     bool visible = false;
+    // M158 (D-164): the unit's state (above), every part of which must hold.
+    RecordStrength strength = RecordStrength::Any;
+    std::optional<bool> battle_shocked;
+    std::vector<RecordEvent> this_turn;
+    std::vector<RecordEvent> this_phase;
+    std::optional<RecordObjectiveRange> objective;
+    int opponent_zone_in = 0;
+    int edge_in = 0;
+    int near_in = 0;
+    bool near_engaged = false;
+    bool near_none = false;
+    std::vector<RecordUnitFilter> near;  // the units near it (one filter; a vector: the type is incomplete here)
+    std::string in_aura;
+    std::vector<std::string> has_models;
+    int at_least_models = 0;
+    std::vector<RecordUnitFilter> every_other;  // one filter
+    std::vector<std::string> except_models;
+    std::vector<RecordUnitFilter> any_of;
+    // M158 (D-164): a model filter's own parts.
+    std::vector<std::string> types;
+    bool bodyguard = false;
+    // Whether the filter reads any of M158's state (a filter of keywords alone reads none).
+    [[nodiscard]] bool reads_state() const {
+        return strength != RecordStrength::Any || battle_shocked || !this_turn.empty() || !this_phase.empty() ||
+               objective || opponent_zone_in != 0 || edge_in != 0 || !near.empty() || !in_aura.empty() ||
+               !has_models.empty() || at_least_models != 0 || !every_other.empty() || !any_of.empty();
+    }
     friend bool operator==(const RecordUnitFilter&, const RecordUnitFilter&) = default;
 };
 
@@ -99,6 +152,15 @@ struct RecordAttackFilter {
     std::optional<WeaponAbility> ability;
     // M150 (D-152): "if the bearer's unit Fell Back this turn": the attacking unit made a fall-back move this turn.
     bool fell_back = false;
+    // M158 (D-164): the attack itself (C9): a Psychic Attack (22.03: its weapon has [PSYCHIC]); the target is the closest
+    // eligible enemy unit (D-010: tied for closest among the enemy units visible to the attacking model); the target is
+    // hidden (13.09: every model of it); the attack's S is greater than the target's T (both as modified). A "target" or
+    // an "attacker" may also require M158's unit state (RecordUnitFilter), the attacker's read on the attacking unit
+    // (with "against" too: "if that enemy unit is Battle-shocked").
+    bool psychic = false;
+    bool closest = false;
+    bool hidden = false;
+    bool s_greater_than_t = false;
     friend bool operator==(const RecordAttackFilter&, const RecordAttackFilter&) = default;
 };
 
@@ -115,6 +177,9 @@ struct RecordModify {
     // focus of hatred as a target of that unit's charge, add 1 to the Charge roll"), read when charge targets are
     // selected (11.04).
     std::optional<RecordUnitFilter> charge_target;
+    // M158 (D-164): with value BattleShockRoll ("battle_shock_test"; "tests": Leadership tests too, 01.06.01): the
+    // modifier of each Battle-shock (and Leadership) test taken for the effect's unit ("subtract 1 from that test").
+    bool leadership_tests = false;
     friend bool operator==(const RecordModify&, const RecordModify&) = default;
 };
 
@@ -256,6 +321,10 @@ enum class RecordWho : std::uint8_t {
     Models,   // "this_model" / "bearer": the rule's own models (an enhancement's, a wargear ability's bearers)
     Leaders,  // "leaders": the models of the CHARACTER leading the unit (19.04)
     Army,     // M148 (D-150): "army": the rule is the army's, used once for it (a trigger's who)
+    // M158 (D-164): "selected": the effect's blocks hold for the units its "select" step selected, friendly or enemy
+    // ("until the end of the phase, each time a model in that unit makes an attack, subtract 1 from the Hit roll": W1);
+    // a triggered effect's or a stratagem's with a select step.
+    Selected,
 };
 
 // M148 (D-150): the triggers (D-147 section 2's "on").
@@ -318,6 +387,9 @@ struct RecordTestModifier {
     int add = 0;  // "add" or "subtract" (negative)
     int within_in = 0;
     std::optional<RecordUnitFilter> of;
+    // M158 (D-164): "if": only for a tested unit of this filter ("subtracting 1 if that enemy unit is Below
+    // Half-strength"; C10).
+    std::optional<RecordUnitFilter> unit_if;
     friend bool operator==(const RecordTestModifier&, const RecordTestModifier&) = default;
 };
 struct RecordMortalWounds {
@@ -353,6 +425,8 @@ struct RecordChoose {
     std::uint32_t options = 0;
     std::string as;
     std::string unlike;
+    // M158 (D-164): "once_each": each option can be chosen once per battle by its side (Synaptic Imperatives: F2).
+    bool once_each = false;
     friend bool operator==(const RecordChoose&, const RecordChoose&) = default;
 };
 // M149 (D-151): a row of a roll's table: on a face from `from` to `to`, these mortal wounds.
@@ -362,11 +436,21 @@ struct RecordTableRow {
     RecordMortalWounds mortal_wounds;
     friend bool operator==(const RecordTableRow&, const RecordTableRow&) = default;
 };
+// M158 (D-164): a modifier of a roll step's D6 (C10): "add" N if the rule's unit (its own models: the bearer) is of the
+// filter "if", or N for each unit on the battlefield of the filter "per" ("for each Battle-shocked enemy unit").
+struct RecordRollModifier {
+    int add = 1;
+    std::optional<RecordUnitFilter> if_subject;
+    std::optional<RecordUnitFilter> per;
+    friend bool operator==(const RecordRollModifier&, const RecordRollModifier&) = default;
+};
 // "roll": one D6; on "on"+ the player gains "cp" CP. M149 (D-151): or a table of results ("table": Fleshy Curse's D6).
+// M158 (D-164): "modifiers" of the D6 (its CP form).
 struct RecordRollStep {
     int on = 4;
     int cp = 0;
     std::vector<RecordTableRow> table;
+    std::vector<RecordRollModifier> modifiers;
     friend bool operator==(const RecordRollStep&, const RecordRollStep&) = default;
 };
 // M149 (D-151): "heal": the subject unit heals `amount` wounds (app 02.02.04: each wound to a model that has lost
@@ -407,6 +491,9 @@ struct RecordAura {
     std::string range_value;  // the name in "values", or empty
     int range_in = 0;
     RecordUnitFilter units;
+    // M158 (D-164): "models": the aura holds for the models of this filter within range ("while a friendly War Dog model
+    // is within 6\" of this model, ... that War Dog model": W3), measured to each of them; absent: the unit as 22.01.
+    std::optional<RecordUnitFilter> models;
     friend bool operator==(const RecordAura&, const RecordAura&) = default;
 };
 
@@ -434,6 +521,18 @@ struct RecordEffect {
     // M151 (D-153): with RecordWhen::WoundsRemaining, the range of the model's wounds remaining (02.02.05) it holds in.
     int wounds_from = 0;
     int wounds_to = 0;
+    // M158 (D-164): "while": a condition on the rule's own unit (its models: the bearer's, a selection's subject),
+    // read whenever the effect's blocks are (a passive, triggered or stratagem effect; with an aura, on the aura's
+    // source unit): M158's unit state and "on_battlefield" (true: "while this model is on the battlefield").
+    std::optional<RecordUnitFilter> while_unit;
+    bool while_on_battlefield = false;
+    // M158 (D-164): "models": the effect's blocks hold only for the unit's models of this filter (CHARACTER, Bodyguard,
+    // DAMNED models: W3); a read for the whole unit holds when one of its models is of it.
+    std::optional<RecordUnitFilter> models;
+    // M158 (D-164): each step's own condition on the rule's unit (the stratagem's target, the triggered rule's subject):
+    // "if" (absent: always) and, with "unless", its negation ("if your unit is a BATTLELINE unit, ... instead").
+    std::vector<std::optional<RecordUnitFilter>> step_if;
+    std::vector<bool> step_unless;
 };
 
 // M150 (D-152): the effect ends in a Normal move (its last step).
@@ -475,6 +574,9 @@ struct RuleRecord {
     nlohmann::json json;  // as read; to_json writes it back exactly
     // Derived from `json` by parse_rule_record:
     RuleKey key;
+    // M158 (D-164, F1): the other datasheets whose ability has the same name and text (the source's "datasheets": one
+    // record for a text on several datasheets, "Damaged: 1-5 Wounds Remaining"); record_is_for reads them.
+    std::vector<std::string> also_ids;
     std::string hash;                                     // "fnv1a64:..."
     std::string army_faction;                             // 22.02 ("If your Army Faction is ..."); empty: none
     std::vector<std::pair<std::string, int>> values;      // "values" (a rule's own numbers, inches for a range)

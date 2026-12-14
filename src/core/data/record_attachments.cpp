@@ -4,6 +4,7 @@
 
 #include "core/data/load_error.hpp"
 #include "core/model/attached.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/state/game_state.hpp"
 
 namespace wh40k::core {
@@ -75,6 +76,7 @@ void write_grants(GameState& state, const ArmyRulesState& rules, const RecordAtt
             grant.ability = g->core_ability;
             grant.keyword = g->keyword;
             const auto give = [&](Unit& u, const Model& m, std::vector<ModelId> sources) {
+                if (e.models && !record_model_matches(*e.models, u, m)) return;  // M158 (D-164, W3)
                 Model& target = *std::find_if(u.models.begin(), u.models.end(), [&m](const Model& x) { return x.id == m.id; });
                 GrantedRule r = grant;
                 r.sources = std::move(sources);
@@ -104,7 +106,8 @@ void write_grants(GameState& state, const ArmyRulesState& rules, const RecordAtt
                         if (part != nullptr && part->role == AttachedRole::Leader) give(*u, m, a.models);
                         break;
                     }
-                    case RecordWho::Army: break;  // D-150: only on a triggered effect
+                    case RecordWho::Army: break;      // D-150: only on a triggered effect
+                    case RecordWho::Selected: break;  // M158 (D-164): only on a triggered effect or a stratagem
                 }
             }
         }

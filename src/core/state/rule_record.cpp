@@ -66,10 +66,165 @@ WeaponKind weapon_kind(const Json& v, const std::string& where) {
     fail(where, "D-148: a type is \"ranged\" or \"melee\", not " + v.dump());
 }
 
+// M158 (D-164): the names of a filter's state parts.
+constexpr std::array<std::pair<RecordEvent, std::string_view>, 7> kEvents{{
+    {RecordEvent::Charged, "charged"},
+    {RecordEvent::Advanced, "advanced"},
+    {RecordEvent::FellBack, "fell_back"},
+    {RecordEvent::Disembarked, "disembarked"},
+    {RecordEvent::Arrived, "arrived"},
+    {RecordEvent::DeepStrike, "deep_strike"},
+    {RecordEvent::Targeted, "targeted"},
+}};
+
+RecordUnitFilter unit_filter(const Json& j, const std::string& where, bool relative = false, bool model = false);
+
+std::vector<RecordEvent> events_of(const Json& j, bool phase, const std::string& where) {
+    if (!j.is_array() || j.empty()) fail(where, "D-164: \"this_turn\" and \"this_phase\" list what the unit did");
+    std::vector<RecordEvent> out;
+    for (const Json& x : j) {
+        std::optional<RecordEvent> e;
+        for (const auto& [k, n] : kEvents) {
+            if (x.is_string() && x.get_ref<const std::string&>() == n) e = k;
+        }
+        if (!e) fail(where, "D-164: " + x.dump() + " is not an event (charged, advanced, fell_back, disembarked, arrived, "
+                            "deep_strike, targeted)");
+        if ((*e == RecordEvent::Targeted) != phase) {
+            fail(where, "D-164 (own decision): \"targeted\" is this phase's, every other event this turn's");
+        }
+        out.push_back(*e);
+    }
+    return out;
+}
+
+int positive(const Json& j, std::string_view key, const std::string& where) {
+    if (!j.contains(key)) fail(where, "D-164: missing '" + std::string(key) + "'");
+    const int n = integer(j.at(key), key, where);
+    if (n < 1) fail(where, "D-164: '" + std::string(key) + "' is 1 or more");
+    return n;
+}
+
+std::vector<std::string> names_of(const Json& j, std::string_view key, const std::string& where) {
+    return keywords(j, key, where);  // a non-empty list of non-empty strings
+}
+
+// M158 (D-164): the unit state parts of a filter (RecordUnitFilter's comment).
+void state_parts(const Json& j, RecordUnitFilter& f, const std::string& where) {
+    if (j.contains("strength")) {
+        const Json& v = j.at("strength");
+        if (v == "starting") {
+            f.strength = RecordStrength::Starting;
+        } else if (v == "below_starting") {
+            f.strength = RecordStrength::BelowStarting;
+        } else if (v == "below_half") {
+            f.strength = RecordStrength::BelowHalf;
+        } else if (v == "at_or_below_half") {
+            f.strength = RecordStrength::AtOrBelowHalf;
+        } else {
+            fail(where, "D-164: a strength is \"starting\", \"below_starting\", \"below_half\" or "
+                        "\"at_or_below_half\", not " + v.dump());
+        }
+    }
+    if (j.contains("battle_shocked")) {
+        if (!j.at("battle_shocked").is_boolean()) fail(where, "D-164: \"battle_shocked\" is true or false");
+        f.battle_shocked = j.at("battle_shocked").get<bool>();
+    }
+    if (j.contains("this_turn")) f.this_turn = events_of(j.at("this_turn"), false, where);
+    if (j.contains("this_phase")) f.this_phase = events_of(j.at("this_phase"), true, where);
+    if (j.contains("objective")) {
+        const Json& v = j.at("objective");
+        if (v == "any") {
+            f.objective = RecordObjectiveRange::Any;
+        } else if (v == "controlled") {
+            f.objective = RecordObjectiveRange::Controlled;
+        } else if (v == "not_controlled") {
+            f.objective = RecordObjectiveRange::NotControlled;
+        } else if (v == "none") {
+            f.objective = RecordObjectiveRange::None;
+        } else {
+            fail(where, "D-164: an objective range is \"any\", \"controlled\", \"not_controlled\" or \"none\", not " +
+                            v.dump());
+        }
+    }
+    if (j.contains("opponent_zone")) {
+        only_keys(j.at("opponent_zone"), {"wholly_within_in"}, where + " opponent_zone");
+        f.opponent_zone_in = positive(j.at("opponent_zone"), "wholly_within_in", where);
+    }
+    if (j.contains("edge")) {
+        only_keys(j.at("edge"), {"within_in"}, where + " edge");
+        f.edge_in = positive(j.at("edge"), "within_in", where);
+    }
+    if (j.contains("near")) {
+        const Json& n = j.at("near");
+        const std::string at = where + " near";
+        only_keys(n, {"within_in", "engaged", "units", "none"}, at);
+        if (n.contains("within_in") == n.contains("engaged")) fail(at, "D-164: near is \"within_in\" N or \"engaged\"");
+        if (n.contains("within_in")) f.near_in = positive(n, "within_in", at);
+        if (n.contains("engaged")) {
+            if (n.at("engaged") != true) fail(at, "D-164: \"engaged\" is true or omitted");
+            f.near_engaged = true;
+        }
+        if (n.contains("none")) {
+            if (n.at("none") != true) fail(at, "D-164: 'none' is true or omitted");
+            f.near_none = true;
+        }
+        if (!n.contains("units")) fail(at, "D-164: near names its units");
+        f.near.push_back(unit_filter(n.at("units"), at + " units"));
+        if (!f.near.front().friendly) fail(at, "D-164: near's units name their side");
+        if (f.near_engaged && f.near.front().friendly == std::optional<bool>(true)) {
+            fail(at, "D-164: Engagement Range is of enemy units (03.04)");
+        }
+    }
+    if (j.contains("in_aura")) f.in_aura = text(j, "in_aura", where);
+    if (j.contains("models")) {
+        const Json& m = j.at("models");
+        const std::string at = where + " models";
+        only_keys(m, {"contains", "at_least", "every_other", "except"}, at);
+        f.has_models = names_of(m, "contains", at);
+        if (m.contains("at_least")) f.at_least_models = positive(m, "at_least", at);
+        if (m.contains("every_other")) {
+            f.every_other.push_back(unit_filter(m.at("every_other"), at + " every_other", false, true));
+            if (f.every_other.front().friendly || f.every_other.front().reads_state()) {
+                fail(at, "D-164: every other model's filter is of model keywords and types");
+            }
+        }
+        f.except_models = names_of(m, "except", at);
+        if (!f.except_models.empty() && f.every_other.empty()) fail(at, "D-164: \"except\" goes with \"every_other\"");
+        if (f.has_models.empty() && f.at_least_models == 0 && f.every_other.empty()) fail(at, "D-164: an empty make-up");
+    }
+    if (j.contains("any_of")) {
+        const Json& a = j.at("any_of");
+        if (!a.is_array() || a.size() < 2) fail(where, "D-164: \"any_of\" lists two or more filters");
+        for (const Json& x : a) {
+            f.any_of.push_back(unit_filter(x, where + " any_of"));
+            if (f.any_of.back().friendly) fail(where, "D-164: \"any_of\" filters have no side (the filter's own)");
+        }
+    }
+}
+
 // `relative`: the filter may measure from a model or unit of the rule's own (M149: "within_in", "visible").
-RecordUnitFilter unit_filter(const Json& j, const std::string& where, bool relative = false) {
-    only_keys(j, {"side", "keywords", "not_keywords", "selected", "any_keywords", "within_in", "visible"}, where);
+// M158 (D-164): `model`: a model filter (its "types" and "bodyguard" too); every filter reads M158's unit state.
+RecordUnitFilter unit_filter(const Json& j, const std::string& where, bool relative, bool model) {
+    if (model) {
+        only_keys(j, {"side", "keywords", "not_keywords", "selected", "any_keywords", "within_in", "visible", "strength",
+                      "battle_shocked", "this_turn", "this_phase", "objective", "opponent_zone", "edge", "near",
+                      "in_aura", "models", "any_of", "types", "bodyguard"},
+                  where);
+    } else {
+        only_keys(j, {"side", "keywords", "not_keywords", "selected", "any_keywords", "within_in", "visible", "strength",
+                      "battle_shocked", "this_turn", "this_phase", "objective", "opponent_zone", "edge", "near",
+                      "in_aura", "models", "any_of"},
+                  where);
+    }
     RecordUnitFilter f;
+    state_parts(j, f, where);  // M158 (D-164)
+    if (model) {
+        f.types = names_of(j, "types", where);
+        if (j.contains("bodyguard")) {
+            if (j.at("bodyguard") != true) fail(where, "D-164: \"bodyguard\" is true or omitted");
+            f.bodyguard = true;
+        }
+    }
     if ((j.contains("within_in") || j.contains("visible")) && !relative) {
         fail(where, "D-151: \"within_in\" and \"visible\" measure from a selection's subject or a stratagem_targets "
                     "rule's models");
@@ -104,8 +259,16 @@ RecordUnitFilter unit_filter(const Json& j, const std::string& where, bool relat
 }
 
 RecordAttackFilter attack_filter(const Json& j, const std::string& where) {
-    only_keys(j, {"type", "against", "target", "attacker", "ability", "fell_back"}, where);
+    only_keys(j, {"type", "against", "target", "attacker", "ability", "fell_back", "psychic", "closest", "hidden",
+                  "s_greater_than_t"},
+              where);
     RecordAttackFilter f;
+    // M158 (D-164): the attack's own conditions (C9).
+    for (const std::string_view key : {"psychic", "closest", "hidden", "s_greater_than_t"}) {
+        if (!j.contains(key)) continue;
+        if (j.at(key) != true) fail(where, "D-164: '" + std::string(key) + "' is true or omitted");
+        (key == "psychic" ? f.psychic : key == "closest" ? f.closest : key == "hidden" ? f.hidden : f.s_greater_than_t) = true;
+    }
     if (j.contains("fell_back")) {
         // M150 (D-152): "if the bearer's unit Fell Back this turn" (09.07): the attacking unit's.
         if (j.at("fell_back") != true) fail(where, "D-152: \"fell_back\" is true or omitted");
@@ -121,7 +284,8 @@ RecordAttackFilter attack_filter(const Json& j, const std::string& where) {
     if (j.contains("attacker")) {
         // M148 (D-150): the attacking model's keywords (Focus of Hatred's "HERETIC ASTARTES model ... (excluding DAMNED
         // models)").
-        f.attacker = unit_filter(j.at("attacker"), where + " attacker");
+        // M158 (D-164): and its model type, and the attacking unit's state (C1-C8).
+        f.attacker = unit_filter(j.at("attacker"), where + " attacker", false, true);
         if (f.attacker->friendly || !f.attacker->selected.empty()) {
             fail(where, "D-150: an attacker filter is the attacking model's keywords");
         }
@@ -144,7 +308,9 @@ RecordAttackFilter attack_filter(const Json& j, const std::string& where) {
         f.target = unit_filter(target, where + " target");
         if (f.target.friendly) fail(where, "D-148: an attack's target filter has no side");
     }
-    if (f.against && f.attacker) fail(where, "D-150: an attack against the unit has no \"attacker\" filter");
+    // M158 (D-164): an attack against the unit may name its attacker's state ("if that enemy unit is Battle-shocked"),
+    // and the attack's S against the unit's T.
+    if (f.against && (f.closest || f.hidden)) fail(where, "D-164: \"closest\" and \"hidden\" are of the attack's target");
     if (f.against && f.fell_back) fail(where, "D-152: \"fell_back\" is the attacking unit's");
     return f;
 }
@@ -239,7 +405,7 @@ struct ValueName {
     std::optional<WeaponKind> skill;
 };
 ValueName value_name(const std::string& n, const std::string& where) {
-    static const std::array<std::pair<std::string_view, ModifiedValue>, 16> kNames{{
+    static const std::array<std::pair<std::string_view, ModifiedValue>, 18> kNames{{
         {"M", ModifiedValue::Move},
         {"T", ModifiedValue::Toughness},
         {"Sv", ModifiedValue::Save},
@@ -256,6 +422,10 @@ ValueName value_name(const std::string& n, const std::string& where) {
         {"W", ModifiedValue::Wounds},
         {"A", ModifiedValue::Attacks},
         {"charge", ModifiedValue::ChargeRoll},  // M150 (D-152): with its "charge_target"
+        // M158 (D-164): a test's result: Battle-shock tests ("battle_shock_test"), or Battle-shock and Leadership tests
+        // ("tests"; RecordModify::leadership_tests).
+        {"battle_shock_test", ModifiedValue::BattleShockRoll},
+        {"tests", ModifiedValue::BattleShockRoll},
     }};
     for (const auto& [k, v] : kNames) {
         if (k != n) continue;
@@ -269,7 +439,7 @@ ValueName value_name(const std::string& n, const std::string& where) {
         return out;
     }
     fail(where, "D-148: '" + n + "' is not a value a record modifies yet (M T Sv InSv Ld OC A BS WS S AP D hit wound "
-                "charge)");
+                "charge battle_shock_test tests)");
 }
 
 bool is_model_characteristic(ModifiedValue v) {
@@ -298,6 +468,7 @@ RecordModify modify_block(const Json& j, const std::string& where) {
         const ValueName v = value_name(name, where);
         m.value = v.value;
         m.skill = v.skill;
+        m.leadership_tests = name == "tests";  // M158 (D-164)
     }
     int ops = 0;
     for (const std::string_view op : {"set", "add", "subtract", "multiply", "divide", "improve", "worsen"}) {
@@ -334,6 +505,13 @@ RecordModify modify_block(const Json& j, const std::string& where) {
         const int g = integer(j.at("not_cumulative"), "not_cumulative", where);
         if (g < 1 || g > 255) fail(where, "D-148: a not_cumulative group is 1-255");
         m.modifier.not_cumulative = static_cast<std::uint8_t>(g);
+    }
+    if (m.value == ModifiedValue::BattleShockRoll) {
+        // M158 (D-164, own decision): a test's modifier adds or subtracts a number (02.02.01), for the effect's unit.
+        if ((m.modifier.op != ModifierOp::Add && m.modifier.op != ModifierOp::Subtract) || j.contains("attacks") ||
+            j.contains("bound")) {
+            fail(where, "D-164: a test's modifier adds or subtracts a number, with no attacks or bound");
+        }
     }
     if (j.contains("attacks")) {
         if (is_model_characteristic(m.value) || m.value == ModifiedValue::AuraRange) {
@@ -732,7 +910,7 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
         }
         if (b.contains("modifiers")) {
             for (const Json& m : b.at("modifiers")) {
-                only_keys(m, {"add", "subtract", "within"}, at + " modifier");
+                only_keys(m, {"add", "subtract", "within", "if"}, at + " modifier");
                 RecordTestModifier x;
                 if (m.contains("add") == m.contains("subtract")) fail(at, "D-150: a modifier adds or subtracts");
                 x.add = m.contains("add") ? integer(m.at("add"), "add", at) : -integer(m.at("subtract"), "subtract", at);
@@ -744,6 +922,11 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
                     if (x.within_in < 1) fail(at, "D-150: a range is at least 1\"");
                     if (!w.contains("of")) fail(at, "D-150: \"within\" names the units (\"of\")");
                     x.of = unit_filter(w.at("of"), at + " of");
+                }
+                if (m.contains("if")) {
+                    // M158 (D-164): the tested unit's state (C10: "subtracting 1 if it is Below Half-strength").
+                    x.unit_if = unit_filter(m.at("if"), at + " if");
+                    if (x.unit_if->friendly) fail(at, "D-164: a test modifier's \"if\" is the tested unit's (no side)");
                 }
                 t.modifiers.push_back(std::move(x));
             }
@@ -851,10 +1034,29 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
         return r;
     }
     if (kind == "roll") {
-        only_keys(b, {"on", "do"}, at);
+        only_keys(b, {"on", "do", "modifiers"}, at);
         RecordStep step{std::in_place_type<RecordRollStep>};  // built in place, as the table's form above
         RecordRollStep& x = std::get<RecordRollStep>(step);
         x.on = integer(b.at("on"), "on", at);
+        if (b.contains("modifiers")) {
+            // M158 (D-164): the D6's modifiers (C10): +N if the rule's unit is of a filter, or +N per unit of one.
+            const Json& ms = b.at("modifiers");
+            if (!ms.is_array() || ms.empty()) fail(at, "D-164: \"modifiers\" is a non-empty list");
+            for (const Json& m : ms) {
+                only_keys(m, {"add", "if", "per"}, at + " modifier");
+                RecordRollModifier r;
+                r.add = positive(m, "add", at);
+                if (m.contains("if") == m.contains("per")) fail(at, "D-164: a roll's modifier has \"if\" or \"per\"");
+                if (m.contains("if")) {
+                    r.if_subject = unit_filter(m.at("if"), at + " if");
+                    if (r.if_subject->friendly) fail(at, "D-164: a roll modifier's \"if\" is the rule's unit's (no side)");
+                } else {
+                    r.per = unit_filter(m.at("per"), at + " per");
+                    if (!r.per->friendly) fail(at, "D-164: \"per\" names its units' side");
+                }
+                x.modifiers.push_back(std::move(r));
+            }
+        }
         if (x.on < 2 || x.on > 6) fail(at, "D-150: a D6's success is 2-6");
         const Json& d = b.at("do");
         if (!d.is_array() || d.size() != 1 || !d[0].is_object() || d[0].size() != 1 || !d[0].contains("cp") ||
@@ -881,9 +1083,16 @@ bool is_step(const std::string& kind) {
 }
 
 RecordAura aura_of(const Json& j, const RuleRecord& r, const std::string& where) {
-    only_keys(j, {"from", "range", "units"}, where);
+    only_keys(j, {"from", "range", "units", "models"}, where);
     RecordAura a;
-    if (j.contains("from")) a.from = unit_filter(j.at("from"), where + " from");
+    if (j.contains("from")) a.from = unit_filter(j.at("from"), where + " from", false, true);
+    if (j.contains("models")) {
+        // M158 (D-164): the models it holds for, each measured to (W3).
+        a.models = unit_filter(j.at("models"), where + " models", false, true);
+        if (a.models->friendly || a.models->reads_state() || !a.models->selected.empty()) {
+            fail(where, "D-164: an aura's \"models\" are of model keywords, types or \"bodyguard\"");
+        }
+    }
     if (!j.contains("range")) fail(where, "D-148: an aura has a range");
     const Json& range = j.at("range");
     if (range.is_string()) {
@@ -930,6 +1139,11 @@ void check_triggered(RecordEffect& e, const std::string& where) {
     // M150 (D-152, own decisions): a move is a unit's (its subject's) last step; a redeploy is the army's, after
     // deployment, and the effect's only step.
     if (o.unengaged && e.who == RecordWho::Army) fail(where, "D-152: \"unengaged\" is the rule's unit's");
+    if (e.who == RecordWho::Selected && std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& x) {
+            return std::holds_alternative<RecordMoveStep>(x) || std::holds_alternative<RecordRedeploy>(x);
+        })) {
+        fail(where, "D-164 (own decision): a selected unit's effect has no move or redeploy step");
+    }
     for (std::size_t k = 0; k < e.steps.size(); ++k) {
         if (std::holds_alternative<RecordMoveStep>(e.steps[k])) {
             if (k + 1 != e.steps.size() || e.who == RecordWho::Army) {
@@ -964,12 +1178,15 @@ void check_triggered(RecordEffect& e, const std::string& where) {
     for (const RecordBlock& b : e.blocks) {
         if (const auto* g = std::get_if<RecordGrant>(&b)) {
             if (!g->keyword.empty()) fail(where, "D-150 (own decision): a triggered effect grants no keyword (it waits)");
-            if (g->core_ability && (e.lifetime != RuleLifetime::Battle || e.who != RecordWho::Models)) {
+            // M158 (D-164): or the selected units' for the effect's lifetime (written at the selection, removed with it).
+            if (g->core_ability && e.who != RecordWho::Selected &&
+                (e.lifetime != RuleLifetime::Battle || e.who != RecordWho::Models)) {
                 fail(where, "D-150 (own decision): a triggered core ability is the bearer's for the battle (written into "
                             "the model)");
             }
         } else if (const auto* m = std::get_if<RecordModify>(&b)) {
-            if (m->value == ModifiedValue::AuraRange || m->attacks.against) {
+            // M158 (D-164): or of the attacks against a selected unit ("each time an attack targets that unit").
+            if (m->value == ModifiedValue::AuraRange || (m->attacks.against && e.who != RecordWho::Selected)) {
                 fail(where, "D-150 (own decision): a triggered modify is of the subject's own values and attacks");
             }
         } else if (std::holds_alternative<RecordRollChange>(b) || std::holds_alternative<RecordCover>(b) ||
@@ -1000,8 +1217,9 @@ void check_stratagem_effect(const RecordEffect& e, const std::string& where) {
         if (const auto* g = std::get_if<RecordGrant>(&b)) {
             if (!g->keyword.empty()) fail(where, "D-151 (own decision): a stratagem grants no keyword (it waits)");
         } else if (const auto* m = std::get_if<RecordModify>(&b)) {
-            if (m->value == ModifiedValue::AuraRange || is_model_characteristic(m->value)) {
-                fail(where, "D-151 (own decision): a stratagem modifies its units' attacks (it waits for the others)");
+            // M158 (D-164): and its units' characteristics and tests (W1: a selected unit's too).
+            if (m->value == ModifiedValue::AuraRange) {
+                fail(where, "D-151 (own decision): a stratagem modifies its units' own values and attacks");
             }
         } else if (!std::holds_alternative<RecordCritical>(b) && !std::holds_alternative<RecordConsolidation>(b) &&
                    !std::holds_alternative<RecordEligible>(b) && !std::holds_alternative<RecordFightOnDeath>(b) &&
@@ -1041,11 +1259,32 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
     if (stratagem) {
         // M149 (D-151): a stratagem's WHEN, TARGET and CP are the record's; an effect is its blocks and steps, how long
         // they last, and an "if" read as it is used.
-        only_keys(j, {"do", "for", "if"}, where);
+        only_keys(j, {"do", "for", "if", "while", "models", "who"}, where);
     } else {
-        only_keys(j, {"when", "who", "do", "decision", "limit", "for"}, where);
+        only_keys(j, {"when", "who", "do", "decision", "limit", "for", "while", "models"}, where);
     }
     RecordEffect e;
+    if (j.contains("while")) {
+        // M158 (D-164): a condition on the rule's own unit, read whenever the effect's blocks are.
+        Json w = j.at("while");
+        if (w.is_object() && w.contains("on_battlefield")) {
+            if (w.at("on_battlefield") != true) fail(where, "D-164: \"on_battlefield\" is true or omitted");
+            e.while_on_battlefield = true;
+            w.erase("on_battlefield");
+        }
+        if (!w.is_object() || (w.empty() && !e.while_on_battlefield)) fail(where, "D-164: \"while\" is a condition");
+        if (!w.empty()) {
+            e.while_unit = unit_filter(w, where + " while");
+            if (e.while_unit->friendly) fail(where, "D-164: \"while\" is the rule's own unit's (no side)");
+        }
+    }
+    if (j.contains("models")) {
+        // M158 (D-164): the unit's models the blocks hold for (W3).
+        e.models = unit_filter(j.at("models"), where + " models", false, true);
+        if (e.models->friendly || e.models->reads_state() || !e.models->selected.empty()) {
+            fail(where, "D-164: an effect's \"models\" are of model keywords, types or \"bodyguard\"");
+        }
+    }
     if (j.contains("if")) {
         const Json& c = j.at("if");
         if (!c.is_object() || c.size() != 1 || !c.contains("in_aura")) {
@@ -1089,7 +1328,11 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
     if (j.contains("who")) {
         if (e.when == RecordWhen::Aura) fail(where, "D-148: an aura's \"units\" are its who (22.01)");
         const std::string who = text(j, "who", where);
-        if (who == "unit") {
+        if (stratagem && who != "selected") fail(where, "D-164: a stratagem's who is its targets, or \"selected\"");
+        if (who == "selected") {
+            if (!e.trigger && !stratagem) fail(where, "D-164: \"selected\" is a triggered effect's or a stratagem's who");
+            e.who = RecordWho::Selected;  // M158 (D-164): W1
+        } else if (who == "unit") {
             e.who = RecordWho::Unit;
         } else if (who == "this_model" || who == "bearer") {
             e.who = RecordWho::Models;
@@ -1113,8 +1356,10 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         const Json& f = j.at("for");
         const std::optional<RuleLifetime> l = f.is_string() ? rule_lifetime_from_string(f.get<std::string>()) : std::nullopt;
         if (!l) {
-            fail(where, "D-150: \"for\" is \"phase\", \"turn\", \"battle_round\", \"until_your_next_command_phase\" or "
-                        "\"battle\", not " + f.dump());
+            fail(where, "D-150: \"for\" is \"phase\", \"turn\", \"battle_round\", \"until_your_next_command_phase\", "
+                        "\"battle\" (D-164: \"until_your_next_turn\", \"until_your_next_movement_phase\", "
+                        "\"until_your_next_shooting_phase\", \"until_end_of_your_next_fight_phase\", "
+                        "\"until_end_of_opponents_next_turn\", \"until_has_shot\"), not " + f.dump());
         }
         e.lifetime = *l;
         if (e.lifetime == RuleLifetime::Attacks && !stratagem) {
@@ -1123,8 +1368,25 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         }
     }
     if (!j.contains("do") || !j.at("do").is_array() || j.at("do").empty()) fail(where, "D-148: \"do\" is a non-empty list");
-    for (const Json& b : j.at("do")) {
+    for (const Json& raw : j.at("do")) {
+        // M158 (D-164): a step's own condition on the rule's unit ("if" or "unless").
+        Json b = raw;
+        std::optional<RecordUnitFilter> step_if;
+        bool unless = false;
+        if (b.is_object() && b.size() == 2 && (b.contains("if") != b.contains("unless"))) {
+            const std::string ck = b.contains("if") ? "if" : "unless";
+            step_if = unit_filter(b.at(ck), where + " " + ck);
+            if (step_if->friendly) fail(where, "D-164: a step's \"" + ck + "\" is the rule's unit's (no side)");
+            unless = ck == "unless";
+            b.erase(ck);
+        }
+        const auto push_step = [&](RecordStep st) {
+            e.steps.push_back(std::move(st));
+            e.step_if.push_back(step_if);
+            e.step_unless.push_back(unless);
+        };
         const std::string kind = b.is_object() && b.size() == 1 ? b.begin().key() : std::string();
+        if (step_if && !is_step(kind)) fail(where, "D-164: \"if\" and \"unless\" go with a step");
         if (kind == "cp" && b.at(kind).is_object()) {
             // M149 (D-151): 15.01.01: a stratagem_targets rule's change to that use's CP cost.
             only_keys(b.at(kind), {"stratagem_cost"}, where + " cp");
@@ -1151,11 +1413,16 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
             const Json& c = b.at(kind);
             RecordChoose chosen;
             if (c.is_object()) {
-                only_keys(c, {"options", "as", "unlike", "names"}, at);
+                only_keys(c, {"options", "as", "unlike", "names", "once_each"}, at);
                 if (c.contains("as")) chosen.as = text(c, "as", at);
                 if (c.contains("unlike")) chosen.unlike = text(c, "unlike", at);
-                if (!c.contains("as") && !c.contains("unlike") && !c.contains("names")) {
-                    fail(at, "D-153: a choice's object form has \"as\", \"unlike\" or \"names\"");
+                if (c.contains("once_each")) {
+                    // M158 (D-164, F2): each option once per battle for its side.
+                    if (c.at("once_each") != true) fail(at, "D-164: \"once_each\" is true or omitted");
+                    chosen.once_each = true;
+                }
+                if (!c.contains("as") && !c.contains("unlike") && !c.contains("names") && !c.contains("once_each")) {
+                    fail(at, "D-153: a choice's object form has \"as\", \"unlike\", \"names\" or \"once_each\"");
                 }
             }
             const Json& opts = c.is_object() ? c.at("options") : c;
@@ -1179,10 +1446,24 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
                 }
             }
             chosen.options = static_cast<std::uint32_t>(opts.size());
-            e.steps.push_back(std::move(chosen));
+            push_step(std::move(chosen));
             continue;
         }
-        e.steps.push_back(step_of(kind, b.at(kind), at));
+        push_step(step_of(kind, b.at(kind), at));
+    }
+    if (e.who == RecordWho::Selected && std::none_of(e.steps.begin(), e.steps.end(), [](const RecordStep& x) {
+            return std::holds_alternative<RecordSelect>(x);
+        })) {
+        fail(where, "D-164: \"who\": \"selected\" goes with a select step (the units it holds for)");
+    }
+    // M158 (D-164): a passive grant of a core ability or keyword is written into the models once (D-148): it can't
+    // hold only while a condition does (a conditional core ability: M161).
+    if (!e.trigger && (e.while_unit || e.while_on_battlefield) &&
+        std::any_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
+            const auto* g = std::get_if<RecordGrant>(&b);
+            return g != nullptr && (g->core_ability || !g->keyword.empty());
+        })) {
+        fail(where, "D-164: a core ability or keyword granted while a condition holds waits for M161");
     }
     // M147 (D-149): the roller's decision and a once-per limit, on re-rolls and roll changes only; M148 (D-150): and on
     // a trigger (the use of the triggered effect).
@@ -1298,6 +1579,13 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
 
 std::string_view to_string(RuleKind k) { return kKinds[static_cast<std::size_t>(k)]; }
 
+std::string_view to_string(RecordEvent e) {
+    for (const auto& [k, n] : kEvents) {
+        if (k == e) return n;
+    }
+    return "";
+}
+
 std::string_view to_string(RecordTrigger t) {
     for (const auto& [k, n] : kTriggers) {
         if (k == t) return n;
@@ -1368,6 +1656,24 @@ RecordTarget target_of(const Json& j, const std::string& where) {
     return t;
 }
 
+namespace {
+
+// M158 (D-164, F1): a datasheet ability's source names one datasheet ("datasheet") or several with the same ability's
+// name and text ("datasheets": the first is the key's id, the others also_ids).
+std::string datasheet_ids(const Json& s, std::vector<std::string>& also, const std::string& where) {
+    if (s.contains("datasheet") == s.contains("datasheets")) fail(where, "D-164: a source names \"datasheet\" or \"datasheets\"");
+    if (s.contains("datasheet")) return text(s, "datasheet", where);
+    const std::vector<std::string> ids = keywords(s, "datasheets", where);
+    if (ids.size() < 2) fail(where, "D-164: \"datasheets\" lists two or more (one: \"datasheet\")");
+    for (std::size_t i = 0; i < ids.size(); ++i) {
+        if (std::count(ids.begin(), ids.end(), ids[i]) > 1) fail(where, "D-164: a datasheet is listed once");
+    }
+    also.assign(ids.begin() + 1, ids.end());
+    return ids.front();
+}
+
+}  // namespace
+
 RuleRecord parse_rule_record(const Json& j, const std::string& where) {
     const bool is_stratagem = j.is_object() && j.contains("source") && j.at("source").is_object() &&
                               j.at("source").value("kind", std::string()) == "stratagem";
@@ -1394,13 +1700,13 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
             r.key.name = text(s, "name", sw);
             break;
         case RuleKind::DatasheetAbility:
-            only_keys(s, {"kind", "datasheet", "name", "hash"}, sw);
-            r.key.id = text(s, "datasheet", sw);
+            only_keys(s, {"kind", "datasheet", "datasheets", "name", "hash"}, sw);
+            r.key.id = datasheet_ids(s, r.also_ids, sw);
             r.key.name = text(s, "name", sw);
             break;
         case RuleKind::WargearAbility:
-            only_keys(s, {"kind", "datasheet", "entry", "name", "hash"}, sw);
-            r.key.id = text(s, "datasheet", sw);
+            only_keys(s, {"kind", "datasheet", "datasheets", "entry", "name", "hash"}, sw);
+            r.key.id = datasheet_ids(s, r.also_ids, sw);
             r.key.name = text(s, "name", sw);
             if (s.contains("entry")) r.key.entry = text(s, "entry", sw);
             break;
@@ -1477,9 +1783,15 @@ bool record_is_for(const RuleRecord& record, const RuleKey& key) {
     if (record.key.kind != key.kind) return false;
     switch (key.kind) {
         case RuleKind::ArmyRule: return record.key.name == key.name;
-        case RuleKind::DatasheetAbility: return record.key.id == key.id && record.key.name == key.name;
+        // M158 (D-164, F1): or one of its other datasheets.
+        case RuleKind::DatasheetAbility:
+            return (record.key.id == key.id || std::find(record.also_ids.begin(), record.also_ids.end(), key.id) !=
+                                                   record.also_ids.end()) &&
+                   record.key.name == key.name;
         case RuleKind::WargearAbility:
-            return record.key.id == key.id && record.key.name == key.name && record.key.entry == key.entry;
+            return (record.key.id == key.id || std::find(record.also_ids.begin(), record.also_ids.end(), key.id) !=
+                                                   record.also_ids.end()) &&
+                   record.key.name == key.name && record.key.entry == key.entry;
         case RuleKind::DetachmentRule:
         case RuleKind::Enhancement:
         case RuleKind::Stratagem: return record.key.id == key.id;

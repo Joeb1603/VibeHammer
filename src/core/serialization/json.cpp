@@ -368,6 +368,7 @@ void to_json(Json& j, const UnitTurnFlags& v) {
     if (v.cannot_charge) j["cannot_charge"] = true;  // D-113 (18.04, 18.05): omitted when false
     if (v.cannot_shoot) j["cannot_shoot"] = true;    // D-113 (24.14): omitted when false
     if (v.disembarked) j["disembarked"] = true;      // D-113 (FAQ Q18): omitted when false
+    if (v.deep_struck) j["deep_struck"] = true;      // D-164: omitted when false
 }
 void from_json(const Json& j, UnitTurnFlags& v) {
     j.at("advanced").get_to(v.advanced);
@@ -381,6 +382,7 @@ void from_json(const Json& j, UnitTurnFlags& v) {
     v.cannot_charge = j.contains("cannot_charge") && j.at("cannot_charge").get<bool>();  // D-113
     v.cannot_shoot = j.contains("cannot_shoot") && j.at("cannot_shoot").get<bool>();     // D-113
     v.disembarked = j.contains("disembarked") && j.at("disembarked").get<bool>();        // D-113
+    v.deep_struck = j.contains("deep_struck") && j.at("deep_struck").get<bool>();        // D-164
 }
 
 // M111 (D-113): 18.01 transport capacity.

@@ -109,7 +109,7 @@ bool limit_spent(const GameState& state, const TriggeredRule& r) {
     if (e.limit == RuleLimit::None) return false;
     const RuleUse use = use_of(state, r);
     return std::any_of(state.rule_uses.begin(), state.rule_uses.end(), [&use](const RuleUse& u) {
-        return u.record == use.record && u.effect == use.effect && u.side == use.side && u.unit == use.unit;
+        return u.record == use.record && u.effect == use.effect && u.side == use.side && u.unit == use.unit && !u.option;
     });
 }
 
@@ -230,11 +230,31 @@ std::vector<UnitId> select_candidates(const GameState& state, const RuleResoluti
     return out;
 }
 
+// M158 (D-164, C10): the net modifier of a roll step's D6: "add" if the rule's unit is of the filter "if", or for each
+// unit on the battlefield of the filter "per" (own decision: not capped, the rule's own count).
+int roll_step_modifier(const GameState& state, const RuleResolution& res, const RecordRollStep& x) {
+    if (x.modifiers.empty()) return 0;
+    const Unit* own = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
+    int net = 0;
+    for (const RecordRollModifier& m : x.modifiers) {
+        if (m.if_subject) {
+            if (own != nullptr && record_unit_matches(state, *m.if_subject, res.rule.side, *own)) net += m.add;
+        } else if (m.per) {
+            for (const Unit& u : state.units) {
+                if (!is_destroyed(u) && record_unit_matches(state, *m.per, res.rule.side, u)) net += m.add;
+            }
+        }
+    }
+    return net;
+}
+
 // The modifiers of a test for `unit` (D-147's pipeline: a record source each).
 std::vector<Modifier> test_modifiers(const GameState& state, const RuleResolution& res, const RecordTest& test,
                                      const Unit& unit) {
     std::vector<Modifier> out;
     for (const RecordTestModifier& x : test.modifiers) {
+        // M158 (D-164, C10): only for a tested unit of the filter ("if that enemy unit is Below Half-strength").
+        if (x.unit_if && !record_unit_matches(state, *x.unit_if, res.rule.side, unit)) continue;
         if (x.of) {
             const float range = inches_to_mm(static_cast<float>(x.within_in));
             const bool near = std::any_of(state.units.begin(), state.units.end(), [&](const Unit& v) {
@@ -278,7 +298,8 @@ void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& 
     }
     for (const RecordBlock& b : e.blocks) {
         const auto* g = std::get_if<RecordGrant>(&b);
-        if (g == nullptr || !g->core_ability || !r.unit) continue;
+        // M158 (D-164): a "selected" effect's grants go to the units selected (SelectRuleTargets).
+        if (g == nullptr || !g->core_ability || !r.unit || e.who == RecordWho::Selected) continue;
         Unit* u = find_any_unit(state, *r.unit);
         if (u == nullptr) continue;
         for (Model& m : u->models) {
@@ -317,6 +338,32 @@ std::optional<std::uint32_t> running_excluded_option(const GameState& state) {
     if (res.step >= e.steps.size()) return std::nullopt;
     const auto* c = std::get_if<RecordChoose>(&e.steps[res.step]);
     return c != nullptr ? excluded_option(state, res.rule, *c) : std::nullopt;
+}
+
+// M158 (D-164, F2): a "once_each" choice's option its side has chosen before (each option once per battle).
+bool option_spent(const GameState& state, const TriggeredRule& r, std::uint32_t option) {
+    return std::any_of(state.rule_uses.begin(), state.rule_uses.end(), [&](const RuleUse& u) {
+        return u.record == r.record && u.effect == r.effect && u.side == r.side && u.option == option;
+    });
+}
+
+bool running_option_spent(const GameState& state, std::uint32_t option) {
+    if (!state.flow.rule_running) return false;
+    const RuleResolution& res = *state.flow.rule_running;
+    const RecordEffect& e = effect_of(state, res.rule);
+    if (res.step >= e.steps.size()) return false;
+    const auto* c = std::get_if<RecordChoose>(&e.steps[res.step]);
+    return c != nullptr && c->once_each && option_spent(state, res.rule, option);
+}
+
+// M158 (D-164): the current step's own condition on the rule's unit does not hold, as it begins: it is skipped.
+bool step_skipped(const GameState& state, const RuleResolution& res, const RecordEffect& e) {
+    if (res.step >= e.step_if.size() || !e.step_if[res.step]) return false;
+    if (res.started || res.row || res.wounded || res.distance) return false;
+    const Unit* u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
+    const bool holds = u != nullptr && record_unit_matches(state, *e.step_if[res.step], res.rule.side, *u);
+    const bool unless = res.step < e.step_unless.size() && e.step_unless[res.step];
+    return holds == unless;
 }
 
 void start_rule(GameState& state, const TriggeredRule& r, Events& events) {
@@ -564,6 +611,7 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
         }
         return PendingDecision{w->side, decision::OrderCasualties{w->id}};
     }
+    if (step_skipped(state, res, e)) return std::nullopt;  // M158 (D-164): progress skips it
     const RecordStep& st = e.steps[res.step];
     if (const auto* sel = std::get_if<RecordSelect>(&st)) {
         std::vector<UnitId> candidates = select_candidates(state, res, *sel);
@@ -575,6 +623,11 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
     if (const auto* choose = std::get_if<RecordChoose>(&st)) {
         if (res.rule.unit && !on_battlefield(state, *res.rule.unit)) return std::nullopt;
         if (shared_option(state, res.rule)) return std::nullopt;  // M151 (D-153): made for an earlier target: progress
+        if (choose->once_each) {  // M158 (D-164): every option chosen before: nothing to choose (progress)
+            bool any = false;
+            for (std::uint32_t o = 0; o < choose->options; ++o) any = any || !option_spent(state, res.rule, o);
+            if (!any) return std::nullopt;
+        }
         return PendingDecision{res.rule.side,
                                decision::ChooseRuleOption{res.rule.record, res.rule.effect, res.rule.unit, choose->options}};
     }
@@ -628,6 +681,10 @@ void triggered_rule_progress(GameState& state, Events& events) {
     }
     if (res.step >= e.steps.size()) {
         finish_rule(state, events);
+        return;
+    }
+    if (step_skipped(state, res, e)) {  // M158 (D-164): its condition doesn't hold
+        next_step(res);
         return;
     }
     const RecordStep& st = e.steps[res.step];
@@ -720,10 +777,39 @@ void triggered_rule_progress(GameState& state, Events& events) {
     next_step(res);  // a selection with no candidates, or a choice whose subject is gone
 }
 
-void end_rule_effects(GameState& state, RuleLifetime lifetime, Side side) {
+void mark_targeted(GameState& state, const std::vector<WeaponSelection>& selections) {
+    for (const WeaponSelection& s : selections) {
+        if (Unit* u = state.find_unit(s.target)) u->phase_flags.targeted = true;
+    }
+}
+
+void arm_rule_effects(GameState& state, RuleLifetime lifetime, Side side) {
+    for (ActiveRuleEffect& x : state.rule_effects) {
+        if (x.until != lifetime) continue;
+        // "your next Fight phase": its player's; "your opponent's next turn": the other player's.
+        if ((lifetime == RuleLifetime::UntilEndOfOpponentsNextTurn) == (x.side != side)) x.armed = true;
+    }
+}
+
+void end_unit_rule_effects(GameState& state, RuleLifetime lifetime, UnitId unit) {
+    for (const Side side : {Side::A, Side::B}) end_rule_effects(state, lifetime, side, unit);
+}
+
+void end_rule_effects(GameState& state, RuleLifetime lifetime, Side side, std::optional<UnitId> only) {
     if (state.rule_effects.empty()) return;
-    const auto ends = [lifetime, side](const ActiveRuleEffect& x) {
-        return x.until == lifetime && (lifetime != RuleLifetime::UntilYourNextCommandPhase || x.side == side);
+    const auto ends = [lifetime, side, only](const ActiveRuleEffect& x) {
+        if (x.until != lifetime || (only && x.unit != only)) return false;
+        switch (lifetime) {
+            // M158 (D-164): "until the start of your next ...": that player's; "until the end of your next Fight
+            // phase" / "of your opponent's next turn": once it has started (armed).
+            case RuleLifetime::UntilYourNextCommandPhase:
+            case RuleLifetime::UntilYourNextTurn:
+            case RuleLifetime::UntilYourNextMovementPhase:
+            case RuleLifetime::UntilYourNextShootingPhase: return x.side == side;
+            case RuleLifetime::UntilEndOfYourNextFightPhase: return x.armed && x.side == side;
+            case RuleLifetime::UntilEndOfOpponentsNextTurn: return x.armed && x.side != side;
+            default: return true;
+        }
     };
     std::vector<ActiveRuleEffect> ended;
     for (const ActiveRuleEffect& x : state.rule_effects) {
@@ -731,20 +817,31 @@ void end_rule_effects(GameState& state, RuleLifetime lifetime, Side side) {
     }
     std::erase_if(state.rule_effects, ends);
     // M149 (D-151): the core abilities an ended effect granted (Rapid Regeneration's Feel No Pain) end with it, unless
-    // an entry of the same record still holds for the unit.
+    // an entry of the same record still holds for the unit. M158 (D-164): a "selected" effect's, for its selected units.
+    const auto holds_for = [](const ActiveRuleEffect& y, UnitId id) {
+        return y.unit == id || std::find(y.selected.begin(), y.selected.end(), id) != y.selected.end();
+    };
     for (const ActiveRuleEffect& x : ended) {
-        if (!x.unit) continue;
-        const bool held = std::any_of(state.rule_effects.begin(), state.rule_effects.end(), [&x](const ActiveRuleEffect& y) {
-            return y.record == x.record && y.unit == x.unit;
-        });
-        if (held) continue;
-        Unit* u = find_any_unit(state, *x.unit);
-        if (u == nullptr) continue;
-        const auto strip = [&x](Model& m) {
-            std::erase_if(m.granted, [&x](const GrantedRule& g) { return g.record == x.record && g.ability; });
-        };
-        for (Model& m : u->models) strip(m);
-        for (Model& m : u->destroyed_models) strip(m);
+        std::vector<UnitId> subjects;
+        if (x.unit) subjects.push_back(*x.unit);
+        if (state.army_rules && x.record < state.army_rules->records.size() &&
+            x.effect < state.army_rules->records[x.record].effects.size() &&
+            state.army_rules->records[x.record].effects[x.effect].who == RecordWho::Selected) {
+            subjects.insert(subjects.end(), x.selected.begin(), x.selected.end());
+        }
+        for (const UnitId id : subjects) {
+            const bool held = std::any_of(state.rule_effects.begin(), state.rule_effects.end(), [&](const ActiveRuleEffect& y) {
+                return y.record == x.record && holds_for(y, id);
+            });
+            if (held) continue;
+            Unit* u = find_any_unit(state, id);
+            if (u == nullptr) continue;
+            const auto strip = [&x](Model& m) {
+                std::erase_if(m.granted, [&x](const GrantedRule& g) { return g.record == x.record && g.ability; });
+            };
+            for (Model& m : u->models) strip(m);
+            for (Model& m : u->destroyed_models) strip(m);
+        }
     }
 }
 
@@ -843,7 +940,9 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
             LeadershipRoll lr;
             lr.roll = roll_2d6(dice);
             if (test.battle_shock && battle_shock_dice(state, u) == 3) lr.third_die = dice.roll_d6();
-            const std::vector<Modifier> mods = test_modifiers(state, res, test, u);
+            std::vector<Modifier> mods = test_modifiers(state, res, test, u);
+            // M158 (D-164): the tested unit's own records' modifiers of its tests (an enemy aura's too: W2).
+            for (const Modifier& m : record_test_modifiers(state, u, test.battle_shock)) mods.push_back(m);
             lr.modifier = roll_modifiers(ModifiedValue::BattleShockRoll, mods).applied_net(ModifiedValue::BattleShockRoll);
             lr.target = leadership_target(state, u).value();
             lr.success = lr.total() >= lr.target;
@@ -898,8 +997,11 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
                 return;
             }
             const int face = dice.roll_d6();
-            const bool success = face >= x.on;
-            events.push_back(event::RuleDiceRolled{name, res.rule.side, res.rule.unit, {face}, 0, x.on, success});
+            const int modifier = roll_step_modifier(state, res, x);  // M158 (D-164, C10)
+            const bool success = face + modifier >= x.on;
+            event::RuleDiceRolled rolled{name, res.rule.side, res.rule.unit, {face}, 0, x.on, success};
+            rolled.modifier = modifier;
+            events.push_back(std::move(rolled));
             if (success) gain_cp(state, res.rule.side, x.cp, events);
             next_step(res);
             return;
@@ -1011,7 +1113,7 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::Choose
     std::vector<GameAction> out;
     const std::optional<std::uint32_t> excluded = running_excluded_option(state);  // M151 (D-153)
     for (std::uint32_t o = 0; o < d.options; ++o) {
-        if (o != excluded) out.push_back(action::ChooseRuleOption{o});
+        if (o != excluded && !running_option_spent(state, o)) out.push_back(action::ChooseRuleOption{o});
     }
     return out;
 }
@@ -1046,6 +1148,11 @@ ValidationResult validate_details(const GameState& state, Side, const action::Ch
                                          rule_option_label(state, d.record, d.effect, a.option) +
                                          ": its restriction excludes the one already selected");
     }
+    if (running_option_spent(state, a.option)) {
+        return ValidationResult::failure("D-164: " + record_name(state, d.record) + " has already selected " +
+                                         rule_option_label(state, d.record, d.effect, a.option) +
+                                         " this battle (each option once)");
+    }
     return ValidationResult::success();
 }
 
@@ -1070,6 +1177,12 @@ ValidationResult validate_details(const GameState& state, Side, const action::Se
 void apply_details(GameState& state, Side side, const action::ChooseRuleOption& a, DiceSource&, Events& events) {
     RuleResolution& res = running(state);
     if (ActiveRuleEffect* x = entry_of(state, res.rule)) x->option = a.option;  // its blocks hold from now
+    if (const auto* c = std::get_if<RecordChoose>(&effect_of(state, res.rule).steps.at(res.step)); c != nullptr && c->once_each) {
+        // M158 (D-164, F2): each option once per battle.
+        RuleUse use{res.rule.record, res.rule.effect, res.rule.side, std::nullopt, RuleLimit::OncePerBattle};
+        use.option = a.option;
+        state.rule_uses.push_back(use);
+    }
     events.push_back(event::RuleOptionChosen{record_name(state, res.rule.record), side, res.rule.unit, a.option,
                                              rule_option_label(state, res.rule.record, res.rule.effect, a.option)});
     next_step(res);
@@ -1079,7 +1192,27 @@ void apply_details(GameState& state, Side side, const action::SelectRuleTargets&
     RuleResolution& res = running(state);
     const RecordSelect& sel = std::get<RecordSelect>(effect_of(state, res.rule).steps.at(res.step));
     res.selected = a.units;
-    if (ActiveRuleEffect* x = entry_of(state, res.rule); x != nullptr && !sel.as.empty()) x->selected = a.units;
+    const RecordEffect& e = effect_of(state, res.rule);
+    // M158 (D-164, W1): a "selected" effect's blocks hold for the units selected (its entry keeps them, named or not),
+    // and the core abilities it grants are written into their models.
+    const bool for_selected = e.who == RecordWho::Selected;
+    if (ActiveRuleEffect* x = entry_of(state, res.rule); x != nullptr && (!sel.as.empty() || for_selected)) {
+        x->selected = a.units;
+    }
+    if (for_selected) {
+        for (const RecordBlock& b : e.blocks) {
+            const auto* g = std::get_if<RecordGrant>(&b);
+            if (g == nullptr || !g->core_ability) continue;
+            for (const UnitId id : a.units) {
+                Unit* u = find_any_unit(state, id);
+                if (u == nullptr) continue;
+                for (Model& m : u->models) {
+                    const GrantedRule grant{res.rule.record, g->core_ability, std::string(), {}};
+                    if (!contains(m.granted, grant)) m.granted.push_back(grant);
+                }
+            }
+        }
+    }
     events.push_back(event::RuleUnitsSelected{record_name(state, res.rule.record), side, sel.as, a.units});
     next_step(res);
 }

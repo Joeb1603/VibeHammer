@@ -84,6 +84,14 @@ struct RecordAttackEffects {
                                                         const Model& model, const WeaponProfile& profile,
                                                         const Unit& target);
 
+// M158 (D-164): `m` of `unit` is of a model filter of keywords, types and "bodyguard" (an effect's "models").
+[[nodiscard]] bool record_model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m);
+
+// M158 (D-164): the records' modifiers of a Battle-shock test (`battle_shock`) or a Leadership test taken for `unit`:
+// modify blocks of "battle_shock_test" (Battle-shock tests) and "tests" (both, 01.06.01 / 01.07.02) that hold for it,
+// an enemy aura's too (W2), each with its source. Empty without records in play.
+[[nodiscard]] std::vector<Modifier> record_test_modifiers(const GameState& state, const Unit& unit, bool battle_shock);
+
 // M148 (D-150): option `option` (0-based) of a triggered effect's choice in words, from the record as written: its
 // grants as "[LETHAL HITS]", its other blocks as their JSON ("Option 2" if the record has none).
 [[nodiscard]] std::string rule_option_label(const GameState& state, std::uint32_t record, std::uint32_t effect,

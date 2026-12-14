@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d164-test-0003",
+    "name": "Mark the Prey",
+    "hash": "fnv1a64:d164000000000003"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "selected",
+      "for": "until_your_next_turn",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "hit",
+            "subtract": 1
+          }
+        },
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 6+"
+          }
+        }
+      ]
+    }
+  ]
+}

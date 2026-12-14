@@ -87,6 +87,9 @@ struct UnitTurnFlags {
     bool cannot_shoot = false;
     // M111 (D-113): FAQ Q18: the unit made a disembark move (any kind) this turn. JSON omitted when false.
     bool disembarked = false;
+    // M158 (D-164): the unit was set up using 24.09 Deep Strike this turn (an ingress move anywhere). Recorded only with
+    // records in play (the only reader: a record's "this_turn": ["deep_strike"]). JSON omitted when false.
+    bool deep_struck = false;
     friend bool operator==(const UnitTurnFlags&, const UnitTurnFlags&) = default;
 };
 
@@ -133,6 +136,10 @@ struct UnitPhaseFlags {
     // rule that reads it), so every other state reads and writes as before; cleared on leaving each End of Phase step.
     // JSON omitted when false.
     bool moved = false;
+    // M158 (D-164): the unit was selected as the target of one or more attacks this phase (10.02's or 12.04's targets).
+    // Recorded only with records in play (the only reader: a record's "this_phase": ["targeted"]); cleared on leaving
+    // each End of Phase step. JSON omitted when false.
+    bool targeted = false;
     friend bool operator==(const UnitPhaseFlags&, const UnitPhaseFlags&) = default;
 };
 

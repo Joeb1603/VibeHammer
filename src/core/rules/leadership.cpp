@@ -1,5 +1,6 @@
 #include "core/rules/leadership.hpp"
 #include "core/rules/characteristics.hpp"
+#include "core/rules/modifier_pipeline.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/state/game_state.hpp"
 
@@ -7,6 +8,17 @@
 #include <stdexcept>
 
 namespace wh40k::core {
+
+namespace {
+
+// M158 (D-164): the net of the records' modifiers of a Battle-shock test for `unit` (D-011's caps: 02.02.01).
+int battle_shock_test_modifier(const GameState& state, const Unit& unit) {
+    const std::vector<Modifier> mods = record_test_modifiers(state, unit, true);
+    if (mods.empty()) return 0;
+    return roll_modifiers(ModifiedValue::BattleShockRoll, mods).applied_net(ModifiedValue::BattleShockRoll);
+}
+
+}  // namespace
 
 std::optional<int> leadership_target(const Unit& unit) {
     // 01.06: "equal to or greater than one or more of the Ld characteristics" == >= the lowest one.
@@ -54,6 +66,7 @@ BattleShockRoll make_battle_shock_roll(DiceSource& dice, const GameState& state,
     BattleShockRoll r;
     r.leadership.roll = roll_2d6(dice);
     if (battle_shock_dice(state, unit) == 3) r.leadership.third_die = dice.roll_d6();  // Synapse: 3D6 (D-148)
+    r.leadership.modifier = battle_shock_test_modifier(state, unit);  // M158 (D-164)
     r.leadership.target = *best;
     r.leadership.success = r.leadership.total() >= r.leadership.target;  // 01.07
     r.becomes_battle_shocked = !r.leadership.success;
@@ -67,6 +80,7 @@ BattleShockRoll battle_shock_roll_from_faces(const GameState& state, const Unit&
     BattleShockRoll r;
     r.leadership.roll = TwoD6{{faces[0], faces[1]}};
     if (faces.size() > 2) r.leadership.third_die = faces[2];
+    r.leadership.modifier = battle_shock_test_modifier(state, unit);  // M158 (D-164)
     r.leadership.target = *best;
     r.leadership.success = r.leadership.total() >= r.leadership.target;  // 01.07
     r.becomes_battle_shocked = !r.leadership.success;

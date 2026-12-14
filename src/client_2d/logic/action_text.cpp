@@ -576,6 +576,13 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
             case core::RuleLifetime::UntilYourNextCommandPhase: return "until the start of your next Command phase";
             case core::RuleLifetime::Battle: return "for the rest of the battle";
             case core::RuleLifetime::Attacks: return "until the attacking unit has finished making its attacks";
+            // M158 (D-164)
+            case core::RuleLifetime::UntilYourNextTurn: return "until the start of your next turn";
+            case core::RuleLifetime::UntilYourNextMovementPhase: return "until the start of your next Movement phase";
+            case core::RuleLifetime::UntilYourNextShootingPhase: return "until the start of your next Shooting phase";
+            case core::RuleLifetime::UntilEndOfYourNextFightPhase: return "until the end of your next Fight phase";
+            case core::RuleLifetime::UntilEndOfOpponentsNextTurn: return "until the end of your opponent's next turn";
+            case core::RuleLifetime::UntilHasShot: return "until this unit has shot";
         }
         return "";
     };

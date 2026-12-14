@@ -1,0 +1,50 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "d164-test-0006",
+    "hash": "fnv1a64:d164000000000006"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round"
+      },
+      "who": "army",
+      "for": "battle_round",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [
+                {
+                  "modify": {
+                    "value": "M",
+                    "add": 1
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "Ld",
+                    "improve": 1
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "OC",
+                    "add": 1
+                  }
+                }
+              ]
+            ],
+            "once_each": true
+          }
+        }
+      ]
+    }
+  ]
+}

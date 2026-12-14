@@ -61,6 +61,7 @@ void to_json(Json& j, const UnitPhaseFlags& v) {
     if (v.epic_challenge) j["epic_challenge"] = *v.epic_challenge;  // D-114 (15.03): omitted when absent
     if (v.smokescreen) j["smokescreen"] = true;                     // D-114 (15.10): omitted when false
     if (v.moved) j["moved"] = true;                                 // D-115 (21.02): omitted when false
+    if (v.targeted) j["targeted"] = true;                           // D-164: omitted when false
 }
 void from_json(const Json& j, UnitPhaseFlags& v) {
     j.at("selected_to_move").get_to(v.selected_to_move);
@@ -85,6 +86,7 @@ void from_json(const Json& j, UnitPhaseFlags& v) {
     }
     v.smokescreen = j.contains("smokescreen") && j.at("smokescreen").get<bool>();  // D-114
     v.moved = j.contains("moved") && j.at("moved").get<bool>();                    // D-115
+    v.targeted = j.contains("targeted") && j.at("targeted").get<bool>();           // D-164
 }
 
 // ---- moves ----

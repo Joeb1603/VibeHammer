@@ -580,7 +580,7 @@ RuleUse use_of(const GameState& state, const RuleBlockRef& ref, Side side, const
 
 bool limit_used(const GameState& state, const RuleUse& use) {
     return std::any_of(state.rule_uses.begin(), state.rule_uses.end(), [&use](const RuleUse& u) {
-        return u.record == use.record && u.effect == use.effect && u.side == use.side && u.unit == use.unit;
+        return u.record == use.record && u.effect == use.effect && u.side == use.side && u.unit == use.unit && !u.option;
     });
 }
 

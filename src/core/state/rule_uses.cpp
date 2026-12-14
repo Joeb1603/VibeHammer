@@ -18,13 +18,20 @@ constexpr std::array<std::pair<RuleLimit, std::string_view>, 4> kLimits{{
     {RuleLimit::OncePerBattle, "once_per_battle"},
 }};
 
-constexpr std::array<std::pair<RuleLifetime, std::string_view>, 6> kLifetimes{{
+constexpr std::array<std::pair<RuleLifetime, std::string_view>, 12> kLifetimes{{
     {RuleLifetime::Phase, "phase"},
     {RuleLifetime::Turn, "turn"},
     {RuleLifetime::BattleRound, "battle_round"},
     {RuleLifetime::UntilYourNextCommandPhase, "until_your_next_command_phase"},
     {RuleLifetime::Battle, "battle"},
     {RuleLifetime::Attacks, "attacks"},  // M149 (D-151)
+    // M158 (D-164):
+    {RuleLifetime::UntilYourNextTurn, "until_your_next_turn"},
+    {RuleLifetime::UntilYourNextMovementPhase, "until_your_next_movement_phase"},
+    {RuleLifetime::UntilYourNextShootingPhase, "until_your_next_shooting_phase"},
+    {RuleLifetime::UntilEndOfYourNextFightPhase, "until_end_of_your_next_fight_phase"},
+    {RuleLifetime::UntilEndOfOpponentsNextTurn, "until_end_of_opponents_next_turn"},
+    {RuleLifetime::UntilHasShot, "until_has_shot"},
 }};
 
 }  // namespace
@@ -69,6 +76,7 @@ void to_json(nlohmann::json& j, const ActiveRuleEffect& v) {
     if (!v.selected.empty()) j["selected"] = v.selected;
     j["until"] = std::string(to_string(v.until));
     if (v.wounds != 0) j["wounds"] = v.wounds;  // M151 (D-153)
+    if (v.armed) j["armed"] = true;              // M158 (D-164)
 }
 
 void from_json(const nlohmann::json& j, ActiveRuleEffect& v) {
@@ -82,6 +90,7 @@ void from_json(const nlohmann::json& j, ActiveRuleEffect& v) {
     if (const auto it = j.find("name"); it != j.end()) it->get_to(v.name);
     if (const auto it = j.find("selected"); it != j.end()) it->get_to(v.selected);
     if (const auto it = j.find("wounds"); it != j.end()) it->get_to(v.wounds);  // M151 (D-153)
+    if (const auto it = j.find("armed"); it != j.end()) it->get_to(v.armed);    // M158 (D-164)
     const std::optional<RuleLifetime> l = rule_lifetime_from_string(j.at("until").get<std::string>());
     if (!l) json_detail::bad_enum("RuleLifetime", j.at("until"));
     v.until = *l;
@@ -126,6 +135,7 @@ void to_json(nlohmann::json& j, const RuleUse& v) {
     j = nlohmann::json{{"record", v.record}, {"effect", v.effect}, {"side", v.side}};
     if (v.unit) j["unit"] = *v.unit;
     if (v.limit != RuleLimit::None) j["limit"] = std::string(to_string(v.limit));  // D-150: a window's use has none
+    if (v.option) j["option"] = *v.option;                                          // M158 (D-164)
 }
 
 void from_json(const nlohmann::json& j, RuleUse& v) {
@@ -140,6 +150,8 @@ void from_json(const nlohmann::json& j, RuleUse& v) {
         if (!l) json_detail::bad_enum("RuleLimit", *it);
         v.limit = *l;
     }
+    v.option.reset();
+    if (const auto it = j.find("option"); it != j.end()) v.option = it->get<std::uint32_t>();  // M158 (D-164)
 }
 
 }  // namespace wh40k::core

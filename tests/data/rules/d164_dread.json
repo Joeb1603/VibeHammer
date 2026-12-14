@@ -1,0 +1,69 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d164-test-0002",
+    "name": "Dread",
+    "hash": "fnv1a64:d164000000000002"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "enemy"
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "battle_shock_test",
+            "subtract": 1
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "subtract": 1,
+            "attacks": {
+              "against": true,
+              "attacker": {
+                "battle_shocked": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "range": 3,
+          "units": {
+            "side": "enemy"
+          },
+          "models": {
+            "types": [
+              "Aspiring Champion"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "T",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -913,6 +913,7 @@ void to_json(Json& j, const GameEvent& v) {
                 if (e.heal != 0) j["heal"] = e.heal;                   // D-151
                 if (e.return_models) j["return_models"] = true;        // D-151
                 if (e.move_in != 0) j["move_in"] = e.move_in;          // D-152
+                if (e.modifier != 0) j["modifier"] = e.modifier;       // D-164
             } else if constexpr (std::is_same_v<T, ModelHealed>) {
                 j["name"] = e.rule;  // D-151
                 j["unit"] = e.unit;
@@ -1453,6 +1454,7 @@ void from_json(const Json& j, GameEvent& v) {
         r.heal = j.value("heal", 0);
         r.return_models = j.value("return_models", false);
         r.move_in = j.value("move_in", 0);  // D-152
+        r.modifier = j.value("modifier", 0);  // D-164
         v = std::move(r);
     } else if (kind == "ModelHealed") {
         v = ModelHealed{j.at("name").get<std::string>(), j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(),
