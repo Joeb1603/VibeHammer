@@ -1240,3 +1240,26 @@ TEST(D164_Positions, AnOvalBasesLargestDimensionIsItsLengthWhateverItsFacing) {
     at_gap(20.0f);  // 20 + 120 mm <= 6"
     EXPECT_TRUE(record_unit_matches(b.gs, zone, Side::A, legion));
 }
+
+// ==== The review's fourth round (PR 114) ====
+
+TEST(R22_01_Auras, AnAurasRangeModifierHoldsWhileItsConditionDoes) {
+    // Side B's Dread (3" to the Aspiring Champion: -1 T) is 3" longer while the Termagants are within range of an
+    // objective.
+    const Json effect = {{"who", "bearer"},
+                         {"while", {{"objective", "any"}}},
+                         {"do", Json::array({{{"modify", {{"value", "range_in"}, {"rule", "Dread"}, {"add", 3}}}}})}};
+    Battle b = battle({{Side::B, {"d164_dread", {"Termagants"}}}}, {}, {}, csm_strike_force(),
+                      {{Side::B, "Probe", probe_record(effect), {"Termagants"}}});
+    Unit& legion = *b.gs.find_unit(b.legion);
+    Model& champion = model_of(legion, "Aspiring Champion");
+    Model& gant = b.gs.find_unit(b.gants)->models.front();
+    place(champion, 10.0f, 10.0f);
+    place(gant, 10.0f, 14.5f);  // more than 3" from the champion, within 6"
+    const int t = model_toughness(legion, champion).value;
+    EXPECT_EQ(model_toughness(b.gs, legion, champion).value, t);
+    Mission mission;
+    mission.objectives.push_back(objective_area("Here", gant.position, 3.0f));
+    b.gs.mission = mission;
+    EXPECT_EQ(model_toughness(b.gs, legion, champion).value, t - 1);
+}
