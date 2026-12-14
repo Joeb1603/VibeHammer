@@ -21,7 +21,9 @@
 
 #include "core/data/load_error.hpp"
 #include "core/dice/dice.hpp"
+#include "core/engine/attack_flow.hpp"
 #include "core/engine/engine.hpp"
+#include "core/rules/attacks.hpp"
 #include "core/rules/characteristics.hpp"
 #include "core/rules/leadership.hpp"
 #include "core/rules/record_effects.hpp"
@@ -29,6 +31,7 @@
 #include "core/serialization/json.hpp"
 #include "core/state/game_state.hpp"
 #include "core/state/mission.hpp"
+#include "core/state/queries.hpp"
 #include "core/state/rule_record.hpp"
 #include "core/state/rule_uses.hpp"
 #include "support/army_rules_helpers.hpp"
@@ -214,8 +217,8 @@ Json probe_record(Json effect, int n = 0) {
 
 Battle battle(const std::vector<std::pair<Side, std::pair<std::string, std::vector<std::string>>>>& records,
               std::vector<Json> extra_a = {}, std::vector<Json> extra_b = {}, const ArmyList& list_a = csm_strike_force(),
-              const std::vector<InlineRecord>& inline_records = {}) {
-    std::vector<Json> a{legionaries()};
+              const std::vector<InlineRecord>& inline_records = {}, Json first_a = legionaries()) {
+    std::vector<Json> a{std::move(first_a)};
     a.insert(a.end(), extra_a.begin(), extra_a.end());
     std::vector<Json> b{termagants(10.0f), termagants(40.0f)};
     b.insert(b.end(), extra_b.begin(), extra_b.end());
@@ -1069,4 +1072,101 @@ TEST(D164_OnceEach, AChoiceWithNoOptionLeftBesidesUnlikesIsSkipped) {
     // Battle round 3: 0 and 1 chosen and 2 excluded: no choice, and the game goes on.
     drive(b.gs, at_phase(turn_side(b.gs), Phase::Movement, 3));
     EXPECT_FALSE(choosing(b.gs));
+}
+
+// ==== The review's second round (PR 114) ====
+
+TEST(D164_Near, EngagementIsMeasuredFromTheRulesOwnModels) {
+    Json lord = chaos_lord();
+    lord["attached_to"] = 0;
+    lord.erase("formation");  // 19.01: set up with its bodyguard unit
+    const Json effect = {{"who", "unit"},
+                         {"while", {{"near", {{"engaged", true}, {"units", {{"side", "enemy"}}}}}}},
+                         {"do", Json::array({{{"modify", {{"value", "OC"}, {"add", 1}}}}})}};
+    Battle b = battle({}, {lord}, {}, csm_strike_force(), {{Side::A, "Probe", probe_record(effect), {"Chaos Lord"}}});
+    Unit& legion = *b.gs.find_unit(b.legion);
+    const Model& bearer = model_of(legion, "Chaos Lord");
+    const Model& bodyguard = model_of(legion, "Legionary w/ boltgun");
+    Model& gant = b.gs.find_unit(b.gants)->models.front();
+    const int oc = objective_control_characteristic(legion, bearer).value();
+    EXPECT_EQ(objective_control_characteristic(b.gs, legion, bearer), oc);
+    gant.position = Position{bodyguard.position.x, bodyguard.position.y + in(1.5f), 0.0f};  // engaged with a bodyguard
+    ASSERT_TRUE(is_engaged(b.gs, legion));
+    EXPECT_EQ(objective_control_characteristic(b.gs, legion, bearer), oc);  // not with the bearer
+    gant.position = Position{bearer.position.x, bearer.position.y + in(1.5f), 0.0f};
+    EXPECT_EQ(objective_control_characteristic(b.gs, legion, bearer), oc + 1);
+}
+
+TEST(D164_Reader, ACoreAbilityGrantedWhileAConditionHoldsIsRefusedForEveryEffect) {
+    const Json triggered = {{"when", {{"on", "start_of_phase"}, {"phase", "shooting"}, {"player", "self"}}},
+                            {"who", "unit"},
+                            {"while", {{"battle_shocked", true}}},
+                            {"do", Json::array({{{"grant", {{"core_ability", "Feel No Pain 6+"}}}}})}};
+    const std::string why = refusal(one_effect(triggered));
+    EXPECT_NE(why.find("M161"), std::string::npos) << why;
+}
+
+TEST(D164_Selected, AnAttackFilterIsReadForTheRecordsSide) {
+    // Side A's Mark on a selected enemy unit: -1 to its attacks at a unit within range of an objective A controls.
+    Battle b = marked([](Json& r) {
+        r["effects"][0]["do"][1] =
+            Json{{"modify", {{"value", "hit"}, {"subtract", 1}, {"attacks", {{"target", {{"objective", "controlled"}}}}}}}};
+    });
+    (void)apply_action_paced(b.gs, Side::A, action::SelectRuleTargets{{b.gants}});
+    Unit& legion = *b.gs.find_unit(b.legion);
+    const Unit& gants = *b.gs.find_unit(b.gants);
+    Mission mission;
+    mission.objectives.push_back(objective_area("Here", legion.models.front().position, 3.0f));
+    mission.objectives[0].controller = Side::A;
+    b.gs.mission = mission;
+    EXPECT_EQ(modifiers_of(b.gs, gants, gants.models.front(), "Fleshborer", legion, ModifiedValue::HitRoll), 1u);
+    b.gs.mission->objectives[0].controller = Side::B;
+    EXPECT_EQ(modifiers_of(b.gs, gants, gants.models.front(), "Fleshborer", legion, ModifiedValue::HitRoll), 0u);
+}
+
+TEST(D164_Selected, AttacksAgainstTheSelectedUnitAreModified) {
+    Battle b = marked([](Json& r) {
+        r["effects"][0]["do"][1] = Json{{"modify", {{"value", "hit"}, {"add", 1}, {"attacks", {{"against", true}}}}}};
+    });
+    (void)apply_action_paced(b.gs, Side::A, action::SelectRuleTargets{{b.gants}});
+    Unit& legion = *b.gs.find_unit(b.legion);
+    const Model& m = model_of(legion, "Legionary w/ boltgun");
+    EXPECT_EQ(modifiers_of(b.gs, legion, m, "Boltgun", *b.gs.find_unit(b.gants), ModifiedValue::HitRoll), 1u);
+    EXPECT_EQ(modifiers_of(b.gs, legion, m, "Boltgun", *b.gs.find_unit(b.gants2), ModifiedValue::HitRoll), 0u);
+}
+
+TEST(D164_Events, ANewTargetOfRetargetedAttacksIsTargetedThisPhase) {
+    // The Aspiring Champion with a Plasma pistol, so its attacks and a Boltgun's are two batches (04.03).
+    const Json legion_json = unit_json("chaos_chaos_space_marines/legionaries.json",
+                                       {{"Aspiring Champion", 1, {"Close combat weapon", "Plasma pistol", "Boltgun"}},
+                                        {"Legionary w/ boltgun", 4, {"Boltgun", "Bolt pistol", "Close combat weapon"}}},
+                                       30.0f);
+    Battle b = battle({{Side::A, {"d164_steadfast", {"Legionaries"}}}}, {}, {}, csm_strike_force(), {}, legion_json);
+    Unit& gants = *b.gs.find_unit(b.gants);
+    gants.models.resize(1);
+    place(gants.models.front(), 10.0f, 18.0f);
+    line_up(*b.gs.find_unit(b.gants2), 10.0f, 20.0f);
+    start_game_paced(b.gs);
+    drive(b.gs, [](const GameState& g) { return g.pending && std::holds_alternative<decision::Shoot>(g.pending->kind); });
+    Unit& legion = *b.gs.find_unit(b.legion);
+    const Model& m0 = model_of(legion, "Aspiring Champion");
+    const Model& m1 = model_of(legion, "Legionary w/ boltgun");
+    // A Plasma pistol and a Boltgun at the one Termagant: the first batch resolved destroys it.
+    const std::vector<WeaponSelection> sel{select_weapon_target(b.gs, m0.id, weapon_index(m0, "Plasma pistol"), 0, b.gants),
+                                           select_weapon_target(b.gs, m1.id, weapon_index(m1, "Boltgun"), 0, b.gants)};
+    ScriptedDice dice{4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4};
+    (void)begin_attacks(b.gs, dice, b.legion, AttackContext{AttackType::Shooting, true}, sel);
+    for (int i = 0; i < 20 && b.gs.pending && !std::holds_alternative<decision::RetargetAttacks>(b.gs.pending->kind); ++i) {
+        (void)apply_action(b.gs, decider(b.gs), neutral(b.gs), dice);
+    }
+    ASSERT_TRUE(b.gs.pending && std::holds_alternative<decision::RetargetAttacks>(b.gs.pending->kind))
+        << (b.gs.pending ? describe(b.gs, *b.gs.pending) : std::string("no decision"));
+    EXPECT_FALSE(b.gs.find_unit(b.gants2)->phase_flags.targeted);
+    const std::vector<GameAction> answers = legal_actions(b.gs, Side::A);
+    ASSERT_FALSE(answers.empty());
+    const auto& retarget = std::get<action::RetargetAttacks>(answers.front());
+    ASSERT_EQ(retarget.retargets.size(), 1u);
+    ASSERT_EQ(retarget.retargets[0].target, b.gants2);
+    (void)apply_action(b.gs, Side::A, retarget, dice);
+    EXPECT_TRUE(b.gs.find_unit(b.gants2)->phase_flags.targeted);
 }

@@ -1461,9 +1461,9 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         })) {
         fail(where, "D-164: \"who\": \"selected\" goes with a select step (the units it holds for)");
     }
-    // M158 (D-164): a passive grant of a core ability or keyword is written into the models once (D-148): it can't
-    // hold only while a condition does (a conditional core ability: M161).
-    if (!e.trigger && (e.while_unit || e.while_on_battlefield) &&
+    // M158 (D-164): a grant of a core ability or keyword is written into the models (D-148; a triggered effect's or a
+    // stratagem's when it begins, D-150): it can't hold only while a condition does (a conditional core ability: M161).
+    if ((e.while_unit || e.while_on_battlefield) &&
         std::any_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
             const auto* g = std::get_if<RecordGrant>(&b);
             return g != nullptr && (g->core_ability || !g->keyword.empty());
@@ -1572,7 +1572,9 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
             if (m->value == ModifiedValue::AuraRange && (e.who != RecordWho::Models || e.when != RecordWhen::Always)) {
                 fail(where, "D-148 (own decision): another rule's aura range is modified from the rule's own models");
             }
-            if (m->attacks.against && (e.who != RecordWho::Unit && e.when != RecordWhen::Aura)) {
+            // M158 (D-164): or for the units a "selected" effect selected.
+            if (m->attacks.against && e.who != RecordWho::Unit && e.who != RecordWho::Selected &&
+                e.when != RecordWhen::Aura) {
                 fail(where, "D-148 (own decision): attacks against a unit are modified for the whole unit");
             }
         }
