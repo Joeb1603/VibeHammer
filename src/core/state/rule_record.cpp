@@ -1120,10 +1120,14 @@ void check_triggered(RecordEffect& e, const std::string& where) {
     const bool allocated = has_trigger(o, RecordTrigger::AttackAllocated);
     if (allocated) {
         // Resilient Organism: the allocated attack's D set to 0 (app 02.02.01: final), its only block.
+        // M158 (D-164, own decision): its attacks are every attack at the bearer ("against" and nothing else), as the
+        // allocation reads no filter.
         const bool zero = e.blocks.size() == 1 && e.steps.empty() && [&] {
             const auto* m = std::get_if<RecordModify>(&e.blocks.front());
+            RecordAttackFilter against;
+            against.against = true;
             return m != nullptr && m->value == ModifiedValue::Damage && m->modifier.op == ModifierOp::Set &&
-                   m->modifier.amount == DiceExpr::fixed(0) && m->attacks.against;
+                   m->modifier.amount == DiceExpr::fixed(0) && m->attacks == against;
         }();
         if (!zero || o.on.size() != 1 || e.who != RecordWho::Models || !e.optional) {
             fail(where, "D-150 (own decision): an attack_allocated effect is the bearer's optional {\"modify\": {\"value\": "

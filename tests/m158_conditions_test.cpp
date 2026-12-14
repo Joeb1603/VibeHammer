@@ -993,6 +993,29 @@ TEST(R22_03_PsychicAttacks, AnAModifierForPsychicAttacksIsThePsychicWeaponsOnly)
     }
 }
 
+TEST(D164_Attacks, AWeaponAbilityFilterIsReadOnEveryAttackBlock) {
+    // A critical threshold for the attacks of [PISTOL] weapons: the Bolt pistol's, not Infernal Gaze's.
+    const Json effect = {{"who", "unit"},
+                         {"do", Json::array({{{"critical", {{"roll", "hit"}, {"on", 5}, {"attacks", {{"ability", "Pistol"}}}}}}})}};
+    Battle b = battle({}, {sorcerer()}, {}, csm_with_sorcerer(), {{Side::A, "Probe", probe_record(effect), {"Sorcerer"}}});
+    const Unit& s = unit_named(b.gs, Side::A, "Sorcerer");
+    const Model& m = s.models.front();
+    const Unit& gants = *b.gs.find_unit(b.gants);
+    EXPECT_EQ(record_attack_effects(b.gs, s, m, weapon_of(m, "Bolt pistol"), gants).critical_hit_on, 5);
+    EXPECT_NE(record_attack_effects(b.gs, s, m, weapon_of(m, "Infernal Gaze"), gants).critical_hit_on, 5);
+}
+
+TEST(D164_Attacks, AnAModifierForAUnitThatFellBackHoldsOnlyOnceItHas) {
+    const Json effect = {{"who", "unit"},
+                         {"do", Json::array({{{"modify", {{"value", "A"}, {"add", 1}, {"attacks", {{"fell_back", true}}}}}}})}};
+    Battle b = battle({}, {sorcerer()}, {}, csm_with_sorcerer(), {{Side::A, "Probe", probe_record(effect), {"Sorcerer"}}});
+    Unit& s = unit_named(b.gs, Side::A, "Sorcerer");
+    const Model& m = s.models.front();
+    EXPECT_FALSE(record_weapon_attacks(b.gs, s, m, weapon_of(m, "Bolt pistol")).has_value());
+    s.turn_flags.fell_back = true;
+    EXPECT_TRUE(record_weapon_attacks(b.gs, s, m, weapon_of(m, "Bolt pistol")).has_value());
+}
+
 TEST(R05_02_StrengthAgainstToughness, TheStrengthIsTheAttacksWithItsIgnoredModifiers) {
     const Json ignores = {{"who", "unit"},
                           {"do", Json::array({{{"ignore_modifiers", {{"values", Json::array({"S"})}}}},
@@ -1121,6 +1144,15 @@ TEST(D164_Reader, AnAttackAllocatedEffectWithAConditionIsRefused) {
     for (const Json& e : {with_while, with_models}) {
         const std::string why = refusal(one_effect(e));
         EXPECT_NE(why.find("D-164 (own decision): an attack_allocated effect has no"), std::string::npos) << why;
+    }
+    // Nor is an attack filter beyond "against": every attack allocated to the bearer.
+    for (const Json& extra : {Json{{"psychic", true}}, Json{{"s_greater_than_t", true}}, Json{{"type", "melee"}},
+                              Json{{"attacker", {{"battle_shocked", true}}}}}) {
+        Json e = plain;
+        e["do"][0]["modify"]["attacks"].update(extra);
+        const std::string why = refusal(one_effect(e));
+        EXPECT_NE(why.find("D-150 (own decision): an attack_allocated effect is the bearer's optional"), std::string::npos)
+            << extra.dump() << ": " << why;
     }
 }
 
