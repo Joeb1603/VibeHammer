@@ -537,17 +537,18 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
    - Found and decided with the user: 31 datasheets of the two factions load without list building (M164 and M166 add a
      fetch-tool pass); The Warmaster's and Shadow Form's options come from Wahapedia's rows (BSData has none); the 9
      not-in-play rules get their own status in M167.
-2. **M158: conditions, subjects and durations** (xhigh). ✅ Done: D-164. Unit and target conditions (below Starting or Half-strength,
-   battle-shocked, wounded, this turn's moves, objective range, zones, the unit's own keywords), an effect on a
-   selected friendly or enemy unit, the missing durations (until the start of your next turn or of a named phase).
+2. **M158: conditions, subjects and durations** (xhigh). ✅ Done: D-164. Unit and target conditions (below Starting or
+   Half-strength, battle-shocked, wounded, this turn's moves, objective range, zones, the unit's own keywords), an
+   effect on a selected friendly or enemy unit, the missing durations (until the start of your next turn or of a named
+   phase).
    - The cases: D-163's C1-C10, W1-W3, D1, F1 and F2's "each option once" (D-164): the unit's state as parts of a unit
      filter (strength, Battle-shocked, this turn's moves and set-ups, this phase's targeting, objective range and
      control, the opponent's zone, the edges, other units near, another rule's aura, the make-up, one of several), the
      attack's own conditions (a Psychic Attack, the closest target, a hidden target, S greater than T; the attacking
      unit's state, `"against"` too), an effect's `"while"` and `"models"`, an aura's `"models"`, a step's `"if"` and
-     `"unless"`, `"who": "selected"`, Battle-shock and Leadership test modifiers (an enemy aura's too), a roll step's own
-     modifiers, the five new lifetimes and "until this unit has shot", a choice's options once each, and one record for
-     several datasheets (`"datasheets"`). The few cases that are a filter part or step of the same forms and that only a
+     `"unless"`, `"who": "selected"`, Battle-shock and Leadership test modifiers (an enemy aura's too), a roll step's
+     own modifiers, the five new lifetimes and "until this unit has shot", a choice's options once each, and one record
+     for several datasheets (`"datasheets"`). The few cases that are a filter part or step of the same forms and that only a
      later milestone's records use wait for them (D-164 section 8).
    - Acceptance: the record format reads and refuses each case with its reason (the test records written back exactly);
      each case read where its blocks are (the characteristics, the attacks, the tests, the triggered rules' steps and
