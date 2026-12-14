@@ -117,8 +117,8 @@ bool objective_holds(const GameState& s, RecordObjectiveRange range, Side side, 
 bool base_wholly_within_of(const RegionRef& zone, const Model& m, float mm) {
     const BasePose p = pose_of(m);
     if (pose_wholly_within(zone, p)) return true;
-    const BaseExtents ext = base_extents(m.base, m.facing_deg);
-    return within(pose_distance(zone, p) + 2.0f * std::max(ext.half_x_mm, ext.half_y_mm), mm);
+    const float largest = std::max(m.base.diameter_mm, m.base.length_mm);  // whatever its facing
+    return within(pose_distance(zone, p) + largest, mm);
 }
 
 bool near_holds(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit,
@@ -494,6 +494,16 @@ bool block_holds(const RecordEffect& e, std::size_t bi, std::optional<std::uint3
 
 bool entry_subject(const ActiveRuleEffect& x, const Unit& unit, const Model* model);
 
+// M158 (D-164, section 3): the models an entry's "while" measures from: its models (a "models" effect's), else its
+// record's source models in its unit (a bearer's, a datasheet's in an attached unit), else every model.
+std::vector<ModelId> entry_source_models(const GameState& s, const ActiveRuleEffect& x) {
+    if (!x.models.empty() || !s.army_rules) return x.models;
+    for (const RecordAttachment& a : s.army_rules->attachments) {
+        if (a.record == x.record && a.side == x.side && a.unit == x.unit) return a.models;
+    }
+    return {};
+}
+
 // M148 (D-150): a persisting effect's subject: its unit (none: every unit of its side) and its models.
 // M158 (D-164): a "selected" effect's subjects are the units its select step selected (W1); its "while" is read on the
 // rule's own unit (an army's: on each unit) and its "models" on the subject's models.
@@ -501,7 +511,7 @@ bool entry_holds(const GameState& s, const ActiveRuleEffect& x, const RecordEffe
                  const Model* model) {
     if (e.while_unit || e.while_on_battlefield) {
         const Unit* own = x.unit ? s.find_unit(*x.unit) : &unit;
-        if (!while_holds(s, e, x.side, own, x.unit ? x.models : std::vector<ModelId>{})) return false;
+        if (!while_holds(s, e, x.side, own, x.unit ? entry_source_models(s, x) : std::vector<ModelId>{})) return false;
     }
     if (!effect_models_hold(s, e, x.side, unit, model)) return false;
     if (e.who == RecordWho::Selected) return std::find(x.selected.begin(), x.selected.end(), unit.id) != x.selected.end();

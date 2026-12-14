@@ -285,6 +285,33 @@ bool is_stratagem_record(const GameState& state, std::uint32_t record) {
     return state.army_rules->records.at(record).stratagem.has_value();
 }
 
+// The core abilities an effect grants, written into the models (as M146's grants; M149: removed when its entry ends,
+// end_rule_effects): a triggered effect's to its unit's models (`r.models` where given), a "selected" effect's to the
+// `selected` units' (M158, D-164), each only to the models of its "models" filter. With `option`, the blocks of that
+// option of a choice (D-150: they hold once it is chosen); without, the blocks of no option.
+void write_core_grants(GameState& state, const TriggeredRule& r, const RecordEffect& e, const std::vector<UnitId>& selected,
+                       std::optional<std::uint32_t> option) {
+    const bool for_selected = e.who == RecordWho::Selected;
+    std::vector<UnitId> units = for_selected ? selected : std::vector<UnitId>{};
+    if (!for_selected && r.unit) units.push_back(*r.unit);
+    for (std::size_t bi = 0; bi < e.blocks.size(); ++bi) {
+        const auto* g = std::get_if<RecordGrant>(&e.blocks[bi]);
+        if (g == nullptr || !g->core_ability) continue;
+        const std::uint32_t o = bi < e.block_option.size() ? e.block_option[bi] : 0;
+        if (option ? o != *option + 1 : o != 0) continue;
+        for (const UnitId id : units) {
+            Unit* u = find_any_unit(state, id);
+            if (u == nullptr) continue;
+            for (Model& m : u->models) {
+                if (!for_selected && !r.models.empty() && !contains(r.models, m.id)) continue;
+                if (e.models && !record_model_matches(*e.models, *u, m)) continue;  // M158 (D-164, W3)
+                const GrantedRule grant{r.record, g->core_ability, std::string(), {}};
+                if (!contains(m.granted, grant)) m.granted.push_back(grant);
+            }
+        }
+    }
+}
+
 // The effect's persisting entry (app 01.02.02) and the core abilities it grants, written into the models (as M146's
 // grants; M149: removed when the entry ends, end_rule_effects).
 void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& e) {
@@ -307,19 +334,9 @@ void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& 
             ActiveRuleEffect{r.record, r.effect, r.side, unit, r.models, std::nullopt, name, {}, e.lifetime});
         strip_ended_grants(state, ended);
     }
-    for (const RecordBlock& b : e.blocks) {
-        const auto* g = std::get_if<RecordGrant>(&b);
-        // M158 (D-164): a "selected" effect's grants go to the units selected (SelectRuleTargets).
-        if (g == nullptr || !g->core_ability || !r.unit || e.who == RecordWho::Selected) continue;
-        Unit* u = find_any_unit(state, *r.unit);
-        if (u == nullptr) continue;
-        for (Model& m : u->models) {
-            if (!r.models.empty() && !contains(r.models, m.id)) continue;
-            if (e.models && !record_model_matches(*e.models, *u, m)) continue;  // M158 (D-164, W3)
-            const GrantedRule grant{r.record, g->core_ability, std::string(), {}};
-            if (!contains(m.granted, grant)) m.granted.push_back(grant);
-        }
-    }
+    // M158 (D-164): a "selected" effect's grants go to the units selected (SelectRuleTargets); a choice's option's once
+    // it is chosen (ChooseRuleOption).
+    write_core_grants(state, r, e, {}, std::nullopt);
 }
 
 // M151 (D-153, own decision): a stratagem's choice is made once for its targets: the option an earlier target of the
@@ -784,6 +801,7 @@ void triggered_rule_progress(GameState& state, Events& events) {
         ActiveRuleEffect* x = entry_of(state, res.rule);
         if (shared && x != nullptr && (!res.rule.unit || on_battlefield(state, *res.rule.unit))) {
             x->option = *shared;
+            write_core_grants(state, res.rule, effect_of(state, res.rule), x->selected, *shared);  // M158 (D-164)
             events.push_back(event::RuleOptionChosen{record_name(state, res.rule.record), res.rule.side, res.rule.unit,
                                                      *shared,
                                                      rule_option_label(state, res.rule.record, res.rule.effect, *shared)});
@@ -1201,7 +1219,10 @@ ValidationResult validate_details(const GameState& state, Side, const action::Se
 
 void apply_details(GameState& state, Side side, const action::ChooseRuleOption& a, DiceSource&, Events& events) {
     RuleResolution& res = running(state);
-    if (ActiveRuleEffect* x = entry_of(state, res.rule)) x->option = a.option;  // its blocks hold from now
+    if (ActiveRuleEffect* x = entry_of(state, res.rule)) {
+        x->option = a.option;  // its blocks hold from now
+        write_core_grants(state, res.rule, effect_of(state, res.rule), x->selected, a.option);  // M158 (D-164)
+    }
     if (const auto* c = std::get_if<RecordChoose>(&effect_of(state, res.rule).steps.at(res.step)); c != nullptr && c->once_each) {
         // M158 (D-164, F2): each option once per battle.
         RuleUse use{res.rule.record, res.rule.effect, res.rule.side, std::nullopt, RuleLimit::OncePerBattle};
@@ -1221,23 +1242,14 @@ void apply_details(GameState& state, Side side, const action::SelectRuleTargets&
     // M158 (D-164, W1): a "selected" effect's blocks hold for the units selected (its entry keeps them, named or not),
     // and the core abilities it grants are written into their models.
     const bool for_selected = e.who == RecordWho::Selected;
+    std::optional<std::uint32_t> chosen;
     if (ActiveRuleEffect* x = entry_of(state, res.rule); x != nullptr && (!sel.as.empty() || for_selected)) {
         x->selected = a.units;
+        chosen = x->option;
     }
     if (for_selected) {
-        for (const RecordBlock& b : e.blocks) {
-            const auto* g = std::get_if<RecordGrant>(&b);
-            if (g == nullptr || !g->core_ability) continue;
-            for (const UnitId id : a.units) {
-                Unit* u = find_any_unit(state, id);
-                if (u == nullptr) continue;
-                for (Model& m : u->models) {
-                    if (e.models && !record_model_matches(*e.models, *u, m)) continue;  // M158 (D-164, W3)
-                    const GrantedRule grant{res.rule.record, g->core_ability, std::string(), {}};
-                    if (!contains(m.granted, grant)) m.granted.push_back(grant);
-                }
-            }
-        }
+        write_core_grants(state, res.rule, e, a.units, std::nullopt);
+        if (chosen) write_core_grants(state, res.rule, e, a.units, chosen);  // a choice made before the selection
     }
     events.push_back(event::RuleUnitsSelected{record_name(state, res.rule.record), side, sel.as, a.units});
     next_step(res);

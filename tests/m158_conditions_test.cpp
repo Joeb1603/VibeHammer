@@ -1170,3 +1170,73 @@ TEST(D164_Events, ANewTargetOfRetargetedAttacksIsTargetedThisPhase) {
     (void)apply_action(b.gs, Side::A, retarget, dice);
     EXPECT_TRUE(b.gs.find_unit(b.gants2)->phase_flags.targeted);
 }
+
+// ==== The review's third round (PR 114) ====
+
+TEST(D164_While, ATriggeredEffectsWhileMeasuresFromTheRulesOwnModels) {
+    Json lord = chaos_lord();
+    lord["attached_to"] = 0;
+    lord.erase("formation");  // 19.01: set up with its bodyguard unit
+    const Json effect = {{"when", {{"on", "start_of_phase"}, {"phase", "shooting"}, {"player", "self"}}},
+                         {"who", "unit"},
+                         {"for", "battle"},
+                         {"while", {{"objective", "any"}}},
+                         {"do", Json::array({{{"modify", {{"value", "OC"}, {"add", 1}}}}})}};
+    Battle b = battle({}, {lord}, {}, csm_strike_force(), {{Side::A, "Probe", probe_record(effect), {"Chaos Lord"}}});
+    start_game_paced(b.gs);
+    drive(b.gs, at_phase(Side::A, Phase::Shooting, 1));
+    ASSERT_EQ(entries(b.gs, "Probe").size(), 1u);
+    Unit& legion = *b.gs.find_unit(b.legion);
+    const Model& bearer = model_of(legion, "Chaos Lord");
+    const Model& bodyguard = model_of(legion, "Legionary w/ boltgun");
+    const int oc = objective_control_characteristic(legion, bodyguard).value();
+    Mission mission;
+    mission.objectives.push_back(objective_area("Here", bodyguard.position, 3.0f));
+    b.gs.mission = mission;
+    EXPECT_EQ(objective_control_characteristic(b.gs, legion, bodyguard), oc);  // only a bodyguard model is in range
+    b.gs.mission->objectives[0] = objective_area("Here", bearer.position, 3.0f);
+    EXPECT_EQ(objective_control_characteristic(b.gs, legion, bodyguard), oc + 1);
+}
+
+TEST(D164_Selected, OnlyTheChosenOptionsCoreAbilitiesAreGranted) {
+    Battle b = marked([](Json& r) {
+        Json& d = r["effects"][0]["do"];
+        d.erase(2);
+        d[1] = Json{{"choose", Json::array({Json::array({{{"grant", {{"core_ability", "Feel No Pain 6+"}}}}}),
+                                            Json::array({{{"grant", {{"core_ability", "Stealth"}}}}})})}};
+    });
+    (void)apply_action_paced(b.gs, Side::A, action::SelectRuleTargets{{b.gants}});
+    const std::uint32_t mark = record_index(b.gs, "Mark");
+    const auto granted = [&](const std::string& name) {
+        const Model& m = b.gs.find_unit(b.gants)->models.front();
+        return std::any_of(m.granted.begin(), m.granted.end(), [&](const GrantedRule& g) {
+            return g.record == mark && g.ability && g.ability->name == name;
+        });
+    };
+    EXPECT_FALSE(granted("Feel No Pain 6+"));  // nothing chosen yet
+    EXPECT_FALSE(granted("Stealth"));
+    drive(b.gs, [](const GameState& g) {
+        return g.pending && std::holds_alternative<decision::ChooseRuleOption>(g.pending->kind);
+    });
+    (void)apply_action_paced(b.gs, Side::A, action::ChooseRuleOption{1});
+    EXPECT_FALSE(granted("Feel No Pain 6+"));
+    EXPECT_TRUE(granted("Stealth"));
+}
+
+TEST(D164_Positions, AnOvalBasesLargestDimensionIsItsLengthWhateverItsFacing) {
+    Battle b = battle({});
+    Unit& legion = *b.gs.find_unit(b.legion);
+    legion.models.resize(1);
+    Model& m = legion.models.front();
+    m.base = Base{BaseShape::Oval, 60.0f, 120.0f, false};
+    m.facing_deg = 45.0f;
+    RecordUnitFilter zone;
+    zone.opponent_zone_in = 6;  // side B's zone: the north strip, y >= 32"
+    // The oval's reach towards the zone at 45 degrees: sqrt(60^2 / 2 + 30^2 / 2) mm.
+    const float reach = std::sqrt(60.0f * 60.0f / 2.0f + 30.0f * 30.0f / 2.0f);
+    const auto at_gap = [&](float gap_mm) { m.position = Position{in(20.0f), in(32.0f) - reach - gap_mm, 0.0f}; };
+    at_gap(45.0f);  // 45 + 120 mm > 6" (its bounding box's 95 mm would pass)
+    EXPECT_FALSE(record_unit_matches(b.gs, zone, Side::A, legion));
+    at_gap(20.0f);  // 20 + 120 mm <= 6"
+    EXPECT_TRUE(record_unit_matches(b.gs, zone, Side::A, legion));
+}
