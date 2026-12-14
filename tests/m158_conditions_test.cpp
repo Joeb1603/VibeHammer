@@ -1124,6 +1124,33 @@ TEST(D164_Reader, AnAttackAllocatedEffectWithAConditionIsRefused) {
     }
 }
 
+TEST(D164_Reader, AConditionOnAnEffectWithNoBlocksIsRefused) {
+    // Lord of Chaos's form (15.01.01's cost change) and a triggered effect of steps only: no block reads a "while".
+    const Json cost = {{"when", {{"on", "stratagem_targets"}}},
+                       {"who", "unit"},
+                       {"decision", "optional"},
+                       {"limit", "once_per_battle_round"},
+                       {"do", Json::array({{{"cp", {{"stratagem_cost", -1}}}}})}};
+    const Json steps = {{"when", {{"on", "start_of_phase"}, {"phase", "command"}, {"player", "self"}}},
+                        {"who", "unit"},
+                        {"do", Json::array({{{"cp", 1}}})}};
+    for (const Json& plain : {cost, steps}) {
+        EXPECT_EQ(refusal(one_effect(plain)), "accepted") << plain.dump();
+        Json with_while = plain;
+        with_while["while"] = {{"objective", "any"}};
+        Json on_field = plain;
+        on_field["while"] = {{"on_battlefield", true}};
+        Json with_models = plain;
+        with_models["models"] = {{"keywords", Json::array({"CHARACTER"})}};
+        for (const Json& e : {with_while, on_field, with_models}) {
+            const std::string why = refusal(one_effect(e));
+            EXPECT_NE(why.find("D-164 (own decision): \"while\" and \"models\" are read on an effect's blocks"),
+                      std::string::npos)
+                << why;
+        }
+    }
+}
+
 TEST(D164_Selected, AnAttackFilterIsReadForTheRecordsSide) {
     // Side A's Mark on a selected enemy unit: -1 to its attacks at a unit within range of an objective A controls.
     Battle b = marked([](Json& r) {
