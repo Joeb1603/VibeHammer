@@ -1129,6 +1129,11 @@ void check_triggered(RecordEffect& e, const std::string& where) {
             fail(where, "D-150 (own decision): an attack_allocated effect is the bearer's optional {\"modify\": {\"value\": "
                         "\"D\", \"set\": 0, \"attacks\": {\"against\": true}}}");
         }
+        // M158 (D-164, own decision): the D set to 0 is offered and applied as the attack is allocated, where no
+        // "while" or "models" is read: refused until a record needs one.
+        if (e.while_unit || e.while_on_battlefield || e.models) {
+            fail(where, "D-164 (own decision): an attack_allocated effect has no \"while\" or \"models\"");
+        }
         e.zero_damage = true;
         e.blocks.clear();
         e.block_option.clear();
