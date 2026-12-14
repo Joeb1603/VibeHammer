@@ -409,11 +409,13 @@ const Unit* battlefield_holder(const GameState& s, const RecordAttachment& a, co
 }
 
 // The modifiers another record's effect makes to `rule`'s aura range from model `m` of `su` (Synaptic Linchpin).
-void range_modifiers(const ArmyRulesState& ar, const std::string& rule, Side side, const Unit& su, const Model& m,
-                     std::vector<Modifier>& out) {
+void range_modifiers(const GameState& s, const ArmyRulesState& ar, const std::string& rule, Side side, const Unit& su,
+                     const Model& m, std::vector<Modifier>& out) {
     for (const RecordAttachment& a : ar.attachments) {
         if (a.side != side || !a.unit || *a.unit != su.id || !contains(a.models, m.id)) continue;
         for (const RecordEffect& e : ar.records[a.record].effects) {
+            // M158 (D-164, section 3): its "while" and "models" hold (from the rule's own models).
+            if (!while_holds(s, e, side, &su, a.models) || !effect_models_hold(s, e, side, su, &m)) continue;
             for (const RecordBlock& b : e.blocks) {
                 const auto* mod = std::get_if<RecordModify>(&b);
                 if (mod == nullptr || mod->value != ModifiedValue::AuraRange || mod->rule != rule) continue;
@@ -434,7 +436,7 @@ bool aura_target_model(const GameState& s, const RecordAura& aura, Side side, co
 bool source_reaches(const GameState& s, const ArmyRulesState& ar, const RuleRecord& r, Side side, const RecordAura& aura,
                     const Unit& su, const Model& m, const Unit& unit, const Model* model) {
     std::vector<Modifier> mods;
-    range_modifiers(ar, r.key.name, side, su, m, mods);
+    range_modifiers(s, ar, r.key.name, side, su, m, mods);
     const float base = inches_to_mm(static_cast<float>(aura.range_in));
     const float range = mods.empty() ? base : apply_distance_modifiers(ModifiedValue::AuraRange, base, mods).value_mm;
     if (aura.models) {  // M158 (D-164): measured to each of the aura's models
@@ -959,7 +961,7 @@ std::vector<AuraInPlay> auras_in_play(const GameState& state) {
                         if (x.model == m.id) return;
                     }
                     std::vector<Modifier> mods;
-                    range_modifiers(*ar, r.key.name, side, su, m, mods);
+                    range_modifiers(state, *ar, r.key.name, side, su, m, mods);
                     const float base = inches_to_mm(static_cast<float>(e.aura.range_in));
                     const float range =
                         mods.empty() ? base : apply_distance_modifiers(ModifiedValue::AuraRange, base, mods).value_mm;
