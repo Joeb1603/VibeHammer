@@ -350,7 +350,7 @@ D-011 (Modifying Dice Rolls and Re-rolls) stands: 02.02.01 agrees with it and ad
 9. **M153: the client for army rules** (high). ✅ Done: `docs/plan_archive.md`, D-155.
 10. **M154: the bot for army rules** (xhigh). ✅ Done: `docs/plan_archive.md`, D-156.
 11. **M155: the review** (high). ✅ Review written (D-157, `docs/dev/reviews/2026-12-10_phase4_batch41_review.md`);
-    batch 4.2 is planned with the user once they answer its questions.
+    batch 4.2 was planned with the user on 2026-12-14 (below).
     - The coverage table is regenerated, and the arena and the soak are run with army rules on, for every faction.
     - A review document goes in `docs/dev/reviews/`, like Phase 3's.
     - The sentence-form reader is measured (the user's answer above).
@@ -465,7 +465,8 @@ Open for the user:
     by M152's cross-check (D-154), still not offered by a detachment;
   - Pactbound Zealots' "same Mark of Chaos" pairings (D-139): batch 4.2;
   - the Windows workflow's first full run since PR #73: M145 makes one.
-- the batch 4.1 review's eleven questions (D-157; `docs/dev/reviews/2026-12-10_phase4_batch41_review.md` section 8):
+- ~~the batch 4.1 review's eleven questions~~: answered 2026-12-14 (batch 4.2 below); was (D-157;
+  `docs/dev/reviews/2026-12-10_phase4_batch41_review.md` section 8):
   batch 4.2's scope (both factions, block first), the allied units' rules in the Chaos Space Marines catalogue, the
   datasheets that don't load, the sentence-form reader (kept as triage), Crucible content, the Marks of Chaos, the bot's
   turn horizon, the own decisions of D-147 to D-156, the two client slips that change the off view, BSData's keyword
@@ -474,6 +475,91 @@ Open for the user:
   review's section 6 gathers the batch's manual mouse checks on Windows into one checklist;
 - a window offering only a rule (Dark Pacts) has a decline button labelled "No stratagem" (noticed at M153; the
   review's question 9).
+
+### Batch 4.2: the rest of Chaos Space Marines and Tyranids (M157 onwards)
+
+Planned with the user on 2026-12-14 from the batch 4.1 review's proposal (D-157,
+`docs/dev/reviews/2026-12-10_phase4_batch41_review.md` section 7). M156 went to the playtest's bot fix (D-162), so the
+review's M156-M168 are renumbered from M157, and the user's answer to question 2 adds a milestone for the allied units.
+
+**The user's answers to the review's eleven questions (2026-12-14).**
+1. **Scope:** both factions in one batch, block first (the shared engine milestones, then the factions' records).
+2. **Allied units:** in. The rules of the Chaos Daemons, Chaos Knights, Titans and Unaligned Forces units the Chaos Space
+   Marines catalogue offers (155 distinct texts) are part of batch 4.2 (M167), not left to their own factions. This
+   covers what those units bring into a Chaos Space Marines army (their datasheet and wargear abilities and the shared
+   rules on them); their own factions' detachments, enhancements and stratagems stay with those factions.
+3. **The datasheets that don't load:** sourced in batch 4.2. The hulls' footprints (Chaos Space Marines 6, Tyranids 3)
+   from sourced sizes, for the user's spot-check (as M136 and M144), and the Norn Assimilator's [HARPOONED].
+4. **The sentence-form reader:** kept as triage only (no drafting tool); re-run at the batch's review.
+5. **Crucible content:** out, as Crusade content is (the Macro and Prime Organism [Crucible] stay unloaded and the
+   Crucible rule not applied; the coverage report says why).
+6. **The Marks of Chaos:** in (M162): the marks as list building, their keywords, Pactbound Zealots' rule and its
+   "same Mark of Chaos" pairings (D-139), and the stratagems' "if your unit is a KHORNE unit" riders.
+7. **The bot's turn horizon:** in (M169), then `stratagem_discounts` and `rule_choices` re-measured. The user's
+   priority since the playtest holds: a bot that plays its army's rules and makes a fun game over a statistically
+   stronger one (D-162).
+8. **The own decisions of D-147 to D-156:** accepted; the shortlist stays open under "Open for the user".
+9. **The two client slips:** both fixed in M169 (a window offering only rules declines with a plain label, not "No
+   stratagem"; a loaded save's melee pre-roll card says "fight", not "shooting", with army rules off too). The off view
+   changes by those words only.
+10. **BSData's keyword gaps:** corrected through `tools/bsdata_corrections.json` with Wahapedia's keywords as the source
+    (M157): Library - Titans for Emperor's Children, Mephiston and Kaius Konorius (IMPERIUM), Traitor Enforcer and Chaos
+    Cerastus Knight Acheron (CHAOS).
+11. **The matrix with army rules on:** the arena keeps each stock list's army faction and detachments on the matrix,
+    the pack's force disposition overriding the roster's (M157); the army-rules identity set's matrix entry is
+    re-recorded.
+
+The batch keeps 4.1's way of working: batch mode (each milestone starts without asking; a rule the text leaves open is
+decided conservatively and marked "own decision" in its decision file, D-163 onwards), records written by hand, each
+milestone with its full section here when it starts, tests (`AR_<Rule>_*` for records), a replay where play changes,
+the full `ctest` and both identity sets, and a PR merged into `main` after Codex's review.
+
+1. **M157: the survey and the design of batch 4.2** (xhigh, plan mode). Every rule left (the two factions' 399 and the
+   allied units' 155) classified by block, case and milestone (the reader's triage checked by hand); the new block
+   cases' vocabulary fixed (conditions, `who`, durations, triggers, permissions); the long tail named. With it, two small
+   changes the review placed first: the keyword corrections (answer 10) and the matrix keeping the stock lists' rosters
+   (answer 11).
+2. **M158: conditions, subjects and durations** (xhigh). Unit and target conditions (below Starting or Half-strength,
+   battle-shocked, wounded, this turn's moves, objective range, zones, the unit's own keywords), an effect on a
+   selected friendly or enemy unit, the missing durations (until the start of your next turn or of a named phase).
+3. **M159: triggers** (xhigh). Has fought, destroyed by this unit and this unit's models destroyed, set up, a Charge
+   move's end, Advance and Fall Back, a charge declared, 08.03's Battle-shock step, the Reinforcements step, a test taken.
+4. **M160: reserves, set-up and moves** (xhigh). Into strategic reserves by a rule, set-up permissions and distances,
+   moving through models and terrain, surge moves by a rule, dice distances, pile-in and consolidation distances.
+5. **M161: grants, stratagems and objectives** (high). Core and weapon abilities granted, invulnerable saves by attack
+   type, cover removed, ineligibility, cost increases and core stratagems' uses changed, sticky objectives (14.03).
+6. **M162: the Marks of Chaos and the Chaos Space Marines' detachments, part 1** (high). The marks (answer 6) with
+   Pactbound Zealots, and about half of the 15 detachments left: their rules, enhancements and stratagems.
+7. **M163: the Chaos Space Marines' detachments, part 2** (high). The other half.
+8. **M164: the Chaos Space Marines' datasheet abilities** (high), and its 6 hull datasheets (sourced footprints, the
+   user's spot-check).
+9. **M165: the Tyranids' detachments** (high). The 9 left.
+10. **M166: the Tyranids' datasheet abilities and shared rules** (high), the 3 hulls, and [HARPOONED]; Crucible out
+    (answer 5).
+11. **M167: the allied units in the Chaos Space Marines catalogue** (high). The Chaos Daemons, Chaos Knights, Titans
+    and Unaligned Forces units' rules a Chaos Space Marines army can take (answer 2), on the blocks of M158-M161.
+12. **M168: the long tail of both** (xhigh). New units added to the army (Spore Mines, Ripper Swarms), a charge out of
+    phase, and the rest M157 names.
+13. **M169: the client and the bot** (xhigh). Words for every new block case, the new positional decisions, the
+    chooser's turn horizon and re-measuring the off keys (answer 7), and the two wording slips (answer 9).
+14. **M170: the review** (high). Coverage, soaks, the reader re-measured, and batch 4.3 (Space Marines, the next faction
+    in the user's order) proposed.
+
+**Done when** (batch 4.2), for Chaos Space Marines and Tyranids, by the roadmap's "a faction is done when":
+- every datasheet loads (Crucible excepted) and every datasheet ability, army rule, detachment rule, enhancement and
+  stratagem the faction's catalogue offers is applied, by a record or a hand-written rule, and tested; for Chaos Space
+  Marines that includes the allied units' rules (answer 2);
+- with army rules on, a bot-against-bot game with each detachment (26) runs to the end clean, and the soak with army
+  rules on stays clean for every faction;
+- with army rules off every game plays byte for byte as before (the identity set), and the army-rules identity set is
+  re-recorded where play changes by design;
+- the coverage table shows both factions' rules with nothing "not applied" but Crucible;
+- the review has proposed batch 4.3.
+
+Risks (the review's section 7.5): about 550 rules against 4.1's 44, so the milestone count is an estimate and M157 may
+move rules between milestones; every block case must cost nothing with army rules off; the bot's decision times at
+Strike Force with every detachment's rules; BSData and Wahapedia texts differ in places; the hulls need the user's
+spot-check; build time and disk.
 
 ---
 

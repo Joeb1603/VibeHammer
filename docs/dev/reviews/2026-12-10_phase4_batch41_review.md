@@ -445,6 +445,9 @@ The roadmap's "a faction is done when", for each of the two factions:
 
 ## 8. The open questions for the user
 
+*Answered by the user on 2026-12-14: every recommendation taken except question 2, where the allied units' rules
+are included in batch 4.2. Batch 4.2 is planned in `PLAN.md`.*
+
 1. **Batch 4.2's scope: both factions in one batch, or one at a time?**
    - (a) Both, block first (section 7.3: 13 milestones).
    - (b) Tyranids first (155 rules, 9 detachments), then Chaos Space Marines in batch 4.3.
