@@ -273,10 +273,17 @@ bool hidden_unit(const GameState& s, const Unit& unit) {
 }
 
 // `side`: the record's (whose selections a "selected" target is read from); `attacker`/`model`: the attacking model.
+// M149 (D-151): the profile has a weapon ability of that kind ("attacks": {"ability": ...}: [TORRENT] weapons).
+bool has_ability_of_kind(const WeaponProfile& profile, const WeaponAbility& kind) {
+    return std::any_of(profile.abilities.begin(), profile.abilities.end(),
+                       [&](const WeaponAbility& a) { return a.index() == kind.index(); });
+}
+
 // M158 (D-164): `s_beats_t`: the attack's S is greater than the target's T (only a filter that requires it reads it).
 bool attack_matches(const GameState& s, const RecordAttackFilter& f, const WeaponProfile& profile, const Unit& target,
                     Side side, const Unit& attacker, const Model& model, bool s_beats_t = false) {
     if (f.type && *f.type != profile.kind) return false;
+    if (f.ability && !has_ability_of_kind(profile, *f.ability)) return false;  // M158 (D-164): the weapons with it
     if (f.fell_back && !attacker.turn_flags.fell_back) return false;  // M150 (D-152): "if the unit Fell Back this turn"
     if (f.attacker && !model_holds(s, *f.attacker, side, attacker, model)) return false;  // M148 (D-150)
     if (f.psychic && !psychic_weapon(profile)) return false;                               // M158 (D-164)
@@ -294,11 +301,7 @@ bool attack_matches(const GameState& s, const RecordAttackFilter& f, const Weapo
 bool against_matches(const GameState& s, const RecordAttackFilter& f, const WeaponProfile& profile, Side side,
                      const Unit& attacker, const Model& model, bool s_beats_t) {
     if (f.type && *f.type != profile.kind) return false;
-    if (f.ability && std::none_of(profile.abilities.begin(), profile.abilities.end(), [&](const WeaponAbility& a) {
-            return a.index() == f.ability->index();
-        })) {
-        return false;
-    }
+    if (f.ability && !has_ability_of_kind(profile, *f.ability)) return false;
     if (f.fell_back && !attacker.turn_flags.fell_back) return false;
     if (f.attacker && !model_holds(s, *f.attacker, side, attacker, model)) return false;
     if (f.psychic && !psychic_weapon(profile)) return false;
@@ -740,12 +743,9 @@ std::optional<DiceExpr> record_weapon_attacks(const GameState& state, const Unit
         const auto* m = std::get_if<RecordModify>(&b);
         if (m == nullptr || m->value != ModifiedValue::Attacks || m->attacks.against) return;
         if (m->attacks.type && *m->attacks.type != profile.kind) return;
-        if (m->attacks.ability && std::none_of(profile.abilities.begin(), profile.abilities.end(), [&](const WeaponAbility& a) {
-                return a.index() == m->attacks.ability->index();  // M149 (D-151): the weapons with that ability
-            })) {
-            return;
-        }
-        if (m->attacks.psychic && !psychic_weapon(profile)) return;  // M158 (D-164): the [PSYCHIC] weapons' A (22.03)
+        if (m->attacks.ability && !has_ability_of_kind(profile, *m->attacks.ability)) return;  // M149 (D-151)
+        if (m->attacks.fell_back && !unit.turn_flags.fell_back) return;  // M158 (D-164): "if this unit Fell Back"
+        if (m->attacks.psychic && !psychic_weapon(profile)) return;      // M158 (D-164): the [PSYCHIC] weapons' A (22.03)
         mods.push_back(sourced(m->modifier, ri));
     });
     if (mods.empty()) return std::nullopt;
