@@ -977,6 +977,34 @@ TEST(D164_Selected, ANewUseEndsTheReplacedSelectionsGrants) {
     EXPECT_TRUE(granted_by(b.gs.find_unit(b.gants2)->models.front(), mark));
 }
 
+TEST(D164_Selected, AGrantEndsWithItsEntryUnlessAnotherEntryGrantsIt) {
+    // Two of the record's effects select the same unit: one grants Feel No Pain until the end of the phase, the other
+    // lasts the battle and grants it too or only modifies hit rolls.
+    for (const bool second_grants : {false, true}) {
+        Battle b = marked([second_grants](Json& r) {
+            Json first = r["effects"][0];
+            first.erase("for");  // until the end of the phase
+            first["do"] = Json::array({first["do"][0], first["do"][2]});
+            Json second = r["effects"][0];
+            second["for"] = "battle";
+            second["do"] = second_grants ? Json::array({second["do"][0], second["do"][2]})
+                                         : Json::array({second["do"][0], second["do"][1]});
+            r["effects"] = Json::array({first, second});
+        });
+        (void)apply_action_paced(b.gs, Side::A, action::SelectRuleTargets{{b.gants}});
+        drive(b.gs, [](const GameState& g) {
+            return g.pending && std::holds_alternative<decision::SelectRuleTargets>(g.pending->kind);
+        });
+        (void)apply_action_paced(b.gs, Side::A, action::SelectRuleTargets{{b.gants}});
+        const std::uint32_t mark = record_index(b.gs, "Mark");
+        ASSERT_EQ(entries(b.gs, "Mark").size(), 2u);
+        EXPECT_TRUE(granted_by(b.gs.find_unit(b.gants)->models.front(), mark));
+        drive(b.gs, at_phase(Side::A, Phase::Charge, 1));
+        ASSERT_EQ(entries(b.gs, "Mark").size(), 1u);  // the battle's
+        EXPECT_EQ(granted_by(b.gs.find_unit(b.gants)->models.front(), mark), second_grants) << second_grants;
+    }
+}
+
 TEST(R22_03_PsychicAttacks, AnAModifierForPsychicAttacksIsThePsychicWeaponsOnly) {
     const Json effect = {{"who", "unit"}, {"do", Json::array({{{"modify", {{"value", "A"}, {"add", 1}, {"attacks", {{"psychic", true}}}}}}})}};
     Battle b = battle({}, {sorcerer()}, {}, csm_with_sorcerer(), {{Side::A, "Probe", probe_record(effect), {"Sorcerer"}}});
