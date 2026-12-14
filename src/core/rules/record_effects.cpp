@@ -490,7 +490,8 @@ bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, 
     for (const RecordAttachment& a : ar.attachments) {
         if (a.side != side || a.record == ri || !a.unit) continue;
         const Unit* su = battlefield_holder(s, a, unit, on_field);
-        if (su == nullptr) continue;
+        // M158 (D-164): the aura's own "while" on this source too (from the models given its range).
+        if (su == nullptr || !while_holds(s, e, side, su, a.models)) continue;
         for (const Model& m : su->models) {
             if (gives_range(s, ar, a, r.key.name, side, *su, m) && source_reaches(s, ar, r, side, aura, *su, m, unit, model)) {
                 return true;
@@ -979,7 +980,8 @@ std::vector<AuraInPlay> auras_in_play(const GameState& state) {
                 for (const RecordAttachment& a : ar->attachments) {
                     if (a.side != side || !a.unit) continue;
                     const Unit* su = state.find_unit(*a.unit);
-                    if (su == nullptr) continue;
+                    // M158 (D-164): the aura's "while" on each source unit (from its rule's own models), as aura_holds.
+                    if (su == nullptr || !while_holds(state, e, side, su, a.models)) continue;
                     // Its own sources, then (D-148) a model another record gives this rule's range.
                     if (a.record != ri) {
                         for (const Model& m : su->models) {

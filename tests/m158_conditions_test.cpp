@@ -342,7 +342,12 @@ TEST(D164_Reader, MalformedConditionsAreRefusedWithTheirReason) {
         {passive(ld, {{"who", "selected"}}), "\"selected\" is a triggered effect's or a stratagem's who"},
         {one_effect({{"when", {{"on", "start_of_turn"}, {"player", "self"}}}, {"who", "selected"}, {"for", "turn"},
                      {"do", ld}}),
-         "goes with a select step"},
+         "goes with one select step"},
+        {one_effect({{"when", {{"on", "start_of_turn"}, {"player", "self"}}}, {"who", "selected"}, {"for", "turn"},
+                     {"do", Json::array({{{"select", {{"units", {{"side", "enemy"}}}, {"count", 1}}}},
+                                         {{"select", {{"units", {{"side", "enemy"}}}, {"count", 1}}}},
+                                         {{"modify", {{"value", "hit"}, {"subtract", 1}}}}})}}),
+         "goes with one select step"},
         {one_effect({{"when", {{"on", "start_of_turn"}, {"player", "self"}}}, {"who", "unit"}, {"for", "until_tea"},
                      {"do", ld}}),
          "until_has_shot"},
@@ -1388,4 +1393,39 @@ TEST(R22_01_Auras, AModelGivenAnAurasRangeIsASourceOfItOnlyWhileItsConditionHold
     mission.objectives.push_back(objective_area("Here", tyrant.models.front().position, 3.0f));
     b.gs.mission = mission;
     EXPECT_EQ(model_toughness(b.gs, legion, champion).value, t - 1);
+}
+
+TEST(R22_01_Auras, AnAurasConditionHoldsOnASourceGivenItsRangeToo) {
+    // Probe 1: the Termagants' aura (-1 T within 3") while the source is within range of an objective; the Hive Tyrant
+    // is given its range (+3"), so it is a source too (D-148), but only while the aura's condition holds there.
+    const Json aura = {{"when", {{"aura", {{"range", 3}, {"units", {{"side", "enemy"}}}}}}},
+                       {"while", {{"objective", "any"}}},
+                       {"do", Json::array({{{"modify", {{"value", "T"}, {"subtract", 1}}}}})}};
+    const Json gives = {{"who", "bearer"},
+                        {"do", Json::array({{{"modify", {{"value", "range_in"}, {"rule", "Probe 1"}, {"add", 3}}}}})}};
+    Battle b = battle({}, {}, {hive_tyrant()}, csm_strike_force(),
+                      {{Side::B, "Probe 1", probe_record(aura, 1), {"Termagants"}},
+                       {Side::B, "Probe 2", probe_record(gives, 2), {"Hive Tyrant"}}});
+    Unit& legion = *b.gs.find_unit(b.legion);
+    Model& champion = model_of(legion, "Aspiring Champion");
+    Unit& tyrant = unit_named(b.gs, Side::B, "Hive Tyrant");
+    line_up(*b.gs.find_unit(b.gants), 30.0f, 40.0f);
+    place(champion, 10.0f, 10.0f);
+    place(tyrant.models.front(), 10.0f, 13.0f);  // within 3" of the champion
+    const int t = model_toughness(legion, champion).value;
+    const std::uint32_t probe = record_index(b.gs, "Probe 1");
+    const auto sources = [&] {
+        std::size_t n = 0;
+        for (const AuraInPlay& a : auras_in_play(b.gs)) {
+            if (a.record == probe) n += a.sources.size();
+        }
+        return n;
+    };
+    EXPECT_EQ(model_toughness(b.gs, legion, champion).value, t);  // no objective: no source holds the aura
+    EXPECT_EQ(sources(), 0u);
+    Mission mission;
+    mission.objectives.push_back(objective_area("Here", tyrant.models.front().position, 3.0f));
+    b.gs.mission = mission;
+    EXPECT_EQ(model_toughness(b.gs, legion, champion).value, t - 1);
+    EXPECT_EQ(sources(), 1u);  // the Hive Tyrant alone: the Termagants are not within range of it
 }

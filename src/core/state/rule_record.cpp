@@ -1465,10 +1465,11 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         }
         push_step(step_of(kind, b.at(kind), at));
     }
-    if (e.who == RecordWho::Selected && std::none_of(e.steps.begin(), e.steps.end(), [](const RecordStep& x) {
-            return std::holds_alternative<RecordSelect>(x);
-        })) {
-        fail(where, "D-164: \"who\": \"selected\" goes with a select step (the units it holds for)");
+    // M158 (D-164, own decision): one select step, whose units the effect holds for (a second would replace them).
+    if (e.who == RecordWho::Selected && std::count_if(e.steps.begin(), e.steps.end(), [](const RecordStep& x) {
+                                            return std::holds_alternative<RecordSelect>(x);
+                                        }) != 1) {
+        fail(where, "D-164: \"who\": \"selected\" goes with one select step (the units it holds for)");
     }
     // M158 (D-164): a grant of a core ability or keyword is written into the models (D-148; a triggered effect's or a
     // stratagem's when it begins, D-150): it can't hold only while a condition does (a conditional core ability: M161).
