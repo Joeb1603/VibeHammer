@@ -537,7 +537,7 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
    - Found and decided with the user: 31 datasheets of the two factions load without list building (M164 and M166 add a
      fetch-tool pass); The Warmaster's and Shadow Form's options come from Wahapedia's rows (BSData has none); the 9
      not-in-play rules get their own status in M167.
-2. **M158: conditions, subjects and durations** (xhigh). Unit and target conditions (below Starting or Half-strength,
+2. **M158: conditions, subjects and durations** (xhigh). ✅ Done: D-164. Unit and target conditions (below Starting or Half-strength,
    battle-shocked, wounded, this turn's moves, objective range, zones, the unit's own keywords), an effect on a
    selected friendly or enemy unit, the missing durations (until the start of your next turn or of a named phase).
    - The cases: D-163's C1-C10, W1-W3, D1, F1 and F2's "each option once" (D-164): the unit's state as parts of a unit
@@ -556,6 +556,13 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      `modifier`) written only when set; with army rules off every game byte for byte as before (the identity set), the
      stock records unchanged (no stock record uses a new case yet, so the army-rules runs are unchanged too); the full
      `ctest`.
+   - Results: 57 tests in `tests/m158_conditions_test.cpp` and 7 test-only records; the full `ctest` (core 2,198,
+     client 632, bot 459). The identity set (the thirteen runs at 40 games, the matrix at 75; army rules off)
+     identical, line for line, to the M157 binary (595 of 595 games); `ar_matrix` (75) identical too. The six other
+     army-rules runs (40 games each, 240) play identically (every game's actions and trace), and the final state
+     differs in 77 of them: those a wipe-out ended in the middle of a phase, where the new
+     `UnitPhaseFlags::targeted` (recorded with records in play, cleared when the phase ends) is still set. Codex's
+     review took twelve rounds (26 findings, each fixed with a test; D-164 notes the decisions they settled).
 3. **M159: triggers** (xhigh). Has fought, destroyed by this unit and this unit's models destroyed, set up, a Charge
    move's end, Advance and Fall Back, a charge declared, 08.03's Battle-shock step, the Reinforcements step, a test taken.
 4. **M160: reserves, set-up and moves** (xhigh). Into strategic reserves by a rule, set-up permissions and distances,
