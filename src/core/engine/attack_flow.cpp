@@ -1490,6 +1490,8 @@ void apply_details(GameState& state, Side, const action::RetargetAttacks& a, Dic
         fresh.push_back(retargeted(state, f, f.selections[t.selection], t.target));
         moved.push_back(t.selection);
     }
+    // M158 (D-164): the new targets are selected for attacks this phase too (D-093: retargeting selects targets).
+    if (records_in_play(state)) mark_targeted(state, fresh);
     // The batches whose target is gone are done; the weapons not given a new target are lost (D-069: a random A
     // unrolled).
     for (std::size_t i = 0; i < f.batches.size(); ++i) {
