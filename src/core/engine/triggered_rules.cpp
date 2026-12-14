@@ -9,9 +9,11 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <iterator>
 #include <stdexcept>
 #include <string>
 #include <variant>
+#include <vector>
 
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
@@ -29,6 +31,10 @@
 #include "core/state/transports.hpp"
 
 namespace wh40k::core::detail {
+
+// M149 (D-151), M158 (D-164): the core abilities the `ended` entries granted (a "selected" effect's to its selected
+// units), removed unless an entry of the same record still holds for the unit (defined with end_rule_effects).
+void strip_ended_grants(GameState& state, const std::vector<ActiveRuleEffect>& ended);
 
 namespace {
 
@@ -288,13 +294,18 @@ void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& 
         if (const auto* c = std::get_if<RecordChoose>(&st)) name = c->as;  // M151 (D-153): the choice's name
     }
     if (!e.blocks.empty() || !name.empty()) {
-        // A new use replaces the entry still in force for the same subject (own decision).
+        // A new use replaces the entry still in force for the same subject (own decision); the core abilities the
+        // replaced entry granted end with it (M158, D-164: a "selected" effect's selected units' too).
         const std::optional<UnitId> unit = entry_unit(state, r);
-        std::erase_if(state.rule_effects, [&](const ActiveRuleEffect& x) {
+        const auto replaced = [&](const ActiveRuleEffect& x) {
             return x.record == r.record && x.effect == r.effect && x.side == r.side && x.unit == unit;
-        });
+        };
+        std::vector<ActiveRuleEffect> ended;
+        std::copy_if(state.rule_effects.begin(), state.rule_effects.end(), std::back_inserter(ended), replaced);
+        std::erase_if(state.rule_effects, replaced);
         state.rule_effects.push_back(
             ActiveRuleEffect{r.record, r.effect, r.side, unit, r.models, std::nullopt, name, {}, e.lifetime});
+        strip_ended_grants(state, ended);
     }
     for (const RecordBlock& b : e.blocks) {
         const auto* g = std::get_if<RecordGrant>(&b);
@@ -304,6 +315,7 @@ void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& 
         if (u == nullptr) continue;
         for (Model& m : u->models) {
             if (!r.models.empty() && !contains(r.models, m.id)) continue;
+            if (e.models && !record_model_matches(*e.models, *u, m)) continue;  // M158 (D-164, W3)
             const GrantedRule grant{r.record, g->core_ability, std::string(), {}};
             if (!contains(m.granted, grant)) m.granted.push_back(grant);
         }
@@ -623,9 +635,12 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
     if (const auto* choose = std::get_if<RecordChoose>(&st)) {
         if (res.rule.unit && !on_battlefield(state, *res.rule.unit)) return std::nullopt;
         if (shared_option(state, res.rule)) return std::nullopt;  // M151 (D-153): made for an earlier target: progress
-        if (choose->once_each) {  // M158 (D-164): every option chosen before: nothing to choose (progress)
+        if (choose->once_each) {  // M158 (D-164): every option chosen before (or "unlike"'s): nothing to choose
+            const std::optional<std::uint32_t> excluded = excluded_option(state, res.rule, *choose);
             bool any = false;
-            for (std::uint32_t o = 0; o < choose->options; ++o) any = any || !option_spent(state, res.rule, o);
+            for (std::uint32_t o = 0; o < choose->options; ++o) {
+                any = any || (o != excluded && !option_spent(state, res.rule, o));
+            }
             if (!any) return std::nullopt;
         }
         return PendingDecision{res.rule.side,
@@ -816,18 +831,28 @@ void end_rule_effects(GameState& state, RuleLifetime lifetime, Side side, std::o
         if (ends(x)) ended.push_back(x);
     }
     std::erase_if(state.rule_effects, ends);
-    // M149 (D-151): the core abilities an ended effect granted (Rapid Regeneration's Feel No Pain) end with it, unless
-    // an entry of the same record still holds for the unit. M158 (D-164): a "selected" effect's, for its selected units.
-    const auto holds_for = [](const ActiveRuleEffect& y, UnitId id) {
-        return y.unit == id || std::find(y.selected.begin(), y.selected.end(), id) != y.selected.end();
+    strip_ended_grants(state, ended);
+}
+
+// M149 (D-151): the core abilities an ended effect granted (Rapid Regeneration's Feel No Pain) end with it, unless an
+// entry of the same record still holds for the unit. M158 (D-164): a "selected" effect's, for its selected units.
+void strip_ended_grants(GameState& state, const std::vector<ActiveRuleEffect>& ended) {
+    const auto for_selected = [&state](const ActiveRuleEffect& y) {
+        return state.army_rules && y.record < state.army_rules->records.size() &&
+               y.effect < state.army_rules->records[y.record].effects.size() &&
+               state.army_rules->records[y.record].effects[y.effect].who == RecordWho::Selected;
+    };
+    // A "selected" effect's grants are its selected units' (not its source unit's).
+    const auto holds_for = [&for_selected](const ActiveRuleEffect& y, UnitId id) {
+        if (for_selected(y)) return std::find(y.selected.begin(), y.selected.end(), id) != y.selected.end();
+        return y.unit == id;
     };
     for (const ActiveRuleEffect& x : ended) {
         std::vector<UnitId> subjects;
-        if (x.unit) subjects.push_back(*x.unit);
-        if (state.army_rules && x.record < state.army_rules->records.size() &&
-            x.effect < state.army_rules->records[x.record].effects.size() &&
-            state.army_rules->records[x.record].effects[x.effect].who == RecordWho::Selected) {
-            subjects.insert(subjects.end(), x.selected.begin(), x.selected.end());
+        if (for_selected(x)) {
+            subjects = x.selected;
+        } else if (x.unit) {
+            subjects.push_back(*x.unit);
         }
         for (const UnitId id : subjects) {
             const bool held = std::any_of(state.rule_effects.begin(), state.rule_effects.end(), [&](const ActiveRuleEffect& y) {
@@ -1207,6 +1232,7 @@ void apply_details(GameState& state, Side side, const action::SelectRuleTargets&
                 Unit* u = find_any_unit(state, id);
                 if (u == nullptr) continue;
                 for (Model& m : u->models) {
+                    if (e.models && !record_model_matches(*e.models, *u, m)) continue;  // M158 (D-164, W3)
                     const GrantedRule grant{res.rule.record, g->core_ability, std::string(), {}};
                     if (!contains(m.granted, grant)) m.granted.push_back(grant);
                 }

@@ -11,6 +11,8 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cmath>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -186,8 +188,33 @@ struct Battle {
     UnitId gants2;
 };
 
+// A record written in the test (its source key its own), as `name` for the units named.
+struct InlineRecord {
+    Side side;
+    std::string name;
+    Json record;
+    std::vector<std::string> units;
+};
+
+void add_inline_record(Json& scenario, const InlineRecord& x) {
+    const RuleRecord r = parse_rule_record(x.record, x.name);
+    InventoryRule rule{r.key, x.name, r.hash, x.units, RuleStatus::Record, "D-148: by its record"};
+    scenario["army_rules"][x.side == Side::A ? "A" : "B"]["rules"].push_back(Json(rule));
+    scenario["army_rules"]["records"].push_back(r.json);
+}
+
+// A record with one effect and its own source key (`n` tells two in one battle apart).
+Json probe_record(Json effect, int n = 0) {
+    Json r = one_effect(std::move(effect));
+    r["source"]["datasheet"] = "d164-test-01" + std::to_string(10 + n);
+    r["source"]["name"] = "Probe " + std::to_string(n);
+    r["source"]["hash"] = "fnv1a64:d1640000000001" + std::to_string(10 + n);
+    return r;
+}
+
 Battle battle(const std::vector<std::pair<Side, std::pair<std::string, std::vector<std::string>>>>& records,
-              std::vector<Json> extra_a = {}, std::vector<Json> extra_b = {}, const ArmyList& list_a = csm_strike_force()) {
+              std::vector<Json> extra_a = {}, std::vector<Json> extra_b = {}, const ArmyList& list_a = csm_strike_force(),
+              const std::vector<InlineRecord>& inline_records = {}) {
     std::vector<Json> a{legionaries()};
     a.insert(a.end(), extra_a.begin(), extra_a.end());
     std::vector<Json> b{termagants(10.0f), termagants(40.0f)};
@@ -205,6 +232,7 @@ Battle battle(const std::vector<std::pair<Side, std::pair<std::string, std::vect
     rules.records.clear();
     scenario["army_rules"] = rules;
     for (const auto& [side, rec] : records) add_test_record(scenario, side, rec.first, rec.second);
+    for (const InlineRecord& x : inline_records) add_inline_record(scenario, x);
     Battle out{build(scenario), {}, {}, {}};
     out.legion = unit_named(out.gs, Side::A, "Legionaries").id;
     out.gants = unit_named(out.gs, Side::B, "Termagants", 0).id;
@@ -895,4 +923,150 @@ TEST(D164_Json, TheNewStateRoundTripsAndIsOmittedWhenUnset) {
     EXPECT_FALSE(Json(GameEvent{e}).contains("modifier"));
     e.modifier = -1;
     EXPECT_EQ(Json(GameEvent{e}).get<GameEvent>(), GameEvent{e});
+}
+
+// ==== The review's cases (PR 114) ====
+
+namespace {
+
+// d164_mark with `edit` applied, as "Mark" for side A's Legionaries, the game driven to its selection.
+Battle marked(const std::function<void(Json&)>& edit, std::vector<Json> extra_a = {}) {
+    Json record = read_json_file(repo_root() / "tests/data/rules/d164_mark.json");
+    edit(record);
+    Battle b = battle({}, std::move(extra_a), {}, csm_strike_force(), {{Side::A, "Mark", record, {"Legionaries"}}});
+    start_game_paced(b.gs);
+    drive(b.gs, [](const GameState& g) {
+        return g.pending && std::holds_alternative<decision::SelectRuleTargets>(g.pending->kind);
+    });
+    return b;
+}
+
+bool granted_by(const Model& m, std::uint32_t record) {
+    return std::any_of(m.granted.begin(), m.granted.end(),
+                       [record](const GrantedRule& g) { return g.record == record && g.ability.has_value(); });
+}
+
+}  // namespace
+
+TEST(D164_Selected, ASelectedEffectsModelsAreTheOnlyOnesGranted) {
+    Battle b = marked([](Json& r) {
+        r["effects"][0]["do"][0]["select"]["units"]["side"] = "friendly";
+        r["effects"][0]["models"] = Json{{"types", Json::array({"Aspiring Champion"})}};
+    });
+    (void)apply_action_paced(b.gs, Side::A, action::SelectRuleTargets{{b.legion}});
+    const std::uint32_t mark = record_index(b.gs, "Mark");
+    Unit& legion = *b.gs.find_unit(b.legion);
+    EXPECT_TRUE(granted_by(model_of(legion, "Aspiring Champion"), mark));
+    EXPECT_FALSE(granted_by(model_of(legion, "Legionary w/ boltgun"), mark));
+}
+
+TEST(D164_Selected, ANewUseEndsTheReplacedSelectionsGrants) {
+    Battle b = marked([](Json& r) { r["effects"][0]["for"] = "battle"; });
+    (void)apply_action_paced(b.gs, Side::A, action::SelectRuleTargets{{b.gants}});
+    const std::uint32_t mark = record_index(b.gs, "Mark");
+    EXPECT_TRUE(granted_by(b.gs.find_unit(b.gants)->models.front(), mark));
+    drive(b.gs, [](const GameState& g) {
+        return g.flow.battle_round == 2 && g.pending && std::holds_alternative<decision::SelectRuleTargets>(g.pending->kind);
+    });
+    (void)apply_action_paced(b.gs, Side::A, action::SelectRuleTargets{{b.gants2}});
+    ASSERT_EQ(entries(b.gs, "Mark").size(), 1u);
+    EXPECT_FALSE(granted_by(b.gs.find_unit(b.gants)->models.front(), mark));  // the replaced entry's
+    EXPECT_TRUE(granted_by(b.gs.find_unit(b.gants2)->models.front(), mark));
+}
+
+TEST(R22_03_PsychicAttacks, AnAModifierForPsychicAttacksIsThePsychicWeaponsOnly) {
+    const Json effect = {{"who", "unit"}, {"do", Json::array({{{"modify", {{"value", "A"}, {"add", 1}, {"attacks", {{"psychic", true}}}}}}})}};
+    Battle b = battle({}, {sorcerer()}, {}, csm_with_sorcerer(), {{Side::A, "Probe", probe_record(effect), {"Sorcerer"}}});
+    const Unit& s = unit_named(b.gs, Side::A, "Sorcerer");
+    const Model& m = s.models.front();
+    EXPECT_TRUE(record_weapon_attacks(b.gs, s, m, weapon_of(m, "Infernal Gaze")).has_value());
+    EXPECT_FALSE(record_weapon_attacks(b.gs, s, m, weapon_of(m, "Bolt pistol")).has_value());
+    // The conditions about a target are not known when A is read (04.02).
+    for (const char* part : {"closest", "hidden", "s_greater_than_t"}) {
+        Json e = effect;
+        e["do"][0]["modify"]["attacks"] = Json{{part, true}};
+        const std::string why = refusal(probe_record(e));
+        EXPECT_NE(why.find("D-164"), std::string::npos) << part << ": " << why;
+    }
+}
+
+TEST(R05_02_StrengthAgainstToughness, TheStrengthIsTheAttacksWithItsIgnoredModifiers) {
+    const Json ignores = {{"who", "unit"},
+                          {"do", Json::array({{{"ignore_modifiers", {{"values", Json::array({"S"})}}}},
+                                              {{"modify", {{"value", "wound"}, {"add", 1}, {"attacks", {{"s_greater_than_t", true}}}}}}})}};
+    const Json weakens = {{"who", "unit"},
+                          {"do", Json::array({{{"modify", {{"value", "S"}, {"subtract", 2}, {"attacks", {{"against", true}}}}}}})}};
+    const auto wound_mods = [](const std::vector<InlineRecord>& records) {
+        Battle b = battle({}, {}, {}, csm_strike_force(), records);
+        Unit& legion = *b.gs.find_unit(b.legion);
+        const Model& m = model_of(legion, "Legionary w/ boltgun");
+        return modifiers_of(b.gs, legion, m, "Boltgun", *b.gs.find_unit(b.gants), ModifiedValue::WoundRoll);
+    };
+    Json no_ignore = ignores;
+    no_ignore["do"].erase(0);
+    // S4 against T3, worsened to S2 by the target's rule: not greater, unless the attacker ignores it (S4).
+    EXPECT_EQ(wound_mods({{Side::A, "Ignores", probe_record(no_ignore, 1), {"Legionaries"}},
+                          {Side::B, "Weakens", probe_record(weakens, 2), {"Termagants"}}}),
+              0u);
+    EXPECT_EQ(wound_mods({{Side::A, "Ignores", probe_record(ignores, 1), {"Legionaries"}},
+                          {Side::B, "Weakens", probe_record(weakens, 2), {"Termagants"}}}),
+              1u);
+}
+
+TEST(D164_While, OneOfSeveralMeasuresFromTheRulesOwnModels) {
+    Json lord = chaos_lord();
+    lord["attached_to"] = 0;
+    lord.erase("formation");  // 19.01: set up with its bodyguard unit
+    const Json effect = {{"who", "unit"},
+                         {"while", {{"any_of", Json::array({{{"objective", "any"}}, {{"strength", "below_starting"}}})}}},
+                         {"do", Json::array({{{"modify", {{"value", "OC"}, {"add", 1}}}}})}};
+    Battle b = battle({}, {lord}, {}, csm_strike_force(), {{Side::A, "Probe", probe_record(effect), {"Chaos Lord"}}});
+    Unit& legion = *b.gs.find_unit(b.legion);
+    const Model& bearer = model_of(legion, "Chaos Lord");
+    const Model& bodyguard = model_of(legion, "Legionary w/ boltgun");
+    ASSERT_GT(std::abs(bearer.position.x - bodyguard.position.x), in(6.0f));
+    const int oc = objective_control_characteristic(legion, bearer).value();
+    Mission mission;
+    mission.objectives.push_back(objective_area("Here", bodyguard.position, 3.0f));
+    b.gs.mission = mission;
+    EXPECT_EQ(objective_control_characteristic(b.gs, legion, bearer), oc);  // only a bodyguard model is in range
+    b.gs.mission->objectives[0] = objective_area("Here", bearer.position, 3.0f);
+    EXPECT_EQ(objective_control_characteristic(b.gs, legion, bearer), oc + 1);
+}
+
+TEST(D164_OnceEach, AChoiceWithNoOptionLeftBesidesUnlikesIsSkipped) {
+    const Json options = Json::array({Json::array({{{"modify", {{"value", "M"}, {"add", 1}}}}}),
+                                      Json::array({{{"modify", {{"value", "Ld"}, {"improve", 1}}}}}),
+                                      Json::array({{{"modify", {{"value", "OC"}, {"add", 1}}}}})});
+    Json record = base_record(Json::array(
+        {{{"when", {{"on", "start_of_battle_round"}, {"round", 1}}},
+          {"who", "army"},
+          {"for", "battle"},
+          {"do", Json::array({{{"choose", {{"options", options}, {"as", "first"}}}}})}},
+         {{"when", {{"on", "command_phase"}, {"player", "self"}}},
+          {"who", "army"},
+          {"for", "battle_round"},
+          {"do", Json::array({{{"choose", {{"options", options}, {"once_each", true}, {"unlike", "first"}}}}})}}}));
+    record["source"] = Json{{"kind", "detachment_rule"}, {"id", "d164-test-0120"}, {"hash", "fnv1a64:d164000000000120"}};
+    Battle b = battle({}, {}, {}, csm_strike_force(), {{Side::B, "Imperatives", record, {}}});
+    start_game_paced(b.gs);
+    const auto choosing = [](const GameState& g) {
+        return g.pending && std::holds_alternative<decision::ChooseRuleOption>(g.pending->kind);
+    };
+    const auto options_now = [&b]() {
+        std::vector<std::uint32_t> out;
+        for (const GameAction& a : legal_actions(b.gs, Side::B)) out.push_back(std::get<action::ChooseRuleOption>(a).option);
+        return out;
+    };
+    drive(b.gs, choosing);  // the first battle round's choice
+    (void)apply_action_paced(b.gs, Side::B, action::ChooseRuleOption{2});
+    drive(b.gs, choosing);  // the Command phase's, unlike the first's
+    EXPECT_EQ(options_now(), (std::vector<std::uint32_t>{0, 1}));
+    (void)apply_action_paced(b.gs, Side::B, action::ChooseRuleOption{0});
+    drive(b.gs, [&](const GameState& g) { return g.flow.battle_round == 2 && choosing(g); });
+    EXPECT_EQ(options_now(), (std::vector<std::uint32_t>{1}));
+    (void)apply_action_paced(b.gs, Side::B, action::ChooseRuleOption{1});
+    // Battle round 3: 0 and 1 chosen and 2 excluded: no choice, and the game goes on.
+    drive(b.gs, at_phase(turn_side(b.gs), Phase::Movement, 3));
+    EXPECT_FALSE(choosing(b.gs));
 }
