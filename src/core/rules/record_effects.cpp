@@ -59,6 +59,8 @@ bool keywords_match(const RecordUnitFilter& f, const Unit& unit) {
 bool state_holds(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit,
                  const std::vector<ModelId>& own);
 bool state_holds_and_matches(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit);
+bool unit_matches(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit,
+                  const std::vector<ModelId>& own);
 bool model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m);
 
 // The models a positional part measures from: `own` where given (a "while" condition: the rule's own models), else all.
@@ -197,8 +199,9 @@ bool state_holds(const GameState& s, const RecordUnitFilter& f, Side side, const
     if (!f.near.empty() && !near_holds(s, f, side, unit, own)) return false;
     if (!f.in_aura.empty() && !in_rule_aura(s, side, f.in_aura, unit)) return false;  // "within Synapse Range"
     if (!makeup_holds(f, unit, own)) return false;
+    // Each branch measures from the same models as the filter (D-164 section 3: the rule's own models).
     if (!f.any_of.empty() && std::none_of(f.any_of.begin(), f.any_of.end(), [&](const RecordUnitFilter& x) {
-            return state_holds_and_matches(s, x, side, unit);
+            return unit_matches(s, x, side, unit, own);
         })) {
         return false;
     }
@@ -710,6 +713,7 @@ std::optional<DiceExpr> record_weapon_attacks(const GameState& state, const Unit
             })) {
             return;
         }
+        if (m->attacks.psychic && !psychic_weapon(profile)) return;  // M158 (D-164): the [PSYCHIC] weapons' A (22.03)
         mods.push_back(sourced(m->modifier, ri));
     });
     if (mods.empty()) return std::nullopt;
@@ -821,8 +825,10 @@ RecordAttackEffects record_attack_effects(const GameState& state, const Unit& at
         for (const auto& [v, m] : against) {
             if (v == ModifiedValue::Strength) s_mods.push_back(m);
         }
-        const int s = apply_modifiers(ModifiedValue::Strength, profile.strength, s_mods).value;
-        s_beats_t = s > target_toughness(state, target);  // 05.02: both as modified
+        // 05.02: both as modified; the S as attack_values resolves it (02.02.02: the attacker's ignored modifiers).
+        const int s =
+            apply_modifiers(ModifiedValue::Strength, profile.strength, s_mods, out.ignores(ModifiedValue::Strength)).value;
+        s_beats_t = s > target_toughness(state, target);
         if (s_beats_t) {
             for_each_block(state, *ar, attacker, &model,
                            [&](std::uint32_t ri, const RecordBlock& b) { attacker_block(ri, b, true, true); });

@@ -542,6 +542,11 @@ RecordModify modify_block(const Json& j, const std::string& where) {
             m.attacks.target_within_objective) {
             fail(where, "D-150 (own decision): A is added to (or set) for a type of weapon (\"attacks\": {\"type\": ...})");
         }
+        // M158 (D-164): the conditions about a target or the S against its T are not known before targets are selected.
+        if (m.attacks.closest || m.attacks.hidden || m.attacks.s_greater_than_t) {
+            fail(where, "D-164 (own decision): A is read before targets are selected (04.02): no \"closest\", "
+                        "\"hidden\" or \"s_greater_than_t\"");
+        }
     } else if (m.attacks.ability) {
         fail(where, "D-151 (own decision): a weapon ability's filter is read on A (the weapon's own characteristic)");
     }
