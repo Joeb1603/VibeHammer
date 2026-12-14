@@ -1475,6 +1475,12 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         })) {
         fail(where, "D-164: a core ability or keyword granted while a condition holds waits for M161");
     }
+    // M158 (D-164, own decision): "while" and "models" are read on the effect's blocks (section 3); an effect with
+    // none (a stratagem_targets cost change, a triggered effect or a stratagem of steps only) has neither.
+    if ((e.while_unit || e.while_on_battlefield || e.models) && e.blocks.empty()) {
+        fail(where, "D-164 (own decision): \"while\" and \"models\" are read on an effect's blocks, and this one has "
+                    "none");
+    }
     // M147 (D-149): the roller's decision and a once-per limit, on re-rolls and roll changes only; M148 (D-150): and on
     // a trigger (the use of the triggered effect).
     const bool rolls_only = std::all_of(e.blocks.begin(), e.blocks.end(), is_roll_rule);
