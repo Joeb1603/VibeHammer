@@ -30,7 +30,8 @@ TEST(M159_Cards, EveryTestRecordOfM159IsWordedWithoutRawJson) {
         "d165_bloodied", "d165_blooded",   "d165_trophy",   "d165_headhunter", "d165_vengeance",  "d165_witness",
         "d165_arrival",  "d165_war_cry",   "d165_impact",   "d165_swift",      "d165_terror",     "d165_reinforce",
         "d165_resolve",  "d165_pact",      "d165_pact_rider", "d165_targeted", "d165_last_stand", "d165_frenzy",
-        "d165_carnage",  "d165_shockwave", "d165_regrowth", "d165_omen",       "d165_rally",      "d165_echo"};
+        "d165_carnage",  "d165_shockwave", "d165_regrowth", "d165_omen",       "d165_rally",      "d165_echo",
+        "d165_resolve_army", "d165_shaken"};
     Json scenario = with_stock_rules(small_battle(
         {unit_json("chaos_chaos_space_marines/legionaries.json",
                    {{"Aspiring Champion", 1, {"Close combat weapon", "Bolt pistol", "Boltgun"}},

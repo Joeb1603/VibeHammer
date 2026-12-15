@@ -865,6 +865,23 @@ bool either_trigger(RecordTrigger t) {
            t == RecordTrigger::DeclaresCharge || t == RecordTrigger::EndsChargeMove;
 }
 
+// M159 (D-165, own decision): the triggers that fire while another unit's move or charge is under way (09.02's move
+// type selected, 11.02's declaration, 11.04's Charge move, a test taken in a move's After Moving step): a rule's move
+// there would be nested in it, which waits for a rule that needs one.
+bool mid_move_trigger(RecordTrigger t) {
+    return t == RecordTrigger::SelectedToMove || t == RecordTrigger::DeclaresCharge ||
+           t == RecordTrigger::EndsChargeMove || t == RecordTrigger::TestTaken;
+}
+
+void check_no_nested_move(const RecordEffect& e, const RecordOn& o, const std::string& where) {
+    const bool move = std::any_of(e.steps.begin(), e.steps.end(),
+                                  [](const RecordStep& x) { return std::holds_alternative<RecordMoveStep>(x); });
+    if (move && std::any_of(o.on.begin(), o.on.end(), mid_move_trigger)) {
+        fail(where, "D-165 (own decision): a selected_to_move, declares_charge, ends_charge_move or test_taken rule has "
+                    "no move step (another move or charge is under way)");
+    }
+}
+
 std::vector<MoveType> moves_of(const Json& m, const std::string& where) {
     if (!m.is_array() || m.empty()) fail(where, "D-152: \"moves\" lists \"normal\", \"advance\" or \"fall_back\"");
     std::vector<MoveType> out;
@@ -1633,6 +1650,7 @@ void check_triggered(RecordEffect& e, const std::string& where) {
             }
         }
     }
+    check_no_nested_move(e, o, where);  // M159 (D-165)
     if (has_trigger(o, RecordTrigger::Deployed) &&
         (e.steps.size() != 1 || !std::holds_alternative<RecordRedeploy>(e.steps.front()))) {
         fail(where, "D-152 (own decision): a deployed trigger's effect is a redeploy");
@@ -1723,6 +1741,7 @@ void check_stratagem_effect(const RecordEffect& e, const RecordOn& when, const s
                         "fight_on_death and hand_written (the others wait)");
         }
     }
+    check_no_nested_move(e, when, where);  // M159 (D-165)
     for (std::size_t k = 0; k < e.steps.size(); ++k) {
         if (std::holds_alternative<RecordRedeploy>(e.steps[k])) fail(where, "D-152: a redeploy is a deployed rule's");
         if (std::holds_alternative<RecordMoveStep>(e.steps[k]) && k + 1 != e.steps.size()) {
@@ -2379,11 +2398,12 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
         }
         // M150 (D-152): "within N\" of that enemy unit" is an ends_move moment's; the unit about to consolidate is a
         // consolidate_step's (and that moment's TARGET).
-        // M159 (D-165): and of a destroyed (its last model, 05.04.06), set_up, selected_to_move or test_taken moment.
-        if (st.target.near_trigger_unit != 0 && on != RecordTrigger::EndsMove && on != RecordTrigger::Destroyed &&
-            !either_trigger(on)) {
-            fail(where, "D-152: \"near_trigger_unit\" is an ends_move moment's (M159: or a destroyed, set_up, "
-                        "selected_to_move or test_taken moment's)");
+        // M159 (D-165): and of a set_up, selected_to_move, test_taken, declares_charge or ends_charge_move moment (own
+        // decision: not a destroyed one's, whose unit has left the battlefield: a stratagem's target is measured to units
+        // on it, so its last model's place waits for a stratagem that needs it).
+        if (st.target.near_trigger_unit != 0 && on != RecordTrigger::EndsMove && !either_trigger(on)) {
+            fail(where, "D-152: \"near_trigger_unit\" is an ends_move moment's (M159: or a set_up, selected_to_move, "
+                        "test_taken, declares_charge or ends_charge_move moment's; D-165: not a destroyed one's)");
         }
         if (st.target.about_to_consolidate != (on == RecordTrigger::ConsolidateStep)) {
             fail(where, "D-152: a consolidate_step stratagem targets the unit about to consolidate "

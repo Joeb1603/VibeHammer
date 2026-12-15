@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0026",
+    "name": "Shaken",
+    "hash": "fnv1a64:d165000000000026"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "test_taken",
+        "tests": "battle_shock",
+        "units": {
+          "battle_shocked": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

@@ -665,7 +665,11 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 if (holder == nullptr || is_destroyed(*holder) || sources_in(*holder, a.models).empty()) continue;
             }
             TriggeredRule r{a.record, ei, a.side, std::nullopt, {}, {}};
-            if (e.who == RecordWho::Army) {
+            // M159 (D-165): an army's rule (its subject the army, once) reads its trigger's unit and conditions as a
+            // unit's rule does: only a moment (the start of a phase, ...) is the army's alone.
+            const bool army = e.who == RecordWho::Army;
+            if (army && !is_unit_trigger(t.kind) && !is_either_trigger(t.kind) && t.kind != RecordTrigger::Destroyed &&
+                t.kind != RecordTrigger::EndsMove) {
                 // the army's rule, once (any of its units on the battlefield)
             } else if (is_unit_trigger(t.kind)) {
                 if (!t.unit) continue;
@@ -673,7 +677,7 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 if (u == nullptr || is_destroyed(*u)) continue;
                 if (holder != nullptr ? holder->id != u->id : u->side != a.side) continue;
                 if (o.units && !record_unit_matches(state, *o.units, a.side, *u)) continue;
-                r.unit = u->id;
+                if (!army) r.unit = u->id;
                 if (e.who == RecordWho::Models) r.models = sources_in(*u, a.models);
                 if (t.kind == RecordTrigger::HasShot || t.kind == RecordTrigger::HasFought) {  // the subject made attacks
                     if (e.who == RecordWho::Models) {
@@ -709,13 +713,13 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                         continue;
                     }
                     r.about = u->id;
-                    if (holder != nullptr) {
+                    if (holder != nullptr && !army) {
                         r.unit = holder->id;
                         if (e.who == RecordWho::Models) r.models = sources_in(*holder, a.models);
                     }
                 } else {
                     if (holder != nullptr ? holder->id != u->id : u->side != a.side) continue;
-                    if (e.who != RecordWho::Army) r.unit = u->id;
+                    if (!army) r.unit = u->id;
                     if (e.who == RecordWho::Models) r.models = sources_in(*u, a.models);
                 }
                 if (!either_trigger_holds(o, t)) continue;
@@ -735,7 +739,7 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     r.about = d->id;
                 }
                 if (t.kind == RecordTrigger::EndsMove && !move_ended_near(state, a, o, t, holder)) continue;
-                if (holder != nullptr) {
+                if (holder != nullptr && !army) {
                     r.unit = holder->id;
                     if (e.who == RecordWho::Models) r.models = sources_in(*holder, a.models);
                 }
@@ -1418,11 +1422,12 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
             events.push_back(event::RuleTestTaken{name, id, test.battle_shock, lr, shocked});
             res.test_passed = lr.success;  // M159 (D-165): its "if_test" gates and a rule_used trigger's "passed"
             res.test_result = lr.total();
-            test_taken(state, id, test.battle_shock, lr.success, events);  // M159 (D-165, T10)
             if (shocked) {
                 u.battle_shocked = true;  // 01.07
                 action_after_battle_shock(state, u, events);  // M108 (D-110): 01.07
             }
+            // M159 (D-165, T10): once the test's outcome is applied (its rules read the unit battle-shocked).
+            test_taken(state, id, test.battle_shock, lr.success, events);
             if (!test.battle_shock && !lr.success && test.fail) {
                 res.wounded = id;  // 06.02: the failed test's mortal wounds
                 res.mortal_rolled = test.fail->amount.is_fixed();
