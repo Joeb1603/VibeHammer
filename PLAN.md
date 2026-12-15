@@ -660,8 +660,8 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      and stratagem, unit and bearer, in `tests/m161_grants_test.cpp` on test-only records (`tests/data/rules/d167_*.json`),
      and each worded by the client without raw JSON (`M161_Cards`); the new state written only when set; with army rules
      off every game byte for byte as before (the identity set), the stock records unchanged; the full `ctest`.
-   - Results: 37 tests in `tests/m161_grants_test.cpp` on 31 test-only records (29 rules, 2 stratagems), and
-     `M161_Cards`; the full `ctest` (3,400 tests: core 2,366 listed, client 647, bot 482). Three older reader tests
+   - Results: 38 tests in `tests/m161_grants_test.cpp` on 32 test-only records (30 rules, 2 stratagems), and
+     `M161_Cards`; the full `ctest` (3,400 tests: core 2,366 listed, client 647, bot 482; 3,406 after the reviews). Three older reader tests
      checked refusals M161 now reads (W added, [PRECISION] granted, Deep Strike and Feel No Pain while a condition
      holds); they check the forms still refused instead. The identity set (the thirteen runs at 40 games, the matrix at
      75; army rules off) identical, line for line, to the M160 binary (595 of 595 games), and the seven army-rules runs
@@ -678,6 +678,11 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      united), a 2+ Fire Overwatch threshold read as an ordinary snap shot (now `AttackProfile::snap_hits_on`), a
      stratagem could not use `no_cover`, `ineligible` or `targetable_within`, and a stratagem's core ability granted
      while a condition holds was accepted and written unconditionally (now refused).
+     Its second review found three, each fixed with a test: an opponent's increase without a limit spent a use and so
+     held once a battle (a use is now spent only within a limit), the bot's odds read a halved random D (`D6/2`) as the
+     whole die (`OddsCache::value_pmf` divides it, keyed by the divisor: `M161_Odds`), and "regardless" naming Command
+     Re-roll, Insane Bravery or Explosives was accepted though only the reactions' once per phase reads it (now refused
+     by the reader until a rule needs it).
 6. **M162: the Marks of Chaos and the Chaos Space Marines' detachments, part 1** (high). The marks (answer 6) with
    Pactbound Zealots, and the detachments Renegade Warband, Renegade Raiders, Dread Talons, Nightmare Hunt,
    Murdertalon Raiders and Devotees of Destruction: their rules, enhancements and stratagems (68 texts, D-163).

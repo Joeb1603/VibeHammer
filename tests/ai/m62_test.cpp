@@ -256,3 +256,16 @@ TEST(M62_Timings, DISABLED_NormalDecisionsOnTheFixtures) {
                     g.finished ? 1 : 0, ms.size(), ms.empty() ? 0.0 : ms[ms.size() * 95 / 100], ms.empty() ? 0.0 : ms.back());
     }
 }
+
+// M161 (D-167, G5): a random value halved once rolled (D6/2, rounding up) has its own distribution, not the D6's.
+TEST(M161_Odds, AHalvedRandomValueIsDividedOnceRolled) {
+    OddsCache cache;
+    EXPECT_NEAR(pmf_mean(cache.value_pmf(DiceExpr{1, 6, 0})), 3.5, 1e-12);
+    const std::vector<double>& half = cache.value_pmf(DiceExpr{1, 6, 0, 2});
+    ASSERT_EQ(half.size(), 4u);
+    EXPECT_EQ(half[0], 0.0);
+    for (int v = 1; v <= 3; ++v) EXPECT_NEAR(half[static_cast<std::size_t>(v)], 1.0 / 3.0, 1e-12) << v;
+    EXPECT_NEAR(pmf_mean(half), 2.0, 1e-12);
+    const DiceExpr two[] = {DiceExpr{1, 6, 1, 2}, DiceExpr{1, 6, 1, 0}};
+    EXPECT_NEAR(pmf_mean(cache.sum_pmf(two)), 2.5 + 4.5, 1e-12);  // (D6+1)/2: 1,2,2,3,3,4
+}

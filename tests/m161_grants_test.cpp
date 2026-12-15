@@ -52,7 +52,8 @@ const std::vector<std::string> kRecords{
     "d167_sidearms", "d167_frenzy",    "d167_hunters", "d167_warded",   "d167_exposed", "d167_pinned",
     "d167_veiled",  "d167_halved",     "d167_rending", "d167_named",    "d167_mighty",  "d167_bargain",
     "d167_both",    "d167_harsh",      "d167_second",  "d167_sure",     "d167_forsaken", "d167_vigilant",
-    "d167_unseen",  "d167_heroic",     "d167_null",    "d167_strike",   "d167_hold",    "d167_lurkers", "d167_void"};
+    "d167_unseen",  "d167_heroic",     "d167_null",    "d167_strike",   "d167_hold",    "d167_lurkers", "d167_void",
+    "d167_unending"};
 
 Json legionaries(float x = 30.0f) {
     return unit_json("chaos_chaos_space_marines/legionaries.json",
@@ -299,6 +300,12 @@ TEST(D167_Reader, MalformedFormsAreRefusedWithTheirReason) {
         {one_effect({{"when", {{"on", "stratagem_targets"}}}, {"who", "unit"}, {"decision", "optional"},
                      {"do", Json::array({{{"cp", {{"free", true}, {"regardless", true}}}}})}}),
          "\"regardless\" names its stratagems"},
+        {one_effect({{"when", {{"on", "stratagem_targets"}}}, {"who", "unit"}, {"decision", "optional"},
+                     {"do", Json::array({{{"cp", {{"free", true}, {"regardless", true}, {"stratagems", {"CommandReroll"}}}}}})}}),
+         "\"regardless\" for CommandReroll waits for a rule that needs it"},
+        {one_effect({{"when", {{"on", "stratagem_targets"}}}, {"who", "unit"}, {"decision", "optional"},
+                     {"do", Json::array({{{"cp", {{"free", true}, {"regardless", true}, {"stratagems", {"Explosives"}}}}}})}}),
+         "\"regardless\" for Explosives waits"},
         {one_effect({{"when", {{"on", "stratagem_targets"}}}, {"who", "unit"}, {"decision", "optional"},
                      {"do", Json::array({{{"cp", {{"free", true}, {"stratagems", {"tank_shock"}}}}}})}}),
          "is not a core stratagem's name"},
@@ -702,6 +709,24 @@ TEST(R15_01_01_CostChanges, TwoIncreasesAddOneCPAtMost) {
     const auto events = paced(b.gs, use);
     EXPECT_EQ(the_one<event::StratagemUsed>(events).cost, 2);
     EXPECT_EQ(b.gs.command_points[0], 0);
+}
+
+// D-167 section 7: an increase without a limit holds each time; only a limited one spends a use.
+TEST(R15_01_01_CostChanges, AnIncreaseWithoutALimitHoldsEachTime) {
+    Battle b = battle({A("d167_lurkers", {}), B("d167_unending")}, 10.0f);
+    start_game_paced(b.gs);
+    b.gs.command_points = {6, 0};
+    drive(b.gs, [](const GameState& gs) {
+        return gs.flow.battle_round == 1 && phase_of(gs.flow.stage) == Phase::Shooting && turn_side(gs) == Side::A &&
+               gs.pending && gs.pending->side == Side::A;
+    });
+    EXPECT_EQ(stratagem_increase(b.gs, Side::A, {b.legion}), 1);
+    const std::size_t uses = b.gs.rule_uses.size();
+    const action::UseStratagem use{record_stratagem(record_index(b.gs, "d167_lurkers")), b.legion, std::nullopt};
+    ASSERT_EQ(refusal(b.gs, Side::A, use), "");
+    EXPECT_EQ(the_one<event::StratagemUsed>(paced(b.gs, use)).cost, 2);
+    EXPECT_EQ(b.gs.rule_uses.size(), uses);  // no use spent
+    EXPECT_EQ(stratagem_increase(b.gs, Side::A, {b.legion}), 1);
 }
 
 // ==== S3: a TARGET more than N" from enemy units ====

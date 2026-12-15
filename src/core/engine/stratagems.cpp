@@ -1388,7 +1388,11 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
     for (const RuleBlockRef& r : increases) base += *record_effect(state, r).stratagem_cost;
     const int cost = capped_stratagem_cost(own, discounted_cost(state, base, a.discount));
     for (const RuleBlockRef& r : increases) {
-        state.rule_uses.push_back(RuleUse{r.record, r.effect, opponent(side), std::nullopt, record_effect(state, r).limit});
+        // A use is spent only within a limit (01.03.01); without one the increase holds each time (D-167 section 7).
+        const RuleLimit limit = record_effect(state, r).limit;
+        if (limit != RuleLimit::None) {
+            state.rule_uses.push_back(RuleUse{r.record, r.effect, opponent(side), std::nullopt, limit});
+        }
     }
     state.command_points[i] -= cost;
     rec.used_this_phase.push_back(a.stratagem);

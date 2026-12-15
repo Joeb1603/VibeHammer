@@ -364,7 +364,7 @@ double OddsCache::unsaved(const core::AllocationGroup& group, int armour_penetra
 
 const std::vector<double>& OddsCache::value_pmf(const core::DiceExpr& expr) {
     ++lookups_;
-    const ExprKey key{expr.num_dice, expr.sides, expr.modifier};
+    const ExprKey key{expr.num_dice, expr.sides, expr.modifier, expr.divide};
     auto it = values_.find(key);
     if (it == values_.end()) {
         ++computed_;
@@ -381,6 +381,15 @@ const std::vector<double>& OddsCache::value_pmf(const core::DiceExpr& expr) {
         }
         std::vector<double> shifted(static_cast<std::size_t>(std::max(0, static_cast<int>(expr.modifier))), 0.0);
         shifted.insert(shifted.end(), pmf.begin(), pmf.end());
+        if (expr.divide > 1) {
+            // M161 (D-167, G5): a random value halved once rolled (DiceExpr::divided, rounding up).
+            std::vector<double> divided(static_cast<std::size_t>(expr.divided(static_cast<int>(shifted.size()) - 1)) + 1,
+                                        0.0);
+            for (std::size_t v = 0; v < shifted.size(); ++v) {
+                if (shifted[v] != 0.0) divided[static_cast<std::size_t>(expr.divided(static_cast<int>(v)))] += shifted[v];
+            }
+            shifted = std::move(divided);
+        }
         it = values_.emplace(key, std::move(shifted)).first;
     }
     return it->second;
@@ -389,7 +398,7 @@ const std::vector<double>& OddsCache::value_pmf(const core::DiceExpr& expr) {
 const std::vector<double>& OddsCache::sum_pmf(std::span<const core::DiceExpr> exprs) {
     ++lookups_;
     std::vector<ExprKey> key;
-    for (const core::DiceExpr& e : exprs) key.emplace_back(e.num_dice, e.sides, e.modifier);
+    for (const core::DiceExpr& e : exprs) key.emplace_back(e.num_dice, e.sides, e.modifier, e.divide);
     std::sort(key.begin(), key.end());
     auto it = sums_.find(key);
     if (it == sums_.end()) {

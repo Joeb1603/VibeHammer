@@ -109,7 +109,7 @@ private:
     // (AP, Sv or -1, InSv or -1)
     using SaveKey = std::tuple<int, int, int>;
     // (dice, sides, modifier)
-    using ExprKey = std::tuple<int, int, int>;
+    using ExprKey = std::tuple<int, int, int, int>;  // dice, sides, modifier, divide (M161, D-167)
     std::map<HitWoundKey, std::deque<HitWoundEntry>> hit_wound_;  // a deque: references stay valid as it grows
     std::map<SaveKey, double> saves_;
     std::map<ExprKey, std::vector<double>> values_;
