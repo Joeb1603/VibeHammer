@@ -2190,13 +2190,15 @@ void check_stratagem_effect(const RecordEffect& e, const RecordOn& when, const s
                    !std::holds_alternative<RecordEligible>(b) && !std::holds_alternative<RecordFightOnDeath>(b) &&
                    !std::holds_alternative<RecordHandWritten>(b) && !std::holds_alternative<RecordAdvance>(b) &&
                    !std::holds_alternative<RecordDenySetUp>(b) && !std::holds_alternative<RecordMoveThrough>(b) &&
-                   !std::holds_alternative<RecordPileIn>(b) && !std::holds_alternative<RecordEnemyFallBack>(b)) {
+                   !std::holds_alternative<RecordPileIn>(b) && !std::holds_alternative<RecordEnemyFallBack>(b) &&
+                   !std::holds_alternative<RecordNoCover>(b) && !std::holds_alternative<RecordIneligible>(b) &&
+                   !std::holds_alternative<RecordTargetableWithin>(b)) {
             // M150 (D-152): and a consolidation's (Overrun). M151 (D-153): eligibility (Black Crusade), fighting on
             // death (Death Frenzy) and a hand-written rule. M160 (D-166): advance, deny_set_up, move_through, pile_in and
-            // enemy_fall_back.
+            // enemy_fall_back. M161 (D-167, G4): no_cover, ineligible and targetable_within (Unseen Lurkers).
             fail(where, "D-151 (own decision): a stratagem's blocks are modify, grant, critical, consolidation, eligible, "
                         "fight_on_death and hand_written (M160: advance, deny_set_up, move_through, pile_in, "
-                        "enemy_fall_back; the others wait)");
+                        "enemy_fall_back; M161: no_cover, ineligible, targetable_within; the others wait)");
         }
     }
     check_no_nested_move(e, when, where);  // M159 (D-165)
@@ -2665,7 +2667,7 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
             const auto* g = std::get_if<RecordGrant>(&b);
             if (g == nullptr || (!g->core_ability && g->keyword.empty())) continue;
             if (!g->keyword.empty()) fail(where, "D-167: a keyword granted while a condition holds waits (no rule needs one)");
-            if (e.trigger) {
+            if (e.trigger || stratagem) {  // a stratagem's WHEN is its record's, not the effect's trigger
                 fail(where, "D-167 (own decision): a triggered effect's or a stratagem's core ability is granted whole (no "
                             "\"while\")");
             }

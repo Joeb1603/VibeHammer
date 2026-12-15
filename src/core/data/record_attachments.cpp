@@ -192,16 +192,42 @@ void lose_rules(GameState& state, ArmyRulesState& rules) {
         }
     }
     if (losses.empty()) return;
+    // The units of `side` that lose `rule`, by every loss together (all of them when one loss is the army's own).
+    const auto losing = [&](Side side, const std::string& rule) {
+        std::vector<UnitId> out;
+        for (const Loss& l : losses) {
+            if (l.side != side || !iequals(l.rule, rule)) continue;
+            if (l.every_unit) {
+                out.clear();
+                for_each_unit(state, [&](Unit& u) {
+                    if (u.side == side) out.push_back(u.id);
+                });
+                return out;
+            }
+            for (const UnitId id : l.units) {
+                if (std::find(out.begin(), out.end(), id) == out.end()) out.push_back(id);
+            }
+        }
+        return out;
+    };
     std::vector<RecordAttachment> kept;
     for (const RecordAttachment& a : rules.attachments) {
+        const std::string& name = rules.records[a.record].key.name;
+        const std::vector<UnitId> units = losing(a.side, name);
         bool lost = false;
-        for (const Loss& l : losses) {
-            if (l.side != a.side || !iequals(rules.records[a.record].key.name, l.rule)) continue;
-            if (!a.unit && !l.every_unit) {
-                throw DataError("scenario: D-167 (own decision): '" + l.rule +
+        if (a.unit) {
+            lost = std::find(units.begin(), units.end(), *a.unit) != units.end();
+        } else if (!units.empty()) {
+            // The army's attachment goes only when every unit of its side loses the rule (D-167 section 6).
+            bool every = true;
+            for_each_unit(state, [&](Unit& u) {
+                if (u.side == a.side && std::find(units.begin(), units.end(), u.id) == units.end()) every = false;
+            });
+            if (!every) {
+                throw DataError("scenario: D-167 (own decision): '" + name +
                                 "' is the army's, and only some of its units lose it");
             }
-            lost = lost || l.every_unit || std::find(l.units.begin(), l.units.end(), *a.unit) != l.units.end();
+            lost = true;
         }
         if (!lost) kept.push_back(a);
     }

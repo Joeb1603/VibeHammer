@@ -52,7 +52,7 @@ const std::vector<std::string> kRecords{
     "d167_sidearms", "d167_frenzy",    "d167_hunters", "d167_warded",   "d167_exposed", "d167_pinned",
     "d167_veiled",  "d167_halved",     "d167_rending", "d167_named",    "d167_mighty",  "d167_bargain",
     "d167_both",    "d167_harsh",      "d167_second",  "d167_sure",     "d167_forsaken", "d167_vigilant",
-    "d167_unseen",  "d167_heroic",     "d167_null",    "d167_strike",   "d167_hold"};
+    "d167_unseen",  "d167_heroic",     "d167_null",    "d167_strike",   "d167_hold",    "d167_lurkers", "d167_void"};
 
 Json legionaries(float x = 30.0f) {
     return unit_json("chaos_chaos_space_marines/legionaries.json",
@@ -74,8 +74,9 @@ Rec B(const std::string& name, std::vector<std::string> units = {"Termagants"}) 
 
 // Legionaries (side A) and Termagants (side B) with army rules on, none of the stock lists' records and the test
 // records named (as M160's tests).
-Json scenario_with(const std::vector<Rec>& records, Side first = Side::A) {
-    Json scenario = small_battle({legionaries()}, {termagants()});
+Json scenario_with(const std::vector<Rec>& records, Side first = Side::A, std::vector<Json> a_units = {}) {
+    if (a_units.empty()) a_units.push_back(legionaries());
+    Json scenario = small_battle(a_units, {termagants()});
     scenario["points_limit"] = 2000;
     scenario["first_turn"] = first == Side::A ? "A" : "B";
     add_army_rules(scenario, csm_strike_force(), tyranids_strike_force(), stock_factions(), stock_resolver());
@@ -326,6 +327,9 @@ TEST(D167_Json, TheNewFieldsRoundTripAndAreWrittenOnlyWhenSet) {
     AttackProfile p;
     EXPECT_FALSE(Json(p).contains("critical_wound_ap"));
     p.critical_wound_ap = -2;
+    EXPECT_EQ(Json(p).get<AttackProfile>(), p);
+    EXPECT_FALSE(Json(AttackProfile{}).contains("snap_hits_on"));
+    p.snap_hits_on = 5;
     EXPECT_EQ(Json(p).get<AttackProfile>(), p);
     EXPECT_EQ(to_string(parse_dice_expr("(D6+1)/2")), "(D6+1)/2");
     EXPECT_EQ(parse_dice_expr("D6/2").max_value(), 3);
@@ -587,6 +591,22 @@ TEST(D167_Riders, TheTestIsPassedAutomatically) {
     EXPECT_TRUE(deciding<decision::ChooseRuleOption>(b.gs, Side::A));
 }
 
+// Only the units that lose the rule lose its attachments: another unit of the side keeps its own. (An army-level
+// attachment is a detachment rule's, an enhancement's or a stratagem's, which have no name a rule could lose; D-167.)
+TEST(D167_LoseRule, OnlyTheUnitsThatLoseItLoseIt) {
+    GameState gs = build(scenario_with({A("d167_bargain", {"Legionaries", "Termagants"}), A("d167_forsaken")},
+                                             Side::A, {legionaries(30.0f), termagants(40.0f)}));
+    const std::uint32_t bargain = record_index(gs, "Bargain");
+    const UnitId legion = unit_with(gs, Side::A, "Aspiring Champion").id;
+    int kept = 0;
+    for (const RecordAttachment& a : gs.army_rules->attachments) {
+        if (a.record != bargain) continue;
+        ++kept;
+        EXPECT_NE(a.unit, std::optional<UnitId>(legion));
+    }
+    EXPECT_EQ(kept, 1);  // the Termagants'
+}
+
 TEST(D167_LoseRule, AUnitLosesTheNamedRule) {
     Battle lost = battle({A("d167_bargain"), A("d167_forsaken")});
     const std::uint32_t bargain = record_index(lost.gs, "Bargain");
@@ -605,14 +625,28 @@ TEST(R15_09_SnapShooting, HitsOnUnmodified5PlusForTheRulesUnit) {
     AttackContext ctx;
     ctx.snap_shooting = true;
     const AttackProfile p = attack_profile(b.gs, m, "Boltgun", *b.gs.find_unit(b.gants), ctx);
-    EXPECT_EQ(p.unmodified_hit_fails_to, 4);
+    EXPECT_EQ(p.snap_hits_on, std::optional<int>(5));
     ScriptedDice dice{std::vector<int>{4, 5, 6}};
     const HitRolls r = make_hit_rolls(dice, p, 3);
     EXPECT_EQ(r.rolls[0].outcome, HitOutcome::Fail);
     EXPECT_EQ(r.rolls[1].outcome, HitOutcome::Hit);
     EXPECT_EQ(r.rolls[2].outcome, HitOutcome::Hit);  // not critical (15.09)
     AttackContext normal;
-    EXPECT_EQ(attack_profile(b.gs, m, "Boltgun", *b.gs.find_unit(b.gants), normal).unmodified_hit_fails_to, 1);
+    EXPECT_EQ(attack_profile(b.gs, m, "Boltgun", *b.gs.find_unit(b.gants), normal).snap_hits_on, std::nullopt);
+    // A 2+ is kept apart from an ordinary snap shot (only a 6).
+    AttackProfile two = p;
+    two.snap_hits_on = 2;
+    ScriptedDice d2{std::vector<int>{1, 2}};
+    const HitRolls r2 = make_hit_rolls(d2, two, 2);
+    EXPECT_EQ(r2.rolls[0].outcome, HitOutcome::Fail);
+    EXPECT_EQ(r2.rolls[1].outcome, HitOutcome::Hit);
+    AttackProfile plain = p;
+    plain.snap_hits_on.reset();
+    ScriptedDice d3{std::vector<int>{2, 5, 6}};
+    const HitRolls r3 = make_hit_rolls(d3, plain, 3);
+    EXPECT_EQ(r3.rolls[0].outcome, HitOutcome::Fail);
+    EXPECT_EQ(r3.rolls[1].outcome, HitOutcome::Fail);
+    EXPECT_EQ(r3.rolls[2].outcome, HitOutcome::Hit);
 }
 
 TEST(R15_08_FireOverwatch, EnemyUnitsCannotSnapShootAtTheRulesUnit) {
@@ -649,6 +683,27 @@ TEST(R15_01_01_CostChanges, TheOpponentsStratagemOnAUnitWithin12InchesCosts1CPMo
     EXPECT_EQ(stratagem_increase(near.gs, Side::B, {near.gants}), 0);
 }
 
+// App 02_datasheets: "cannot have its CP increased by more than 1 ... after all modifiers have been applied": two of
+// the opponent's increases on one use add 1CP in all, in validation and in payment.
+TEST(R15_01_01_CostChanges, TwoIncreasesAddOneCPAtMost) {
+    EXPECT_EQ(capped_stratagem_cost(1, 3), 2);
+    EXPECT_EQ(capped_stratagem_cost(1, 0), 0);
+    Battle b = battle({A("d167_lurkers", {}), B("d167_null"), B("d167_void")}, 10.0f);
+    start_game_paced(b.gs);
+    b.gs.command_points = {6, 0};  // the window opens for a side that can pay
+    drive(b.gs, [](const GameState& gs) {
+        return gs.flow.battle_round == 1 && phase_of(gs.flow.stage) == Phase::Shooting && turn_side(gs) == Side::A &&
+               gs.pending && gs.pending->side == Side::A;
+    });
+    EXPECT_EQ(stratagem_increase(b.gs, Side::A, {b.legion}), 2);
+    b.gs.command_points = {2, 0};
+    const action::UseStratagem use{record_stratagem(record_index(b.gs, "d167_lurkers")), b.legion, std::nullopt};
+    ASSERT_EQ(refusal(b.gs, Side::A, use), "");
+    const auto events = paced(b.gs, use);
+    EXPECT_EQ(the_one<event::StratagemUsed>(events).cost, 2);
+    EXPECT_EQ(b.gs.command_points[0], 0);
+}
+
 // ==== S3: a TARGET more than N" from enemy units ====
 
 namespace {
@@ -673,6 +728,38 @@ bool strike_offered(float gap_in) {
     return false;
 }
 }  // namespace
+
+// M161's G4 blocks from a stratagem (Unseen Lurkers' form): used on the Legionaries at the start of Side A's Shooting
+// phase, they hold for the phase.
+TEST(R04_02_SelectTargets, AStratagemsTargetableWithinNoCoverAndIneligibleHoldForThePhase) {
+    Battle b = battle({A("d167_lurkers", {})}, 20.0f);
+    start_game_paced(b.gs);
+    drive(b.gs, [](const GameState& gs) {
+        return gs.flow.battle_round == 1 && phase_of(gs.flow.stage) == Phase::Shooting && turn_side(gs) == Side::A &&
+               gs.pending && gs.pending->side == Side::A;
+    });
+    b.gs.command_points = {3, 3};
+    const Unit& l = *b.gs.find_unit(b.legion);
+    const Model& gant = b.gs.find_unit(b.gants)->models.front();
+    EXPECT_FALSE(record_ineligible(b.gs, l, false));
+    EXPECT_FALSE(record_no_cover(b.gs, l));
+    EXPECT_FALSE(record_targetable_problem(b.gs, gant, l).has_value());
+    const action::UseStratagem use{record_stratagem(record_index(b.gs, "d167_lurkers")), b.legion, std::nullopt};
+    ASSERT_EQ(refusal(b.gs, Side::A, use), "");
+    paced(b.gs, use);
+    const Unit& after = *b.gs.find_unit(b.legion);
+    EXPECT_TRUE(record_ineligible(b.gs, after, false));
+    EXPECT_FALSE(record_ineligible(b.gs, after, true));
+    EXPECT_TRUE(record_no_cover(b.gs, after));
+    EXPECT_TRUE(record_targetable_problem(b.gs, b.gs.find_unit(b.gants)->models.front(), after).has_value());
+}
+
+TEST(D167_Reader, AStratagemGrantsNoCoreAbilityWhileAConditionHolds) {
+    Json s = read_json_file(repo_root() / "tests/data/rules/d167_lurkers.json");
+    s["effects"][0]["while"] = Json{{"strength", "below_half"}};
+    s["effects"][0]["do"] = Json::array({Json{{"grant", {{"core_ability", "Stealth"}}}}});
+    EXPECT_TRUE(has(record_refusal(s), "granted whole")) << record_refusal(s);
+}
 
 TEST(R15_01_Stratagems, ATargetMoreThan6InchesFromEveryEnemyUnit) {
     EXPECT_TRUE(strike_offered(8.0f));

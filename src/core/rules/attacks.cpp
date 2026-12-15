@@ -346,9 +346,9 @@ AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& s
     v.wound = roll_modifiers(ModifiedValue::WoundRoll, mods(ModifiedValue::WoundRoll, std::move(wound)),
                              ignores(ModifiedValue::WoundRoll));
     v.unmodified_hit_fails_to = selection.hit_fails_to;  // 10.07 (M101, D-103)
-    // M161 (D-167, S2): a record's "hits are scored on unmodified Hit rolls of X+" when snap shooting, as the unmodified
-    // rolls that fail (1 to X-1; 15.09: otherwise only a 6 hits).
-    if (v.snap_shooting && by_records && records->snap_hits_on < 6) v.unmodified_hit_fails_to = records->snap_hits_on - 1;
+    // M161 (D-167, S2): a record's "hits are scored on unmodified Hit rolls of X+" when snap shooting (15.09: otherwise
+    // only a 6 hits).
+    if (v.snap_shooting && by_records && records->snap_hits_on < 6) v.snap_hits_on = records->snap_hits_on;
     for (const WeaponAbility& a : weapon.abilities) {
         if (is_attack_time_ability(a)) v.attack_time_abilities.push_back(a);
     }
@@ -421,6 +421,7 @@ AttackProfile to_attack_profile(const AttackValues& v) {
     p.precision_on_critical_hit = v.precision_on_critical_hit;  // M151 (D-153)
     p.devastating_count = v.devastating_count;
     if (v.critical_wound_ap) p.critical_wound_ap = v.critical_wound_ap->value;  // M161 (D-167, G5)
+    p.snap_hits_on = v.snap_hits_on;                                             // M161 (D-167, S2)
     return p;
 }
 

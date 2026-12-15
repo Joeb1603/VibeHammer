@@ -302,7 +302,7 @@ std::optional<std::string> faction_stratagem_problem(const GameState& state, Sid
     if (discount) {
         if (auto p = discount_problem(state, side, base, targets, *discount, s)) return p;
     }
-    const int cost = discounted_cost(state, base, discount);
+    const int cost = capped_stratagem_cost(r.stratagem->cp, discounted_cost(state, base, discount));
     if (state.command_points[i] < cost) {
         return "15.01: " + side_label(side) + " has " + std::to_string(state.command_points[i]) + " CP; " + name +
                " costs " + std::to_string(cost) + "CP";
@@ -468,6 +468,8 @@ std::vector<RuleBlockRef> stratagem_increases(const GameState& state, Side side,
     }
     return out;
 }
+
+int capped_stratagem_cost(int own, int cost) { return std::min(cost, own + 1); }
 
 int stratagem_increase(const GameState& state, Side side, const std::vector<UnitId>& targets) {
     int n = 0;

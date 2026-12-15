@@ -660,7 +660,7 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      and stratagem, unit and bearer, in `tests/m161_grants_test.cpp` on test-only records (`tests/data/rules/d167_*.json`),
      and each worded by the client without raw JSON (`M161_Cards`); the new state written only when set; with army rules
      off every game byte for byte as before (the identity set), the stock records unchanged; the full `ctest`.
-   - Results: 33 tests in `tests/m161_grants_test.cpp` on 29 test-only records (28 rules, 1 stratagem), and
+   - Results: 37 tests in `tests/m161_grants_test.cpp` on 31 test-only records (29 rules, 2 stratagems), and
      `M161_Cards`; the full `ctest` (3,400 tests: core 2,366 listed, client 647, bot 482). Three older reader tests
      checked refusals M161 now reads (W added, [PRECISION] granted, Deep Strike and Feel No Pain while a condition
      holds); they check the forms still refused instead. The identity set (the thirteen runs at 40 games, the matrix at
@@ -672,6 +672,12 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      a translation unit without its declaration resolves as a number (now compared by `stratagem_key`). What waits is
      named in D-167 with its milestone (a stratagem at a multiple of its cost M167; a target in Reserves or just
      destroyed, "suffers mortal wounds" M165/M166).
+     Codex's first review found five gaps, each fixed with a test: two cost increases on one use added 2CP (app
+     02_datasheets caps a use at its own CP + 1 after all modifiers: `capped_stratagem_cost`, in the checks and the
+     payment), the army's attachment of a lost rule was refused unless one loss covered the side (the losses are now
+     united), a 2+ Fire Overwatch threshold read as an ordinary snap shot (now `AttackProfile::snap_hits_on`), a
+     stratagem could not use `no_cover`, `ineligible` or `targetable_within`, and a stratagem's core ability granted
+     while a condition holds was accepted and written unconditionally (now refused).
 6. **M162: the Marks of Chaos and the Chaos Space Marines' detachments, part 1** (high). The marks (answer 6) with
    Pactbound Zealots, and the detachments Renegade Warband, Renegade Raiders, Dread Talons, Nightmare Hunt,
    Murdertalon Raiders and Devotees of Destruction: their rules, enhancements and stratagems (68 texts, D-163).
