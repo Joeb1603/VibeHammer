@@ -29,6 +29,7 @@
 #include "core/rules/shooting.hpp"
 #include "core/rules/flying.hpp"
 #include "core/rules/leadership.hpp"
+#include "core/rules/modifier_pipeline.hpp"
 #include "core/rules/mortal_wounds.hpp"
 #include "core/rules/super_heavy_walker.hpp"
 #include "core/rules/surging.hpp"
@@ -926,8 +927,17 @@ std::optional<float> max_move_distance_mm(const GameState& state, ModelId model)
     if (mv.type == MoveType::Advance) {
         if (const std::optional<RecordAdvanceInstead> instead =
                 records_in_play(state) ? record_advance_instead(state, *u) : std::nullopt) {
-            // M160 (D-166, M1): "do not make an Advance roll; instead add N\" to the Move characteristic".
-            max += inches_to_mm(static_cast<float>(instead->inches));
+            // M160 (D-166, M1): "do not make an Advance roll; instead add N\" to the Move characteristic": a modifier of M
+            // with the others, in 02.02.01's order (added before a division).
+            RecordValueEffects fx = record_characteristic_effects(state, *u, *m, ModifiedValue::Move);
+            Modifier add;
+            add.op = ModifierOp::Add;
+            add.amount = DiceExpr::fixed(instead->inches);
+            add.source.record = instead->record;
+            fx.modifiers.push_back(add);
+            max = apply_distance_modifiers(ModifiedValue::Move, m->characteristics.move_mm.value_or(0.0f), fx.modifiers,
+                                           fx.ignore)
+                      .value_mm;
         } else {
             if (!u->phase_flags.advance_roll) return std::nullopt;  // D-095: the advance roll waits to be made
             max += inches_to_mm(static_cast<float>(advance_roll_total(state, *u)));  // 09.06: advance roll + M

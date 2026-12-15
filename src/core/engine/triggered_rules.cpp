@@ -961,8 +961,9 @@ void fire_move_ended(GameState& state, Events& events) {
 }
 
 bool triggered_rules_pending(const GameState& state) {
-    // M150 (D-152): a rule's move is made through the movement sub-machine first (its rule then goes on).
-    if (state.flow.move && state.flow.move->rule_move_in) return false;
+    // M150 (D-152): a rule's move is made through the movement sub-machine first (its rule then goes on). M160 (D-166,
+    // M4): its Fall Back move too.
+    if (state.flow.move && state.flow.move->rule_move()) return false;
     if (state.flow.rule_running) return true;
     if (state.flow.attack) return false;  // 05.04.04: the rules wait for the attacking unit's attacks
     return !state.flow.rule_queue.empty() || state.flow.deferred_shooting.has_value();

@@ -1080,6 +1080,15 @@ bool mid_move_trigger(RecordTrigger t) {
            t == RecordTrigger::EndsChargeMove || t == RecordTrigger::TestTaken;
 }
 
+// M160 (D-166, own decision): the triggers that fire while no unit is moving, charging, shooting, fighting or being
+// attacked: a battle round's, a turn's or a phase's start or end, 08.04's Command Abilities step and the start of the
+// Move Units step (app 09.02.03).
+bool between_activations_trigger(RecordTrigger t) {
+    return t == RecordTrigger::StartOfBattleRound || t == RecordTrigger::StartOfTurn || t == RecordTrigger::EndOfTurn ||
+           t == RecordTrigger::StartOfPhase || t == RecordTrigger::EndOfPhase || t == RecordTrigger::CommandPhase ||
+           t == RecordTrigger::ReinforcementsStep;
+}
+
 void check_no_nested_move(const RecordEffect& e, const RecordOn& o, const std::string& where) {
     const bool move = std::any_of(e.steps.begin(), e.steps.end(),
                                   [](const RecordStep& x) { return std::holds_alternative<RecordMoveStep>(x); });
@@ -1087,12 +1096,14 @@ void check_no_nested_move(const RecordEffect& e, const RecordOn& o, const std::s
         fail(where, "D-165 (own decision): a selected_to_move, declares_charge, ends_charge_move or test_taken rule has "
                     "no move step (another move or charge is under way)");
     }
-    // M160 (D-166, own decision): nor a unit removed from the battlefield into Strategic Reserves.
+    // M160 (D-166, own decision): a unit is removed from the battlefield into Strategic Reserves only between units'
+    // activations (no move, charge, shooting, fight or attack under way that would still read it).
     const bool removed = std::any_of(e.steps.begin(), e.steps.end(),
                                      [](const RecordStep& x) { return std::holds_alternative<RecordToReserves>(x); });
-    if (removed && std::any_of(o.on.begin(), o.on.end(), mid_move_trigger)) {
-        fail(where, "D-166 (own decision): a selected_to_move, declares_charge, ends_charge_move or test_taken rule "
-                    "removes no unit into Strategic Reserves (a move or charge is under way)");
+    if (removed && !std::all_of(o.on.begin(), o.on.end(), between_activations_trigger)) {
+        fail(where, "D-166 (own decision): a rule removes units into Strategic Reserves only between units' activations "
+                    "(start_of_battle_round, start_of_turn, end_of_turn, start_of_phase, end_of_phase, command_phase or "
+                    "reinforcements_step)");
     }
 }
 

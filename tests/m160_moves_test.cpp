@@ -51,7 +51,7 @@ const std::vector<std::string> kRecords{
     "d166_daemonkin", "d166_aflame",     "d166_crawler",     "d166_walker",  "d166_climber",   "d166_blood_surge",
     "d166_howl",     "d166_pounce",      "d166_pursuit",     "d166_stalk",   "d166_cruel_hunter", "d166_onslaught",
     "d166_cowards",  "d166_bounding",    "d166_tendrils",    "d166_withdraw", "d166_bloodlust",
-    "d166_leaper",   "d166_deep_haste"};
+    "d166_leaper",   "d166_deep_haste", "d166_mired"};
 
 // Every die rolls `face`.
 class Always final : public DiceSource {
@@ -402,6 +402,15 @@ TEST(D166_Reader, MalformedBlocksAreRefusedWithTheirReason) {
                      {"who", "army"},
                      {"do", Json::array({{{"to_reserves", "subject"}}})}}),
          "an army's rule removes the units it selected"},
+        // Codex's review of PR 117: only between units' activations (a fight under way would read the unit).
+        {one_effect({{"when", {{"on", "selected_to_fight"}}},
+                     {"who", "unit"},
+                     {"do", Json::array({{{"to_reserves", "subject"}}})}}),
+         "removes units into Strategic Reserves only between units' activations"},
+        {one_effect({{"when", {{"on", Json::array({"has_shot", "has_fought"})}}},
+                     {"who", "unit"},
+                     {"do", Json::array({{{"to_reserves", "subject"}}})}}),
+         "removes units into Strategic Reserves only between units' activations"},
         // R2
         {passive(Json::array({{{"set_up", Json::object()}}})), "a set-up permission has \"from_round\", \"round_plus\" or \"more_than_in\""},
         {passive(Json::array({{{"set_up", {{"from_round", 2}}}}})), "\"from_round\" is 1"},
@@ -807,6 +816,20 @@ TEST(R09_06_AdvanceMoves, NoAdvanceRollAndPlus8InchesInstead) {
     EXPECT_TRUE(b.gs.find_unit(b.legion)->turn_flags.advanced);
 }
 
+TEST(R09_06_AdvanceMoves, ThePlus8InchesIsAModifierOfMInTheModifiersOrder) {
+    // Codex's review of PR 117: "add 8\" to the Move characteristic" goes through 02.02.01's order with M's other
+    // modifiers: added before a division, (6" + 8") / 2 = 7" (not 6" / 2 + 8" = 11").
+    Battle b = battle({A("d166_flank_speed"), A("d166_mired")});
+    to_move_units(b.gs);
+    paced(b.gs, action::StartMove{b.legion, MoveType::Advance, std::nullopt});
+    ASSERT_TRUE(deciding<decision::MoveModels>(b.gs, Side::A)) << describe(b.gs, *b.gs.pending);
+    const ModelId first = b.gs.find_unit(b.legion)->models.front().id;
+    EXPECT_NEAR(max_move_distance_mm(b.gs, first).value(), in(7.0f), 0.01f);
+    paced(b.gs, action::ResetUnitMove{});
+    paced(b.gs, action::StartMove{b.legion, MoveType::Normal, std::nullopt});
+    EXPECT_NEAR(max_move_distance_mm(b.gs, first).value(), in(3.0f), 0.01f);  // M halved alone
+}
+
 TEST(R09_06_AdvanceMoves, AdvanceRollsModifiedAtLeast1AndDetrimentalModifiersIgnored) {
     const auto max_after = [](const std::vector<Rec>& records, int face) {
         Battle b = battle(records);
@@ -1115,12 +1138,16 @@ TEST(R09_05_NormalMoves, ARulesMoveOfAnotherDistanceForAUnitOfSomeKeywordsOrAFal
         ASSERT_TRUE(b.gs.flow.move.has_value()) << describe(b.gs, *b.gs.pending);
         EXPECT_EQ(b.gs.flow.move->type, MoveType::FallBack);
         EXPECT_TRUE(b.gs.flow.move->rule_fall_back);
+        // Codex's review of PR 117: its rule waits for the move (D-150: resolved before the next rule or window), as a
+        // rule's Normal move does.
+        EXPECT_TRUE(b.gs.flow.rule_running.has_value());
         EXPECT_EQ(b.gs.flow.move->mode, std::optional<FallBackMode>(FallBackMode::OrderedRetreat));
         const ModelId first = b.gs.find_unit(b.legion)->models.front().id;
         EXPECT_NEAR(max_move_distance_mm(b.gs, first).value(), in(6.0f), 0.01f);
         propose_all(b.gs, b.legion, 0.0f, -4.0f);
         paced(b.gs, action::CommitUnitMove{});
         EXPECT_FALSE(b.gs.find_unit(b.legion)->battle_shocked);
+        EXPECT_FALSE(b.gs.flow.rule_running.has_value());  // then its rule is resolved
     }
 }
 
