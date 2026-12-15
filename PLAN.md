@@ -581,8 +581,8 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      state (a triggered rule's `about`, the attacks' victims, a window's set-up and test, a resolution's test,
      `no_other_battle_shock_tests`) written only when set; with army rules off every game byte for byte as before (the
      identity set), the stock records unchanged; the full `ctest`.
-   - Results: 33 tests in `tests/m159_triggers_test.cpp` on 26 test-only records, and `M159_Cards`; the full `ctest`
-     (core 2,231, client 633, bot 459). M148's reader test refused a mortal_wounds step on a unit filter, which K2 now
+   - Results: 36 tests in `tests/m159_triggers_test.cpp` on 28 test-only records, and `M159_Cards`; the full `ctest`
+     (core 2,234, client 633, bot 459). M148's reader test refused a mortal_wounds step on a unit filter, which K2 now
      reads (each unit of the filter, played by `D165_RollEach`): that case is replaced by the filter's refusal measured
      from the trigger's unit. The identity set (the thirteen runs at 40 games, the matrix at 75; army rules off)
      identical, line for line, to the M158 binary (595 of 595 games), and the seven army-rules runs (40 games each, the
@@ -590,7 +590,10 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      rider triggers nothing, a pool names its units, a step on `"selected"` follows a select step). Codex's first review
      found five gaps, each fixed with a test: a test_taken rule read the unit before the test's Battle-shock, an army's
      rule ignored its trigger's conditions, a passive fight-on-death block was lost with the unit it was on, and a
-     stratagem measured to a destroyed unit or a rule's move nested in another move are refused.
+     stratagem measured to a destroyed unit or a rule's move nested in another move are refused. Its second found three,
+     each fixed with a test: a bearer's fight-on-death block is read for the dying model, a table of blocks is refused
+     after a choice as before one, and a model_destroyed stratagem is not offered for the models of a unit the
+     casualties destroy, as a rule is not resolved for them.
 4. **M160: reserves, set-up and moves** (xhigh). Into strategic reserves by a rule, set-up permissions and distances,
    moving through models and terrain, surge moves by a rule, dice distances, pile-in and consolidation distances.
 5. **M161: grants, stratagems and objectives** (high). Core and weapon abilities granted, invulnerable saves by attack

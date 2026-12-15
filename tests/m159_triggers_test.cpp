@@ -20,6 +20,7 @@
 #include "core/dice/dice.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/movement.hpp"
+#include "core/model/keywords.hpp"
 #include "core/rules/characteristics.hpp"
 #include "core/rules/leadership.hpp"
 #include "core/rules/record_effects.hpp"
@@ -47,7 +48,7 @@ const std::vector<std::string> kRecords{
     "d165_arrival",  "d165_war_cry",  "d165_impact",   "d165_swift",      "d165_terror",    "d165_reinforce",
     "d165_resolve",  "d165_pact",     "d165_pact_rider", "d165_targeted", "d165_last_stand", "d165_frenzy",
     "d165_carnage",  "d165_shockwave", "d165_regrowth", "d165_omen",       "d165_rally",      "d165_echo",
-    "d165_resolve_army", "d165_shaken"};
+    "d165_resolve_army", "d165_shaken", "d165_last_bearer", "d165_last_rites"};
 
 // Every die rolls `face`.
 class Always final : public DiceSource {
@@ -499,6 +500,46 @@ TEST(D165_ModelDestroyed, AUnitDestroyedByTheAttacksResolvesNoneOfItsRules) {
     EXPECT_EQ(used(events, "d165_vengeance"), 0u);
 }
 
+TEST(D165_ModelDestroyed, AStratagemIsOfferedForEveryModelButTheLast) {
+    // Own decision: the models of a unit these casualties destroy are its unit destroyed (D-150's destroyed), for a
+    // stratagem as for a rule: its window is not opened, though its TARGET (the second Termagants) is still there.
+    for (const bool wiped : {false, true}) {
+        SCOPED_TRACE(wiped);
+        Battle b = battle({{Side::B, "d165_last_rites"}});
+        b.gs.find_unit(b.gants)->models.resize(wiped ? 3 : 10);
+        start_game_paced(b.gs);
+        drive(b.gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::A); });
+        b.gs.command_points = {2, 2};
+        (void)step(b.gs, fire(b.gs, b.legion, "Boltgun", b.gants));
+        int windows = 0;
+        for (int i = 0; i < 300 && !deciding<decision::Shoot>(b.gs, Side::A); ++i) {
+            if (window_pending(b.gs) && window_info(b.gs)->timing == WindowTiming::AfterModelDestroyed) {
+                EXPECT_EQ(b.gs.pending->side, Side::B);
+                ++windows;
+            }
+            const auto* r = std::get_if<decision::RollDice>(&b.gs.pending->kind);
+            if (r != nullptr && r->roll == RollKind::Save && !wiped) {
+                // The first two saves 1s and the rest 6s: two Termagants destroyed.
+                std::vector<int> faces(static_cast<std::size_t>(roll_dice_info(b.gs)->dice), 6);
+                faces[0] = 1;
+                faces[1] = 1;
+                ScriptedDice dice{faces};
+                (void)apply_action_paced(b.gs, decider(b.gs), neutral(b.gs), dice);
+            } else {
+                (void)step(b.gs, neutral(b.gs), kLethal);
+            }
+        }
+        if (wiped) {
+            const Unit* gants = b.gs.find_unit(b.gants);
+            EXPECT_TRUE(gants == nullptr || is_destroyed(*gants));
+            EXPECT_EQ(windows, 0);
+        } else {
+            EXPECT_EQ(b.gs.find_unit(b.gants)->models.size(), 8u);
+            EXPECT_EQ(windows, 2);  // one for each Termagant destroyed
+        }
+    }
+}
+
 TEST(D165_Destroyed, AnEnemyUnitDestroyedWithinRangeOfTheRulesUnit) {
     for (const float gap : {5.0f, 8.0f}) {
         SCOPED_TRACE(gap);
@@ -805,6 +846,20 @@ TEST(D165_FightOnDeath, AUnitWipedOutByOneBatchStillFightsOnDeath) {
     EXPECT_TRUE(fought || b.gs.flow.fighting_dead.size() == 2u) << describe(b.gs, *b.gs.pending);
 }
 
+TEST(D165_FightOnDeath, ABearersRuleHoldsForItsOwnDeath) {
+    // "who": "this_model": the rule is read for the dying model (each Termagant its own bearer), not the unit as a whole.
+    Battle b = battle({{Side::B, "d165_last_bearer"}}, 1.0f);
+    b.gs.find_unit(b.legion)->models.resize(1);  // the Aspiring Champion alone: some Termagants are left (D-153)
+    const std::vector<GameEvent> events = fight(b, 10, kLethal);
+    ASSERT_NE(b.gs.find_unit(b.gants), nullptr);
+    EXPECT_TRUE(events_of<event::FightOnDeathRolled>(events).empty());  // no die
+    const auto batches = events_of<event::AttackBatchesGathered>(events);
+    const bool fought = std::any_of(batches.begin(), batches.end(), [&b](const event::AttackBatchesGathered& e) {
+        return e.attacker == b.gants;
+    });
+    EXPECT_TRUE(fought || !b.gs.flow.fighting_dead.empty()) << describe(b.gs, *b.gs.pending);
+}
+
 // ==== K1, K2, K3, K6: a pool, a roll for each unit, a heal, a table whose rows are effects ====
 
 TEST(D165_Pool, ADiePerModelEngagedAndAMortalWoundPerSuccess) {
@@ -932,6 +987,22 @@ TEST(D165_Reader, ARuleFiredMidMoveHasNoMoveStep) {
     const Json set_up = one_effect({{"when", {{"on", "set_up"}}}, {"who", "unit"},
                                        {"do", Json::array({Json{{"move", {{"type", "normal"}, {"up_to", 3}}}}})}});
     EXPECT_EQ(refusal(set_up), "accepted");  // a set-up is over when its rules resolve
+}
+
+TEST(D165_Reader, ATableOfBlocksIsTheEffectsOneChoiceWhicheverStepComesFirst) {
+    // The table's rows and a choice's options share the blocks' options: neither order is read.
+    const Json table = {{"roll", {{"table", {{{"from", 1}, {"to", 3}, {"do", {{{"modify", {{"value", "Sv"}, {"improve", 1}}}}}}},
+                                             {{"from", 4}, {"to", 6}, {"do", {{{"modify", {{"value", "OC"}, {"add", 1}}}}}}}}}}}};
+    const Json choose = {{"choose", Json::array({Json::array({{{"modify", {{"value", "Ld"}, {"improve", 1}}}}}),
+                                                 Json::array({{{"modify", {{"value", "M"}, {"add", 1}}}}})})}};
+    const Json start = {{"on", "start_of_phase"}, {"phase", "command"}, {"player", "self"}};
+    for (const Json& steps : {Json::array({table, choose}), Json::array({choose, table})}) {
+        SCOPED_TRACE(steps.dump());
+        const std::string why = refusal(one_effect({{"when", start}, {"who", "unit"}, {"for", "turn"}, {"do", steps}}));
+        EXPECT_NE(why.find("the effect's one choice"), std::string::npos) << why;
+    }
+    const std::string alone = refusal(one_effect({{"when", start}, {"who", "unit"}, {"for", "turn"}, {"do", Json::array({table})}}));
+    EXPECT_EQ(alone, "accepted");
 }
 
 TEST(D165_Reader, AStratagemOnADestroyedMomentIsNotMeasuredToTheDestroyedUnit) {

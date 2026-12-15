@@ -867,7 +867,10 @@ void model_destroyed_triggers(GameState& state, const Unit& before, const Model&
         records_read_victims(state)) {
         state.flow.attack->destroyed.push_back(AttackVictim{before.id, model});  // "if those attacks destroyed ..."
     }
-    if (trigger_in_play(state, RecordTrigger::ModelDestroyed)) {
+    // M159 (D-165, own decision): every model but the last: a unit these casualties leave with no model is destroyed
+    // (its models' deaths are D-150's `destroyed`), for a rule and a stratagem alike.
+    const Unit* now = state.find_unit(before.id);
+    if (now != nullptr && !is_destroyed(*now) && trigger_in_play(state, RecordTrigger::ModelDestroyed)) {
         Trigger t;
         t.kind = RecordTrigger::ModelDestroyed;
         t.unit = before.id;

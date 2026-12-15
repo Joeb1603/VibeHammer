@@ -1207,11 +1207,12 @@ std::optional<UnitId> record_use_unit(const GameState& state, std::uint32_t reco
     return std::nullopt;  // the army's (a detachment rule)
 }
 
-std::optional<RecordFightOnDeathInForce> record_fight_on_death(const GameState& state, const Unit& unit, bool by_melee) {
+std::optional<RecordFightOnDeathInForce> record_fight_on_death(const GameState& state, const Unit& unit, bool by_melee,
+                                                               const Model* model) {
     const ArmyRulesState* ar = rules_of(state);
     if (ar == nullptr) return std::nullopt;
     std::optional<RecordFightOnDeathInForce> out;
-    for_each_owned_block(state, *ar, unit, nullptr, [&](std::uint32_t ri, Side owner, const RecordBlock& b) {
+    for_each_owned_block(state, *ar, unit, model, [&](std::uint32_t ri, Side owner, const RecordBlock& b) {
         const auto* f = std::get_if<RecordFightOnDeath>(&b);
         if (f == nullptr || (f->melee && !by_melee)) return;
         int on = 0;  // M159 (D-165, T13): no roll
