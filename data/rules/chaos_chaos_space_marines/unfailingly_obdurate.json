@@ -12,7 +12,6 @@
       "shooting",
       "fight"
     ],
-    "player": "opponent",
     "units": {
       "side": "enemy"
     }

@@ -1439,6 +1439,11 @@ std::optional<std::string> ArmyBuilder::set_detachment(Side side, const std::str
                                   : offers(gone, u.enhancement->name) && !offers(left, u.enhancement->name);
             if (drop) u.enhancement.reset();
         }
+        // M162 (D-168): the marks go with the last rule that gives them (the Mark picker is hidden without one, and
+        // mark_problems refuses a mark no detachment gives).
+        if (core::roster_marks(faction(side), list(side)) == nullptr) {
+            for (core::ArmyUnit& u : list_mut(side).units) u.mark.reset();
+        }
     }
     touched(side);
     return std::nullopt;
