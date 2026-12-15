@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "d167-test-0028",
+    "hash": "fnv1a64:d167000000000028"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": "shooting",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly"
+    },
+    "away_in": 6
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -66,8 +66,12 @@ std::vector<ModelId> bearers(GameState& state, const BuiltPart& p, const Invento
 void write_grants(GameState& state, const ArmyRulesState& rules, const RecordAttachment& a) {
     const RuleRecord& rec = rules.records[a.record];
     if (rec.stratagem) return;  // M149 (D-151): a stratagem's grants are written when it is used
-    for (const RecordEffect& e : rec.effects) {
+    for (std::uint32_t ei = 0; ei < rec.effects.size(); ++ei) {
+        const RecordEffect& e = rec.effects[ei];
         if (e.when == RecordWhen::Aura || e.trigger) continue;  // D-150: a triggered grant is written when it resolves
+        // M161 (D-167, G1): a "while" of keywords alone is read now (the units it is written into); one that reads the
+        // unit's state makes a conditional grant (GrantedRule::effect), read where the state is.
+        const bool conditional = e.while_on_battlefield || (e.while_unit && !static_filter(*e.while_unit));
         for (const RecordBlock& b : e.blocks) {
             const auto* g = std::get_if<RecordGrant>(&b);
             if (g == nullptr || (!g->core_ability && g->keyword.empty())) continue;
@@ -75,8 +79,10 @@ void write_grants(GameState& state, const ArmyRulesState& rules, const RecordAtt
             grant.record = a.record;
             grant.ability = g->core_ability;
             grant.keyword = g->keyword;
+            if (conditional) grant.effect = ei;
             const auto give = [&](Unit& u, const Model& m, std::vector<ModelId> sources) {
                 if (e.models && !record_model_matches(*e.models, u, m)) return;  // M158 (D-164, W3)
+                if (!conditional && e.while_unit && !record_unit_matches(state, *e.while_unit, a.side, u)) return;
                 Model& target = *std::find_if(u.models.begin(), u.models.end(), [&m](const Model& x) { return x.id == m.id; });
                 GrantedRule r = grant;
                 r.sources = std::move(sources);
@@ -112,6 +118,94 @@ void write_grants(GameState& state, const ArmyRulesState& rules, const RecordAtt
             }
         }
     }
+}
+
+// M161 (D-167, G5): an unconditional effect's W added to (the wounds its models start with, and so their unit's
+// starting wounds, D-076), when the game is built.
+void add_wounds(GameState& state, const ArmyRulesState& rules, const RecordAttachment& a) {
+    const RuleRecord& rec = rules.records[a.record];
+    if (rec.stratagem) return;
+    for (const RecordEffect& e : rec.effects) {
+        if (e.trigger || e.when != RecordWhen::Always) continue;
+        for (const RecordBlock& b : e.blocks) {
+            const auto* m = std::get_if<RecordModify>(&b);
+            if (m == nullptr || m->value != ModifiedValue::Wounds) continue;
+            const int n = m->modifier.amount.fixed_value();
+            const auto add = [&](Unit& u, Model& model) {
+                if (e.models && !record_model_matches(*e.models, u, model)) return;
+                if (e.while_unit && !record_unit_matches(state, *e.while_unit, a.side, u)) return;
+                model.characteristics.wounds += n;
+                model.wounds_remaining += n;
+                if (u.starting_wounds != 0) u.starting_wounds += n;
+                for (AttachedUnit& part : u.attached) {
+                    if (part.starting_wounds != 0 && std::find(part.models.begin(), part.models.end(), model.id) != part.models.end()) part.starting_wounds += n;
+                }
+            };
+            const auto each = [&](Unit& u) {
+                for (Model& model : u.models) {
+                    if (e.who == RecordWho::Models && !a.models.empty() &&
+                        std::find(a.models.begin(), a.models.end(), model.id) == a.models.end()) {
+                        continue;
+                    }
+                    add(u, model);
+                }
+            };
+            if (!a.unit) {
+                for_each_unit(state, [&](Unit& u) {
+                    if (u.side == a.side) each(u);
+                });
+            } else if (Unit* u = unit_by_id(state, *a.unit)) {
+                each(*u);
+            }
+        }
+    }
+}
+
+// M161 (D-167, G6): "lose_rule": the units of an attachment whose record has it lose the named rule: its attachments to
+// them are not made. An army's attachment of the lost rule goes only when every unit of the side loses it.
+void lose_rules(GameState& state, ArmyRulesState& rules) {
+    struct Loss {
+        std::string rule;
+        Side side = Side::A;
+        std::vector<UnitId> units;  // with every_unit false
+        bool every_unit = false;
+    };
+    std::vector<Loss> losses;
+    for (const RecordAttachment& a : rules.attachments) {
+        for (const RecordEffect& e : rules.records[a.record].effects) {
+            for (const RecordBlock& b : e.blocks) {
+                const auto* x = std::get_if<RecordLoseRule>(&b);
+                if (x == nullptr) continue;
+                Loss l{x->rule, a.side, {}, !a.unit && !e.while_unit};
+                if (a.unit) {
+                    const Unit* u = unit_by_id(state, *a.unit);
+                    if (u != nullptr && (!e.while_unit || record_unit_matches(state, *e.while_unit, a.side, *u))) {
+                        l.units.push_back(*a.unit);
+                    }
+                } else if (!l.every_unit) {
+                    for_each_unit(state, [&](Unit& u) {
+                        if (u.side == a.side && record_unit_matches(state, *e.while_unit, a.side, u)) l.units.push_back(u.id);
+                    });
+                }
+                losses.push_back(std::move(l));
+            }
+        }
+    }
+    if (losses.empty()) return;
+    std::vector<RecordAttachment> kept;
+    for (const RecordAttachment& a : rules.attachments) {
+        bool lost = false;
+        for (const Loss& l : losses) {
+            if (l.side != a.side || !iequals(rules.records[a.record].key.name, l.rule)) continue;
+            if (!a.unit && !l.every_unit) {
+                throw DataError("scenario: D-167 (own decision): '" + l.rule +
+                                "' is the army's, and only some of its units lose it");
+            }
+            lost = lost || l.every_unit || std::find(l.units.begin(), l.units.end(), *a.unit) != l.units.end();
+        }
+        if (!lost) kept.push_back(a);
+    }
+    rules.attachments = std::move(kept);
 }
 
 }  // namespace
@@ -170,6 +264,8 @@ void attach_records(GameState& state, ArmyRulesState& rules, const std::vector<B
             }
         }
     }
+    lose_rules(state, rules);  // M161 (D-167, G6)
+    for (const RecordAttachment& a : rules.attachments) add_wounds(state, rules, a);  // M161 (D-167, G5)
     for (const RecordAttachment& a : rules.attachments) write_grants(state, rules, a);
 }
 

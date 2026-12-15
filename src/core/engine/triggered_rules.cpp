@@ -17,6 +17,7 @@
 
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/state/objectives.hpp"
 #include "core/geometry/engagement.hpp"
 #include "core/geometry/distance.hpp"
 #include "core/geometry/units.hpp"
@@ -439,14 +440,14 @@ void write_core_grants(GameState& state, const TriggeredRule& r, const RecordEff
         const auto* g = std::get_if<RecordGrant>(&e.blocks[bi]);
         if (g == nullptr || !g->core_ability) continue;
         const std::uint32_t o = bi < e.block_option.size() ? e.block_option[bi] : 0;
-        if (option ? o != *option + 1 : o != 0) continue;
+        if (option ? (*option != kEveryOption && o != *option + 1) : o != 0) continue;  // M161 (D-167): every option
         for (const UnitId id : units) {
             Unit* u = find_any_unit(state, id);
             if (u == nullptr) continue;
             for (Model& m : u->models) {
                 if (!for_selected && !r.models.empty() && !contains(r.models, m.id)) continue;
                 if (e.models && !record_model_matches(*e.models, *u, m)) continue;  // M158 (D-164, W3)
-                const GrantedRule grant{r.record, g->core_ability, std::string(), {}};
+                const GrantedRule grant{r.record, g->core_ability, std::string(), {}, std::nullopt};
                 if (!contains(m.granted, grant)) m.granted.push_back(grant);
             }
         }
@@ -478,6 +479,15 @@ void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& 
     // M158 (D-164): a "selected" effect's grants go to the units selected (SelectRuleTargets); a choice's option's once
     // it is chosen (ChooseRuleOption).
     write_core_grants(state, r, e, {}, std::nullopt);
+}
+
+// M161 (D-167, G6): a rider on the rule makes its unit's choice "select both abilities" (every option).
+bool every_option_rider(const GameState& state, const TriggeredRule& r) {
+    if (!r.unit || !records_in_play(state)) return false;
+    const Unit* u = state.find_unit(*r.unit);
+    if (u == nullptr) return false;
+    const std::vector<RecordRider> riders = record_riders(state, *u, r.record);
+    return std::any_of(riders.begin(), riders.end(), [](const RecordRider& x) { return x.both_options; });
 }
 
 // M151 (D-153, own decision): a stratagem's choice is made once for its targets: the option an earlier target of the
@@ -994,6 +1004,7 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
     }
     if (const auto* choose = std::get_if<RecordChoose>(&st)) {
         if (res.rule.unit && !on_battlefield(state, *res.rule.unit)) return std::nullopt;
+        if (every_option_rider(state, res.rule)) return std::nullopt;  // M161 (D-167, G6): progress
         if (shared_option(state, res.rule)) return std::nullopt;  // M151 (D-153): made for an earlier target: progress
         if (choose->once_each) {  // M158 (D-164): every option chosen before (or "unlike"'s): nothing to choose
             const std::optional<std::uint32_t> excluded = excluded_option(state, res.rule, *choose);
@@ -1115,6 +1126,25 @@ void triggered_rule_progress(GameState& state, Events& events) {
         res.mortal_wounds = res.mortal_rolled ? mw->amount.fixed_value() : 0;
         return;
     }
+    if (std::holds_alternative<RecordSecure>(st)) {
+        // M161 (D-167, O1): 14.03: the objectives its player controls that the subject unit is within range of.
+        const Unit* u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
+        if (u != nullptr && !is_destroyed(*u) && state.mission) {
+            for (std::size_t i = 0; i < state.mission->objectives.size(); ++i) {
+                ObjectiveArea& area = state.mission->objectives[i];
+                if (area.controller != res.rule.side || area.secured_by == res.rule.side) continue;
+                if (std::none_of(u->models.begin(), u->models.end(),
+                                 [&area](const Model& m) { return model_within_objective(m, area); })) {
+                    continue;
+                }
+                area.secured_by = res.rule.side;
+                events.push_back(event::ObjectiveSecured{i, area.name, res.rule.side, u->id, 0,
+                                                         record_name(state, res.rule.record)});
+            }
+        }
+        next_step(res);
+        return;
+    }
     if (const auto* cp = std::get_if<RecordCp>(&st)) {
         gain_cp(state, res.rule.side, cp->amount, events);
         next_step(res);
@@ -1216,8 +1246,10 @@ void triggered_rule_progress(GameState& state, Events& events) {
     if (heal_progress(state, events)) return;  // M149 (D-151)
     if (redeploy_progress(state)) return;     // M150 (D-152)
     if (std::holds_alternative<RecordChoose>(st)) {
-        // M151 (D-153): the option chosen for an earlier target of the same stratagem holds for this one too.
-        const std::optional<std::uint32_t> shared = shared_option(state, res.rule);
+        // M151 (D-153): the option chosen for an earlier target of the same stratagem holds for this one too. M161
+        // (D-167, G6): a rider's "select both abilities": every option.
+        const std::optional<std::uint32_t> shared =
+            every_option_rider(state, res.rule) ? std::optional<std::uint32_t>(kEveryOption) : shared_option(state, res.rule);
         ActiveRuleEffect* x = entry_of(state, res.rule);
         if (shared && x != nullptr && (!res.rule.unit || on_battlefield(state, *res.rule.unit))) {
             x->option = *shared;
@@ -1461,9 +1493,31 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
             std::vector<Modifier> mods = test_modifiers(state, res, test, u);
             // M158 (D-164): the tested unit's own records' modifiers of its tests (an enemy aura's too: W2).
             for (const Modifier& m : record_test_modifiers(state, u, test.battle_shock)) mods.push_back(m);
+            // M161 (D-167, G6): the riders on this rule for the tested unit: a modifier, a failed test re-rolled (own
+            // decision: always, whole, app 01.05.02: it can only help), or the test passed automatically (own
+            // decision: its dice are still rolled and shown).
+            const std::vector<RecordRider> riders =
+                records_in_play(state) ? record_riders(state, u, res.rule.record) : std::vector<RecordRider>{};
+            for (const RecordRider& x : riders) {
+                if (x.test_add == 0) continue;
+                Modifier m;
+                m.op = x.test_add > 0 ? ModifierOp::Add : ModifierOp::Subtract;
+                m.amount = DiceExpr::fixed(std::abs(x.test_add));
+                m.source.record = res.rule.record;
+                mods.push_back(m);
+            }
             lr.modifier = roll_modifiers(ModifiedValue::BattleShockRoll, mods).applied_net(ModifiedValue::BattleShockRoll);
             lr.target = leadership_target(state, u).value();
             lr.success = lr.total() >= lr.target;
+            const auto has_rider = [&riders](bool RecordRider::*flag) {
+                return std::any_of(riders.begin(), riders.end(), [flag](const RecordRider& x) { return x.*flag; });
+            };
+            if (!lr.success && has_rider(&RecordRider::test_reroll)) {
+                lr.roll = roll_2d6(dice);
+                if (lr.third_die) lr.third_die = dice.roll_d6();
+                lr.success = lr.total() >= lr.target;
+            }
+            if (has_rider(&RecordRider::test_passed)) lr.success = true;
             const bool shocked = test.battle_shock && !lr.success;
             events.push_back(event::RuleTestTaken{name, id, test.battle_shock, lr, shocked});
             res.test_passed = lr.success;  // M159 (D-165): its "if_test" gates and a rule_used trigger's "passed"
@@ -1657,15 +1711,28 @@ bool rule_casualties_pending(const GameState& state) {
     return state.flow.rule_running && state.flow.rule_running->wounded && state.flow.rule_running->mortal_rolled;
 }
 
+namespace {
+// M161 (D-167, G6): the mortal wounds the running rule inflicts on its wounded unit, with the riders' "add 1" ("if it
+// suffers one or more mortal wounds as a result of that Dark Pact, add 1 to the number of mortal wounds it suffers").
+int mortal_wounds_with_riders(const GameState& state, const RuleResolution& res) {
+    if (res.mortal_wounds <= 0 || !res.wounded || !records_in_play(state)) return res.mortal_wounds;
+    const Unit* u = state.find_unit(*res.wounded);
+    if (u == nullptr) return res.mortal_wounds;
+    int n = res.mortal_wounds;
+    for (const RecordRider& x : record_riders(state, *u, res.rule.record)) n += x.mortal_wounds_add;
+    return n;
+}
+}  // namespace
+
 int rule_mortal_wounds_owed(const GameState& state) {
-    return rule_casualties_pending(state) ? state.flow.rule_running->mortal_wounds : 0;
+    return rule_casualties_pending(state) ? mortal_wounds_with_riders(state, *state.flow.rule_running) : 0;
 }
 
 void resolve_rule_casualties(GameState& state, const std::vector<ModelId>& priority, Events& events) {
     RuleResolution& res = running(state);
     const bool psychic = current_psychic(effect_of(state, res.rule), res);  // M159 (D-165): a pool's too
     const UnitId id = res.wounded.value();
-    const int count = res.mortal_wounds;
+    const int count = mortal_wounds_with_riders(state, res);  // M161 (D-167, G6)
     res.wounded.reset();
     res.mortal_wounds = 0;
     res.mortal_rolled = false;

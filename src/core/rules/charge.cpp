@@ -45,6 +45,9 @@ std::optional<std::string> declare_charge_problem(const GameState& state, const 
     if (unit.turn_flags.fell_back && !record_eligible_after(state, unit, true, MoveType::FallBack)) {
         return "11.02: " + who + " made a fall-back move this turn and cannot declare a charge";
     }
+    if (record_ineligible(state, unit, true)) {  // M161 (D-167, G4)
+        return "11.02 (D-167): " + who + " is not eligible to declare a charge (a rule)";
+    }
     if (action_bars_charge(unit)) {  // M108 (D-110)
         return "16.01: " + who + " started an action this turn and is not eligible to declare a charge";
     }
@@ -147,6 +150,11 @@ bool is_fights_first_unit(const Unit& unit) {
     // Fights First Combats step as a charge's (11.04) and Counteroffensive's (15.12).
     return !is_destroyed(unit) &&
            (unit.turn_flags.fights_first || unit.phase_flags.fights_first || has_fights_first(unit));
+}
+
+bool is_fights_first_unit(const GameState& state, const Unit& unit) {
+    return !is_destroyed(unit) &&
+           (unit.turn_flags.fights_first || unit.phase_flags.fights_first || has_fights_first(state, unit));
 }
 
 }  // namespace wh40k::core

@@ -358,8 +358,17 @@ ModifiedDice apply_dice_modifiers(ModifiedValue v, const DiceExpr& base, std::sp
             case ModifierOp::Subtract:
                 out.value.modifier = static_cast<std::int16_t>(out.value.modifier - fixed_amount(m));
                 break;
-            case ModifierOp::Multiply:
             case ModifierOp::Divide:
+                if (!out.value.is_fixed()) {
+                    // M161 (D-167, G5, own decision): a random value is divided once rolled (DiceExpr::divide; two
+                    // divisions multiply); its subtractions are then made before the division, not after.
+                    const int by = fixed_amount(m) * std::max(1, static_cast<int>(out.value.divide));
+                    if (by < 2 || by > 255) throw std::logic_error("02.02.01: a random value's division by " + std::to_string(by));
+                    out.value.divide = static_cast<std::uint8_t>(by);
+                    break;
+                }
+                [[fallthrough]];
+            case ModifierOp::Multiply:
                 if (!out.value.is_fixed()) {
                     throw std::logic_error("02.02.01 (D-147): multiplying or dividing a random " + to_string(v) +
                                            " is not supported");

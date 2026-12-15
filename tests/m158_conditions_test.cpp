@@ -338,7 +338,7 @@ TEST(D164_Reader, MalformedConditionsAreRefusedWithTheirReason) {
         {passive(ld, {{"while", {{"side", "friendly"}}}}), "the rule's own unit's (no side)"},
         {passive(ld, {{"models", {{"battle_shocked", true}}}}), "an effect's \"models\" are of model keywords"},
         {passive(Json::array({{{"grant", {{"core_ability", "Feel No Pain 5+"}}}}}), {{"while", {{"battle_shocked", true}}}}),
-         "waits for M161"},
+         "Lone Operative, Stealth or Fights First"},  // M161 (D-167): those three while a condition holds
         {passive(ld, {{"who", "selected"}}), "\"selected\" is a triggered effect's or a stratagem's who"},
         {one_effect({{"when", {{"on", "start_of_turn"}, {"player", "self"}}}, {"who", "selected"}, {"for", "turn"},
                      {"do", ld}}),
@@ -1229,7 +1229,7 @@ TEST(D164_Reader, ACoreAbilityGrantedWhileAConditionHoldsIsRefusedForEveryEffect
                             {"while", {{"battle_shocked", true}}},
                             {"do", Json::array({{{"grant", {{"core_ability", "Feel No Pain 6+"}}}}})}};
     const std::string why = refusal(one_effect(triggered));
-    EXPECT_NE(why.find("M161"), std::string::npos) << why;
+    EXPECT_NE(why.find("D-167"), std::string::npos) << why;  // M161: a triggered effect's grant is whole
 }
 
 TEST(D164_Reader, AnAttackAllocatedEffectWithAConditionIsRefused) {

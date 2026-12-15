@@ -295,6 +295,13 @@ AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& s
     v.armour_penetration = apply_modifiers(ModifiedValue::ArmourPenetration, weapon.armour_penetration,
                                            mods(ModifiedValue::ArmourPenetration, {}),
                                            ignores(ModifiedValue::ArmourPenetration));
+    // M161 (D-167, G5): the AP on a critical wound: the same modifiers and those "on a Critical Wound" (02.02.01).
+    if (by_records && !records->critical_wound_ap.empty()) {
+        std::vector<Modifier> ap = mods(ModifiedValue::ArmourPenetration, {});
+        ap.insert(ap.end(), records->critical_wound_ap.begin(), records->critical_wound_ap.end());
+        v.critical_wound_ap = apply_modifiers(ModifiedValue::ArmourPenetration, weapon.armour_penetration, ap,
+                                              ignores(ModifiedValue::ArmourPenetration));
+    }
     // 24.25 [MELTA X] (D-101): "if the target unit was within half range of that weapon in the Select Targets step ...
     // add X to that weapon's D characteristic". With two instances (24.02) the highest X is the player's best choice.
     std::vector<Modifier> damage;
@@ -339,6 +346,9 @@ AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& s
     v.wound = roll_modifiers(ModifiedValue::WoundRoll, mods(ModifiedValue::WoundRoll, std::move(wound)),
                              ignores(ModifiedValue::WoundRoll));
     v.unmodified_hit_fails_to = selection.hit_fails_to;  // 10.07 (M101, D-103)
+    // M161 (D-167, S2): a record's "hits are scored on unmodified Hit rolls of X+" when snap shooting, as the unmodified
+    // rolls that fail (1 to X-1; 15.09: otherwise only a 6 hits).
+    if (v.snap_shooting && by_records && records->snap_hits_on < 6) v.unmodified_hit_fails_to = records->snap_hits_on - 1;
     for (const WeaponAbility& a : weapon.abilities) {
         if (is_attack_time_ability(a)) v.attack_time_abilities.push_back(a);
     }
@@ -362,7 +372,14 @@ AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& s
     std::stable_sort(v.attack_time_abilities.begin(), v.attack_time_abilities.end(), ability_less);
     if (target != nullptr) {
         v.critical_wound_on = anti_critical_wound_on(weapon, *target);  // 24.03
-        if (by_records) v.critical_wound_on = std::min(v.critical_wound_on, records->critical_wound_on);  // D-148
+        if (by_records) {
+            v.critical_wound_on = std::min(v.critical_wound_on, records->critical_wound_on);  // D-148
+            // M161 (D-167, G2): an [ANTI-X Y+] a record grants, as the profile's own (24.03; 24.02: the lowest Y).
+            for (const WeaponAbility& a : records->granted) {
+                const auto* anti = std::get_if<ability::Anti>(&a);
+                if (anti != nullptr && anti_applies(*anti, *target)) v.critical_wound_on = std::min(v.critical_wound_on, anti->threshold);
+            }
+        }
         // 24.01 (M100, D-102): an ability followed by keywords "only applies if the target unit has one or more of
         // those keywords". One the target doesn't meet is left out; one it meets is kept without its condition, so
         // attacks that are identical from here on compare as identical (D-006).
@@ -403,6 +420,7 @@ AttackProfile to_attack_profile(const AttackValues& v) {
     p.roll_rules = v.roll_rules;  // M147 (D-149)
     p.precision_on_critical_hit = v.precision_on_critical_hit;  // M151 (D-153)
     p.devastating_count = v.devastating_count;
+    if (v.critical_wound_ap) p.critical_wound_ap = v.critical_wound_ap->value;  // M161 (D-167, G5)
     return p;
 }
 
@@ -454,7 +472,15 @@ bool is_extra_attacks_weapon(const Weapon& weapon) {
 int hazardous_weapons_selected(const GameState& state, std::span<const WeaponSelection> selections) {
     std::vector<std::pair<std::uint32_t, std::size_t>> seen;  // (model, weapon): a split weapon counts once
     for (const WeaponSelection& sel : selections) {
-        if (!selected_profile(state, sel).has<ability::Hazardous>()) continue;
+        const WeaponProfile& profile = selected_profile(state, sel);
+        bool hazardous = profile.has<ability::Hazardous>();
+        if (!hazardous && records_in_play(state)) {
+            // M161 (D-167, G2): a record's [HAZARDOUS] (Daemonic Ordnance, Discordant Disruption) counts as the profile's.
+            const Unit* unit = find_unit_of_model(state, sel.attacker);
+            const Model* model = unit != nullptr ? find_model(*unit, sel.attacker) : nullptr;
+            hazardous = model != nullptr && weapon_abilities(state, *unit, *model, profile).has<ability::Hazardous>();
+        }
+        if (!hazardous) continue;
         const std::pair<std::uint32_t, std::size_t> key{sel.attacker.v, sel.weapon_index};
         if (std::find(seen.begin(), seen.end(), key) == seen.end()) seen.push_back(key);
     }

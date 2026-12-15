@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d167-test-0016",
+    "name": "Named",
+    "hash": "fnv1a64:d167000000000016"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "weapons": [
+                "Boltgun"
+              ],
+              "without": [
+                "Pistol"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

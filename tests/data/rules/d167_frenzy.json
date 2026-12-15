@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d167-test-0008",
+    "name": "Frenzy",
+    "hash": "fnv1a64:d167000000000008"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits D3",
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "INFANTRY"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

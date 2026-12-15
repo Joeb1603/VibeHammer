@@ -390,7 +390,16 @@ enemy units), `move_through` (enemy models and terrain features by move type, ta
 Escape passed), `surge` (a rule's surge move after an enemy unit has shot, through 21.02), `pile_in` and consolidation's
 `set`, `enemy_fall_back` (app 09.07.01's Desperate Escape forced, its hazard rolls modified), a move step's D3+3",
 `instead`, `engaged: fall_back` and `toward: trigger`, and a roll's `remain_stationary`; no stock record uses them yet, so
-every game plays as before. The finished milestones are in `docs/plan_archive.md`.
+every game plays as before. M161 added grants, stratagems and objectives (D-167): core abilities granted (Lone
+Operative, Infiltrators, Scouts X", Deep Strike; Lone Operative, Stealth and Fights First while a battle condition holds,
+`GrantedRule::effect`), weapon abilities granted ([PRECISION], [HAZARDOUS], [ANTI-X Y+], [INDIRECT FIRE], [PISTOL],
+[SUSTAINED HITS D3]) and weapons by name or without an ability, Sv and InSv against ranged or melee attacks (read at
+05.03's groups), `no_cover`, `ineligible` (10.02, 11.02), `targetable_within`, D and OC halved (`DiceExpr`'s `/N`), AP on
+a Critical Wound (its own attack pool, resolved first), W added at build, riders on another rule (every option, its test
+modified, re-rolled or passed, a mortal wound more), a rule lost, Fire Overwatch's hits and its use forbidden
+(`overwatch`), 15.01.01's `free`, `stratagems`, `regardless` and the opponent's `+N`CP, a TARGET's `away_in`, and the step
+`secure` (14.03); no stock record uses them yet, so every game plays as before. The finished milestones are in
+`docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -472,7 +481,8 @@ tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
                           FLY unit, M114's stand-in AIRCRAFT, M115's stand-in Super-Heavy Walker without a base: no
                           datasheet in data/units/ is any of them)
   data/rules/*.json       test-only army rule records (M146, D-148: stand-in ids, one stale; M147 d149_*, M148 d150_*,
-                          M149 d151_mend, M158 d164_*, M159 d165_*, M160 d166_*)
+                          M149 d151_mend, M158 d164_*, M159 d165_*, M160 d166_*,
+                          M161 d167_*)
   data/legacy/            format-1 replays and an M93 save: the fixtures of D-095's migration to format 2
 ```
 
@@ -883,6 +893,18 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `begin_rule_fall_back` and `remain_stationary_instead` (`engine/movement.cpp`), `SurgeOffer::record`
   (`engine/surging.cpp`, `surge_offer_distance`). A new set-up or move rule is one of these blocks, never code keyed on a
   rule's name.
+- Grants, stratagems and objectives (M161, D-167): `GrantedRule::effect` (a conditional grant, `grant_holds_now`) and
+  the state forms of the core ability queries (`lone_operative_mm(state, unit)`, `has_stealth(state, ...)`,
+  `is_fights_first_unit(state, ...)`, `has_indirect_fire_weapon(state, ...)`, `may_shoot_indirect`); the blocks
+  `RecordNoCover`, `RecordIneligible`, `RecordTargetableWithin`, `RecordRider`, `RecordLoseRule`, `RecordOverwatch`, the
+  step `RecordSecure`, `RecordAttackFilter`'s `weapons` / `without` / `critical_wound` and the cost change's
+  `cost_free` / `cost_stratagems` / `cost_regardless` / `cost_opponent` (`core/state/rule_record.hpp`;
+  `check_m161_blocks`), read by `record_denies_cover`, `record_ineligible`, `record_targetable_problem`,
+  `record_overwatch_forbidden`, `record_riders` (`core/rules/record_effects.hpp`), `stratagem_increases`
+  (`core/rules/record_stratagems.hpp`), `model_save` / `model_invuln_save` with a `WeaponKind`
+  (`create_allocation_groups(state, target, kind)`), `AttackProfile::critical_wound_ap` (`split_pools` in
+  `engine/attack_flow.cpp`), `lose_rules` and `add_wounds` (`core/data/record_attachments.cpp`). A new grant, save or
+  cost change is one of these forms, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

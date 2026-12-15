@@ -62,8 +62,11 @@ struct RecordValueEffects {
     std::vector<Modifier> modifiers;
     IgnoreModifiers ignore;
 };
+// M161 (D-167, G3): `attack` is the type of the attacks the value is read for (Sv and InSv at 05.03's groups): a
+// modifier "against ranged attacks" holds only there; absent, only the modifiers of every attack.
 [[nodiscard]] RecordValueEffects record_characteristic_effects(const GameState& state, const Unit& unit,
-                                                               const Model& model, ModifiedValue value);
+                                                               const Model& model, ModifiedValue value,
+                                                               std::optional<WeaponKind> attack = std::nullopt);
 
 // What the records give one attack, decided when its batch is gathered (04.03; the batch's AttackProfile keeps the
 // result, so a save is self-contained): the weapon abilities granted, the modifiers of its BS/WS, S, AP, D and of its
@@ -79,6 +82,8 @@ struct RecordAttackEffects {
     std::vector<RuleBlockRef> roll_rules;
     bool precision_on_critical_hit = false;          // M151 (D-153): Hive Predators
     std::optional<RuleBlockRef> devastating_count;  // M151 (D-153): Black Crusade's [DEVASTATING WOUNDS], counted
+    std::vector<Modifier> critical_wound_ap;        // M161 (D-167, G5): AP's modifiers "on a Critical Wound"
+    int snap_hits_on = 6;                           // M161 (D-167, S2): a snap shot's unmodified hit roll that hits
     [[nodiscard]] bool empty() const;
     [[nodiscard]] std::vector<Modifier> of(ModifiedValue value) const;
     [[nodiscard]] IgnoreModifiers ignores(ModifiedValue value) const;
@@ -116,8 +121,19 @@ struct RecordAttackEffects {
 void add_record_weapon_abilities(const GameState& state, const Unit& unit, const Model& model,
                                  const WeaponProfile& profile, WeaponAbilities& out);
 
+// M161 (D-167, G2): whether a record of side `side` in play (a passive, triggered or stratagem effect, a choice's option)
+// grants a weapon ability of `kind`'s alternative (its X aside): what may be granted later, for the flags recorded
+// only for a unit a rule reads them for (10.07's "remained stationary").
+[[nodiscard]] bool record_may_grant(const GameState& state, Side side, const WeaponAbility& kind);
+
 // 13.08: a record gives the unit the benefit of cover against ranged attacks.
 [[nodiscard]] bool record_cover(const GameState& state, const Unit& unit);
+// M161 (D-167, G4): a record's "no_cover" holds for `unit`: it cannot have the benefit of cover (13.08), whatever gives it.
+[[nodiscard]] bool record_no_cover(const GameState& state, const Unit& unit);
+// M161 (D-167, G4): the attack of `model`'s `profile` at `target` can't give it the benefit of cover: the target's
+// "no_cover", or [IGNORES COVER] granted for the attacks at it (a grant's "attacks", decided as the batch is gathered).
+[[nodiscard]] bool record_denies_cover(const GameState& state, const Unit& attacker, const Model& model,
+                                       const WeaponProfile& profile, const Unit& target);
 
 // 01.07: the D6 the unit's battle-shock test rolls: 2, or 3 with a record's roll change (Synapse).
 [[nodiscard]] int battle_shock_dice(const GameState& state, const Unit& unit);
@@ -175,6 +191,16 @@ struct RecordInEffect {
 // (Advance or FallBack: Eager for Vengeance's "eligible to shoot and declare a charge in a turn in which it Fell Back").
 // Read by 10.02 (unit_shoot_problem, shooting_type_problem) and 11.02 (declare_charge_problem); false with no record.
 [[nodiscard]] bool record_eligible_after(const GameState& state, const Unit& unit, bool charge, MoveType move);
+// M161 (D-167, G4): a record's "ineligible" makes `unit` not eligible to declare a charge (`charge`) or to shoot.
+[[nodiscard]] bool record_ineligible(const GameState& state, const Unit& unit, bool charge);
+// M161 (D-167, S2): a record's "overwatch" "forbidden" on `target`: enemy units cannot use Fire Overwatch (snap shooting,
+// 15.09) to shoot at it.
+[[nodiscard]] bool record_overwatch_forbidden(const GameState& state, const Unit& target);
+// M161 (D-167, G4): a record's "targetable_within" on `target`: why `model` can't select it as the target of a ranged
+// attack (the attacking model more than the block's distance away: its "lone_operative_in" while the unit has Lone
+// Operative, 24.24), or nothing.
+[[nodiscard]] std::optional<std::string> record_targetable_problem(const GameState& state, const Model& model,
+                                                                   const Unit& target);
 // The net of the records' modifiers of `unit`'s charge roll for the charge targets `targets` (Eager for Vengeance: +1
 // when its focus of hatred is one of them, 11.04); 0 with no record.
 [[nodiscard]] int record_charge_bonus(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets);
@@ -205,6 +231,8 @@ struct RecordInEffect {
 
 // The record's name as the inventory shows it (a datasheet's ability, an enhancement), for events and the client.
 [[nodiscard]] std::string record_name(const GameState& state, std::uint32_t record);
+// M161 (D-167, G6): the riders on the rule of record `record` that hold for `unit` (a "rider" block naming its rule).
+[[nodiscard]] std::vector<RecordRider> record_riders(const GameState& state, const Unit& unit, std::uint32_t record);
 
 // 01.03.01: where a use of record `record`'s limited effect by `side`'s `unit` counts: the unit its attachment is in
 // (the attachment holding for `unit`), or none for the army's (a detachment rule).

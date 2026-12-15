@@ -82,7 +82,9 @@ HitRolls judge_hit_rolls(const AttackProfile& profile, int attack_dice, std::spa
         if (profile.snap_shooting) {
             // 15.09 (D-097): "only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon's BS
             // characteristic or any modifiers). Those hits are not critical hits" (the app's text, the user's ruling).
-            r.outcome = u == 6 ? HitOutcome::Hit : HitOutcome::Fail;
+            // M161 (D-167, S2): a record's X+ instead, kept as the unmodified rolls that fail (1 to X-1).
+            const bool hits = u == 6 || (profile.unmodified_hit_fails_to > 1 && u > profile.unmodified_hit_fails_to);
+            r.outcome = hits ? HitOutcome::Hit : HitOutcome::Fail;
         } else if (u <= profile.unmodified_hit_fails_to) {
             // an unmodified 1 (05.01); 10.07 (D-103): 1-5, or 1-3, for an [INDIRECT FIRE] weapon in indirect shooting
             r.outcome = HitOutcome::Fail;
@@ -298,6 +300,13 @@ std::vector<AllocationGroup> create_allocation_groups(const GameState& state, co
     return allocation_groups(
         target, [&state, &target](const Model& m) { return save_characteristic(state, target, m); },
         [&state, &target](const Model& m) { return invuln_save_characteristic(state, target, m); });
+}
+
+std::vector<AllocationGroup> create_allocation_groups(const GameState& state, const Unit& target, WeaponKind attack) {
+    if (!records_in_play(state)) return create_allocation_groups(target);
+    return allocation_groups(
+        target, [&](const Model& m) { return model_save(state, target, m, attack).number(); },
+        [&](const Model& m) { return model_invuln_save(state, target, m, attack).number(); });
 }
 
 namespace {

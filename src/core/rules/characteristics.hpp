@@ -40,6 +40,9 @@ struct GameState;
 [[nodiscard]] Modified model_toughness(const GameState& state, const Unit& unit, const Model& model);
 [[nodiscard]] Modified model_save(const GameState& state, const Unit& unit, const Model& model);
 [[nodiscard]] Modified model_invuln_save(const GameState& state, const Unit& unit, const Model& model);
+// M161 (D-167, G3): Sv and InSv against an attack of a type: with the records' modifiers of that type's attacks too.
+[[nodiscard]] Modified model_save(const GameState& state, const Unit& unit, const Model& model, WeaponKind attack);
+[[nodiscard]] Modified model_invuln_save(const GameState& state, const Unit& unit, const Model& model, WeaponKind attack);
 [[nodiscard]] Modified model_leadership(const GameState& state, const Unit& unit, const Model& model);
 [[nodiscard]] Modified model_objective_control(const GameState& state, const Unit& unit, const Model& model);
 [[nodiscard]] std::optional<float> move_mm(const GameState& state, const Unit& unit, const Model& model);

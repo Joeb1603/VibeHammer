@@ -76,11 +76,21 @@ struct StratagemMoment {
 // 15.01.01: the rules that can change the CP cost `base` of a stratagem `side` uses on `targets` (Lord of Chaos: one of
 // its units is targeted; Will of the Hive Mind: a friendly TYRANIDS unit within 12" of its model), each a record's
 // effect (block 0), unspent this battle round; none for a cost of 0.
+// M161 (D-167, S2): `s` the stratagem (a change for some core stratagems only needs it; absent: none of those).
 [[nodiscard]] std::vector<RuleBlockRef> stratagem_discounts(const GameState& state, Side side, int base,
-                                                            const std::vector<UnitId>& targets);
+                                                            const std::vector<UnitId>& targets,
+                                                            std::optional<Stratagem> s = std::nullopt);
 // Why `discount` can't change that use's cost, or nullopt.
 [[nodiscard]] std::optional<std::string> discount_problem(const GameState& state, Side side, int base,
-                                                          const std::vector<UnitId>& targets, const RuleBlockRef& discount);
+                                                          const std::vector<UnitId>& targets, const RuleBlockRef& discount,
+                                                          std::optional<Stratagem> s = std::nullopt);
+// M161 (D-167, S2): the change `discount` lets its use ignore 15.01's once per phase ("regardless").
+[[nodiscard]] bool discount_regardless(const GameState& state, std::optional<RuleBlockRef> discount);
+// M161 (D-167, S1): the opponent's rules that increase the cost of `side`'s use on `targets` (each unspent, applied
+// whenever it can be: own decision), and the CP they add.
+[[nodiscard]] std::vector<RuleBlockRef> stratagem_increases(const GameState& state, Side side,
+                                                            const std::vector<UnitId>& targets);
+[[nodiscard]] int stratagem_increase(const GameState& state, Side side, const std::vector<UnitId>& targets);
 // The use's CP: `base` changed by `discount` (15.01.01: never below 0).
 [[nodiscard]] int discounted_cost(const GameState& state, int base, std::optional<RuleBlockRef> discount);
 // The most a 15.01.01 rule of `side` unspent now can take off a cost (0 without one): the CP a use can reach.

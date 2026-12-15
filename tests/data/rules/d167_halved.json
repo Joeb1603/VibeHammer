@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d167-test-0014",
+    "name": "Halved",
+    "hash": "fnv1a64:d167000000000014"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "D",
+            "divide": 2,
+            "attacks": {
+              "against": true
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "OC",
+            "divide": 2
+          }
+        }
+      ]
+    }
+  ]
+}

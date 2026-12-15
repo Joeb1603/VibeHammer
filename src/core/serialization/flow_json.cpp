@@ -381,6 +381,7 @@ void to_json(Json& j, const AttackProfile& v) {
     if (!v.roll_rules.empty()) j["roll_rules"] = v.roll_rules;  // D-149: omitted when empty
     if (v.precision_on_critical_hit) j["precision_on_critical_hit"] = true;  // D-153: omitted when false
     if (v.devastating_count) j["devastating_count"] = *v.devastating_count;  // D-153: omitted when none
+    if (v.critical_wound_ap) j["critical_wound_ap"] = *v.critical_wound_ap;  // D-167: omitted when none
 }
 void from_json(const Json& j, AttackProfile& v) {
     get_opt(j, "skill", v.skill);
@@ -401,6 +402,8 @@ void from_json(const Json& j, AttackProfile& v) {
     v.precision_on_critical_hit = j.value("precision_on_critical_hit", false);  // D-153
     v.devastating_count.reset();
     if (const auto it = j.find("devastating_count"); it != j.end()) v.devastating_count = it->get<RuleBlockRef>();
+    v.critical_wound_ap.reset();
+    if (const auto it = j.find("critical_wound_ap"); it != j.end()) v.critical_wound_ap = it->get<int>();  // D-167
 }
 
 // ---- D-069 Random Characteristics ----

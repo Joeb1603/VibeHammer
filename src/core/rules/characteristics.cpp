@@ -1,5 +1,6 @@
 #include "core/rules/characteristics.hpp"
 
+#include <algorithm>
 #include <vector>
 
 #include "core/rules/record_effects.hpp"
@@ -15,9 +16,17 @@ Modified whole(ModifiedValue v, const std::optional<int>& base) {
 
 // M146 (D-148): with the records' modifiers and 02.02.02.
 Modified with_records(const GameState& state, const Unit& unit, const Model& model, ModifiedValue v,
-                      const std::optional<int>& base) {
-    if (!base) return unmodifiable(v);
-    const RecordValueEffects fx = record_characteristic_effects(state, unit, model, v);
+                      const std::optional<int>& base, std::optional<WeaponKind> attack = std::nullopt) {
+    if (!base && v != ModifiedValue::InvulnSave) return unmodifiable(v);
+    const RecordValueEffects fx = record_characteristic_effects(state, unit, model, v, attack);
+    if (!base) {
+        // M161 (D-167, G3): a model without an invulnerable save gains one only by a rule that sets it ("has a 4+
+        // invulnerable save"); the other modifiers then apply to the set value (02.02.01: set first).
+        const bool set = std::any_of(fx.modifiers.begin(), fx.modifiers.end(),
+                                     [](const Modifier& m) { return m.op == ModifierOp::Set; });
+        if (!set) return unmodifiable(v);
+        return apply_modifiers(v, 7, fx.modifiers, fx.ignore);
+    }
     return apply_modifiers(v, *base, fx.modifiers, fx.ignore);
 }
 
@@ -136,6 +145,16 @@ std::optional<int> save_characteristic(const GameState& state, const Unit& unit,
 
 std::optional<int> invuln_save_characteristic(const GameState& state, const Unit& unit, const Model& model) {
     return model_invuln_save(state, unit, model).number();
+}
+
+Modified model_save(const GameState& state, const Unit& unit, const Model& model, WeaponKind attack) {
+    if (!records_in_play(state)) return model_save(unit, model);
+    return with_records(state, unit, model, ModifiedValue::Save, model.characteristics.save, attack);
+}
+
+Modified model_invuln_save(const GameState& state, const Unit& unit, const Model& model, WeaponKind attack) {
+    if (!records_in_play(state)) return model_invuln_save(unit, model);
+    return with_records(state, unit, model, ModifiedValue::InvulnSave, model.characteristics.invuln_save, attack);
 }
 
 std::optional<int> leadership_characteristic(const GameState& state, const Unit& unit, const Model& model) {

@@ -634,8 +634,44 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      three, each fixed with a test: an Advance's "+N\" to M" is a modifier of M in 02.02.01's order (before a
      division), a rule waits for its Fall Back move as for its Normal move, and a unit is removed into reserves only by
      a rule triggered between units' activations (a selected_to_fight rule would have left its fight reading it).
-5. **M161: grants, stratagems and objectives** (high). Core and weapon abilities granted, invulnerable saves by attack
+5. **M161: grants, stratagems and objectives** (high). ✅ Done: D-167. Core and weapon abilities granted, invulnerable saves by attack
    type, cover removed, ineligibility, cost increases and core stratagems' uses changed, sticky objectives (14.03).
+   - The cases: D-163's G1-G6, S1-S3 and O1, and what D-164 (a core ability granted while a condition holds), D-165
+     (section 5: the Dark Pact riders, "a mortal wound suffered", a stratagem on a unit just destroyed) and D-166
+     (section 2: a stratagem's target in Reserves and a set-up as its step) send here (D-167): core abilities granted
+     (Lone Operative, Infiltrators, Scouts X", Deep Strike; an army's to the units of a filter; Lone Operative, Stealth
+     and Fights First while a condition holds); weapon abilities granted ([PRECISION], [HAZARDOUS], [ANTI-X Y+],
+     [INDIRECT FIRE], [PISTOL], [SUSTAINED HITS D3]) and the weapons of a name or without an ability; saves by attack
+     type (an invulnerable save or Sv against ranged attacks, Feel No Pain against mortal wounds or Psychic Attacks) and
+     the trigger "suffers mortal wounds"; cover removed, ineligibility to shoot or declare a charge, and "can only be
+     selected as the target of a ranged attack if the attacking model is within N\""; values (D and OC halved, W, AP on a
+     Critical Wound, a weapon by name, another rule's range); rules about rules (a rule lost; the Dark Pact riders: both
+     options, a modifier of its test, its test re-rolled or passed, mortal wounds added); stratagem cost increases (the
+     opponent's +1CP from an aura, a model's at two, three or four times the cost), core stratagems changed for a unit
+     (their cost, "regardless of any other uses", Fire Overwatch's hits and its use forbidden, restrictions between
+     stratagems), TARGET forms (up to N or one other, a unit in Reserves with a set-up as its step, more than N\" from
+     enemy units, a unit just destroyed); an objective kept until the opponent's level of control is greater (14.03).
+     A case no survey row can use as the text has it, or that needs an engine part beyond these, waits for the record
+     milestone D-167 names.
+   - Acceptance: the record format reads and refuses each form with its reason (the test records written back exactly);
+     each form played where the engine reads it (the visibility and target checks, set-up and the pre-battle step,
+     the attack sequence's abilities, saves and Feel No Pain, cover, 10.02 and 11.02, the characteristics, the
+     triggered rules' steps, the stratagems' costs, limits and targets, objective control), passive and triggered, rule
+     and stratagem, unit and bearer, in `tests/m161_grants_test.cpp` on test-only records (`tests/data/rules/d167_*.json`),
+     and each worded by the client without raw JSON (`M161_Cards`); the new state written only when set; with army rules
+     off every game byte for byte as before (the identity set), the stock records unchanged; the full `ctest`.
+   - Results: 33 tests in `tests/m161_grants_test.cpp` on 29 test-only records (28 rules, 1 stratagem), and
+     `M161_Cards`; the full `ctest` (3,400 tests: core 2,366 listed, client 647, bot 482). Three older reader tests
+     checked refusals M161 now reads (W added, [PRECISION] granted, Deep Strike and Feel No Pain while a condition
+     holds); they check the forms still refused instead. The identity set (the thirteen runs at 40 games, the matrix at
+     75; army rules off) identical, line for line, to the M160 binary (595 of 595 games), and the seven army-rules runs
+     (40 games each, the matrix at 75: 315) identical too, state included (`ar_matrix` still `d15d3a672a7290bd`).
+     Testing found three gaps, fixed: an AP-on-critical profile wrote `"critical_wound_ap": null` into every saved
+     attack (now omitted when unset), a model without an invulnerable save could not gain one by a rule that sets it
+     (D-167 section 3), and a core stratagem's name in a cost change was read through the enum's JSON conversion, which
+     a translation unit without its declaration resolves as a number (now compared by `stratagem_key`). What waits is
+     named in D-167 with its milestone (a stratagem at a multiple of its cost M167; a target in Reserves or just
+     destroyed, "suffers mortal wounds" M165/M166).
 6. **M162: the Marks of Chaos and the Chaos Space Marines' detachments, part 1** (high). The marks (answer 6) with
    Pactbound Zealots, and the detachments Renegade Warband, Renegade Raiders, Dread Talons, Nightmare Hunt,
    Murdertalon Raiders and Devotees of Destruction: their rules, enhancements and stratagems (68 texts, D-163).

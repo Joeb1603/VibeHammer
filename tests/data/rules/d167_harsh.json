@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d167-test-0020",
+    "name": "Harsh",
+    "hash": "fnv1a64:d167000000000020"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "rider": {
+            "rule": "Bargain",
+            "test_subtract": 1
+          }
+        },
+        {
+          "rider": {
+            "rule": "Bargain",
+            "mortal_wounds_add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

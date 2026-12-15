@@ -9,6 +9,7 @@
 namespace wh40k::core {
 
 // M146 (D-148): a record's grant to a model applies while one of its source models is in the unit (19.04, 22.04).
+// M161 (D-167): a conditional grant (GrantedRule::effect) is never in effect here: grant_holds_now reads it with the state.
 [[nodiscard]] bool granted_in_effect(const Unit& unit, const GrantedRule& g);
 
 // 02.05: does the unit have this keyword? Case-insensitive; faction keywords count too.

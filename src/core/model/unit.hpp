@@ -35,6 +35,10 @@ struct GrantedRule {
     std::optional<AbilityText> ability;  // a core ability
     std::string keyword;                 // or a keyword (02.05)
     std::vector<ModelId> sources;
+    // M161 (D-167, G1): the record's effect whose "while" (a condition on the unit's state) the grant holds under: a
+    // conditional grant, read only by the queries that take the state (granted_in_effect: never). JSON "effect", omitted
+    // when none.
+    std::optional<std::uint32_t> effect;
     friend bool operator==(const GrantedRule&, const GrantedRule&) = default;
 };
 

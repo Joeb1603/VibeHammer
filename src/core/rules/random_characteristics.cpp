@@ -21,6 +21,7 @@ CharacteristicRoll characteristic_from_faces(const DiceExpr& expr, std::span<con
     // M146 (D-148): 02.02.01: a modified A or D is at least 1. Only a modifier gives an expression a negative part (no
     // datasheet's A or D has one), so every unmodified roll is as before.
     if (expr.modifier < 0) r.value = std::max(r.value, 1);
+    r.value = expr.divided(r.value);  // M161 (D-167): a random D halved once rolled (02.02.01's step 4)
     return r;
 }
 

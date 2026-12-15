@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d167-test-0001",
+    "name": "Shadow",
+    "hash": "fnv1a64:d167000000000001"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "strength": "below_starting"
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Lone Operative"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Scouts 6\""
+          }
+        }
+      ]
+    }
+  ]
+}

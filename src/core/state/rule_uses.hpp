@@ -82,6 +82,9 @@ enum class RuleLifetime : std::uint8_t {
 // selected under a name ("focus": read by `{"selected": "focus"}` filters of every record of that side) and its
 // lifetime. A plain value of the game, never part of the shared records (D-148 decision 19); an effect ends with its
 // lifetime, and a selected unit stays selected wherever it is (in reserves, embarked or destroyed).
+// M161 (D-167, G6): an entry's option when a rider makes the choice "select both abilities": every option's blocks hold.
+inline constexpr std::uint32_t kEveryOption = 0xFFFFFFFFu;
+
 struct ActiveRuleEffect {
     std::uint32_t record = 0;
     std::uint32_t effect = 0;

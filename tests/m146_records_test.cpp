@@ -150,7 +150,9 @@ TEST(D148_Reader, ARecordIsReadStrictly) {
     refused(j, "exactly one of set, add");
     j = good;
     j["effects"][0]["do"][1]["modify"]["value"] = "W";
-    refused(j, "modifying W");
+    j["effects"][0]["do"][1]["modify"].erase("add");
+    j["effects"][0]["do"][1]["modify"]["set"] = 3;
+    refused(j, "W is added to (a number)");  // M161 (D-167): W is added; a set is refused
     j = good;
     j["effects"][0]["do"][1]["modify"]["value"] = "A";  // M148 (D-150): A is read, added to (or set) by weapon type
     EXPECT_EQ(refusal(j), "");
@@ -158,8 +160,8 @@ TEST(D148_Reader, ARecordIsReadStrictly) {
     j["effects"][0]["do"][1]["modify"]["subtract"] = 1;
     refused(j, "A is added to (or set) for a type of weapon");
     j = good;
-    j["effects"][0]["do"][1] = Json{{"grant", {{"weapon_ability", "Precision"}}}};
-    refused(j, "granting [Precision] waits");
+    j["effects"][0]["do"][1] = Json{{"grant", {{"weapon_ability", "Blast"}}}};  // M161 (D-167) grants [PRECISION]
+    refused(j, "granting [Blast] waits");
     j = good;
     j["effects"][0]["do"][1] = Json{{"grant", {{"keyword", "PSYKER"}}}};
     refused(j, "not by an aura");
@@ -172,7 +174,7 @@ TEST(D148_Reader, ARecordIsReadStrictly) {
     refused(j, "a bound on D waits");
     j = good;
     j["effects"][0]["do"][1] = Json{{"grant", {{"core_ability", "Deep Strike"}}}};
-    refused(j, "Feel No Pain X+, Stealth and Fights First only");  // M150 (D-152): Fights First granted too
+    refused(j, "not by an aura");  // M161 (D-167): Lone Operative, Infiltrators, Scouts and Deep Strike granted too
     j = good;
     j["effects"][0]["when"]["aura"]["range"] = "no_such_value";
     refused(j, "not one of the record's values");
