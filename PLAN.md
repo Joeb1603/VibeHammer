@@ -594,7 +594,7 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      each fixed with a test: a bearer's fight-on-death block is read for the dying model, a table of blocks is refused
      after a choice as before one, and a model_destroyed stratagem is not offered for the models of a unit the
      casualties destroy, as a rule is not resolved for them.
-4. **M160: reserves, set-up and moves** (xhigh). Into strategic reserves by a rule, set-up permissions and distances,
+4. **M160: reserves, set-up and moves** (xhigh). ✅ Done: D-166. Into strategic reserves by a rule, set-up permissions and distances,
    moving through models and terrain, surge moves by a rule, dice distances, pile-in and consolidation distances.
    - The cases: D-163's R1-R3 and M1-M6, and D-165 section 5's "an enemy unit has shot" for a rule's surge move (D-166):
      a step that removes a unit into Strategic Reserves (20.02: a repositioned unit; its subject or its selected units);
@@ -619,6 +619,16 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      and triggered, rule and stratagem, in `tests/m160_moves_test.cpp` on test-only records (`tests/data/rules/d166_*.json`),
      and each worded by the client without raw JSON (`M160_Cards`); the new state written only when set; with army rules
      off every game byte for byte as before (the identity set), the stock records unchanged; the full `ctest`.
+   - Results: 32 tests in `tests/m160_moves_test.cpp` on 23 test-only records (21 rules, 2 stratagems), and
+     `M160_Cards`; the full `ctest` (core 2,266, client 634, bot 459). M150's reader test refused a Charge roll's
+     modifier without a charge target, which M1 now reads: that case is replaced by a charge target on an Advance roll.
+     The identity set (the thirteen runs at 40 games, the matrix at 75; army rules off) identical, line for line, to
+     the M159 binary (595 of 595 games), and the seven army-rules runs (40 games each, the matrix at 75: 315) identical
+     too, state included. Testing found one gap, fixed: a rule's move with `"engaged": "fall_back"` was not offered
+     while its unit was engaged (the offer read the Normal move's problem); `record_move_step_problem` reads the Fall
+     Back move's for the offer, the step and a stratagem's target. Own decisions found while testing are in D-166 (a
+     unit removed by `"selected"` is a friendly one; a record's hazard modifier counted once however many engaged units
+     hold it).
 5. **M161: grants, stratagems and objectives** (high). Core and weapon abilities granted, invulnerable saves by attack
    type, cover removed, ineligibility, cost increases and core stratagems' uses changed, sticky objectives (14.03).
 6. **M162: the Marks of Chaos and the Chaos Space Marines' detachments, part 1** (high). The marks (answer 6) with
