@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0024",
+    "name": "Echo",
+    "hash": "fnv1a64:d165000000000024"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "d165_echo"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

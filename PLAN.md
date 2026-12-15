@@ -564,8 +564,30 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      differs in 77 of them: those a wipe-out ended in the middle of a phase, where the new
      `UnitPhaseFlags::targeted` (recorded with records in play, cleared when the phase ends) is still set. Codex's
      review took twelve rounds (26 findings, each fixed with a test; D-164 notes the decisions they settled).
-3. **M159: triggers** (xhigh). Has fought, destroyed by this unit and this unit's models destroyed, set up, a Charge
-   move's end, Advance and Fall Back, a charge declared, 08.03's Battle-shock step, the Reinforcements step, a test taken.
+3. **M159: triggers** (xhigh). ✅ Done: D-165. Has fought, destroyed by this unit and this unit's models destroyed, set
+   up, a Charge move's end, Advance and Fall Back, a charge declared, 08.03's Battle-shock step, the Reinforcements step,
+   a test taken.
+   - The cases: D-163's T1-T13 and K1-K6, and D-164 section 8's items (D-165): the triggers `has_fought` (with "if those
+     attacks destroyed ..."), `destroys_unit` / `destroys_model` (a victim of keywords), `model_destroyed`, `destroyed`
+     measured to the last model, `set_up` (reserves, Deep Strike, disembark), `declares_charge`, `ends_charge_move`,
+     `selected_to_move`, `reinforcements_step`, `test_taken`, `targeted` and a rule's own test read by `rule_used`; the
+     steps (dice pools, a roll, a test or mortal wounds for each unit of a filter, the heal forms, a test as a gate, a
+     table whose rows are effects, ending Battle-shock, the units hit by [PSYCHIC] attacks); the blocks 08.03's step
+     widened by an aura and the fight-on-death variants. The rows that need more than a trigger or a step wait for the
+     milestone D-165 section 5 names (K5, the Dark Pact riders, saves failed, mortal wounds suffered, ...).
+   - Acceptance: the record format reads and refuses each form with its reason (the test records written back exactly);
+     each trigger fired at its moment and each step and block played, in `tests/m159_triggers_test.cpp` on test-only
+     records (`tests/data/rules/d165_*.json`), and each worded by the client without raw JSON (`M159_Cards`); the new
+     state (a triggered rule's `about`, the attacks' victims, a window's set-up and test, a resolution's test,
+     `no_other_battle_shock_tests`) written only when set; with army rules off every game byte for byte as before (the
+     identity set), the stock records unchanged; the full `ctest`.
+   - Results: 28 tests in `tests/m159_triggers_test.cpp` on 24 test-only records, and `M159_Cards`; the full `ctest`
+     (core 2,226, client 633, bot 459). M148's reader test refused a mortal_wounds step on a unit filter, which K2 now
+     reads (each unit of the filter, played by `D165_RollEach`): that case is replaced by the filter's refusal measured
+     from the trigger's unit. The identity set (the thirteen runs at 40 games, the matrix at 75; army rules off)
+     identical, line for line, to the M158 binary (595 of 595 games), and the seven army-rules runs (40 games each, the
+     matrix at 75: 315) identical too, state included. Own decisions found while testing are in D-165 (a rider of a
+     rider triggers nothing, a pool names its units, a step on `"selected"` follows a select step).
 4. **M160: reserves, set-up and moves** (xhigh). Into strategic reserves by a rule, set-up permissions and distances,
    moving through models and terrain, surge moves by a rule, dice distances, pile-in and consolidation distances.
 5. **M161: grants, stratagems and objectives** (high). Core and weapon abilities granted, invulnerable saves by attack

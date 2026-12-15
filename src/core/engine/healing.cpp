@@ -42,29 +42,64 @@ bool has_heal_step(const RuleRecord& r) {
     });
 }
 
-// The subject, on the battlefield.
+const RecordEffect& running_effect(const GameState& state) {
+    const RuleResolution& res = *state.flow.rule_running;
+    return state.army_rules->records.at(res.rule.record).effects.at(res.rule.effect);
+}
+
+// The unit healed, on the battlefield: the subject, or (M159, D-165, K3) the effect's one selected unit.
 const Unit* subject_of(const GameState& state) {
     const RuleResolution& res = *state.flow.rule_running;
-    if (!res.rule.unit) return nullptr;
-    const Unit* u = state.find_unit(*res.rule.unit);
+    const RecordHeal* h = running_heal(state);
+    std::optional<UnitId> id = res.rule.unit;
+    if (h != nullptr && h->units == RecordUnits::Selected) {
+        id.reset();
+        if (!res.selected.empty()) id = res.selected.front();
+    }
+    if (!id) return nullptr;
+    const Unit* u = state.find_unit(*id);
     return u != nullptr && !is_destroyed(*u) ? u : nullptr;
 }
 
-std::vector<ModelId> wounded_models(const Unit& u) {
+// M159 (D-165, K3): the models the heal is for: of its "models" filter; the rule's own models where the effect is the
+// bearer's ("this model regains"); once one model has regained a wound under "one_model", that model.
+bool heals_model(const GameState& state, const RecordHeal* h, const Unit& u, const Model& m) {
+    if (h == nullptr) return true;
+    const RuleResolution& res = *state.flow.rule_running;
+    if (h->models && !record_model_matches(*h->models, u, m)) return false;
+    if (h->units == RecordUnits::Subject && running_effect(state).who == RecordWho::Models && !res.rule.models.empty() &&
+        std::find(res.rule.models.begin(), res.rule.models.end(), m.id) == res.rule.models.end()) {
+        return false;
+    }
+    return !(h->one_model && res.healed_model && *res.healed_model != m.id);
+}
+
+std::vector<ModelId> wounded_models(const GameState& state, const Unit& u) {
+    const RecordHeal* h = running_heal(state);
     std::vector<ModelId> out;
     for (const Model& m : u.models) {
-        if (is_wounded(u, m)) out.push_back(m.id);
+        if (is_wounded(u, m) && heals_model(state, h, u, m)) out.push_back(m.id);
     }
     return out;
 }
 
+// M159 (D-165, own decisions): a heal of one model, of all lost wounds, or of the bearer's own models revives none.
+bool revives(const GameState& state, const RecordHeal& h) {
+    if (h.return_models) return true;
+    return !h.one_model && !h.all && running_effect(state).who != RecordWho::Models;
+}
+
 // The destroyed models that can be revived or returned: not CHARACTER models (app 02.02.04; own decision for a return,
-// D-151), and none beyond the unit's starting strength (app 01.02.03), in the order destroyed.
-std::vector<ModelId> returnable(const Unit& u) {
+// D-151), and none beyond the unit's starting strength (app 01.02.03), in the order destroyed. M159 (D-165): of the
+// heal's "models" filter (returning models by keyword, or the Bodyguard models).
+std::vector<ModelId> returnable(const GameState& state, const Unit& u) {
+    const RecordHeal* h = running_heal(state);
     std::vector<ModelId> out;
     if (static_cast<int>(u.models.size()) >= u.starting_strength) return out;
     for (const Model& m : u.destroyed_models) {
-        if (!is_character(u, m)) out.push_back(m.id);
+        if (!is_character(u, m) && (h == nullptr || !h->models || record_model_matches(*h->models, u, m))) {
+            out.push_back(m.id);
+        }
     }
     return out;
 }
@@ -120,16 +155,17 @@ std::optional<PendingDecision> heal_decision(const GameState& state) {
     if (h == nullptr || u == nullptr) return std::nullopt;
     const RuleResolution& res = *state.flow.rule_running;
     if (!res.started) {
-        if (h->amount.is_fixed()) return std::nullopt;  // progress sets the amount
+        if (h->all || h->amount.is_fixed()) return std::nullopt;  // progress sets the amount (M159: or heals them all)
         return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, u->id}};  // its player's (D-095)
     }
     if (res.heal_left <= 0) return std::nullopt;
     if (!h->return_models) {
-        const std::vector<ModelId> wounded = wounded_models(*u);
+        const std::vector<ModelId> wounded = wounded_models(state, *u);
         if (wounded.size() > 1) return PendingDecision{res.rule.side, decision::HealWound{u->id, wounded}};
         if (wounded.size() == 1) return std::nullopt;  // progress heals it
     }
-    std::vector<ModelId> models = placeable(state, *u, returnable(*u));
+    if (!revives(state, *h)) return std::nullopt;  // M159 (D-165): progress ends the step
+    std::vector<ModelId> models = placeable(state, *u, returnable(state, *u));
     if (models.empty()) return std::nullopt;
     return PendingDecision{res.rule.side, decision::ReturnModel{u->id, std::move(models), h->return_models,
                                                                 !h->return_models}};
@@ -140,24 +176,38 @@ bool heal_progress(GameState& state, Events& events) {
     if (h == nullptr) return false;
     RuleResolution& res = *state.flow.rule_running;
     const Unit* subject = subject_of(state);
+    if (!res.started && subject != nullptr && h->all) {
+        // M159 (D-165, K3): "regains all of its lost wounds": each model the heal is for, to its full W.
+        Unit& u = *state.find_unit(subject->id);
+        for (const ModelId id : wounded_models(state, u)) {
+            Model& m = *find_model(u, id);
+            m.wounds_remaining = wounds_characteristic(u, m);
+            events.push_back(event::ModelHealed{record_name(state, res.rule.record), u.id, m.id, m.wounds_remaining});
+        }
+        res.started = true;
+        res.heal_left = 0;
+        return true;
+    }
     if (!res.started && subject != nullptr) {
         res.heal_left = h->amount.fixed_value();
         res.started = true;
         return true;
     }
     if (subject != nullptr && res.heal_left > 0 && !h->return_models) {
-        const std::vector<ModelId> wounded = wounded_models(*subject);
+        const std::vector<ModelId> wounded = wounded_models(state, *subject);
         if (wounded.size() == 1) {
             Unit& u = *state.find_unit(subject->id);
             Model& m = *find_model(u, wounded.front());
             m.wounds_remaining += 1;  // app 02.02.04: one lost wound
             res.heal_left -= 1;
+            if (h->one_model) res.healed_model = m.id;  // M159 (D-165): the rest to that model
             events.push_back(event::ModelHealed{record_name(state, res.rule.record), u.id, m.id, m.wounds_remaining});
             return true;
         }
     }
     // Nothing left to heal or return (the excess is lost, app 02.02.04), or the subject left the battlefield.
     res.heal_left = 0;
+    res.healed_model.reset();
     res.step += 1;
     res.started = false;
     res.owed.clear();
@@ -215,10 +265,11 @@ ValidationResult validate_details(const GameState& state, Side, const action::He
 
 void apply_details(GameState& state, Side, const action::HealWound& a, DiceSource&, Events& events) {
     RuleResolution& res = *state.flow.rule_running;
-    Unit& u = *state.find_unit(*res.rule.unit);  // the decision's unit: the heal's subject (the pending is answered)
+    Unit& u = *state.find_unit(subject_of(state)->id);  // the decision's unit: the heal's (the pending is answered)
     Model& m = *find_model(u, a.model);
     m.wounds_remaining += 1;  // app 02.02.04
     res.heal_left -= 1;
+    if (running_heal(state)->one_model) res.healed_model = m.id;  // M159 (D-165)
     events.push_back(event::ModelHealed{record_name(state, res.rule.record), u.id, m.id, m.wounds_remaining});
 }
 
@@ -242,7 +293,7 @@ ValidationResult validate_details(const GameState& state, Side, const action::Re
 void apply_details(GameState& state, Side, const action::ReturnModel& a, DiceSource&, Events& events) {
     const bool revive = !running_heal(state)->return_models;  // the decision's (the pending is answered)
     RuleResolution& res = *state.flow.rule_running;
-    Unit& u = *state.find_unit(*res.rule.unit);
+    Unit& u = *state.find_unit(subject_of(state)->id);  // M159 (D-165): the heal's unit
     const auto it = std::find_if(u.destroyed_models.begin(), u.destroyed_models.end(),
                                  [&a](const Model& m) { return m.id == a.model; });
     Model m = std::move(*it);

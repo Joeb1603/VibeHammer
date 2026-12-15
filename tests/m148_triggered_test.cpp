@@ -365,7 +365,10 @@ TEST(D150_Reader, MalformedTriggersAndStepsAreRefusedWithTheirReason) {
             "a failed battle-shock test makes the unit battle-shocked");
     refused(effect(start, Json{{"test", {{"kind", "leadership"}, {"fail", Json::array({cp})}}}}), "one mortal_wounds block");
     refused(effect(start, Json{{"mortal_wounds", {{"dice", 0}}}}), "at least 1");
-    refused(effect(start, Json{{"mortal_wounds", {{"units", {{"side", "enemy"}}}, {"dice", 1}}}}), "the subject or the selected");
+    // M159 (D-165, K2) widened a mortal_wounds step's "units" to each unit of a filter (played by D165_RollEach); measured
+    // from the trigger's unit, the filter still needs a measure.
+    refused(effect(start, Json{{"mortal_wounds", {{"units", {{"side", "enemy"}}}, {"from", "trigger"}, {"dice", 1}}}}),
+            "measures a filter's");
     refused(effect(start, Json{{"select", {{"units", {{"keywords", {"INFANTRY"}}}}}}}), "names the side of its units");
     refused(effect(start, Json{{"select", {{"units", {{"side", "enemy"}, {"hit", true}}}}}}), "a has_shot trigger's");
     refused(effect(start, Json{{"roll", {{"on", 7}, {"do", Json::array({cp})}}}}), "a D6's success is 2-6");

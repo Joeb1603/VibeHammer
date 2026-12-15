@@ -431,6 +431,9 @@ void model_removed(GameState& state, const Unit& before, const Model& model, Eve
 [[nodiscard]] std::optional<PendingDecision> fight_on_death_decision(const GameState& state);
 void describe_fight_on_death_roll(const GameState& state, RollDiceInfo& info);
 void make_fight_on_death_roll(GameState& state, DiceSource& dice, Events& events);
+// M159 (D-165, T13): a fight-on-death rule with no roll: the model is not removed (as a success, unrolled).
+void fight_on_death_without_roll(GameState& state, Events& events);
+void settle_fight_on_death(GameState& state, std::optional<int> roll, Events& events);
 void remove_fighting_dead(GameState& state, UnitId unit, Events& events);
 void remove_all_fighting_dead(GameState& state, Events& events);
 // 24.08: whether the front deadly demise is being resolved now (none waits for an attack in progress: app 05.04.04).
@@ -643,7 +646,9 @@ void record_turn_start(GameState& state, Events& events);
 void record_model_destroyed(GameState& state, const Unit& before, ModelId model);
 // Every unit destroyed goes through here: UnitDestroyed, and the record: `by` the unit that destroyed it (none when it
 // is the unit itself), `on_battlefield` false for a unit destroyed in strategic reserves, embarked or not set up.
-void unit_destroyed(GameState& state, UnitId unit, std::optional<UnitId> by, bool on_battlefield, Events& events);
+// M159 (D-165): `last`, the unit's last model destroyed (05.04.06: a destroyed trigger's distances are measured to it).
+void unit_destroyed(GameState& state, UnitId unit, std::optional<UnitId> by, bool on_battlefield, Events& events,
+                    const Model* last = nullptr);
 // Who inflicts the mortal wounds now resolved on `victim` (06.02), read from the flow in OrderCasualties' order: a
 // disembark's hazards (none), a deadly demise (its model's unit, own decision), a stratagem's effect (its unit), an
 // attack (the attacking unit); none for the victim itself (hazards, Crushing Impact's 1s) or a move (Desperate Escape).
@@ -706,6 +711,19 @@ struct Trigger {
     std::vector<std::pair<ModelId, UnitId>> hits;     // has_shot: each attacking model and a unit its batch hit
     std::vector<ModelId> shooters;                    // has_shot: the models that made the attacks
     std::optional<MoveType> move;                     // M150 (D-152) ends_move: the move (none: a set-up)
+    // M159 (D-165): the other unit a trigger is about (destroys_unit / destroys_model: the victim's; model_destroyed:
+    // the destroyer's; targeted: the attacker's), the model destroyed (destroys_model, model_destroyed; destroyed: the
+    // unit's last model, 05.04.06), a set-up's kind, a test's outcome (test_taken; rule_used: the rule's own last test),
+    // and the enemy units and models those attacks destroyed (has_shot, has_fought).
+    std::optional<UnitId> other;
+    std::optional<Model> victim;
+    std::optional<RecordSetUp> how;
+    bool tested = false;
+    bool battle_shock = false;
+    bool passed = false;
+    int result = 0;
+    std::vector<AttackVictim> destroyed;
+    std::vector<std::pair<ModelId, UnitId>> psychic_hits;  // has_shot / has_fought: the hits of [PSYCHIC] attacks
 };
 // The window a trigger's optional rules are offered in.
 [[nodiscard]] WindowTiming trigger_window(RecordTrigger kind);
@@ -715,6 +733,16 @@ struct Trigger {
 // optional ones and stratagems, then the opposing player's), at the queue's front with `front`. False (and nothing
 // queued) when it triggers none, or no record is in play: the caller then opens its D-096 window as before.
 bool fire_trigger(GameState& state, const Trigger& t, Events& events, bool front = false);
+// M159 (D-165, T12): "each time an enemy unit targets this unit": a targeted trigger for each unit `attacker`'s
+// `selections` target, in unit order (10.02, 12.04). False when nothing triggers.
+bool fire_targeted(GameState& state, UnitId attacker, const std::vector<WeaponSelection>& selections, Events& events);
+// M159 (D-165): the triggers of a model destroyed (model_destroyed, destroys_model) and the attacks' victims, called by
+// model_destroyed while the model's unit is on the battlefield.
+void model_destroyed_triggers(GameState& state, const Unit& before, const Model& model, Events& events);
+// M159 (D-165, T2): "each time this unit destroys an enemy unit": a destroys_unit trigger for `by`.
+void unit_destroyed_triggers(GameState& state, UnitId unit, std::optional<UnitId> by, Events& events);
+// M159 (D-165, T10): "each time a unit takes a Battle-shock / Leadership test": a test_taken trigger.
+void test_taken(GameState& state, UnitId unit, bool battle_shock, bool passed, Events& events);
 // As fire_trigger, falling back to open_window(timing, unit) when nothing triggers (the sites D-097/D-114 opened).
 void fire_or_open_window(GameState& state, const Trigger& t, WindowTiming timing, Events& events);
 // Whether the triggered rules (or a shooting deferred for them) have work now.

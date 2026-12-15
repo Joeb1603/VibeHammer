@@ -169,6 +169,14 @@ void apply_reserves_set_up(GameState& state, Side side, const action::DeployUnit
     events.push_back(event::UnitArrived{a.unit, side, deep_strike});
     card_rules_move_ended(state, a.unit, events);  // M122 (D-124): the ingress move ends (own decision: a move)
     note_move_ended(state, a.unit, std::nullopt);  // M150 (D-152): ends_move (09.02: the ingress move is a move)
+    // M159 (D-165, T5): "each time a unit is set up on the battlefield from Reserves (using Deep Strike)".
+    if (trigger_in_play(state, RecordTrigger::SetUp)) {
+        Trigger t;
+        t.kind = RecordTrigger::SetUp;
+        t.unit = a.unit;
+        t.how = deep_strike ? RecordSetUp::DeepStrike : RecordSetUp::Reserves;
+        (void)fire_trigger(state, t, events);
+    }
 }
 
 std::optional<PendingDecision> ingress_decision(const GameState& state) {

@@ -14,6 +14,12 @@
 
 namespace wh40k::core {
 
+bool set_up_listed(const std::vector<RecordSetUp>& listed, RecordSetUp how) {
+    return std::any_of(listed.begin(), listed.end(), [how](RecordSetUp x) {
+        return x == how || (x == RecordSetUp::Reserves && how == RecordSetUp::DeepStrike);
+    });
+}
+
 namespace {
 
 template <typename T>
@@ -122,6 +128,17 @@ std::optional<WindowTiming> trigger_timing(RecordTrigger t) {
         case RecordTrigger::AttackAllocated: return WindowTiming::AttackAllocated;
         case RecordTrigger::TargetsSelected: return WindowTiming::AfterTargetsSelected;
         case RecordTrigger::EndsMove: return WindowTiming::AfterMoveEnded;  // M150 (D-152)
+        case RecordTrigger::HasFought: return WindowTiming::AfterFighting;  // M159 (D-165)
+        case RecordTrigger::DestroysUnit: return WindowTiming::AfterDestroys;  // M159 (D-165)
+        case RecordTrigger::DestroysModel: return WindowTiming::AfterDestroysModel;  // M159 (D-165)
+        case RecordTrigger::ModelDestroyed: return WindowTiming::AfterModelDestroyed;  // M159 (D-165)
+        case RecordTrigger::SetUp: return WindowTiming::AfterSetUp;  // M159 (D-165)
+        case RecordTrigger::DeclaresCharge: return WindowTiming::AfterChargeDeclared;  // M159 (D-165)
+        case RecordTrigger::SelectedToMove: return WindowTiming::AfterSelectedToMove;  // M159 (D-165)
+        case RecordTrigger::ReinforcementsStep: return WindowTiming::StartOfMoveUnits;  // M159 (D-165)
+        case RecordTrigger::TestTaken: return WindowTiming::AfterTest;  // M159 (D-165)
+        case RecordTrigger::Targeted: return WindowTiming::AfterTargeted;  // M159 (D-165)
+        case RecordTrigger::EndsChargeMove: return WindowTiming::AfterChargeMove;  // M159 (D-165)
         case RecordTrigger::RuleUsed:
         case RecordTrigger::ShootStep:
         case RecordTrigger::StratagemTargets:
@@ -197,6 +214,10 @@ std::optional<std::string> faction_when_problem(const GameState& state, Side sid
     }
     // M150 (D-152): "just after an enemy unit ends a Normal, Advance or Fall Back move".
     if (!o.moves.empty() && (!moment.move || !contains(o.moves, *moment.move))) return when;
+    // M159 (D-165): a set-up's kind and a test's outcome.
+    if (!o.how.empty() && (!moment.how || !set_up_listed(o.how, *moment.how))) return when;
+    if (o.battle_shock_tests && moment.battle_shock != o.battle_shock_tests) return when;
+    if (o.passed && moment.passed != o.passed) return when;
     return std::nullopt;
 }
 

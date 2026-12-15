@@ -1,0 +1,51 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0022",
+    "name": "Omen",
+    "hash": "fnv1a64:d165000000000022"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "unit",
+      "for": "turn",
+      "do": [
+        {
+          "roll": {
+            "table": [
+              {
+                "from": 1,
+                "to": 3,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 4,
+                "to": 6,
+                "do": [
+                  {
+                    "modify": {
+                      "value": "OC",
+                      "add": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

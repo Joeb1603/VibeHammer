@@ -420,6 +420,14 @@ void apply_disembark_set_up(GameState& state, Side side, const action::DeployUni
     if (empty) unit_destroyed(state, id, std::nullopt, false, events);  // D-121: 18.05, by no unit
     if (!empty) card_rules_move_ended(state, id, events);  // M122 (D-124): the disembark move ends
     if (!empty) note_move_ended(state, id, std::nullopt);  // M150 (D-152): ends_move
+    // M159 (D-165, T5): "each time a unit disembarks" (set up on the battlefield, 18.04).
+    if (!empty && trigger_in_play(state, RecordTrigger::SetUp)) {
+        Trigger t;
+        t.kind = RecordTrigger::SetUp;
+        t.unit = id;
+        t.how = RecordSetUp::Disembark;
+        (void)fire_trigger(state, t, events);
+    }
     // 18.04 Tactical After Moving: "Select your unit to make a normal or advance move" (D-113: none for M '-').
     if (moves) state.flow.disembarked_move = id;
 }

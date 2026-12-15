@@ -357,7 +357,12 @@ void resolve_casualties(GameState& state, const std::vector<ModelId>& priority, 
         }
     }
     if (is_destroyed(target)) {
-        unit_destroyed(state, target.id, f.attacker, true, events);  // D-121: destroyed by the attacking unit
+        // D-121: destroyed by the attacking unit. M159 (D-165): its last model, the last one destroyed.
+        const Model* last = nullptr;
+        for (const SaveStep& step : result.steps) {
+            if (step.damage && step.damage->destroyed) last = find_model(before, step.damage->model);
+        }
+        unit_destroyed(state, target.id, f.attacker, true, events, last);
     }
     if (b.devastating > 0 && !is_destroyed(target)) {
         // 24.10 / 06.02 (D-101): "resolve all of the normal damage first, then resolve all of the mortal wounds": the
@@ -403,7 +408,13 @@ void resolve_devastating(GameState& state, const std::vector<ModelId>& priority,
     for (const DevastatingStep& step : result.steps) {
         if (step.damage.destroyed) model_destroyed(state, before, step.damage.model, events);  // D-106 (24.08)
     }
-    if (is_destroyed(target)) unit_destroyed(state, target.id, f.attacker, true, events);  // D-121
+    if (is_destroyed(target)) {
+        const Model* last = nullptr;  // M159 (D-165)
+        for (const DevastatingStep& step : result.steps) {
+            if (step.damage.destroyed) last = find_model(before, step.damage.model);
+        }
+        unit_destroyed(state, target.id, f.attacker, true, events, last);  // D-121
+    }
     f.batch_done[b.batch] = true;
     f.current.reset();
 }
@@ -504,17 +515,33 @@ PendingDecision damage_step_roll(const GameState& state, const AttackFlow& f, co
     return PendingDecision{unit_ref(state, f.attacker).side, decision::RollDice{RollKind::Damage, f.attacker}};
 }
 
+// M159 (D-165): 22.03: a batch of a weapon with [PSYCHIC] (kept among its attack-time abilities).
+static bool psychic_profile(const AttackProfile& profile) {
+    return std::any_of(profile.attack_time_abilities.begin(), profile.attack_time_abilities.end(),
+                       [](const WeaponAbility& a) { return std::holds_alternative<ability::Psychic>(a); });
+}
+
 void finish_attacks(GameState& state, Events& events) {
     // M113 (D-115): 21.01 "when an enemy unit has shot": the surge moves those attacks triggered (none without surge
     // rules), offered once the attacks' own rules (emergency disembarks, deadly demises) are resolved.
     if (!state.flow.attack->surge_watch.empty()) queue_surges(state, *state.flow.attack, events);
     // M148 (D-150): "after this unit (model) has shot": its ranged attacks are resolved.
     std::optional<Trigger> shot;
-    if (records_in_play(state) && state.flow.attack->context.type == AttackType::Shooting) {
+    // M159 (D-165, T1): "after this unit has fought": its melee attacks are resolved (12.05, before it consolidates).
+    const bool fought = records_in_play(state) && state.flow.attack->context.type == AttackType::Fighting &&
+                        trigger_in_play(state, RecordTrigger::HasFought);
+    if (records_in_play(state) && (state.flow.attack->context.type == AttackType::Shooting || fought)) {
         const AttackFlow& f = *state.flow.attack;
         Trigger t;
-        t.kind = RecordTrigger::HasShot;
+        t.kind = fought ? RecordTrigger::HasFought : RecordTrigger::HasShot;
         t.unit = f.attacker;
+        t.destroyed = f.destroyed;  // M159 (D-165): "if those attacks destroyed ..."
+        for (const std::size_t b : f.hit_batches) {  // M159 (D-165, C9): the units hit by [PSYCHIC] attacks
+            if (!psychic_profile(f.batches[b].profile)) continue;
+            for (const std::size_t si : f.batches[b].selections) {
+                t.psychic_hits.emplace_back(f.selections[si].attacker, f.batches[b].target);
+            }
+        }
         for (const WeaponSelection& sel : f.selections) {
             if (std::find(t.shooters.begin(), t.shooters.end(), sel.attacker) == t.shooters.end()) {
                 t.shooters.push_back(sel.attacker);
@@ -530,7 +557,7 @@ void finish_attacks(GameState& state, Events& events) {
     // M149 (D-151): "until the attacking unit has finished making its attacks" (Contemptuous Disregard).
     end_rule_effects(state, RuleLifetime::Attacks, Side::A);
     // M158 (D-164): "until this unit has shot" (Eye of Oblivion's detection range).
-    if (shot) end_unit_rule_effects(state, RuleLifetime::UntilHasShot, *shot->unit);
+    if (shot && shot->kind == RecordTrigger::HasShot) end_unit_rule_effects(state, RuleLifetime::UntilHasShot, *shot->unit);
     state.flow.attack.reset();
     state.flow.activation.reset();
     end_firing_deck(state);  // M111 (D-113): 24.14 step 3, "until this TRANSPORT has resolved all of its attacks"

@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0012",
+    "name": "Reinforce",
+    "hash": "fnv1a64:d165000000000012"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "reinforcements_step",
+        "player": "self"
+      },
+      "who": "army",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

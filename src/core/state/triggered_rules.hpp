@@ -53,6 +53,13 @@ struct RuleResolution {
     std::optional<int> distance;
     std::vector<UnitId> redeployed;
     std::optional<UnitId> redeploying;
+    // M159 (D-165): a roll step's success whose mortal wounds are being inflicted; the effect's last test's outcome
+    // (its "if_test" gates and a rule_used trigger's "passed"); a heal of one model's model, once it has regained a
+    // wound. Each omitted from JSON when unset.
+    bool success = false;
+    std::optional<bool> test_passed;
+    int test_result = 0;
+    std::optional<ModelId> healed_model;
     friend bool operator==(const RuleResolution&, const RuleResolution&) = default;
 };
 

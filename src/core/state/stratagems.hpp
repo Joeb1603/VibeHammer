@@ -114,6 +114,11 @@ struct StratagemWindow {
     std::vector<TriggeredRule> triggered{};
     // M150 (D-152): an AfterMoveEnded window's move (absent: an ingress or disembark move); omitted from JSON when absent.
     std::optional<MoveType> moved{};
+    // M159 (D-165): an AfterSetUp window's set-up, an AfterTest window's test (a Battle-shock test or not, passed or
+    // not); each omitted from JSON when absent.
+    std::optional<RecordSetUp> how{};
+    std::optional<bool> battle_shock{};
+    std::optional<bool> passed{};
     friend bool operator==(const StratagemWindow&, const StratagemWindow&) = default;
 };
 

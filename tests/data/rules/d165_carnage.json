@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0019",
+    "name": "Carnage",
+    "hash": "fnv1a64:d165000000000019"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_fought"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "engaged": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "pool": {
+            "per": "model_engaged",
+            "on": 4,
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

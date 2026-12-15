@@ -21,6 +21,12 @@
 // "visible", the filters' "any_keywords", an attack filter's weapon "ability", the triggers "shoot_step",
 // "targets_selected" and "stratagem_targets" (with "cp": {"stratagem_cost": N}, 15.01.01), a list of phases, a
 // stratagem effect's "if": {"in_aura": rule} and the lifetime "attacks".
+// M159 (D-165) adds the triggers "has_fought", "destroys_unit", "destroys_model", "model_destroyed", "set_up",
+// "declares_charge", "ends_charge_move", "selected_to_move", "reinforcements_step", "test_taken" and "targeted", their
+// conditions (a victim, the attacks' kills, how a unit was set up, a test's outcome, the attacking unit), the block
+// "battle_shock_step" (08.03), fight_on_death's forms, the steps "pool" and "end_battle_shock", a step's units "trigger"
+// and its filter measured from the rule's unit or the trigger's, a roll per unit with mortal wounds, a table's rows of
+// blocks, the heal step's forms, a step's "if_test" and a selection's "own".
 // Each record is kept as read (`json`: written back exactly, compared by ==); the typed form is derived from it.
 
 #include <array>
@@ -93,6 +99,9 @@ struct RuleKey {
 // - "any_of": [filters]: one or more of them holds ("Battle-shocked and/or Below Half-strength").
 // A model filter (an aura's "from" and "models", an effect's "models", an attacker) can also name "types" (the model's
 // type is one of them) and "bodyguard" (true: the model is in no leader or support part of its unit, 19.01).
+// M159 (D-165): with "selected", "own": true: only the selection its rule's own unit made ("this model's victim": W4),
+// read where the filter is about an attack's target, a destroyed unit or a step's units; and, where a filter is measured
+// (a step's units), "engaged": true (within Engagement Range of the units it is measured from, 03.04).
 enum class RecordStrength : std::uint8_t { Any, Starting, BelowStarting, BelowHalf, AtOrBelowHalf };
 enum class RecordEvent : std::uint8_t { Charged, Advanced, FellBack, Disembarked, Arrived, DeepStrike, Targeted };
 enum class RecordObjectiveRange : std::uint8_t { Any, Controlled, NotControlled, None };
@@ -127,6 +136,9 @@ struct RecordUnitFilter {
     // M158 (D-164): a model filter's own parts.
     std::vector<std::string> types;
     bool bodyguard = false;
+    // M159 (D-165): "own" (with "selected") and "engaged" (measured filters).
+    bool own = false;
+    bool engaged = false;
     // Whether the filter reads any of M158's state (a filter of keywords alone reads none).
     [[nodiscard]] bool reads_state() const {
         return strength != RecordStrength::Any || battle_shocked || !this_turn.empty() || !this_phase.empty() ||
@@ -284,9 +296,30 @@ struct RecordEligible {
 // M151 (D-153): D-147 block 13, "fight_on_death": each time a model of the effect's unit is destroyed while it holds, if
 // that model has not fought this phase, its player rolls one D6: on `on`+ it is not removed from play and fights with
 // its unit after the attacking unit has finished making its attacks (app 05.04.05; Death Frenzy).
+// M159 (D-165, T13): "roll": false (no roll: the model always stays, Hysterical Frenzy), "melee": true (only a model
+// destroyed by a melee attack, Death Blow), and "modifiers" of the D6 ({"add" or "subtract": N, "if": a filter of the
+// model's unit}: "adding 1 to the result if it is a Khorne unit").
+struct RecordFightOnDeathModifier {
+    int add = 0;
+    RecordUnitFilter unit_if;
+    friend bool operator==(const RecordFightOnDeathModifier&, const RecordFightOnDeathModifier&) = default;
+};
 struct RecordFightOnDeath {
     int on = 4;
+    bool roll = true;
+    bool melee = false;
+    std::vector<RecordFightOnDeathModifier> modifiers;
     friend bool operator==(const RecordFightOnDeath&, const RecordFightOnDeath&) = default;
+};
+
+// M159 (D-165, T8): "battle_shock_step": in 08.03's Battle-shock step of its player's Command phase, the effect's unit
+// takes a Battle-shock test even if it is neither Battle-shocked nor at or below Half-strength (one roll a unit,
+// 08.03.01), with "add" ("subtract": negative) on that test, and with "no_other_tests" it takes no other Battle-shock
+// test (a rule's) for the rest of the phase ("do not need to take any other Battle-shock tests in the same phase").
+struct RecordBattleShockStep {
+    int add = 0;
+    bool no_other_tests = false;
+    friend bool operator==(const RecordBattleShockStep&, const RecordBattleShockStep&) = default;
 };
 
 // M151 (D-153): D-147's long tail: a clause no block covers and no other rule of the catalogues needs, applied by a small
@@ -306,7 +339,7 @@ inline constexpr int kBlackCrusadeWounds = 6;  // "has not already inflicted 6 w
 
 using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
                                  RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible,
-                                 RecordFightOnDeath, RecordHandWritten>;
+                                 RecordFightOnDeath, RecordHandWritten, RecordBattleShockStep>;
 
 enum class RecordWhen : std::uint8_t {
     Always,  // while the source is on the battlefield (22.04: a wargear ability while its bearer is)
@@ -355,6 +388,18 @@ enum class RecordTrigger : std::uint8_t {
     // M150 (D-152): "deployed": "after both players have deployed their armies" (the Redeploy stage, the Companion's
     // step 9).
     Deployed,
+    // M159 (D-165):
+    HasFought,           // "has_fought": the unit's (or model's) melee attacks are resolved (T1)
+    DestroysUnit,        // "destroys_unit": the rule's unit (its models) destroyed an enemy unit of "victim" (T2)
+    DestroysModel,       // "destroys_model": the rule's unit (its models) destroyed an enemy model of "victim" (T2)
+    ModelDestroyed,      // "model_destroyed": a model of the rule's unit is destroyed (T3)
+    SetUp,               // "set_up": a unit is set up on the battlefield during the battle ("how") (T5)
+    DeclaresCharge,      // "declares_charge": the rule's unit declares a charge (11.02 step 1, before its roll) (T6)
+    EndsChargeMove,      // "ends_charge_move": the rule's unit ends a Charge move (11.04) (T6)
+    SelectedToMove,      // "selected_to_move": a unit is selected to make a move of "moves" (09.02, before it) (T7)
+    ReinforcementsStep,  // "reinforcements_step": the start of the Move Units step (app 09.02.03) (T9)
+    TestTaken,           // "test_taken": a unit takes a Battle-shock or Leadership test ("tests", "if") (T10)
+    Targeted,            // "targeted": a unit ("by") selects the rule's unit as a target of its attacks (T12)
 };
 [[nodiscard]] std::string_view to_string(RecordTrigger t);
 
@@ -374,11 +419,32 @@ struct RecordOn {
     // is not within Engagement Range of an enemy unit).
     std::vector<MoveType> moves;
     bool unengaged = false;
+    // M159 (D-165): destroys_unit's and destroys_model's "victim" (the enemy unit or model destroyed: its keywords, a
+    // model's own, 19.03); has_shot's and has_fought's "if": {"destroyed": {"units" or "models": filter}} (those attacks
+    // destroyed one or more enemy units or models of it); set_up's "how"; test_taken's "tests" (absent: both; true:
+    // Battle-shock tests) and its "if" ({"passed": bool}), and rule_used's ({"passed": bool, "result_at_least": N}: the
+    // rule's own test); targeted's "by" (the attacking unit, measured from the rule's models).
+    std::optional<RecordUnitFilter> victim;
+    std::optional<RecordUnitFilter> destroyed_units;
+    std::optional<RecordUnitFilter> destroyed_models;
+    std::vector<RecordSetUp> how;
+    std::optional<bool> battle_shock_tests;
+    std::optional<bool> passed;
+    int result_at_least = 0;
+    std::optional<RecordUnitFilter> by;
     friend bool operator==(const RecordOn&, const RecordOn&) = default;
 };
 
 // M148 (D-150): the units a step is about: the effect's subject unit, the units the effect selected, or a filter.
-enum class RecordUnits : std::uint8_t { Subject, Selected, Filter };
+// M159 (D-165): or the unit the trigger is about ("trigger": the destroyed, set-up, moving or tested unit; a destroys
+// trigger's victim; a targeted trigger's attacking unit; a stratagem's WHEN unit), and, for the mortal wounds of a roll
+// made for each unit of a filter, the unit rolled for (Each, not spelled).
+enum class RecordUnits : std::uint8_t { Subject, Selected, Filter, Trigger, Each };
+
+// M159 (D-165): where a step's filter ("within_in", "visible", "engaged") is measured from: the rule's unit (its own
+// models where the effect is the bearer's), or the trigger's unit ("from": "trigger"; never a destroyed unit, own
+// decision).
+enum class RecordFrom : std::uint8_t { Rule, Trigger };
 
 // "test": a Leadership test (01.06.01) or a battle-shock test (01.07.02) for each of `units`, each modifier added to it
 // (an amount, or only for a unit within "within" of a unit of "of"); on a failed Leadership test, the "fail" mortal
@@ -392,28 +458,39 @@ struct RecordTestModifier {
     std::optional<RecordUnitFilter> unit_if;
     friend bool operator==(const RecordTestModifier&, const RecordTestModifier&) = default;
 };
+// M159 (D-165, K2): mortal wounds on each unit of a filter ("each enemy unit within 6\" of this model"), measured
+// `from` the rule's unit or the trigger's.
 struct RecordMortalWounds {
     DiceExpr amount = DiceExpr::fixed(1);
     RecordUnits units = RecordUnits::Subject;
     bool psychic = false;  // 22.03: a psychic ability's mortal wounds are a psychic attack
+    RecordUnitFilter filter;
+    RecordFrom from = RecordFrom::Rule;
     friend bool operator==(const RecordMortalWounds&, const RecordMortalWounds&) = default;
 };
+// M159 (D-165, K2): a test's filter is measured `from` the rule's unit or the trigger's ("each enemy unit within 6\" of
+// this model must take a Battle-shock test").
 struct RecordTest {
     bool battle_shock = false;
     RecordUnits units = RecordUnits::Subject;
     RecordUnitFilter filter;
     std::vector<RecordTestModifier> modifiers;
     std::optional<RecordMortalWounds> fail;
+    RecordFrom from = RecordFrom::Rule;
     friend bool operator==(const RecordTest&, const RecordTest&) = default;
 };
 // "select": `count` units of "units" (on the battlefield; "hit": hit by the subject's attacks), kept as "as".
 // M149 (D-151): the filter's "within_in" and "visible" are measured from the subject unit; a selection "as" a name
 // replaces its side's earlier selection of that name (Endless Ire's new focus of hatred).
+// M159 (D-165): "hit" with "psychic": hit by those attacks made with a [PSYCHIC] weapon (22.03; C9); the filter's
+// "within_in", "visible" and "engaged" measured `from` the trigger's unit ("from": "trigger").
 struct RecordSelect {
     RecordUnitFilter units;
     bool hit = false;
     int count = 1;
     std::string as;
+    bool psychic = false;
+    RecordFrom from = RecordFrom::Rule;
     friend bool operator==(const RecordSelect&, const RecordSelect&) = default;
 };
 // "choose": one of `options` lists of blocks (their blocks are the effect's, RecordEffect::block_option).
@@ -430,10 +507,14 @@ struct RecordChoose {
     friend bool operator==(const RecordChoose&, const RecordChoose&) = default;
 };
 // M149 (D-151): a row of a roll's table: on a face from `from` to `to`, these mortal wounds.
+// M159 (D-165, K6): or (and) blocks that hold from then (the row is the effect's option `option`, 1-based, as a
+// choice's: RecordEffect::block_option), and mortal wounds on the subject, the selected units or the trigger's unit
+// ("on a 1, that PSYKER suffers D3 mortal wounds").
 struct RecordTableRow {
     int from = 1;
     int to = 6;
-    RecordMortalWounds mortal_wounds;
+    std::optional<RecordMortalWounds> mortal_wounds;
+    std::uint32_t option = 0;
     friend bool operator==(const RecordTableRow&, const RecordTableRow&) = default;
 };
 // M158 (D-164): a modifier of a roll step's D6 (C10): "add" N if the rule's unit (its own models: the bearer) is of the
@@ -446,20 +527,36 @@ struct RecordRollModifier {
 };
 // "roll": one D6; on "on"+ the player gains "cp" CP. M149 (D-151): or a table of results ("table": Fleshy Curse's D6).
 // M158 (D-164): "modifiers" of the D6 (its CP form).
+// M159 (D-165, K2): "units": one D6 for each unit of a filter (measured `from` the rule's unit or the trigger's), or for
+// the trigger's unit, each roll's success ("on"+) or row inflicting its mortal wounds on that unit; and a success's
+// mortal wounds ("do": [{"mortal_wounds": ...}]) in place of the CP.
 struct RecordRollStep {
     int on = 4;
     int cp = 0;
     std::vector<RecordTableRow> table;
     std::vector<RecordRollModifier> modifiers;
+    RecordUnits units = RecordUnits::Subject;
+    RecordUnitFilter filter;
+    RecordFrom from = RecordFrom::Rule;
+    std::optional<RecordMortalWounds> success;
     friend bool operator==(const RecordRollStep&, const RecordRollStep&) = default;
 };
 // M149 (D-151): "heal": the subject unit heals `amount` wounds (app 02.02.04: each wound to a model that has lost
 // wounds, else revives a destroyed model, not a CHARACTER, with one wound), or ("return_models": true) its player can
 // return up to `amount` destroyed models to it (app 01.02.03, with full wounds). Each returned model is set up by its
 // player (decision::ReturnModel).
+// M159 (D-165, K3): "dice": "all" (each model of it that has lost wounds regains them all: Grotesque Regeneration),
+// "one_model" (one model, its player's pick, regains up to the amount: app 02.02.04's excess is lost), "models" (only the
+// models of this filter heal or return: "destroyed BATTLELINE models", "Bodyguard models"), and "units": "selected"
+// (the unit the effect's one select step selected). An effect of the rule's own model ("who": "this_model") heals only
+// that model and revives none.
 struct RecordHeal {
     DiceExpr amount = DiceExpr::fixed(1);
     bool return_models = false;
+    bool all = false;
+    bool one_model = false;
+    std::optional<RecordUnitFilter> models;
+    RecordUnits units = RecordUnits::Subject;
     friend bool operator==(const RecordHeal&, const RecordHeal&) = default;
 };
 // "cp": the player gains that many CP.
@@ -481,8 +578,38 @@ struct RecordRedeploy {
     bool reserves = false;
     friend bool operator==(const RecordRedeploy&, const RecordRedeploy&) = default;
 };
+// M159 (D-165, K1): "pool": a number of D6 ("dice": N; or one per model of the rule's unit, per such model within
+// Engagement Range of the units suffering them, or per wound remaining of the rule's models: "per"), each "on"+ a
+// success inflicting `mortal_wounds` on the units (the selected units, the trigger's or the subject), at most
+// `max_dice` dice and `max_mortal_wounds` in all ("to a maximum of six D6", "to a maximum of 6 mortal wounds").
+enum class RecordPoolPer : std::uint8_t { Fixed, Model, ModelEngaged, WoundRemaining };
+struct RecordPool {
+    int dice = 0;
+    RecordPoolPer per = RecordPoolPer::Fixed;
+    int on = 4;
+    DiceExpr mortal_wounds = DiceExpr::fixed(1);
+    int max_dice = 0;
+    int max_mortal_wounds = 0;
+    RecordUnits units = RecordUnits::Selected;
+    bool psychic = false;
+    friend bool operator==(const RecordPool&, const RecordPool&) = default;
+};
+// M159 (D-165, C2): "end_battle_shock": the units are no longer Battle-shocked (01.07; Demagogue).
+struct RecordEndBattleShock {
+    RecordUnits units = RecordUnits::Selected;
+    friend bool operator==(const RecordEndBattleShock&, const RecordEndBattleShock&) = default;
+};
 using RecordStep = std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp,
-                                RecordHeal, RecordMoveStep, RecordRedeploy>;
+                                RecordHeal, RecordMoveStep, RecordRedeploy, RecordPool, RecordEndBattleShock>;
+
+// M159 (D-165, K4 and C10): a step's "if_test": it is resolved only when the effect's last test (its last unit's) was
+// passed ("passed": true) or failed (false), with a result of at least `result_at_least` ("if the result of that test
+// was 8 or more").
+struct RecordTestGate {
+    bool passed = true;
+    int result_at_least = 0;
+    friend bool operator==(const RecordTestGate&, const RecordTestGate&) = default;
+};
 
 // 22.01: an aura's range from its source models ("from": a filter of the rule's own models; absent: all of them) to the
 // models of units of "units". The range is one of the record's "values" by name (another rule can modify it) or inches.
@@ -533,6 +660,8 @@ struct RecordEffect {
     // "if" (absent: always) and, with "unless", its negation ("if your unit is a BATTLELINE unit, ... instead").
     std::vector<std::optional<RecordUnitFilter>> step_if;
     std::vector<bool> step_unless;
+    // M159 (D-165): each step's "if_test" (K4).
+    std::vector<std::optional<RecordTestGate>> step_gate;
 };
 
 // M150 (D-152): the effect ends in a Normal move (its last step).

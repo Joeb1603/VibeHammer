@@ -59,8 +59,14 @@ void battle_shock_step(GameState& state) {
         // 08.03: units that are battle-shocked, or at or below half-strength (Appendix). D-095 (M94): each one's roll
         // waits for the active player, in unit order (a roll changes nothing but its own unit, so the units are those
         // the step started with).
-        if (!u.battle_shocked && !at_or_below_half_strength(u)) continue;
+        // M159 (D-165, T8): or below Starting Strength, where a record's battle_shock_step block has it take one.
+        if (!u.battle_shocked && !at_or_below_half_strength(u)) {
+            if (!records_in_play(state) || !below_starting_strength(u) || !battle_shock_step_rule(state, u).holds) continue;
+        }
         state.flow.battle_shock_tests.push_back(u.id);
+        if (records_in_play(state) && battle_shock_step_rule(state, u).no_other_tests) {
+            find_any_unit(state, u.id)->phase_flags.no_other_battle_shock_tests = true;
+        }
     }
     offer_battle_shock_window(state);  // D-096: 15.04, just before the first roll
 }
@@ -76,6 +82,7 @@ void settle_battle_shock_roll(GameState& state, Unit& u, const BattleShockRoll& 
         u.battle_shocked = false;  // 08.03: it is no longer battle-shocked
         events.push_back(event::BattleShockEnded{u.id});
     }
+    test_taken(state, u.id, true, roll.leadership.success, events);  // M159 (D-165, T10)
     offer_battle_shock_window(state);  // D-096: 15.04, just before the next unit's roll
 }
 

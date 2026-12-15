@@ -143,14 +143,17 @@ void record_model_destroyed(GameState& state, const Unit& before, ModelId model)
     if (character) ++ms->history.character_models_destroyed[side_index(before.side)];
 }
 
-void unit_destroyed(GameState& state, UnitId unit, std::optional<UnitId> by, bool on_battlefield, Events& events) {
+void unit_destroyed(GameState& state, UnitId unit, std::optional<UnitId> by, bool on_battlefield, Events& events,
+                    const Model* last) {
     events.push_back(event::UnitDestroyed{unit});
     if (records_in_play(state)) {
         // M148 (D-150): "each time ... is destroyed" (Eye of Abaddon), resolved once the attacks are (05.04.04).
         Trigger destroyed;
         destroyed.kind = RecordTrigger::Destroyed;
         destroyed.unit = unit;
+        if (last != nullptr) destroyed.victim = *last;  // M159 (D-165): measured to its last model (05.04.06)
         fire_trigger(state, destroyed, events);
+        unit_destroyed_triggers(state, unit, by, events);  // M159 (D-165): "each time this unit destroys ..."
     }
     MissionState* ms = recording(state);
     if (ms == nullptr) return;

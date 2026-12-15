@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0005",
+    "name": "Vengeance",
+    "hash": "fnv1a64:d165000000000005"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "model_destroyed"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

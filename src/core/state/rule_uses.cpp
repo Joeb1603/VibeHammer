@@ -50,12 +50,29 @@ std::optional<RuleLifetime> rule_lifetime_from_string(std::string_view s) {
     return std::nullopt;
 }
 
+std::string_view to_string(RecordSetUp h) {
+    switch (h) {
+        case RecordSetUp::Reserves: return "reserves";
+        case RecordSetUp::DeepStrike: return "deep_strike";
+        case RecordSetUp::Disembark: return "disembark";
+    }
+    return "";
+}
+
+std::optional<RecordSetUp> record_set_up_from_string(std::string_view s) {
+    for (const RecordSetUp h : {RecordSetUp::Reserves, RecordSetUp::DeepStrike, RecordSetUp::Disembark}) {
+        if (to_string(h) == s) return h;
+    }
+    return std::nullopt;
+}
+
 // M148 (D-150): defaults omitted.
 void to_json(nlohmann::json& j, const TriggeredRule& v) {
     j = nlohmann::json{{"record", v.record}, {"effect", v.effect}, {"side", v.side}};
     if (v.unit) j["unit"] = *v.unit;
     if (!v.models.empty()) j["models"] = v.models;
     if (!v.candidates.empty()) j["candidates"] = v.candidates;
+    if (v.about) j["about"] = *v.about;  // M159 (D-165)
 }
 void from_json(const nlohmann::json& j, TriggeredRule& v) {
     v = TriggeredRule{};
@@ -65,6 +82,7 @@ void from_json(const nlohmann::json& j, TriggeredRule& v) {
     if (const auto it = j.find("unit"); it != j.end()) v.unit = it->get<UnitId>();
     if (const auto it = j.find("models"); it != j.end()) it->get_to(v.models);
     if (const auto it = j.find("candidates"); it != j.end()) it->get_to(v.candidates);
+    if (const auto it = j.find("about"); it != j.end()) v.about = it->get<UnitId>();
 }
 
 void to_json(nlohmann::json& j, const ActiveRuleEffect& v) {

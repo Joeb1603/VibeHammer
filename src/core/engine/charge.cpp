@@ -197,6 +197,13 @@ void declare_charge(GameState& state, UnitId unit, std::optional<StratagemMode> 
     state.flow.activation = Activation{u.id, ActivationKind::Move};  // 01.03: selected to move
     state.flow.charge = ChargeInProgress{u.id, heroic};
     // D-095 (M94): 11.02 Make Charge Roll waits for the charging unit's player (charge_decision, make_charge_roll).
+    // M159 (D-165, T6): "each time a unit declares a charge": its rules resolve before the Charge roll (01.03.02).
+    if (trigger_in_play(state, RecordTrigger::DeclaresCharge)) {
+        Trigger t;
+        t.kind = RecordTrigger::DeclaresCharge;
+        t.unit = unit;
+        (void)fire_trigger(state, t, events);
+    }
 }
 
 void apply_details(GameState& state, Side, const action::DeclareCharge& a, DiceSource&, Events& events) {

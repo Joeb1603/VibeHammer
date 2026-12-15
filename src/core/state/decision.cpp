@@ -140,6 +140,16 @@ std::string_view window_timing_name(WindowTiming t) {
         case WindowTiming::AfterDestroyed: return "AfterDestroyed";              // D-150
         case WindowTiming::AfterTargetsSelected: return "AfterTargetsSelected";  // D-151
         case WindowTiming::AfterMoveEnded: return "AfterMoveEnded";              // D-152
+        case WindowTiming::AfterFighting: return "AfterFighting";  // D-165
+        case WindowTiming::AfterDestroys: return "AfterDestroys";  // D-165
+        case WindowTiming::AfterDestroysModel: return "AfterDestroysModel";  // D-165
+        case WindowTiming::AfterModelDestroyed: return "AfterModelDestroyed";  // D-165
+        case WindowTiming::AfterSetUp: return "AfterSetUp";  // D-165
+        case WindowTiming::AfterChargeDeclared: return "AfterChargeDeclared";  // D-165
+        case WindowTiming::AfterSelectedToMove: return "AfterSelectedToMove";  // D-165
+        case WindowTiming::StartOfMoveUnits: return "StartOfMoveUnits";  // D-165
+        case WindowTiming::AfterTest: return "AfterTest";  // D-165
+        case WindowTiming::AfterTargeted: return "AfterTargeted";  // D-165
     }
     return "?";
 }
@@ -152,7 +162,12 @@ std::optional<WindowTiming> window_timing_from_name(std::string_view name) {
                                  WindowTiming::AttackAllocated, WindowTiming::StartOfBattleRound,
                                  WindowTiming::StartOfTurn, WindowTiming::EndOfTurn, WindowTiming::AfterShooting,
                                  WindowTiming::AfterDestroyed, WindowTiming::AfterTargetsSelected,
-                                 WindowTiming::AfterMoveEnded}) {
+                                 WindowTiming::AfterMoveEnded, WindowTiming::AfterFighting,
+                                 WindowTiming::AfterDestroys, WindowTiming::AfterDestroysModel,
+                                 WindowTiming::AfterModelDestroyed, WindowTiming::AfterSetUp,
+                                 WindowTiming::AfterChargeDeclared, WindowTiming::AfterSelectedToMove,
+                                 WindowTiming::StartOfMoveUnits, WindowTiming::AfterTest,
+                                 WindowTiming::AfterTargeted}) {
         if (window_timing_name(t) == name) return t;
     }
     return std::nullopt;
@@ -349,6 +364,26 @@ std::string what_to_do(const PendingDecision& d) {
                         return "use a stratagem now that unit " + unit + " has selected its targets, or decline";
                     case WindowTiming::AfterMoveEnded:  // M150 (D-152)
                         return "use a rule now that unit " + unit + " has ended a move, or decline";
+                    case WindowTiming::AfterFighting:  // M159 (D-165)
+                        return "use a rule now that unit " + unit + " has fought, or decline";
+                    case WindowTiming::AfterDestroys:  // M159 (D-165)
+                        return "use a rule now that unit " + unit + " has destroyed a unit, or decline";
+                    case WindowTiming::AfterDestroysModel:  // M159 (D-165)
+                        return "use a rule now that unit " + unit + " has destroyed a model, or decline";
+                    case WindowTiming::AfterModelDestroyed:  // M159 (D-165)
+                        return "use a rule now that a model of unit " + unit + " is destroyed, or decline";
+                    case WindowTiming::AfterSetUp:  // M159 (D-165)
+                        return "use a rule now that unit " + unit + " is set up, or decline";
+                    case WindowTiming::AfterChargeDeclared:  // M159 (D-165)
+                        return "use a rule now that unit " + unit + " has declared a charge, or decline";
+                    case WindowTiming::AfterSelectedToMove:  // M159 (D-165)
+                        return "use a rule now that unit " + unit + " is selected to move, or decline";
+                    case WindowTiming::StartOfMoveUnits:  // M159 (D-165)
+                        return std::string("use a rule at the start of the Reinforcements step, or decline");
+                    case WindowTiming::AfterTest:  // M159 (D-165)
+                        return "use a rule now that unit " + unit + " has taken a test, or decline";
+                    case WindowTiming::AfterTargeted:  // M159 (D-165)
+                        return "use a rule now that unit " + unit + " is targeted, or decline";
                 }
                 return std::string("use a stratagem, or decline");
             } else if constexpr (std::is_same_v<T, decision::SnapShoot>) {
@@ -485,6 +520,17 @@ std::string_view decision_rule(const GameState& state, const PendingDecision& d)
                 return "15.01";
             case WindowTiming::AfterMoveEnded:  // M150 (D-152): the records' rules and faction stratagems
                 return "D-152";
+            case WindowTiming::AfterFighting:
+            case WindowTiming::AfterDestroys:
+            case WindowTiming::AfterDestroysModel:
+            case WindowTiming::AfterModelDestroyed:
+            case WindowTiming::AfterSetUp:
+            case WindowTiming::AfterChargeDeclared:
+            case WindowTiming::AfterSelectedToMove:
+            case WindowTiming::StartOfMoveUnits:
+            case WindowTiming::AfterTest:
+            case WindowTiming::AfterTargeted:
+                return "D-165";  // M159: the records' rules and faction stratagems
         }
     }
     return decision_rule(d);

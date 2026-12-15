@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0011",
+    "name": "Terror",
+    "hash": "fnv1a64:d165000000000011"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "enemy"
+          }
+        }
+      },
+      "do": [
+        {
+          "battle_shock_step": {
+            "subtract": 1,
+            "no_other_tests": true
+          }
+        }
+      ]
+    }
+  ]
+}

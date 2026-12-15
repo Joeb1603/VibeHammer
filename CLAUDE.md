@@ -374,7 +374,15 @@ attack's own conditions (`"psychic"`, `"closest"`, `"hidden"`, `"s_greater_than_
 `"models"`, an aura's `"models"`, a step's `"if"` / `"unless"`, `"who": "selected"`, Battle-shock and Leadership test
 modifiers (`"battle_shock_test"`, `"tests"`), a roll step's `"modifiers"`, five lifetimes and `"until_has_shot"`, a
 choice's `"once_each"`, and `"datasheets"` (one record for several); no stock record uses them yet, so every game plays
-as before. The finished milestones are in `docs/plan_archive.md`.
+as before. M159 added triggers and their steps (D-165): `has_fought` (with `"if": {"destroyed": ...}`, those attacks'
+victims), `destroys_unit` / `destroys_model` (a `"victim"` of keywords), `model_destroyed` (every model but the last),
+`destroyed` measured to the last model, `set_up` (`"how"`: reserves, Deep Strike, disembark), `declares_charge`,
+`ends_charge_move`, `selected_to_move`, `reinforcements_step` (the start of Move Units, app 09.02.03), `test_taken`,
+`targeted` (`"by"`) and a rule's own test read by `rule_used`; the steps `pool`, a roll, a test or mortal wounds for each
+unit of a filter (`"from": "trigger"`, `"engaged"`, `"own"`), the heal forms, `"if_test"`, a table's rows of blocks,
+`end_battle_shock` and a selection hit by [PSYCHIC] attacks; the blocks `battle_shock_step` (08.03 widened by an aura) and
+the fight-on-death variants; no stock record uses them yet, so every game plays as before. The finished milestones are in
+`docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -456,7 +464,7 @@ tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
                           FLY unit, M114's stand-in AIRCRAFT, M115's stand-in Super-Heavy Walker without a base: no
                           datasheet in data/units/ is any of them)
   data/rules/*.json       test-only army rule records (M146, D-148: stand-in ids, one stale; M147 d149_*, M148 d150_*,
-                          M149 d151_mend)
+                          M149 d151_mend, M158 d164_*, M159 d165_*)
   data/legacy/            format-1 replays and an M93 save: the fixtures of D-095's migration to format 2
 ```
 
@@ -846,6 +854,17 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `end_rule_effects` / `arm_rule_effects` / `end_unit_rule_effects` (`engine/triggered_rules.cpp`, called from
   `turn_phases.cpp` and `attack_flow.cpp`); `UnitTurnFlags::deep_struck` and `UnitPhaseFlags::targeted` are recorded
   only with records in play. A new condition is a filter part there, never code keyed on a rule's name.
+- Triggers and their steps (M159, D-165): the triggers in `RecordTrigger` and their keys in `RecordOn`
+  (`core/state/rule_record.hpp`: `victim`, `destroyed_units` / `destroyed_models`, `how`, `battle_shock_tests`, `passed`,
+  `result_at_least`, `by`), the steps `RecordPool`, `RecordEndBattleShock`, a step's `RecordUnits` / `RecordFrom` and
+  `RecordEffect::step_gate`, the blocks `RecordBattleShockStep` and `RecordFightOnDeath`'s variants; the trigger sites
+  (`attack_flow.cpp`'s has fought, `model_destroyed_triggers` / `unit_destroyed_triggers`, `fire_targeted`, `test_taken`
+  in `engine/triggered_rules.cpp`; `reserves.cpp`, `transports.cpp`, `charge.cpp`, `movement.cpp`, `turn_phases.cpp`,
+  `command.cpp`), the matching (`unit_trigger_holds`, `either_trigger_holds`, `measured_from`; `TriggeredRule::about` is
+  the unit a trigger is about, read by `"trigger"`), `battle_shock_step_rule` and `record_fight_on_death`
+  (`core/rules/record_effects.hpp`), `set_up_listed` (`core/rules/record_stratagems.hpp`). Every site fires only when a
+  record in play has its trigger (`trigger_in_play`). A new trigger is a `RecordTrigger` with its site and its window
+  timing, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

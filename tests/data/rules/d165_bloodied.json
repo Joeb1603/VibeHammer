@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0001",
+    "name": "Bloodied",
+    "hash": "fnv1a64:d165000000000001"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_fought"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

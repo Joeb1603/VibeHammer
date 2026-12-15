@@ -1,0 +1,25 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0007",
+    "name": "Arrival",
+    "hash": "fnv1a64:d165000000000007"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "set_up",
+        "how": [
+          "reserves"
+        ]
+      },
+      "who": "unit",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

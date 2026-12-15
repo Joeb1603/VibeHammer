@@ -125,6 +125,13 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             for (EmbarkedUnit& e : state.embarked) e.unit.phase_flags = UnitPhaseFlags{};
             fire_moment(state, RecordTrigger::StartOfPhase, events);  // M148 (D-150)
             break;
+        case Stage::MoveUnits:
+            // M159 (D-165, T9): app 09.02.03: the start of the Reinforcements step (its units set up during the Move
+            // Units step, 20.03): the records' rules at its start.
+            if (trigger_in_play(state, RecordTrigger::ReinforcementsStep)) {
+                fire_moment(state, RecordTrigger::ReinforcementsStep, events);
+            }
+            break;
         case Stage::StartOfShootingPhase:
             for (Unit& u : state.units) {
                 u.phase_flags.selected_to_shoot = false;  // 10.02 "not already been selected to shoot this phase"
@@ -211,6 +218,7 @@ void on_leave_stage(GameState& state, Events& events) {
             u.phase_flags.smokescreen = false;
             u.phase_flags.moved = false;  // M113 (D-115): 21.02's "this phase" (set only with surge rules)
             u.phase_flags.targeted = false;  // M158 (D-164): "this phase" (set only with records in play)
+            u.phase_flags.no_other_battle_shock_tests = false;  // M159 (D-165)
             // M150 (D-152): app 09.05.01's "in a phase" (recorded for every unit only with records in play).
             if (records_in_play(state)) u.phase_flags.made_normal_move = false;
         }

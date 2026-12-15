@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0020",
+    "name": "Shockwave",
+    "hash": "fnv1a64:d165000000000020"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "roll": {
+            "on": 4,
+            "units": {
+              "side": "enemy",
+              "within_in": 6
+            },
+            "do": [
+              {
+                "mortal_wounds": {
+                  "dice": 1
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

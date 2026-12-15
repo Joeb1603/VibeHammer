@@ -51,10 +51,15 @@ std::string table_text(const std::vector<core::RecordTableRow>& table) {
     for (const core::RecordTableRow& row : table) {
         const std::string faces =
             row.from == row.to ? std::to_string(row.from) : std::to_string(row.from) + "-" + std::to_string(row.to);
-        const bool one = row.mortal_wounds.amount.is_fixed() && row.mortal_wounds.amount.fixed_value() == 1;
-        s += (s.empty() ? "" : "; ") + faces + ": " + core::to_string(row.mortal_wounds.amount) +
+        if (!row.mortal_wounds) {  // M159 (D-165): a row of the effect's blocks, or of nothing
+            s += (s.empty() ? "" : "; ") + faces + (row.option != 0 ? ": its effect " + std::to_string(row.option)
+                                                                    : std::string(": nothing"));
+            continue;
+        }
+        const bool one = row.mortal_wounds->amount.is_fixed() && row.mortal_wounds->amount.fixed_value() == 1;
+        s += (s.empty() ? "" : "; ") + faces + ": " + core::to_string(row.mortal_wounds->amount) +
              (one ? " mortal wound" : " mortal wounds");
-        psychic = psychic || row.mortal_wounds.psychic;
+        psychic = psychic || row.mortal_wounds->psychic;
     }
     return s + (psychic ? " (psychic, 22.03)" : "");
 }
