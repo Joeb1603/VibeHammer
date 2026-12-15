@@ -1017,7 +1017,7 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
     if (kind == "modify") return modify_block(b, at);
     if (kind == "grant") return grant_block(b, at);
     if (kind == "critical") {
-        only_keys(b, {"roll", "on", "attacks"}, at);
+        only_keys(b, {"roll", "on", "attacks", "successful"}, at);
         RecordCritical c;
         const std::string roll = text(b, "roll", at);
         if (roll != "hit" && roll != "wound") fail(at, "D-148: a critical roll is \"hit\" or \"wound\"");
@@ -1027,6 +1027,12 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
         if (c.on < 2 || c.on > 6) fail(at, "D-148: a critical threshold is 2-6");
         if (b.contains("attacks")) c.attacks = attack_filter(b.at("attacks"), at + " attacks");
         if (c.attacks.against) fail(at, "D-148 (own decision): a critical threshold is the attacker's");
+        if (b.contains("successful")) {
+            if (!b.at("successful").is_boolean() || !b.at("successful").get<bool>()) {
+                fail(at, "D-169: \"successful\" is true or absent");
+            }
+            c.successful = true;
+        }
         return c;
     }
     if (kind == "cover") {

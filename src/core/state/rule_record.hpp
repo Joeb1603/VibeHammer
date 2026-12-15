@@ -270,9 +270,12 @@ struct RecordGrant {
 };
 
 // "critical": an unmodified hit or wound roll of "on"+ is a critical hit or wound (05.01, 05.02).
+// M163 (D-169, Codex on PR 120): with "successful": true only a successful one is ("a successful unmodified Hit roll of
+// 5+ scores a Critical Hit": the roll must still hit or wound after its modifiers).
 struct RecordCritical {
     bool wound = false;
     int on = 6;
+    bool successful = false;
     RecordAttackFilter attacks;
     friend bool operator==(const RecordCritical&, const RecordCritical&) = default;
 };

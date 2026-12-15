@@ -37,6 +37,7 @@
 #include "core/rules/weapon_abilities.hpp"
 #include "core/serialization/engine_json.hpp"
 #include "core/serialization/json.hpp"
+#include "core/rules/attack_sequence.hpp"
 #include "core/state/game_state.hpp"
 #include "core/state/rule_record.hpp"
 #include "core/state/rule_uses.hpp"
@@ -892,9 +893,23 @@ TEST(AR_PitilessCannonade, CriticalHitsOn5AgainstUnitsBelowHalf) {
     Unit& l = unit_with(gs, Side::A, "Aspiring Champion");
     Unit& t = unit_with(gs, Side::B, "Termagants");
     in_force(gs, "PITILESS CANNONADE", l.id);
-    EXPECT_EQ(attack_profile(gs, l.models.front(), "Boltgun", t, kShooting).critical_hit_on, 6);
+    EXPECT_EQ(attack_profile(gs, l.models.front(), "Boltgun", t, kShooting).critical_hit_on_success, 6);
     while (t.models.size() > 4) t.models.pop_back();
-    EXPECT_EQ(attack_profile(gs, l.models.front(), "Boltgun", t, kShooting).critical_hit_on, 5);
+    const AttackProfile p = attack_profile(gs, l.models.front(), "Boltgun", t, kShooting);
+    EXPECT_EQ(p.critical_hit_on_success, 5);
+    EXPECT_EQ(p.critical_hit_on, 6);
+    // Codex on PR 120: "a successful unmodified Hit roll of 5+": a 5 that misses after its modifiers stays a miss.
+    const std::vector<int> faces{5, 6};
+    AttackProfile needs_6 = p;
+    needs_6.skill = 6;
+    const HitRolls missed = judge_hit_rolls(needs_6, 2, faces);
+    EXPECT_EQ(missed.rolls.at(0).outcome, HitOutcome::Fail);
+    EXPECT_EQ(missed.rolls.at(1).outcome, HitOutcome::CriticalHit);
+    AttackProfile minus_1 = p;
+    minus_1.hit_modifier = -1;
+    minus_1.skill = 5;
+    EXPECT_EQ(judge_hit_rolls(minus_1, 1, std::vector<int>{5}).rolls.at(0).outcome, HitOutcome::Fail);
+    EXPECT_EQ(judge_hit_rolls(p, 1, std::vector<int>{5}).rolls.at(0).outcome, HitOutcome::CriticalHit);
 }
 
 TEST(AR_PointBlankDestruction, RangedWeaponsButBlastHavePistol) {
@@ -940,6 +955,10 @@ TEST(AR_TyrannicalMotivation, OneAbilityForTheArmyBothWhileVisibleToHuron) {
     Unit& lf = unit_with(far, Side::A, "Aspiring Champion");
     EXPECT_EQ(attack_profile(far, lf.models.front(), "Boltgun", unit_with(far, Side::B, "Termagants"), kShooting).hit_modifier,
               0);
+    // Codex on PR 120: Huron's Elite chosen for the army and visible to Huron is +1, not +2 (both abilities, not two
+    // of one: the two modifiers are not cumulative).
+    in_force(gs, "Tyrannical Motivation", std::nullopt, 0, 0);
+    EXPECT_EQ(attack_profile(gs, l.models.front(), "Boltgun", t, kShooting).hit_modifier, 1);
     in_force(far, "Tyrannical Motivation", std::nullopt, 0, 1);  // Mobile Marauders, the army's
     EXPECT_TRUE(record_eligible_after(far, lf, false, MoveType::FallBack));
     EXPECT_EQ(attack_profile(far, lf.models.front(), "Boltgun", unit_with(far, Side::B, "Termagants"), kShooting).hit_modifier,
@@ -1047,6 +1066,43 @@ TEST(AR_ForgesBlessing, OneVehicleWithin12HasFeelNoPain6) {
     const RecordEffect& e = e_rec.effects.front();
     EXPECT_EQ(e.who, RecordWho::Selected);
     EXPECT_EQ(e.lifetime, RuleLifetime::UntilYourNextCommandPhase);
+}
+
+namespace {
+GameAction neutral(const GameState& gs);
+}  // namespace
+
+// Codex on PR 120: "within 12\" of the bearer" is measured from the Warpsmith, not from its bodyguard's Legionaries.
+TEST(AR_ForgesBlessing, MeasuredFromTheBearerInAnAttachedUnit) {
+    for (const bool near_bearer : {false, true}) {
+        SCOPED_TRACE(near_bearer);
+        Json smith = enhanced(warpsmith(), "Forge's Blessing", "Warpsmith");
+        smith["attached_to"] = 0;
+        GameState gs = battle("Soulforged Warpack", {legionaries(), smith, forgefiend()}, {termagants()}, "Forge's Blessing");
+        Unit& body = unit_with(gs, Side::A, "Aspiring Champion");
+        row_at(body, 10, 20);
+        for (Model& m : body.models) {
+            if (m.type_name == "Warpsmith") m.position = Position{in(4.0f), in(20.0f), 0.0f};
+        }
+        // Within 12" of the Legionaries either way; of the Warpsmith only when near_bearer.
+        Unit& fiend = unit_with(gs, Side::A, "Forgefiend");
+        fiend.models.front().position = near_bearer ? Position{in(12.0f), in(27.0f), 0.0f} : Position{in(26.0f), in(20.0f), 0.0f};
+        row_at(unit_with(gs, Side::B, "Termagants"), 20, 40, +1);
+        start_game_paced(gs);
+        const std::uint32_t blessing = record_index(gs, "Forge's Blessing");
+        const auto asking = [blessing](const GameState& g) {
+            const auto* d = g.pending ? std::get_if<decision::SelectRuleTargets>(&g.pending->kind) : nullptr;
+            return d != nullptr && d->record == blessing;
+        };
+        for (int guard = 0; guard < 400 && gs.pending && !asking(gs) && gs.flow.battle_round <= 1; ++guard) {
+            apply_action_paced(gs, wh40k::test::decider(gs), neutral(gs));
+        }
+        const UnitId f = unit_with(gs, Side::A, "Forgefiend").id;
+        if (!near_bearer && !asking(gs)) continue;  // no candidate: the rule selects nothing
+        ASSERT_TRUE(asking(gs));
+        const auto& d = std::get<decision::SelectRuleTargets>(gs.pending->kind);
+        EXPECT_EQ(std::find(d.candidates.begin(), d.candidates.end(), f) != d.candidates.end(), near_bearer);
+    }
 }
 
 TEST(AR_InvigoratedMechatendrils, Plus4InchesM) {

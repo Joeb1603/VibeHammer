@@ -161,6 +161,11 @@ std::vector<EffectLine> attack_record_lines(const core::GameState& state, const 
                                          "+ is a critical hit",
                                      EffectKind::Active});
         }
+        if (v.critical_hit_on_success != 6) {
+            out.push_back(EffectLine{"An army rule: a successful unmodified hit roll of " +
+                                         std::to_string(v.critical_hit_on_success) + "+ is a critical hit",
+                                     EffectKind::Active});
+        }
         if (v.precision_on_critical_hit) {
             out.push_back(EffectLine{"An army rule: a critical hit against a CHARACTER unit has [PRECISION] (app 05.03.02)",
                                      EffectKind::Active});
@@ -169,6 +174,11 @@ std::vector<EffectLine> attack_record_lines(const core::GameState& state, const 
     if (all || roll == AttackRoll::Wound) {
         add_lines(out, record_modifier_lines(state, MV::Strength, v.strength.applied));
         add_lines(out, record_modifier_lines(state, MV::WoundRoll, v.wound.applied));
+        if (v.critical_wound_on_success != 6) {
+            out.push_back(EffectLine{"An army rule: a successful unmodified wound roll of " +
+                                         std::to_string(v.critical_wound_on_success) + "+ is a critical wound",
+                                     EffectKind::Active});
+        }
         add_lines(out, target_lines(state, target, MV::Toughness));
     }
     if (all || roll == AttackRoll::Save) {

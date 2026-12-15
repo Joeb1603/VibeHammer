@@ -77,7 +77,8 @@ void apply_random_sustained_hits(const AttackProfile& profile, HitRolls& hits, s
 // wound modifier, against the required result. make_wound_rolls and reroll_wound_rolls both use it.
 // M99 (D-101): `critical_on` is the unmodified result that is a critical wound (6; lower with 24.03 [ANTI-X Y+]). An
 // unmodified 1 still fails first.
-[[nodiscard]] WoundRoll wound_roll_result(int unmodified, int modifier, int required, int critical_on = 6);
+[[nodiscard]] WoundRoll wound_roll_result(int unmodified, int modifier, int required, int critical_on = 6,
+                                         int critical_on_success = 6);
 
 // ---- 24.38 [TWIN-LINKED]: re-rolling wound rolls (D-011, D-072) ----
 

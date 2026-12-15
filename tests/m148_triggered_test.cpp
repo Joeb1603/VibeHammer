@@ -19,6 +19,7 @@
 #include "core/data/load_error.hpp"
 #include "core/data/rule_records.hpp"
 #include "core/dice/dice.hpp"
+#include "core/rules/attack_sequence.hpp"
 #include "core/engine/engine.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/characteristics.hpp"
@@ -800,12 +801,16 @@ TEST(AR_WarmastersGift, TheBearersWoundRollsOf5PlusAreCriticalAtTheFocus) {
         taking(csm_strike_force(), 1, "Warmaster's Gift", "Chaos Lord")));
     const Model& lord = unit_with(gs, Side::A, "Chaos Lord").models.front();
     const auto critical_at = [&gs, &lord](const std::string& target) {
-        return attack_profile(gs, lord, "Plasma pistol", unit_with(gs, Side::B, target), kShooting).critical_wound_on;
+        // M163 (D-169, Codex on PR 120): "an unmodified successful wound roll of 5+": a successful one only.
+        return attack_profile(gs, lord, "Plasma pistol", unit_with(gs, Side::B, target), kShooting).critical_wound_on_success;
     };
     EXPECT_EQ(critical_at("Genestealer"), 6);  // no focus yet
     paced(gs, action::SelectRuleTargets{{unit_with(gs, Side::B, "Genestealer").id}});
     EXPECT_EQ(critical_at("Genestealer"), 5);
     EXPECT_EQ(critical_at("Termagants"), 6);
+    EXPECT_EQ(wound_roll_result(5, 0, 5, 6, 5).outcome, WoundOutcome::CriticalWound);
+    EXPECT_EQ(wound_roll_result(5, -1, 5, 6, 5).outcome, WoundOutcome::Fail);  // fails after its modifier
+    EXPECT_EQ(wound_roll_result(5, 0, 6, 6, 5).outcome, WoundOutcome::Fail);   // needs a 6
 }
 
 namespace {

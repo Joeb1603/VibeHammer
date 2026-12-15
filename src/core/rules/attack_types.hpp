@@ -111,6 +111,10 @@ struct AttackProfile {
     int critical_wound_on = 6;
     // M146 (D-148): a record's critical threshold for the hit roll (05.01: an unmodified 6 otherwise).
     int critical_hit_on = 6;
+    // M163 (D-169): a record's threshold for a successful hit or wound roll only ("a successful unmodified Hit roll of
+    // 5+ scores a Critical Hit": a roll that fails after its modifiers stays a failure). Omitted from JSON when 6.
+    int critical_hit_on_success = 6;
+    int critical_wound_on_success = 6;
     // M101 (D-103): 10.07: an unmodified hit roll of this or less fails (05.01: 1; indirect shooting: 5 or 3). A value
     // above 1 marks the attacks of an [INDIRECT FIRE] weapon in indirect shooting, whose hit rolls can't be re-rolled.
     // Omitted from JSON when 1.

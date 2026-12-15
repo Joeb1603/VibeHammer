@@ -79,6 +79,8 @@ struct RecordAttackEffects {
     std::vector<ModifiedValue> ignore;
     int critical_hit_on = 6;
     int critical_wound_on = 6;
+    int critical_hit_on_success = 6;    // M163 (D-169): "a successful unmodified Hit roll of X+"
+    int critical_wound_on_success = 6;  // M163 (D-169): "a successful unmodified Wound roll of X+"
     std::vector<RuleBlockRef> roll_rules;
     bool precision_on_critical_hit = false;          // M151 (D-153): Hive Predators
     std::optional<RuleBlockRef> devastating_count;  // M151 (D-153): Black Crusade's [DEVASTATING WOUNDS], counted

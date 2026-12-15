@@ -950,6 +950,7 @@ std::optional<DiceExpr> record_weapon_attacks(const GameState& state, const Unit
 
 bool RecordAttackEffects::empty() const {
     return granted.empty() && modifiers.empty() && ignore.empty() && critical_hit_on == 6 && critical_wound_on == 6 &&
+           critical_hit_on_success == 6 && critical_wound_on_success == 6 &&
            roll_rules.empty() && !precision_on_critical_hit && !devastating_count && critical_wound_ap.empty() &&
            snap_hits_on == 6;
 }
@@ -1023,7 +1024,8 @@ RecordAttackEffects record_attack_effects(const GameState& state, const Unit& at
             }
         } else if (const auto* c = std::get_if<RecordCritical>(&b)) {
             if (!attack_matches(state, c->attacks, profile, target, owner, attacker, model, s_beats_t)) return;
-            int& on = c->wound ? out.critical_wound_on : out.critical_hit_on;
+            int& on = c->wound ? (c->successful ? out.critical_wound_on_success : out.critical_wound_on)
+                               : (c->successful ? out.critical_hit_on_success : out.critical_hit_on);
             on = std::min(on, c->on);
         } else if (const auto* ig = std::get_if<RecordIgnoreModifiers>(&b)) {
             if (!attack_matches(state, ig->attacks, profile, target, owner, attacker, model, s_beats_t)) return;

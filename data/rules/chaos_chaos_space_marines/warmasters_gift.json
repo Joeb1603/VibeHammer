@@ -13,6 +13,7 @@
           "critical": {
             "roll": "wound",
             "on": 5,
+            "successful": true,
             "attacks": {
               "target": {
                 "selected": "focus"
