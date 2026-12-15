@@ -597,3 +597,9 @@ stock lists use none of them, so play is unchanged. The proof: the thirteen runs
 rules off) identical, line for line, to the M161 binary (595 of 595 games), and the seven army-rules runs (315 games)
 identical too, the `state` hash included. Its bot fix (a rule's move with no model moved is left unmade where none
 stands) reaches only rule moves: `v1` and `ar_stockA` re-run with the final binary are identical too.
+
+M163 (D-169) writes eight more Chaos Space Marines detachments' records; the stock lists use none of them, so play is
+unchanged. The proof: the thirteen runs at 40 games and the matrix at 75 (army rules off) identical, line for line, to
+the M162 binary (595 of 595 games), and the seven army-rules runs (315 games) identical too, the `state` hash included
+(`ar_matrix` still `d15d3a672a7290bd`). Its bot fix (the hazard and mortal-wound sums drop a record's Feel No Pain grant
+from their scratch copy) reaches only units with such a grant, which none of the set's games had.
