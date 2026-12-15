@@ -272,6 +272,12 @@ struct MoveInProgress {
     // phase-locked rule is used for it. Each omitted from JSON when absent or false.
     std::optional<int> rule_move_in{};
     bool instead_of_consolidation = false;
+    // M160 (D-166, M4): a rule's Fall Back move (of up to M: "Otherwise, your unit can make a Fall Back move"), out of its
+    // Movement phase as a rule's Normal move; and the unit each moved model of a rule's move ends closer to ("must end
+    // that move as close as possible to that enemy unit"). Each omitted from JSON when false or absent.
+    bool rule_fall_back = false;
+    std::optional<UnitId> toward{};
+    [[nodiscard]] bool rule_move() const { return rule_move_in.has_value() || rule_fall_back; }
     friend bool operator==(const MoveInProgress&, const MoveInProgress&) = default;
 };
 
@@ -443,6 +449,9 @@ struct FlowState {
     // M115 (D-117): 24.35: the unit whose move with MOBILE gained has just ended, owing its D6 (RollDice{Mobile}), before
     // 18.02's Embark decision. JSON omitted when absent.
     std::optional<UnitId> mobile_roll{};
+    // M160 (D-166, M2): the record whose "move_through" let that unit's move pass a terrain feature taller than its N"
+    // (the same D6, RollDice{Mobile}); absent for 24.35's. JSON omitted when absent.
+    std::optional<std::uint32_t> mobile_rule{};
     // M111 (D-113): the disembark move in progress (18.04), from StartDisembark until its set-up or cancel. Omitted from
     // JSON when absent.
     std::optional<DisembarkInProgress> disembark{};

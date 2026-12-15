@@ -16,6 +16,7 @@
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
 #include "core/geometry/pose.hpp"
+#include "core/model/keywords.hpp"
 #include "core/rules/aircraft.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/state/deployment.hpp"
@@ -33,7 +34,11 @@ ValidationResult from_problems(std::vector<std::string> problems) {
     return r;
 }
 
-bool arrivals_open(const GameState& state) { return state.flow.battle_round >= kFirstIngressRound; }
+// 20.03: from the second battle round onwards; M160 (D-166, R2): or earlier by a record's permission for the unit.
+bool arrivals_open(const GameState& state, const Unit& unit) {
+    if (state.flow.battle_round >= kFirstIngressRound) return true;
+    return records_in_play(state) && arrival_rules(state, unit).open;
+}
 
 Unit* find_reserve(GameState& state, UnitId id) {
     for (Unit& u : state.reserves) {
@@ -64,16 +69,15 @@ Unit& move_onto_battlefield(GameState& state, std::vector<Unit>& from, UnitId id
 }
 
 bool reserves_to_select(const GameState& state, Side side) {
-    if (!arrivals_open(state)) return false;  // 20.03: in battle round 1 they can make no move but stay
-    return std::any_of(state.reserves.begin(), state.reserves.end(), [side](const Unit& u) {
-        return u.side == side && !u.phase_flags.selected_to_move;
+    // 20.03: in battle round 1 they can make no move but stay (M160, D-166: unless a record opens the unit's arrival).
+    return std::any_of(state.reserves.begin(), state.reserves.end(), [&state, side](const Unit& u) {
+        return u.side == side && !u.phase_flags.selected_to_move && arrivals_open(state, u);
     });
 }
 
 void append_reserves_moves(const GameState& state, Side side, std::vector<GameAction>& out) {
-    if (!arrivals_open(state)) return;
     for (const Unit& u : state.reserves) {
-        if (u.side != side || u.phase_flags.selected_to_move) continue;
+        if (u.side != side || u.phase_flags.selected_to_move || !arrivals_open(state, u)) continue;
         out.push_back(action::StartMove{u.id, MoveType::RemainStationary, std::nullopt});  // app 09.02.01: it stays
         if (auto p = propose_set_up(state, u.id)) out.push_back(std::move(*p));             // 20.04: the proposal
         out.push_back(action::DeployUnit{u.id, {}});                                        // D-004: the template
@@ -83,7 +87,7 @@ void append_reserves_moves(const GameState& state, Side side, std::vector<GameAc
 ValidationResult validate_reserves_move(const GameState& state, Side side, const Unit& unit, const action::StartMove& a) {
     const std::string who = unit_label(unit.id);
     if (unit.side != side) return ValidationResult::failure("09.02: " + who + " is not a friendly unit");
-    if (!arrivals_open(state)) {
+    if (!arrivals_open(state, unit)) {
         return ValidationResult::failure("20.03: " + who + " is in strategic reserves, and units arrive from strategic "
                                          "reserves only from the second battle round onwards");
     }
@@ -130,7 +134,7 @@ ValidationResult validate_reserves_set_up(const GameState& state, Side side, con
                                              "ingress move (select a move type for it with StartMove)");
         }
         if (u->side != side) return ValidationResult::failure("09.02: " + who + " is not a friendly unit");
-        if (!arrivals_open(state)) {
+        if (!arrivals_open(state, *u)) {
             return ValidationResult::failure("20.03: units can make an ingress move only from the second battle round "
                                              "onwards");
         }
@@ -233,21 +237,35 @@ void place_aircraft_in_reserves(GameState& state, Events& events) {
         if (u.side != turn && !u.models.empty() && is_aircraft(u)) aircraft.push_back(u.id);
     }
     for (const UnitId id : aircraft) {
-        const auto it = std::find_if(state.units.begin(), state.units.end(), [id](const Unit& u) { return u.id == id; });
-        record_left_battlefield(state, *it, LeftHow::Removed);  // M119 (D-121): "a rule removes that unit"
-        Unit unit = std::move(*it);
-        state.units.erase(it);
-        // 20.02: a repositioned unit. Its models stay as they are (wounds, battle-shock: 20.02's example); its turn and
-        // phase flags end; its embarked units stay embarked within it (D-113).
-        unit.repositioned = true;
-        unit.turn_flags = UnitTurnFlags{};
-        unit.phase_flags = UnitPhaseFlags{};
-        const Side side = unit.side;
-        const auto at = std::upper_bound(state.reserves.begin(), state.reserves.end(), id,
-                                         [](UnitId value, const Unit& u) { return value < u.id; });
-        state.reserves.insert(at, std::move(unit));
+        const Side side = place_into_reserves(state, id, true);
         events.push_back(event::AircraftPlacedInReserves{id, side});
     }
+}
+
+Side place_into_reserves(GameState& state, UnitId id, bool end_turn_flags) {
+    const auto it = std::find_if(state.units.begin(), state.units.end(), [id](const Unit& u) { return u.id == id; });
+    record_left_battlefield(state, *it, LeftHow::Removed);  // M119 (D-121): "a rule removes that unit"
+    Unit unit = std::move(*it);
+    state.units.erase(it);
+    // 20.02: a repositioned unit. Its models stay as they are (wounds, battle-shock: 20.02's example); its phase flags
+    // end (and, for 23.02's AIRCRAFT, its turn flags: M114's); its embarked units stay embarked within it (D-113).
+    // M160 (D-166, R1): a rule's removal keeps its turn flags (20.02: "a repositioned unit that is set up in the same
+    // turn in which it made an advance, fall-back or disembark move has still made" it).
+    unit.repositioned = true;
+    if (end_turn_flags) unit.turn_flags = UnitTurnFlags{};
+    unit.phase_flags = UnitPhaseFlags{};
+    const Side side = unit.side;
+    const auto at = std::upper_bound(state.reserves.begin(), state.reserves.end(), id,
+                                     [](UnitId value, const Unit& u) { return value < u.id; });
+    state.reserves.insert(at, std::move(unit));
+    return side;
+}
+
+void remove_into_reserves(GameState& state, UnitId id, const std::string& rule, Events& events) {
+    const Unit* u = state.find_unit(id);
+    if (u == nullptr || is_destroyed(*u)) return;  // own decision: a unit no longer on the battlefield stays where it is
+    const Side side = place_into_reserves(state, id, false);
+    events.push_back(event::UnitPlacedInReserves{id, side, rule});
 }
 
 }  // namespace wh40k::core::detail

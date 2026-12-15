@@ -20,6 +20,7 @@
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/core_abilities.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/rules/terrain.hpp"
 #include "core/state/battlefield_roles.hpp"
 #include "core/state/pre_battle.hpp"
@@ -192,6 +193,18 @@ struct Where {
     // M149 (D-151): app 01.02.03: a model returned to a unit on the battlefield: wholly on it, anywhere (its coherency is
     // checked against the models that started the phase there, returned_model_problem).
     bool returned = false;
+    // M160 (D-166, R2 and R3): an ingress (or a disembark's ingress rules): Deep Strike's keep-away (24.09's 8", or a
+    // record's smaller N"), and the enemy models no model of the unit may be set up within a record's N" of.
+    float deep_strike_keep_away_mm = kIngressKeepAwayMm;
+    struct Denial {
+        BasePose pose;
+        ModelId model;
+        UnitId unit;
+        float range_mm = 0.0f;
+        std::uint32_t record = 0;
+    };
+    std::vector<Denial> denials{};
+    const GameState* state = nullptr;  // for the denials' rule names
 };
 
 Where ingress_where(bool deep_strike, bool enemy_zone_barred) {
@@ -200,6 +213,18 @@ Where ingress_where(bool deep_strike, bool enemy_zone_barred) {
     w.deep_strike = deep_strike;
     w.enemy_zone_barred = enemy_zone_barred;
     return w;
+}
+
+// M160 (D-166, R3): the enemy models of `side`'s set-ups from Reserves no model may be set up within N" of (a record's
+// "deny_set_up"); empty without records in play.
+void add_denials(const GameState& state, Side side, Where& w) {
+    for (const SetUpDenial& d : record_set_up_denials(state, side)) {
+        const Unit* u = state.find_unit(d.unit);
+        const Model* m = u == nullptr ? nullptr : find_model(*u, d.model);
+        if (m == nullptr) continue;
+        w.denials.push_back(Where::Denial{pose_of(*m), d.model, d.unit, d.range_mm, d.record});
+    }
+    if (!w.denials.empty()) w.state = &state;
 }
 
 Where infiltrators_where(bool infiltrators) {
@@ -253,10 +278,15 @@ std::optional<std::string> infiltrators_problem(const SetUpView& v, const PosedM
     return std::nullopt;
 }
 
+// M160 (D-166): a record's whole number of inches, as its text says it ("12\"").
+std::string whole_inches(float mm) { return std::to_string(std::lround(mm_to_inches(mm))) + "\""; }
+
 // M110 (D-112): 20.04's area for model `m` (in the order: the 6" of the edges, the opponent's zone, the 8"): why it
 // can't be set up there, or nullopt. With `deep_strike` (24.09) only the 8" applies.
 std::optional<std::string> ingress_problem(const SetUpView& v, const PosedModel& m, const PlacedBoxes& boxes,
-                                           bool deep_strike, bool enemy_zone_barred) {
+                                           const Where& where) {
+    const bool deep_strike = where.deep_strike;
+    const bool enemy_zone_barred = where.enemy_zone_barred;
     const BasePose p = m.pose();
     if (!deep_strike) {
         if (v.inner && overlaps_shape(p, *v.inner)) {
@@ -267,13 +297,29 @@ std::optional<std::string> ingress_problem(const SetUpView& v, const PosedModel&
                    "'s deployment zone (no model is set up there before battle round 3)";
         }
     }
+    // M160 (D-166, R2): Deep Strike's keep-away may be a record's smaller N" (its `far` box is 8"'s, a superset).
+    const float keep = deep_strike ? where.deep_strike_keep_away_mm : kIngressKeepAwayMm;
+    const bool record_keep = keep != kIngressKeepAwayMm;
     for (const OnBattlefield& t : v.units) {
         if (!t.enemy || !boxes_meet(boxes.block, t.far)) continue;
         for (std::size_t k = 0; k < t.poses.size(); ++k) {
-            if (!more_than(base_distance(p, t.poses[k]), kIngressKeepAwayMm)) {
+            if (!more_than(base_distance(p, t.poses[k]), keep)) {
+                if (record_keep) {
+                    return "24.09 (D-166): " + model_text(m.id) + " would be within " + whole_inches(keep) + " of " +
+                           model_text(t.models[k]) + " of " + unit_text(t.id) +
+                           " (a rule lets it set up anywhere more than " + whole_inches(keep) + " from every enemy unit)";
+                }
                 return "20.04: " + model_text(m.id) + " would be within 8\" of " + model_text(t.models[k]) + " of " +
                        unit_text(t.id) + (deep_strike ? " (24.09: anywhere more than 8\" from every enemy unit)" : "");
             }
+        }
+    }
+    // M160 (D-166, R3): "enemy units that are set up on the battlefield from Reserves cannot be set up within N\" of".
+    for (const Where::Denial& d : where.denials) {
+        if (!more_than(base_distance(p, d.pose), d.range_mm)) {
+            return "20.04 (D-166): " + model_text(m.id) + " would be within " + whole_inches(d.range_mm) + " of " +
+                   model_text(d.model) + " of " + unit_text(d.unit) + " (" + record_name(*where.state, d.record) +
+                   ": enemy units set up from Reserves cannot be set up within " + whole_inches(d.range_mm) + ")";
         }
     }
     return std::nullopt;
@@ -361,7 +407,7 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
                                                     unit_text(where.transport_unit) + " (its TRANSPORT)",
                                                 {m.id}});
             } else if (where.ingress_rules) {
-                if (auto why = ingress_problem(v, m, boxes, where.deep_strike, where.enemy_zone_barred)) {
+                if (auto why = ingress_problem(v, m, boxes, where)) {
                     if (out == nullptr) return false;
                     // "20.04: model 4 is ..." becomes "18.04: model 4 is ... (20.04, as its TRANSPORT's ingress move)".
                     const std::string rest = why->rfind("20.04: ", 0) == 0 ? why->substr(7) : *why;
@@ -374,7 +420,7 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
             if (!wholly_within(v.field, m.pose())) {
                 if (out == nullptr) return false;
                 on_field.push_back(SetUpProblem{"03.02: " + model_text(m.id) + " is not wholly on the battlefield", {m.id}});
-            } else if (auto why = ingress_problem(v, m, boxes, where.deep_strike, where.enemy_zone_barred)) {
+            } else if (auto why = ingress_problem(v, m, boxes, where)) {
                 if (out == nullptr) return false;
                 on_field.push_back(SetUpProblem{std::move(*why), {m.id}});
             }
@@ -832,6 +878,14 @@ Where disembark_where(const GameState& state, const DisembarkInProgress& d, bool
             w.ingress_rules = true;
             w.deep_strike = has_deep_strike(*t);  // the rules the TRANSPORT followed (24.09)
             w.enemy_zone_barred = ingress_bars_enemy_zone(state);
+            if (records_in_play(state)) {
+                // M160 (D-166, R2 and R3): the TRANSPORT's arrival rules (its record's round and keep-away), and the
+                // denials (own decision: its units arrive from Reserves with it).
+                const ArrivalRules r = arrival_rules(state, *t);
+                w.enemy_zone_barred = r.enemy_zone_barred;
+                w.deep_strike_keep_away_mm = r.deep_strike_keep_away_mm;
+                add_denials(state, t->side, w);
+            }
         }
     }
     return w;
@@ -840,7 +894,13 @@ Where disembark_where(const GameState& state, const DisembarkInProgress& d, bool
 Where where_for(const GameState& state, const Unit& u) {
     if (find_in_reserves(state, u.id) != nullptr) {
         if (state.flow.stage == Stage::PreBattle) return Where{};
-        return ingress_where(has_deep_strike(u), ingress_bars_enemy_zone(state));
+        if (!records_in_play(state)) return ingress_where(has_deep_strike(u), ingress_bars_enemy_zone(state));
+        // M160 (D-166, R2 and R3): the unit's arrival rules and the enemy's denials.
+        const ArrivalRules r = arrival_rules(state, u);
+        Where w = ingress_where(has_deep_strike(u), r.enemy_zone_barred);
+        w.deep_strike_keep_away_mm = r.deep_strike_keep_away_mm;
+        add_denials(state, u.side, w);
+        return w;
     }
     return infiltrators_where(has_infiltrators(u));
 }
@@ -1253,9 +1313,50 @@ int reserves_points(const GameState& state, Side side) {
 
 bool ingress_bars_enemy_zone(const GameState& state) { return state.flow.battle_round < kReservesDestroyedRound; }
 
+ArrivalRules arrival_rules(const GameState& state, const Unit& unit) {
+    ArrivalRules r;
+    const int round = state.flow.battle_round;
+    int plus = 0;
+    std::optional<std::uint32_t> from_first;
+    std::optional<std::uint32_t> deep_strike_from_first;
+    const bool deep_strike = has_deep_strike(unit);
+    if (records_in_play(state)) {
+        for (const RecordSetUpRule& p : record_set_up_permissions(state, unit)) {
+            plus = std::max(plus, p.permission.round_plus);
+            // "from the first battle round": a unit that started the battle in Reserves (own decision, not a repositioned
+            // one, 20.02: Bestial Raiders' "if this unit begins the game in Strategic Reserves").
+            if (p.permission.from_round == 1 && !unit.repositioned) {
+                std::optional<std::uint32_t>& to = p.permission.deep_strike ? deep_strike_from_first : from_first;
+                if (!to) to = p.record;
+            }
+            if (p.permission.deep_strike && p.permission.more_than_in > 0 && deep_strike) {
+                r.deep_strike_keep_away_mm = std::min(r.deep_strike_keep_away_mm,
+                                                      inches_to_mm(static_cast<float>(p.permission.more_than_in)));
+            }
+        }
+    }
+    const int effective = round + plus;
+    const bool plain = effective >= kFirstIngressRound || from_first.has_value();
+    r.open = plain || (deep_strike && deep_strike_from_first.has_value());
+    r.deep_strike_only = r.open && !plain;
+    r.enemy_zone_barred = effective < kReservesDestroyedRound;
+    if (round < kFirstIngressRound && r.open) r.record = from_first ? from_first : deep_strike_from_first;
+    if (round < kFirstIngressRound && r.open && !r.record) {
+        for (const RecordSetUpRule& p : record_set_up_permissions(state, unit)) {
+            if (p.permission.round_plus > 0) {
+                r.record = p.record;
+                break;
+            }
+        }
+    }
+    return r;
+}
+
 bool ingress_needs_deep_strike(const GameState& state, const action::DeployUnit& a) {
     const Unit* u = find_in_reserves(state, a.unit);
     if (u == nullptr || !has_deep_strike(*u) || a.models.size() != u->models.size()) return false;
+    // M160 (D-166, R2): an arrival only a Deep Strike permission opened is a Deep Strike set-up.
+    if (records_in_play(state) && arrival_rules(state, *u).deep_strike_only) return true;
     std::vector<PosedModel> placed;
     for (const Model& m : u->models) {
         const auto it = std::find_if(a.models.begin(), a.models.end(), [&m](const ModelPlacement& p) { return p.model == m.id; });
@@ -1263,8 +1364,10 @@ bool ingress_needs_deep_strike(const GameState& state, const action::DeployUnit&
         placed.push_back(PosedModel{m.id, it->position, m.base, stored_facing(m.base, it->facing_deg)});
     }
     const SetUpView view = make_view(state, u->side);
-    const Where full = ingress_where(true, ingress_bars_enemy_zone(state));
-    const Where plain = ingress_where(false, ingress_bars_enemy_zone(state));
+    Where full = where_for(state, *u);  // M160 (D-166): with the unit's arrival rules and the denials
+    full.deep_strike = true;
+    Where plain = full;
+    plain.deep_strike = false;
     return check_placed(view, u->id, placed, full, nullptr) && !check_placed(view, u->id, placed, plain, nullptr);
 }
 
@@ -1296,6 +1399,12 @@ std::optional<IngressArea> ingress_area(const GameState& state, UnitId unit) {
     a.keep_away_mm = kIngressKeepAwayMm;
     a.deep_strike = has_deep_strike(*u);
     a.enemy_zone_barred = ingress_bars_enemy_zone(state);
+    if (records_in_play(state)) {
+        // M160 (D-166, R2): the unit's arrival rules (set_up_problems also checks a record's denials, not drawn here).
+        const ArrivalRules r = arrival_rules(state, *u);
+        a.enemy_zone_barred = r.enemy_zone_barred;
+        if (a.deep_strike) a.keep_away_mm = r.deep_strike_keep_away_mm;
+    }
     a.enemy_zone = zone_of(state, opponent(u->side)).rect;
     a.map = state.deployment_map.has_value();
     for (const Unit& e : state.units) {

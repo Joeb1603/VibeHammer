@@ -27,6 +27,10 @@
 // "battle_shock_step" (08.03), fight_on_death's forms, the steps "pool" and "end_battle_shock", a step's units "trigger"
 // and its filter measured from the rule's unit or the trigger's, a roll per unit with mortal wounds, a table's rows of
 // blocks, the heal step's forms, a step's "if_test" and a selection's "own".
+// M160 (D-166) adds the step "to_reserves" (20.02), the blocks "set_up" (a set-up permission), "deny_set_up", "advance"
+// (no Advance roll and N" more instead, or no Advance near an aura's source), "move_through", "surge" (21.01), "pile_in"
+// and "enemy_fall_back" (app 09.07.01), consolidation's "set", the values "advance" (the Advance roll) and "charge"
+// without a charge target, a move step's "D3+3", "instead", "engaged" and "toward", and a roll's "remain_stationary".
 // Each record is kept as read (`json`: written back exactly, compared by ==); the typed form is derived from it.
 
 #include <array>
@@ -41,6 +45,7 @@
 
 #include "core/model/unit.hpp"
 #include "core/model/weapon.hpp"
+#include "core/state/surging.hpp"
 #include "core/rules/modifier_pipeline.hpp"
 #include "core/rules/move_types.hpp"
 #include "core/state/rule_uses.hpp"
@@ -187,7 +192,8 @@ struct RecordModify {
     RecordAttackFilter attacks;
     // M150 (D-152): with value ChargeRoll ("charge"): the charge target the modifier needs ("each time you select your
     // focus of hatred as a target of that unit's charge, add 1 to the Charge roll"), read when charge targets are
-    // selected (11.04).
+    // selected (11.04). M160 (D-166, M1): absent, the modifier is of every Charge roll made for the unit ("add 1 to
+    // Advance and Charge rolls made for the bearer's unit"); AdvanceRoll ("advance") is the Advance roll's (09.06).
     std::optional<RecordUnitFilter> charge_target;
     // M158 (D-164): with value BattleShockRoll ("battle_shock_test"; "tests": Leadership tests too, 01.06.01): the
     // modifier of each Battle-shock (and Leadership) test taken for the effect's unit ("subtract 1 from that test").
@@ -275,11 +281,14 @@ struct RecordSetRoll {
 // as the unit ends the move engaged where `end_engaged` (a model that moved more than 3" then needs it), and, where
 // `normal_move_in` is set, the unit can make a Normal move of up to that many inches instead of the consolidation move
 // (unengaged, within `normal_move_in_aura`'s range when named).
+// M160 (D-166, M5): or `set`: models can move up to that many inches instead of 3" ("up to 6\" instead of up to 3\"": A
+// Gory Path), passive too (with `set` or `add` alone).
 struct RecordConsolidation {
     int add = 0;
     bool end_engaged = false;
     int normal_move_in = 0;
     std::string normal_move_in_aura;
+    int set = 0;
     friend bool operator==(const RecordConsolidation&, const RecordConsolidation&) = default;
 };
 
@@ -322,6 +331,81 @@ struct RecordBattleShockStep {
     friend bool operator==(const RecordBattleShockStep&, const RecordBattleShockStep&) = default;
 };
 
+// ---- M160 (D-166): reserves, set-up and moves ----
+
+// R2: "set_up": a permission for the unit's set-ups from Reserves (20.03, 20.04, 24.09), every one of them or (with
+// `deep_strike`) only those using 24.09 Deep Strike ("The bearer's unit can be set up using the Deep Strike ability in
+// ..."): from the first battle round ("from_round": 1, "in the Reinforcements step of your first, second or third
+// Movement phase, regardless of any mission rules"; a unit that started the battle in Reserves, not a repositioned one),
+// the battle round treated as `round_plus` higher ("treat the current battle round number as being one higher than it
+// actually is"), and Deep Strike's set-up more than `more_than_in` inches from every enemy unit instead of 8" ("anywhere
+// on the battlefield that is more than 6\" horizontally away from all enemy units").
+struct RecordSetUpPermission {
+    bool deep_strike = false;
+    int from_round = 0;
+    int round_plus = 0;
+    int more_than_in = 0;
+    friend bool operator==(const RecordSetUpPermission&, const RecordSetUpPermission&) = default;
+};
+
+// R3: "deny_set_up": enemy units set up on the battlefield from Reserves (an ingress move, 20.04; 24.09 Deep Strike)
+// cannot be set up within `within_in` inches of the effect's models (the bearer, or the unit's models).
+struct RecordDenySetUp {
+    int within_in = 12;
+    friend bool operator==(const RecordDenySetUp&, const RecordDenySetUp&) = default;
+};
+
+// M1 and M6: "advance": "do not make an Advance roll; instead, until the end of the phase, add `instead`\" to the Move
+// characteristic" (09.06), or ("forbidden", an aura on enemy units only) the unit cannot start or end an Advance move
+// within the aura's range ("Enemy units cannot start or end an Advance move within 6\" of this unit").
+struct RecordAdvance {
+    int instead = 0;
+    bool forbidden = false;
+    friend bool operator==(const RecordAdvance&, const RecordAdvance&) = default;
+};
+
+// M2: "move_through": each time the unit makes a move of `moves`, its models can move through the models of `models`
+// (enemy models: friendly ones pass anyway, 03.01 / D-027; absent: none) and the terrain features `terrain` names (every
+// one, or those `height_at_most`" or less in height; 13.06), and with `taller_roll` through taller ones too, a D6 being
+// rolled after its unit has moved if one did (on a 1 the unit is Battle-shocked); with `desperate_escape_passed` its
+// Desperate Escape hazard rolls are passed (app 09.07.01, FAQ Q13).
+enum class RecordTerrainPass : std::uint8_t { None, All, UpTo };
+struct RecordMoveThrough {
+    std::vector<MoveType> moves;
+    std::optional<RecordUnitFilter> models;
+    RecordTerrainPass terrain = RecordTerrainPass::None;
+    int height_at_most = 0;
+    bool taller_roll = false;
+    bool desperate_escape_passed = false;
+    friend bool operator==(const RecordMoveThrough&, const RecordMoveThrough&) = default;
+};
+
+// M3: "surge": "In your opponent's Shooting phase, when an enemy unit has shot, if <condition> as a result of those
+// attacks, this unit can make a surge move of up to <distance>" (21.01, 21.02; D-115's form as a record's block).
+struct RecordSurge {
+    DiceExpr distance{1, 6, 0};
+    SurgeCondition condition = SurgeCondition::ModelDestroyed;
+    friend bool operator==(const RecordSurge&, const RecordSurge&) = default;
+};
+
+// M5: "pile_in": each time the unit Piles In (12.03), its models can move up to `set` inches instead of 3", and `add`
+// inches more.
+struct RecordPileIn {
+    int set = 0;
+    int add = 0;
+    friend bool operator==(const RecordPileIn&, const RecordPileIn&) = default;
+};
+
+// M6: "enemy_fall_back": each time an enemy unit of `units` within Engagement Range of the effect's unit Falls Back, it
+// must take Desperate Escape tests (app 09.07.01: the Desperate Escape mode, a hazard roll for each model), each hazard
+// roll with `hazard`'s modifiers ("if that enemy unit is also Battle-shocked, subtract 1 from each of those Desperate
+// Escape tests").
+struct RecordEnemyFallBack {
+    RecordUnitFilter units;
+    std::vector<RecordFightOnDeathModifier> hazard;
+    friend bool operator==(const RecordEnemyFallBack&, const RecordEnemyFallBack&) = default;
+};
+
 // M151 (D-153): D-147's long tail: a clause no block covers and no other rule of the catalogues needs, applied by a small
 // hand-written rule behind the record interface (the record names it, so the inventory, staleness and the notice treat
 // it like any record; its status is "hand_written"). The names known:
@@ -339,7 +423,9 @@ inline constexpr int kBlackCrusadeWounds = 6;  // "has not already inflicted 6 w
 
 using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
                                  RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible,
-                                 RecordFightOnDeath, RecordHandWritten, RecordBattleShockStep>;
+                                 RecordFightOnDeath, RecordHandWritten, RecordBattleShockStep, RecordSetUpPermission,
+                                 RecordDenySetUp, RecordAdvance, RecordMoveThrough, RecordSurge, RecordPileIn,
+                                 RecordEnemyFallBack>;
 
 enum class RecordWhen : std::uint8_t {
     Always,  // while the source is on the battlefield (22.04: a wargear ability while its bearer is)
@@ -539,6 +625,9 @@ struct RecordRollStep {
     RecordUnitFilter filter;
     RecordFrom from = RecordFrom::Rule;
     std::optional<RecordMortalWounds> success;
+    // M160 (D-166, M6): a success makes the trigger's unit, selected to Fall Back, Remain Stationary instead ("do":
+    // [{"remain_stationary": "trigger"}]: "on a 3+, that enemy unit must Remain Stationary instead").
+    bool success_stationary = false;
     friend bool operator==(const RecordRollStep&, const RecordRollStep&) = default;
 };
 // M149 (D-151): "heal": the subject unit heals `amount` wounds (app 02.02.04: each wound to a model that has lost
@@ -566,8 +655,16 @@ struct RecordCp {
 };
 // M150 (D-152): D-147 block 8 (`move`) as a step: the subject makes a Normal move of up to `up_to` inches (D6: rolled
 // first), outside its own Movement phase (app 07.02.01, app 03.01.04). The effect's last step.
+// M160 (D-166, M4): `up_to` D3+3 too; "instead": another distance for a unit of a filter ("up to 6\", or up to 12\" if it
+// is a MOUNTED unit"); "engaged": "fall_back" (a Fall Back move of up to M when its unit is engaged: "Otherwise, your unit
+// can make a Fall Back move"); "toward": "trigger" (each model moved ends closer to the trigger's unit: "must end that
+// move as close as possible to that enemy unit"; the hard part, TODO(if-possible)).
 struct RecordMoveStep {
     DiceExpr up_to = DiceExpr::fixed(6);
+    std::optional<RecordUnitFilter> instead_if;
+    int instead_up_to = 0;
+    bool fall_back_if_engaged = false;
+    bool toward_trigger = false;
     friend bool operator==(const RecordMoveStep&, const RecordMoveStep&) = default;
 };
 // M150 (D-152): app 03.02.03: up to `up_to` units of `units` are redeployed, one at a time (in strategic reserves too
@@ -599,8 +696,15 @@ struct RecordEndBattleShock {
     RecordUnits units = RecordUnits::Selected;
     friend bool operator==(const RecordEndBattleShock&, const RecordEndBattleShock&) = default;
 };
+// M160 (D-166, R1): "to_reserves": the units (the subject, or the units the effect selected) are removed from the
+// battlefield and placed into Strategic Reserves: repositioned units (20.02). The effect's last step.
+struct RecordToReserves {
+    RecordUnits units = RecordUnits::Subject;
+    friend bool operator==(const RecordToReserves&, const RecordToReserves&) = default;
+};
 using RecordStep = std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp,
-                                RecordHeal, RecordMoveStep, RecordRedeploy, RecordPool, RecordEndBattleShock>;
+                                RecordHeal, RecordMoveStep, RecordRedeploy, RecordPool, RecordEndBattleShock,
+                                RecordToReserves>;
 
 // M159 (D-165, K4 and C10): a step's "if_test": it is resolved only when the effect's last test (its last unit's) was
 // passed ("passed": true) or failed (false), with a result of at least `result_at_least` ("if the result of that test
@@ -667,6 +771,10 @@ struct RecordEffect {
 // M150 (D-152): the effect ends in a Normal move (its last step).
 [[nodiscard]] inline bool has_move_step(const RecordEffect& e) {
     return !e.steps.empty() && std::holds_alternative<RecordMoveStep>(e.steps.back());
+}
+// M160 (D-166): the effect ends in a move into Strategic Reserves (its last step).
+[[nodiscard]] inline bool has_to_reserves_step(const RecordEffect& e) {
+    return !e.steps.empty() && std::holds_alternative<RecordToReserves>(e.steps.back());
 }
 
 // M149 (D-151): a stratagem's TARGET (15.01): its units ("units": the record's side's), and what else they must be:

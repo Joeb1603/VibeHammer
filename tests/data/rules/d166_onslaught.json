@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d166-test-0018",
+    "name": "Onslaught",
+    "hash": "fnv1a64:d166000000000018"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "pile_in": {
+            "add": 3
+          }
+        },
+        {
+          "consolidation": {
+            "add": 3
+          }
+        }
+      ]
+    }
+  ]
+}

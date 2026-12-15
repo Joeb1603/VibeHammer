@@ -269,9 +269,10 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
     if (t.about_to_consolidate && !eligible_to_consolidate(state, *u)) {
         return not_target + " (the unit about to Consolidate, 12.08)";
     }
-    // An effect's Normal move needs a unit that can make one now (09.05, app 09.05.01).
-    if (std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) { return has_move_step(e); })) {
-        if (auto p = rule_move_problem(state, *u)) return not_target + " (" + *p + ")";
+    // An effect's Normal move needs a unit that can make one now (09.05, app 09.05.01); M160 (D-166, M4): or its Fall
+    // Back move, where the step makes one while the unit is engaged.
+    for (const RecordEffect& e : r.effects) {
+        if (auto p = record_move_step_problem(state, *u, e)) return not_target + " (" + *p + ")";
     }
     return std::nullopt;
 }

@@ -112,9 +112,11 @@ std::vector<std::vector<UnitId>> charge_target_sets(const GameState& state, cons
             if (e.side != u.side && !is_destroyed(e)) enemies.push_back(e.id);
         }
     }
-    const int widest = enemies.empty() ? roll : std::max(roll, charge_roll_for(state, u, enemies));
+    // M160 (D-166, M1): a modifier for every Charge roll too (an untargeted one, "-2": the widest may be the roll itself).
+    const bool modified = !enemies.empty() && !record_charge_modifiers(state, u, enemies).empty();
+    const int widest = modified ? std::max(roll, charge_roll_for(state, u, enemies)) : roll;
     std::vector<std::vector<UnitId>> out = nonempty_subsets(eligible_charge_targets(state, u, widest, heroic));
-    if (widest == roll) return out;
+    if (!modified) return out;
     std::erase_if(out, [&](const std::vector<UnitId>& set) {
         const std::vector<UnitId> reach = eligible_charge_targets(state, u, charge_roll_for(state, u, set), heroic);
         return std::any_of(set.begin(), set.end(),
@@ -144,7 +146,15 @@ void apply_charge_roll(GameState& state, const std::vector<int>& faces, Events& 
     const int total = charge_distance(state, faces.at(0) + faces.at(1));
     u.phase_flags.charge_roll = total;
     const std::optional<StratagemMode> heroic = heroic_of(state);
-    if (!eligible_charge_targets(state, u, total, heroic).empty()) return;
+    // M160 (D-166, M1): with a record's modifier the targets are charge_target_sets' alone (it may reduce the roll).
+    std::vector<UnitId> enemies;
+    if (records_in_play(state)) {
+        for (const Unit& e : state.units) {
+            if (e.side != u.side && !is_destroyed(e)) enemies.push_back(e.id);
+        }
+    }
+    const bool modified = !enemies.empty() && !record_charge_modifiers(state, u, enemies).empty();
+    if (!modified && !eligible_charge_targets(state, u, total, heroic).empty()) return;
     if (!charge_target_sets(state, u).empty()) return;  // M150 (D-152): within reach with a record's modifier
     // 11.02 Attempt Charge: no charge move is possible without a charge target (11.04 Before Moving). D-097: a heroic
     // charge's mode narrows the targets (15.11).

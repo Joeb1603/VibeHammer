@@ -55,7 +55,9 @@ MortalWoundsResult inflict_mortal_wounds(Unit& unit, int count, const ModelChoos
     return out;
 }
 
-HazardRolls judge_hazard_rolls(const Unit& unit, std::span<const int> faces) {
+HazardRolls judge_hazard_rolls(const Unit& unit, std::span<const int> faces) { return judge_hazard_rolls(unit, faces, 0); }
+
+HazardRolls judge_hazard_rolls(const Unit& unit, std::span<const int> faces, int modifier) {
     HazardRolls out;
     bool all_monster_vehicle = !unit.models.empty();
     for (const Model& m : unit.models) {
@@ -64,7 +66,7 @@ HazardRolls judge_hazard_rolls(const Unit& unit, std::span<const int> faces) {
     const int per_failure = all_monster_vehicle ? 3 : 1;
     for (const int r : faces) {
         out.rolls.push_back(r);
-        if (r <= 2) {
+        if (r + modifier <= 2) {
             ++out.failures;
             out.mortal_wounds += per_failure;
         }

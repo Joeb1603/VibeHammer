@@ -25,6 +25,7 @@
 #include "core/rules/weapon_abilities.hpp"
 #include "core/state/rule_record.hpp"
 #include "core/state/rule_uses.hpp"
+#include "core/state/terrain.hpp"
 
 namespace wh40k::core {
 
@@ -47,6 +48,11 @@ struct GameState;
 // (23.02), unengaged (09.05; engaged solely with AIRCRAFT units does not count, 23.02) and no Normal move made this
 // phase (app 09.05.01).
 [[nodiscard]] std::optional<std::string> rule_move_problem(const GameState& state, const Unit& unit);
+// M160 (D-166, M4): why `unit` can't make the move of effect `e`'s move step now, or nullopt: a step with "engaged":
+// "fall_back" is a Fall Back move while the unit is engaged (on the battlefield, every model with a Move, not AIRCRAFT;
+// 09.07), otherwise rule_move_problem's Normal move. An effect with no move step: nullopt.
+[[nodiscard]] std::optional<std::string> record_move_step_problem(const GameState& state, const Unit& unit,
+                                                                  const RecordEffect& e);
 // M150 (D-152): `unit` is in side `side`'s selection named `name` (its focus of hatred).
 [[nodiscard]] bool in_named_selection(const GameState& state, Side side, const std::string& name, UnitId unit);
 
@@ -176,7 +182,8 @@ struct RecordInEffect {
 // charge card.
 [[nodiscard]] std::vector<Modifier> record_charge_modifiers(const GameState& state, const Unit& unit,
                                                             const std::vector<UnitId>& targets);
-// The consolidation block in force for `unit` (Overrun's, "until the end of the phase"), or nullopt.
+// The consolidation block in force for `unit` that allows a Normal move instead (Overrun's, "until the end of the
+// phase"), or nullopt. M160 (D-166): a block that only sets or adds distance is record_fight_move_distance's.
 [[nodiscard]] std::optional<RecordConsolidation> record_consolidation(const GameState& state, const Unit& unit);
 
 // ---- M147 (D-149): re-rolls and roll changes ----
@@ -218,5 +225,91 @@ struct RecordFightOnDeathInForce {
 [[nodiscard]] std::optional<RecordFightOnDeathInForce> record_fight_on_death(const GameState& state, const Unit& unit,
                                                                              bool by_melee = true,
                                                                              const Model* model = nullptr);
+
+// ---- M160 (D-166): reserves, set-up and moves ----
+
+// R2: the set-up permissions in force for `unit` (its own passive blocks, read in Reserves too), with their records.
+struct RecordSetUpRule {
+    std::uint32_t record = 0;
+    RecordSetUpPermission permission;
+};
+[[nodiscard]] std::vector<RecordSetUpRule> record_set_up_permissions(const GameState& state, const Unit& unit);
+
+// R3: a model on the battlefield of `side`'s opponent whose rule denies set-ups from Reserves within `range_mm` of it.
+struct SetUpDenial {
+    ModelId model;
+    UnitId unit;
+    float range_mm = 0.0f;
+    std::uint32_t record = 0;
+};
+[[nodiscard]] std::vector<SetUpDenial> record_set_up_denials(const GameState& state, Side side);
+
+// M1: the records' modifiers of `unit`'s Advance or Charge roll (`roll`: AdvanceRoll, or ChargeRoll without a charge
+// target), each with its record, and whether its detrimental modifiers are ignored (an ignore_modifiers block).
+[[nodiscard]] RecordValueEffects record_roll_effects(const GameState& state, const Unit& unit, ModifiedValue roll);
+// M1: an Advance with no Advance roll in force for `unit`: the inches added to its M for the move (the largest), and
+// its record. None with no such block.
+struct RecordAdvanceInstead {
+    int inches = 0;
+    std::uint32_t record = 0;
+};
+[[nodiscard]] std::optional<RecordAdvanceInstead> record_advance_instead(const GameState& state, const Unit& unit);
+// M6: the record whose aura (an enemy unit's) stops `unit` starting or ending an Advance move where it stands now.
+[[nodiscard]] std::optional<std::uint32_t> record_advance_forbidden(const GameState& state, const Unit& unit);
+
+// M2: what the records let `model` of `unit` move through in a move of `type`: enemy models of a filter, terrain
+// features (every one, or those `height_mm` or less in height; with `taller_roll` the taller ones too, a D6 owed after
+// the move), and whether its Desperate Escape test (its hazard roll, app 09.07.01) is passed. Empty with no block.
+struct RecordMovePass {
+    std::vector<RecordUnitFilter> models;
+    bool all_terrain = false;
+    float height_mm = 0.0f;
+    bool taller_roll = false;
+    bool desperate_escape_passed = false;
+    std::optional<std::uint32_t> record;  // the first block's, for the log
+    [[nodiscard]] bool any() const { return record.has_value(); }
+    [[nodiscard]] bool passes_model(const Unit& other, const Model& o) const;
+    [[nodiscard]] bool passes_feature(const TerrainFeature& f) const;  // `taller_roll` included
+    [[nodiscard]] bool taller(const TerrainFeature& f) const;          // passed only with the D6 after the move
+};
+[[nodiscard]] RecordMovePass record_move_pass(const GameState& state, const Unit& unit, const Model& model, MoveType type);
+
+// M3: the surge moves the records allow `unit` (21.01: a passive "surge" block), in record, effect and block order.
+struct RecordSurgeRule {
+    RuleBlockRef ref;
+    RecordSurge surge;
+};
+[[nodiscard]] std::vector<RecordSurgeRule> record_surges(const GameState& state, const Unit& unit);
+// Whether a record in play has a surge block (a surge move can then be offered; 21.02's "moved this phase" is kept).
+[[nodiscard]] bool record_surges_in_play(const GameState& state);
+
+// M5: a pile-in's (12.03) or a consolidation's (12.08) distance for `unit`: the largest distance set (3" without one),
+// the inches added, and the inches added only "as long as your unit can end that move within Engagement Range"
+// (Overrun's).
+struct FightMoveDistance {
+    int base_in = 3;
+    int add_in = 0;
+    int engaged_add_in = 0;
+};
+[[nodiscard]] FightMoveDistance record_fight_move_distance(const GameState& state, const Unit& unit, MoveType type);
+
+// M6: whether an enemy unit engaged with `unit` holds an enemy_fall_back block for it (its Fall Back must be a Desperate
+// Escape, app 09.07.01), the first such record, and the net modifier of `unit`'s hazard rolls (each record once).
+struct RecordFallBackForce {
+    std::optional<std::uint32_t> record;
+    int hazard_modifier = 0;
+};
+[[nodiscard]] RecordFallBackForce record_enemy_fall_back(const GameState& state, const Unit& unit);
+
+// M160 (D-166, M2 and M6): `unit`'s Desperate Escape hazard rolls (app 09.07.01): one for each model whose tests a
+// "move_through" block doesn't pass (FAQ Q13: a passed test is no roll), each with the modifier of the engaged enemy
+// units' "enemy_fall_back" blocks. Without records in play: one per model, unmodified.
+[[nodiscard]] int desperate_escape_dice(const GameState& state, const Unit& unit);
+[[nodiscard]] int desperate_escape_modifier(const GameState& state, const Unit& unit);
+
+// M160 (D-166, M1): `unit`'s Advance roll (its phase flag) with its records' modifiers ("add 1 to Advance rolls", an
+// enemy's "subtract 2"; the detrimental ones ignored where a record says so), at least 1 (02.02.01); the roll itself
+// without records in play. Precondition: the roll is made.
+[[nodiscard]] int advance_roll_total(const GameState& state, const Unit& unit);
 
 }  // namespace wh40k::core

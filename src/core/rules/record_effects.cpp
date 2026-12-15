@@ -717,6 +717,22 @@ std::optional<std::string> rule_move_problem(const GameState& state, const Unit&
     return std::nullopt;
 }
 
+std::optional<std::string> record_move_step_problem(const GameState& state, const Unit& unit, const RecordEffect& e) {
+    if (!has_move_step(e)) return std::nullopt;
+    const auto& mv = std::get<RecordMoveStep>(e.steps.back());
+    if (!mv.fall_back_if_engaged || !is_engaged(state, unit) || engaged_solely_with_aircraft(state, unit)) {
+        return rule_move_problem(state, unit);
+    }
+    // "Otherwise, your unit can make a Fall Back move" (09.07): no app 09.05.01 limit (it is no Normal move).
+    const std::string u = "unit " + std::to_string(unit.id.v);
+    if (state.find_unit(unit.id) == nullptr || is_destroyed(unit)) return "D-152: " + u + " is not on the battlefield";
+    if (!std::all_of(unit.models.begin(), unit.models.end(),
+                     [&](const Model& m) { return move_mm(state, unit, m).has_value(); })) {
+        return "02.02: " + u + " has a model with M '-' and cannot move";
+    }
+    return aircraft_move_problem(unit, "fall-back");
+}
+
 RecordValueEffects record_characteristic_effects(const GameState& state, const Unit& unit, const Model& model,
                                                  ModifiedValue value) {
     RecordValueEffects out;
@@ -1109,12 +1125,11 @@ bool record_eligible_after(const GameState& state, const Unit& unit, bool charge
 
 int record_charge_bonus(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets) {
     if (rules_of(state) == nullptr) return 0;
-    int net = 0;
-    for (const Modifier& m : record_charge_modifiers(state, unit, targets)) {
-        const int amount = m.amount.fixed_value();
-        net += m.op == ModifierOp::Subtract ? -amount : amount;
-    }
-    return net;
+    const std::vector<Modifier> mods = record_charge_modifiers(state, unit, targets);
+    if (mods.empty()) return 0;
+    // M160 (D-166, M1): its detrimental modifiers ignored where a record says so (Siege Crawler).
+    const IgnoreModifiers ignore = record_roll_effects(state, unit, ModifiedValue::ChargeRoll).ignore;
+    return roll_modifiers(ModifiedValue::ChargeRoll, mods, ignore).applied_net(ModifiedValue::ChargeRoll);
 }
 
 std::vector<Modifier> record_charge_modifiers(const GameState& state, const Unit& unit,
@@ -1124,7 +1139,11 @@ std::vector<Modifier> record_charge_modifiers(const GameState& state, const Unit
     std::vector<Modifier> out;
     for_each_owned_block(state, *ar, unit, nullptr, [&](std::uint32_t ri, Side owner, const RecordBlock& b) {
         const auto* m = std::get_if<RecordModify>(&b);
-        if (m == nullptr || m->value != ModifiedValue::ChargeRoll || !m->charge_target) return;
+        if (m == nullptr || m->value != ModifiedValue::ChargeRoll) return;
+        if (!m->charge_target) {
+            out.push_back(sourced(m->modifier, ri));  // M160 (D-166, M1): of every Charge roll made for the unit
+            return;
+        }
         // M158 (D-164): the target's filter is read for the record's side.
         const bool selected = std::any_of(targets.begin(), targets.end(), [&](UnitId t) {
             const Unit* u = state.find_unit(t);
@@ -1140,7 +1159,8 @@ std::optional<RecordConsolidation> record_consolidation(const GameState& state, 
     if (ar == nullptr) return std::nullopt;
     std::optional<RecordConsolidation> out;
     for_each_block(state, *ar, unit, nullptr, [&out](std::uint32_t, const RecordBlock& b) {
-        if (const auto* c = std::get_if<RecordConsolidation>(&b); c != nullptr && !out) out = *c;
+        // M160 (D-166, M5): the block with a Normal move instead (a distance alone is record_fight_move_distance's).
+        if (const auto* c = std::get_if<RecordConsolidation>(&b); c != nullptr && !out && c->normal_move_in != 0) out = *c;
     });
     return out;
 }
@@ -1227,6 +1247,202 @@ std::optional<RecordFightOnDeathInForce> record_fight_on_death(const GameState& 
         if (better) out = RecordFightOnDeathInForce{on, ri};
     });
     return out;
+}
+
+// ---- M160 (D-166): reserves, set-up and moves ----
+
+std::vector<RecordSetUpRule> record_set_up_permissions(const GameState& state, const Unit& unit) {
+    std::vector<RecordSetUpRule> out;
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return out;
+    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t ri, const RecordBlock& b) {
+        if (const auto* x = std::get_if<RecordSetUpPermission>(&b)) out.push_back(RecordSetUpRule{ri, *x});
+    });
+    return out;
+}
+
+std::vector<SetUpDenial> record_set_up_denials(const GameState& state, Side side) {
+    std::vector<SetUpDenial> out;
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return out;
+    for (const Unit& u : state.units) {
+        if (u.side == side || is_destroyed(u)) continue;
+        for (const Model& m : u.models) {
+            std::optional<SetUpDenial> d;
+            // Read for each model (a bearer's, "within 12\\" of this model"): the largest range in force for it.
+            for_each_owned_block(state, *ar, u, &m, [&](std::uint32_t ri, Side owner, const RecordBlock& b) {
+                const auto* x = std::get_if<RecordDenySetUp>(&b);
+                if (x == nullptr || owner != u.side) return;
+                const float range = inches_to_mm(static_cast<float>(x->within_in));
+                if (!d || range > d->range_mm) d = SetUpDenial{m.id, u.id, range, ri};
+            });
+            if (d) out.push_back(*d);
+        }
+    }
+    return out;
+}
+
+RecordValueEffects record_roll_effects(const GameState& state, const Unit& unit, ModifiedValue roll) {
+    RecordValueEffects out;
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return out;
+    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t ri, const RecordBlock& b) {
+        if (const auto* m = std::get_if<RecordModify>(&b); m != nullptr && m->value == roll && !m->charge_target) {
+            out.modifiers.push_back(sourced(m->modifier, ri));
+        } else if (const auto* ig = std::get_if<RecordIgnoreModifiers>(&b)) {
+            if (std::find(ig->values.begin(), ig->values.end(), roll) != ig->values.end()) out.ignore.detrimental = true;
+        }
+    });
+    return out;
+}
+
+std::optional<RecordAdvanceInstead> record_advance_instead(const GameState& state, const Unit& unit) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return std::nullopt;
+    std::optional<RecordAdvanceInstead> out;
+    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t ri, const RecordBlock& b) {
+        const auto* x = std::get_if<RecordAdvance>(&b);
+        if (x == nullptr || x->instead == 0) return;
+        if (!out || x->instead > out->inches) out = RecordAdvanceInstead{x->instead, ri};
+    });
+    return out;
+}
+
+std::optional<std::uint32_t> record_advance_forbidden(const GameState& state, const Unit& unit) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return std::nullopt;
+    std::optional<std::uint32_t> out;
+    for_each_owned_block(state, *ar, unit, nullptr, [&](std::uint32_t ri, Side owner, const RecordBlock& b) {
+        const auto* x = std::get_if<RecordAdvance>(&b);
+        if (x != nullptr && x->forbidden && owner != unit.side && !out) out = ri;  // an enemy unit's aura
+    });
+    return out;
+}
+
+bool RecordMovePass::passes_model(const Unit& other, const Model& o) const {
+    return std::any_of(models.begin(), models.end(), [&](const RecordUnitFilter& f) { return model_matches(f, other, o); });
+}
+
+bool RecordMovePass::passes_feature(const TerrainFeature& f) const {
+    if (all_terrain || taller_roll) return true;
+    return height_mm > 0.0f && (!f.height_mm || !more_than(*f.height_mm, height_mm));
+}
+
+bool RecordMovePass::taller(const TerrainFeature& f) const {
+    return !all_terrain && taller_roll && f.height_mm && more_than(*f.height_mm, height_mm);
+}
+
+RecordMovePass record_move_pass(const GameState& state, const Unit& unit, const Model& model, MoveType type) {
+    RecordMovePass out;
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return out;
+    for_each_block(state, *ar, unit, &model, [&](std::uint32_t ri, const RecordBlock& b) {
+        const auto* x = std::get_if<RecordMoveThrough>(&b);
+        if (x == nullptr || std::find(x->moves.begin(), x->moves.end(), type) == x->moves.end()) return;
+        if (!out.record) out.record = ri;
+        if (x->models) out.models.push_back(*x->models);
+        if (x->terrain == RecordTerrainPass::All) out.all_terrain = true;
+        if (x->terrain == RecordTerrainPass::UpTo) {
+            out.height_mm = std::max(out.height_mm, inches_to_mm(static_cast<float>(x->height_at_most)));
+            out.taller_roll = out.taller_roll || x->taller_roll;
+        }
+        out.desperate_escape_passed = out.desperate_escape_passed || x->desperate_escape_passed;
+    });
+    return out;
+}
+
+std::vector<RecordSurgeRule> record_surges(const GameState& state, const Unit& unit) {
+    std::vector<RecordSurgeRule> out;
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return out;
+    for_each_effect(state, *ar, unit, nullptr,
+                    [&](std::uint32_t ri, std::uint32_t ei, const RecordEffect& e, std::optional<std::uint32_t> chosen, Side) {
+                        for (std::uint32_t bi = 0; bi < e.blocks.size(); ++bi) {
+                            const auto* x = std::get_if<RecordSurge>(&e.blocks[bi]);
+                            if (x == nullptr || !block_holds(e, bi, chosen)) continue;
+                            const RuleBlockRef ref{ri, ei, bi};
+                            if (std::none_of(out.begin(), out.end(), [&](const RecordSurgeRule& r) { return r.ref == ref; })) {
+                                out.push_back(RecordSurgeRule{ref, *x});
+                            }
+                        }
+                    });
+    return out;
+}
+
+bool record_surges_in_play(const GameState& state) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return false;
+    for (const RecordAttachment& a : ar->attachments) {
+        for (const RecordEffect& e : ar->records.at(a.record).effects) {
+            for (const RecordBlock& b : e.blocks) {
+                if (std::holds_alternative<RecordSurge>(b)) return true;
+            }
+        }
+    }
+    return false;
+}
+
+FightMoveDistance record_fight_move_distance(const GameState& state, const Unit& unit, MoveType type) {
+    FightMoveDistance out;
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return out;
+    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t, const RecordBlock& b) {
+        if (type == MoveType::PileIn) {
+            if (const auto* x = std::get_if<RecordPileIn>(&b)) {
+                out.base_in = std::max(out.base_in, x->set);
+                out.add_in += x->add;
+            }
+        } else if (const auto* c = std::get_if<RecordConsolidation>(&b)) {
+            out.base_in = std::max(out.base_in, c->set);
+            (c->end_engaged ? out.engaged_add_in : out.add_in) += c->add;
+        }
+    });
+    return out;
+}
+
+RecordFallBackForce record_enemy_fall_back(const GameState& state, const Unit& unit) {
+    RecordFallBackForce out;
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return out;
+    std::vector<std::uint32_t> counted;  // own decision: a record's modifiers once, however many units hold it
+    for (const UnitId id : engaged_enemy_units(state, unit)) {
+        const Unit* e = state.find_unit(id);
+        if (e == nullptr) continue;
+        for_each_owned_block(state, *ar, *e, nullptr, [&](std::uint32_t ri, Side owner, const RecordBlock& b) {
+            const auto* x = std::get_if<RecordEnemyFallBack>(&b);
+            if (x == nullptr || owner == unit.side || !unit_matches(state, x->units, owner, unit)) return;
+            if (!out.record) out.record = ri;
+            if (std::find(counted.begin(), counted.end(), ri) != counted.end()) return;
+            counted.push_back(ri);
+            for (const RecordFightOnDeathModifier& h : x->hazard) {
+                if (h.unit_if == RecordUnitFilter{} || unit_matches(state, h.unit_if, owner, unit)) out.hazard_modifier += h.add;
+            }
+        });
+    }
+    return out;
+}
+
+int desperate_escape_dice(const GameState& state, const Unit& unit) {
+    if (!records_in_play(state)) return static_cast<int>(unit.models.size());
+    int n = 0;
+    for (const Model& m : unit.models) {
+        if (!record_move_pass(state, unit, m, MoveType::FallBack).desperate_escape_passed) ++n;
+    }
+    return n;
+}
+
+int desperate_escape_modifier(const GameState& state, const Unit& unit) {
+    if (!records_in_play(state)) return 0;
+    return record_enemy_fall_back(state, unit).hazard_modifier;
+}
+
+int advance_roll_total(const GameState& state, const Unit& unit) {
+    const int roll = unit.phase_flags.advance_roll.value();
+    if (rules_of(state) == nullptr) return roll;
+    const RecordValueEffects e = record_roll_effects(state, unit, ModifiedValue::AdvanceRoll);
+    if (e.modifiers.empty()) return roll;
+    const RollModifiers m = roll_modifiers(ModifiedValue::AdvanceRoll, e.modifiers, e.ignore);
+    return modified_roll(ModifiedValue::AdvanceRoll, roll, m.applied_net(ModifiedValue::AdvanceRoll));
 }
 
 }  // namespace wh40k::core

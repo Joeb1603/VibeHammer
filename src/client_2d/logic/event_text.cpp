@@ -583,8 +583,9 @@ std::string body(const core::GameEvent& e) {
                 return unit(x.unit) + (x.gain ? " gains" : " doesn't gain") + " MOBILE for its " +
                        std::string(core::move_type_name(x.move_type)) + " move (Super-Heavy Walker)";
             } else if constexpr (std::is_same_v<T, ev::MobileRolled>) {
-                return "Super-Heavy Walker roll for " + unit(x.unit) + ": " + std::to_string(x.roll) +
-                       (x.battle_shocked ? " -> battle-shocked" : " -> not battle-shocked");
+                // M160 (D-166, M2): a record's roll after its move passed a taller terrain feature.
+                return (x.rule.empty() ? std::string("Super-Heavy Walker") : x.rule) + " roll for " + unit(x.unit) +
+                       ": " + std::to_string(x.roll) + (x.battle_shocked ? " -> battle-shocked" : " -> not battle-shocked");
             } else if constexpr (std::is_same_v<T, ev::AircraftPlacedInReserves>) {
                 // M114 (D-116): "Side B's unit 4 (AIRCRAFT) returns to strategic reserves at the end of its opponent's
                 // turn".
@@ -738,6 +739,11 @@ std::string body(const core::GameEvent& e) {
             } else if constexpr (std::is_same_v<T, ev::FightingDeadRemoved>) {
                 // M151 (D-153): app 05.04.05.
                 return model(x.model) + " of " + unit(x.unit) + " has fought and is removed from play (05.04.05)";
+            } else if constexpr (std::is_same_v<T, ev::UnitPlacedInReserves>) {
+                // M160 (D-166, R1): "WARP PORTALS: Side A's unit 4 is removed from the battlefield and placed into
+                // strategic reserves".
+                return x.rule + ": " + side(x.side) + "'s " + unit(x.unit) +
+                       " is removed from the battlefield and placed into strategic reserves";
             } else if constexpr (std::is_same_v<T, ev::ModelReturned>) {
                 // M149 (D-151): "ENDLESS SWARM: model 9 returns to unit 5 (1 W)" / "... is revived in unit 5 (1 W)".
                 return x.rule + ": " + model(x.model) + (x.revived ? " is revived in " : " returns to ") + unit(x.unit) +

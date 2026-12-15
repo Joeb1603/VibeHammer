@@ -381,8 +381,16 @@ victims), `destroys_unit` / `destroys_model` (a `"victim"` of keywords), `model_
 `targeted` (`"by"`) and a rule's own test read by `rule_used`; the steps `pool`, a roll, a test or mortal wounds for each
 unit of a filter (`"from": "trigger"`, `"engaged"`, `"own"`), the heal forms, `"if_test"`, a table's rows of blocks,
 `end_battle_shock` and a selection hit by [PSYCHIC] attacks; the blocks `battle_shock_step` (08.03 widened by an aura) and
-the fight-on-death variants; no stock record uses them yet, so every game plays as before. The finished milestones are in
-`docs/plan_archive.md`.
+the fight-on-death variants; no stock record uses them yet, so every game plays as before. M160 added reserves, set-up
+and moves (D-166): the step `to_reserves` (20.02: a repositioned unit, its turn flags kept), the blocks `set_up` (from the
+first battle round, only by Deep Strike, the battle round one higher, Deep Strike more than N" away; `arrival_rules`),
+`deny_set_up` (enemy units from Reserves not within N"), `"modify"`'s `advance` and a `charge` without a charge target
+(their detrimental modifiers ignored by `ignore_modifiers`), `advance` (no roll and +N" instead, or `forbidden`: an aura on
+enemy units), `move_through` (enemy models and terrain features by move type, taller ones with 24.35's D6, Desperate
+Escape passed), `surge` (a rule's surge move after an enemy unit has shot, through 21.02), `pile_in` and consolidation's
+`set`, `enemy_fall_back` (app 09.07.01's Desperate Escape forced, its hazard rolls modified), a move step's D3+3",
+`instead`, `engaged: fall_back` and `toward: trigger`, and a roll's `remain_stationary`; no stock record uses them yet, so
+every game plays as before. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -464,7 +472,7 @@ tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
                           FLY unit, M114's stand-in AIRCRAFT, M115's stand-in Super-Heavy Walker without a base: no
                           datasheet in data/units/ is any of them)
   data/rules/*.json       test-only army rule records (M146, D-148: stand-in ids, one stale; M147 d149_*, M148 d150_*,
-                          M149 d151_mend, M158 d164_*, M159 d165_*)
+                          M149 d151_mend, M158 d164_*, M159 d165_*, M160 d166_*)
   data/legacy/            format-1 replays and an M93 save: the fixtures of D-095's migration to format 2
 ```
 
@@ -865,6 +873,16 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`core/rules/record_effects.hpp`), `set_up_listed` (`core/rules/record_stratagems.hpp`). Every site fires only when a
   record in play has its trigger (`trigger_in_play`). A new trigger is a `RecordTrigger` with its site and its window
   timing, never code keyed on a rule's name.
+- Reserves, set-up and moves (M160, D-166): the blocks `RecordSetUpPermission`, `RecordDenySetUp`, `RecordAdvance`,
+  `RecordMoveThrough`, `RecordSurge`, `RecordPileIn`, `RecordEnemyFallBack` and the step `RecordToReserves`
+  (`core/state/rule_record.hpp`; `check_m160_blocks`), read by `record_set_up_permissions`, `record_set_up_denials`,
+  `record_roll_effects`, `record_advance_instead`, `record_advance_forbidden`, `record_move_pass`, `record_surges`,
+  `record_fight_move_distance`, `record_enemy_fall_back`, `desperate_escape_dice` / `desperate_escape_modifier` and
+  `advance_roll_total` (`core/rules/record_effects.hpp`); `arrival_rules` (`core/state/reserves.hpp`, read by
+  `engine/reserves.cpp` and `state/deployment.cpp`'s set-up checks), `remove_into_reserves` (`engine/reserves.cpp`),
+  `begin_rule_fall_back` and `remain_stationary_instead` (`engine/movement.cpp`), `SurgeOffer::record`
+  (`engine/surging.cpp`, `surge_offer_distance`). A new set-up or move rule is one of these blocks, never code keyed on a
+  rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

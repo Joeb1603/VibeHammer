@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "core/model/dice_expr.hpp"
+#include "core/state/rule_uses.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -68,11 +69,13 @@ struct SurgeWatch {
 // resolved (FlowState::surges, the first is the one being resolved). `target` is the surge target once selected (21.02
 // BEFORE MOVING: StartSurgeMove), until the move ends or is reverted; `distance_in` the move's maximum distance once
 // rolled (or at once for a fixed one), which stands for the offer (D-005: a reverted move started again rolls nothing).
+// M160 (D-166, M3): `record` is a record's "surge" block that allows it instead (`rule` then 0); JSON omitted when absent.
 struct SurgeOffer {
     UnitId unit;
     std::size_t rule = 0;
     std::optional<int> distance_in{};
     std::optional<UnitId> target{};
+    std::optional<RuleBlockRef> record{};
     friend bool operator==(const SurgeOffer&, const SurgeOffer&) = default;
 };
 

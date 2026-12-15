@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d166-test-0019",
+    "name": "Cowards",
+    "hash": "fnv1a64:d166000000000019"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "enemy_fall_back": {
+            "units": {
+              "not_keywords": [
+                "MONSTER",
+                "VEHICLE"
+              ]
+            },
+            "hazard": [
+              {
+                "subtract": 1,
+                "if": {
+                  "battle_shocked": true
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

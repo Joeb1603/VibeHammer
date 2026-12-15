@@ -345,6 +345,11 @@ void add(Fnv1a& h, const core::FlowState& f) {
             h.u64(0x6d6f6269ull);  // "mobi"
             h.flag(*m.mobile);
         }
+        if (m.rule_fall_back) h.u64(0x72666261ull);  // M160 (D-166): "rfba", a rule's Fall Back move
+        if (m.toward) {                              // M160 (D-166): a rule's move toward a unit
+            h.u64(0x746f7761ull);                    // "towa"
+            add(h, *m.toward);
+        }
     }
     h.flag(f.charge.has_value());
     if (f.charge) {
@@ -479,6 +484,10 @@ void add(Fnv1a& h, const core::FlowState& f) {
         h.u64(0x6d726f6cull);  // "mrol"
         add(h, *f.mobile_roll);
     }
+    if (f.mobile_rule) {  // M160 (D-166): a record's terrain roll, only while set
+        h.u64(0x6d72756cull);  // "mrul"
+        h.u64(*f.mobile_rule);
+    }
     if (f.disembarked_move) {
         h.u64(0x64736d76ull);  // "dsmv"
         add(h, *f.disembarked_move);
@@ -514,6 +523,12 @@ void add(Fnv1a& h, const core::FlowState& f) {
             add_opt_int(h, s.distance_in);
             h.flag(s.target.has_value());
             if (s.target) add(h, *s.target);
+            if (s.record) {  // M160 (D-166): a record's surge, only then
+                h.u64(0x73726563ull);  // "srec"
+                h.u64(s.record->record);
+                h.u64(s.record->effect);
+                h.u64(s.record->block);
+            }
         }
     }
 }

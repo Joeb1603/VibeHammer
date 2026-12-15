@@ -978,7 +978,9 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
             card.need = info->expression + ": how far the surge move can go (towards the surge target)";
             break;
         case core::RollKind::Mobile:  // M115 (D-117): 24.35
-            card.purpose = unit + " gained MOBILE for its move (Super-Heavy Walker)";
+            card.purpose = info->rule.empty()
+                               ? unit + " gained MOBILE for its move (Super-Heavy Walker)"
+                               : unit + " moved through a taller terrain feature (" + info->rule + ")";  // M160 (D-166)
             card.need = "On a 1 the unit is battle-shocked";
             break;
         case core::RollKind::RollOff:  // M126 (D-128): app 01.05.05

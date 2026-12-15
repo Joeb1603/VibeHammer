@@ -151,6 +151,8 @@ void to_json(Json& j, const MoveInProgress& v) {
     if (v.mobile) j["mobile"] = *v.mobile;  // D-117 (24.35): omitted when absent
     if (v.rule_move_in) j["rule_move_in"] = *v.rule_move_in;                     // D-152: omitted when absent
     if (v.instead_of_consolidation) j["instead_of_consolidation"] = true;  // D-152: omitted when false
+    if (v.rule_fall_back) j["rule_fall_back"] = true;                      // D-166: omitted when false
+    if (v.toward) j["toward"] = *v.toward;                                 // D-166: omitted when absent
 }
 void from_json(const Json& j, MoveInProgress& v) {
     j.at("unit").get_to(v.unit);
@@ -172,6 +174,9 @@ void from_json(const Json& j, MoveInProgress& v) {
     v.rule_move_in.reset();
     if (const auto it = j.find("rule_move_in"); it != j.end() && !it->is_null()) v.rule_move_in = it->get<int>();  // D-152
     v.instead_of_consolidation = j.value("instead_of_consolidation", false);  // D-152
+    v.rule_fall_back = j.value("rule_fall_back", false);                      // D-166
+    v.toward.reset();
+    if (const auto it = j.find("toward"); it != j.end() && !it->is_null()) v.toward = it->get<UnitId>();  // D-166
 }
 void to_json(Json& j, ConsolidationMode v) { j = std::string(consolidation_mode_name(v)); }
 void from_json(const Json& j, ConsolidationMode& v) {
@@ -652,6 +657,7 @@ void to_json(Json& j, const SurgeOffer& v) {
     j = Json{{"unit", v.unit}, {"rule", v.rule}};
     if (v.distance_in) j["distance_in"] = *v.distance_in;  // omitted until rolled
     if (v.target) j["target"] = *v.target;                 // omitted until selected
+    if (v.record) j["record"] = *v.record;                 // D-166: a record's surge, omitted otherwise
 }
 void from_json(const Json& j, SurgeOffer& v) {
     j.at("unit").get_to(v.unit);
@@ -660,6 +666,8 @@ void from_json(const Json& j, SurgeOffer& v) {
     if (const auto it = j.find("distance_in"); it != j.end() && !it->is_null()) v.distance_in = it->get<int>();
     v.target.reset();
     if (const auto it = j.find("target"); it != j.end() && !it->is_null()) v.target = it->get<UnitId>();
+    v.record.reset();
+    if (const auto it = j.find("record"); it != j.end() && !it->is_null()) v.record = it->get<RuleBlockRef>();  // D-166
 }
 
 // D-096 (M95): the open reaction window.
@@ -867,6 +875,7 @@ void to_json(Json& j, const FlowState& v) {
     // D-113 (M111): each omitted when absent or empty.
     if (v.embark) j["embark"] = *v.embark;
     if (v.mobile_roll) j["mobile_roll"] = *v.mobile_roll;  // D-117 (24.35): omitted when absent
+    if (v.mobile_rule) j["mobile_rule"] = *v.mobile_rule;  // D-166: omitted when absent
     if (v.disembark) j["disembark"] = *v.disembark;
     if (v.disembarked_move) j["disembarked_move"] = *v.disembarked_move;
     if (!v.emergency_disembarks.empty()) j["emergency_disembarks"] = v.emergency_disembarks;
@@ -931,6 +940,8 @@ void from_json(const Json& j, FlowState& v) {
     if (const auto it = j.find("embark"); it != j.end() && !it->is_null()) v.embark = it->get<UnitId>();
     v.mobile_roll.reset();
     if (const auto it = j.find("mobile_roll"); it != j.end() && !it->is_null()) v.mobile_roll = it->get<UnitId>();  // D-117
+    v.mobile_rule.reset();
+    if (const auto it = j.find("mobile_rule"); it != j.end() && !it->is_null()) v.mobile_rule = it->get<std::uint32_t>();  // D-166
     v.disembark.reset();
     if (const auto it = j.find("disembark"); it != j.end() && !it->is_null()) v.disembark = it->get<DisembarkInProgress>();
     v.disembarked_move.reset();

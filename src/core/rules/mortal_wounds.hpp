@@ -48,5 +48,8 @@ struct HazardRolls {
 [[nodiscard]] HazardRolls make_hazard_rolls(DiceSource& dice, const Unit& unit, int count);
 // D-096 (M95): the results of hazard-roll dice already rolled for `unit` (06.03), as make_hazard_rolls judges them.
 [[nodiscard]] HazardRolls judge_hazard_rolls(const Unit& unit, std::span<const int> faces);
+// M160 (D-166, M6): the same with `modifier` added to each roll (a Desperate Escape test's: "subtract 1 from each of
+// those Desperate Escape tests"); a modified 1-2 fails (own decision: no unmodified result is special).
+[[nodiscard]] HazardRolls judge_hazard_rolls(const Unit& unit, std::span<const int> faces, int modifier);
 
 }  // namespace wh40k::core
