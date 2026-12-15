@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d167-test-0007",
+    "name": "Sidearms",
+    "hash": "fnv1a64:d167000000000007"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Pistol",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

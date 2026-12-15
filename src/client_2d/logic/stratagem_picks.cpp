@@ -216,6 +216,8 @@ std::string target_words(const Json& t) {
         parts.push_back(is + "within Engagement Range of your " + t.at("engaged_with").get<std::string>());
     }
     if (t.value("unengaged", false)) parts.push_back(is + "not within Engagement Range of one or more enemy units");
+    // M161 (D-167, S3).
+    if (t.contains("away_in")) parts.push_back(is + "more than " + text_of(t.at("away_in")) + "\" away from all enemy units");
     std::string conditions;
     for (std::size_t i = 0; i < parts.size(); ++i) conditions += (i == 0 ? " that " : " and ") + parts[i];
     if (several) {
@@ -232,6 +234,18 @@ std::string weapons_words(const Json& attacks) {
     std::string s = attacks.contains("type") ? attacks.at("type").get<std::string>() + " " : std::string();
     if (attacks.contains("ability")) s += "[" + upper(attacks.at("ability").get<std::string>()) + "] ";
     std::string out = "its " + s + "weapons";
+    // M161 (D-167, G5, G2): weapons by name, and those without an ability.
+    if (attacks.contains("weapons")) {
+        std::string names;
+        for (const Json& n : attacks.at("weapons")) names += (names.empty() ? "" : " or ") + n.get<std::string>();
+        out = "its " + names;
+    }
+    if (attacks.contains("without")) {
+        std::string list;
+        for (const Json& n : attacks.at("without")) list += (list.empty() ? "" : " or ") + upper(n.get<std::string>());
+        out += " (excluding [" + list + "] weapons)";
+    }
+    if (attacks.value("critical_wound", false)) out += "' attacks that score a Critical Wound";
     // M153 (D-155): the attacks' conditions (Focus of Hatred's target, Eager for Vengeance's fall back).
     if (attacks.contains("target")) {
         const Json& t = attacks.at("target");
@@ -372,9 +386,70 @@ std::optional<std::string> move_block_words(const Json& b) {
     return std::nullopt;
 }
 
+// M161 (D-167, S2): a core stratagem's name from its JSON name ("HeroicIntervention" -> "Heroic Intervention").
+std::string stratagem_words(const std::string& json_name) {
+    for (const core::Stratagem s : core::kAllStratagems) {
+        if (core::stratagem_key(s) == json_name) return std::string(core::stratagem_name(s));
+    }
+    return json_name;
+}
+
+// M161 (D-167): grants, cover and eligibility, rules about rules, Fire Overwatch, and securing an objective.
+std::optional<std::string> m161_block_words(const Json& b) {
+    if (b.contains("no_cover")) return std::string("it cannot have the Benefit of Cover");  // G4
+    if (b.contains("ineligible")) {  // G4
+        const Json& x = b.at("ineligible");
+        const bool shoot = x.value("shoot", false);
+        const bool charge = x.value("charge", false);
+        return std::string("it is not eligible to ") + (shoot ? "shoot" : "") + (shoot && charge ? " or to " : "") +
+               (charge ? "declare a charge" : "");
+    }
+    if (b.contains("targetable_within")) {  // G4
+        const Json& x = b.at("targetable_within");
+        std::string s = "it can only be selected as the target of a ranged attack if the attacking model is within " +
+                        text_of(x.at("in")) + "\"";
+        if (x.contains("lone_operative_in")) {
+            s += " (within " + text_of(x.at("lone_operative_in")) + "\" while it has the Lone Operative ability)";
+        }
+        return s;
+    }
+    if (b.contains("rider")) {  // G6
+        const Json& x = b.at("rider");
+        const std::string rule = x.at("rule").get<std::string>();
+        if (x.value("both_options", false)) return "each time it uses " + rule + ", it selects every option";
+        if (x.contains("test_add")) return "each time it uses " + rule + ", add " + text_of(x.at("test_add")) + " to its test";
+        if (x.contains("test_subtract")) {
+            return "each time it uses " + rule + ", subtract " + text_of(x.at("test_subtract")) + " from its test";
+        }
+        if (x.value("test_reroll", false)) return "each time it uses " + rule + ", it can re-roll its test";
+        if (x.value("test_passed", false)) return "each time it uses " + rule + ", it automatically passes its test";
+        if (x.contains("mortal_wounds_add")) {
+            return "if it suffers one or more mortal wounds as a result of " + rule + ", add " +
+                   text_of(x.at("mortal_wounds_add")) + " to the number of mortal wounds it suffers";
+        }
+    }
+    if (b.contains("lose_rule")) return "it loses the " + b.at("lose_rule").at("rule").get<std::string>() + " ability";  // G6
+    if (b.contains("overwatch")) {  // S2
+        const Json& x = b.at("overwatch");
+        if (x.value("forbidden", false)) return std::string("enemy units cannot use the Fire Overwatch Stratagem to shoot at it");
+        return "each time it shoots with the Fire Overwatch Stratagem, its hits are scored on unmodified Hit rolls of " +
+               text_of(x.at("hits_on")) + "+";
+    }
+    if (b.contains("secure")) {  // O1
+        return std::string("each objective marker you control that it is within range of remains under your control "
+                           "until your opponent's Level of Control over it is greater than yours at the end of a phase "
+                           "(14.03)");
+    }
+    if (b.contains("modify") && b.at("modify").value("value", std::string()) == "W") {  // G5
+        return "add " + text_of(b.at("modify").at("add")) + " to the Wounds characteristic of its models";
+    }
+    return std::nullopt;
+}
+
 // M153 (D-155): the blocks a triggered rule or a passive one has beside the stratagems' (D-150's steps, D-149's re-rolls).
 std::optional<std::string> rule_block_words(const Json& b) {
     if (const std::optional<std::string> m = move_block_words(b)) return m;  // M160 (D-166)
+    if (const std::optional<std::string> m = m161_block_words(b)) return m;  // M161 (D-167)
     if (b.contains("test")) {
         const Json& t = b.at("test");
         const bool shock = t.value("kind", std::string()) == "battle_shock";
@@ -395,10 +470,29 @@ std::optional<std::string> rule_block_words(const Json& b) {
     }
     if (b.contains("cp")) {
         const Json& c = b.at("cp");
-        if (c.is_object() && c.contains("stratagem_cost")) {
-            const int by = c.at("stratagem_cost").get<int>();
-            return std::string(by < 0 ? "reduce" : "increase") + " that Stratagem's CP cost by " +
-                   std::to_string(by < 0 ? -by : by) + " (15.01.01)";
+        if (c.is_object() && (c.contains("stratagem_cost") || c.contains("free"))) {
+            // M161 (D-167, S1, S2): the stratagems it is for, 0CP, regardless of other uses, the opponent's use.
+            std::string which = "that Stratagem";
+            if (c.contains("stratagems")) {
+                which.clear();
+                for (const Json& n : c.at("stratagems")) {
+                    which += (which.empty() ? "the " : " or the ") + stratagem_words(n.get<std::string>());
+                }
+                which += " Stratagem";
+            }
+            std::string s;
+            if (c.value("free", false)) {
+                s = "you can use " + which + " for 0CP";
+            } else {
+                const int by = c.at("stratagem_cost").get<int>();
+                s = std::string(by < 0 ? "reduce" : "increase") + " " + which + "'s CP cost by " +
+                    std::to_string(by < 0 ? -by : by);
+            }
+            if (c.value("regardless", false)) {
+                s += ", even if you have already targeted a different unit with that Stratagem this phase";
+            }
+            if (c.value("opponent", false)) s = "when your opponent targets a unit with a Stratagem: " + s;
+            return s + " (15.01.01)";
         }
         return "you gain " + text_of(c) + "CP";
     }
@@ -506,12 +600,20 @@ std::string block_words(const Json& b) {
         const Json& m = b.at("modify");
         const Json attacks = m.value("attacks", Json::object());
         const std::string value = m.value("value", std::string("?"));
-        const std::string whose = attacks.value("against", false) ? "each attack that targets it" : weapons_words(attacks);
+        std::string whose = attacks.value("against", false) ? "each attack that targets it" : weapons_words(attacks);
+        if ((value == "Sv" || value == "InSv") && attacks.contains("type")) {  // M161 (D-167, G3): saves by attack type
+            whose = "its models against " + attacks.at("type").get<std::string>() + " attacks";
+        }
         if (m.contains("set")) return "the " + value + " of " + whose + " is " + text_of(m.at("set"));
         if (m.contains("worsen")) return "worsen the " + value + " of " + whose + " by " + text_of(m.at("worsen"));
         if (m.contains("improve")) return "improve the " + value + " of " + whose + " by " + text_of(m.at("improve"));
         if (m.contains("add")) return "add " + text_of(m.at("add")) + " to the " + value + " of " + whose;
         if (m.contains("subtract")) return "subtract " + text_of(m.at("subtract")) + " from the " + value + " of " + whose;
+        // M161 (D-167, G5): D halved ("halve the Damage characteristic of that attack").
+        if (m.contains("divide")) {
+            return "divide the " + value + " of " + whose + " by " + text_of(m.at("divide")) + ", rounding up";
+        }
+        if (m.contains("multiply")) return "multiply the " + value + " of " + whose + " by " + text_of(m.at("multiply"));
     }
     if (b.contains("grant")) {
         const Json& g = b.at("grant");

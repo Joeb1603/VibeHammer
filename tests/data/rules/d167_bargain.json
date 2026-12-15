@@ -1,0 +1,51 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d167-test-0018",
+    "name": "Bargain",
+    "hash": "fnv1a64:d167000000000018"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_shoot"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "test": {
+            "kind": "leadership",
+            "fail": [
+              {
+                "mortal_wounds": {
+                  "dice": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "choose": [
+            [
+              {
+                "grant": {
+                  "weapon_ability": "Lethal Hits"
+                }
+              }
+            ],
+            [
+              {
+                "grant": {
+                  "weapon_ability": "Sustained Hits 1"
+                }
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

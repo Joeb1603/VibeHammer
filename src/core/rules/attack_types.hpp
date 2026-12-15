@@ -125,6 +125,10 @@ struct AttackProfile {
     // M151 (D-153): Black Crusade: the [DEVASTATING WOUNDS] the record's effect gave this attack, whose mortal wounds its
     // unit's entry counts (record, effect, block). Omitted from JSON when none.
     std::optional<RuleBlockRef> devastating_count{};
+    // M161 (D-167, G5): "on a Critical Wound, improve the Armour Penetration characteristic of that attack": the AP of
+    // the attacks that score a critical wound (their pool split off after the wound rolls, app 05.03.02). Omitted from
+    // JSON when absent.
+    std::optional<int> critical_wound_ap{};
     friend bool operator==(const AttackProfile&, const AttackProfile&) = default;
 };
 

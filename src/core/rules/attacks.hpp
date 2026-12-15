@@ -63,6 +63,7 @@ struct AttackValues {
     std::vector<RuleBlockRef> roll_rules;  // M147 (D-149): the records' re-rolls and roll changes
     bool precision_on_critical_hit = false;          // M151 (D-153): Hive Predators
     std::optional<RuleBlockRef> devastating_count;  // M151 (D-153): Black Crusade's count
+    std::optional<Modified> critical_wound_ap;      // M161 (D-167, G5): the AP of an attack that scores a critical wound
     std::vector<WeaponAbility> attack_time_abilities;
     bool snap_shooting = false;
     int unmodified_hit_fails_to = 1;

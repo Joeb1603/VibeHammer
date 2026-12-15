@@ -53,5 +53,7 @@ inline constexpr float kChargeRangeInches = 12.0f;
 // 24.13: a unit is a Fights First unit while every model in it has Fights First: from a charge move this turn (11.04
 // After Moving), Counteroffensive this phase (15.12, D-097), or its datasheet (M105, D-107: has_fights_first).
 [[nodiscard]] bool is_fights_first_unit(const Unit& unit);
+// M161 (D-167, G1): with a conditional grant of Fights First read now (the engine's form).
+[[nodiscard]] bool is_fights_first_unit(const GameState& state, const Unit& unit);
 
 }  // namespace wh40k::core

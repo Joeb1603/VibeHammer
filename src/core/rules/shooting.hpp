@@ -40,6 +40,11 @@ namespace wh40k::core {
 
 // M101 (D-103): 24.19: does the unit have a ranged weapon profile with [INDIRECT FIRE] (10.07's ELIGIBLE IF)?
 [[nodiscard]] bool has_indirect_fire_weapon(const Unit& unit);
+// M161 (D-167, G2): with the [INDIRECT FIRE] a record grants now (Warp Rift Firepower).
+[[nodiscard]] bool has_indirect_fire_weapon(const GameState& state, const Unit& unit);
+// M161 (D-167, G2): whether 10.07's "remained stationary this turn" is recorded for the unit: it has an [INDIRECT FIRE]
+// weapon, or a record of its side could grant one later in the turn (only then, so every other state is as before).
+[[nodiscard]] bool may_shoot_indirect(const GameState& state, const Unit& unit);
 // 10.07 "the target is visible to one or more friendly units": a model of any unit of `side` can see `target` (06.01
 // with terrain, as shooting judges it).
 [[nodiscard]] bool unit_visible_to_side(const GameState& state, Side side, const Unit& target);

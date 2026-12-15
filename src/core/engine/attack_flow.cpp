@@ -183,21 +183,84 @@ bool casualty_decision_needed(const GameState& state, const AttackFlow& f) {
 void start_pool(GameState& state, std::size_t index, const WoundSplit& split) {
     AttackFlow& f = flow_of(state);
     const Unit& target = unit_ref(state, f.batches[index].target);
-    BatchInProgress b{index, split.saves, create_allocation_groups(state, target), std::nullopt, std::nullopt};
+    // M161 (D-167, G3): with the Sv and InSv against the batch's type of attacks.
+    const WeaponKind kind = f.context.type == AttackType::Fighting ? WeaponKind::Melee : WeaponKind::Ranged;
+    BatchInProgress b{index, split.saves, create_allocation_groups(state, target, kind), std::nullopt, std::nullopt};
     b.devastating = split.devastating;
     b.mortal = split.saves == 0;  // no normal damage to resolve first: straight to the mortal wounds (06.02)
     f.current = std::move(b);
 }
 
+// An attack pool (app 05.03.02): a profile and the wound rolls of its attacks.
+struct WoundPool {
+    AttackProfile profile;
+    WoundRolls rolls;
+};
+
+// M161 (D-167, G5): "on a Critical Wound, improve the AP of that attack": the attacks that scored a critical wound are a
+// pool of their own with that AP, resolved first (own decision, as the [PRECISION] pool); the others (24.23's automatic
+// wounds too) keep the profile's AP.
+void add_ap_pools(std::vector<WoundPool>& out, AttackProfile profile, const WoundRolls& wounds) {
+    if (!profile.critical_wound_ap || wounds.critical_wounds() == 0) {
+        out.push_back(WoundPool{std::move(profile), wounds});
+        return;
+    }
+    AttackProfile sharp = profile;
+    sharp.armour_penetration = *sharp.critical_wound_ap;
+    sharp.critical_wound_ap.reset();
+    WoundPool critical{std::move(sharp), WoundRolls{wounds.required, {}, 0}};
+    WoundPool rest{std::move(profile), WoundRolls{wounds.required, {}, wounds.automatic}};
+    for (const WoundRoll& r : wounds.rolls) {
+        (r.outcome == WoundOutcome::CriticalWound ? critical : rest).rolls.rolls.push_back(r);
+    }
+    out.push_back(std::move(critical));
+    out.push_back(std::move(rest));
+}
+
+// The batch's pools, in order, the first started now and the others queued in AttackFlow::pools: the last is batch
+// `index` (its profile replaced), each other a batch of its own (as M151's two pools were). A pool no attack of which
+// wounded is dropped. Returns false when the batch stays as it is.
+bool start_pools(GameState& state, std::size_t index, const std::vector<WoundPool>& pools) {
+    AttackFlow& f = flow_of(state);
+    std::vector<std::pair<const WoundPool*, WoundSplit>> live;
+    for (const WoundPool& p : pools) {
+        const WoundSplit split = split_wounds(p.profile, p.rolls);
+        if (split.saves + split.devastating > 0) live.emplace_back(&p, split);
+    }
+    if (live.empty() || (live.size() == 1 && live.front().first->profile == f.batches[index].profile)) return false;
+    const AttackBatch base = f.batches[index];
+    std::vector<std::size_t> batch_of(live.size(), index);
+    for (std::size_t i = 0; i + 1 < live.size(); ++i) {
+        AttackBatch pool = base;
+        pool.profile = live[i].first->profile;
+        f.batches.push_back(std::move(pool));
+        f.batch_done.push_back(false);
+        batch_of[i] = f.batches.size() - 1;
+    }
+    f.batches[index].profile = live.back().first->profile;
+    for (std::size_t i = 1; i < live.size(); ++i) {
+        f.pools.push_back(AttackPool{batch_of[i], live[i].second.saves, live[i].second.devastating});
+    }
+    start_pool(state, batch_of[0], live.front().second);
+    return true;
+}
+
 // M151 (D-153): Hive Predators: the batch's wound rolls split into app 05.03.02's attack pools: the attacks that scored
 // a critical hit, with [PRECISION] (24.28), and the others. Own decisions: the automatic wounds (24.23) and the first
 // wound rolls (in roll order) are those attacks' (the dice are rolled together, D-006); the [PRECISION] pool is
-// resolved first. Returns whether the batch was split (or given [PRECISION] whole).
-bool split_precision_pool(GameState& state, std::size_t index, const WoundRolls& wounds) {
+// resolved first. M161 (D-167, G5): each split again by its critical wounds' AP. Returns whether the batch was split
+// (or given [PRECISION] or the AP whole).
+bool split_pools(GameState& state, std::size_t index, const WoundRolls& wounds) {
     AttackFlow& f = flow_of(state);
     const int hits = std::exchange(f.precision_hits, 0);
-    if (!f.batches[index].profile.precision_on_critical_hit || hits <= 0) return false;
-    AttackProfile precise = f.batches[index].profile;
+    const AttackProfile& profile = f.batches[index].profile;
+    std::vector<WoundPool> pools;
+    if (!profile.precision_on_critical_hit || hits <= 0) {
+        if (!profile.critical_wound_ap) return false;
+        add_ap_pools(pools, profile, wounds);
+        return start_pools(state, index, pools);
+    }
+    AttackProfile precise = profile;
     precise.precision_on_critical_hit = false;
     // In the profile's canonical order (by kind, attacks.cpp), as attack_values places an Epic Challenge's.
     const WeaponAbility precision_ability = ability::Precision{};
@@ -210,25 +273,19 @@ bool split_precision_pool(GameState& state, std::size_t index, const WoundRolls&
                      wounds.automatic};
     WoundRolls rest{wounds.required, {wounds.rolls.begin() + static_cast<std::ptrdiff_t>(rolled), wounds.rolls.end()}, 0};
     const WoundSplit a = split_wounds(precise, first);
-    const WoundSplit b = split_wounds(f.batches[index].profile, rest);
-    if (a.saves + a.devastating == 0) return false;  // no attack of the pool wounded: the batch as it is
-    if (b.saves + b.devastating == 0) {
-        f.batches[index].profile = std::move(precise);  // every attack that wounded scored a critical hit
-        start_pool(state, index, a);
-        return true;
+    if (a.saves + a.devastating == 0) {  // no attack of the pool wounded: the batch as it is (but for the AP)
+        if (!profile.critical_wound_ap) return false;
+        add_ap_pools(pools, profile, wounds);
+        return start_pools(state, index, pools);
     }
-    AttackBatch pool = f.batches[index];
-    pool.profile = std::move(precise);
-    f.batches.push_back(std::move(pool));
-    f.batch_done.push_back(false);
-    f.pools.push_back(AttackPool{index, b.saves, b.devastating});
-    start_pool(state, f.batches.size() - 1, a);
-    return true;
+    add_ap_pools(pools, std::move(precise), first);
+    add_ap_pools(pools, profile, rest);
+    return start_pools(state, index, pools);
 }
 
 void after_wound_rolls(GameState& state, std::size_t index, const WoundRolls& wounds) {
     AttackFlow& f = flow_of(state);
-    if (split_precision_pool(state, index, wounds)) return;  // M151 (D-153)
+    if (split_pools(state, index, wounds)) return;  // M151 (D-153), M161 (D-167)
     // 24.10 (D-101): the critical wounds of a [DEVASTATING WOUNDS] batch end their attack sequence: no save roll.
     const WoundSplit split = split_wounds(f.batches[index].profile, wounds);
     if (split.saves == 0 && split.devastating == 0) {

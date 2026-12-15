@@ -255,7 +255,7 @@ bool model_visible(TerrainView& view, const Model& observer, const Unit& observe
 
 VisibilityProblem visibility_problem(const GameState& state, const Model& observer, const Unit& target) {
     if (beyond_lone_operative(state, observer, target)) {  // 24.24 (M105, D-107), before any line of sight
-        return {VisibilityProblemKind::LoneOperative, lone_operative_visibility_text(observer, target)};
+        return {VisibilityProblemKind::LoneOperative, lone_operative_visibility_text(state, observer, target)};
     }
     const Unit* own = find_unit_of_model(state, observer.id);
     const std::vector<PosedModel> blockers = model_blockers(state, own, target);

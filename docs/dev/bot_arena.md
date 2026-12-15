@@ -586,3 +586,8 @@ than M158.
 M159 (D-165) adds triggers and their steps to the record format; no stock record uses them, so play is unchanged. The
 proof: the thirteen runs at 40 games and the matrix at 75 (army rules off) identical, line for line, to the M158 binary
 (595 of 595 games), and the seven army-rules runs (315 games) identical too, the `state` hash included.
+
+M160 (D-166) and M161 (D-167) add reserves, set-up and moves, then grants, stratagems and objectives, to the record
+format; no stock record uses them, so play is unchanged. M161's proof: the thirteen runs at 40 games and the matrix at 75
+(army rules off) identical, line for line, to the M160 binary (595 of 595 games), and the seven army-rules runs (315
+games) identical too, the `state` hash included (`ar_matrix` still `d15d3a672a7290bd`).

@@ -55,13 +55,13 @@ void note_step_actor(GameState& state, Side side) {
 
 bool can_select_to_fight(const GameState& state, Side side, FightSubStep sub_step) {
     return side_has(state, side, [&](const Unit& u) {
-        return eligible_to_fight(state, u) && (sub_step == FightSubStep::Remaining || is_fights_first_unit(u));
+        return eligible_to_fight(state, u) && (sub_step == FightSubStep::Remaining || is_fights_first_unit(state, u));
     });
 }
 
 bool any_fights_first_eligible(const GameState& state) {
     return std::any_of(state.units.begin(), state.units.end(),
-                       [&](const Unit& u) { return eligible_to_fight(state, u) && is_fights_first_unit(u); });
+                       [&](const Unit& u) { return eligible_to_fight(state, u) && is_fights_first_unit(state, u); });
 }
 
 bool any_eligible(const GameState& state, std::optional<Side> side = std::nullopt) {
@@ -113,7 +113,7 @@ std::optional<UnitId> must_fight_next(const GameState& state, Side side) {
     const FightSequence& seq = *state.flow.fight_sequence;
     const Unit* u = state.find_unit(*seq.next_to_fight);
     if (u == nullptr || u->side != side || !eligible_to_fight(state, *u)) return std::nullopt;
-    if (seq.sub_step == FightSubStep::FightsFirst && !is_fights_first_unit(*u)) return std::nullopt;
+    if (seq.sub_step == FightSubStep::FightsFirst && !is_fights_first_unit(state, *u)) return std::nullopt;
     for (const FightType t : {FightType::Normal, FightType::Overrun}) {
         if (!fight_type_problem(state, *u, t)) return u->id;
     }
@@ -329,7 +329,7 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::Select
     for (const Unit& u : state.units) {
         if (u.side != seq.selecting || !eligible_to_fight(state, u)) continue;
         if (must && u.id != *must) continue;
-        if (seq.sub_step == FightSubStep::FightsFirst && !is_fights_first_unit(u)) continue;
+        if (seq.sub_step == FightSubStep::FightsFirst && !is_fights_first_unit(state, u)) continue;
         for (const FightType t : {FightType::Normal, FightType::Overrun}) {
             if (!fight_type_problem(state, u, t)) out.push_back(action::SelectToFight{u.id, t});
         }
@@ -363,7 +363,7 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
     } else if (const std::optional<UnitId> must = must_fight_next(state, side); must && a.unit != *must) {
         return ValidationResult::failure("15.12: Counteroffensive: " + unit_label(*must) + " must be the next unit " +
                                          side_label(side) + " selects to fight");
-    } else if (state.flow.fight_sequence->sub_step == FightSubStep::FightsFirst && !is_fights_first_unit(*u)) {
+    } else if (state.flow.fight_sequence->sub_step == FightSubStep::FightsFirst && !is_fights_first_unit(state, *u)) {
         return ValidationResult::failure("12.04: only Fights First units can be selected in the Resolve Fights First "
                                          "Combats step");
     }

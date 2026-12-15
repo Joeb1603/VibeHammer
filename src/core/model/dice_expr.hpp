@@ -13,6 +13,10 @@ struct DiceExpr {
     std::uint8_t num_dice = 0;  // 0 => fixed value equal to `modifier`
     std::uint8_t sides = 0;     // 3 or 6 when num_dice > 0
     std::int16_t modifier = 0;
+    // M161 (D-167, G5): a random value halved (or divided by more) once rolled, rounding up (02.02.01's step 4 on a
+    // random D: "halve the Damage characteristic of that attack", 02.02.03's damage roll then its modifiers); 0: none.
+    // Written "(D6+1)/2" ("D6/2" without a modifier); never on a fixed value (the pipeline divides that itself).
+    std::uint8_t divide = 0;
 
     [[nodiscard]] static constexpr DiceExpr fixed(int value) noexcept {
         return DiceExpr{0, 0, static_cast<std::int16_t>(value)};
@@ -21,8 +25,15 @@ struct DiceExpr {
     // Precondition: is_fixed() (std::logic_error otherwise: a programmer error).
     [[nodiscard]] int fixed_value() const;
     // The most and the least it can roll (01.05: a D3 is 1-3); the value itself when fixed.
-    [[nodiscard]] constexpr int max_value() const noexcept { return num_dice * sides + modifier; }
-    [[nodiscard]] constexpr int min_value() const noexcept { return num_dice + modifier; }
+    [[nodiscard]] constexpr int max_value() const noexcept { return divided(num_dice * sides + modifier); }
+    [[nodiscard]] constexpr int min_value() const noexcept { return divided(num_dice + modifier); }
+    // M161 (D-167): a rolled total with `divide` applied (rounding up, at least 1).
+    [[nodiscard]] constexpr int divided(int total) const noexcept {
+        if (divide <= 1) return total;
+        const int d = divide;
+        const int q = total > 0 ? (total + d - 1) / d : 0;
+        return q < 1 ? 1 : q;
+    }
 
     friend bool operator==(const DiceExpr&, const DiceExpr&) = default;
 };

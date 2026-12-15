@@ -43,6 +43,7 @@ bool lists_have(const std::vector<std::string>& keywords, const std::vector<std:
 }  // namespace
 
 bool granted_in_effect(const Unit& unit, const GrantedRule& g) {
+    if (g.effect) return false;  // M161 (D-167): a conditional grant is read only with the state (grant_holds_now)
     if (g.sources.empty()) return true;
     return std::any_of(unit.models.begin(), unit.models.end(), [&g](const Model& m) {
         return std::find(g.sources.begin(), g.sources.end(), m.id) != g.sources.end();

@@ -148,8 +148,54 @@ std::vector<AbilityText> all_part_abilities(const Unit& unit) {
 }
 
 bool has_stealth(const Unit& unit) { return every_model_has<unit_ability::Stealth>(unit); }
+bool has_stealth(const GameState& state, const Unit& unit) { return every_model_has<unit_ability::Stealth>(state, unit); }
 
 bool has_fights_first(const Unit& unit) { return every_model_has<unit_ability::FightsFirst>(unit); }
+bool has_fights_first(const GameState& state, const Unit& unit) {
+    return every_model_has<unit_ability::FightsFirst>(state, unit);
+}
+
+namespace {
+
+// M161 (D-167, G1): whether a model of the unit has a grant (the old forms are read exactly as before without one).
+bool any_grant(const Unit& unit) {
+    return std::any_of(unit.models.begin(), unit.models.end(), [](const Model& m) { return !m.granted.empty(); });
+}
+
+// M161 (D-167, G1): each model's own abilities with the core abilities granted to it now (`now`: a grant's test).
+template <typename Now>
+std::vector<std::vector<AbilityText>> per_model_with_grants(const Unit& unit, Now&& now) {
+    std::vector<std::vector<AbilityText>> out;
+    out.reserve(unit.models.size());
+    for (const Model& m : unit.models) {
+        std::vector<AbilityText> own = model_abilities(unit, m);
+        for (const GrantedRule& g : m.granted) {
+            if (g.ability && now(g)) own.push_back(*g.ability);
+        }
+        out.push_back(std::move(own));
+    }
+    return out;
+}
+
+// 24.24 with app 24.24.01 (D-109) over per-model lists: every model has it, at the highest value among them.
+std::optional<int> lone_operative_of(const std::vector<std::vector<AbilityText>>& per_model) {
+    std::optional<int> x;
+    if (per_model.empty()) return x;
+    for (const std::vector<AbilityText>& own : per_model) {
+        const std::optional<int> v = lone_operative_inches(own);
+        if (!v) return std::nullopt;
+        if (!x || *v > *x) x = v;
+    }
+    return x;
+}
+
+std::optional<float> lone_operative_bounded(std::optional<int> x) {
+    if (!x) return std::nullopt;
+    // App 02.02.01 (D-107): no better than 9", no worse than 30".
+    return inches_to_mm(static_cast<float>(std::clamp(*x, kLoneOperativeMinInches, kLoneOperativeMaxInches)));
+}
+
+}  // namespace
 
 bool has_infiltrators(const Unit& unit) { return every_model_has<unit_ability::Infiltrators>(unit); }
 
@@ -157,13 +203,22 @@ bool has_deep_strike(const Unit& unit) { return every_model_has<unit_ability::De
 
 std::optional<float> scout_move_mm(const Unit& unit) {
     // D-109 (M107): an attached unit takes 24.02's per-model rule (D-105: each model's highest X, then the lowest).
-    const std::optional<int> x =
-        unit.attached.empty() ? scouts_inches(unit.abilities) : scouts_inches(per_model_abilities(unit));
+    // M161 (D-167, G1): so does a unit with a grant (a conditional grant of Scouts is refused: never one here).
+    std::optional<int> x;
+    if (any_grant(unit)) {
+        x = scouts_inches(per_model_with_grants(unit, [&unit](const GrantedRule& g) { return granted_in_effect(unit, g); }));
+    } else {
+        x = unit.attached.empty() ? scouts_inches(unit.abilities) : scouts_inches(per_model_abilities(unit));
+    }
     if (!x) return std::nullopt;
     return inches_to_mm(static_cast<float>(*x));
 }
 
 std::optional<float> lone_operative_mm(const Unit& unit) {
+    if (any_grant(unit)) {  // M161 (D-167, G1)
+        return lone_operative_bounded(
+            lone_operative_of(per_model_with_grants(unit, [&unit](const GrantedRule& g) { return granted_in_effect(unit, g); })));
+    }
     std::optional<int> x;
     if (unit.attached.empty()) {
         x = lone_operative_inches(unit.abilities);
@@ -180,8 +235,14 @@ std::optional<float> lone_operative_mm(const Unit& unit) {
     return inches_to_mm(static_cast<float>(std::clamp(*x, kLoneOperativeMinInches, kLoneOperativeMaxInches)));
 }
 
+std::optional<float> lone_operative_mm(const GameState& state, const Unit& unit) {
+    if (!any_grant(unit)) return lone_operative_mm(unit);
+    return lone_operative_bounded(lone_operative_of(
+        per_model_with_grants(unit, [&](const GrantedRule& g) { return grant_holds_now(state, unit, g); })));
+}
+
 bool beyond_lone_operative(const GameState& state, const Model& observer, const Unit& target) {
-    const std::optional<float> x = lone_operative_mm(target);
+    const std::optional<float> x = lone_operative_mm(state, target);
     if (!x) return false;
     const std::optional<float> d = model_distance_to_unit(observer, observer.position, target);
     if (!d || within(*d, *x)) return false;  // D-009: within X" of the unit, edge to edge
@@ -190,15 +251,16 @@ bool beyond_lone_operative(const GameState& state, const Model& observer, const 
     return own == nullptr || own->side != target.side;
 }
 
-std::string lone_operative_visibility_text(const Model& observer, const Unit& target) {
-    const float x = lone_operative_mm(target).value_or(0.0f);
+std::string lone_operative_visibility_text(const GameState& state, const Model& observer, const Unit& target) {
+    const float x = lone_operative_mm(state, target).value_or(0.0f);
     const float d = model_distance_to_unit(observer, observer.position, target).value_or(0.0f);
     return "24.24: " + unit_text(target.id) + " has Lone Operative: it is not visible to enemy models more than " +
            format_inches(x) + " away (" + model_text(observer.id) + " is " + format_inches(d) + " from it)";
 }
 
-std::string lone_operative_indirect_text(const Model& observer, const Unit& target, const std::string& profile) {
-    const float x = lone_operative_mm(target).value_or(0.0f);
+std::string lone_operative_indirect_text(const GameState& state, const Model& observer, const Unit& target,
+                                         const std::string& profile) {
+    const float x = lone_operative_mm(state, target).value_or(0.0f);
     const float d = model_distance_to_unit(observer, observer.position, target).value_or(0.0f);
     return "24.24: " + unit_text(target.id) + " has Lone Operative: [INDIRECT FIRE] weapons ('" + profile +
            "') can target it only from within " + format_inches(x) + " (" + model_text(observer.id) + " is " +

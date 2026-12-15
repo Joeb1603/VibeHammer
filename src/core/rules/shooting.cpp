@@ -162,7 +162,7 @@ public:
     // The 06.01 reason `target` can't be selected by `model` (only when it isn't visible). M88 (D-088): with terrain,
     // visibility_problem's (13.09, 13.10 / 13.11 or 06.01).
     std::string not_visible_reason(const Model& model, const Unit& target) const {
-        if (beyond_lone_operative(state_, model, target)) return lone_operative_visibility_text(model, target);
+        if (beyond_lone_operative(state_, model, target)) return lone_operative_visibility_text(state_, model, target);
         if (state_.terrain.empty()) {
             return "06.01: " + unit_label(target.id) + " is not visible to " + model_label(model.id);
         }
@@ -202,6 +202,9 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
         return "15.09: " + unit_label(target.id) + " is not within 24\" of " + unit_label(unit.id) +
                " (snap shooting)";
     }
+    if (snap && record_overwatch_forbidden(facts.state(), target)) {  // M161 (D-167, S2)
+        return "15.08 (D-167): enemy units cannot use Fire Overwatch to shoot at " + unit_label(target.id) + " (a rule)";
+    }
     if (snap && facts.target_engaged(target)) {
         // 07.02.01 Out of Phase Rules (app, D-097): 17.03 is "in your Shooting phase", so an engaged MONSTER/VEHICLE
         // unit is no exception when snap shooting.
@@ -235,13 +238,14 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
     // 24.24 (M105, D-107): a Lone Operative unit "cannot be targeted by [INDIRECT FIRE] weapons unless the attacking
     // model is within X" of this unit", in any shooting type.
     if (abilities.has<ability::IndirectFire>() && beyond_lone_operative(facts.state(), model, target)) {
-        return lone_operative_indirect_text(model, target, profile.name);
+        return lone_operative_indirect_text(facts.state(), model, target, profile.name);
     }
     // 10.07 (M101, D-103): "[INDIRECT FIRE] weapons in your unit can target units that are not visible to the attacking
     // model" in indirect shooting; every other weapon needs visibility as usual.
     if (!indirect_at(type, abilities) && !facts.visible(model, target)) {
         return facts.not_visible_reason(model, target);
     }
+    if (auto p = record_targetable_problem(facts.state(), model, target)) return p;  // M161 (D-167, G4)
     if (!target_within_range(model, profile, target)) {
         return "04.02: " + unit_label(target.id) + " is not within range (" + format_inches(*profile.range_mm) + ") of " +
                model_label(model.id) + "'s '" + profile.name + "'";
@@ -256,7 +260,8 @@ bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profil
     const WeaponAbilities abilities = weapon_abilities(facts.state(), unit, model, profile);  // D-147: in play
     const bool close_quarters = type == ShootingType::CloseQuarters;
     if (hunter_problem(profile, target)) return false;  // app 04.01.03 (M136, D-138)
-    if (type == ShootingType::Snap && (!within_snap_range(unit, target) || facts.target_engaged(target))) {
+    if (type == ShootingType::Snap && (!within_snap_range(unit, target) || facts.target_engaged(target) ||
+                                       record_overwatch_forbidden(facts.state(), target))) {
         return false;  // 15.09, 04.02 (07.02.01: no 17.03 exception)
     }
     const bool monster_vehicle = is_monster_or_vehicle(unit, model);
@@ -273,6 +278,7 @@ bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profil
     }
     // 24.24 (M105, D-107): no [INDIRECT FIRE] weapon from more than a Lone Operative's X" away.
     if (abilities.has<ability::IndirectFire>() && beyond_lone_operative(facts.state(), model, target)) return false;
+    if (record_targetable_problem(facts.state(), model, target)) return false;  // M161 (D-167, G4)
     // 04.02, 06.01 (10.07: not for an [INDIRECT FIRE] weapon in indirect shooting)
     return target_within_range(model, profile, target) && (indirect_at(type, abilities) || facts.visible(model, target));
 }
@@ -378,6 +384,9 @@ std::optional<std::string> unit_shoot_problem(const GameState& state, const Unit
     if (unit.turn_flags.fell_back && !record_eligible_after(state, unit, false, MoveType::FallBack)) {
         return "09.07: " + unit_label(unit.id) + " made a fall-back move this turn and is not eligible to shoot";
     }
+    if (record_ineligible(state, unit, false)) {  // M161 (D-167, G4)
+        return "10.02 (D-167): " + unit_label(unit.id) + " is not eligible to shoot (a rule)";
+    }
     if (action_bars_shooting(unit)) {  // M108 (D-110)
         return "16.01: " + unit_label(unit.id) + " started an action this turn and is not eligible to shoot";
     }
@@ -426,7 +435,8 @@ std::optional<std::string> shooting_type_problem(const GameState& state, const U
             // 10.07 (M101, D-103): unengaged, no advance move this turn, one or more [INDIRECT FIRE] weapons.
             if (engaged) return rule + ": " + who + " is engaged; indirect shooting needs an unengaged unit";
             if (barred) return rule + ": " + who + " made an advance move this turn";
-            if (!has_indirect_fire_weapon(unit)) return rule + ": " + who + " has no [INDIRECT FIRE] weapons";  // 24.19
+            // M161 (D-167, G2): or one a record grants it now.
+            if (!has_indirect_fire_weapon(state, unit)) return rule + ": " + who + " has no [INDIRECT FIRE] weapons";  // 24.19
             return std::nullopt;
     }
     throw std::logic_error("invalid ShootingType");
@@ -460,6 +470,17 @@ bool has_indirect_fire_weapon(const Unit& unit) {
     return unit_has_ranged_profile(unit, [&unit](const Model& m, const WeaponProfile& p) {
         return weapon_abilities(unit, m, p).has<ability::IndirectFire>();
     });
+}
+
+bool has_indirect_fire_weapon(const GameState& state, const Unit& unit) {
+    if (has_indirect_fire_weapon(unit) || !records_in_play(state)) return has_indirect_fire_weapon(unit);
+    return unit_has_ranged_profile(unit, [&](const Model& m, const WeaponProfile& p) {
+        return weapon_abilities(state, unit, m, p).has<ability::IndirectFire>();
+    });
+}
+
+bool may_shoot_indirect(const GameState& state, const Unit& unit) {
+    return has_indirect_fire_weapon(unit) || record_may_grant(state, unit.side, ability::IndirectFire{});
 }
 
 bool unit_visible_to_side(const GameState& state, Side side, const Unit& target) {
@@ -651,7 +672,7 @@ std::vector<WeaponSelection> make_weapon_selections(const GameState& state, cons
         // 24.33 Stealth (M105, D-107): "each time a ranged attack targets that unit, that unit has the benefit of cover
         // against that attack", terrain or not; not against [IGNORES COVER] (24.18: "including from rules that give a
         // model or unit the benefit of cover (e.g. Stealth)"), and a [PSYCHIC] weapon ignores the worsened BS (24.29).
-        if (cover_can_apply(abilities) && !sel.benefit_of_cover && target != nullptr && has_stealth(*target)) {
+        if (cover_can_apply(abilities) && !sel.benefit_of_cover && target != nullptr && has_stealth(state, *target)) {
             sel.benefit_of_cover = true;
         }
         // 22.05 Plunging Fire (M146, D-148): "each time a model makes a ranged attack that targets a visible unit
@@ -683,6 +704,11 @@ std::vector<WeaponSelection> make_weapon_selections(const GameState& state, cons
             auto it = cover.find(key);
             if (it == cover.end()) it = cover.emplace(key, benefit_of_cover(*view, model, *target)).first;
             sel.benefit_of_cover = it->second;
+        }
+        // M161 (D-167, G4): a record's "no_cover" on the target, or [IGNORES COVER] granted for the attacks at it.
+        if (sel.benefit_of_cover && target != nullptr && records_in_play(state) &&
+            record_denies_cover(state, unit, model, profile, *target)) {
+            sel.benefit_of_cover = false;
         }
         out.push_back(sel);
     }

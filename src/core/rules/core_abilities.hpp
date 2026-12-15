@@ -57,6 +57,34 @@ template <typename T>
     return false;
 }
 
+// M161 (D-167, G1): a record's grant in effect now: granted_in_effect, or a conditional grant (GrantedRule::effect)
+// while its source is in the unit and its effect's "while" holds for the unit's state (defined with the records'
+// queries, core/rules/record_effects.cpp).
+[[nodiscard]] bool grant_holds_now(const GameState& state, const Unit& unit, const GrantedRule& g);
+
+template <typename T>
+[[nodiscard]] bool has_granted_core_ability(const GameState& state, const Unit& unit, const Model& model) {
+    for (const GrantedRule& g : model.granted) {
+        if (g.ability && g.ability->ability && std::holds_alternative<T>(*g.ability->ability) &&
+            grant_holds_now(state, unit, g)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// M161 (D-167, G1): every_model_has with the conditional grants read now (the same without a grant).
+template <typename T>
+[[nodiscard]] bool every_model_has(const GameState& state, const Unit& unit) {
+    if (unit.attached.empty() && has_core_ability<T>(unit.abilities)) return true;
+    if (unit.models.empty()) return false;
+    for (const Model& m : unit.models) {
+        const bool own = !unit.attached.empty() && has_core_ability<T>(model_abilities(unit, m));
+        if (!own && (m.granted.empty() || !has_granted_core_ability<T>(state, unit, m))) return false;
+    }
+    return true;
+}
+
 template <typename T>
 [[nodiscard]] bool every_model_has(const Unit& unit) {
     if (unit.attached.empty()) {
@@ -121,10 +149,14 @@ template <typename T>
 // 24.33 Stealth: "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has
 // the benefit of cover against that attack (13.08)." every_model_has (D-109: per model in an attached unit).
 [[nodiscard]] bool has_stealth(const Unit& unit);
+// M161 (D-167, G1): with a conditional grant read now (Stealth while a condition holds).
+[[nodiscard]] bool has_stealth(const GameState& state, const Unit& unit);
 
 // 24.13 Fights First as a datasheet ability: "While every model in a unit has this ability, that unit is a Fights First
 // unit" (12.04). The charge's Fights First (11.04) and Counteroffensive's (15.12) are flags: is_fights_first_unit.
 [[nodiscard]] bool has_fights_first(const Unit& unit);
+// M161 (D-167, G1): with a conditional grant read now (Fights First while within 6\" of a friendly unit).
+[[nodiscard]] bool has_fights_first(const GameState& state, const Unit& unit);
 
 // App 02.02.01 Other Modified Rules: "Detection range and Lone Operative cannot be better than 9" or worse than 30""
 // (D-107, own decision: applied to the ability's X as well as to modifiers, of which the game has none).
@@ -135,7 +167,10 @@ inline constexpr int kLoneOperativeMaxInches = 30;
 // (24.02, D-105; the app's 24.24.01 takes the highest among a unit's models), bounded by app 02.02.01 (9" to 30").
 // D-109 (M107): "unless part of an attached unit": the app's 24.24.01: an attached unit has it while every model now in
 // it has it (so also once below starting strength with only such models left), at the highest X among them.
+// M161 (D-167, G1): a record's grant of Lone Operative X" counts as the datasheet's (every model has it, own or granted,
+// at the highest X), and the form with the state reads a conditional grant ("while this model is within 3\" of ...").
 [[nodiscard]] std::optional<float> lone_operative_mm(const Unit& unit);
+[[nodiscard]] std::optional<float> lone_operative_mm(const GameState& state, const Unit& unit);
 
 // 24.24: `observer`, a model of an enemy unit of `target`, is more than `target`'s Lone Operative distance from every
 // model of `target` (D-009: within is edge to edge, EPS_MM), so `target` is not visible to it ("this unit is not
@@ -145,8 +180,8 @@ inline constexpr int kLoneOperativeMaxInches = 30;
 [[nodiscard]] bool beyond_lone_operative(const GameState& state, const Model& observer, const Unit& target);
 
 // The rule-cited reasons for the two refusals of beyond_lone_operative (the observer's distance to the unit in them).
-[[nodiscard]] std::string lone_operative_visibility_text(const Model& observer, const Unit& target);
-[[nodiscard]] std::string lone_operative_indirect_text(const Model& observer, const Unit& target,
+[[nodiscard]] std::string lone_operative_visibility_text(const GameState& state, const Model& observer, const Unit& target);
+[[nodiscard]] std::string lone_operative_indirect_text(const GameState& state, const Model& observer, const Unit& target,
                                                        const std::string& profile);
 
 // ---- The rules of M106 (D-108): Infiltrators and Scouts, applied ----
@@ -163,7 +198,7 @@ inline constexpr int kLoneOperativeMaxInches = 30;
 
 // 24.31 / 24.32 Scouts X": the scout move's maximum distance in mm (24.02's instance: the highest X, D-105), nullopt
 // without the ability. D-109 (M107): for an attached unit, 24.02's per-model rule (scouts_inches with one list per
-// model).
+// model). M161 (D-167, G1): a record's grant of Scouts X" counts as each model's own (24.02's per-model rule then).
 [[nodiscard]] std::optional<float> scout_move_mm(const Unit& unit);
 
 }  // namespace wh40k::core

@@ -252,6 +252,16 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
     if (t.eligible_to_fight && !eligible_to_fight(state, *u)) return not_target + " (it is not eligible to fight, 12.04)";
     // M150 (D-152): "not within Engagement Range of one or more enemy units".
     if (t.unengaged && is_engaged(state, *u)) return not_target + " (it is within Engagement Range of an enemy unit)";
+    if (t.away_in > 0) {  // M161 (D-167, S3): "more than N\" away from all enemy units"
+        const float range = inches_to_mm(static_cast<float>(t.away_in));
+        for (const Unit& v : state.units) {
+            if (v.side == side || is_destroyed(v)) continue;
+            const std::optional<float> d = unit_distance(*u, v);
+            if (d && !more_than(*d, range)) {
+                return not_target + " (it is not more than " + std::to_string(t.away_in) + "\" from every enemy unit)";
+            }
+        }
+    }
     if (t.near_trigger_unit > 0) {  // "within 8\" of that enemy unit"
         const Unit* other = moment.unit ? on_field(state, *moment.unit) : nullptr;
         const std::optional<float> d = other != nullptr ? unit_distance(*u, *other) : std::nullopt;
@@ -287,10 +297,12 @@ std::optional<std::string> faction_stratagem_problem(const GameState& state, Sid
     const std::string name = label_of(state, s);
     const std::size_t i = side_index(side);
     if (targets.empty()) return "15.01: select the unit(s) " + name + " targets";
+    // M161 (D-167, S1): the opponent's increases first, then the use's own change (15.01.01).
+    const int base = r.stratagem->cp + stratagem_increase(state, side, targets);
     if (discount) {
-        if (auto p = discount_problem(state, side, r.stratagem->cp, targets, *discount)) return p;
+        if (auto p = discount_problem(state, side, base, targets, *discount, s)) return p;
     }
-    const int cost = discounted_cost(state, r.stratagem->cp, discount);
+    const int cost = discounted_cost(state, base, discount);
     if (state.command_points[i] < cost) {
         return "15.01: " + side_label(side) + " has " + std::to_string(state.command_points[i]) + " CP; " + name +
                " costs " + std::to_string(cost) + "CP";
@@ -375,23 +387,25 @@ bool can_use_faction_stratagem(const GameState& state, Side side, const Stratage
 }
 
 std::vector<RuleBlockRef> stratagem_discounts(const GameState& state, Side side, int base,
-                                              const std::vector<UnitId>& targets) {
+                                              const std::vector<UnitId>& targets, std::optional<Stratagem> s) {
     std::vector<RuleBlockRef> out;
-    if (base <= 0 || !records_in_play(state)) return out;  // own decision (D-151): no change offered to a 0CP use
+    // Own decision (D-151): no change offered to a 0CP use, but D-167's "regardless" (discount_problem).
+    if (!records_in_play(state)) return out;
     const ArmyRulesState& ar = *state.army_rules;
     for (std::uint32_t ri = 0; ri < ar.records.size(); ++ri) {
         const std::vector<RecordEffect>& effects = ar.records[ri].effects;
         for (std::uint32_t ei = 0; ei < effects.size(); ++ei) {
             if (!effects[ei].stratagem_cost) continue;
             const RuleBlockRef ref{ri, ei, 0};
-            if (!discount_problem(state, side, base, targets, ref)) out.push_back(ref);
+            if (!discount_problem(state, side, base, targets, ref, s)) out.push_back(ref);
         }
     }
     return out;
 }
 
 std::optional<std::string> discount_problem(const GameState& state, Side side, int base,
-                                            const std::vector<UnitId>& targets, const RuleBlockRef& d) {
+                                            const std::vector<UnitId>& targets, const RuleBlockRef& d,
+                                            std::optional<Stratagem> s) {
     if (!records_in_play(state) || d.record >= state.army_rules->records.size() ||
         d.effect >= state.army_rules->records[d.record].effects.size() ||
         !state.army_rules->records[d.record].effects[d.effect].stratagem_cost || d.block != 0) {
@@ -401,7 +415,12 @@ std::optional<std::string> discount_problem(const GameState& state, Side side, i
     const RecordEffect& e = ar.records[d.record].effects[d.effect];
     const std::string name = record_name(state, d.record);
     if (!attached_to(ar, d.record, side)) return "15.01.01 (D-151): " + name + " is not " + side_label(side) + "'s rule";
-    if (base <= 0) return "15.01.01: the stratagem costs 0CP already (never below 0)";
+    if (e.cost_opponent) return "15.01.01 (D-167): " + name + " increases the opponent's cost, as it applies";
+    // M161 (D-167, S2): a change for some core stratagems only; "regardless" is offered at 0CP too.
+    if (!e.cost_stratagems.empty() && (!s || !contains(e.cost_stratagems, *s))) {
+        return "15.01.01 (D-167): " + name + " changes the cost of other stratagems";
+    }
+    if (base <= 0 && !e.cost_regardless) return "15.01.01: the stratagem costs 0CP already (never below 0)";
     if (cost_rule_spent(state, d, side)) {
         return "15.01.01 (D-151): " + name + " can be used " + std::string(limit_words(e.limit)) + " (app 01.03.01), and " +
                side_label(side) + " has used it";
@@ -419,7 +438,43 @@ int discounted_cost(const GameState& state, int base, std::optional<RuleBlockRef
     if (!discount || !state.army_rules || discount->record >= state.army_rules->records.size()) return base;
     const std::vector<RecordEffect>& effects = state.army_rules->records[discount->record].effects;
     if (discount->effect >= effects.size() || !effects[discount->effect].stratagem_cost) return base;
+    if (effects[discount->effect].cost_free) return 0;  // M161 (D-167, S2): "for 0CP"
     return std::max(0, base + *effects[discount->effect].stratagem_cost);  // 15.01.01: never below 0CP
+}
+
+bool discount_regardless(const GameState& state, std::optional<RuleBlockRef> discount) {
+    if (!discount || !state.army_rules || discount->record >= state.army_rules->records.size()) return false;
+    const std::vector<RecordEffect>& effects = state.army_rules->records[discount->record].effects;
+    return discount->effect < effects.size() && effects[discount->effect].cost_regardless;
+}
+
+std::vector<RuleBlockRef> stratagem_increases(const GameState& state, Side side, const std::vector<UnitId>& targets) {
+    std::vector<RuleBlockRef> out;
+    if (!records_in_play(state)) return out;
+    const ArmyRulesState& ar = *state.army_rules;
+    const Side rule_side = opponent(side);
+    for (std::uint32_t ri = 0; ri < ar.records.size(); ++ri) {
+        const std::vector<RecordEffect>& effects = ar.records[ri].effects;
+        for (std::uint32_t ei = 0; ei < effects.size(); ++ei) {
+            const RecordEffect& e = effects[ei];
+            const RuleBlockRef ref{ri, ei, 0};
+            if (!e.cost_opponent || !attached_to(ar, ri, rule_side) || cost_rule_spent(state, ref, rule_side)) continue;
+            const bool reaches = std::any_of(targets.begin(), targets.end(), [&](UnitId id) {
+                const Unit* u = on_field(state, id);
+                return u != nullptr && cost_rule_reaches(state, ar, ri, e, rule_side, *u);
+            });
+            if (reaches) out.push_back(ref);
+        }
+    }
+    return out;
+}
+
+int stratagem_increase(const GameState& state, Side side, const std::vector<UnitId>& targets) {
+    int n = 0;
+    for (const RuleBlockRef& r : stratagem_increases(state, side, targets)) {
+        n += *state.army_rules->records[r.record].effects[r.effect].stratagem_cost;
+    }
+    return n;
 }
 
 int best_discount(const GameState& state, Side side) {
@@ -430,10 +485,12 @@ int best_discount(const GameState& state, Side side) {
         const std::vector<RecordEffect>& effects = ar.records[ri].effects;
         for (std::uint32_t ei = 0; ei < effects.size(); ++ei) {
             const std::optional<int>& c = effects[ei].stratagem_cost;
-            if (!c || *c >= 0 || !attached_to(ar, ri, side) || cost_rule_spent(state, RuleBlockRef{ri, ei, 0}, side)) {
+            const bool free = effects[ei].cost_free;  // M161 (D-167, S2): any cost (a bound only)
+            if (!c || (*c >= 0 && !free) || !attached_to(ar, ri, side) ||
+                cost_rule_spent(state, RuleBlockRef{ri, ei, 0}, side)) {
                 continue;
             }
-            best = std::max(best, -*c);
+            best = std::max(best, free ? 1000 : -*c);
         }
     }
     return best;

@@ -309,7 +309,7 @@ const core::Unit* engaged_enemy_fights_first(const GameState& gs, const core::Un
     analysis::OddsCache cache;
     for (const core::Unit& e : gs.units) {
         if (e.side == ours.side || core::is_destroyed(e)) continue;
-        if (!core::eligible_to_fight(gs, e) || !core::is_fights_first_unit(e)) continue;
+        if (!core::eligible_to_fight(gs, e) || !core::is_fights_first_unit(gs, e)) continue;
         const std::vector<core::UnitId> engaged = core::engaged_enemy_units(gs, e);
         if (std::find(engaged.begin(), engaged.end(), ours.id) == engaged.end()) continue;
         const std::optional<analysis::MeleePlanValue> theirs = analysis::best_melee(cache, gs, e.id, ours.id);
@@ -504,7 +504,7 @@ std::optional<ReactionPick> best_counteroffensive(analysis::OddsCache& cache, co
     // eligible Fights First unit) the enemy selects next when we have no eligible Fights First unit and it has one.
     if (state.flow.fight_sequence->sub_step != core::FightSubStep::FightsFirst) return std::nullopt;
     for (const core::Unit& u : state.units) {
-        if (u.side == side && core::eligible_to_fight(state, u) && core::is_fights_first_unit(u)) return std::nullopt;
+        if (u.side == side && core::eligible_to_fight(state, u) && core::is_fights_first_unit(state, u)) return std::nullopt;
     }
     std::optional<ReactionPick> best;
     for (const core::StratagemOption& o : w->options) {

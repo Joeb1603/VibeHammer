@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d167-test-0024",
+    "name": "Vigilant",
+    "hash": "fnv1a64:d167000000000024"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "overwatch": {
+            "hits_on": 5
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -109,6 +109,9 @@ std::vector<WoundReroll> reroll_wound_rolls(DiceSource& dice, const AttackProfil
 [[nodiscard]] std::vector<AllocationGroup> create_allocation_groups(const Unit& target);
 // M146 (D-148): with the records in play (the engine's form).
 [[nodiscard]] std::vector<AllocationGroup> create_allocation_groups(const GameState& state, const Unit& target);
+// M161 (D-167, G3): the groups of a batch of attacks of a type (a record's Sv or InSv "against ranged attacks").
+[[nodiscard]] std::vector<AllocationGroup> create_allocation_groups(const GameState& state, const Unit& target,
+                                                                    WeaponKind attack);
 
 // 05.03 Allocation Order: `order` lists indices into `groups`. Returns nullopt if legal, otherwise a
 // rule-cited reason.

@@ -296,6 +296,7 @@ void to_json(Json& j, const Model& v) {
             if (r.ability) e["ability"] = r.ability->name;
             if (!r.keyword.empty()) e["keyword"] = r.keyword;
             if (!r.sources.empty()) e["sources"] = r.sources;
+            if (r.effect) e["effect"] = *r.effect;  // M161 (D-167): omitted when none
             g.push_back(e);
         }
         j["granted"] = g;
@@ -342,6 +343,7 @@ void from_json(const Json& j, Model& v) {
             if (e.contains("ability")) r.ability = make_ability_text(e.at("ability").get<std::string>(), "");
             r.keyword = e.value("keyword", std::string());
             r.sources = e.value("sources", std::vector<ModelId>{});
+            if (e.contains("effect")) r.effect = e.at("effect").get<std::uint32_t>();  // M161 (D-167)
             if (r.ability.has_value() == !r.keyword.empty()) {
                 throw DataError("state JSON: D-148: a granted rule is a core ability or a keyword");
             }

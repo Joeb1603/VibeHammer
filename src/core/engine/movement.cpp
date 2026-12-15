@@ -412,7 +412,7 @@ void remain_stationary_instead(GameState& state, UnitId unit, Events& events) {
     // M160 (D-166, M6): "that enemy unit must Remain Stationary instead" (09.04): its Fall Back move is not made (no
     // model was moved, no roll made); it stays selected to move (09.02).
     finish_move(state);
-    if (has_indirect_fire_weapon(u)) u.turn_flags.remained_stationary = true;  // M101 (D-103): 10.07
+    if (may_shoot_indirect(state, u)) u.turn_flags.remained_stationary = true;  // M101 (D-103): 10.07
     events.push_back(event::UnitRemainedStationary{unit});
 }
 

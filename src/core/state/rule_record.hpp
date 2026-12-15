@@ -153,6 +153,12 @@ struct RecordUnitFilter {
     friend bool operator==(const RecordUnitFilter&, const RecordUnitFilter&) = default;
 };
 
+// M161 (D-167, G1): a filter that reads nothing but keywords (no state, selection, distance or visibility): it holds or
+// not for a unit whatever happens in the battle, so a grant under it is written when the game is built.
+[[nodiscard]] inline bool static_filter(const RecordUnitFilter& f) {
+    return !f.reads_state() && f.selected.empty() && f.within_in == 0 && !f.visible && !f.own && !f.engaged;
+}
+
 // The attacks a block is about: "type" ("ranged" or "melee"), "against" (true: the attacks that target the effect's
 // unit; otherwise the attacks its models make) and "target" (a filter of the target unit's keywords). M147 (D-149): the
 // target's "within_objective_range" (true: the target unit is within range of one or more objectives, 14.02; false:
@@ -178,6 +184,13 @@ struct RecordAttackFilter {
     bool closest = false;
     bool hidden = false;
     bool s_greater_than_t = false;
+    // M161 (D-167): the weapons of these names (G5: a weapon by name: Weapon::name, read as the profile's name or the part
+    // before " - ", case aside), the weapons without any of these abilities of their own (G2: "excluding Blast
+    // weapons"), and, on a modify of AP only, the attacks whose wound roll is a Critical Wound (G5: "on a Critical
+    // Wound, improve the Armour Penetration characteristic of that attack by 1").
+    std::vector<std::string> weapons;
+    std::vector<WeaponAbility> without;
+    bool critical_wound = false;
     friend bool operator==(const RecordAttackFilter&, const RecordAttackFilter&) = default;
 };
 
@@ -406,6 +419,63 @@ struct RecordEnemyFallBack {
     friend bool operator==(const RecordEnemyFallBack&, const RecordEnemyFallBack&) = default;
 };
 
+// ---- M161 (D-167): grants, stratagems and objectives ----
+
+// G4: "no_cover": the effect's unit cannot have the benefit of cover (13.08) against attacks, whatever would give it
+// (terrain, Stealth, a record, Smokescreen, [INDIRECT FIRE]): "until the end of the phase, that unit cannot have the
+// Benefit of Cover".
+struct RecordNoCover {
+    friend bool operator==(const RecordNoCover&, const RecordNoCover&) = default;
+};
+
+// G4: "ineligible": the effect's unit is not eligible to shoot (10.02) and/or to declare a charge (11.02) ("until the end
+// of the turn, it is not eligible to declare a charge"; "that enemy unit is not eligible to shoot this phase").
+struct RecordIneligible {
+    bool shoot = false;
+    bool charge = false;
+    friend bool operator==(const RecordIneligible&, const RecordIneligible&) = default;
+};
+
+// G4: "targetable_within": the effect's unit "can only be selected as the target of a ranged attack if the attacking
+// model is within `in`\"", or within `lone_operative_in`\" while the unit has Lone Operative (24.24; "or, if your unit
+// has the Lone Operative ability, if the attacking model is within 6\"").
+struct RecordTargetableWithin {
+    int in = 0;
+    int lone_operative_in = 0;
+    friend bool operator==(const RecordTargetableWithin&, const RecordTargetableWithin&) = default;
+};
+
+// G6: "rider": riders on another rule (by its record's name, "Dark Pacts") each time the effect's unit uses it: its choice
+// made of every option ("both_options": "select both abilities"), its test's modifier ("test_add": "subtract 1 from the
+// resulting Leadership test"), its failed test re-rolled ("test_reroll": "can re-roll Leadership rolls") or its test
+// passed ("test_passed": "automatically passes the Leadership test"), and mortal wounds added to those it inflicts on
+// the unit ("mortal_wounds_add": "if it suffers one or more mortal wounds as a result of that Dark Pact, add 1").
+struct RecordRider {
+    std::string rule;
+    bool both_options = false;
+    int test_add = 0;
+    bool test_reroll = false;
+    bool test_passed = false;
+    int mortal_wounds_add = 0;
+    friend bool operator==(const RecordRider&, const RecordRider&) = default;
+};
+
+// G6: "lose_rule": the effect's units do not have the rule of that name ("HERETIC ASTARTES models from your army lose
+// the Dark Pacts ability"): its attachment to them is not made when the game is built.
+struct RecordLoseRule {
+    std::string rule;
+    friend bool operator==(const RecordLoseRule&, const RecordLoseRule&) = default;
+};
+
+// S2: "overwatch": Fire Overwatch (15.08) and the effect's unit: its snap shooting scores hits on an unmodified hit roll
+// of `hits_on`+ instead of 6 (15.09; "hits are scored on unmodified Hit rolls of 5+"), or ("forbidden") enemy units
+// cannot use it to shoot at this unit ("Enemy units cannot use the Fire Overwatch Stratagem to shoot at this unit").
+struct RecordOverwatch {
+    int hits_on = 0;
+    bool forbidden = false;
+    friend bool operator==(const RecordOverwatch&, const RecordOverwatch&) = default;
+};
+
 // M151 (D-153): D-147's long tail: a clause no block covers and no other rule of the catalogues needs, applied by a small
 // hand-written rule behind the record interface (the record names it, so the inventory, staleness and the notice treat
 // it like any record; its status is "hand_written"). The names known:
@@ -425,7 +495,8 @@ using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, Reco
                                  RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible,
                                  RecordFightOnDeath, RecordHandWritten, RecordBattleShockStep, RecordSetUpPermission,
                                  RecordDenySetUp, RecordAdvance, RecordMoveThrough, RecordSurge, RecordPileIn,
-                                 RecordEnemyFallBack>;
+                                 RecordEnemyFallBack, RecordNoCover, RecordIneligible, RecordTargetableWithin,
+                                 RecordRider, RecordLoseRule, RecordOverwatch>;
 
 enum class RecordWhen : std::uint8_t {
     Always,  // while the source is on the battlefield (22.04: a wargear ability while its bearer is)
@@ -702,9 +773,15 @@ struct RecordToReserves {
     RecordUnits units = RecordUnits::Subject;
     friend bool operator==(const RecordToReserves&, const RecordToReserves&) = default;
 };
+// M161 (D-167, O1): "secure": each objective its player controls that the subject unit is within range of (14.02)
+// is secured (14.03: "that objective marker remains under your control until your opponent's Level of Control over it
+// is greater than yours at the end of a phase"), as M109's secure rules secure one.
+struct RecordSecure {
+    friend bool operator==(const RecordSecure&, const RecordSecure&) = default;
+};
 using RecordStep = std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp,
                                 RecordHeal, RecordMoveStep, RecordRedeploy, RecordPool, RecordEndBattleShock,
-                                RecordToReserves>;
+                                RecordToReserves, RecordSecure>;
 
 // M159 (D-165, K4 and C10): a step's "if_test": it is resolved only when the effect's last test (its last unit's) was
 // passed ("passed": true) or failed (false), with a result of at least `result_at_least` ("if the result of that test
@@ -728,6 +805,8 @@ struct RecordAura {
     friend bool operator==(const RecordAura&, const RecordAura&) = default;
 };
 
+enum class Stratagem : std::uint16_t;  // M161 (D-167): an id (core/state/stratagems.hpp)
+
 struct RecordEffect {
     RecordWhen when = RecordWhen::Always;
     RecordAura aura;  // with RecordWhen::Aura
@@ -748,6 +827,16 @@ struct RecordEffect {
     // -1}); and a stratagem's effect that holds only for a target within that rule's aura when used ("if": {"in_aura":
     // "Synapse"}: Rapid Regeneration's 5+).
     std::optional<int> stratagem_cost;
+    // M161 (D-167, S1, S2): the cost change's other forms: "for 0CP" ("free"), only for these core stratagems
+    // ("stratagems": "You can target this unit with the Heroic Intervention Stratagem for 0CP"), "and can do so even if
+    // you have already targeted a different unit with that Stratagem this phase" ("regardless": 15.01's once per phase
+    // waived for that use), and an increase of the opponent's use ("opponent": "when your opponent targets a unit from
+    // their army within 12\" of this model with a stratagem ... increase the CP cost of that use by 1CP"; own decision:
+    // applied whenever it can be, within its limit).
+    bool cost_free = false;
+    std::vector<Stratagem> cost_stratagems;
+    bool cost_regardless = false;
+    bool cost_opponent = false;
     std::string if_in_aura;
     // M151 (D-153): with RecordWhen::WoundsRemaining, the range of the model's wounds remaining (02.02.05) it holds in.
     int wounds_from = 0;
@@ -796,6 +885,8 @@ struct RecordTarget {
     int near_trigger_unit = 0;
     std::string engaged_with;
     bool about_to_consolidate = false;
+    // M161 (D-167, S3): "more than N\" away from all enemy units" (Ignore it, Strike Hard).
+    int away_in = 0;
     friend bool operator==(const RecordTarget&, const RecordTarget&) = default;
 };
 // M149 (D-151): a stratagem record's own parts: its CP cost, its WHEN (a trigger with its phases, player and unit

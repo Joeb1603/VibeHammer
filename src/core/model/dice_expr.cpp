@@ -53,6 +53,18 @@ DiceExpr parse_dice_expr(std::string_view text) {
     if (text.empty()) {
         malformed(text);
     }
+    // M161 (D-167): "(D6+1)/2" or "D6/2": a random value divided once rolled.
+    if (const std::size_t slash = text.rfind('/'); slash != std::string_view::npos) {
+        std::size_t p = slash + 1;
+        const std::optional<int> by = parse_uint(text, p);
+        std::string_view inner = text.substr(0, slash);
+        if (!inner.empty() && inner.front() == '(' && inner.back() == ')') inner = inner.substr(1, inner.size() - 2);
+        if (!by || p != text.size() || *by < 2 || *by > 255) malformed(text);
+        DiceExpr out = parse_dice_expr(inner);
+        if (out.is_fixed() || out.divide != 0) malformed(text);
+        out.divide = static_cast<std::uint8_t>(*by);
+        return out;
+    }
 
     std::size_t pos = 0;
     const std::optional<int> lead = parse_uint(text, pos);
@@ -100,6 +112,11 @@ std::string to_string(const DiceExpr& expr) {
     if (expr.modifier > 0) {
         out += '+';
         out += std::to_string(expr.modifier);
+    }
+    if (expr.divide > 1) {  // M161 (D-167)
+        if (expr.modifier > 0) out = "(" + out + ")";
+        out += '/';
+        out += std::to_string(expr.divide);
     }
     return out;
 }

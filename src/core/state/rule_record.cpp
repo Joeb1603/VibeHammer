@@ -1,4 +1,5 @@
 #include "core/state/rule_record.hpp"
+#include "core/state/stratagems.hpp"
 
 #include <algorithm>
 #include <initializer_list>
@@ -289,9 +290,29 @@ RecordUnitFilter owned_filter(const Json& j, const std::string& where, bool rela
 
 RecordAttackFilter attack_filter(const Json& j, const std::string& where) {
     only_keys(j, {"type", "against", "target", "attacker", "ability", "fell_back", "psychic", "closest", "hidden",
-                  "s_greater_than_t"},
+                  "s_greater_than_t", "weapons", "without", "critical_wound"},
               where);
     RecordAttackFilter f;
+    if (j.contains("weapons")) {
+        // M161 (D-167, G5): the weapons of these names ("this model's hellforged weapons", "its Bolt of Change").
+        f.weapons = keywords(j, "weapons", where);
+    }
+    if (j.contains("without")) {
+        // M161 (D-167, G2): the weapons without an ability of their own ("ranged weapons (excluding Blast weapons)").
+        const Json& w = j.at("without");
+        if (!w.is_array() || w.empty()) fail(where, "D-167: \"without\" lists weapon abilities");
+        for (const Json& n : w) {
+            const std::string name = n.is_string() ? n.get<std::string>() : std::string();
+            WeaponAbility a = parse_weapon_ability(name);
+            if (std::holds_alternative<ability::Unknown>(a)) fail(where, "D-167: '" + n.dump() + "' is not a weapon ability (24)");
+            f.without.push_back(std::move(a));
+        }
+    }
+    if (j.contains("critical_wound")) {
+        // M161 (D-167, G5): "on a Critical Wound, improve the Armour Penetration characteristic of that attack by 1".
+        if (j.at("critical_wound") != true) fail(where, "D-167: \"critical_wound\" is true or omitted");
+        f.critical_wound = true;
+    }
     // M158 (D-164): the attack's own conditions (C9).
     for (const std::string_view key : {"psychic", "closest", "hidden", "s_greater_than_t"}) {
         if (!j.contains(key)) continue;
@@ -459,10 +480,6 @@ ValueName value_name(const std::string& n, const std::string& where) {
     }};
     for (const auto& [k, v] : kNames) {
         if (k != n) continue;
-        if (v == ModifiedValue::Wounds) {
-            fail(where, "D-148 (own decision): modifying W (the wounds a model starts with) waits for a rule that needs "
-                        "it");
-        }
         ValueName out{v, std::nullopt};
         if (n == "BS") out.skill = WeaponKind::Ranged;
         if (n == "WS") out.skill = WeaponKind::Melee;
@@ -536,6 +553,14 @@ RecordModify modify_block(const Json& j, const std::string& where) {
         if (g < 1 || g > 255) fail(where, "D-148: a not_cumulative group is 1-255");
         m.modifier.not_cumulative = static_cast<std::uint8_t>(g);
     }
+    if (m.value == ModifiedValue::Wounds) {
+        // M161 (D-167, G5, own decision): W is the wounds a model starts with: a number added to it when the game is
+        // built (an unconditional effect's, check_m161_blocks); any other change to W waits for a rule that needs it.
+        if (m.modifier.op != ModifierOp::Add || !m.modifier.amount.is_fixed() || j.contains("attacks") ||
+            j.contains("bound") || j.contains("not_cumulative")) {
+            fail(where, "D-167 (own decision): W is added to (a number), with no attacks, bound or not_cumulative");
+        }
+    }
     if (m.value == ModifiedValue::BattleShockRoll) {
         // M158 (D-164, own decision): a test's modifier adds or subtracts a number (02.02.01), for the effect's unit.
         if ((m.modifier.op != ModifierOp::Add && m.modifier.op != ModifierOp::Subtract) || j.contains("attacks") ||
@@ -544,10 +569,18 @@ RecordModify modify_block(const Json& j, const std::string& where) {
         }
     }
     if (j.contains("attacks")) {
-        if (is_model_characteristic(m.value) || m.value == ModifiedValue::AuraRange) {
+        const bool save = m.value == ModifiedValue::Save || m.value == ModifiedValue::InvulnSave;
+        if ((is_model_characteristic(m.value) && !save) || m.value == ModifiedValue::AuraRange) {
             fail(where, "D-148: a model's characteristic or a rule's value has no \"attacks\"");
         }
         m.attacks = attack_filter(j.at("attacks"), where + " attacks");
+        // M161 (D-167, G3): a save "against ranged attacks" (or melee): Sv and InSv by the attack's type only, read when
+        // the batch's allocation groups are created (05.03); nothing else of the attack is known to a model's Sv.
+        RecordAttackFilter only_type;
+        only_type.type = m.attacks.type;
+        if (save && (!m.attacks.type || m.attacks != only_type)) {
+            fail(where, "D-167: a save's \"attacks\" names only the type (ranged or melee)");
+        }
     }
     check_skill_type(m.skill, m.attacks, where);
     if (m.value == ModifiedValue::ChargeRoll || m.value == ModifiedValue::AdvanceRoll) {
@@ -594,7 +627,13 @@ bool grantable(const WeaponAbility& a) {
            std::holds_alternative<ability::Lance>(a) || std::holds_alternative<ability::IgnoresCover>(a) ||
            std::holds_alternative<ability::Psychic>(a) ||
            std::holds_alternative<ability::LethalHits>(a) || std::holds_alternative<ability::SustainedHits>(a) ||
-           std::holds_alternative<ability::DevastatingWounds>(a) || std::holds_alternative<ability::TwinLinked>(a);
+           std::holds_alternative<ability::DevastatingWounds>(a) || std::holds_alternative<ability::TwinLinked>(a) ||
+           // M161 (D-167, G2): [PRECISION] (05.03, kept for the attack), [HAZARDOUS] (24.15, counted at Select Weapons
+           // through the query), [ANTI-X Y+] (24.03, the attack's critical wound), [INDIRECT FIRE] (10.07, 24.19, through
+           // the query) and [PISTOL] (24.27: [CLOSE-QUARTERS], 24.07, through the query).
+           std::holds_alternative<ability::Precision>(a) || std::holds_alternative<ability::Hazardous>(a) ||
+           std::holds_alternative<ability::Anti>(a) || std::holds_alternative<ability::IndirectFire>(a) ||
+           std::holds_alternative<ability::CloseQuarters>(a);
 }
 
 RecordGrant grant_block(const Json& j, const std::string& where) {
@@ -616,8 +655,22 @@ RecordGrant grant_block(const Json& j, const std::string& where) {
         if (j.contains("attacks")) {
             // M151 (D-153): the attacks it is granted to (the attacking model's and the target's keywords).
             g.attacks = attack_filter(j.at("attacks"), where + " attacks");
-            if (g.attacks.against || g.attacks.ability || g.attacks.fell_back || g.attacks.target_within_objective) {
-                fail(where, "D-153 (own decision): a grant's attacks are filtered by type, attacker and target keywords");
+            // M161 (D-167): and the target within range of an objective (Brigand, Scour and Seize), read with the target.
+            if (g.attacks.against || g.attacks.ability || g.attacks.fell_back) {
+                fail(where, "D-153 (own decision): a grant's attacks are filtered by type, attacker and target keywords "
+                            "(M161: weapons by name or without an ability, the target's objective range)");
+            }
+            // M161 (D-167, G2): an ability read before a target is selected ([INDIRECT FIRE], [PISTOL] in the shooting
+            // type and its eligibility, [HAZARDOUS] at Select Weapons) is granted to weapons, not to attacks at a target.
+            // (Own decision, M146's too: [ASSAULT] and [HEAVY] are read when the unit is selected to shoot.)
+            const bool before_target = std::holds_alternative<ability::IndirectFire>(*g.weapon_ability) ||
+                                       std::holds_alternative<ability::CloseQuarters>(*g.weapon_ability) ||
+                                       std::holds_alternative<ability::Hazardous>(*g.weapon_ability) ||
+                                       std::holds_alternative<ability::Assault>(*g.weapon_ability) ||
+                                       std::holds_alternative<ability::Heavy>(*g.weapon_ability);
+            if (before_target && (g.attacks.target != RecordUnitFilter{} || g.attacks.closest || g.attacks.hidden ||
+                                  g.attacks.s_greater_than_t || g.attacks.target_within_objective)) {
+                fail(where, "D-167 (own decision): [" + name + "] is read before targets are selected (no target filter)");
             }
         }
     } else if (j.contains("weapons") || j.contains("attacks")) {
@@ -626,12 +679,17 @@ RecordGrant grant_block(const Json& j, const std::string& where) {
     if (j.contains("core_ability")) {
         AbilityText a = make_ability_text(text(j, "core_ability", where), "");
         // M150 (D-152): and Fights First (24.13: "while every model in a unit has this ability", 12.04).
+        // M161 (D-167, G1): and Lone Operative (24.24), Infiltrators (24.20), Scouts X" (24.31) and Deep Strike (24.09).
         const bool ok = a.ability && (std::holds_alternative<unit_ability::FeelNoPain>(*a.ability) ||
                                       std::holds_alternative<unit_ability::Stealth>(*a.ability) ||
-                                      std::holds_alternative<unit_ability::FightsFirst>(*a.ability));
+                                      std::holds_alternative<unit_ability::FightsFirst>(*a.ability) ||
+                                      std::holds_alternative<unit_ability::LoneOperative>(*a.ability) ||
+                                      std::holds_alternative<unit_ability::Infiltrators>(*a.ability) ||
+                                      std::holds_alternative<unit_ability::Scouts>(*a.ability) ||
+                                      std::holds_alternative<unit_ability::DeepStrike>(*a.ability));
         if (!ok) {
-            fail(where, "D-148 (own decision): granting '" + a.name + "' waits (Feel No Pain X+, Stealth and Fights First "
-                        "only)");
+            fail(where, "D-148 (own decision): granting '" + a.name + "' waits (Feel No Pain X+, Stealth, Fights First; "
+                        "M161: Lone Operative, Infiltrators, Scouts X\", Deep Strike)");
         }
         g.core_ability = std::move(a);
     }
@@ -878,7 +936,7 @@ RecordEnemyFallBack enemy_fall_back_block(const Json& b, const std::string& at) 
     return x;
 }
 
-RecordBlock do_block(const Json& j, const std::string& where) {
+RecordBlock do_block_of(const Json& j, const std::string& where) {
     if (!j.is_object() || j.size() != 1) fail(where, "D-148: each \"do\" entry is an object with one block");
     const std::string kind = j.begin().key();
     const Json& b = j.at(kind);
@@ -985,6 +1043,69 @@ RecordBlock do_block(const Json& j, const std::string& where) {
     if (kind == "surge") return surge_block(b, at);
     if (kind == "pile_in") return pile_in_block(b, at);
     if (kind == "enemy_fall_back") return enemy_fall_back_block(b, at);
+    // M161 (D-167).
+    if (kind == "no_cover") {
+        only_keys(b, {}, at);
+        return RecordNoCover{};
+    }
+    if (kind == "ineligible") {
+        only_keys(b, {"shoot", "charge"}, at);
+        RecordIneligible x;
+        for (const char* k : {"shoot", "charge"}) {
+            if (!b.contains(k)) continue;
+            if (b.at(k) != true) fail(at, "D-167: '" + std::string(k) + "' is true or omitted");
+            (std::string_view(k) == "shoot" ? x.shoot : x.charge) = true;
+        }
+        if (!x.shoot && !x.charge) fail(at, "D-167: \"ineligible\" names \"shoot\", \"charge\" or both");
+        return x;
+    }
+    if (kind == "targetable_within") {
+        only_keys(b, {"in", "lone_operative_in"}, at);
+        RecordTargetableWithin x;
+        x.in = positive(b, "in", at);
+        if (b.contains("lone_operative_in")) x.lone_operative_in = positive(b, "lone_operative_in", at);
+        if (x.lone_operative_in > x.in) fail(at, "D-167: \"lone_operative_in\" is at most \"in\"");
+        return x;
+    }
+    if (kind == "rider") {
+        only_keys(b, {"rule", "both_options", "test_add", "test_subtract", "test_reroll", "test_passed",
+                      "mortal_wounds_add"},
+                  at);
+        RecordRider x;
+        x.rule = text(b, "rule", at);
+        for (const char* k : {"both_options", "test_reroll", "test_passed"}) {
+            if (!b.contains(k)) continue;
+            if (b.at(k) != true) fail(at, "D-167: '" + std::string(k) + "' is true or omitted");
+            const std::string_view key = k;
+            (key == "both_options" ? x.both_options : key == "test_reroll" ? x.test_reroll : x.test_passed) = true;
+        }
+        if (b.contains("test_add") && b.contains("test_subtract")) fail(at, "D-167: a test's modifier adds or subtracts");
+        if (b.contains("test_add")) x.test_add = positive(b, "test_add", at);
+        if (b.contains("test_subtract")) x.test_add = -positive(b, "test_subtract", at);
+        if (b.contains("mortal_wounds_add")) x.mortal_wounds_add = positive(b, "mortal_wounds_add", at);
+        const int riders = (x.both_options ? 1 : 0) + (x.test_add != 0 ? 1 : 0) + (x.test_reroll ? 1 : 0) +
+                           (x.test_passed ? 1 : 0) + (x.mortal_wounds_add != 0 ? 1 : 0);
+        if (riders != 1) fail(at, "D-167 (own decision): a rider block has exactly one rider");
+        return x;
+    }
+    if (kind == "lose_rule") {
+        only_keys(b, {"rule"}, at);
+        return RecordLoseRule{text(b, "rule", at)};
+    }
+    if (kind == "overwatch") {
+        only_keys(b, {"hits_on", "forbidden"}, at);
+        RecordOverwatch x;
+        if (b.contains("hits_on")) {
+            x.hits_on = positive(b, "hits_on", at);
+            if (x.hits_on < 2 || x.hits_on > 5) fail(at, "D-167: \"hits_on\" is 2-5 (15.09: otherwise 6)");
+        }
+        if (b.contains("forbidden")) {
+            if (b.at("forbidden") != true) fail(at, "D-167: \"forbidden\" is true or omitted");
+            x.forbidden = true;
+        }
+        if ((x.hits_on != 0) == x.forbidden) fail(at, "D-167: \"overwatch\" has \"hits_on\" or \"forbidden\"");
+        return x;
+    }
     if (kind == "hand_written") {
         // M151 (D-153): D-147's long tail, a rule the record names.
         if (!b.is_string()) fail(at, "D-153: a hand-written rule is named (\"hand_written\": name)");
@@ -1041,6 +1162,23 @@ constexpr std::array<std::pair<RecordTrigger, std::string_view>, 29> kTriggers{{
     {RecordTrigger::TestTaken, "test_taken"},
     {RecordTrigger::Targeted, "targeted"},
 }};
+
+// M161 (D-167, G5): "critical_wound" is read on a modify of AP only (the AP is read with each wound roll's result).
+RecordBlock do_block(const Json& j, const std::string& where) {
+    RecordBlock out = do_block_of(j, where);
+    const auto* m = std::get_if<RecordModify>(&out);
+    const bool ap = m != nullptr && m->value == ModifiedValue::ArmourPenetration;
+    bool critical = false;
+    std::visit(
+        [&critical](const auto& b) {
+            if constexpr (requires { b.attacks.critical_wound; }) critical = b.attacks.critical_wound;
+        },
+        out);
+    if (critical && (!ap || m->attacks.against)) {
+        fail(where, "D-167: \"critical_wound\" goes with a modify of AP (\"on a Critical Wound\"), the attacker's");
+    }
+    return out;
+}
 
 RecordTrigger trigger_of(const Json& j, const std::string& where) {
     for (const auto& [t, n] : kTriggers) {
@@ -1678,6 +1816,10 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
         }
         return step;
     }
+    if (kind == "secure") {  // M161 (D-167, O1)
+        only_keys(b, {}, at);
+        return RecordSecure{};
+    }
     if (kind == "to_reserves") {
         // M160 (D-166, R1): "remove it from the battlefield and place it into Strategic Reserves" (20.02).
         RecordToReserves x;
@@ -1712,7 +1854,8 @@ bool is_step(const std::string& kind) {
     return kind == "test" || kind == "mortal_wounds" || kind == "select" || kind == "choose" || kind == "roll" ||
            kind == "cp" || kind == "heal" || kind == "move" || kind == "redeploy" || kind == "pool" ||
            kind == "end_battle_shock" ||  // M159 (D-165)
-           kind == "to_reserves";         // M160 (D-166)
+           kind == "to_reserves" ||       // M160 (D-166)
+           kind == "secure";              // M161 (D-167)
 }
 
 RecordAura aura_of(const Json& j, const RuleRecord& r, const std::string& where) {
@@ -2171,6 +2314,37 @@ void check_m160_blocks(const RecordEffect& e, bool stratagem, const std::string&
     }
 }
 
+// M161 (D-167): where each of M161's blocks is read.
+void check_m161_blocks(const RecordEffect& e, bool stratagem, const std::string& where) {
+    const bool passive = !e.trigger && !stratagem;
+    const bool unconditional = passive && e.when == RecordWhen::Always &&
+                               (!e.while_unit || static_filter(*e.while_unit)) && !e.while_on_battlefield && !e.models &&
+                               e.who == RecordWho::Unit;
+    for (const RecordBlock& b : e.blocks) {
+        const bool unit_level = std::holds_alternative<RecordNoCover>(b) || std::holds_alternative<RecordIneligible>(b) ||
+                                std::holds_alternative<RecordTargetableWithin>(b) ||
+                                std::holds_alternative<RecordRider>(b) || std::holds_alternative<RecordOverwatch>(b);
+        if (unit_level && (e.who == RecordWho::Models || e.who == RecordWho::Leaders || e.models)) {
+            fail(where, "D-167 (own decision): no_cover, ineligible, targetable_within, a rider and overwatch are the "
+                        "whole unit's (\"who\": \"unit\"; no \"models\")");
+        }
+        if (const auto* m = std::get_if<RecordModify>(&b); m != nullptr && m->value == ModifiedValue::Wounds &&
+            (!passive || e.when != RecordWhen::Always || (e.while_unit && !static_filter(*e.while_unit)) ||
+             e.while_on_battlefield || e.who == RecordWho::Leaders)) {
+            fail(where, "D-167 (own decision): W is added to when the game is built: the unit's or its models' always (no "
+                        "trigger, stratagem, aura or \"while\" that reads the battle)");
+        }
+        if (std::holds_alternative<RecordLoseRule>(b) && !unconditional) {
+            // Read when the game is built (the rule's attachment is not made): no trigger, aura or condition.
+            fail(where, "D-167 (own decision): a rule lost is the army's or unit's always (no trigger, stratagem, aura, "
+                        "\"while\" or \"models\")");
+        }
+        if (const auto* x = std::get_if<RecordRider>(&b); x != nullptr && e.when == RecordWhen::Aura) {
+            fail(where, "D-167 (own decision): a rider on '" + x->rule + "' is the unit's own (no aura)");
+        }
+    }
+}
+
 RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& where) {
     const bool stratagem = r.key.kind == RuleKind::Stratagem;
     if (stratagem) {
@@ -2327,15 +2501,49 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         if (gate && !is_step(kind)) fail(where, "D-165: \"if_test\" goes with a step");
         if (kind == "cp" && b.at(kind).is_object()) {
             // M149 (D-151): 15.01.01: a stratagem_targets rule's change to that use's CP cost.
-            only_keys(b.at(kind), {"stratagem_cost"}, where + " cp");
+            only_keys(b.at(kind), {"stratagem_cost", "free", "stratagems", "regardless", "opponent"}, where + " cp");
             // M158 (D-164, own decision): offered where no step's condition is read.
             if (step_if || gate) fail(where, "D-164 (own decision): a cost change (15.01.01) has no \"if\" or \"unless\"");
             if (!e.trigger || e.trigger->on != std::vector<RecordTrigger>{RecordTrigger::StratagemTargets}) {
                 fail(where, "D-151: a stratagem's cost is changed by a stratagem_targets rule");
             }
-            const int n = integer(b.at(kind).at("stratagem_cost"), "stratagem_cost", where);
-            if (n == 0) fail(where, "D-151: a cost change is not 0");
-            e.stratagem_cost = n;
+            const Json& c = b.at(kind);
+            for (const char* k : {"free", "regardless", "opponent"}) {
+                if (c.contains(k) && c.at(k) != true) fail(where, "D-167: '" + std::string(k) + "' is true or omitted");
+            }
+            e.cost_free = c.contains("free");
+            e.cost_regardless = c.contains("regardless");
+            e.cost_opponent = c.contains("opponent");
+            if (e.cost_free == c.contains("stratagem_cost")) {
+                fail(where, "D-167: a cost change has \"stratagem_cost\": N or \"free\" (0CP)");
+            }
+            if (c.contains("stratagem_cost")) {
+                const int n = integer(c.at("stratagem_cost"), "stratagem_cost", where);
+                if (n == 0) fail(where, "D-151: a cost change is not 0");
+                if (n > 0 && !e.cost_opponent) {
+                    fail(where, "D-167 (own decision): an increase is of the opponent's use (\"opponent\"); one of your "
+                                "own waits for a rule that needs it");
+                }
+                e.stratagem_cost = n;
+            } else {
+                e.stratagem_cost = 0;  // read through cost_free
+            }
+            if (e.cost_opponent && (e.stratagem_cost <= 0 || e.cost_free || e.cost_regardless || c.contains("stratagems"))) {
+                fail(where, "D-167: an increase of the opponent's use adds CP (\"stratagem_cost\": N > 0), to any stratagem");
+            }
+            if (c.contains("stratagems")) {
+                for (const std::string& name : keywords(c, "stratagems", where)) {
+                    // By its JSON name (stratagem_key), compared here: no JSON conversion of the enum.
+                    const auto found = std::find_if(kAllStratagems.begin(), kAllStratagems.end(),
+                                                    [&name](Stratagem k) { return stratagem_key(k) == name; });
+                    if (found == kAllStratagems.end()) fail(where, "D-167: '" + name + "' is not a core stratagem's name");
+                    const Stratagem s = *found;
+                    e.cost_stratagems.push_back(s);
+                }
+            }
+            if (e.cost_regardless && e.cost_stratagems.empty()) {
+                fail(where, "D-167: \"regardless\" names its stratagems (\"stratagems\")");
+            }
             continue;
         }
         if (!is_step(kind)) {
@@ -2449,13 +2657,27 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         fail(where, "D-164: \"who\": \"selected\" goes with one select step (the units it holds for)");
     }
     // M158 (D-164): a grant of a core ability or keyword is written into the models (D-148; a triggered effect's or a
-    // stratagem's when it begins, D-150): it can't hold only while a condition does (a conditional core ability: M161).
-    if ((e.while_unit || e.while_on_battlefield) &&
-        std::any_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
+    // stratagem's when it begins, D-150). M161 (D-167, G1): a passive effect's "while" of keywords alone is read when
+    // the game is built (the units it is written into: "Friendly LICTOR units have Deep Strike"); one that reads the
+    // unit's state makes a conditional grant, read only where the state is (Lone Operative, Stealth and Fights First).
+    if (e.while_unit || e.while_on_battlefield) {
+        for (const RecordBlock& b : e.blocks) {
             const auto* g = std::get_if<RecordGrant>(&b);
-            return g != nullptr && (g->core_ability || !g->keyword.empty());
-        })) {
-        fail(where, "D-164: a core ability or keyword granted while a condition holds waits for M161");
+            if (g == nullptr || (!g->core_ability && g->keyword.empty())) continue;
+            if (!g->keyword.empty()) fail(where, "D-167: a keyword granted while a condition holds waits (no rule needs one)");
+            if (e.trigger) {
+                fail(where, "D-167 (own decision): a triggered effect's or a stratagem's core ability is granted whole (no "
+                            "\"while\")");
+            }
+            if (!e.while_on_battlefield && static_filter(*e.while_unit)) continue;
+            const UnitAbility& a = *g->core_ability->ability;
+            if (!std::holds_alternative<unit_ability::LoneOperative>(a) && !std::holds_alternative<unit_ability::Stealth>(a) &&
+                !std::holds_alternative<unit_ability::FightsFirst>(a)) {
+                fail(where, "D-167 (own decision): a core ability granted while the unit's state holds is Lone Operative, "
+                            "Stealth or Fights First (Scouts, Infiltrators and Deep Strike are read before the battle and in "
+                            "Reserves; Feel No Pain waits for a rule that needs it)");
+            }
+        }
     }
     // M158 (D-164, own decision): every "in_aura" condition reads the auras, so an aura's own conditions, and those of
     // a change to an aura's range, name no aura (one that did could read itself).
@@ -2524,6 +2746,7 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         }
     }
     check_m160_blocks(e, stratagem, where);  // M160 (D-166)
+    check_m161_blocks(e, stratagem, where);  // M161 (D-167)
     if (stratagem) {
         check_stratagem_effect(e, r.stratagem->when, where);
         return e;
@@ -2647,7 +2870,7 @@ std::optional<int> RuleRecord::value(std::string_view name) const {
 // M149 (D-151): a stratagem's TARGET.
 RecordTarget target_of(const Json& j, const std::string& where) {
     only_keys(j, {"units", "the_trigger_unit", "targeted", "not_selected_to_shoot", "eligible_to_fight", "count",
-                  "unengaged", "near_trigger_unit", "engaged_with", "about_to_consolidate"},
+                  "unengaged", "near_trigger_unit", "engaged_with", "about_to_consolidate", "away_in"},
               where);
     RecordTarget t;
     if (!j.contains("units")) fail(where, "D-151: a TARGET names its units");
@@ -2670,6 +2893,7 @@ RecordTarget target_of(const Json& j, const std::string& where) {
         t.near_trigger_unit = integer(j.at("near_trigger_unit"), "near_trigger_unit", where);  // M150 (D-152)
         if (t.near_trigger_unit < 1) fail(where, "D-152: a range is at least 1\"");
     }
+    if (j.contains("away_in")) t.away_in = positive(j, "away_in", where);  // M161 (D-167, S3)
     if (j.contains("engaged_with")) {
         t.engaged_with = text(j, "engaged_with", where);  // M150 (D-152): a selection's name
         if (t.engaged_with.empty()) fail(where, "D-152: \"engaged_with\" names a selection");

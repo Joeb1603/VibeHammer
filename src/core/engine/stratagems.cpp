@@ -377,7 +377,7 @@ std::optional<std::string> rapid_ingress_problem(const GameState& state, Side si
 // `target` (the player's pick) in `mode`.
 std::optional<std::string> reaction_problem(const GameState& state, Side side, Stratagem s, const StratagemWindow& w,
                                             UnitId target, std::optional<StratagemMode> mode,
-                                            std::optional<int> use_cost = std::nullopt) {
+                                            std::optional<int> use_cost = std::nullopt, bool regardless = false) {
     if (auto p = reaction_when(state, side, s, w)) return p;
     const std::string name = named(s, mode);
     const std::string rule(stratagem_rule(s));
@@ -388,7 +388,8 @@ std::optional<std::string> reaction_problem(const GameState& state, Side side, S
         return "15.01: " + side_label(side) + " has " + std::to_string(state.command_points[i]) + " CP; " + name +
                " costs " + std::to_string(cost) + "CP";
     }
-    if (contains(rec.used_this_phase, s)) {
+    // M161 (D-167, S2): unless a rule lets this use ignore it ("regardless of any other uses of that stratagem").
+    if (!regardless && contains(rec.used_this_phase, s)) {
         return "15.01: " + side_label(side) + " has already used " + std::string(stratagem_name(s)) + " this phase";
     }
     if (s == Stratagem::RapidIngress) return rapid_ingress_problem(state, side, target, rec);  // its unit is in reserves
@@ -437,12 +438,12 @@ std::optional<std::string> reaction_problem(const GameState& state, Side side, S
 std::optional<std::string> problem(const GameState& state, Side side, Stratagem s, const StratagemWindow& w,
                                    std::optional<UnitId> target = std::nullopt,
                                    std::optional<StratagemMode> mode = std::nullopt,
-                                   std::optional<int> cost = std::nullopt) {
+                                   std::optional<int> cost = std::nullopt, bool regardless = false) {
     if (is_roll_stratagem(s) != is_roll_window(w)) return when_text(s);
     if (is_roll_stratagem(s)) return roll_problem(state, side, s, w, cost);
     if (!target) return std::string(stratagem_rule(s)) + ": select the friendly unit " + std::string(stratagem_name(s)) +
                         " targets";
-    return reaction_problem(state, side, s, w, *target, mode, cost);
+    return reaction_problem(state, side, s, w, *target, mode, cost, regardless);
 }
 
 // M149 (D-151): the lowest cost a use of `s` (in `mode`) by `side` can have now (15.01.01's unspent changes): a cheap
@@ -453,13 +454,31 @@ int lowest_cost(const GameState& state, Side side, Stratagem s, std::optional<St
     return std::max(0, base - best_discount(state, side));
 }
 
-// M149 (D-151): the cheapest a use costing `base` on `targets` can be (15.01.01: each rule that can change it there).
-int cheapest_cost(const GameState& state, Side side, int base, const std::vector<UnitId>& targets) {
+// M149 (D-151): the cheapest a use of `s` costing `base` on `targets` can be (15.01.01: each rule that can change it
+// there). M161 (D-167, S1): the opponent's increases first.
+int cheapest_cost(const GameState& state, Side side, Stratagem s, int base, const std::vector<UnitId>& targets) {
+    base += stratagem_increase(state, side, targets);
     int out = base;
-    for (const RuleBlockRef& d : stratagem_discounts(state, side, base, targets)) {
+    for (const RuleBlockRef& d : stratagem_discounts(state, side, base, targets, s)) {
         out = std::min(out, discounted_cost(state, base, d));
     }
     return out;
+}
+
+// M161 (D-167, S2): `side` can use `s` (in `mode`) on `target` in `w`: at its own cost, or with a 15.01.01 change (one
+// that lets it ignore 15.01's once per phase too).
+bool reaction_usable(const GameState& state, Side side, Stratagem s, const StratagemWindow& w, UnitId target,
+                     std::optional<StratagemMode> mode, int base) {
+    if (!reaction_problem(state, side, s, w, target, mode, cheapest_cost(state, side, s, base, {target}))) return true;
+    if (!records_in_play(state)) return false;
+    const int increased = base + stratagem_increase(state, side, {target});
+    for (const RuleBlockRef& d : stratagem_discounts(state, side, increased, {target}, s)) {
+        if (discount_regardless(state, d) &&
+            !reaction_problem(state, side, s, w, target, mode, discounted_cost(state, increased, d), true)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // D-097: the friendly units `side` can target with `s` in `mode` in the window, in unit order.
@@ -471,9 +490,7 @@ std::vector<UnitId> targets_of(const GameState& state, Side side, Stratagem s, c
     const int base = stratagem_use_cost(s, mode);
     // M110 (D-112): 15.07 targets a unit in strategic reserves.
     for (const Unit& u : s == Stratagem::RapidIngress ? state.reserves : state.units) {
-        if (u.side == side && !reaction_problem(state, side, s, w, u.id, mode, cheapest_cost(state, side, base, {u.id}))) {
-            out.push_back(u.id);
-        }
+        if (u.side == side && reaction_usable(state, side, s, w, u.id, mode, base)) out.push_back(u.id);
     }
     return out;
 }
@@ -699,11 +716,15 @@ void add_core_uses(const GameState& state, Side side, const StratagemWindow& w, 
         out.push_back(a);  // the callers' checks were at its own cost: nothing can change it
         return;
     }
-    const int base = stratagem_use_cost(a.stratagem, a.mode);
+    // M161 (D-167, S1): the opponent's increases first.
+    const int base = stratagem_use_cost(a.stratagem, a.mode) + stratagem_increase(state, side, {a.unit});
     const std::optional<UnitId> target = is_roll_stratagem(a.stratagem) ? std::optional<UnitId>{} : a.unit;
     if (!problem(state, side, a.stratagem, w, target, a.mode, base)) out.push_back(a);
-    for (const RuleBlockRef& d : stratagem_discounts(state, side, base, {a.unit})) {
-        if (problem(state, side, a.stratagem, w, target, a.mode, discounted_cost(state, base, d))) continue;
+    for (const RuleBlockRef& d : stratagem_discounts(state, side, base, {a.unit}, a.stratagem)) {
+        if (problem(state, side, a.stratagem, w, target, a.mode, discounted_cost(state, base, d),
+                    discount_regardless(state, d))) {
+            continue;
+        }
         action::UseStratagem x = a;
         x.discount = d;
         out.push_back(std::move(x));
@@ -734,7 +755,7 @@ bool can_use_any(const GameState& state, Side side, const StratagemWindow& w) {
     for (const Stratagem s : kStratagems) {
         if (is_roll_stratagem(s) != is_roll_window(w)) continue;
         if (is_roll_stratagem(s)) {
-            const int cost = cheapest_cost(state, side, stratagem_cost(s), {unit_of(w)});  // M149 (D-151): 15.01.01
+            const int cost = cheapest_cost(state, side, s, stratagem_cost(s), {unit_of(w)});  // M149 (D-151): 15.01.01
             if (!roll_problem(state, side, s, w, cost)) return true;
             continue;
         }
@@ -743,10 +764,7 @@ bool can_use_any(const GameState& state, Side side, const StratagemWindow& w) {
             if (state.command_points[side_index(side)] < lowest_cost(state, side, s, mode)) continue;  // M149: 15.01.01
             const int base = stratagem_use_cost(s, mode);
             for (const Unit& u : s == Stratagem::RapidIngress ? state.reserves : state.units) {  // D-112
-                if (u.side == side &&
-                    !reaction_problem(state, side, s, w, u.id, mode, cheapest_cost(state, side, base, {u.id}))) {
-                    return true;
-                }
+                if (u.side == side && reaction_usable(state, side, s, w, u.id, mode, base)) return true;
             }
         }
     }
@@ -995,7 +1013,9 @@ std::vector<UnitId> explosives_targets(const GameState& state, Side side) {
             std::none_of(u.models.begin(), u.models.end(), [&u](const Model& m) { return is_explosives_or_grenades(u, m); })) {
             continue;
         }
-        if (!explosives_problem(state, side, u.id, cheapest_cost(state, side, base, {u.id}))) out.push_back(u.id);
+        if (!explosives_problem(state, side, u.id, cheapest_cost(state, side, Stratagem::Explosives, base, {u.id}))) {
+            out.push_back(u.id);
+        }
     }
     return out;
 }
@@ -1008,9 +1028,10 @@ void append_shoot_step_stratagems(const GameState& state, Side side, std::vector
             out.push_back(a);
             continue;
         }
-        if (!explosives_problem(state, side, u, base)) out.push_back(a);
-        for (const RuleBlockRef& d : stratagem_discounts(state, side, base, {u})) {
-            if (explosives_problem(state, side, u, discounted_cost(state, base, d))) continue;
+        const int increased = base + stratagem_increase(state, side, {u});  // M161 (D-167, S1)
+        if (!explosives_problem(state, side, u, increased)) out.push_back(a);
+        for (const RuleBlockRef& d : stratagem_discounts(state, side, increased, {u}, Stratagem::Explosives)) {
+            if (explosives_problem(state, side, u, discounted_cost(state, increased, d))) continue;
             action::UseStratagem x = a;
             x.discount = d;
             out.push_back(std::move(x));
@@ -1173,7 +1194,7 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::UseStr
     for (const Stratagem s : kStratagems) {
         if (is_roll_stratagem(s) != is_roll_window(w)) continue;
         if (is_roll_stratagem(s)) {
-            if (roll_problem(state, side, s, w, cheapest_cost(state, side, stratagem_cost(s), {unit_of(w)}))) continue;
+            if (roll_problem(state, side, s, w, cheapest_cost(state, side, s, stratagem_cost(s), {unit_of(w)}))) continue;
             if (s == Stratagem::CommandReroll && roll_of(w) != RollKind::Charge) {
                 for (const std::size_t die : pickable_dice(state, w)) {
                     add_core_uses(state, side, w, action::UseStratagem{s, unit_of(w), die}, out);
@@ -1260,12 +1281,18 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
     if (!a.also.empty()) return ValidationResult::failure(rule + ": " + name + " targets one unit (D-151)");
     // M149 (D-151): 15.01.01: a rule that changes this use's cost (Lord of Chaos, Will of the Hive Mind).
     std::optional<int> cost;
-    if (a.discount) {
-        const int base = stratagem_use_cost(a.stratagem, a.mode);
-        if (auto p = discount_problem(state, side, base, {a.unit}, *a.discount)) {
-            return ValidationResult::failure(std::move(*p));
+    const bool regardless = discount_regardless(state, a.discount);  // M161 (D-167, S2)
+    if (records_in_play(state)) {
+        // M161 (D-167, S1): the opponent's increases first.
+        const int base = stratagem_use_cost(a.stratagem, a.mode) + stratagem_increase(state, side, {a.unit});
+        if (a.discount) {
+            if (auto p = discount_problem(state, side, base, {a.unit}, *a.discount, a.stratagem)) {
+                return ValidationResult::failure(std::move(*p));
+            }
         }
         cost = discounted_cost(state, base, a.discount);
+    } else if (a.discount) {
+        return ValidationResult::failure("15.01.01 (D-151): no rule changes a stratagem's cost (army rules are off)");
     }
     if (!state.flow.window) {
         // D-099 (M97): the Shoot decision (10.02), where only 15.05 Explosives is used.
@@ -1286,7 +1313,7 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
         if (a.model && !selects_model(a.stratagem)) {
             return ValidationResult::failure(rule + ": " + name + " selects no model with the stratagem");
         }
-        if (auto p = problem(state, side, a.stratagem, w, a.unit, a.mode, cost)) {
+        if (auto p = problem(state, side, a.stratagem, w, a.unit, a.mode, cost, regardless)) {
             return ValidationResult::failure(std::move(*p));
         }
         if (selects_model(a.stratagem)) {
@@ -1345,7 +1372,16 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
     const std::size_t i = side_index(side);
     StratagemRecord& rec = state.stratagems[i];
     // M149 (D-151): 15.01.01: the rule that changes this use's cost is used (01.03.01, once per battle round).
-    const int cost = discounted_cost(state, stratagem_base_cost(state, a.stratagem, a.mode), a.discount);
+    // M161 (D-167, S1): the opponent's increases first (each its use, within its limit).
+    std::vector<UnitId> all_targets{a.unit};
+    all_targets.insert(all_targets.end(), a.also.begin(), a.also.end());
+    const std::vector<RuleBlockRef> increases = stratagem_increases(state, side, all_targets);
+    int base = stratagem_base_cost(state, a.stratagem, a.mode);
+    for (const RuleBlockRef& r : increases) base += *record_effect(state, r).stratagem_cost;
+    const int cost = discounted_cost(state, base, a.discount);
+    for (const RuleBlockRef& r : increases) {
+        state.rule_uses.push_back(RuleUse{r.record, r.effect, opponent(side), std::nullopt, record_effect(state, r).limit});
+    }
     state.command_points[i] -= cost;
     rec.used_this_phase.push_back(a.stratagem);
     rec.targeted_this_phase.push_back(a.unit);
