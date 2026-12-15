@@ -252,6 +252,13 @@ bool in_force(const GameState& state, const TriggeredRule& r) {
 // Whether triggered rule `r` can still be used (its subject on the battlefield, its limit not spent).
 bool usable(const GameState& state, const TriggeredRule& r) {
     if (r.unit && !on_battlefield(state, *r.unit)) return false;
+    // M163 (D-169): a trigger's units that read the rules used this phase are read again as it is used (Debt to the
+    // Soulforge's contract is invoked as the Dark Pact is made, not after it).
+    const RecordEffect& e = effect_of(state, r);
+    if (r.unit && e.trigger && e.trigger->units && state.army_rules->records.at(r.record).reads_used) {
+        const Unit* u = state.find_unit(*r.unit);
+        if (u == nullptr || !record_unit_matches(state, *e.trigger->units, r.side, *u)) return false;
+    }
     return !limit_spent(state, r);
 }
 
@@ -444,7 +451,8 @@ void write_core_grants(GameState& state, const TriggeredRule& r, const RecordEff
     if (!for_selected && r.unit) units.push_back(*r.unit);
     for (std::size_t bi = 0; bi < e.blocks.size(); ++bi) {
         const auto* g = std::get_if<RecordGrant>(&e.blocks[bi]);
-        if (g == nullptr || !g->core_ability) continue;
+        // M163 (D-169): a stratagem's keyword for the battle too (never removed: its entry lasts the battle).
+        if (g == nullptr || (!g->core_ability && g->keyword.empty())) continue;
         const std::uint32_t o = bi < e.block_option.size() ? e.block_option[bi] : 0;
         if (option ? (*option != kEveryOption && o != *option + 1) : o != 0) continue;  // M161 (D-167): every option
         for (const UnitId id : units) {
@@ -453,7 +461,7 @@ void write_core_grants(GameState& state, const TriggeredRule& r, const RecordEff
             for (Model& m : u->models) {
                 if (!for_selected && !r.models.empty() && !contains(r.models, m.id)) continue;
                 if (e.models && !record_model_matches(*e.models, *u, m)) continue;  // M158 (D-164, W3)
-                const GrantedRule grant{r.record, g->core_ability, std::string(), {}, std::nullopt};
+                const GrantedRule grant{r.record, g->core_ability, g->keyword, {}, std::nullopt};
                 if (!contains(m.granted, grant)) m.granted.push_back(grant);
             }
         }
@@ -723,8 +731,11 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                         continue;
                     }
                 }
-                if (t.kind == RecordTrigger::AttackAllocated && (!t.model || !contains(r.models, *t.model))) continue;
-                if (t.kind == RecordTrigger::AttackAllocated) r.models = {*t.model};
+                if (t.kind == RecordTrigger::AttackAllocated) {
+                    // M163 (D-169, T12): a unit's rule hears an attack allocated to any model of its unit.
+                    if (!t.model || (e.who == RecordWho::Models && !contains(r.models, *t.model))) continue;
+                    if (e.who == RecordWho::Models) r.models = {*t.model};
+                }
                 // M159 (D-165, C9): a selection of the units hit by [PSYCHIC] attacks reads their hits only.
                 const bool psychic = std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
                     const auto* x = std::get_if<RecordSelect>(&st);
@@ -1056,9 +1067,13 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
     if (const auto* sel = std::get_if<RecordSelect>(&st)) {
         std::vector<UnitId> candidates = select_candidates(state, res, *sel);
         if (candidates.empty()) return std::nullopt;
-        const int count = std::min(sel->count, static_cast<int>(candidates.size()));
-        return PendingDecision{res.rule.side, decision::SelectRuleTargets{res.rule.record, res.rule.effect, res.rule.unit,
-                                                                          std::move(candidates), count}};
+        // M163 (D-169): the battle size's count (25.03), and "up to" it.
+        const int wanted = state.army_rules->strike_force && sel->count_strike_force != 0 ? sel->count_strike_force
+                                                                                           : sel->count;
+        const int count = std::min(wanted, static_cast<int>(candidates.size()));
+        decision::SelectRuleTargets d{res.rule.record, res.rule.effect, res.rule.unit, std::move(candidates), count};
+        d.up_to = sel->up_to && count > 1;
+        return PendingDecision{res.rule.side, std::move(d)};
     }
     if (const auto* choose = std::get_if<RecordChoose>(&st)) {
         if (res.rule.unit && !on_battlefield(state, *res.rule.unit)) return std::nullopt;
@@ -1580,6 +1595,10 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
             events.push_back(event::RuleTestTaken{name, id, test.battle_shock, lr, shocked});
             res.test_passed = lr.success;  // M159 (D-165): its "if_test" gates and a rule_used trigger's "passed"
             res.test_result = lr.total();
+            // M163 (D-169): the blocks gated by a passed test hold from now (the entry's option 1).
+            if (e.block_if_passed && lr.success) {
+                if (ActiveRuleEffect* x = entry_of(state, res.rule)) x->option = 0;
+            }
             if (shocked) {
                 u.battle_shocked = true;  // 01.07
                 action_after_battle_shock(state, u, events);  // M108 (D-110): 01.07
@@ -1845,6 +1864,20 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::Choose
 std::vector<GameAction> legal_for(const GameState&, const decision::SelectRuleTargets& d) {
     std::vector<GameAction> out;
     const auto n = static_cast<std::size_t>(d.count);
+    if (d.up_to) {
+        // M163 (D-169): one to n of them (the larger first, own decision), each set in candidate order.
+        for (std::size_t size = n; size >= 1; --size) {
+            if (d.candidates.size() <= 10) {
+                for (std::vector<UnitId>& s : nonempty_subsets(d.candidates)) {
+                    if (s.size() == size) out.push_back(action::SelectRuleTargets{std::move(s)});
+                }
+            } else {
+                out.push_back(action::SelectRuleTargets{
+                    std::vector<UnitId>(d.candidates.begin(), d.candidates.begin() + static_cast<std::ptrdiff_t>(size))});
+            }
+        }
+        return out;
+    }
     if (n == 1) {
         for (const UnitId u : d.candidates) out.push_back(action::SelectRuleTargets{{u}});
         return out;
@@ -1883,7 +1916,11 @@ ValidationResult validate_details(const GameState& state, Side, const action::Ch
 ValidationResult validate_details(const GameState& state, Side, const action::SelectRuleTargets& a) {
     const auto& d = std::get<decision::SelectRuleTargets>(state.pending->kind);
     const std::string name = record_name(state, d.record);
-    if (a.units.size() != static_cast<std::size_t>(d.count)) {
+    if (d.up_to && (a.units.empty() || a.units.size() > static_cast<std::size_t>(d.count))) {
+        return ValidationResult::failure("D-169: " + name + " selects up to " + std::to_string(d.count) + " units, not " +
+                                         std::to_string(a.units.size()));
+    }
+    if (!d.up_to && a.units.size() != static_cast<std::size_t>(d.count)) {
         return ValidationResult::failure("D-150: " + name + " selects " + std::to_string(d.count) + " unit(s), not " +
                                          std::to_string(a.units.size()));
     }

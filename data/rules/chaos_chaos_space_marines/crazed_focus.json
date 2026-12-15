@@ -1,0 +1,57 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008982005",
+    "hash": "fnv1a64:141de87ef6384cac"
+  },
+  "cp": 1,
+  "when": {
+    "on": "shoot_step",
+    "phase": "shooting",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "DAMNED"
+      ]
+    },
+    "not_selected_to_shoot": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "test": {
+            "kind": "leadership",
+            "fail": [
+              {
+                "mortal_wounds": {
+                  "dice": "D3"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1
+          }
+        },
+        {
+          "if_test": {
+            "passed": true
+          },
+          "modify": {
+            "value": "S",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "bb86-b97c-b67c-a1b9",
+    "hash": "fnv1a64:8c13ae451ce8ae13"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_move",
+        "phase": "movement",
+        "player": "self",
+        "moves": [
+          "normal",
+          "advance"
+        ],
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "DAMNED"
+          ],
+          "none_of": [
+            {
+              "this_turn": [
+                "arrived"
+              ]
+            }
+          ]
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "test": {
+            "kind": "leadership",
+            "fail": [
+              {
+                "mortal_wounds": {
+                  "dice": "D3"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "modify": {
+            "value": "M",
+            "add": 2
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "declares_charge",
+        "phase": "charge",
+        "player": "self",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "DAMNED"
+          ],
+          "none_of": [
+            {
+              "this_turn": [
+                "arrived"
+              ]
+            }
+          ]
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "test": {
+            "kind": "leadership",
+            "fail": [
+              {
+                "mortal_wounds": {
+                  "dice": "D3"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "modify": {
+            "value": "charge",
+            "add": 2
+          }
+        }
+      ]
+    }
+  ]
+}

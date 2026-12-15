@@ -1,0 +1,70 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008982002",
+    "hash": "fnv1a64:a87485cdae6d70b0"
+  },
+  "cp": 1,
+  "when": {
+    "on": [
+      "selected_to_shoot",
+      "selected_to_fight"
+    ],
+    "phase": [
+      "shooting",
+      "fight"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "DAMNED"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "DAMNED"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "test": {
+            "kind": "leadership",
+            "fail": [
+              {
+                "mortal_wounds": {
+                  "dice": "D3"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "decision": "optional"
+          }
+        },
+        {
+          "if_test": {
+            "passed": true
+          },
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

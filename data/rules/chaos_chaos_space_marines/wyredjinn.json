@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "d0ac-5a84-221a-3dd7",
+    "hash": "fnv1a64:64b3035c56fd2e1b"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "bearer",
+      "do": [
+        {
+          "roll": {
+            "on": 4,
+            "do": [
+              {
+                "cp": 1
+              }
+            ],
+            "modifiers": [
+              {
+                "add": 1,
+                "if": {
+                  "objective": "controlled"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

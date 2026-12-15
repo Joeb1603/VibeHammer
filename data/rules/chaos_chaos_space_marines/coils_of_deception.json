@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008965005",
+    "hash": "fnv1a64:048b1bf40ca64a01"
+  },
+  "cp": 1,
+  "when": {
+    "on": "ends_move",
+    "phase": "movement",
+    "player": "self",
+    "moves": [
+      "fall_back"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "turn",
+      "do": [
+        {
+          "eligible": {
+            "shoot": [
+              "fell_back"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

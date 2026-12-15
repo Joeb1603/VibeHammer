@@ -1,0 +1,20 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "2f57-9703-18b2-6390",
+    "hash": "fnv1a64:e596cff34dd45740"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "keyword": "SOUL FORGE"
+          }
+        }
+      ]
+    }
+  ]
+}

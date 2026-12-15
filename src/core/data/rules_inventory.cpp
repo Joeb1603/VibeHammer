@@ -309,6 +309,17 @@ void add_army_rules(Json& scenario, const ArmyList& a, const ArmyList& b, const 
             }
         }
     }
+    // M163 (D-169): the battle size, kept only when a record reads it (25.03: both lists share it, D-118).
+    const auto reads_size = [](const RuleRecord& r) {
+        return std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {
+            return std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+                const auto* sel = std::get_if<RecordSelect>(&st);
+                return sel != nullptr && sel->count_strike_force != 0;
+            });
+        });
+    };
+    state.strike_force = a.battle_size == BattleSize::StrikeForce &&
+                         std::any_of(state.records.begin(), state.records.end(), reads_size);
     scenario["army_rules"] = state;
 }
 
@@ -387,11 +398,12 @@ void to_json(Json& j, const ArmyRulesState& v) {
     j = Json{{"A", v.sides[0]}, {"B", v.sides[1]}};
     if (!v.records.empty()) j["records"] = v.records;          // M146 (D-148): omitted when empty
     if (!v.attachments.empty()) j["attachments"] = v.attachments;
+    if (v.strike_force) j["strike_force"] = true;  // M163 (D-169)
 }
 
 void from_json(const Json& j, ArmyRulesState& v) {
     for (auto it = j.begin(); it != j.end(); ++it) {
-        static const std::array<std::string_view, 4> keys{"A", "B", "records", "attachments"};
+        static const std::array<std::string_view, 5> keys{"A", "B", "records", "attachments", "strike_force"};
         if (std::find(keys.begin(), keys.end(), it.key()) == keys.end()) {
             throw DataError("D-147: unknown army rules field '" + it.key() + "'");
         }
@@ -400,6 +412,7 @@ void from_json(const Json& j, ArmyRulesState& v) {
     v.sides[1] = j.at("B").get<SideInventory>();
     v.records = j.value("records", std::vector<RuleRecord>{});
     v.attachments = j.value("attachments", std::vector<RecordAttachment>{});
+    v.strike_force = j.value("strike_force", false);  // M163 (D-169)
     for (const RecordAttachment& a : v.attachments) {
         if (a.record >= v.records.size()) throw DataError("D-148: an attachment names a record that isn't there");
     }

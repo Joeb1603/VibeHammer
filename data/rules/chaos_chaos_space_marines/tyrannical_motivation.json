@@ -1,0 +1,89 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "bc4d-c9cb-320d-97ac",
+    "hash": "fnv1a64:47113bf4aa9d7b02"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "army",
+      "for": "until_your_next_command_phase",
+      "while": {
+        "keywords": [
+          "HERETIC ASTARTES",
+          "INFANTRY"
+        ]
+      },
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [
+                {
+                  "modify": {
+                    "value": "hit",
+                    "add": 1
+                  }
+                }
+              ],
+              [
+                {
+                  "eligible": {
+                    "shoot": [
+                      "fell_back"
+                    ],
+                    "charge": [
+                      "fell_back"
+                    ]
+                  }
+                }
+              ]
+            ],
+            "names": [
+              "Huron's Elite",
+              "Mobile Marauders"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "HERETIC ASTARTES",
+          "INFANTRY"
+        ],
+        "visible_to": {
+          "side": "friendly",
+          "keywords": [
+            "HURON BLACKHEART"
+          ]
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1
+          }
+        },
+        {
+          "eligible": {
+            "shoot": [
+              "fell_back"
+            ],
+            "charge": [
+              "fell_back"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

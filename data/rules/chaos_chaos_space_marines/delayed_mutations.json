@@ -1,0 +1,115 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000009774005",
+    "hash": "fnv1a64:df5610d7d089bc81"
+  },
+  "cp": 2,
+  "when": {
+    "on": "command_phase",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "INFANTRY"
+      ],
+      "not_keywords": [
+        "DAMNED"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "mortal_wounds": {
+            "dice": "D3"
+          }
+        }
+      ]
+    },
+    {
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [
+                {
+                  "modify": {
+                    "value": "A",
+                    "add": 1,
+                    "attacks": {
+                      "type": "melee"
+                    },
+                    "not_cumulative": 1
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "M",
+                    "add": 2,
+                    "not_cumulative": 2
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "WS",
+                    "improve": 1,
+                    "not_cumulative": 3
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "T",
+                    "add": 1,
+                    "not_cumulative": 4
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "S",
+                    "add": 1,
+                    "attacks": {
+                      "type": "melee"
+                    },
+                    "not_cumulative": 5
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "BS",
+                    "improve": 1,
+                    "not_cumulative": 6
+                  }
+                }
+              ]
+            ],
+            "names": [
+              "Cholinergic Accelerants",
+              "Hyperadrenal Infusion",
+              "Paraneural Reactions",
+              "Supracutaneous Chitination",
+              "Macrotensile Sinews",
+              "Ophthalmic Enhancement"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

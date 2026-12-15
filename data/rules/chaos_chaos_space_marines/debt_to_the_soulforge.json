@@ -1,0 +1,83 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "2f24-2a2c-c245-fc6a",
+    "hash": "fnv1a64:c66db80ae5d94cf2"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": [
+          "selected_to_shoot",
+          "selected_to_fight"
+        ],
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "HERETIC ASTARTES",
+            "DAEMON",
+            "VEHICLE"
+          ],
+          "none_of": [
+            {
+              "used": {
+                "rule": "Dark Pacts"
+              }
+            }
+          ]
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "rider": {
+            "rule": "Dark Pacts",
+            "test_subtract": 1
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Dark Pacts",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "HERETIC ASTARTES",
+            "DAEMON",
+            "VEHICLE"
+          ],
+          "used": {
+            "rule": "Debt to the Soulforge"
+          }
+        }
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "A",
+            "add": 2,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

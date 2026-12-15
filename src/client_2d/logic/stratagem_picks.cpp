@@ -79,7 +79,7 @@ std::string state_words(const Json& f) {
                                      : x == "charged"     ? "made a Charge move"
                                      : x == "fell_back"   ? "Fell Back"
                                      : x == "advanced"    ? "Advanced"
-                                     : x == "deep_struck" ? "was set up using Deep Strike"
+                                     : x == "deep_struck" || x == "deep_strike" ? "was set up using Deep Strike"
                                      : x == "targeted"    ? "was targeted"
                                                           : x;
             parts.push_back(what + (std::string(key) == "this_turn" ? " this turn" : " this phase"));
@@ -104,14 +104,41 @@ std::string state_words(const Json& f) {
         if (u.contains("passed")) s += u.at("passed").get<bool>() ? " and passed its test" : " and failed its test";
         parts.push_back(s);
     }
+    // M163 (D-169): the parts of D-164 its records read, and its own.
+    if (f.contains("edge")) parts.push_back("is within " + text_of(f.at("edge").at("within_in")) + "\" of a battlefield edge");
+    if (f.contains("near")) {
+        const Json& n = f.at("near");
+        const std::string units = unit_words(n.at("units"), "units");
+        const std::string where = n.contains("engaged") ? "within Engagement Range of" : "within " + text_of(n.at("within_in")) + "\" of";
+        parts.push_back(n.value("none", false) ? "is not " + where + " any " + units : "is " + where + " one or more " + units);
+    }
+    if (f.contains("in_aura")) parts.push_back("is within " + f.at("in_aura").get<std::string>() + " range");
+    if (f.contains("models") && f.at("models").contains("every_other")) {
+        const Json& m = f.at("models");
+        std::string w = "has every other model a " + unit_words(m.at("every_other"), "model");
+        if (m.contains("except")) w += " (other than " + joined(m.at("except"), " or ") + ")";
+        parts.push_back(w);
+    }
+    if (f.contains("visible_to")) parts.push_back("is visible to a " + unit_words(f.at("visible_to"), "model"));
+    if (f.contains("has_ability")) parts.push_back("is a unit with the " + f.at("has_ability").get<std::string>() + " ability");
+    const auto branch = [](const Json& a) {
+        std::string w = state_words(a);
+        if (w.rfind(" that ", 0) == 0) w = w.substr(6);
+        if (w.empty()) w = "is a " + unit_words(a);
+        return w;
+    };
     if (f.contains("any_of")) {
         std::string alt;
-        for (const Json& a : f.at("any_of")) {
-            std::string w = state_words(a);
-            if (w.rfind(" that ", 0) == 0) w = w.substr(6);
-            alt += (alt.empty() ? "" : " or ") + w;
-        }
+        for (const Json& a : f.at("any_of")) alt += (alt.empty() ? "" : " or ") + branch(a);
         if (!alt.empty()) parts.push_back(alt);
+    }
+    if (f.contains("all_of")) {
+        for (const Json& a : f.at("all_of")) parts.push_back(branch(a));
+    }
+    if (f.contains("none_of")) {
+        std::string alt;
+        for (const Json& a : f.at("none_of")) alt += (alt.empty() ? "" : " or ") + branch(a);
+        parts.push_back("is none of: " + alt);
     }
     std::string out;
     for (std::size_t i = 0; i < parts.size(); ++i) out += (i == 0 ? " that " : " and ") + parts[i];
@@ -302,6 +329,7 @@ std::string target_words(const Json& t) {
     for (std::size_t i = 0; i < parts.size(); ++i) conditions += (i == 0 ? " that " : " and ") + parts[i];
     if (several) {
         const Json& c = t.at("count");
+        if (!c.contains("in_aura")) return "up to " + text_of(c.at("up_to")) + " " + unit_words(f, "units") + conditions;  // M163
         return "up to " + text_of(c.at("up_to")) + " " + unit_words(f, "units") + " within " +
                c.at("in_aura").get<std::string>() + " range" + conditions + ", or one other";
     }
@@ -464,6 +492,18 @@ std::optional<std::string> move_block_words(const Json& b) {
     if (b.contains("modify")) {  // M1: Advance and Charge rolls
         const Json& m = b.at("modify");
         const std::string value = m.value("value", std::string());
+        if (value == "charge" && m.contains("per")) {  // M163 (D-169): From All Sides
+            std::string w = "add " + text_of(m.value("add", Json(1))) + " to Charge rolls made for it for each other " +
+                            unit_words(m.at("per")) + " from your army";
+            if (m.contains("max")) w += " (to a maximum of +" + text_of(m.at("max")) + ")";
+            return w;
+        }
+        if (value == "charge" && m.value("against", false)) {  // M163 (D-169): Siegecraft
+            std::string w = "each time an enemy unit makes a Charge roll selecting this unit as a target of their charge, "
+                            "subtract " + text_of(m.value("subtract", Json(1))) + " from that roll";
+            if (m.value("not_cumulative", Json()) == "negative") w += " (not cumulative with its other negative modifiers)";
+            return w;
+        }
         if ((value == "advance" || (value == "charge" && !m.contains("charge_target")))) {
             const std::string roll = value == "advance" ? "Advance" : "Charge";
             if (m.contains("add")) return "add " + text_of(m.at("add")) + " to " + roll + " rolls made for it";
@@ -750,7 +790,15 @@ std::string block_words(const Json& b) {
     }
     if (b.contains("select")) {
         const Json& x = b.at("select");
-        std::string s = "select " + text_of(x.value("count", Json(1))) + " " + unit_words(x.at("units"));
+        std::string s;
+        if (x.contains("count") && x.at("count").is_object()) {  // M163 (D-169): by the battle size (25.03)
+            const Json& c = x.at("count");
+            s = "select up to " + text_of(c.at("incursion")) + " at Incursion, up to " + text_of(c.at("strike_force")) +
+                " at Strike Force, " + unit_words(x.at("units"), "units");
+        } else {
+            s = "select " + std::string(x.value("up_to", false) ? "up to " : "") + text_of(x.value("count", Json(1))) + " " +
+                unit_words(x.at("units"));
+        }
         if (x.contains("as")) s += " as your new " + x.at("as").get<std::string>();
         return s;
     }
@@ -813,7 +861,12 @@ std::string block_words(const Json& b) {
             std::string moves;
             for (const Json& m : e.at(what)) {
                 const std::string move = m.get<std::string>();
-                const std::string name = move == "advanced" ? "Advanced" : move == "fell_back" ? "Fell Back" : move;
+                // M163 (D-169): Raid Leader.
+                const std::string name = move == "advanced"          ? "Advanced"
+                                         : move == "fell_back"       ? "Fell Back"
+                                         : move == "rapid_disembark" ? "made a Rapid Disembark (18.04) from a TRANSPORT that "
+                                                                       "made a Normal move"
+                                                                     : move;
                 moves += (moves.empty() ? "" : " or ") + name;
             }
             s += (s.empty() ? "" : "; ") + std::string("it is eligible to ") + what + " in a turn in which it " + moves;
@@ -1065,6 +1118,22 @@ RuleCard rule_card(const core::GameState& state, std::uint32_t record, std::uint
     if (effect >= effects.size()) return card;
     const Json& e = effects.at(effect);
     card.when = rule_when_words(r.json, e);
+    // M163 (D-169): the effect's own "while" (D-164: a condition on the rule's unit; an army's on each unit).
+    if (e.contains("while") && e.at("while").is_object()) {
+        Json w = e.at("while");
+        const bool on_battlefield = w.value("on_battlefield", false);
+        w.erase("on_battlefield");
+        std::string cond;
+        if (!w.empty()) {
+            const std::string u = unit_words(w, "unit");
+            const std::string bare = "unit that ";  // "while its unit is below Half-strength"
+            cond = e.value("who", std::string()) == "army" ? "for each " + u
+                   : u.rfind(bare, 0) == 0               ? "while its unit " + u.substr(bare.size())
+                                                         : "while its unit is " + a_unit(u);
+        }
+        if (on_battlefield) cond += std::string(cond.empty() ? "" : ", ") + "while it is on the battlefield";
+        if (!cond.empty()) card.when = card.when == "Always" ? capitalised(cond) : card.when + ", " + cond;
+    }
     card.who = who_words(e.value("who", std::string("unit")));
     card.effect = effect_words(Json::array({e}));
     std::string limit = e.value("limit", std::string());

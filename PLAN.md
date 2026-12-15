@@ -708,8 +708,28 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      Codex's first review found three gaps, each fixed with a test: `"passed": false` read any use (now a use not
      passed), Unfailingly Obdurate was offered only in the opponent's Fight phase (now either player's), and the builder
      kept marks with no detachment left to give them (now cleared).
-7. **M163: the Chaos Space Marines' detachments, part 2** (high). Deceptors, Fellhammer Siege-host, Chaos Cult,
-   Soulforged Warpack, Creations of Bile, Huron's Marauders, Warpstrike Champions and Cult of the Arkifane (85 texts).
+7. **M163: the Chaos Space Marines' detachments, part 2** (high). ✅ Done: D-169. Deceptors, Fellhammer Siege-host,
+   Chaos Cult, Soulforged Warpack, Creations of Bile, Huron's Marauders, Warpstrike Champions and Cult of the Arkifane
+   (85 texts).
+   - Acceptance: a record per text in `data/rules/chaos_chaos_space_marines/` with the vocabulary of D-164-D-168 (a text
+     no block fits waits for M168, or the milestone D-166/D-167 names, or becomes a named hand-written block), each
+     tested (`AR_<Rule>`) and worded by the client without raw JSON (`M163_Cards`); the coverage report regenerated;
+     with army rules off every game byte for byte as before (the identity set); the bot measured with army rules on
+     (each detachment against the stock Tyranid Strike Force list); a replay; the full `ctest`.
+   - Results: 76 records (Crown of Worms waits for M164, To the Favoured the Spoils for M165, Creations of Bile's and
+     Masters of Misdirection's rules and five stratagems for M168), each tested (`AR_<Rule>`, `D169_*`), worded by the
+     client (`M163_Cards`; a rule card now words its effect's "while") and counted in the coverage report (193 rules by
+     records in all). A replay with a Desperate Pact (`m163_chaos_cult.json`). The full `ctest`: 3,571 tests, 2 failing
+     from counts of before M163 (the shipped records, the replays with a stratagem) and one reader case M163 now accepts
+     (a keyword granted to the rule's unit), updated. IDENTITY
+     The bot with army rules on (Release arena, each detachment's list (the stock CSM Strike Force list with its
+     detachment, an enhancement and, for Chaos Cult, Soulforged Warpack, Huron's Marauders and Cult of the Arkifane,
+     units its rules name) against the stock Tyranid Strike Force list, 3 games with each side first): Deceptors won 4 of
+     6, Fellhammer Siege-host 3, Chaos Cult 1, Soulforged Warpack 2, Creations of Bile 4, Huron's Marauders 1, Warpstrike
+     Champions 3, Cult of the Arkifane 2; every game finished clean (no rejected, reverted or fallback action), decision
+     p95 0.26-0.72 s, max 9.7 s (Chaos Cult). The first run found Fellhammer's games throwing: the bot's hazard and
+     mortal-wound sums kept a stratagem's Feel No Pain grant on the scratch copy they inflict wounds on, so core asked for
+     a roll none gave; the copy now drops it (D-169 section 4, `M163_Odds`).
 8. **M164: the Chaos Space Marines' datasheet abilities** (high), and its 6 hull datasheets (sourced footprints, the
    user's spot-check); a fetch-tool pass so its 13 datasheets without list building get it (D-163 section 3).
 9. **M165: the Tyranids' detachments** (high). The 9 left.

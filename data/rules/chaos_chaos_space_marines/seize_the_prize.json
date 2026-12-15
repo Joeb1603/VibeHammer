@@ -1,0 +1,52 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010689004",
+    "hash": "fnv1a64:ee7225e9b9c5a05d"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_move",
+    "phase": "movement",
+    "player": "self",
+    "moves": [
+      "advance"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ],
+      "not_keywords": [
+        "MONSTER",
+        "VEHICLE"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ],
+      "not_keywords": [
+        "MONSTER",
+        "VEHICLE"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "advance": {
+            "instead": 6
+          }
+        }
+      ]
+    }
+  ]
+}

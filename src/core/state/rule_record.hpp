@@ -102,6 +102,12 @@ struct RuleKey {
 //   make-up (a model of each type; N or more models; every model but the rule's own and those types matching the
 //   filter's keywords);
 // - "any_of": [filters]: one or more of them holds ("Battle-shocked and/or Below Half-strength").
+// M163 (D-169): "none_of": [filters]: none of them holds ("excluding units that arrived from Reserves this turn");
+// "all_of": [filters]: every one holds (two "used" parts: "invokes its contract" and makes the Dark Pact);
+// "visible_to": filter: the unit is visible to one or more models of another unit of the filter (13.07; a unit that
+// contains such a model is: "visible to a friendly HURON BLACKHEART model"); "has_ability": an ability's name: one or
+// more of the unit's models has that ability on its own datasheet (19.04; "leading a unit with the Scouts 6\" ability"),
+// read with the keywords (it does not change in the battle).
 // A model filter (an aura's "from" and "models", an effect's "models", an attacker) can also name "types" (the model's
 // type is one of them) and "bodyguard" (true: the model is in no leader or support part of its unit, 19.01).
 // M159 (D-165): with "selected", "own": true: only the selection its rule's own unit made ("this model's victim": W4),
@@ -150,19 +156,39 @@ struct RecordUnitFilter {
     // M162 (D-168): "used" (above).
     std::string used;
     std::optional<bool> used_passed;
-    // Whether the filter reads any of M158's state (a filter of keywords alone reads none).
-    [[nodiscard]] bool reads_state() const {
+    // M163 (D-169): "none_of" and "all_of" (above), "visible_to" (one filter) and "has_ability" (above).
+    std::vector<RecordUnitFilter> none_of;
+    std::vector<RecordUnitFilter> all_of;
+    std::vector<RecordUnitFilter> visible_to;
+    std::string has_ability;
+    // Whether the filter's own parts read any of M158's state (its branches aside).
+    [[nodiscard]] bool reads_own_state() const {
         return strength != RecordStrength::Any || battle_shocked || !this_turn.empty() || !this_phase.empty() ||
                objective || opponent_zone_in != 0 || edge_in != 0 || !near.empty() || !in_aura.empty() ||
-               !has_models.empty() || at_least_models != 0 || !every_other.empty() || !any_of.empty() || !used.empty();
+               !has_models.empty() || at_least_models != 0 || !every_other.empty() || !used.empty() ||
+               !visible_to.empty();
+    }
+    // Whether the filter reads any of M158's state (a filter of keywords alone reads none; a filter with branches is
+    // read as one that does).
+    [[nodiscard]] bool reads_state() const {
+        return reads_own_state() || !any_of.empty() || !none_of.empty() || !all_of.empty();
     }
     friend bool operator==(const RecordUnitFilter&, const RecordUnitFilter&) = default;
 };
 
 // M161 (D-167, G1): a filter that reads nothing but keywords (no state, selection, distance or visibility): it holds or
 // not for a unit whatever happens in the battle, so a grant under it is written when the game is built.
+// M163 (D-169): its "any_of", "none_of" and "all_of" branches static too (Soul Forge Boons' "HERETIC ASTARTES VEHICLE,
+// LORD DISCORDANT and VASHTORR THE ARKIFANE units").
 [[nodiscard]] inline bool static_filter(const RecordUnitFilter& f) {
-    return !f.reads_state() && f.selected.empty() && f.within_in == 0 && !f.visible && !f.own && !f.engaged;
+    const auto all_static = [](const std::vector<RecordUnitFilter>& v) {
+        for (const RecordUnitFilter& x : v) {
+            if (!static_filter(x)) return false;
+        }
+        return true;
+    };
+    return !f.reads_own_state() && all_static(f.any_of) && all_static(f.none_of) && all_static(f.all_of) &&
+           f.selected.empty() && f.within_in == 0 && !f.visible && !f.own && !f.engaged;
 }
 
 // The attacks a block is about: "type" ("ranged" or "melee"), "against" (true: the attacks that target the effect's
@@ -217,6 +243,15 @@ struct RecordModify {
     // M158 (D-164): with value BattleShockRoll ("battle_shock_test"; "tests": Leadership tests too, 01.06.01): the
     // modifier of each Battle-shock (and Leadership) test taken for the effect's unit ("subtract 1 from that test").
     bool leadership_tests = false;
+    // M163 (D-169): a charge roll's modifier "for each" unit of `per` other than the effect's unit (From All Sides: "for
+    // each other HERETIC ASTARTES unit from your army that made a Charge move this phase"), at most `per_max` in all;
+    // "against": of the Charge rolls of enemy units that select the effect's unit as a target of their charge
+    // (Siegecraft), and with "not_cumulative": "negative" (`alone_negative`) not cumulative with the roll's other
+    // negative modifiers (own decision: the most negative one of them applies).
+    std::vector<RecordUnitFilter> per;  // one filter
+    int per_max = 0;
+    bool charge_against = false;
+    bool alone_negative = false;
     friend bool operator==(const RecordModify&, const RecordModify&) = default;
 };
 
@@ -318,6 +353,9 @@ struct RecordEligible {
     bool shoot_after_fall_back = false;
     bool charge_after_advance = false;
     bool charge_after_fall_back = false;
+    // M163 (D-169): "is still eligible to declare a charge" after a Rapid Disembark (18.04) from a TRANSPORT that made a
+    // Normal move this turn (Raid Leader; not after its ingress move).
+    bool charge_after_rapid_disembark = false;
     friend bool operator==(const RecordEligible&, const RecordEligible&) = default;
 };
 
@@ -654,6 +692,10 @@ struct RecordSelect {
     RecordUnitFilter units;
     bool hit = false;
     int count = 1;
+    // M163 (D-169): "count": {"incursion": N, "strike_force": M} (25.03's battle size, ArmyRulesState::strike_force;
+    // 0: `count` at either) and "up_to": true (one to that many: Warp Portals).
+    int count_strike_force = 0;
+    bool up_to = false;
     std::string as;
     bool psychic = false;
     RecordFrom from = RecordFrom::Rule;
@@ -864,6 +906,9 @@ struct RecordEffect {
     std::vector<bool> step_unless;
     // M159 (D-165): each step's "if_test" (K4).
     std::vector<std::optional<RecordTestGate>> step_gate;
+    // M163 (D-169): the effect has blocks gated by its test ({"if_test": {"passed": true}, block}): each is of option 1
+    // (block_option), which its persisting entry takes when the test is passed (the effect has no choice or table).
+    bool block_if_passed = false;
 };
 
 // M150 (D-152): the effect ends in a Normal move (its last step).

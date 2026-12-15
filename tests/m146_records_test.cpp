@@ -115,9 +115,9 @@ TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     // M147 (D-149): four more; M148 (D-150): eleven more; M149 (D-151): eleven more (nine stratagems, two cost changes);
     // M150 (D-152): six more (three stratagems, two enhancements, Skulking Horrors); M151 (D-153): five more (three
     // stratagems, Hyper Adaptations, the Tyrannofex's Damaged); M162 (D-168): 66 more (the Marks of Chaos and six
-    // Chaos Space Marines detachments)
-    ASSERT_EQ(records.records.size(), 110u);
-    ASSERT_EQ(records.files.size(), 110u);
+    // Chaos Space Marines detachments); M163 (D-169): 76 more (eight more Chaos Space Marines detachments)
+    ASSERT_EQ(records.records.size(), 186u);
+    ASSERT_EQ(records.files.size(), 186u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);
@@ -167,7 +167,8 @@ TEST(D148_Reader, ARecordIsReadStrictly) {
     j["effects"][0]["do"][1] = Json{{"grant", {{"keyword", "PSYKER"}}}};
     refused(j, "not by an aura");
     j = good;
-    j["effects"][0] = Json{{"who", "unit"}, {"do", Json::array({Json{{"grant", {{"keyword", "PSYKER"}}}}})}};
+    // M163 (D-169): to the rule's unit too (Cybinfernal Font), never to its Leaders alone.
+    j["effects"][0] = Json{{"who", "leaders"}, {"do", Json::array({Json{{"grant", {{"keyword", "PSYKER"}}}}})}};
     refused(j, "a keyword is granted to the rule's own models");
     j = good;
     j["effects"][0] = Json{{"who", "unit"},

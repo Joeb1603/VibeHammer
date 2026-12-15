@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "5a26-9010-9370-8043",
+    "hash": "fnv1a64:bc9134fca50e4b7d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "attack_allocated"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle_round",
+      "do": [
+        {
+          "modify": {
+            "value": "D",
+            "set": 0,
+            "attacks": {
+              "against": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

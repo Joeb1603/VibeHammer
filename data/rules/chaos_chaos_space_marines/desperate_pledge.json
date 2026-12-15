@@ -1,0 +1,65 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008986002",
+    "hash": "fnv1a64:2a25d15f221003a8"
+  },
+  "cp": 1,
+  "when": {
+    "on": [
+      "selected_to_shoot",
+      "selected_to_fight"
+    ],
+    "phase": [
+      "shooting",
+      "fight"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "DAEMON",
+        "VEHICLE"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "DAEMON",
+        "VEHICLE"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "while": {
+        "all_of": [
+          {
+            "used": {
+              "rule": "Debt to the Soulforge"
+            }
+          },
+          {
+            "used": {
+              "rule": "Dark Pacts"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1
+          }
+        }
+      ]
+    }
+  ]
+}

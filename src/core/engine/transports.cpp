@@ -24,6 +24,7 @@
 #include "core/model/keywords.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/mortal_wounds.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/transports.hpp"
@@ -412,6 +413,15 @@ void apply_disembark_set_up(GameState& state, Side side, const action::DeployUni
     mark_moved(state, unit);                  // M113 (D-115): 21.02 "has not moved this phase"
     const bool shocked = d.mode == DisembarkMode::Combat || d.mode == DisembarkMode::Emergency;
     if (d.mode != DisembarkMode::Tactical) unit.turn_flags.cannot_charge = true;  // not eligible to declare a charge
+    // M163 (D-169): Raid Leader: a Rapid Disembark from a TRANSPORT that made a Normal move this turn (not its ingress
+    // move: set up this turn) leaves the unit eligible to declare a charge.
+    if (d.mode == DisembarkMode::Rapid && records_in_play(state)) {
+        const Unit* transport = state.find_unit(d.transport);
+        if (transport != nullptr && !transport->turn_flags.set_up_this_turn &&
+            record_charges_after_rapid_disembark(state, unit)) {
+            unit.turn_flags.cannot_charge = false;
+        }
+    }
     if (shocked) unit.battle_shocked = true;  // 18.04 Combat / 18.05 After Moving (01.07)
     const UnitId id = unit.id;
     const bool empty = unit.models.empty();

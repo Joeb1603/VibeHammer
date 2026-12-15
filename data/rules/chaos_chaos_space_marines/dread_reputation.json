@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "4c9d-ef34-6c61-78bf",
+    "hash": "fnv1a64:e02623693e4c0303"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "set_up"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "unless": {
+            "this_turn": [
+              "deep_strike"
+            ]
+          },
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy",
+              "within_in": 6
+            }
+          }
+        },
+        {
+          "if": {
+            "this_turn": [
+              "deep_strike"
+            ]
+          },
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy",
+              "within_in": 12
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

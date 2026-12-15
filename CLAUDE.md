@@ -409,7 +409,17 @@ aura measured from every unit of its side, and app 02.01.01's
 datasheet name as a keyword in the records' filters and the muster checks; the Marks of Chaos are list building too (a
 detachment rule's `"muster"`, format 2's unit `"mark"`, `mark_problems`, the builder's Mark picker, the importer, random
 rosters, embarking only with a shared mark); a replay with a marked unit (`tests/replays/m162_marks_of_chaos.json`);
-saves and replays keep format 8. The finished milestones are in
+saves and replays keep format 8. M163 wrote the Chaos Space Marines' detachments, part 2 (D-169): Deceptors, Fellhammer
+Siege-host, Chaos Cult, Soulforged Warpack, Creations of Bile, Huron's Marauders, Warpstrike Champions and Cult of the
+Arkifane (76 records, each tested as `AR_<Rule>`; Crown of Worms waits for M164, To the Favoured the Spoils for M165,
+Creations of Bile's and Masters of Misdirection's rules and five stratagems for M168), with the forms they needed: a
+block gated by its effect's passed test (`"if_test"`, `RecordEffect::block_if_passed`), the filter parts `"none_of"`,
+`"all_of"`, `"visible_to"` and `"has_ability"`, keywords granted by a passive `"while"` of keywords, to the rule's unit
+or by a stratagem for the battle, a Charge roll's modifier per unit (`"per"`, `"max"`) and against the units charging
+(`"against"`, `"not_cumulative": "negative"`), a charge after a Rapid Disembark, `attack_allocated` for the bearer's unit,
+a rider in an aura, a TARGET of up to N units without an aura, and a selection of up to N units by battle size
+(`ArmyRulesState::strike_force`, written only when a record reads it; `SelectRuleTargets::up_to`); a replay with a
+Desperate Pact (`tests/replays/m163_chaos_cult.json`); saves and replays keep format 8. The finished milestones are in
 `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -493,7 +503,7 @@ tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
                           datasheet in data/units/ is any of them)
   data/rules/*.json       test-only army rule records (M146, D-148: stand-in ids, one stale; M147 d149_*, M148 d150_*,
                           M149 d151_mend, M158 d164_*, M159 d165_*, M160 d166_*,
-                          M161 d167_*; M162's records are the catalogue's own)
+                          M161 d167_*; M162's and M163's records are the catalogue's own)
   data/legacy/            format-1 replays and an M93 save: the fixtures of D-095's migration to format 2
 ```
 
@@ -924,6 +934,13 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `StratagemWindow::victim` / `hit` (`StratagemMoment`), `ModifiedValue::DetectionRange` (read by
   `detection_range_mm`), and `record_keyword` (app 02.01.01: a datasheet name is a keyword of the records' filters,
   never of `has_keyword`). A new muster rule of a detachment is a `"muster"` part, never code keyed on its name.
+- M163's forms (D-169): `RecordUnitFilter`'s `none_of`, `all_of`, `visible_to` and `has_ability` (read by `state_holds`
+  and `keywords_match` in `core/rules/record_effects.cpp`), `RecordModify`'s `per`, `per_max`, `charge_against` and
+  `alone_negative` (read by `record_charge_modifiers`), `RecordEligible::charge_after_rapid_disembark`
+  (`record_charges_after_rapid_disembark`, read in `engine/transports.cpp`), `RecordEffect::block_if_passed` (the entry's
+  option set by the test step in `engine/triggered_rules.cpp`), `RecordSelect::count_strike_force` / `up_to` with
+  `ArmyRulesState::strike_force` (set by `add_army_rules`). A new condition or count is one of these parts, never code
+  keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of
