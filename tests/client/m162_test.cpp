@@ -14,6 +14,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "army_builder.hpp"
 #include "core/data/datasheet.hpp"
 #include "core/engine/engine.hpp"
 #include "core/rules/record_effects.hpp"
@@ -107,4 +108,18 @@ TEST(M162_Cards, EveryRecordOfM162IsWordedWithoutRawJson) {
           "is set up on the battlefield", "[LETHAL HITS]"}) {
         EXPECT_TRUE(has(all, words)) << words << "\n" << all;
     }
+}
+
+// Codex's review: removing the detachment that gives the marks takes them away too (the Mark picker is hidden without
+// it, so a mark left behind could not be cleared).
+TEST(M162_Builder, RemovingPactboundZealotsClearsTheMarks) {
+    ArmyBuilder b(repo_root());
+    b.set_battle_size(BattleSize::StrikeForce);
+    ASSERT_EQ(b.start_roster(Side::A), std::nullopt);
+    ASSERT_EQ(b.set_detachment(Side::A, "Pactbound Zealots", true), std::nullopt);
+    ASSERT_FALSE(b.mark_options(Side::A, 0).empty());
+    ASSERT_EQ(b.set_mark(Side::A, 0, std::string("NURGLE")), std::nullopt);
+    EXPECT_EQ(b.list(Side::A).units.at(0).mark, std::optional<std::string>("NURGLE"));
+    ASSERT_EQ(b.set_detachment(Side::A, "Pactbound Zealots", false), std::nullopt);
+    for (const ArmyUnit& u : b.list(Side::A).units) EXPECT_FALSE(u.mark.has_value());
 }

@@ -236,11 +236,12 @@ bool state_holds(const GameState& s, const RecordUnitFilter& f, Side side, const
     if (!f.near.empty() && !near_holds(s, f, side, unit, own)) return false;
     if (!f.in_aura.empty() && !in_rule_aura(s, side, f.in_aura, unit)) return false;  // "within Synapse Range"
     if (!makeup_holds(f, unit, own)) return false;
-    // M162 (D-168): "if this unit made a Dark Pact this phase" ("and passed its test": `used_passed`).
+    // M162 (D-168): "if this unit made a Dark Pact this phase" ("and passed its test": `used_passed` true; "and failed
+    // it": false, used and not passed).
     if (!f.used.empty()) {
-        const std::vector<std::string>& used =
-            f.used_passed.value_or(false) ? unit.phase_flags.rules_passed : unit.phase_flags.rules_used;
-        if (std::find(used.begin(), used.end(), f.used) == used.end()) return false;
+        const auto has = [&f](const std::vector<std::string>& v) { return std::find(v.begin(), v.end(), f.used) != v.end(); };
+        if (!has(unit.phase_flags.rules_used)) return false;
+        if (f.used_passed && has(unit.phase_flags.rules_passed) != *f.used_passed) return false;
     }
     // Each branch measures from the same models as the filter (D-164 section 3: the rule's own models).
     if (!f.any_of.empty() && std::none_of(f.any_of.begin(), f.any_of.end(), [&](const RecordUnitFilter& x) {

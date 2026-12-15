@@ -955,6 +955,16 @@ TEST(AR_UnfailinglyObdurate, WorsenTheAPOfAttacksAgainstTheUnit) {
     in_force(gs, "UNFAILINGLY OBDURATE", l);
     EXPECT_EQ(attack_profile(gs, t.models.front(), "Heavy venom cannon", *gs.find_unit(l), kShooting).armour_penetration,
               before + 1);
+    // "Your opponent's Shooting phase or the Fight phase": the Fight phase of either player's turn (Codex's review).
+    const UnitId h = t.id;
+    for (const Side turn : {Side::A, Side::B}) {
+        SCOPED_TRACE(turn == Side::A ? "A's turn" : "B's turn");
+        const GameState fight = at(gs, Stage::Fight, turn);
+        EXPECT_EQ(when_problem(fight, Side::A, "UNFAILINGLY OBDURATE", moment(WindowTiming::AfterTargetsSelected, h)), "");
+    }
+    EXPECT_EQ(when_problem(at(gs, Stage::Shoot, Side::B), Side::A, "UNFAILINGLY OBDURATE",
+                           moment(WindowTiming::AfterTargetsSelected, h)),
+              "");
 }
 
 TEST(AR_WarpchargedEngines, MountedUnitsAdvance6InchesWithoutARoll) {
@@ -1315,4 +1325,24 @@ TEST(D168_Replay, DISABLED_RegenerateM162Replay) {
     replay.expect = replay_expectation(r.final_state);
     std::printf("steps %zu\n", replay.steps.size());
     save_replay(replay, m162_path());
+}
+
+TEST(D168_Used, AFailedTestIsUsedButNotPassed) {
+    GameState gs = battle("Pactbound Zealots", {with(legionaries(), "mark", "KHORNE")});
+    Unit& l = unit_with(gs, Side::A, "Aspiring Champion");
+    const auto holds = [&](std::optional<bool> passed) {
+        RecordUnitFilter f;
+        f.used = "Dark Pacts";
+        f.used_passed = passed;
+        return record_unit_matches(gs, f, Side::A, l);
+    };
+    EXPECT_FALSE(holds(std::nullopt));
+    l.phase_flags.rules_used = {"Dark Pacts"};  // used and failed
+    EXPECT_TRUE(holds(std::nullopt));
+    EXPECT_FALSE(holds(true));
+    EXPECT_TRUE(holds(false));
+    l.phase_flags.rules_passed = {"Dark Pacts"};  // used and passed (Codex's review: not a failure)
+    EXPECT_TRUE(holds(std::nullopt));
+    EXPECT_TRUE(holds(true));
+    EXPECT_FALSE(holds(false));
 }
