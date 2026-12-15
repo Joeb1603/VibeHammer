@@ -22,6 +22,7 @@
 #include "core/rules/record_effects.hpp"
 #include "core/rules/record_stratagems.hpp"
 #include "core/rules/shooting_types.hpp"
+#include "core/rules/surging.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
@@ -402,10 +403,12 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
             } else if constexpr (std::is_same_v<T, a::StartSurgeMove>) {
                 // 21.02 (M113, D-115): "Surge move at Termagants (2): Legionaries (1) (up to D6")".
                 std::string s = "Surge move at " + unit_name(state, x.target) + ": " + unit_name(state, x.unit);
-                if (!state.flow.surges.empty() && state.flow.surges.front().rule < state.surge_rules.size()) {
+                // M160 (D-166): a record's surge too.
+                if (!state.flow.surges.empty() && (state.flow.surges.front().record ||
+                                                   state.flow.surges.front().rule < state.surge_rules.size())) {
                     const core::SurgeOffer& offer = state.flow.surges.front();
                     s += offer.distance_in ? " (up to " + std::to_string(*offer.distance_in) + "\", rolled)"
-                                           : " (up to " + core::to_string(state.surge_rules[offer.rule].distance) + "\")";
+                                           : " (up to " + core::to_string(core::surge_offer_distance(state, offer)) + "\")";
                 }
                 return s;
             } else if constexpr (std::is_same_v<T, a::DeclineSurgeMove>) {
@@ -644,7 +647,12 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
     if (const auto* d = std::get_if<core::decision::SurgeMove>(&state.pending->kind)) {
         // 21.01 / 21.02 (M113, D-115).
         std::string s;
-        if (!state.flow.surges.empty() && state.flow.surges.front().rule < state.surge_rules.size()) {
+        if (!state.flow.surges.empty() && state.flow.surges.front().record) {
+            // M160 (D-166): a record's surge: its name and distance.
+            const core::SurgeOffer& offer = state.flow.surges.front();
+            s = core::surge_offer_name(state, offer) + ": this unit can make a surge move of up to " +
+                core::to_string(core::surge_offer_distance(state, offer)) + "\". ";
+        } else if (!state.flow.surges.empty() && state.flow.surges.front().rule < state.surge_rules.size()) {
             const core::SurgeRule& r = state.surge_rules[state.flow.surges.front().rule];
             s = r.name + ": " + (r.text.empty() ? core::surge_rule_text(r) : r.text) + " ";
         }
@@ -710,11 +718,18 @@ std::optional<std::string> move_note(const core::GameState& state) {
         return "Surge move (21.02): end each moved model closer to the surge target, " + unit_name(state, mv.targets.front()) +
                " (engaged with it if you can), and engaged with no other enemy unit.";
     }
+    if (mv.rule_fall_back) {
+        // M160 (D-166, M4): a rule's Fall Back move.
+        return std::string("A rule's Fall Back move of up to M (09.07)") +
+               (mv.mode == core::FallBackMode::DesperateEscape ? ", a Desperate Escape" : ", an Ordered Retreat") +
+               ": the unit must end it unengaged.";
+    }
     if (mv.rule_move_in) {
         // M150 (D-152): a rule's Normal move (Skulking Horrors, Millennia of Experience, Overrun).
         return "A rule's Normal move of up to " + std::to_string(*mv.rule_move_in) + "\" (app 03.01.04)" +
                (mv.instead_of_consolidation ? ", instead of the consolidation move" : "") +
-               ": the unit must end it unengaged (09.05), and it makes one Normal move a phase (app 09.05.01).";
+               ": the unit must end it unengaged (09.05), and it makes one Normal move a phase (app 09.05.01)" +
+               (mv.toward ? "; each model must end it closer to " + unit_name(state, *mv.toward) + " (D-166)." : ".");
     }
     if (mv.take_to_the_skies.value_or(false)) {
         return std::string("Taking to the skies (21.03): FLY models move through models and terrain features, but "

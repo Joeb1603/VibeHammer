@@ -596,6 +596,29 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      casualties destroy, as a rule is not resolved for them.
 4. **M160: reserves, set-up and moves** (xhigh). Into strategic reserves by a rule, set-up permissions and distances,
    moving through models and terrain, surge moves by a rule, dice distances, pile-in and consolidation distances.
+   - The cases: D-163's R1-R3 and M1-M6, and D-165 section 5's "an enemy unit has shot" for a rule's surge move (D-166):
+     a step that removes a unit into Strategic Reserves (20.02: a repositioned unit; its subject or its selected units);
+     a set-up permission block (from the first battle round, the battle round one higher, Deep Strike's 8\" made less);
+     a set-up denial block (enemy units set up from Reserves not within N\" of the rule's models); the Advance roll and
+     the Charge roll modified (a Charge roll's modifier without a charge target too), their modifiers and M's ignored,
+     and an Advance with no roll and +N\" to M instead; moving through models and terrain features (by move type, a
+     model filter, every feature or those N\" or less in height, taller ones with a D6 after the move, Desperate
+     Escape's hazard rolls passed); a surge move by a rule (D6\", D6+2\" or N\"; a model destroyed or a wound lost by an
+     enemy unit's shooting) through 21.02's machinery; a rule's move of D3+3\", of another distance for a unit of some
+     keywords, a Fall Back move when its unit is engaged, and one ending as close as possible to the trigger's unit;
+     pile-in and consolidation distances (set to N\", or N\" more); enemy units that Fall Back while engaged with the
+     rule's unit forced into Desperate Escape (app 09.07.01) with modifiers to their hazard rolls, an enemy unit made to
+     Remain Stationary instead of Falling Back on a roll, and no Advance started or ended within an aura's range. The
+     rows that need more than these forms wait for the milestone D-166 names (a stratagem's target in Reserves and a
+     set-up as its step, an arrival stopped on a roll, the Declare Battle Formations step's selections, Strategic
+     Reserves not counted to 20.01's limit, a stratagem's surge move and the surge's re-roll and objective destination).
+   - Acceptance: the record format reads and refuses each form with its reason (the test records written back
+     exactly); each form played where the engine reads it (an ingress and a Deep Strike set-up, the Advance and Charge
+     rolls and moves, Normal, Advance, Fall Back and charge moves through models and terrain, a surge move after an enemy
+     unit has shot, a rule's moves, pile-in and consolidation moves, Fall Back moves and their Desperate Escape), passive
+     and triggered, rule and stratagem, in `tests/m160_moves_test.cpp` on test-only records (`tests/data/rules/d166_*.json`),
+     and each worded by the client without raw JSON (`M160_Cards`); the new state written only when set; with army rules
+     off every game byte for byte as before (the identity set), the stock records unchanged; the full `ctest`.
 5. **M161: grants, stratagems and objectives** (high). Core and weapon abilities granted, invulnerable saves by attack
    type, cover removed, ineligibility, cost increases and core stratagems' uses changed, sticky objectives (14.03).
 6. **M162: the Marks of Chaos and the Chaos Space Marines' detachments, part 1** (high). The marks (answer 6) with

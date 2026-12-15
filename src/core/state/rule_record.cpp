@@ -434,7 +434,7 @@ struct ValueName {
     std::optional<WeaponKind> skill;
 };
 ValueName value_name(const std::string& n, const std::string& where) {
-    static const std::array<std::pair<std::string_view, ModifiedValue>, 18> kNames{{
+    static const std::array<std::pair<std::string_view, ModifiedValue>, 19> kNames{{
         {"M", ModifiedValue::Move},
         {"T", ModifiedValue::Toughness},
         {"Sv", ModifiedValue::Save},
@@ -450,7 +450,8 @@ ValueName value_name(const std::string& n, const std::string& where) {
         {"wound", ModifiedValue::WoundRoll},
         {"W", ModifiedValue::Wounds},
         {"A", ModifiedValue::Attacks},
-        {"charge", ModifiedValue::ChargeRoll},  // M150 (D-152): with its "charge_target"
+        {"charge", ModifiedValue::ChargeRoll},  // M150 (D-152): with its "charge_target" (M160, D-166: or none)
+        {"advance", ModifiedValue::AdvanceRoll},  // M160 (D-166, M1): 09.06's Advance roll
         // M158 (D-164): a test's result: Battle-shock tests ("battle_shock_test"), or Battle-shock and Leadership tests
         // ("tests"; RecordModify::leadership_tests).
         {"battle_shock_test", ModifiedValue::BattleShockRoll},
@@ -468,7 +469,7 @@ ValueName value_name(const std::string& n, const std::string& where) {
         return out;
     }
     fail(where, "D-148: '" + n + "' is not a value a record modifies yet (M T Sv InSv Ld OC A BS WS S AP D hit wound "
-                "charge battle_shock_test tests)");
+                "charge advance battle_shock_test tests)");
 }
 
 bool is_model_characteristic(ModifiedValue v) {
@@ -549,16 +550,20 @@ RecordModify modify_block(const Json& j, const std::string& where) {
         m.attacks = attack_filter(j.at("attacks"), where + " attacks");
     }
     check_skill_type(m.skill, m.attacks, where);
-    if (m.value == ModifiedValue::ChargeRoll) {
-        // M150 (D-152, own decision): a charge roll's modifier is read where charge targets are selected (11.04), so it
-        // names the target it needs, and adds or subtracts.
-        if (!j.contains("charge_target")) fail(where, "D-152: a charge roll's modifier names its \"charge_target\"");
-        if (j.contains("attacks") || j.contains("bound")) fail(where, "D-152: a charge roll's modifier has no attacks or bound");
+    if (m.value == ModifiedValue::ChargeRoll || m.value == ModifiedValue::AdvanceRoll) {
+        // M150 (D-152, own decision): a charge roll's modifier is read where charge targets are selected (11.04), and
+        // adds or subtracts. M160 (D-166, M1): without a "charge_target" it is of every Charge roll made for the unit,
+        // and the Advance roll's ("advance", 09.06) is read where the roll is added to M.
+        const std::string roll = m.value == ModifiedValue::ChargeRoll ? "a charge roll's" : "an Advance roll's";
+        if (j.contains("attacks") || j.contains("bound")) fail(where, "D-152: " + roll + " modifier has no attacks or bound");
         if ((m.modifier.op != ModifierOp::Add && m.modifier.op != ModifierOp::Subtract) || !m.modifier.amount.is_fixed()) {
-            fail(where, "D-152: a charge roll's modifier adds or subtracts a number (02.02.01)");
+            fail(where, "D-152: " + roll + " modifier adds or subtracts a number (02.02.01)");
         }
-        m.charge_target = unit_filter(j.at("charge_target"), where + " charge_target");
-        if (m.charge_target->friendly) fail(where, "D-152: a charge target is an enemy unit (no side)");
+        if (j.contains("charge_target")) {
+            if (m.value != ModifiedValue::ChargeRoll) fail(where, "D-152: \"charge_target\" goes with the value \"charge\"");
+            m.charge_target = unit_filter(j.at("charge_target"), where + " charge_target");
+            if (m.charge_target->friendly) fail(where, "D-152: a charge target is an enemy unit (no side)");
+        }
     } else if (j.contains("charge_target")) {
         fail(where, "D-152: \"charge_target\" goes with the value \"charge\"");
     }
@@ -636,11 +641,20 @@ RecordGrant grant_block(const Json& j, const std::string& where) {
 
 // M150 (D-152): D-147 block 8 as a consolidation's (Overrun).
 RecordConsolidation consolidation_block(const Json& b, const std::string& at) {
-    only_keys(b, {"add", "end_engaged", "or_normal_move"}, at);
+    only_keys(b, {"add", "end_engaged", "or_normal_move", "set"}, at);
     RecordConsolidation c;
     if (b.contains("add")) {
         c.add = integer(b.at("add"), "add", at);
         if (c.add < 1) fail(at, "D-152: an extra distance is at least 1\"");
+    }
+    if (b.contains("set")) {
+        // M160 (D-166, M5): "it can move up to 6\" instead of up to 3\"".
+        c.set = integer(b.at("set"), "set", at);
+        if (c.set <= 3) fail(at, "D-166: a consolidation's distance \"set\" is more than 3\" (12.08's)");
+        if (b.contains("end_engaged") || b.contains("or_normal_move")) {
+            fail(at, "D-166 (own decision): a distance \"set\" is a block of its own (no \"end_engaged\" or "
+                     "\"or_normal_move\")");
+        }
     }
     if (b.contains("end_engaged")) {
         if (b.at("end_engaged") != true) fail(at, "D-152: \"end_engaged\" is true or omitted");
@@ -655,7 +669,9 @@ RecordConsolidation consolidation_block(const Json& b, const std::string& at) {
         if (c.normal_move_in < 1) fail(at, "D-152: a move is of 1\" or more");
         if (n.contains("in_aura")) c.normal_move_in_aura = text(n, "in_aura", at);
     }
-    if (c.add == 0 && c.normal_move_in == 0) fail(at, "D-152: a consolidation block adds distance or a Normal move");
+    if (c.add == 0 && c.normal_move_in == 0 && c.set == 0) {
+        fail(at, "D-152: a consolidation block adds distance or a Normal move (M160: or sets the distance)");
+    }
     return c;
 }
 
@@ -681,6 +697,185 @@ RecordEligible eligible_block(const Json& b, const std::string& at) {
     moves("charge", e.charge_after_advance, e.charge_after_fall_back);
     if (e == RecordEligible{}) fail(at, "D-152: an eligibility block names \"shoot\" or \"charge\"");
     return e;
+}
+
+// ---- M160 (D-166): reserves, set-up and moves ----
+
+// R2: a set-up permission (20.03, 20.04, 24.09).
+RecordSetUpPermission set_up_block(const Json& b, const std::string& at) {
+    only_keys(b, {"deep_strike", "from_round", "round_plus", "more_than_in"}, at);
+    RecordSetUpPermission x;
+    if (b.contains("deep_strike")) {
+        if (b.at("deep_strike") != true) fail(at, "D-166: \"deep_strike\" is true or omitted");
+        x.deep_strike = true;
+    }
+    if (b.contains("from_round")) {
+        x.from_round = integer(b.at("from_round"), "from_round", at);
+        if (x.from_round != 1) fail(at, "D-166: \"from_round\" is 1 (20.03's second battle round made the first)");
+    }
+    if (b.contains("round_plus")) {
+        x.round_plus = integer(b.at("round_plus"), "round_plus", at);
+        if (x.round_plus != 1) fail(at, "D-166: \"round_plus\" is 1 (\"one higher than it actually is\")");
+    }
+    if (b.contains("more_than_in")) {
+        x.more_than_in = positive(b, "more_than_in", at);
+        if (!x.deep_strike) fail(at, "D-166: \"more_than_in\" is Deep Strike's distance (with \"deep_strike\": true)");
+        if (x.more_than_in >= 8) fail(at, "D-166: \"more_than_in\" is less than 24.09's 8\"");
+    }
+    if (x.from_round == 0 && x.round_plus == 0 && x.more_than_in == 0) {
+        fail(at, "D-166: a set-up permission has \"from_round\", \"round_plus\" or \"more_than_in\"");
+    }
+    return x;
+}
+
+// R3: a set-up denial.
+RecordDenySetUp deny_set_up_block(const Json& b, const std::string& at) {
+    only_keys(b, {"within_in"}, at);
+    RecordDenySetUp x;
+    x.within_in = positive(b, "within_in", at);
+    return x;
+}
+
+// M1 and M6: no Advance roll and N" added to M instead, or no Advance near an aura's source.
+RecordAdvance advance_block(const Json& b, const std::string& at) {
+    only_keys(b, {"instead", "forbidden"}, at);
+    RecordAdvance x;
+    if (b.contains("instead") == b.contains("forbidden")) {
+        fail(at, "D-166: an advance block has \"instead\" (N\" added to M, no Advance roll) or \"forbidden\"");
+    }
+    if (b.contains("instead")) {
+        x.instead = positive(b, "instead", at);
+    } else {
+        if (b.at("forbidden") != true) fail(at, "D-166: \"forbidden\" is true or omitted");
+        x.forbidden = true;
+    }
+    return x;
+}
+
+// M2: moving through models and terrain features.
+RecordMoveThrough move_through_block(const Json& b, const std::string& at) {
+    only_keys(b, {"moves", "models", "terrain", "taller", "desperate_escape"}, at);
+    RecordMoveThrough x;
+    if (!b.contains("moves") || !b.at("moves").is_array() || b.at("moves").empty()) {
+        fail(at, "D-166: \"moves\" lists \"normal\", \"advance\", \"fall_back\" or \"charge\"");
+    }
+    for (const Json& m : b.at("moves")) {
+        MoveType t = MoveType::Normal;
+        if (m == "normal") {
+            t = MoveType::Normal;
+        } else if (m == "advance") {
+            t = MoveType::Advance;
+        } else if (m == "fall_back") {
+            t = MoveType::FallBack;
+        } else if (m == "charge") {
+            t = MoveType::Charge;
+        } else {
+            fail(at, "D-166: a move is \"normal\", \"advance\", \"fall_back\" or \"charge\", not " + m.dump());
+        }
+        if (std::find(x.moves.begin(), x.moves.end(), t) != x.moves.end()) fail(at, "D-166: a move is listed once");
+        x.moves.push_back(t);
+    }
+    if (b.contains("models")) {
+        // Own decision: friendly models are passed anyway (03.01, D-027), so the filter is of the enemy models passed.
+        x.models = unit_filter(b.at("models"), at + " models", false, true);
+        if (x.models->friendly || x.models->reads_state() || !x.models->selected.empty() || x.models->bodyguard) {
+            fail(at, "D-166: the models moved through are enemy models of keywords or types (\"keywords\", "
+                     "\"not_keywords\", \"any_keywords\", \"types\"; no side)");
+        }
+    }
+    if (b.contains("terrain")) {
+        const Json& t = b.at("terrain");
+        if (t == "all") {
+            x.terrain = RecordTerrainPass::All;
+        } else if (t.is_object()) {
+            only_keys(t, {"height_at_most"}, at + " terrain");
+            x.terrain = RecordTerrainPass::UpTo;
+            x.height_at_most = positive(t, "height_at_most", at + " terrain");
+        } else {
+            fail(at, "D-166: \"terrain\" is \"all\" or {\"height_at_most\": N}, not " + t.dump());
+        }
+    }
+    if (b.contains("taller")) {
+        if (b.at("taller") != "roll") fail(at, "D-166: \"taller\" is \"roll\" (a D6 after the move: on a 1 Battle-shocked)");
+        if (x.terrain != RecordTerrainPass::UpTo) fail(at, "D-166: \"taller\" goes with \"terrain\": {\"height_at_most\": N}");
+        x.taller_roll = true;
+    }
+    if (b.contains("desperate_escape")) {
+        if (b.at("desperate_escape") != "passed") fail(at, "D-166: \"desperate_escape\" is \"passed\" (app 09.07.01)");
+        if (std::find(x.moves.begin(), x.moves.end(), MoveType::FallBack) == x.moves.end()) {
+            fail(at, "D-166: Desperate Escape tests are a Fall Back move's (\"moves\" lists \"fall_back\")");
+        }
+        x.desperate_escape_passed = true;
+    }
+    if (!x.models && x.terrain == RecordTerrainPass::None && !x.desperate_escape_passed) {
+        fail(at, "D-166: a move_through block names its \"models\", \"terrain\" or \"desperate_escape\"");
+    }
+    return x;
+}
+
+// M3: a surge move by a rule (21.01, D-115's form).
+RecordSurge surge_block(const Json& b, const std::string& at) {
+    only_keys(b, {"distance", "if"}, at);
+    RecordSurge x;
+    if (b.contains("distance")) {
+        const Json& d = b.at("distance");
+        x.distance = d.is_number_integer() ? DiceExpr::fixed(d.get<int>()) : parse_dice_expr(text(b, "distance", at));
+        const bool fixed_ok = x.distance.is_fixed() && x.distance.fixed_value() >= 1;
+        const bool dice_ok = !x.distance.is_fixed() && x.distance.num_dice == 1 && x.distance.modifier >= 0;
+        if (!fixed_ok && !dice_ok) fail(at, "D-166: a surge move's distance is N\", D6\" or D6+N\" (one die)");
+    }
+    if (!b.contains("if")) fail(at, "D-166: a surge move names its condition (\"if\": \"model_destroyed\" or \"lost_wound\")");
+    const Json& c = b.at("if");
+    if (c == "model_destroyed") {
+        x.condition = SurgeCondition::ModelDestroyed;
+    } else if (c == "lost_wound") {
+        x.condition = SurgeCondition::LostWound;
+    } else {
+        fail(at, "D-166: a surge move's condition is \"model_destroyed\" or \"lost_wound\", not " + c.dump());
+    }
+    return x;
+}
+
+// M5: a pile-in's distance.
+RecordPileIn pile_in_block(const Json& b, const std::string& at) {
+    only_keys(b, {"set", "add"}, at);
+    RecordPileIn x;
+    if (b.contains("set") == b.contains("add")) fail(at, "D-166: a pile_in block has \"set\" or \"add\"");
+    if (b.contains("set")) {
+        x.set = integer(b.at("set"), "set", at);
+        if (x.set <= 3) fail(at, "D-166: a pile-in's distance \"set\" is more than 3\" (12.03's)");
+    } else {
+        x.add = positive(b, "add", at);
+    }
+    return x;
+}
+
+// M6: enemy units Falling Back forced into Desperate Escape tests (app 09.07.01).
+RecordEnemyFallBack enemy_fall_back_block(const Json& b, const std::string& at) {
+    only_keys(b, {"units", "hazard"}, at);
+    RecordEnemyFallBack x;
+    if (b.contains("units")) {
+        x.units = unit_filter(b.at("units"), at + " units");
+        if (x.units.friendly || x.units.reads_state() || !x.units.selected.empty()) {
+            fail(at, "D-166: the enemy units are of keywords (\"keywords\", \"not_keywords\", \"any_keywords\"; no side)");
+        }
+    }
+    if (b.contains("hazard")) {
+        const Json& ms = b.at("hazard");
+        if (!ms.is_array() || ms.empty()) fail(at, "D-166: \"hazard\" is a non-empty list of modifiers");
+        for (const Json& m : ms) {
+            only_keys(m, {"add", "subtract", "if"}, at + " hazard");
+            RecordFightOnDeathModifier h;
+            if (m.contains("add") == m.contains("subtract")) fail(at, "D-166: a modifier adds or subtracts");
+            h.add = m.contains("add") ? positive(m, "add", at) : -positive(m, "subtract", at);
+            if (m.contains("if")) {
+                h.unit_if = unit_filter(m.at("if"), at + " if");
+                if (h.unit_if.friendly) fail(at, "D-166: a hazard roll's modifier's \"if\" is the enemy unit's (no side)");
+            }
+            x.hazard.push_back(std::move(h));
+        }
+    }
+    return x;
 }
 
 RecordBlock do_block(const Json& j, const std::string& where) {
@@ -724,6 +919,10 @@ RecordBlock do_block(const Json& j, const std::string& where) {
         }
         if (b.contains("attacks")) ig.attacks = attack_filter(b.at("attacks"), at + " attacks");
         check_skill_type(ig.skill, ig.attacks, at);
+        const bool rolls = std::any_of(ig.values.begin(), ig.values.end(), [](ModifiedValue v) {
+            return v == ModifiedValue::AdvanceRoll || v == ModifiedValue::ChargeRoll;
+        });
+        if (rolls && b.contains("attacks")) fail(at, "D-166: the Advance and Charge rolls' modifiers are ignored with no \"attacks\"");
         return ig;
     }
     if (kind == "reroll") return reroll_block(b, at);  // M147 (D-149)
@@ -778,6 +977,14 @@ RecordBlock do_block(const Json& j, const std::string& where) {
         }
         return x;
     }
+    // M160 (D-166).
+    if (kind == "set_up") return set_up_block(b, at);
+    if (kind == "deny_set_up") return deny_set_up_block(b, at);
+    if (kind == "advance") return advance_block(b, at);
+    if (kind == "move_through") return move_through_block(b, at);
+    if (kind == "surge") return surge_block(b, at);
+    if (kind == "pile_in") return pile_in_block(b, at);
+    if (kind == "enemy_fall_back") return enemy_fall_back_block(b, at);
     if (kind == "hand_written") {
         // M151 (D-153): D-147's long tail, a rule the record names.
         if (!b.is_string()) fail(at, "D-153: a hand-written rule is named (\"hand_written\": name)");
@@ -879,6 +1086,13 @@ void check_no_nested_move(const RecordEffect& e, const RecordOn& o, const std::s
     if (move && std::any_of(o.on.begin(), o.on.end(), mid_move_trigger)) {
         fail(where, "D-165 (own decision): a selected_to_move, declares_charge, ends_charge_move or test_taken rule has "
                     "no move step (another move or charge is under way)");
+    }
+    // M160 (D-166, own decision): nor a unit removed from the battlefield into Strategic Reserves.
+    const bool removed = std::any_of(e.steps.begin(), e.steps.end(),
+                                     [](const RecordStep& x) { return std::holds_alternative<RecordToReserves>(x); });
+    if (removed && std::any_of(o.on.begin(), o.on.end(), mid_move_trigger)) {
+        fail(where, "D-166 (own decision): a selected_to_move, declares_charge, ends_charge_move or test_taken rule "
+                    "removes no unit into Strategic Reserves (a move or charge is under way)");
     }
 }
 
@@ -1296,14 +1510,35 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
     }
     if (kind == "move") {
         // M150 (D-152): D-147 block 8's "a Normal move of up to X\" or D6\"" (app 03.01.04: the maximum distance).
-        only_keys(b, {"type", "up_to"}, at);
+        // M160 (D-166, M4): D3+3\" too, another distance for a unit of a filter ("instead"), a Fall Back move when its
+        // unit is engaged ("engaged": "fall_back") and an end closer to the trigger's unit ("toward": "trigger").
+        only_keys(b, {"type", "up_to", "instead", "engaged", "toward"}, at);
         if (text(b, "type", at) != "normal") fail(at, "D-152: the move read is a Normal move (\"type\": \"normal\")");
         if (!b.contains("up_to")) fail(at, "D-152: a move has its \"up_to\" (a number or D6)");
         RecordMoveStep m;
         const Json& d = b.at("up_to");
         m.up_to = d.is_number_integer() ? DiceExpr::fixed(d.get<int>()) : parse_dice_expr(text(b, "up_to", at));
-        if (m.up_to.is_fixed() ? m.up_to.fixed_value() < 1 : m.up_to != DiceExpr{1, 6, 0}) {
-            fail(at, "D-152: a move is of 1\" or more, or D6\"");
+        if (m.up_to.is_fixed() ? m.up_to.fixed_value() < 1
+                               : m.up_to != DiceExpr{1, 6, 0} && m.up_to != DiceExpr{1, 3, 3}) {
+            fail(at, "D-152: a move is of 1\" or more, or D6\" (M160: or D3+3\")");
+        }
+        if (b.contains("instead")) {
+            const Json& x = b.at("instead");
+            only_keys(x, {"if", "up_to"}, at + " instead");
+            if (!x.contains("if")) fail(at, "D-166: \"instead\" names the units it is for (\"if\")");
+            m.instead_if = unit_filter(x.at("if"), at + " instead if");
+            if (m.instead_if->friendly || m.instead_if->reads_state() || !m.instead_if->selected.empty()) {
+                fail(at, "D-166: \"instead\" is for a unit of keywords (\"if it is a MOUNTED unit\")");
+            }
+            m.instead_up_to = positive(x, "up_to", at + " instead");
+        }
+        if (b.contains("engaged")) {
+            if (b.at("engaged") != "fall_back") fail(at, "D-166: \"engaged\" is \"fall_back\" (a Fall Back move instead)");
+            m.fall_back_if_engaged = true;
+        }
+        if (b.contains("toward")) {
+            if (b.at("toward") != "trigger") fail(at, "D-166: \"toward\" is \"trigger\" (the unit its trigger is about)");
+            m.toward_trigger = true;
         }
         return m;
     }
@@ -1368,9 +1603,19 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
             }
             return step;
         }
+        if (d.is_array() && d.size() == 1 && d[0].is_object() && d[0].size() == 1 && d[0].contains("remain_stationary")) {
+            // M160 (D-166, M6): "on a 3+, that enemy unit must Remain Stationary instead" (the trigger's unit).
+            if (d[0].at("remain_stationary") != "trigger") {
+                fail(at, "D-166: \"remain_stationary\" is \"trigger\" (the unit selected to Fall Back)");
+            }
+            if (each) fail(at, "D-166: a roll that makes a unit Remain Stationary is one D6 (no \"units\")");
+            x.success_stationary = true;
+            return step;
+        }
         if (!d.is_array() || d.size() != 1 || !d[0].is_object() || d[0].size() != 1 || !d[0].contains("cp") ||
             !d[0].at("cp").is_number_integer()) {
-            fail(at, "D-150 (own decision): a roll's success is one cp gain (M159: or one mortal_wounds)");
+            fail(at, "D-150 (own decision): a roll's success is one cp gain (M159: or one mortal_wounds; M160: or "
+                     "remain_stationary)");
         }
         if (each) fail(at, "D-165 (own decision): a roll for each unit inflicts mortal wounds (its success gains no CP)");
         x.cp = d[0].at("cp").get<int>();
@@ -1422,6 +1667,18 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
         }
         return step;
     }
+    if (kind == "to_reserves") {
+        // M160 (D-166, R1): "remove it from the battlefield and place it into Strategic Reserves" (20.02).
+        RecordToReserves x;
+        if (b == "subject") {
+            x.units = RecordUnits::Subject;
+        } else if (b == "selected") {
+            x.units = RecordUnits::Selected;
+        } else {
+            fail(at, "D-166: \"to_reserves\" is \"subject\" (the rule's unit, the stratagem's target) or \"selected\"");
+        }
+        return x;
+    }
     if (kind == "end_battle_shock") {
         // M159 (D-165, C2): "that unit is no longer Battle-shocked" (01.07).
         RecordUnitFilter unused;
@@ -1443,7 +1700,8 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
 bool is_step(const std::string& kind) {
     return kind == "test" || kind == "mortal_wounds" || kind == "select" || kind == "choose" || kind == "roll" ||
            kind == "cp" || kind == "heal" || kind == "move" || kind == "redeploy" || kind == "pool" ||
-           kind == "end_battle_shock";  // M159 (D-165)
+           kind == "end_battle_shock" ||  // M159 (D-165)
+           kind == "to_reserves";         // M160 (D-166)
 }
 
 RecordAura aura_of(const Json& j, const RuleRecord& r, const std::string& where) {
@@ -1517,11 +1775,14 @@ bool step_reads_trigger(const RecordStep& st) {
                        });
             } else if constexpr (std::is_same_v<T, RecordPool> || std::is_same_v<T, RecordEndBattleShock>) {
                 return x.units == RecordUnits::Trigger;
+            } else if constexpr (std::is_same_v<T, RecordMoveStep>) {
+                return x.toward_trigger;  // M160 (D-166, M4)
             } else {
                 return false;
             }
         },
-        st);
+        st) ||
+           (std::holds_alternative<RecordRollStep>(st) && std::get<RecordRollStep>(st).success_stationary);  // M160 (M6)
 }
 
 // M159 (D-165, own decision): a step on the "selected" units reads the effect's selection, so it follows a select step
@@ -1545,7 +1806,8 @@ void check_selected_steps(const RecordEffect& e, const std::string& where) {
                     return x.units == RecordUnits::Selected || mw(x.success) ||
                            std::any_of(x.table.begin(), x.table.end(),
                                        [&mw](const RecordTableRow& r) { return mw(r.mortal_wounds); });
-                } else if constexpr (std::is_same_v<T, RecordPool> || std::is_same_v<T, RecordEndBattleShock>) {
+                } else if constexpr (std::is_same_v<T, RecordPool> || std::is_same_v<T, RecordEndBattleShock> ||
+                                     std::is_same_v<T, RecordToReserves>) {  // M160 (D-166)
                     return x.units == RecordUnits::Selected;
                 } else {
                     return false;
@@ -1553,6 +1815,19 @@ void check_selected_steps(const RecordEffect& e, const std::string& where) {
             },
             st);
         if (reads && !selected) fail(where, "D-165 (own decision): a step on the \"selected\" units follows a select step");
+    }
+    // M160 (D-166, own decision): "to_reserves" places its player's own units into Strategic Reserves (20.02: "remove it
+    // from the battlefield and place it into Strategic Reserves"): the units the effect selected are friendly ones.
+    for (std::size_t k = 0; k < e.steps.size(); ++k) {
+        const auto* out = std::get_if<RecordToReserves>(&e.steps[k]);
+        if (out == nullptr || out->units != RecordUnits::Selected) continue;
+        for (std::size_t j = 0; j < k; ++j) {
+            const auto* sel = std::get_if<RecordSelect>(&e.steps[j]);
+            if (sel != nullptr && sel->units.friendly != std::optional<bool>(true)) {
+                fail(where, "D-166 (own decision): \"to_reserves\": \"selected\" removes friendly units (the select "
+                            "step's \"side\": \"friendly\")");
+            }
+        }
     }
 }
 
@@ -1651,6 +1926,27 @@ void check_triggered(RecordEffect& e, const std::string& where) {
         }
     }
     check_no_nested_move(e, o, where);  // M159 (D-165)
+    for (std::size_t k = 0; k < e.steps.size(); ++k) {
+        if (const auto* x = std::get_if<RecordToReserves>(&e.steps[k])) {
+            // M160 (D-166, own decisions): the rule's unit (or the units it selected), the effect's last step.
+            if (k + 1 != e.steps.size()) fail(where, "D-166 (own decision): \"to_reserves\" is the effect's last step");
+            if (e.who == RecordWho::Selected || (x->units == RecordUnits::Subject && e.who == RecordWho::Army)) {
+                fail(where, "D-166 (own decision): \"to_reserves\": \"subject\" is the rule's unit's (\"who\": \"unit\" or "
+                            "\"this_model\"); an army's rule removes the units it selected (\"selected\")");
+            }
+        }
+        if (const auto* x = std::get_if<RecordRollStep>(&e.steps[k]); x != nullptr && x->success_stationary) {
+            // M160 (D-166, M6): "each time an enemy unit ... is selected to Fall Back, you can roll one D6".
+            const bool fall_back = o.on == std::vector<RecordTrigger>{RecordTrigger::SelectedToMove} &&
+                                   o.moves == std::vector<MoveType>{MoveType::FallBack} && o.units &&
+                                   o.units->friendly == std::optional<bool>(false);
+            if (!fall_back || e.steps.size() != 1) {
+                fail(where, "D-166 (own decision): \"remain_stationary\" is the only step of a selected_to_move rule "
+                            "about an enemy unit selected to Fall Back (\"moves\": [\"fall_back\"], \"units\": "
+                            "{\"side\": \"enemy\", ...})");
+            }
+        }
+    }
     if (has_trigger(o, RecordTrigger::Deployed) &&
         (e.steps.size() != 1 || !std::holds_alternative<RecordRedeploy>(e.steps.front()))) {
         fail(where, "D-152 (own decision): a deployed trigger's effect is a redeploy");
@@ -1692,8 +1988,12 @@ void check_triggered(RecordEffect& e, const std::string& where) {
         } else if (std::holds_alternative<RecordRollChange>(b) || std::holds_alternative<RecordCover>(b) ||
                    std::holds_alternative<RecordIgnoreModifiers>(b) || std::holds_alternative<RecordConsolidation>(b) ||
                    std::holds_alternative<RecordEligible>(b) || std::holds_alternative<RecordFightOnDeath>(b) ||
-                   std::holds_alternative<RecordBattleShockStep>(b)) {
-            fail(where, "D-150 (own decision): a triggered effect's blocks are modify, grant, critical, reroll and set");
+                   std::holds_alternative<RecordBattleShockStep>(b) || std::holds_alternative<RecordSetUpPermission>(b) ||
+                   std::holds_alternative<RecordSurge>(b)) {
+            // M160 (D-166): and advance, deny_set_up, move_through, pile_in and enemy_fall_back (a set-up permission
+            // and a surge move by a rule are a unit's own ability).
+            fail(where, "D-150 (own decision): a triggered effect's blocks are modify, grant, critical, reroll and set "
+                        "(M160: advance, deny_set_up, move_through, pile_in, enemy_fall_back)");
         } else if (const auto* x = std::get_if<RecordReroll>(&b)) {
             if (e.optional) fail(where, "D-150: a triggered effect's re-roll is optional by its own \"decision\"");
             if (x->dice != RecordDice::Ones && !x->optional) {
@@ -1734,11 +2034,15 @@ void check_stratagem_effect(const RecordEffect& e, const RecordOn& when, const s
             fail(where, "D-165 (own decision): a stratagem's fight on death is Death Frenzy's (a D6, M151)");
         } else if (!std::holds_alternative<RecordCritical>(b) && !std::holds_alternative<RecordConsolidation>(b) &&
                    !std::holds_alternative<RecordEligible>(b) && !std::holds_alternative<RecordFightOnDeath>(b) &&
-                   !std::holds_alternative<RecordHandWritten>(b)) {
+                   !std::holds_alternative<RecordHandWritten>(b) && !std::holds_alternative<RecordAdvance>(b) &&
+                   !std::holds_alternative<RecordDenySetUp>(b) && !std::holds_alternative<RecordMoveThrough>(b) &&
+                   !std::holds_alternative<RecordPileIn>(b) && !std::holds_alternative<RecordEnemyFallBack>(b)) {
             // M150 (D-152): and a consolidation's (Overrun). M151 (D-153): eligibility (Black Crusade), fighting on
-            // death (Death Frenzy) and a hand-written rule.
+            // death (Death Frenzy) and a hand-written rule. M160 (D-166): advance, deny_set_up, move_through, pile_in and
+            // enemy_fall_back.
             fail(where, "D-151 (own decision): a stratagem's blocks are modify, grant, critical, consolidation, eligible, "
-                        "fight_on_death and hand_written (the others wait)");
+                        "fight_on_death and hand_written (M160: advance, deny_set_up, move_through, pile_in, "
+                        "enemy_fall_back; the others wait)");
         }
     }
     check_no_nested_move(e, when, where);  // M159 (D-165)
@@ -1746,6 +2050,9 @@ void check_stratagem_effect(const RecordEffect& e, const RecordOn& when, const s
         if (std::holds_alternative<RecordRedeploy>(e.steps[k])) fail(where, "D-152: a redeploy is a deployed rule's");
         if (std::holds_alternative<RecordMoveStep>(e.steps[k]) && k + 1 != e.steps.size()) {
             fail(where, "D-152 (own decision): a move is the effect's last step");
+        }
+        if (std::holds_alternative<RecordToReserves>(e.steps[k]) && k + 1 != e.steps.size()) {
+            fail(where, "D-166 (own decision): \"to_reserves\" is the effect's last step");  // M160
         }
     }
     check_selected_steps(e, where);
@@ -1778,6 +2085,79 @@ void check_stratagem_effect(const RecordEffect& e, const RecordOn& when, const s
         }
     }
     if (e.steps.empty() && e.blocks.empty()) fail(where, "D-151: a stratagem's effect does something");
+}
+
+// M160 (D-166, own decision): the blocks read for the whole unit (its Advance and Charge rolls, its moves' distances, a
+// surge move, its set-ups, the enemy units Falling Back from it), never for one model: an effect of the unit, of the
+// units it selected or of the army's units (a rule's own models, "leaders" or "models" would not be read).
+bool unit_level_block(const RecordBlock& b) {
+    if (const auto* m = std::get_if<RecordModify>(&b)) {
+        return m->value == ModifiedValue::AdvanceRoll || (m->value == ModifiedValue::ChargeRoll && !m->charge_target);
+    }
+    if (const auto* ig = std::get_if<RecordIgnoreModifiers>(&b)) {
+        return std::any_of(ig->values.begin(), ig->values.end(), [](ModifiedValue v) {
+            return v == ModifiedValue::AdvanceRoll || v == ModifiedValue::ChargeRoll;
+        });
+    }
+    if (const auto* a = std::get_if<RecordAdvance>(&b)) return !a->forbidden;
+    if (const auto* c = std::get_if<RecordConsolidation>(&b)) return c->set != 0;
+    return std::holds_alternative<RecordSetUpPermission>(b) || std::holds_alternative<RecordSurge>(b) ||
+           std::holds_alternative<RecordPileIn>(b) || std::holds_alternative<RecordEnemyFallBack>(b);
+}
+
+// M160 (D-166): where each new block is read (own decisions: what the rows need, each read on every path it is
+// allowed on), checked once the whole effect is read.
+void check_m160_blocks(const RecordEffect& e, bool stratagem, const std::string& where) {
+    const bool passive = !e.trigger && !stratagem;
+    for (const RecordBlock& b : e.blocks) {
+        if (unit_level_block(b)) {
+            if (e.who == RecordWho::Models || e.who == RecordWho::Leaders || e.models) {
+                fail(where, "D-166 (own decision): an Advance or Charge roll's modifier, an advance, a set-up permission, a "
+                            "surge move, a pile-in or consolidation distance and enemy_fall_back are the whole unit's "
+                            "(\"who\": \"unit\"; no \"models\")");
+            }
+        }
+        if (std::holds_alternative<RecordSetUpPermission>(b)) {
+            // Read for a unit in Reserves, where no "while" (on the battlefield) holds and no trigger or stratagem
+            // target reaches it (a stratagem's target in Reserves waits, D-166).
+            if (!passive || (e.when != RecordWhen::Always && e.when != RecordWhen::Led) || e.while_unit ||
+                e.while_on_battlefield) {
+                fail(where, "D-166 (own decision): a set-up permission is the unit's own ability, always or while led "
+                            "(no trigger, stratagem, aura or \"while\")");
+            }
+        }
+        if (std::holds_alternative<RecordSurge>(b) && (!passive || e.when == RecordWhen::Aura)) {
+            fail(where, "D-166 (own decision): a surge move by a rule is a unit's own (or its army's) ability: its trigger "
+                        "is the block's own (an enemy unit has shot); a stratagem's surge move waits");
+        }
+        if (const auto* a = std::get_if<RecordAdvance>(&b)) {
+            const bool aura_on_enemies = e.when == RecordWhen::Aura && e.aura.units.friendly == std::optional<bool>(false) &&
+                                         !e.aura.models;
+            if (a->forbidden && (!passive || !aura_on_enemies)) {
+                fail(where, "D-166 (own decision): \"forbidden\" is an aura on enemy units (\"units\": {\"side\": "
+                            "\"enemy\"}; Advance moves started or ended within its range)");
+            }
+            if (!a->forbidden && e.when == RecordWhen::Aura) {
+                fail(where, "D-166 (own decision): an Advance with no roll is the unit's own (no aura)");
+            }
+        }
+        const bool own_only = std::holds_alternative<RecordDenySetUp>(b) || std::holds_alternative<RecordMoveThrough>(b) ||
+                              std::holds_alternative<RecordPileIn>(b) || std::holds_alternative<RecordEnemyFallBack>(b) ||
+                              (std::holds_alternative<RecordConsolidation>(b) && std::get<RecordConsolidation>(b).set != 0);
+        if (own_only && e.when == RecordWhen::Aura) {
+            fail(where, "D-166 (own decision): deny_set_up, move_through, pile_in, a consolidation's \"set\" and "
+                        "enemy_fall_back are the rule's own unit's (no aura)");
+        }
+        if (const auto* c = std::get_if<RecordConsolidation>(&b); c != nullptr && passive) {
+            // M150 (D-152): Overrun's (a Normal move instead, the extra distance's condition) is a stratagem's; M160
+            // (D-166, M5): a distance set or added is a unit's own too.
+            if (c->end_engaged || c->normal_move_in != 0) {
+                fail(where, "D-152 (own decision): a consolidation block with \"end_engaged\" or \"or_normal_move\" is a "
+                            "stratagem's (\"until the end of the phase\")");
+            }
+            if (e.who != RecordWho::Unit) fail(where, "D-166 (own decision): a consolidation's distance is the unit's");
+        }
+    }
 }
 
 RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& where) {
@@ -2132,6 +2512,7 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
             fail(where, "D-151: '" + std::string(to_string(t)) + "' is a stratagem's WHEN (or a cost change's)");
         }
     }
+    check_m160_blocks(e, stratagem, where);  // M160 (D-166)
     if (stratagem) {
         check_stratagem_effect(e, r.stratagem->when, where);
         return e;
@@ -2177,8 +2558,9 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
     }
     // The combinations M146 applies (D-148, own decisions).
     for (const RecordBlock& b : e.blocks) {
-        if (std::holds_alternative<RecordConsolidation>(b)) {
-            fail(where, "D-152 (own decision): a consolidation block is a stratagem's (\"until the end of the phase\")");
+        if (std::holds_alternative<RecordConsolidation>(b) && e.trigger) {
+            fail(where, "D-152 (own decision): a consolidation block is a stratagem's (\"until the end of the phase\"; "
+                        "M160: or a unit's own distance)");
         }
         if (std::holds_alternative<RecordEligible>(b) && (e.who != RecordWho::Unit || e.when == RecordWhen::Aura)) {
             fail(where, "D-152 (own decision): eligibility is the rule's unit's (\"who\": \"unit\")");

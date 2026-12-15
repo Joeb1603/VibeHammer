@@ -527,6 +527,7 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::UnitRedeployed{UnitId{7}, Side::B, true, false},                                                // M150
         event::FightOnDeathRolled{"DEATH FRENZY", UnitId{3}, ModelId{12}, 5, 4, true},                         // M151
         event::FightingDeadRemoved{UnitId{3}, ModelId{12}},                                                    // M151
+        event::UnitPlacedInReserves{UnitId{4}, Side::A, "WARP PORTALS"},                                       // M160
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

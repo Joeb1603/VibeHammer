@@ -21,6 +21,7 @@
 #include "core/geometry/distance.hpp"
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/aircraft.hpp"
 #include "core/rules/characteristics.hpp"
 #include "core/rules/leadership.hpp"
 #include "core/rules/modifier_pipeline.hpp"
@@ -287,6 +288,23 @@ const Unit* measured_unit(const GameState& state, const RuleResolution& res, Rec
     const std::optional<UnitId> id = from == RecordFrom::Trigger ? res.rule.about : res.rule.unit;
     const Unit* u = id ? state.find_unit(*id) : nullptr;
     return u != nullptr && !is_destroyed(*u) ? u : nullptr;
+}
+
+// M160 (D-166, M4): the distance a move step's unit moves without a roll: its "instead" for a unit of that filter ("or
+// up to 12\" if it is a MOUNTED unit"), or its fixed "up_to".
+std::optional<int> move_step_fixed_in(const GameState& state, const RuleResolution& res, const RecordMoveStep& mv,
+                                      const Unit& u) {
+    if (mv.instead_if && record_unit_matches(state, *mv.instead_if, res.rule.side, u, res.rule.unit)) {
+        return mv.instead_up_to;
+    }
+    if (mv.up_to.is_fixed()) return mv.up_to.fixed_value();
+    return std::nullopt;
+}
+
+// M160 (D-166, M4): "Otherwise, your unit can make a Fall Back move": the move step's unit is engaged (not solely with
+// AIRCRAFT units, which don't stop a Normal move: 23.02).
+bool move_step_falls_back(const GameState& state, const RecordMoveStep& mv, const Unit& u) {
+    return mv.fall_back_if_engaged && is_engaged(state, u) && !engaged_solely_with_aircraft(state, u);
 }
 
 std::vector<UnitId> units_of(const GameState& state, RecordUnits which, const RecordUnitFilter& filter,
@@ -758,8 +776,9 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 if (u == nullptr || is_engaged(state, *u)) continue;
             }
             if (has_move_step(e)) {  // M150 (D-152): its Normal move needs a unit that can make one now
+                // M160 (D-166, M4): or its Fall Back move, where the step makes one while the unit is engaged.
                 const Unit* u = r.unit ? state.find_unit(*r.unit) : nullptr;
-                if (u == nullptr || rule_move_problem(state, *u)) continue;
+                if (u == nullptr || record_move_step_problem(state, *u, e)) continue;
             }
             if (limit_spent(state, r)) continue;
             // Own decision: an effect for the battle already in force is not made again (Adaptive Biology's).
@@ -994,10 +1013,14 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
         return PendingDecision{u->side, decision::RollDice{RollKind::RuleTest, u->id}};
     }
     if (const auto* mv = std::get_if<RecordMoveStep>(&st)) {
-        // M150 (D-152): a D6" move's roll (its player's, D-095) before the move; the move itself is progress.
+        // M150 (D-152): a D6" move's roll (its player's, D-095) before the move; the move itself is progress. M160
+        // (D-166, M4): none for a Fall Back move or a distance its unit has without one.
         if (mv->up_to.is_fixed() || res.distance || res.started || !res.rule.unit) return std::nullopt;
         const Unit* u = state.find_unit(*res.rule.unit);
-        if (u == nullptr || rule_move_problem(state, *u)) return std::nullopt;
+        if (u == nullptr || move_step_falls_back(state, *mv, *u) || move_step_fixed_in(state, res, *mv, *u)) {
+            return std::nullopt;
+        }
+        if (rule_move_problem(state, *u)) return std::nullopt;
         return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, *res.rule.unit}};
     }
     if (const auto* roll = std::get_if<RecordRollStep>(&st)) {
@@ -1143,9 +1166,17 @@ void triggered_rule_progress(GameState& state, Events& events) {
         }
         res.started = true;
         const Unit* u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
-        if (u == nullptr || rule_move_problem(state, *u)) return;
-        const int inches = mv->up_to.is_fixed() ? mv->up_to.fixed_value() : res.distance.value_or(0);
-        if (inches > 0) begin_rule_move(state, u->id, inches, false, events);
+        if (u == nullptr) return;
+        if (move_step_falls_back(state, *mv, *u)) {
+            // M160 (D-166, M4): "Otherwise, your unit can make a Fall Back move" (of up to M, 09.07).
+            if (!record_move_step_problem(state, *u, e)) begin_rule_fall_back(state, u->id, events);
+            return;
+        }
+        if (rule_move_problem(state, *u)) return;
+        const int inches = move_step_fixed_in(state, res, *mv, *u).value_or(res.distance.value_or(0));
+        // M160 (D-166, M4): "must end that move as close as possible to that enemy unit" (the trigger's).
+        const std::optional<UnitId> toward = mv->toward_trigger ? res.rule.about : std::nullopt;
+        if (inches > 0) begin_rule_move(state, u->id, inches, false, events, toward);
         return;
     }
     if (const auto* pool = std::get_if<RecordPool>(&st)) {
@@ -1159,6 +1190,14 @@ void triggered_rule_progress(GameState& state, Events& events) {
         } else {
             res.owed.erase(res.owed.begin());  // the unit left the battlefield before its roll
         }
+        return;
+    }
+    if (const auto* out = std::get_if<RecordToReserves>(&st)) {
+        // M160 (D-166, R1): "remove it from the battlefield and place it into Strategic Reserves" (20.02).
+        RecordUnitFilter none;
+        const std::string name = record_name(state, res.rule.record);
+        for (const UnitId id : units_of(state, out->units, none, res)) remove_into_reserves(state, id, name, events);
+        next_step(res);
         return;
     }
     if (const auto* end = std::get_if<RecordEndBattleShock>(&st)) {
@@ -1359,10 +1398,13 @@ bool reads_about(const RecordEffect& e) {
                 } else if constexpr (std::is_same_v<T, RecordSelect>) {
                     return x.from == RecordFrom::Trigger;
                 } else if constexpr (std::is_same_v<T, RecordRollStep>) {
-                    return about(x.units, x.from) || mw(x.success) ||
+                    return about(x.units, x.from) || mw(x.success) || x.success_stationary ||
                            std::any_of(x.table.begin(), x.table.end(), [&mw](const RecordTableRow& r) { return mw(r.mortal_wounds); });
-                } else if constexpr (std::is_same_v<T, RecordPool> || std::is_same_v<T, RecordEndBattleShock>) {
+                } else if constexpr (std::is_same_v<T, RecordPool> || std::is_same_v<T, RecordEndBattleShock> ||
+                                     std::is_same_v<T, RecordToReserves>) {
                     return x.units == RecordUnits::Trigger;
+                } else if constexpr (std::is_same_v<T, RecordMoveStep>) {
+                    return x.toward_trigger;  // M160 (D-166, M4)
                 } else {
                     return false;
                 }
@@ -1551,6 +1593,7 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
                 res.owed.clear();
                 return;
             }
+            if (success && x.success_stationary && res.rule.about) remain_stationary_instead(state, *res.rule.about, events);
             if (success) gain_cp(state, res.rule.side, x.cp, events);
             next_step(res);
             return;

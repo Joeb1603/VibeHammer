@@ -680,6 +680,9 @@ struct MobileRolled {
     UnitId unit;
     int roll = 0;
     bool battle_shocked = false;
+    // M160 (D-166, M2): the record whose move passed a terrain feature taller than its N" (the same D6: on a 1 the unit
+    // is battle-shocked); empty for 24.35's. JSON "name", omitted when empty.
+    std::string rule{};
     friend bool operator==(const MobileRolled&, const MobileRolled&) = default;
 };
 // M119 (D-121): a card's tag added to the mission state (or re-dated: one tag per name, subject and owner).
@@ -860,6 +863,14 @@ struct FightingDeadRemoved {
     ModelId model;
     friend bool operator==(const FightingDeadRemoved&, const FightingDeadRemoved&) = default;
 };
+// M160 (D-166, R1): a rule (`rule`, a record's name) removes `unit` from the battlefield and places it into strategic
+// reserves: a repositioned unit (20.02).
+struct UnitPlacedInReserves {
+    UnitId unit;
+    Side side = Side::A;
+    std::string rule;
+    friend bool operator==(const UnitPlacedInReserves&, const UnitPlacedInReserves&) = default;
+};
 // M149 (D-151): app 01.02.03: a destroyed model returned to `unit` and set up (`revived`: by a heal, app 02.02.04, with
 // one wound remaining).
 struct ModelReturned {
@@ -942,7 +953,7 @@ using GameEvent =
                  event::SecondaryMissionAchieved, event::RollChangedByRule, event::RuleUsed,
                  event::RuleOptionChosen, event::RuleUnitsSelected, event::RuleTestTaken, event::RuleDiceRolled,
                  event::ModelHealed, event::ModelReturned, event::UnitRedeployed, event::FightOnDeathRolled,
-                 event::FightingDeadRemoved>;
+                 event::FightingDeadRemoved, event::UnitPlacedInReserves>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

@@ -819,8 +819,12 @@ event::RerolledRoll rerolled_result(const GameState& state, const StratagemWindo
             return event::AdvanceRolled{unit, w.faces.at(0), false};
         case RollKind::Charge:
             return charge_roll_result(state, unit, w.faces);
-        case RollKind::Hazard:
-            return event::HazardRollsMade{unit, judge_hazard_rolls(*find_unit_anywhere(state, unit), w.faces)};  // D-113
+        case RollKind::Hazard: {
+            // D-113; M160 (D-166, M6): a Desperate Escape's modifier (none for a disembark's hazard rolls).
+            const Unit& u = *find_unit_anywhere(state, unit);
+            const int modifier = state.flow.move && state.flow.move->unit == unit ? desperate_escape_modifier(state, u) : 0;
+            return event::HazardRollsMade{unit, judge_hazard_rolls(u, w.faces, modifier)};
+        }
         case RollKind::RandomAttacks:
         case RollKind::Hit:
         case RollKind::Wound:

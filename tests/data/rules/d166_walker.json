@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d166-test-0010",
+    "name": "Walker",
+    "hash": "fnv1a64:d166000000000010"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "move_through": {
+            "moves": [
+              "normal",
+              "advance",
+              "fall_back"
+            ],
+            "models": {
+              "not_keywords": [
+                "TITANIC"
+              ]
+            },
+            "terrain": "all",
+            "desperate_escape": "passed"
+          }
+        }
+      ]
+    }
+  ]
+}

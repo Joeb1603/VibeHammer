@@ -367,7 +367,13 @@ void append_consolidate_step_stratagems(const GameState& state, Side side, std::
 void rule_move_instead_of_consolidation(GameState& state, UnitId unit, Events& events);
 // M150 (D-152): a rule's Normal move of up to `inches` for `unit` (the movement sub-machine's MoveModels decisions),
 // outside its Movement phase or instead of a consolidation move.
-void begin_rule_move(GameState& state, UnitId unit, int inches, bool instead_of_consolidation, Events& events);
+void begin_rule_move(GameState& state, UnitId unit, int inches, bool instead_of_consolidation, Events& events,
+                     std::optional<UnitId> toward = std::nullopt);
+// M160 (D-166, M4): a rule's Fall Back move of up to M (09.07) by the engaged `unit`, out of its Movement phase as a
+// rule's Normal move (MoveInProgress::rule_fall_back): Ordered Retreat, or Desperate Escape where it must.
+void begin_rule_fall_back(GameState& state, UnitId unit, Events& events);
+// M160 (D-166, M6): a record's roll succeeded: `unit`, selected to Fall Back, must Remain Stationary instead (09.04).
+void remain_stationary_instead(GameState& state, UnitId unit, Events& events);
 // M150 (D-152): `unit` ended a move in the Movement phase (`type`: none for a set-up): ends_move fires once the move's
 // After Moving decisions are made (with a record that has the trigger).
 void note_move_ended(GameState& state, UnitId unit, std::optional<MoveType> type);
@@ -499,6 +505,12 @@ void destroy_reserves_at_end_of_round(GameState& state, Events& events);
 // M114 (D-116): 23.02: on leaving the End of Turn step, the opponent's AIRCRAFT units on the battlefield are placed in
 // strategic reserves as repositioned units (20.02; AircraftPlacedInReserves), except at the end of the final turn.
 void place_aircraft_in_reserves(GameState& state, Events& events);
+// 20.02: removes unit `id` (on the battlefield) into strategic reserves as a repositioned unit; its side. M160 (D-166):
+// `end_turn_flags` false keeps its turn flags (a rule's removal).
+Side place_into_reserves(GameState& state, UnitId id, bool end_turn_flags);
+// M160 (D-166, R1): a record's "to_reserves" step: unit `id` is removed from the battlefield and placed into strategic
+// reserves (UnitPlacedInReserves, naming `rule`); nothing for a unit no longer on the battlefield.
+void remove_into_reserves(GameState& state, UnitId id, const std::string& rule, Events& events);
 
 // ---- transports.cpp: M111 (D-113) Transports (18) and Firing Deck (24.14) ----
 

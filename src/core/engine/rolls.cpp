@@ -162,7 +162,7 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
             } else if (state.flow.attack) {
                 detail::describe_attack_roll(state, d.roll, info);
             } else if (const Unit* u = state.find_unit(d.unit)) {
-                info.dice = static_cast<int>(u->models.size());  // 09.07: one hazard roll per model
+                info.dice = desperate_escape_dice(state, *u);  // 09.07: one hazard roll per model (M160, D-166: not passed)
             }
             break;
         case RollKind::RandomAttacks:
@@ -204,6 +204,8 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
             break;
         case RollKind::Mobile:
             info.dice = 1;  // D-117 (24.35): one D6, on a 1 the unit is battle-shocked
+            // M160 (D-166, M2): or a record's, after its move passed a taller terrain feature.
+            if (state.flow.mobile_rule) info.rule = record_name(state, *state.flow.mobile_rule);
             break;
         case RollKind::RollOff:
             info.dice = 1;  // D-128 (app 01.05.05): one D6 each, the highest wins

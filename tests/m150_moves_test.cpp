@@ -343,9 +343,11 @@ TEST(D152_Reader, MalformedRecordsAreRefusedWithTheirReason) {
     j = eager;
     j["effects"][0]["do"][0]["eligible"]["shoot"] = Json::array({"charged"});
     refused(j, "a move is \"advanced\" or \"fell_back\"");
+    // M160 (D-166, M1): a Charge roll's modifier without a target is now read (of every Charge roll made for the unit);
+    // a target still goes only with the value "charge".
     j = eager;
-    j["effects"][0]["do"][2]["modify"].erase("charge_target");
-    refused(j, "names its \"charge_target\"");
+    j["effects"][0]["do"][2]["modify"]["value"] = "advance";
+    refused(j, "\"charge_target\" goes with the value \"charge\"");
     j = eager;
     j["effects"][0]["who"] = "bearer";
     refused(j, "D-152 (own decision)");

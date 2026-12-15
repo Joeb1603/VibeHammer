@@ -26,6 +26,7 @@
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/fight.hpp"
 #include "core/rules/record_effects.hpp"
+#include "core/rules/shooting.hpp"
 #include "core/rules/flying.hpp"
 #include "core/rules/leadership.hpp"
 #include "core/rules/mortal_wounds.hpp"
@@ -84,6 +85,57 @@ bool is_movement_phase_move(MoveType t) {
     return t == MoveType::Normal || t == MoveType::Advance || t == MoveType::FallBack;
 }
 
+// M160 (D-166, M1): a record's "do not make an Advance roll; instead add N\"" holds for the unit.
+bool advance_instead(const GameState& state, const Unit& u) {
+    return records_in_play(state) && record_advance_instead(state, u).has_value();
+}
+
+// M160 (D-166, M6): an engaged enemy unit's record makes the unit's Desperate Escape tests forced (app 09.07.01).
+bool desperate_escape_forced(const GameState& state, const Unit& u) {
+    return records_in_play(state) && record_enemy_fall_back(state, u).record.has_value();
+}
+
+// The terrain feature whose footprint is `shape` (PathFeatures name the battlefield's features by their shapes).
+const TerrainFeature* feature_with_shape(const GameState& state, const TerrainShape* shape) {
+    for (const TerrainArea& area : state.terrain) {
+        for (const TerrainFeature& f : area.features) {
+            if (&f.shape == shape) return &f;
+        }
+    }
+    return nullptr;
+}
+
+// M160 (D-166, M2): once a move ends, the D6 a record's "move_through" owes when a moved model passed a terrain feature
+// taller than its N" ("roll one D6: on a 1, that unit is Battle-shocked"): 24.35's RollDice{Mobile}, naming the record.
+// Own decision: one roll, 24.35's, when both are owed.
+void note_taller_terrain(GameState& state, const MoveInProgress& mv, const Unit& u) {
+    if (state.terrain.empty() || state.flow.mobile_roll || !records_in_play(state)) return;
+    const Rect field{0.0f, 0.0f, state.battlefield.width_mm, state.battlefield.depth_mm};
+    for (const ModelPath& p : mv.paths) {
+        const Model* m = find_model(u, p.model);
+        if (m == nullptr) continue;
+        const RecordMovePass pass = record_move_pass(state, u, *m, mv.type);
+        if (!pass.taller_roll || !pass.record) continue;
+        std::vector<PathFeature> taller;
+        for (const TerrainArea& area : state.terrain) {
+            for (const TerrainFeature& f : area.features) {
+                if (pass.taller(f) && blocks_move(f, u, *m)) taller.push_back(PathFeature{&f.shape, f.name});
+            }
+        }
+        if (taller.empty()) continue;
+        std::vector<float> facings = p.facings;
+        if (facings.empty() && m->base.shape != BaseShape::Round) facings.assign(p.points.size(), m->facing_deg);
+        const PosedPathContext context{field, {}, {}, true, {}, taller, {}};
+        for (const PathViolation& v : check_model_path(m->id, m->base, p.points, facings, context)) {
+            if (v.kind == PathViolationKind::CrossesTerrain || v.kind == PathViolationKind::TurnCrossesTerrain) {
+                state.flow.mobile_roll = u.id;
+                state.flow.mobile_rule = *pass.record;
+                return;
+            }
+        }
+    }
+}
+
 void revert_move(GameState& state, std::vector<std::string> reasons, Events& events) {
     MoveInProgress& mv = move_of(state);
     Unit* u = state.find_unit(mv.unit);
@@ -96,7 +148,7 @@ void revert_move(GameState& state, std::vector<std::string> reasons, Events& eve
     // M150 (D-152): a rule's move (outside the unit's Movement phase) goes back to its MoveModels decision, with the same
     // distance (as D-018's charge move); a Normal move instead of a consolidation goes back to the Consolidate decision
     // (as D-022's).
-    if (mv.rule_move_in && !mv.instead_of_consolidation) {
+    if (mv.rule_move() && !mv.instead_of_consolidation) {  // M160 (D-166): a rule's Fall Back move too
         mv.paths.clear();
         mv.take_to_the_skies.reset();
         mv.mobile.reset();
@@ -106,7 +158,7 @@ void revert_move(GameState& state, std::vector<std::string> reasons, Events& eve
     // 03 sidebar: the unit has not been selected to make that move, so it can be selected again. A charge
     // move goes back to selecting charge targets with the same charge roll (D-018).
     // Pile-in and consolidation moves go back to the same decision (D-022).
-    if (is_movement_phase_move(mv.type) && !mv.rule_move_in) {
+    if (is_movement_phase_move(mv.type) && !mv.rule_move()) {
         u->phase_flags.selected_to_move = false;
     }
     events.push_back(event::UnitMoveReverted{mv.unit, std::move(reasons)});
@@ -201,13 +253,18 @@ std::vector<GameAction> legal_moves_for_unit(const GameState& state, const Unit&
         return out;
     }
     const bool engaged = is_engaged(state, u);
+    const bool records = records_in_play(state);
     // M114 (D-116): 23.02: being engaged solely with AIRCRAFT units does not prevent a normal or advance move.
     if (!engaged || engaged_solely_with_aircraft(state, u)) {
         out.push_back(action::StartMove{u.id, MoveType::Normal, std::nullopt});   // 09.05
-        out.push_back(action::StartMove{u.id, MoveType::Advance, std::nullopt});  // 09.06
+        // M160 (D-166, M6): not within an enemy aura that forbids starting an Advance move there.
+        if (!records || !record_advance_forbidden(state, u)) {
+            out.push_back(action::StartMove{u.id, MoveType::Advance, std::nullopt});  // 09.06
+        }
     }
     if (engaged) {
-        if (!u.battle_shocked) {
+        // M160 (D-166, M6): an engaged enemy unit's record makes its Desperate Escape tests forced (app 09.07.01).
+        if (!u.battle_shocked && (!records || !record_enemy_fall_back(state, u).record)) {
             out.push_back(action::StartMove{u.id, MoveType::FallBack, FallBackMode::OrderedRetreat});  // 09.07
         }
         out.push_back(action::StartMove{u.id, MoveType::FallBack, FallBackMode::DesperateEscape});
@@ -241,6 +298,13 @@ ValidationResult validate_move_type(const GameState& state, const Unit& u, const
             return ValidationResult::success();
         case MoveType::Advance:
             if (barred) return ValidationResult::failure("09.06: an Advance move needs the unit to be unengaged");
+            if (records_in_play(state)) {
+                if (const std::optional<std::uint32_t> ri = record_advance_forbidden(state, u)) {
+                    return ValidationResult::failure("09.06 (D-166): " + unit_label(u.id) + " is within the range of " +
+                                                     record_name(state, *ri) +
+                                                     ", so it cannot start an Advance move there");
+                }
+            }
             return ValidationResult::success();
         case MoveType::FallBack:
             if (!engaged) return ValidationResult::failure("09.07: a Fall-back move needs the unit to be engaged");
@@ -248,6 +312,13 @@ ValidationResult validate_move_type(const GameState& state, const Unit& u, const
             if (*a.fall_back_mode == FallBackMode::OrderedRetreat && u.battle_shocked) {
                 return ValidationResult::failure(
                     "09.07: a battle-shocked unit cannot select Ordered Retreat; it must select Desperate Escape");
+            }
+            if (*a.fall_back_mode == FallBackMode::OrderedRetreat && records_in_play(state)) {
+                if (const std::optional<std::uint32_t> ri = record_enemy_fall_back(state, u).record) {
+                    return ValidationResult::failure("app 09.07.01 (D-166): " + record_name(state, *ri) + ": the models of " +
+                                                     unit_label(u.id) + " must take Desperate Escape tests; it must "
+                                                     "select Desperate Escape");
+                }
             }
             return ValidationResult::success();
         case MoveType::Charge:
@@ -301,7 +372,8 @@ void begin_move(GameState& state, const action::StartMove& a, DiceSource&, Event
 
 // ---- M150 (D-152): a rule's move ----
 
-void begin_rule_move(GameState& state, UnitId unit, int inches, bool instead_of_consolidation, Events& events) {
+void begin_rule_move(GameState& state, UnitId unit, int inches, bool instead_of_consolidation, Events& events,
+                     std::optional<UnitId> toward) {
     const Unit& u = *state.find_unit(unit);
     events.push_back(event::MoveStarted{u.id, MoveType::Normal, std::nullopt});
     MoveInProgress mv;
@@ -309,9 +381,38 @@ void begin_rule_move(GameState& state, UnitId unit, int inches, bool instead_of_
     mv.type = MoveType::Normal;
     mv.rule_move_in = inches;  // app 03.01.04: "up to X\"" is its maximum distance
     mv.instead_of_consolidation = instead_of_consolidation;
+    mv.toward = toward;  // M160 (D-166, M4)
     for (const Model& m : u.models) mv.starts.push_back(ModelStart{m.id, m.position, m.facing_deg});
     state.flow.activation = Activation{u.id, ActivationKind::Move};  // 01.03
     state.flow.move = std::move(mv);
+}
+
+void begin_rule_fall_back(GameState& state, UnitId unit, Events& events) {
+    const Unit& u = *state.find_unit(unit);
+    // M160 (D-166, M4): a rule's Fall Back move of up to M (09.07): Ordered Retreat, or Desperate Escape where it must
+    // (a battle-shocked unit, 09.07; an engaged enemy unit's record, app 09.07.01). Own decision: the rule's move takes
+    // Ordered Retreat when it may (the player selects no mode for it).
+    const bool forced = u.battle_shocked || record_enemy_fall_back(state, u).record.has_value();
+    const FallBackMode mode = forced ? FallBackMode::DesperateEscape : FallBackMode::OrderedRetreat;
+    events.push_back(event::MoveStarted{u.id, MoveType::FallBack, mode});
+    MoveInProgress mv;
+    mv.unit = u.id;
+    mv.type = MoveType::FallBack;
+    mv.mode = mode;
+    mv.rule_fall_back = true;
+    for (const Model& m : u.models) mv.starts.push_back(ModelStart{m.id, m.position, m.facing_deg});
+    state.flow.activation = Activation{u.id, ActivationKind::Move};  // 01.03
+    state.flow.move = std::move(mv);
+}
+
+void remain_stationary_instead(GameState& state, UnitId unit, Events& events) {
+    if (!state.flow.move || state.flow.move->unit != unit || state.flow.move->type != MoveType::FallBack) return;
+    Unit& u = *state.find_unit(unit);
+    // M160 (D-166, M6): "that enemy unit must Remain Stationary instead" (09.04): its Fall Back move is not made (no
+    // model was moved, no roll made); it stays selected to move (09.02).
+    finish_move(state);
+    if (has_indirect_fire_weapon(u)) u.turn_flags.remained_stationary = true;  // M101 (D-103): 10.07
+    events.push_back(event::UnitRemainedStationary{unit});
 }
 
 void note_move_ended(GameState& state, UnitId unit, std::optional<MoveType> type) {
@@ -334,9 +435,10 @@ void make_advance_roll(GameState& state, DiceSource& dice, Events& events) {
 // wounds are then allocated by the unit's player (06.02, move_decision).
 void make_desperate_escape_hazard_rolls(GameState& state, DiceSource& dice, Events& events) {
     Unit& u = *state.find_unit(move_of(state).unit);
-    const std::vector<int> faces = roll_d6s(dice, static_cast<int>(u.models.size()));
+    // M160 (D-166): a model whose tests a record passes rolls none; an engaged enemy's record modifies each.
+    const std::vector<int> faces = roll_d6s(dice, desperate_escape_dice(state, u));
     u.phase_flags.desperate_escape_hazards_made = true;
-    events.push_back(event::HazardRollsMade{u.id, judge_hazard_rolls(u, faces)});
+    events.push_back(event::HazardRollsMade{u.id, judge_hazard_rolls(u, faces, desperate_escape_modifier(state, u))});
     after_roll(state, RollKind::Hazard, u.id, 0, faces, {}, events);  // D-096: then 15.02's window, if any
 }
 
@@ -347,7 +449,7 @@ void apply_move_roll(GameState& state, RollKind roll, const std::vector<int>& fa
     if (roll == RollKind::Advance) {
         u.phase_flags.advance_roll = faces.at(0);  // 09.06; stands for the phase (D-005)
     } else if (roll == RollKind::Hazard) {
-        mv.pending_mortal_wounds = judge_hazard_rolls(u, faces).mortal_wounds;  // 06.03
+        mv.pending_mortal_wounds = judge_hazard_rolls(u, faces, desperate_escape_modifier(state, u)).mortal_wounds;  // 06.03
     } else {
         throw std::logic_error("movement: a move makes no " + std::string(roll_kind_name(roll)) + " roll");
     }
@@ -369,10 +471,14 @@ std::optional<PendingDecision> move_decision(const GameState& state) {
     // M115 (D-117): 24.35: "Before moving that unit" a Super-Heavy Walker unit can gain MOBILE (before its rolls too).
     if (awaits_mobile_declaration(state, mv)) return PendingDecision{u.side, decision::GainMobile{u.id, mv.type}};
     // D-095 (M94): the rolls made Before Moving wait for the unit's player.
-    if (mv.type == MoveType::Advance && !u.phase_flags.advance_roll) {
+    if (mv.type == MoveType::Advance && !u.phase_flags.advance_roll && !advance_instead(state, u)) {
         return PendingDecision{u.side, decision::RollDice{RollKind::Advance, u.id}};  // 09.06
     }
-    if (mv.mode == FallBackMode::DesperateEscape && !u.phase_flags.desperate_escape_hazards_made) {
+    // M160 (D-166, M6): a record of an engaged enemy unit made its tests forced after its mode was selected: progress
+    // switches it to Desperate Escape.
+    if (mv.mode == FallBackMode::OrderedRetreat && desperate_escape_forced(state, u)) return std::nullopt;
+    if (mv.mode == FallBackMode::DesperateEscape && !u.phase_flags.desperate_escape_hazards_made &&
+        desperate_escape_dice(state, u) > 0) {  // M160 (D-166, M2): none when a record passes every model's test
         return PendingDecision{u.side, decision::RollDice{RollKind::Hazard, u.id}};  // 09.07 (06.03)
     }
     if (mv.pending_mortal_wounds > 0) {
@@ -401,6 +507,13 @@ void move_progress(GameState& state, DiceSource&, Events& events) {
     if (mv.pending_mortal_wounds > 0) {
         // Not reached since D-051 (move_decision always asks); kept so progress can't stall.
         resolve_move_mortal_wounds(state, ids_of(u), events);
+        return;
+    }
+    if (mv.mode == FallBackMode::OrderedRetreat && desperate_escape_forced(state, u)) {
+        // M160 (D-166, M6): app 09.07.01: its models must take Desperate Escape tests: the move is a Desperate Escape.
+        const std::uint32_t ri = *record_enemy_fall_back(state, u).record;
+        move_of(state).mode = FallBackMode::DesperateEscape;
+        events.push_back(event::RuleUsed{record_name(state, ri), opponent(u.side), u.id});
         return;
     }
     throw std::logic_error("move_progress: the move is waiting for a decision");
@@ -461,6 +574,9 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pr
     // M113 (D-115): 21.03: a FLYING model taking to the skies moves through every model (still not ending on one) and
     // every terrain feature (still not ending partway through one, D-087).
     const bool flies = flies_through(mv, u, *m);
+    // M160 (D-166, M2): what a record's "move_through" lets this model pass in this move (nothing without records).
+    const RecordMovePass pass_through =
+        records_in_play(state) ? record_move_pass(state, u, *m, mv.type) : RecordMovePass{};
     if (flies) {
         enemies = posed_enemy_models(state, u.side);
     } else {
@@ -473,9 +589,10 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pr
             if (other.side == u.side) continue;
             const bool aircraft = is_aircraft(other);
             for (const Model& o : other.models) {
+                // M160 (D-166, M2): a record's "move_through" passes the enemy models of its filter (not ending on one).
                 const bool pass = (aircraft && model_is_aircraft(other, o)) ||
                                   (through_non_monsters && !is_monster_or_vehicle(other, o)) ||
-                                  (walker && walks_through_model(other, o));
+                                  (walker && walks_through_model(other, o)) || pass_through.passes_model(other, o);
                 (pass ? passable : enemies).push_back(posed_of(o));
             }
         }
@@ -485,6 +602,14 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pr
     // end on (empty without terrain).
     PathFeatures features = path_features(state, u, *m);  // D-109: the model's own keywords
     if (flies) features.uncrossable.clear();  // 21.03: through all categories of terrain feature
+    if (pass_through.any() && !features.uncrossable.empty()) {
+        // M160 (D-166, M2): a record's terrain features (every one, those N" or less in height, or taller ones with the
+        // D6 after the move).
+        std::erase_if(features.uncrossable, [&](const PathFeature& pf) {
+            const TerrainFeature* f = feature_with_shape(state, pf.shape);
+            return f != nullptr && pass_through.passes_feature(*f);
+        });
+    }
     if (walks_super_heavy(mv, u) && !features.uncrossable.empty()) {
         // M115 (D-117): 24.35: through features 4" or less in height, and (MOBILE gained) every Dense feature (13.06).
         std::erase_if(features.uncrossable, [&](const PathFeature& pf) {
@@ -511,6 +636,12 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pr
         // closer).
         r.reasons.push_back("11.04: " + model_label(a.model) + " must end its move closer to one or more charge "
                             "targets");
+    }
+    if (mv.toward && state.find_unit(*mv.toward) != nullptr &&
+        !ends_closer_to_a_charge_target(state, start, end, std::vector<UnitId>{*mv.toward})) {
+        // M160 (D-166, M4): "must end that move as close as possible to that enemy unit": its hard part, each model that
+        // is moved ends closer to it. TODO(if-possible): "as close as possible".
+        r.reasons.push_back("D-166: " + model_label(a.model) + " must end its move closer to " + unit_label(*mv.toward));
     }
     if (mv.type == MoveType::Surge && !ends_closer_to_a_charge_target(state, start, end, mv.targets)) {
         // M113 (D-115): 21.02 While Moving, its hard part (own decision, as D-022 / D-018): each model that is moved ends
@@ -597,7 +728,7 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
         return;
     }
     // M113 (D-115): 21.02 "has not moved this phase", recorded only in a game with surge rules.
-    if (!state.surge_rules.empty()) u.phase_flags.moved = true;
+    if (!state.surge_rules.empty() || record_surges_in_play(state)) u.phase_flags.moved = true;  // M160 (D-166)
     if (mv.type == MoveType::Surge) {
         // 21.02 After Moving: "Your unit cannot move again this phase" (`moved`); the offer is resolved.
         events.push_back(event::UnitMoveCommitted{u.id, mv.type});
@@ -621,12 +752,17 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
     events.push_back(event::UnitMoveCommitted{u.id, mv.type});
     action_after_move(state, u.id, mv.type, events);  // M108 (D-110): 16.01, a move ends the action it performs
     card_rules_move_ended(state, u.id, events);       // M122 (D-124): "each time a friendly unit ends a move"
-    if (mv.rule_move_in) {
+    if (mv.rule_move()) {
         // M150 (D-152): a rule's move: app 07.02.01, it triggers no other phase-locked rule (ends_move); a Normal move
         // instead of a consolidation counts as the unit's consolidation (12.08: it has consolidated this phase).
         if (mv.instead_of_consolidation) rule_move_instead_of_consolidation(state, u.id, events);
+        // M160 (D-166, M4): a rule's Desperate Escape: 09.07 After Moving's battle-shock roll.
+        if (mv.rule_fall_back && mv.mode == FallBackMode::DesperateEscape && !u.battle_shocked) {
+            state.flow.battle_shock_tests.push_back(u.id);
+        }
         if (is_movement_phase_move(mv.type) && state.flow.stage == Stage::MoveUnits) offer_embark(state, u.id);
         if (mv.mobile.value_or(false)) state.flow.mobile_roll = u.id;
+        note_taller_terrain(state, mv, u);  // M160 (D-166, M2)
         finish_move(state);
         return;
     }
@@ -664,6 +800,7 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
     if (is_movement_phase_move(mv.type) && state.flow.stage == Stage::MoveUnits) offer_embark(state, u.id);
     // M115 (D-117): 24.35: "when that move ends, roll one D6" (its RollDice comes first, before the Embark decision).
     if (mv.mobile.value_or(false)) state.flow.mobile_roll = u.id;
+    note_taller_terrain(state, mv, u);  // M160 (D-166, M2)
     finish_move(state);
 }
 
@@ -736,9 +873,12 @@ void make_mobile_roll(GameState& state, DiceSource& dice, Events& events) {
     if (!state.flow.mobile_roll) throw std::logic_error("D-117: no Super-Heavy Walker roll is owed");
     Unit& u = *state.find_unit(*state.flow.mobile_roll);
     state.flow.mobile_roll.reset();
+    // M160 (D-166, M2): or a record's D6 after its move passed a taller terrain feature (the same: on a 1, battle-shocked).
+    const std::optional<std::uint32_t> rule = state.flow.mobile_rule;
+    state.flow.mobile_rule.reset();
     const int roll = dice.roll_d6();
     const bool shocked = roll == 1;  // 24.35: "on a 1, that unit is battle-shocked"
-    events.push_back(event::MobileRolled{u.id, roll, shocked});
+    events.push_back(event::MobileRolled{u.id, roll, shocked, rule ? record_name(state, *rule) : std::string{}});
     if (shocked && !u.battle_shocked) {
         u.battle_shocked = true;              // 01.07
         action_after_battle_shock(state, u, events);  // M108 (D-110): an action it performs ends
@@ -766,11 +906,13 @@ std::optional<float> max_move_distance_mm(const GameState& state, ModelId model)
     }
     // 24.32: the X" in Scouts X" (M106, D-108); M111 (D-113): a DEDICATED TRANSPORT's, its embarked units' (24.31).
     if (mv.type == MoveType::Scout) return scout_move_distance_mm(state, *u);
-    if (mv.type == MoveType::PileIn) return inches_to_mm(kPileInDistanceInches);                // 12.03
-    if (mv.type == MoveType::Consolidation) {
-        // 12.08; M150 (D-152): a record's additional distance (Overrun's 3").
-        const std::optional<RecordConsolidation> c = record_consolidation(state, *u);
-        return inches_to_mm(kConsolidationDistanceInches + static_cast<float>(c ? c->add : 0));
+    if (mv.type == MoveType::PileIn || mv.type == MoveType::Consolidation) {
+        // 12.03 / 12.08; M150 (D-152): a record's additional distance (Overrun's 3"); M160 (D-166, M5): "6\" instead of
+        // 3\"", "+N\"".
+        const float base = mv.type == MoveType::PileIn ? kPileInDistanceInches : kConsolidationDistanceInches;
+        if (!records_in_play(state)) return inches_to_mm(base);
+        const FightMoveDistance d = record_fight_move_distance(state, *u, mv.type);
+        return inches_to_mm(std::max(base, static_cast<float>(d.base_in)) + static_cast<float>(d.add_in + d.engaged_add_in));
     }
     if (mv.type == MoveType::Surge) return surge_move_distance_mm(state, *u);  // M113 (D-115): 21.02, rolled
     // M113 (D-115): 21.03: while a FLYING unit's declaration waits, the maximum distance isn't known.
@@ -779,8 +921,14 @@ std::optional<float> max_move_distance_mm(const GameState& state, ModelId model)
     // maximum distance).
     float max = mv.rule_move_in ? inches_to_mm(static_cast<float>(*mv.rule_move_in)) : *move_mm(state, *u, *m);
     if (mv.type == MoveType::Advance) {
-        if (!u->phase_flags.advance_roll) return std::nullopt;  // D-095: the advance roll waits to be made
-        max += inches_to_mm(static_cast<float>(*u->phase_flags.advance_roll));  // 09.06: advance roll + M
+        if (const std::optional<RecordAdvanceInstead> instead =
+                records_in_play(state) ? record_advance_instead(state, *u) : std::nullopt) {
+            // M160 (D-166, M1): "do not make an Advance roll; instead add N\" to the Move characteristic".
+            max += inches_to_mm(static_cast<float>(instead->inches));
+        } else {
+            if (!u->phase_flags.advance_roll) return std::nullopt;  // D-095: the advance roll waits to be made
+            max += inches_to_mm(static_cast<float>(advance_roll_total(state, *u)));  // 09.06: advance roll + M
+        }
     }
     // M113 (D-115): 21.03 "Subtract 2" from the maximum distance" (24.17 Hover: nothing), for every model of the unit.
     if (mv.take_to_the_skies.value_or(false)) max = after_taking_to_the_skies_mm(*u, max);
@@ -918,6 +1066,9 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
     // 17.01 (D-073): a MONSTER/VEHICLE model's Normal or Advance move passes non-MONSTER/VEHICLE enemy models.
     const bool through_non_monsters = moves_through_non_monster_enemies(mv.type, *u, *m);
     const bool walker = walks_super_heavy(mv, *u);  // M115 (D-117): 24.35
+    // M160 (D-166, M2): a record's "move_through" (nothing without records in play).
+    const RecordMovePass pass_through =
+        records_in_play(state) ? record_move_pass(state, *u, *m, mv.type) : RecordMovePass{};
     // D-074 / 03.01 Rotating a Model: the next straight line starts after turning at `from` to `facing`, which must
     // clear the battlefield edge and every enemy model the line may not pass through.
     const double turn = round_mover ? 0.0 : footprint_turn_deg(m->facing_deg, facing);
@@ -935,7 +1086,8 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
             if (other.side != u->side && !through_enemies &&
                 !(through_non_monsters && !is_monster_or_vehicle(other, o)) &&
                 !(aircraft && model_is_aircraft(other, o)) &&  // M114 (D-116): 23.02, through AIRCRAFT models
-                !(walker && walks_through_model(other, o))) {  // M115 (D-117): 24.35
+                !(walker && walks_through_model(other, o)) &&  // M115 (D-117): 24.35
+                !(other.side != u->side && pass_through.passes_model(other, o))) {  // M160 (D-166, M2)
                 // 03.01: its base cannot be moved through enemy models (check_model_path's limit).
                 if (circle) {
                     reach.blocking.push_back(ReachCircle{o.position, touching - EPS_MM, false, o.id});
@@ -985,7 +1137,8 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
                 reach.forbidden_terrain.push_back(ReachTerrain{m->base, facing, feature.shape, Position{}, 0.0f, a, f});
             }
             if (!flies && blocks_move(feature, *u, *m) &&  // D-109: the model's own keywords; D-115: 21.03
-                !(walker && walks_through_feature(mv, feature))) {  // M115 (D-117): 24.35
+                !(walker && walks_through_feature(mv, feature)) &&  // M115 (D-117): 24.35
+                !(pass_through.any() && pass_through.passes_feature(feature))) {  // M160 (D-166, M2)
                 reach.blocking_terrain.push_back(
                     ReachTerrain{m->base, facing, feature.shape, Position{}, -EPS_MM, a, f});
                 if (turn != 0.0 && !reach.turn_blocked) {
@@ -1220,13 +1373,19 @@ std::vector<std::string> move_end_problems(const GameState& state) {
     if (mv.type == MoveType::Consolidation) {
         // M150 (D-152): a record's additional distance (Overrun's) only "as long as your unit can end that move within
         // Engagement Range of one or more enemy units".
-        if (const std::optional<RecordConsolidation> c = record_consolidation(state, u);
-            c && c->end_engaged && !is_engaged(state, u)) {
+        // M160 (D-166, M5): beyond the distance without that condition ("6\" instead of 3\"", other "+N\"").
+        const FightMoveDistance d = records_in_play(state) ? record_fight_move_distance(state, u, MoveType::Consolidation)
+                                                           : FightMoveDistance{};
+        if (d.engaged_add_in > 0 && !is_engaged(state, u)) {
+            const float without = std::max(kConsolidationDistanceInches, static_cast<float>(d.base_in)) +
+                                  static_cast<float>(d.add_in);
             for (const ModelPath& p : mv.paths) {
-                if (more_than(path_length(p.points), inches_to_mm(kConsolidationDistanceInches))) {
+                if (more_than(path_length(p.points), inches_to_mm(without))) {
+                    char inches[16];
+                    std::snprintf(inches, sizeof inches, "%g", static_cast<double>(without));
                     out.push_back("12.08 (D-152): " + detail::unit_label(u.id) + "'s model " + std::to_string(p.model.v) +
-                                  " moved more than 3\", and the additional distance needs the unit to end the move "
-                                  "engaged with one or more enemy units");
+                                  " moved more than " + inches + "\", and the additional distance needs the unit to end "
+                                  "the move engaged with one or more enemy units");
                     break;
                 }
             }
@@ -1253,6 +1412,13 @@ std::vector<std::string> move_end_problems(const GameState& state) {
             }
         }
         return out;
+    }
+    // M160 (D-166, M6): "cannot ... end an Advance move within N\" of this unit" (an enemy aura).
+    if (mv.type == MoveType::Advance && records_in_play(state)) {
+        if (const std::optional<std::uint32_t> ri = record_advance_forbidden(state, u)) {
+            out.push_back("09.06 (D-166): " + detail::unit_label(u.id) + " would end its Advance move within the range of " +
+                          record_name(state, *ri));
+        }
     }
     // 09.05 / 09.06 / 09.07 After Moving: the unit must be unengaged.
     if (is_engaged(state, u)) {

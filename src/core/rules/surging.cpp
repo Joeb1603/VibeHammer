@@ -7,7 +7,9 @@
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/aircraft.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/state/queries.hpp"
+#include "core/state/rule_record.hpp"
 
 namespace wh40k::core {
 
@@ -105,6 +107,20 @@ std::optional<float> surge_move_distance_mm(const GameState& state, const Unit& 
     const std::optional<int> d = state.flow.surges.front().distance_in;
     if (!d) return std::nullopt;
     return inches_to_mm(static_cast<float>(*d));
+}
+
+DiceExpr surge_offer_distance(const GameState& state, const SurgeOffer& offer) {
+    if (offer.record) {
+        const RecordBlock& b = state.army_rules->records.at(offer.record->record).effects.at(offer.record->effect).blocks.at(
+            offer.record->block);
+        return std::get<RecordSurge>(b).distance;
+    }
+    return state.surge_rules.at(offer.rule).distance;
+}
+
+std::string surge_offer_name(const GameState& state, const SurgeOffer& offer) {
+    if (offer.record) return record_name(state, offer.record->record);
+    return state.surge_rules.at(offer.rule).name;
 }
 
 void check_surge_rules_data(const GameState& state, std::string_view where) {

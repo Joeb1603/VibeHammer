@@ -14,6 +14,7 @@
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
 #include "core/rules/random_characteristics.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/rules/surging.hpp"
 #include "core/state/queries.hpp"
 
@@ -64,14 +65,17 @@ void begin_surge_move(GameState& state, const SurgeOffer& offer, Events& events)
 // ---- watching a unit's shooting ----
 
 void watch_surges(const GameState& state, AttackFlow& f) {
-    if (state.surge_rules.empty()) return;  // every other state reads and writes as before
+    // M160 (D-166, M3): or a record's "surge" block in play.
+    const bool records = record_surges_in_play(state);
+    if (state.surge_rules.empty() && !records) return;  // every other state reads and writes as before
     // 21.01: "In your opponent's Shooting phase, when an enemy unit has shot": a unit's shooting in the Shoot step of
     // its player's Shooting phase (not Fire Overwatch's snap shots: the opponent's Movement phase).
     if (f.context.type != AttackType::Shooting || f.context.snap_shooting || state.flow.stage != Stage::Shoot) return;
     const Unit* attacker = state.find_unit(f.attacker);
     if (attacker == nullptr) return;
     for (const Unit& u : state.units) {
-        if (u.side == attacker->side || u.models.empty() || unit_surge_rules(state, u).empty()) continue;
+        if (u.side == attacker->side || u.models.empty()) continue;
+        if (unit_surge_rules(state, u).empty() && (!records || record_surges(state, u).empty())) continue;
         f.surge_watch.push_back(SurgeWatch{u.id, static_cast<int>(u.models.size()), remaining_wounds(u), false});
     }
 }
@@ -88,10 +92,23 @@ void queue_surges(GameState& state, const AttackFlow& f, Events& events) {
         if (now != nullptr && now->models.empty()) now = nullptr;
         if (now == nullptr) continue;  // nothing left to move
         // Its first rule (in file order) whose condition holds: 21.02 allows one move a phase anyway (own decision).
+        bool offered = false;
         for (const std::size_t r : unit_surge_rules(state, *now)) {
             if (!surge_condition_met(state.surge_rules[r].condition, w, now)) continue;
             state.flow.surges.push_back(SurgeOffer{w.unit, r, std::nullopt, std::nullopt});
             events.push_back(event::SurgeMoveTriggered{w.unit, r, state.surge_rules[r].name, f.attacker});
+            offered = true;
+            break;
+        }
+        // M160 (D-166, M3): then its records' "surge" blocks (the scenario's rules first, own decision), the first whose
+        // condition holds.
+        if (offered || !record_surges_in_play(state)) continue;
+        for (const RecordSurgeRule& r : record_surges(state, *now)) {
+            if (!surge_condition_met(r.surge.condition, w, now)) continue;
+            SurgeOffer offer{w.unit, 0, std::nullopt, std::nullopt};
+            offer.record = r.ref;
+            state.flow.surges.push_back(offer);
+            events.push_back(event::SurgeMoveTriggered{w.unit, 0, record_name(state, r.ref.record), f.attacker});
             break;
         }
     }
@@ -166,7 +183,7 @@ void apply_details(GameState& state, Side, const action::StartSurgeMove& a, Dice
     SurgeOffer& offer = front_offer(state);
     offer.target = a.target;  // 21.02 BEFORE MOVING
     events.push_back(event::SurgeMoveStarted{a.unit, a.target});
-    const DiceExpr& distance = state.surge_rules.at(offer.rule).distance;
+    const DiceExpr distance = surge_offer_distance(state, offer);  // M160 (D-166): a record's too
     if (offer.distance_in) {
         // D-005: the roll made for this offer stands: no dice are rolled again.
         events.push_back(event::SurgeRolled{a.unit, to_string(distance), {}, *offer.distance_in, true});
@@ -183,7 +200,7 @@ void apply_details(GameState& state, Side, const action::StartSurgeMove& a, Dice
 
 void make_surge_roll(GameState& state, DiceSource& dice, Events& events) {
     SurgeOffer& offer = front_offer(state);
-    const DiceExpr& distance = state.surge_rules.at(offer.rule).distance;
+    const DiceExpr distance = surge_offer_distance(state, offer);  // M160 (D-166): a record's too
     const CharacteristicRoll roll = roll_characteristic(dice, distance);  // 01.05 (a D3 halved, rounding up)
     offer.distance_in = std::max(0, roll.value);
     events.push_back(event::SurgeRolled{offer.unit, to_string(distance), roll.dice, *offer.distance_in, false});
@@ -193,7 +210,7 @@ void make_surge_roll(GameState& state, DiceSource& dice, Events& events) {
 
 void describe_surge_roll(const GameState& state, RollDiceInfo& info) {
     if (state.flow.surges.empty()) return;
-    const DiceExpr& distance = state.surge_rules.at(state.flow.surges.front().rule).distance;
+    const DiceExpr distance = surge_offer_distance(state, state.flow.surges.front());  // M160 (D-166)
     info.dice = distance.num_dice;
     info.expression = to_string(distance);
 }
@@ -210,7 +227,8 @@ void surge_move_reverted(GameState& state) {
 }
 
 void mark_moved(GameState& state, Unit& unit) {
-    if (!state.surge_rules.empty()) unit.phase_flags.moved = true;  // 21.02, only with surge rules
+    // 21.02, only with surge rules (M160, D-166: or a record's in play).
+    if (!state.surge_rules.empty() || record_surges_in_play(state)) unit.phase_flags.moved = true;
 }
 
 }  // namespace detail

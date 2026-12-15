@@ -254,8 +254,127 @@ std::string roll_words(const std::string& roll) {
 
 std::string block_words(const Json& b);
 
+// M160 (D-166): the move types a "move_through" block lists ("Normal, Advance or Fall Back").
+std::string move_list_words(const Json& moves) {
+    std::string s;
+    for (std::size_t i = 0; i < moves.size(); ++i) {
+        const std::string m = moves.at(i).get<std::string>();
+        const std::string name = m == "normal" ? "Normal" : m == "advance" ? "Advance" : m == "fall_back" ? "Fall Back"
+                                                                                                         : "Charge";
+        s += (i == 0 ? "" : i + 1 == moves.size() ? " or " : ", ") + name;
+    }
+    return s;
+}
+
+// M160 (D-166): the blocks and steps of reserves, set-up and moves.
+std::optional<std::string> move_block_words(const Json& b) {
+    if (b.contains("set_up")) {  // R2
+        const Json& x = b.at("set_up");
+        const bool ds = x.value("deep_strike", false);
+        std::string s = ds ? "it can be set up using the Deep Strike ability" : "it can be set up from Reserves";
+        if (x.contains("from_round")) s += " in the Reinforcements step of your first, second or third Movement phase";
+        if (x.contains("more_than_in")) {
+            s += ", anywhere on the battlefield more than " + text_of(x.at("more_than_in")) +
+                 "\" horizontally away from all enemy units";
+        }
+        if (x.contains("round_plus")) {
+            s += std::string(x.contains("from_round") || x.contains("more_than_in") ? "; " : ": ") +
+                 "for the purposes of setting it up, treat the current battle round number as being one higher than it "
+                 "actually is";
+        }
+        return s;
+    }
+    if (b.contains("deny_set_up")) {  // R3
+        return "enemy units that are set up on the battlefield from Reserves cannot be set up within " +
+               text_of(b.at("deny_set_up").at("within_in")) + "\" of it";
+    }
+    if (b.contains("advance")) {  // M1, M6
+        const Json& x = b.at("advance");
+        if (x.contains("instead")) {
+            return "each time it Advances, do not make an Advance roll for it; instead, until the end of the phase, add " +
+                   text_of(x.at("instead")) + "\" to its Move characteristic";
+        }
+        return std::string("enemy units cannot start or end an Advance move within its range");
+    }
+    if (b.contains("move_through")) {  // M2
+        const Json& x = b.at("move_through");
+        std::string what;
+        if (x.contains("models")) what = unit_words(x.at("models"), "models");
+        if (x.contains("terrain")) {
+            const Json& t = x.at("terrain");
+            const std::string terrain = t == "all" ? std::string("terrain features")
+                                                   : "terrain features " + text_of(t.at("height_at_most")) +
+                                                         "\" or less in height";
+            what += (what.empty() ? "" : " and ") + terrain;
+        }
+        std::string s = "each time it makes a " + move_list_words(x.at("moves")) + " move";
+        if (!what.empty()) s += ", it can move through " + what;
+        if (x.contains("taller")) {
+            s += "; it can also move through taller terrain features, and if it does, roll one D6 after it has moved: "
+                 "on a 1, it is Battle-shocked";
+        }
+        if (x.contains("desperate_escape")) s += std::string(what.empty() ? ", " : "; ") + "any Desperate Escape test is automatically passed";
+        return s;
+    }
+    if (b.contains("surge")) {  // M3
+        const Json& x = b.at("surge");
+        const std::string cond = x.value("if", std::string("model_destroyed")) == "lost_wound"
+                                     ? "a model in it lost a wound" : "a model in it was destroyed";
+        return "in your opponent's Shooting phase, when an enemy unit has shot, if " + cond +
+               " as a result of those attacks, it can make a surge move of up to " +
+               text_of(x.value("distance", Json("D6"))) + "\" (21.02)";
+    }
+    if (b.contains("pile_in")) {  // M5
+        const Json& x = b.at("pile_in");
+        if (x.contains("set")) return "each time it Piles In, its models can move up to " + text_of(x.at("set")) + "\" instead of up to 3\"";
+        return "each time it Piles In, its models can move an additional " + text_of(x.at("add")) + "\"";
+    }
+    if (b.contains("consolidation") && b.at("consolidation").contains("set")) {  // M5
+        return "each time it Consolidates, its models can move up to " + text_of(b.at("consolidation").at("set")) +
+               "\" instead of up to 3\"";
+    }
+    if (b.contains("enemy_fall_back")) {  // M6
+        const Json& x = b.at("enemy_fall_back");
+        std::string s = "each time an enemy " + (x.contains("units") ? unit_words(x.at("units")) : std::string("unit")) +
+                        " within Engagement Range of it Falls Back, the models in that unit must take Desperate Escape tests";
+        for (const Json& m : x.value("hazard", Json::array())) {
+            s += m.contains("add") ? ", adding " + text_of(m.at("add")) : ", subtracting " + text_of(m.at("subtract"));
+            if (m.contains("if")) s += " if that unit is " + unit_words(m.at("if"));
+        }
+        return s;
+    }
+    if (b.contains("to_reserves")) {  // R1
+        return std::string(b.at("to_reserves") == "selected" ? "remove the selected units" : "remove it") +
+               " from the battlefield and place " + (b.at("to_reserves") == "selected" ? "them" : "it") +
+               " into Strategic Reserves (20.02)";
+    }
+    if (b.contains("remain_stationary")) return std::string("that unit must Remain Stationary instead");  // M6
+    if (b.contains("modify")) {  // M1: Advance and Charge rolls
+        const Json& m = b.at("modify");
+        const std::string value = m.value("value", std::string());
+        if ((value == "advance" || (value == "charge" && !m.contains("charge_target")))) {
+            const std::string roll = value == "advance" ? "Advance" : "Charge";
+            if (m.contains("add")) return "add " + text_of(m.at("add")) + " to " + roll + " rolls made for it";
+            if (m.contains("subtract")) return "subtract " + text_of(m.at("subtract")) + " from " + roll + " rolls made for it";
+        }
+    }
+    if (b.contains("ignore_modifiers") && !b.at("ignore_modifiers").contains("attacks")) {  // M1: Siege Crawler
+        std::string values;
+        const Json& vs = b.at("ignore_modifiers").at("values");
+        for (std::size_t i = 0; i < vs.size(); ++i) {
+            const std::string v = vs.at(i).get<std::string>();
+            const std::string name = v == "M" ? "its Move characteristic" : v == "advance" ? "Advance rolls made for it"
+                                     : v == "charge" ? "Charge rolls made for it" : v;
+            values += (i == 0 ? "" : i + 1 == vs.size() ? " and " : ", ") + name;
+        }
+        return "it can ignore any or all modifiers to " + values + " (app 02.02.02)";
+    }
+    return std::nullopt;
+}
+
 // M153 (D-155): the blocks a triggered rule or a passive one has beside the stratagems' (D-150's steps, D-149's re-rolls).
 std::optional<std::string> rule_block_words(const Json& b) {
+    if (const std::optional<std::string> m = move_block_words(b)) return m;  // M160 (D-166)
     if (b.contains("test")) {
         const Json& t = b.at("test");
         const bool shock = t.value("kind", std::string()) == "battle_shock";
@@ -446,7 +565,17 @@ std::string block_words(const Json& b) {
         return s;
     }
     if (b.contains("move")) {  // M150 (D-152): app 03.01.04
-        return "it can make a Normal move of up to " + text_of(b.at("move").at("up_to")) + "\"";
+        const Json& mv = b.at("move");
+        std::string s = "it can make a Normal move of up to " + text_of(mv.at("up_to")) + "\"";
+        // M160 (D-166, M4): another distance for some units, a Fall Back move when engaged, an end towards a unit.
+        if (mv.contains("instead")) {
+            s += ", or up to " + text_of(mv.at("instead").at("up_to")) + "\" if it is a " + unit_words(mv.at("instead").at("if"));
+        }
+        if (mv.value("toward", std::string()) == "trigger") s += ", but must end that move as close as possible to that unit";
+        if (mv.value("engaged", std::string()) == "fall_back") {
+            s = "if it is not within Engagement Range of one or more enemy units, " + s + "; otherwise, it can make a Fall Back move";
+        }
+        return s;
     }
     if (b.contains("consolidation")) {  // M150 (D-152): Overrun
         const Json& c = b.at("consolidation");

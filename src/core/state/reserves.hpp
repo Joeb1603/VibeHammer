@@ -7,6 +7,7 @@
 // Read-only queries for the engine, the client logic and the bots. Deterministic: functions of the state only. The
 // set-up's rules themselves are set_up_problem_details' (core/state/deployment.hpp), which reads where the unit is.
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -36,6 +37,20 @@ inline constexpr int kReservesDestroyedRound = 3;
 // 20.04 Before the Third Battle Round: the opponent's deployment zone is closed to an ingress move now (battle round 0
 // to 2: before the battle the rule is not met, but the bound holds for a proposal made then).
 [[nodiscard]] bool ingress_bars_enemy_zone(const GameState& state);
+
+// M160 (D-166, R2): how `unit` in strategic reserves can arrive now. 20.03: from the second battle round; a record's
+// "set_up" permission: from the first (a unit that started the battle in Reserves), or only by 24.09 Deep Strike, or
+// the battle round treated as one higher for its set-up (both 20.03's round and 20.04's "Before the Third Battle
+// Round"); and Deep Strike's set-up more than `deep_strike_keep_away_mm` from every enemy unit (24.09's 8", or a
+// record's smaller N"). Without records in play: 20.03 and 20.04 as before.
+struct ArrivalRules {
+    bool open = false;               // it can make an ingress move now
+    bool deep_strike_only = false;   // only by a Deep Strike permission (before 20.03's round)
+    bool enemy_zone_barred = true;   // 20.04's "Before the Third Battle Round", at the round its set-up reads
+    float deep_strike_keep_away_mm = kIngressKeepAwayMm;
+    std::optional<std::uint32_t> record;  // the permission that opened it before 20.03's round
+};
+[[nodiscard]] ArrivalRules arrival_rules(const GameState& state, const Unit& unit);
 
 // The 20.04 set-up of `a` (a unit in reserves) is legal only by 24.09 Deep Strike: with the plain ingress rules a model
 // would stand outside the 6" of the battlefield edges or within the opponent's zone before battle round 3. False for a

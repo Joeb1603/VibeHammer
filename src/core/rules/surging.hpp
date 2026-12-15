@@ -46,6 +46,10 @@ namespace wh40k::core {
 // 21.02 MAXIMUM DISTANCE: the surge move's distance for `unit` (the first offer's, once rolled), in mm; nullopt otherwise.
 [[nodiscard]] std::optional<float> surge_move_distance_mm(const GameState& state, const Unit& unit);
 
+// M160 (D-166, M3): the offer's distance and name: its scenario rule's, or its record's "surge" block's.
+[[nodiscard]] DiceExpr surge_offer_distance(const GameState& state, const SurgeOffer& offer);
+[[nodiscard]] std::string surge_offer_name(const GameState& state, const SurgeOffer& offer);
+
 // The surge rules' data (D-115 part 4): throws DataError (`where`: "scenario", "state JSON") for a rule with no name, a
 // repeated name, an empty keyword, or a distance whose most is not above 0.
 void check_surge_rules_data(const GameState& state, std::string_view where);
