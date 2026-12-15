@@ -1316,37 +1316,51 @@ bool ingress_bars_enemy_zone(const GameState& state) { return state.flow.battle_
 ArrivalRules arrival_rules(const GameState& state, const Unit& unit) {
     ArrivalRules r;
     const int round = state.flow.battle_round;
+    // A permission's round bonus, plain or (D-166: "deep_strike", only for a unit with 24.09 Deep Strike) for its
+    // Deep Strike set-up alone, each with the record that gives the largest.
     int plus = 0;
+    int deep_strike_plus = 0;
+    std::optional<std::uint32_t> plus_record;
+    std::optional<std::uint32_t> deep_strike_plus_record;
     std::optional<std::uint32_t> from_first;
     std::optional<std::uint32_t> deep_strike_from_first;
     const bool deep_strike = has_deep_strike(unit);
     if (records_in_play(state)) {
         for (const RecordSetUpRule& p : record_set_up_permissions(state, unit)) {
-            plus = std::max(plus, p.permission.round_plus);
+            if (p.permission.deep_strike && !deep_strike) continue;  // D-166: read only for a unit with Deep Strike
+            int& bonus = p.permission.deep_strike ? deep_strike_plus : plus;
+            std::optional<std::uint32_t>& bonus_record = p.permission.deep_strike ? deep_strike_plus_record : plus_record;
+            if (p.permission.round_plus > bonus) {
+                bonus = p.permission.round_plus;
+                bonus_record = p.record;
+            }
             // "from the first battle round": a unit that started the battle in Reserves (own decision, not a repositioned
             // one, 20.02: Bestial Raiders' "if this unit begins the game in Strategic Reserves").
             if (p.permission.from_round == 1 && !unit.repositioned) {
                 std::optional<std::uint32_t>& to = p.permission.deep_strike ? deep_strike_from_first : from_first;
                 if (!to) to = p.record;
             }
-            if (p.permission.deep_strike && p.permission.more_than_in > 0 && deep_strike) {
+            if (p.permission.deep_strike && p.permission.more_than_in > 0) {
                 r.deep_strike_keep_away_mm = std::min(r.deep_strike_keep_away_mm,
                                                       inches_to_mm(static_cast<float>(p.permission.more_than_in)));
             }
         }
     }
+    // M160 (D-166, R2): a plain arrival reads the plain bonus; a Deep Strike set-up reads the larger of the two.
     const int effective = round + plus;
+    const int deep_strike_effective = round + std::max(plus, deep_strike_plus);
     const bool plain = effective >= kFirstIngressRound || from_first.has_value();
-    r.open = plain || (deep_strike && deep_strike_from_first.has_value());
+    const bool by_deep_strike =
+        deep_strike && (deep_strike_effective >= kFirstIngressRound || deep_strike_from_first.has_value());
+    r.open = plain || by_deep_strike;
     r.deep_strike_only = r.open && !plain;
-    r.enemy_zone_barred = effective < kReservesDestroyedRound;
-    if (round < kFirstIngressRound && r.open) r.record = from_first ? from_first : deep_strike_from_first;
-    if (round < kFirstIngressRound && r.open && !r.record) {
-        for (const RecordSetUpRule& p : record_set_up_permissions(state, unit)) {
-            if (p.permission.round_plus > 0) {
-                r.record = p.record;
-                break;
-            }
+    r.enemy_zone_barred = effective < kReservesDestroyedRound;  // a Deep Strike set-up is not barred anyway (24.09)
+    if (round < kFirstIngressRound && r.open) {
+        if (plain) {
+            r.record = from_first ? from_first : plus_record;
+        } else {
+            r.record = deep_strike_from_first ? deep_strike_from_first
+                                              : (deep_strike_plus_record ? deep_strike_plus_record : plus_record);
         }
     }
     return r;

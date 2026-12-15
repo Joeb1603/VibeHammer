@@ -775,6 +775,9 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
         // 11.04 After Moving: every model has Fights First (24.13) until the end of the turn.
         u.turn_flags.made_charge_move = true;
         u.turn_flags.fights_first = true;
+        // M160 (D-166, M2): a record's D6 for a taller feature passed; own decision: rolled once the window just after
+        // the charge move (15.06, ends_charge_move rules) is closed.
+        note_taller_terrain(state, mv, u);
         finish_move(state);
         resolve_charge(state, true, "", events);  // 11.02 Attempt Charge: the charge is resolved
         // D-099 (M97): just after the unit ends its charge move, 15.06 Crushing Impact's window (in its player's own

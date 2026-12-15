@@ -50,7 +50,8 @@ const std::vector<std::string> kRecords{
     "d166_portal",   "d166_raiders",     "d166_runes",       "d166_tunnels", "d166_binding",   "d166_flank_speed",
     "d166_daemonkin", "d166_aflame",     "d166_crawler",     "d166_walker",  "d166_climber",   "d166_blood_surge",
     "d166_howl",     "d166_pounce",      "d166_pursuit",     "d166_stalk",   "d166_cruel_hunter", "d166_onslaught",
-    "d166_cowards",  "d166_bounding",    "d166_tendrils",    "d166_withdraw", "d166_bloodlust"};
+    "d166_cowards",  "d166_bounding",    "d166_tendrils",    "d166_withdraw", "d166_bloodlust",
+    "d166_leaper",   "d166_deep_haste"};
 
 // Every die rolls `face`.
 class Always final : public DiceSource {
@@ -598,6 +599,69 @@ TEST(R20_02_StrategicReserves, AStratagemsTargetIsPlacedIntoStrategicReserves) {
     EXPECT_NE(find_in_reserves(b.gs, b.legion), nullptr);
 }
 
+namespace {
+
+// The d166_withdraw stratagem offered to Side A at the end of Side B's Fight phase, and its use on the Legionaries.
+action::UseStratagem withdraw_use(Battle& b) {
+    start_game_paced(b.gs);
+    b.gs.command_points = {3, 3};
+    std::optional<Stratagem> withdraw;
+    for (const Stratagem s : faction_stratagems(b.gs, Side::A)) {
+        if (stratagem_label(b.gs, s) == "d166_withdraw") withdraw = s;
+    }
+    EXPECT_TRUE(withdraw.has_value());
+    const auto use = [&b, &withdraw](const GameState& g) -> std::optional<action::UseStratagem> {
+        if (!g.pending || g.pending->side != Side::A) return std::nullopt;
+        for (const GameAction& a : legal_actions(g, Side::A)) {
+            const auto* u = std::get_if<action::UseStratagem>(&a);
+            if (u != nullptr && u->stratagem == withdraw && u->unit == std::optional<UnitId>(b.legion) && !u->discount) {
+                return *u;
+            }
+        }
+        return std::nullopt;
+    };
+    drive(b.gs, [&use](const GameState& g) { return use(g).has_value(); });
+    return use(b.gs).value_or(action::UseStratagem{});
+}
+
+}  // namespace
+
+TEST(R20_02_StrategicReserves, ARepositionedUnitsTurnFlagsEndAtTheEndOfTheTurn) {
+    // Codex's review of PR 117: kept for the rest of the turn it was removed in (20.02's same-turn clause), not into the
+    // next turns (the End of Turn step ends the turn flags of the units in strategic reserves too).
+    Battle b = battle({A("d166_withdraw", {})});
+    const action::UseStratagem use = withdraw_use(b);
+    Unit& l = *b.gs.find_unit(b.legion);
+    l.turn_flags.advanced = true;  // as if it had Advanced this turn
+    l.turn_flags.fell_back = true;
+    // The use (at the end of Side B's Fight phase) runs on to the next decision, past the End of Turn step, where they
+    // end.
+    paced(b.gs, use);
+    EXPECT_EQ(b.gs.flow.battle_round, 2);
+    const Unit* in = find_in_reserves(b.gs, b.legion);
+    ASSERT_NE(in, nullptr);
+    EXPECT_EQ(in->turn_flags, UnitTurnFlags{});
+}
+
+TEST(R16_01_Actions, AUnitPlacedIntoStrategicReservesByARuleDoesNotCompleteItsAction) {
+    // Codex's review of PR 117: 16.01, "if that unit leaves the battlefield ... the action is not completed".
+    Battle b = battle({A("d166_withdraw", {})});
+    ActionDefinition beacon;
+    beacon.name = "Test Beacon";
+    b.gs.actions.push_back(beacon);
+    const action::UseStratagem use = withdraw_use(b);
+    b.gs.find_unit(b.legion)->performing = PerformingAction{0, std::nullopt};
+    const std::vector<GameEvent> events = paced(b.gs, use);
+    const auto ended = events_of<event::ActionNotCompleted>(events);
+    ASSERT_EQ(ended.size(), 1u);
+    EXPECT_EQ(ended[0].unit, b.legion);
+    EXPECT_TRUE(has(ended[0].reason, "16.01")) << ended[0].reason;
+    EXPECT_TRUE(has(ended[0].reason, "d166_withdraw")) << ended[0].reason;
+    const Unit* in = find_in_reserves(b.gs, b.legion);
+    ASSERT_NE(in, nullptr);
+    EXPECT_FALSE(in->performing.has_value());
+}
+
 // ==== R2: set-up permissions ====
 
 TEST(R20_03_ArrivingFromStrategicReserves, ARulesUnitCanBeSetUpFromTheFirstBattleRound) {
@@ -683,6 +747,29 @@ TEST(R24_09_DeepStrike, ARuleSetsUpMoreThan6InchesAwayInstead) {
 }
 
 // ==== R3: set-up denial ====
+
+TEST(R24_09_DeepStrike, ADeepStrikePermissionsRoundBonusOpensOnlyADeepStrikeSetUp) {
+    // Codex's review of PR 117: {"deep_strike": true, "round_plus": 1} is read only for a unit with Deep Strike, and only
+    // for its Deep Strike set-up (D-166 section 2): no plain ingress from the battlefield edge in battle round 1.
+    Battle b = battle({A("d166_deep_haste", {"Chaos Terminator Squad", "Legionaries"})}, 12.0f,
+                      {terminators_in_reserves(), in_reserves(legionaries(), 90)});
+    to_move_units(b.gs);
+    UnitId terminators{};
+    UnitId reserve_legion{};
+    for (const Unit& r : b.gs.reserves) {
+        (r.name == "Chaos Terminator Squad" ? terminators : reserve_legion) = r.id;
+    }
+    const ArrivalRules t = arrival_rules(b.gs, *find_in_reserves(b.gs, terminators));
+    EXPECT_TRUE(t.open);
+    EXPECT_TRUE(t.deep_strike_only);
+    EXPECT_EQ(t.record, std::optional<std::uint32_t>(record_index(b.gs, "d166_deep_haste")));
+    EXPECT_FALSE(arrival_rules(b.gs, *find_in_reserves(b.gs, reserve_legion)).open);
+    const std::string edge = refusal(b.gs, Side::A, row_set_up(b.gs, reserve_legion, 40.0f, 3.0f));
+    EXPECT_TRUE(has(edge, "20.03")) << edge;
+    // The Terminators: a Deep Strike set-up, more than 8" from every enemy model.
+    EXPECT_EQ(refusal(b.gs, Side::A, row_set_up(b.gs, terminators, 40.0f, 22.0f)), "");
+    EXPECT_TRUE(ingress_needs_deep_strike(b.gs, row_set_up(b.gs, terminators, 40.0f, 3.0f)));
+}
 
 TEST(R20_04_IngressMove, EnemyUnitsFromReservesCannotBeSetUpWithin12InchesOfTheRulesUnit) {
     for (const bool rule : {false, true}) {
@@ -883,6 +970,48 @@ TEST(R13_06_MovingThroughTerrain, FeaturesUpTo4InchesAndTallerOnesWithAD6AfterTh
         propose_all(gs, tyrant, 0.0f, -5.0f);
         paced(gs, action::CommitUnitMove{});
         EXPECT_FALSE(roll_pending(gs));
+    }
+}
+
+TEST(R13_06_MovingThroughTerrain, AChargeMoveOverATallerFeatureOwesItsD6Too) {
+    // Codex's review of PR 117: a record listing "charge" with "taller": "roll" owes its D6 after a charge move as after
+    // a Normal one; own decision (D-166 section 5): rolled once the window just after the charge move is closed.
+    for (const int face : {1, 2}) {
+        SCOPED_TRACE(face);
+        GameState gs = build(scenario_with({legionaries()}, {hive_tyrant()}, {B("d166_leaper", {"Hive Tyrant"})}, Side::B));
+        TerrainArea area;
+        area.name = "ruins";
+        area.shape = polygon_shape({at(0, 32), at(60, 32), at(60, 35), at(0, 35)});
+        area.features.push_back(TerrainFeature{"tall wall", TerrainCategory::Dense, in(6),
+                                               polygon_shape({at(30, 33), at(60, 33), at(60, 34), at(30, 34)})});
+        gs.terrain.push_back(area);
+        Unit& t = unit_with(gs, Side::B, "Hive Tyrant");
+        row_at(t, 39, 36.5f);
+        const UnitId tyrant = t.id;
+        Unit& l = unit_with(gs, Side::A, "Aspiring Champion");
+        row_at(l, 36, 29);
+        const UnitId legion = l.id;
+        start_game_paced(gs);
+        drive(gs, [](const GameState& g) { return deciding<decision::Charge>(g, Side::B); });
+        paced(gs, action::DeclareCharge{tyrant});
+        for (int i = 0; i < 10 && !roll_pending(gs); ++i) paced(gs, neutral(gs));
+        roll(gs, {6, 6});
+        paced(gs, action::StartChargeMove{tyrant, {legion}});
+        const Model& m = gs.find_unit(tyrant)->models.front();
+        // Over the 6" wall at y 33"-34", to 1/2" from the Legionaries (within Engagement Range).
+        const Position to{m.position.x, in(29.0f) + in(0.63f) + in(0.5f) + m.base.diameter_mm / 2.0f, 0.0f};
+        ASSERT_EQ(refusal(gs, Side::B, action::ProposeModelMove{m.id, {to}}), "");
+        paced(gs, action::ProposeModelMove{m.id, {to}});
+        paced(gs, action::CommitUnitMove{});
+        EXPECT_TRUE(gs.find_unit(tyrant)->turn_flags.made_charge_move);
+        while (window_pending(gs)) paced(gs, action::DeclineStratagems{});  // 15.06 Crushing Impact's window
+        ASSERT_TRUE(roll_pending(gs)) << describe(gs, *gs.pending);
+        EXPECT_EQ(std::get<decision::RollDice>(gs.pending->kind).roll, RollKind::Mobile);
+        const std::vector<GameEvent> events = roll(gs, {face});
+        const auto rolled = events_of<event::MobileRolled>(events);
+        ASSERT_EQ(rolled.size(), 1u);
+        EXPECT_EQ(rolled[0].rule, "d166_leaper");
+        EXPECT_EQ(gs.find_unit(tyrant)->battle_shocked, face == 1);
     }
 }
 

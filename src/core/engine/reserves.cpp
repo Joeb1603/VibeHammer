@@ -262,8 +262,11 @@ Side place_into_reserves(GameState& state, UnitId id, bool end_turn_flags) {
 }
 
 void remove_into_reserves(GameState& state, UnitId id, const std::string& rule, Events& events) {
-    const Unit* u = state.find_unit(id);
+    Unit* u = state.find_unit(id);
     if (u == nullptr || is_destroyed(*u)) return;  // own decision: a unit no longer on the battlefield stays where it is
+    // 16.01: leaving the battlefield ends the action it performs (as embarking does, D-110).
+    end_action(state, *u,
+               "16.01: " + unit_label(id) + " left the battlefield (placed into strategic reserves by " + rule + ")", events);
     const Side side = place_into_reserves(state, id, false);
     events.push_back(event::UnitPlacedInReserves{id, side, rule});
 }
