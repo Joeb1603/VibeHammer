@@ -721,7 +721,9 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      client (`M163_Cards`; a rule card now words its effect's "while") and counted in the coverage report (193 rules by
      records in all). A replay with a Desperate Pact (`m163_chaos_cult.json`). The full `ctest`: 3,571 tests, 2 failing
      from counts of before M163 (the shipped records, the replays with a stratagem) and one reader case M163 now accepts
-     (a keyword granted to the rule's unit), updated. IDENTITY
+     (a keyword granted to the rule's unit), updated. The identity set: the thirteen runs at 40 games and the matrix at 75
+     identical to the M162 binary line for line (595 of 595), and the seven army-rules runs (315 games) too, the `state`
+     hash included (`ar_matrix` still `d15d3a672a7290bd`).
      The bot with army rules on (Release arena, each detachment's list (the stock CSM Strike Force list with its
      detachment, an enhancement and, for Chaos Cult, Soulforged Warpack, Huron's Marauders and Cult of the Arkifane,
      units its rules name) against the stock Tyranid Strike Force list, 3 games with each side first): Deceptors won 4 of
