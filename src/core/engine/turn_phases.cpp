@@ -274,6 +274,8 @@ void end_of_turn_rules(GameState& state, Events& events) {
     if (!state.actions.empty()) complete_actions_at_end_of_turn(state, events);
     // M111 (D-113): the embarked units' too (24.14 step 4's "until the end of the turn").
     for (EmbarkedUnit& e : state.embarked) e.unit.turn_flags = UnitTurnFlags{};
+    // M160 (D-166, R1): and a unit's in strategic reserves (a rule's removal keeps them for the rest of that turn only).
+    for (Unit& u : state.reserves) u.turn_flags = UnitTurnFlags{};
     for (Unit& u : state.units) {
         u.turn_flags = UnitTurnFlags{};  // effects that last "until the end of the turn" end
         if (!state.terrain.empty()) {

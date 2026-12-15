@@ -30,7 +30,8 @@ TEST(M160_Cards, EveryTestRecordOfM160IsWordedWithoutRawJson) {
         "d166_portal",    "d166_raiders",   "d166_runes",       "d166_tunnels",  "d166_binding",   "d166_flank_speed",
         "d166_daemonkin", "d166_aflame",    "d166_crawler",     "d166_walker",   "d166_climber",   "d166_blood_surge",
         "d166_howl",      "d166_pounce",    "d166_pursuit",     "d166_stalk",    "d166_cruel_hunter", "d166_onslaught",
-        "d166_cowards",   "d166_bounding",  "d166_tendrils",    "d166_withdraw", "d166_bloodlust"};
+        "d166_cowards",   "d166_bounding",  "d166_tendrils",    "d166_withdraw", "d166_bloodlust",
+        "d166_leaper",    "d166_deep_haste"};
     Json scenario = with_stock_rules(small_battle(
         {unit_json("chaos_chaos_space_marines/legionaries.json",
                    {{"Aspiring Champion", 1, {"Close combat weapon", "Bolt pistol", "Boltgun"}},

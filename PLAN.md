@@ -619,8 +619,8 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      and triggered, rule and stratagem, in `tests/m160_moves_test.cpp` on test-only records (`tests/data/rules/d166_*.json`),
      and each worded by the client without raw JSON (`M160_Cards`); the new state written only when set; with army rules
      off every game byte for byte as before (the identity set), the stock records unchanged; the full `ctest`.
-   - Results: 32 tests in `tests/m160_moves_test.cpp` on 23 test-only records (21 rules, 2 stratagems), and
-     `M160_Cards`; the full `ctest` (core 2,266, client 634, bot 459). M150's reader test refused a Charge roll's
+   - Results: 36 tests in `tests/m160_moves_test.cpp` on 25 test-only records (23 rules, 2 stratagems), and
+     `M160_Cards`; the full `ctest` (core 2,270, client 634, bot 459). M150's reader test refused a Charge roll's
      modifier without a charge target, which M1 now reads: that case is replaced by a charge target on an Advance roll.
      The identity set (the thirteen runs at 40 games, the matrix at 75; army rules off) identical, line for line, to
      the M159 binary (595 of 595 games), and the seven army-rules runs (40 games each, the matrix at 75: 315) identical
@@ -628,7 +628,9 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      while its unit was engaged (the offer read the Normal move's problem); `record_move_step_problem` reads the Fall
      Back move's for the offer, the step and a stratagem's target. Own decisions found while testing are in D-166 (a
      unit removed by `"selected"` is a friendly one; a record's hazard modifier counted once however many engaged units
-     hold it).
+     hold it). Codex's first review found four gaps, each fixed with a test: a charge move over a taller feature owed
+     no D6, the turn flags a removed unit keeps outlived the turn in reserves, an action its unit was performing
+     survived its removal (16.01), and a Deep Strike permission's round bonus opened a plain ingress.
 5. **M161: grants, stratagems and objectives** (high). Core and weapon abilities granted, invulnerable saves by attack
    type, cover removed, ineligibility, cost increases and core stratagems' uses changed, sticky objectives (14.03).
 6. **M162: the Marks of Chaos and the Chaos Space Marines' detachments, part 1** (high). The marks (answer 6) with
