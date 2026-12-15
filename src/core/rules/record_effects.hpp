@@ -209,11 +209,14 @@ struct RecordInEffect {
 // M159 (D-165, T13): `on` 0: no roll (the model is not removed); else the D6's success with the block's modifiers for
 // `unit`'s keywords folded in (a +1 to the roll is a success one lower; at least 1). A "melee" block holds only for a
 // model destroyed by a melee attack (`by_melee`). The block kept: one with no roll first, then the lowest success.
+// M159 (D-165): `model` is the dying model, read by a bearer's ("this_model") or a leader's block and an effect's
+// "models" (none: any model of the unit, as before).
 struct RecordFightOnDeathInForce {
     int on = 4;
     std::uint32_t record = 0;
 };
 [[nodiscard]] std::optional<RecordFightOnDeathInForce> record_fight_on_death(const GameState& state, const Unit& unit,
-                                                                             bool by_melee = true);
+                                                                             bool by_melee = true,
+                                                                             const Model* model = nullptr);
 
 }  // namespace wh40k::core

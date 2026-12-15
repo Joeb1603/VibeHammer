@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0027",
+    "name": "Last Stand (bearer)",
+    "hash": "fnv1a64:d165000000000027"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "fight_on_death": {
+            "roll": false,
+            "melee": true
+          }
+        }
+      ]
+    }
+  ]
+}

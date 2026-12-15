@@ -309,8 +309,9 @@ bool queue_fight_on_death(GameState& state, const Unit& before, const Model& mod
     const bool by_melee = state.flow.attack && state.flow.attack->context.type == AttackType::Fighting &&
                           state.flow.attack->attacker != before.id;
     // M159 (D-165, own decision): read on the unit as it was before these casualties, so a passive rule whose models
-    // the same attacks destroyed (a unit wiped out, a one-model unit) still holds for its own deaths.
-    const std::optional<RecordFightOnDeathInForce> rule = record_fight_on_death(state, before, by_melee);
+    // the same attacks destroyed (a unit wiped out, a one-model unit) still holds for its own deaths; and for the dying
+    // model, so a bearer's rule ("this_model") holds for its own death.
+    const std::optional<RecordFightOnDeathInForce> rule = record_fight_on_death(state, before, by_melee, &model);
     if (!rule) return false;
     state.flow.fights_on_death.push_back(FightOnDeathEntry{before.id, model, rule->on, std::nullopt});
     return true;
@@ -328,9 +329,10 @@ std::optional<PendingDecision> fight_on_death_decision(const GameState& state) {
 
 namespace {
 
-std::string fight_on_death_rule(const GameState& state, UnitId unit) {
+std::string fight_on_death_rule(const GameState& state, UnitId unit, const Model& model) {
     const Unit* u = state.find_unit(unit);
-    const std::optional<RecordFightOnDeathInForce> rule = u != nullptr ? record_fight_on_death(state, *u) : std::nullopt;
+    const std::optional<RecordFightOnDeathInForce> rule =
+        u != nullptr ? record_fight_on_death(state, *u, true, &model) : std::nullopt;
     return rule ? record_name(state, rule->record) : std::string("Fight on death");
 }
 
@@ -341,7 +343,7 @@ void describe_fight_on_death_roll(const GameState& state, RollDiceInfo& info) {
     info.dice = 1;
     info.model = e.model.id;
     info.need = e.on;
-    info.rule = fight_on_death_rule(state, e.unit);
+    info.rule = fight_on_death_rule(state, e.unit, e.model);
 }
 
 void make_fight_on_death_roll(GameState& state, DiceSource& dice, Events& events) {
@@ -356,7 +358,7 @@ void settle_fight_on_death(GameState& state, std::optional<int> rolled, Events& 
     const int roll = rolled.value_or(0);
     const bool stays = !rolled || roll >= e.on;  // M159 (D-165, T13): with no roll it stays
     if (rolled) {
-        events.push_back(event::FightOnDeathRolled{fight_on_death_rule(state, e.unit), e.unit, e.model.id, roll, e.on, stays});
+        events.push_back(event::FightOnDeathRolled{fight_on_death_rule(state, e.unit, e.model), e.unit, e.model.id, roll, e.on, stays});
     }
     Unit* u = state.find_unit(e.unit);
     if (u == nullptr) return;

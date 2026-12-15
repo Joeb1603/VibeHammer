@@ -1999,20 +1999,8 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
             continue;
         }
         if (kind == "roll" && b.at(kind).is_object() && b.at(kind).contains("table")) {
-            // M159 (D-165, K6): a row's blocks are the effect's, of the row's option (as a choice's, 1-based).
-            if (std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& x) {
-                    return std::holds_alternative<RecordChoose>(x) || std::holds_alternative<RecordRollStep>(x);
-                })) {
-                if (std::any_of(b.at(kind).at("table").begin(), b.at(kind).at("table").end(), [](const Json& row) {
-                        return row.is_object() && row.contains("do") && row.at("do").is_array() &&
-                               std::any_of(row.at("do").begin(), row.at("do").end(), [](const Json& x) {
-                                   return !(x.is_object() && x.size() == 1 && x.contains("mortal_wounds"));
-                               });
-                    })) {
-                    fail(at, "D-165 (own decision): a table's rows of blocks are the effect's one choice (no choose "
-                             "or other roll step with it)");
-                }
-            }
+            // M159 (D-165, K6): a row's blocks are the effect's, of the row's option (as a choice's, 1-based); the
+            // effect has no other choice or roll step, whichever comes first (checked once every step is read).
             Json roll = b.at(kind);
             if (roll.contains("units") && std::any_of(roll.at("table").begin(), roll.at("table").end(), [](const Json& row) {
                     return row.is_object() && row.contains("do") && row.at("do").is_array() &&
@@ -2048,6 +2036,20 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
             continue;
         }
         push_step(step_of(kind, b.at(kind), at));
+    }
+    // M159 (D-165, own decision): a table whose rows are blocks is the effect's one choice: they share the blocks'
+    // options (ActiveRuleEffect::option), so no choose step and no other roll step goes with it, before or after.
+    const auto table_of_blocks = [](const RecordStep& x) {
+        const auto* roll = std::get_if<RecordRollStep>(&x);
+        return roll != nullptr &&
+               std::any_of(roll->table.begin(), roll->table.end(), [](const RecordTableRow& row) { return row.option != 0; });
+    };
+    if (std::any_of(e.steps.begin(), e.steps.end(), table_of_blocks) &&
+        std::count_if(e.steps.begin(), e.steps.end(), [](const RecordStep& x) {
+            return std::holds_alternative<RecordChoose>(x) || std::holds_alternative<RecordRollStep>(x);
+        }) > 1) {
+        fail(where, "D-165 (own decision): a table's rows of blocks are the effect's one choice (no choose or other roll "
+                    "step with it)");
     }
     // M158 (D-164, own decision): one select step, whose units the effect holds for (a second would replace them).
     if (e.who == RecordWho::Selected && std::count_if(e.steps.begin(), e.steps.end(), [](const RecordStep& x) {
