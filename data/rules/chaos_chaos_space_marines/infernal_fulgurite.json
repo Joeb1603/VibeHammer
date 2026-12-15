@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "59dc-f056-6ad1-da80",
+    "hash": "fnv1a64:55ad72693fe63b67"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "cp": {
+            "free": true,
+            "stratagems": [
+              "RapidIngress"
+            ],
+            "regardless": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010689002",
+    "hash": "fnv1a64:8e368f438521a463"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "DAMNED"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "for": "until_your_next_turn",
+      "do": [
+        {
+          "choose": [
+            [
+              {
+                "modify": {
+                  "value": "BS",
+                  "improve": 1
+                }
+              }
+            ],
+            [
+              {
+                "modify": {
+                  "value": "A",
+                  "add": 1,
+                  "attacks": {
+                    "type": "ranged",
+                    "ability": "Rapid Fire 1"
+                  }
+                }
+              }
+            ],
+            [
+              {
+                "modify": {
+                  "value": "Sv",
+                  "improve": 1
+                }
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

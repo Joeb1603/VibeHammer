@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008986004",
+    "hash": "fnv1a64:3c9ea0e0c3a5cbfc"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "VEHICLE"
+      ],
+      "not_keywords": [
+        "DAEMON"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "for": "battle",
+      "do": [
+        {
+          "grant": {
+            "keyword": "DAEMON"
+          }
+        }
+      ]
+    }
+  ]
+}

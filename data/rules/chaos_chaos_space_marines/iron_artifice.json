@@ -1,0 +1,25 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "5723-e257-6177-ac5",
+    "hash": "fnv1a64:8175bdda5d970b9f"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Anti-Vehicle 4+"
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Anti-Fortification 4+"
+          }
+        }
+      ]
+    }
+  ]
+}

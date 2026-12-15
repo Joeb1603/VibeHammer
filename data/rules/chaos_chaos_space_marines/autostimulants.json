@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000009774007",
+    "hash": "fnv1a64:3301f54d148e6c96"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": "charge",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "INFANTRY"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "for": "turn",
+      "do": [
+        {
+          "eligible": {
+            "charge": [
+              "advanced"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

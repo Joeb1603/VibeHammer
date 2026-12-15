@@ -1,0 +1,72 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "5317-434b-033e-5048",
+    "hash": "fnv1a64:71761a4285dcfde9"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "HERETIC ASTARTES",
+          "VEHICLE"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "keyword": "DAEMON"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "any_of": [
+          {
+            "keywords": [
+              "HERETIC ASTARTES",
+              "VEHICLE"
+            ]
+          },
+          {
+            "keywords": [
+              "LORD DISCORDANT"
+            ]
+          },
+          {
+            "keywords": [
+              "VASHTORR THE ARKIFANE"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "keyword": "SOUL FORGE"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "SOUL FORGE"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 5
+          }
+        }
+      ]
+    }
+  ]
+}

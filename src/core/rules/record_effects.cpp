@@ -74,7 +74,18 @@ bool model_record_keyword(const Unit& unit, const Model& m, std::string_view k) 
     return same_name(part != nullptr ? part->name : unit.name, k);
 }
 
+// M163 (D-169): "has_ability": the model's own datasheet's ability of that name (19.04).
+bool model_has_ability(const Unit& unit, const Model& m, std::string_view name) {
+    const std::vector<AbilityText>& own = model_abilities(unit, m);
+    return std::any_of(own.begin(), own.end(), [name](const AbilityText& a) { return same_name(a.name, name); });
+}
+
 bool keywords_match(const RecordUnitFilter& f, const Unit& unit) {
+    if (!f.has_ability.empty() && std::none_of(unit.models.begin(), unit.models.end(), [&](const Model& m) {
+            return model_has_ability(unit, m, f.has_ability);
+        })) {
+        return false;
+    }
     for (const std::string& k : f.keywords) {
         if (!record_keyword(unit, k)) return false;
     }
@@ -249,6 +260,27 @@ bool state_holds(const GameState& s, const RecordUnitFilter& f, Side side, const
         })) {
         return false;
     }
+    // M163 (D-169): none of "none_of", every one of "all_of".
+    if (std::any_of(f.none_of.begin(), f.none_of.end(),
+                    [&](const RecordUnitFilter& x) { return unit_matches(s, x, side, unit, own); })) {
+        return false;
+    }
+    if (!std::all_of(f.all_of.begin(), f.all_of.end(),
+                     [&](const RecordUnitFilter& x) { return unit_matches(s, x, side, unit, own); })) {
+        return false;
+    }
+    // M163 (D-169): visible to a model of another unit of the filter (13.07); a unit that contains one is (own decision:
+    // Huron Blackheart's own unit).
+    if (!f.visible_to.empty()) {
+        const bool seen = std::any_of(s.units.begin(), s.units.end(), [&](const Unit& v) {
+            if (is_destroyed(v) || !state_holds_and_matches(s, f.visible_to.front(), side, v)) return false;
+            if (v.id == unit.id) return true;
+            return std::any_of(v.models.begin(), v.models.end(), [&](const Model& m) {
+                return model_matches(f.visible_to.front(), v, m) && unit_visible_to_model(s, m, unit);
+            });
+        });
+        if (!seen) return false;
+    }
     return true;
 }
 
@@ -284,6 +316,7 @@ bool model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m) 
     // M158 (D-164): the model's type, and whether it is a bodyguard model (19.02).
     if (!f.types.empty() && std::find(f.types.begin(), f.types.end(), m.type_name) == f.types.end()) return false;
     if (f.bodyguard && !is_bodyguard_model(unit, m.id)) return false;
+    if (!f.has_ability.empty() && !model_has_ability(unit, m, f.has_ability)) return false;  // M163 (D-169)
     for (const std::string& k : f.keywords) {
         if (!model_record_keyword(unit, m, k)) return false;
     }
@@ -1322,6 +1355,17 @@ bool record_eligible_after(const GameState& state, const Unit& unit, bool charge
     return eligible;
 }
 
+bool record_charges_after_rapid_disembark(const GameState& state, const Unit& unit) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return false;
+    bool eligible = false;
+    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t, const RecordBlock& b) {
+        const auto* e = std::get_if<RecordEligible>(&b);
+        eligible = eligible || (e != nullptr && e->charge_after_rapid_disembark);
+    });
+    return eligible;
+}
+
 int record_charge_bonus(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets) {
     if (rules_of(state) == nullptr) return 0;
     const std::vector<Modifier> mods = record_charge_modifiers(state, unit, targets);
@@ -1336,9 +1380,26 @@ std::vector<Modifier> record_charge_modifiers(const GameState& state, const Unit
     const ArmyRulesState* ar = rules_of(state);
     if (ar == nullptr) return {};
     std::vector<Modifier> out;
+    bool alone_negative = false;
     for_each_owned_block(state, *ar, unit, nullptr, [&](std::uint32_t ri, Side owner, const RecordBlock& b) {
         const auto* m = std::get_if<RecordModify>(&b);
-        if (m == nullptr || m->value != ModifiedValue::ChargeRoll) return;
+        if (m == nullptr || m->value != ModifiedValue::ChargeRoll || m->charge_against) return;
+        if (!m->per.empty()) {
+            // M163 (D-169): N for each other unit of the filter (of the record's side), at most `per_max`.
+            int count = 0;
+            for (const Unit& v : state.units) {
+                if (v.id != unit.id && v.side == owner && !is_destroyed(v) && unit_matches(state, m->per.front(), owner, v)) {
+                    ++count;
+                }
+            }
+            int total = m->modifier.amount.fixed_value() * count;
+            if (m->per_max > 0) total = std::min(total, m->per_max);
+            if (total == 0) return;
+            Modifier x = sourced(m->modifier, ri);
+            x.amount = DiceExpr::fixed(total);
+            out.push_back(x);
+            return;
+        }
         if (!m->charge_target) {
             out.push_back(sourced(m->modifier, ri));  // M160 (D-166, M1): of every Charge roll made for the unit
             return;
@@ -1350,6 +1411,33 @@ std::vector<Modifier> record_charge_modifiers(const GameState& state, const Unit
         });
         if (selected) out.push_back(sourced(m->modifier, ri));
     });
+    // M163 (D-169): the modifiers of each selected target's records "against" the Charge rolls that select it (Siegecraft).
+    for (const UnitId t : targets) {
+        const Unit* target = state.find_unit(t);
+        if (target == nullptr || target->side == unit.side) continue;
+        for_each_owned_block(state, *ar, *target, nullptr, [&](std::uint32_t ri, Side, const RecordBlock& b) {
+            const auto* m = std::get_if<RecordModify>(&b);
+            if (m == nullptr || m->value != ModifiedValue::ChargeRoll || !m->charge_against) return;
+            out.push_back(sourced(m->modifier, ri));
+            alone_negative = alone_negative || m->alone_negative;
+        });
+    }
+    if (alone_negative) {
+        // Not cumulative with the roll's other negative modifiers (own decision: the most negative one applies).
+        int worst = 0;
+        for (const Modifier& m : out) {
+            if (m.op == ModifierOp::Subtract) worst = std::max(worst, m.amount.fixed_value());
+        }
+        bool kept = false;
+        std::erase_if(out, [&](const Modifier& m) {
+            if (m.op != ModifierOp::Subtract) return false;
+            if (!kept && m.amount.fixed_value() == worst) {
+                kept = true;
+                return false;
+            }
+            return true;
+        });
+    }
     return out;
 }
 

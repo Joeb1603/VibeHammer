@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008977007",
+    "hash": "fnv1a64:29b3644a2d2a13df"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": "charge",
+    "player": "opponent"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "charge",
+            "subtract": 2,
+            "against": true,
+            "not_cumulative": "negative"
+          }
+        }
+      ]
+    }
+  ]
+}

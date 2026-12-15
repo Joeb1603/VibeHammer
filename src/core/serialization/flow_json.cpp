@@ -1142,6 +1142,7 @@ void to_json(Json& j, const PendingDecision& v) {
                 if (k.unit) j["unit"] = *k.unit;
                 j["candidates"] = k.candidates;
                 j["count"] = k.count;
+                if (k.up_to) j["up_to"] = true;  // M163 (D-169): written only when set
             } else if constexpr (std::is_same_v<T, decision::HealWound>) {
                 j["unit"] = k.unit;  // D-151
                 j["models"] = k.models;
@@ -1210,6 +1211,7 @@ void from_json(const Json& j, PendingDecision& v) {
                                       std::nullopt, j.at("candidates").get<std::vector<UnitId>>(),
                                       j.at("count").get<int>()};  // D-150
         if (const auto it = j.find("unit"); it != j.end()) d.unit = it->get<UnitId>();
+        d.up_to = j.value("up_to", false);  // M163 (D-169)
         v.kind = d;
     } else if (kind == "HealWound") {
         v.kind = decision::HealWound{j.at("unit").get<UnitId>(), j.at("models").get<std::vector<ModelId>>()};  // D-151

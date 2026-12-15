@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008977006",
+    "hash": "fnv1a64:e7ee8bfa7202ba81"
+  },
+  "cp": 1,
+  "when": {
+    "on": "targets_selected",
+    "phase": "shooting",
+    "player": "opponent",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ],
+      "not_keywords": [
+        "DAMNED"
+      ]
+    },
+    "targeted": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 5+"
+          }
+        }
+      ]
+    }
+  ]
+}

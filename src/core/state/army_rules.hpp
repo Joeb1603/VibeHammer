@@ -63,6 +63,9 @@ struct ArmyRulesState {
     std::array<SideInventory, 2> sides;  // by side_index
     std::vector<RuleRecord> records;
     std::vector<RecordAttachment> attachments;
+    // M163 (D-169): the battle is a Strike Force one (25.03), kept only when a record reads the battle size (a
+    // selection's "count" by it: Warp Portals), so every older file reads and writes as before.
+    bool strike_force = false;
     friend bool operator==(const ArmyRulesState&, const ArmyRulesState&) = default;
 };
 

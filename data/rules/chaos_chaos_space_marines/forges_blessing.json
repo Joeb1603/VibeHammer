@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "5bd4-e482-a053-1184",
+    "hash": "fnv1a64:fe3182c69b94840a"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "selected",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "HERETIC ASTARTES",
+                "VEHICLE"
+              ],
+              "within_in": 12
+            },
+            "count": 1
+          }
+        },
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 6+"
+          }
+        }
+      ]
+    }
+  ]
+}

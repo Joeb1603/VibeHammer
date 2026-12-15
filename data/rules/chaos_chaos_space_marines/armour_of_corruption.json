@@ -1,0 +1,58 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010740003",
+    "hash": "fnv1a64:0b7391c69c84f811"
+  },
+  "cp": 2,
+  "when": {
+    "on": "targets_selected",
+    "phase": "fight",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "any_of": [
+        {
+          "keywords": [
+            "HERETIC ASTARTES",
+            "TERMINATOR"
+          ]
+        },
+        {
+          "keywords": [
+            "HERETIC ASTARTES",
+            "OBLITERATORS"
+          ]
+        },
+        {
+          "keywords": [
+            "HERETIC ASTARTES",
+            "MUTILATORS"
+          ]
+        }
+      ]
+    },
+    "targeted": true
+  },
+  "effects": [
+    {
+      "for": "turn",
+      "do": [
+        {
+          "modify": {
+            "value": "D",
+            "subtract": 1,
+            "attacks": {
+              "against": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

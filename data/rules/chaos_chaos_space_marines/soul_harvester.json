@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "da72-b2d6-58a6-b821",
+    "hash": "fnv1a64:48e1c09f78cf48ed"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "destroyed",
+        "units": {
+          "side": "enemy",
+          "within_in": 12
+        }
+      },
+      "who": "bearer",
+      "do": [
+        {
+          "roll": {
+            "on": 5,
+            "do": [
+              {
+                "cp": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

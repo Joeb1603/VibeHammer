@@ -1,0 +1,47 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010740002",
+    "hash": "fnv1a64:1c44537c1e94f169"
+  },
+  "cp": 1,
+  "when": {
+    "on": "targets_selected",
+    "phase": [
+      "shooting",
+      "fight"
+    ],
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ],
+      "not_keywords": [
+        "DAMNED"
+      ]
+    },
+    "targeted": true
+  },
+  "effects": [
+    {
+      "for": "attacks",
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "worsen": 1,
+            "attacks": {
+              "against": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

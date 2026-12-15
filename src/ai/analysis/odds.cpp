@@ -54,6 +54,14 @@ core::Unit stripped_for_attacks(const core::Unit& unit, bool feel_no_pain) {
     for (core::Model& m : stripped.models) {
         m.weapons.clear();
         m.type_name.clear();
+        // M163 (D-169): without Feel No Pain the records' grants of it go too (the hazard and mortal-wound sums count
+        // it themselves; a grant left on the copy made core ask for a roll none of them gives).
+        if (!feel_no_pain) {
+            std::erase_if(m.granted, [](const core::GrantedRule& g) {
+                return g.ability && g.ability->ability &&
+                       std::holds_alternative<core::unit_ability::FeelNoPain>(*g.ability->ability);
+            });
+        }
     }
     return stripped;
 }

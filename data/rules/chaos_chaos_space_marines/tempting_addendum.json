@@ -1,0 +1,72 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "a82c-bf6-f3dd-81ac",
+    "hash": "fnv1a64:9bf4b97bf0dba14b"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 3,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "HERETIC ASTARTES",
+              "DAEMON",
+              "VEHICLE"
+            ],
+            "used": {
+              "rule": "Debt to the Soulforge"
+            }
+          }
+        }
+      },
+      "do": [
+        {
+          "rider": {
+            "rule": "Dark Pacts",
+            "mortal_wounds_add": 1
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "range": 3,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "HERETIC ASTARTES",
+              "DAEMON",
+              "VEHICLE"
+            ],
+            "all_of": [
+              {
+                "used": {
+                  "rule": "Debt to the Soulforge"
+                }
+              },
+              {
+                "used": {
+                  "rule": "Dark Pacts"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

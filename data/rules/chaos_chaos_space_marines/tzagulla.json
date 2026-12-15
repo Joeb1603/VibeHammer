@@ -1,0 +1,51 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "d25c-c05b-502b-8545",
+    "hash": "fnv1a64:a1a3b0d8d17f34e1"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "S",
+            "add": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "set_up",
+        "how": [
+          "reserves"
+        ]
+      },
+      "who": "bearer",
+      "for": "turn",
+      "do": [
+        {
+          "modify": {
+            "value": "D",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

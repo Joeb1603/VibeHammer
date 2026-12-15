@@ -1,0 +1,52 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010744005",
+    "hash": "fnv1a64:99a9af2ec8ad9e04"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ],
+      "not_keywords": [
+        "DAMNED"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "unless": {
+            "keywords": [
+              "SOUL FORGE"
+            ]
+          },
+          "heal": {
+            "dice": "D3",
+            "one_model": true
+          }
+        },
+        {
+          "if": {
+            "keywords": [
+              "SOUL FORGE"
+            ]
+          },
+          "heal": {
+            "dice": 3,
+            "one_model": true
+          }
+        }
+      ]
+    }
+  ]
+}

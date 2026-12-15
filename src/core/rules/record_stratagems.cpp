@@ -337,7 +337,8 @@ std::optional<std::string> faction_stratagem_problem(const GameState& state, Sid
                                                                          : std::string("one unit"));
         }
         for (const UnitId u : targets) {
-            if (!in_rule_aura(state, side, t.in_aura, *state.find_unit(u))) {
+            // M163 (D-169): without an aura, any N of them (Siegebreaker Strike's "up to two ... units").
+            if (!t.in_aura.empty() && !in_rule_aura(state, side, t.in_aura, *state.find_unit(u))) {
                 return "15.01 (D-151): " + name + " targets up to " + std::to_string(t.up_to) + " units within " +
                        t.in_aura + " range, or one other (" + unit_label(u) + " is not within it)";
             }
@@ -360,7 +361,7 @@ std::vector<std::vector<UnitId>> faction_target_sets(const GameState& state, Sid
     if (t.up_to < 2) return out;
     std::vector<UnitId> near;
     for (const UnitId u : single) {
-        if (in_rule_aura(state, side, t.in_aura, *state.find_unit(u))) near.push_back(u);
+        if (t.in_aura.empty() || in_rule_aura(state, side, t.in_aura, *state.find_unit(u))) near.push_back(u);
     }
     // Own decision (D-151): every set of 2..N units in the aura, in unit order (N is 2 in the stock records).
     std::vector<std::vector<UnitId>> grow;

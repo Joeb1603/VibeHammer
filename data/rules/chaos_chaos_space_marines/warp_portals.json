@@ -1,0 +1,62 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "7cf3-44ec-95d2-564e",
+    "hash": "fnv1a64:5af594fbf2e29286"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_turn",
+        "player": "opponent"
+      },
+      "who": "army",
+      "decision": "optional",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "near": {
+                "engaged": true,
+                "units": {
+                  "side": "enemy"
+                },
+                "none": true
+              },
+              "any_of": [
+                {
+                  "keywords": [
+                    "HERETIC ASTARTES",
+                    "TERMINATOR"
+                  ]
+                },
+                {
+                  "keywords": [
+                    "HERETIC ASTARTES",
+                    "OBLITERATORS"
+                  ]
+                },
+                {
+                  "keywords": [
+                    "HERETIC ASTARTES",
+                    "MUTILATORS"
+                  ]
+                }
+              ]
+            },
+            "count": {
+              "incursion": 1,
+              "strike_force": 2
+            },
+            "up_to": true
+          }
+        },
+        {
+          "to_reserves": "selected"
+        }
+      ]
+    }
+  ]
+}

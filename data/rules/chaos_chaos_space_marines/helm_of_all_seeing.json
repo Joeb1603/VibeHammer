@@ -1,0 +1,20 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "3586-b998-3970-f81d",
+    "hash": "fnv1a64:27da0dfe5ea0fedf"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "deny_set_up": {
+            "within_in": 12
+          }
+        }
+      ]
+    }
+  ]
+}

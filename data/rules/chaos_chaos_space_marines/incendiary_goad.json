@@ -1,0 +1,54 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "c791-aaac-2c1f-1d9a",
+    "hash": "fnv1a64:503cb6bce39d5355"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "strength": "below_starting"
+      },
+      "models": {
+        "keywords": [
+          "DAMNED"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "strength": "below_half"
+      },
+      "models": {
+        "keywords": [
+          "DAMNED"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

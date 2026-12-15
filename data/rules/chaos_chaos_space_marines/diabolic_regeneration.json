@@ -1,0 +1,63 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000009774006",
+    "hash": "fnv1a64:58e68001b538783c"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "INFANTRY"
+      ],
+      "not_keywords": [
+        "DAMNED"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "unless": {
+            "keywords": [
+              "BATTLELINE"
+            ]
+          },
+          "heal": {
+            "dice": 1,
+            "return_models": true,
+            "models": {
+              "not_keywords": [
+                "CHARACTER"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "keywords": [
+              "BATTLELINE"
+            ]
+          },
+          "heal": {
+            "dice": "D3",
+            "return_models": true,
+            "models": {
+              "not_keywords": [
+                "CHARACTER"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

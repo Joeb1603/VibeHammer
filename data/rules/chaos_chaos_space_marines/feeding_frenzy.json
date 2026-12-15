@@ -1,0 +1,69 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008986007",
+    "hash": "fnv1a64:390c590c5782945b"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_move",
+    "phase": "movement",
+    "player": "opponent",
+    "moves": [
+      "fall_back"
+    ],
+    "units": {
+      "side": "enemy",
+      "not_keywords": [
+        "MONSTER",
+        "VEHICLE"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "any_of": [
+        {
+          "keywords": [
+            "HERETIC ASTARTES",
+            "DAEMON",
+            "VEHICLE"
+          ]
+        },
+        {
+          "keywords": [
+            "VASHTORR THE ARKIFANE"
+          ]
+        }
+      ]
+    },
+    "near_trigger_unit": 2
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "enemy_fall_back": {
+            "units": {
+              "not_keywords": [
+                "MONSTER",
+                "VEHICLE"
+              ]
+            },
+            "hazard": [
+              {
+                "subtract": 1,
+                "if": {
+                  "battle_shocked": true
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
