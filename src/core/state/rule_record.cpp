@@ -2546,6 +2546,15 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
             if (e.cost_regardless && e.cost_stratagems.empty()) {
                 fail(where, "D-167: \"regardless\" names its stratagems (\"stratagems\")");
             }
+            if (e.cost_regardless) {
+                for (const Stratagem s : e.cost_stratagems) {
+                    if (s == Stratagem::CommandReroll || s == Stratagem::InsaneBravery || s == Stratagem::Explosives) {
+                        fail(where, "D-167 (own decision): \"regardless\" for " + std::string(stratagem_key(s)) +
+                                        " waits for a rule that needs it (Fire Overwatch, Heroic Intervention and the "
+                                        "other reactions' once per phase only)");
+                    }
+                }
+            }
             continue;
         }
         if (!is_step(kind)) {
