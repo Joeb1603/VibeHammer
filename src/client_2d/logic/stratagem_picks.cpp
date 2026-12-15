@@ -492,6 +492,9 @@ std::optional<std::string> rule_block_words(const Json& b) {
             if (m.contains("subtract")) return "subtract " + text_of(m.at("subtract")) + " from its " + value;
             if (m.contains("improve")) return "improve its " + value + " by " + text_of(m.at("improve"));
             if (m.contains("worsen")) return "worsen its " + value + " by " + text_of(m.at("worsen"));
+            // M160 (D-166): a characteristic multiplied or divided (its fractions rounded up, 02.02.01).
+            if (m.contains("multiply")) return "multiply its " + value + " by " + text_of(m.at("multiply"));
+            if (m.contains("divide")) return "divide its " + value + " by " + text_of(m.at("divide")) + ", rounding up";
         }
     }
     return std::nullopt;
