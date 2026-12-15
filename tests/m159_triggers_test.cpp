@@ -46,7 +46,8 @@ const std::vector<std::string> kRecords{
     "d165_bloodied", "d165_blooded",  "d165_trophy",   "d165_headhunter", "d165_vengeance", "d165_witness",
     "d165_arrival",  "d165_war_cry",  "d165_impact",   "d165_swift",      "d165_terror",    "d165_reinforce",
     "d165_resolve",  "d165_pact",     "d165_pact_rider", "d165_targeted", "d165_last_stand", "d165_frenzy",
-    "d165_carnage",  "d165_shockwave", "d165_regrowth", "d165_omen",       "d165_rally",      "d165_echo"};
+    "d165_carnage",  "d165_shockwave", "d165_regrowth", "d165_omen",       "d165_rally",      "d165_echo",
+    "d165_resolve_army", "d165_shaken"};
 
 // Every die rolls `face`.
 class Always final : public DiceSource {
@@ -667,6 +668,44 @@ TEST(D165_TestTaken, AFailedBattleShockTestTriggersItsRulesAndAPassedOneDoesNot)
     }
 }
 
+TEST(D165_TestTaken, AnArmysRuleReadsItsTestsKindAndOutcome) {
+    // "who": "army" names the rule's subject; its trigger's unit and outcome are read as a unit's rule's.
+    for (const int face : {1, 6}) {
+        SCOPED_TRACE(face);
+        Battle b = shocked_battle({{Side::B, "d165_terror"}, {Side::A, "d165_resolve_army"}});
+        start_game_paced(b.gs);
+        drive(b.gs, [](const GameState& g) {
+            const auto* r = g.pending ? std::get_if<decision::RollDice>(&g.pending->kind) : nullptr;
+            return r != nullptr && r->roll == RollKind::BattleShock;
+        });
+        Always dice{face};
+        const auto events = apply_action_paced(b.gs, Side::A, action::RollDice{RollKind::BattleShock, b.legion}, dice);
+        EXPECT_EQ(used(events, "d165_resolve_army"), face == 1 ? 1u : 0u);
+    }
+}
+
+TEST(D165_TestTaken, ItsRulesReadTheUnitAsTheTestLeftIt) {
+    // A rule's failed Battle-shock test leaves its unit battle-shocked before test_taken's rules are found (01.07).
+    for (const int face : {1, 6}) {
+        SCOPED_TRACE(face);
+        Battle b = battle({{Side::A, "d165_shaken"}});
+        start_game_paced(b.gs);
+        drive(b.gs, [](const GameState& g) {
+            const auto* r = g.pending ? std::get_if<decision::RollDice>(&g.pending->kind) : nullptr;
+            return r != nullptr && r->roll == RollKind::RuleTest;
+        });
+        Always dice{face};
+        std::vector<GameEvent> events = apply_action_paced(b.gs, Side::A, action::RollDice{RollKind::RuleTest, b.legion}, dice);
+        std::vector<GameEvent> rest = drive(b.gs, [](const GameState& g) {
+            const auto* r = g.pending ? std::get_if<decision::RollDice>(&g.pending->kind) : nullptr;
+            return (r != nullptr && r->roll == RollKind::BattleShock) || at_phase(Side::A, Phase::Movement, 1)(g);
+        });
+        events.insert(events.end(), rest.begin(), rest.end());
+        EXPECT_EQ(b.gs.find_unit(b.legion)->battle_shocked, face == 1);
+        EXPECT_EQ(used(events, "d165_shaken"), face == 1 ? 1u : 0u);  // its rider, only once the unit is shocked
+    }
+}
+
 // ==== T11, K4: a test as a gate, and a rider reading the rule's own test ====
 
 TEST(D165_TestGate, AStepGatedOnTheEffectsTestRunsOnlyForItsOutcome) {
@@ -752,6 +791,18 @@ TEST(D165_FightOnDeath, AModelWithNoRollFightsWithoutADie) {
         return e.attacker == b.gants;
     });
     EXPECT_TRUE(fought || !b.gs.flow.fighting_dead.empty()) << describe(b.gs, *b.gs.pending);
+}
+
+TEST(D165_FightOnDeath, AUnitWipedOutByOneBatchStillFightsOnDeath) {
+    // The passive rule is read on the unit as it was before the batch's casualties: its source models are the dead.
+    Battle b = battle({{Side::B, "d165_last_stand"}}, 1.0f);
+    const std::vector<GameEvent> events = fight(b, 2, kLethal);
+    EXPECT_FALSE(events_of<event::UnitDestroyed>(events).empty());  // both Termagants destroyed (D-153: fired once)
+    const auto batches = events_of<event::AttackBatchesGathered>(events);
+    const bool fought = std::any_of(batches.begin(), batches.end(), [&b](const event::AttackBatchesGathered& e) {
+        return e.attacker == b.gants;
+    });
+    EXPECT_TRUE(fought || b.gs.flow.fighting_dead.size() == 2u) << describe(b.gs, *b.gs.pending);
 }
 
 // ==== K1, K2, K3, K6: a pool, a roll for each unit, a heal, a table whose rows are effects ====
@@ -868,6 +919,29 @@ TEST(D165_Off, WithoutRecordsInPlayNoTriggerFires) {
     EXPECT_TRUE(rules_used(events).empty());
     EXPECT_TRUE(b.gs.rule_effects.empty());
     EXPECT_FALSE(b.gs.flow.rule_running.has_value());
+}
+
+TEST(D165_Reader, ARuleFiredMidMoveHasNoMoveStep) {
+    // Another unit's move or charge is under way at these triggers: a rule's move would be nested in it.
+    for (const std::string on : {"selected_to_move", "declares_charge", "ends_charge_move", "test_taken"}) {
+        SCOPED_TRACE(on);
+        const Json record = one_effect({{"when", {{"on", on}}}, {"who", "unit"},
+                                        {"do", Json::array({Json{{"move", {{"type", "normal"}, {"up_to", 3}}}}})}});
+        EXPECT_NE(refusal(record).find("has no move step"), std::string::npos) << refusal(record);
+    }
+    const Json set_up = one_effect({{"when", {{"on", "set_up"}}}, {"who", "unit"},
+                                       {"do", Json::array({Json{{"move", {{"type", "normal"}, {"up_to", 3}}}}})}});
+    EXPECT_EQ(refusal(set_up), "accepted");  // a set-up is over when its rules resolve
+}
+
+TEST(D165_Reader, AStratagemOnADestroyedMomentIsNotMeasuredToTheDestroyedUnit) {
+    // A stratagem's TARGET is measured to units on the battlefield, and a destroyed unit has left it (own decision: its
+    // last model's place waits for a stratagem that needs it).
+    Json millennia = read_json_file(repo_root() / "data/rules/chaos_chaos_space_marines/millennia_of_experience.json");
+    millennia["when"] = Json{{"on", "destroyed"}, {"player", "opponent"}, {"units", {{"side", "enemy"}}}};
+    EXPECT_NE(refusal(millennia).find("not a destroyed one's"), std::string::npos) << refusal(millennia);
+    millennia["target"].erase("near_trigger_unit");
+    EXPECT_EQ(refusal(millennia), "accepted");
 }
 
 // ==== A stratagem's steps on the enemy unit its WHEN names ("trigger") ====

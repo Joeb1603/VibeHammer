@@ -308,7 +308,9 @@ bool queue_fight_on_death(GameState& state, const Unit& before, const Model& mod
     // M159 (D-165, T13): a "melee" rule's model destroyed by a melee attack of the attacking unit.
     const bool by_melee = state.flow.attack && state.flow.attack->context.type == AttackType::Fighting &&
                           state.flow.attack->attacker != before.id;
-    const std::optional<RecordFightOnDeathInForce> rule = record_fight_on_death(state, *u, by_melee);
+    // M159 (D-165, own decision): read on the unit as it was before these casualties, so a passive rule whose models
+    // the same attacks destroyed (a unit wiped out, a one-model unit) still holds for its own deaths.
+    const std::optional<RecordFightOnDeathInForce> rule = record_fight_on_death(state, before, by_melee);
     if (!rule) return false;
     state.flow.fights_on_death.push_back(FightOnDeathEntry{before.id, model, rule->on, std::nullopt});
     return true;
