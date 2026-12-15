@@ -34,9 +34,12 @@ const ArmyRulesState* rules_of(const GameState& s) noexcept {
 bool contains(const std::vector<ModelId>& ids, ModelId id) { return std::find(ids.begin(), ids.end(), id) != ids.end(); }
 
 // M148 (D-150): `unit` is one of the units side `side`'s selection `name` holds (the focus of hatred).
-bool in_selection(const GameState& s, Side side, const std::string& name, UnitId unit) {
+// M159 (D-165): with `owner`, only the selection that unit's rule made ("own": "this model's victim").
+bool in_selection(const GameState& s, Side side, const std::string& name, UnitId unit,
+                  std::optional<UnitId> owner = std::nullopt) {
     return std::any_of(s.rule_effects.begin(), s.rule_effects.end(), [&](const ActiveRuleEffect& x) {
-        return x.side == side && x.name == name && std::find(x.selected.begin(), x.selected.end(), unit) != x.selected.end();
+        return x.side == side && x.name == name && (!owner || x.unit == owner) &&
+               std::find(x.selected.begin(), x.selected.end(), unit) != x.selected.end();
     });
 }
 
@@ -213,6 +216,7 @@ bool state_holds(const GameState& s, const RecordUnitFilter& f, Side side, const
 
 bool unit_matches(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit,
                   const std::vector<ModelId>& own) {
+    if (f.own) return false;  // M159 (D-165): read only with its owner (record_unit_matches)
     if (f.friendly && (unit.side == side) != *f.friendly) return false;
     if (!f.selected.empty() && !in_selection(s, side, f.selected, unit.id)) return false;
     return keywords_match(f, unit) && state_holds(s, f, side, unit, own);
@@ -295,7 +299,12 @@ bool attack_matches(const GameState& s, const RecordAttackFilter& f, const Weapo
     if (f.attacker && !model_holds(s, *f.attacker, side, attacker, model)) return false;  // M148 (D-150)
     if (f.psychic && !psychic_weapon(profile)) return false;                               // M158 (D-164)
     if (f.s_greater_than_t && !s_beats_t) return false;
-    if (!f.target.selected.empty() && !in_selection(s, side, f.target.selected, target.id)) return false;
+    // M159 (D-165): "its victim": the attacking unit's own selection ("own").
+    if (!f.target.selected.empty() &&
+        !in_selection(s, side, f.target.selected, target.id,
+                      f.target.own ? std::optional<UnitId>(attacker.id) : std::nullopt)) {
+        return false;
+    }
     if (!keywords_match(f.target, target) || !state_holds(s, f.target, side, target, {})) return false;
     if (f.closest && !closest_target(s, target, attacker, model)) return false;
     if (f.hidden && !hidden_unit(s, target)) return false;
@@ -657,8 +666,34 @@ bool in_rule_aura(const GameState& state, Side side, std::string_view rule, cons
 
 bool record_model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m) { return model_matches(f, unit, m); }
 
+BattleShockStepRule battle_shock_step_rule(const GameState& state, const Unit& unit) {
+    BattleShockStepRule out;
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return out;
+    if (state.find_unit(unit.id) == nullptr) return out;  // on the battlefield (an aura's reach)
+    for_each_owned_block(state, *ar, unit, nullptr, [&](std::uint32_t ri, Side owner, const RecordBlock& b) {
+        const auto* x = std::get_if<RecordBattleShockStep>(&b);
+        if (x == nullptr || owner == unit.side) return;  // the opponent's units (the parser's aura on enemy units)
+        out.holds = true;
+        if (!out.record) out.record = ri;
+        out.add += x->add;
+        out.no_other_tests = out.no_other_tests || x->no_other_tests;
+    });
+    return out;
+}
+
 bool record_unit_matches(const GameState& state, const RecordUnitFilter& f, Side side, const Unit& unit) {
     return unit_matches(state, f, side, unit);
+}
+
+bool record_unit_matches(const GameState& state, const RecordUnitFilter& f, Side side, const Unit& unit,
+                         std::optional<UnitId> owner) {
+    if (!f.own) return unit_matches(state, f, side, unit);
+    if (!owner || !in_selection(state, side, f.selected, unit.id, owner)) return false;
+    RecordUnitFilter rest = f;  // the rest of the filter as usual (the selection holds it, read above with its owner)
+    rest.own = false;
+    rest.selected.clear();
+    return unit_matches(state, rest, side, unit);
 }
 
 bool in_named_selection(const GameState& state, Side side, const std::string& name, UnitId unit) {
@@ -1172,14 +1207,23 @@ std::optional<UnitId> record_use_unit(const GameState& state, std::uint32_t reco
     return std::nullopt;  // the army's (a detachment rule)
 }
 
-std::optional<RecordFightOnDeathInForce> record_fight_on_death(const GameState& state, const Unit& unit) {
+std::optional<RecordFightOnDeathInForce> record_fight_on_death(const GameState& state, const Unit& unit, bool by_melee) {
     const ArmyRulesState* ar = rules_of(state);
     if (ar == nullptr) return std::nullopt;
     std::optional<RecordFightOnDeathInForce> out;
-    for_each_block(state, *ar, unit, nullptr, [&out](std::uint32_t ri, const RecordBlock& b) {
-        if (const auto* f = std::get_if<RecordFightOnDeath>(&b); f != nullptr && (!out || f->on < out->on)) {
-            out = RecordFightOnDeathInForce{f->on, ri};
+    for_each_owned_block(state, *ar, unit, nullptr, [&](std::uint32_t ri, Side owner, const RecordBlock& b) {
+        const auto* f = std::get_if<RecordFightOnDeath>(&b);
+        if (f == nullptr || (f->melee && !by_melee)) return;
+        int on = 0;  // M159 (D-165, T13): no roll
+        if (f->roll) {
+            int modifier = 0;
+            for (const RecordFightOnDeathModifier& m : f->modifiers) {
+                if (unit_matches(state, m.unit_if, owner, unit)) modifier += m.add;
+            }
+            on = std::max(1, f->on - modifier);
         }
+        const bool better = !out || (out->on != 0 && (on == 0 || on < out->on));
+        if (better) out = RecordFightOnDeathInForce{on, ri};
     });
     return out;
 }

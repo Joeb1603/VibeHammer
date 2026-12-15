@@ -73,6 +73,17 @@ enum class WindowTiming : std::uint8_t {
     // M150 (D-152): just after an enemy unit ends a move in the Movement phase (Skulking Horrors, Millennia of
     // Experience).
     AfterMoveEnded,
+    // M159 (D-165): the moments of M159's triggers.
+    AfterFighting,        // a unit's melee attacks are resolved (12.05's Fight step, before it consolidates)
+    AfterDestroys,        // a unit destroyed an enemy unit (once the attacks are resolved, 05.04.04)
+    AfterDestroysModel,   // a unit's model destroyed an enemy model (the same)
+    AfterModelDestroyed,  // a model of a unit was destroyed (the same)
+    AfterSetUp,           // a unit was set up on the battlefield from strategic reserves or disembarking (20.02, 18.02)
+    AfterChargeDeclared,  // a unit declared a charge, before its Charge roll (11.02)
+    AfterSelectedToMove,  // a unit's move type was selected (09.02), before its Advance roll
+    StartOfMoveUnits,     // the start of the Move Units step (app 09.02.03: its Reinforcements step)
+    AfterTest,            // a unit took a Battle-shock or Leadership test (08.03, 01.06, 01.07)
+    AfterTargeted,        // a unit was selected as a target of an enemy unit's attacks (10.02, 12.04)
 };
 
 [[nodiscard]] std::string_view window_timing_name(WindowTiming t);  // "AfterRoll"; also the JSON name

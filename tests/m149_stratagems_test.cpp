@@ -553,10 +553,13 @@ TEST(R22_03_PsychicAbilities, FleshyCursesMortalWoundsAreAPsychicAttack) {
         read_json_file(repo_root() / "data/rules/chaos_chaos_space_marines/fleshy_curse.json"), "fleshy_curse");
     const auto& table = std::get<RecordRollStep>(r.effects[0].steps[1]).table;
     ASSERT_EQ(table.size(), 3u);
-    for (const RecordTableRow& row : table) EXPECT_TRUE(row.mortal_wounds.psychic);
+    for (const RecordTableRow& row : table) {
+        ASSERT_TRUE(row.mortal_wounds.has_value());  // M159 (D-165): a row may hold blocks or nothing instead
+        EXPECT_TRUE(row.mortal_wounds->psychic);
+    }
     EXPECT_EQ(table[1].from, 2);
     EXPECT_EQ(table[1].to, 4);
-    EXPECT_EQ(table[2].mortal_wounds.amount, parse_dice_expr("2D3"));
+    EXPECT_EQ(table[2].mortal_wounds->amount, parse_dice_expr("2D3"));
     // A table that misses a face, or repeats one, is refused.
     Json j = r.json;
     j["effects"][0]["do"][1]["roll"]["table"][2]["from"] = 6;

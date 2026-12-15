@@ -582,3 +582,7 @@ the M157 binary (595 of 595 games), and `ar_matrix` (75) too. The six other army
 phase (77 of 240): the new `UnitPhaseFlags::targeted` is recorded with records in play and is cleared only when
 the phase ends. Compare those runs without the `state` field (`sed 's/ state [0-9a-f]*//'`) against a binary older
 than M158.
+
+M159 (D-165) adds triggers and their steps to the record format; no stock record uses them, so play is unchanged. The
+proof: the thirteen runs at 40 games and the matrix at 75 (army rules off) identical, line for line, to the M158 binary
+(595 of 595 games), and the seven army-rules runs (315 games) identical too, the `state` hash included.

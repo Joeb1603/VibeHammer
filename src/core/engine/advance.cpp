@@ -289,8 +289,12 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
         }
         if (fight_on_death_in_progress(state)) {
             // M151 (D-153): app 05.04.05's D6 for each model destroyed under a fight-on-death rule, after the attacks.
-            state.pending = fight_on_death_decision(state);
-            return;
+            if (auto d = fight_on_death_decision(state)) {
+                state.pending = std::move(d);
+                return;
+            }
+            fight_on_death_without_roll(state, events);  // M159 (D-165, T13)
+            continue;
         }
         if (deadly_demise_in_progress(state)) {
             // D-106: 24.08, once the attacking unit's attacks (if any) are resolved (app 05.04.04); then D-007 (below).

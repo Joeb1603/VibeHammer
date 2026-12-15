@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0004",
+    "name": "Headhunter",
+    "hash": "fnv1a64:d165000000000004"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "destroys_model",
+        "victim": {
+          "types": [
+            "Termagants"
+          ]
+        }
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

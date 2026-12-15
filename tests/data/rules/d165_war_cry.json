@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0008",
+    "name": "War Cry",
+    "hash": "fnv1a64:d165000000000008"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "declares_charge"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

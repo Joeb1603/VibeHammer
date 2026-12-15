@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0015",
+    "name": "Pact Rider",
+    "hash": "fnv1a64:d165000000000015"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "d165_pact",
+        "if": {
+          "passed": true,
+          "result_at_least": 7
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0009",
+    "name": "Impact",
+    "hash": "fnv1a64:d165000000000009"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_charge_move"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "engaged": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "mortal_wounds": {
+            "dice": 1,
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

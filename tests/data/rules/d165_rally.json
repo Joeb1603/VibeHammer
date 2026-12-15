@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0023",
+    "name": "Rally",
+    "hash": "fnv1a64:d165000000000023"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "test": {
+            "kind": "leadership"
+          }
+        },
+        {
+          "if_test": {
+            "passed": true
+          },
+          "end_battle_shock": "subject"
+        }
+      ]
+    }
+  ]
+}

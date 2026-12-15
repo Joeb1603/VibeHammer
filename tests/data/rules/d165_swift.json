@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0010",
+    "name": "Swift",
+    "hash": "fnv1a64:d165000000000010"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_move",
+        "moves": [
+          "advance",
+          "fall_back"
+        ]
+      },
+      "who": "unit",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

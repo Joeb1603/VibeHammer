@@ -103,6 +103,12 @@ struct ActiveRuleEffect {
 
 // M148 (D-150): a triggered rule: the record's effect, whose rule it is, its subject (the unit and models it is for;
 // no unit: the army's) and, after a unit has shot, the units its attacks hit (Death Scream's candidates).
+// M159 (D-165): how a unit is set up on the battlefield (a set_up trigger's "how"): from strategic reserves (20.02),
+// with Deep Strike (24.09), or disembarking (18.02). Its JSON name is "reserves", "deep_strike" or "disembark".
+enum class RecordSetUp : std::uint8_t { Reserves, DeepStrike, Disembark };
+[[nodiscard]] std::string_view to_string(RecordSetUp h);
+[[nodiscard]] std::optional<RecordSetUp> record_set_up_from_string(std::string_view s);
+
 struct TriggeredRule {
     std::uint32_t record = 0;
     std::uint32_t effect = 0;
@@ -110,6 +116,9 @@ struct TriggeredRule {
     std::optional<UnitId> unit;
     std::vector<ModelId> models;      // empty: every model of the unit
     std::vector<UnitId> candidates;
+    // M159 (D-165): the other unit its trigger is about (the destroyed unit, the victim's, the destroyer's, the
+    // attacker's, an enemy unit set up, moved, charging or tested): its steps' "trigger". Omitted from JSON when absent.
+    std::optional<UnitId> about{};
     friend bool operator==(const TriggeredRule&, const TriggeredRule&) = default;
 };
 

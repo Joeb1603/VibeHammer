@@ -683,7 +683,13 @@ std::vector<std::vector<std::size_t>> rule_answers(const GameState& state, const
 }
 
 // M149 (D-151): the moment a window is, for the faction stratagems' WHEN.
-StratagemMoment moment_of(const StratagemWindow& w) { return StratagemMoment{w.timing, w.unit, false, w.moved, false}; }
+StratagemMoment moment_of(const StratagemWindow& w) {
+    StratagemMoment m{w.timing, w.unit, false, w.moved, false};
+    m.how = w.how;  // M159 (D-165)
+    m.battle_shock = w.battle_shock;
+    m.passed = w.passed;
+    return m;
+}
 
 // M149 (D-151): the answers that use core stratagem `s` as `a` (its target, die, mode and model): without a change to
 // its cost (when it can pay it), then with each 15.01.01 rule that can change it.
@@ -879,6 +885,16 @@ void close_window(GameState& state, Events& events) {
         case WindowTiming::AfterDestroyed:
         case WindowTiming::AfterTargetsSelected:  // M149 (D-151)
         case WindowTiming::AfterMoveEnded:        // M150 (D-152)
+        case WindowTiming::AfterFighting:  // M159 (D-165)
+        case WindowTiming::AfterDestroys:  // M159 (D-165)
+        case WindowTiming::AfterDestroysModel:  // M159 (D-165)
+        case WindowTiming::AfterModelDestroyed:  // M159 (D-165)
+        case WindowTiming::AfterSetUp:  // M159 (D-165)
+        case WindowTiming::AfterChargeDeclared:  // M159 (D-165)
+        case WindowTiming::AfterSelectedToMove:  // M159 (D-165)
+        case WindowTiming::StartOfMoveUnits:  // M159 (D-165)
+        case WindowTiming::AfterTest:  // M159 (D-165)
+        case WindowTiming::AfterTargeted:  // M159 (D-165)
             return;
     }
 }

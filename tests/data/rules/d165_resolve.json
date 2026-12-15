@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0013",
+    "name": "Resolve",
+    "hash": "fnv1a64:d165000000000013"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "test_taken",
+        "tests": "battle_shock",
+        "if": {
+          "passed": false
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

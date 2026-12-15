@@ -175,6 +175,13 @@ struct AttackPool {
 };
 
 // 04.03 Resolve Attacks in progress for one attacking unit.
+// M159 (D-165): an enemy model the attacks destroyed (a has_shot or has_fought trigger's "destroyed"), with its unit.
+struct AttackVictim {
+    UnitId unit;
+    Model model;
+    friend bool operator==(const AttackVictim&, const AttackVictim&) = default;
+};
+
 struct AttackFlow {
     UnitId attacker;
     AttackContext context;
@@ -212,6 +219,9 @@ struct AttackFlow {
     // pools waiting (app 05.03.02). JSON omitted when 0 / empty.
     int precision_hits = 0;
     std::vector<AttackPool> pools{};
+    // M159 (D-165): the enemy models these attacks destroyed, kept only while a record reads them (a has_shot or
+    // has_fought trigger's "destroyed"); JSON omitted when empty.
+    std::vector<AttackVictim> destroyed{};
     friend bool operator==(const AttackFlow&, const AttackFlow&) = default;
 };
 

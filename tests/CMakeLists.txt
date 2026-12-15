@@ -97,6 +97,7 @@ add_executable(wh40k_tests
     m150_moves_test.cpp
     m151_long_tail_test.cpp
     m158_conditions_test.cpp
+    m159_triggers_test.cpp
     m136_datasheet_gaps_test.cpp
     m137_roster_data_test.cpp
     m138_roster_core_test.cpp

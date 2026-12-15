@@ -140,6 +140,10 @@ struct UnitPhaseFlags {
     // Recorded only with records in play (the only reader: a record's "this_phase": ["targeted"]); cleared on leaving
     // each End of Phase step. JSON omitted when false.
     bool targeted = false;
+    // M159 (D-165, T8): a record's 08.03 battle_shock_step block with "no_other_tests" had the unit take its Battle-shock
+    // test this phase: it takes no other Battle-shock test (a rule's) in the same phase. Set only with such a block in
+    // play; cleared on leaving each End of Phase step. JSON omitted when false.
+    bool no_other_battle_shock_tests = false;
     friend bool operator==(const UnitPhaseFlags&, const UnitPhaseFlags&) = default;
 };
 

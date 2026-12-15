@@ -13,7 +13,16 @@ namespace {
 
 // M158 (D-164): the net of the records' modifiers of a Battle-shock test for `unit` (D-011's caps: 02.02.01).
 int battle_shock_test_modifier(const GameState& state, const Unit& unit) {
-    const std::vector<Modifier> mods = record_test_modifiers(state, unit, true);
+    std::vector<Modifier> mods = record_test_modifiers(state, unit, true);
+    // M159 (D-165, T8): the 08.03 test a battle_shock_step block has the unit take ("subtracting 1 from the result"; own
+    // decision: its 08.03 test whatever made it due). Only 08.03's tests are made through these forms.
+    if (const BattleShockStepRule step = battle_shock_step_rule(state, unit); step.holds && step.add != 0) {
+        Modifier m;
+        m.op = step.add > 0 ? ModifierOp::Add : ModifierOp::Subtract;
+        m.amount = DiceExpr::fixed(step.add > 0 ? step.add : -step.add);
+        m.source.record = step.record;
+        mods.push_back(m);
+    }
     if (mods.empty()) return 0;
     return roll_modifiers(ModifiedValue::BattleShockRoll, mods).applied_net(ModifiedValue::BattleShockRoll);
 }

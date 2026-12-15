@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0002",
+    "name": "Blooded",
+    "hash": "fnv1a64:d165000000000002"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": [
+          "has_shot",
+          "has_fought"
+        ],
+        "if": {
+          "destroyed": {
+            "units": {
+              "keywords": [
+                "INFANTRY"
+              ]
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

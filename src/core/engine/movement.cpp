@@ -288,6 +288,15 @@ void begin_move(GameState& state, const action::StartMove& a, DiceSource&, Event
     }
     state.flow.activation = Activation{u.id, ActivationKind::Move};  // 01.03
     state.flow.move = std::move(mv);
+    // M159 (D-165, T7): "each time a unit is selected to Advance / Fall Back / make a Normal move": its move type is
+    // selected (09.02), before its Advance roll; the rules resolve before the move goes on (01.03.02).
+    if (a.move_type != MoveType::RemainStationary && trigger_in_play(state, RecordTrigger::SelectedToMove)) {
+        Trigger t;
+        t.kind = RecordTrigger::SelectedToMove;
+        t.unit = a.unit;
+        t.move = a.move_type;
+        (void)fire_trigger(state, t, events);
+    }
 }
 
 // ---- M150 (D-152): a rule's move ----
@@ -634,7 +643,15 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
         resolve_charge(state, true, "", events);  // 11.02 Attempt Charge: the charge is resolved
         // D-099 (M97): just after the unit ends its charge move, 15.06 Crushing Impact's window (in its player's own
         // Charge phase only, so never after a heroic charge).
-        open_window(state, WindowTiming::AfterChargeMove, mv.unit);
+        // M159 (D-165, T6): with the records' rules "each time this unit ends a Charge move" (a heroic one too).
+        if (trigger_in_play(state, RecordTrigger::EndsChargeMove)) {
+            Trigger t;
+            t.kind = RecordTrigger::EndsChargeMove;
+            t.unit = mv.unit;
+            fire_or_open_window(state, t, WindowTiming::AfterChargeMove, events);
+        } else {
+            open_window(state, WindowTiming::AfterChargeMove, mv.unit);
+        }
         return;
     }
     if (mv.mode == FallBackMode::DesperateEscape && !u.battle_shocked) {

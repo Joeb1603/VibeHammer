@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0003",
+    "name": "Trophy",
+    "hash": "fnv1a64:d165000000000003"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "destroys_unit",
+        "victim": {
+          "keywords": [
+            "INFANTRY"
+          ]
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

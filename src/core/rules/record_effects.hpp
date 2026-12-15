@@ -38,6 +38,10 @@ struct GameState;
 // M148 (D-150): `unit` matches the filter `f` read for side `side` (friendly or enemy to it, its selections by name,
 // keywords).
 [[nodiscard]] bool record_unit_matches(const GameState& state, const RecordUnitFilter& f, Side side, const Unit& unit);
+// M159 (D-165): with the filter's "own" selection read as `owner`'s (the selection its rule made); without an owner an
+// "own" filter holds for no unit (the form above too).
+[[nodiscard]] bool record_unit_matches(const GameState& state, const RecordUnitFilter& f, Side side, const Unit& unit,
+                                       std::optional<UnitId> owner);
 // M150 (D-152): why `unit` can't make a rule's Normal move now (outside its Movement phase: Skulking Horrors,
 // Millennia of Experience, Overrun's), or nullopt: on the battlefield, every model with a Move (02.02), not AIRCRAFT
 // (23.02), unengaged (09.05; engaged solely with AIRCRAFT units does not count, 23.02) and no Normal move made this
@@ -111,6 +115,17 @@ void add_record_weapon_abilities(const GameState& state, const Unit& unit, const
 
 // 01.07: the D6 the unit's battle-shock test rolls: 2, or 3 with a record's roll change (Synapse).
 [[nodiscard]] int battle_shock_dice(const GameState& state, const Unit& unit);
+// M159 (D-165, T8): 08.03 "in the Battle-shock step of your opponent's Command phase, if an enemy unit that is below
+// its Starting Strength is within ... that enemy unit must take a Battle-shock test": the battle_shock_step blocks that
+// hold for `unit` (an aura of the other side's reaching it): whether one does, their net modifier of that test, and
+// whether the unit then takes no other Battle-shock test that phase.
+struct BattleShockStepRule {
+    bool holds = false;
+    int add = 0;
+    bool no_other_tests = false;
+    std::optional<std::uint32_t> record;  // the first record with one (a modifier's source)
+};
+[[nodiscard]] BattleShockStepRule battle_shock_step_rule(const GameState& state, const Unit& unit);
 // M153 (D-155): the records whose roll change makes the unit's battle-shock test 3D6 now (Synapse), each once, in record
 // order; empty with none (battle_shock_dice is then 2).
 [[nodiscard]] std::vector<std::uint32_t> battle_shock_dice_records(const GameState& state, const Unit& unit);
@@ -191,10 +206,14 @@ struct RecordInEffect {
 
 // M151 (D-153): app 05.04.05: a fight-on-death block in force for `unit` (Death Frenzy's): its D6's success and its
 // record. None without the records in play.
+// M159 (D-165, T13): `on` 0: no roll (the model is not removed); else the D6's success with the block's modifiers for
+// `unit`'s keywords folded in (a +1 to the roll is a success one lower; at least 1). A "melee" block holds only for a
+// model destroyed by a melee attack (`by_melee`). The block kept: one with no roll first, then the lowest success.
 struct RecordFightOnDeathInForce {
     int on = 4;
     std::uint32_t record = 0;
 };
-[[nodiscard]] std::optional<RecordFightOnDeathInForce> record_fight_on_death(const GameState& state, const Unit& unit);
+[[nodiscard]] std::optional<RecordFightOnDeathInForce> record_fight_on_death(const GameState& state, const Unit& unit,
+                                                                             bool by_melee = true);
 
 }  // namespace wh40k::core

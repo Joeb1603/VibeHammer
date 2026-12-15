@@ -32,6 +32,10 @@ struct StratagemMoment {
     // before a unit Consolidates", used before the unit starts its consolidation move).
     std::optional<MoveType> move;
     bool consolidate_step = false;
+    // M159 (D-165): the set-up (AfterSetUp) and the test (AfterTest) the window is about.
+    std::optional<RecordSetUp> how{};
+    std::optional<bool> battle_shock{};
+    std::optional<bool> passed{};
 };
 
 // The window timing a stratagem's (or a triggered rule's) trigger opens at.
@@ -64,6 +68,10 @@ struct StratagemMoment {
                                                                    const StratagemMoment& moment);
 // Whether `side` can use any faction stratagem at `moment` (with its CP and 15.01.01's changes).
 [[nodiscard]] bool can_use_faction_stratagem(const GameState& state, Side side, const StratagemMoment& moment);
+
+// M159 (D-165, own decision): a set-up of a kind listed (a set_up trigger's or WHEN's "how"); a Deep Strike set-up is a
+// set-up from strategic reserves too (24.09 sets the unit up from Reserves), so "reserves" holds for it.
+[[nodiscard]] bool set_up_listed(const std::vector<RecordSetUp>& listed, RecordSetUp how);
 
 // 15.01.01: the rules that can change the CP cost `base` of a stratagem `side` uses on `targets` (Lord of Chaos: one of
 // its units is targeted; Will of the Hive Mind: a friendly TYRANIDS unit within 12" of its model), each a record's

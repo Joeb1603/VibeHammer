@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d165-test-0006",
+    "name": "Witness",
+    "hash": "fnv1a64:d165000000000006"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "destroyed",
+        "units": {
+          "side": "enemy",
+          "within_in": 6
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

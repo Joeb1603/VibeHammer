@@ -145,7 +145,13 @@ void inflict_now(GameState& state, Unit& u, int count, const std::vector<ModelId
         if (d.destroyed) model_destroyed(state, before, d.model, events);
     }
     // D-121: who inflicted them, read from the flow; an embarked unit (a disembark's hazards) is not on the battlefield.
-    if (is_destroyed(u)) unit_destroyed(state, u.id, mortal_wounds_cause(state, u.id), state.find_unit(u.id) != nullptr, events);
+    if (is_destroyed(u)) {
+        const Model* last = nullptr;  // M159 (D-165): measured to its last model
+        for (const DamageResult& d : result.steps) {
+            if (d.destroyed) last = find_model(before, d.model);
+        }
+        unit_destroyed(state, u.id, mortal_wounds_cause(state, u.id), state.find_unit(u.id) != nullptr, events, last);
+    }
 }
 
 }  // namespace
@@ -267,6 +273,7 @@ void model_destroyed(GameState& state, const Unit& before, ModelId model, Events
     // M111 (D-113): a model destroyed while not on the battlefield (embarked: a disembark's hazard rolls, 18.04 / 18.05)
     // has no deadly demise: no distance can be measured from it (app 01.02.04).
     if (state.find_unit(before.id) == nullptr) return;
+    if (records_in_play(state)) model_destroyed_triggers(state, before, *m, events);  // M159 (D-165)
     // M151 (D-153): app 05.04.05: under a fight-on-death rule it is not removed from play yet (its D6 first).
     if (queue_fight_on_death(state, before, *m)) return;
     model_removed(state, before, *m, events);
@@ -298,7 +305,10 @@ bool queue_fight_on_death(GameState& state, const Unit& before, const Model& mod
     const Unit* u = state.find_unit(before.id);
     // "if that model has not fought this phase" (own decision: its unit has not been selected to fight this phase).
     if (u == nullptr || u->phase_flags.selected_to_fight) return false;
-    const std::optional<RecordFightOnDeathInForce> rule = record_fight_on_death(state, *u);
+    // M159 (D-165, T13): a "melee" rule's model destroyed by a melee attack of the attacking unit.
+    const bool by_melee = state.flow.attack && state.flow.attack->context.type == AttackType::Fighting &&
+                          state.flow.attack->attacker != before.id;
+    const std::optional<RecordFightOnDeathInForce> rule = record_fight_on_death(state, *u, by_melee);
     if (!rule) return false;
     state.flow.fights_on_death.push_back(FightOnDeathEntry{before.id, model, rule->on, std::nullopt});
     return true;
@@ -310,6 +320,7 @@ bool fight_on_death_in_progress(const GameState& state) {
 
 std::optional<PendingDecision> fight_on_death_decision(const GameState& state) {
     const FightOnDeathEntry& e = state.flow.fights_on_death.front();
+    if (e.on == 0) return std::nullopt;  // M159 (D-165, T13): no roll (progress: fight_on_death_without_roll)
     return PendingDecision{unit_of(state, e.unit).side, decision::RollDice{RollKind::FightOnDeath, e.unit}};
 }
 
@@ -332,11 +343,19 @@ void describe_fight_on_death_roll(const GameState& state, RollDiceInfo& info) {
 }
 
 void make_fight_on_death_roll(GameState& state, DiceSource& dice, Events& events) {
+    settle_fight_on_death(state, roll_d6s(dice, 1).front(), events);
+}
+
+void fight_on_death_without_roll(GameState& state, Events& events) { settle_fight_on_death(state, std::nullopt, events); }
+
+void settle_fight_on_death(GameState& state, std::optional<int> rolled, Events& events) {
     const FightOnDeathEntry e = state.flow.fights_on_death.front();
     state.flow.fights_on_death.erase(state.flow.fights_on_death.begin());
-    const int roll = roll_d6s(dice, 1).front();
-    const bool stays = roll >= e.on;
-    events.push_back(event::FightOnDeathRolled{fight_on_death_rule(state, e.unit), e.unit, e.model.id, roll, e.on, stays});
+    const int roll = rolled.value_or(0);
+    const bool stays = !rolled || roll >= e.on;  // M159 (D-165, T13): with no roll it stays
+    if (rolled) {
+        events.push_back(event::FightOnDeathRolled{fight_on_death_rule(state, e.unit), e.unit, e.model.id, roll, e.on, stays});
+    }
     Unit* u = state.find_unit(e.unit);
     if (u == nullptr) return;
     if (!stays) {

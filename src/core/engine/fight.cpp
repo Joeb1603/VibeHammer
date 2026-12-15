@@ -568,7 +568,8 @@ void apply_details(GameState& state, Side, const action::Fight& a, DiceSource&, 
         Trigger targets;
         targets.kind = RecordTrigger::TargetsSelected;
         targets.unit = a.unit;
-        if (fire_trigger(state, targets, events)) return;
+        const bool aimed = fire_trigger(state, targets, events);
+        if (fire_targeted(state, a.unit, selections, events) || aimed) return;  // M159 (D-165)
         state.flow.deferred_shooting.reset();
     }
     start_attacks(state, a.unit, context, std::move(selections), events);

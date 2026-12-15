@@ -17,6 +17,7 @@
 
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/geometry/engagement.hpp"
 #include "core/geometry/distance.hpp"
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
@@ -75,7 +76,108 @@ bool player_matches(RecordPlayer p, Side side, Side turn) {
 
 bool is_unit_trigger(RecordTrigger k) {
     return k == RecordTrigger::SelectedToShoot || k == RecordTrigger::SelectedToFight || k == RecordTrigger::HasShot ||
-           k == RecordTrigger::RuleUsed || k == RecordTrigger::AttackAllocated;
+           k == RecordTrigger::RuleUsed || k == RecordTrigger::AttackAllocated ||
+           // M159 (D-165): the unit that has fought, destroyed, lost a model or is targeted.
+           k == RecordTrigger::HasFought || k == RecordTrigger::DestroysUnit || k == RecordTrigger::DestroysModel ||
+           k == RecordTrigger::ModelDestroyed || k == RecordTrigger::Targeted;
+}
+
+// M159 (D-165): the triggers about the rule's own unit (an army's rule: any of its units), or about an enemy unit where
+// their "units" are enemy units, measured from the rule's models.
+bool is_either_trigger(RecordTrigger k) {
+    return k == RecordTrigger::SetUp || k == RecordTrigger::SelectedToMove || k == RecordTrigger::TestTaken ||
+           k == RecordTrigger::DeclaresCharge || k == RecordTrigger::EndsChargeMove;
+}
+
+bool measures(const RecordUnitFilter& f) { return f.within_in > 0 || f.visible || f.engaged; }
+
+// M159 (D-165): a filter's distance parts ("within_in", "visible", "engaged") measured from `from`'s models (`models`
+// only, where given) to `to`; with `last`, to that model (a destroyed unit's last model, 05.04.06: never visible or
+// engaged).
+bool measured_from(const GameState& state, const RecordUnitFilter& f, const Unit& from, const std::vector<ModelId>& models,
+                   const Unit& to, const Model* last) {
+    const auto mine = [&models](const Model& m) { return models.empty() || contains(models, m.id); };
+    if (f.within_in > 0) {
+        const float range = inches_to_mm(static_cast<float>(f.within_in));
+        const bool near = std::any_of(from.models.begin(), from.models.end(), [&](const Model& m) {
+            if (!mine(m)) return false;
+            if (last != nullptr) return within(base_distance(pose_of(m), pose_of(*last)), range);
+            const std::optional<float> d = model_distance_to_unit(pose_of(m), to);
+            return d && within(*d, range);
+        });
+        if (!near) return false;
+    }
+    if (f.visible && (last != nullptr || std::none_of(from.models.begin(), from.models.end(), [&](const Model& m) {
+                          return mine(m) && unit_visible_to_model(state, m, to);
+                      }))) {
+        return false;
+    }
+    if (f.engaged && (last != nullptr || std::none_of(from.models.begin(), from.models.end(), [&](const Model& m) {
+                          return mine(m) && std::any_of(to.models.begin(), to.models.end(), [&](const Model& n) {
+                                     return models_engaged(posed_of(m), posed_of(n));
+                                 });
+                      }))) {
+        return false;
+    }
+    return true;
+}
+
+// M159 (D-165): a unit trigger's own facts: the attacks' victims ("destroyed"), the victim, the attacker ("by"), the
+// used rule's test ("passed"); and the unit it is about.
+bool unit_trigger_holds(const GameState& state, const RecordAttachment& a, const RecordOn& o, const Trigger& t,
+                        const Unit& u, TriggeredRule& r) {
+    if (o.destroyed_units || o.destroyed_models) {
+        const bool any = std::any_of(t.destroyed.begin(), t.destroyed.end(), [&](const AttackVictim& v) {
+            const Unit* x = find_unit_anywhere(state, v.unit);
+            if (x == nullptr) return false;
+            if (o.destroyed_units) return is_destroyed(*x) && record_unit_matches(state, *o.destroyed_units, a.side, *x);
+            return record_model_matches(*o.destroyed_models, *x, v.model);
+        });
+        if (!any) return false;
+    }
+    if (t.kind == RecordTrigger::DestroysUnit || t.kind == RecordTrigger::DestroysModel) {
+        const Unit* v = t.other ? find_unit_anywhere(state, *t.other) : nullptr;
+        if (v == nullptr) return false;
+        if (o.victim) {
+            if (t.kind == RecordTrigger::DestroysUnit ? !record_unit_matches(state, *o.victim, a.side, *v)
+                                                      : !t.victim || !record_model_matches(*o.victim, *v, *t.victim)) {
+                return false;
+            }
+        }
+        r.about = v->id;
+        if (!r.models.empty() || effect_of(state, r).who == RecordWho::Models) {
+            // "each time this model destroys ...": one of the rule's models made the attack (own decision: a rule's or
+            // a deadly demise's mortal wounds are its unit's, not a model's)
+            std::erase_if(r.models, [&t](ModelId m) { return !contains(t.shooters, m); });
+            if (r.models.empty()) return false;
+        }
+    }
+    if (t.kind == RecordTrigger::ModelDestroyed) r.about = t.other;
+    if (t.kind == RecordTrigger::Targeted) {
+        const Unit* by = t.other ? state.find_unit(*t.other) : nullptr;
+        if (by == nullptr) return false;
+        if (o.by && (!record_unit_matches(state, *o.by, a.side, *by) ||
+                     (measures(*o.by) && !measured_from(state, *o.by, u, r.models.empty() ? a.models : r.models, *by,
+                                                        nullptr)))) {
+            return false;
+        }
+        r.about = by->id;
+    }
+    if (t.kind == RecordTrigger::RuleUsed && o.passed &&
+        (!t.tested || t.passed != *o.passed || t.result < o.result_at_least)) {
+        return false;
+    }
+    return true;
+}
+
+// M159 (D-165): an either trigger's own facts.
+bool either_trigger_holds(const RecordOn& o, const Trigger& t) {
+    if (!o.how.empty() && (!t.how || !set_up_listed(o.how, *t.how))) return false;
+    if (t.kind == RecordTrigger::SelectedToMove && !o.moves.empty() && (!t.move || !contains(o.moves, *t.move))) {
+        return false;
+    }
+    if (o.battle_shock_tests && *o.battle_shock_tests != t.battle_shock) return false;
+    return !o.passed || *o.passed == t.passed;
 }
 
 std::vector<ModelId> sources_in(const Unit& u, const std::vector<ModelId>& models) {
@@ -166,14 +268,36 @@ void gain_cp(GameState& state, Side side, int amount, Events& events) {
 const RecordMortalWounds& current_mortal_wounds(const RecordEffect& e, const RuleResolution& res) {
     const RecordStep& st = e.steps.at(res.step);
     if (const auto* t = std::get_if<RecordTest>(&st)) return t->fail.value();
-    if (const auto* r = std::get_if<RecordRollStep>(&st)) return r->table.at(res.row.value()).mortal_wounds;  // M149
+    if (const auto* r = std::get_if<RecordRollStep>(&st)) {
+        if (res.success) return r->success.value();  // M159 (D-165): a success's
+        return r->table.at(res.row.value()).mortal_wounds.value();  // M149
+    }
     return std::get<RecordMortalWounds>(st);
 }
 
+// Whether the mortal wounds being inflicted are psychic attacks (22.03): a pool's, or the step's mortal wounds'.
+bool current_psychic(const RecordEffect& e, const RuleResolution& res) {
+    if (const auto* p = std::get_if<RecordPool>(&e.steps.at(res.step))) return p->psychic;  // M159 (D-165)
+    return current_mortal_wounds(e, res).psychic;
+}
+
+// M159 (D-165): the unit a step's filter is measured from: the rule's unit (its own models: `models`), or the unit its
+// trigger is about ("from": "trigger").
+const Unit* measured_unit(const GameState& state, const RuleResolution& res, RecordFrom from) {
+    const std::optional<UnitId> id = from == RecordFrom::Trigger ? res.rule.about : res.rule.unit;
+    const Unit* u = id ? state.find_unit(*id) : nullptr;
+    return u != nullptr && !is_destroyed(*u) ? u : nullptr;
+}
+
 std::vector<UnitId> units_of(const GameState& state, RecordUnits which, const RecordUnitFilter& filter,
-                             const RuleResolution& res) {
+                             const RuleResolution& res, RecordFrom from = RecordFrom::Rule) {
     std::vector<UnitId> out;
     switch (which) {
+        case RecordUnits::Trigger:  // M159 (D-165): the unit the trigger is about
+            if (res.rule.about && on_battlefield(state, *res.rule.about)) out.push_back(*res.rule.about);
+            break;
+        case RecordUnits::Each:  // M159 (D-165): a roll's unit rolled for (wounded at the roll)
+            break;
         case RecordUnits::Subject:
             if (res.rule.unit && on_battlefield(state, *res.rule.unit)) out.push_back(*res.rule.unit);
             break;
@@ -182,11 +306,18 @@ std::vector<UnitId> units_of(const GameState& state, RecordUnits which, const Re
                 if (on_battlefield(state, u)) out.push_back(u);
             }
             break;
-        case RecordUnits::Filter:
+        case RecordUnits::Filter: {
+            // M159 (D-165, K2): measured from the rule's models (or the trigger's unit), "own" its own selection.
+            const Unit* origin = measures(filter) ? measured_unit(state, res, from) : nullptr;
+            if (measures(filter) && origin == nullptr) break;
+            const std::vector<ModelId> models = from == RecordFrom::Rule ? res.rule.models : std::vector<ModelId>{};
             for (const Unit& u : state.units) {  // on the battlefield, in unit order
-                if (!is_destroyed(u) && record_unit_matches(state, filter, res.rule.side, u)) out.push_back(u.id);
+                if (is_destroyed(u) || !record_unit_matches(state, filter, res.rule.side, u, res.rule.unit)) continue;
+                if (origin != nullptr && !measured_from(state, filter, *origin, models, u, nullptr)) continue;
+                out.push_back(u.id);
             }
             break;
+        }
     }
     return out;
 }
@@ -196,38 +327,30 @@ std::vector<UnitId> units_of(const GameState& state, RecordUnits which, const Re
 // order.
 std::vector<UnitId> select_candidates(const GameState& state, const RuleResolution& res, const RecordSelect& sel) {
     std::vector<UnitId> out;
+    const std::optional<UnitId> owner = res.rule.unit;  // M159 (D-165): "own": the rule's own selection
     if (sel.hit) {
         for (const UnitId u : res.rule.candidates) {
             const Unit* x = state.find_unit(u);
-            if (x != nullptr && !is_destroyed(*x) && record_unit_matches(state, sel.units, res.rule.side, *x)) {
+            if (x != nullptr && !is_destroyed(*x) && record_unit_matches(state, sel.units, res.rule.side, *x, owner)) {
                 out.push_back(u);
             }
         }
         return out;
     }
     // M149 (D-151): "within X\" of and visible to your unit": measured from the subject (on the battlefield, as the
-    // units selected must be, app 01.02.04).
-    if (sel.units.within_in > 0 || sel.units.visible) {
-        const Unit* from = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
-        if (from == nullptr || is_destroyed(*from)) return out;
-        const float range = inches_to_mm(static_cast<float>(sel.units.within_in));
+    // units selected must be, app 01.02.04). M159 (D-165): or from the trigger's unit, and "engaged".
+    if (measures(sel.units)) {
+        const Unit* from = measured_unit(state, res, sel.from);
+        if (from == nullptr) return out;
         for (const Unit& u : state.units) {
-            if (is_destroyed(u) || !record_unit_matches(state, sel.units, res.rule.side, u)) continue;
-            if (sel.units.within_in > 0) {
-                const std::optional<float> d = unit_distance(*from, u);
-                if (!d || !within(*d, range)) continue;
-            }
-            if (sel.units.visible && std::none_of(from->models.begin(), from->models.end(), [&](const Model& m) {
-                    return unit_visible_to_model(state, m, u);
-                })) {
-                continue;
-            }
+            if (is_destroyed(u) || !record_unit_matches(state, sel.units, res.rule.side, u, owner)) continue;
+            if (!measured_from(state, sel.units, *from, {}, u, nullptr)) continue;
             out.push_back(u.id);
         }
         return out;
     }
     const auto add = [&](const Unit& u) {
-        if (!is_destroyed(u) && record_unit_matches(state, sel.units, res.rule.side, u)) out.push_back(u.id);
+        if (!is_destroyed(u) && record_unit_matches(state, sel.units, res.rule.side, u, owner)) out.push_back(u.id);
     };
     for (const Unit& u : state.units) add(u);
     for (const Unit& u : state.reserves) add(u);
@@ -386,9 +509,38 @@ bool running_option_spent(const GameState& state, std::uint32_t option) {
 }
 
 // M158 (D-164): the current step's own condition on the rule's unit does not hold, as it begins: it is skipped.
+// M159 (D-165, K1): the D6s of a pool at `target`: N, or one per model of the rule's unit (its own models where the effect
+// is the bearer's), per such model within Engagement Range of `target`, or per wound those models have remaining; at
+// most "max_dice".
+int pool_dice(const GameState& state, const RuleResolution& res, const RecordPool& pool, const Unit* target) {
+    int n = pool.dice;
+    if (pool.per != RecordPoolPer::Fixed) {
+        n = 0;
+        const Unit* own = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
+        for (const Model& m : own != nullptr ? own->models : std::vector<Model>{}) {
+            if (!res.rule.models.empty() && !contains(res.rule.models, m.id)) continue;
+            if (pool.per == RecordPoolPer::ModelEngaged &&
+                (target == nullptr || std::none_of(target->models.begin(), target->models.end(), [&m](const Model& t) {
+                     return models_engaged(posed_of(m), posed_of(t));
+                 }))) {
+                continue;
+            }
+            n += pool.per == RecordPoolPer::WoundRemaining ? m.wounds_remaining : 1;
+        }
+    }
+    if (pool.max_dice > 0) n = std::min(n, pool.max_dice);
+    return n;
+}
+
 bool step_skipped(const GameState& state, const RuleResolution& res, const RecordEffect& e) {
+    if (res.started || res.row || res.wounded || res.distance || res.success) return false;
+    // M159 (D-165, K4): "if_test": the effect's last test (its last unit tested) passed (with a result of N or more),
+    // or failed; no test made: the step is not made.
+    if (res.step < e.step_gate.size() && e.step_gate[res.step]) {
+        const RecordTestGate& g = *e.step_gate[res.step];
+        if (!res.test_passed || *res.test_passed != g.passed || res.test_result < g.result_at_least) return true;
+    }
     if (res.step >= e.step_if.size() || !e.step_if[res.step]) return false;
-    if (res.started || res.row || res.wounded || res.distance) return false;
     const Unit* u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
     const bool holds = u != nullptr && record_unit_matches(state, *e.step_if[res.step], res.rule.side, *u);
     const bool unless = res.step < e.step_unless.size() && e.step_unless[res.step];
@@ -413,10 +565,18 @@ void finish_rule(GameState& state, Events& events) {
     const RuleResolution res = running(state);
     state.flow.rule_running.reset();
     if (is_stratagem_record(state, res.rule.record)) return;  // M149 (D-151): no rule triggers on a stratagem's use
+    // M159 (D-165, own decision): a rule triggered by another rule's use triggers no rule itself, so no record loops
+    // through rule_used (one naming its own rule, or two naming each other); every rider is one step from its rule.
+    const RecordEffect& e = effect_of(state, res.rule);
+    if (e.trigger && contains(e.trigger->on, RecordTrigger::RuleUsed)) return;
     Trigger t;
     t.kind = RecordTrigger::RuleUsed;
     t.unit = res.rule.unit;
     t.rule = record_name(state, res.rule.record);
+    // M159 (D-165, T11): the rule's own test's outcome ("if it passed / its result is N or more").
+    t.tested = res.test_passed.has_value();
+    t.passed = res.test_passed.value_or(false);
+    t.result = res.test_result;
     if (t.unit) fire_trigger(state, t, events, true);
 }
 
@@ -450,6 +610,17 @@ WindowTiming trigger_window(RecordTrigger kind) {
         case RecordTrigger::AttackAllocated: return WindowTiming::AttackAllocated;
         case RecordTrigger::TargetsSelected: return WindowTiming::AfterTargetsSelected;  // M149 (D-151)
         case RecordTrigger::EndsMove: return WindowTiming::AfterMoveEnded;                // M150 (D-152)
+        case RecordTrigger::HasFought: return WindowTiming::AfterFighting;  // M159 (D-165)
+        case RecordTrigger::DestroysUnit: return WindowTiming::AfterDestroys;  // M159 (D-165)
+        case RecordTrigger::DestroysModel: return WindowTiming::AfterDestroysModel;  // M159 (D-165)
+        case RecordTrigger::ModelDestroyed: return WindowTiming::AfterModelDestroyed;  // M159 (D-165)
+        case RecordTrigger::SetUp: return WindowTiming::AfterSetUp;  // M159 (D-165)
+        case RecordTrigger::DeclaresCharge: return WindowTiming::AfterChargeDeclared;  // M159 (D-165)
+        case RecordTrigger::SelectedToMove: return WindowTiming::AfterSelectedToMove;  // M159 (D-165)
+        case RecordTrigger::ReinforcementsStep: return WindowTiming::StartOfMoveUnits;  // M159 (D-165)
+        case RecordTrigger::TestTaken: return WindowTiming::AfterTest;  // M159 (D-165)
+        case RecordTrigger::Targeted: return WindowTiming::AfterTargeted;  // M159 (D-165)
+        case RecordTrigger::EndsChargeMove: return WindowTiming::AfterChargeMove;  // M159 (D-165)
         case RecordTrigger::RuleUsed: break;  // mandatory only (the record parser's check): no window
         case RecordTrigger::ShootStep:         // M149 (D-151): a stratagem's WHEN at the Shoot decision: no window
         case RecordTrigger::StratagemTargets:  // M149 (D-151): a cost change, read when a stratagem is used
@@ -504,7 +675,7 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 if (o.units && !record_unit_matches(state, *o.units, a.side, *u)) continue;
                 r.unit = u->id;
                 if (e.who == RecordWho::Models) r.models = sources_in(*u, a.models);
-                if (t.kind == RecordTrigger::HasShot) {  // the subject made attacks
+                if (t.kind == RecordTrigger::HasShot || t.kind == RecordTrigger::HasFought) {  // the subject made attacks
                     if (e.who == RecordWho::Models) {
                         std::erase_if(r.models, [&t](ModelId m) { return !contains(t.shooters, m); });
                         if (r.models.empty()) continue;
@@ -514,21 +685,61 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 }
                 if (t.kind == RecordTrigger::AttackAllocated && (!t.model || !contains(r.models, *t.model))) continue;
                 if (t.kind == RecordTrigger::AttackAllocated) r.models = {*t.model};
-                for (const auto& [model, hit] : t.hits) {
+                // M159 (D-165, C9): a selection of the units hit by [PSYCHIC] attacks reads their hits only.
+                const bool psychic = std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+                    const auto* x = std::get_if<RecordSelect>(&st);
+                    return x != nullptr && x->psychic;
+                });
+                for (const auto& [model, hit] : psychic ? t.psychic_hits : t.hits) {
                     if ((r.models.empty() || contains(r.models, model)) && !contains(r.candidates, hit)) {
                         r.candidates.push_back(hit);
                     }
                 }
+                if (!unit_trigger_holds(state, a, o, t, *u, r)) continue;  // M159 (D-165)
+            } else if (is_either_trigger(t.kind)) {
+                // M159 (D-165): the rule's own unit (its army's), or an enemy unit measured from the rule's models.
+                const Unit* u = t.unit ? find_unit_anywhere(state, *t.unit) : nullptr;
+                if (u == nullptr || is_destroyed(*u)) continue;
+                if (o.units && !record_unit_matches(state, *o.units, a.side, *u)) continue;
+                if (o.units && o.units->friendly == std::optional<bool>(false)) {
+                    if (u->side == a.side) continue;
+                    if (measures(*o.units) &&
+                        (holder == nullptr || state.find_unit(u->id) == nullptr ||
+                         !measured_from(state, *o.units, *holder, a.models, *u, nullptr))) {
+                        continue;
+                    }
+                    r.about = u->id;
+                    if (holder != nullptr) {
+                        r.unit = holder->id;
+                        if (e.who == RecordWho::Models) r.models = sources_in(*holder, a.models);
+                    }
+                } else {
+                    if (holder != nullptr ? holder->id != u->id : u->side != a.side) continue;
+                    if (e.who != RecordWho::Army) r.unit = u->id;
+                    if (e.who == RecordWho::Models) r.models = sources_in(*u, a.models);
+                }
+                if (!either_trigger_holds(o, t)) continue;
             } else {
                 if (t.kind == RecordTrigger::Destroyed) {
                     const Unit* d = t.unit ? find_unit_anywhere(state, *t.unit) : nullptr;
-                    if (d == nullptr || !o.units || !record_unit_matches(state, *o.units, a.side, *d)) continue;
+                    // M159 (D-165): "own" (the holder's selection), and within X" of its last model (05.04.06).
+                    if (d == nullptr || !o.units ||
+                        !record_unit_matches(state, *o.units, a.side, *d,
+                                             holder != nullptr ? std::optional<UnitId>(holder->id) : std::nullopt)) {
+                        continue;
+                    }
+                    if (measures(*o.units) &&
+                        (holder == nullptr || !t.victim || !measured_from(state, *o.units, *holder, a.models, *d, &*t.victim))) {
+                        continue;
+                    }
+                    r.about = d->id;
                 }
                 if (t.kind == RecordTrigger::EndsMove && !move_ended_near(state, a, o, t, holder)) continue;
                 if (holder != nullptr) {
                     r.unit = holder->id;
                     if (e.who == RecordWho::Models) r.models = sources_in(*holder, a.models);
                 }
+                if (t.kind == RecordTrigger::EndsMove && t.unit && r.unit != t.unit) r.about = t.unit;  // M159 (D-165)
             }
             if (o.wounded) {
                 const Unit* u = r.unit ? state.find_unit(*r.unit) : nullptr;
@@ -564,7 +775,12 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
     const bool window = t.kind != RecordTrigger::RuleUsed && t.kind != RecordTrigger::Deployed;
     bool stratagem = false;
     if (window) {
-        const StratagemMoment moment{trigger_window(t.kind), t.unit, false, t.move, false};
+        StratagemMoment moment{trigger_window(t.kind), t.unit, false, t.move, false};
+        if (t.kind == RecordTrigger::SetUp) moment.how = t.how;  // M159 (D-165)
+        if (t.kind == RecordTrigger::TestTaken) {
+            moment.battle_shock = t.battle_shock;
+            moment.passed = t.passed;
+        }
         stratagem = can_use_faction_stratagem(state, Side::A, moment) || can_use_faction_stratagem(state, Side::B, moment);
     }
     if (found.empty() && !stratagem) return false;
@@ -574,6 +790,11 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
         StratagemWindow w{trigger_window(t.kind), std::nullopt, t.unit, 0, {}, {}, {}};
         w.sides = {side};
         w.moved = t.move;  // M150 (D-152): the move an ends_move trigger is about
+        if (t.kind == RecordTrigger::SetUp) w.how = t.how;  // M159 (D-165)
+        if (t.kind == RecordTrigger::TestTaken) {
+            w.battle_shock = t.battle_shock;
+            w.passed = t.passed;
+        }
         for (const TriggeredRule& r : found) {
             if (r.side != side) continue;
             if (effect_of(state, r).optional) {
@@ -587,6 +808,101 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
     std::vector<QueuedRule>& queue = state.flow.rule_queue;
     queue.insert(front ? queue.begin() : queue.end(), q.begin(), q.end());
     return true;
+}
+
+bool fire_targeted(GameState& state, UnitId attacker, const std::vector<WeaponSelection>& selections, Events& events) {
+    if (!trigger_in_play(state, RecordTrigger::Targeted)) return false;
+    std::vector<UnitId> targets;
+    for (const WeaponSelection& s : selections) {
+        if (std::find(targets.begin(), targets.end(), s.target) == targets.end()) targets.push_back(s.target);
+    }
+    std::sort(targets.begin(), targets.end(), [](UnitId a, UnitId b) { return a.v < b.v; });
+    bool fired = false;
+    for (const UnitId target : targets) {
+        Trigger t;
+        t.kind = RecordTrigger::Targeted;
+        t.unit = target;
+        t.other = attacker;
+        fired = fire_trigger(state, t, events) || fired;
+    }
+    return fired;
+}
+
+namespace {
+
+// M159 (D-165): whether a record reads the attacks' victims (a has_shot or has_fought trigger's "destroyed").
+bool records_read_victims(const GameState& state) {
+    const ArmyRulesState& ar = *state.army_rules;
+    return std::any_of(ar.attachments.begin(), ar.attachments.end(), [&ar](const RecordAttachment& a) {
+        const RuleRecord& r = ar.records[a.record];
+        return std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {
+            return e.trigger && (e.trigger->destroyed_units || e.trigger->destroyed_models);
+        });
+    });
+}
+
+// M159 (D-165, own decision): the models that destroyed a model or unit: the attacking models of the batch being
+// resolved (a rule's or a deadly demise's mortal wounds are their unit's: no model).
+std::vector<ModelId> destroying_models(const GameState& state, std::optional<UnitId> by) {
+    std::vector<ModelId> out;
+    const std::optional<AttackFlow>& f = state.flow.attack;
+    if (!by || !f || f->attacker != *by || !f->current || deadly_demise_in_progress(state)) return out;
+    for (const std::size_t si : f->batches.at(f->current->batch).selections) {
+        if (!contains(out, f->selections[si].attacker)) out.push_back(f->selections[si].attacker);
+    }
+    return out;
+}
+
+}  // namespace
+
+void model_destroyed_triggers(GameState& state, const Unit& before, const Model& model, Events& events) {
+    const std::optional<UnitId> by = mortal_wounds_cause(state, before.id);
+    const Unit* destroyer = by ? find_unit_anywhere(state, *by) : nullptr;
+    const bool enemy = destroyer != nullptr && destroyer->side != before.side;
+    if (enemy && state.flow.attack && state.flow.attack->attacker == *by && !deadly_demise_in_progress(state) &&
+        records_read_victims(state)) {
+        state.flow.attack->destroyed.push_back(AttackVictim{before.id, model});  // "if those attacks destroyed ..."
+    }
+    if (trigger_in_play(state, RecordTrigger::ModelDestroyed)) {
+        Trigger t;
+        t.kind = RecordTrigger::ModelDestroyed;
+        t.unit = before.id;
+        t.other = by;
+        t.victim = model;
+        (void)fire_trigger(state, t, events);
+    }
+    if (enemy && trigger_in_play(state, RecordTrigger::DestroysModel)) {
+        Trigger t;
+        t.kind = RecordTrigger::DestroysModel;
+        t.unit = by;
+        t.other = before.id;
+        t.victim = model;
+        t.shooters = destroying_models(state, by);
+        (void)fire_trigger(state, t, events);
+    }
+}
+
+void unit_destroyed_triggers(GameState& state, UnitId unit, std::optional<UnitId> by, Events& events) {
+    if (!by || *by == unit || !trigger_in_play(state, RecordTrigger::DestroysUnit)) return;
+    const Unit* destroyer = find_unit_anywhere(state, *by);
+    const Unit* victim = find_unit_anywhere(state, unit);
+    if (destroyer == nullptr || victim == nullptr || destroyer->side == victim->side) return;  // "an enemy unit"
+    Trigger t;
+    t.kind = RecordTrigger::DestroysUnit;
+    t.unit = by;
+    t.other = unit;
+    t.shooters = destroying_models(state, by);
+    (void)fire_trigger(state, t, events);
+}
+
+void test_taken(GameState& state, UnitId unit, bool battle_shock, bool passed, Events& events) {
+    if (!records_in_play(state) || !trigger_in_play(state, RecordTrigger::TestTaken)) return;
+    Trigger t;
+    t.kind = RecordTrigger::TestTaken;
+    t.unit = unit;
+    t.battle_shock = battle_shock;
+    t.passed = passed;
+    (void)fire_trigger(state, t, events);
 }
 
 void fire_or_open_window(GameState& state, const Trigger& t, WindowTiming timing, Events& events) {
@@ -677,10 +993,20 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
         if (u == nullptr || rule_move_problem(state, *u)) return std::nullopt;
         return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, *res.rule.unit}};
     }
-    if (std::holds_alternative<RecordRollStep>(st)) {
-        if (res.row) return std::nullopt;  // M149 (D-151): the table row's mortal wounds: progress
+    if (const auto* roll = std::get_if<RecordRollStep>(&st)) {
+        if (res.row || res.success) return std::nullopt;  // M149 (D-151): the row's (or success's) mortal wounds: progress
+        if (roll->units != RecordUnits::Subject) {
+            // M159 (D-165, K2): one D6 for each unit owed, in order (the rule's player's, D-095).
+            if (!res.started || res.owed.empty() || !on_battlefield(state, res.owed.front())) return std::nullopt;
+            return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, res.owed.front()}};
+        }
         if (res.rule.unit && !on_battlefield(state, *res.rule.unit)) return std::nullopt;
         return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, res.rule.unit.value()}};
+    }
+    if (std::holds_alternative<RecordPool>(st)) {
+        // M159 (D-165, K1): a pool's D6s for each unit owed (the rule's player's, D-095).
+        if (!res.started || res.owed.empty() || !on_battlefield(state, res.owed.front())) return std::nullopt;
+        return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, res.owed.front()}};
     }
     if (std::holds_alternative<RecordHeal>(st)) return heal_decision(state);  // M149 (D-151)
     if (std::holds_alternative<RecordRedeploy>(st)) return redeploy_decision(state);  // M150 (D-152)
@@ -722,9 +1048,16 @@ void triggered_rule_progress(GameState& state, Events& events) {
     const RecordStep& st = e.steps[res.step];
     if (const auto* test = std::get_if<RecordTest>(&st)) {
         if (!res.started) {
-            res.owed = units_of(state, test->units, test->filter, res);
+            res.owed = units_of(state, test->units, test->filter, res, test->from);
             // 01.06: a unit without an Ld characteristic makes no leadership roll (own decision: it is not tested).
             std::erase_if(res.owed, [&state](UnitId u) { return !leadership_target(state, *state.find_unit(u)); });
+            // M159 (D-165, T8): a unit an 08.03 battle_shock_step block tested this phase takes no other Battle-shock
+            // test.
+            if (test->battle_shock) {
+                std::erase_if(res.owed, [&state](UnitId u) {
+                    return state.find_unit(u)->phase_flags.no_other_battle_shock_tests;
+                });
+            }
             res.started = true;
         } else if (res.owed.empty()) {
             next_step(res);
@@ -735,8 +1068,7 @@ void triggered_rule_progress(GameState& state, Events& events) {
     }
     if (const auto* mw = std::get_if<RecordMortalWounds>(&st)) {
         if (!res.started) {
-            RecordUnitFilter none;
-            res.owed = units_of(state, mw->units, none, res);
+            res.owed = units_of(state, mw->units, mw->filter, res, mw->from);  // M159 (D-165): a filter's too
             res.started = true;
             return;
         }
@@ -757,17 +1089,33 @@ void triggered_rule_progress(GameState& state, Events& events) {
         next_step(res);
         return;
     }
-    if (const auto* roll = std::get_if<RecordRollStep>(&st); roll != nullptr && res.row) {
-        // M149 (D-151): the table row's mortal wounds, unit by unit (06.02), as a mortal_wounds step's.
-        const RecordMortalWounds& mw = roll->table.at(*res.row).mortal_wounds;
+    if (const auto* roll = std::get_if<RecordRollStep>(&st); roll != nullptr && roll->units != RecordUnits::Subject) {
+        // M159 (D-165, K2): a D6 for each unit of the step's units, its mortal wounds on that unit (set at the roll).
         if (!res.started) {
-            RecordUnitFilter none;
-            res.owed = units_of(state, mw.units, none, res);
+            res.owed = units_of(state, roll->units, roll->filter, res, roll->from);
+            res.started = true;
+        } else if (res.row || res.success) {
+            res.row.reset();  // that unit's mortal wounds are inflicted (or it left the battlefield)
+            res.success = false;
+        } else if (res.owed.empty()) {
+            next_step(res);
+        } else {
+            res.owed.erase(res.owed.begin());  // the unit left the battlefield before its roll
+        }
+        return;
+    }
+    if (const auto* roll = std::get_if<RecordRollStep>(&st); roll != nullptr && (res.row || res.success)) {
+        // M149 (D-151): the table row's mortal wounds, unit by unit (06.02), as a mortal_wounds step's. M159 (D-165): or
+        // a success's.
+        const RecordMortalWounds& mw = current_mortal_wounds(e, res);
+        if (!res.started) {
+            res.owed = units_of(state, mw.units, mw.filter, res, mw.from);
             res.started = true;
             return;
         }
         if (res.owed.empty()) {
             res.row.reset();
+            res.success = false;
             next_step(res);
             return;
         }
@@ -791,6 +1139,31 @@ void triggered_rule_progress(GameState& state, Events& events) {
         if (u == nullptr || rule_move_problem(state, *u)) return;
         const int inches = mv->up_to.is_fixed() ? mv->up_to.fixed_value() : res.distance.value_or(0);
         if (inches > 0) begin_rule_move(state, u->id, inches, false, events);
+        return;
+    }
+    if (const auto* pool = std::get_if<RecordPool>(&st)) {
+        // M159 (D-165, K1): each unit owed its pool, in order (its mortal wounds set at the roll).
+        if (!res.started) {
+            RecordUnitFilter none;
+            res.owed = units_of(state, pool->units, none, res);
+            res.started = true;
+        } else if (res.owed.empty()) {
+            next_step(res);
+        } else {
+            res.owed.erase(res.owed.begin());  // the unit left the battlefield before its roll
+        }
+        return;
+    }
+    if (const auto* end = std::get_if<RecordEndBattleShock>(&st)) {
+        // M159 (D-165, C2): "that unit is no longer Battle-shocked" (01.07).
+        RecordUnitFilter none;
+        for (const UnitId id : units_of(state, end->units, none, res)) {
+            Unit* u = state.find_unit(id);
+            if (u == nullptr || !u->battle_shocked) continue;
+            u->battle_shocked = false;
+            events.push_back(event::BattleShockEnded{id});
+        }
+        next_step(res);
         return;
     }
     if (heal_progress(state, events)) return;  // M149 (D-151)
@@ -963,6 +1336,36 @@ void use_triggered_rule(GameState& state, Side side, const action::UseRule& a, E
     start_rule(state, r, events);
 }
 
+namespace {
+
+// M159 (D-165): whether an effect's steps read the unit its trigger is about ("trigger"; a stratagem's: the enemy unit
+// its WHEN names, the window's unit).
+bool reads_about(const RecordEffect& e) {
+    const auto about = [](RecordUnits u, RecordFrom f) { return u == RecordUnits::Trigger || f == RecordFrom::Trigger; };
+    const auto mw = [&about](const std::optional<RecordMortalWounds>& m) { return m && about(m->units, m->from); };
+    return std::any_of(e.steps.begin(), e.steps.end(), [&](const RecordStep& st) {
+        return std::visit(
+            [&](const auto& x) {
+                using T = std::decay_t<decltype(x)>;
+                if constexpr (std::is_same_v<T, RecordTest> || std::is_same_v<T, RecordMortalWounds>) {
+                    return about(x.units, x.from);
+                } else if constexpr (std::is_same_v<T, RecordSelect>) {
+                    return x.from == RecordFrom::Trigger;
+                } else if constexpr (std::is_same_v<T, RecordRollStep>) {
+                    return about(x.units, x.from) || mw(x.success) ||
+                           std::any_of(x.table.begin(), x.table.end(), [&mw](const RecordTableRow& r) { return mw(r.mortal_wounds); });
+                } else if constexpr (std::is_same_v<T, RecordPool> || std::is_same_v<T, RecordEndBattleShock>) {
+                    return x.units == RecordUnits::Trigger;
+                } else {
+                    return false;
+                }
+            },
+            st);
+    });
+}
+
+}  // namespace
+
 bool start_faction_stratagem(GameState& state, Side side, Stratagem s, const std::vector<UnitId>& targets,
                              std::optional<StratagemWindow> set_aside, Events&) {
     const std::uint32_t ri = stratagem_record(s).value();
@@ -974,7 +1377,9 @@ bool start_faction_stratagem(GameState& state, Side side, Stratagem s, const std
             const RecordEffect& e = rec.effects[ei];
             // App 02.03.01: the improved effect holds only where its condition does (read as the stratagem is used).
             if (!e.if_in_aura.empty() && (u == nullptr || !in_rule_aura(state, side, e.if_in_aura, *u))) continue;
-            const TriggeredRule r{ri, ei, side, t, {}, {}};
+            TriggeredRule r{ri, ei, side, t, {}, {}};
+            // M159 (D-165): its steps' "trigger" is the enemy unit its WHEN names (the window's unit).
+            if (set_aside && set_aside->unit && reads_about(e)) r.about = set_aside->unit;
             if (e.steps.empty()) {
                 begin_effect(state, r, e);  // its blocks hold from now (app 01.02.02)
                 continue;
@@ -1011,6 +1416,9 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
             lr.success = lr.total() >= lr.target;
             const bool shocked = test.battle_shock && !lr.success;
             events.push_back(event::RuleTestTaken{name, id, test.battle_shock, lr, shocked});
+            res.test_passed = lr.success;  // M159 (D-165): its "if_test" gates and a rule_used trigger's "passed"
+            res.test_result = lr.total();
+            test_taken(state, id, test.battle_shock, lr.success, events);  // M159 (D-165, T10)
             if (shocked) {
                 u.battle_shocked = true;  // 01.07
                 action_after_battle_shock(state, u, events);  // M108 (D-110): 01.07
@@ -1044,7 +1452,61 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
                 events.push_back(std::move(rolled));
                 return;
             }
+            if (const auto* pool = std::get_if<RecordPool>(&e.steps.at(res.step))) {
+                // M159 (D-165, K1): the pool's D6s, each success its mortal wounds (rolled for each where random),
+                // at most "max_mortal_wounds".
+                const UnitId id = res.owed.at(0);
+                res.owed.erase(res.owed.begin());
+                const int n = pool_dice(state, res, *pool, state.find_unit(id));
+                std::vector<int> faces;
+                int successes = 0;
+                for (int k = 0; k < n; ++k) {
+                    faces.push_back(dice.roll_d6());
+                    if (faces.back() >= pool->on) ++successes;
+                }
+                int total = 0;
+                for (int k = 0; k < successes; ++k) total += roll_characteristic(dice, pool->mortal_wounds).value;
+                if (pool->max_mortal_wounds > 0) total = std::min(total, pool->max_mortal_wounds);
+                events.push_back(event::RuleDiceRolled{name, res.rule.side, id, faces, total, pool->on, successes > 0});
+                if (total > 0) {
+                    res.wounded = id;  // 06.02
+                    res.mortal_rolled = true;
+                    res.mortal_wounds = total;
+                }
+                return;
+            }
             const RecordRollStep& x = std::get<RecordRollStep>(e.steps.at(res.step));
+            if (x.units != RecordUnits::Subject) {
+                // M159 (D-165, K2): the D6 for the unit owed first; a row's or a success's mortal wounds on it.
+                const UnitId id = res.owed.at(0);
+                res.owed.erase(res.owed.begin());
+                const int face = dice.roll_d6();
+                const RecordMortalWounds* mw = nullptr;
+                event::RuleDiceRolled rolled{name, res.rule.side, id, {face}, 0, x.on, false};
+                if (!x.table.empty()) {
+                    for (std::uint32_t k = 0; k < x.table.size(); ++k) {
+                        if (face >= x.table[k].from && face <= x.table[k].to) res.row = k;
+                    }
+                    rolled.row = res.row;
+                    if (res.row && x.table[*res.row].mortal_wounds) mw = &*x.table[*res.row].mortal_wounds;
+                } else {
+                    const int modifier = roll_step_modifier(state, res, x);
+                    rolled.success = face + modifier >= x.on;
+                    rolled.modifier = modifier;
+                    res.success = rolled.success;
+                    if (rolled.success) mw = &*x.success;
+                }
+                events.push_back(std::move(rolled));
+                if (mw == nullptr) {
+                    res.row.reset();
+                    res.success = false;
+                    return;
+                }
+                res.wounded = id;  // 06.02: on the unit rolled for
+                res.mortal_rolled = mw->amount.is_fixed();
+                res.mortal_wounds = res.mortal_rolled ? mw->amount.fixed_value() : 0;
+                return;
+            }
             if (!x.table.empty()) {
                 // M149 (D-151): a table's D6 (Fleshy Curse): its row's mortal wounds follow.
                 const int face = dice.roll_d6();
@@ -1056,6 +1518,15 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
                 events.push_back(std::move(rolled));
                 res.started = false;
                 res.owed.clear();
+                if (res.row && x.table[*res.row].option != 0) {
+                    // M159 (D-165, K6): the row's blocks hold from now (the effect's option, as a choice's).
+                    const std::uint32_t option = x.table[*res.row].option - 1;
+                    if (ActiveRuleEffect* entry = entry_of(state, res.rule)) {
+                        entry->option = option;
+                        write_core_grants(state, res.rule, e, entry->selected, option);
+                    }
+                }
+                if (res.row && !x.table[*res.row].mortal_wounds) res.row.reset();  // M159: a row of blocks, or nothing
                 if (!res.row) next_step(res);
                 return;
             }
@@ -1065,6 +1536,13 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
             event::RuleDiceRolled rolled{name, res.rule.side, res.rule.unit, {face}, 0, x.on, success};
             rolled.modifier = modifier;
             events.push_back(std::move(rolled));
+            if (success && x.success) {
+                // M159 (D-165, K2): the success's mortal wounds, unit by unit (progress).
+                res.success = true;
+                res.started = false;
+                res.owed.clear();
+                return;
+            }
             if (success) gain_cp(state, res.rule.side, x.cp, events);
             next_step(res);
             return;
@@ -1106,6 +1584,12 @@ void describe_rule_roll(const GameState& state, RollDiceInfo& info) {
                 info.expression = to_string(mv->up_to);
                 return;
             }
+            if (const auto* pool = std::get_if<RecordPool>(&e.steps.at(res.step))) {  // M159 (D-165)
+                info.dice = pool_dice(state, res, *pool, state.find_unit(info.unit));
+                info.expression = std::to_string(info.dice) + "D6";
+                info.need = pool->on;
+                return;
+            }
             info.dice = 1;
             info.expression = "D6";
             if (std::get<RecordRollStep>(e.steps.at(res.step)).table.empty()) {
@@ -1127,7 +1611,7 @@ int rule_mortal_wounds_owed(const GameState& state) {
 
 void resolve_rule_casualties(GameState& state, const std::vector<ModelId>& priority, Events& events) {
     RuleResolution& res = running(state);
-    const bool psychic = current_mortal_wounds(effect_of(state, res.rule), res).psychic;
+    const bool psychic = current_psychic(effect_of(state, res.rule), res);  // M159 (D-165): a pool's too
     const UnitId id = res.wounded.value();
     const int count = res.mortal_wounds;
     res.wounded.reset();
