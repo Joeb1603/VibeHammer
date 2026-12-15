@@ -786,7 +786,8 @@ std::string block_words(const Json& b) {
     if (b.contains("critical")) {
         const Json& c = b.at("critical");
         const std::string roll = c.value("roll", std::string("hit"));
-        return "an unmodified " + roll + " roll of " + text_of(c.at("on")) + "+ for its models' attacks is a critical " + roll;
+        return std::string(c.value("successful", false) ? "a successful unmodified " : "an unmodified ") + roll +
+               " roll of " + text_of(c.at("on")) + "+ for its models' attacks is a critical " + roll;
     }
     if (b.contains("select")) {
         const Json& x = b.at("select");

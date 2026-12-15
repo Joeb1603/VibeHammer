@@ -28,6 +28,7 @@
           "critical": {
             "roll": "hit",
             "on": 5,
+            "successful": true,
             "attacks": {
               "target": {
                 "strength": "below_half"

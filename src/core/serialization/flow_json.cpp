@@ -381,6 +381,8 @@ void to_json(Json& j, const AttackProfile& v) {
     if (v.snap_shooting) j["snap_shooting"] = true;  // D-097 (15.09): omitted when false
     if (v.critical_wound_on != 6) j["critical_wound_on"] = v.critical_wound_on;  // D-101 (24.03): omitted when 6
     if (v.critical_hit_on != 6) j["critical_hit_on"] = v.critical_hit_on;        // D-148: omitted when 6
+    if (v.critical_hit_on_success != 6) j["critical_hit_on_success"] = v.critical_hit_on_success;        // D-169
+    if (v.critical_wound_on_success != 6) j["critical_wound_on_success"] = v.critical_wound_on_success;  // D-169
     if (v.unmodified_hit_fails_to != 1) j["unmodified_hit_fails_to"] = v.unmodified_hit_fails_to;  // D-103 (10.07)
     if (!v.roll_rules.empty()) j["roll_rules"] = v.roll_rules;  // D-149: omitted when empty
     if (v.precision_on_critical_hit) j["precision_on_critical_hit"] = true;  // D-153: omitted when false
@@ -400,6 +402,10 @@ void from_json(const Json& j, AttackProfile& v) {
     v.snap_shooting = j.contains("snap_shooting") && j.at("snap_shooting").get<bool>();  // D-097
     v.critical_wound_on = j.contains("critical_wound_on") ? j.at("critical_wound_on").get<int>() : 6;  // D-101
     v.critical_hit_on = j.contains("critical_hit_on") ? j.at("critical_hit_on").get<int>() : 6;        // D-148
+    v.critical_hit_on_success =
+        j.contains("critical_hit_on_success") ? j.at("critical_hit_on_success").get<int>() : 6;  // D-169
+    v.critical_wound_on_success =
+        j.contains("critical_wound_on_success") ? j.at("critical_wound_on_success").get<int>() : 6;  // D-169
     v.unmodified_hit_fails_to =
         j.contains("unmodified_hit_fails_to") ? j.at("unmodified_hit_fails_to").get<int>() : 1;  // D-103
     v.roll_rules.clear();

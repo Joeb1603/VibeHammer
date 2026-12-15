@@ -60,6 +60,8 @@ struct AttackValues {
     RollModifiers wound;  // `net` is AttackProfile::wound_modifier
     int critical_wound_on = 6;
     int critical_hit_on = 6;  // M146 (D-148)
+    int critical_hit_on_success = 6;    // M163 (D-169): only a successful hit roll
+    int critical_wound_on_success = 6;  // M163 (D-169): only a successful wound roll
     std::vector<RuleBlockRef> roll_rules;  // M147 (D-149): the records' re-rolls and roll changes
     bool precision_on_critical_hit = false;          // M151 (D-153): Hive Predators
     std::optional<RuleBlockRef> devastating_count;  // M151 (D-153): Black Crusade's count

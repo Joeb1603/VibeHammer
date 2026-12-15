@@ -357,6 +357,8 @@ AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& s
             if (is_attack_time_ability(a)) v.attack_time_abilities.push_back(a);
         }
         v.critical_hit_on = records->critical_hit_on;
+        v.critical_hit_on_success = records->critical_hit_on_success;      // M163 (D-169)
+        v.critical_wound_on_success = records->critical_wound_on_success;  // M163 (D-169)
         v.roll_rules = records->roll_rules;  // M147 (D-149)
         v.devastating_count = records->devastating_count;  // M151 (D-153)
         // Hive Predators: not for a weapon that has [PRECISION] already (or is given it).
@@ -416,6 +418,8 @@ AttackProfile to_attack_profile(const AttackValues& v) {
     p.attack_time_abilities = v.attack_time_abilities;
     p.critical_wound_on = v.critical_wound_on;
     p.critical_hit_on = v.critical_hit_on;
+    p.critical_hit_on_success = v.critical_hit_on_success;      // M163 (D-169)
+    p.critical_wound_on_success = v.critical_wound_on_success;  // M163 (D-169)
     p.unmodified_hit_fails_to = v.unmodified_hit_fails_to;
     p.roll_rules = v.roll_rules;  // M147 (D-149)
     p.precision_on_critical_hit = v.precision_on_critical_hit;  // M151 (D-153)

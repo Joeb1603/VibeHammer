@@ -304,6 +304,20 @@ const Unit* measured_unit(const GameState& state, const RuleResolution& res, Rec
     return u != nullptr && !is_destroyed(*u) ? u : nullptr;
 }
 
+// The models a step's filter is measured from in the rule's own unit: the trigger's (`models`, "who": "models"), or
+// else its attachment's (an enhancement's bearer, one part of an attached unit: Forge's Blessing's "within 12\" of the
+// bearer", M163, D-169), never every model of an attached unit.
+std::vector<ModelId> rule_source_models(const GameState& state, const RuleResolution& res, const Unit& from) {
+    if (!res.rule.models.empty()) return res.rule.models;
+    if (!records_in_play(state) || !res.rule.unit || from.id != *res.rule.unit) return {};
+    for (const RecordAttachment& a : state.army_rules->attachments) {
+        if (a.record == res.rule.record && a.side == res.rule.side && a.unit == res.rule.unit) {
+            return sources_in(from, a.models);
+        }
+    }
+    return {};
+}
+
 // M160 (D-166, M4): the distance a move step's unit moves without a roll: its "instead" for a unit of that filter ("or
 // up to 12\" if it is a MOUNTED unit"), or its fixed "up_to".
 std::optional<int> move_step_fixed_in(const GameState& state, const RuleResolution& res, const RecordMoveStep& mv,
@@ -342,7 +356,8 @@ std::vector<UnitId> units_of(const GameState& state, RecordUnits which, const Re
             // M159 (D-165, K2): measured from the rule's models (or the trigger's unit), "own" its own selection.
             const Unit* origin = measures(filter) ? measured_unit(state, res, from) : nullptr;
             if (measures(filter) && origin == nullptr) break;
-            const std::vector<ModelId> models = from == RecordFrom::Rule ? res.rule.models : std::vector<ModelId>{};
+            const std::vector<ModelId> models =
+                from == RecordFrom::Rule && origin != nullptr ? rule_source_models(state, res, *origin) : std::vector<ModelId>{};
             for (const Unit& u : state.units) {  // on the battlefield, in unit order
                 if (is_destroyed(u) || !record_unit_matches(state, filter, res.rule.side, u, res.rule.unit)) continue;
                 if (origin != nullptr && !measured_from(state, filter, *origin, models, u, nullptr)) continue;
@@ -374,9 +389,11 @@ std::vector<UnitId> select_candidates(const GameState& state, const RuleResoluti
     if (measures(sel.units)) {
         const Unit* from = measured_unit(state, res, sel.from);
         if (from == nullptr) return out;
+        const std::vector<ModelId> models =
+            sel.from == RecordFrom::Rule ? rule_source_models(state, res, *from) : std::vector<ModelId>{};
         for (const Unit& u : state.units) {
             if (is_destroyed(u) || !record_unit_matches(state, sel.units, res.rule.side, u, owner)) continue;
-            if (!measured_from(state, sel.units, *from, {}, u, nullptr)) continue;
+            if (!measured_from(state, sel.units, *from, models, u, nullptr)) continue;
             out.push_back(u.id);
         }
         return out;

@@ -27,7 +27,8 @@
                 {
                   "modify": {
                     "value": "hit",
-                    "add": 1
+                    "add": 1,
+                    "not_cumulative": 1
                   }
                 }
               ],
@@ -70,7 +71,8 @@
         {
           "modify": {
             "value": "hit",
-            "add": 1
+            "add": 1,
+            "not_cumulative": 1
           }
         },
         {

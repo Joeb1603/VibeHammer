@@ -88,7 +88,7 @@ HitRolls judge_hit_rolls(const AttackProfile& profile, int attack_dice, std::spa
         } else if (u <= profile.unmodified_hit_fails_to) {
             // an unmodified 1 (05.01); 10.07 (D-103): 1-5, or 1-3, for an [INDIRECT FIRE] weapon in indirect shooting
             r.outcome = HitOutcome::Fail;
-        } else if (u >= profile.critical_hit_on) {
+        } else if (u >= profile.critical_hit_on || (u >= profile.critical_hit_on_success && m >= profile.skill.value())) {
             r.outcome = HitOutcome::CriticalHit;  // unmodified 6 (M146, D-148: or a record's X+)
             out.sustained_hits += sustained;      // 24.36: X additional hits on the target
         } else if (m >= profile.skill.value()) {
@@ -158,14 +158,14 @@ int WoundRolls::critical_wounds() const {
     }));
 }
 
-WoundRoll wound_roll_result(int unmodified, int modifier, int required, int critical_on) {
+WoundRoll wound_roll_result(int unmodified, int modifier, int required, int critical_on, int critical_on_success) {
     WoundRoll r;
     r.unmodified = unmodified;
     r.modified = modified_result(unmodified, modifier);
     if (r.unmodified == 1) {
         r.outcome = WoundOutcome::Fail;
-    } else if (r.unmodified >= critical_on) {
-        r.outcome = WoundOutcome::CriticalWound;  // an unmodified 6, or 24.03's Y+ (D-101)
+    } else if (r.unmodified >= critical_on || (r.unmodified >= critical_on_success && r.modified >= required)) {
+        r.outcome = WoundOutcome::CriticalWound;  // an unmodified 6, or 24.03's Y+ (D-101); D-169: a successful X+
     } else if (r.modified >= required) {
         r.outcome = WoundOutcome::Wound;
     } else {
@@ -209,7 +209,8 @@ WoundRolls judge_wound_rolls(const AttackProfile& profile, int toughness, std::s
     out.required = required_wound_roll(profile.strength, toughness);
     const int modifier = cap_hit_wound_modifier(profile.wound_modifier);  // D-011
     for (const int face : faces) {
-        out.rolls.push_back(wound_roll_result(face, modifier, out.required, profile.critical_wound_on));
+        out.rolls.push_back(wound_roll_result(face, modifier, out.required, profile.critical_wound_on,
+                                            profile.critical_wound_on_success));
     }
     return out;
 }
@@ -252,7 +253,8 @@ std::vector<WoundReroll> reroll_wound_rolls(DiceSource& dice, const AttackProfil
         r.index = i;
         r.before = rolls.rolls[i];
         // the new roll replaces the old one
-        r.after = wound_roll_result(dice.roll_d6(), modifier, rolls.required, profile.critical_wound_on);
+        r.after = wound_roll_result(dice.roll_d6(), modifier, rolls.required, profile.critical_wound_on,
+                                    profile.critical_wound_on_success);
         rolls.rolls[i] = r.after;
         out.push_back(r);
     }
