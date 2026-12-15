@@ -1,0 +1,62 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "49db-1da6-9dd2-b33d",
+    "hash": "fnv1a64:ebaf070ab965287e"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": [
+          "selected_to_move",
+          "set_up"
+        ],
+        "phase": "movement",
+        "player": "self",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "HERETIC ASTARTES"
+          ],
+          "battle_shocked": false
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "turn",
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock"
+          }
+        },
+        {
+          "choose": [
+            [
+              {
+                "eligible": {
+                  "shoot": [
+                    "fell_back"
+                  ],
+                  "charge": [
+                    "fell_back"
+                  ]
+                }
+              }
+            ],
+            [
+              {
+                "eligible": {
+                  "charge": [
+                    "advanced"
+                  ]
+                }
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

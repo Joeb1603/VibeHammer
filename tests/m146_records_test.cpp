@@ -114,9 +114,10 @@ TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     const RuleRecords records = load_rule_records(repo_root());
     // M147 (D-149): four more; M148 (D-150): eleven more; M149 (D-151): eleven more (nine stratagems, two cost changes);
     // M150 (D-152): six more (three stratagems, two enhancements, Skulking Horrors); M151 (D-153): five more (three
-    // stratagems, Hyper Adaptations, the Tyrannofex's Damaged)
-    ASSERT_EQ(records.records.size(), 44u);
-    ASSERT_EQ(records.files.size(), 44u);
+    // stratagems, Hyper Adaptations, the Tyrannofex's Damaged); M162 (D-168): 66 more (the Marks of Chaos and six
+    // Chaos Space Marines detachments)
+    ASSERT_EQ(records.records.size(), 110u);
+    ASSERT_EQ(records.files.size(), 110u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);

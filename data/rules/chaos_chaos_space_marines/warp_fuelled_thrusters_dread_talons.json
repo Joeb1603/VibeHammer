@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "1b4d-d584-df1c-c158",
+    "hash": "fnv1a64:77062593f5a01aff"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_turn",
+        "player": "opponent",
+        "if": {
+          "unengaged": true
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "to_reserves": "subject"
+        }
+      ]
+    }
+  ]
+}

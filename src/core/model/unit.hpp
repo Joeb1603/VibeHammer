@@ -148,6 +148,11 @@ struct UnitPhaseFlags {
     // test this phase: it takes no other Battle-shock test (a rule's) in the same phase. Set only with such a block in
     // play; cleared on leaving each End of Phase step. JSON omitted when false.
     bool no_other_battle_shock_tests = false;
+    // M162 (D-168): the rules the unit used this phase, by name, and those whose own test it passed (a record's filter
+    // part "used": "if this unit made a Dark Pact this phase"). Recorded only with a record in play that reads them;
+    // cleared on leaving each End of Phase step. JSON omitted when empty.
+    std::vector<std::string> rules_used;
+    std::vector<std::string> rules_passed;
     friend bool operator==(const UnitPhaseFlags&, const UnitPhaseFlags&) = default;
 };
 

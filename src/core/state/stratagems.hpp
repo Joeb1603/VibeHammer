@@ -119,6 +119,11 @@ struct StratagemWindow {
     std::optional<RecordSetUp> how{};
     std::optional<bool> battle_shock{};
     std::optional<bool> passed{};
+    // M162 (D-168): an AfterDestroys window's victim (the enemy unit destroyed) and an AfterShooting window's units hit
+    // (the units the attacks hit, in unit order), each kept only for a faction stratagem in play that reads it (a WHEN's
+    // "victim", a TARGET's "hit"); each omitted from JSON when absent or empty.
+    std::optional<UnitId> victim{};
+    std::vector<UnitId> hit{};
     friend bool operator==(const StratagemWindow&, const StratagemWindow&) = default;
 };
 

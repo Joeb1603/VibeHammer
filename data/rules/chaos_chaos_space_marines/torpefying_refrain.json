@@ -1,0 +1,58 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008358006",
+    "hash": "fnv1a64:bddab05db99b01d1"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": "movement",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "for": "turn",
+      "do": [
+        {
+          "eligible": {
+            "charge": [
+              "fell_back"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "for": "turn",
+      "while": {
+        "keywords": [
+          "SLAANESH"
+        ]
+      },
+      "do": [
+        {
+          "eligible": {
+            "shoot": [
+              "advanced",
+              "fell_back"
+            ],
+            "charge": [
+              "advanced",
+              "fell_back"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

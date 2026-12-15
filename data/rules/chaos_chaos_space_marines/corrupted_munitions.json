@@ -1,0 +1,45 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010695006",
+    "hash": "fnv1a64:e3031e91590d7b4c"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_shoot",
+    "phase": "shooting",
+    "player": "self",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

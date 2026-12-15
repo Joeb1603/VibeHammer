@@ -169,6 +169,12 @@ bool unit_trigger_holds(const GameState& state, const RecordAttachment& a, const
         (!t.tested || t.passed != *o.passed || t.result < o.result_at_least)) {
         return false;
     }
+    // M162 (D-168, T11): "gains [LETHAL HITS] as the result of a Dark Pact": the used rule's choice was that option (or
+    // every option, a rider's "select both abilities").
+    if (t.kind == RecordTrigger::RuleUsed && o.option != 0 &&
+        (!t.option || (*t.option != kEveryOption && *t.option + 1 != o.option))) {
+        return false;
+    }
     return true;
 }
 
@@ -605,6 +611,8 @@ void finish_rule(GameState& state, Events& events) {
     t.tested = res.test_passed.has_value();
     t.passed = res.test_passed.value_or(false);
     t.result = res.test_result;
+    if (const ActiveRuleEffect* x = entry_of(state, res.rule)) t.option = x->option;  // M162 (D-168)
+    note_rule_used(state, res);  // M162 (D-168, C3)
     if (t.unit) fire_trigger(state, t, events, true);
 }
 
@@ -799,6 +807,37 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
     return out;
 }
 
+namespace {
+
+// M162 (D-168): a window's victim and units hit, kept only for a faction stratagem in play that reads them.
+bool stratagem_reads(const GameState& state, bool (*reads)(const RecordStratagem&)) {
+    const ArmyRulesState& ar = *state.army_rules;
+    return std::any_of(ar.records.begin(), ar.records.end(),
+                       [reads](const RuleRecord& r) { return r.stratagem && reads(*r.stratagem); });
+}
+
+std::optional<UnitId> window_victim(const GameState& state, const Trigger& t) {
+    if (t.kind != RecordTrigger::DestroysUnit ||
+        !stratagem_reads(state, [](const RecordStratagem& s) { return s.when.victim.has_value(); })) {
+        return std::nullopt;
+    }
+    return t.other;
+}
+
+std::vector<UnitId> window_hit(const GameState& state, const Trigger& t) {
+    std::vector<UnitId> out;
+    if (t.kind != RecordTrigger::HasShot || !stratagem_reads(state, [](const RecordStratagem& s) { return s.target.hit; })) {
+        return out;
+    }
+    for (const auto& [model, unit] : t.hits) {
+        if (!contains(out, unit)) out.push_back(unit);
+    }
+    std::sort(out.begin(), out.end(), [](UnitId a, UnitId b) { return a.v < b.v; });
+    return out;
+}
+
+}  // namespace
+
 bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
     if (!records_in_play(state)) return false;
     const std::vector<TriggeredRule> found = triggered_rules(state, t);
@@ -814,6 +853,8 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
             moment.battle_shock = t.battle_shock;
             moment.passed = t.passed;
         }
+        moment.victim = window_victim(state, t);  // M162 (D-168)
+        moment.hit = window_hit(state, t);
         stratagem = can_use_faction_stratagem(state, Side::A, moment) || can_use_faction_stratagem(state, Side::B, moment);
     }
     if (found.empty() && !stratagem) return false;
@@ -828,6 +869,8 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
             w.battle_shock = t.battle_shock;
             w.passed = t.passed;
         }
+        w.victim = window_victim(state, t);  // M162 (D-168)
+        w.hit = window_hit(state, t);
         for (const TriggeredRule& r : found) {
             if (r.side != side) continue;
             if (effect_of(state, r).optional) {
@@ -943,6 +986,21 @@ void test_taken(GameState& state, UnitId unit, bool battle_shock, bool passed, E
 
 void fire_or_open_window(GameState& state, const Trigger& t, WindowTiming timing, Events& events) {
     if (!fire_trigger(state, t, events)) open_window(state, timing, t.unit);
+}
+
+// M162 (D-168): "if this unit made a Dark Pact this phase": the unit's rules used this phase, kept only with a record in
+// play that reads them (RuleRecord::reads_used), so every other state reads and writes as before.
+void note_rule_used(GameState& state, const RuleResolution& res) {
+    if (!res.rule.unit || !records_in_play(state)) return;
+    const ArmyRulesState& ar = *state.army_rules;
+    if (std::none_of(ar.records.begin(), ar.records.end(), [](const RuleRecord& r) { return r.reads_used; })) return;
+    Unit* u = state.find_unit(*res.rule.unit);
+    if (u == nullptr) return;
+    const std::string name = record_name(state, res.rule.record);
+    if (!contains(u->phase_flags.rules_used, name)) u->phase_flags.rules_used.push_back(name);
+    if (res.test_passed.value_or(false) && !contains(u->phase_flags.rules_passed, name)) {
+        u->phase_flags.rules_passed.push_back(name);
+    }
 }
 
 bool trigger_in_play(const GameState& state, RecordTrigger t) {

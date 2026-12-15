@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "4a32-a302-9896-87d4",
+    "hash": "fnv1a64:04dcc4c34e31c598"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "HERETIC ASTARTES"
+        ]
+      },
+      "do": [
+        {
+          "lose_rule": {
+            "rule": "Dark Pacts"
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Assault",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

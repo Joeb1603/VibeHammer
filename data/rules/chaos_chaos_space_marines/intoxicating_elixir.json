@@ -1,0 +1,52 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "8d30-bc8b-6d57-ef08",
+    "hash": "fnv1a64:2b7874c9fd1832a1"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 5+"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": [
+          "has_shot",
+          "has_fought"
+        ],
+        "units": {
+          "used": {
+            "rule": "Dark Pacts",
+            "passed": true
+          }
+        }
+      },
+      "who": "bearer",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

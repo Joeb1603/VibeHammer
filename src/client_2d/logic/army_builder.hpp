@@ -193,6 +193,15 @@ struct EnhancementOptionView {
     bool chosen = false;
 };
 
+// M162 (D-168): a choice of a unit's mark control (the Marks of Chaos, a detachment's muster rule): none, or a mark the
+// rule lets the unit gain, with why it can't be picked (core's mark checks on the roster as it would be).
+struct MarkOptionView {
+    std::optional<std::string> mark;
+    std::string label;
+    std::optional<std::string> refusal;
+    bool chosen = false;
+};
+
 // M140 (D-142): what of a list the engine doesn't play: its datasheets' refused weapons (D-071). M145 (D-147): and the
 // rules its rules inventory lists as not applied, by kind, each name once. `line` sums it up for the side's column.
 struct CoverageView {
@@ -444,6 +453,11 @@ public:
     // 25.04: the unit's enhancement (nullopt: none). Refused for a format-1 list or a unit the list doesn't have.
     std::optional<std::string> set_enhancement(core::Side side, std::size_t unit,
                                                std::optional<core::ArmyEnhancement> enhancement);
+    // M162 (D-168): the keyword the roster's muster rule makes the unit gain (the Marks of Chaos; nullopt: none). Refused
+    // for a format-1 list or a unit the list doesn't have; whether it may gain it is problems()' (and mark_options').
+    std::optional<std::string> set_mark(core::Side side, std::size_t unit, std::optional<std::string> mark);
+    // "No mark" first, then each mark of the rule; empty without the rule or for a unit that gains none and has none.
+    [[nodiscard]] std::vector<MarkOptionView> mark_options(core::Side side, std::size_t unit) const;
     [[nodiscard]] RosterView roster_view(core::Side side) const;
     // "No Warlord" first, then each model type of each CHARACTER unit.
     [[nodiscard]] std::vector<WarlordOptionView> warlord_options(core::Side side) const;

@@ -1,0 +1,61 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010642002",
+    "hash": "fnv1a64:18367d13750ac1e1"
+  },
+  "cp": 1,
+  "when": {
+    "on": [
+      "selected_to_shoot",
+      "selected_to_fight"
+    ],
+    "phase": [
+      "shooting",
+      "fight"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "INFANTRY"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "INFANTRY"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "target": {
+                "any_of": [
+                  {
+                    "battle_shocked": true
+                  },
+                  {
+                    "strength": "below_half"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -683,9 +683,15 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      whole die (`OddsCache::value_pmf` divides it, keyed by the divisor: `M161_Odds`), and "regardless" naming Command
      Re-roll, Insane Bravery or Explosives was accepted though only the reactions' once per phase reads it (now refused
      by the reader until a rule needs it).
-6. **M162: the Marks of Chaos and the Chaos Space Marines' detachments, part 1** (high). The marks (answer 6) with
-   Pactbound Zealots, and the detachments Renegade Warband, Renegade Raiders, Dread Talons, Nightmare Hunt,
-   Murdertalon Raiders and Devotees of Destruction: their rules, enhancements and stratagems (68 texts, D-163).
+6. **M162: the Marks of Chaos and the Chaos Space Marines' detachments, part 1** (high). ✅ Done: D-168. The marks
+   (answer 6) with Pactbound Zealots, and the detachments Renegade Warband, Renegade Raiders, Dread Talons, Nightmare
+   Hunt, Murdertalon Raiders and Devotees of Destruction: their rules, enhancements and stratagems (68 texts, D-163).
+   - Acceptance: a record per text in `data/rules/chaos_chaos_space_marines/` with the vocabulary of D-164-D-167 (a text
+     no block fits waits for M168, or the milestone D-166/D-167 names, or becomes a named hand-written block), each
+     tested (`AR_<Rule>`) and worded by the client without raw JSON (`M162_Cards`); the Marks of Chaos as list building
+     (the builder, the muster checks, random rosters, the importer); the coverage report regenerated; with army rules off
+     every game byte for byte as before (the identity set); the bot measured with army rules on; the full `ctest`.
+   - Results: RESULTS_TBD
 7. **M163: the Chaos Space Marines' detachments, part 2** (high). Deceptors, Fellhammer Siege-host, Chaos Cult,
    Soulforged Warpack, Creations of Bile, Huron's Marauders, Warpstrike Champions and Cult of the Arkifane (85 texts).
 8. **M164: the Chaos Space Marines' datasheet abilities** (high), and its 6 hull datasheets (sourced footprints, the

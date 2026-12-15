@@ -177,14 +177,14 @@ bool may_lead(const Catalogue& c, const std::string& path, const Datasheet& ds, 
 // The bodyguards' check of 19.01 with the roster's pairings (army_problems' own), for one trial attachment: no problem
 // names `unit`.
 bool attachment_ok(const Catalogue& c, const ArmyList& list, const std::vector<const Datasheet*>& sheets,
-                   std::size_t unit) {
+                   std::size_t unit, const RecordMarks* marks) {
     std::vector<Datasheet> leading;
     leading.reserve(sheets.size());
     std::vector<const Datasheet*> ptrs;
     std::vector<std::optional<std::size_t>> attached_to;
     for (std::size_t i = 0; i < sheets.size(); ++i) {
         leading.push_back(*sheets[i]);
-        if (leader_role(*sheets[i])) leading.back().bodyguards = roster_bodyguards(c, list, i, *sheets[i]);
+        if (leader_role(*sheets[i])) leading.back().bodyguards = roster_bodyguards(c, list, i, *sheets[i], marks);
     }
     for (std::size_t i = 0; i < sheets.size(); ++i) {
         ptrs.push_back(&leading[i]);
@@ -192,6 +192,10 @@ bool attachment_ok(const Catalogue& c, const ArmyList& list, const std::vector<c
     }
     for (const AttachmentProblem& p : attachment_problems(ptrs, attached_to)) {
         if (p.unit == unit || (list.units[unit].attached_to && p.unit == *list.units[unit].attached_to)) return false;
+    }
+    // M162 (D-168): and the marks shared.
+    for (const ArmyProblem& p : mark_problems(list, marks, sheets)) {
+        if (p.unit == unit) return false;
     }
     return true;
 }
@@ -423,6 +427,14 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             }
         }
         list.roster = roster;
+        // M162 (D-168): the Marks of Chaos: each unit that must gain a mark gains one it can (own decision: at random).
+        const RecordMarks* marks = roster_marks(faction, list);
+        if (marks != nullptr) {
+            for (ArmyUnit& u : list.units) {
+                const std::vector<std::string> options = mark_options(*marks, pool.sheets.at(u.unit_file));
+                if (!options.empty()) u.mark = options[rng.below(options.size())];
+            }
+        }
         {
             // Fisher-Yates (D-079): the Warlord isn't always first.
             std::vector<std::size_t> order(list.units.size());
@@ -459,7 +471,8 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             bool carried = false;
             for (const std::size_t i : candidates) {
                 list.units[i].embarked_in = t;
-                if (transport_problems(list, resolve).size() < before) {
+                if (transport_problems(list, resolve).size() < before &&
+                    (marks == nullptr || mark_problems(list, marks, sheets_of()).empty())) {  // M162 (D-168)
                     carried = true;
                     break;
                 }
@@ -486,7 +499,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
                 shuffle(bearers, rng);
                 for (const std::size_t i : bearers) {
                     ArmyUnit& u = list.units[i];
-                    const Datasheet& ds = pool.sheets.at(u.unit_file);
+                    const Datasheet ds = marked_sheet(pool.sheets.at(u.unit_file), u);  // M162 (D-168)
                     if (u.enhancement || sheet_has(ds, "Epic Hero")) continue;
                     if (std::any_of(allies.begin(), allies.end(), [&](const MusterRule* a) {
                             return a->allies->no_enhancements && ally_unit(c, *a, roster.army_faction, u.unit_file, ds);
@@ -527,7 +540,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
                 ++i;
                 continue;
             }
-            const std::vector<std::string> can_lead = roster_bodyguards(c, list, i, ds);
+            const std::vector<std::string> can_lead = roster_bodyguards(c, list, i, ds, marks);
             std::vector<std::size_t> candidates;
             for (std::size_t b = 0; b < list.units.size(); ++b) {
                 const ArmyUnit& bu = list.units[b];
@@ -539,7 +552,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             bool attached = false;
             for (const std::size_t b : candidates) {
                 list.units[i].attached_to = b;
-                if (attachment_ok(c, list, sheets_of(), i)) {
+                if (attachment_ok(c, list, sheets_of(), i, marks)) {
                     attached = true;
                     break;
                 }

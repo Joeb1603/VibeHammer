@@ -1,0 +1,66 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010695003",
+    "hash": "fnv1a64:c9316c663a86fc11"
+  },
+  "cp": 1,
+  "when": {
+    "on": [
+      "selected_to_shoot",
+      "selected_to_fight"
+    ],
+    "phase": [
+      "shooting",
+      "fight"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ],
+      "any_keywords": [
+        "INFANTRY",
+        "MOUNTED"
+      ],
+      "not_keywords": [
+        "DAMNED"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ],
+      "any_keywords": [
+        "INFANTRY",
+        "MOUNTED"
+      ],
+      "not_keywords": [
+        "DAMNED"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "selected": "vendetta"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008358005",
+    "hash": "fnv1a64:c48652531adf137f"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "heal": {
+            "dice": 3,
+            "one_model": true
+          }
+        },
+        {
+          "if": {
+            "keywords": [
+              "TZEENTCH"
+            ],
+            "strength": "below_starting"
+          },
+          "heal": {
+            "dice": 1,
+            "return_models": true,
+            "models": {
+              "not_keywords": [
+                "CHARACTER"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

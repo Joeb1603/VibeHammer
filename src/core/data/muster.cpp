@@ -512,11 +512,165 @@ std::optional<std::string> enhancement_record_problem(const Catalogue& c, const 
 }
 
 std::vector<std::string> roster_bodyguards(const Catalogue& c, const ArmyList& list, std::size_t i,
-                                           const Datasheet& sheet) {
+                                           const Datasheet& sheet, const RecordMarks* marks) {
     const std::vector<std::string> none;
     const std::span<const std::string> detachments =
         list.roster ? std::span<const std::string>(list.roster->detachments) : std::span<const std::string>(none);
-    return bodyguards_with(c, detachments, roster_enhancement(c, list, i), sheet);
+    std::vector<std::string> out = bodyguards_with(c, detachments, roster_enhancement(c, list, i), sheet);
+    if (marks == nullptr || !marks->same_attached) return out;
+    // M162 (D-168): "A CHARACTER/EPIC HERO unit can only be attached to a unit if both units share the same keyword":
+    // the detachment's pairings that BSData conditions on that keyword (unread by the fetch tool), the mark checked by
+    // mark_problems.
+    for (const std::string& name : detachments) {
+        const Detachment* d = find_detachment(c, name);
+        if (d == nullptr) continue;
+        for (const AttachmentOverride& a : d->attachments) {
+            if (a.leader != sheet.name) continue;
+            for (const std::string& b : a.unread) {
+                if (std::find(out.begin(), out.end(), b) == out.end()) out.push_back(b);
+            }
+        }
+    }
+    return out;
+}
+
+// ---- M162 (D-168): the Marks of Chaos ----
+
+namespace {
+
+bool same_keyword(std::string_view a, std::string_view b) {
+    return std::equal(a.begin(), a.end(), b.begin(), b.end(), [](char x, char y) {
+        return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y));
+    });
+}
+
+// App 02.01.01: the datasheet's name is a keyword too.
+bool sheet_has_keyword(const Datasheet& sheet, std::string_view k) {
+    const auto is = [k](const std::string& x) { return same_keyword(x, k); };
+    return is(sheet.name) || std::any_of(sheet.keywords.begin(), sheet.keywords.end(), is) ||
+           std::any_of(sheet.faction_keywords.begin(), sheet.faction_keywords.end(), is);
+}
+
+// A muster filter is of keywords alone (the reader refuses the rest).
+bool sheet_matches(const RecordUnitFilter& f, const Datasheet& sheet) {
+    const auto has = [&sheet](const std::string& k) { return sheet_has_keyword(sheet, k); };
+    return std::all_of(f.keywords.begin(), f.keywords.end(), has) &&
+           std::none_of(f.not_keywords.begin(), f.not_keywords.end(), has) &&
+           (f.any_keywords.empty() || std::any_of(f.any_keywords.begin(), f.any_keywords.end(), has));
+}
+
+std::string mark_label(const ArmyList& list, std::size_t i, const Datasheet* sheet) {
+    return (sheet != nullptr ? sheet->name : list.units[i].unit_file) + " (unit " + std::to_string(i + 1) + ")";
+}
+
+}  // namespace
+
+const RecordMarks* roster_marks(const Catalogue& c, const RuleRecords* records, const ArmyList& list) {
+    if (records == nullptr || !list.roster) return nullptr;
+    for (const std::string& name : list.roster->detachments) {
+        const Detachment* d = find_detachment(c, name);
+        if (d == nullptr) continue;
+        for (const NamedText& rule : d->rules) {
+            RuleKey key;
+            key.kind = RuleKind::DetachmentRule;
+            key.id = rule.id;
+            const RuleRecord* r = records->find(key);
+            if (r != nullptr && r->marks) return &*r->marks;
+        }
+    }
+    return nullptr;
+}
+
+const RecordMarks* roster_marks(const Faction& faction, const ArmyList& list) {
+    if (faction.loaded.data == nullptr) return nullptr;
+    return roster_marks(*faction.loaded.data, faction.loaded.records.get(), list);
+}
+
+bool needs_mark(const RecordMarks& marks, const Datasheet& sheet) {
+    if (!sheet_matches(marks.units, sheet)) return false;
+    return std::none_of(marks.keywords.begin(), marks.keywords.end(),
+                        [&sheet](const std::string& m) { return sheet_has_keyword(sheet, m); });
+}
+
+std::vector<std::string> mark_options(const RecordMarks& marks, const Datasheet& sheet) {
+    std::vector<std::string> out;
+    if (!needs_mark(marks, sheet)) return out;
+    for (const std::string& m : marks.keywords) {
+        const bool forbidden = std::any_of(marks.forbidden.begin(), marks.forbidden.end(), [&](const RecordMarkForbidden& f) {
+            return f.mark == m && sheet_matches(f.units, sheet);
+        });
+        if (!forbidden) out.push_back(m);
+    }
+    return out;
+}
+
+Datasheet marked_sheet(const Datasheet& sheet, const ArmyUnit& unit) {
+    Datasheet out = sheet;
+    if (unit.mark && !sheet_has_keyword(sheet, *unit.mark)) out.keywords.push_back(*unit.mark);
+    return out;
+}
+
+std::vector<std::string> unit_marks(const RecordMarks& marks, const Datasheet& sheet, const ArmyUnit& unit) {
+    std::vector<std::string> out;
+    for (const std::string& m : marks.keywords) {
+        if (sheet_has_keyword(sheet, m) || (unit.mark && same_keyword(*unit.mark, m))) out.push_back(m);
+    }
+    return out;
+}
+
+std::vector<ArmyProblem> mark_problems(const ArmyList& list, const RecordMarks* marks,
+                                       std::span<const Datasheet* const> sheets) {
+    std::vector<ArmyProblem> out;
+    if (!list.roster) return out;
+    for (std::size_t i = 0; i < list.units.size(); ++i) {
+        const ArmyUnit& u = list.units[i];
+        const Datasheet* sheet = i < sheets.size() ? sheets[i] : nullptr;
+        if (marks == nullptr) {
+            if (u.mark) {
+                out.push_back({i, "25.04 (D-168): " + mark_label(list, i, sheet) + " gains no mark ('" + *u.mark +
+                                      "'): no detachment of the roster has a rule that gives one"});
+            }
+            continue;
+        }
+        if (sheet == nullptr) continue;
+        const std::vector<std::string> options = mark_options(*marks, *sheet);
+        if (!needs_mark(*marks, *sheet)) {
+            if (u.mark) {
+                out.push_back({i, "25.04 (D-168): " + mark_label(list, i, sheet) + " gains no mark ('" + *u.mark +
+                                      "'): it is not a unit that must select one, or it already has one"});
+            }
+        } else if (!u.mark) {
+            out.push_back({i, "25.04 (D-168): " + mark_label(list, i, sheet) + " must gain one of the marks"});
+        } else if (std::none_of(options.begin(), options.end(), [&u](const std::string& m) { return m == *u.mark; })) {
+            out.push_back({i, "25.04 (D-168): " + mark_label(list, i, sheet) + " cannot gain '" + *u.mark +
+                                  "' (the marks it can gain are the rule's, less its restrictions)"});
+        }
+    }
+    if (marks == nullptr) return out;
+    const auto share = [&](std::size_t a, std::size_t b) {
+        const Datasheet* sa = a < sheets.size() ? sheets[a] : nullptr;
+        const Datasheet* sb = b < sheets.size() ? sheets[b] : nullptr;
+        if (sa == nullptr || sb == nullptr) return true;  // army_problems reports a datasheet it can't resolve
+        const std::vector<std::string> ma = unit_marks(*marks, *sa, list.units[a]);
+        const std::vector<std::string> mb = unit_marks(*marks, *sb, list.units[b]);
+        return std::any_of(ma.begin(), ma.end(),
+                           [&mb](const std::string& m) { return std::find(mb.begin(), mb.end(), m) != mb.end(); });
+    };
+    for (std::size_t i = 0; i < list.units.size(); ++i) {
+        const ArmyUnit& u = list.units[i];
+        const Datasheet* sheet = i < sheets.size() ? sheets[i] : nullptr;
+        if (marks->same_attached && u.attached_to && *u.attached_to < list.units.size() && sheet != nullptr &&
+            (sheet_has_keyword(*sheet, "Character") || sheet_has_keyword(*sheet, "Epic Hero")) &&
+            !share(i, *u.attached_to)) {
+            out.push_back({i, "25.04 (D-168): " + mark_label(list, i, sheet) + " can only be attached to a unit that "
+                                  "shares its mark (19.01)"});
+        }
+        if (marks->same_embarked && u.embarked_in && *u.embarked_in < list.units.size() && !share(i, *u.embarked_in)) {
+            out.push_back({i, "25.04 (D-168): " + mark_label(list, i, sheet) + " can only start the battle embarked "
+                                  "within a TRANSPORT that shares its mark (18.01)"});
+        }
+    }
+    return out;
 }
 
 bool ally_unit(const Catalogue& c, const MusterRule& rule, std::string_view army_faction, std::string_view unit_file,

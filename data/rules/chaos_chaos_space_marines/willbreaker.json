@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "d3d-1a0c-87b8-3401",
+    "hash": "fnv1a64:24a25a783dfe0ffc"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_fought",
+        "phase": "fight"
+      },
+      "who": "bearer",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

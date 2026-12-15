@@ -7,6 +7,8 @@
 #include "core/geometry/visibility.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/core_abilities.hpp"
+#include "core/rules/modifier_pipeline.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::core {
@@ -231,6 +233,17 @@ bool TerrainView::gone_to_ground(const Model& observer, const Unit& observed_uni
 
 float TerrainView::detection_range_mm(const Model& observer, const Unit& observed_unit, const Model& observed) {
     const float d = base_distance(pose_of(observer), pose_of(observed));
+    // M162 (D-168): a record's modifier to the observed unit's detection range (Eye of Oblivion's +6"), through app
+    // 02.02.01's pipeline (bounded 9"-30"), applied to 15" or to 12" while it has gone to ground.
+    if (records_in_play(state_)) {
+        const RecordValueEffects fx =
+            record_characteristic_effects(state_, observed_unit, observed, ModifiedValue::DetectionRange);
+        if (!fx.modifiers.empty()) {
+            const float base = gone_to_ground(observer, observed_unit, observed) ? kDetectionRangeMm - kGoneToGroundMm
+                                                                                   : kDetectionRangeMm;
+            return apply_distance_modifiers(ModifiedValue::DetectionRange, base, fx.modifiers, fx.ignore).value_mm;
+        }
+    }
     // Gone to Ground only matters between 12" and 15"; within 12" the model is within range either way.
     if (!more_than(d, kDetectionRangeMm - kGoneToGroundMm) || more_than(d, kDetectionRangeMm)) return kDetectionRangeMm;
     return gone_to_ground(observer, observed_unit, observed) ? kDetectionRangeMm - kGoneToGroundMm : kDetectionRangeMm;

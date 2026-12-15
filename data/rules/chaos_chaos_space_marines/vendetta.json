@@ -1,0 +1,55 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "9bf6-79b0-a430-7e1e",
+    "hash": "fnv1a64:31f1fa95eb2a19c3"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "army",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": 1,
+            "as": "vendetta"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "HERETIC ASTARTES"
+                ],
+                "not_keywords": [
+                  "DAMNED"
+                ]
+              },
+              "target": {
+                "selected": "vendetta"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

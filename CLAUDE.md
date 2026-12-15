@@ -398,7 +398,18 @@ Operative, Infiltrators, Scouts X", Deep Strike; Lone Operative, Stealth and Fig
 a Critical Wound (its own attack pool, resolved first), W added at build, riders on another rule (every option, its test
 modified, re-rolled or passed, a mortal wound more), a rule lost, Fire Overwatch's hits and its use forbidden
 (`overwatch`), 15.01.01's `free`, `stratagems`, `regardless` and the opponent's `+N`CP, a TARGET's `away_in`, and the step
-`secure` (14.03); no stock record uses them yet, so every game plays as before. The finished milestones are in
+`secure` (14.03); no stock record uses them yet, so every game plays as before. M162 wrote the first records of batch
+4.2 (D-168): the Marks of Chaos and the Pactbound Zealots, Renegade Warband, Renegade Raiders, Dread Talons, Nightmare
+Hunt, Murdertalon Raiders and Devotees of Destruction detachments (66 records in `data/rules/chaos_chaos_space_marines/`,
+each tested as `AR_<Rule>`; Eye of the Gods waits for M168, Screaming Descent for M165), with the forms they needed: a
+rule used this phase (`"used"`, `UnitPhaseFlags::rules_used` / `rules_passed`), a Dark Pact's option, the detection range
+modified (13.09), a stratagem's WHEN at either selection, a destroys_unit WHEN's victim, a TARGET hit by the attacks or
+eligible to fight this phase (`StratagemWindow::victim` / `hit`), a stratagem's re-rolls and riders, a detachment rule's
+aura measured from every unit of its side, and app 02.01.01's
+datasheet name as a keyword in the records' filters and the muster checks; the Marks of Chaos are list building too (a
+detachment rule's `"muster"`, format 2's unit `"mark"`, `mark_problems`, the builder's Mark picker, the importer, random
+rosters, embarking only with a shared mark); a replay with a marked unit (`tests/replays/m162_marks_of_chaos.json`);
+saves and replays keep format 8. The finished milestones are in
 `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -482,7 +493,7 @@ tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
                           datasheet in data/units/ is any of them)
   data/rules/*.json       test-only army rule records (M146, D-148: stand-in ids, one stale; M147 d149_*, M148 d150_*,
                           M149 d151_mend, M158 d164_*, M159 d165_*, M160 d166_*,
-                          M161 d167_*)
+                          M161 d167_*; M162's records are the catalogue's own)
   data/legacy/            format-1 replays and an M93 save: the fixtures of D-095's migration to format 2
 ```
 
@@ -905,6 +916,14 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`create_allocation_groups(state, target, kind)`), `AttackProfile::critical_wound_ap` (`split_pools` in
   `engine/attack_flow.cpp`), `lose_rules` and `add_wounds` (`core/data/record_attachments.cpp`). A new grant, save or
   cost change is one of these forms, never code keyed on a rule's name.
+- The Marks of Chaos and M162's forms (D-168): `RecordMarks` (a detachment rule's `"muster"`, `RuleRecord::marks`) read
+  by `roster_marks`, `mark_options`, `marked_sheet`, `unit_marks` and `mark_problems` (`core/data/muster.hpp`), and in
+  play by `record_marks` (`embark_problem`); `ArmyUnit::mark` (format 2, the scenario's unit `"mark"`: a keyword);
+  `RecordUnitFilter::used` (`UnitPhaseFlags::rules_used` / `rules_passed`, recorded by `note_rule_used` only when
+  `RuleRecord::reads_used`), `RecordOn::option`, `RecordTarget::hit` / `was_eligible_to_fight` with
+  `StratagemWindow::victim` / `hit` (`StratagemMoment`), `ModifiedValue::DetectionRange` (read by
+  `detection_range_mm`), and `record_keyword` (app 02.01.01: a datasheet name is a keyword of the records' filters,
+  never of `has_keyword`). A new muster rule of a detachment is a `"muster"` part, never code keyed on its name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

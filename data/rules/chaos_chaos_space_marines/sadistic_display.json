@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010642004",
+    "hash": "fnv1a64:29c324980b7a0b69"
+  },
+  "cp": 1,
+  "when": {
+    "on": "destroys_unit",
+    "phase": "fight",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy",
+              "not_keywords": [
+                "MONSTER",
+                "VEHICLE"
+              ],
+              "within_in": 6,
+              "visible": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

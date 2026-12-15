@@ -204,6 +204,7 @@ private:
         unit_level_.clear();
         unit_warlord_.reset();
         unit_enhancement_.reset();
+        unit_mark_.reset();
         warlord_here_ = false;
         enhancement_here_ = false;
         if (s.type == "model" || !has_model_below(s)) {
@@ -219,6 +220,7 @@ private:
         ArmyUnit u;
         u.unit_file = file_;
         u.models = groups();
+        u.mark = unit_mark_;  // M162 (D-168): army_problems checks it (the Marks of Chaos)
         const std::size_t index = out_.list.units.size();
         const std::string first_type = u.models.front().type;
         const bool character = has_keyword(sheet_, "Character");
@@ -252,6 +254,18 @@ private:
                 unit_warlord_ = model;
             }
             return true;
+        }
+        // M162 (D-168): a Mark of Chaos selected for the unit (BSData's group's entries, by id).
+        for (const std::string& p : entry_id_parts(c.entry_id)) {
+            for (const auto& [id, keyword] : kBsdataMarks) {
+                if (p != id) continue;
+                if (unit_mark_) {
+                    miss(path, c.entry_id, "D-168: a second mark on the unit (one); the first kept");
+                } else {
+                    unit_mark_ = std::string(keyword);
+                }
+                return true;
+            }
         }
         if (const Enhancement* e = find_part(enhancements_, c)) {
             if (enhancement_here_) {
@@ -454,6 +468,7 @@ private:
     std::optional<std::string> unit_warlord_;
     bool enhancement_here_ = false;
     std::optional<PendingEnhancement> unit_enhancement_;
+    std::optional<std::string> unit_mark_;  // M162 (D-168)
 };
 
 }  // namespace

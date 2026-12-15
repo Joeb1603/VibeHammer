@@ -231,6 +231,8 @@ struct RecordInEffect {
 
 // The record's name as the inventory shows it (a datasheet's ability, an enhancement), for events and the client.
 [[nodiscard]] std::string record_name(const GameState& state, std::uint32_t record);
+// M162 (D-168): the muster rule of marks a record attached to `side` carries (the Marks of Chaos), nullptr without one.
+[[nodiscard]] const RecordMarks* record_marks(const GameState& state, Side side);
 // M161 (D-167, G6): the riders on the rule of record `record` that hold for `unit` (a "rider" block naming its rule).
 [[nodiscard]] std::vector<RecordRider> record_riders(const GameState& state, const Unit& unit, std::uint32_t record);
 

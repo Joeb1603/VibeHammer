@@ -36,6 +36,9 @@ struct StratagemMoment {
     std::optional<RecordSetUp> how{};
     std::optional<bool> battle_shock{};
     std::optional<bool> passed{};
+    // M162 (D-168): a destroys_unit WHEN's victim, a has_shot WHEN's units hit (a TARGET's "hit").
+    std::optional<UnitId> victim{};
+    std::vector<UnitId> hit{};
 };
 
 // The window timing a stratagem's (or a triggered rule's) trigger opens at.

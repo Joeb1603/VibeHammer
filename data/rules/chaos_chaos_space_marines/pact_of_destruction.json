@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "e975-7830-a625-1c6a",
+    "hash": "fnv1a64:3236f62ff6639eaa"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "rider": {
+            "rule": "Dark Pacts",
+            "test_reroll": true
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self",
+        "units": {
+          "used": {
+            "rule": "Dark Pacts"
+          }
+        },
+        "if": {
+          "destroyed": {
+            "models": {}
+          }
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "heal": {
+            "dice": 3
+          }
+        }
+      ]
+    }
+  ]
+}

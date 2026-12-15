@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "aa83-6198-4f99-e46e",
+    "hash": "fnv1a64:0aaca61b348556f4"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "any_keywords": [
+          "HAVOCS",
+          "OBLITERATORS"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Heavy",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

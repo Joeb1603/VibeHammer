@@ -204,7 +204,9 @@ std::optional<std::string> faction_when_problem(const GameState& state, Side sid
     } else if (on == RecordTrigger::ConsolidateStep) {
         // M150 (D-152): "just before a unit from your army Consolidates": at the Consolidate decision.
         if (!moment.consolidate_step) return when + " (just before one of your units Consolidates)";
-    } else if (moment.shoot_step || moment.consolidate_step || moment.timing != trigger_timing(on)) {
+    } else if (moment.shoot_step || moment.consolidate_step ||
+               std::none_of(o.on.begin(), o.on.end(),  // M162 (D-168): "selected to shoot or fight": either
+                            [&](RecordTrigger t) { return moment.timing == trigger_timing(t); })) {
         return when;
     }
     if (!phases_match(o, state.flow.stage) || !player_is(o.player, side, turn_of(state))) return when;
@@ -218,6 +220,11 @@ std::optional<std::string> faction_when_problem(const GameState& state, Side sid
     if (!o.how.empty() && (!moment.how || !set_up_listed(o.how, *moment.how))) return when;
     if (o.battle_shock_tests && moment.battle_shock != o.battle_shock_tests) return when;
     if (o.passed && moment.passed != o.passed) return when;
+    // M162 (D-168): "just after a unit from your army destroys an enemy CHARACTER unit": the victim's keywords.
+    if (o.victim) {
+        const Unit* v = moment.victim ? find_unit_anywhere(state, *moment.victim) : nullptr;
+        if (v == nullptr || !record_unit_matches(state, *o.victim, side, *v)) return when;
+    }
     return std::nullopt;
 }
 
@@ -245,6 +252,12 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
     if (t.trigger_unit && moment.unit != target) return not_target + " (the unit its WHEN is about)";
     if (t.targeted && (!moment.unit || !contains(selected_attack_targets(state, *moment.unit), target))) {
         return not_target + " (a target of the attacking unit's attacks)";
+    }
+    // M162 (D-168): "that was hit by one or more of those attacks" (the attacking unit's, its has_shot WHEN's).
+    if (t.hit && !contains(moment.hit, target)) return not_target + " (it was not hit by those attacks)";
+    // M162 (D-168): "that was eligible to fight this phase" (12.01's Fight phase: eligible when its steps started).
+    if (t.was_eligible_to_fight && !u->phase_flags.eligible_to_fight_this_phase) {
+        return not_target + " (it was not eligible to fight this phase)";
     }
     if (t.not_selected_to_shoot && u->phase_flags.selected_to_shoot) {
         return not_target + " (it has been selected to shoot this phase)";
