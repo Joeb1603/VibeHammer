@@ -1149,6 +1149,19 @@ TEST(R09_05_NormalMoves, ARulesMoveOfAnotherDistanceForAUnitOfSomeKeywordsOrAFal
         EXPECT_FALSE(b.gs.find_unit(b.legion)->battle_shocked);
         EXPECT_FALSE(b.gs.flow.rule_running.has_value());  // then its rule is resolved
     }
+    {  // M162 (D-168): the Fall Back committed with no model moved (staying engaged would not stand) is not made
+        Battle b = battle({A("d166_pursuit")}, 1.0f);
+        start_game_paced(b.gs);
+        drive(b.gs, [](const GameState& g) { return offers_rule(g, Side::A, "d166_pursuit"); });
+        paced(b.gs, use_rule(b.gs, "d166_pursuit", b.legion));
+        ASSERT_TRUE(b.gs.flow.move.has_value() && b.gs.flow.move->rule_fall_back) << describe(b.gs, *b.gs.pending);
+        const Position before = b.gs.find_unit(b.legion)->models.front().position;
+        paced(b.gs, action::CommitUnitMove{});
+        EXPECT_FALSE(b.gs.flow.move.has_value());
+        EXPECT_FALSE(b.gs.find_unit(b.legion)->turn_flags.fell_back);  // the move was not made
+        EXPECT_EQ(b.gs.find_unit(b.legion)->models.front().position, before);
+        EXPECT_FALSE(b.gs.flow.rule_running.has_value());  // its rule is resolved
+    }
 }
 
 TEST(R09_05_NormalMoves, ARulesMoveEndsCloserToTheTriggersUnit) {

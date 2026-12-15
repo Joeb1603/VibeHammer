@@ -591,3 +591,9 @@ M160 (D-166) and M161 (D-167) add reserves, set-up and moves, then grants, strat
 format; no stock record uses them, so play is unchanged. M161's proof: the thirteen runs at 40 games and the matrix at 75
 (army rules off) identical, line for line, to the M160 binary (595 of 595 games), and the seven army-rules runs (315
 games) identical too, the `state` hash included (`ar_matrix` still `d15d3a672a7290bd`).
+
+M162 (D-168) writes the first records of batch 4.2 (the Marks of Chaos and six Chaos Space Marines detachments); the
+stock lists use none of them, so play is unchanged. The proof: the thirteen runs at 40 games and the matrix at 75 (army
+rules off) identical, line for line, to the M161 binary (595 of 595 games), and the seven army-rules runs (315 games)
+identical too, the `state` hash included. Its bot fix (a rule's move with no model moved is left unmade where none
+stands) reaches only rule moves: `v1` and `ar_stockA` re-run with the final binary are identical too.

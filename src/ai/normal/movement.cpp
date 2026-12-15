@@ -1539,6 +1539,10 @@ std::optional<PolicyResult> continue_unit_move(analysis::OddsCache& cache, const
         return single(core::action::CommitUnitMove{}, who + ": the move so far stands; commit it");
     }
     (void)side;
+    if (mv.rule_move() && !mv.instead_of_consolidation && mv.paths.empty()) {
+        // M162 (D-168): a rule's move with no plan that stands is not made (committed with no model moved).
+        return single(core::action::CommitUnitMove{}, who + ": no rule move stands; it is not made (D-168)");
+    }
     return single(core::action::ResetUnitMove{}, who + ": the move so far would not stand; reset it (D-018)");
 }
 

@@ -715,6 +715,15 @@ ValidationResult validate_details(const GameState&, Side, const action::CommitUn
 void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSource&, Events& events) {
     std::vector<std::string> problems = move_end_problems(state);
     if (!problems.empty()) {
+        const MoveInProgress& rule = move_of(state);
+        if (rule.rule_move() && !rule.instead_of_consolidation && rule.paths.empty()) {
+            // M162 (D-168, own decision): a rule's move "can" be made: committed with no model moved where staying
+            // put would not stand (a Fall Back move of an engaged unit with nowhere to go), it is not made.
+            problems.push_back("D-168: no model was moved, so the rule's move is not made");
+            events.push_back(event::UnitMoveReverted{rule.unit, std::move(problems)});
+            finish_move(state);
+            return;
+        }
         revert_move(state, std::move(problems), events);  // 03.01: the unit cannot make that move
         return;
     }
