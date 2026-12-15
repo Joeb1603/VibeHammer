@@ -37,6 +37,11 @@ std::optional<core::GameAction> preferred(const core::GameState& state, const st
     if (std::holds_alternative<decision::MoveUnits>(kind)) return remain_stationary(legal);
     if (std::holds_alternative<decision::MoveModels>(kind)) {
         if (move_end_problems(state).empty()) return action::CommitUnitMove{};
+        // M162 (D-168): a rule's move with no model moved that would not stand is not made: commit it.
+        const MoveInProgress* mv = state.flow.move ? &*state.flow.move : nullptr;
+        if (mv != nullptr && mv->rule_move() && !mv->instead_of_consolidation && mv->paths.empty()) {
+            return action::CommitUnitMove{};
+        }
         return action::ResetUnitMove{};
     }
     if (std::holds_alternative<decision::Shoot>(kind)) return action::EndShootStep{};

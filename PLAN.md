@@ -691,7 +691,23 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      tested (`AR_<Rule>`) and worded by the client without raw JSON (`M162_Cards`); the Marks of Chaos as list building
      (the builder, the muster checks, random rosters, the importer); the coverage report regenerated; with army rules off
      every game byte for byte as before (the identity set); the bot measured with army rules on; the full `ctest`.
-   - Results: RESULTS_TBD
+   - Results: 66 records (the Marks of Chaos, Pactbound Zealots and the six detachments; Eye of the Gods waits for
+     M168, Screaming Descent for M165), each tested (`AR_<Rule>`, `D168_*`), worded by the client (`M162_Cards`) and
+     counted in the coverage report (CSM: detachment rules 11 of 19, enhancements 30 of 62, stratagems 42 of 93; 117
+     rules by records in all). A replay with a marked unit (`m162_marks_of_chaos.json`). The full `ctest`: 3,482 tests,
+     3 failing from counts of before M162 (the shipped records, the replays with a stratagem, a Pactbound roster now
+     needing a mark), updated. The identity set: the thirteen runs at 40 games and the matrix at 75 identical to the M161
+     binary line for line (595 of 595), and the seven army-rules runs (315 games) too, the `state` hash included.
+     The bot with army rules on (Release arena, each list against the stock Tyranid Strike Force list, 3 games with each
+     side first; the stock CSM list for comparison): stock CSM won 1 of 6, Pactbound Zealots 4, Renegade Warband 3,
+     Renegade Raiders 5, Dread Talons 4, Nightmare Hunt 4, Murdertalon Raiders 1, Devotees of Destruction 4; every game
+     finished clean (no rejected, reverted or fallback action), decision p95 0.2-0.9 s (Dread Talons' the slowest), max
+     13 s (Renegade Warband). The first run found two Renegade Raiders games stuck at the step cap: Opportunistic
+     Raiders' Fall Back of a unit with nowhere to go was reset forever, so a rule's move committed with no model moved
+     where staying put would not stand is now not made (D-168 section 5; `R09_05_NormalMoves`), and the bot commits it.
+     Codex's first review found three gaps, each fixed with a test: `"passed": false` read any use (now a use not
+     passed), Unfailingly Obdurate was offered only in the opponent's Fight phase (now either player's), and the builder
+     kept marks with no detachment left to give them (now cleared).
 7. **M163: the Chaos Space Marines' detachments, part 2** (high). Deceptors, Fellhammer Siege-host, Chaos Cult,
    Soulforged Warpack, Creations of Bile, Huron's Marauders, Warpstrike Champions and Cult of the Arkifane (85 texts).
 8. **M164: the Chaos Space Marines' datasheet abilities** (high), and its 6 hull datasheets (sourced footprints, the
