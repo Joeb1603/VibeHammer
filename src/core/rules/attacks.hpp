@@ -67,6 +67,7 @@ struct AttackValues {
     std::vector<WeaponAbility> attack_time_abilities;
     bool snap_shooting = false;
     int unmodified_hit_fails_to = 1;
+    std::optional<int> snap_hits_on;  // M161 (D-167, S2): a record's X+ for snap shots
 };
 // M146 (D-148): `records` the records' effects on the attack (record_effects.hpp; nullptr: none).
 struct RecordAttackEffects;

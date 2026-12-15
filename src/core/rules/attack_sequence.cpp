@@ -82,8 +82,8 @@ HitRolls judge_hit_rolls(const AttackProfile& profile, int attack_dice, std::spa
         if (profile.snap_shooting) {
             // 15.09 (D-097): "only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon's BS
             // characteristic or any modifiers). Those hits are not critical hits" (the app's text, the user's ruling).
-            // M161 (D-167, S2): a record's X+ instead, kept as the unmodified rolls that fail (1 to X-1).
-            const bool hits = u == 6 || (profile.unmodified_hit_fails_to > 1 && u > profile.unmodified_hit_fails_to);
+            // M161 (D-167, S2): a record's X+ instead.
+            const bool hits = u == 6 || (profile.snap_hits_on && u >= *profile.snap_hits_on);
             r.outcome = hits ? HitOutcome::Hit : HitOutcome::Fail;
         } else if (u <= profile.unmodified_hit_fails_to) {
             // an unmodified 1 (05.01); 10.07 (D-103): 1-5, or 1-3, for an [INDIRECT FIRE] weapon in indirect shooting

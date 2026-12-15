@@ -91,6 +91,9 @@ struct StratagemMoment {
 [[nodiscard]] std::vector<RuleBlockRef> stratagem_increases(const GameState& state, Side side,
                                                             const std::vector<UnitId>& targets);
 [[nodiscard]] int stratagem_increase(const GameState& state, Side side, const std::vector<UnitId>& targets);
+// M161 (D-167, S1): app 02_datasheets: "A Stratagem cannot have its CP increased by more than 1 ... after all modifiers
+// have been applied": the cost `cost` of a use whose own cost is `own`, at most `own` + 1.
+[[nodiscard]] int capped_stratagem_cost(int own, int cost);
 // The use's CP: `base` changed by `discount` (15.01.01: never below 0).
 [[nodiscard]] int discounted_cost(const GameState& state, int base, std::optional<RuleBlockRef> discount);
 // The most a 15.01.01 rule of `side` unspent now can take off a cost (0 without one): the CP a use can reach.

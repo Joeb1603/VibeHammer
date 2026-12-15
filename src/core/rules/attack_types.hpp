@@ -129,6 +129,9 @@ struct AttackProfile {
     // the attacks that score a critical wound (their pool split off after the wound rolls, app 05.03.02). Omitted from
     // JSON when absent.
     std::optional<int> critical_wound_ap{};
+    // M161 (D-167, S2): a record's "hits are scored on unmodified Hit rolls of X+" for this unit's snap shots (15.09:
+    // otherwise only a 6). Omitted from JSON when absent.
+    std::optional<int> snap_hits_on{};
     friend bool operator==(const AttackProfile&, const AttackProfile&) = default;
 };
 
