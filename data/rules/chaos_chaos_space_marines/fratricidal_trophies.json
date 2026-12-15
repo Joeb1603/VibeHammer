@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "4fbb-8faa-9ed4-c303",
+    "hash": "fnv1a64:7ac5cd291ba54126"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Twisted Doctrine"
+      },
+      "who": "unit",
+      "for": "turn",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -7,6 +7,7 @@
 #include "core/geometry/oval.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/core_abilities.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::core {
@@ -136,6 +137,17 @@ std::optional<std::string> embark_problem(const GameState& state, UnitId unit, U
     for (const Model& m : u->models) {
         if (!within(base_distance(pose_of(m), pose_of(tm)), kEmbarkRangeMm)) {
             return "18.02: " + model_text(m.id) + " of " + unit_text(unit) + " is not within 3\" of " + unit_text(transport);
+        }
+    }
+    // M162 (D-168): the Marks of Chaos: "A unit can only embark within ... a TRANSPORT if both of those units share the
+    // same keyword from the list above".
+    if (const RecordMarks* marks = record_marks(state, u->side); marks != nullptr && marks->same_embarked) {
+        const bool share = std::any_of(marks->keywords.begin(), marks->keywords.end(), [&](const std::string& k) {
+            return has_keyword(*u, k) && has_keyword(*t, k);
+        });
+        if (!share) {
+            return "18.02 (D-168): " + unit_text(unit) + " and " + unit_text(transport) +
+                   " share no mark, so it can't embark within it (the Marks of Chaos)";
         }
     }
     return capacity_problem(*t, *u, spaces_used(state, transport));

@@ -4,9 +4,9 @@
   "totals": {
     "rules": 10476,
     "engine": 731,
-    "record": 51,
+    "record": 117,
     "hand_written": 3,
-    "not_applied": 9691,
+    "not_applied": 9625,
     "stale": 0,
     "not_selectable": 4845,
     "empty_links": 74
@@ -15217,21 +15217,21 @@
         },
         "detachment_rule": {
           "engine": 0,
-          "record": 2,
+          "record": 11,
           "hand_written": 0,
-          "not_applied": 17
+          "not_applied": 8
         },
         "enhancement": {
           "engine": 0,
-          "record": 6,
+          "record": 30,
           "hand_written": 0,
-          "not_applied": 56
+          "not_applied": 32
         },
         "stratagem": {
           "engine": 0,
-          "record": 8,
+          "record": 41,
           "hand_written": 1,
-          "not_applied": 84
+          "not_applied": 51
         },
         "core_ability": {
           "engine": 21,
@@ -15746,8 +15746,8 @@
             "name": "Marks of Chaos"
           },
           "name": "Marks of Chaos",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:09815609791dc5b2",
@@ -15779,8 +15779,8 @@
             "name": "Raiders and Reavers"
           },
           "name": "Raiders and Reavers",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:56bb0391ce7fe67d",
@@ -15790,8 +15790,8 @@
             "name": "Terror Descends (Aura)"
           },
           "name": "Terror Descends (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:be0397954aea7800",
@@ -15856,8 +15856,8 @@
             "name": "Terror Made Manifest"
           },
           "name": "Terror Made Manifest",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:47113bf4aa9d7b02",
@@ -15878,8 +15878,8 @@
             "name": "Slaves to None"
           },
           "name": "Slaves to None",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:31f1fa95eb2a19c3",
@@ -15889,8 +15889,8 @@
             "name": "Vendetta"
           },
           "name": "Vendetta",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:ebaf070ab965287e",
@@ -15900,8 +15900,8 @@
             "name": "Twisted Doctrine"
           },
           "name": "Twisted Doctrine",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:5af594fbf2e29286",
@@ -15933,8 +15933,8 @@
             "name": "Rain of Ruin"
           },
           "name": "Rain of Ruin",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:d574cab23be8b272",
@@ -15944,8 +15944,8 @@
             "name": "Prey on the Weak"
           },
           "name": "Prey on the Weak",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:a0b7a88f5e26fd10",
@@ -15955,8 +15955,8 @@
             "name": "PROFANE ZEAL"
           },
           "name": "PROFANE ZEAL",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:c48652531adf137f",
@@ -15966,8 +15966,8 @@
             "name": "SKINSHIFT"
           },
           "name": "SKINSHIFT",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:59b4da112f0b957f",
@@ -15988,8 +15988,8 @@
             "name": "TORPEFYING REFRAIN"
           },
           "name": "TORPEFYING REFRAIN",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:ac6fe62fd702bc1a",
@@ -15999,8 +15999,8 @@
             "name": "FESTERING MIASMA"
           },
           "name": "FESTERING MIASMA",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:2b5648d3f3d80302",
@@ -16010,8 +16010,8 @@
             "name": "ETERNAL HATE"
           },
           "name": "ETERNAL HATE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:ac6ed6021066ec51",
@@ -16153,8 +16153,8 @@
             "name": "SCOUR AND SEIZE"
           },
           "name": "SCOUR AND SEIZE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:d176a56862b32b87",
@@ -16164,8 +16164,8 @@
             "name": "UNFAILINGLY OBDURATE"
           },
           "name": "UNFAILINGLY OBDURATE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:9f2a8ba1716a547f",
@@ -16175,8 +16175,8 @@
             "name": "RUINOUS RAID"
           },
           "name": "RUINOUS RAID",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:eef3b081c431fb68",
@@ -16186,8 +16186,8 @@
             "name": "REAVERS’ HASTE"
           },
           "name": "REAVERS’ HASTE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:3552809dc606b9a5",
@@ -16197,8 +16197,8 @@
             "name": "OPPORTUNISTIC RAIDERS"
           },
           "name": "OPPORTUNISTIC RAIDERS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:45a6ee535342766e",
@@ -16208,8 +16208,8 @@
             "name": "WARPCHARGED ENGINES"
           },
           "name": "WARPCHARGED ENGINES",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:843d7e53106c1557",
@@ -16219,8 +16219,8 @@
             "name": "PITILESS HUNTERS"
           },
           "name": "PITILESS HUNTERS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:117101b351dabfd6",
@@ -16230,8 +16230,8 @@
             "name": "DEPTHLESS CRUELTY"
           },
           "name": "DEPTHLESS CRUELTY",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:c3a676f0fc79a1a3",
@@ -16241,8 +16241,8 @@
             "name": "BLOODY EXAMPLE"
           },
           "name": "BLOODY EXAMPLE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:1f772d948c14f118",
@@ -16263,8 +16263,8 @@
             "name": "RELENTLESS TERROR"
           },
           "name": "RELENTLESS TERROR",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:57c343aa1bfa94a2",
@@ -16582,8 +16582,8 @@
             "name": "SADISTIC DISPLAY"
           },
           "name": "SADISTIC DISPLAY",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:c7d28a92b32827a9",
@@ -16593,8 +16593,8 @@
             "name": "PREY ON THE WEAK"
           },
           "name": "PREY ON THE WEAK",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:769f5026be2f389d",
@@ -16604,8 +16604,8 @@
             "name": "MALICIOUS SURGE"
           },
           "name": "MALICIOUS SURGE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:cc307ef05f618cb6",
@@ -16615,8 +16615,8 @@
             "name": "HORRIFIC INCURSION"
           },
           "name": "HORRIFIC INCURSION",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:71d8e7d8f4f8bafc",
@@ -16626,8 +16626,8 @@
             "name": "RELENTLESS TERROR"
           },
           "name": "RELENTLESS TERROR",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:18367d13750ac1e1",
@@ -16637,8 +16637,8 @@
             "name": "TALONS SUNK DEEP"
           },
           "name": "TALONS SUNK DEEP",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:2c19150d16406e42",
@@ -16714,8 +16714,8 @@
             "name": "CORRUPTED MUNITIONS"
           },
           "name": "CORRUPTED MUNITIONS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:c9316c663a86fc11",
@@ -16725,8 +16725,8 @@
             "name": "VENGEFUL DESTRUCTION"
           },
           "name": "VENGEFUL DESTRUCTION",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:4f6f828ccd1e48e4",
@@ -16736,8 +16736,8 @@
             "name": "NEVER OUTGUNNED"
           },
           "name": "NEVER OUTGUNNED",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:fea3f63e192235d7",
@@ -16747,8 +16747,8 @@
             "name": "RENEGADE CLAIM"
           },
           "name": "RENEGADE CLAIM",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:440f004576e65333",
@@ -16758,8 +16758,8 @@
             "name": "REAVERS’ REACTION"
           },
           "name": "REAVERS’ REACTION",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:64bccd214831cccf",
@@ -16769,8 +16769,8 @@
             "name": "UNDYING HATRED"
           },
           "name": "UNDYING HATRED",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:1d0be258d2b93243",
@@ -16912,8 +16912,8 @@
             "name": "UNDYING HATRED"
           },
           "name": "UNDYING HATRED",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:5eb425cec6b2a4be",
@@ -16923,8 +16923,8 @@
             "name": "SNARE OF FIRE"
           },
           "name": "SNARE OF FIRE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:ed9601d6f27a0151",
@@ -16934,8 +16934,8 @@
             "name": "RUINATION’S BOUNTY"
           },
           "name": "RUINATION’S BOUNTY",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:51a4b4e9dd4c200a",
@@ -16945,8 +16945,8 @@
             "name": "WARP-TWISTED TERRORS"
           },
           "name": "WARP-TWISTED TERRORS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:a441f4db394954de",
@@ -16956,8 +16956,8 @@
             "name": "PLUNGING TALONS"
           },
           "name": "PLUNGING TALONS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:805d38371141d2ee",
@@ -16967,8 +16967,8 @@
             "name": "RAKING PASS"
           },
           "name": "RAKING PASS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:9c39758026fc575f",
@@ -21059,8 +21059,8 @@
             "name": "Eye of Tzeentch"
           },
           "name": "Eye of Tzeentch",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:2b7874c9fd1832a1",
@@ -21070,8 +21070,8 @@
             "name": "Intoxicating Elixir"
           },
           "name": "Intoxicating Elixir",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:ba6b5a0f2b272287",
@@ -21081,8 +21081,8 @@
             "name": "Orbs of Unlife"
           },
           "name": "Orbs of Unlife",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:384421698bcae6e2",
@@ -21092,8 +21092,8 @@
             "name": "Talisman of Burning Blood"
           },
           "name": "Talisman of Burning Blood",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:fcc8429ef3b0daa3",
@@ -21191,8 +21191,8 @@
             "name": "Despot's Claim"
           },
           "name": "Despot's Claim",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:777d2fccc2eb335a",
@@ -21202,8 +21202,8 @@
             "name": "Dread Reaver"
           },
           "name": "Dread Reaver",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:2da5da8463e34272",
@@ -21213,8 +21213,8 @@
             "name": "Mark of the Hound"
           },
           "name": "Mark of the Hound",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:9b05feffe8c53139",
@@ -21224,8 +21224,8 @@
             "name": "Tyrant's Lash"
           },
           "name": "Tyrant's Lash",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:ff25f3e7754d9d2f",
@@ -21235,8 +21235,8 @@
             "name": "Eater of Dread"
           },
           "name": "Eater of Dread",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:520dc9c1911a25b4",
@@ -21246,8 +21246,8 @@
             "name": "Night's Shroud"
           },
           "name": "Night's Shroud",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:77062593f5a01aff",
@@ -21257,8 +21257,8 @@
             "name": "Warp-fuelled Thrusters"
           },
           "name": "Warp-fuelled Thrusters",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:24a25a783dfe0ffc",
@@ -21268,8 +21268,8 @@
             "name": "Willbreaker"
           },
           "name": "Willbreaker",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:bc9134fca50e4b7d",
@@ -21477,8 +21477,8 @@
             "name": "Greyveil Hex"
           },
           "name": "Greyveil Hex",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:a00d6bfdac557596",
@@ -21488,8 +21488,8 @@
             "name": "Sorrowscent Vulture"
           },
           "name": "Sorrowscent Vulture",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:9330384248aee68a",
@@ -21499,8 +21499,8 @@
             "name": "Terrorglut Parasite"
           },
           "name": "Terrorglut Parasite",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:9326c1bc4e43e0e7",
@@ -21510,8 +21510,8 @@
             "name": "Warp-fuelled Thrusters"
           },
           "name": "Warp-fuelled Thrusters",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:e02623693e4c0303",
@@ -21565,8 +21565,8 @@
             "name": "Empyric Symbiote"
           },
           "name": "Empyric Symbiote",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:2ac85ba754134445",
@@ -21576,8 +21576,8 @@
             "name": "Eyes of the Hunter"
           },
           "name": "Eyes of the Hunter",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:7ac5cd291ba54126",
@@ -21587,8 +21587,8 @@
             "name": "Fratricidal Trophies"
           },
           "name": "Fratricidal Trophies",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:304483b9c27656e6",
@@ -21598,8 +21598,8 @@
             "name": "Weaponised Hatred"
           },
           "name": "Weaponised Hatred",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:4134225ca5f78fe0",
@@ -21697,8 +21697,8 @@
             "name": "Eye Of Oblivion"
           },
           "name": "Eye Of Oblivion",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:3236f62ff6639eaa",
@@ -21708,8 +21708,8 @@
             "name": "Pact of Destruction"
           },
           "name": "Pact of Destruction",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:3c52d4b577c8b9eb",
@@ -21719,8 +21719,8 @@
             "name": "Pact of Cursed Pinions"
           },
           "name": "Pact of Cursed Pinions",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:94272cbc5a8c2f13",
@@ -21730,8 +21730,8 @@
             "name": "Shadowcowl Talisman"
           },
           "name": "Shadowcowl Talisman",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         }
       ]
     },

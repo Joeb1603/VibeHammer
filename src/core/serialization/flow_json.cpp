@@ -63,6 +63,8 @@ void to_json(Json& j, const UnitPhaseFlags& v) {
     if (v.moved) j["moved"] = true;                                 // D-115 (21.02): omitted when false
     if (v.targeted) j["targeted"] = true;                           // D-164: omitted when false
     if (v.no_other_battle_shock_tests) j["no_other_battle_shock_tests"] = true;  // D-165: omitted when false
+    if (!v.rules_used.empty()) j["rules_used"] = v.rules_used;        // D-168: omitted when empty
+    if (!v.rules_passed.empty()) j["rules_passed"] = v.rules_passed;  // D-168: omitted when empty
 }
 void from_json(const Json& j, UnitPhaseFlags& v) {
     j.at("selected_to_move").get_to(v.selected_to_move);
@@ -89,6 +91,8 @@ void from_json(const Json& j, UnitPhaseFlags& v) {
     v.moved = j.contains("moved") && j.at("moved").get<bool>();                    // D-115
     v.targeted = j.contains("targeted") && j.at("targeted").get<bool>();           // D-164
     v.no_other_battle_shock_tests = j.value("no_other_battle_shock_tests", false);  // D-165
+    if (const auto it = j.find("rules_used"); it != j.end()) it->get_to(v.rules_used);        // D-168
+    if (const auto it = j.find("rules_passed"); it != j.end()) it->get_to(v.rules_passed);  // D-168
 }
 
 // ---- moves ----
@@ -695,6 +699,8 @@ void to_json(Json& j, const StratagemWindow& v) {
     if (v.how) j["how"] = std::string(to_string(*v.how));     // D-165: each omitted when absent
     if (v.battle_shock) j["battle_shock"] = *v.battle_shock;
     if (v.passed) j["passed"] = *v.passed;
+    if (v.victim) j["victim"] = *v.victim;          // D-168: omitted when absent
+    if (!v.hit.empty()) j["hit"] = v.hit;           // D-168: omitted when empty
 }
 void from_json(const Json& j, StratagemWindow& v) {
     j.at("timing").get_to(v.timing);
@@ -725,6 +731,10 @@ void from_json(const Json& j, StratagemWindow& v) {
     if (const auto it = j.find("battle_shock"); it != j.end()) v.battle_shock = it->get<bool>();
     v.passed.reset();
     if (const auto it = j.find("passed"); it != j.end()) v.passed = it->get<bool>();
+    v.victim.reset();  // D-168
+    if (const auto it = j.find("victim"); it != j.end() && !it->is_null()) v.victim = it->get<UnitId>();
+    v.hit.clear();
+    if (const auto it = j.find("hit"); it != j.end()) it->get_to(v.hit);
 }
 
 // D-096 (M95): one side's record of the stratagems it has used (15.01).

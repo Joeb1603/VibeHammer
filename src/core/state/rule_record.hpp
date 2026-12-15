@@ -107,6 +107,9 @@ struct RuleKey {
 // M159 (D-165): with "selected", "own": true: only the selection its rule's own unit made ("this model's victim": W4),
 // read where the filter is about an attack's target, a destroyed unit or a step's units; and, where a filter is measured
 // (a step's units), "engaged": true (within Engagement Range of the units it is measured from, 03.04).
+// M162 (D-168, C3): "used": {"rule": name, "passed": bool}: the unit used that rule (a record of that name) this phase,
+// and, with "passed", its own test was passed (true) or failed ("if the bearer's unit made a Dark Pact this phase and
+// did not fail the resulting Leadership test").
 enum class RecordStrength : std::uint8_t { Any, Starting, BelowStarting, BelowHalf, AtOrBelowHalf };
 enum class RecordEvent : std::uint8_t { Charged, Advanced, FellBack, Disembarked, Arrived, DeepStrike, Targeted };
 enum class RecordObjectiveRange : std::uint8_t { Any, Controlled, NotControlled, None };
@@ -144,11 +147,14 @@ struct RecordUnitFilter {
     // M159 (D-165): "own" (with "selected") and "engaged" (measured filters).
     bool own = false;
     bool engaged = false;
+    // M162 (D-168): "used" (above).
+    std::string used;
+    std::optional<bool> used_passed;
     // Whether the filter reads any of M158's state (a filter of keywords alone reads none).
     [[nodiscard]] bool reads_state() const {
         return strength != RecordStrength::Any || battle_shocked || !this_turn.empty() || !this_phase.empty() ||
                objective || opponent_zone_in != 0 || edge_in != 0 || !near.empty() || !in_aura.empty() ||
-               !has_models.empty() || at_least_models != 0 || !every_other.empty() || !any_of.empty();
+               !has_models.empty() || at_least_models != 0 || !every_other.empty() || !any_of.empty() || !used.empty();
     }
     friend bool operator==(const RecordUnitFilter&, const RecordUnitFilter&) = default;
 };
@@ -589,6 +595,9 @@ struct RecordOn {
     std::optional<bool> passed;
     int result_at_least = 0;
     std::optional<RecordUnitFilter> by;
+    // M162 (D-168, T11): rule_used's "if": {"option": N}: the used rule's choice was its option N (1-based), or every
+    // option (a rider's "select both abilities"): "each time a unit ... gains [LETHAL HITS] as the result of a Dark Pact".
+    std::uint32_t option = 0;
     friend bool operator==(const RecordOn&, const RecordOn&) = default;
 };
 
@@ -887,6 +896,10 @@ struct RecordTarget {
     bool about_to_consolidate = false;
     // M161 (D-167, S3): "more than N\" away from all enemy units" (Ignore it, Strike Hard).
     int away_in = 0;
+    // M162 (D-168): "that was eligible to fight this phase" (12.04's eligible units, UnitPhaseFlags::
+    // eligible_to_fight_this_phase); "hit by one or more of those attacks" (a has_shot WHEN's attacking unit's).
+    bool was_eligible_to_fight = false;
+    bool hit = false;
     friend bool operator==(const RecordTarget&, const RecordTarget&) = default;
 };
 // M149 (D-151): a stratagem record's own parts: its CP cost, its WHEN (a trigger with its phases, player and unit
@@ -896,6 +909,25 @@ struct RecordStratagem {
     RecordOn when;
     RecordTarget target;
     friend bool operator==(const RecordStratagem&, const RecordStratagem&) = default;
+};
+
+// M162 (D-168, U1): a detachment rule's part of the Muster Armies step that is list building, read by the muster checks
+// (core/data/muster.hpp), never by play: the Marks of Chaos ("muster": {"marks": ...}). Each unit of `units` that has
+// none of `keywords` must gain one of them, chosen when mustering (ArmyUnit::mark), no mark of `forbidden`'s for the
+// units of its filter, and, with `same_mark`, a leader or support unit and its bodyguard unit ("attached", 19.01), and a
+// unit and the TRANSPORT it starts embarked within ("embarked", 18.01), share the same one.
+struct RecordMarkForbidden {
+    std::string mark;
+    RecordUnitFilter units;
+    friend bool operator==(const RecordMarkForbidden&, const RecordMarkForbidden&) = default;
+};
+struct RecordMarks {
+    std::vector<std::string> keywords;
+    RecordUnitFilter units;
+    std::vector<RecordMarkForbidden> forbidden;
+    bool same_attached = false;
+    bool same_embarked = false;
+    friend bool operator==(const RecordMarks&, const RecordMarks&) = default;
 };
 
 struct RuleRecord {
@@ -910,6 +942,10 @@ struct RuleRecord {
     std::vector<std::pair<std::string, int>> values;      // "values" (a rule's own numbers, inches for a range)
     std::vector<RecordEffect> effects;
     std::optional<RecordStratagem> stratagem;  // M149 (D-151): a stratagem's record
+    // M162 (D-168): a detachment rule's Marks of Chaos (list building); and whether a filter of the record reads "used"
+    // (the engine then keeps the units' rules used this phase: UnitPhaseFlags::rules_used).
+    std::optional<RecordMarks> marks;
+    bool reads_used = false;
     [[nodiscard]] std::optional<int> value(std::string_view name) const;
     friend bool operator==(const RuleRecord& a, const RuleRecord& b) { return a.json == b.json; }
 };

@@ -94,6 +94,10 @@ struct ArmyUnit {
     // M139 (D-141): 25.04: the enhancement given to it (format 2 only; JSON "enhancement", after "embarked_in", omitted
     // when nullopt).
     std::optional<ArmyEnhancement> enhancement;
+    // M162 (D-168): the keyword a detachment's muster rule makes the unit gain (the Marks of Chaos: "you must select one
+    // for that unit to gain and note it on your Army Roster"), in capitals (format 2 only; JSON "mark", after
+    // "enhancement", omitted when nullopt).
+    std::optional<std::string> mark;
     friend bool operator==(const ArmyUnit&, const ArmyUnit&) = default;
 };
 

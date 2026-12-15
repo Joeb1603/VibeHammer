@@ -707,6 +707,8 @@ StratagemMoment moment_of(const StratagemWindow& w) {
     m.how = w.how;  // M159 (D-165)
     m.battle_shock = w.battle_shock;
     m.passed = w.passed;
+    m.victim = w.victim;  // M162 (D-168)
+    m.hit = w.hit;
     return m;
 }
 

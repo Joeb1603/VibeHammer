@@ -12,6 +12,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "core/data/army_list.hpp"
@@ -28,6 +29,15 @@ inline constexpr std::string_view kBsdataOnslaught = "4204-82d0-908c-a62a";     
 inline constexpr std::string_view kBsdataWarlordCategory = "5c0e-4c31-d51b-e470";
 inline constexpr std::string_view kBsdataConfigurationCategory = "4ac9-fd30-1e3d-b249";
 inline constexpr std::string_view kBsdataPointsCost = "51b2-306e-1021-d207";     // "pts"
+// M162 (D-168): the Chaos Space Marines' "Mark of Chaos" group's (5581-5d38-90b8-f8cd) five entries and the keyword each
+// gives (the Marks of Chaos).
+inline constexpr std::pair<std::string_view, std::string_view> kBsdataMarks[] = {
+    {"3bb3-78e-db85-353b", "KHORNE"},
+    {"cb13-6792-cb2e-4702", "NURGLE"},
+    {"a689-a7b8-9b47-1362", "SLAANESH"},
+    {"f764-31bd-419d-576c", "TZEENTCH"},
+    {"e9bb-ae3a-eba6-cbd8", "CHAOS UNDIVIDED"},
+};
 // The "Force Disposition" group's five entries.
 [[nodiscard]] std::optional<ForceDisposition> bsdata_disposition(std::string_view entry_id) noexcept;
 

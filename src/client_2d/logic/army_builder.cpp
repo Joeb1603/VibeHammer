@@ -315,12 +315,15 @@ core::ArmyList ArmyBuilder::stock_list(const core::Faction& f) const {
         }
         return l;
     }
-    core::ArmyList l = core::load_army(data_root_ / stock_file(f));
-    l.battle_size = battle_size_;
     // M139 (D-141): the builder's starting list is the stock list's units without its roster (format 1) until M140
     // edits rosters: a stock roster gives one or two force dispositions, and every pairing stays playable from the
     // builder as before. A list loaded from a file keeps its roster.
-    l.roster.reset();
+    const core::ArmyList stock = core::load_army(data_root_ / stock_file(f));
+    core::ArmyList l;
+    l.name = stock.name;
+    l.faction = stock.faction;
+    l.units = stock.units;
+    l.battle_size = battle_size_;
     return l;
 }
 
@@ -1478,12 +1481,60 @@ std::optional<std::string> ArmyBuilder::set_enhancement(Side side, std::size_t u
     return std::nullopt;
 }
 
+std::optional<std::string> ArmyBuilder::set_mark(Side side, std::size_t unit, std::optional<std::string> mark) {
+    if (!has_roster(side)) return std::string("D-142: a format-1 list records no roster (muster it first)");
+    if (auto p = check_unit(side, unit)) return p;
+    if (list(side).units[unit].mark == mark) return std::nullopt;
+    list_mut(side).units[unit].mark = std::move(mark);
+    touched(side);
+    return std::nullopt;
+}
+
+std::vector<MarkOptionView> ArmyBuilder::mark_options(Side side, std::size_t unit) const {
+    std::vector<MarkOptionView> out;
+    const core::ArmyList& l = list(side);
+    if (!l.roster || unit >= l.units.size()) return out;
+    const core::Datasheet* sheet = sheet_ptr(l.units[unit].unit_file);
+    const core::RecordMarks* marks = core::roster_marks(faction(side), l);
+    if (sheet == nullptr || marks == nullptr || (!core::needs_mark(*marks, *sheet) && !l.units[unit].mark)) return out;
+    const auto refusal = [&](const std::optional<std::string>& mark) -> std::optional<std::string> {
+        core::ArmyList trial = l;
+        trial.units[unit].mark = mark;
+        std::vector<const core::Datasheet*> sheets;
+        for (const core::ArmyUnit& u : l.units) sheets.push_back(sheet_ptr(u.unit_file));
+        const std::vector<core::ArmyProblem> before = core::mark_problems(l, marks, sheets);
+        for (const core::ArmyProblem& p : core::mark_problems(trial, marks, sheets)) {
+            if (p.unit == unit && std::find(before.begin(), before.end(), p) == before.end()) return p.reason;
+        }
+        return std::nullopt;
+    };
+    out.push_back(MarkOptionView{std::nullopt, "No mark", std::nullopt, !l.units[unit].mark});
+    for (const std::string& m : marks->keywords) {
+        MarkOptionView o;
+        o.mark = m;
+        o.label = m;
+        o.chosen = l.units[unit].mark == m;
+        if (!o.chosen) o.refusal = refusal(m);
+        out.push_back(std::move(o));
+    }
+    return out;
+}
+
 std::optional<std::string> ArmyBuilder::trial_refusal(Side side, const core::ArmyList& trial, std::size_t unit) const {
     const core::Catalogue* c = catalogue(side);
     if (c == nullptr) return std::nullopt;
     const auto muster = [&](const core::ArmyList& l) {
+        // M162 (D-168): each datasheet with the mark its unit gained (as army_problems reads it).
+        std::vector<core::Datasheet> marked;
+        marked.reserve(l.units.size());
+        for (const core::ArmyUnit& u : l.units) {
+            const core::Datasheet* s = sheet_ptr(u.unit_file);
+            marked.push_back(s != nullptr ? core::marked_sheet(*s, u) : core::Datasheet{});
+        }
         std::vector<const core::Datasheet*> sheets;
-        for (const core::ArmyUnit& u : l.units) sheets.push_back(sheet_ptr(u.unit_file));
+        for (std::size_t i = 0; i < l.units.size(); ++i) {
+            sheets.push_back(sheet_ptr(l.units[i].unit_file) != nullptr ? &marked[i] : nullptr);
+        }
         return core::muster_problems(l, *c, sheets);
     };
     const std::vector<core::ArmyProblem> before = muster(list(side));

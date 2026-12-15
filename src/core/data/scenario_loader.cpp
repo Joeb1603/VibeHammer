@@ -3,6 +3,7 @@
 #include "core/rules/core_abilities.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdint>
 #include <utility>
@@ -115,6 +116,22 @@ void read_roster_fields(const Json& uj, Datasheet& ds, Unit& unit, const std::st
             first_of(e.at("model").get<std::string>(), "enhancement's model").enhancement = name;
         } else {
             for (Model& m : unit.models) m.enhancement = name;  // an Upgrade on a non-CHARACTER unit: the unit's
+        }
+    }
+    if (uj.contains("mark")) {
+        // M162 (D-168): the keyword a detachment's muster rule made it gain (the Marks of Chaos), on its datasheet's
+        // keywords (an attached part's own, 19.03).
+        const Json& m = uj.at("mark");
+        if (!m.is_string() || m.get<std::string>().empty()) fail(where + ": 25.04 (D-168): 'mark' must be a keyword");
+        const std::string mark = m.get<std::string>();
+        const auto same = [&mark](const std::string& k) {
+            return std::equal(k.begin(), k.end(), mark.begin(), mark.end(), [](char a, char b) {
+                return std::tolower(static_cast<unsigned char>(a)) == std::tolower(static_cast<unsigned char>(b));
+            });
+        };
+        if (std::none_of(ds.keywords.begin(), ds.keywords.end(), same)) {
+            ds.keywords.push_back(mark);
+            unit.keywords.push_back(mark);
         }
     }
     if (uj.contains("bodyguards")) {

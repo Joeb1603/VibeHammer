@@ -44,16 +44,46 @@ bool in_selection(const GameState& s, Side side, const std::string& name, UnitId
     });
 }
 
+bool same_name(std::string_view a, std::string_view b) {
+    return std::equal(a.begin(), a.end(), b.begin(), b.end(), [](char x, char y) {
+        return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y));
+    });
+}
+
+// M162 (D-168): app 02.01.01 "each datasheet name acts as an additional keyword for that unit" (a record's HAVOCS,
+// WARP TALONS): the unit's datasheet's name, or an attached part's while one of its models is in the unit (19.03).
+bool record_keyword(const Unit& unit, std::string_view k) {
+    if (has_keyword(unit, k)) return true;
+    if (same_name(unit.name, k) && (unit.attached.empty() || unit.models.empty() ||
+                                    std::any_of(unit.models.begin(), unit.models.end(), [&unit](const Model& m) {
+                                        return attached_part_of(unit, m.id) == nullptr;
+                                    }))) {
+        return true;
+    }
+    return std::any_of(unit.attached.begin(), unit.attached.end(), [&](const AttachedUnit& p) {
+        return same_name(p.name, k) &&
+               (unit.models.empty() || std::any_of(p.models.begin(), p.models.end(), [&unit](ModelId id) {
+                    return find_model(unit, id) != nullptr;
+                }));
+    });
+}
+
+bool model_record_keyword(const Unit& unit, const Model& m, std::string_view k) {
+    if (model_has_keyword(unit, m, k)) return true;
+    const AttachedUnit* part = attached_part_of(unit, m.id);
+    return same_name(part != nullptr ? part->name : unit.name, k);
+}
+
 bool keywords_match(const RecordUnitFilter& f, const Unit& unit) {
     for (const std::string& k : f.keywords) {
-        if (!has_keyword(unit, k)) return false;
+        if (!record_keyword(unit, k)) return false;
     }
     for (const std::string& k : f.not_keywords) {
-        if (has_keyword(unit, k)) return false;
+        if (record_keyword(unit, k)) return false;
     }
     // M149 (D-151): one of them at least ("PSYKER/DAEMON").
     if (!f.any_keywords.empty() && std::none_of(f.any_keywords.begin(), f.any_keywords.end(),
-                                                [&unit](const std::string& k) { return has_keyword(unit, k); })) {
+                                                [&unit](const std::string& k) { return record_keyword(unit, k); })) {
         return false;
     }
     return true;
@@ -206,6 +236,12 @@ bool state_holds(const GameState& s, const RecordUnitFilter& f, Side side, const
     if (!f.near.empty() && !near_holds(s, f, side, unit, own)) return false;
     if (!f.in_aura.empty() && !in_rule_aura(s, side, f.in_aura, unit)) return false;  // "within Synapse Range"
     if (!makeup_holds(f, unit, own)) return false;
+    // M162 (D-168): "if this unit made a Dark Pact this phase" ("and passed its test": `used_passed`).
+    if (!f.used.empty()) {
+        const std::vector<std::string>& used =
+            f.used_passed.value_or(false) ? unit.phase_flags.rules_passed : unit.phase_flags.rules_used;
+        if (std::find(used.begin(), used.end(), f.used) == used.end()) return false;
+    }
     // Each branch measures from the same models as the filter (D-164 section 3: the rule's own models).
     if (!f.any_of.empty() && std::none_of(f.any_of.begin(), f.any_of.end(), [&](const RecordUnitFilter& x) {
             return unit_matches(s, x, side, unit, own);
@@ -248,13 +284,13 @@ bool model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m) 
     if (!f.types.empty() && std::find(f.types.begin(), f.types.end(), m.type_name) == f.types.end()) return false;
     if (f.bodyguard && !is_bodyguard_model(unit, m.id)) return false;
     for (const std::string& k : f.keywords) {
-        if (!model_has_keyword(unit, m, k)) return false;
+        if (!model_record_keyword(unit, m, k)) return false;
     }
     for (const std::string& k : f.not_keywords) {
-        if (model_has_keyword(unit, m, k)) return false;
+        if (model_record_keyword(unit, m, k)) return false;
     }
     if (!f.any_keywords.empty() && std::none_of(f.any_keywords.begin(), f.any_keywords.end(),
-                                                [&](const std::string& k) { return model_has_keyword(unit, m, k); })) {
+                                                [&](const std::string& k) { return model_record_keyword(unit, m, k); })) {
         return false;
     }
     return true;
@@ -522,15 +558,27 @@ bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, 
     const bool on_field = s.find_unit(unit.id) != nullptr;
     if (!on_field) return false;
     const RuleRecord& r = ar.records[ri];
+    const auto reaches_from = [&](const RecordAttachment& a, const Unit& su) {
+        if (!while_holds(s, e, side, &su, a.models)) return false;  // M158 (D-164): on the source unit
+        for (const Model& m : su.models) {
+            if (!a.models.empty() && !contains(a.models, m.id)) continue;
+            if (aura.from && !model_holds(s, *aura.from, side, su, m)) continue;
+            if (source_reaches(s, ar, r, side, aura, su, m, unit, model)) return true;
+        }
+        return false;
+    };
     for (const RecordAttachment& a : ar.attachments) {
         if (a.record != ri || a.side != side) continue;
-        const Unit* su = battlefield_holder(s, a, unit, on_field);
-        if (su == nullptr || !while_holds(s, e, side, su, a.models)) continue;  // M158 (D-164): on the source unit
-        for (const Model& m : su->models) {
-            if (!a.models.empty() && !contains(a.models, m.id)) continue;
-            if (aura.from && !model_holds(s, *aura.from, side, *su, m)) continue;
-            if (source_reaches(s, ar, r, side, aura, *su, m, unit, model)) return true;
+        if (!a.unit) {
+            // M162 (D-168, own decision): an army's aura (a detachment rule's, "within 12\" of one or more HERETIC
+            // ASTARTES units from your army") is measured from every unit of its side on the battlefield, by "from".
+            for (const Unit& su : s.units) {
+                if (su.side == side && reaches_from(a, su)) return true;
+            }
+            continue;
         }
+        const Unit* su = battlefield_holder(s, a, unit, on_field);
+        if (su != nullptr && reaches_from(a, *su)) return true;
     }
     // D-148 (own decision): a model another record gives this rule's range (Synaptic Linchpin's "within 9" of the
     // bearer, that unit is within Synapse Range") is a source of it too.
@@ -1131,7 +1179,18 @@ std::vector<AuraInPlay> auras_in_play(const GameState& state) {
                     aura.sources.push_back(AuraSourceModel{m.id, range});
                 };
                 for (const RecordAttachment& a : ar->attachments) {
-                    if (a.side != side || !a.unit) continue;
+                    if (a.side != side) continue;
+                    if (!a.unit) {  // M162 (D-168): an army's aura, from every unit of its side (as aura_holds)
+                        if (a.record != ri) continue;
+                        for (const Unit& su : state.units) {
+                            if (su.side != side || !while_holds(state, e, side, &su, a.models)) continue;
+                            for (const Model& m : su.models) {
+                                if (e.aura.from && !model_holds(state, *e.aura.from, side, su, m)) continue;
+                                add_source(su, m);
+                            }
+                        }
+                        continue;
+                    }
                     const Unit* su = state.find_unit(*a.unit);
                     // M158 (D-164): the aura's "while" on each source unit (from its rule's own models), as aura_holds.
                     if (su == nullptr || !while_holds(state, e, side, su, a.models)) continue;
@@ -1355,6 +1414,15 @@ std::string record_name(const GameState& state, std::uint32_t record) {
         }
     }
     return r.key.name.empty() ? std::string("a rule") : r.key.name;
+}
+
+const RecordMarks* record_marks(const GameState& state, Side side) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return nullptr;
+    for (const RecordAttachment& a : ar->attachments) {
+        if (a.side == side && ar->records[a.record].marks) return &*ar->records[a.record].marks;
+    }
+    return nullptr;
 }
 
 std::optional<UnitId> record_use_unit(const GameState& state, std::uint32_t record, Side side, UnitId unit) {

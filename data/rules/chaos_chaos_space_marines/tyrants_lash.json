@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "8ee0-de8d-3895-b1ac",
+    "hash": "fnv1a64:9b05feffe8c53139"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "advance",
+            "dice": "one"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "eligible": {
+            "shoot": [
+              "fell_back"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

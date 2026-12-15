@@ -1,0 +1,98 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "0185-23fb-27a7-56d4",
+    "hash": "fnv1a64:4ebb74b5effd58c8"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "from": {
+            "keywords": [
+              "HERETIC ASTARTES"
+            ]
+          },
+          "range": 12,
+          "units": {
+            "side": "enemy",
+            "strength": "below_starting"
+          }
+        }
+      },
+      "do": [
+        {
+          "battle_shock_step": {
+            "subtract": 1,
+            "no_other_tests": true
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "HERETIC ASTARTES"
+                ]
+              },
+              "target": {
+                "strength": "below_half"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "HERETIC ASTARTES"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "subtract": 1,
+            "attacks": {
+              "against": true,
+              "attacker": {
+                "battle_shocked": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "HERETIC ASTARTES"
+                ]
+              },
+              "target": {
+                "battle_shocked": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

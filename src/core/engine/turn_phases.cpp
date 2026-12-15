@@ -219,6 +219,8 @@ void on_leave_stage(GameState& state, Events& events) {
             u.phase_flags.moved = false;  // M113 (D-115): 21.02's "this phase" (set only with surge rules)
             u.phase_flags.targeted = false;  // M158 (D-164): "this phase" (set only with records in play)
             u.phase_flags.no_other_battle_shock_tests = false;  // M159 (D-165)
+            u.phase_flags.rules_used.clear();    // M162 (D-168): "this phase" (set only with a record reading it)
+            u.phase_flags.rules_passed.clear();
             // M150 (D-152): app 09.05.01's "in a phase" (recorded for every unit only with records in play).
             if (records_in_play(state)) u.phase_flags.made_normal_move = false;
         }

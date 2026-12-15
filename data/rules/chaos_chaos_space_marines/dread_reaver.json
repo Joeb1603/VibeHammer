@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "a3f6-e18b-d9e6-b841",
+    "hash": "fnv1a64:777d2fccc2eb335a"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "while": {
+        "opponent_zone": {
+          "wholly_within_in": 12
+        }
+      },
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

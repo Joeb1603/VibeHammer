@@ -379,6 +379,8 @@ void remain_stationary_instead(GameState& state, UnitId unit, Events& events);
 void note_move_ended(GameState& state, UnitId unit, std::optional<MoveType> type);
 // M150 (D-152): a record in play has trigger `t` (an effect's or a stratagem's WHEN).
 [[nodiscard]] bool trigger_in_play(const GameState& state, RecordTrigger t);
+// M162 (D-168): records the unit's use of a rule this phase (UnitPhaseFlags::rules_used), with a record reading it.
+void note_rule_used(GameState& state, const RuleResolution& res);
 // M150 (D-152): fires the move that ended (FlowState::ended_move) as ends_move.
 void fire_move_ended(GameState& state, Events& events);
 // M150 (D-152): a decision that follows a move's end first (24.35's D6, a battle-shock roll, 18.02's Embark).
@@ -736,6 +738,8 @@ struct Trigger {
     int result = 0;
     std::vector<AttackVictim> destroyed;
     std::vector<std::pair<ModelId, UnitId>> psychic_hits;  // has_shot / has_fought: the hits of [PSYCHIC] attacks
+    // M162 (D-168): rule_used: the used rule's choice (0-based; kEveryOption: every option), none without one.
+    std::optional<std::uint32_t> option;
 };
 // The window a trigger's optional rules are offered in.
 [[nodiscard]] WindowTiming trigger_window(RecordTrigger kind);

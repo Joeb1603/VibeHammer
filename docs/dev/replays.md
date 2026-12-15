@@ -99,6 +99,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/ai/wh40k_ai_tests --gtest_also_run_disabled_tests --gtest_filter=M134_Replay.DISABLED_RegenerateM134Replay
 # and m151_army_rules.json (army rules on: Hive Predators, Black Crusade and a shot at the Termagants, seed 151) (M151):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D153_Replay.DISABLED_RegenerateM151Replay
+# and m162_marks_of_chaos.json (army rules on: Pactbound Zealots, a CHAOS UNDIVIDED unit's Profane Zeal, seed 162) (M162):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D168_Replay.DISABLED_RegenerateM162Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -441,3 +443,7 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   stratagem Black Crusade at the start of side A's Movement phase (`UseStratagem` `record:9`), an advance and the
   Legionaries' Boltguns at the Termagants; it stops as the Charge phase starts. It uses a stratagem, so
   `D095_Closure` checks it paced only.
+- M162 (D-168): no format change. New: `m162_marks_of_chaos.json` (`D168_Replay`), army rules on with the Pactbound
+  Zealots detachment: CHAOS UNDIVIDED Legionaries (the mark, format 2's unit `"mark"`, read into the unit's keywords)
+  against ten Termagants, seed 162: the faction stratagem Profane Zeal just after they are selected to shoot (its
+  TARGET a CHAOS UNDIVIDED unit), then their boltguns at the Termagants; it stops as the Charge phase starts.

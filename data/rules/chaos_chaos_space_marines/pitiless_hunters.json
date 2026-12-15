@@ -1,0 +1,69 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008973004",
+    "hash": "fnv1a64:843d7e53106c1557"
+  },
+  "cp": 1,
+  "when": {
+    "on": "shoot_step",
+    "phase": "shooting",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "INFANTRY"
+      ]
+    },
+    "not_selected_to_shoot": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "attacks": {
+              "target": {
+                "any_of": [
+                  {
+                    "battle_shocked": true
+                  },
+                  {
+                    "strength": "below_half"
+                  }
+                ]
+              }
+            },
+            "decision": "optional"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "attacks": {
+              "target": {
+                "any_of": [
+                  {
+                    "battle_shocked": true
+                  },
+                  {
+                    "strength": "below_half"
+                  }
+                ]
+              }
+            },
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

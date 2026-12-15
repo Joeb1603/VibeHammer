@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "f2ce-c4b6-6976-e1d5",
+    "hash": "fnv1a64:ba6b5a0f2b272287"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "fight"
+      },
+      "who": "bearer",
+      "do": [
+        {
+          "roll": {
+            "on": 4,
+            "units": {
+              "side": "enemy",
+              "within_in": 3
+            },
+            "modifiers": [
+              {
+                "add": 1,
+                "if": {
+                  "used": {
+                    "rule": "Dark Pacts",
+                    "passed": true
+                  }
+                }
+              }
+            ],
+            "do": [
+              {
+                "mortal_wounds": {
+                  "dice": "D3"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

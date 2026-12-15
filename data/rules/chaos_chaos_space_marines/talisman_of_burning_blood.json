@@ -1,0 +1,105 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "e357-6558-923e-61e2",
+    "hash": "fnv1a64:384421698bcae6e2"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Dark Pacts",
+        "if": {
+          "passed": true
+        }
+      },
+      "who": "bearer",
+      "for": "phase",
+      "do": [
+        {
+          "roll": {
+            "table": [
+              {
+                "from": 1,
+                "to": 2,
+                "do": []
+              },
+              {
+                "from": 3,
+                "to": 4,
+                "do": [
+                  {
+                    "modify": {
+                      "value": "A",
+                      "add": 1,
+                      "attacks": {
+                        "type": "melee"
+                      }
+                    }
+                  },
+                  {
+                    "modify": {
+                      "value": "S",
+                      "add": 1,
+                      "attacks": {
+                        "type": "melee"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 5,
+                "to": 6,
+                "do": [
+                  {
+                    "modify": {
+                      "value": "A",
+                      "add": 2,
+                      "attacks": {
+                        "type": "melee"
+                      }
+                    }
+                  },
+                  {
+                    "modify": {
+                      "value": "S",
+                      "add": 2,
+                      "attacks": {
+                        "type": "melee"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

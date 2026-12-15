@@ -1,0 +1,49 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008969007",
+    "hash": "fnv1a64:eef3b081c431fb68"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": "charge",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ],
+      "any_keywords": [
+        "INFANTRY",
+        "MOUNTED"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "eligible": {
+            "charge": [
+              "advanced"
+            ]
+          }
+        },
+        {
+          "modify": {
+            "value": "charge",
+            "add": 1,
+            "charge_target": {
+              "objective": "any"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

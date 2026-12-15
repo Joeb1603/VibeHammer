@@ -1,0 +1,56 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "2731-f494-9e83-4c7c",
+    "hash": "fnv1a64:56bb0391ce7fe67d"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "from": {
+            "keywords": [
+              "HERETIC ASTARTES"
+            ]
+          },
+          "range": 12,
+          "units": {
+            "side": "enemy",
+            "strength": "below_starting"
+          }
+        }
+      },
+      "do": [
+        {
+          "battle_shock_step": {
+            "no_other_tests": true
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "from": {
+            "keywords": [
+              "HERETIC ASTARTES"
+            ]
+          },
+          "range": 12,
+          "units": {
+            "side": "enemy"
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "battle_shock_test",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

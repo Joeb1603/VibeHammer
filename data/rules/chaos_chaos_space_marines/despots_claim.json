@@ -1,0 +1,40 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "18c9-6770-6371-582b",
+    "hash": "fnv1a64:abc63024f6eea340"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "bearer",
+      "do": [
+        {
+          "roll": {
+            "on": 5,
+            "do": [
+              {
+                "cp": 1
+              }
+            ],
+            "modifiers": [
+              {
+                "add": 1,
+                "if": {
+                  "opponent_zone": {
+                    "wholly_within_in": 12
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "6ba0-8b1e-9e0d-20fd",
+    "hash": "fnv1a64:ab393bbc98908fc1"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Dark Pacts",
+        "if": {
+          "passed": true,
+          "result_at_least": 8
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

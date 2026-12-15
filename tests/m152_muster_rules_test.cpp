@@ -297,6 +297,7 @@ TEST(R25_04_Dreadblades, ChaosArmiesTakeWarDogsAndTraitorTitans) {
     EXPECT_EQ(titanic->allies->faction, "Titanicus Traitoris");
     EXPECT_EQ(titanic->allies->every_model, "Chaos");
     l = base_roster("chaos_space_marines", "Pactbound Zealots", "Chaos Lord");
+    l.units.front().mark = "KHORNE";  // M162 (D-168): Pactbound Zealots' Marks of Chaos (the Titan is no HERETIC ASTARTES)
     l.units.push_back(unit_of(c, "Warhound Titan"));
     const std::vector<std::string> kws = offered_keywords(c, path_of(c, "Warhound Titan"), sheet(path_of(c, "Warhound Titan")));
     EXPECT_NE(std::find(kws.begin(), kws.end(), "Chaos"), kws.end());

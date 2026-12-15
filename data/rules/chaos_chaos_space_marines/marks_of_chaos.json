@@ -1,0 +1,179 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "009d-9d09-08c7-82e5",
+    "hash": "fnv1a64:7b78f918e603f63d"
+  },
+  "muster": {
+    "marks": {
+      "keywords": [
+        "KHORNE",
+        "TZEENTCH",
+        "NURGLE",
+        "SLAANESH",
+        "CHAOS UNDIVIDED"
+      ],
+      "units": {
+        "keywords": [
+          "HERETIC ASTARTES"
+        ],
+        "not_keywords": [
+          "EPIC HERO"
+        ]
+      },
+      "forbidden": [
+        {
+          "mark": "KHORNE",
+          "units": {
+            "keywords": [
+              "PSYKER"
+            ]
+          }
+        }
+      ],
+      "same_mark": [
+        "attached",
+        "embarked"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Dark Pacts",
+        "units": {
+          "keywords": [
+            "KHORNE"
+          ]
+        },
+        "if": {
+          "passed": true,
+          "option": 1
+        }
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "critical": {
+            "roll": "hit",
+            "on": 5,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Dark Pacts",
+        "units": {
+          "keywords": [
+            "TZEENTCH"
+          ]
+        },
+        "if": {
+          "passed": true,
+          "option": 1
+        }
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "critical": {
+            "roll": "hit",
+            "on": 5,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Dark Pacts",
+        "units": {
+          "keywords": [
+            "NURGLE"
+          ]
+        },
+        "if": {
+          "passed": true,
+          "option": 2
+        }
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "critical": {
+            "roll": "hit",
+            "on": 5,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Dark Pacts",
+        "units": {
+          "keywords": [
+            "SLAANESH"
+          ]
+        },
+        "if": {
+          "passed": true,
+          "option": 2
+        }
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "critical": {
+            "roll": "hit",
+            "on": 5,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Dark Pacts",
+        "units": {
+          "keywords": [
+            "CHAOS UNDIVIDED"
+          ]
+        },
+        "if": {
+          "passed": true
+        }
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones"
+          }
+        }
+      ]
+    }
+  ]
+}

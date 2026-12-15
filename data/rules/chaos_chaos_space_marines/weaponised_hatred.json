@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "1dd9-391a-242d-7c99",
+    "hash": "fnv1a64:304483b9c27656e6"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "destroyed",
+        "units": {
+          "selected": "vendetta"
+        }
+      },
+      "who": "bearer",
+      "decision": "optional",
+      "limit": "once_per_battle_round",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "visible": true
+            },
+            "count": 1,
+            "as": "vendetta"
+          }
+        }
+      ]
+    }
+  ]
+}

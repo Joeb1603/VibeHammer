@@ -362,6 +362,7 @@ void to_json(Json& j, const ArmyUnit& v) {
     if (v.reserves) j["reserves"] = true;                  // D-112: omitted when false
     if (v.embarked_in) j["embarked_in"] = *v.embarked_in;  // D-113: omitted when not embarked
     if (v.enhancement) j["enhancement"] = *v.enhancement;  // D-141: omitted when none
+    if (v.mark) j["mark"] = *v.mark;                       // D-168: omitted when none
 }
 void from_json(const Json& j, ArmyUnit& v) {
     v.unit_file = canonical_unit_file(j.at("unit_file").get<std::string>());  // D-137: an old flat path reads as new
@@ -385,6 +386,12 @@ void from_json(const Json& j, ArmyUnit& v) {
     }
     v.enhancement.reset();
     if (j.contains("enhancement")) v.enhancement = j.at("enhancement").get<ArmyEnhancement>();  // D-141 (format 2 only)
+    v.mark.reset();
+    if (j.contains("mark")) {  // D-168 (format 2 only)
+        const Json& m = j.at("mark");
+        if (!m.is_string() || m.get<std::string>().empty()) bad_army("25.04 (D-168): 'mark' must be a keyword");
+        v.mark = m.get<std::string>();
+    }
     v.models = j.at("models").get<std::vector<ArmyModelGroup>>();
 }
 void to_json(Json& j, const ArmyList& v) {
@@ -429,7 +436,7 @@ void from_json(const Json& j, ArmyList& v) {
         }
         if (j.contains("units") && j.at("units").is_array()) {
             static constexpr const char* kUnitKeys[] = {"unit_file", "attached_to", "reserves",
-                                                        "embarked_in", "enhancement", "models"};
+                                                        "embarked_in", "enhancement", "mark", "models"};
             for (const Json& u : j.at("units")) {
                 if (!u.is_object()) continue;
                 for (const auto& [key, value] : u.items()) {
@@ -455,6 +462,7 @@ void from_json(const Json& j, ArmyList& v) {
     if (!roster) {
         for (const ArmyUnit& u : v.units) {
             if (u.enhancement) bad_army("25.04 (D-141): 'enhancement' is a format-2 field (\"format\": 2)");
+            if (u.mark) bad_army("25.04 (D-168): 'mark' is a format-2 field (\"format\": 2)");
         }
         return;
     }
@@ -580,6 +588,7 @@ std::string army_file_text(const ArmyList& list) {
             if (u.enhancement->model) ej["model"] = *u.enhancement->model;
             uj["enhancement"] = std::move(ej);
         }
+        if (u.mark) uj["mark"] = *u.mark;  // D-168 (M162)
         uj["models"] = OrderedJson::array();
         for (const ArmyModelGroup& g : u.models) {
             OrderedJson gj;
@@ -1116,7 +1125,7 @@ std::vector<ArmyProblem> roster_army_problems(const ArmyList& list, const Factio
         std::vector<std::optional<std::size_t>> attached_to;
         for (std::size_t i = 0; i < list.units.size(); ++i) {
             if (resolved[i] && leader_role(sheets[i])) {
-                leading[i].bodyguards = roster_bodyguards(*catalogue, list, i, sheets[i]);
+                leading[i].bodyguards = roster_bodyguards(*catalogue, list, i, sheets[i], roster_marks(faction, list));
             }
             ptrs.push_back(resolved[i] ? &leading[i] : nullptr);
             attached_to.push_back(list.units[i].attached_to);
@@ -1143,9 +1152,19 @@ std::vector<ArmyProblem> roster_army_problems(const ArmyList& list, const Factio
     for (ArmyProblem& p : reserves_problems_of(list, resolve, points_limit, &faction)) out.push_back(std::move(p));
     for (ArmyProblem& p : transport_problems(list, resolve)) out.push_back(std::move(p));  // D-113
     {
+        // M162 (D-168): each unit's datasheet with the mark it gained (an enhancement's bearer "TZEENTCH").
+        std::vector<Datasheet> marked;
+        for (std::size_t i = 0; i < list.units.size(); ++i) {
+            marked.push_back(resolved[i] ? marked_sheet(sheets[i], list.units[i]) : Datasheet{});
+        }
         std::vector<const Datasheet*> ptrs;
-        for (std::size_t i = 0; i < list.units.size(); ++i) ptrs.push_back(resolved[i] ? &sheets[i] : nullptr);
+        std::vector<const Datasheet*> own;  // the datasheets as they are: the marks' checks read the mark separately
+        for (std::size_t i = 0; i < list.units.size(); ++i) {
+            ptrs.push_back(resolved[i] ? &marked[i] : nullptr);
+            own.push_back(resolved[i] ? &sheets[i] : nullptr);
+        }
         for (ArmyProblem& p : muster_problems(list, *catalogue, ptrs)) out.push_back(std::move(p));
+        for (ArmyProblem& p : mark_problems(list, roster_marks(faction, list), own)) out.push_back(std::move(p));
     }
     if (clean_units && !list.units.empty()) {
         const ZoneLayout layout = layout_zone(formed_footprints(list, sheets), custom_field(), custom_zone(Side::A));
@@ -1445,8 +1464,10 @@ void add_roster_fields(Json& unit, const ArmyList& list, std::size_t i, const Fa
         if (e->model) ej["model"] = *e->model;
         unit["enhancement"] = std::move(ej);
     }
+    if (list.units[i].mark) unit["mark"] = *list.units[i].mark;  // M162 (D-168)
     if (faction.loaded.data != nullptr && leader_role(sheet)) {
-        std::vector<std::string> bodyguards = roster_bodyguards(*faction.loaded.data, list, i, sheet);
+        std::vector<std::string> bodyguards =
+            roster_bodyguards(*faction.loaded.data, list, i, sheet, roster_marks(faction, list));
         if (bodyguards != sheet.bodyguards) unit["bodyguards"] = std::move(bodyguards);
     }
 }

@@ -525,6 +525,7 @@ void ArmyBuilderScreen::draw_editor(ArmyBuilder& b, BuilderRequest& out) {
     }
 
     draw_enhancement(b, side, unit);  // M140 (D-142): 25.04
+    draw_mark(b, side, unit);         // M162 (D-168): the Marks of Chaos
 
     // M111 (D-113): 18.01: the TRANSPORT the unit starts embarked within (only with a TRANSPORT in the list).
     const std::vector<AttachOptionView> embark = b.embark_options(side, unit);
@@ -1134,6 +1135,37 @@ void ArmyBuilderScreen::draw_enhancement(ArmyBuilder& b, Side side, std::size_t 
         ImGui::EndCombo();
     }
     ImGui::SetItemTooltip("25.04: an enhancement of a chosen detachment: its points are added to the unit's.");
+}
+
+void ArmyBuilderScreen::draw_mark(ArmyBuilder& b, Side side, std::size_t unit) {
+    const float em = ImGui::GetFontSize();
+    const std::vector<MarkOptionView> options = b.mark_options(side, unit);
+    if (options.empty()) return;  // no detachment's rule gives one, or the unit gains none
+    std::string preview = "No mark";
+    for (const MarkOptionView& o : options) {
+        if (o.chosen) preview = o.label;
+    }
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted("Mark");
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(em * 16.0f);
+    if (ImGui::BeginCombo("##mark", preview.c_str())) {
+        for (const MarkOptionView& o : options) {
+            ImGui::PushID(o.label.c_str());
+            ImGui::BeginDisabled(o.refusal.has_value());
+            if (ImGui::Selectable(o.label.c_str(), o.chosen)) note(b.set_mark(side, unit, o.mark));
+            ImGui::EndDisabled();
+            if (o.refusal && ImGui::BeginItemTooltip()) {
+                ImGui::PushTextWrapPos(em * 30.0f);
+                ImGui::TextColored(kErrorColour, "%s", plain_first(*o.refusal).c_str());
+                ImGui::PopTextWrapPos();
+                ImGui::EndTooltip();
+            }
+            ImGui::PopID();
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SetItemTooltip("25.04 (D-168): the Marks of Chaos: the keyword this unit gains, noted on the roster.");
 }
 
 }  // namespace wh40k::client

@@ -1,0 +1,49 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "4fef-0ab4-2b60-48c4",
+    "hash": "fnv1a64:c54144e1f21da254"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "HERETIC ASTARTES"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Assault",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "HERETIC ASTARTES"
+                ]
+              },
+              "target": {
+                "within_objective_range": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

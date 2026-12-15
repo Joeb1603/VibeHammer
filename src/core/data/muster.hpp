@@ -17,6 +17,7 @@
 #include "core/data/army_list.hpp"
 #include "core/data/catalogue.hpp"
 #include "core/data/datasheet.hpp"
+#include "core/data/rule_records.hpp"
 
 namespace wh40k::core {
 
@@ -30,8 +31,28 @@ namespace wh40k::core {
 
 // 19.01 with the roster (D-139 section 5, D-140): the bodyguard datasheets the list's unit `i` (a leader or support
 // unit, `sheet`) can lead with the roster's detachments and its own enhancement chosen (bodyguards_with).
+// M162 (D-168): with `marks` (a muster rule that has attached units share a mark, roster_marks) a detachment's pairing
+// that BSData conditions on a mark the fetch tool can't read (AttachmentOverride::unread) offers those bodyguards too:
+// mark_problems checks the shared mark.
 [[nodiscard]] std::vector<std::string> roster_bodyguards(const Catalogue& c, const ArmyList& list, std::size_t i,
-                                                         const Datasheet& sheet);
+                                                         const Datasheet& sheet, const RecordMarks* marks = nullptr);
+
+// M162 (D-168): the Marks of Chaos (a detachment rule record's "muster": {"marks": ...}): the rule of one of the roster's
+// detachments (by its rules' ids in `records`), nullptr without one (or for a format-1 list).
+[[nodiscard]] const RecordMarks* roster_marks(const Catalogue& c, const RuleRecords* records, const ArmyList& list);
+[[nodiscard]] const RecordMarks* roster_marks(const Faction& faction, const ArmyList& list);
+// Whether a unit of this datasheet must gain a mark (one of `marks.units` without one of the marks), the marks it can
+// gain (none of `forbidden`'s for it), and the marks it has (its datasheet's and the one it gained), in the rule's order.
+[[nodiscard]] bool needs_mark(const RecordMarks& marks, const Datasheet& sheet);
+[[nodiscard]] std::vector<std::string> mark_options(const RecordMarks& marks, const Datasheet& sheet);
+// The datasheet as the unit has it: with the mark it gained among its keywords (an enhancement's bearer "TZEENTCH").
+[[nodiscard]] Datasheet marked_sheet(const Datasheet& sheet, const ArmyUnit& unit);
+[[nodiscard]] std::vector<std::string> unit_marks(const RecordMarks& marks, const Datasheet& sheet, const ArmyUnit& unit);
+// The list's problems with its marks, rule-cited "25.04 (D-168): ": each unit that must gain one has one it can gain, no
+// other unit has one, and (with "same_mark") a CHARACTER or EPIC HERO unit attached to a unit (19.01) and a unit
+// embarked within a TRANSPORT (18.01) share one. Without `marks` only the marks given (a unit can't gain one).
+[[nodiscard]] std::vector<ArmyProblem> mark_problems(const ArmyList& list, const RecordMarks* marks,
+                                                     std::span<const Datasheet* const> sheets);
 
 // The roster's own checks of a format-2 list against the catalogue: 25.01 (what the roster must record), 25.02 (the
 // army faction), 25.03 (DP, the enhancement limit, unit limits), 25.04 (detachments and their restrictions, units
