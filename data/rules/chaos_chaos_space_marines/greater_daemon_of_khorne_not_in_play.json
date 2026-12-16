@@ -1,0 +1,11 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Greater Daemon of Khorne (Aura)",
+    "hash": "fnv1a64:3feeeb0353099594"
+  },
+  "not_in_play": {
+    "army_faction": "Legiones Daemonica"
+  }
+}

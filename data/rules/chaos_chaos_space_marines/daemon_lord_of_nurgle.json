@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d490-6c4d-e83b-b183",
+    "name": "Daemon Lord of Nurgle (Aura)",
+    "hash": "fnv1a64:258a8d1d6e04158b"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "NURGLE",
+              "LEGIONES DAEMONICA"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "T",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

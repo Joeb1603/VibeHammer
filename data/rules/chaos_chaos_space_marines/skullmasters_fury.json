@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "dd30-ba4c-34a4-e788",
+    "name": "Skullmaster’s Fury",
+    "hash": "fnv1a64:8db32df39be3a197"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_charge_move",
+        "if": {
+          "unit": {
+            "led": true
+          }
+        }
+      },
+      "who": "unit",
+      "for": "turn",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Devastating Wounds",
+            "attacks": {
+              "weapons": [
+                "Juggernaut's bladed horn"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "41c2-d2e6-ae43-3beb",
+    "name": "Horrifying Beauty ",
+    "hash": "fnv1a64:4d9b5dadcbd55f23"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "fight",
+        "player": "any"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy",
+              "engaged": true
+            },
+            "modifiers": [
+              {
+                "subtract": 1,
+                "if": {
+                  "strength": "below_half"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

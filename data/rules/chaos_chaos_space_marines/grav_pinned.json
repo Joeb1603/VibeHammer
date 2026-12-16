@@ -1,0 +1,55 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "106c-4bdf-79a4-1c70",
+    "name": "Grav-pinned",
+    "hash": "fnv1a64:0bd844b5ef42f1d5"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "selected",
+      "for": "until_end_of_opponents_next_turn",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "keywords": [
+                "INFANTRY"
+              ],
+              "hit": true,
+              "weapons": [
+                "Graviton crusher"
+              ]
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "M",
+            "subtract": 2
+          }
+        },
+        {
+          "modify": {
+            "value": "advance",
+            "subtract": 2
+          }
+        },
+        {
+          "modify": {
+            "value": "charge",
+            "subtract": 2
+          }
+        }
+      ]
+    }
+  ]
+}

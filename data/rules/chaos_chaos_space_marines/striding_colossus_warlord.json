@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "eafa-cd47-1c2f-61ee",
+    "name": "Striding Colossus",
+    "hash": "fnv1a64:e2134ec88e13268d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "cp": {
+            "multiply": 4
+          }
+        }
+      ]
+    }
+  ]
+}

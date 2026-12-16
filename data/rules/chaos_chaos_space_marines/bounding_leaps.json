@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "5f23-4d6-f2f9-5973",
+    "name": "Bounding Leaps",
+    "hash": "fnv1a64:dde007d3014b700c"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "eligible": {
+            "shoot": [
+              "fell_back"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

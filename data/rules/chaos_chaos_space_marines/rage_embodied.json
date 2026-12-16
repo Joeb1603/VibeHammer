@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7998-d0a-baa4-e8b3",
+    "name": "Rage Embodied (Aura)",
+    "hash": "fnv1a64:2f9eb6ac8e5914bf"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "KHORNE",
+              "LEGIONES DAEMONICA"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

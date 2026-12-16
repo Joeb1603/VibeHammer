@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a018-ca33-afd0-be83",
+    "name": "Relentless Carnage",
+    "hash": "fnv1a64:db45f60d3cf218df"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "fight",
+        "player": "any"
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "engaged": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "pool": {
+            "dice": 8,
+            "on": 4,
+            "mortal_wounds": 1,
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

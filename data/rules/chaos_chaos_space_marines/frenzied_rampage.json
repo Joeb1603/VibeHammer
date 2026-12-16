@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "61e0-e55b-1926-44df",
+    "name": "Frenzied Rampage (Aura)",
+    "hash": "fnv1a64:e9fc1a9f14d68913"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 9,
+          "units": {
+            "side": "friendly"
+          },
+          "models": {
+            "keywords": [
+              "WAR DOG"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

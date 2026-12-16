@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "5800-3978-370d-b573",
+    "name": "Malefic Destruction",
+    "hash": "fnv1a64:ce44786e5047407f"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "fight",
+        "player": "any"
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 3,
+            "attacks": {
+              "weapons": [
+                "Hellforged weapons"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

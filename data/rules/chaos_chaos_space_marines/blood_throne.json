@@ -1,0 +1,95 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d1cc-e17a-f1a1-4349",
+    "name": "Blood Throne",
+    "hash": "fnv1a64:efc9f56c5085d75e"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "fight",
+        "player": "any"
+      },
+      "who": "this_model",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 18,
+              "visible": true
+            },
+            "count": 1,
+            "as": "blood_throne"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "fight",
+        "player": "any"
+      },
+      "who": "army",
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "KHORNE",
+                  "LEGIONES DAEMONICA"
+                ]
+              },
+              "target": {
+                "selected": "blood_throne"
+              }
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "KHORNE",
+                  "LEGIONES DAEMONICA"
+                ]
+              },
+              "target": {
+                "selected": "blood_throne"
+              }
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "D",
+            "add": 1,
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "KHORNE",
+                  "LEGIONES DAEMONICA"
+                ]
+              },
+              "target": {
+                "selected": "blood_throne"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

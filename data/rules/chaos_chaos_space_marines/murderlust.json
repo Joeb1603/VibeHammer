@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7998-d0a-baa4-e8b3",
+    "name": "Murderlust",
+    "hash": "fnv1a64:a25907f585a90cb0"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "eligible": {
+            "charge": [
+              "advanced"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

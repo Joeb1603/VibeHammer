@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "497d-e065-f5a5-5e80",
+    "name": "Prince of Darkness (Aura)",
+    "hash": "fnv1a64:8afd56e195b1707a"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "LEGIONES DAEMONICA"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "cover": {}
+        }
+      ]
+    }
+  ]
+}

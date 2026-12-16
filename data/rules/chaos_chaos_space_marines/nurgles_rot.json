@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d490-6c4d-e83b-b183",
+    "name": "Nurgle’s Rot (Psychic)",
+    "hash": "fnv1a64:0d2c68e6a778cf9f"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "movement",
+        "player": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "for": "until_your_next_movement_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 12
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "T",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

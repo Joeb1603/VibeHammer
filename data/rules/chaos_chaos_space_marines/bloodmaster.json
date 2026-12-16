@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "ccae-b5f1-8787-4c7d",
+    "name": "Bloodmaster",
+    "hash": "fnv1a64:172f58656c2f2aec"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

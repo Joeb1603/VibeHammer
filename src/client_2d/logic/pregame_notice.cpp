@@ -48,6 +48,8 @@ PregameNotice pregame_notice(const core::GameState& state) {
         const int applied = inv.applied();
         out.applied = std::to_string(applied) + (applied == 1 ? " rule applied" : " rules applied") + ", " +
                       std::to_string(inv.not_applied()) + " not applied";
+        // M167 (D-173): and the rules not in play (another army faction's), when there are any.
+        if (const int idle = inv.not_in_play(); idle > 0) out.applied += ", " + std::to_string(idle) + " not in play";
         for (const core::InventoryRule& r : inv.rules) {
             if (r.status != core::RuleStatus::NotApplied) continue;
             NoticeRule line{r.name + kind_suffix(r.key.kind), r.reason};

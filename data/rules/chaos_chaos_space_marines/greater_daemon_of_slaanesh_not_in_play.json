@@ -1,0 +1,11 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Greater Daemon of Slaanesh (Aura)",
+    "hash": "fnv1a64:7046d2f8cea985c4"
+  },
+  "not_in_play": {
+    "army_faction": "Legiones Daemonica"
+  }
+}

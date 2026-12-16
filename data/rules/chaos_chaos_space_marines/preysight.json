@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "106c-4bdf-79a4-1c70",
+    "name": "Preysight (Aura)",
+    "hash": "fnv1a64:f5ff22d071987909"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly"
+          },
+          "models": {
+            "keywords": [
+              "WAR DOG"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Ignores Cover",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

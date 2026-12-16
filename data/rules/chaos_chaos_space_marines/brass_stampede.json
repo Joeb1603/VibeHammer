@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2f31-9132-b703-5fd8",
+    "name": "Brass Stampede",
+    "hash": "fnv1a64:b4918b3df525bb97"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_charge_move"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "engaged": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "pool": {
+            "per": "model",
+            "on": 4,
+            "mortal_wounds": "D3",
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

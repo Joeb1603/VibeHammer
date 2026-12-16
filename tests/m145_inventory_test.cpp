@@ -315,7 +315,7 @@ TEST(D147_ArmyRulesReport, TheTotalsAddUp) {
     const Json& totals = report().at("totals");
     EXPECT_EQ(totals.at("rules").get<int>(), rules);
     int sum = 0;
-    for (const std::string status : {"engine", "record", "hand_written", "not_applied"}) {
+    for (const std::string status : {"engine", "record", "hand_written", "not_applied", "not_in_play"}) {  // M167 (D-173)
         EXPECT_EQ(totals.at(status).get<int>(), by_status[status]) << status;
         sum += totals.at(status).get<int>();
     }

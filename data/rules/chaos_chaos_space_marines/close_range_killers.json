@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "c0a2-eb65-6d34-5bc6",
+    "name": "Close-range Killers (Aura)",
+    "hash": "fnv1a64:f0f44e44c700b971"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 9,
+          "units": {
+            "side": "friendly"
+          },
+          "models": {
+            "keywords": [
+              "WAR DOG"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "closest": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

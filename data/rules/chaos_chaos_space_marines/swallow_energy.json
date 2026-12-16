@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "36df-8f40-8a6b-7d4c",
+    "name": "Swallow Energy (Psychic)",
+    "hash": "fnv1a64:78dbdf8f0c15df3e"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 4+ against mortal wounds and psychic attacks"
+          }
+        }
+      ]
+    }
+  ]
+}

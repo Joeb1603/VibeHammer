@@ -1,0 +1,60 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3a39-0b56-25e0-eff8",
+    "name": "Daemonic Locus",
+    "hash": "fnv1a64:4a40e02a44067396"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self",
+        "if": {
+          "unit": {
+            "led": true
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [],
+              []
+            ],
+            "names": [
+              "Return 1 destroyed Bodyguard model",
+              "Return D3 destroyed BATTLELINE models"
+            ]
+          }
+        },
+        {
+          "if_option": 1,
+          "heal": {
+            "dice": 1,
+            "return_models": true,
+            "models": {
+              "bodyguard": true
+            }
+          }
+        },
+        {
+          "if_option": 2,
+          "heal": {
+            "dice": "D3",
+            "return_models": true,
+            "models": {
+              "keywords": [
+                "BATTLELINE"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

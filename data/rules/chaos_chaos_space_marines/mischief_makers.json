@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "e403-3a9-279e-41b7",
+    "name": "Mischief Makers (Aura)",
+    "hash": "fnv1a64:ad85f03c1d5e9f4d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_fight",
+        "one_or_more": true,
+        "units": {
+          "side": "enemy",
+          "not_keywords": [
+            "TITANIC"
+          ],
+          "near": {
+            "engaged": true,
+            "units": {
+              "side": "friendly",
+              "has_ability": "Mischief Makers (Aura)"
+            }
+          }
+        }
+      },
+      "who": "trigger",
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "subtract": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

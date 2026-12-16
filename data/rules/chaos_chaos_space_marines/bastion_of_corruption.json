@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "87ea-c7bd-6df0-f056",
+    "name": "Bastion of Corruption",
+    "hash": "fnv1a64:f9d72077c011a47f"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "deny_set_up": {
+            "within_in": 12
+          }
+        }
+      ]
+    }
+  ]
+}

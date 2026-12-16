@@ -8,10 +8,12 @@
 // in play nothing here runs: every trigger site falls back to what it did before.
 
 #include <algorithm>
+#include <cctype>
 #include <cstdlib>
 #include <iterator>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <variant>
 #include <vector>
 
@@ -45,6 +47,20 @@ namespace {
 template <typename T>
 bool contains(const std::vector<T>& v, const T& x) {
     return std::find(v.begin(), v.end(), x) != v.end();
+}
+
+// M167 (D-173, G5): a profile of one of `names` (its name or its stem before " - ", case ignored: as
+// record_effects.cpp's weapon_of).
+bool profile_named(std::string_view profile, const std::vector<std::string>& names) {
+    const auto same = [](std::string_view a, std::string_view b) {
+        return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](char x, char y) {
+                   return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y));
+               });
+    };
+    const std::size_t dash = profile.find(" - ");
+    const std::string_view stem = dash == std::string_view::npos ? profile : profile.substr(0, dash);
+    return std::any_of(names.begin(), names.end(),
+                       [&](const std::string& n) { return same(n, profile) || same(n, stem); });
 }
 
 const RecordEffect& effect_of(const GameState& state, const TriggeredRule& r) {
@@ -835,7 +851,16 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 if (!t.unit) continue;
                 const Unit* u = state.find_unit(*t.unit);
                 if (u == nullptr || is_destroyed(*u)) continue;
-                if (holder != nullptr ? holder->id != u->id : u->side != a.side) continue;
+                if (holder != nullptr ? holder->id != u->id : u->side != a.side) {
+                    // M167 (D-173): an enemy unit selected to fight, where the trigger names enemy units ("each time an
+                    // enemy unit within Engagement Range of this unit is selected to fight": Mischief Makers), is the
+                    // rule's trigger unit.
+                    const bool enemy_fights = t.kind == RecordTrigger::SelectedToFight && holder != nullptr &&
+                                              u->side != a.side && o.units &&
+                                              o.units->friendly == std::optional<bool>(false);
+                    if (!enemy_fights) continue;
+                    r.about = u->id;
+                }
                 if (o.units && !record_unit_matches(state, *o.units, a.side, *u)) continue;
                 if (!army) r.unit = u->id;
                 if (e.who == RecordWho::Models) r.models = sources_in(*u, a.models);
@@ -864,7 +889,19 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     const auto* x = std::get_if<RecordSelect>(&st);
                     return x != nullptr && x->psychic;
                 });
-                for (const auto& [model, hit] : psychic ? t.psychic_hits : t.hits) {
+                // M167 (D-173, G5): a selection of the units hit by attacks made with named weapons reads those hits.
+                const std::vector<std::string>* named = nullptr;
+                for (const RecordStep& st : e.steps) {
+                    const auto* x = std::get_if<RecordSelect>(&st);
+                    if (x != nullptr && !x->weapons.empty()) named = &x->weapons;
+                }
+                const auto& hits = psychic ? t.psychic_hits : t.hits;
+                for (std::size_t h = 0; h < hits.size(); ++h) {
+                    const auto& [model, hit] = hits[h];
+                    if (named != nullptr && (psychic || h >= t.hit_profiles.size() ||
+                                             !profile_named(t.hit_profiles[h], *named))) {
+                        continue;
+                    }
                     if ((r.models.empty() || contains(r.models, model)) && (!o.bearer || contains(attackers, model)) &&
                         !contains(r.candidates, hit)) {
                         r.candidates.push_back(hit);

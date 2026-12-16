@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "bbc6-c0ed-24e8-86b7",
+    "name": "Stalker",
+    "hash": "fnv1a64:071567c0890df39e"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "near": {
+                  "within_in": 6,
+                  "units": {
+                    "side": "enemy"
+                  },
+                  "none": true
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

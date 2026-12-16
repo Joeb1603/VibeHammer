@@ -100,6 +100,9 @@ void write_grants(GameState& state, const ArmyRulesState& rules, const RecordAtt
             }
             Unit* u = unit_by_id(state, *a.unit);
             if (u == nullptr) continue;
+            // M167 (D-173): a grant while led is written only into a unit led when the game is built (19.01), and holds
+            // while the rule's own models are in it (its sources).
+            if (e.when == RecordWhen::Led && u->attached.empty()) continue;
             const std::vector<Model> models = u->models;
             for (const Model& m : models) {
                 switch (e.who) {
@@ -258,7 +261,9 @@ void attach_records(GameState& state, ArmyRulesState& rules, const std::vector<B
                 case RuleKind::DatasheetAbility:
                     for (const BuiltPart& p : parts) {
                         if (p.side != side || !listed(r.units, p.datasheet) || p.models.empty()) continue;
-                        if (r.key.kind == RuleKind::ArmyRule) {
+                        // M167 (D-173): a shared rule that is each datasheet's own ability holds whatever the army
+                        // faction.
+                        if (r.key.kind == RuleKind::ArmyRule && !rec.any_army_faction) {
                             // 22.02: the army faction is one of the datasheet's faction keywords (and the record's).
                             if (inv.army_faction.empty()) continue;
                             const bool on_sheet = std::any_of(p.faction_keywords.begin(), p.faction_keywords.end(),

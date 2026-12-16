@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7151-238f-a6eb-2f94",
+    "name": "Seed the Garden of Nurgle",
+    "hash": "fnv1a64:92e95f8b027ef932"
+  },
+  "not_in_play": {
+    "army_faction": "Legiones Daemonica"
+  }
+}

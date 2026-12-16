@@ -1,0 +1,85 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "c49d-5ebc-4ee4-689e",
+    "name": "Monarch of the Hunt",
+    "hash": "fnv1a64:a6c29aa74bcccdae"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "this_model",
+      "for": "battle",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": 1,
+            "as": "quarry"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "destroyed",
+        "units": {
+          "selected": "quarry",
+          "own": true
+        }
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "for": "battle",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": 1,
+            "as": "quarry"
+          }
+        }
+      ]
+    },
+    {
+      "who": "this_model",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "attacks": {
+              "target": {
+                "selected": "quarry",
+                "own": true
+              },
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "attacks": {
+              "target": {
+                "selected": "quarry",
+                "own": true
+              },
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -783,6 +783,9 @@ struct RecordSelect {
     // M165 (D-171): "targets": true: one of the units the subject unit's attacks target (10.02 / 12.04: its selected
     // targets; "Select one enemy unit that was selected as the target of one or more of your unit's attacks").
     bool targets = false;
+    // M167 (D-173, G5): with "hit": the units hit by attacks made with these weapons ("hit by one or more of those
+    // attacks made with an Acheron flame cannon"; a profile's name or its stem before " - ", as `weapons` elsewhere).
+    std::vector<std::string> weapons;
     friend bool operator==(const RecordSelect&, const RecordSelect&) = default;
 };
 // "choose": one of `options` lists of blocks (their blocks are the effect's, RecordEffect::block_option).
@@ -972,6 +975,9 @@ struct RecordEffect {
     std::vector<Stratagem> cost_stratagems;
     bool cost_regardless = false;
     bool cost_opponent = false;
+    // M167 (D-173): "multiply": N: the rule's player's own uses on the rule's unit cost N times the stratagem's stated CP
+    // (Striding Colossus); 0: none. Not a 15.01.01 change (stratagem_cost stays unset): it scales the stated cost.
+    int cost_multiply = 0;
     std::string if_in_aura;
     // M151 (D-153): with RecordWhen::WoundsRemaining, the range of the model's wounds remaining (02.02.05) it holds in.
     int wounds_from = 0;
@@ -1096,6 +1102,12 @@ struct RuleRecord {
     // M164 (D-170): whether a filter of the record reads "this_phase": ["destroyed_unit"] (the engine then records
     // UnitPhaseFlags::destroyed_unit).
     bool reads_destroyed_unit = false;
+    // M167 (D-173): "not_in_play": {"army_faction": X}: the rule acts only in an army of faction X (D-163 section 4: the
+    // allied units' rules that need LEGIONES DAEMONICA): no effects; the inventory's status "not_in_play" elsewhere.
+    std::string not_in_play;
+    // M167 (D-173): "any_army_faction": true: a shared rule (source kind army_rule) that is each datasheet's own ability
+    // (*Invulnerable Save, Huntmaster, Scuttling Walker): 22.02's army faction check doesn't apply to it.
+    bool any_army_faction = false;
     [[nodiscard]] std::optional<int> value(std::string_view name) const;
     friend bool operator==(const RuleRecord& a, const RuleRecord& b) { return a.json == b.json; }
 };

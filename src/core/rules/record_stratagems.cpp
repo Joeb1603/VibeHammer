@@ -337,12 +337,14 @@ std::optional<std::string> faction_stratagem_problem(const GameState& state, Sid
     const std::string name = label_of(state, s);
     const std::size_t i = side_index(side);
     if (targets.empty()) return "15.01: select the unit(s) " + name + " targets";
-    // M161 (D-167, S1): the opponent's increases first, then the use's own change (15.01.01).
-    const int base = r.stratagem->cp + stratagem_increase(state, side, targets);
+    // M161 (D-167, S1): the opponent's increases first, then the use's own change (15.01.01). M167 (D-173): the stated
+    // cost multiplied first (Striding Colossus).
+    const int own = stated_cost(state, side, r.stratagem->cp, targets);
+    const int base = own + stratagem_increase(state, side, targets);
     if (discount) {
         if (auto p = discount_problem(state, side, base, targets, *discount, s)) return p;
     }
-    const int cost = capped_stratagem_cost(r.stratagem->cp, discounted_cost(state, base, discount));
+    const int cost = capped_stratagem_cost(own, discounted_cost(state, base, discount));
     if (state.command_points[i] < cost) {
         return "15.01: " + side_label(side) + " has " + std::to_string(state.command_points[i]) + " CP; " + name +
                " costs " + std::to_string(cost) + "CP";
@@ -518,6 +520,29 @@ std::vector<RuleBlockRef> stratagem_increases(const GameState& state, Side side,
 }
 
 int capped_stratagem_cost(int own, int cost) { return std::min(cost, own + 1); }
+
+int stated_cost_multiplier(const GameState& state, Side side, const std::vector<UnitId>& targets) {
+    if (!records_in_play(state)) return 1;
+    const ArmyRulesState& ar = *state.army_rules;
+    int k = 1;
+    for (std::uint32_t ri = 0; ri < ar.records.size(); ++ri) {
+        const std::vector<RecordEffect>& effects = ar.records[ri].effects;
+        for (const RecordEffect& e : effects) {
+            if (e.cost_multiply <= k || !attached_to(ar, ri, side)) continue;
+            const bool reaches = std::any_of(targets.begin(), targets.end(), [&](UnitId id) {
+                const Unit* u = on_field(state, id);
+                if (u == nullptr) u = find_in_reserves(state, id);
+                return u != nullptr && cost_rule_reaches(state, ar, ri, e, side, *u);
+            });
+            if (reaches) k = e.cost_multiply;
+        }
+    }
+    return k;
+}
+
+int stated_cost(const GameState& state, Side side, int stated, const std::vector<UnitId>& targets) {
+    return stated * stated_cost_multiplier(state, side, targets);
+}
 
 int stratagem_increase(const GameState& state, Side side, const std::vector<UnitId>& targets) {
     int n = 0;

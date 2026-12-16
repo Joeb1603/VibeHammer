@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d1ee-8d05-4fae-1727",
+    "name": "Soporific Musk",
+    "hash": "fnv1a64:6eebe12b811474e9"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "enemy_fall_back": {
+            "units": {
+              "not_keywords": [
+                "MONSTER",
+                "VEHICLE"
+              ]
+            },
+            "hazard": [
+              {
+                "subtract": 1,
+                "if": {
+                  "battle_shocked": true
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

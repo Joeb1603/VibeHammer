@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "27f6-d907-66f-ca28",
+    "name": "Prince of Slaanesh",
+    "hash": "fnv1a64:415b7226af4def3e"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "critical": {
+            "roll": "wound",
+            "on": 5,
+            "successful": true,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

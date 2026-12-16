@@ -1,0 +1,11 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Warp Rifts",
+    "hash": "fnv1a64:ae700b935f4e2c87"
+  },
+  "not_in_play": {
+    "army_faction": "Legiones Daemonica"
+  }
+}
