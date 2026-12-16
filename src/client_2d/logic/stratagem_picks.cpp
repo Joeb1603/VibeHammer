@@ -228,7 +228,10 @@ std::string when_words(const Json& when) {
     if (on == "start_of_battle_round") return "The start of each battle round";
     if (on == "start_of_turn") return "The start of " + turn;
     if (on == "end_of_turn") return "The end of " + turn;
-    if (on == "has_shot") return just + " after this " + units + " has shot";
+    if (on == "has_shot") {
+        // M163 (D-169): "after the bearer has shot" (its own attacks).
+        return just + " after this " + (when.value("bearer", false) ? std::string("bearer") : units) + " has shot";
+    }
     if (on == "attack_allocated") return "Each time an attack is allocated to this model";
     if (on == "rule_used") {
         // M162 (D-168): the rule's own test (D-165) and the option chosen.
@@ -267,7 +270,10 @@ std::string when_words(const Json& when) {
         }
         moves += " ";
     }
-    if (on == "has_fought") return just + " after this " + units + " has fought" + condition;
+    if (on == "has_fought") {
+        return just + " after this " + (when.value("bearer", false) ? std::string("bearer") : units) + " has fought" +
+               condition;
+    }
     if (on == "destroys_unit") {
         return "Each time this " + units + " destroys an enemy " +
                (when.contains("victim") ? unit_words(when.at("victim")) : std::string("unit"));

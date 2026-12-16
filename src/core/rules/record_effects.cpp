@@ -1368,9 +1368,9 @@ bool record_charges_after_rapid_disembark(const GameState& state, const Unit& un
     return eligible;
 }
 
-int record_charge_bonus(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets) {
+int record_charge_bonus(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets, bool widest) {
     if (rules_of(state) == nullptr) return 0;
-    const std::vector<Modifier> mods = record_charge_modifiers(state, unit, targets);
+    const std::vector<Modifier> mods = record_charge_modifiers(state, unit, targets, widest);
     if (mods.empty()) return 0;
     // M160 (D-166, M1): its detrimental modifiers ignored where a record says so (Siege Crawler).
     const IgnoreModifiers ignore = record_roll_effects(state, unit, ModifiedValue::ChargeRoll).ignore;
@@ -1378,7 +1378,7 @@ int record_charge_bonus(const GameState& state, const Unit& unit, const std::vec
 }
 
 std::vector<Modifier> record_charge_modifiers(const GameState& state, const Unit& unit,
-                                              const std::vector<UnitId>& targets) {
+                                              const std::vector<UnitId>& targets, bool widest) {
     const ArmyRulesState* ar = rules_of(state);
     if (ar == nullptr) return {};
     std::vector<Modifier> out;
@@ -1411,10 +1411,11 @@ std::vector<Modifier> record_charge_modifiers(const GameState& state, const Unit
             const Unit* u = state.find_unit(t);
             return u != nullptr && u->side != unit.side && unit_matches(state, *m->charge_target, owner, *u);
         });
-        if (selected) out.push_back(sourced(m->modifier, ri));
+        if (selected && !(widest && !improves(ModifiedValue::ChargeRoll, m->modifier))) out.push_back(sourced(m->modifier, ri));
     });
     // M163 (D-169): the modifiers of each selected target's records "against" the Charge rolls that select it (Siegecraft).
     for (const UnitId t : targets) {
+        if (widest) break;  // a target's penalty narrows only the sets that select it
         const Unit* target = state.find_unit(t);
         if (target == nullptr || target->side == unit.side) continue;
         for_each_owned_block(state, *ar, *target, nullptr, [&](std::uint32_t ri, Side, const RecordBlock& b) {

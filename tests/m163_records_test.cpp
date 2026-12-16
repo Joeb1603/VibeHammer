@@ -37,6 +37,7 @@
 #include "core/rules/weapon_abilities.hpp"
 #include "core/serialization/engine_json.hpp"
 #include "core/serialization/json.hpp"
+#include "core/engine/internal.hpp"
 #include "core/rules/attack_sequence.hpp"
 #include "core/state/game_state.hpp"
 #include "core/state/rule_record.hpp"
@@ -389,6 +390,24 @@ TEST(D169_Json, TheNewStateFieldsRoundTripAndAreWrittenOnlyWhenSet) {
     EXPECT_FALSE(Json(rules).contains("strike_force"));
     rules.strike_force = true;
     EXPECT_EQ(Json(rules).get<ArmyRulesState>(), rules);
+    // Codex on PR 120: the successful critical thresholds (Pitiless Cannonade, Warmaster's Gift), written only when set.
+    AttackProfile profile;
+    profile.skill = 3;
+    EXPECT_FALSE(Json(profile).contains("critical_hit_on_success"));
+    EXPECT_FALSE(Json(profile).contains("critical_wound_on_success"));
+    EXPECT_EQ(Json(profile).get<AttackProfile>().critical_hit_on_success, 6);
+    EXPECT_EQ(Json(profile).get<AttackProfile>().critical_wound_on_success, 6);
+    profile.critical_hit_on_success = 5;
+    EXPECT_EQ(Json(profile).at("critical_hit_on_success"), 5);
+    EXPECT_EQ(Json(profile).get<AttackProfile>(), profile);
+    profile.critical_hit_on_success = 6;
+    profile.critical_wound_on_success = 5;
+    EXPECT_EQ(Json(profile).at("critical_wound_on_success"), 5);
+    EXPECT_FALSE(Json(profile).contains("critical_hit_on_success"));
+    EXPECT_EQ(Json(profile).get<AttackProfile>(), profile);
+    // A record's "bearer" on a has_shot trigger (Warp Tracer) is in its RecordOn (compared by value).
+    const RuleRecord tracer = parse_rule_record(record_json("warp_tracer"), "x");
+    EXPECT_TRUE(tracer.effects.front().trigger->bearer);
 }
 
 // ==== The filter parts (D-169) ====
@@ -854,6 +873,42 @@ TEST(AR_IronboundEnmity, WoundPlus1WithinRangeOfAnObjective) {
     EXPECT_EQ(e.while_unit->objective, RecordObjectiveRange::Any);
 }
 
+// Codex on PR 120: "after the bearer has shot, select one enemy unit hit by one or more of those attacks": the bearer's
+// attacks only, in an attached unit too.
+TEST(AR_WarpTracer, OnlyTheBearersAttacksAndHits) {
+    Json lord = enhanced(chaos_lord(), "Warp Tracer", "Chaos Lord");
+    lord["attached_to"] = 0;
+    GameState gs = battle("Fellhammer Siege-host", {legionaries(), lord}, {termagants()}, "Warp Tracer");
+    gs = at(std::move(gs), Stage::Shoot, Side::A);
+    const Unit& body = unit_with(gs, Side::A, "Aspiring Champion");
+    const UnitId gants = unit_with(gs, Side::B, "Termagants").id;
+    ModelId lord_model{};
+    ModelId legionary{};
+    for (const Model& m : body.models) {
+        if (m.type_name == "Chaos Lord") lord_model = m.id;
+        if (m.type_name == "Aspiring Champion") legionary = m.id;
+    }
+    const std::uint32_t tracer = record_index(gs, "Warp Tracer");
+    const auto fired = [&](ModelId shooter) {
+        detail::Trigger t;
+        t.kind = RecordTrigger::HasShot;
+        t.unit = body.id;
+        t.shooters = {shooter};
+        t.hits = {{shooter, gants}};
+        std::vector<UnitId> candidates;
+        bool found = false;
+        for (const TriggeredRule& r : detail::triggered_rules(gs, t)) {
+            if (r.record != tracer) continue;
+            found = true;
+            candidates = r.candidates;
+        }
+        return found ? std::optional<std::vector<UnitId>>(candidates) : std::nullopt;
+    };
+    EXPECT_FALSE(fired(legionary).has_value());  // only the bodyguards shot
+    ASSERT_TRUE(fired(lord_model).has_value());
+    EXPECT_EQ(*fired(lord_model), std::vector<UnitId>{gants});
+}
+
 TEST(AR_WarpTracer, AfterShootingOneEnemyUnitHitLosesCover) {
     const RuleRecord e_rec = parse_rule_record(record_json("warp_tracer"), "x");
     const RecordEffect& e = e_rec.effects.front();
@@ -932,6 +987,9 @@ TEST(AR_Siegecraft, EnemyChargeRollsAtTheUnitSubtract2NotCumulative) {
     EXPECT_EQ(charge_net(gs, t, {c}), 0);
     in_force(gs, "SIEGECRAFT", c);
     EXPECT_EQ(charge_net(gs, t, {l, c}), -2);  // not cumulative: the most negative one
+    // Codex on PR 120: the widest reach of every set (11.02's bound) has no target's penalty in it: Siegecraft narrows
+    // only the sets that select its unit.
+    EXPECT_EQ(record_charge_bonus(gs, t, {l, c}, true), 0);
     EXPECT_EQ(charge_net(gs, unit_with(gs, Side::A, "Cultist Champion"), {t.id}), 0);  // its own charges unchanged
 }
 

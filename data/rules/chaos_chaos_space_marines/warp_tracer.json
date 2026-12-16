@@ -10,7 +10,8 @@
       "when": {
         "on": "has_shot",
         "phase": "shooting",
-        "player": "self"
+        "player": "self",
+        "bearer": true
       },
       "who": "selected",
       "for": "phase",

@@ -321,7 +321,9 @@ void apply_move_roll(GameState& state, RollKind roll, const std::vector<int>& fa
 void apply_charge_roll(GameState& state, const std::vector<int>& faces, Events& events);  // 11.02, charge.cpp
 // M150 (D-152): `u`'s charge roll for the charge targets `targets`, with the records' modifiers for them (Eager for
 // Vengeance); the roll as it stands without one.
-[[nodiscard]] int charge_roll_for(const GameState& state, const Unit& u, const std::vector<UnitId>& targets);
+// M163 (D-169): `widest`: the bound of every set drawn from `targets` (record_charge_bonus's).
+[[nodiscard]] int charge_roll_for(const GameState& state, const Unit& u, const std::vector<UnitId>& targets,
+                                  bool widest = false);
 [[nodiscard]] event::ChargeRolled charge_roll_result(const GameState& state, UnitId unit,
                                                      const std::vector<int>& faces);
 // RandomAttacks, Hit, Wound, Save, Damage and [HAZARDOUS]'s Hazard rolls; attack_flow.cpp.
