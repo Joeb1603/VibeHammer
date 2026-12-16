@@ -740,12 +740,19 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 if (o.units && !record_unit_matches(state, *o.units, a.side, *u)) continue;
                 if (!army) r.unit = u->id;
                 if (e.who == RecordWho::Models) r.models = sources_in(*u, a.models);
+                // M163 (D-169): "after the bearer has shot": the rule's own models' attacks, whatever its "who".
+                std::vector<ModelId> attackers;
+                if (o.bearer) attackers = sources_in(*u, a.models);
                 if (t.kind == RecordTrigger::HasShot || t.kind == RecordTrigger::HasFought) {  // the subject made attacks
                     if (e.who == RecordWho::Models) {
                         std::erase_if(r.models, [&t](ModelId m) { return !contains(t.shooters, m); });
                         if (r.models.empty()) continue;
                     } else if (t.shooters.empty()) {
                         continue;
+                    }
+                    if (o.bearer) {
+                        std::erase_if(attackers, [&t](ModelId m) { return !contains(t.shooters, m); });
+                        if (attackers.empty()) continue;
                     }
                 }
                 if (t.kind == RecordTrigger::AttackAllocated) {
@@ -759,7 +766,8 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     return x != nullptr && x->psychic;
                 });
                 for (const auto& [model, hit] : psychic ? t.psychic_hits : t.hits) {
-                    if ((r.models.empty() || contains(r.models, model)) && !contains(r.candidates, hit)) {
+                    if ((r.models.empty() || contains(r.models, model)) && (!o.bearer || contains(attackers, model)) &&
+                        !contains(r.candidates, hit)) {
                         r.candidates.push_back(hit);
                     }
                 }

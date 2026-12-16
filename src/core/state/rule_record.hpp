@@ -639,6 +639,10 @@ struct RecordOn {
     // M162 (D-168, T11): rule_used's "if": {"option": N}: the used rule's choice was its option N (1-based), or every
     // option (a rider's "select both abilities"): "each time a unit ... gains [LETHAL HITS] as the result of a Dark Pact".
     std::uint32_t option = 0;
+    // M163 (D-169, Codex on PR 120): has_shot's and has_fought's "bearer": true: the rule's models' own attacks ("after
+    // the bearer has shot, select one enemy unit hit by one or more of those attacks"), whatever the effect's "who": the
+    // trigger needs one of them to have attacked, and only their hits are its candidates.
+    bool bearer = false;
     friend bool operator==(const RecordOn&, const RecordOn&) = default;
 };
 

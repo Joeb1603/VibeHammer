@@ -208,11 +208,15 @@ struct RecordInEffect {
                                                                    const Unit& target);
 // The net of the records' modifiers of `unit`'s charge roll for the charge targets `targets` (Eager for Vengeance: +1
 // when its focus of hatred is one of them, 11.04); 0 with no record.
-[[nodiscard]] int record_charge_bonus(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets);
+// M163 (D-169, Codex on PR 120): `widest` gives the bound of every set of targets drawn from `targets` (the widest a
+// charge can reach): no target's modifiers "against" the roll (Siegecraft) and no negative one for a charge target, so
+// a penalty of a unit that may not be selected never narrows the others' reach.
+[[nodiscard]] int record_charge_bonus(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets,
+                                      bool widest = false);
 // M153 (D-155): the same modifiers, each with its record as source (record_charge_bonus is their net), for the client's
 // charge card.
 [[nodiscard]] std::vector<Modifier> record_charge_modifiers(const GameState& state, const Unit& unit,
-                                                            const std::vector<UnitId>& targets);
+                                                            const std::vector<UnitId>& targets, bool widest = false);
 // The consolidation block in force for `unit` that allows a Normal move instead (Overrun's, "until the end of the
 // phase"), or nullopt. M160 (D-166): a block that only sets or adds distance is record_fight_move_distance's.
 [[nodiscard]] std::optional<RecordConsolidation> record_consolidation(const GameState& state, const Unit& unit);

@@ -114,7 +114,9 @@ std::vector<std::vector<UnitId>> charge_target_sets(const GameState& state, cons
     }
     // M160 (D-166, M1): a modifier for every Charge roll too (an untargeted one, "-2": the widest may be the roll itself).
     const bool modified = !enemies.empty() && !record_charge_modifiers(state, u, enemies).empty();
-    const int widest = modified ? std::max(roll, charge_roll_for(state, u, enemies)) : roll;
+    // M163 (D-169, Codex on PR 120): the bound of every set, no target's penalty in it (Siegecraft narrows only the sets
+    // that select its unit, checked below).
+    const int widest = modified ? std::max(roll, charge_roll_for(state, u, enemies, true)) : roll;
     std::vector<std::vector<UnitId>> out = nonempty_subsets(eligible_charge_targets(state, u, widest, heroic));
     if (!modified) return out;
     std::erase_if(out, [&](const std::vector<UnitId>& set) {
@@ -127,9 +129,9 @@ std::vector<std::vector<UnitId>> charge_target_sets(const GameState& state, cons
 
 }  // namespace
 
-int charge_roll_for(const GameState& state, const Unit& u, const std::vector<UnitId>& targets) {
+int charge_roll_for(const GameState& state, const Unit& u, const std::vector<UnitId>& targets, bool widest) {
     const int roll = charge_roll_of(u);
-    const int bonus = record_charge_bonus(state, u, targets);
+    const int bonus = record_charge_bonus(state, u, targets, widest);
     if (bonus == 0) return roll;
     // 02.02.01: a charge roll is never greater than 12; 15.11 Into the Fray's 6 (own decision: on the roll as it stands).
     return into_the_fray(state, std::clamp(roll + bonus, 0, 12));

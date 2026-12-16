@@ -1342,7 +1342,8 @@ std::vector<MoveType> moves_of(const Json& m, const std::string& where) {
 }
 
 RecordOn on_of(const Json& w, const std::string& where, bool stratagem = false) {
-    only_keys(w, {"on", "phase", "player", "round", "rule", "units", "if", "moves", "victim", "how", "tests", "by"}, where);
+    only_keys(w, {"on", "phase", "player", "round", "rule", "units", "if", "moves", "victim", "how", "tests", "by", "bearer"},
+              where);
     RecordOn o;
     const Json& on = w.at("on");
     if (on.is_array()) {
@@ -1501,6 +1502,14 @@ RecordOn on_of(const Json& w, const std::string& where, bool stratagem = false) 
         const Json& t = w.at("tests");
         if (t != "battle_shock" && t != "leadership") fail(where, "D-165: \"tests\" is \"battle_shock\" or \"leadership\"");
         o.battle_shock_tests = t == "battle_shock";
+    }
+    if (w.contains("bearer")) {
+        if (!has_trigger(o, RecordTrigger::HasShot) && !has_trigger(o, RecordTrigger::HasFought)) {
+            fail(where, "D-169: \"bearer\" is a has_shot or has_fought trigger's");
+        }
+        if (!w.at("bearer").is_boolean() || !w.at("bearer").get<bool>()) fail(where, "D-169: \"bearer\" is true or absent");
+        if (stratagem) fail(where, "D-169: a stratagem's WHEN has no bearer");
+        o.bearer = true;
     }
     if (w.contains("by")) {
         if (!has_trigger(o, RecordTrigger::Targeted)) fail(where, "D-165: \"by\" is a targeted trigger's");
