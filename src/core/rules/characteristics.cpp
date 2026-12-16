@@ -1,6 +1,7 @@
 #include "core/rules/characteristics.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <vector>
 
 #include "core/rules/record_effects.hpp"
@@ -26,6 +27,18 @@ Modified with_records(const GameState& state, const Unit& unit, const Model& mod
                                      [](const Modifier& m) { return m.op == ModifierOp::Set; });
         if (!set) return unmodifiable(v);
         return apply_modifiers(v, 7, fx.modifiers, fx.ignore);
+    }
+    const bool set = std::any_of(fx.modifiers.begin(), fx.modifiers.end(),
+                                 [](const Modifier& m) { return m.op == ModifierOp::Set; });
+    if (v == ModifiedValue::InvulnSave && set) {
+        // M166 (D-172, own decision): a rule that gives a model "a 6+ invulnerable save" (Warp Field) never worsens a
+        // better one it has: the model uses the better (05.03 Saving Throw: its best save).
+        const Modified with = apply_modifiers(v, *base, fx.modifiers, fx.ignore);
+        std::vector<Modifier> rest;
+        std::copy_if(fx.modifiers.begin(), fx.modifiers.end(), std::back_inserter(rest),
+                     [](const Modifier& m) { return m.op != ModifierOp::Set; });
+        const Modified without = apply_modifiers(v, *base, rest, fx.ignore);
+        return with.value <= without.value ? with : without;
     }
     return apply_modifiers(v, *base, fx.modifiers, fx.ignore);
 }

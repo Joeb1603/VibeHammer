@@ -300,6 +300,8 @@ struct ChargeInProgress {
     // M113 (D-115): 21.03 / FAQ Q57: a FLYING unit declares whether it takes to the skies before its charge roll; it
     // stands with the roll (D-018). Absent until declared, and for a unit that can't FLY. JSON omitted when absent.
     std::optional<bool> take_to_the_skies{};
+    // M166 (D-172): the unit [HARPOONED] was used on when the charge was declared. JSON omitted when absent.
+    std::optional<UnitId> harpooned{};
     friend bool operator==(const ChargeInProgress&, const ChargeInProgress&) = default;
 };
 

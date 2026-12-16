@@ -1,0 +1,40 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "b6ac-f091-a018-dab2",
+    "name": "Feeding Frenzy",
+    "hash": "fnv1a64:2d21ad8aca710d04"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "type": "melee",
+              "target": {
+                "strength": "below_starting"
+              }
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "type": "melee",
+              "target": {
+                "strength": "below_half"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

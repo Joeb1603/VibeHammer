@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "13f7-1a3-eff-7393",
+    "name": "Domination of the Hive Mind (Aura)",
+    "hash": "fnv1a64:273a393fc906e568"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "modify": {
+            "value": "range_in",
+            "rule": "Synapse",
+            "set": 9
+          }
+        }
+      ]
+    }
+  ]
+}

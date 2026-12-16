@@ -120,5 +120,34 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 85
+      },
+      {
+        "min_models": 2,
+        "points": 160
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Rukkatrukk Squigbuggy",
+        "fixed": [
+          "Sawn-off Shotgun",
+          "Squig Launchas",
+          "Saw Blades"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -142,6 +142,31 @@ class Index:
             for v in o:
                 self._walk(v)
 
+    def entries_in(self, group: str) -> set[str]:
+        """M166 (D-172): the ids of the entries a group of that name holds ("Detachment": an army's detachment choices;
+        "Battle Traits": Crusade's)."""
+        cache = self.__dict__.setdefault("_entries_in", {})
+        if group not in cache:
+            ids: set[str] = set()
+
+            def under(o: dict) -> None:   # the group's entries, its subgroups' too
+                for k in ("selectionEntries", "entryLinks", "selectionEntryGroups"):
+                    for e in o.get(k, []):
+                        if k != "selectionEntryGroups":
+                            ids.add(e.get("id"))
+                            if e.get("targetId"):
+                                ids.add(e["targetId"])
+                        else:
+                            under(e)
+            for o in self.by_id.values():
+                if isinstance(o, dict) and o.get("name") == group:
+                    under(o)
+            cache[group] = ids
+        return cache[group]
+
+    def detachment_entries(self) -> set[str]:
+        return self.entries_in("Detachment")
+
     def deref(self, node: dict) -> dict:
         """Follow an entryLink/infoLink to its target, keeping the link's constraints."""
         if "targetId" not in node:
@@ -1450,9 +1475,14 @@ SCOPE_KEYWORDS = {"parent", "self", "model", "unit", "force", "roster", "ancesto
                   "primary-catalogue", "model-or-unit", "upgrade"}
 
 
+# M166 (D-172): "Enhancements - Upgrades" (an Upgrade enhancement's link on the datasheet, 25.04) is the roster data's,
+# skipped by the list reader like "Enhancements" (its abilities stay the datasheet's entry abilities).
+LB_ENHANCEMENTS = {"enhancements", "enhancements - upgrades"}
+
+
 def lb_skipped(name: str) -> bool:
     key = name.strip().lower()
-    return key in SKIPPED_SUBTREES or key in NON_WEAPON_SUBTREES
+    return key in SKIPPED_SUBTREES or key in NON_WEAPON_SUBTREES or key in LB_ENHANCEMENTS
 
 
 def joined(names: list[str]) -> str:
@@ -1540,6 +1570,7 @@ class ListReader:
         self.model_nodes = model_nodes
         self.model_types = model_types
         self.unread: list[str] = []
+        self.model_points = False   # M166 (D-172): the points are the model type's own, per model
         self.dropped_cons: set[str] = set()
         self.cost_types = {o["id"] for o in idx.by_id.values()
                            if isinstance(o, dict) and "defaultCostLimit" in o and o.get("id")}
@@ -1595,8 +1626,23 @@ class ListReader:
             return True
         return False
 
+    def detachment_group(self, g: dict) -> bool:
+        """M166 (D-172): a modifier group each of whose modifiers holds only with a detachment chosen in the force (the
+        Tyranid Warriors' "Warrior Bioform Onslaught modifiers": BATTLELINE and their copy limits): that detachment's
+        muster rule (M168), not the unit's list."""
+        mods = g.get("modifiers", [])
+        if not mods or g.get("modifierGroups"):
+            return False
+        dets = self.idx.detachment_entries()
+        return all(any(c.get("childId") in dets and c.get("type") == "atLeast" and c.get("scope") in ("force", "roster")
+                       for c in flat_conditions(m) + flat_conditions(g)) for m in mods)
+
     def check_modgroups(self, node: LNode, where: str) -> None:
         for g in node.modgroups:
+            if self.detachment_group(g):
+                print(f"note: D-079: '{where}': a detachment's modifier group, left to its muster rule (D-172)",
+                      file=sys.stderr)
+                continue
             extra = flat_conditions(g)
             associations = any(c.get("field") == "associations" for c in extra)  # leader attachments
             if g.get("modifierGroups"):
@@ -1639,7 +1685,7 @@ class ListReader:
                     walk(v)
         walk(node.raw)
         walk(node.link)
-        if key == "enhancements":
+        if key in LB_ENHANCEMENTS:
             if (node.bound("min") or 0) > 0:
                 self.fail(where, "a required Enhancements group")
         elif pts:
@@ -1652,7 +1698,12 @@ class ListReader:
     def read(self, comp_min: int, comp_max: int) -> dict | None:
         u = self.unit
         base = next((int(float(c["value"])) for c in u.raw.get("costs", []) if c.get("typeId") == PTS), None)
-        if base is None:
+        per_model = self.per_model_points(comp_min, comp_max) if base is None else None
+        if per_model is not None:
+            # M166 (D-172): no unit cost, its one model type's own (the Carnifexes' 90 a model): a bracket per size.
+            base = comp_min * per_model
+            self.model_points = True
+        elif base is None:
             self.fail(u.name, "no pts cost")
         copies_id, copies, incursion = None, None, None
         for c in u.cons:
@@ -1668,6 +1719,9 @@ class ListReader:
             else:
                 self.fail(u.name, f"constraint {c}")
         brackets, surcharge, strike_force = [], None, None
+        if per_model is not None:
+            brackets = [{"min_models": n, "points": n * per_model} for n in range(comp_min + 1, comp_max + 1)]
+        exact: list[int] = []   # M166 (D-172): the "equalTo" brackets below the composition's maximum
         for m in u.mods:
             if self.dropped_modifier(m) or self.visibility_modifier(m):
                 continue
@@ -1678,10 +1732,11 @@ class ListReader:
             # composition's maximum is the top bracket.
             if (plain and m.get("field") == PTS and m.get("type") == "set" and c.get("childId") == "model"
                     and c.get("field") == "selections" and c.get("scope") in (self.uid, "self")
-                    and (c.get("type") in ("atLeast", "greaterThan")
-                         or (c.get("type") == "equalTo" and int(float(c["value"])) == comp_max))):
+                    and c.get("type") in ("atLeast", "greaterThan", "equalTo")):
                 n = int(float(c["value"])) + (1 if c["type"] == "greaterThan" else 0)
                 brackets.append({"min_models": n, "points": int(float(m["value"]))})
+                if c["type"] == "equalTo" and n < comp_max:
+                    exact.append(n)   # M166 (D-172): read as a bracket when the next one starts at n + 1
             elif m.get("field") == PTS and m.get("type") == "increment" and self.surcharge_shape(m):
                 k = m["conditionGroups"][0]["localConditionGroups"][0]["value"]
                 surcharge = {"earlier_copies": int(float(k)), "points": int(float(m["value"]))}
@@ -1689,6 +1744,16 @@ class ListReader:
                     and c.get("childId") == INCURSION and c.get("scope") in ("roster", "force")
                     and c.get("type") == "atLeast" and float(c.get("value", 0)) == 1):
                 incursion = int(float(m["value"]))   # M136 (D-138): scoped to the force too
+            elif copies_id and m.get("field") == copies_id and m.get("type") == "set" and \
+                    self.incursion_unless_detachment(m):
+                # M166 (D-172): the Incursion limit unless a detachment is chosen (the Tyranid Warriors' 2, 3 in Warrior
+                # Bioform Onslaught, whose muster rule waits for M168): the limit without it, the stricter.
+                incursion = int(float(m["value"]))
+                print(f"note: D-079: {u.name}: Incursion's copy limit {incursion} read without its detachment's "
+                      "exception (D-172)", file=sys.stderr)
+            elif copies_id and m.get("field") == copies_id and m.get("type") == "set" and self.detachment_exception(m):
+                print(f"note: D-079: {u.name}: a copy limit of {m.get('value')} with a detachment, left to its muster "
+                      "rule (D-172)", file=sys.stderr)
             elif (plain and copies_id and m.get("field") == copies_id and m.get("type") == "set"
                     and c.get("childId") == STRIKE_FORCE and c.get("scope") in ("roster", "force")
                     and c.get("type") == "atLeast" and float(c.get("value", 0)) == 1):
@@ -1712,6 +1777,9 @@ class ListReader:
             print(f"note: D-079: {u.name}: size bracket {b} is above the composition's {comp_max} models; left out "
                   "(D-170)", file=sys.stderr)
         brackets = [b for b in brackets if b["min_models"] <= comp_max]
+        for n in exact:
+            if not any(b["min_models"] == n + 1 for b in brackets):
+                self.fail(u.name, f"an 'equalTo {n}' size bracket with no bracket from {n + 1} models")
         points = [{"min_models": comp_min, "points": base}] + sorted(brackets, key=lambda b: b["min_models"])
         if any(a["min_models"] >= b["min_models"] for a, b in zip(points, points[1:])) or \
                 points[-1]["min_models"] > comp_max:
@@ -1727,6 +1795,55 @@ class ListReader:
         out["wargear"] = wargear
         out["unit_limits"] = self.unit_limits
         return out
+
+    def per_model_points(self, comp_min: int, comp_max: int) -> int | None:
+        """M166 (D-172): a unit entry with no pts cost whose only model type has one (BSData's Carnifexes, Mucolid
+        Spores): that cost per model, when nothing else in the unit costs points."""
+        if len(self.model_nodes) != 1 or any(m.get("field") == PTS for m in self.unit.mods):
+            return None
+        p = self.model_nodes[0].pts()
+        if p <= 0 or any(m.get("field") == PTS for m in self.model_nodes[0].mods):
+            return None
+        return int(p)
+
+    def incursion_unless_detachment(self, m: dict) -> bool:
+        """M166 (D-172): a set conditioned on an "and" of Incursion and a detachment not chosen in the force."""
+        return self.size_and_detachment(m, INCURSION, "atLeast", "lessThan")
+
+    def detachment_exception(self, m: dict) -> bool:
+        """M166 (D-172): a set conditioned on a battle size and a detachment chosen in the force (the Tyranid Warriors'
+        6 and 4 in Warrior Bioform Onslaught): that detachment's muster rule (M168), dropped."""
+        return (self.size_and_detachment(m, INCURSION, "atLeast", "atLeast")
+                or self.size_and_detachment(m, INCURSION, "lessThan", "atLeast"))
+
+    def size_and_detachment(self, m: dict, size: str, size_type: str, det_type: str) -> bool:
+        if m.get("conditions") or m.get("repeats") or len(m.get("conditionGroups", [])) != 1:
+            return False
+        g = m["conditionGroups"][0]
+        conds = g.get("conditions", [])
+        if g.get("type") != "and" or g.get("conditionGroups") or g.get("localConditionGroups") or len(conds) != 2:
+            return False
+        inc = [c for c in conds if c.get("childId") == size and c.get("scope") in ("roster", "force")
+               and c.get("type") == size_type and float(c.get("value", 0)) == 1]
+        det = [c for c in conds if c.get("childId") in self.idx.detachment_entries() and c.get("scope") == "force"
+               and c.get("type") == det_type and float(c.get("value", 0)) == 1]
+        return len(inc) == 1 and len(det) == 1
+
+    def detachment_upgrade(self, k: "LNode") -> bool:
+        """M166 (D-172): an upgrade hidden unless a detachment is chosen in the force, with no points and no weapon (the
+        Trygon's CHARACTER upgrade of Subterranean Assault): that detachment's muster rule (M168), not the unit's list.
+        Or hidden unless a Crusade Battle Trait is selected (the Carnifex's Totemic Presence): another game mode."""
+        if k.is_group or k.type != "upgrade" or k.pts() != 0 or k.weapon() or k.kids():
+            return False
+        hide = [m for m in k.mods if m.get("field") == "hidden" and m.get("value") is True]
+        if len(hide) != 1:
+            return False
+        conds = flat_conditions(hide[0])
+        if any(c.get("childId") in self.idx.entries_in("Battle Traits") and c.get("type") == "lessThan"
+               for c in conds):
+            return True
+        return any(c.get("childId") in self.idx.detachment_entries() and c.get("type") == "lessThan"
+                   for c in conds) and all(c.get("scope") in ("force", "roster") for c in conds)
 
     def visibility_modifier(self, m: dict) -> bool:
         """M136 (D-138): a hide or show of the datasheet itself that depends on the army or the game mode (Crucible
@@ -1783,14 +1900,22 @@ class ListReader:
     def read_model(self, m: LNode, mt: dict) -> dict:
         where = f"{self.unit.name}/{m.name}"
         if not self.single:
-            if m.hidden or m.pts() != 0:
+            if m.hidden or (m.pts() != 0 and not self.model_points):
                 self.fail(where, "a hidden model type, or one with its own points")
             for c in m.cons:
                 if not self.dropped_constraint(c) and not (
                         c.get("field") == "selections" and c.get("scope") == "parent"
                         and c.get("type") in ("min", "max")):
                     self.fail(where, f"constraint {c}")
+            own_max = {c.get("id") for c in m.cons if c.get("type") == "max" and c.get("scope") == "parent"}
             for mod in m.mods:
+                if mod.get("field") in own_max and mod.get("type") == "increment" and \
+                        float(mod.get("value", 0)) > 0 and not self.dropped_modifier(mod):
+                    # M166 (D-172): a model type's maximum raised by another count (the Neurogaunts' second
+                    # Nodebeast at 20 Neurogaunts): the composition as read, a legal list without the extra model.
+                    print(f"note: D-079: '{where}': its maximum raised by {mod.get('value')} under conditions; read "
+                          "without it (D-172)", file=sys.stderr)
+                    continue
                 if not self.dropped_modifier(mod) and not self.model_error_group(mod, m, mt["max"]) \
                         and not self.per_models_error(mod, m, None, where):
                     self.fail(where, f"modifier {mod}")
@@ -1814,6 +1939,9 @@ class ListReader:
         for k in node.kids():
             kw = f"{where}/{k.name}"
             if k.type == "model" or self.skipped_ok(k, kw):
+                continue
+            if self.detachment_upgrade(k):
+                print(f"note: D-079: '{kw}': a detachment's upgrade, left to its muster rule (D-172)", file=sys.stderr)
                 continue
             if k.hidden:
                 self.fail(kw, "a hidden entry or group")

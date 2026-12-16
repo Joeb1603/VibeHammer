@@ -1,0 +1,49 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "56db-d7c-b349-677f",
+    "name": "Subterranean Tunnels",
+    "hash": "fnv1a64:f71c00e9e4c8efe7"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "set_up": {
+            "deep_strike": true,
+            "more_than_in": 6
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "set_up",
+        "how": [
+          "deep_strike"
+        ],
+        "if": {
+          "unit": {
+            "near": {
+              "within_in": 9,
+              "units": {
+                "side": "enemy"
+              }
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "for": "turn",
+      "do": [
+        {
+          "ineligible": {
+            "charge": true
+          }
+        }
+      ]
+    }
+  ]
+}

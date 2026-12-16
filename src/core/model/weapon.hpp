@@ -111,6 +111,12 @@ struct IndirectFire {
 struct Precision {
     friend bool operator==(const Precision&, const Precision&) = default;
 };
+// M166 (D-172): the Tyranids' [HARPOONED] (the app's Codex errata, docs/gdmissions/changelog/factions/v931): when its
+// unit declares a charge, if an enemy MONSTER or VEHICLE unit within 12" was hit by an attack made by this weapon this
+// turn, +2 to its charge rolls until the end of the phase and it must end that charge move engaged with that unit.
+struct Harpooned {
+    friend bool operator==(const Harpooned&, const Harpooned&) = default;
+};
 // Anything not recognised. Loaded and displayed; a profile with one can't be selected (D-071).
 struct Unknown {
     std::string text;
@@ -123,7 +129,8 @@ using WeaponAbility =
                  ability::Blast, ability::TwinLinked, ability::Torrent, ability::Hazardous,
                  ability::DevastatingWounds, ability::SustainedHits, ability::ExtraAttacks, ability::IgnoresCover,
                  ability::Unknown, ability::Anti, ability::Melta, ability::Lance, ability::LethalHits,
-                 ability::Psychic, ability::Cleave, ability::OneShot, ability::IndirectFire, ability::Precision>;
+                 ability::Psychic, ability::Cleave, ability::OneShot, ability::IndirectFire, ability::Precision,
+                 ability::Harpooned>;
 // New alternatives are appended after Unknown: the bots' state_hash hashes the variant's index, so the older ones keep
 // theirs.
 

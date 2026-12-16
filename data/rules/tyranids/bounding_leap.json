@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f15b-9f9c-9bf0-8160",
+    "name": "Bounding Leap",
+    "hash": "fnv1a64:a25907f585a90cb0"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "eligible": {
+            "charge": [
+              "advanced"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

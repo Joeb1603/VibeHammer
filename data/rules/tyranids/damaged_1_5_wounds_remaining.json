@@ -1,0 +1,40 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheets": [
+      "cd6d-87b3-125a-f372",
+      "30d0-521c-1d45-f57b",
+      "2c2d-a2f9-61a8-a6c6",
+      "6249-358f-27d7-ef60",
+      "2bbb-d811-15f7-1a81",
+      "56db-d7c-b349-677f",
+      "bbfd-5b01-5bd3-a28b",
+      "5720-2873-8c2c-edc3",
+      "6a9b-8e2f-edac-fa2d"
+    ],
+    "name": "Damaged: 1-5 Wounds Remaining",
+    "hash": "fnv1a64:bf58137c98eff88d"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "wounds_remaining": {
+            "from": 1,
+            "to": 5
+          }
+        }
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

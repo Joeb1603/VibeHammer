@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "c10d-772e-a54f-a2b9",
+    "name": "Hypersensory Array",
+    "hash": "fnv1a64:32de913b297f61a6"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle_round",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1,
+            "stratagems": [
+              "RapidIngress",
+              "HeroicIntervention"
+            ],
+            "regardless": true
+          }
+        }
+      ]
+    }
+  ]
+}

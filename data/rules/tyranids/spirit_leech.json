@@ -1,0 +1,47 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "b622-a22-a04f-6303",
+    "name": "Spirit Leech (Aura, Psychic)",
+    "hash": "fnv1a64:a9d3b63f8c5c3470"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "test_taken",
+        "tests": "battle_shock",
+        "units": {
+          "side": "enemy",
+          "within_in": 6
+        },
+        "if": {
+          "passed": false,
+          "unit": {
+            "models": {
+              "contains": [
+                "Neurothrope"
+              ]
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "mortal_wounds": {
+            "dice": "D3",
+            "units": "trigger",
+            "psychic": true
+          }
+        },
+        {
+          "heal": {
+            "dice": "D3",
+            "one_model": true
+          }
+        }
+      ]
+    }
+  ]
+}

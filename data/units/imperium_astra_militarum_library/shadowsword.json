@@ -159,5 +159,85 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 375
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 30
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Shadowsword",
+        "fixed": [
+          "Volcano cannon",
+          "Armoured tracks",
+          "Lascannon",
+          "Twin heavy bolter"
+        ],
+        "slots": [
+          {
+            "name": "Sponsons",
+            "default": "2 Twin Heavy Flamers",
+            "options": [
+              {
+                "name": "2 Twin Heavy Flamers",
+                "weapons": [
+                  "Twin heavy flamer"
+                ]
+              },
+              {
+                "name": "2 Twin Heavy Bolters",
+                "weapons": [
+                  "Twin heavy bolter"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Additional sponsons",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "2 Lascannons and 2 Twin Heavy Bolters",
+                "weapons": [
+                  "Lascannon",
+                  "Twin heavy bolter"
+                ]
+              },
+              {
+                "name": "2 Lascannons and 2 Twin Heavy Flamers",
+                "weapons": [
+                  "Lascannon",
+                  "Twin heavy flamer"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "weapons": [
+              "Twin heavy bolter"
+            ],
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "unit_limits": []
   }
 }

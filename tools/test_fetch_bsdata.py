@@ -1886,5 +1886,75 @@ class D170_ListBuilding(unittest.TestCase):
         self.assertIn("left out (D-170)", err)
 
 
+class D172_ListBuilding(unittest.TestCase):
+    """M166 (D-172): the forms the Tyranids' datasheets without list building needed."""
+
+    DETACHMENTS = {"id": "det-group", "name": "Detachment", "type": "upgrade",
+                   "selectionEntries": [{"id": "det-x", "name": "Some Onslaught", "type": "upgrade"}]}
+
+    @staticmethod
+    def beasts(cost: int = 90, **unit_kw) -> dict:
+        """A unit of 1-2 Beasts with no unit cost, the model type costing points."""
+        beast = {"id": "b1", "name": "Beast", "type": "model", "costs": [{"typeId": PTS, "value": cost}],
+                 "profiles": [profile("Beast", **STATS, Base="60mm")], "selectionEntries": [weapon_entry("w1", "Claws")],
+                 "constraints": [{"type": "min", "field": "selections", "scope": "parent", "value": 1},
+                                 {"type": "max", "field": "selections", "scope": "parent", "value": 2}]}
+        copies = {"id": "u-copies", "type": "max", "field": "selections", "scope": "roster", "value": 3}
+        return unit("u", "Beasts", constraints=[copies], selectionEntries=[beast], **unit_kw)
+
+    def test_a_model_types_own_points_are_a_bracket_per_size(self):
+        out, err = convert(self.beasts())
+        self.assertIn("list_building", out, err)
+        self.assertEqual(out["list_building"]["points"], [{"min_models": 1, "points": 90},
+                                                          {"min_models": 2, "points": 180}])
+
+    def test_an_equal_to_bracket_below_the_maximum_needs_the_next_one(self):
+        def bracket(kind: str, n: int, pts: int) -> dict:
+            return {"field": PTS, "type": "set", "value": pts, "conditions": [
+                {"childId": "model", "field": "selections", "scope": "u", "type": kind, "value": n}]}
+        squad = D170_ListBuilding.squad()
+        squad["modifiers"] = [bracket("equalTo", 6, 120), bracket("atLeast", 7, 200)]
+        out, err = convert(squad)
+        self.assertIn("list_building", out, err)
+        self.assertEqual(out["list_building"]["points"], [{"min_models": 5, "points": 100},
+                                                          {"min_models": 6, "points": 120},
+                                                          {"min_models": 7, "points": 200}])
+        squad["modifiers"] = [bracket("equalTo", 6, 120)]
+        out, err = convert(squad)
+        self.assertNotIn("list_building", out)
+        self.assertIn("'equalTo 6' size bracket", err)
+
+    def test_an_upgrade_enhancements_link_is_the_roster_datas(self):
+        group = {"id": "g-enh", "name": "Enhancements - Upgrades", "selectionEntries": [
+            {"id": "e1", "name": "Adrenal Glands", "type": "upgrade", "costs": [{"typeId": PTS, "value": 10}]}]}
+        out, err = convert(self.beasts(selectionEntryGroups=[group]))
+        self.assertIn("list_building", out, err)
+        self.assertNotIn("Adrenal Glands", json.dumps(out["list_building"]))
+
+    def test_a_detachments_upgrade_is_left_to_its_muster_rule(self):
+        hide = {"field": "hidden", "type": "set", "value": True, "conditions": [
+            {"childId": "det-x", "field": "selections", "scope": "force", "type": "lessThan", "value": 1}]}
+        upgrade = {"id": "up", "name": "Character", "type": "upgrade", "modifiers": [hide]}
+        beasts = self.beasts()
+        beast = beasts["selectionEntries"][0]
+        beast["selectionEntries"] = beast["selectionEntries"] + [upgrade]
+        out, err = convert(beasts, self.DETACHMENTS)
+        self.assertIn("list_building", out, err)
+        self.assertIn("a detachment's upgrade, left to its muster rule (D-172)", err)
+
+    def test_the_incursion_limit_unless_a_detachment_is_read_without_its_exception(self):
+        def cond(child: str, kind: str) -> dict:
+            return {"childId": child, "field": "selections", "scope": "force", "type": kind, "value": 1}
+        unless = {"field": "u-copies", "type": "set", "value": 2, "conditionGroups": [
+            {"type": "and", "conditions": [cond(fb.INCURSION, "atLeast"), cond("det-x", "lessThan")]}]}
+        exception = {"field": "u-copies", "type": "set", "value": 6, "conditionGroups": [
+            {"type": "and", "conditions": [cond(fb.INCURSION, "lessThan"), cond("det-x", "atLeast")]}]}
+        out, err = convert(self.beasts(modifiers=[unless, exception]), self.DETACHMENTS)
+        self.assertIn("list_building", out, err)
+        self.assertEqual(out["list_building"]["max_copies"], {"default": 3, "incursion": 2})
+        self.assertIn("read without its detachment's exception (D-172)", err)
+        self.assertIn("left to its muster rule (D-172)", err)
+
+
 if __name__ == "__main__":
     sys.exit(0 if unittest.main(exit=False, verbosity=1).result.wasSuccessful() else 1)

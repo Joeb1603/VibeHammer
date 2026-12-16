@@ -306,5 +306,69 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 100
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Warboss",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Kustom Choppa",
+            "default": "Kustom Choppa",
+            "options": [
+              {
+                "name": "Kustom Choppa",
+                "weapons": [
+                  "Kustom Choppa"
+                ]
+              },
+              {
+                "name": "Power Klaw",
+                "weapons": [
+                  "Power Klaw"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Kustom Shoota",
+            "default": "Kustom Shoota",
+            "options": [
+              {
+                "name": "Kustom Shoota",
+                "weapons": [
+                  "Kustom Shoota"
+                ]
+              },
+              {
+                "name": "Kombi-skorcha",
+                "weapons": [
+                  "Kombi-skorcha"
+                ]
+              },
+              {
+                "name": "Kombi-rokkit",
+                "weapons": [
+                  "Kombi-rokkit"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

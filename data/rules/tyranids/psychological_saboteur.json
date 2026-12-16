@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "642f-9302-4fdc-ab68",
+    "name": "Psychological Saboteur (Aura)",
+    "hash": "fnv1a64:788f6b8167eb3f01"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 12,
+          "units": {
+            "side": "enemy",
+            "battle_shocked": true
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "subtract": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "against": true,
+              "attacker": {
+                "keywords": [
+                  "TYRANIDS"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

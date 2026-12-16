@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2c2d-a2f9-61a8-a6c6",
+    "name": "Encephalic Diffusion (Aura, Psychic)",
+    "hash": "fnv1a64:a40989a208c8ea93"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "enemy"
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "subtract": 1
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "enemy",
+            "strength": "below_half"
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

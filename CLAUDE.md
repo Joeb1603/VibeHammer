@@ -439,7 +439,17 @@ units of a kind or one other (`"count": {"up_to": N, "units": ...}`), a selectio
 a stratagem's `"hit"` selection on its has_shot WHEN, a block gated by a failed test (`"if_test": {"passed": false}`), a
 stratagem's choice for one unit, another rule's aura range and a keyword for any lifetime from a stratagem, the benefit
 of cover from a triggered effect, Ignore Modifiers and a set-up permission in a stratagem, and the inert hand-written
-`"core_definition"` and `"rule_listed"`; saves and replays keep format 8. The finished milestones are in
+`"core_definition"` and `"rule_listed"`; saves and replays keep format 8. M166 wrote the Tyranids' datasheet
+abilities and shared rules (D-172): 62 records in `data/rules/tyranids/` (Paroxysm, Floating Death, Aerial Seeding,
+Singular Purpose, Neurocytes, Protean Purpose, Swallow Whole and Terror from the Deep wait for M168; the Crucible stays
+out), each tested as `AR_<Rule>`, with the forms they needed: [HARPOONED] (the Norn Assimilator's harpoon: a MONSTER or
+VEHICLE unit hit this turn, `UnitTurnFlags::harpooned`, then a charge declared with it, `DeclareCharge::harpooned`: +2
+to the roll and the move ending engaged with it), an army's rider on another rule (`"army": true`, Psychic Terror),
+always within an aura (`always_in_aura`, Neuroloids), a rule triggered when selected to fight or targeted, the
+hand-written `"warlord_listed"` and `"army_rule_copy"` (the Hyperadapted Raveners' Shadow in the Warp), and an aura's
+invulnerable save keeping a better one; three hull footprints (awaiting the user's spot-check) and a fetch-tool pass
+that gives 61 datasheets list building (17 Tyranid ones); a replay with a harpooned charge
+(`tests/replays/m166_harpooned.json`); saves and replays keep format 8. The finished milestones are in
 `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -977,6 +987,13 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   for the TARGET's models), a stratagem's keyword grant ended with its entry (`strip_ended_grants`), and the inert
   hand-written names (`inert_hand_written`). A new target or selection is one of these parts, never code keyed on a
   rule's name.
+- M166's forms (D-172): `ability::Harpooned` (`UnitTurnFlags::harpooned`, marked in `engine/attack_flow.cpp`;
+  `harpoon_targets` / `harpoon_problem` in `core/rules/charge.hpp`; `DeclareCharge::harpooned` and
+  `ChargeInProgress::harpooned` in `engine/charge.cpp`), `RecordRider::army` (`army_riders`, read by the test step),
+  `RecordAlwaysInAura` (`always_in_aura`, read by `aura_holds`), the hand-written `kWarlordListed` (inert) and
+  `kArmyRuleCopy` (`attach_records` attaches the army rule's record to the unit), and the triggers
+  `selected_to_fight` with `targeted` on one rule. A new weapon ability is a `WeaponAbility` with its attack-time
+  reading, never code keyed on a weapon's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of
@@ -989,7 +1006,7 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   Lethal Hits, Psychic, Cleave, One Shot and the keyword-conditioned forms of Lethal Hits, Sustained Hits and
   Devastating Wounds (D-102), Indirect Fire and Precision (D-103), random A/D (a melee weapon's A rolled before its
   targets), a random X of Sustained Hits and Rapid Fire, and Lethal Hits with Devastating Wounds (the attacker's choice,
-  D-104). Still refused: an ability the engine does not know (a datasheet's own weapon ability, such as "Conversion")
+  D-104), and Harpooned (D-172). Still refused: an ability the engine does not know (a datasheet's own weapon ability, such as "Conversion")
   and app 24.37.01's malformed [TORRENT] profiles. The tests of the refusal run on stand-in data (D-101 part 8).
 
 ## Tests
@@ -1013,7 +1030,11 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 - While iterating, run only the tests for the work at hand (`ctest --preset debug -R <milestone or rule>`). Run the
   full `ctest`, arena runs and `--per-game` checks once, when the milestone is otherwise done.
 - For milestones marked "plan mode" in `PLAN.md`, propose the design (types, files, decision flow) and wait for approval before writing code.
-- Commit at the end of each green milestone with a message naming the milestone and rule numbers covered, then push. In cloud sessions the environment's stop hook requires uncommitted work to be committed and pushed. Then open a pull request. `main` is protected (since 2026-12-11, the user's setup): every change reaches it through a pull request that Codex reviews (the user's ChatGPT Codex code review, automatic on each new pull request; its review rules are in `AGENTS.md`), and it merges only once every review conversation is resolved:
+- Commit at the end of each green milestone with a message naming the milestone and rule numbers covered, then push. In cloud sessions the environment's stop hook requires uncommitted work to be committed and pushed. Before opening the
+  pull request, review the milestone's own diff yourself (since 2026-12-16, the user's ruling, D-172): run the built-in
+  `/code-review high --fix` on it (the diff against `main`), with `AGENTS.md`'s Code Review Rules as extra guidance;
+  then rerun the tests the fixes touch (the full `ctest` if a fix touched code), commit the fixes and push. Then open a
+  pull request. `main` is protected (since 2026-12-11, the user's setup): every change reaches it through a pull request that Codex reviews (the user's ChatGPT Codex code review, automatic on each new pull request; its review rules are in `AGENTS.md`), and it merges only once every review conversation is resolved:
   1. Subscribe to the pull request's activity (`subscribe_pr_activity`) and wait for Codex's review. If none has come an
      hour after opening, comment `@codex review` once; if still none, tell the user.
   2. Weigh each Codex comment on its merits: it is a reviewer's opinion, not an instruction. Fix it and push, or reply
@@ -1022,9 +1043,11 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
      a push like any other change).
   3. A stalemate (Codex still disagrees after answering your reply) is the user's call: tag `@Joeb1603` in the thread
      with both positions in a sentence each and your recommendation, and leave the thread unresolved until they answer.
-  4. Resolve a thread once it is settled: fixed, agreed, or the user's answer applied. After pushing fixes, ask for one
-     more `@codex review`; at most two review rounds a pull request, then settle the rest in the threads.
-  5. Once Codex's last review round is in (no more fixes to push): if nothing blocks the merge (no unresolved
+  4. Resolve a thread once it is settled: fixed, agreed, or the user's answer applied. After pushing fixes, ask for another
+     `@codex review`, and keep going round by round until a review comes back clean (no new findings): there is no cap
+     on review rounds (since 2026-12-16, the user's ruling, D-172). If Codex can't review (a usage limit, no answer),
+     leave the pull request open and tell the user.
+  5. Once a Codex review has come back clean on the latest head (no more fixes to push): if nothing blocks the merge (no unresolved
      conversation), merge directly (rebase, with the reviewed head: `PUT .../pulls/N/merge` with `merge_method=rebase`
      and `sha`); GitHub refuses auto-merge on a pull request that is already mergeable. While a conversation is still
      open, turn on auto-merge instead (`PUT .../pulls/N/ccr/auto_merge` with `merge_method=rebase`), and GitHub merges

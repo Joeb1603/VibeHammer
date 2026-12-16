@@ -1,0 +1,55 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "5815-871c-9260-287a",
+    "name": "Adaptive Instincts (Once per turn, per unit)",
+    "hash": "fnv1a64:7bd0384bb752e152"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": [
+          "selected_to_fight",
+          "targeted"
+        ],
+        "phase": "fight"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "for": "phase",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [
+                {
+                  "modify": {
+                    "value": "S",
+                    "add": 1,
+                    "attacks": {
+                      "type": "melee"
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "T",
+                    "add": 1
+                  }
+                }
+              ]
+            ],
+            "names": [
+              "+1 S to melee attacks",
+              "+1 T"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

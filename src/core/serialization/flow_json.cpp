@@ -270,6 +270,7 @@ void to_json(Json& j, const ChargeInProgress& v) {
     j = Json{{"unit", v.unit}};
     if (v.heroic) j["heroic"] = *v.heroic;  // D-097 (15.11 Heroic Intervention's mode): omitted when absent
     if (v.take_to_the_skies) j["take_to_the_skies"] = *v.take_to_the_skies;  // D-115 (21.03): omitted when absent
+    if (v.harpooned) j["harpooned"] = *v.harpooned;  // D-172: omitted when absent
 }
 void from_json(const Json& j, ChargeInProgress& v) {
     j.at("unit").get_to(v.unit);
@@ -279,6 +280,8 @@ void from_json(const Json& j, ChargeInProgress& v) {
     if (const auto it = j.find("take_to_the_skies"); it != j.end() && !it->is_null()) {
         v.take_to_the_skies = it->get<bool>();  // D-115
     }
+    v.harpooned.reset();
+    if (const auto it = j.find("harpooned"); it != j.end() && !it->is_null()) v.harpooned = it->get<UnitId>();  // D-172
 }
 
 // ---- shooting ----

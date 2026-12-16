@@ -132,5 +132,38 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 55
+      },
+      {
+        "min_models": 2,
+        "points": 95
+      },
+      {
+        "min_models": 3,
+        "points": 140
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Sydonian Dragoon with radium jezzail",
+        "fixed": [
+          "Phosphor serpenta",
+          "Radium jezzail",
+          "Ironstrider feet"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

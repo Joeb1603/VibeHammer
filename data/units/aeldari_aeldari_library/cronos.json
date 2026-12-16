@@ -128,5 +128,50 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 55
+      },
+      {
+        "min_models": 2,
+        "points": 100
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Cronos",
+        "fixed": [
+          "Spirit Syphon",
+          "Spirit-leech Tentacles"
+        ],
+        "slots": [
+          {
+            "name": "Spirit Vortex",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Spirit Vortex",
+                "weapons": [
+                  "Spirit Vortex"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

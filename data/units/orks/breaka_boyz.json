@@ -233,5 +233,100 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 6,
+        "points": 120
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Breaka Boy",
+        "fixed": [
+          "Smash Hammer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Breaka Boy w/ Tankhammer",
+        "fixed": [
+          "Tankhammer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Breaka Boy w/ Knucklebustas",
+        "fixed": [
+          "Knucklebustas"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Nob",
+        "fixed": [
+          "Choppa"
+        ],
+        "slots": [
+          {
+            "name": "Wargear Options 1",
+            "default": "Rokkit Pistol",
+            "options": [
+              {
+                "name": "Rokkit Pistol",
+                "weapons": [
+                  "Rokkit Pistol"
+                ]
+              },
+              {
+                "name": "Smash Hammer",
+                "weapons": [
+                  "Smash Hammer"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Wargear Options 2",
+            "default": "Smash Hammer",
+            "options": [
+              {
+                "name": "Rokkit Pistol",
+                "weapons": [
+                  "Rokkit Pistol"
+                ]
+              },
+              {
+                "name": "Smash Hammer",
+                "weapons": [
+                  "Smash Hammer"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "weapons": [
+              "Smash Hammer"
+            ],
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "unit_limits": []
   }
 }

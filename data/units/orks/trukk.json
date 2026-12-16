@@ -292,5 +292,73 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 60
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 3,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Trukk",
+        "fixed": [
+          "Spiked Ram"
+        ],
+        "slots": [
+          {
+            "name": "Dual Big Shoota",
+            "default": "Dual Big Shoota",
+            "options": [
+              {
+                "name": "Dual Big Shoota",
+                "weapons": [
+                  "Dual Big Shoota"
+                ]
+              },
+              {
+                "name": "Rokkit Launcha",
+                "weapons": [
+                  "Rokkit Launcha"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Extra Attacks Weapon",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Grabbin' Klaw",
+                "weapons": [
+                  "Grabbin' Klaw"
+                ]
+              },
+              {
+                "name": "Buzzsaw",
+                "weapons": [
+                  "Buzzsaw"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

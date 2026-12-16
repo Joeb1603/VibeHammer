@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "cd6d-87b3-125a-f372",
+    "name": "Spawn Termagants",
+    "hash": "fnv1a64:f54b81fca498a1c6"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "TERMAGANTS"
+              ],
+              "within_in": 6
+            },
+            "count": 1,
+            "as": "spawned",
+            "once_each": true
+          }
+        },
+        {
+          "heal": {
+            "dice": "D3+3",
+            "return_models": true,
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

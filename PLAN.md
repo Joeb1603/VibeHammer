@@ -786,8 +786,15 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      and Synaptic Nexus with Synaptic Control, one game with each side first): the Tyranids won 4 of 6 (both games in
      Unending Swarm and in Synaptic Nexus, neither in Crusher Stampede); every game finished clean (no rejected,
      reverted or fallback action), decision p95 0.28-0.33 s, max 8.8 s.
-10. **M166: the Tyranids' datasheet abilities and shared rules** (high), the 3 hulls, and [HARPOONED]; Crucible out
-    (answer 5); a fetch-tool pass so its 18 datasheets without list building get it (D-163 section 3).
+10. **M166: the Tyranids' datasheet abilities and shared rules** (high). ✅ Done: D-172. The 3 hulls, and [HARPOONED];
+    Crucible out (answer 5); a fetch-tool pass so its 18 datasheets without list building get it (D-163 section 3).
+   - Acceptance: a record per text in `data/rules/tyranids/` with the vocabulary of D-164-D-171 (a text no block fits
+     waits for M168 or becomes a named hand-written block), each tested (`AR_<Rule>`) and worded by the client without
+     raw JSON (`M166_Cards`); [HARPOONED] applied; the three hulls' footprints sourced; list building for the Tyranid
+     datasheets without it; the coverage report regenerated; with army rules off every game byte for byte as before (the
+     identity set); the bot measured with army rules on (the stock Tyranid Strike Force list against the stock CSM
+     list); a replay; the full `ctest`.
+   - Results: RESULTS_TBD
 11. **M167: the allied units in the Chaos Space Marines catalogue** (high). The Chaos Daemons, Chaos Knights, Titans
     and Unaligned Forces units' rules a Chaos Space Marines army can take (answer 2), on the blocks of M158-M161; the
     9 rules that act only with another army faction get the status "not in play" (D-163 section 4). Split by faction if

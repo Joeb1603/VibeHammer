@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3f5-f7d6-1ce8-e6b9",
+    "name": "Death From Below",
+    "hash": "fnv1a64:758ee56680e63e58"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_turn",
+        "player": "opponent",
+        "if": {
+          "unengaged": true
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "to_reserves": "subject"
+        }
+      ]
+    }
+  ]
+}

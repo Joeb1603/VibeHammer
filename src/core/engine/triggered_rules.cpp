@@ -1713,8 +1713,12 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
             // M161 (D-167, G6): the riders on this rule for the tested unit: a modifier, a failed test re-rolled (own
             // decision: always, whole, app 01.05.02: it can only help), or the test passed automatically (own
             // decision: its dice are still rolled and shown).
-            const std::vector<RecordRider> riders =
+            std::vector<RecordRider> riders =
                 records_in_play(state) ? record_riders(state, u, res.rule.record) : std::vector<RecordRider>{};
+            // M166 (D-172): the riders on the rule its army used (Psychic Terror), on each test it makes.
+            if (records_in_play(state)) {
+                for (const RecordRider& x : army_riders(state, res.rule.side, res.rule.record)) riders.push_back(x);
+            }
             for (const RecordRider& x : riders) {
                 if (x.test_add == 0) continue;
                 Modifier m;

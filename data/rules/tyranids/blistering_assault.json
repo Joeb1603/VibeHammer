@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9efd-5564-f0f5-21ea",
+    "name": "Blistering Assault",
+    "hash": "fnv1a64:59ccba3d443f8940"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "surge": {
+            "distance": "D6+2",
+            "if": "lost_wound"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "c10d-772e-a54f-a2b9",
+    "name": "Alpha Invader",
+    "hash": "fnv1a64:d982c32c1aa047c9"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1"
+          }
+        }
+      ]
+    }
+  ]
+}

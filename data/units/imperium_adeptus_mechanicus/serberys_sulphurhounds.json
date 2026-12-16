@@ -237,5 +237,56 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 55
+      },
+      {
+        "min_models": 4,
+        "points": 95
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Serberys Sulphurhound Alpha",
+        "fixed": [
+          "Cavalry arc maul",
+          "Clawed limbs",
+          "Mechanicus pistol",
+          "Sulphur breath"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Serberys Sulphurhound (Twin phosphor pistols)",
+        "fixed": [
+          "Clawed limbs",
+          "Phosphor pistol",
+          "Sulphur breath"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Serberys Sulphurhound (Phosphor blast carbine & Phosphor pistol)",
+        "fixed": [
+          "Phosphor blast carbine",
+          "Phosphor pistol",
+          "Clawed limbs",
+          "Sulphur breath"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

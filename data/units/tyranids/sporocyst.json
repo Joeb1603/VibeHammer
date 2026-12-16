@@ -52,7 +52,11 @@
         "Ld": 8,
         "OC": 0
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 100,
+        "hull": true
+      },
       "default_weapons": [
         "Flensing whips",
         "Sporocyst bio-weapon"

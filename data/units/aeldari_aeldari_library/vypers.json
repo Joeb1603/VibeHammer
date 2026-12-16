@@ -180,5 +180,75 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 75
+      },
+      {
+        "min_models": 2,
+        "points": 140
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Vyper",
+        "fixed": [
+          "Wraithbone hull"
+        ],
+        "slots": [
+          {
+            "name": "Bright Lance Replacement",
+            "default": "Bright Lance",
+            "options": [
+              {
+                "name": "Bright Lance",
+                "weapons": [
+                  "Bright Lance"
+                ]
+              },
+              {
+                "name": "Scatter Laser",
+                "weapons": [
+                  "Scatter Laser"
+                ]
+              },
+              {
+                "name": "Starcannon",
+                "weapons": [
+                  "Starcannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Shuriken Cannon Replacement",
+            "default": "Shuriken Cannon",
+            "options": [
+              {
+                "name": "Shuriken Cannon",
+                "weapons": [
+                  "Shuriken Cannon"
+                ]
+              },
+              {
+                "name": "Missile Launcher",
+                "weapons": [
+                  "Missile Launcher"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

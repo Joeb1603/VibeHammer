@@ -174,6 +174,7 @@ void to_json(Json& j, const WeaponAbility& v) {
             else if constexpr (std::is_same_v<T, OneShot>) j = Json{{"kind", "OneShot"}};
             else if constexpr (std::is_same_v<T, IndirectFire>) j = Json{{"kind", "IndirectFire"}};
             else if constexpr (std::is_same_v<T, Precision>) j = Json{{"kind", "Precision"}};
+            else if constexpr (std::is_same_v<T, Harpooned>) j = Json{{"kind", "Harpooned"}};
             else if constexpr (std::is_same_v<T, ExtraAttacks>) j = Json{{"kind", "ExtraAttacks"}};
             else if constexpr (std::is_same_v<T, IgnoresCover>) j = Json{{"kind", "IgnoresCover"}};
             else if constexpr (std::is_same_v<T, Unknown>) j = Json{{"kind", "Unknown"}, {"text", a.text}};
@@ -211,6 +212,7 @@ void from_json(const Json& j, WeaponAbility& v) {
     else if (kind == "OneShot") v = OneShot{};
     else if (kind == "IndirectFire") v = IndirectFire{};
     else if (kind == "Precision") v = Precision{};
+    else if (kind == "Harpooned") v = Harpooned{};  // M166 (D-172)
     else if (kind == "ExtraAttacks") v = ExtraAttacks{};
     else if (kind == "IgnoresCover") v = IgnoresCover{};
     else if (kind == "Anti") {
@@ -371,6 +373,7 @@ void to_json(Json& j, const UnitTurnFlags& v) {
     if (v.cannot_shoot) j["cannot_shoot"] = true;    // D-113 (24.14): omitted when false
     if (v.disembarked) j["disembarked"] = true;      // D-113 (FAQ Q18): omitted when false
     if (v.deep_struck) j["deep_struck"] = true;      // D-164: omitted when false
+    if (!v.harpooned.empty()) j["harpooned"] = v.harpooned;  // D-172: omitted when empty
 }
 void from_json(const Json& j, UnitTurnFlags& v) {
     j.at("advanced").get_to(v.advanced);
@@ -385,6 +388,8 @@ void from_json(const Json& j, UnitTurnFlags& v) {
     v.cannot_shoot = j.contains("cannot_shoot") && j.at("cannot_shoot").get<bool>();     // D-113
     v.disembarked = j.contains("disembarked") && j.at("disembarked").get<bool>();        // D-113
     v.deep_struck = j.contains("deep_struck") && j.at("deep_struck").get<bool>();        // D-164
+    v.harpooned.clear();
+    if (j.contains("harpooned")) j.at("harpooned").get_to(v.harpooned);  // D-172
 }
 
 // M111 (D-113): 18.01 transport capacity.

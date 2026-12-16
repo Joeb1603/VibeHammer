@@ -172,5 +172,60 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 70
+      },
+      {
+        "min_models": 6,
+        "points": 140
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Stormboy",
+        "fixed": [
+          "Slugga",
+          "Choppa"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Nob",
+        "fixed": [
+          "Slugga (Nob)"
+        ],
+        "slots": [
+          {
+            "name": "Kustom Choppa",
+            "default": "Kustom Choppa",
+            "options": [
+              {
+                "name": "Kustom Choppa",
+                "weapons": [
+                  "Kustom Choppa"
+                ]
+              },
+              {
+                "name": "Power Klaw",
+                "weapons": [
+                  "Power Klaw"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -165,5 +165,42 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 75
+      },
+      {
+        "min_models": 4,
+        "points": 140
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Warbiker",
+        "fixed": [
+          "Dual Dakkagun",
+          "Choppa"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Biker Nob",
+        "fixed": [
+          "Dual Kombi-rokkit",
+          "Kustom Choppa"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

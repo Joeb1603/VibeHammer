@@ -28,6 +28,12 @@ const ChargeInProgress& charge_of(const GameState& state) {
     return *state.flow.charge;
 }
 
+// M166 (D-172): the unit [HARPOONED] was used on in the charge in progress, if any.
+std::optional<UnitId> harpooned_unit(const GameState& state) {
+    return state.flow.charge ? state.flow.charge->harpooned : std::nullopt;
+}
+constexpr int kHarpoonBonus = 2;
+
 int charge_roll_of(const Unit& u) {
     if (!u.phase_flags.charge_roll) {
         throw std::logic_error("charge: the unit has no charge roll");
@@ -113,12 +119,20 @@ std::vector<std::vector<UnitId>> charge_target_sets(const GameState& state, cons
         }
     }
     // M160 (D-166, M1): a modifier for every Charge roll too (an untargeted one, "-2": the widest may be the roll itself).
-    const bool modified = !enemies.empty() && !record_charge_modifiers(state, u, enemies).empty();
+    const std::optional<UnitId> harpooned = harpooned_unit(state);
+    const bool modified = harpooned || (!enemies.empty() && !record_charge_modifiers(state, u, enemies).empty());
     // M163 (D-169, Codex on PR 120): the bound of every set, no target's penalty in it (Siegecraft narrows only the sets
     // that select its unit, checked below).
     const int widest = modified ? std::max(roll, charge_roll_for(state, u, enemies, true)) : roll;
     std::vector<std::vector<UnitId>> out = nonempty_subsets(eligible_charge_targets(state, u, widest, heroic));
     if (!modified) return out;
+    // M166 (D-172): [HARPOONED]: the charge move must end engaged with that unit, so it is in every set (11.04 After
+    // Moving then requires it).
+    if (harpooned) {
+        std::erase_if(out, [&](const std::vector<UnitId>& set) {
+            return std::find(set.begin(), set.end(), *harpooned) == set.end();
+        });
+    }
     std::erase_if(out, [&](const std::vector<UnitId>& set) {
         const std::vector<UnitId> reach = eligible_charge_targets(state, u, charge_roll_for(state, u, set), heroic);
         return std::any_of(set.begin(), set.end(),
@@ -131,7 +145,9 @@ std::vector<std::vector<UnitId>> charge_target_sets(const GameState& state, cons
 
 int charge_roll_for(const GameState& state, const Unit& u, const std::vector<UnitId>& targets, bool widest) {
     const int roll = charge_roll_of(u);
-    const int bonus = record_charge_bonus(state, u, targets, widest);
+    // M166 (D-172): [HARPOONED]'s +2 to the charge rolls of the unit this phase.
+    const int harpoon = harpooned_unit(state) && state.flow.charge->unit == u.id ? kHarpoonBonus : 0;
+    const int bonus = record_charge_bonus(state, u, targets, widest) + harpoon;
     if (bonus == 0) return roll;
     // 02.02.01: a charge roll is never greater than 12; 15.11 Into the Fray's 6 (own decision: on the roll as it stands).
     return into_the_fray(state, std::clamp(roll + bonus, 0, 12));
@@ -155,14 +171,19 @@ void apply_charge_roll(GameState& state, const std::vector<int>& faces, Events& 
             if (e.side != u.side && !is_destroyed(e)) enemies.push_back(e.id);
         }
     }
-    const bool modified = !enemies.empty() && !record_charge_modifiers(state, u, enemies).empty();
+    const bool modified =
+        harpooned_unit(state) || (!enemies.empty() && !record_charge_modifiers(state, u, enemies).empty());
     if (!modified && !eligible_charge_targets(state, u, total, heroic).empty()) return;
     if (!charge_target_sets(state, u).empty()) return;  // M150 (D-152): within reach with a record's modifier
     // 11.02 Attempt Charge: no charge move is possible without a charge target (11.04 Before Moving). D-097: a heroic
     // charge's mode narrows the targets (15.11).
     const std::string roll = "the charge roll (" + std::to_string(total) + "\")";
     std::string reason;
-    if (heroic == StratagemMode::LeapToDefend) {
+    if (const std::optional<UnitId> h = harpooned_unit(state)) {
+        // M166 (D-172): the charge move must end engaged with the harpooned unit.
+        reason = "D-172: [HARPOONED]: " + unit_label(*h) + " is not within 12\" and within the charge roll (" +
+                 std::to_string(std::min(12, total + kHarpoonBonus)) + "\") of " + unit_label(u.id) + "; the charge fails";
+    } else if (heroic == StratagemMode::LeapToDefend) {
         reason = "15.11: Leap to Defend: no enemy unit that made a charge move this phase is within 12\" and within " +
                  roll + " of " + unit_label(u.id) + "; the charge fails";
     } else if (heroic == StratagemMode::IntoTheFray) {
@@ -183,6 +204,8 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::Charge
     for (const Unit& u : state.units) {
         if (u.side == side && !declare_charge_problem(state, u)) {
             out.push_back(action::DeclareCharge{u.id});
+            // M166 (D-172): or using [HARPOONED] on an enemy unit it hit (none without such a weapon's hit this turn).
+            for (const UnitId t : harpoon_targets(state, u)) out.push_back(action::DeclareCharge{u.id, t});
         }
     }
     return out;
@@ -199,15 +222,20 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
     if (auto problem = declare_charge_problem(state, *u)) {
         return ValidationResult::failure(std::move(*problem));
     }
+    if (a.harpooned) {
+        if (auto problem = harpoon_problem(state, *u, *a.harpooned)) return ValidationResult::failure(std::move(*problem));
+    }
     return ValidationResult::success();
 }
 
-void declare_charge(GameState& state, UnitId unit, std::optional<StratagemMode> heroic, Events& events) {
+void declare_charge(GameState& state, UnitId unit, std::optional<StratagemMode> heroic, Events& events,
+                    std::optional<UnitId> harpooned) {
     Unit& u = *state.find_unit(unit);
     u.phase_flags.declared_charge = true;  // 11.02 Declare Charge
     events.push_back(event::ChargeDeclared{u.id});
     state.flow.activation = Activation{u.id, ActivationKind::Move};  // 01.03: selected to move
     state.flow.charge = ChargeInProgress{u.id, heroic};
+    state.flow.charge->harpooned = harpooned;  // M166 (D-172)
     // D-095 (M94): 11.02 Make Charge Roll waits for the charging unit's player (charge_decision, make_charge_roll).
     // M159 (D-165, T6): "each time a unit declares a charge": its rules resolve before the Charge roll (01.03.02).
     if (trigger_in_play(state, RecordTrigger::DeclaresCharge)) {
@@ -219,7 +247,7 @@ void declare_charge(GameState& state, UnitId unit, std::optional<StratagemMode> 
 }
 
 void apply_details(GameState& state, Side, const action::DeclareCharge& a, DiceSource&, Events& events) {
-    declare_charge(state, a.unit, std::nullopt, events);
+    declare_charge(state, a.unit, std::nullopt, events, a.harpooned);
 }
 
 ValidationResult validate_details(const GameState&, Side, const action::EndChargeStep&) {
@@ -254,6 +282,11 @@ ValidationResult validate_details(const GameState& state, Side, const action::St
     const std::optional<StratagemMode> heroic = heroic_of(state);
     const std::vector<UnitId> eligible = eligible_charge_targets(state, u, roll, heroic);
     ValidationResult r;
+    if (const std::optional<UnitId> h = harpooned_unit(state);
+        h && std::find(a.targets.begin(), a.targets.end(), *h) == a.targets.end()) {
+        r.reasons.push_back("D-172: [HARPOONED]: " + unit_label(d.unit) + " must end this charge move engaged with " +
+                            unit_label(*h) + ", so it is a charge target (11.04)");
+    }
     for (std::size_t i = 0; i < a.targets.size(); ++i) {
         const UnitId t = a.targets[i];
         if (std::find(a.targets.begin(), a.targets.begin() + static_cast<std::ptrdiff_t>(i), t) !=

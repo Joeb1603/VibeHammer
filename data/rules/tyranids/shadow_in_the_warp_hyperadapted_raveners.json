@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "c10d-772e-a54f-a2b9",
+    "name": "Shadow in the Warp",
+    "hash": "fnv1a64:aa5fcf58cf7def6a"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "army_rule_copy"
+        }
+      ]
+    }
+  ]
+}

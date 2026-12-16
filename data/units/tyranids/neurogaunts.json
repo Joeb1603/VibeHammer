@@ -96,5 +96,40 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 11,
+        "points": 45
+      },
+      {
+        "min_models": 12,
+        "points": 90
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Neurogaunt Nodebeast",
+        "fixed": [
+          "Chitinous claws and teeth"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Neurogaunt",
+        "fixed": [
+          "Chitinous claws and teeth"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

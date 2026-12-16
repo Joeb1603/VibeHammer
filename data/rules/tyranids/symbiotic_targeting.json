@@ -1,0 +1,59 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "bbfd-5b01-5bd3-a28b",
+    "name": "Symbiotic Targeting",
+    "hash": "fnv1a64:bb6697acb6ed3495"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true
+            },
+            "count": 1,
+            "as": "symbiotic_targeting"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "army",
+      "for": "phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "TYRANIDS"
+                ]
+              },
+              "target": {
+                "selected": "symbiotic_targeting"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

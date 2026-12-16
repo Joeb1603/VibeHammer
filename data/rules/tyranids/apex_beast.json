@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "fbc0-3a2b-1d7d-23d9",
+    "name": "Apex-beast",
+    "hash": "fnv1a64:d6ff9dc763b54d6b"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "battle_shocked": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

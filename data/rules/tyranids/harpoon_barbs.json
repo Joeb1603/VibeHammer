@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "6a9b-8e2f-edac-fa2d",
+    "name": "Harpoon Barbs",
+    "hash": "fnv1a64:343e53c75ab10365"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_move",
+        "moves": [
+          "fall_back"
+        ],
+        "player": "opponent",
+        "units": {
+          "side": "enemy",
+          "engaged": true
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "roll": {
+            "on": 2,
+            "do": [
+              {
+                "mortal_wounds": {
+                  "dice": "D6",
+                  "units": "trigger"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

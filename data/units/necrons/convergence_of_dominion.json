@@ -87,5 +87,36 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 60
+      },
+      {
+        "min_models": 2,
+        "points": 120
+      },
+      {
+        "min_models": 3,
+        "points": 180
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Convergence of Dominion Starstele",
+        "fixed": [
+          "Transdimensional abductor"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

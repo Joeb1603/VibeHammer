@@ -239,5 +239,107 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 65
+      },
+      {
+        "min_models": 2,
+        "points": 120
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Armoured Sentinel",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Multi-laser",
+            "default": "Multi-laser",
+            "options": [
+              {
+                "name": "Multi-laser",
+                "weapons": [
+                  "Multi-laser"
+                ]
+              },
+              {
+                "name": "Autocannon",
+                "weapons": [
+                  "Autocannon"
+                ]
+              },
+              {
+                "name": "Lascannon",
+                "weapons": [
+                  "Lascannon"
+                ]
+              },
+              {
+                "name": "Heavy flamer",
+                "weapons": [
+                  "Heavy flamer"
+                ]
+              },
+              {
+                "name": "Missile launcher",
+                "weapons": [
+                  "Missile launcher"
+                ]
+              },
+              {
+                "name": "Plasma cannon",
+                "weapons": [
+                  "Plasma cannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Hunter-killer missile",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Hunter-killer missile",
+                "weapons": [
+                  "Hunter-killer missile"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Sentinel chainsaw",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Sentinel chainsaw",
+                "weapons": [
+                  "Sentinel chainsaw"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

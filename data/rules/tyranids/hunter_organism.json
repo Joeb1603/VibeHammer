@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "bc36-92fe-ecc6-58b3",
+    "name": "Hunter Organism",
+    "hash": "fnv1a64:4c70b74a89f46ee6"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "warlord_listed"
+        }
+      ]
+    }
+  ]
+}

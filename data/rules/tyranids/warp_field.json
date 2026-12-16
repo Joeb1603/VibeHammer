@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "b622-a22-a04f-6303",
+    "name": "Warp Field (Aura, Psychic)",
+    "hash": "fnv1a64:83c237f7e3fd991e"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "TYRANIDS"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 6
+          }
+        }
+      ]
+    }
+  ]
+}

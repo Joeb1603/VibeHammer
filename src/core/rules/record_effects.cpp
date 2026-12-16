@@ -614,6 +614,35 @@ bool gives_range(const GameState& s, const ArmyRulesState& ar, const RecordAttac
     return false;
 }
 
+bool entry_holds(const GameState& s, const ActiveRuleEffect& x, const RecordEffect& e, const Unit& unit,
+                 const Model* model);
+bool own_effect_holds(const GameState& s, const RecordEffect& e, const RecordAttachment& a, const Unit& unit,
+                      const Model* model);
+
+// M166 (D-172): `unit` is always within `rule`'s aura of its army (side `side`): an "always_in_aura" block of a rule of
+// that side holds for it, a passive effect's (no aura: never another aura's reach) or a persisting entry's (Neuroloids'
+// selected units).
+bool always_in_aura(const GameState& s, const ArmyRulesState& ar, Side side, const std::string& rule, const Unit& unit) {
+    const auto names = [&rule](const RecordEffect& e) {
+        return std::any_of(e.blocks.begin(), e.blocks.end(), [&rule](const RecordBlock& b) {
+            const auto* x = std::get_if<RecordAlwaysInAura>(&b);
+            return x != nullptr && x->rule == rule;
+        });
+    };
+    for (const RecordAttachment& a : ar.attachments) {
+        if (a.side != side || a.record >= ar.records.size() || ar.records[a.record].stratagem) continue;
+        for (const RecordEffect& e : ar.records[a.record].effects) {
+            if (!e.trigger && e.when != RecordWhen::Aura && names(e) && own_effect_holds(s, e, a, unit, nullptr)) return true;
+        }
+    }
+    for (const ActiveRuleEffect& x : s.rule_effects) {
+        if (x.side != side || x.record >= ar.records.size() || x.effect >= ar.records[x.record].effects.size()) continue;
+        const RecordEffect& e = ar.records[x.record].effects[x.effect];
+        if (names(e) && entry_holds(s, x, e, unit, nullptr)) return true;
+    }
+    return false;
+}
+
 // 22.01: `unit` (and `model`; nullptr: the unit as a whole) is within range of the aura of effect `e` of record `ri`
 // (side `side`).
 bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, Side side, const RecordEffect& e,
@@ -623,6 +652,8 @@ bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, 
     const bool on_field = s.find_unit(unit.id) != nullptr;
     if (!on_field) return false;
     const RuleRecord& r = ar.records[ri];
+    // M166 (D-172): always within it (Neuroloids).
+    if (unit.side == side && always_in_aura(s, ar, side, r.key.name, unit)) return true;
     const auto reaches_from = [&](const RecordAttachment& a, const Unit& su) {
         if (!while_holds(s, e, side, &su, a.models)) return false;  // M158 (D-164): on the source unit
         for (const Model& m : su.models) {
@@ -1419,8 +1450,27 @@ std::vector<RecordRider> record_riders(const GameState& state, const Unit& unit,
     const std::string& name = ar->records[record].key.name;
     for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t, const RecordBlock& b) {
         const auto* x = std::get_if<RecordRider>(&b);
-        if (x != nullptr && iequals_ascii(x->rule, name)) out.push_back(*x);
+        if (x != nullptr && !x->army && iequals_ascii(x->rule, name)) out.push_back(*x);  // M166: not an army's
     });
+    return out;
+}
+
+std::vector<RecordRider> army_riders(const GameState& state, Side side, std::uint32_t record) {
+    std::vector<RecordRider> out;
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr || record >= ar->records.size()) return out;
+    const std::string& name = ar->records[record].key.name;
+    std::vector<std::uint32_t> seen;
+    for (const Unit& u : state.units) {
+        if (u.side != side || is_destroyed(u)) continue;
+        for_each_owned_block(state, *ar, u, nullptr, [&](std::uint32_t ri, Side owner, const RecordBlock& b) {
+            const auto* x = std::get_if<RecordRider>(&b);
+            if (x == nullptr || !x->army || owner != side || !iequals_ascii(x->rule, name)) return;
+            if (std::find(seen.begin(), seen.end(), ri) != seen.end()) return;
+            seen.push_back(ri);
+            out.push_back(*x);
+        });
+    }
     return out;
 }
 

@@ -210,5 +210,68 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 55
+      },
+      {
+        "min_models": 2,
+        "points": 110
+      },
+      {
+        "min_models": 3,
+        "points": 165
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Mek Gun w/ Smasha Gun",
+        "fixed": [
+          "Smasha Gun",
+          "Scavenged Shivs"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Mek Gun w/ Bubblechukka",
+        "fixed": [
+          "Bubblechukka",
+          "Scavenged Shivs"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Mek Gun w/ Kustom Mega-kannon",
+        "fixed": [
+          "Kustom Mega-kannon",
+          "Scavenged Shivs"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Mek Gun w/ Traktor Kannon",
+        "fixed": [
+          "Traktor Kannon",
+          "Scavenged Shivs"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

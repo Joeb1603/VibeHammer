@@ -250,5 +250,47 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 125
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Burna-bommer",
+        "fixed": [
+          "Dual Supa-shoota",
+          "Dual Big Shoota",
+          "Armoured Impact"
+        ],
+        "slots": [
+          {
+            "name": "Skorcha Missile Rack",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Skorcha Missile Rack",
+                "weapons": [
+                  "Skorcha Missile Rack"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

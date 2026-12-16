@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "30d0-521c-1d45-f57b",
+    "name": "Grasping Tendrils",
+    "hash": "fnv1a64:fb0a1cf3c92d2e66"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_move",
+        "moves": [
+          "fall_back"
+        ],
+        "player": "opponent",
+        "units": {
+          "side": "enemy",
+          "engaged": true,
+          "not_keywords": [
+            "TITANIC"
+          ]
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "roll": {
+            "on": 3,
+            "do": [
+              {
+                "remain_stationary": "trigger"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

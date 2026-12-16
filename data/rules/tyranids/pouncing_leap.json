@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9bd8-ac8c-2d3b-79f6",
+    "name": "Pouncing Leap",
+    "hash": "fnv1a64:70cc348682e40966"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1,
+            "stratagems": [
+              "HeroicIntervention"
+            ],
+            "regardless": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -61,7 +61,12 @@
         "Ld": 8,
         "OC": 12
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 109,
+        "length_mm": 170,
+        "hull": true
+      },
       "default_weapons": [
         "Bio-plasma torrent",
         "Dire bio-cannon",

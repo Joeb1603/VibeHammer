@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "31f9-9730-853c-6f13",
+    "name": "Aggressive Leader‑beast",
+    "hash": "fnv1a64:9d9f95492a831b79"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "surge": {
+            "distance": "D6",
+            "if": "model_destroyed"
+          }
+        }
+      ]
+    }
+  ]
+}

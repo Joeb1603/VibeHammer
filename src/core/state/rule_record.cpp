@@ -1175,7 +1175,7 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
     }
     if (kind == "rider") {
         only_keys(b, {"rule", "both_options", "test_add", "test_subtract", "test_reroll", "test_passed",
-                      "mortal_wounds_add"},
+                      "mortal_wounds_add", "army"},
                   at);
         RecordRider x;
         x.rule = text(b, "rule", at);
@@ -1192,7 +1192,16 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
         const int riders = (x.both_options ? 1 : 0) + (x.test_add != 0 ? 1 : 0) + (x.test_reroll ? 1 : 0) +
                            (x.test_passed ? 1 : 0) + (x.mortal_wounds_add != 0 ? 1 : 0);
         if (riders != 1) fail(at, "D-167 (own decision): a rider block has exactly one rider");
+        if (b.contains("army")) {  // M166 (D-172)
+            if (b.at("army") != true) fail(at, "D-172: 'army' is true or omitted");
+            if (x.test_add == 0) fail(at, "D-172 (own decision): an army's rider is a test's modifier");
+            x.army = true;
+        }
         return x;
+    }
+    if (kind == "always_in_aura") {  // M166 (D-172)
+        only_keys(b, {"rule"}, at);
+        return RecordAlwaysInAura{text(b, "rule", at)};
     }
     if (kind == "lose_rule") {
         only_keys(b, {"rule"}, at);
@@ -1219,7 +1228,8 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
         if (name != kHivePredators && name != kBlackCrusade && !inert_hand_written(name)) {
             fail(at, "D-153: '" + name + "' is not a hand-written rule (\"" + std::string(kHivePredators) + "\", \"" +
                          std::string(kBlackCrusade) + "\", M164: \"" + std::string(kBodyguardLists) + "\", M165: \"" +
-                         std::string(kCoreDefinition) + "\", \"" + std::string(kRuleListed) + "\")");
+                         std::string(kCoreDefinition) + "\", \"" + std::string(kRuleListed) + "\", M166: \"" +
+                         std::string(kWarlordListed) + "\", \"" + std::string(kArmyRuleCopy) + "\")");
         }
         return RecordHandWritten{name};
     }
@@ -1601,9 +1611,15 @@ RecordOn on_of(const Json& w, const std::string& where, bool stratagem = false) 
         const bool moving = !stratagem && std::all_of(o.on.begin(), o.on.end(), [](RecordTrigger t) {
             return t == RecordTrigger::SelectedToMove || t == RecordTrigger::SetUp;
         });
-        if (!selected && !attacked && !moving) {
+        // M166 (D-172): "when this unit is selected to fight or when an enemy unit targets this unit" (Adaptive
+        // Instincts), a rule's only.
+        const bool fighting = !stratagem && std::all_of(o.on.begin(), o.on.end(), [](RecordTrigger t) {
+            return t == RecordTrigger::SelectedToFight || t == RecordTrigger::Targeted;
+        });
+        if (!selected && !attacked && !moving && !fighting) {
             fail(where, "D-150 (own decision): a list of triggers is selected_to_shoot and selected_to_fight (M159: or "
-                        "has_shot and has_fought; M162: or a rule's selected_to_move and set_up)");
+                        "has_shot and has_fought; M162: or a rule's selected_to_move and set_up; M166: or a rule's "
+                        "selected_to_fight and targeted)");
         }
     }
     return o;

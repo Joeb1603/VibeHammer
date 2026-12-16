@@ -307,6 +307,14 @@ void add_army_rules(Json& scenario, const ArmyList& a, const ArmyList& b, const 
             if (rec != nullptr && std::find(state.records.begin(), state.records.end(), *rec) == state.records.end()) {
                 state.records.push_back(*rec);
             }
+            // M166 (D-172): a wargear copy of an army rule brings the army rule's record (attach_records attaches it).
+            std::string hand;
+            if (rec != nullptr && has_hand_written(*rec, &hand) && hand == kArmyRuleCopy) {
+                const RuleRecord* army = records->find(RuleKey{RuleKind::ArmyRule, {}, rec->key.name, {}});
+                if (army != nullptr && std::find(state.records.begin(), state.records.end(), *army) == state.records.end()) {
+                    state.records.push_back(*army);
+                }
+            }
         }
     }
     // M163 (D-169): the battle size, kept only when a record reads it (25.03: both lists share it, D-118).
