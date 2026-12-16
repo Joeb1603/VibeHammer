@@ -20,7 +20,8 @@
           "not_keywords": [
             "TITANIC"
           ]
-        }
+        },
+        "one_or_more": true
       },
       "who": "unit",
       "decision": "optional",

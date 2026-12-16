@@ -861,8 +861,13 @@ RecordEligible eligible_block(const Json& b, const std::string& at) {
 
 // R2: a set-up permission (20.03, 20.04, 24.09).
 RecordSetUpPermission set_up_block(const Json& b, const std::string& at) {
-    only_keys(b, {"deep_strike", "from_round", "round_plus", "more_than_in"}, at);
+    only_keys(b, {"deep_strike", "from_round", "round_plus", "more_than_in", "your_movement_phase"}, at);
     RecordSetUpPermission x;
+    if (b.contains("your_movement_phase")) {
+        // M166 (D-172): "In your Movement phase".
+        if (b.at("your_movement_phase") != true) fail(at, "D-172: \"your_movement_phase\" is true or omitted");
+        x.your_movement_phase = true;
+    }
     if (b.contains("deep_strike")) {
         if (b.at("deep_strike") != true) fail(at, "D-166: \"deep_strike\" is true or omitted");
         x.deep_strike = true;
@@ -1380,7 +1385,9 @@ std::vector<MoveType> moves_of(const Json& m, const std::string& where) {
 }
 
 RecordOn on_of(const Json& w, const std::string& where, bool stratagem = false) {
-    only_keys(w, {"on", "phase", "player", "round", "rule", "units", "if", "moves", "victim", "how", "tests", "by", "bearer"},
+    only_keys(w,
+              {"on", "phase", "player", "round", "rule", "units", "if", "moves", "victim", "how", "tests", "by", "bearer",
+               "one_or_more"},
               where);
     RecordOn o;
     const Json& on = w.at("on");
@@ -1575,6 +1582,12 @@ RecordOn on_of(const Json& w, const std::string& where, bool stratagem = false) 
         const Json& t = w.at("tests");
         if (t != "battle_shock" && t != "leadership") fail(where, "D-165: \"tests\" is \"battle_shock\" or \"leadership\"");
         o.battle_shock_tests = t == "battle_shock";
+    }
+    if (w.contains("one_or_more")) {
+        // M166 (D-172): one use however many of the side's units hold the rule.
+        if (w.at("one_or_more") != true) fail(where, "D-172: \"one_or_more\" is true or absent");
+        if (stratagem) fail(where, "D-172: a stratagem's WHEN has no \"one_or_more\"");
+        o.one_or_more = true;
     }
     if (w.contains("bearer")) {
         if (!has_trigger(o, RecordTrigger::HasShot) && !has_trigger(o, RecordTrigger::HasFought)) {

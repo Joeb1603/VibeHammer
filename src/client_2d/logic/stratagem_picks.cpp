@@ -457,6 +457,7 @@ std::optional<std::string> move_block_words(const Json& b) {
         const Json& x = b.at("set_up");
         const bool ds = x.value("deep_strike", false);
         std::string s = ds ? "it can be set up using the Deep Strike ability" : "it can be set up from Reserves";
+        if (x.value("your_movement_phase", false)) s = "in your Movement phase, " + s;  // M166 (D-172)
         if (x.contains("from_round")) s += " in the Reinforcements step of your first, second or third Movement phase";
         if (x.contains("more_than_in")) {
             s += ", anywhere on the battlefield more than " + text_of(x.at("more_than_in")) +
@@ -1197,6 +1198,9 @@ std::string rule_when_words(const Json& record, const Json& e) {
             std::string st = state_words(w.at("if").at("unit"));
             if (st.rfind(" that ", 0) == 0) st = st.substr(6);
             out += ", if this unit " + st;
+        }
+        if (w.value("one_or_more", false)) {  // M166 (D-172, Codex on PR 123)
+            out += " (once, however many units from your army with this ability)";
         }
         return out;
     }

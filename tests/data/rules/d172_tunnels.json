@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d172-test-0001",
+    "name": "Tunnels",
+    "hash": "fnv1a64:d172000000000001"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "set_up": {
+            "deep_strike": true,
+            "more_than_in": 6,
+            "your_movement_phase": true
+          }
+        }
+      ]
+    }
+  ]
+}

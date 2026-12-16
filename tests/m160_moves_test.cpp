@@ -755,6 +755,23 @@ TEST(R24_09_DeepStrike, ARuleSetsUpMoreThan6InchesAwayInstead) {
     }
 }
 
+TEST(D172_SetUp, AnInYourMovementPhasePermissionHoldsOnlyInItsPlayersOwnMovementPhase) {
+    // M166 (D-172): Subterranean Tunnels' "In your Movement phase": not in the opponent's (15.07 Rapid Ingress at the
+    // end of it reads the same arrival rules); an ungated permission (D-166's) holds in both.
+    for (const bool gated : {false, true}) {
+        SCOPED_TRACE(gated);
+        Battle b = battle({A(gated ? "d172_tunnels" : "d166_tunnels", {"Chaos Terminator Squad"})}, 12.0f,
+                          {terminators_in_reserves()}, {}, Side::B);
+        start_game_paced(b.gs);
+        drive(b.gs, [](const GameState& g) { return move_units_of(g, 1, Side::B); });
+        const UnitId t = reserve_unit(b.gs, Side::A);
+        EXPECT_FLOAT_EQ(arrival_rules(b.gs, *find_in_reserves(b.gs, t)).deep_strike_keep_away_mm,
+                        gated ? kIngressKeepAwayMm : in(6.0f));
+        drive(b.gs, [](const GameState& g) { return move_units_of(g, 1, Side::A); });
+        EXPECT_FLOAT_EQ(arrival_rules(b.gs, *find_in_reserves(b.gs, t)).deep_strike_keep_away_mm, in(6.0f));
+    }
+}
+
 // ==== R3: set-up denial ====
 
 TEST(R24_09_DeepStrike, ADeepStrikePermissionsRoundBonusOpensOnlyADeepStrikeSetUp) {
@@ -1301,6 +1318,27 @@ TEST(R09_07_FallBackMoves, MonstersAreNotForced) {
     start_game_paced(gs);
     drive(gs, [](const GameState& g) { return move_units_of(g, 1, Side::B); });
     EXPECT_TRUE(legal(gs, Side::B, action::StartMove{tyrant, MoveType::FallBack, FallBackMode::OrderedRetreat}));
+}
+
+TEST(D172_OneOrMore, AnEnemyUnitEngagedWithTwoUnitsWithTheAbilityGetsOneRoll) {
+    // M166 (D-172, Codex on PR 123): Grasping Tendrils' "within Engagement Range of one or more units from your army
+    // with this ability ... you can roll one D6": one use however many of them; without "one_or_more" (D-166's) one each.
+    for (const bool one : {false, true}) {
+        SCOPED_TRACE(one);
+        const std::string rule = one ? "d172_tendrils" : "d166_tendrils";
+        Battle b = battle({B(rule, {"Termagants", "Hive Tyrant"})}, 1.0f, {}, {hive_tyrant()});
+        Unit& tyrant = unit_with(b.gs, Side::B, "Hive Tyrant");
+        row_below(tyrant, b.gs.find_unit(b.legion)->models.front(), 1.0f);
+        to_move_units(b.gs);
+        paced(b.gs, action::StartMove{b.legion, MoveType::FallBack, FallBackMode::OrderedRetreat});
+        ASSERT_TRUE(offers_rule(b.gs, Side::B, rule)) << describe(b.gs, *b.gs.pending);
+        std::size_t uses = 0;
+        for (const GameAction& a : legal_actions(b.gs, Side::B)) {
+            const auto* u = std::get_if<action::UseRule>(&a);
+            if (u != nullptr && record_name(b.gs, u->record) == rule) ++uses;
+        }
+        EXPECT_EQ(uses, one ? 1u : 2u);
+    }
 }
 
 TEST(R09_04_RemainStationary, OnA3PlusAnEnemyUnitSelectedToFallBackRemainsStationaryInstead) {

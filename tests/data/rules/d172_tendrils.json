@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d172-test-0002",
+    "name": "Tendrils",
+    "hash": "fnv1a64:d172000000000002"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_move",
+        "moves": [
+          "fall_back"
+        ],
+        "player": "opponent",
+        "units": {
+          "side": "enemy",
+          "engaged": true
+        },
+        "one_or_more": true
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "roll": {
+            "on": 3,
+            "do": [
+              {
+                "remain_stationary": "trigger"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

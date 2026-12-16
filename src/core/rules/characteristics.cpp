@@ -20,26 +20,33 @@ Modified with_records(const GameState& state, const Unit& unit, const Model& mod
                       const std::optional<int>& base, std::optional<WeaponKind> attack = std::nullopt) {
     if (!base && v != ModifiedValue::InvulnSave) return unmodifiable(v);
     const RecordValueEffects fx = record_characteristic_effects(state, unit, model, v, attack);
-    if (!base) {
-        // M161 (D-167, G3): a model without an invulnerable save gains one only by a rule that sets it ("has a 4+
-        // invulnerable save"); the other modifiers then apply to the set value (02.02.01: set first).
-        const bool set = std::any_of(fx.modifiers.begin(), fx.modifiers.end(),
-                                     [](const Modifier& m) { return m.op == ModifierOp::Set; });
-        if (!set) return unmodifiable(v);
-        return apply_modifiers(v, 7, fx.modifiers, fx.ignore);
-    }
     const bool set = std::any_of(fx.modifiers.begin(), fx.modifiers.end(),
                                  [](const Modifier& m) { return m.op == ModifierOp::Set; });
     if (v == ModifiedValue::InvulnSave && set) {
+        // M161 (D-167, G3): a model without an invulnerable save gains one only by a rule that sets it ("has a 4+
+        // invulnerable save"); the other modifiers then apply to the set value (02.02.01: set first).
         // M166 (D-172, own decision): a rule that gives a model "a 6+ invulnerable save" (Warp Field) never worsens a
-        // better one it has: the model uses the better (05.03 Saving Throw: its best save).
-        const Modified with = apply_modifiers(v, *base, fx.modifiers, fx.ignore);
+        // better one it has, native or given by another rule: each set is weighed on its own with the other
+        // modifiers, the native save last, and the model uses the best (05.03 Saving Throw: its best save; a tie keeps
+        // the earlier).
         std::vector<Modifier> rest;
         std::copy_if(fx.modifiers.begin(), fx.modifiers.end(), std::back_inserter(rest),
                      [](const Modifier& m) { return m.op != ModifierOp::Set; });
-        const Modified without = apply_modifiers(v, *base, rest, fx.ignore);
-        return with.value <= without.value ? with : without;
+        std::optional<Modified> best;
+        for (const Modifier& m : fx.modifiers) {
+            if (m.op != ModifierOp::Set) continue;
+            std::vector<Modifier> one{m};
+            one.insert(one.end(), rest.begin(), rest.end());
+            Modified c = apply_modifiers(v, base.value_or(7), one, fx.ignore);
+            if (!best || c.value < best->value) best = std::move(c);
+        }
+        if (base) {
+            Modified native = apply_modifiers(v, *base, rest, fx.ignore);
+            if (native.value < best->value) best = std::move(native);
+        }
+        return *best;
     }
+    if (!base) return unmodifiable(v);
     return apply_modifiers(v, *base, fx.modifiers, fx.ignore);
 }
 
