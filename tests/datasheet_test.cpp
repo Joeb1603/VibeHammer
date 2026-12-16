@@ -171,13 +171,13 @@ TEST(R02_04_Weapons, UnknownAbilityInDataLoadsAsUnknown) {
         "weapons": {
             "Odd gun": {"type": "ranged", "profiles": [
                 {"name": "Odd gun", "range_in": 12, "A": 1, "skill": 3, "S": 4, "AP": 0, "D": 1,
-                 "abilities": ["Harpooned", "Conversion"]}]}
+                 "abilities": ["Bio-acid", "Conversion"]}]}
         }
     })");
     Datasheet ds;
     ASSERT_NO_THROW(ds = parse_datasheet(j));
     const WeaponProfile& p = ds.weapons.at(0).profiles.at(0);
-    EXPECT_EQ(p.abilities, (std::vector<WeaponAbility>{ability::Unknown{"Harpooned"},
+    EXPECT_EQ(p.abilities, (std::vector<WeaponAbility>{ability::Unknown{"Bio-acid"},
                                                        ability::Unknown{"Conversion"}}));
 }
 

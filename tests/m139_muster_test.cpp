@@ -337,6 +337,7 @@ TEST(R25_03_SelectBattleSize, BSDatasForceLimitsCrossCheckTheComputedOnes) {
     // 25.03's table and the keywords. Where they differ BSData's is lower, the datasheet's own restriction (25.04), and
     // roster_unit_limit keeps it: three datasheets at the pin.
     std::set<std::string> lower;
+    std::set<std::string> higher;
     for (const auto& e : std::filesystem::recursive_directory_iterator(repo_root() / "data/units")) {
         if (!e.is_regular_file() || e.path().extension() != ".json") continue;
         Datasheet ds;
@@ -356,12 +357,19 @@ TEST(R25_03_SelectBattleSize, BSDatasForceLimitsCrossCheckTheComputedOnes) {
                 EXPECT_EQ(roster_unit_limit(ds, size), computed) << e.path();
                 continue;
             }
-            EXPECT_LT(bsdata, computed) << e.path();
+            if (bsdata > computed) {
+                // M166 (D-172 section 5): BSData's limit without its Incursion modifier (Mucolid Spores' 3, read since
+                // M166 gave it list building): 25.03's table holds, the stricter.
+                EXPECT_EQ(roster_unit_limit(ds, size), computed) << e.path();
+                higher.insert(ds.name);
+                continue;
+            }
             EXPECT_EQ(roster_unit_limit(ds, size), bsdata) << e.path();
             lower.insert(ds.name);
         }
     }
     EXPECT_EQ(lower, (std::set<std::string>{"Chaplain Grimaldus", "Patriarch", "Shadowseer"}));
+    EXPECT_EQ(higher, (std::set<std::string>{"Mucolid Spores"}));
 }
 
 TEST(R25_03_SelectBattleSize, TooManyUnitsWithTheSameDatasheetName) {

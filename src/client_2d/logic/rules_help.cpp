@@ -250,6 +250,12 @@ HelpEntry weapon_ability_help(const core::WeaponAbility& ability) {
                             "remained stationary and a friendly unit can see the target; no hit re-rolls).";
                 h.rule = "24.19";
                 h.in_this_game = true;
+            } else if constexpr (std::is_same_v<T, ab::Harpooned>) {  // M166 (D-172)
+                h.summary = "When this unit declares a charge, if an enemy MONSTER or VEHICLE unit within 12\" was hit "
+                            "by an attack made by this weapon this turn, the unit can use it: +2 to its charge roll, "
+                            "and the charge move must end engaged with that unit.";
+                h.rule = "D-172";
+                h.in_this_game = true;
             } else if constexpr (std::is_same_v<T, ab::Precision>) {
                 h.summary = "When these attacks wound a unit with a CHARACTER model that an attacking model can see, "
                             "the attacker can select that CHARACTER's group: the attacks are allocated to it first.";
@@ -802,6 +808,10 @@ std::vector<EffectLine> effect_lines(const core::WeaponProfile& weapon,
                 line.text = "Indirect Fire: can target units out of sight in Indirect shooting";
                 line.kind = EffectKind::Info;
             }
+        } else if (std::holds_alternative<ab::Harpooned>(a)) {
+            // M166 (D-172)
+            line.text = "Harpooned: a MONSTER or VEHICLE unit hit can be charged with +2 to the charge roll";
+            line.kind = EffectKind::Info;
         } else if (std::holds_alternative<ab::Precision>(a)) {
             line.text = "Precision: a visible CHARACTER's group can be selected to take the attacks first";  // 24.28
             line.kind = EffectKind::Active;

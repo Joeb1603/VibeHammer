@@ -106,9 +106,6 @@ Json hierophant(float x = 30.0f) {
     return one("hierophant", "Hierophant", {"Bio-plasma torrent", "Dire bio-cannon", "Lashwhip pods", "Titanic scything talons"}, x);
 }
 Json sporocyst(float x = 30.0f) { return one("sporocyst", "Sporocyst", {"Flensing whips", "Sporocyst bio-weapon"}, x); }
-Json hive_crone(float x = 30.0f) {
-    return one("hive_crone", "Hive Crone", {"Drool cannon", "Tentaclids", "Thorax spur", "Scything wings", "Stinger salvoes"}, x);
-}
 Json psychophage(float x = 30.0f) {
     return one("psychophage", "Psychophage", {"Talons and betentacled maw", "Psychoclastic torrent"}, x);
 }
@@ -363,8 +360,8 @@ TEST(D172_Harpooned, TheWeaponAbilityReadsAndIsActiveAgainstMonstersAndVehicles)
     EXPECT_EQ(harpoon.kind, WeaponKind::Ranged);
     EXPECT_TRUE(std::any_of(harpoon.abilities.begin(), harpoon.abilities.end(),
                             [](const WeaponAbility& a) { return std::holds_alternative<ability::Harpooned>(a); }));
-    EXPECT_EQ(Json(WeaponAbility{ability::Harpooned{}}), Json("Harpooned"));
-    EXPECT_EQ(Json("Harpooned").get<WeaponAbility>(), WeaponAbility{ability::Harpooned{}});
+    EXPECT_EQ(Json(WeaponAbility{ability::Harpooned{}}), (Json{{"kind", "Harpooned"}}));
+    EXPECT_EQ((Json{{"kind", "Harpooned"}}).get<WeaponAbility>(), WeaponAbility{ability::Harpooned{}});
 }
 
 TEST(D172_Harpooned, AUnitItHitWithin12InchesIsOfferedAsItDeclaresACharge) {
@@ -445,13 +442,13 @@ TEST(D172_ArmyRuleCopy, TheHyperadaptedRavenersHaveShadowInTheWarp) {
     bool attached = false;
     for (const RecordAttachment& a : gs.army_rules->attachments) attached = attached || (a.record == shadow && a.unit == raveners.id);
     EXPECT_TRUE(attached);
-    // Without the copy's record the unit doesn't (its unit isn't SYNAPSE: the army rule alone is not its).
+    // One rule, the army's (its once-per-battle use shared): its Command phase offers it once, not once per copy.
     detail::Trigger t;
     t.kind = trigger_of(gs.army_rules->records.at(shadow).effects.front());
     const GameState theirs = at(gs, Stage::CommandAbilities, Side::B);
-    bool found = false;
-    for (const TriggeredRule& r : fired(theirs, t, shadow)) found = found || r.unit == raveners.id;
-    EXPECT_TRUE(found);
+    std::size_t ours = 0;
+    for (const TriggeredRule& r : fired(theirs, t, shadow)) ours += r.side == Side::A ? 1u : 0u;
+    EXPECT_EQ(ours, 1u);
 }
 
 TEST(D172_ArmyRuleCopy, ACopyWithoutItsArmyRuleIsRefused) {
@@ -469,7 +466,7 @@ TEST(D172_ArmyRuleCopy, ACopyWithoutItsArmyRuleIsRefused) {
         (void)build(scenario);
         ADD_FAILURE() << "built";
     } catch (const std::exception& e) {
-        EXPECT_TRUE(has(e.what(), "D-172")) << e.what();
+        EXPECT_TRUE(has(e.what(), "Shadow in the Warp")) << e.what();
     }
 }
 
@@ -486,8 +483,8 @@ TEST(D172_Invulnerable, WarpFieldsSixPlusNeverWorsensABetterSave) {
 // ==== The army rules ====
 
 TEST(AR_BioMinefield, EnemyUnitsWithin6InchesCannotAdvance) {
-    GameState gs = battle({termagants()});
-    Unit& gants = unit_with(gs, Side::A, "Termagants");
+    GameState gs = battle({one("mucolid_spores", "Mucolid Spore", {}, 30.0f)});
+    Unit& gants = unit_with(gs, Side::A, "Mucolid Spore");
     Unit& legion = unit_with(gs, Side::B, "Aspiring Champion");
     row_at(gants, 20, 20);
     row_at(legion, 20, 30);
@@ -497,8 +494,8 @@ TEST(AR_BioMinefield, EnemyUnitsWithin6InchesCannotAdvance) {
 }
 
 TEST(AR_ChitinousHorrors, EnemyUnitsWithin2InchesHaveTheirOCHalved) {
-    GameState gs = battle({termagants()});
-    Unit& gants = unit_with(gs, Side::A, "Termagants");
+    GameState gs = battle({one("ripper_swarms", "Ripper Swarm", {"Chitinous claws and teeth"}, 30.0f, true)});
+    Unit& gants = unit_with(gs, Side::A, "Ripper Swarm");
     Unit& legion = unit_with(gs, Side::B, "Aspiring Champion");
     row_at(gants, 20, 20);
     row_at(legion, 20, 30);
@@ -527,7 +524,7 @@ TEST(AR_ShadowInTheWarp, TheHyperadaptedRavenersWargearIsTheArmyRule) {
 // ==== The datasheets' abilities ====
 
 TEST(AR_AdaptablePredators, ShootAndChargeAfterFallingBack) {
-    const RecordEligible& e = block<RecordEligible>(parsed("adaptable_predators").effects.front());
+    const RecordEligible e = block<RecordEligible>(parsed("adaptable_predators").effects.front());
     EXPECT_TRUE(e.shoot_after_fall_back);
     EXPECT_TRUE(e.charge_after_fall_back);
     EXPECT_FALSE(e.charge_after_advance);
@@ -542,13 +539,13 @@ TEST(AR_AdaptiveInstincts, PlusOneMeleeSOrPlusOneTWhenSelectedToFightOrTargeted)
 }
 
 TEST(AR_AggressiveLeaderBeast, ASurgeOfD6WhenAModelIsDestroyed) {
-    const RecordSurge& s = block<RecordSurge>(parsed("aggressive_leader_beast").effects.front());
+    const RecordSurge s = block<RecordSurge>(parsed("aggressive_leader_beast").effects.front());
     EXPECT_EQ(s.distance, (DiceExpr{1, 6, 0}));
     EXPECT_EQ(s.condition, SurgeCondition::ModelDestroyed);
 }
 
 TEST(AR_AirbornePredator, PlusOneHitWithRangedAttacksAtFlyUnits) {
-    const RecordModify& m = block<RecordModify>(parsed("airborne_predator").effects.front());
+    const RecordModify m = block<RecordModify>(parsed("airborne_predator").effects.front());
     EXPECT_EQ(m.value, ModifiedValue::HitRoll);
     EXPECT_EQ(m.attacks.type, WeaponKind::Ranged);
     EXPECT_EQ(m.attacks.target.keywords, std::vector<std::string>{"FLY"});
@@ -582,7 +579,7 @@ TEST(AR_BioStimulus, MeleeAPAgainstTheUnitItHitForTheTurn) {
 }
 
 TEST(AR_BlisteringAssault, ASurgeOfD6Plus2WhenItLosesAWound) {
-    const RecordSurge& s = block<RecordSurge>(parsed("blistering_assault").effects.front());
+    const RecordSurge s = block<RecordSurge>(parsed("blistering_assault").effects.front());
     EXPECT_EQ(s.distance, (DiceExpr{1, 6, 2}));
     EXPECT_EQ(s.condition, SurgeCondition::LostWound);
 }
@@ -612,7 +609,8 @@ TEST(AR_BurningSpray, TheUnitItHitCannotHaveCover) {
 }
 
 TEST(AR_Damaged, HitMinusOneAtFewWoundsRemaining) {
-    GameState gs = battle({haruspex(30.0f), harridan(45.0f), hierophant(10.0f), hive_crone(52.0f)});
+    // The Hive Crone and the Harpy (1-4) are AIRCRAFT, set up from reserves (23.01): their record is read below.
+    GameState gs = battle({haruspex(30.0f), harridan(45.0f), hierophant(10.0f)});
     const Unit& legion = unit_with(gs, Side::B, "Aspiring Champion");
     struct Case {
         const char* type;
@@ -622,8 +620,7 @@ TEST(AR_Damaged, HitMinusOneAtFewWoundsRemaining) {
     };
     for (const Case c : {Case{"Haruspex", "Shovelling claws", "Damaged: 1-5 Wounds Remaining", 5},
                          Case{"Harridan", "Dire bio-cannon", "Damaged: 1-10 wounds remaining", 10},
-                         Case{"Hierophant", "Dire bio-cannon", "Damaged: 1-10 wounds remaining", 10},
-                         Case{"Hive Crone", "Drool cannon", "Damaged: 1-4 Wounds Remaining", 4}}) {
+                         Case{"Hierophant", "Dire bio-cannon", "Damaged: 1-10 wounds remaining", 10}}) {
         SCOPED_TRACE(c.type);
         Unit& u = unit_with(gs, Side::A, c.type);
         const std::uint32_t rec = attached_record(gs, c.record, c.type);
@@ -639,10 +636,14 @@ TEST(AR_Damaged, HitMinusOneAtFewWoundsRemaining) {
     EXPECT_EQ(value_shift(gs, h, h.models.front(), ModifiedValue::ObjectiveControl,
                           attached_record(gs, "Damaged: 1-10 wounds remaining", "Hierophant")),
               -6);
+    const RecordEffect crone = parsed("damaged_1_4_wounds_remaining").effects.front();
+    EXPECT_EQ(crone.when, RecordWhen::WoundsRemaining);
+    EXPECT_EQ(block<RecordModify>(crone).value, ModifiedValue::HitRoll);
+    EXPECT_EQ(block<RecordModify>(crone).modifier.op, ModifierOp::Subtract);
 }
 
 TEST(AR_DeathBlow, FightsOnDeathOn4PlusWhenDestroyedByAMeleeAttack) {
-    const RecordFightOnDeath& f = block<RecordFightOnDeath>(parsed("death_blow").effects.front());
+    const RecordFightOnDeath f = block<RecordFightOnDeath>(parsed("death_blow").effects.front());
     EXPECT_EQ(f.on, 4);
     EXPECT_TRUE(f.melee);
 }
@@ -675,7 +676,7 @@ TEST(AR_DisruptionBombardment, AnInfantryUnitItHitHasMinus2MAdvanceAndCharge) {
 }
 
 TEST(AR_DominationOfTheHiveMind, TheSwarmlordsSynapseRangeIs9Inches) {
-    const RecordModify& m = block<RecordModify>(parsed("domination_of_the_hive_mind").effects.front());
+    const RecordModify m = block<RecordModify>(parsed("domination_of_the_hive_mind").effects.front());
     EXPECT_EQ(m.value, ModifiedValue::AuraRange);
     EXPECT_EQ(m.rule, "Synapse");
     GameState gs = battle({swarmlord(10.0f), termagants(40.0f)});
@@ -699,7 +700,7 @@ TEST(AR_EncephalicDiffusion, EnemyUnitsWithin6InchesHitMinusOneAndWoundMinusOneB
     const std::uint32_t rec = attached_record(gs, "Encephalic Diffusion (Aura, Psychic)", "Maleceptor");
     EXPECT_EQ(attack_shift(attack_fx(gs, legion, "Boltgun", mal), ModifiedValue::HitRoll, rec), -1);
     EXPECT_EQ(attack_shift(attack_fx(gs, legion, "Boltgun", mal), ModifiedValue::WoundRoll, rec), 0);
-    for (std::size_t i = 2; i < legion.models.size(); ++i) legion.models[i].wounds_remaining = 0;  // below half
+    legion.models.erase(legion.models.begin() + 2, legion.models.end());  // below half (destroyed models are removed)
     EXPECT_EQ(attack_shift(attack_fx(gs, legion, "Boltgun", mal), ModifiedValue::WoundRoll, rec), -1);
     row_at(legion, 20, 35);
     EXPECT_EQ(attack_shift(attack_fx(gs, legion, "Boltgun", mal), ModifiedValue::HitRoll, rec), 0);
@@ -719,10 +720,10 @@ TEST(AR_FeedingFrenzy, MeleeHitPlusOneBelowStartingStrengthAndWoundPlusOneBelowH
     const std::uint32_t rec = attached_record(gs, "Feeding Frenzy", "Psychophage");
     const auto fx = [&] { return attack_fx(gs, p, "Talons and betentacled maw", legion); };
     EXPECT_EQ(attack_shift(fx(), ModifiedValue::HitRoll, rec), 0);
-    legion.models.back().wounds_remaining = 0;
+    legion.models.pop_back();
     EXPECT_EQ(attack_shift(fx(), ModifiedValue::HitRoll, rec), 1);
     EXPECT_EQ(attack_shift(fx(), ModifiedValue::WoundRoll, rec), 0);
-    for (std::size_t i = 2; i < legion.models.size(); ++i) legion.models[i].wounds_remaining = 0;
+    legion.models.erase(legion.models.begin() + 2, legion.models.end());
     EXPECT_EQ(attack_shift(fx(), ModifiedValue::WoundRoll, rec), 1);
 }
 
@@ -893,7 +894,7 @@ TEST(AR_SpiritLeech, AFailedBattleShockTestWithin6InchesD3PsychicMortalWoundsWit
 }
 
 TEST(AR_StalkingForward, MovesThroughModelsButTitanicAndTerrainUpTo4Inches) {
-    const RecordMoveThrough& m = block<RecordMoveThrough>(parsed("stalking_forward").effects.front());
+    const RecordMoveThrough m = block<RecordMoveThrough>(parsed("stalking_forward").effects.front());
     EXPECT_EQ(m.height_at_most, 4);
     EXPECT_EQ(m.moves.size(), 3u);
     GameState gs = battle({hierophant(30.0f)});

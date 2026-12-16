@@ -116,9 +116,10 @@ TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     // M150 (D-152): six more (three stratagems, two enhancements, Skulking Horrors); M151 (D-153): five more (three
     // stratagems, Hyper Adaptations, the Tyrannofex's Damaged); M162 (D-168): 66 more (the Marks of Chaos and six
     // Chaos Space Marines detachments); M163 (D-169): 76 more (eight more Chaos Space Marines detachments); M164 (D-170): 85
-    // more (the Chaos Space Marines' datasheet abilities); M165 (D-171): 65 more (the Tyranids' detachments)
-    ASSERT_EQ(records.records.size(), 336u);
-    ASSERT_EQ(records.files.size(), 336u);
+    // more (the Chaos Space Marines' datasheet abilities); M165 (D-171): 65 more (the Tyranids' detachments); M166 (D-172): 62 more (the Tyranids' datasheet
+    // abilities and shared rules)
+    ASSERT_EQ(records.records.size(), 398u);
+    ASSERT_EQ(records.files.size(), 398u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);
