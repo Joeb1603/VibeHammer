@@ -670,6 +670,10 @@ struct RecordOn {
     // M164 (D-170): ends_move's "units": "self": the rule's own unit ended its move ("after this unit ends a Normal
     // move": Plunder).
     bool self = false;
+    // Codex on PR 121 (D-170): deployed's "if": {"on_battlefield": true}: the rule's unit is on the battlefield, or
+    // embarked within a TRANSPORT that is ("if this unit is on the battlefield (or any TRANSPORT it is embarked within is
+    // on the battlefield)": Fleet Command), where another deployed rule's holds in reserves too (Alien Cunning's).
+    bool on_battlefield = false;
     friend bool operator==(const RecordOn&, const RecordOn&) = default;
 };
 
@@ -949,6 +953,12 @@ struct RecordEffect {
     // M163 (D-169): the effect has blocks gated by its test ({"if_test": {"passed": true}, block}): each is of option 1
     // (block_option), which its persisting entry takes when the test is passed (the effect has no choice or table).
     bool block_if_passed = false;
+    // Codex on PR 121 (D-170): "cumulative": true: a battle-long effect made again adds an entry of its own beside the
+    // one in force (Soul Eater's +1 A for each Fight phase), where another is not made again (Adaptive Biology's).
+    bool cumulative = false;
+    // Codex on PR 121 (D-170): "limit_for": "army": the once-per limit is shared by every unit with the rule ("one
+    // PSYKER with this ability can use it": Death Hex), where another's is each unit's own.
+    bool limit_army = false;
 };
 
 // M150 (D-152): the effect ends in a Normal move (its last step).

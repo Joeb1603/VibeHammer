@@ -24,6 +24,7 @@
 #include "core/data/rule_records.hpp"
 #include "core/data/rules_inventory.hpp"
 #include "core/engine/engine.hpp"
+#include "core/engine/internal.hpp"
 #include "core/engine/replay.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/attacks.hpp"
@@ -419,6 +420,12 @@ TEST(AR_TheWarmaster, OneOfThreeAurasChosenEachCommandPhase) {
     EXPECT_TRUE(paragon());  // Paragon of Hatred
     gs.rule_effects.back().option = 1;
     EXPECT_FALSE(paragon());
+    // Lord of the Traitor Legions: a rule's Leadership and Battle-shock tests re-rolled (Codex on PR 121: a Battle-shock
+    // test that Shadow in the Warp causes too, not only the Battle-shock step's).
+    EXPECT_FALSE(record_leadership_reroll(gs, l, true));
+    gs.rule_effects.back().option = 2;
+    EXPECT_TRUE(record_leadership_reroll(gs, l, true));
+    EXPECT_TRUE(record_leadership_reroll(gs, l, false));
 }
 
 TEST(AR_DarkDestiny, AnUnmodifiedPactTestOf7PlusGains1CP) {
@@ -707,6 +714,34 @@ TEST(AR_DeathHexAndWarptime, ASorcerersHexAndItsLedRerolls) {
     EXPECT_EQ(block<RecordReroll>(warp, 0).roll, RecordRoll::Advance);
 }
 
+// Codex on PR 121: "one PSYKER with this ability can use it": one use a phase for the army, not one per Sorcerer.
+TEST(AR_DeathHexAndWarptime, OneUseAPhaseForTheArmy) {
+    const RecordEffect hex = parsed("death_hex").effects.front();
+    EXPECT_EQ(hex.limit, RuleLimit::OncePerPhase);
+    EXPECT_TRUE(hex.limit_army);
+    const auto sorcerer = [](float x) {
+        return csm("sorcerer_in_terminator_armour",
+                   {{"Sorcerer in Terminator Armour", 1, {"Infernal Gaze", "Force weapon", "Combi-bolter"}}}, x);
+    };
+    GameState gs = battle({sorcerer(30.0f), sorcerer(40.0f)});
+    gs.flow.stage = Stage::StartOfShootingPhase;
+    gs.flow.battle_round = 1;
+    gs.flow.turn_in_round = gs.first_turn == Side::A ? 0 : 1;
+    const std::uint32_t record = record_index(gs, "Death Hex (Psychic)");
+    const auto offered = [&] {
+        detail::Trigger t;
+        t.kind = RecordTrigger::StartOfPhase;
+        std::set<std::uint32_t> units;
+        for (const TriggeredRule& r : detail::triggered_rules(gs, t)) {
+            if (r.record == record && r.unit) units.insert(r.unit->v);
+        }
+        return units.size();
+    };
+    EXPECT_EQ(offered(), 2u);  // either Sorcerer can use it
+    gs.rule_uses.push_back(RuleUse{record, 0, Side::A, std::nullopt, RuleLimit::OncePerPhase});
+    EXPECT_EQ(offered(), 0u);  // one has: the other can't this phase
+}
+
 TEST(AR_PackLeader, KaranakLeadingRerollsAdvanceAndCharge) {
     const RecordEffect e = parsed("pack_leader").effects.front();
     EXPECT_EQ(e.when, RecordWhen::Led);
@@ -725,6 +760,47 @@ TEST(AR_FleetCommand, UpToThreeUnitsRedeployed) {
     const RecordEffect e = parsed("fleet_command").effects.front();
     EXPECT_EQ(trigger_of(e), RecordTrigger::Deployed);
     EXPECT_EQ(step<RecordRedeploy>(e, 0).up_to, 3);
+}
+
+// Codex on PR 121: "if this unit is on the battlefield (or any TRANSPORT it is embarked within is on the battlefield)".
+TEST(AR_FleetCommand, OnlyWhileTheUnitIsOnTheBattlefield) {
+    EXPECT_TRUE(parsed("fleet_command").effects.front().trigger->on_battlefield);
+    GameState gs = battle({csm("masters_of_the_maelstrom", {{"Garreon the Corpsemaster", 1, {"Absolver bolt pistol", "Reductor array"}},
+                                                            {"Garlon Souleater", 1, {"Mind Wrench", "Force stave"}},
+                                                            {"Katar Garrix", 1, {"Axe of Ending", "Bolt pistol"}},
+                                                            {"Captain Sargotta", 1, {"Power sabre", "Laspistol"}},
+                                                            {"The Enforcer", 1, {"Londaxi maimer", "Bionic gauntlet"}}},
+                               30.0f),
+                           legionaries(40.0f)});
+    const std::uint32_t record = record_index(gs, "Fleet Command");
+    const auto offered = [&](const GameState& s) {
+        detail::Trigger t;
+        t.kind = RecordTrigger::Deployed;
+        const std::vector<TriggeredRule> found = detail::triggered_rules(s, t);
+        return std::any_of(found.begin(), found.end(), [record](const TriggeredRule& r) { return r.record == record; });
+    };
+    EXPECT_TRUE(offered(gs));
+    // In Strategic Reserves: no redeploy.
+    GameState reserved = gs;
+    const UnitId masters = unit_with(reserved, Side::A, "Garreon the Corpsemaster").id;
+    const auto it = std::find_if(reserved.units.begin(), reserved.units.end(), [masters](const Unit& u) { return u.id == masters; });
+    reserved.reserves.push_back(*it);
+    reserved.units.erase(it);
+    EXPECT_FALSE(offered(reserved));
+    // Embarked within a TRANSPORT on the battlefield: a redeploy (the Legionaries stand in for one: the rule reads only
+    // where its unit is).
+    GameState embarked = gs;
+    const auto em = std::find_if(embarked.units.begin(), embarked.units.end(), [masters](const Unit& u) { return u.id == masters; });
+    embarked.embarked.push_back(EmbarkedUnit{unit_with(embarked, Side::A, "Aspiring Champion").id, *em});
+    embarked.units.erase(em);
+    EXPECT_TRUE(offered(embarked));
+    // Its TRANSPORT in Strategic Reserves: none.
+    GameState both = embarked;
+    const UnitId carrier = both.embarked.front().transport;
+    const auto tr = std::find_if(both.units.begin(), both.units.end(), [carrier](const Unit& u) { return u.id == carrier; });
+    both.reserves.push_back(*tr);
+    both.units.erase(tr);
+    EXPECT_FALSE(offered(both));
 }
 
 TEST(AR_Plunder, OncePerBattleAfterItsOwnNormalMoveD3Plus1MortalWoundsOn2) {
@@ -859,6 +935,33 @@ TEST(AR_DaemonEngines, DefilerHelbruteAndForgefiendRules) {
     EXPECT_TRUE(std::holds_alternative<RecordIgnoreModifiers>(parsed("siege_crawler").effects.front().blocks.front()));
     const RecordEffect soul = parsed("soul_eater").effects.front();
     EXPECT_EQ(soul.lifetime, RuleLifetime::Battle);
+}
+
+// Codex on PR 121: "until the end of the battle, add 1 to the Attacks characteristic" each Fight phase it destroys a unit
+// in: a second such phase adds 2 (D-170 section 3), where another battle-long effect is not made again.
+TEST(AR_SoulEater, EachQualifyingFightPhaseAddsOneMoreAttack) {
+    EXPECT_TRUE(parsed("soul_eater").effects.front().cumulative);
+    GameState gs = battle({csm("venomcrawler", {{"Venomcrawler", 1, {"Excruciator cannon", "Soulflayer tendrils and claws"}}}, 30.0f)});
+    gs.flow.stage = Stage::EndOfFightPhase;
+    gs.flow.battle_round = 1;
+    gs.flow.turn_in_round = gs.first_turn == Side::A ? 0 : 1;
+    Unit& v = unit_with(gs, Side::A, "Venomcrawler");
+    v.phase_flags.destroyed_unit = true;
+    const std::uint32_t record = record_index(gs, "Soul Eater");
+    const auto offered = [&] {
+        detail::Trigger t;
+        t.kind = RecordTrigger::EndOfPhase;
+        const std::vector<TriggeredRule> found = detail::triggered_rules(gs, t);
+        return std::any_of(found.begin(), found.end(), [record](const TriggeredRule& r) { return r.record == record; });
+    };
+    const Model& m = v.models.front();
+    const WeaponProfile& claws = weapon_of(m, "Soulflayer tendrils and claws");
+    EXPECT_TRUE(offered());
+    in_force(gs, "Soul Eater", v.id);
+    EXPECT_EQ(record_weapon_attacks(gs, v, m, claws)->fixed_value(), claws.attacks.fixed_value() + 1);
+    EXPECT_TRUE(offered());  // in force, and made again
+    in_force(gs, "Soul Eater", v.id);
+    EXPECT_EQ(record_weapon_attacks(gs, v, m, claws)->fixed_value(), claws.attacks.fixed_value() + 2);
 }
 
 // ==== The hull datasheets' abilities (D-170 section 4: they load once their footprints are sourced) ====

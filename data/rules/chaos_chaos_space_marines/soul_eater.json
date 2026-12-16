@@ -21,6 +21,7 @@
       },
       "who": "this_model",
       "for": "battle",
+      "cumulative": true,
       "do": [
         {
           "modify": {

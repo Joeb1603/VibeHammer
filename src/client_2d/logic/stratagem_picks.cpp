@@ -1011,6 +1011,7 @@ std::string effect_words(const Json& effects) {
         if (e.contains("for") && !std::any_of(e.at("do").begin(), e.at("do").end(),
                                               [](const Json& b) { return b.contains("select"); })) {
             s += ", " + lifetime_words(e.at("for").get<std::string>());
+            if (e.value("cumulative", false)) s += " (cumulative: each time adds to the last)";  // Codex on PR 121
         } else if (e.contains("for")) {
             s += " (the selection holds " + lifetime_words(e.at("for").get<std::string>()) + ")";
         }
@@ -1148,6 +1149,9 @@ std::string rule_when_words(const Json& record, const Json& e) {
         }
         if (w.contains("if") && w.at("if").value("wounded", false)) out += ", if it has lost wounds";
         if (w.contains("if") && w.at("if").value("unengaged", false)) out += ", if that unit is not engaged";
+        if (w.contains("if") && w.at("if").value("on_battlefield", false)) {  // Codex on PR 121 (D-170)
+            out += ", if this unit is on the battlefield (or a TRANSPORT it is embarked within is)";
+        }
         if (w.contains("if") && w.at("if").contains("unit")) {  // M164 (D-170): a condition on the rule's own unit
             std::string st = state_words(w.at("if").at("unit"));
             if (st.rfind(" that ", 0) == 0) st = st.substr(6);
@@ -1207,6 +1211,8 @@ RuleCard rule_card(const core::GameState& state, std::uint32_t record, std::uint
     card.effect = effect_words(Json::array({e}));
     std::string limit = e.value("limit", std::string());
     std::replace(limit.begin(), limit.end(), '_', ' ');
+    // Codex on PR 121 (D-170): a limit shared by the army's units with the rule.
+    if (!limit.empty() && e.value("limit_for", std::string()) == "army") limit += " for the army";
     card.limit = limit;
     card.optional = e.value("decision", std::string()) == "optional";
     return card;
