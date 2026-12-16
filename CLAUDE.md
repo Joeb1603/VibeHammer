@@ -993,7 +993,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `RecordAlwaysInAura` (`always_in_aura`, read by `aura_holds`), the hand-written `kWarlordListed` (inert) and
   `kArmyRuleCopy` (`attach_records` attaches the army rule's record to the unit), and the triggers
   `selected_to_fight` with `targeted` on one rule. A new weapon ability is a `WeaponAbility` with its attack-time
-  reading, never code keyed on a weapon's name.
+  reading, never code keyed on a weapon's name. A window's offers (`window_info`) are checked at the cheapest cost, as
+  `legal_for` lists them; the bot's policy turns a use it doesn't take into its cost-change twin or the decline
+  (`normal_policy`, D-172 section 7).
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of
