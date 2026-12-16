@@ -595,6 +595,34 @@ TEST(AR_ParasiticBiomorphology, PlusOneMeleeSThenPlusOneAOnceAUnitIsDestroyedNea
     EXPECT_EQ(e.lifetime, RuleLifetime::Battle);
 }
 
+// Codex on PR 122: "while the bearer is within 6\" of one or more HARVESTER units" is measured from the bearer, not
+// from the rest of its unit.
+TEST(AR_ParasiticBiomorphology, TheHarvesterIsMeasuredFromTheBearer) {
+    const auto triggers = [](bool bearer_near) {
+        Json w = enhanced(warriors(30.0f), "Parasitic Biomorphology", "Tyranid Prime");
+        GameState gs = at(battle("Assimilation Swarm", {w, haruspex(10.0f)}, {legionaries()}, "Parasitic Biomorphology"),
+                          Stage::Fight, Side::A, 2);
+        Unit& u = unit_with(gs, Side::A, "Tyranid Prime");
+        const Unit& h = unit_with(gs, Side::A, "Haruspex");
+        const Position at_h = h.models.front().position;
+        for (std::size_t i = 0; i < u.models.size(); ++i) {
+            // The bearer 4" or 20" from the Haruspex; every other model of its unit 4" from it.
+            const bool is_bearer = u.models[i].type_name == "Tyranid Prime";
+            const float dy = wh40k::test::in(is_bearer && !bearer_near ? 20.0f : 4.0f);
+            u.models[i].position = Position{at_h.x + wh40k::test::in(2.0f * static_cast<float>(i)), at_h.y + dy, 0.0f};
+        }
+        detail::Trigger t;
+        t.kind = RecordTrigger::DestroysUnit;
+        t.unit = u.id;
+        t.other = id_of(gs, Side::B, "Aspiring Champion");
+        const std::uint32_t record = record_index(gs, "Parasitic Biomorphology");
+        const std::vector<TriggeredRule> found = detail::triggered_rules(gs, t);
+        return std::any_of(found.begin(), found.end(), [&](const TriggeredRule& r) { return r.record == record; });
+    };
+    EXPECT_TRUE(triggers(true));
+    EXPECT_FALSE(triggers(false));
+}
+
 TEST(AR_RapaciousHunger, ItRegeneratesItselfAHarvestersModelRegains3) {
     const RuleRecord record = parsed("rapacious_hunger");
     const RecordEffect& e = record.effects.front();
@@ -735,6 +763,30 @@ TEST(AR_SynapticStrategy, RapidIngressFor0CPOncePerBattle) {
     const RecordEffect& e = record.effects.front();
     EXPECT_EQ(e.limit, RuleLimit::OncePerBattle);
     EXPECT_TRUE(e.optional);
+}
+
+// Codex on PR 122: Rapid Ingress targets a unit in Strategic Reserves (15.07), so the bearer's unit is found there.
+TEST(AR_SynapticStrategy, TheBearersUnitInReservesIsTargetedFor0CP) {
+    GameState gs = at(battle("Subterranean Assault",
+                             {termagants(), in_reserves(enhanced(hive_tyrant(), "Synaptic Strategy", "Hive Tyrant"), 220),
+                              in_reserves(carnifex(), 125)},
+                             {legionaries()}, "Synaptic Strategy"),
+                      Stage::EndOfMovementPhase, Side::B, 2);
+    std::vector<UnitId> reserve;
+    for (const Unit& u : gs.reserves) {
+        if (u.side == Side::A) reserve.push_back(u.id);
+    }
+    ASSERT_EQ(reserve.size(), 2u);
+    const UnitId tyrant = reserve.at(0);
+    const UnitId carnifex_id = reserve.at(1);
+    const RuleBlockRef ref{record_index(gs, "Synaptic Strategy"), 0, 0};
+    EXPECT_EQ(discount_problem(gs, Side::A, 1, {tyrant}, ref, Stratagem::RapidIngress), std::nullopt);
+    EXPECT_EQ(discounted_cost(gs, 1, ref), 0);
+    const std::vector<RuleBlockRef> offered = stratagem_discounts(gs, Side::A, 1, {tyrant}, Stratagem::RapidIngress);
+    EXPECT_NE(std::find(offered.begin(), offered.end(), ref), offered.end());
+    // Another unit in reserves, and another stratagem, are not changed.
+    EXPECT_TRUE(has(discount_problem(gs, Side::A, 1, {carnifex_id}, ref, Stratagem::RapidIngress).value_or(""), "its unit"));
+    EXPECT_TRUE(discount_problem(gs, Side::A, 1, {tyrant}, ref, Stratagem::CommandReroll).has_value());
 }
 
 TEST(AR_TremorSenses, UpToThreeTyranidsUnitsRedeployedOrIntoReserves) {

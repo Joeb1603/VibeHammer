@@ -94,12 +94,17 @@ bool cost_rule_reaches(const GameState& state, const ArmyRulesState& ar, std::ui
     if (f != nullptr && !record_unit_matches(state, *f, side, target)) return false;
     for (const RecordAttachment& a : ar.attachments) {
         if (a.record != record || a.side != side || !a.unit) continue;
+        const bool its_unit = f == nullptr || f->within_in == 0;
         const Unit* holder = on_field(state, *a.unit);
+        // Codex on PR 122 (D-171): "its unit" in Strategic Reserves too (Synaptic Strategy's and Infernal Fulgurite's
+        // Rapid Ingress targets a unit in reserves, 15.07); a range is measured on the battlefield only.
+        if (holder == nullptr && its_unit) holder = find_in_reserves(state, *a.unit);
         if (holder == nullptr || !any_source_in(*holder, a)) continue;
-        if (f == nullptr || f->within_in == 0) {
+        if (its_unit) {
             if (holder->id == target.id) return true;  // "its unit is targeted"
             continue;
         }
+        if (on_field(state, target.id) == nullptr) continue;
         const float range = inches_to_mm(static_cast<float>(f->within_in));
         for (const Model& m : holder->models) {
             if (!a.models.empty() && !contains(a.models, m.id)) continue;
@@ -458,6 +463,7 @@ std::optional<std::string> discount_problem(const GameState& state, Side side, i
     }
     const bool reaches = std::any_of(targets.begin(), targets.end(), [&](UnitId id) {
         const Unit* u = on_field(state, id);
+        if (u == nullptr) u = find_in_reserves(state, id);  // Codex on PR 122 (D-171): Rapid Ingress's target
         return u != nullptr && cost_rule_reaches(state, ar, d.record, e, side, *u);
     });
     if (!reaches) return "15.01.01 (D-151): " + name + " changes the cost of a stratagem that targets its unit (or a "

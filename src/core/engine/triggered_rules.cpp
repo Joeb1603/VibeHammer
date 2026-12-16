@@ -784,7 +784,13 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 }
                 if (o.unit_if) {  // M164 (D-170): "if this unit is being led" and the like
                     const Unit* u = r.unit ? state.find_unit(*r.unit) : nullptr;
-                    if (u == nullptr || !record_unit_matches(state, *o.unit_if, a.side, *u)) return;
+                    if (u == nullptr) return;
+                    // Codex on PR 122 (D-171): an enhancement's condition is its bearer's ("while the bearer is
+                    // within 6\" of ...": Parasitic Biomorphology), measured from the bearer, not its whole unit.
+                    const bool bearer = rec.key.kind == RuleKind::Enhancement && !a.models.empty();
+                    const std::vector<ModelId> own = bearer ? sources_in(*u, a.models) : std::vector<ModelId>{};
+                    if (bearer && own.empty()) return;  // the bearer is not on the battlefield
+                    if (!record_unit_matches_from(state, *o.unit_if, a.side, *u, own)) return;
                 }
                 if (has_move_step(e)) {  // M150 (D-152): its Normal move needs a unit that can make one now
                     // M160 (D-166, M4): or its Fall Back move, where the step makes one while the unit is engaged.

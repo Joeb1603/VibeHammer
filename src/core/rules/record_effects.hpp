@@ -44,6 +44,10 @@ struct GameState;
 // "own" filter holds for no unit (the form above too).
 [[nodiscard]] bool record_unit_matches(const GameState& state, const RecordUnitFilter& f, Side side, const Unit& unit,
                                        std::optional<UnitId> owner);
+// Codex on PR 122 (D-171): `record_unit_matches` with the filter's positional parts ("near", "edge", the opponent's
+// zone, an objective) measured from `own` (the rule's own models: an enhancement's bearer); empty: every model.
+[[nodiscard]] bool record_unit_matches_from(const GameState& state, const RecordUnitFilter& f, Side side,
+                                            const Unit& unit, const std::vector<ModelId>& own);
 // M150 (D-152): why `unit` can't make a rule's Normal move now (outside its Movement phase: Skulking Horrors,
 // Millennia of Experience, Overrun's), or nullopt: on the battlefield, every model with a Move (02.02), not AIRCRAFT
 // (23.02), unengaged (09.05; engaged solely with AIRCRAFT units does not count, 23.02) and no Normal move made this

@@ -843,6 +843,11 @@ bool record_unit_matches(const GameState& state, const RecordUnitFilter& f, Side
     return unit_matches(state, f, side, unit);
 }
 
+bool record_unit_matches_from(const GameState& state, const RecordUnitFilter& f, Side side, const Unit& unit,
+                              const std::vector<ModelId>& own) {
+    return unit_matches(state, f, side, unit, own);
+}
+
 bool record_unit_matches(const GameState& state, const RecordUnitFilter& f, Side side, const Unit& unit,
                          std::optional<UnitId> owner) {
     if (!f.own) return unit_matches(state, f, side, unit);
