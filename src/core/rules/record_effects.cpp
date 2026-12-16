@@ -564,6 +564,18 @@ void range_modifiers(const GameState& s, const ArmyRulesState& ar, const std::st
             }
         }
     }
+    // M165 (D-171): a stratagem's entry on `su` that changes this range (Synaptic Channelling), while it is in force.
+    for (const ActiveRuleEffect& x : s.rule_effects) {
+        if (x.side != side || x.unit != su.id || x.record >= ar.records.size() || !ar.records[x.record].stratagem) continue;
+        const RecordEffect& e = ar.records[x.record].effects.at(x.effect);
+        for (const RecordBlock& b : e.blocks) {
+            const auto* mod = std::get_if<RecordModify>(&b);
+            if (mod == nullptr || mod->value != ModifiedValue::AuraRange || mod->rule != rule) continue;
+            Modifier y = mod->modifier;
+            y.source.record = x.record;
+            out.push_back(y);
+        }
+    }
 }
 
 // M158 (D-164, W3): an aura's "models": the models of `unit` it holds for (`model` alone when one is read).

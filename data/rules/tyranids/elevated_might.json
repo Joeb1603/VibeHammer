@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "b4ec-aafc-1bc1-c75a",
+    "hash": "fnv1a64:33e7ef7c4b171936"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

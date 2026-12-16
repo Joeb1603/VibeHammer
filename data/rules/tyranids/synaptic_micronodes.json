@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000009738003",
+    "hash": "fnv1a64:35abd23f5ec634b5"
+  },
+  "cp": 1,
+  "when": {
+    "on": "end_of_phase",
+    "phase": "movement",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "any_keywords": [
+        "TYRANID WARRIORS",
+        "TYRANID WARRIORS WITH RANGED BIO-WEAPONS"
+      ],
+      "objective": "controlled"
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "secure": {}
+        }
+      ]
+    }
+  ]
+}

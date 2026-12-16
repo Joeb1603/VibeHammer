@@ -1,0 +1,79 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008418002",
+    "hash": "fnv1a64:ff2d49eeae805b39"
+  },
+  "cp": 1,
+  "when": {
+    "on": "targets_selected",
+    "phase": [
+      "shooting",
+      "fight"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "VANGUARD INVADER"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "VANGUARD INVADER"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "targets": true
+            },
+            "count": 1,
+            "as": "surprised"
+          }
+        },
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": "selected"
+          }
+        },
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "selected": "surprised"
+              }
+            }
+          }
+        },
+        {
+          "if_test": {
+            "passed": false
+          },
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "selected": "surprised"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

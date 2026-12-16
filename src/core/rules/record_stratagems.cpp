@@ -10,6 +10,7 @@
 #include "core/rules/shooting.hpp"
 #include "core/state/game_state.hpp"
 #include "core/state/queries.hpp"
+#include "core/state/reserves.hpp"
 #include "core/state/transports.hpp"
 
 namespace wh40k::core {
@@ -230,15 +231,25 @@ std::optional<std::string> faction_when_problem(const GameState& state, Side sid
 
 namespace {
 
+// A unit that can be one of several targets: within the TARGET's aura (D-151), of its "count"'s units (M165, D-171).
+bool several_ok(const GameState& state, Side side, const RecordTarget& t, UnitId id) {
+    const Unit* u = find_unit_anywhere(state, id);
+    if (u == nullptr) return false;
+    if (!t.in_aura.empty() && !in_rule_aura(state, side, t.in_aura, *u)) return false;
+    if (!t.up_to_units.empty() && !record_unit_matches(state, t.up_to_units.front(), side, *u)) return false;
+    return true;
+}
+
 // One unit against the TARGET (its filter and conditions), 15.01's one stratagem per unit per phase and 01.07.
 std::optional<std::string> target_problem(const GameState& state, Side side, const RuleRecord& r, Stratagem s,
                                           const StratagemMoment& moment, UnitId target) {
     const RecordTarget& t = r.stratagem->target;
     const std::string name = label_of(state, s);
-    const Unit* u = on_field(state, target);
+    // M165 (D-171): or one of its units in Strategic Reserves (Seeded Broods).
+    const Unit* u = t.in_reserves ? find_in_reserves(state, target) : on_field(state, target);
     if (u == nullptr || u->side != side) {
-        return "15.01: " + name + " targets one of " + side_label(side) + "'s units on the battlefield (" +
-               unit_label(target) + " is not)";
+        return "15.01: " + name + " targets one of " + side_label(side) + "'s units " +
+               (t.in_reserves ? "in Strategic Reserves" : "on the battlefield") + " (" + unit_label(target) + " is not)";
     }
     if (contains(state.stratagems[side_index(side)].targeted_this_phase, target)) {
         return "15.01: " + unit_label(target) + " has already been targeted by a stratagem of " + side_label(side) +
@@ -338,9 +349,14 @@ std::optional<std::string> faction_stratagem_problem(const GameState& state, Sid
         }
         for (const UnitId u : targets) {
             // M163 (D-169): without an aura, any N of them (Siegebreaker Strike's "up to two ... units").
-            if (!t.in_aura.empty() && !in_rule_aura(state, side, t.in_aura, *state.find_unit(u))) {
+            if (!t.in_aura.empty() && !several_ok(state, side, t, u)) {
                 return "15.01 (D-151): " + name + " targets up to " + std::to_string(t.up_to) + " units within " +
                        t.in_aura + " range, or one other (" + unit_label(u) + " is not within it)";
+            }
+            // M165 (D-171): up to N of a filter, or one other.
+            if (!t.up_to_units.empty() && !several_ok(state, side, t, u)) {
+                return "15.01 (D-171): " + name + " targets up to " + std::to_string(t.up_to) + " units of its kind, or "
+                       "one other (" + unit_label(u) + " is not of that kind)";
             }
         }
     }
@@ -353,15 +369,16 @@ std::vector<std::vector<UnitId>> faction_target_sets(const GameState& state, Sid
     if (faction_when_problem(state, side, s, moment)) return out;
     const RuleRecord& r = *faction_stratagem_record(state, s);
     std::vector<UnitId> single;
-    for (const Unit& u : state.units) {
+    const RecordTarget& t = r.stratagem->target;
+    for (const Unit& u : t.in_reserves ? state.reserves : state.units) {  // M165 (D-171): or in Strategic Reserves
         if (u.side == side && !target_problem(state, side, r, s, moment, u.id)) single.push_back(u.id);
     }
     for (const UnitId u : single) out.push_back({u});
-    const RecordTarget& t = r.stratagem->target;
     if (t.up_to < 2) return out;
     std::vector<UnitId> near;
     for (const UnitId u : single) {
-        if (t.in_aura.empty() || in_rule_aura(state, side, t.in_aura, *state.find_unit(u))) near.push_back(u);
+        if (!several_ok(state, side, t, u)) continue;
+        near.push_back(u);
     }
     // Own decision (D-151): every set of 2..N units in the aura, in unit order (N is 2 in the stock records).
     std::vector<std::vector<UnitId>> grow;

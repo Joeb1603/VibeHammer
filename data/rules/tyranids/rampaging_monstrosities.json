@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008422003",
+    "hash": "fnv1a64:9bc197d8747f102e"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_fight",
+    "phase": "fight",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TYRANIDS",
+        "MONSTER"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TYRANIDS",
+        "MONSTER"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

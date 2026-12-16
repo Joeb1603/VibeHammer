@@ -611,3 +611,9 @@ the stock lists use none of them, so play is unchanged. The proof: the thirteen 
 games) identical too, the `state` hash included (`ar_matrix` still `d15d3a672a7290bd`). Its one change to an existing
 rule (a support unit leads its bodyguard unit too, 19.01) reaches only Master of Executions and Masters of the
 Maelstrom, in no list of the set.
+
+M165 (D-171) writes the Tyranids' detachments' records; the stock lists use none of them, so play is unchanged. The
+proof: the thirteen runs at 40 games and the matrix at 75 (army rules off) identical, line for line, to the M164 binary
+(595 of 595 games), and the seven army-rules runs (315 games) identical too, the `state` hash included (`ar_matrix`
+still `d15d3a672a7290bd`). Its changes to existing forms (a triggered effect's cover, a stratagem's keyword for any
+lifetime, a TARGET of one unit or up to N of a kind) reach only records the set's lists don't take.

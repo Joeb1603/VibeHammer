@@ -105,6 +105,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D169_Replay.DISABLED_RegenerateM163Replay
 # and m164_unholy_bloodshed.json (army rules on: Possessed, a Dark Pact then Unholy Bloodshed, seed 164) (M164):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D170_Replay.DISABLED_RegenerateM164Replay
+# and m165_swarming_masses.json (army rules on: Unending Swarm, Swarming Masses before fifteen Termagants shoot, seed 165) (M165):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D171_Replay.DISABLED_RegenerateM165Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -456,3 +458,8 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   Dark Pact just after they are selected to fight, then their datasheet ability Unholy Bloodshed (a `UseRule` in the
   new window just after the pact, `AfterRuleUsed`); it stops as side A's Fight phase ends. It uses rules in windows,
   so `D095_Closure` checks it paced only.
+- M165 (D-171): no format change. New: `m165_swarming_masses.json` (`D171_Replay`), army rules on with the Unending
+  Swarm detachment: fifteen Termagants 12" from five Legionaries, with the stock Tyranid list's records, seed 165: the
+  faction stratagem Swarming Masses just after they are selected to shoot ([SUSTAINED HITS 1], critical hits on 5+ with
+  fifteen models), then their fleshborers at the Legionaries; it stops as the Charge phase starts. `D095_Closure` checks
+  it paced only.

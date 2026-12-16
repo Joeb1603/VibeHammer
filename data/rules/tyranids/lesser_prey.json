@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010941003",
+    "hash": "fnv1a64:5f78dd012003930f"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_fight",
+    "phase": "fight",
+    "units": {
+      "side": "friendly",
+      "any_keywords": [
+        "NORN ASSIMILATOR",
+        "NORN EMISSARY"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "any_keywords": [
+        "NORN ASSIMILATOR",
+        "NORN EMISSARY"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 2,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

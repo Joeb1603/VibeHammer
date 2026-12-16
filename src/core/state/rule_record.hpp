@@ -555,6 +555,16 @@ inline constexpr int kBlackCrusadeWounds = 6;  // "has not already inflicted 6 w
 //   attached to the unit, which BSData's bodyguard lists (a datasheet's "bodyguards", 19.01) already carry: nothing in
 //   play (D170_BodyguardLists checks the lists against the rule).
 inline constexpr std::string_view kBodyguardLists = "bodyguard_lists";
+// - "core_definition" (M165, D-171: Ambush Predators' "Deep Strike"): a detachment's copy of a core ability's own
+//   definition (24.09), which the engine plays wherever a unit has that ability: nothing more in play.
+// - "rule_listed" (M165, D-171: Higher Imperatives): a rule giving units another rule that BSData already links on their
+//   datasheets (Protean Purpose on both Norn datasheets): nothing in play; the linked rule's own record applies it.
+inline constexpr std::string_view kCoreDefinition = "core_definition";
+inline constexpr std::string_view kRuleListed = "rule_listed";
+// The hand-written names with nothing to apply in play (a passive effect's only block).
+[[nodiscard]] inline bool inert_hand_written(std::string_view name) {
+    return name == kBodyguardLists || name == kCoreDefinition || name == kRuleListed;
+}
 
 using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
                                  RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible,
@@ -740,6 +750,9 @@ struct RecordSelect {
     // ("each model can only be selected for this ability once per Command phase": Master of Mechanisms).
     bool once_each = false;
     RecordFrom from = RecordFrom::Rule;
+    // M165 (D-171): "targets": true: one of the units the subject unit's attacks target (10.02 / 12.04: its selected
+    // targets; "Select one enemy unit that was selected as the target of one or more of your unit's attacks").
+    bool targets = false;
     friend bool operator==(const RecordSelect&, const RecordSelect&) = default;
 };
 // "choose": one of `options` lists of blocks (their blocks are the effect's, RecordEffect::block_option).
@@ -953,6 +966,9 @@ struct RecordEffect {
     // M163 (D-169): the effect has blocks gated by its test ({"if_test": {"passed": true}, block}): each is of option 1
     // (block_option), which its persisting entry takes when the test is passed (the effect has no choice or table).
     bool block_if_passed = false;
+    // M165 (D-171): or by its failed test ({"if_test": {"passed": false}, block}: "If that Battle-shock test was failed,
+    // subtract 1 from the Wound roll as well"): of option 1 too, taken when the test is failed.
+    bool block_if_failed = false;
     // Codex on PR 121 (D-170): "cumulative": true: a battle-long effect made again adds an entry of its own beside the
     // one in force (Soul Eater's +1 A for each Fight phase), where another is not made again (Adaptive Biology's).
     bool cumulative = false;
@@ -995,6 +1011,12 @@ struct RecordTarget {
     // eligible_to_fight_this_phase); "hit by one or more of those attacks" (a has_shot WHEN's attacking unit's).
     bool was_eligible_to_fight = false;
     bool hit = false;
+    // M165 (D-171): "count": {"up_to": N, "units": filter}: two to N units only of this filter, or one of the TARGET's
+    // ("up to two VANGUARD INVADER units from your army, or one other TYRANIDS INFANTRY unit"; one filter).
+    std::vector<RecordUnitFilter> up_to_units;
+    // M165 (D-171): "in_reserves": true: units in Strategic Reserves (20.01), not on the battlefield ("One TYRANIDS unit
+    // from your army that is in Reserves").
+    bool in_reserves = false;
     friend bool operator==(const RecordTarget&, const RecordTarget&) = default;
 };
 // M149 (D-151): a stratagem record's own parts: its CP cost, its WHEN (a trigger with its phases, player and unit

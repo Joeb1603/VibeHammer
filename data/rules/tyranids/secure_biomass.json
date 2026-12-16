@@ -1,0 +1,63 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008413006",
+    "hash": "fnv1a64:ed61b2159af980e6"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_fight",
+    "phase": "fight",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TYRANIDS"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TYRANIDS"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Lethal Hits",
+            "weapons": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "for": "phase",
+      "while": {
+        "keywords": [
+          "HARVESTER"
+        ]
+      },
+      "do": [
+        {
+          "critical": {
+            "roll": "hit",
+            "on": 5,
+            "successful": true,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

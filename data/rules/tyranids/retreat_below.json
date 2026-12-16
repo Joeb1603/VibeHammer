@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010148007",
+    "hash": "fnv1a64:d2831d39e5a68b68"
+  },
+  "cp": 1,
+  "when": {
+    "on": "end_of_phase",
+    "phase": "fight",
+    "player": "opponent"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TYRANIDS"
+      ]
+    },
+    "unengaged": true,
+    "count": {
+      "up_to": 2,
+      "units": {
+        "any_keywords": [
+          "BURROWERS",
+          "MAWLOC",
+          "TRYGON"
+        ]
+      }
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "to_reserves": "subject"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "9785-ca88-1ecd-2d55",
+    "hash": "fnv1a64:6f2908486aedf79c"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "destroys_unit",
+        "phase": "fight",
+        "if": {
+          "unit": {
+            "near": {
+              "within_in": 6,
+              "units": {
+                "side": "friendly",
+                "keywords": [
+                  "HARVESTER"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "for": "battle",
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

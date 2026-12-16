@@ -1,0 +1,99 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008413007",
+    "hash": "fnv1a64:c4d386505ea32d35"
+  },
+  "cp": 1,
+  "when": {
+    "on": "destroys_unit",
+    "phase": "fight",
+    "player": "self",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TYRANIDS"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TYRANIDS"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [],
+              []
+            ],
+            "names": [
+              "Regain wounds",
+              "Return models"
+            ]
+          }
+        },
+        {
+          "if_option": 1,
+          "unless": {
+            "keywords": [
+              "HARVESTER"
+            ]
+          },
+          "heal": {
+            "dice": "D3+1",
+            "one_model": true
+          }
+        },
+        {
+          "if_option": 1,
+          "if": {
+            "keywords": [
+              "HARVESTER"
+            ]
+          },
+          "heal": {
+            "dice": 3,
+            "one_model": true
+          }
+        },
+        {
+          "if_option": 2,
+          "heal": {
+            "dice": 1,
+            "return_models": true,
+            "models": {
+              "keywords": [
+                "INFANTRY"
+              ],
+              "not_keywords": [
+                "ENDLESS MULTITUDE"
+              ]
+            }
+          }
+        },
+        {
+          "if_option": 2,
+          "heal": {
+            "dice": 3,
+            "return_models": true,
+            "models": {
+              "keywords": [
+                "INFANTRY",
+                "ENDLESS MULTITUDE"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

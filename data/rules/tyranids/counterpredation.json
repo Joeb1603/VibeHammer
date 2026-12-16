@@ -1,0 +1,59 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010937002",
+    "hash": "fnv1a64:382ecf85582daf3c"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_fight",
+    "phase": "fight",
+    "units": {
+      "side": "friendly",
+      "any_keywords": [
+        "DEATHLEAPER",
+        "LICTOR",
+        "NEUROLICTOR",
+        "VON RYAN'S LEAPERS"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "any_keywords": [
+        "DEATHLEAPER",
+        "LICTOR",
+        "NEUROLICTOR",
+        "VON RYAN'S LEAPERS"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "hidden": true
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "hidden": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "9902-e31e-b3e6-b7ab",
+    "hash": "fnv1a64:81af2619eb417934"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "deployed"
+      },
+      "who": "army",
+      "do": [
+        {
+          "redeploy": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "VANGUARD INVADER"
+              ]
+            },
+            "up_to": 3,
+            "reserves": true
+          }
+        }
+      ]
+    }
+  ]
+}

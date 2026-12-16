@@ -162,10 +162,13 @@ std::string state_words(const Json& f) {
 std::string unit_words(const Json& f, const std::string& noun) {
     if (f.is_string()) {
         if (f.get<std::string>() == "self") return "this " + noun;  // M164 (D-170): ends_move's "units": "self"
+        if (f.get<std::string>() == "trigger") return "that " + noun;  // M165 (D-171): the unit the trigger is about
         return f.get<std::string>() == "selected" ? "the selected " + noun : f.get<std::string>();
     }
     if (f.contains("selected")) return "your " + f.at("selected").get<std::string>() + " " + noun;
     if (f.value("hit", false)) return "enemy " + noun + " hit by those attacks";  // M153 (D-155): Death Scream
+    // M165 (D-171): Surprise Assault's "selected as the target of one or more of your unit's attacks".
+    if (f.value("targets", false)) return "enemy " + noun + " selected as a target of its attacks";
     std::string s;
     if (f.contains("keywords")) s = joined(f.at("keywords"), " ") + " ";
     if (f.contains("any_keywords")) s += joined(f.at("any_keywords"), " or ") + " ";
@@ -225,6 +228,8 @@ std::string when_words(const Json& when) {
     if (on == "command_phase") {
         Json command = when;
         command["phase"] = "command";
+        // M165 (D-171): a rule made for each unit of its filter (Feed the Swarm's "each HARVESTER unit").
+        if (when.contains("units")) return capitalised(phase_words(command)) + ", for each " + units;
         return capitalised(phase_words(command));
     }
     if (on == "start_of_phase") return "The start of " + phase_words(when);
@@ -247,7 +252,12 @@ std::string when_words(const Json& when) {
     // M153 (D-155): the triggered rules' other moments (D-150).
     const std::string player = when.value("player", std::string("any"));
     const std::string turn = player == "self" ? "your turn" : player == "opponent" ? "your opponent's turn" : "each turn";
-    if (on == "start_of_battle_round") return "The start of each battle round";
+    if (on == "start_of_battle_round") {
+        // M165 (D-171): one battle round's (Stalker's and Naturalised Camoflage's first).
+        const int round = when.value("round", 0);
+        if (round == 1) return "The start of the first battle round";
+        return round == 0 ? std::string("The start of each battle round") : "The start of battle round " + std::to_string(round);
+    }
     if (on == "start_of_turn") return "The start of " + turn;
     if (on == "end_of_turn") return "The end of " + turn;
     if (on == "has_shot") {
@@ -355,20 +365,27 @@ std::string target_words(const Json& t) {
     if (t.contains("away_in")) parts.push_back(is + "more than " + text_of(t.at("away_in")) + "\" away from all enemy units");
     std::string conditions;
     for (std::size_t i = 0; i < parts.size(); ++i) conditions += (i == 0 ? " that " : " and ") + parts[i];
+    // M165 (D-171): units in Strategic Reserves (Seeded Broods).
+    const std::string reserves = t.value("in_reserves", false) ? " in Strategic Reserves" : "";
     if (several) {
         const Json& c = t.at("count");
+        if (c.contains("units")) {  // M165 (D-171): up to N of a kind, or one other unit of the TARGET's
+            return "one " + unit_words(f) + reserves + conditions + ", or up to " + text_of(c.at("up_to")) + " " +
+                   unit_words(c.at("units"), "units") + reserves + conditions;
+        }
         if (!c.contains("in_aura")) return "up to " + text_of(c.at("up_to")) + " " + unit_words(f, "units") + conditions;  // M163
         return "up to " + text_of(c.at("up_to")) + " " + unit_words(f, "units") + " within " +
                c.at("in_aura").get<std::string>() + " range" + conditions + ", or one other";
     }
     // M150 (D-152): Overrun's "That TYRANIDS unit" (the unit about to consolidate).
     const bool that_unit = t.value("the_trigger_unit", false) || t.value("about_to_consolidate", false);
-    return (that_unit ? "that " : "one ") + unit_words(f) + conditions;
+    return (that_unit ? "that " : "one ") + unit_words(f) + reserves + conditions;
 }
 
 std::string weapons_words(const Json& attacks) {
     std::string s = attacks.contains("type") ? attacks.at("type").get<std::string>() + " " : std::string();
     if (attacks.contains("ability")) s += "[" + upper(attacks.at("ability").get<std::string>()) + "] ";
+    if (attacks.value("psychic", false)) s += "[PSYCHIC] ";  // M165 (D-171): Power of the Hive Mind's psychic attacks
     std::string out = "its " + s + "weapons";
     const std::size_t base = out.size();  // M162 (D-168): the words "against" replaces
     // M161 (D-167, G5, G2): weapons by name, and those without an ability.
@@ -825,8 +842,11 @@ std::string block_words(const Json& b) {
     if (b.contains("critical")) {
         const Json& c = b.at("critical");
         const std::string roll = c.value("roll", std::string("hit"));
+        // M165 (D-171): of one kind of attacks (Secure Biomass' melee attacks).
+        const Json& a = c.value("attacks", Json::object());
+        const std::string kind = a.contains("type") ? a.at("type").get<std::string>() + " " : std::string();
         return std::string(c.value("successful", false) ? "a successful unmodified " : "an unmodified ") + roll +
-               " roll of " + text_of(c.at("on")) + "+ for its models' attacks is a critical " + roll;
+               " roll of " + text_of(c.at("on")) + "+ for its models' " + kind + "attacks is a critical " + roll;
     }
     if (b.contains("select")) {
         const Json& x = b.at("select");
@@ -936,6 +956,12 @@ std::string block_words(const Json& b) {
         }
         if (name == "bodyguard_lists") {  // M164 (D-170): the Leader sentences already in its datasheet's list
             return "it can also lead the units its sentence names (in its datasheet's Leader list, 19.01)";
+        }
+        if (name == "core_definition") {  // M165 (D-171): a core ability's own text in a detachment's list (24.09)
+            return "the core ability of that name, as the core rules define it (applied by the engine)";
+        }
+        if (name == "rule_listed") {  // M165 (D-171): an ability already on its datasheets
+            return "the ability its datasheets already list (applied with them)";
         }
         if (name == "hive_predators") {
             return "its TYRANIDS models' attacks that score a critical hit against a CHARACTER unit have [PRECISION] "

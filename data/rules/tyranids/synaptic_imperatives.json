@@ -1,0 +1,71 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "443e-6ef5-6bdd-e418",
+    "hash": "fnv1a64:59d81fdd267d7ae2"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round"
+      },
+      "who": "army",
+      "decision": "optional",
+      "for": "battle_round",
+      "while": {
+        "keywords": [
+          "TYRANIDS"
+        ],
+        "in_aura": "Synapse"
+      },
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [
+                {
+                  "modify": {
+                    "value": "InSv",
+                    "set": 5
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "advance",
+                    "add": 1
+                  }
+                },
+                {
+                  "modify": {
+                    "value": "charge",
+                    "add": 1
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "hit",
+                    "add": 1,
+                    "attacks": {
+                      "type": "melee"
+                    }
+                  }
+                }
+              ]
+            ],
+            "names": [
+              "Synaptic Augmentation",
+              "Surging Vitality",
+              "Goaded to Slaughter"
+            ],
+            "once_each": true
+          }
+        }
+      ]
+    }
+  ]
+}

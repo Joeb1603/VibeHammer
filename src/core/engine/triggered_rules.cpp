@@ -31,6 +31,7 @@
 #include "core/rules/record_stratagems.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/state/queries.hpp"
+#include "core/state/reserves.hpp"
 #include "core/state/transports.hpp"
 
 namespace wh40k::core::detail {
@@ -402,6 +403,16 @@ std::vector<UnitId> select_candidates_of(const GameState& state, const RuleResol
         }
         return out;
     }
+    if (sel.targets) {  // M165 (D-171): "selected as the target of one or more of your unit's attacks"
+        if (!res.rule.unit) return out;
+        for (const UnitId u : selected_attack_targets(state, *res.rule.unit)) {
+            const Unit* x = state.find_unit(u);
+            if (x != nullptr && !is_destroyed(*x) && record_unit_matches(state, sel.units, res.rule.side, *x, owner)) {
+                out.push_back(u);
+            }
+        }
+        return out;
+    }
     // M149 (D-151): "within X\" of and visible to your unit": measured from the subject (on the battlefield, as the
     // units selected must be, app 01.02.04). M159 (D-165): or from the trigger's unit, and "engaged".
     if (measures(sel.units)) {
@@ -758,10 +769,55 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
             } else if (o.on_battlefield) {
                 continue;  // no unit to be on the battlefield (own decision: a unit's rule only)
             }
+            const auto rest = [&](TriggeredRule r) {
+                if (o.wounded) {
+                    const Unit* u = r.unit ? state.find_unit(*r.unit) : nullptr;
+                    if (u == nullptr) return;
+                    const bool wounded = std::any_of(u->models.begin(), u->models.end(), [&](const Model& m) {
+                        return (r.models.empty() || contains(r.models, m.id)) && is_wounded(*u, m);
+                    });
+                    if (!wounded) return;
+                }
+                if (o.unengaged) {  // M150 (D-152): "if this unit is not within Engagement Range of one or more enemy units"
+                    const Unit* u = r.unit ? state.find_unit(*r.unit) : nullptr;
+                    if (u == nullptr || is_engaged(state, *u)) return;
+                }
+                if (o.unit_if) {  // M164 (D-170): "if this unit is being led" and the like
+                    const Unit* u = r.unit ? state.find_unit(*r.unit) : nullptr;
+                    if (u == nullptr || !record_unit_matches(state, *o.unit_if, a.side, *u)) return;
+                }
+                if (has_move_step(e)) {  // M150 (D-152): its Normal move needs a unit that can make one now
+                    // M160 (D-166, M4): or its Fall Back move, where the step makes one while the unit is engaged.
+                    const Unit* u = r.unit ? state.find_unit(*r.unit) : nullptr;
+                    if (u == nullptr || record_move_step_problem(state, *u, e)) return;
+                }
+                if (e.who == RecordWho::Trigger) {  // M164 (D-170): the attacking unit's
+                    if (!r.about) return;
+                    r.unit = r.about;
+                    r.models.clear();
+                }
+                if (limit_spent(state, r)) return;
+                // Own decision: an effect for the battle already in force is not made again (Adaptive Biology's), unless it
+                // is cumulative (Codex on PR 121, D-170: Soul Eater's +1 A for each Fight phase).
+                if (e.lifetime == RuleLifetime::Battle && e.steps.empty() && !e.cumulative && in_force(state, r)) return;
+                add(std::move(r));
+            };
             TriggeredRule r{a.record, ei, a.side, std::nullopt, {}, {}};
             // M159 (D-165): an army's rule (its subject the army, once) reads its trigger's unit and conditions as a
             // unit's rule does: only a moment (the start of a phase, ...) is the army's alone.
             const bool army = e.who == RecordWho::Army;
+            if (o.units && t.kind == RecordTrigger::CommandPhase && holder == nullptr) {
+                // M165 (D-171): "In your Command phase, each HARVESTER unit from your army can ..." (Feed the Swarm): an
+                // army's rule whose Command phase trigger names units is made for each unit of its side on the
+                // battlefield of the filter, as that unit's rule.
+                for (const Unit& u : state.units) {
+                    if (u.side != a.side || is_destroyed(u) || !record_unit_matches(state, *o.units, a.side, u)) continue;
+                    TriggeredRule each = r;
+                    each.unit = u.id;
+                    rest(std::move(each));
+                }
+                continue;
+            }
             if (army && !is_unit_trigger(t.kind) && !is_either_trigger(t.kind) && t.kind != RecordTrigger::Destroyed &&
                 t.kind != RecordTrigger::EndsMove) {
                 // the army's rule, once (any of its units on the battlefield)
@@ -850,37 +906,7 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 }
                 if (t.kind == RecordTrigger::EndsMove && t.unit && r.unit != t.unit) r.about = t.unit;  // M159 (D-165)
             }
-            if (o.wounded) {
-                const Unit* u = r.unit ? state.find_unit(*r.unit) : nullptr;
-                if (u == nullptr) continue;
-                const bool wounded = std::any_of(u->models.begin(), u->models.end(), [&](const Model& m) {
-                    return (r.models.empty() || contains(r.models, m.id)) && is_wounded(*u, m);
-                });
-                if (!wounded) continue;
-            }
-            if (o.unengaged) {  // M150 (D-152): "if this unit is not within Engagement Range of one or more enemy units"
-                const Unit* u = r.unit ? state.find_unit(*r.unit) : nullptr;
-                if (u == nullptr || is_engaged(state, *u)) continue;
-            }
-            if (o.unit_if) {  // M164 (D-170): "if this unit is being led" and the like
-                const Unit* u = r.unit ? state.find_unit(*r.unit) : nullptr;
-                if (u == nullptr || !record_unit_matches(state, *o.unit_if, a.side, *u)) continue;
-            }
-            if (has_move_step(e)) {  // M150 (D-152): its Normal move needs a unit that can make one now
-                // M160 (D-166, M4): or its Fall Back move, where the step makes one while the unit is engaged.
-                const Unit* u = r.unit ? state.find_unit(*r.unit) : nullptr;
-                if (u == nullptr || record_move_step_problem(state, *u, e)) continue;
-            }
-            if (e.who == RecordWho::Trigger) {  // M164 (D-170): the attacking unit's
-                if (!r.about) continue;
-                r.unit = r.about;
-                r.models.clear();
-            }
-            if (limit_spent(state, r)) continue;
-            // Own decision: an effect for the battle already in force is not made again (Adaptive Biology's), unless it
-            // is cumulative (Codex on PR 121, D-170: Soul Eater's +1 A for each Fight phase).
-            if (e.lifetime == RuleLifetime::Battle && e.steps.empty() && !e.cumulative && in_force(state, r)) continue;
-            add(std::move(r));
+            rest(std::move(r));
         }
     }
     return out;
@@ -905,7 +931,18 @@ std::optional<UnitId> window_victim(const GameState& state, const Trigger& t) {
 
 std::vector<UnitId> window_hit(const GameState& state, const Trigger& t) {
     std::vector<UnitId> out;
-    if (t.kind != RecordTrigger::HasShot || !stratagem_reads(state, [](const RecordStratagem& s) { return s.target.hit; })) {
+    if (t.kind != RecordTrigger::HasShot) return out;
+    // M165 (D-171): or a stratagem's "hit" selection (Tanglestrike Rounds).
+    const ArmyRulesState& ar = *state.army_rules;
+    const bool selects_hit = std::any_of(ar.records.begin(), ar.records.end(), [](const RuleRecord& r) {
+        return r.stratagem && std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {
+                   return std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+                       const auto* x = std::get_if<RecordSelect>(&st);
+                       return x != nullptr && x->hit;
+                   });
+               });
+    });
+    if (!selects_hit && !stratagem_reads(state, [](const RecordStratagem& s) { return s.target.hit; })) {
         return out;
     }
     for (const auto& [model, unit] : t.hits) {
@@ -1505,9 +1542,24 @@ void strip_ended_grants(GameState& state, const std::vector<ActiveRuleEffect>& e
             Unit* u = find_any_unit(state, id);
             if (u == nullptr) continue;
             // M158 (D-164): each grant ends unless an entry still in force grants it to that model.
+            // M165 (D-171): a stratagem's keyword for a while (Adaptive Optimisation) ends with its entry too, unless
+            // another entry of it still in force grants it (a stratagem record has no passive grants).
+            const bool keywords = state.army_rules->records[x.record].stratagem.has_value();
+            const auto keyword_still = [&](const Unit& su, const std::string& k) {
+                return std::any_of(state.rule_effects.begin(), state.rule_effects.end(), [&](const ActiveRuleEffect& y) {
+                    const RecordEffect* ye = y.record == x.record ? effect_of_entry(y) : nullptr;
+                    if (ye == nullptr || !holds_for(y, *ye, su.id)) return false;
+                    return std::any_of(ye->blocks.begin(), ye->blocks.end(), [&](const RecordBlock& b) {
+                        const auto* g = std::get_if<RecordGrant>(&b);
+                        return g != nullptr && g->keyword == k;
+                    });
+                });
+            };
             const auto strip = [&](Model& m) {
                 std::erase_if(m.granted, [&](const GrantedRule& g) {
-                    return g.record == x.record && g.ability && !still_granted(x.record, *u, m, *g.ability);
+                    if (g.record != x.record) return false;
+                    if (g.ability) return !still_granted(x.record, *u, m, *g.ability);
+                    return keywords && !g.keyword.empty() && !keyword_still(*u, g.keyword);
                 });
             };
             for (Model& m : u->models) strip(m);
@@ -1610,7 +1662,9 @@ bool start_faction_stratagem(GameState& state, Side side, Stratagem s, const std
     const RuleRecord& rec = state.army_rules->records.at(ri);
     std::vector<QueuedRule> q;
     for (const UnitId t : targets) {
+        // M165 (D-171): a TARGET in Strategic Reserves (Seeded Broods) is no unit on the battlefield.
         const Unit* u = state.find_unit(t);
+        if (u == nullptr) u = find_in_reserves(state, t);
         for (std::uint32_t ei = 0; ei < rec.effects.size(); ++ei) {
             const RecordEffect& e = rec.effects[ei];
             // App 02.03.01: the improved effect holds only where its condition does (read as the stratagem is used).
@@ -1618,6 +1672,7 @@ bool start_faction_stratagem(GameState& state, Side side, Stratagem s, const std
             TriggeredRule r{ri, ei, side, t, {}, {}};
             // M159 (D-165): its steps' "trigger" is the enemy unit its WHEN names (the window's unit).
             if (set_aside && set_aside->unit && reads_about(e)) r.about = set_aside->unit;
+            if (set_aside) r.candidates = set_aside->hit;  // M165 (D-171): a has_shot WHEN's units hit, for a "hit" select
             if (e.steps.empty()) {
                 begin_effect(state, r, e);  // its blocks hold from now (app 01.02.02)
                 continue;
@@ -1682,7 +1737,8 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
             res.test_passed = lr.success;  // M159 (D-165): its "if_test" gates and a rule_used trigger's "passed"
             res.test_result = lr.total();
             // M163 (D-169): the blocks gated by a passed test hold from now (the entry's option 1).
-            if (e.block_if_passed && lr.success) {
+            // M165 (D-171): or those gated by a failed one.
+            if ((e.block_if_passed && lr.success) || (e.block_if_failed && !lr.success)) {
                 if (ActiveRuleEffect* x = entry_of(state, res.rule)) x->option = 0;
             }
             if (shocked) {

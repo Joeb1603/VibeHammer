@@ -1,0 +1,65 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "9e9a-b09f-1a55-1d27",
+    "hash": "fnv1a64:708eaac88d8427d1"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "TYRANIDS",
+          "MONSTER"
+        ],
+        "strength": "below_starting"
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "TYRANIDS",
+          "MONSTER"
+        ],
+        "strength": "below_half"
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "TYRANIDS",
+          "MONSTER"
+        ],
+        "strength": "starting",
+        "battle_shocked": false
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 2
+          }
+        }
+      ]
+    }
+  ]
+}
