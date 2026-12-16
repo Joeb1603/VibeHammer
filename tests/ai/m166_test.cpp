@@ -49,7 +49,7 @@ GameAction neutral(const GameState& gs) {
 
 // Side A's Chaos Lord (the stock records: Lord of Chaos, 15.01.01's -1CP on a stratagem targeting its unit) has fired
 // its plasma pistol at the Termagants 8" away and missed; side B's test-only Null (M161) makes side A's stratagems on a
-// unit within 12" of its Termagants cost 1CP more. At 1CP, Command Re-roll (2CP) is offered only with Lord of Chaos.
+// unit within 12" of its Termagants cost 1CP more. At 1CP, Command Re-roll (2CP) is listed only with Lord of Chaos's change.
 // With `lord` false the shooter is Legionaries' Aspiring Champion (bolt pistol), whose unit has no cost change.
 GameState reroll_window(bool lord_shoots = true) {
     Json shooter = lord_shoots ? unit_json("chaos_chaos_space_marines/chaos_lord.json",
@@ -87,53 +87,104 @@ GameState reroll_window(bool lord_shoots = true) {
     return gs;
 }
 
-bool plain_reroll_listed(const GameState& gs) {
+bool reroll_listed(const GameState& gs, bool with_change) {
     for (const GameAction& a : legal_actions(gs, Side::A)) {
         const auto* u = std::get_if<action::UseStratagem>(&a);
-        if (u != nullptr && u->stratagem == Stratagem::CommandReroll && !u->discount) return true;
+        if (u != nullptr && u->stratagem == Stratagem::CommandReroll && u->discount.has_value() == with_change) return true;
     }
     return false;
 }
 
+std::optional<StratagemOption> offer(const GameState& gs, Stratagem s) {
+    const std::optional<WindowInfo> w = window_info(gs);
+    if (!w) return std::nullopt;
+    for (const StratagemOption& o : w->options) {
+        if (o.stratagem == s) return o;
+    }
+    return std::nullopt;
+}
+
+bool window_at(const GameState& gs, WindowTiming timing, Side side) {
+    return window_pending(gs) && window_info(gs)->timing == timing && gs.pending->side == side;
+}
+
+// Side B's turn: its Termagants (with the test-only Null) stand 8" from side A's Legionaries led by a Chaos Lord (Lord of
+// Chaos), side A at 1CP; the window at the end of side B's Movement phase, where Fire Overwatch (2CP on that unit with
+// Null) is offered only with Lord of Chaos's change.
+GameState overwatch_window() {
+    Json lord = unit_json("chaos_chaos_space_marines/chaos_lord.json",
+                          {{"Chaos Lord", 1, {"Plasma pistol", "Astartes chainblade"}}}, 30.0f);
+    lord.erase("formation");
+    lord["attached_to"] = 0;  // leading the Legionaries (19.01): their boltguns make the snap shot worth its CP
+    Json scenario = with_stock_rules(small_battle(
+        {unit_json("chaos_chaos_space_marines/legionaries.json",
+                   {{"Aspiring Champion", 1, {"Close combat weapon", "Bolt pistol", "Boltgun"}},
+                    {"Legionary w/ boltgun", 9, {"Boltgun", "Bolt pistol", "Close combat weapon"}}},
+                   30.0f),
+         lord},
+        {unit_json("tyranids/termagants.json", {{"Termagants", 10, {"Fleshborer", "Chitinous claws and teeth"}}},
+                   20.0f)}));
+    scenario["first_turn"] = "B";
+    add_test_record(scenario, Side::B, "d167_null", {"Termagants"});
+    GameState gs = build(scenario);
+    Unit& gants = unit_with(gs, Side::B, "Termagants");
+    row_at(gants, 20, 30, +1);
+    row_below(unit_with(gs, Side::A, "Aspiring Champion"), gants.models.front(), 8.0f);
+    start_game_paced(gs);
+    for (int guard = 0; guard < 400 && gs.pending && !window_at(gs, WindowTiming::EndOfPhase, Side::A); ++guard) {
+        gs.command_points[0] = 1;
+        apply_action_paced(gs, decider(gs), neutral(gs));
+    }
+    gs.command_points[0] = 1;
+    return gs;
+}
+
 }  // namespace
 
+// The window's offers (window_info, read by the client and the bot's policy) count the opponent's increase, as
+// legal_for lists the use without a 15.01.01 change: at 1CP Command Re-roll costs 2CP on the Legionaries, so it isn't
+// offered; at 2CP it is, at 2CP. On the Chaos Lord at 1CP it isn't offered either: only its answer with Lord of Chaos's
+// change is listed (StratagemPicks::discounted, M149).
+TEST(D172_Window, ACommandRerollOfferCountsTheOpponentsIncrease) {
+    GameState legion = reroll_window(false);
+    ASSERT_TRUE(window_pending(legion));
+    ASSERT_EQ(stratagem_increase(legion, Side::A, {unit_with(legion, Side::A, "Aspiring Champion").id}), 1);
+    EXPECT_FALSE(offer(legion, Stratagem::CommandReroll));
+    EXPECT_FALSE(reroll_listed(legion, false));
+    legion.command_points = {2, 0};
+    ASSERT_TRUE(offer(legion, Stratagem::CommandReroll));
+    EXPECT_EQ(offer(legion, Stratagem::CommandReroll)->cost, 2);
+    EXPECT_TRUE(reroll_listed(legion, false));
+    const GameState lord = reroll_window(true);
+    EXPECT_FALSE(offer(lord, Stratagem::CommandReroll));
+    EXPECT_FALSE(reroll_listed(lord, false));
+    EXPECT_TRUE(reroll_listed(lord, true));
+}
+
+// Fire Overwatch is offered on the Legionaries (a target is listed when some cost can be paid, D-167), but its use
+// without Lord of Chaos's change can't be paid: with `stratagem_discounts` off (the default) the bot's policy's Fire
+// Overwatch is declined, without the fallback; with it on the bot uses it with the change.
 TEST(D172_Bot, AStratagemAffordableOnlyWithACostChangeIsDeclinedWithoutTheFallback) {
-    GameState gs = reroll_window();
-    ASSERT_TRUE(window_pending(gs));
-    const UnitId lord = unit_with(gs, Side::A, "Chaos Lord").id;
-    ASSERT_EQ(stratagem_increase(gs, Side::A, {lord}), 1);
-    ASSERT_FALSE(plain_reroll_listed(gs));  // 2CP at 1CP: only Lord of Chaos's answer is listed
-    // With the key off (the default) the use isn't the bot's: its policy's Command Re-roll is declined, not a fallback.
+    GameState gs = overwatch_window();
+    ASSERT_TRUE(window_at(gs, WindowTiming::EndOfPhase, Side::A)) << (gs.pending ? describe(gs, *gs.pending) : "");
+    const UnitId legion = unit_with(gs, Side::A, "Aspiring Champion").id;
+    ASSERT_EQ(stratagem_increase(gs, Side::A, {legion}), 1);
+    ASSERT_TRUE(offer(gs, Stratagem::FireOverwatch));
+    for (const GameAction& a : legal_actions(gs, Side::A)) {
+        const auto* u = std::get_if<action::UseStratagem>(&a);
+        ASSERT_FALSE(u != nullptr && u->stratagem == Stratagem::FireOverwatch && !u->discount);  // 2CP at 1CP
+    }
     ai::Bot off(discounts(0.0));
     const ai::BotChoice declined = off.decide(gs, Side::A);
     EXPECT_TRUE(std::holds_alternative<action::DeclineStratagems>(declined.action)) << declined.reason;
-    EXPECT_NE(declined.reason.find("Command Re-roll"), std::string::npos) << declined.reason;
+    EXPECT_NE(declined.reason.find("Fire Overwatch"), std::string::npos) << declined.reason;
     EXPECT_EQ(off.fallbacks(), 0u) << declined.reason;
-    // With it on the bot uses the same Command Re-roll with Lord of Chaos's cost change, still without the fallback.
     ai::Bot on(discounts(1.0));
     const ai::BotChoice used = on.decide(gs, Side::A);
     const auto* u = std::get_if<action::UseStratagem>(&used.action);
     ASSERT_NE(u, nullptr) << used.reason;
-    EXPECT_EQ(u->stratagem, Stratagem::CommandReroll);
+    EXPECT_EQ(u->stratagem, Stratagem::FireOverwatch);
     EXPECT_TRUE(u->discount.has_value());
     EXPECT_TRUE(validate_action(gs, Side::A, used.action).ok()) << used.reason;
     EXPECT_EQ(on.fallbacks(), 0u) << used.reason;
-}
-
-// The window's offers (window_info, read by the client and the bot's policy) count the increase as legal_for does: at
-// 1CP Command Re-roll costs 2CP on the Legionaries (no cost change for them), so it isn't offered; on the Chaos Lord
-// it is (Lord of Chaos's change brings it back to 1CP).
-TEST(D172_Window, ACommandRerollOfferCountsTheOpponentsIncrease) {
-    const auto offers_reroll = [](const GameState& gs) {
-        const std::optional<WindowInfo> w = window_info(gs);
-        return w && std::any_of(w->options.begin(), w->options.end(),
-                                [](const StratagemOption& o) { return o.stratagem == Stratagem::CommandReroll; });
-    };
-    GameState legion = reroll_window(false);
-    ASSERT_TRUE(window_pending(legion));
-    ASSERT_EQ(stratagem_increase(legion, Side::A, {unit_with(legion, Side::A, "Aspiring Champion").id}), 1);
-    EXPECT_FALSE(offers_reroll(legion));
-    legion.command_points = {2, 0};
-    EXPECT_TRUE(offers_reroll(legion));
-    EXPECT_TRUE(offers_reroll(reroll_window(true)));
 }

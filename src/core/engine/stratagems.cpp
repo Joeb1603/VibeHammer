@@ -1639,12 +1639,17 @@ std::optional<WindowInfo> window_info(const GameState& state) {
         return info;
     }
     for (const Stratagem s : detail::kStratagems) {
-        // M166 (D-172): offered as legal_for lists it, at its cheapest cost (M161's increases, 15.01.01's changes).
-        if (detail::is_roll_stratagem(s) &&
-            !detail::roll_problem(state, info.side, s, w,
-                                  detail::cheapest_cost(state, info.side, s, stratagem_cost(s), {detail::unit_of(w)}))) {
+        if (!detail::is_roll_stratagem(s)) continue;
+        // M166 (D-172): offered at its own cost with the opponent's increases (M161), as legal_for lists the use without
+        // a 15.01.01 change (one with a change is an answer of its own, StratagemPicks::discounted).
+        std::optional<int> cost;
+        if (records_in_play(state)) {
+            const int own = stratagem_cost(s);
+            cost = capped_stratagem_cost(own, own + stratagem_increase(state, info.side, {detail::unit_of(w)}));
+        }
+        if (!detail::roll_problem(state, info.side, s, w, cost)) {
             info.options.push_back(StratagemOption{s, std::string(stratagem_name(s)), std::string(stratagem_rule(s)),
-                                                   stratagem_cost(s)});
+                                                   cost.value_or(stratagem_cost(s))});
         }
     }
     // M147 (D-149): the records' optional re-rolls and roll changes of the roll (the roller's).
